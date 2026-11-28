@@ -15,8 +15,8 @@ use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::migrate::{self, CURRENT_VERSION};
 use crate::opdracht_images::IMAGE_EXTS;
-use crate::paths::is_year_name;
-use crate::storage::SUBJECTS;
+use crate::paths::{RelPath, is_year_name};
+use crate::storage::{Codec, Entry, SUBJECTS, SUPPORTED_SCHEMA_VERSIONS};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -75,7 +75,7 @@ pub enum IssueKind {
 pub fn validate(root: &Path) -> Result<ValidationReport> {
     let version = migrate::folder_version(root)?;
     let mut found = Found::default();
-    if version != CURRENT_VERSION {
+    if !SUPPORTED_SCHEMA_VERSIONS.contains(&version) {
         found.error(
             IssueKind::Version,
             "config.json",
@@ -86,11 +86,45 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
         );
         return Ok(found.finish(version, 0));
     }
-    let files = migrate::walk_all(root).map_err(|e| Error::io(".", e))?;
+    // Step 41b: in an encrypted folder the checks run on the logical files; conflict copies and
+    // foreign files are reported by their physical name.
+    let codec = Codec::for_folder(root)?;
+    let mut files = vec![];
+    for physical in migrate::walk_all(root).map_err(|e| Error::io(".", e))? {
+        let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical.as_str()));
+        let join = |n: &str| {
+            if parent.is_empty() {
+                n.to_owned()
+            } else {
+                format!("{parent}/{n}")
+            }
+        };
+        match codec.entry(parent, name) {
+            Entry::File(n) => files.push(join(&n)),
+            Entry::Conflict { name, .. } => found.warn(
+                IssueKind::Stray,
+                &physical,
+                format!(
+                    "OneDrive-conflictkopie van {}; vergelijk en verwijder er één",
+                    join(&name)
+                ),
+            ),
+            Entry::Foreign if name.ends_with(".tmp") => found.warn(
+                IssueKind::Stray,
+                &physical,
+                "Overgebleven tijdelijk bestand; mag weg".into(),
+            ),
+            Entry::Foreign => found.warn(
+                IssueKind::Stray,
+                &physical,
+                "Bestand dat Maatwerk niet gebruikt (onversleuteld of niet van deze school)".into(),
+            ),
+        }
+    }
     let set: BTreeSet<&str> = files.iter().map(String::as_str).collect();
     let mut json = BTreeMap::new();
     for rel in &files {
-        if let Some(value) = check_file(root, rel, &set, &mut found) {
+        if let Some(value) = check_file(root, &codec, rel, &set, &mut found) {
             json.insert(rel.as_str(), value);
         }
     }
@@ -113,6 +147,8 @@ fn place(rel: &str) -> Place<'_> {
     let parts: Vec<&str> = rel.split('/').collect();
     match parts.as_slice() {
         ["config.json"] | ["school.json"] | ["instellingen.json"] => Place::Json(None),
+        // The encrypted folder's key file (step 41b): wrapped keys, not checked here.
+        [crate::vault::KEY_FILE] => Place::Other,
         ["snapshots", ..] => Place::Ignored,
         // Any case: a Windows-made folder is in use (T32, review 18 m6).
         [dir, ..] if dir.eq_ignore_ascii_case(crate::storage::IMAGES_DIR) => Place::Ignored,
@@ -194,8 +230,24 @@ fn conflict_copy_of(rel: &str, files: &BTreeSet<&str>) -> Option<String> {
     None
 }
 
+/// The plain content of the logical file `rel` (decrypted in an encrypted folder).
+fn read_logical(root: &Path, codec: &Codec, rel: &str) -> Result<Vec<u8>> {
+    let logical = RelPath::parse(rel)?;
+    let physical = codec.physical(&logical)?;
+    let mut path = root.to_path_buf();
+    path.extend(physical.as_str().split('/'));
+    let bytes = fs::read(&path).map_err(|e| Error::io(rel, e))?;
+    codec.open(&logical, bytes)
+}
+
 /// Checks one file on its own; returns the parsed JSON of a file Maatwerk owns.
-fn check_file(root: &Path, rel: &str, files: &BTreeSet<&str>, out: &mut Found) -> Option<Value> {
+fn check_file(
+    root: &Path,
+    codec: &Codec,
+    rel: &str,
+    files: &BTreeSet<&str>,
+    out: &mut Found,
+) -> Option<Value> {
     let id = match place(rel) {
         Place::Ignored | Place::Other => return None,
         Place::Stray => {
@@ -218,8 +270,16 @@ fn check_file(root: &Path, rel: &str, files: &BTreeSet<&str>, out: &mut Found) -
         }
         Place::Json(id) => id,
     };
-    let bytes = match fs::read(root.join(rel)) {
+    let bytes = match read_logical(root, codec, rel) {
         Ok(b) => b,
+        Err(Error::Tampered { .. }) => {
+            out.error(
+                IssueKind::Corrupt,
+                rel,
+                "Gewijzigd buiten Maatwerk: het afgeschermde bestand opent niet".into(),
+            );
+            return None;
+        }
         Err(e) => {
             out.error(IssueKind::Corrupt, rel, format!("Niet leesbaar: {e}"));
             return None;

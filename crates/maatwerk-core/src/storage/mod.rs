@@ -200,35 +200,8 @@ impl Storage {
             guest: AtomicBool::new(false),
         };
         storage.check_schema()?;
-        if storage.schema_version() == Some(ENCRYPTED_VERSION) {
-            storage.codec = storage.load_codec()?;
-        }
+        storage.codec = Codec::for_folder(storage.dir.root())?;
         Ok(storage)
-    }
-
-    /// `schema_version` from `config.json` (plain in every format); `None` if missing or
-    /// unreadable.
-    fn schema_version(&self) -> Option<u64> {
-        let config = self
-            .read_json(&RelPath::parse("config.json").ok()?)
-            .ok()??;
-        config.get("schema_version")?.as_u64()
-    }
-
-    /// Opens `sleutels.json` with this build's KEK. Never creates one: a new key would orphan
-    /// every file (layout report section 5).
-    fn load_codec(&self) -> Result<Codec> {
-        use crate::vault::{KEY_FILE, Kek, KeyFile, Vault};
-        let key_error = |message: String| Error::KeyFile { message };
-        let bytes = self
-            .read_bytes(&RelPath::parse(KEY_FILE)?)?
-            .ok_or_else(|| key_error(format!("{KEY_FILE} is missing")))?;
-        let file: KeyFile = serde_json::from_slice(&bytes)
-            .map_err(|e| key_error(format!("{KEY_FILE} does not parse: {e}")))?;
-        let keys = file
-            .open(&Kek::builtin())
-            .map_err(|e| key_error(e.to_string()))?;
-        Ok(Codec::encrypted(Vault::new(&keys)))
     }
 
     /// How this folder maps logical to physical files (the watcher and direct readers use it).

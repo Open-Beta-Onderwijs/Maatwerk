@@ -11,6 +11,7 @@
 //!
 //! Only the last segment maps, so the logical and physical parent folder are the same string.
 
+use std::path::Path;
 use std::sync::Arc;
 
 use crate::error::{Error, Result};
@@ -94,6 +95,34 @@ impl Codec {
 
     pub fn is_encrypted(&self) -> bool {
         self.vault.is_some()
+    }
+
+    /// The codec of the data folder at `root`, for [`super::Storage`] and the tools that read a
+    /// folder by path (Gegevenscontrole, the CLI): encrypted when `config.json` has
+    /// [`super::ENCRYPTED_VERSION`], its `sleutels.json` opened with this build's KEK; else plain.
+    /// A missing or unopenable key file is [`Error::KeyFile`]: a new key is never made here (it
+    /// would orphan every file, layout report section 5).
+    pub fn for_folder(root: &Path) -> Result<Codec> {
+        use crate::vault::{KEY_FILE, Kek, KeyFile};
+        let read = |name: &str| match super::atomic::read_retrying(&root.join(name)) {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(Error::io(name, e)),
+        };
+        let version = read("config.json")?
+            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+            .and_then(|c| c.get("schema_version")?.as_u64());
+        if version != Some(super::ENCRYPTED_VERSION) {
+            return Ok(Codec::plain());
+        }
+        let key_error = |message: String| Error::KeyFile { message };
+        let bytes = read(KEY_FILE)?.ok_or_else(|| key_error(format!("{KEY_FILE} is missing")))?;
+        let file: KeyFile = serde_json::from_slice(&bytes)
+            .map_err(|e| key_error(format!("{KEY_FILE} does not parse: {e}")))?;
+        let keys = file
+            .open(&Kek::builtin())
+            .map_err(|e| key_error(e.to_string()))?;
+        Ok(Codec::encrypted(Vault::new(&keys)))
     }
 
     /// The vault of an encrypted folder whose file `rel` is encrypted, else `None`.

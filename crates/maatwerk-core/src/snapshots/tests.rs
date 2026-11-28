@@ -530,8 +530,12 @@ fn an_encrypted_folder_snapshots_its_physical_files() {
     crate::storage::init_encrypted(&data).unwrap();
     let s = Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
     let g = rel("gebruikers/gebr-1.json");
-    s.write_json(&g, &json!({ "id": "gebr-1", "voornaam": "Eerste" }), Expect::Any)
-        .unwrap();
+    s.write_json(
+        &g,
+        &json!({ "id": "gebr-1", "voornaam": "Eerste" }),
+        Expect::Any,
+    )
+    .unwrap();
     s.write_bytes(&rel("opdrachten/o1/opdracht.typ"), b"= Hallo", Expect::Any)
         .unwrap();
     let out = run_if_due(&s, datetime!(2026-10-31 08:15 UTC), "PC-1").unwrap();
@@ -555,7 +559,12 @@ fn an_encrypted_folder_snapshots_its_physical_files() {
     );
     for i in 0..zip.len() {
         let entry = zip.by_index(i).unwrap();
-        assert_eq!(entry.compression(), CompressionMethod::Stored, "{:?}", entry.name());
+        assert_eq!(
+            entry.compression(),
+            CompressionMethod::Stored,
+            "{:?}",
+            entry.name()
+        );
     }
     drop(zip);
 
