@@ -573,6 +573,10 @@ export type ErrorCode = "invalid_path" | "not_found" | "corrupt_json" | "conflic
 "forbidden" | 
 /**  Data depends on what the write would change or delete (step 41); the message is Dutch. */
 "edit_locked" | 
+/**  An encrypted file does not open: changed outside Maatwerk (ADR-0012 item 7). */
+"tampered" | 
+/**  The encrypted folder's key file is missing or does not open with this build's key. */
+"key_file" | 
 /**  No data folder set, chosen or beside the program yet (first run, step 16a). */
 "no_data_folder" | "io" | "typst" | "internal";
 

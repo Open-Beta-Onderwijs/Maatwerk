@@ -933,7 +933,10 @@ fn schema_version_c1() {
     fs::create_dir_all(data.join("users")).unwrap();
     needs("review 18 M1: v2 (users/) whose config.json has not synced yet");
     fs::remove_dir(data.join("users")).unwrap();
-    for v in ["4", "99", "\"1\"", "1.5"] {
+    // 4 is the encrypted format (step 41b): without its key file it does not open.
+    fs::write(data.join("config.json"), "{\"schema_version\": 4}").unwrap();
+    assert_eq!(open().err().map(|e| e.code()), Some("key_file"));
+    for v in ["5", "99", "\"1\"", "1.5"] {
         fs::write(
             data.join("config.json"),
             format!("{{\"schema_version\": {v}}}"),

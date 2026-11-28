@@ -57,8 +57,26 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   `Some`), and neither the raw bytes nor the hex are in `maatwerk.exe` (check printed booleans
   only). cargo test 761. **41b-a done.**
 
-**Next action:** sub-task 4 (storage integration, 41b-b). Nothing wires `Kek::builtin()` in
-yet; that is sub-task 4.
+- Sub-task 4 split: 4a `Storage` mapping, 4b watcher, 4c snapshots, presence and the direct
+  `std::fs` readers (layout report section 10 list).
+- 4a done: `storage/codec.rs` (`Codec` plain/encrypted, `encrypts(rel)` = the report's plain
+  list, `physical`, `entry` -> `File`/`Conflict`/`Foreign`, `logical_of`, `seal`/`open`;
+  only the last segment maps, folder names plain). `Storage` holds a codec: plain unless
+  `config.json` `schema_version` = `ENCRYPTED_VERSION` (4, now in `SUPPORTED_SCHEMA_VERSIONS`;
+  `CURRENT_VERSION` stays 3 until sub-task 5), then `sleutels.json` opened with
+  `Kek::builtin()` (never created on open). `read_bytes`/`physical_path`, listings by logical
+  name (conflict copies and foreign files skipped, a tampered file skipped with a warning),
+  writes seal, an unchanged encrypted write is skipped, `delete` physical. `init_encrypted`
+  (key file then config marker; sub-task 5 seeding). New errors `Tampered` (`tampered`) and
+  `KeyFile` (`key_file`), bindings regenerated. 9 tests in `storage/encrypted_tests.rs`.
+  **Deviation from report section 10 ("CAS on the ciphertext"):** the CAS token stays the
+  SHA-1 of the plain content (the UI, the watcher's own-write hashes and the no-op skip all
+  compare plain content; equal plain content under a new nonce is no conflict). To mention in
+  the report to the user. Note: logical names are case-sensitive in an encrypted folder (AES-SIV
+  over the exact name); the app always writes the same case.
+
+**Next action:** 4b, the watcher on logical paths (`Engine` gets the `Codec`: events, scans,
+reads and stats map physical <-> logical; `Watcher::start` takes the codec).
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

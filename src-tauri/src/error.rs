@@ -28,6 +28,10 @@ pub enum ErrorCode {
     Forbidden,
     /// Data depends on what the write would change or delete (step 41); the message is Dutch.
     EditLocked,
+    /// An encrypted file does not open: changed outside Maatwerk (ADR-0012 item 7).
+    Tampered,
+    /// The encrypted folder's key file is missing or does not open with this build's key.
+    KeyFile,
     /// No data folder set, chosen or beside the program yet (first run, step 16a).
     NoDataFolder,
     Io,
@@ -160,6 +164,8 @@ impl From<Error> for CommandError {
                     ..ErrorDetails::default()
                 },
             ),
+            Error::Tampered { path: p, .. } => (ErrorCode::Tampered, path(p)),
+            Error::KeyFile { .. } => (ErrorCode::KeyFile, ErrorDetails::default()),
             Error::Io { path: p, .. } => (ErrorCode::Io, path(p)),
         };
         CommandError {
