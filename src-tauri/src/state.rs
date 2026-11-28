@@ -200,6 +200,7 @@ impl Core {
             .map(|mut storage| {
                 let w = Watcher::start(
                     storage.data_dir().clone(),
+                    storage.codec().clone(),
                     WatchOptions::default(),
                     on_changes,
                 );

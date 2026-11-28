@@ -75,8 +75,17 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   the report to the user. Note: logical names are case-sensitive in an encrypted folder (AES-SIV
   over the exact name); the app always writes the same case.
 
-**Next action:** 4b, the watcher on logical paths (`Engine` gets the `Codec`: events, scans,
-reads and stats map physical <-> logical; `Watcher::start` takes the codec).
+- 4b done: `Engine` holds the `Codec`; paths inside stay logical. Events map physical ->
+  logical (conflict copies, temp and foreign files dropped), scans walk physical files and keep
+  the relevant logical ones, stats and reads go to the physical file, reads decrypt (a file that
+  does not open counts as unreadable: not reported). `Watcher::start(dir, codec, ..)`; the app
+  passes `storage.codec()`. Test `an_encrypted_folder_is_watched_by_logical_path` (colleague
+  change with plain `_meta`, conflict copy ignored, own write not reported, poll add).
+
+**Next action:** 4c: snapshots (zip the physical files, `contents()` and restore by logical
+kind), presence (`prune_stale`), and the direct `std::fs` readers from layout report section
+10 (validate, CLI stats/numbers, rubric check, AI `send.rs`, `data_location::check_chosen`,
+migration planner); then the file-name parsers on logical names.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 
