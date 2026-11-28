@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-11-28 (step 41b: layout report written, STOP for the user)
+Last updated: 2026-11-28 (step 41b: sub-task 3 build key done, 41b-a complete)
 Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
 Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
@@ -41,10 +41,24 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   conflict copies, key file tampering. New deps chacha20poly1305 0.11, aes-siv 0.8, hkdf 0.13,
   getrandom 0.4, zeroize, flate2 (all MIT/Apache; deny ok; notices regenerated). cargo test 755.
 
-**Next action:** sub-task 3 (build key): `MAATWERK_MASTER_KEY` at build time (`.env`
-gitignored, `.env.example` committed), release build without it fails, debug/test use
-`Kek::test()`, KEK split/XOR in the binary; CI secret (user adds it) and the key backup outside
-GitHub (user). Ends 41b-a.
+- User 2026-11-28: the key is in the local `.env`, the repository secret
+  `MAATWERK_MASTER_KEY` is set, and the backup outside GitHub is done. Format: 64 hex chars.
+- Sub-task 3 done: `vault/master_key.rs` (std only, also compiled into `build.rs` via
+  `#[path]`): parse (64 hex, quotes/whitespace ok; placeholder, `+`, test key refused), `.env`
+  line reader, `release_key` (env wins over `.env`, empty env = unset, else fail unless
+  `MAATWERK_RELEASE_TEST_KEY=1`), `split`/`join` (fixed splitmix mask, reproducible).
+  `build.rs` writes `kek.rs` (`RELEASE_KEK: Option<[[u8;32];2]>`); only `PROFILE=release`
+  reads the key. `Kek::builtin()` joins it at run time behind `black_box`, else `Kek::test()`.
+  No message prints the value (test). `.gitignore` also `.env.*`, `!.env.example`. CI: key
+  only in the three packaging steps; `HAS_MASTER_KEY` boolean gates the package uploads (fork
+  PRs: test key, no upload); a last `if: always()` step deletes `target/**release**/*maatwerk*`
+  before the rust-cache save. `docs/release.md` section 0. Checked: a bad env key fails the
+  release build without echoing it; `npm run build:exe` with `.env` embeds the key (kek.rs
+  `Some`), and neither the raw bytes nor the hex are in `maatwerk.exe` (check printed booleans
+  only). cargo test 761. **41b-a done.**
+
+**Next action:** sub-task 4 (storage integration, 41b-b). Nothing wires `Kek::builtin()` in
+yet; that is sub-task 4.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

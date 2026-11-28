@@ -2,11 +2,58 @@
 
 //! Embeds the vendored Typst packages (`assets/packages/<namespace>/<name>/<version>/...`): writes
 //! `$OUT_DIR/packages.rs` with one `include_bytes!` per file, sorted by path.
+//!
+//! Writes `$OUT_DIR/kek.rs` with the master key of a release build (`src/vault/master_key.rs`).
+//! Nothing here prints the key: only `rerun-if` lines and a warning without the value.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[allow(dead_code)]
+#[path = "src/vault/master_key.rs"]
+mod master_key;
+
 fn main() {
+    write_kek();
+    write_packages();
+}
+
+/// Debug and test builds: `None` (public test key), without reading the key. Release builds:
+/// the key from the environment or `.env`, split; a missing or bad key fails the build.
+fn write_kek() {
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("kek.rs");
+    let release = std::env::var("PROFILE").as_deref() == Ok("release");
+    let value = if release {
+        let dotenv_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../.env");
+        println!("cargo:rerun-if-env-changed={}", master_key::ENV_VAR);
+        println!("cargo:rerun-if-env-changed={}", master_key::TEST_KEY_ENV);
+        println!("cargo:rerun-if-changed={}", dotenv_path.display());
+        let env = std::env::var(master_key::ENV_VAR).ok();
+        let dotenv = fs::read_to_string(&dotenv_path).ok();
+        let allow_test = std::env::var(master_key::TEST_KEY_ENV).as_deref() == Ok("1");
+        match master_key::release_key(env.as_deref(), dotenv.as_deref(), allow_test) {
+            Ok(Some(key)) => format!("Some({:?})", master_key::split(&key)),
+            Ok(None) => {
+                println!(
+                    "cargo:warning=release build with the PUBLIC TEST KEY ({}=1): not for schools",
+                    master_key::TEST_KEY_ENV
+                );
+                "None".to_owned()
+            }
+            // The message names the variable and the problem, never the value.
+            Err(message) => panic!("{message}"),
+        }
+    } else {
+        "None".to_owned()
+    };
+    fs::write(
+        out,
+        format!("pub(super) const RELEASE_KEK: Option<[[u8; 32]; 2]> = {value};\n"),
+    )
+    .expect("write kek.rs");
+}
+
+fn write_packages() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("assets")
         .join("packages");

@@ -57,6 +57,9 @@ jobs:
   windows:
     name: Build and test (Windows)
     runs-on: windows-latest
+    env:
+      # Whether the master key secret is there (a boolean, never the key): packages upload only then.
+      HAS_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
       - name: Rust toolchain (from rust-toolchain.toml)
@@ -120,6 +123,11 @@ jobs:
           MAATWERK_REAL_PDF: '1'
       - name: Portable exe
         run: npm run build:exe
+        env:
+          # The master key (ADR-0012), only in the packaging step. A fork PR gets no secrets: it
+          # builds with the public test key and uploads nothing.
+          MAATWERK_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY }}
+          MAATWERK_RELEASE_TEST_KEY: ${{ env.HAS_MASTER_KEY != 'true' && '1' || '' }}
       # Only upload an exe whose shipped npm dependencies pass the allowlist (review 3a M3).
       - name: npm licence allowlist (before upload)
         run: npm run licenses
@@ -129,7 +137,8 @@ jobs:
           $hash = (Get-FileHash target/release/maatwerk.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  maatwerk.exe" | Set-Content -Encoding ascii -NoNewline target/release/maatwerk.exe.sha256
           Get-Content target/release/maatwerk.exe.sha256
-      - uses: actions/upload-artifact@v7
+      - if: env.HAS_MASTER_KEY == 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: maatwerk-windows-x64
           path: |
@@ -138,12 +147,21 @@ jobs:
             LICENSE
             THIRD_PARTY_NOTICES.txt
           if-no-files-found: error
+      # Release builds of the workspace crates hold the key (binaries, bundles, build output,
+      # fingerprints, rlibs): keep them out of the rust-cache save, which runs after this step.
+      - name: Remove key material from target/
+        if: always()
+        shell: bash
+        run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
 
   # Step 16a (X-04): the WebKit engine and a universal macOS app. Unsigned (user decision
   # 2026-11-06): ad-hoc signed so it runs on Apple Silicon; README "macOS" explains "Open anyway".
   macos:
     name: Build and test (macOS)
     runs-on: macos-latest
+    env:
+      # Whether the master key secret is there (a boolean, never the key): packages upload only then.
+      HAS_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
       - name: Rust toolchain (from rust-toolchain.toml) and both Mac targets
@@ -192,6 +210,11 @@ jobs:
           MAATWERK_REAL_PDF: '1'
       - name: Universal app (Maatwerk.app and .dmg)
         run: npm run build:mac
+        env:
+          # The master key (ADR-0012), only in the packaging step. A fork PR gets no secrets: it
+          # builds with the public test key and uploads nothing.
+          MAATWERK_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY }}
+          MAATWERK_RELEASE_TEST_KEY: ${{ env.HAS_MASTER_KEY != 'true' && '1' || '' }}
       - name: Zip the app, checksums
         run: |
           set -euo pipefail
@@ -203,17 +226,27 @@ jobs:
           codesign --verify --verbose "$bundle/macos/Maatwerk.app"
           (cd dist-mac && shasum -a 256 *.zip *.dmg > SHA256SUMS.txt && cat SHA256SUMS.txt)
           cp LICENSE THIRD_PARTY_NOTICES.txt dist-mac/
-      - uses: actions/upload-artifact@v7
+      - if: env.HAS_MASTER_KEY == 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: maatwerk-macos-universal
           path: dist-mac/
           if-no-files-found: error
+      # Release builds of the workspace crates hold the key (binaries, bundles, build output,
+      # fingerprints, rlibs): keep them out of the rust-cache save, which runs after this step.
+      - name: Remove key material from target/
+        if: always()
+        shell: bash
+        run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
 
   # Step 16b: WebKitGTK and the Linux packages (AppImage and .deb). Built on Ubuntu 24.04, so
   # they need glibc 2.39+ (Ubuntu 24.04, Mint 22, Debian 13 or newer).
   linux:
     name: Build and test (Linux)
     runs-on: ubuntu-24.04
+    env:
+      # Whether the master key secret is there (a boolean, never the key): packages upload only then.
+      HAS_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
       - name: WebKitGTK and the other Tauri build dependencies
@@ -272,6 +305,11 @@ jobs:
           MAATWERK_REAL_PDF: '1'
       - name: AppImage and .deb
         run: npm run build:linux
+        env:
+          # The master key (ADR-0012), only in the packaging step. A fork PR gets no secrets: it
+          # builds with the public test key and uploads nothing.
+          MAATWERK_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY }}
+          MAATWERK_RELEASE_TEST_KEY: ${{ env.HAS_MASTER_KEY != 'true' && '1' || '' }}
       - name: Checksums
         run: |
           set -euo pipefail
@@ -282,8 +320,15 @@ jobs:
           dpkg-deb --info dist-linux/maatwerk-linux-amd64.deb
           (cd dist-linux && sha256sum *.AppImage *.deb > SHA256SUMS.txt && cat SHA256SUMS.txt)
           cp LICENSE THIRD_PARTY_NOTICES.txt dist-linux/
-      - uses: actions/upload-artifact@v7
+      - if: env.HAS_MASTER_KEY == 'true'
+        uses: actions/upload-artifact@v7
         with:
           name: maatwerk-linux-x86_64
           path: dist-linux/
           if-no-files-found: error
+      # Release builds of the workspace crates hold the key (binaries, bundles, build output,
+      # fingerprints, rlibs): keep them out of the rust-cache save, which runs after this step.
+      - name: Remove key material from target/
+        if: always()
+        shell: bash
+        run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +

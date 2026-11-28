@@ -491,3 +491,125 @@ fn a_changed_key_file_is_refused() {
     future.format = 2;
     assert!(matches!(future.open(&kek), Err(VaultError::KeyFile(_))));
 }
+
+// Build key (sub-task 3): `master_key` is what `build.rs` runs for a release build.
+
+const KEY_HEX: &str = "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f";
+
+fn key_bytes() -> [u8; 32] {
+    std::array::from_fn(|i| i as u8)
+}
+
+#[test]
+fn a_debug_or_test_build_carries_the_public_test_key() {
+    assert!(Kek::builtin().is_test());
+    assert_eq!(Kek::builtin().id(), Kek::test().id());
+}
+
+#[test]
+fn the_master_key_parses_64_hex_characters() {
+    use master_key::parse;
+    assert_eq!(parse(KEY_HEX).unwrap(), key_bytes());
+    assert_eq!(parse(&KEY_HEX.to_uppercase()).unwrap(), key_bytes());
+    assert_eq!(parse(&format!("  \"{KEY_HEX}\"\r")).unwrap(), key_bytes());
+    assert_eq!(parse(&format!("'{KEY_HEX}'")).unwrap(), key_bytes());
+    for bad in [
+        "",
+        &KEY_HEX[..62],
+        &format!("{KEY_HEX}00"),
+        &format!("{}zz", &KEY_HEX[..62]),
+        &format!("{}+f", &KEY_HEX[..62]),
+        &format!("{}é", &KEY_HEX[..62]),
+    ] {
+        assert!(parse(bad).is_err(), "{bad:?}");
+    }
+    assert!(
+        parse(master_key::PLACEHOLDER)
+            .unwrap_err()
+            .contains("placeholder")
+    );
+    let test_hex: String = master_key::TEST_KEK
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect();
+    assert!(parse(&test_hex).unwrap_err().contains("test key"));
+}
+
+#[test]
+fn a_master_key_error_never_shows_the_value() {
+    let near = &KEY_HEX[..63];
+    for (env, dotenv) in [
+        (Some(near), None),
+        (None, Some(format!("MAATWERK_MASTER_KEY={near}"))),
+    ] {
+        let err = master_key::release_key(env, dotenv.as_deref(), false).unwrap_err();
+        assert!(!err.contains(&near[..16]), "{err}");
+    }
+}
+
+#[test]
+fn the_master_key_is_read_from_dotenv_lines() {
+    use master_key::from_dotenv;
+    let file = format!(
+        "\u{feff}# SPDX comment\n\nOTHER=1\nexport MAATWERK_MASTER_KEY = {KEY_HEX}\r\nMAATWERK_MASTER_KEY=second\n"
+    );
+    assert_eq!(from_dotenv(&file).map(str::trim), Some(KEY_HEX));
+    assert_eq!(
+        from_dotenv("# MAATWERK_MASTER_KEY=x\nMAATWERK_MASTER_KEYS=y"),
+        None
+    );
+    assert_eq!(from_dotenv(""), None);
+}
+
+#[test]
+fn a_release_build_needs_the_key_or_the_explicit_test_key() {
+    use master_key::release_key;
+    let dotenv = format!("MAATWERK_MASTER_KEY={KEY_HEX}\n");
+    let other: String = KEY_HEX.chars().rev().collect();
+    // The environment wins over .env; an empty variable (CI without the secret) counts as unset.
+    assert_eq!(
+        release_key(Some(KEY_HEX), None, false).unwrap(),
+        Some(key_bytes())
+    );
+    assert_ne!(
+        release_key(Some(&other), Some(&dotenv), false).unwrap(),
+        Some(key_bytes())
+    );
+    assert_eq!(
+        release_key(Some(" "), Some(&dotenv), false).unwrap(),
+        Some(key_bytes())
+    );
+    // No key: fails, unless the public test key is asked for.
+    assert!(
+        release_key(None, None, false)
+            .unwrap_err()
+            .contains("MAATWERK_MASTER_KEY")
+    );
+    assert!(release_key(Some(""), Some("OTHER=1\n"), false).is_err());
+    assert_eq!(release_key(None, None, true).unwrap(), None);
+    // A bad key fails even with the test key allowed.
+    assert!(
+        release_key(
+            None,
+            Some("MAATWERK_MASTER_KEY=replace-with-64-hex-characters"),
+            true
+        )
+        .is_err()
+    );
+}
+
+#[test]
+fn the_split_key_hides_both_halves_and_joins_back() {
+    let key = key_bytes();
+    let parts = master_key::split(&key);
+    assert_eq!(master_key::join(&parts), key);
+    assert_ne!(parts[0], key);
+    assert_ne!(parts[1], key);
+    assert_eq!(
+        parts[0],
+        master_key::split(&[7u8; 32])[0],
+        "fixed mask: reproducible builds"
+    );
+    let rendered = format!("{parts:?}");
+    assert!(!rendered.contains(&format!("{key:?}")[1..40]));
+}

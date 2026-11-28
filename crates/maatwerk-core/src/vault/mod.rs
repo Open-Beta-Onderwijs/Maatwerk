@@ -19,6 +19,7 @@
 
 mod base32;
 pub mod keys;
+pub mod master_key;
 #[cfg(test)]
 mod tests;
 

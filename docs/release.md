@@ -4,6 +4,35 @@ Maatwerk ships as one portable Windows exe (`tauri build --no-bundle`), no insta
 follow SemVer below 1.0 with release candidates (PLAN section 9, item 9): `0.3.0-rc.1`, then
 `0.3.0` at the cutover.
 
+## 0. The master key
+
+Release builds embed the master key (KEK, ADR-0012 item 4), `MAATWERK_MASTER_KEY`: 64 hex
+characters (32 bytes). Rules (`crates/maatwerk-core/src/vault/master_key.rs`, `build.rs`):
+
+- **Only release builds read it.** Debug builds, `cargo test` and `npm run dev` use the public
+  test key and never read the key or `.env`.
+- **Locally:** `.env` in the workspace root (gitignored, as is `.env.*`; only `.env.example`
+  with a placeholder is committed). An environment variable of the same name wins over `.env`.
+  Create `.env` without printing the key (a BOM is tolerated, but write UTF-8 without one):
+
+  ```powershell
+  $b = New-Object byte[] 32
+  [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+  $hex = -join ($b | ForEach-Object { $_.ToString('x2') })
+  [IO.File]::WriteAllText("$PWD\.env", "MAATWERK_MASTER_KEY=$hex`n", (New-Object Text.UTF8Encoding $false))
+  ```
+
+- **CI:** the repository secret `MAATWERK_MASTER_KEY` (Settings, Secrets and variables,
+  Actions), passed only to the packaging step. Without it (fork PRs) the packaging step builds
+  with the public test key (`MAATWERK_RELEASE_TEST_KEY=1`) and no package is uploaded. A last
+  step removes the workspace crates' release output from `target/` before the cache is saved.
+- **A release build without a key fails**, as does a placeholder, a malformed key or the test
+  key. The error names the problem, never the value. `MAATWERK_RELEASE_TEST_KEY=1` builds a
+  release with the public test key (cargo prints a warning): never give such an exe to a school.
+- **Backup:** the key is kept outside GitHub (the maintainer's password manager). A lost key
+  loses every school's data; a leaked key needs a new key and a re-encryption (sub-task 6 tools).
+- `target/release` holds the key in its build output: never share or upload `target/`.
+
 ## 1. Bump the version
 
 The version lives in two places, kept equal:

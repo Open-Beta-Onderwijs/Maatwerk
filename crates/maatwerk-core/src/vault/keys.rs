@@ -27,9 +27,15 @@ pub const KEY_FILE: &str = "sleutels.json";
 /// `sleutels.json` `format`.
 pub const KEY_FILE_FORMAT: u32 = 1;
 
-/// The public test KEK of debug and test builds (ADR-0012 item 4). Not a secret: data under it
-/// is test data, and a release app refuses it ([`VaultError::TestKey`]).
-const TEST_KEK: [u8; 32] = *b"maatwerk public test key, step41";
+// The public test KEK of debug and test builds (ADR-0012 item 4). Not a secret: data under it
+// is test data, and a release app refuses it (`VaultError::TestKey`).
+use super::master_key::TEST_KEK;
+
+/// `RELEASE_KEK`: the key of a release build, split by [`super::master_key::split`]; `None` in
+/// debug and test builds (written by `build.rs`).
+mod built_in {
+    include!(concat!(env!("OUT_DIR"), "/kek.rs"));
+}
 
 /// A 4-byte key id, shown and stored as 8 lowercase hex digits.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -89,6 +95,16 @@ impl Kek {
     /// The public test KEK.
     pub fn test() -> Self {
         Self::from_bytes(TEST_KEK)
+    }
+
+    /// The KEK this build carries: the release key of a release build, else the public test key
+    /// (debug and test builds, or a release built with `MAATWERK_RELEASE_TEST_KEY=1`).
+    pub fn builtin() -> Self {
+        match std::hint::black_box(&built_in::RELEASE_KEK) {
+            // `black_box`: the XOR runs at run time, so the joined key is no constant in the exe.
+            Some(parts) => Self::from_bytes(*Zeroizing::new(super::master_key::join(parts))),
+            None => Self::test(),
+        }
     }
 
     pub fn id(&self) -> KeyId {
