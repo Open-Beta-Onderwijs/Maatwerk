@@ -295,6 +295,13 @@ export interface MaatwerkApi {
   /** "Opnieuw proberen" on the startup error screen: restarts the app. */
   restartApp(): Promise<void>;
   /**
+   * Error `key_file` at start (step 41b): where a copy of `sleutels.json` that fits the folder
+   * was found ("de reservekopie in snapshots", ...); null when none fits.
+   */
+  keyFileCopy(): Promise<string | null>;
+  /** "Sleutel herstellen": puts that copy back; the caller restarts. */
+  restoreKeyFile(): Promise<string>;
+  /**
    * First run / "Andere map kiezen…" (step 16a): the folder dialog; stores the data folder on
    * this PC and resolves to it, `null` if cancelled. Rejects with `invalid_argument` (Dutch
    * message) for a folder that is not a data folder and not empty.

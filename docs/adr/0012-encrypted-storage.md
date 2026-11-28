@@ -25,6 +25,21 @@ user approved (proposed 2026-11-22).
 - **Conflict copies** (`<b32>-<PC>.mwk`) are skipped by listings and reported by
   Gegevenscontrole.
 
+## Settled in the implementation (step 41b-b)
+
+- **CAS token:** the SHA-1 of the plain content, not of the ciphertext (user, 2026-11-28): equal
+  plain content under a new nonce is no conflict, and an unchanged write is skipped.
+- **Migration:** automatic in `Core::open` on a v3 folder (backup zip first), no progress
+  screen (user, 2026-11-29: a short delay at start is fine). The CLI tools still read a v3 copy.
+- **Tamper (item 7):** a file that does not open is skipped by listings, remembered
+  (`Storage::tampered_files`, a notice for every user) and read-only: every write is refused
+  (`tampered`) except "Herstellen uit snapshot" and a new photo upload (photos are not in the
+  snapshots). A restored user file loses its PIN and recovery codes (an admin PIN reset).
+- **Key file copies (Q5):** `snapshots/sleutels.json`, every snapshot zip and a cache per PC
+  (`<app_local_data>/sleutels/<schoolId>.json`); "Sleutel herstellen" on the start screen puts
+  back the first copy that opens with the app's KEK and opens a file of the folder.
+- **Dev tools (item 8):** `maatwerk-cli decrypt` / `encrypt` (`migrate::devtools`).
+
 ## Context
 
 The rights of steps 35-36 (own groups only, Sectiesecretaris, Gast) are enforced by the app. The

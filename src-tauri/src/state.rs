@@ -213,6 +213,15 @@ impl Core {
                 if let Err(e) = storage.seed_initial_data() {
                     tracing::warn!("seeding the data folder failed: {e}");
                 }
+                // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
+                if storage.codec().is_encrypted()
+                    && let Err(e) = maatwerk_core::storage::cache_key_file(
+                        &data_dir,
+                        &key_cache_dir(&backup_dir),
+                    )
+                {
+                    tracing::warn!("caching the key file failed: {e}");
+                }
                 let w = Watcher::start(
                     storage.data_dir().clone(),
                     storage.codec().clone(),
@@ -418,6 +427,11 @@ impl Picked {
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
+}
+
+/// This PC's key file copies (`<app_local_data>/sleutels`), beside the backups folder.
+pub(crate) fn key_cache_dir(backup_dir: &std::path::Path) -> PathBuf {
+    backup_dir.with_file_name("sleutels")
 }
 
 /// The v3 -> v4 migration at start: backup zip, convert, check, report file next to the backups.

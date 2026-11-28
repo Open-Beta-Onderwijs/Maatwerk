@@ -81,6 +81,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_data_dir,
             commands::data_folder_status,
             commands::restart_app,
+            commands::key_file_copy,
+            commands::restore_key_file,
             data::choose_data_folder,
             commands::read_text_file,
             commands::read_text_file_versioned,
@@ -390,6 +392,7 @@ mod tests {
             "get_data_dir",
             "data_folder_status",
             "restart_app",
+            "key_file_copy",
             "choose_data_folder",
             "read_text_file",
             "read_text_file_versioned",
@@ -483,8 +486,9 @@ mod tests {
             "ensure_dir",
         ];
         // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` is the gast's
-        // one write, as the teacher who gave their PIN (decision 82).
-        const OWN_CHECK: &[&str] = &["ai_send", "copy_opdracht_to_sectie"];
+        // one write, as the teacher who gave their PIN (decision 82); `restore_key_file` writes
+        // only while the folder's key file does not open, so before anyone can log in.
+        const OWN_CHECK: &[&str] = &["ai_send", "copy_opdracht_to_sectie", "restore_key_file"];
 
         let source = include_str!("lib.rs");
         let start = source.find("collect_commands![").unwrap();

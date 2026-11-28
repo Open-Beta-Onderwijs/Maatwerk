@@ -23,6 +23,12 @@ describe('startup error screen (review 4b m5)', () => {
     expect(text.advice).toContain('Zet de map eerst om met Maatwerk 0.29');
   });
 
+  it('explains a missing or broken key file (step 41b)', () => {
+    const text = startupErrorText({ code: 'key_file', message: 'x', details: {} });
+    expect(text.advice).toContain('sleutels.json');
+    expect(text.advice).toContain('herstel de sleutel uit een kopie');
+  });
+
   it('gives OneDrive advice for an I/O error and anything unknown', () => {
     for (const code of ['io', 'corrupt_json', 'unknown']) {
       const text = startupErrorText({ code, message: 'x', details: {} });

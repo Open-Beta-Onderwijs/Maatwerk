@@ -927,6 +927,20 @@ export class MockApi implements MaatwerkApi {
     this.record('restartApp', []);
   }
 
+  /** What `keyFileCopy` reports; tests set it. */
+  keyCopy: string | null = null;
+
+  async keyFileCopy(): Promise<string | null> {
+    this.record('keyFileCopy', []);
+    return this.keyCopy;
+  }
+
+  async restoreKeyFile(): Promise<string> {
+    this.record('restoreKeyFile', []);
+    if (!this.keyCopy) throw { code: 'key_file', message: 'no copy', details: {} };
+    return this.keyCopy;
+  }
+
   async chooseDataFolder(): Promise<string | null> {
     this.record('chooseDataFolder', []);
     const picked = this.pickedFolder;

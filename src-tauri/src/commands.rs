@@ -197,6 +197,41 @@ pub async fn data_folder_status(state: State<'_, Shared>) -> Res<DataFolderStatu
     blocking(state, |c| Ok(c.data_folder_status())).await
 }
 
+/// The copy "Sleutel herstellen" would put back when the folder's `sleutels.json` is missing or
+/// does not open (where it was found, in Dutch); `null` when it opens or no copy fits.
+#[tauri::command]
+#[specta::specta]
+pub async fn key_file_copy(state: State<'_, Shared>, app: tauri::AppHandle) -> Res<Option<String>> {
+    let cache = key_cache(&app)?;
+    blocking(state, move |c| {
+        Ok(maatwerk_core::storage::key_file_copy(c.data_dir(), &cache).map(|k| k.source))
+    })
+    .await
+}
+
+/// "Sleutel herstellen" on the startup error screen: puts that copy back (the UI restarts).
+#[tauri::command]
+#[specta::specta]
+pub async fn restore_key_file(state: State<'_, Shared>, app: tauri::AppHandle) -> Res<String> {
+    let cache = key_cache(&app)?;
+    blocking(state, move |c| {
+        Ok(maatwerk_core::storage::restore_key_file(
+            c.data_dir(),
+            &cache,
+        )?)
+    })
+    .await
+}
+
+fn key_cache(app: &tauri::AppHandle) -> Res<std::path::PathBuf> {
+    use tauri::Manager as _;
+    let local = app
+        .path()
+        .app_local_data_dir()
+        .map_err(|e| CommandError::internal(e.to_string()))?;
+    Ok(crate::state::key_cache_dir(&local.join("backups")))
+}
+
 /// Restarts the app: "Opnieuw proberen" on the startup error screen opens the folder again.
 /// Goes through the normal exit (presence offline, watcher stopped; review 6 m1).
 #[tauri::command]

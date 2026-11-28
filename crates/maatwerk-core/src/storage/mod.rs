@@ -9,6 +9,7 @@ pub(crate) mod atomic;
 mod codec;
 mod commit;
 mod entity;
+mod key_copies;
 
 use std::cell::Cell;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
@@ -26,6 +27,7 @@ pub(crate) use codec::is_vault_name;
 pub use codec::{Codec, Entry, encrypts};
 pub use commit::default_lock_dir;
 pub use entity::{iso_utc, stamp_meta};
+pub use key_copies::{KeyCopy, cache_key_file, key_file_copy, restore_key_file};
 
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};

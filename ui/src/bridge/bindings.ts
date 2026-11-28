@@ -49,6 +49,13 @@ export const commands = {
 	 */
 	restartApp: () => __TAURI_INVOKE<void>("restart_app"),
 	/**
+	 *  The copy "Sleutel herstellen" would put back when the folder's `sleutels.json` is missing or
+	 *  does not open (where it was found, in Dutch); `null` when it opens or no copy fits.
+	 */
+	keyFileCopy: () => typedError<string | null, CommandError>(__TAURI_INVOKE("key_file_copy")),
+	/**  "Sleutel herstellen" on the startup error screen: puts that copy back (the UI restarts). */
+	restoreKeyFile: () => typedError<string, CommandError>(__TAURI_INVOKE("restore_key_file")),
+	/**
 	 *  Opens the folder dialog and stores the chosen data folder on this PC (step 16a); `null` if
 	 *  cancelled. The UI restarts the app afterwards. Refused when `$MAATWERK_DATA_DIR` or a dev
 	 *  build fixes the folder.

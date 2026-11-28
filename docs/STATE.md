@@ -140,7 +140,17 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   runbook section 10 (afgeschermd, not prevented, procedure, tools), README, architecture.
   cargo test 788, Vitest 1013, e2e beheer + shell 25.
 
-**Next action:** sub-task 7: gate, security review (`docs/reviews/step-41b.md`), release exe.
+- Gate prep: the approved layout report Q5 ("all four" key file copies, "Sleutel herstellen")
+  was not built yet: `storage::key_copies` (`cache_key_file` after every open of an encrypted
+  folder into `<app_local_data>/sleutels/<schoolId>.json`, `key_file_copy`, `restore_key_file`:
+  only while `sleutels.json` is missing or does not open; candidates snapshots copy -> PC cache
+  -> snapshot zips newest first; a candidate must open with the KEK and open a sample file of
+  the folder, so another school's key never fits). Commands `key_file_copy`,
+  `restore_key_file`; start screen error `key_file` advice + "Sleutel herstellen". ADR-0012
+  "Settled in the implementation". cargo test 792; e2e quirks + beheer 33.
+
+**Next action:** sub-task 7: review `docs/reviews/step-41b.md` (reviewer running), fix
+blockers/majors, version 0.33.0, release exe, report.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 
