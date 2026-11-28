@@ -134,6 +134,11 @@ export const commands = {
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
 	/**  Files read with a missing or wrong stamp since start ("Buiten Maatwerk gewijzigd"). */
 	stampIssues: () => typedError<StampIssue[], CommandError>(__TAURI_INVOKE("stamp_issues")),
+	/**
+	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
+	 *  listings skip them and writes to them are refused until the admin restores them.
+	 */
+	tamperedFiles: () => typedError<string[], CommandError>(__TAURI_INVOKE("tampered_files")),
 	/**  "Accepteren": re-stamps the file as it is now. */
 	acceptStamp: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("accept_stamp", { relPath })),
 	/**
@@ -434,7 +439,7 @@ export type DataFolderStatus = {
 export type DataIssue = {
 	/**  `error` or `warning`. */
 	severity: string,
-	/**  `version`, `corrupt`, `stamp`, `shape`, `placement`, `reference`, `stray`. */
+	/**  `version`, `corrupt`, `stamp`, `tampered`, `shape`, `placement`, `reference`, `stray`. */
 	kind: string,
 	path: string,
 	/**  Dutch. */

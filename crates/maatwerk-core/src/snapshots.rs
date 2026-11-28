@@ -564,12 +564,19 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
     Ok(serde_json::from_slice(&plain).ok())
 }
 
-/// The newest snapshot holding an intact copy of the JSON file `rel` (good stamp).
+/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or in an
+/// encrypted folder a copy that opened without a stamp (the encryption authenticates it; a
+/// wrong stamp is never intact).
 pub fn find_intact_copy(storage: &Storage, rel: &RelPath) -> Result<Option<Snapshot>> {
+    let encrypted = storage.codec().is_encrypted();
     for s in list(storage)? {
         // An unreadable zip (still syncing) is skipped.
         if let Ok(Some(v)) = read_entry(storage, &s.name, rel)
-            && integrity::check(&v) == StampState::Ok
+            && match integrity::check(&v) {
+                StampState::Ok => true,
+                StampState::Missing => encrypted,
+                StampState::Mismatch => false,
+            }
         {
             return Ok(Some(s));
         }
@@ -586,6 +593,11 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 /// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`). An entity
 /// file gets a fresh `_meta` (rev = disk + 1, `updatedBy` = `user_id`), so edits started from
 /// the old version are conflicts; user files keep their PIN fields from disk.
+///
+/// An encrypted file that does not open (ADR-0012 item 7) is replaced only while it still does
+/// not open ([`Expect::Unreadable`]). Its `_meta.rev` follows the snapshot's; a user file loses
+/// its PIN and recovery codes (none can be taken from disk): an admin PIN reset, the teacher
+/// sets a new PIN at their next login.
 pub fn restore_file(
     storage: &Storage,
     snapshot: &str,
@@ -603,6 +615,28 @@ pub fn restore_file(
         path: rel.to_string(),
     })?;
     let is_user = rel.as_str().starts_with("gebruikers/");
+    if matches!(storage.read_bytes(rel), Err(Error::Tampered { .. })) {
+        let Value::Object(mut obj) = value.clone() else {
+            return crate::locks::unlocked(|| {
+                storage
+                    .write_json(rel, &value, Expect::Unreadable)
+                    .map(drop)
+            });
+        };
+        if is_user {
+            for key in KEPT_USER_FIELDS {
+                obj.remove(key);
+            }
+        }
+        let entity = obj.get("_meta").and_then(|m| m.get("rev")).is_some();
+        let next = if entity {
+            stamp_meta(obj, Some(&value), user_id, at)
+        } else {
+            Value::Object(obj)
+        };
+        return crate::locks::unlocked(|| storage.write_json(rel, &next, Expect::Unreadable))
+            .map(drop);
+    }
     // A repair, not an edit: the edit locks do not apply (step 41). The rubric lock still does.
     crate::locks::unlocked(|| {
         storage.update(

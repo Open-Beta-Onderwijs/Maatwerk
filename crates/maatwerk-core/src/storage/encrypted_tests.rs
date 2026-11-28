@@ -283,18 +283,43 @@ fn a_changed_or_swapped_file_is_tampered_never_wrong_content() {
         .map(|(n, _)| n)
         .collect();
     assert_eq!(names, ["900002.json"], "the tampered file is skipped");
-    // A hash cannot match it; a deliberate overwrite (Expect::Any) replaces it.
+    assert_eq!(s.tampered_files(), ["2025-2026/scores/nat/900001.json"]);
+    // Read-only until restored (ADR-0012 item 7): every ordinary write is refused.
+    for expect in [Expect::Hash("00"), Expect::Missing, Expect::Any] {
+        assert!(
+            matches!(
+                s.write_json(&a, &json!({ "score": 3 }), expect),
+                Err(Error::Tampered { .. })
+            ),
+            "{expect:?}"
+        );
+    }
+    // A restore expects a file that does not open; it is not for a good file.
     assert!(matches!(
-        s.write_json(&a, &json!({ "score": 3 }), Expect::Hash("00")),
+        s.write_json(&b, &json!({ "score": 3 }), Expect::Unreadable),
         Err(Error::Conflict { .. })
     ));
-    assert!(matches!(
-        s.write_json(&a, &json!({ "score": 3 }), Expect::Missing),
-        Err(Error::Conflict { .. })
-    ));
-    s.write_json(&a, &json!({ "score": 3 }), Expect::Any)
+    s.write_json(&a, &json!({ "score": 3 }), Expect::Unreadable)
         .unwrap();
     assert_eq!(s.read_json(&a).unwrap().unwrap()["score"], 3);
+    assert!(s.tampered_files().is_empty(), "forgotten once written");
+}
+
+#[test]
+fn a_tampered_photo_may_be_replaced_by_a_new_upload() {
+    let (_t, s) = setup();
+    let photo = rel("afbeeldingen/gebr-1.png");
+    s.save_photo(&photo, "iVBORw0KGgo=").unwrap();
+    let path = s.physical_path(&photo).unwrap();
+    let mut bytes = fs::read(&path).unwrap();
+    let last = bytes.len() - 1;
+    bytes[last] ^= 1;
+    fs::write(&path, bytes).unwrap();
+    assert_eq!(s.read_photo_data_url(&photo).unwrap(), None);
+    assert_eq!(s.tampered_files(), ["afbeeldingen/gebr-1.png"]);
+    s.save_photo(&photo, "iVBORw0KGgo=").unwrap();
+    assert!(s.read_photo_data_url(&photo).unwrap().is_some());
+    assert!(s.tampered_files().is_empty());
 }
 
 #[test]

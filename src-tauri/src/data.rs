@@ -55,7 +55,7 @@ pub struct DataCheck {
 pub struct DataIssue {
     /// `error` or `warning`.
     pub severity: String,
-    /// `version`, `corrupt`, `stamp`, `shape`, `placement`, `reference`, `stray`.
+    /// `version`, `corrupt`, `stamp`, `tampered`, `shape`, `placement`, `reference`, `stray`.
     pub kind: String,
     pub path: String,
     /// Dutch.
@@ -313,6 +313,14 @@ pub async fn stamp_issues(state: State<'_, Shared>) -> Res<Vec<StampIssue>> {
             .collect())
     })
     .await
+}
+
+/// Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
+/// listings skip them and writes to them are refused until the admin restores them.
+#[tauri::command]
+#[specta::specta]
+pub async fn tampered_files(state: State<'_, Shared>) -> Res<Vec<String>> {
+    blocking(state, move |c| Ok(c.storage()?.tampered_files())).await
 }
 
 /// "Accepteren": re-stamps the file as it is now.

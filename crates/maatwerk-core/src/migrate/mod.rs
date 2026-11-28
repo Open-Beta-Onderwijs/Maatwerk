@@ -14,6 +14,7 @@
 //! runbook), so the migration writes without CAS.
 
 mod backup;
+pub mod devtools;
 mod planner;
 mod report;
 mod v3;

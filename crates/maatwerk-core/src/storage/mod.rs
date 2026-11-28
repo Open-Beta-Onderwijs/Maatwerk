@@ -11,7 +11,7 @@ mod commit;
 mod entity;
 
 use std::cell::Cell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -135,6 +135,9 @@ pub enum Expect<'a> {
     Missing,
     /// The file's current content must hash to this (S11).
     Hash(&'a str),
+    /// The file must be there and not open: "Herstellen uit snapshot" over a file changed
+    /// outside Maatwerk (ADR-0012 item 7). The only write that replaces such a file.
+    Unreadable,
 }
 
 /// A JSON file read together with the hash of its bytes.
@@ -168,6 +171,8 @@ pub struct Storage {
     update_locks: Mutex<HashMap<RelPath, Arc<Mutex<()>>>>,
     /// JSON files read with a missing or wrong `_meta.hash` (C19), until written again.
     stamps: Mutex<BTreeMap<String, StampState>>,
+    /// Encrypted files that did not open since start (ADR-0012 item 7), until written again.
+    tampered: Mutex<BTreeSet<String>>,
     /// Compared with `minAppVersion` in `school.json` ([`Storage::read_only`]).
     app_version: String,
     /// A gast is logged in (step 36): every write is refused, presence files excepted.
@@ -204,6 +209,7 @@ impl Storage {
             observer: None,
             update_locks: Mutex::new(HashMap::new()),
             stamps: Mutex::new(BTreeMap::new()),
+            tampered: Mutex::new(BTreeSet::new()),
             app_version: crate::app_version::APP_VERSION.to_owned(),
             guest: AtomicBool::new(false),
         };
@@ -361,6 +367,26 @@ impl Storage {
         stamps.iter().map(|(k, v)| (k.clone(), *v)).collect()
     }
 
+    /// Remembers (logged once) or forgets an encrypted file that does not open.
+    fn note_tampered(&self, rel: &str, tampered: bool) {
+        let mut set = self.tampered.lock().unwrap_or_else(|p| p.into_inner());
+        if !tampered {
+            set.remove(rel);
+        } else if set.insert(rel.to_owned()) {
+            tracing::warn!(
+                path = rel,
+                "encrypted file does not open: changed outside Maatwerk"
+            );
+        }
+    }
+
+    /// Encrypted files that did not open since start, sorted by logical path ("Gewijzigd buiten
+    /// Maatwerk", ADR-0012 item 7). Listings skip them; writes to them are refused.
+    pub fn tampered_files(&self) -> Vec<String> {
+        let set = self.tampered.lock().unwrap_or_else(|p| p.into_inner());
+        set.iter().cloned().collect()
+    }
+
     /// "Accepteren": re-stamps the file as it is now (C19). A missing file is fine.
     pub fn accept_stamp(&self, rel: &RelPath) -> Result<()> {
         let Some(current) = self.read_json_versioned(rel)? else {
@@ -379,8 +405,15 @@ impl Storage {
     pub fn read_bytes(&self, rel: &RelPath) -> Result<Option<Vec<u8>>> {
         let path = self.physical_path(rel)?;
         match atomic::read_retrying(&path) {
-            Ok(bytes) => self.codec.open(rel, bytes).map(Some),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Ok(bytes) => {
+                let opened = self.codec.open(rel, bytes);
+                self.note_tampered(rel.as_str(), matches!(opened, Err(Error::Tampered { .. })));
+                opened.map(Some)
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                self.note_tampered(rel.as_str(), false);
+                Ok(None)
+            }
             Err(e) => Err(Error::io(rel.as_str(), e)),
         }
     }
@@ -461,9 +494,17 @@ impl Storage {
                 continue;
             };
             let Ok(rel) = dir.join(&name) else { continue };
-            // Skipped like an unparsable file; the tamper report is sub-task 6.
+            // Skipped like an unparsable file, and remembered for the "gewijzigd buiten
+            // Maatwerk" notice (ADR-0012 item 7).
             let bytes = match self.codec.open(&rel, bytes) {
-                Ok(bytes) => bytes,
+                Ok(bytes) => {
+                    self.note_tampered(rel.as_str(), false);
+                    bytes
+                }
+                Err(Error::Tampered { .. }) => {
+                    self.note_tampered(rel.as_str(), true);
+                    continue;
+                }
                 Err(e) => {
                     tracing::warn!("{e}");
                     continue;
@@ -651,6 +692,15 @@ impl Storage {
         } else {
             Current::Missing
         };
+        // A file that does not open stays read-only until it is restored (ADR-0012 item 7). A
+        // photo may be replaced by a new upload (photos are not in the snapshots' restore).
+        if matches!(current, Current::Unreadable) && expect != Expect::Unreadable && !is_photo(rel)
+        {
+            return Err(Error::Tampered {
+                path: rel.to_string(),
+                reason: "read-only until restored from a snapshot".into(),
+            });
+        }
         if !expect_holds_on(&current, expect) {
             return Err(Error::Conflict {
                 path: rel.to_string(),
@@ -671,6 +721,9 @@ impl Storage {
                 Ok(()) => observer.note_write(rel, bytes),
                 Err(_) => observer.change_failed(rel),
             }
+        }
+        if result.is_ok() {
+            self.note_tampered(rel.as_str(), false);
         }
         result.map_err(|e| Error::io(rel.as_str(), e))
     }
@@ -827,7 +880,12 @@ pub fn init_encrypted(root: &Path) -> Result<()> {
 /// `snapshots/sleutels.json` (same bytes, layout report section 5); returns the codec. Refuses
 /// when `sleutels.json` exists: a new key would orphan every file under the old one.
 pub(crate) fn create_key_file(root: &Path) -> Result<Codec> {
-    use crate::vault::{KEY_FILE, Kek, KeyFile};
+    create_key_file_with(root, &crate::vault::Kek::builtin())
+}
+
+/// [`create_key_file`] under another KEK (the developer tools, key from `.env`).
+pub(crate) fn create_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Result<Codec> {
+    use crate::vault::{KEY_FILE, KeyFile};
     let dir = DataDir::open(root)?;
     let main = dir.resolve(&RelPath::parse(KEY_FILE)?)?;
     if main.exists() {
@@ -839,13 +897,13 @@ pub(crate) fn create_key_file(root: &Path) -> Result<Codec> {
     let key_error = |e: &dyn std::fmt::Display| Error::KeyFile {
         message: e.to_string(),
     };
-    let (file, _) = KeyFile::create(&Kek::builtin(), &school_id).map_err(|e| key_error(&e))?;
+    let (file, _) = KeyFile::create(kek, &school_id).map_err(|e| key_error(&e))?;
     let json = serde_json::to_value(&file).map_err(|e| key_error(&e))?;
     let bytes = to_js_json(&json);
     let copy = dir.resolve(&RelPath::parse(&format!("snapshots/{KEY_FILE}"))?)?;
     atomic::write_atomic(&copy, bytes.as_bytes()).map_err(|e| Error::io("snapshots", e))?;
     atomic::write_atomic(&main, bytes.as_bytes()).map_err(|e| Error::io(KEY_FILE, e))?;
-    Codec::from_key_file(root)
+    Codec::from_key_file_with(root, kek)
 }
 
 /// A file's content as a write finds it under the commit lock.
@@ -861,8 +919,16 @@ fn expect_holds_on(current: &Current, expect: Expect<'_>) -> bool {
         (Expect::Any, _) => true,
         (Expect::Missing, Current::Missing) => true,
         (Expect::Hash(h), Current::Plain(bytes)) => hash_hex(bytes) == h,
+        (Expect::Unreadable, Current::Unreadable) => true,
         _ => false,
     }
+}
+
+/// A gebruiker photo in `afbeeldingen/` (the folder's other files stay plain and never fail).
+fn is_photo(rel: &RelPath) -> bool {
+    rel.as_str()
+        .split_once('/')
+        .is_some_and(|(dir, _)| dir == IMAGES_DIR)
 }
 
 /// A top-level `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/`, `aanwezigheid/`.

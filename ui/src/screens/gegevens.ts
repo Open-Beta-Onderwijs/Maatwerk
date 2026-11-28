@@ -27,6 +27,7 @@ const KIND_LABEL: Record<string, string> = {
   version: 'Versie',
   corrupt: 'Onleesbaar',
   stamp: 'Buiten Maatwerk gewijzigd',
+  tampered: 'Gewijzigd buiten Maatwerk',
   shape: 'Inhoud',
   placement: 'Verkeerde plek',
   reference: 'Verwijzing',
@@ -68,7 +69,10 @@ export function sortedIssues<T extends Pick<DataIssue, 'severity'>>(issues: T[])
  */
 export function issueTable(
   check: DataCheck,
-  actions?: { onAccept: (path: string) => void; onRestore: (path: string) => void },
+  actions?: {
+    onAccept: (path: string) => void;
+    onRestore: (path: string, tampered: boolean) => void;
+  },
 ): HTMLElement {
   const table = el('table', 'gegevens-table');
   const head = el('tr');
@@ -106,8 +110,17 @@ export function issueTable(
         'Herstellen uit snapshot',
       ) as HTMLButtonElement;
       restore.title = 'De laatste goede versie uit een snapshot terugzetten';
-      restore.addEventListener('click', () => onRestore(issue.path));
+      restore.addEventListener('click', () => onRestore(issue.path, false));
       action.append(btn, ' ', restore);
+    } else if (issue.kind === 'tampered') {
+      const restore = el(
+        'button',
+        'btn btn--secondary btn--sm',
+        'Herstellen uit snapshot',
+      ) as HTMLButtonElement;
+      restore.title = 'De laatste goede versie uit een snapshot terugzetten';
+      restore.addEventListener('click', () => onRestore(issue.path, true));
+      action.append(restore);
     }
     tr.append(action);
     body.append(tr);
@@ -131,14 +144,15 @@ export function checkedLine(filesChecked: number, at: Date): string {
 
 interface CardActions {
   onAccept: (path: string) => void;
-  onRestore: (path: string) => void;
+  onRestore: (path: string, tampered: boolean) => void;
   onOpenFolder: (path: string) => void;
 }
 
 /**
  * The findings as cards (design spec 4.9, board 12): a FOUT / WAARSCHUWING
  * pill, the message, the path and the actions. A file changed outside
- * Maatwerk: "Accepteren" and "Herstellen uit snapshot"; every finding: "Map openen".
+ * Maatwerk: "Accepteren" and "Herstellen uit snapshot" (an afgeschermd file that does not open:
+ * only the restore); every finding: "Map openen".
  */
 export function issueCards(check: DataCheck, at: Date, actions: CardActions): HTMLElement {
   const wrap = el('div', 'gegevens-cards');
@@ -181,15 +195,18 @@ export function issueCards(check: DataCheck, at: Date, actions: CardActions): HT
       b.addEventListener('click', () => fn(b));
       buttons.append(b);
     };
+    // An encrypted file that does not open (ADR-0012 item 7) cannot be accepted, only restored.
     if (issue.kind === 'stamp') {
       button('Accepteren', 'Het bestand is goed zoals het nu is', (b) => {
         b.disabled = true;
         actions.onAccept(issue.path);
       });
+    }
+    if (issue.kind === 'stamp' || issue.kind === 'tampered') {
       button(
         'Herstellen uit snapshot',
         'De laatste goede versie uit een snapshot terugzetten',
-        () => actions.onRestore(issue.path),
+        () => actions.onRestore(issue.path, issue.kind === 'tampered'),
       );
     }
     button('Map openen', 'De map met dit bestand openen', () => actions.onOpenFolder(issue.path));
@@ -262,7 +279,7 @@ export async function renderGegevens(
               await check();
             }
           },
-          onRestore: (path) => void restore(path),
+          onRestore: (path, tampered) => void restore(path, tampered),
           onOpenFolder: (path) => void openFolder(path),
         }),
       );
@@ -278,7 +295,7 @@ export async function renderGegevens(
     const problem = await api.openDataFolder(folderOf(path)).catch((e) => String(e));
     if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt: ${problem}`));
   };
-  const restore = async (path: string) => {
+  const restore = async (path: string, tampered: boolean) => {
     try {
       const snapshot = await api.snapshotForFile(path);
       if (!snapshot) {
@@ -289,9 +306,16 @@ export async function renderGegevens(
         });
         return;
       }
+      // A user file that does not open has no PIN to keep: the restore resets it (core).
+      const pinReset =
+        tampered && path.startsWith('gebruikers/')
+          ? ' De pincode van deze gebruiker wordt gewist: die stelt bij de volgende keer ' +
+            'inloggen een nieuwe in.'
+          : '';
       const ok = await confirm(
         `${path} wordt teruggezet naar de versie uit de snapshot van ${snapshotLabel(snapshot)}. ` +
-          'Wijzigingen van daarna in dit bestand gaan verloren.',
+          'Wijzigingen van daarna in dit bestand gaan verloren.' +
+          pinReset,
         { title: 'Herstellen uit snapshot', okLabel: 'Herstellen', danger: true },
       );
       if (!ok) return;

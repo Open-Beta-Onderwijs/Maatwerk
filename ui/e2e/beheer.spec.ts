@@ -79,6 +79,34 @@ test('Gegevenscontrole: a clean check is a green card; findings are cards with a
   expect(opened).toEqual(['2025-2026/scores/nat']);
 });
 
+test('Gegevenscontrole: an afgeschermd file that does not open can only be restored (step 41b)', async ({
+  page,
+}) => {
+  await admin(page, 'gegevens');
+  await withMock(page, (m) => {
+    m.dataCheck = {
+      filesChecked: 12,
+      issues: [
+        {
+          severity: 'error',
+          kind: 'tampered',
+          path: 'gebruikers/gebr-2.json',
+          message: 'Het afgeschermde bestand opent niet.',
+        },
+      ],
+    };
+  });
+  await page.getByRole('button', { name: 'Opnieuw controleren' }).click();
+  const card = page.locator('.gegevens-card');
+  await expect(card).toHaveCount(1);
+  await expect(card.locator('.pill')).toHaveText('FOUT');
+  await expect(card).toContainText(
+    'Gewijzigd buiten Maatwerk: Het afgeschermde bestand opent niet.',
+  );
+  await expect(card.getByRole('button', { name: 'Herstellen uit snapshot' })).toBeVisible();
+  await expect(card.getByRole('button', { name: 'Accepteren' })).toHaveCount(0);
+});
+
 test('Gebruikers: a failed (de)activation leaves the user as they were (review 7a n6)', async ({
   page,
 }) => {

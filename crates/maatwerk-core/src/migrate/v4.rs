@@ -102,6 +102,16 @@ pub(crate) fn survey(root: &Path) -> Result<Survey> {
 /// Runs the migration (steps 1-7 above) on the v3 folder `root`. `who` names this PC in the
 /// claim, `now` stamps the claim and names the first encrypted snapshot.
 pub(crate) fn run(root: &Path, who: &str, now: OffsetDateTime) -> Result<Survey> {
+    run_with(root, who, now, &crate::vault::Kek::builtin())
+}
+
+/// [`run`] under another KEK (`maatwerk-cli encrypt`, key from `.env`).
+pub(crate) fn run_with(
+    root: &Path,
+    who: &str,
+    now: OffsetDateTime,
+    kek: &crate::vault::Kek,
+) -> Result<Survey> {
     let survey = survey(root)?;
     if !survey.blocked.is_empty() {
         return Err(Error::MigrationBlocked {
@@ -117,9 +127,9 @@ pub(crate) fn run(root: &Path, who: &str, now: OffsetDateTime) -> Result<Survey>
         ..self::survey(root)?
     };
     let codec = if root.join(crate::vault::KEY_FILE).is_file() {
-        Codec::from_key_file(root)?
+        Codec::from_key_file_with(root, kek)?
     } else {
-        crate::storage::create_key_file(root)?
+        crate::storage::create_key_file_with(root, kek)?
     };
     for rel in &survey.encrypt {
         convert(root, &codec, rel)?;

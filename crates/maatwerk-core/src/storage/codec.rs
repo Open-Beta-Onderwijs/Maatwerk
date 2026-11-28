@@ -122,15 +122,18 @@ impl Codec {
     /// The codec of `root/sleutels.json`, whatever `config.json` says (the migration opens the
     /// key file before the marker is written).
     pub(crate) fn from_key_file(root: &Path) -> Result<Codec> {
-        use crate::vault::{KEY_FILE, Kek, KeyFile};
+        Codec::from_key_file_with(root, &crate::vault::Kek::builtin())
+    }
+
+    /// [`Self::from_key_file`] with another KEK (the developer tools, key from `.env`).
+    pub(crate) fn from_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Result<Codec> {
+        use crate::vault::{KEY_FILE, KeyFile};
         let key_error = |message: String| Error::KeyFile { message };
         let bytes = read_root(root, KEY_FILE)?
             .ok_or_else(|| key_error(format!("{KEY_FILE} is missing")))?;
         let file: KeyFile = serde_json::from_slice(&bytes)
             .map_err(|e| key_error(format!("{KEY_FILE} does not parse: {e}")))?;
-        let keys = file
-            .open(&Kek::builtin())
-            .map_err(|e| key_error(e.to_string()))?;
+        let keys = file.open(kek).map_err(|e| key_error(e.to_string()))?;
         Ok(Codec::encrypted(Vault::new(&keys)))
     }
 

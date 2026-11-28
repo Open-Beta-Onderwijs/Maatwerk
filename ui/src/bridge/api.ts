@@ -329,6 +329,8 @@ export interface MaatwerkApi {
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
   stampIssues(): Promise<StampIssue[]>;
+  /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
+  tamperedFiles(): Promise<string[]>;
   /** "Accepteren": re-stamps the file as it is. */
   acceptStamp(relPath: string): Promise<void>;
 

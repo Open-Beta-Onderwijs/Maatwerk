@@ -991,8 +991,8 @@ fn an_encrypted_folder_is_checked_on_its_logical_files() {
     ));
     assert!(has(
         &report,
-        IssueKind::Corrupt,
+        IssueKind::Tampered,
         "school.json",
-        "Gewijzigd buiten Maatwerk"
+        "opent niet"
     ));
 }

@@ -200,6 +200,8 @@ export class MockApi implements MaatwerkApi {
   /** What `validateDataFolder` and `stampIssues` report; tests fill them. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
   stamps: StampIssue[] = [];
+  /** What `tamperedFiles` reports; tests fill it. */
+  tampered: string[] = [];
   /** What `migrateDataFolder` returns; tests may replace it. */
   migration: MigrationResult = {
     fromVersion: 2,
@@ -1246,6 +1248,11 @@ export class MockApi implements MaatwerkApi {
   async stampIssues(): Promise<StampIssue[]> {
     this.record('stampIssues', []);
     return structuredClone(this.stamps);
+  }
+
+  async tamperedFiles(): Promise<string[]> {
+    this.record('tamperedFiles', []);
+    return [...this.tampered];
   }
 
   async acceptStamp(relPath: string): Promise<void> {

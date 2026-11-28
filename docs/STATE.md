@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-11-28 (step 41b: sub-task 3 build key done, 41b-a complete)
+Last updated: 2026-11-29 (step 41b: sub-task 6 tamper handling and tools done)
 Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
 Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
@@ -120,7 +120,27 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   (2) No progress screen during the automatic migration at start. (3) The check with the
   0.27 exe on migrated data and the run on the user's offline copy.
 
-**Next action:** report sub-task 5 to the user (STOP); then sub-task 6.
+- User 2026-11-29: no migration screen needed (a short delay at start is fine); continue with
+  sub-tasks 6 and 7 and finish the step; build a release exe at the end. Open point (1) (an old
+  app still open writes plain foreign files) left as is: the runbook says everyone closes
+  Maatwerk, Gegevenscontrole lists such files.
+- Sub-task 6 done: `Storage` remembers encrypted files that do not open (`tampered_files`,
+  forgotten when read fine or written); every write to one is refused with `tampered` (read-only
+  item, ADR item 7), except the restore (`Expect::Unreadable`, only while it still does not
+  open) and a photo upload (photos are not in the snapshots). `find_intact_copy` also takes an
+  unstamped copy in an encrypted folder (the encryption authenticates it); `restore_file` over a
+  file that does not open: rev = snapshot rev + 1, a user file loses PIN and recovery codes
+  (= admin PIN reset; the confirm says so). Gegevenscontrole kind `tampered` ("Gewijzigd buiten
+  Maatwerk", only "Herstellen uit snapshot"). UI: command `tampered_files`, notice for every
+  user 2 s after login / a background change / a refused read (`domain/tampered.ts`), a refused
+  save reads "Niet opgeslagen: dit bestand is gewijzigd buiten Maatwerk ...". CLI `decrypt` /
+  `encrypt` (`migrate::devtools`; key from env, `.env` or `--env`, `--test-key`; decrypt gives a
+  plain v3 copy without key file and snapshots, conflict copies get their suffix back, files
+  that do not open are listed; encrypt = copy + the app's v4 migration under that KEK). Docs:
+  runbook section 10 (afgeschermd, not prevented, procedure, tools), README, architecture.
+  cargo test 788, Vitest 1013, e2e beheer + shell 25.
+
+**Next action:** sub-task 7: gate, security review (`docs/reviews/step-41b.md`), release exe.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

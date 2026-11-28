@@ -61,6 +61,8 @@ pub enum IssueKind {
     Corrupt,
     /// `_meta.hash` missing or wrong: changed outside Maatwerk.
     Stamp,
+    /// An encrypted file that does not open: changed outside Maatwerk (ADR-0012 item 7).
+    Tampered,
     /// The content does not have the expected shape.
     Shape,
     /// The id inside does not match the path.
@@ -274,9 +276,10 @@ fn check_file(
         Ok(b) => b,
         Err(Error::Tampered { .. }) => {
             out.error(
-                IssueKind::Corrupt,
+                IssueKind::Tampered,
                 rel,
-                "Gewijzigd buiten Maatwerk: het afgeschermde bestand opent niet".into(),
+                "Het afgeschermde bestand opent niet en blijft alleen-lezen; herstel het uit                  een snapshot"
+                    .into(),
             );
             return None;
         }

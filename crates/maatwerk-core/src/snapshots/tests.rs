@@ -575,3 +575,49 @@ fn an_encrypted_folder_snapshots_its_physical_files() {
     restore_file(&s, &found.name, &g, Some("admin"), SystemTime::now()).unwrap();
     assert_eq!(s.read_json(&g).unwrap().unwrap()["voornaam"], "Eerste");
 }
+
+/// ADR-0012 item 7: an encrypted file that does not open is restored from the newest copy that
+/// opens; a user file loses its PIN fields (an admin PIN reset), the rev follows the snapshot.
+#[test]
+fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("data");
+    fs::create_dir_all(&data).unwrap();
+    crate::storage::init_encrypted(&data).unwrap();
+    let s = Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
+    let g = rel("gebruikers/gebr-1.json");
+    s.write_json(
+        &g,
+        &json!({ "id": "gebr-1", "voornaam": "Eerste", "pinHash": "p",
+                 "recoveryCodeHashes": ["a"], "_meta": { "rev": 3 } }),
+        Expect::Any,
+    )
+    .unwrap();
+    // Unstamped plain-format data (written before C19): the encryption authenticates it.
+    let n = rel("2025-2026/scores/nat/900001.json");
+    s.write_bytes(&n, br#"{"score":1}"#, Expect::Any).unwrap();
+    let out = run_if_due(&s, datetime!(2026-10-31 08:15 UTC), "PC-1").unwrap();
+    assert!(matches!(out, Outcome::Written { .. }), "{out:?}");
+    for f in [&g, &n] {
+        let path = s.physical_path(f).unwrap();
+        let mut bytes = fs::read(&path).unwrap();
+        bytes[40] ^= 1;
+        fs::write(&path, bytes).unwrap();
+        assert!(matches!(s.read_json(f), Err(Error::Tampered { .. })));
+        let found = find_intact_copy(&s, f).unwrap().unwrap();
+        restore_file(&s, &found.name, f, Some("admin"), SystemTime::now()).unwrap();
+    }
+    let back = s.read_json(&g).unwrap().unwrap();
+    assert_eq!(back["voornaam"], "Eerste");
+    assert_eq!(back["_meta"]["rev"], 4, "snapshot rev + 1");
+    assert_eq!(back["_meta"]["updatedBy"], "admin");
+    assert!(back.get("pinHash").is_none() && back.get("recoveryCodeHashes").is_none());
+    assert_eq!(s.read_json(&n).unwrap().unwrap()["score"], 1);
+    assert!(s.tampered_files().is_empty());
+    // Once it opens again, the ordinary rules hold (a good stamp is not overwritten).
+    let found = find_intact_copy(&s, &g).unwrap().unwrap();
+    assert!(matches!(
+        restore_file(&s, &found.name, &g, Some("admin"), SystemTime::now()),
+        Err(Error::Conflict { .. })
+    ));
+}

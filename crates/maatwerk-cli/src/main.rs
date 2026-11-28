@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` and `migrate` (Step 7a),
-//! `admin reset-pin` (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19).
+//! `admin reset-pin` (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19),
+//! `decrypt` and `encrypt` (step 41b).
 
 mod assignment;
 mod data;
 mod rubric;
 mod stats;
+mod vault;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -22,6 +24,8 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli validate-data <data-folder> [--json]
        maatwerk-cli migrate <data-folder> (--dry-run | --apply --backup-dir <dir>) [--json] [-v]
        maatwerk-cli admin reset-pin <data-folder>
+       maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
+       maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli stats <data-folder> --year <school-year> --vak <vak> [--json]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
@@ -45,6 +49,13 @@ first). The app does the v3 -> v4 step itself at its first start. --dry-run
 lists what would change, with the observaties each inhaal and herkansing gets. --apply first zips the whole folder into --backup-dir, which must be outside the
 data folder, the shared folder and OneDrive, then migrates and validates. Nobody may have
 Maatwerk open on the folder meanwhile (docs/cutover-runbook.md).
+
+decrypt / encrypt: developer tools, never shipped to schools (ADR-0012 item 8). decrypt writes a
+plain v3 copy of an encrypted (v4) folder to <out-folder> (new or empty): every file under its
+name, without sleutels.json and snapshots/; files that do not open are listed and left out.
+encrypt copies a plain v3 folder (without snapshots/) and runs the app's v3 -> v4 migration on the
+copy. The key: MAATWERK_MASTER_KEY from the environment, else from .env in the current folder
+(or --env <file>); --test-key for folders of a debug build. The source is never changed.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
@@ -120,6 +131,14 @@ fn main() -> ExitCode {
         },
         ["rubric", "check", rest @ ..] => match rubric::CheckArgs::parse(rest) {
             Ok(args) => args.run(),
+            Err(message) => usage_error(&message),
+        },
+        ["decrypt", rest @ ..] => match vault::CryptArgs::parse(rest) {
+            Ok(args) => args.run_decrypt(),
+            Err(message) => usage_error(&message),
+        },
+        ["encrypt", rest @ ..] => match vault::CryptArgs::parse(rest) {
+            Ok(args) => args.run_encrypt(),
             Err(message) => usage_error(&message),
         },
         ["stats", rest @ ..] => match stats::StatsArgs::parse(rest) {

@@ -55,7 +55,8 @@ export function reportUnexpected(
     code === 'conflict' ||
     code === 'read_only' ||
     code === 'edit_locked' ||
-    code === 'save_failed'
+    code === 'save_failed' ||
+    code === 'tampered'
   )
     return false;
   const text = errorText(reason);
