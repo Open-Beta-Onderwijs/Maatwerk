@@ -890,9 +890,12 @@ pub(crate) fn create_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Resu
     use crate::vault::{KEY_FILE, KeyFile};
     let dir = DataDir::open(root)?;
     let main = dir.resolve(&RelPath::parse(KEY_FILE)?)?;
-    if main.exists() {
+    let copy = dir.resolve(&RelPath::parse(&format!("snapshots/{KEY_FILE}"))?)?;
+    // A copy without the main file is a lost key, to be restored, never replaced (review 41b
+    // M1: a new key here would overwrite the last copy of the real one).
+    if main.exists() || copy.exists() {
         return Err(Error::KeyFile {
-            message: format!("{KEY_FILE} already exists"),
+            message: format!("{KEY_FILE} or its copy in snapshots already exists"),
         });
     }
     let school_id = uuid::Uuid::new_v4().to_string();
@@ -902,9 +905,10 @@ pub(crate) fn create_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Resu
     let (file, _) = KeyFile::create(kek, &school_id).map_err(|e| key_error(&e))?;
     let json = serde_json::to_value(&file).map_err(|e| key_error(&e))?;
     let bytes = to_js_json(&json);
-    let copy = dir.resolve(&RelPath::parse(&format!("snapshots/{KEY_FILE}"))?)?;
-    atomic::write_atomic(&copy, bytes.as_bytes()).map_err(|e| Error::io("snapshots", e))?;
+    // The main file first: a crash before the copy leaves a usable key (the copy is checked
+    // above).
     atomic::write_atomic(&main, bytes.as_bytes()).map_err(|e| Error::io(KEY_FILE, e))?;
+    atomic::write_atomic(&copy, bytes.as_bytes()).map_err(|e| Error::io("snapshots", e))?;
     Codec::from_key_file_with(root, kek)
 }
 
@@ -912,7 +916,8 @@ pub(crate) fn create_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Resu
 enum Current {
     Missing,
     Plain(Vec<u8>),
-    /// Encrypted and does not open: matches no hash, but `Expect::Any` may replace it.
+    /// Encrypted and does not open: matches no hash; only `Expect::Unreadable` (a restore) and a
+    /// photo upload replace it.
     Unreadable,
 }
 
@@ -930,7 +935,7 @@ fn expect_holds_on(current: &Current, expect: Expect<'_>) -> bool {
 fn is_photo(rel: &RelPath) -> bool {
     rel.as_str()
         .split_once('/')
-        .is_some_and(|(dir, _)| dir == IMAGES_DIR)
+        .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(IMAGES_DIR))
 }
 
 /// A top-level `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/`, `aanwezigheid/`.

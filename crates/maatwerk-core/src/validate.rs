@@ -278,7 +278,8 @@ fn check_file(
             out.error(
                 IssueKind::Tampered,
                 rel,
-                "Het afgeschermde bestand opent niet en blijft alleen-lezen; herstel het uit                  een snapshot"
+                "Het afgeschermde bestand opent niet en blijft alleen-lezen; herstel het uit een \
+                 snapshot"
                     .into(),
             );
             return None;

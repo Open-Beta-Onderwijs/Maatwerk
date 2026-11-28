@@ -14,7 +14,6 @@ use std::path::{Path, PathBuf};
 use super::atomic::write_atomic;
 use super::codec::{Codec, Entry, is_vault_name};
 use crate::error::{Error, Result};
-use crate::paths::RelPath;
 use crate::vault::{KEY_FILE, Kek, KeyFile, Vault};
 
 /// A key file copy that fits the folder.
@@ -48,13 +47,11 @@ pub fn cache_key_file(root: &Path, cache: &Path) -> Result<()> {
 /// does not open; `None` when it opens or no copy fits.
 pub fn key_file_copy(root: &Path, cache: &Path) -> Option<KeyCopy> {
     let kek = Kek::builtin();
-    if fs::read(root.join(KEY_FILE)).is_ok_and(|b| opens(&b, &kek).is_some()) {
+    let good = |bytes: &[u8]| opens(bytes, &kek).is_some_and(|f| fits(&f, &kek, root));
+    if fs::read(root.join(KEY_FILE)).is_ok_and(|b| good(&b)) {
         return None;
     }
-    let sample = sample_file(root);
-    candidates(root, cache)
-        .into_iter()
-        .find(|c| opens(&c.bytes, &kek).is_some_and(|f| fits(&f, &kek, sample.as_ref())))
+    candidates(root, cache).into_iter().find(|c| good(&c.bytes))
 }
 
 /// "Sleutel herstellen": writes the copy back as `sleutels.json` (and as `snapshots/sleutels.json`
@@ -66,7 +63,7 @@ pub fn restore_key_file(root: &Path, cache: &Path) -> Result<String> {
     })?;
     let kek = Kek::builtin();
     let second = root.join("snapshots").join(KEY_FILE);
-    if !fs::read(&second).is_ok_and(|b| opens(&b, &kek).is_some()) {
+    if !fs::read(&second).is_ok_and(|b| opens(&b, &kek).is_some_and(|f| fits(&f, &kek, root))) {
         write_atomic(&second, &copy.bytes).map_err(|e| Error::io("snapshots", e))?;
     }
     write_atomic(&root.join(KEY_FILE), &copy.bytes).map_err(|e| Error::io(KEY_FILE, e))?;
@@ -138,53 +135,44 @@ fn opens(bytes: &[u8], kek: &Kek) -> Option<KeyFile> {
     Some(file)
 }
 
-/// Whether the key opens the sample file (any key fits a folder without encrypted files).
-fn fits(file: &KeyFile, kek: &Kek, sample: Option<&(String, PathBuf)>) -> bool {
-    let Some((physical, path)) = sample else {
-        return true;
-    };
-    let Ok(keys) = file.open(kek) else {
-        return false;
-    };
-    let codec = Codec::encrypted(Vault::new(&keys));
-    let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical));
-    let Entry::File(logical) = codec.entry(parent, name) else {
-        return false;
-    };
-    let logical = if parent.is_empty() {
-        logical
-    } else {
-        format!("{parent}/{logical}")
-    };
-    let (Ok(rel), Ok(bytes)) = (RelPath::parse(&logical), fs::read(path)) else {
-        return false;
-    };
-    codec.open(&rel, bytes).is_ok()
+/// Whether the key file's keys fit the folder ([`names_fit`]).
+fn fits(file: &KeyFile, kek: &Kek, root: &Path) -> bool {
+    file.open(kek)
+        .is_ok_and(|keys| names_fit(&Codec::encrypted(Vault::new(&keys)), root))
 }
 
-/// One encrypted file of the folder (the first in `gebruikers/`, else in the root), with its
-/// physical path relative to the root.
-fn sample_file(root: &Path) -> Option<(String, PathBuf)> {
+/// Whether `codec` decodes the folder's encrypted names: any `.mwk` name in `gebruikers/` or the
+/// root decodes (AES-SIV authenticates each name, so a file changed outside Maatwerk does not
+/// matter; another school's key decodes none). A folder without such names fits any key.
+pub(crate) fn names_fit(codec: &Codec, root: &Path) -> bool {
+    let mut seen = false;
     for dir in ["gebruikers", ""] {
-        let mut names: Vec<String> = fs::read_dir(root.join(dir))
-            .into_iter()
-            .flatten()
-            .flatten()
-            .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
-            .filter_map(|e| e.file_name().into_string().ok())
-            .filter(|n| is_vault_name(n) && !n.contains('-'))
-            .collect();
-        names.sort();
-        if let Some(name) = names.into_iter().next() {
-            let physical = if dir.is_empty() {
-                name.clone()
-            } else {
-                format!("{dir}/{name}")
-            };
-            return Some((physical, root.join(dir).join(name)));
+        for name in vault_names(&root.join(dir)) {
+            seen = true;
+            if !matches!(codec.entry(dir, &name), Entry::Foreign) {
+                return true;
+            }
         }
     }
-    None
+    !seen
+}
+
+/// Whether the folder holds encrypted names (in `gebruikers/` or the root).
+pub(crate) fn has_vault_names(root: &Path) -> bool {
+    ["gebruikers", ""]
+        .iter()
+        .any(|dir| !vault_names(&root.join(dir)).is_empty())
+}
+
+fn vault_names(dir: &Path) -> Vec<String> {
+    fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+        .filter_map(|e| e.file_name().into_string().ok())
+        .filter(|n| is_vault_name(n))
+        .collect()
 }
 
 /// `<schoolId>.json` when the id is a plain UUID-like name (it comes from a shared file).
@@ -200,6 +188,7 @@ fn cache_name(school_id: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::paths::RelPath;
     use crate::storage::{Expect, Storage, init_encrypted};
 
     fn folder(tmp: &Path, name: &str) -> PathBuf {

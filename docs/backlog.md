@@ -690,6 +690,16 @@ name), n8 (quit during open: shutdown can run twice), n9 (`saveExamFamily` loses
 a conflict), n10 (`highestEnteredScores` reads listed students only), n11 (guards read the old
 file twice; a legacy single-`subject` observatie always triggers the link scan).
 
+## From Step 41b
+
+See `docs/reviews/step-41b.md`. Open: m2 (a top folder spelled in another case, e.g.
+`Afbeeldingen/`, is encrypted under that spelling; block the migration or normalise), m3 (plain
+OneDrive conflict copies of v3 data files become records after the migration; recognise them in
+the survey), m4 (a debug/test-key build auto-migrates a real v3 folder under the public test key;
+refuse outside the project's `data/`). Flaky test: `opdracht_images::listed_thumbnails_are_cached_by_content`
+reads the global `THUMB_DECODES` while `thumbnails_refuse_images_over_the_decode_limits` decodes
+in parallel (seen once, 2026-11-29).
+
 ## From Step 40
 
 See `docs/reviews/step-40.md`. Open: m7 (Unix: processes the CLI leaves without holding the

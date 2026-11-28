@@ -577,7 +577,7 @@ fn an_encrypted_folder_snapshots_its_physical_files() {
 }
 
 /// ADR-0012 item 7: an encrypted file that does not open is restored from the newest copy that
-/// opens; a user file loses its PIN fields (an admin PIN reset), the rev follows the snapshot.
+/// opens; a user file keeps the snapshot's PIN fields (review 41b m1), the rev follows it.
 #[test]
 fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
     let tmp = tempfile::tempdir().unwrap();
@@ -611,7 +611,8 @@ fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
     assert_eq!(back["voornaam"], "Eerste");
     assert_eq!(back["_meta"]["rev"], 4, "snapshot rev + 1");
     assert_eq!(back["_meta"]["updatedBy"], "admin");
-    assert!(back.get("pinHash").is_none() && back.get("recoveryCodeHashes").is_none());
+    assert_eq!(back["pinHash"], "p", "never an account without a PIN");
+    assert_eq!(back["recoveryCodeHashes"], json!(["a"]));
     assert_eq!(s.read_json(&n).unwrap().unwrap()["score"], 1);
     assert!(s.tampered_files().is_empty());
     // Once it opens again, the ordinary rules hold (a good stamp is not overwritten).

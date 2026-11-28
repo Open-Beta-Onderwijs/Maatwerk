@@ -103,20 +103,32 @@ impl Codec {
     /// A missing or unopenable key file is [`Error::KeyFile`]: a new key is never made here (it
     /// would orphan every file, layout report section 5).
     ///
-    /// Also encrypted when `config.json` is missing but `sleutels.json` is there: an encrypted
-    /// folder whose `config.json` has not synced yet must not be read (or seeded) as plain.
+    /// Also encrypted when `config.json` is missing or does not parse (not synced yet, damaged)
+    /// but the folder shows it is encrypted (a key file, its copy in `snapshots/`, or encrypted
+    /// names): it must never be read or seeded as plain (review 41b M1). And the key file must
+    /// fit the folder: another school's key file decodes none of its names ([`Error::KeyFile`]).
     pub fn for_folder(root: &Path) -> Result<Codec> {
+        use crate::vault::KEY_FILE;
         let config = read_root(root, "config.json")?;
         let version = config
             .as_deref()
             .and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok())
             .and_then(|c| c.get("schema_version")?.as_u64());
-        let unsynced = config.is_none() && root.join(crate::vault::KEY_FILE).is_file();
-        if version == Some(super::ENCRYPTED_VERSION) || unsynced {
-            Codec::from_key_file(root)
-        } else {
-            Ok(Codec::plain())
+        let looks_encrypted = || {
+            root.join(KEY_FILE).is_file()
+                || root.join("snapshots").join(KEY_FILE).is_file()
+                || super::key_copies::has_vault_names(root)
+        };
+        if version != Some(super::ENCRYPTED_VERSION) && (version.is_some() || !looks_encrypted()) {
+            return Ok(Codec::plain());
         }
+        let codec = Codec::from_key_file(root)?;
+        if !super::key_copies::names_fit(&codec, root) {
+            return Err(Error::KeyFile {
+                message: format!("{KEY_FILE} does not fit the files of this folder"),
+            });
+        }
+        Ok(codec)
     }
 
     /// The codec of `root/sleutels.json`, whatever `config.json` says (the migration opens the

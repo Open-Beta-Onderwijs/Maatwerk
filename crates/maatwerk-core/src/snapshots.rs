@@ -595,9 +595,9 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 /// the old version are conflicts; user files keep their PIN fields from disk.
 ///
 /// An encrypted file that does not open (ADR-0012 item 7) is replaced only while it still does
-/// not open ([`Expect::Unreadable`]). Its `_meta.rev` follows the snapshot's; a user file loses
-/// its PIN and recovery codes (none can be taken from disk): an admin PIN reset, the teacher
-/// sets a new PIN at their next login.
+/// not open ([`Expect::Unreadable`]). Its `_meta.rev` follows the snapshot's. A user file keeps
+/// the snapshot's PIN and recovery codes (none can be read from disk): removing them would let
+/// anyone at the login screen claim the account (review 41b m1); the teacher can change the PIN.
 pub fn restore_file(
     storage: &Storage,
     snapshot: &str,
@@ -616,18 +616,13 @@ pub fn restore_file(
     })?;
     let is_user = rel.as_str().starts_with("gebruikers/");
     if matches!(storage.read_bytes(rel), Err(Error::Tampered { .. })) {
-        let Value::Object(mut obj) = value.clone() else {
+        let Value::Object(obj) = value.clone() else {
             return crate::locks::unlocked(|| {
                 storage
                     .write_json(rel, &value, Expect::Unreadable)
                     .map(drop)
             });
         };
-        if is_user {
-            for key in KEPT_USER_FIELDS {
-                obj.remove(key);
-            }
-        }
         let entity = obj.get("_meta").and_then(|m| m.get("rev")).is_some();
         let next = if entity {
             stamp_meta(obj, Some(&value), user_id, at)

@@ -306,16 +306,15 @@ export async function renderGegevens(
         });
         return;
       }
-      // A user file that does not open has no PIN to keep: the restore resets it (core).
-      const pinReset =
+      // A user file that does not open: its PIN from the snapshot comes back (core).
+      const pinBack =
         tampered && path.startsWith('gebruikers/')
-          ? ' De pincode van deze gebruiker wordt gewist: die stelt bij de volgende keer ' +
-            'inloggen een nieuwe in.'
+          ? ' De pincode wordt die van de snapshot; laat de gebruiker hem daarna wijzigen.'
           : '';
       const ok = await confirm(
         `${path} wordt teruggezet naar de versie uit de snapshot van ${snapshotLabel(snapshot)}. ` +
           'Wijzigingen van daarna in dit bestand gaan verloren.' +
-          pinReset,
+          pinBack,
         { title: 'Herstellen uit snapshot', okLabel: 'Herstellen', danger: true },
       );
       if (!ok) return;

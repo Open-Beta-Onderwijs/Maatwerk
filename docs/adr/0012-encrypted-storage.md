@@ -34,7 +34,8 @@ user approved (proposed 2026-11-22).
 - **Tamper (item 7):** a file that does not open is skipped by listings, remembered
   (`Storage::tampered_files`, a notice for every user) and read-only: every write is refused
   (`tampered`) except "Herstellen uit snapshot" and a new photo upload (photos are not in the
-  snapshots). A restored user file loses its PIN and recovery codes (an admin PIN reset).
+  snapshots). A restored user file gets the snapshot's PIN and recovery codes (none can be
+  read from disk; removing them would leave the account open to anyone, review 41b m1).
 - **Key file copies (Q5):** `snapshots/sleutels.json`, every snapshot zip and a cache per PC
   (`<app_local_data>/sleutels/<schoolId>.json`); "Sleutel herstellen" on the start screen puts
   back the first copy that opens with the app's KEK and opens a file of the folder.

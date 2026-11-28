@@ -183,7 +183,7 @@ also make two school keys when two PCs start it at the same time on the shared f
 - **n2** `storage/mod.rs:928`: `is_photo` compares `IMAGES_DIR` case-sensitively, while
   `encrypts` does not (`codec.rs:47`).
 - **n3** `validate.rs:281`: the Dutch message contains a run of about 18 spaces ("herstel het
-  uit                  een snapshot"), from a string literal broken without `\`. Users see it.
+  uit een snapshot"), from a string literal broken without `\`. Users see it.
 - **n4** `vault/keys.rs:201`: a `wrap` encryption failure maps to `VaultError::Random`. Use a
   dedicated variant or `KeyFile`.
 - **n5** Cipher states (`XChaCha20Poly1305`, `Aes256Siv`) are not zeroized (no `zeroize`
@@ -242,3 +242,27 @@ also make two school keys when two PCs start it at the same time on the shared f
   documented.
 - **Architecture:** `maatwerk-core` gains no `tauri` dependency. `tampered_files` is a thin
   command. The migration at start runs on the background open thread, not the async runtime.
+
+## Triage (implementer, 2026-11-29)
+
+- **M1 fixed** (`storage/codec.rs` `for_folder`, `storage/mod.rs` `create_key_file_with`):
+  a folder without a parseable `schema_version` counts as encrypted when it has `sleutels.json`,
+  `snapshots/sleutels.json` or encrypted names in `gebruikers/` or the root; an encrypted codec
+  must decode the folder's names (`key_copies::names_fit`: AES-SIV names authenticate, so one
+  tampered file cannot block the app, another school's key decodes none), else `key_file`.
+  `create_key_file` refuses when the copy in `snapshots/` exists and writes the main file
+  first. Test `an_encrypted_folder_is_never_taken_for_a_plain_or_new_one` (cases a, b, c).
+- **M2 accepted with a procedure guard:** the user's procedure (ADR item 6) is an offline copy
+  replaced in one go; the runbook section 10 now says not to hand out 0.33 before that and why.
+  A claim cannot be made atomic over OneDrive. Reported to the user.
+- **M3 fixed** before the review finished (`b2b2ca0`, `storage/key_copies.rs`: per-PC cache,
+  "Sleutel herstellen" on the start screen); the fit check now uses names (M1).
+- **m1 fixed:** a restored tampered user file keeps the snapshot's PIN and recovery codes
+  (removing them left the account open to anyone); the confirm dialog says so.
+- m2, m3, m4 to `docs/backlog.md` (rare: hand-renamed top folders, v3 conflict copies, a debug
+  build on a real folder). m5: no screen is the user's decision (2026-11-29); the extra reads
+  are fine at ~80 s for 5000 files in a debug build, once.
+- **m6 rejected:** a delete that cascades (an exam with its scores) is the user's intent; refusing
+  a tampered member would stop the cascade halfway, which is worse than removing it.
+- n1, n2, n3 fixed. n4 (error variant), n5 (zeroizing cipher state, outside the threat model),
+  n6 (orchestration in the shell, as for the v2 migration) left as is.

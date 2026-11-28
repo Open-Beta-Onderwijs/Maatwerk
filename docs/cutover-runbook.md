@@ -105,8 +105,8 @@ the interval (Instellingen) writes one in the background.
 - **One file changed by accident** (Gegevenscontrole shows "Buiten Maatwerk gewijzigd", or from
   format v4 "Gewijzigd buiten Maatwerk" for an afgeschermd file that does not open):
   "Herstellen uit snapshot" puts back the newest intact copy (the dialog names its date). Changes
-  to that file made after that snapshot are lost. A user file that does not open loses its PIN
-  and recovery codes in the restore: that teacher sets a new PIN at the next login.
+  to that file made after that snapshot are lost. A user file that does not open gets the PIN
+  and recovery codes of the snapshot back: let that teacher change the PIN afterwards.
 - From format v4 a snapshot zip holds the files as they are on disk (afgeschermd names and
   contents) and `sleutels.json`; unzipping it as below gives a working v4 folder.
 - **The whole folder** (hard to undo, so a manual step for now):
@@ -189,7 +189,10 @@ the school's AVG position does not change. OneDrive permissions remain the real 
   every file converted and checked, the first afgeschermde snapshot, old plain snapshots removed,
   `schema_version` 4 last. Interrupted, the next start continues. Procedure:
   1. Everyone closes Maatwerk (an older app still open would write plain files that 0.33
-     ignores; Gegevenscontrole lists them).
+     ignores; Gegevenscontrole lists them). **Do not give anyone the 0.33 exe yet:** two PCs
+     that start 0.33 on the online v3 folder at the same time each make their own key (OneDrive
+     syncs the claim too slowly to stop the second), and the files of one of them no longer
+     open for the others. Only the admin converts, on the offline copy.
   2. The admin makes an up-to-date offline copy of `data\`, starts 0.33 on it (`MAATWERK_DATA_DIR`
      or "Andere map kiezen…"), and runs Gegevenscontrole.
   3. Replace the online `data\` by the converted copy in one go; colleagues start 0.33. Apps

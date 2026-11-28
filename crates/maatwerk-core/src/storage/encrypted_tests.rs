@@ -366,3 +366,54 @@ fn a_plain_folder_maps_every_path_to_itself() {
         Some(f.as_str())
     );
 }
+
+/// Review 41b M1: an encrypted folder is never opened or seeded as plain, and a key file that
+/// does not fit its files (another school's, same build) is refused.
+#[test]
+fn an_encrypted_folder_is_never_taken_for_a_plain_or_new_one() {
+    let (t, mut s) = setup();
+    s.seed_initial_data().unwrap();
+    let root = s.data_dir().root().to_path_buf();
+    let locks = t.path().join("locks");
+    drop(s);
+    let open = || Storage::open_with_lock_dir(&root, &locks);
+    let admin_files = || {
+        fs::read_dir(root.join("gebruikers"))
+            .unwrap()
+            .flatten()
+            .count()
+    };
+    assert_eq!(admin_files(), 1);
+
+    // (a) config.json damaged: still encrypted, the admin is found, nothing seeded.
+    let config = fs::read(root.join("config.json")).unwrap();
+    fs::write(root.join("config.json"), b"{ half").unwrap();
+    let mut s = open().unwrap();
+    assert!(s.codec().is_encrypted());
+    s.seed_initial_data().unwrap();
+    drop(s);
+    assert_eq!(admin_files(), 1, "no second (plain) admin");
+
+    // (b) config.json and sleutels.json both gone: a lost key, never a new one.
+    fs::remove_file(root.join("config.json")).unwrap();
+    let key = fs::read(root.join("sleutels.json")).unwrap();
+    fs::remove_file(root.join("sleutels.json")).unwrap();
+    assert!(matches!(open(), Err(Error::KeyFile { .. })));
+    assert!(init_encrypted(&root).is_err());
+    assert_eq!(fs::read(root.join("snapshots/sleutels.json")).unwrap(), key);
+    // Without the copy too, the encrypted names still tell.
+    fs::remove_file(root.join("snapshots/sleutels.json")).unwrap();
+    assert!(matches!(open(), Err(Error::KeyFile { .. })));
+
+    // (c) another school's key file of this build: does not fit, refused.
+    let other = t.path().join("other");
+    fs::create_dir_all(&other).unwrap();
+    init_encrypted(&other).unwrap();
+    fs::copy(other.join("sleutels.json"), root.join("sleutels.json")).unwrap();
+    fs::write(root.join("config.json"), &config).unwrap();
+    let Err(err) = open() else { panic!("opened") };
+    assert!(matches!(err, Error::KeyFile { .. }), "{err}");
+    assert!(err.to_string().contains("does not fit"), "{err}");
+    fs::write(root.join("sleutels.json"), &key).unwrap();
+    assert!(open().is_ok());
+}
