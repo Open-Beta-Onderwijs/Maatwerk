@@ -15,6 +15,7 @@ pub mod error;
 pub mod integrity;
 pub mod jsonfmt;
 pub mod locks;
+pub mod machine;
 pub mod migrate;
 pub mod numbers;
 pub mod opdracht_images;

@@ -281,6 +281,8 @@ pub fn run() {
             let session_file = app.path().app_config_dir()?.join("session.json");
             // `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\output\<pid>`; old runs' folders go after a day.
             let output_dir = app.path().app_cache_dir()?.join("output");
+            // Migration backups (also the automatic v3 -> v4 one at start): local, outside OneDrive.
+            let backup_dir = app.path().app_local_data_dir()?.join("backups");
             let handle = app.handle().clone();
             let slot = Arc::new(state::CoreSlot::default());
             // Where `data::local_config_path` looks: local, not roaming (review 16 n6).
@@ -295,12 +297,18 @@ pub fn run() {
             // Off the main thread (review 6 m6): commands wait for it on their blocking thread.
             slot.open_in_background(
                 move || {
-                    state::open_located(location, session_file, output_dir, move |batch| {
-                        let batch = batch.into_iter().map(DataChange::from).collect();
-                        if let Err(e) = DataChanged(batch).emit(&handle) {
-                            tracing::warn!("emitting data:changed failed: {e}");
-                        }
-                    })
+                    state::open_located(
+                        location,
+                        session_file,
+                        output_dir,
+                        backup_dir,
+                        move |batch| {
+                            let batch = batch.into_iter().map(DataChange::from).collect();
+                            if let Err(e) = DataChanged(batch).emit(&handle) {
+                                tracing::warn!("emitting data:changed failed: {e}");
+                            }
+                        },
+                    )
                 },
                 move |e| {
                     state::Core::failed(failed_dir, failed_session, failed_output, e)

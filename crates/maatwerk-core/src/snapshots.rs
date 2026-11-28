@@ -438,7 +438,16 @@ fn release_claim(
 /// Zips [`contents`] to `snapshots/<time>.zip` (via `.zip.partial`, read back before the
 /// rename). Returns the name, the number of files and the zip's size.
 fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize, u64)> {
-    let root = storage.data_dir().root();
+    write_zip_of(storage.data_dir().root(), storage.codec(), at)
+}
+
+/// [`write_zip`] for the folder `root` read through `codec` (the migration writes the first
+/// encrypted snapshot before its marker, without a `Storage`).
+pub(crate) fn write_zip_of(
+    root: &Path,
+    codec: &Codec,
+    at: PrimitiveDateTime,
+) -> Result<(String, usize, u64)> {
     let dir = root.join(DIR);
     fs::create_dir_all(&dir).map_err(|e| io_err(&dir, e))?;
     let base = base_name(at);
@@ -451,9 +460,9 @@ fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize,
         .expect("some free name");
     let target = dir.join(&name);
     let partial = dir.join(format!("{name}.partial"));
-    let files = contents(root, storage.codec())?;
+    let files = contents(root, codec)?;
     // The files go in as they are on disk; ciphertext does not compress (layout report 6).
-    let method = if storage.codec().is_encrypted() {
+    let method = if codec.is_encrypted() {
         CompressionMethod::Stored
     } else {
         CompressionMethod::Deflated

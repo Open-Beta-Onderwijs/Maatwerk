@@ -187,17 +187,32 @@ impl CoreSlot {
 }
 
 impl Core {
-    /// Opens the data folder, seeds it on first run, starts the watcher (which hands each batch
-    /// of external changes to `on_changes`) and empties the PDF output folder.
+    /// Opens the data folder, seeds it on first run (a new folder is created encrypted), starts
+    /// the watcher (which hands each batch of external changes to `on_changes`) and empties the
+    /// PDF output folder. A v3 folder is first migrated to the encrypted format, after a backup
+    /// zip in `backup_dir` (ADR-0012 item 6: automatic on the first start).
     pub fn open(
         data_dir: PathBuf,
         session_file: PathBuf,
         output_dir: PathBuf,
+        backup_dir: PathBuf,
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
     ) -> Core {
         let mut watcher = None;
-        let storage = Storage::open(&data_dir)
+        // A plain v3 folder is converted before it is opened (the app never runs on one).
+        let plain = maatwerk_core::migrate::folder_version(&data_dir)
+            .is_ok_and(|v| v == maatwerk_core::storage::PLAIN_VERSION);
+        let storage = if plain {
+            auto_migrate(&data_dir, &backup_dir).and_then(|()| Storage::open(&data_dir))
+        } else {
+            Storage::open(&data_dir)
+        };
+        let storage = storage
             .map(|mut storage| {
+                // Before the watcher: seeding a new folder switches it to the encrypted codec.
+                if let Err(e) = storage.seed_initial_data() {
+                    tracing::warn!("seeding the data folder failed: {e}");
+                }
                 let w = Watcher::start(
                     storage.data_dir().clone(),
                     storage.codec().clone(),
@@ -206,9 +221,6 @@ impl Core {
                 );
                 storage.set_observer(w.observer());
                 watcher = Some(w);
-                if let Err(e) = storage.seed_initial_data() {
-                    tracing::warn!("seeding the data folder failed: {e}");
-                }
                 if let Err(e) = opdracht_images::remove_empty_dirs(&storage) {
                     tracing::warn!("removing empty image folders failed: {e}");
                 }
@@ -351,7 +363,7 @@ impl Core {
             .name("snapshot".into())
             .spawn(move || {
                 let Ok(storage) = core.storage() else { return };
-                let who = machine_name().unwrap_or_else(|| "onbekend".into());
+                let who = maatwerk_core::machine::machine_name_or_unknown();
                 match maatwerk_core::snapshots::run_if_due(
                     storage,
                     maatwerk_core::typst_svc::local_now(),
@@ -408,6 +420,35 @@ fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// The v3 -> v4 migration at start: backup zip, convert, check, report file next to the backups.
+/// An error (blocked, a claim by another PC) leaves the folder v3 and is shown at start.
+fn auto_migrate(
+    data_dir: &std::path::Path,
+    backup_dir: &std::path::Path,
+) -> maatwerk_core::Result<()> {
+    use maatwerk_core::{migrate, validate};
+    let now = maatwerk_core::typst_svc::local_now();
+    let who = maatwerk_core::machine::machine_name_or_unknown();
+    tracing::info!(
+        "migrating {} to the encrypted format",
+        display_path(data_dir)
+    );
+    let report = migrate::migrate(data_dir, Some(backup_dir), now, &who)?;
+    let check = validate::validate(data_dir).ok();
+    tracing::info!(
+        "migration of {} from v{} done (backup {:?}, {} changes, check: {:?} errors)",
+        display_path(data_dir),
+        report.from_version,
+        report.backup,
+        report.changes.len(),
+        check.as_ref().map(validate::ValidationReport::errors)
+    );
+    if let Err(e) = migrate::save_report(&report, check.as_ref(), &display_path(data_dir), now) {
+        tracing::warn!("migration report not written: {e}");
+    }
+    Ok(())
+}
+
 /// Opens the located data folder (setup, off the main thread). Nothing located: first run, the
 /// UI asks for the folder. A folder chosen on this PC must exist: creating it would start an
 /// empty school while OneDrive is signed out or a sync has not run yet (review 16 M1). The
@@ -416,6 +457,7 @@ pub fn open_located(
     location: Option<Location>,
     session_file: PathBuf,
     output_dir: PathBuf,
+    backup_dir: PathBuf,
     on_changes: impl Fn(Vec<Change>) + Send + 'static,
 ) -> Core {
     let Some(Location { dir, source }) = location else {
@@ -429,25 +471,7 @@ pub fn open_located(
         });
         return Core::failed(dir, session_file, output_dir, missing).located(Some(source));
     }
-    Core::open(dir, session_file, output_dir, on_changes).located(Some(source))
-}
-
-/// This PC's name for the snapshot claim: `%COMPUTERNAME%` on Windows, the hostname on Linux,
-/// the computer name from System Settings on macOS (step 16b).
-fn machine_name() -> Option<String> {
-    let name = if cfg!(windows) {
-        std::env::var("COMPUTERNAME").ok()
-    } else if cfg!(target_os = "macos") {
-        std::process::Command::new("scutil")
-            .args(["--get", "ComputerName"])
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .and_then(|o| String::from_utf8(o.stdout).ok())
-    } else {
-        std::fs::read_to_string("/proc/sys/kernel/hostname").ok()
-    };
-    name.map(|n| n.trim().to_owned()).filter(|n| !n.is_empty())
+    Core::open(dir, session_file, output_dir, backup_dir, on_changes).located(Some(source))
 }
 
 /// The data folder and why (`data_location::locate`): `$MAATWERK_DATA_DIR`, `data/` in the
@@ -479,13 +503,15 @@ mod tests {
             data_dir,
             tmp.join("session.json"),
             tmp.join("output"),
+            tmp.join("backups"),
             |_| {},
         )
     }
 
     #[test]
     fn this_pc_has_a_name_on_every_platform() {
-        let name = machine_name().expect("COMPUTERNAME, scutil or /proc hostname");
+        let name =
+            maatwerk_core::machine::machine_name().expect("COMPUTERNAME, scutil or /proc hostname");
         assert_eq!(name, name.trim());
     }
 
@@ -503,6 +529,7 @@ mod tests {
             Some(location),
             tmp.path().join("session.json"),
             tmp.path().join("output"),
+            tmp.path().join("backups"),
             |_| {},
         );
         let status = core.data_folder_status();
@@ -519,6 +546,37 @@ mod tests {
         let status = core.data_folder_status();
         assert!(status.error.is_none());
         assert!(status.data_dir.ends_with("data"), "{}", status.data_dir);
+        // Step 41b: a new folder is created encrypted.
+        assert!(core.storage().unwrap().codec().is_encrypted());
+        assert!(tmp.path().join("data/sleutels.json").is_file());
+        core.shutdown();
+    }
+
+    /// Step 41b (ADR-0012 item 6): a v3 folder is migrated at the first start, after a backup.
+    #[test]
+    fn a_v3_folder_is_encrypted_at_start() {
+        let tmp = tempfile::tempdir().unwrap();
+        // The backups (`tmp/backups`) must be outside the shared folder (`tmp/shared`).
+        let data = tmp.path().join("shared/data");
+        std::fs::create_dir_all(data.join("gebruikers")).unwrap();
+        std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
+        std::fs::write(data.join("gebruikers/jan.json"), r#"{"id":"jan"}"#).unwrap();
+        let core = open(data.clone(), tmp.path());
+        let error = core.data_folder_status().error;
+        assert!(error.is_none(), "{error:?}");
+        let storage = core.storage().unwrap();
+        assert!(storage.codec().is_encrypted());
+        assert!(
+            !data.join("gebruikers/jan.json").exists(),
+            "no plain file left"
+        );
+        let jan = maatwerk_core::paths::RelPath::parse("gebruikers/jan.json").unwrap();
+        assert_eq!(storage.read_json(&jan).unwrap().unwrap()["id"], "jan");
+        let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
+            .unwrap()
+            .flatten()
+            .collect();
+        assert!(!backups.is_empty(), "a backup zip before the migration");
         core.shutdown();
     }
 

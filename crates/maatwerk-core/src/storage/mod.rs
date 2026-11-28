@@ -22,6 +22,7 @@ use base64::Engine as _;
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
+pub(crate) use codec::is_vault_name;
 pub use codec::{Codec, Entry, encrypts};
 pub use commit::default_lock_dir;
 pub use entity::{iso_utc, stamp_meta};
@@ -42,12 +43,19 @@ pub const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
 
 /// `schema_version` values in `config.json` this build reads and writes (ADR-0003 C1). A folder
 /// without the field is version 1 (the reference format) and must be migrated first.
-pub const SUPPORTED_SCHEMA_VERSIONS: &[u64] = &[crate::migrate::CURRENT_VERSION, ENCRYPTED_VERSION];
+///
+/// 3 (plain) still opens, with the plain codec: the app migrates such a folder at start before
+/// it opens it (`migrate::v4`), and the tools (`maatwerk-cli`, Gegevenscontrole) can still read
+/// an unmigrated copy. Nothing creates a v3 folder any more: a new folder is encrypted.
+pub const SUPPORTED_SCHEMA_VERSIONS: &[u64] = &[PLAIN_VERSION, crate::migrate::CURRENT_VERSION];
+
+/// The last plain format (step 18).
+pub const PLAIN_VERSION: u64 = 3;
 
 /// The `schema_version` of an encrypted folder (ADR-0012, layout report Q1): apps before 0.33
-/// refuse it at start ("nieuwere versie"). Read and written from step 41b sub-task 4; new
-/// folders and the migration get it in sub-task 5.
-pub const ENCRYPTED_VERSION: u64 = 4;
+/// refuse it at start ("nieuwere versie"). The current format since step 41b: a v3 folder is
+/// migrated to it (`migrate::v4`), a new folder is created encrypted.
+pub const ENCRYPTED_VERSION: u64 = crate::migrate::CURRENT_VERSION;
 
 /// Entries that only exist in a v1 folder; with one of these and no `config.json` the folder is
 /// v1 (the reference only wrote `config.json` when the year was switched).
@@ -300,6 +308,10 @@ impl Storage {
             Ok(Some(config)) => config,
             Ok(None) => {
                 let root = self.dir.root();
+                // An encrypted folder whose `config.json` has not synced yet (step 41b).
+                if root.join(crate::vault::KEY_FILE).is_file() {
+                    return Ok(());
+                }
                 let v1 = V1_MARKERS.iter().any(|m| root.join(m).exists())
                     || !self.list_years().is_empty();
                 // `gebruikers/` is v2 or v3 whose `config.json` has not synced yet; `fotos/` or
@@ -732,14 +744,28 @@ impl Storage {
     /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format:
     /// `config.json` with `schema_version` and the admin account if there are no users yet, plus
     /// the `afbeeldingen/` and `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
-    pub fn seed_initial_data(&self) -> Result<()> {
+    ///
+    /// A new folder is created encrypted (step 41b): the key file and the `config.json` marker
+    /// first ([`init_encrypted`]), then the admin through the encrypted codec.
+    pub fn seed_initial_data(&mut self) -> Result<()> {
         let has_users = self
             .list_dir(&RelPath::parse("gebruikers")?, false)?
             .iter()
             .any(|f| f.ends_with(".json"));
         // Only a new folder gets a version: a folder with data whose `config.json` has not synced
         // yet would otherwise be stamped current without its migration (review 18 M1).
-        if !has_users && self.list_years().is_empty() {
+        let new = !has_users && self.list_years().is_empty();
+        let root = self.dir.root();
+        if new
+            && !self.codec.is_encrypted()
+            && self.refuse_guest().is_ok()
+            && !root.join("config.json").exists()
+            && !root.join(crate::vault::KEY_FILE).exists()
+        {
+            init_encrypted(root)?;
+            self.codec = Codec::for_folder(root)?;
+        }
+        if new {
             let config = RelPath::parse("config.json")?;
             let version = serde_json::json!({ "schema_version": crate::migrate::CURRENT_VERSION });
             match self.write_json(&config, &version, Expect::Missing) {
@@ -780,36 +806,46 @@ impl Storage {
     }
 }
 
-/// Makes the new folder `root` encrypted: `sleutels.json` with a fresh school key under this
-/// build's KEK, then `config.json` with [`ENCRYPTED_VERSION`] (the marker last). Refuses a folder
-/// that already has either file. Tests use it now; sub-task 5 seeds new folders with it and adds
-/// the key file's second copy.
+/// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
+/// with [`ENCRYPTED_VERSION`] (the marker last). Refuses a folder that already has either file.
 pub fn init_encrypted(root: &Path) -> Result<()> {
+    let dir = DataDir::open(root)?;
+    if dir.resolve(&RelPath::parse("config.json")?)?.exists() {
+        return Err(Error::InvalidArgument {
+            message: "config.json already exists".into(),
+        });
+    }
+    create_key_file(root)?;
+    let config = RelPath::parse("config.json")?;
+    let (_, text) =
+        integrity::stamped_text(&serde_json::json!({ "schema_version": ENCRYPTED_VERSION }));
+    atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())
+        .map_err(|e| Error::io("config.json", e))
+}
+
+/// Writes `sleutels.json` with a fresh school key under this build's KEK, and its second copy
+/// `snapshots/sleutels.json` (same bytes, layout report section 5); returns the codec. Refuses
+/// when `sleutels.json` exists: a new key would orphan every file under the old one.
+pub(crate) fn create_key_file(root: &Path) -> Result<Codec> {
     use crate::vault::{KEY_FILE, Kek, KeyFile};
     let dir = DataDir::open(root)?;
-    for name in ["config.json", KEY_FILE] {
-        if dir.resolve(&RelPath::parse(name)?)?.exists() {
-            return Err(Error::InvalidArgument {
-                message: format!("{name} already exists"),
-            });
-        }
+    let main = dir.resolve(&RelPath::parse(KEY_FILE)?)?;
+    if main.exists() {
+        return Err(Error::KeyFile {
+            message: format!("{KEY_FILE} already exists"),
+        });
     }
     let school_id = uuid::Uuid::new_v4().to_string();
-    let (file, _) = KeyFile::create(&Kek::builtin(), &school_id).map_err(|e| Error::KeyFile {
+    let key_error = |e: &dyn std::fmt::Display| Error::KeyFile {
         message: e.to_string(),
-    })?;
-    let key_json = serde_json::to_value(&file).map_err(|e| Error::KeyFile {
-        message: e.to_string(),
-    })?;
-    let write = |name: &str, value: &Value| -> Result<()> {
-        let path = dir.resolve(&RelPath::parse(name)?)?;
-        atomic::write_atomic(&path, to_js_json(value).as_bytes()).map_err(|e| Error::io(name, e))
     };
-    write(KEY_FILE, &key_json)?;
-    write(
-        "config.json",
-        &serde_json::json!({ "schema_version": ENCRYPTED_VERSION }),
-    )
+    let (file, _) = KeyFile::create(&Kek::builtin(), &school_id).map_err(|e| key_error(&e))?;
+    let json = serde_json::to_value(&file).map_err(|e| key_error(&e))?;
+    let bytes = to_js_json(&json);
+    let copy = dir.resolve(&RelPath::parse(&format!("snapshots/{KEY_FILE}"))?)?;
+    atomic::write_atomic(&copy, bytes.as_bytes()).map_err(|e| Error::io("snapshots", e))?;
+    atomic::write_atomic(&main, bytes.as_bytes()).map_err(|e| Error::io(KEY_FILE, e))?;
+    Codec::from_key_file(root)
 }
 
 /// A file's content as a write finds it under the commit lock.

@@ -102,21 +102,30 @@ impl Codec {
     /// [`super::ENCRYPTED_VERSION`], its `sleutels.json` opened with this build's KEK; else plain.
     /// A missing or unopenable key file is [`Error::KeyFile`]: a new key is never made here (it
     /// would orphan every file, layout report section 5).
+    ///
+    /// Also encrypted when `config.json` is missing but `sleutels.json` is there: an encrypted
+    /// folder whose `config.json` has not synced yet must not be read (or seeded) as plain.
     pub fn for_folder(root: &Path) -> Result<Codec> {
-        use crate::vault::{KEY_FILE, Kek, KeyFile};
-        let read = |name: &str| match super::atomic::read_retrying(&root.join(name)) {
-            Ok(bytes) => Ok(Some(bytes)),
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-            Err(e) => Err(Error::io(name, e)),
-        };
-        let version = read("config.json")?
-            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
+        let config = read_root(root, "config.json")?;
+        let version = config
+            .as_deref()
+            .and_then(|b| serde_json::from_slice::<serde_json::Value>(b).ok())
             .and_then(|c| c.get("schema_version")?.as_u64());
-        if version != Some(super::ENCRYPTED_VERSION) {
-            return Ok(Codec::plain());
+        let unsynced = config.is_none() && root.join(crate::vault::KEY_FILE).is_file();
+        if version == Some(super::ENCRYPTED_VERSION) || unsynced {
+            Codec::from_key_file(root)
+        } else {
+            Ok(Codec::plain())
         }
+    }
+
+    /// The codec of `root/sleutels.json`, whatever `config.json` says (the migration opens the
+    /// key file before the marker is written).
+    pub(crate) fn from_key_file(root: &Path) -> Result<Codec> {
+        use crate::vault::{KEY_FILE, Kek, KeyFile};
         let key_error = |message: String| Error::KeyFile { message };
-        let bytes = read(KEY_FILE)?.ok_or_else(|| key_error(format!("{KEY_FILE} is missing")))?;
+        let bytes = read_root(root, KEY_FILE)?
+            .ok_or_else(|| key_error(format!("{KEY_FILE} is missing")))?;
         let file: KeyFile = serde_json::from_slice(&bytes)
             .map_err(|e| key_error(format!("{KEY_FILE} does not parse: {e}")))?;
         let keys = file
@@ -228,8 +237,17 @@ impl Codec {
     }
 }
 
+/// A file directly in the data root; `None` if missing.
+fn read_root(root: &Path, name: &str) -> Result<Option<Vec<u8>>> {
+    match super::atomic::read_retrying(&root.join(name)) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(Error::io(name, e)),
+    }
+}
+
 /// `<something>.mwk` (any case): the shape of an encrypted name, conflict copies included.
-fn is_vault_name(name: &str) -> bool {
+pub(crate) fn is_vault_name(name: &str) -> bool {
     name.len() > 4
         && name
             .get(name.len() - 4..)

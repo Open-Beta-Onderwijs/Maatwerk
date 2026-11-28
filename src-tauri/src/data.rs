@@ -128,7 +128,8 @@ pub async fn migrate_data_folder(
         }
         let data_dir = c.data_dir().to_path_buf();
         let now = local_now();
-        let report = migrate::migrate(&data_dir, backups.as_deref(), now)?;
+        let who = maatwerk_core::machine::machine_name_or_unknown();
+        let report = migrate::migrate(&data_dir, backups.as_deref(), now, &who)?;
         tracing::info!(
             "migration of {} from v{} (applied {}, backup {:?}, {} changes)",
             display_path(&data_dir),

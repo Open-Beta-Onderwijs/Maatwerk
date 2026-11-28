@@ -17,6 +17,7 @@ mod backup;
 mod planner;
 mod report;
 mod v3;
+mod v4;
 
 use std::fs;
 use std::io;
@@ -31,12 +32,13 @@ pub(crate) use planner::walk_all;
 pub use report::{report_text, save_report};
 pub use v3::V3_MIN_APP_VERSION;
 pub(crate) use v3::{V2_IMAGES, V2_PRESENCE};
+pub use v4::CLAIM_FILE;
 
 use crate::error::{Error, Result};
 use crate::storage::atomic::write_atomic;
 
-/// The format this build writes.
-pub const CURRENT_VERSION: u64 = 3;
+/// The format this build writes: 4, encrypted storage (step 41b).
+pub const CURRENT_VERSION: u64 = 4;
 
 /// What a migration did (or, in a dry run, would do).
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -105,13 +107,26 @@ pub const V1_REFUSED: &str = "Deze gegevensmap heeft nog het formaat van de oude
      (versie 1). Deze versie kan die map niet meer omzetten. Zet de map eerst om met Maatwerk \
      0.29 en open hem daarna met deze versie.";
 
-/// Plans the migration of the data folder `root` (v2 -> v3) and, with `backup_dir`, carries it
-/// out after writing a backup zip there. `now` stamps the files it writes and names the backup.
-/// A v1 folder is refused ([`V1_REFUSED`]), nothing changes.
+/// Plans the migration of the data folder `root` (v2 -> v3 -> v4, v3 -> v4) and, with
+/// `backup_dir`, carries it out after writing a backup zip there. `now` stamps the files it
+/// writes and names the backup; `who` names this PC in the v4 claim. A v1 folder is refused
+/// ([`V1_REFUSED`]), nothing changes.
 pub fn migrate(
     root: &Path,
     backup_dir: Option<&Path>,
     now: OffsetDateTime,
+    who: &str,
+) -> Result<MigrationReport> {
+    migrate_to(root, backup_dir, now, who, CURRENT_VERSION)
+}
+
+/// [`migrate`] up to the format `to` (3 or 4): the v2 -> v3 tests check the v3 step alone.
+pub(crate) fn migrate_to(
+    root: &Path,
+    backup_dir: Option<&Path>,
+    now: OffsetDateTime,
+    who: &str,
+    to: u64,
 ) -> Result<MigrationReport> {
     let from_version = folder_version(root)?;
     if from_version > CURRENT_VERSION {
@@ -128,26 +143,65 @@ pub fn migrate(
     }
     let mut report = MigrationReport {
         from_version,
-        to_version: CURRENT_VERSION,
+        to_version: to,
         ..MigrationReport::default()
     };
-    if from_version >= CURRENT_VERSION {
+    if from_version >= to {
         return Ok(report);
     }
-    let plan = v3::build(root, now)?;
-    report.add(root, &plan);
+    let v4 = to >= 4;
+    let plan = (from_version < 3)
+        .then(|| v3::build(root, now))
+        .transpose()?;
+    if let Some(plan) = &plan {
+        report.add(root, plan);
+    }
     let Some(backup_dir) = backup_dir else {
+        // Dry run. After a v2 -> v3 plan the v4 step is described from the v2 files: their
+        // names change in v3, so the count is what matters.
+        if v4 {
+            report.add_v4(&v4::survey(root)?);
+        }
         return Ok(report);
     };
     let zip = backup::write(root, backup_dir, from_version, now)?;
     report.backup = Some(crate::paths::display_path(&zip));
-    apply(root, &plan)?;
-    v3::remove_empty_dirs(root);
+    if let Some(plan) = &plan {
+        apply(root, plan)?;
+        v3::remove_empty_dirs(root);
+    }
+    if v4 {
+        let done = v4::run(root, who, now)?;
+        report.add_v4(&done);
+    }
     report.applied = true;
     Ok(report)
 }
 
 impl MigrationReport {
+    /// The v4 step: each file written encrypted (under its old, logical path), each plain
+    /// snapshot removed. A blocked survey is a warning here; the run refuses it.
+    fn add_v4(&mut self, survey: &v4::Survey) {
+        self.warnings.extend(survey.warnings.iter().cloned());
+        self.warnings.extend(survey.blocked.iter().cloned());
+        let n = survey.encrypt.len();
+        self.notes.push(format!(
+            "Afgeschermd opslaan: {n} bestanden krijgen een versleutelde naam en inhoud \
+             (de opdrachtbestanden, het logo en het watermerk blijven leesbaar)."
+        ));
+        self.changes.extend(survey.encrypt.iter().map(|rel| Change {
+            action: Action::Write,
+            path: rel.clone(),
+            to: None,
+        }));
+        self.changes
+            .extend(survey.plain_snapshots.iter().map(|rel| Change {
+                action: Action::Delete,
+                path: rel.clone(),
+                to: None,
+            }));
+    }
+
     fn add(&mut self, root: &Path, plan: &planner::Plan) {
         self.warnings.extend(plan.warnings.iter().cloned());
         self.notes.extend(plan.notes.iter().cloned());
@@ -240,3 +294,5 @@ fn posix(rel: &Path) -> String {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod v4_tests;

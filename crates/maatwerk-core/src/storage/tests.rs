@@ -830,15 +830,25 @@ fn photos_as_data_urls() {
 }
 
 #[test]
-fn seed_creates_a_v3_folder_with_the_admin_once() {
-    let (_t, s) = setup();
+fn seed_creates_an_encrypted_folder_with_the_admin_once() {
+    let (_t, mut s) = setup();
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
     assert_eq!(admin["vakken"], json!(["nat", "bio", "schk", "wi"]));
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
-    assert_eq!(config["schema_version"], json!(3));
+    assert_eq!(config["schema_version"], json!(4));
+    // Step 41b: a new folder is encrypted, the admin under an encrypted name.
+    assert!(s.codec().is_encrypted());
+    assert!(s.data_dir().root().join("sleutels.json").is_file());
+    assert!(
+        s.data_dir()
+            .root()
+            .join("snapshots/sleutels.json")
+            .is_file()
+    );
+    assert!(!s.data_dir().root().join("gebruikers/admin.json").exists());
     assert!(s.data_dir().root().join("afbeeldingen").is_dir());
     assert!(s.data_dir().root().join("opdrachten").is_dir());
     assert!(s.stamp_issues().is_empty());
@@ -1133,7 +1143,7 @@ fn min_version_corrupt_school_json_sets_no_limit() {
 
 #[test]
 fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
-    let (_t, s) = setup();
+    let (_t, mut s) = setup();
     s.write_json(
         &rel("gebruikers/jan.json"),
         &json!({"id": "jan"}),

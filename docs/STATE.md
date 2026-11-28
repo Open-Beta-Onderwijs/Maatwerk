@@ -93,9 +93,34 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   parsers (locks, rights, rubrics, numbers: logical names from listings). Migration planner:
   sub-task 5. cargo test 774. **Sub-task 4 done.**
 
-**Next action:** sub-task 5 (migration, STOP before the first real run): v3 -> v4 on first
-start (claim, `minAppVersion`, convert, verify, marker last, resumable), `CURRENT_VERSION` 4,
-new folders seeded encrypted (`init_encrypted` + key file copies), old plain snapshots removed.
+- User 2026-11-28: the CAS token stays the hash of the plain content (4a deviation approved).
+- Sub-task 5 (code done, STOP before a real run): `migrate/v4.rs`, `CURRENT_VERSION` 4.
+  Order: survey (blocked: names > 64 bytes, `minAppVersion` newer) -> claim `migratie.json`
+  (another PC's claim < 1 h blocks) -> plain `school.json`: `minAppVersion` = this app's
+  version (never lowered), logo/watermark under another name copied to `school-logo.<ext>` /
+  `school-watermerk.<ext>` -> key file reused if present, else `create_key_file` (+ copy in
+  `snapshots/`) -> each file sealed, read back, plain removed (`school.json` last) -> verify
+  -> first encrypted snapshot (`snapshots::write_zip_of`), plain zips removed -> marker
+  `schema_version` 4 last -> claim removed. `migrate()` chains v2 -> v3 -> v4 (`migrate_to`
+  for the v3-only tests). **Design choice:** `Storage` still opens a plain v3 folder (plain
+  codec, `SUPPORTED_SCHEMA_VERSIONS` = [3, 4]); the app migrates a v3 folder in `Core::open`
+  before opening it (`auto_migrate`: backup zip in `%LOCALAPPDATA%\..\backups`, check,
+  report), so the CLI tools still read an unmigrated copy. New folders: `seed_initial_data`
+  (`&mut self`) creates them encrypted, and runs before the watcher starts. `Codec::for_folder`
+  is encrypted also when `config.json` is missing but `sleutels.json` exists (not synced yet).
+  `machine.rs` (PC name, moved from the app). CI migrates the school fixture and validates it.
+  Tests: 7 `v4_*` (full run reads back identical + same Gegevenscontrole findings, resume with
+  the same key, claims, long name, logo rename, dry run, v2 -> v4), app
+  `a_v3_folder_is_encrypted_at_start`, new folder encrypted. School fixture (5130 files): 79 s
+  debug build, validates with 0 errors. cargo test 782.
+  Open for the user: (1) an old app still open on the folder becomes writable again once
+  `school.json` is encrypted (it no longer finds `minAppVersion`); its writes land as plain
+  foreign files that the new app ignores and Gegevenscontrole lists. Option: keep a plain
+  `school.json` stub with only `minAppVersion` (ADR item 5's stub, dropped by the report).
+  (2) No progress screen during the automatic migration at start. (3) The check with the
+  0.27 exe on migrated data and the run on the user's offline copy.
+
+**Next action:** report sub-task 5 to the user (STOP); then sub-task 6.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

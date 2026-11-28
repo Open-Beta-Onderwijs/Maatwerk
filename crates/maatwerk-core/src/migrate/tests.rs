@@ -15,6 +15,17 @@ use time::OffsetDateTime;
 use super::*;
 use crate::integrity::{self, StampState};
 
+/// The v2 -> v3 step alone: these tests check its result against the v3 golden folder. The
+/// v3 -> v4 step has its own tests (`v4_*`), through [`super::migrate`].
+fn migrate(
+    root: &Path,
+    backup_dir: Option<&Path>,
+    now: OffsetDateTime,
+    who: &str,
+) -> Result<MigrationReport> {
+    super::migrate_to(root, backup_dir, now, who, 3)
+}
+
 fn fixtures() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/migrate")
 }
@@ -109,7 +120,7 @@ fn check_against(r: &Rig, name: &str) {
 #[test]
 fn v2_fixture_migrates_to_the_same_v3_tree() {
     let r = rig_from("v2");
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     assert!(report.applied);
     assert_eq!((report.from_version, report.to_version), (2, 3));
     check_against_golden(&r);
@@ -123,7 +134,7 @@ fn v2_fixture_migrates_to_the_same_v3_tree() {
 #[test]
 fn v3_content_follows_the_spec() {
     let r = rig_from("v2");
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let read = |rel: &str| -> Value {
         serde_json::from_slice(&fs::read(r.data.join(rel)).unwrap()).unwrap()
     };
@@ -199,7 +210,7 @@ fn v3_content_follows_the_spec() {
 fn a_v2_dry_run_lists_the_resits_before_anything_changes() {
     let r = rig_from("v2");
     let before = tree(&r.data);
-    let report = migrate(&r.data, None, now()).unwrap();
+    let report = migrate(&r.data, None, now(), "PC-1").unwrap();
     assert!(!report.applied);
     assert_eq!(tree(&r.data), before);
     assert_eq!(report.notes.len(), 2);
@@ -228,7 +239,7 @@ fn an_interrupted_v3_run_continues_to_the_same_result() {
             op.apply(&r.data).unwrap();
         }
         assert_eq!(folder_version(&r.data).unwrap(), 2, "config.json goes last");
-        migrate(&r.data, Some(&r.backups), now()).unwrap();
+        migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
         check_against_golden(&r);
     }
 }
@@ -238,14 +249,14 @@ fn a_windows_made_v2_folder_in_mixed_case_migrates() {
     let r = rig_from("v2");
     fs::rename(r.data.join("fotos"), r.data.join("Fotos")).unwrap();
     fs::rename(r.data.join("users"), r.data.join("Users")).unwrap();
-    migrate(&r.data, Some(&r.backups), now()).unwrap();
+    migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     check_against_golden(&r);
 }
 
 #[test]
 fn every_json_file_maatwerk_owns_is_stamped_after_migration() {
     let r = rig();
-    migrate(&r.data, Some(&r.backups), now()).unwrap();
+    migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     for (rel, bytes) in tree(&r.data) {
         if !rel.ends_with(".json") {
             continue;
@@ -260,7 +271,7 @@ fn every_json_file_maatwerk_owns_is_stamped_after_migration() {
 fn a_dry_run_changes_nothing_and_lists_the_plan() {
     let r = rig();
     let before = tree(&r.data);
-    let report = migrate(&r.data, None, now()).unwrap();
+    let report = migrate(&r.data, None, now(), "PC-1").unwrap();
     assert!(!report.applied);
     assert!(report.backup.is_none());
     assert_eq!(tree(&r.data), before);
@@ -277,9 +288,9 @@ fn a_dry_run_changes_nothing_and_lists_the_plan() {
 #[test]
 fn a_second_run_does_nothing() {
     let r = rig();
-    migrate(&r.data, Some(&r.backups), now()).unwrap();
+    migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let after = tree(&r.data);
-    let again = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let again = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     assert!(!again.applied);
     assert!(again.changes.is_empty());
     assert!(again.backup.is_none());
@@ -290,7 +301,7 @@ fn a_second_run_does_nothing() {
 fn the_backup_holds_every_file_and_lives_outside_the_shared_folder() {
     let r = rig();
     let before = tree(&r.data);
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let zip_path = PathBuf::from(report.backup.unwrap());
     assert_eq!(
         zip_path.file_name().unwrap().to_str().unwrap(),
@@ -312,7 +323,7 @@ fn the_backup_holds_every_file_and_lives_outside_the_shared_folder() {
             .map(|t| r2.shared.join(t))
             .unwrap();
         let before = tree(&r2.data);
-        let err = migrate(&r2.data, Some(&bad), now()).unwrap_err();
+        let err = migrate(&r2.data, Some(&bad), now(), "PC-1").unwrap_err();
         assert_eq!(err.code(), "migration_blocked", "{err}");
         assert_eq!(tree(&r2.data), before, "nothing changed");
         assert!(!bad.exists(), "not even the backup folder");
@@ -323,7 +334,7 @@ fn the_backup_holds_every_file_and_lives_outside_the_shared_folder() {
 fn a_corrupt_file_blocks() {
     let r = rig();
     fs::write(r.data.join("school.json"), "{ half").unwrap();
-    let err = migrate(&r.data, Some(&r.backups), now()).unwrap_err();
+    let err = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap_err();
     assert_eq!(err.code(), "migration_blocked");
     assert!(err.to_string().contains("school.json"));
 }
@@ -331,14 +342,14 @@ fn a_corrupt_file_blocks() {
 #[test]
 fn a_newer_folder_is_refused_and_an_empty_one_just_gets_a_version() {
     let r = rig();
-    fs::write(r.data.join("config.json"), r#"{"schema_version":4}"#).unwrap();
-    let err = migrate(&r.data, Some(&r.backups), now()).unwrap_err();
+    fs::write(r.data.join("config.json"), r#"{"schema_version":5}"#).unwrap();
+    let err = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap_err();
     assert_eq!(err.code(), "unsupported_schema");
 
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("shared/data");
     fs::create_dir_all(&data).unwrap();
-    let report = migrate(&data, Some(&tmp.path().join("b")), now()).unwrap();
+    let report = migrate(&data, Some(&tmp.path().join("b")), now(), "PC-1").unwrap();
     assert!(report.applied);
     assert_eq!(folder_version(&data).unwrap(), 3);
 }
@@ -346,7 +357,7 @@ fn a_newer_folder_is_refused_and_an_empty_one_just_gets_a_version() {
 #[test]
 fn the_report_lists_every_warning_and_check_issue_next_to_the_backup() {
     let r = rig();
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let check = crate::validate::ValidationReport {
         schema_version: 2,
         files_checked: 7,
@@ -394,7 +405,7 @@ fn the_report_lists_every_warning_and_check_issue_next_to_the_backup() {
 #[test]
 fn a_dry_run_has_no_report_file() {
     let r = rig();
-    let report = migrate(&r.data, None, now()).unwrap();
+    let report = migrate(&r.data, None, now(), "PC-1").unwrap();
     assert_eq!(save_report(&report, None, "d", now()).unwrap(), None);
     assert!(report_text(&report, None, "d", now()).contains("(niet uitgevoerd)"));
 }
@@ -404,7 +415,7 @@ fn review_18_m1_a_v2_folder_whose_config_has_not_synced_is_v2_and_migrates() {
     let r = rig_from("v2");
     fs::remove_file(r.data.join("config.json")).unwrap();
     assert_eq!(folder_version(&r.data).unwrap(), 2);
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     assert_eq!((report.from_version, report.to_version), (2, 3));
     assert_eq!(folder_version(&r.data).unwrap(), 3);
     assert!(r.data.join("afbeeldingen/school-logo.png").is_file());
@@ -419,7 +430,7 @@ fn review_18_m2_a_folder_for_a_newer_or_unknown_app_is_not_migrated() {
         school["minAppVersion"] = Value::from(min);
         fs::write(&path, serde_json::to_vec_pretty(&school).unwrap()).unwrap();
         let before = tree(&r.data);
-        let err = migrate(&r.data, Some(&r.backups), now()).unwrap_err();
+        let err = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap_err();
         assert_eq!(err.code(), "migration_blocked", "{min}");
         assert!(err.to_string().contains(min), "{err}");
         assert_eq!(tree(&r.data), before, "{min}: nothing changed");
@@ -430,7 +441,7 @@ fn review_18_m2_a_folder_for_a_newer_or_unknown_app_is_not_migrated() {
     let mut school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     school["minAppVersion"] = Value::from("0.6.0");
     fs::write(&path, serde_json::to_vec_pretty(&school).unwrap()).unwrap();
-    migrate(&r.data, Some(&r.backups), now()).unwrap();
+    migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     assert_eq!(school["minAppVersion"], "0.9.0");
 }
@@ -441,7 +452,7 @@ fn review_18_m3_m4_a_different_file_at_the_new_place_stays_and_so_does_its_path(
     fs::create_dir_all(r.data.join("afbeeldingen")).unwrap();
     fs::write(r.data.join("afbeeldingen/school-logo.png"), b"other").unwrap();
     fs::remove_file(r.data.join("users/admin.json")).unwrap();
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     let school: Value =
         serde_json::from_slice(&fs::read(r.data.join("school.json")).unwrap()).unwrap();
     assert_eq!(
@@ -465,7 +476,7 @@ fn review_18_m3_m4_a_different_file_at_the_new_place_stays_and_so_does_its_path(
 fn review_18_m3_a_missing_school_json_is_reported() {
     let r = rig_from("v2");
     fs::remove_file(r.data.join("school.json")).unwrap();
-    let report = migrate(&r.data, None, now()).unwrap();
+    let report = migrate(&r.data, None, now(), "PC-1").unwrap();
     assert!(
         report
             .warnings
@@ -482,7 +493,7 @@ fn review_18_m5_two_case_variants_of_fotos_do_not_overwrite_each_other() {
     let r = rig_from("v2");
     fs::create_dir_all(r.data.join("Fotos")).unwrap();
     fs::write(r.data.join("Fotos/school-logo.png"), b"other").unwrap();
-    let report = migrate(&r.data, Some(&r.backups), now()).unwrap();
+    let report = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap();
     assert!(
         report
             .warnings
@@ -506,7 +517,7 @@ fn security_m1_a_linked_images_folder_is_refused() {
     let outside = r.shared.join("buiten");
     fs::create_dir_all(&outside).unwrap();
     std::os::unix::fs::symlink(&outside, r.data.join("afbeeldingen")).unwrap();
-    let err = migrate(&r.data, Some(&r.backups), now()).unwrap_err();
+    let err = migrate(&r.data, Some(&r.backups), now(), "PC-1").unwrap_err();
     assert_eq!(err.code(), "migration_blocked");
     assert!(
         fs::read_dir(&outside).unwrap().next().is_none(),
@@ -530,7 +541,7 @@ fn decision_88_a_v1_folder_is_refused_and_left_alone() {
         let before = tree(&data);
         let backups = tmp.path().join("b");
         for dir in [None, Some(backups.as_path())] {
-            let err = migrate(&data, dir, now()).unwrap_err();
+            let err = migrate(&data, dir, now(), "PC-1").unwrap_err();
             assert_eq!(err.code(), "migration_blocked");
             assert!(err.to_string().contains("Maatwerk 0.29"), "{err}");
         }

@@ -116,6 +116,12 @@ jobs:
         run: |
           node tools/fixtures/generate.mjs school "$RUNNER_TEMP/mig/shared/data"
           cargo run -q -p maatwerk-cli -- validate-data "$RUNNER_TEMP/mig/shared/data" > /dev/null
+      # Step 41b: the v3 fixture migrated to the encrypted format must validate too.
+      - name: Migrate the school fixture to v4 and validate it
+        shell: bash
+        run: |
+          cargo run -q -p maatwerk-cli -- migrate "$RUNNER_TEMP/mig/shared/data" --apply --backup-dir "$RUNNER_TEMP/mig-backups" > /dev/null
+          cargo run -q -p maatwerk-cli -- validate-data "$RUNNER_TEMP/mig/shared/data" > /dev/null
       # A real compiled rapport (written by the typst_rapport tests) in pdf.js under the CSP.
       - run: npx playwright test --project=chromium real-pdf
         working-directory: ui
@@ -298,6 +304,8 @@ jobs:
       - name: Validate the school fixture
         run: |
           node tools/fixtures/generate.mjs school "$RUNNER_TEMP/mig/shared/data"
+          cargo run -q -p maatwerk-cli -- validate-data "$RUNNER_TEMP/mig/shared/data" > /dev/null
+          cargo run -q -p maatwerk-cli -- migrate "$RUNNER_TEMP/mig/shared/data" --apply --backup-dir "$RUNNER_TEMP/mig-backups" > /dev/null
           cargo run -q -p maatwerk-cli -- validate-data "$RUNNER_TEMP/mig/shared/data" > /dev/null
       - run: npx playwright test --project=webkit real-pdf
         working-directory: ui

@@ -958,7 +958,8 @@ fn an_encrypted_folder_is_checked_on_its_logical_files() {
     assert_eq!(report.schema_version, crate::storage::ENCRYPTED_VERSION);
     // The same findings as the plain folder; the key file is one file more.
     assert_eq!(report.issues, plain.issues);
-    assert_eq!(report.files_checked, plain.files_checked + 1);
+    // Two files more: the key file and its copy in `snapshots/`.
+    assert_eq!(report.files_checked, plain.files_checked + 2);
 
     // A conflict copy, a plain leftover and a swapped file.
     let codec = Codec::for_folder(&data).unwrap();
