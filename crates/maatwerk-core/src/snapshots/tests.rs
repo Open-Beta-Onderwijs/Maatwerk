@@ -113,7 +113,7 @@ fn contents_are_json_typ_and_opdracht_images_only() {
         put(&s, p, b"{}");
     }
     assert_eq!(
-        contents(s.data_dir().root()).unwrap(),
+        contents(s.data_dir().root(), s.codec()).unwrap(),
         [
             "2025-2026/exams/t.json",
             "config.json",
@@ -517,4 +517,52 @@ fn m3_stopping_leaves_another_pcs_claim() {
     assert_eq!(out, Outcome::Stopped);
     let state = s.read_json(&rel(STATE_FILE)).unwrap().unwrap();
     assert_eq!(state["claim"]["by"], "PC-2", "{state}");
+}
+
+/// Step 41b: an encrypted folder's snapshot holds the physical files as they are on disk
+/// (encrypted names and contents, the key file included, stored without deflate), and a file is
+/// found and restored by its logical path.
+#[test]
+fn an_encrypted_folder_snapshots_its_physical_files() {
+    let tmp = tempfile::tempdir().unwrap();
+    let data = tmp.path().join("data");
+    fs::create_dir_all(&data).unwrap();
+    crate::storage::init_encrypted(&data).unwrap();
+    let s = Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
+    let g = rel("gebruikers/gebr-1.json");
+    s.write_json(&g, &json!({ "id": "gebr-1", "voornaam": "Eerste" }), Expect::Any)
+        .unwrap();
+    s.write_bytes(&rel("opdrachten/o1/opdracht.typ"), b"= Hallo", Expect::Any)
+        .unwrap();
+    let out = run_if_due(&s, datetime!(2026-10-31 08:15 UTC), "PC-1").unwrap();
+    let Outcome::Written { name, files, .. } = out else {
+        panic!("{out:?}")
+    };
+    assert_eq!(files, 4, "config, key file, user, opdracht source");
+    let mut zip =
+        ZipArchive::new(File::open(s.data_dir().root().join(DIR).join(&name)).unwrap()).unwrap();
+    let mut entries: Vec<String> = zip.file_names().map(|n| n.unwrap().into_owned()).collect();
+    entries.sort();
+    let physical_user = s.codec().physical(&g).unwrap();
+    assert_eq!(
+        entries,
+        [
+            "config.json",
+            physical_user.as_str(),
+            "opdrachten/o1/opdracht.typ",
+            "sleutels.json"
+        ]
+    );
+    for i in 0..zip.len() {
+        let entry = zip.by_index(i).unwrap();
+        assert_eq!(entry.compression(), CompressionMethod::Stored, "{:?}", entry.name());
+    }
+    drop(zip);
+
+    // Deleted since: found in the snapshot by its logical path and restored.
+    s.delete(&g).unwrap();
+    let found = find_intact_copy(&s, &g).unwrap().unwrap();
+    assert_eq!(found.name, name);
+    restore_file(&s, &found.name, &g, Some("admin"), SystemTime::now()).unwrap();
+    assert_eq!(s.read_json(&g).unwrap().unwrap()["voornaam"], "Eerste");
 }

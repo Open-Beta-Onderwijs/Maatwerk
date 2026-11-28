@@ -140,8 +140,7 @@ pub fn prune_stale(storage: &Storage, now: SystemTime) -> usize {
         // Review 18 n5: every heartbeat writes the file, so one changed after the cutoff is
         // not stale; only older files are read.
         let recent = storage
-            .data_dir()
-            .resolve(&rel)
+            .physical_path(&rel)
             .ok()
             .and_then(|path| std::fs::metadata(path).ok())
             .and_then(|m| m.modified().ok())

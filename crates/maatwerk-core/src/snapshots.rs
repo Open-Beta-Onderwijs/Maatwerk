@@ -23,7 +23,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
-use crate::storage::{Expect, Storage, stamp_meta};
+use crate::storage::{Codec, Expect, Storage, stamp_meta};
 
 pub const DIR: &str = "snapshots";
 pub const STATE_FILE: &str = "snapshots/state.json";
@@ -167,13 +167,17 @@ pub fn list(storage: &Storage) -> Result<Vec<Snapshot>> {
     Ok(out)
 }
 
-/// The data-relative files a snapshot holds: JSON and `.typ` files and opdracht images, not
-/// the skipped folders or temp files. Sorted.
-pub fn contents(root: &Path) -> Result<Vec<String>> {
+/// The data-relative **physical** files a snapshot holds, chosen by their logical name: JSON
+/// and `.typ` files and opdracht images (in an encrypted folder also `sleutels.json`), not the
+/// skipped folders, temp files, conflict copies or foreign files. Sorted.
+pub fn contents(root: &Path, codec: &Codec) -> Result<Vec<String>> {
     let all = crate::migrate::walk_all(root).map_err(|e| io_err(root, e))?;
     Ok(all
         .into_iter()
-        .filter(|rel| {
+        .filter(|physical| {
+            let Some(rel) = codec.logical_of(physical) else {
+                return false;
+            };
             let parts: Vec<&str> = rel.split('/').collect();
             if SKIPPED_DIRS.contains(&parts[0]) {
                 return false;
@@ -447,12 +451,18 @@ fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize,
         .expect("some free name");
     let target = dir.join(&name);
     let partial = dir.join(format!("{name}.partial"));
-    let files = contents(root)?;
+    let files = contents(root, storage.codec())?;
+    // The files go in as they are on disk; ciphertext does not compress (layout report 6).
+    let method = if storage.codec().is_encrypted() {
+        CompressionMethod::Stored
+    } else {
+        CompressionMethod::Deflated
+    };
     let result = (|| {
         let file = File::create(&partial).map_err(|e| io_err(&partial, e))?;
         let mut zip = ZipWriter::new(file);
         let options = SimpleFileOptions::default()
-            .compression_method(CompressionMethod::Deflated)
+            .compression_method(method)
             .large_file(true);
         let mut stored = 0;
         for rel in &files {
@@ -512,7 +522,8 @@ pub fn prune(storage: &Storage, settings: Settings) -> Result<Vec<String>> {
     Ok(removed)
 }
 
-/// The JSON value of `rel` in one snapshot; `None` when it does not hold the file.
+/// The JSON value of the logical file `rel` in one snapshot; `None` when it does not hold the
+/// file or its copy does not decrypt.
 fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option<Value>> {
     if parse_name(snapshot).is_none() {
         return Err(Error::InvalidArgument {
@@ -530,14 +541,18 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         Err(e) => return Err(io_err(&path, e)),
     };
     let mut zip = ZipArchive::new(file).map_err(|e| io_err(&path, io::Error::other(e)))?;
-    let mut entry = match zip.by_name(rel.as_str()) {
+    let physical = storage.codec().physical(rel)?;
+    let mut entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
         Err(e) => return Err(io_err(&path, io::Error::other(e))),
     };
     let mut buf = Vec::new();
     entry.read_to_end(&mut buf).map_err(|e| io_err(&path, e))?;
-    Ok(serde_json::from_slice(&buf).ok())
+    let Ok(plain) = storage.codec().open(rel, buf) else {
+        return Ok(None);
+    };
+    Ok(serde_json::from_slice(&plain).ok())
 }
 
 /// The newest snapshot holding an intact copy of the JSON file `rel` (good stamp).
