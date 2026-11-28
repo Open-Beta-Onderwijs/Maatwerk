@@ -156,3 +156,47 @@ fn it_writes_nothing() {
     run(&["--year", "2025-2026", "--vak", "nat"], dir.path());
     assert_eq!(listing(dir.path()), before);
 }
+
+/// Step 41b: the same data in an encrypted folder gives the same report.
+#[test]
+fn an_encrypted_folder_gives_the_same_report() {
+    use maatwerk_core::paths::RelPath;
+    use maatwerk_core::storage::{Expect, Storage, init_encrypted};
+    fn files(root: &Path, dir: &Path, out: &mut Vec<String>) {
+        for entry in std::fs::read_dir(dir).unwrap().flatten() {
+            if entry.path().is_dir() {
+                files(root, &entry.path(), out);
+            } else {
+                let rel = entry.path().strip_prefix(root).unwrap().to_owned();
+                out.push(rel.to_string_lossy().replace('\\', "/"));
+            }
+        }
+    }
+    let plain = tempfile::tempdir().unwrap();
+    data_folder(plain.path());
+    let encrypted = tempfile::tempdir().unwrap();
+    let locks = tempfile::tempdir().unwrap();
+    init_encrypted(encrypted.path()).unwrap();
+    let storage = Storage::open_with_lock_dir(encrypted.path(), locks.path()).unwrap();
+    let mut all = vec![];
+    files(plain.path(), plain.path(), &mut all);
+    for rel in &all {
+        let bytes = std::fs::read(plain.path().join(rel)).unwrap();
+        storage
+            .write_bytes(&RelPath::parse(rel).unwrap(), &bytes, Expect::Any)
+            .unwrap();
+    }
+    let mut stored = vec![];
+    files(encrypted.path(), encrypted.path(), &mut stored);
+    assert!(
+        !stored.iter().any(|f| f.ends_with("/1.json")),
+        "no plain names: {stored:?}"
+    );
+    let args = ["--year", "2025-2026", "--vak", "nat", "--json"];
+    let (a, b) = (run(&args, plain.path()), run(&args, encrypted.path()));
+    assert!(b.status.success(), "{}", String::from_utf8_lossy(&b.stderr));
+    assert_eq!(
+        String::from_utf8(a.stdout).unwrap(),
+        String::from_utf8(b.stdout).unwrap()
+    );
+}

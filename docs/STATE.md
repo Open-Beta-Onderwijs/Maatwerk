@@ -82,10 +82,20 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   passes `storage.codec()`. Test `an_encrypted_folder_is_watched_by_logical_path` (colleague
   change with plain `_meta`, conflict copy ignored, own write not reported, poll add).
 
-**Next action:** 4c: snapshots (zip the physical files, `contents()` and restore by logical
-kind), presence (`prune_stale`), and the direct `std::fs` readers from layout report section
-10 (validate, CLI stats/numbers, rubric check, AI `send.rs`, `data_location::check_chosen`,
-migration planner); then the file-name parsers on logical names.
+- 4c done: snapshots (`contents(root, codec)` picks by logical name, returns physical paths;
+  encrypted zips stored without deflate, key file included; `read_entry` maps and decrypts),
+  presence mtime on the physical file, `Codec::for_folder(root)` (Storage uses it too),
+  Gegevenscontrole on logical files (conflict copies / foreign files by physical name, a file
+  that does not open = "Gewijzigd buiten Maatwerk"; the golden v3 folder encrypted gives the
+  same findings), CLI `stats` through a codec-aware reader (same report plain vs encrypted).
+  Checked and unchanged: `rubric check` (Storage), `data_location` (probes plain files), the AI
+  workspace (fixed list of plain files), the rapport Typst mount (watermark only), the name
+  parsers (locks, rights, rubrics, numbers: logical names from listings). Migration planner:
+  sub-task 5. cargo test 774. **Sub-task 4 done.**
+
+**Next action:** sub-task 5 (migration, STOP before the first real run): v3 -> v4 on first
+start (claim, `minAppVersion`, convert, verify, marker last, resumable), `CURRENT_VERSION` 4,
+new folders seeded encrypted (`init_encrypted` + key file copies), old plain snapshots removed.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 
