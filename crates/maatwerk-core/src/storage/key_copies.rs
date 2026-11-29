@@ -214,7 +214,8 @@ mod tests {
         cache_key_file(&root, &cache).unwrap();
         assert_eq!(fs::read_dir(&cache).unwrap().count(), 1);
         assert_eq!(key_file_copy(&root, &cache), None, "the key file opens");
-        assert!(restore_key_file(&root, &cache).is_err());
+        let err = restore_key_file(&root, &cache).unwrap_err().to_string();
+        assert!(err.contains("no copy of the key file fits"), "{err}");
 
         // Lost: the second copy in snapshots/ comes first.
         fs::remove_file(root.join(KEY_FILE)).unwrap();
@@ -252,7 +253,8 @@ mod tests {
         // Only the other school's key is around (cache and a planted second copy).
         fs::copy(other.join(KEY_FILE), root.join("snapshots").join(KEY_FILE)).unwrap();
         assert_eq!(key_file_copy(&root, &cache), None);
-        assert!(restore_key_file(&root, &cache).is_err());
+        let err = restore_key_file(&root, &cache).unwrap_err().to_string();
+        assert!(err.contains("no copy of the key file fits"), "{err}");
         assert!(!root.join(KEY_FILE).exists(), "nothing written");
     }
 

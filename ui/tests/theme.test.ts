@@ -18,6 +18,20 @@ function accentRule(name: string): Record<string, string> {
   );
 }
 
+/** The declarations of the rule with exactly this selector (first match). */
+function rule(selector: string): Record<string, string> {
+  const uncommented = (block: string) => block.replace(/\/\*[\s\S]*?\*\//g, '').trim();
+  const at = css
+    .split(/(?<=\})/)
+    .map(uncommented)
+    .find((block) => block.startsWith(`${selector} {`));
+  if (!at) throw new Error(`no rule ${selector}`);
+  const body = at.slice(at.indexOf('{') + 1, at.lastIndexOf('}'));
+  return Object.fromEntries(
+    [...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map((x) => [x[1], (x[2] ?? '').trim()]),
+  );
+}
+
 function luminance(hex: string): number {
   const lin = (i: number) => {
     const c = parseInt(hex.slice(i, i + 2), 16) / 255;
@@ -51,8 +65,50 @@ describe('accent tokens', () => {
   });
 
   it('the default accent in :root is blauw', () => {
-    const root = /:root\s*\{([^}]*)\}/.exec(css)![1];
-    expect(root).toContain(`--accent: ${ACCENT_FILL.blauw};`);
+    expect(rule(':root')['--accent']).toBe(ACCENT_FILL.blauw);
+  });
+
+  it('zwart turns light on the dark surface, with dark text, and stays black in the score grid', () => {
+    const dark = rule("html[data-theme='dark'][data-accent='zwart']");
+    expect(dark).toEqual({ '--accent': '#e7eaf0', '--on-accent': '#111418' });
+    expect(contrast(dark['--accent']!, dark['--on-accent']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark['--accent']!, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
+    expect(rule("html[data-theme='dark'][data-accent='zwart'] .score-grid")).toEqual({
+      '--accent': '#111418',
+      '--on-accent': '#ffffff',
+    });
+  });
+});
+
+/** Design spec 2.1, the neutrals table: token, light, dark. */
+const NEUTRALS: [string, string, string][] = [
+  ['--bg', '#f5f6f8', '#14171c'],
+  ['--surface', '#ffffff', '#1d2128'],
+  ['--surface-2', '#eef0f3', '#272c35'],
+  ['--border', '#e1e4ea', '#30363f'],
+  ['--border-strong', '#c9ced8', '#434a57'],
+  ['--line', '#eef0f3', '#262b33'],
+  ['--text', '#1b2230', '#e7eaf0'],
+  ['--muted', '#5d6675', '#a3abb8'],
+  ['--disabled', '#9aa1ad', '#6b7380'],
+  ['--danger', '#b42318', '#ff8a80'],
+  ['--danger-fill', '#c0362c', '#c0362c'],
+  ['--scrim', 'rgba(16, 24, 40, 0.42)', 'rgba(0, 0, 0, 0.55)'],
+  ['--brand', '#2e3e50', '#2e3e50'],
+];
+
+describe('neutral tokens (spec 2.1)', () => {
+  const light = rule(":root,\nhtml[data-theme='dark'] .score-grid");
+  const dark = rule("html[data-theme='dark']");
+  it.each(NEUTRALS)('%s: %s light, %s dark', (token, l, d) => {
+    expect(light[token]).toBe(l);
+    // A token the dark block does not set keeps the light value.
+    expect(dark[token] ?? light[token]).toBe(d);
+  });
+
+  it('muted text passes 4.5:1 on the surface in both themes', () => {
+    expect(contrast(light['--muted']!, light['--surface']!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(dark['--muted']!, dark['--surface']!)).toBeGreaterThanOrEqual(4.5);
   });
 });
 

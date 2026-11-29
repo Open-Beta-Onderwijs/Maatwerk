@@ -296,12 +296,19 @@ mod tests {
         );
 
         // Refusals: a non-empty output, a plain source, the wrong key.
-        assert!(decrypt_folder(&enc, &dec, &kek).is_err());
-        assert!(decrypt_folder(&fixture(), &tmp.path().join("x"), &kek).is_err());
+        let err = decrypt_folder(&enc, &dec, &kek).unwrap_err().to_string();
+        assert!(err.contains("is not empty"), "{err}");
+        let err = decrypt_folder(&fixture(), &tmp.path().join("x"), &kek)
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("is not an encrypted folder"), "{err}");
         assert!(matches!(
             decrypt_folder(&enc, &tmp.path().join("y"), &Kek::from_bytes([8; 32])),
             Err(Error::KeyFile { .. })
         ));
-        assert!(encrypt_folder(&enc, &tmp.path().join("z"), &kek, "PC", now()).is_err());
+        let err = encrypt_folder(&enc, &tmp.path().join("z"), &kek, "PC", now())
+            .unwrap_err()
+            .to_string();
+        assert!(err.contains("is not a plain v3 folder"), "{err}");
     }
 }
