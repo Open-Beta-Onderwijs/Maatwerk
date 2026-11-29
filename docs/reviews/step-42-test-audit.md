@@ -126,7 +126,7 @@ intended refusal; none hid another error.
 **CI failures of 42a**, fixed in `d3b2d79`: the command tests sent IPC from the Windows origin on
 macOS and Linux, which the ACL refused as remote (they never ran there); the parallel T23 batch
 test asserted job 0, but a job that starts after another of its opdracht failed is skipped, so
-the reported job is the lowest one that *ran* (doc corrected); the thumbnail cache test read a
+the reported job is the lowest one that _ran_ (doc corrected); the thumbnail cache test read a
 process-global counter that a parallel test also moved (41 m6, 41b; now per thread).
 
 **Review test gaps:** 13 n9, 14 m4 (footer left group, U12), 19 m9 (reference goldens pin the
