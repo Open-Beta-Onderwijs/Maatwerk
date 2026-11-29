@@ -153,6 +153,43 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await expect(page.locator('#user-menu')).toBeVisible();
   }
 
+  // Review 15 m6: the next user on the same PC starts from their own look and filters.
+  test('another user logging in after a logout gets their own look and filters', async ({
+    page,
+  }) => {
+    const selectedSs = page.locator('#pop-ss-toggles .filter-pop-toggle.selected');
+    const allSs = page.locator('#pop-ss-toggles .filter-pop-toggle');
+    await login(page);
+    await openMenu(page);
+    await page.locator('#user-menu [data-theme-choice="dark"]').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-filter-ss').click();
+    await page.locator('#pop-ss-niets').click();
+    await expect(selectedSs).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+
+    await logout(page);
+    await chooseVak(page, 'nat');
+    await page.locator('.user-badge[data-user-id="admin"]').click();
+    await enterPin(page);
+    await expect(page.locator('#topbar')).toBeVisible();
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+    await page.locator('#btn-filter-ss').click();
+    expect(await allSs.count()).toBeGreaterThan(0);
+    await expect(selectedSs).toHaveCount(await allSs.count());
+    await page.keyboard.press('Escape');
+
+    // The first teacher gets theirs back.
+    await logout(page);
+    await chooseVak(page, 'nat');
+    await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
+    await enterPin(page);
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#btn-filter-ss').click();
+    await expect(selectedSs).toHaveCount(0);
+  });
+
   test('a dropdown under the avatar, not a dialog; Escape closes it', async ({ page }) => {
     await login(page);
     await openMenu(page);

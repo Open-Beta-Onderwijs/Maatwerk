@@ -5,7 +5,16 @@
 // voorzitter) has 3b (po-seed's two students), S (`gebr-s`) is the secretaris without groups.
 
 import { expect, test, type Page } from '@playwright/test';
-import { EXAMS, cell, gridTable, select, storedScores, typeInto } from './grid-driver';
+import {
+  EXAMS,
+  cell,
+  cutSelection,
+  gridTable,
+  pasteText,
+  select,
+  storedScores,
+  typeInto,
+} from './grid-driver';
 import {
   TEACHER,
   YEAR,
@@ -92,12 +101,30 @@ test('a teacher changes only the scores of own students; other groups are locked
   await lockedBox.click({ force: true });
   await expect(lockedBox).not.toBeChecked();
 
-  // Typing, Delete and a paste do nothing on a locked row.
+  // A colleague's score in the locked group, so Delete and a cut have something to remove.
+  const h2 = await readMockJson<{ questions: { id: string }[] }>(
+    page,
+    `${YEAR}/exams/${EXAMS.h2}.json`,
+  );
+  const theirs = { [h2.questions[0]!.id]: 4 };
+  await withMock(page, (m, [f, d]) => m.externalWrite(f as string, d as never), [
+    `${YEAR}/scores/nat/${NEW_STUDENTS[1]}.json`,
+    { student_id: Number(NEW_STUDENTS[1]), scores: { [EXAMS.h2]: theirs } },
+  ]);
+  await expect(cell(page, 1, Q1, G3B)).toHaveText('4');
+
+  // Typing, Delete, a paste and a cut do nothing on a locked row (review 35-36 n1).
   await typeInto(page, 0, Q1, '3', G3B);
   await select(page, 1, Q1, G3B);
   await page.keyboard.press('Delete');
+  await select(page, 0, Q1, G3B);
+  await pasteText(page, '5\t6');
+  await select(page, 1, Q1, G3B);
+  await cutSelection(page);
+  await flushTasks(page);
   expect(await storedScores(page, NEW_STUDENTS[0]!, EXAMS.h2)).toBeUndefined();
-  expect(await storedScores(page, NEW_STUDENTS[1]!, EXAMS.h2)).toBeUndefined();
+  expect(await storedScores(page, NEW_STUDENTS[1]!, EXAMS.h2)).toEqual(theirs);
+  await expect(cell(page, 1, Q1, G3B)).toHaveText('4');
   // An own row still saves.
   await typeInto(page, 0, Q1, '2', 1);
   await expect
