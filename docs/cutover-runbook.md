@@ -195,8 +195,8 @@ the school's AVG position does not change. OneDrive permissions remain the real 
      open for the others. Only the admin converts, on the offline copy.
   2. The admin makes an up-to-date offline copy of `data\`. Optional, once: give the exams and
      groups that still have an old id (a title slug such as `nat-toets-h1-2025-2026`) the id the
-     app makes now: `maatwerk-cli rename-ids <copy> --dry-run` lists them, `maatwerk-cli
-     rename-ids <copy> <copy-renamed>` writes a renamed copy and checks it (same
+     app makes now: `maatwerk-cli rename-ids <copy> --dry-run` lists them,
+     `maatwerk-cli rename-ids <copy> <copy-renamed>` writes a renamed copy and checks it (same
      Gegevenscontrole findings, same numbers for every year and vak); keep its output (old ->
      new per line) with the backup, and go on with the renamed copy. Then start 0.33 on the copy
      (`MAATWERK_DATA_DIR` or "Andere map kiezen…") and run Gegevenscontrole.
