@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-11-29 (step 41b: sub-task 6 tamper handling and tools done)
+Last updated: 2026-11-29 (step 41b: review triaged, 0.33.0, waiting for the user)
 Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
 Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
@@ -149,8 +149,17 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   `restore_key_file`; start screen error `key_file` advice + "Sleutel herstellen". ADR-0012
   "Settled in the implementation". cargo test 792; e2e quirks + beheer 33.
 
-**Next action:** sub-task 7: review `docs/reviews/step-41b.md` (reviewer running), fix
-blockers/majors, version 0.33.0, release exe, report.
+- Sub-task 7: gate local green (fmt, clippy, cargo test 793, lint, typecheck, Vitest 1014, e2e
+  beheer/quirks/shell, licences, deny, SPDX). Review `docs/reviews/step-41b.md` (0 B, 3 M, 6 m,
+  6 n) triaged there: M1 fixed (`4e30836`), M2 runbook guard, M3 fixed (`b2b2ca0`), m1 fixed
+  (snapshot PIN kept), m6 rejected, m2-m4 + a flaky thumbnail test to the backlog. Version
+  0.33.0 (`a9c55b9`, CI splash baselines dropped as for 0.32.0). Release exe built with `.env`.
+  Not merged, not tagged, no GitHub release: waiting for the user.
+- Open for the user: the manual check on a copy of real data (runbook section 10 steps 1-3),
+  the check with the 0.27 exe on a migrated copy (should stop at "nieuwere versie"), CI on push,
+  merge + tag `step-41b`, release 0.33.
+
+**Next action:** report step 41b to the user (STOP); after their OK: push, CI, merge, tag.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 
