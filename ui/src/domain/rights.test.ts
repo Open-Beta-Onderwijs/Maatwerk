@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The score lock as the core has it (`maatwerk-core/src/rights/tests.rs`, same cases).
+// The score lock as the core has it (`maatwerk-core/src/rights/tests.rs`, same cases). Most of
+// these functions serve the mock backend's copy of the core's rule (e2e); `editableStudents` and
+// `lockTitle` are the app's own (step 42 audit).
 
 import { describe, expect, it } from 'vitest';
 import {
   bestuurOf,
   changedExams,
+  editableStudents,
   lockTitle,
   ownStudentIds,
   scoreFile,
@@ -42,6 +45,10 @@ describe('rights', () => {
       { subject: 'bio', docenten: ['a'], student_ids: ['4'] },
     ];
     expect([...ownStudentIds(groups, 'nat', 'a')]).toEqual(['1', '2']);
+    // The score grid's lock (services/score-lock.ts): bestuur and admin change every row.
+    expect([...editableStudents(groups, 'nat', 'a', false)!]).toEqual(['1', '2']);
+    expect([...editableStudents(groups, 'nat', 'c', false)!]).toEqual([]);
+    expect(editableStudents(groups, 'nat', 'c', true)).toBeNull();
     expect(bestuurOf({ secties: { nat: { voorzitter: 'v', secretaris: 's' } } }, 'nat')).toEqual([
       'v',
       's',
