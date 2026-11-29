@@ -43,7 +43,19 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   `GRADE_GROUP_LABELS`, WASM entries), `Role::as_string`/`read_baseline`/`KeyFile::rotate`,
   plain-v3-only Rust tests, the v1 bare-array tolerance, `display.json`.
 
-**Next action:** report 42a and the audit to the user; wait for the answers; then 42b.
+- **User's answers to the audit questions (2026-11-29):**
+  1. Grades crate (OK given): delete `po_points`/`PoPoints` and WASM `poPoints`, and the WASM
+     entries `poGrade`, `meanOfAverages`, `classQuestion`. Keep Rust `po_grade` (used by
+     `grade.rs`), `class_question` (used by `class_questions`), `mean_of_averages`. Export
+     `GRADE_GROUP_LABELS` through WASM and drop the TS copy in `ui/src/utils/grades.ts`.
+     (`po_points` was step 21a's helper; step 21b's `grade.rs` PO path superseded it.)
+  2. Delete `Role::as_string` and `ai::workspace::read_baseline` (no restart recovery planned).
+     Keep `KeyFile::rotate` (key rotation planned).
+  3. Keep the plain-v3-only Rust tests while the CLI reads v3.
+  4. Remove the v1 bare-array students tolerance (data-format change, user's OK).
+  5. Connect `tests/golden/logic/display.json` to the format functions in a test.
+
+**Next action:** do the answered items in 42b, with the rest of 42b.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
