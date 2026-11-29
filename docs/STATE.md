@@ -92,8 +92,21 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   section 8, backlog struck. Left: jsdom question (U15, `dialog.ts` units), 34 m6 filter
   predicates refactor (43).
 
-**Next action:** the gate (full local run incl. e2e with `build:mock`), the reviewer subagent
-(`docs/reviews/step-42.md`), release 0.34, release exe and target size, report.
+- Gate (local): fmt, clippy, cargo test 803 (2 ignored), cargo deny, lint, typecheck, Vitest
+  1037, licences, SPDX, `npm audit --omit=dev` clean, e2e chromium 467/468 (the 468th was the
+  7c m5 test's own bug, fixed in `6d13ff6`), touched specs on WebKit locally green.
+- CI 42b: run 46276383890 failed on the sandbox test's Unix message (fixed `6d13ff6`), the
+  WebKit idle stub (review B1) and the audit report's Prettier; all fixed, run 46278509672 at
+  `69c881a` in progress.
+- Review `docs/reviews/step-42.md`: 1 blocker, 1 major, 7 minor, 8 nits; B1, M1, m1-m5, n2-n6
+  fixed in `29e3602`; open m6, n1 (43), n7 (44), n8: the dev profile has no local-variable
+  debug info (breakpoints show no locals; set `debug = true` locally if needed).
+- `c449e6f` v0.34.0. Release exe built locally: 19.7 min (with the review and tests running
+  alongside), 75.8 MB. `target/` after it: 8.4 GB (debug 6.0, release 2.4), was 451 GB.
+- Open questions for the user: jsdom for Vitest (U15, `dialog.ts` units).
+
+**Next action:** wait for CI run 46278509672 green and the user's OK, then merge
+`step/42-test-hygiene` into main (merge commit), tag `step-42`, start step 43.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
