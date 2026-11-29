@@ -174,15 +174,22 @@ test.describe('step 39: scrolling with a modal open', () => {
   }
 });
 
+// Views without a primary footer action: overviews, the profile, the score tables and the
+// generate dialogs act in their body (step 42: listed, so the test no longer passes silently).
+const NO_PRIMARY =
+  /overzicht|profiel|^modal-(groep-leerlingen|opdrachten-genereren|po-grade|po-scores|rapport|scores)$/;
+
 for (const v of VIEWS.filter((x) => x.target === 'modal')) {
   test(`${v.name}: footer has the primary action last`, async ({ page }) => {
     await openView(page, v);
     const buttons = topDialog(page).locator('.dlg-footer > button');
-    const n = await buttons.count();
-    const primaries = await topDialog(page).locator('.dlg-footer > .btn--primary').count();
-    if (n === 0 || primaries === 0) return;
-    expect(primaries).toBe(1);
-    await expect(buttons.nth(n - 1)).toHaveClass(/btn--primary/);
+    const primaries = topDialog(page).locator('.dlg-footer > .btn--primary');
+    if (NO_PRIMARY.test(v.name)) {
+      await expect(primaries).toHaveCount(0);
+      return;
+    }
+    await expect(primaries).toHaveCount(1);
+    await expect(buttons.last()).toHaveClass(/btn--primary/);
   });
 }
 
@@ -208,6 +215,7 @@ test.describe('form rules (spec 3.7, 3.9)', () => {
     test(`${name}: labels in a row share one top`, async ({ page }) => {
       await openView(page, view(name));
       const rows = topDialog(page).locator('.form-row');
+      expect(await rows.count()).toBeGreaterThan(0);
       for (let r = 0; r < (await rows.count()); r++) {
         const labels = rows.nth(r).locator(':scope > .form-group > label');
         const tops = new Set<number>();

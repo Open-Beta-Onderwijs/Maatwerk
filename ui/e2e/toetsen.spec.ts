@@ -244,6 +244,9 @@ test.describe('exam list (spec 4.7)', () => {
     const others = grid.locator('.tgrid-cell:not(.tgrid-cell--stack)');
     const before = await others.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
     const stackTop = (await cell.boundingBox())!.y;
+    // Both kinds are there, else the loop below checks nothing (step 42).
+    expect(before.some((t) => t <= stackTop + 1)).toBe(true);
+    expect(before.some((t) => t > stackTop + 1)).toBe(true);
     await cell.locator('[data-action="exam-attempts"]').click();
     await expect(async () => {
       const after = await others.evaluateAll((els) =>

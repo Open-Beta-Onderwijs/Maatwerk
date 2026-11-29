@@ -47,7 +47,7 @@ test('a search keeps the numbers on the cards (computed once per data change)', 
     (n) =>
       (window as unknown as { __maatwerkMock: { calls: unknown[][] } }).__maatwerkMock.calls
         .slice(n)
-        .filter((c) => ['ensureYear', 'readAllJson'].includes(String(c[0]))).length,
+        .filter((c) => ['ensureYear', 'readAllJson', 'vakNumbers'].includes(String(c[0]))).length,
     before,
   );
   expect(reads).toBe(0);

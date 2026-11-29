@@ -79,7 +79,18 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
     (m) =>
       m.calls
         .filter(([name]) =>
-          ['writeJson', 'deleteFile', 'writeTextFile', 'savePhoto'].includes(name),
+          [
+            'writeJson',
+            'deleteFile',
+            'writeTextFile',
+            'savePhoto',
+            'saveExamFamily',
+            'createOpdrachtFolder',
+            'saveOpdrachtImage',
+            'importOpdrachtImage',
+            'copyOpdrachtFolder',
+            'deleteOpdrachtFolder',
+          ].includes(name),
         )
         .filter(([, rel]) => !String(rel).startsWith('aanwezigheid/')).length,
   );

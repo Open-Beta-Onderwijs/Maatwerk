@@ -12,6 +12,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  flushTasks,
   login,
   logout,
   readMockJson,
@@ -99,7 +100,9 @@ test('a teacher changes only the scores of own students; other groups are locked
   expect(await storedScores(page, NEW_STUDENTS[1]!, EXAMS.h2)).toBeUndefined();
   // An own row still saves.
   await typeInto(page, 0, Q1, '2', 1);
-  await expect.poll(() => storedScores(page, '900001', EXAMS.h2)).toMatchObject({});
+  await expect
+    .poll(async () => Object.values((await storedScores(page, '900001', EXAMS.h2)) ?? {}))
+    .toContain(2);
 
   // The backend refuses the write too (the core's rule, mirrored by the mock).
   const refused = await withMock(
@@ -133,9 +136,8 @@ test('the secretaris logs in through the SECTIESECRETARIS badge and changes ever
   await expect(page.locator('td.sc-locked')).toHaveCount(0);
   await typeInto(page, 0, Q1, '3', G3B);
   await expect
-    .poll(() => storedScores(page, NEW_STUDENTS[0]!, EXAMS.h2))
-    .toEqual(expect.objectContaining({}));
-  expect(Object.values((await storedScores(page, NEW_STUDENTS[0]!, EXAMS.h2)) ?? {})).toContain(3);
+    .poll(async () => Object.values((await storedScores(page, NEW_STUDENTS[0]!, EXAMS.h2)) ?? {}))
+    .toContain(3);
 
   // As a plain teacher S has no groups: everything is locked.
   await page.keyboard.press('Escape');
@@ -157,14 +159,16 @@ test('a removed secretaris loses the role at the next write', async ({ page }) =
   await withMock(page, (m) => {
     const school = JSON.parse(m.peek('school.json')!);
     school.secties = { nat: { voorzitter: 'gebr-b' } };
-    return m.writeJson('school.json', school);
+    m.externalWrite('school.json', school);
   });
-  const refused = await withMock(
-    page,
-    (m, rel) => m.writeJson(rel, { student_id: '900101', scores: { x: { q: 1 } } }),
-    `${YEAR}/scores/nat/${NEW_STUDENTS[0]}.json`,
-  );
-  expect(refused).toMatchObject({ ok: false });
+  // The grid follows at once: S has no groups of their own, so every group is locked and a
+  // score typed into 3B is not stored (step 42: through the grid; the core's rule is
+  // rights/tests.rs a_removed_secretaris_loses_the_right_at_once).
+  await openH2(page);
+  await expect(page.locator('.sc-group-lock')).toHaveCount(3);
+  await typeInto(page, 0, Q1, '3', G3B);
+  await flushTasks(page);
+  expect(await storedScores(page, NEW_STUDENTS[0]!, EXAMS.h2)).toBeUndefined();
 });
 
 test('the admin assigns a sectiesecretaris next to the voorzitter', async ({ page }) => {
