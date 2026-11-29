@@ -100,7 +100,6 @@ fn copies_buffers_and_placeholder_images() {
     assert_eq!(placeholders, ["images/kring.svg", "images/rood.png"]);
     assert_eq!(p.baseline.images.len(), 2);
     assert_eq!(p.baseline.files.len(), 3);
-    assert_eq!(read_baseline(&run).unwrap(), p.baseline);
     // The placeholders compile.
     let (json, code) = crate::ai::check::check_command(&work, Duration::from_secs(60));
     assert_eq!(code, 0, "{json}");

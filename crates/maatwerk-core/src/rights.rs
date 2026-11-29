@@ -62,15 +62,6 @@ impl Role {
             _ => Err(invalid(&format!("Onbekende rol: {raw}"))),
         }
     }
-
-    pub fn as_string(&self) -> String {
-        match self {
-            Role::Docent => "docent".to_owned(),
-            Role::Bestuur(vak) => format!("bestuur:{vak}"),
-            Role::Beheer => "beheer".to_owned(),
-            Role::Gast(vak) => format!("gast:{vak}"),
-        }
-    }
 }
 
 fn is_vak_key(vak: &str) -> bool {
