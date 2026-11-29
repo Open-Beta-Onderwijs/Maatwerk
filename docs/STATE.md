@@ -33,8 +33,17 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
 - 42.2 `47e767b`: command-level tests on Tauri's mock runtime (5 tests).
 - 41b CI: Windows splash baseline `48eed49` pushed on the 41b branch, merged here.
 
-**Next action:** sub-task 3 (test gaps of the reviews), the audit report, then gate, review,
-release 0.34.
+- Test gaps (part of 42.3): `f4810c3` (Ctrl+X over observatie/Cijfer, paste/cut on a locked
+  row with data, next user on the PC), `editableStudents` test, CLI reset-pin on an encrypted
+  folder (`087c96e`). Audit report `docs/reviews/step-42-test-audit.md`; backlog items struck.
+- Local check at the end of 42a: fmt, clippy, cargo test 802 (2 ignored), lint, typecheck,
+  Vitest 1008, e2e chromium 452, all green.
+- **Split** (PLAN-2 step 42 note): 42a done; 42b = rest of sub-task 3, 6b m3, gate, review,
+  release 0.34. Questions for the user in the audit report: grades-crate dead code (`po_points`,
+  `GRADE_GROUP_LABELS`, WASM entries), `Role::as_string`/`read_baseline`/`KeyFile::rotate`,
+  plain-v3-only Rust tests, the v1 bare-array tolerance, `display.json`.
+
+**Next action:** report 42a and the audit to the user; wait for the answers; then 42b.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 

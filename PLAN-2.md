@@ -238,7 +238,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 40   | AI assistant follow-ups                                          | M            | 0.31    | done                       |
 | 41   | Data and storage robustness, `rapporten/` cleanup, edit locks    | L            | 0.32    | done                       |
 | 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b) | 0.33    | 41b-a: layout report, STOP |
-| 42   | Tests and CI hygiene                                             | M            | 0.34    | todo                       |
+| 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | 42a done, 42b todo         |
 | 43   | Remaining backlog                                                | M            | 0.35    | todo                       |
 | 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | todo                       |
 | 45   | Signing-ready, dependencies, reviews, 1.0                        | L (45a, 45b) | 1.0     | todo                       |
@@ -873,6 +873,11 @@ m5 rest, 7c `examMenuItem` retries, 9 m7, 13 "Possibly flaky Rust test", "Flaky 
    Linux (0 n9); a bundle licence check (3b m8); one source for the two licence allowlists (0
    n2); SPDX decision for toml/yml (0 n6); the verbatim `LICENSE` (0 n3).
 5. Gate, review, release 0.34.
+
+**Split (2026-11-29):** the user added an audit of obsolete tests (`docs/reviews/step-42-test-audit.md`).
+42a did sub-tasks 1, 2 and 4, the audit and part of 3; 42b: the rest of 3 (20 m6, 26-28 m8, 29 m7,
+33 m4, 34 m6, 7c m5, 19 m9, 35-36 n4, 13 n9, 14 m4 (jsdom: ask), the suspected `is_err()` checks
+and `display.json` of the audit), the real-PDF test through `maatwerk-out` (6b m3), then 5.
 
 ### Step 43: Remaining backlog (M)
 
