@@ -317,6 +317,34 @@ test.describe('exam list (spec 4.7)', () => {
 });
 
 test.describe('Nieuwe toets (spec 4.11)', () => {
+  // Review 20 m6: wiskunde's jaarlaag and subcategory exclude each other's invalid pairs.
+  test('wiskunde: onderbouw locks the subcategory; a subcategory locks jaarlaag 1-3', async ({
+    page,
+  }) => {
+    const WI_TEACHER = 'gebr-1756713600003';
+    await page.goto('/');
+    const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+    await seedFiles(page, { [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true } });
+    await login(page, 'wi', WI_TEACHER);
+    await toetsen(page);
+    await page.locator('#btn-add-exam').click();
+    const jl = (n: number) => page.locator(`.jl-btn[data-jl="${n}"]`);
+    const sub = (s: string) => page.locator(`.sub-btn[data-sub="${s}"]`);
+
+    await jl(2).click();
+    for (const s of ['wisa', 'wisb', 'wisc', 'wisd']) await expect(sub(s)).toBeDisabled();
+    await jl(5).click();
+    await expect(sub('wisb')).toBeEnabled();
+    await sub('wisb').click();
+    await expect(sub('wisb')).toHaveClass(/selected/);
+    for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
+    await expect(jl(5)).toHaveClass(/selected/);
+    // Clicking the chosen subcategory again frees jaarlaag 1-3.
+    await sub('wisb').click();
+    await expect(sub('wisb')).not.toHaveClass(/selected/);
+    for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
+  });
+
   test('D and PTA exclude each other; D sets Weging to 0, unticking brings it back', async ({
     page,
   }) => {
@@ -495,6 +523,18 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await page.locator('.attempt-kind[data-kind="anders"]').focus();
     await page.keyboard.press('ArrowRight');
     await expect(desc).toHaveValue('INHAAL');
+    // Review 20 m6: the focus stays on the cards (Anders focuses its field, the arrow takes it
+    // back), and only the chosen card is in the tab order (roving tabindex).
+    const kind = (k: string) => page.locator(`.attempt-kind[data-kind="${k}"]`);
+    await expect(kind('inhaal')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(kind('anders')).toBeFocused();
+    await expect(desc).toBeEnabled();
+    await expect(page.locator('.attempt-kind[tabindex="0"]')).toHaveCount(1);
+    await expect(kind('anders')).toHaveAttribute('tabindex', '0');
+    await page.keyboard.press('ArrowLeft');
+    await expect(kind('anders')).toHaveAttribute('tabindex', '-1');
+    await expect(page.locator('.attempt-kind[tabindex="0"]')).toBeFocused();
   });
 
   test('a new attempt copies the observaties and shows them locked', async ({ page }) => {
@@ -582,6 +622,26 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
       await expect.poll(async () => (await readExam(page, id)).diagnostic).toBe(true);
       expect(await readExam(page, id)).toMatchObject({ weging: 0, type: 'regular' });
     }
+  });
+
+  // Review 20 m6: the new name reaches every attempt's title; descriptions and observaties stay.
+  test('Verzamelkaart: a new name gives each resit its title, keeping description and obs_ids', async ({
+    page,
+  }) => {
+    const { original, resit } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    await menu(page, original.id, 'summary', 'Verzamelkaart bewerken');
+    await page.locator('#f-sum-naam').fill('Nieuwe naam');
+    await page.locator('#f-sum-save').click();
+    await expect(page.locator('.dlg-backdrop')).toHaveCount(0);
+    await expect.poll(async () => (await readExam(page, original.id)).title).toBe('Nieuwe naam');
+    const [o, r] = [await readExam(page, original.id), await readExam(page, resit.id)];
+    expect(r.title).toBe(`Nieuwe naam — ${resit.description}`);
+    expect(r.description).toBe(resit.description);
+    expect(o.description).toBe(original.description);
+    expect(o.obs_ids).toEqual(original.obs_ids);
+    expect(r.obs_ids).toEqual(resit.obs_ids);
   });
 });
 
