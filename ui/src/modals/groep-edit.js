@@ -14,7 +14,12 @@ import {
 } from '../app.js';
 import { decodeCsv, parseCSV, askSchoolYear } from '../utils/csv.js';
 import { CSV_EXAMPLES, csvExampleHtml, wireCsvExample } from '../utils/csv-example';
-import { groupOverwrites, withImportIds } from '../domain/groups';
+import {
+  assignmentsFromCsvRows,
+  groupOverwrites,
+  groupsFromCsvRows,
+  withImportIds,
+} from '../domain/groups';
 import { removeWithDataText, removedWithData } from '../domain/group-membership';
 import { renderGroepen } from '../screens/groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
@@ -467,18 +472,6 @@ export async function deleteGroup(id) {
   renderGroepen();
 }
 
-const VAKKEN_MAP = {
-  bio: 'bio',
-  biologie: 'bio',
-  nat: 'nat',
-  natuurkunde: 'nat',
-  schk: 'schk',
-  scheikunde: 'schk',
-  wi: 'wi',
-  wiskunde: 'wi',
-};
-const VALID_JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
-
 const GROUP_FIELD_LABELS = {
   name: 'Naam',
   jaarlaag: 'Leerjaar',
@@ -567,70 +560,9 @@ export async function openGroupCSVImport() {
         const file = e.target.files[0];
         if (!file) return;
         const { rows } = parseCSV(decodeCsv(new Uint8Array(await file.arrayBuffer())));
-        toImport = [];
-
-        for (const r of rows) {
-          const naam = (r['Naam'] ?? '').trim();
-          const schoolsoortRaw = (r['Schoolsoort'] ?? '').trim();
-          const vakRaw = (r['Vak'] ?? '').trim();
-          const leerjaarRaw = (r['Leerjaar'] ?? '').trim();
-          const docentRaw = (r['Docent'] ?? '').trim();
-
-          if (!naam) {
-            toast('Rij overgeslagen: Naam is verplicht.', 'error');
-            continue;
-          }
-
-          const matchedSS = SCHOOLSOORTEN.find(
-            (ss) => ss.toLowerCase() === schoolsoortRaw.toLowerCase(),
-          );
-          if (!matchedSS) {
-            toast(
-              `Rij overgeslagen (${escHtml(naam)}): ongeldige Schoolsoort "${escHtml(schoolsoortRaw)}".`,
-              'error',
-            );
-            continue;
-          }
-
-          const matchedVak = VAKKEN_MAP[vakRaw.toLowerCase()];
-          if (!matchedVak) {
-            toast(
-              `Rij overgeslagen (${escHtml(naam)}): ongeldig Vak "${escHtml(vakRaw)}".`,
-              'error',
-            );
-            continue;
-          }
-
-          if (!VALID_JAARLAGEN.includes(leerjaarRaw)) {
-            toast(
-              `Rij overgeslagen (${escHtml(naam)}): ongeldig Leerjaar "${escHtml(leerjaarRaw)}".`,
-              'error',
-            );
-            continue;
-          }
-
-          let docentId = null;
-          if (docentRaw) {
-            const matchedUser = users.find((u) => {
-              const fullName = [u.voornaam, u.tussenvoegsel, u.achternaam]
-                .filter(Boolean)
-                .join(' ');
-              return fullName.toLowerCase() === docentRaw.toLowerCase();
-            });
-            docentId = matchedUser ? matchedUser.id : null;
-          }
-
-          const parsed = Store.parseGroupName(naam, matchedVak);
-          toImport.push({
-            name: naam,
-            jaarlaag: leerjaarRaw,
-            subject: matchedVak,
-            schoolsoort: [matchedSS],
-            subcategory: parsed.subcategory ?? undefined,
-            docenten: docentId ? [docentId] : [],
-            student_ids: [],
-          });
-        }
+        const { groups, skipped } = groupsFromCsvRows(rows, users);
+        for (const message of skipped) toast(escHtml(message), 'error');
+        toImport = groups;
 
         el.querySelector('#csv-grp-preview').innerHTML =
           toImport.length === 0
@@ -713,29 +645,9 @@ export async function openGroupAssignmentCSVImport() {
 
         const groups = Store.getGroupsSync(year, null);
         const students = Store.getStudentsSync(year);
-        assignments = [];
-
-        for (const r of rows) {
-          const naam = (r['Naam'] ?? '').trim();
-          const leerlingnummerRaw = (r['Leerlingnummer'] ?? '').trim();
-
-          const group = groups.find((g) => g.name === naam);
-          if (!group) {
-            toast(`Groep met ${escHtml(naam)} bestaat niet.`, 'error');
-            continue;
-          }
-
-          const student = students.find((s) => String(s.id) === leerlingnummerRaw);
-          if (!student) {
-            toast(
-              `Leerling met leerlingnummer ${escHtml(leerlingnummerRaw)} bestaat niet.`,
-              'error',
-            );
-            continue;
-          }
-
-          assignments.push({ groupId: group.id, studentId: student.id });
-        }
+        const result = assignmentsFromCsvRows(rows, groups, students);
+        for (const message of result.skipped) toast(escHtml(message), 'error');
+        assignments = result.assignments;
 
         el.querySelector('#csv-assignment-preview').innerHTML =
           assignments.length === 0
