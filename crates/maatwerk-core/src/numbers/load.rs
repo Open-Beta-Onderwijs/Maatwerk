@@ -135,14 +135,9 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
 /// The year's students (`students-<year>.json`), in file order.
 pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
     let list = storage.read_json(&rel(&format!("{year}/students-{year}.json"))?)?;
-    // v2/v3: `{ "students": [...] }`; a bare array as v1 wrote it.
-    let items = match &list {
-        Some(Value::Array(items)) => items,
-        Some(v) => match v.get("students") {
-            Some(Value::Array(items)) => items,
-            _ => return Ok(vec![]),
-        },
-        None => return Ok(vec![]),
+    // `{ "students": [...] }`; any other shape (the v1 bare array too) has no students.
+    let Some(Value::Array(items)) = list.as_ref().and_then(|v| v.get("students")) else {
+        return Ok(vec![]);
     };
     Ok(items
         .iter()
@@ -189,6 +184,28 @@ mod tests {
         // `String(stamklas)` of the UI: a number counts as its text (review 38 m2).
         assert_eq!(jaarlaag_from_stamklas(Some(&json!(4))), json!("4"));
         assert_eq!(jaarlaag_from_stamklas(Some(&json!(null))), json!(""));
+    }
+
+    #[test]
+    fn students_only_from_the_students_list() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data = tmp.path().join("data");
+        let file = data.join("2025-2026/students-2025-2026.json");
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
+        let storage = Storage::open(&data).unwrap();
+        let ids = |s: &Storage| -> Vec<String> {
+            load_students(s, "2025-2026")
+                .unwrap()
+                .into_iter()
+                .map(|s| s.id)
+                .collect()
+        };
+        std::fs::write(&file, r#"{"students": [{"id": 900001}, {"id": "s2"}]}"#).unwrap();
+        assert_eq!(ids(&storage), ["900001", "s2"]);
+        // The v1 bare array is no longer read (step 42, the user's OK).
+        std::fs::write(&file, r#"[{"id": "s1"}]"#).unwrap();
+        assert!(ids(&storage).is_empty());
     }
 
     #[test]
