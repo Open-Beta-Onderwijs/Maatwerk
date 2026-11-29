@@ -48,7 +48,7 @@ describe('CSV examples (F-02)', () => {
   });
 
   it('the group import names each skipped row', () => {
-    const rows = [
+    const rows: Record<string, string>[] = [
       { Naam: '', Schoolsoort: 'Havo', Vak: 'nat', Leerjaar: '3' },
       { Naam: 'x', Schoolsoort: 'Mavo2', Vak: 'nat', Leerjaar: '3' },
       { Naam: 'y', Schoolsoort: 'vwo', Vak: 'Aardrijkskunde', Leerjaar: '3' },
