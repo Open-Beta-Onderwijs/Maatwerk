@@ -69,6 +69,10 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   no incremental, line tables only, no dependency debug info. Cause of the growth: every
   release bumps the workspace version, so each step left a new set of test binaries and PDBs
   (836 exes in `target/debug/deps`). Release exe size check at the end of the step.
+- Follow-up (user, 2026-11-29): incremental caches back on in the dev profile; every release
+  build script (`build:exe`, `build:mac`, `build:linux`) starts with `npm run sweep`
+  (`tools/sweep.mjs` -> `cargo sweep --time 7`, skipped when `CI` is set; needs
+  `cargo install cargo-sweep`). `jsdom` 29.1.1 added as a ui dev dependency (not used yet).
 - Audit answers 1, 2, 4, 5 done: `d252ce2` (grades dead code, `gradeGroupLabels` via WASM),
   `a6effca` (`Role::as_string`, `read_baseline` and the `baseline.json` write), `06a5026` (v1
   bare-array students refused, UI and numbers loader), `3db3d47` (display golden test).

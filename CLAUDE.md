@@ -24,6 +24,7 @@ cargo deny check licenses bans sources advisories
 bash tools/check-spdx.sh                 # SPDX headers on tracked sources
 npm run dev                              # tauri dev (Vite on :1420)
 npm run build:exe                        # target/release/maatwerk.exe (portable, no installer)
+                                         # starts with cargo sweep --time 7 (cargo install cargo-sweep)
 ```
 
 ## Layout

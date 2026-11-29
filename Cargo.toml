@@ -24,11 +24,11 @@ unsafe_code = "forbid"
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
 
-# Disk space over rebuild speed (user, 2026-11-29: target/ had grown to 451 GB). No incremental
-# caches; line tables only, so panics and backtraces keep file:line; no debug info for
-# dependencies. Rebuilds after an edit take longer.
+# Disk space (user, 2026-11-29: target/ had grown to 451 GB). Line tables only, so panics and
+# backtraces keep file:line; no debug info for dependencies. Incremental caches stay on (default)
+# for fast rebuilds; old artefacts are removed by `cargo sweep --time 7` at the start of every
+# release build (tools/sweep.mjs).
 [profile.dev]
-incremental = false
 debug = "line-tables-only"
 
 [profile.dev.package."*"]
