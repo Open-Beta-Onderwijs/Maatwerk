@@ -243,9 +243,11 @@ export class MockApi implements MaatwerkApi {
     return this.authRole?.startsWith('gast:') === true;
   }
 
-  /** As `Storage::refuse_guest`: a gast writes nothing but presence. */
+  /** As `Storage::check_writable`: a gast writes nothing but presence (any case, review 35-36 n4). */
   private guestRefuses(relPath: string): boolean {
-    return this.guest && !relPath.startsWith('aanwezigheid/');
+    const slash = relPath.indexOf('/');
+    const presence = slash > 0 && relPath.slice(0, slash).toLowerCase() === 'aanwezigheid';
+    return this.guest && !presence;
   }
   private pinFailures = new Map<string, { count: number; last: number }>();
   /** Snapshot names (newest first) and the files each holds; tests fill them. */
@@ -1155,7 +1157,11 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
     const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
     if (role === 'beheer' && user.isAdmin === true) return null;
-    if (role === `bestuur:${vak}` && bestuurOf(this.schoolJson(), vak).includes(userId))
+    // The vak in any case, as the core's `eq_ignore_ascii_case` (review 35-36 n4).
+    if (
+      role.toLowerCase() === `bestuur:${vak.toLowerCase()}` &&
+      bestuurOf(this.schoolJson(), vak).includes(userId)
+    )
       return null;
     const readJson = (rel: string): Record<string, unknown> | null => {
       const text = this.readText(rel);

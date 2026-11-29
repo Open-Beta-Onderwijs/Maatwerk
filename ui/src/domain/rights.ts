@@ -167,7 +167,8 @@ function examChangeAllowed(
       if (!same(entry(old, k, examId), entry(next, k, examId))) return false;
     const before = strList(entry(old, 'observations', examId));
     const after = strList(entry(next, 'observations', examId));
-    const listed = exam.obs_ids ?? [];
+    // As the core's `str_list`: numbers count as their text (review 35-36 n4).
+    const listed = strList(exam.obs_ids);
     return (
       after.every((o) => before.includes(o)) &&
       before.filter((o) => !after.includes(o)).every((o) => !listed.includes(o))
@@ -184,7 +185,12 @@ function examChangeAllowed(
   };
   if (!same(own(old), own(next))) return false;
   if (group.student_ids.some((m) => ctx.own.has(String(m)))) return true;
-  const pg = (r: Rec) => (entry(r, 'po', examId) as Rec)?.projectgroep;
+  // Ids only as text, as the core's `as_str` (review 35-36 n4).
+  if (typeof group.id !== 'string') return false;
+  const pg = (r: Rec): string | undefined => {
+    const v = (entry(r, 'po', examId) as Rec)?.projectgroep;
+    return typeof v === 'string' ? v : undefined;
+  };
   if (pg(old) === group.id) return false;
   const grading = groupGrading(next, examId);
   // Clearing is a move only out of another projectgroep, or when there was nothing (review m3).

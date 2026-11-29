@@ -118,6 +118,21 @@ describe('rights', () => {
     const old = { scores: { p1: { c1: 3 } } };
     expect(teacherMayWrite('4', old, { scores: {} }, ctx())).toBe(false);
   });
+
+  // Review 35-36 n4: the same reading of odd ids as the core (`str_list`, `as_str`).
+  it('reads listed observatie ids as text and projectgroep ids only as text', () => {
+    exams.t3 = { kind: 'toets', obs_ids: [7] as unknown as string[] };
+    const old = { observations: { t3: ['7'] } };
+    expect(teacherMayWrite('3', old, { observations: { t3: [] } }, ctx())).toBe(false);
+
+    exams.p3 = {
+      kind: 'po',
+      projectgroepen: [{ id: 5 as unknown as string, student_ids: ['4', '6'] }],
+    };
+    const grading = { scores: { p3: { c1: 2 } }, po: { p3: { projectgroep: 5 } } };
+    // The core sees no group id, so no move into the group.
+    expect(teacherMayWrite('4', null, grading, ctx({ '6': grading }))).toBe(false);
+  });
 });
 
 describe('lockTitle', () => {
