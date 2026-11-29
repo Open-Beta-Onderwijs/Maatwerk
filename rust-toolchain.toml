@@ -2,5 +2,6 @@
 [toolchain]
 channel = "1.93.1"
 components = ["rustfmt", "clippy"]
-# wasm32: the grade rules for the UI (ADR-0011).
-targets = ["x86_64-pc-windows-msvc", "wasm32-unknown-unknown"]
+# wasm32: the grade rules for the UI (ADR-0011). Each runner has its own host target already: the
+# Windows target is not installed on Linux and macOS runners (backlog 0 n9).
+targets = ["wasm32-unknown-unknown"]
