@@ -1,10 +1,40 @@
 # State
 
-Last updated: 2026-11-29 (step 41b: rename-ids tool, waiting for the user)
-Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
+Last updated: 2026-11-29 (step 42 in progress; step 41b waiting for the user's merge OK)
+Branch: `step/42-test-hygiene` (from `step/41b-encrypted-storage` at `534219f`: 41b is not
+merged yet; merge `main` in once it is)
 Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
+
+Plan: `PLAN-2.md` step 42. User 2026-11-29: also find and remove tests that no longer test
+anything (made obsolete by later features or restrictions) and report what was found.
+Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
+
+- Audit: three read-only subagents (e2e, Vitest, Rust); findings and what was done with each go
+  in `docs/reviews/step-42-test-audit.md` (written at the end of the step).
+- 42.1 `0b896d1`: fixed waits and click retries replaced by signals (editor error delay on a
+  paused fake clock, checked to fail with the delay at 0; one exam-menu opener instead of nine
+  toPass click loops; CSP walkthrough waits for no visible skeleton; `flushTasks`;
+  `MockEditor.idle()`). Flaky suspects: Rust watcher/snapshots/presence 20/20 green (logs
+  kept in the session scratchpad), e2e "compile over the time limit" 20/20 green with 8
+  workers under load; neither reproduced, cause not found.
+- `dca14b2` (e2e audit): U7, card search reads, removed secretaris through the grid, the
+  read-only year change, footer primary list, rights/stack/label guards, gast write list.
+- `4f9fe2e` (Vitest audit): tests of dead code removed with the code (pointsLine,
+  testKindToken, cssToken, rubricLine, pctBarColor, rttiPctCellColor, TS poGrade,
+  Store.studentYearAverage, TS meanOfAverages); Vitest 1014 -> 1008.
+- 42.4 `a68d496` CI: actions by SHA + Dependabot, no double PR runs, no Windows target on
+  Linux/macOS. `537d764`: one licence allowlist (deny.toml), bundle guard, verbatim LICENSE.
+- `88645ff` (Rust audit): sandbox tests pin the reason (10 n7), `afbeeldingen/` in snapshot and
+  watcher tests, dead `greeting` removed, `#[ignore]` reason.
+- 42.2 `47e767b`: command-level tests on Tauri's mock runtime (5 tests).
+- 41b CI: Windows splash baseline `48eed49` pushed on the 41b branch, merged here.
+
+**Next action:** sub-task 3 (test gaps of the reviews), the audit report, then gate, review,
+release 0.34.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
