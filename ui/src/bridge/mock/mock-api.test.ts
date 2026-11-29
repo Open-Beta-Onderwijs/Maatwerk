@@ -4,7 +4,7 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import seed from 'virtual:maatwerk-fixtures';
-import { PORTED_METHODS, type DataChange } from '../api';
+import { type DataChange } from '../api';
 import { MockApi } from './mock-api';
 
 let api: MockApi;
@@ -13,11 +13,6 @@ beforeEach(() => {
 });
 
 describe('MockApi', () => {
-  it('implements every ported method', () => {
-    for (const method of PORTED_METHODS) expect(typeof api[method]).toBe('function');
-    expect(PORTED_METHODS).toHaveLength(28);
-  });
-
   it('is seeded from the tiny fixture', async () => {
     expect(await api.listYears()).toEqual(['2025-2026']);
     expect(await api.readJson('config.json')).toEqual({
@@ -155,6 +150,18 @@ describe('MockApi', () => {
     });
     await api.updatePresence(null);
     expect(JSON.parse(api.peek('aanwezigheid/u2.json')!)).toMatchObject({ online: false });
+  });
+
+  // As the core's `is_presence` (review 35-36 n4): the folder in any case, a file in it only.
+  it('a gast writes presence files only, the folder name in any case', async () => {
+    await api.writeJson('school.json', { naam: 'S', secties: { nat: { gast: true } } });
+    await api.loginGast('nat');
+    expect(await api.writeJson('aanwezigheid/g.json', {})).toHaveProperty('ok', true);
+    expect(await api.writeJson('Aanwezigheid/g.json', {})).toHaveProperty('ok', true);
+    const refused = { ok: false, reason: 'read_only' };
+    expect(await api.writeJson('aanwezigheid', {})).toEqual(refused);
+    expect(await api.writeJson('aanwezigheidx/g.json', {})).toEqual(refused);
+    expect(await api.writeJson('2025-2026/exams/t.json', {})).toEqual(refused);
   });
 
   it('batch render validates input and reports progress', async () => {

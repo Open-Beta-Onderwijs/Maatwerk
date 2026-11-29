@@ -243,9 +243,11 @@ export class MockApi implements MaatwerkApi {
     return this.authRole?.startsWith('gast:') === true;
   }
 
-  /** As `Storage::refuse_guest`: a gast writes nothing but presence. */
+  /** As `Storage::check_writable`: a gast writes nothing but presence (any case, review 35-36 n4). */
   private guestRefuses(relPath: string): boolean {
-    return this.guest && !relPath.startsWith('aanwezigheid/');
+    const slash = relPath.indexOf('/');
+    const presence = slash > 0 && relPath.slice(0, slash).toLowerCase() === 'aanwezigheid';
+    return this.guest && !presence;
   }
   private pinFailures = new Map<string, { count: number; last: number }>();
   /** Snapshot names (newest first) and the files each holds; tests fill them. */
@@ -741,13 +743,6 @@ export class MockApi implements MaatwerkApi {
 
   // ── Typst (canned output) ─────────────────────────────────────────────────
 
-  /** A real PDF the next renders return instead of the canned one (tests, base64). */
-  private realPdf: Uint8Array | null = null;
-
-  useRealPdf(base64: string): void {
-    this.realPdf = fromBase64(base64);
-  }
-
   /** Typst warnings the next renders return (tests). */
   private renderWarnings: string[] = [];
 
@@ -757,7 +752,7 @@ export class MockApi implements MaatwerkApi {
 
   private storePdf(name: string, pages: string[][]): string {
     const pdfPath = `C:\\Maatwerk-mock\\temp\\${name}`;
-    this.pdfs.set(pdfPath, this.realPdf ?? cannedPdf(pages));
+    this.pdfs.set(pdfPath, cannedPdf(pages));
     const old = this.pdfUrls.get(pdfPath);
     if (old) URL.revokeObjectURL(old);
     this.pdfUrls.delete(pdfPath);
@@ -1155,7 +1150,14 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
     const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
     if (role === 'beheer' && user.isAdmin === true) return null;
-    if (role === `bestuur:${vak}` && bestuurOf(this.schoolJson(), vak).includes(userId))
+    // As the core: the role's vak, matching the path's in any case (review 35-36 n4); the
+    // bestuur is looked up under the role's vak.
+    const roleVak = /^bestuur:(.+)$/.exec(role)?.[1];
+    if (
+      roleVak !== undefined &&
+      roleVak.toLowerCase() === vak.toLowerCase() &&
+      bestuurOf(this.schoolJson(), roleVak).includes(userId)
+    )
       return null;
     const readJson = (rel: string): Record<string, unknown> | null => {
       const text = this.readText(rel);

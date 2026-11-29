@@ -37,17 +37,6 @@ export function pointTotals(questions: readonly Question[]): PointTotals {
   };
 }
 
-/** "38p · R: 8p · T1: 18p": the points line of a card; categories without points are left out. */
-export function pointsLine(questions: readonly Question[]): string {
-  const t = pointTotals(questions);
-  const total = formatNumber(t.normal);
-  const head = t.bonus > 0 ? `${total}p (+${formatNumber(t.bonus)}p bonus)` : `${total}p`;
-  const cats = RTTI.filter((c) => t.byRtti[c] > 0).map(
-    (c) => `${c}: ${formatNumber(t.byRtti[c])}p`,
-  );
-  return [head, ...cats].join(' · ');
-}
-
 /**
  * "12 vragen · 41 punten · R: 3 (7%) · …": the footer of the question editor. The percentages are
  * of the normal points, whole, and need not add up to 100.

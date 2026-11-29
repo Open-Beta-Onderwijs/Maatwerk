@@ -397,29 +397,6 @@ pub fn po_grade(points: f64, max: f64) -> Option<f64> {
     Some((10.0 * points / max).clamp(1.0, 10.0))
 }
 
-/// A PO's points and max from its category scores (decision 16): normal and bonus scores count
-/// in the points, only normal maxima in the max, diagnostic categories in neither. A category
-/// without a score counts 0.
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct PoPoints {
-    pub points: f64,
-    pub max: f64,
-}
-
-pub fn po_points(rubric: &Rubric, scores: &HashMap<String, f64>) -> PoPoints {
-    let mut points = 0.0;
-    for cat in &rubric.categories {
-        if cat.soort != Soort::Diagnostisch {
-            points += scores.get(&cat.id).copied().unwrap_or(0.0);
-        }
-    }
-    PoPoints {
-        points,
-        max: totals(rubric).normal,
-    }
-}
-
 /// The largest bonus or malus of one line, in grade points (decision 28).
 pub const LINE_LIMIT: f64 = 9.0;
 

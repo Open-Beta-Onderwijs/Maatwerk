@@ -156,11 +156,8 @@ export function vakNumbers(
 ): VakNumbers {
   const current = loadYear(f, year, vak);
   const file = f.read(`${year}/students-${year}.json`);
-  const list: any[] = Array.isArray(file)
-    ? file
-    : Array.isArray(file?.students)
-      ? file.students
-      : [];
+  // As the core: only `{ students: [...] }` (the v1 bare array is no longer read, step 42).
+  const list: any[] = Array.isArray(file?.students) ? file.students : [];
   const students = list.flatMap((s) => {
     const id = idText(s?.id);
     if (!id) return [];

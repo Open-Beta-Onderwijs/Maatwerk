@@ -7,7 +7,8 @@ import { coreCall } from '../domain/core';
 import { formatFixed, formatGrade } from '../domain/format';
 import { gradeBarColor, gradeTextColor, isFail } from '../domain/grade-colors';
 
-export const GRADE_GROUP_LABELS = ['<4', '4–5', '5–6', '6–7', '7–8', '≥8'];
+/** The histogram buckets' labels, from the grade rules (one source with `gradeGroup`). */
+export const GRADE_GROUP_LABELS: readonly string[] = coreCall('gradeGroupLabels');
 export const GRADE_GROUP_MIDPOINTS = [2.5, 4.5, 5.5, 6.5, 7.5, 9.0];
 
 export const gradeGroupIdx = (g: number): number => coreCall('gradeGroup', g);

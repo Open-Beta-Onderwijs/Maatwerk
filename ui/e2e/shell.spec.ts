@@ -8,6 +8,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  flushTasks,
   login,
   logout,
   openOpdrachtEditor,
@@ -151,6 +152,43 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await page.locator('#user-badge-btn').click();
     await expect(page.locator('#user-menu')).toBeVisible();
   }
+
+  // Review 15 m6: the next user on the same PC starts from their own look and filters.
+  test('another user logging in after a logout gets their own look and filters', async ({
+    page,
+  }) => {
+    const selectedSs = page.locator('#pop-ss-toggles .filter-pop-toggle.selected');
+    const allSs = page.locator('#pop-ss-toggles .filter-pop-toggle');
+    await login(page);
+    await openMenu(page);
+    await page.locator('#user-menu [data-theme-choice="dark"]').click();
+    await page.keyboard.press('Escape');
+    await page.locator('#btn-filter-ss').click();
+    await page.locator('#pop-ss-niets').click();
+    await expect(selectedSs).toHaveCount(0);
+    await page.keyboard.press('Escape');
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+
+    await logout(page);
+    await chooseVak(page, 'nat');
+    await page.locator('.user-badge[data-user-id="admin"]').click();
+    await enterPin(page);
+    await expect(page.locator('#topbar')).toBeVisible();
+    await expect(html(page)).toHaveAttribute('data-theme', 'light');
+    await page.locator('#btn-filter-ss').click();
+    expect(await allSs.count()).toBeGreaterThan(0);
+    await expect(selectedSs).toHaveCount(await allSs.count());
+    await page.keyboard.press('Escape');
+
+    // The first teacher gets theirs back.
+    await logout(page);
+    await chooseVak(page, 'nat');
+    await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
+    await enterPin(page);
+    await expect(html(page)).toHaveAttribute('data-theme', 'dark');
+    await page.locator('#btn-filter-ss').click();
+    await expect(selectedSs).toHaveCount(0);
+  });
 
   test('a dropdown under the avatar, not a dialog; Escape closes it', async ({ page }) => {
     await login(page);
@@ -323,7 +361,13 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
   test('a year or accent change while read-only applies on screen without errors', async ({
     page,
   }) => {
-    await login(page);
+    // A second year, so the choice below is a real change (step 42: `.first()` was the shown
+    // year, a no-op).
+    await page.goto('/');
+    await withMock(page, (m) => m.ensureYear('2024-2025'));
+    await chooseVak(page, 'nat');
+    await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
+    await enterPin(page);
     await raiseMinimum(page);
     // The first refused write turns the app read-only (here: a look change).
     await page.locator('#user-badge-btn').click();
@@ -334,10 +378,11 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
     await expect(page.locator('html')).toHaveAttribute('data-accent', 'paars');
     await page.keyboard.press('Escape');
     await page.locator('.nav-btn[data-screen="toetsen"]').click();
-    await expect(page.locator('#toetsen-year-select .csel-trigger')).toBeVisible();
     await page.locator('#toetsen-year-select .csel-trigger').click();
-    await page.locator('#toetsen-year-select [data-value]').first().click();
-    await page.waitForTimeout(300);
+    await page.locator('#toetsen-year-select [data-value="2024-2025"]').click();
+    await expect(page.locator('#toetsen-year-select .csel-trigger')).toContainText('2024-2025');
+    // Read-only: the year is not saved, and no error toast either.
+    await flushTasks(page);
     await expect(page.locator('.toast-persistent')).toHaveCount(0);
   });
 });

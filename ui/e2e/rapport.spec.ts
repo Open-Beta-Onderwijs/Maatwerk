@@ -3,17 +3,13 @@
 // Step 17: Typst warnings in the rapport and opdrachten dialogs (F-04).
 
 import { expect, test, type Page } from '@playwright/test';
-import { cardMenu, login, watchErrors, withMock } from './helpers';
+import { cardMenu, examMenuPick, login, watchErrors, withMock } from './helpers';
 
 const WARNING = 'warning: unknown font family: Comic\n  ┌─ opdracht.typ:3:12';
 
 async function examMenu(page: Page, item: string) {
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  // Retried: the exam list re-renders once its statistics are loaded (helpers examMenuItem).
-  await expect(async () => {
-    await page.locator('[data-action="exam-menu"]:not([data-kind="summary"])').first().click();
-    await page.getByRole('menuitem', { name: item }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(page, '[data-action="exam-menu"]:not([data-kind="summary"])', item);
 }
 
 test('the rapport shows no warning panel when Typst has none', async ({ page }) => {

@@ -5,7 +5,15 @@
 // filters, login); long lists and score modals build in stages.
 
 import { expect, test, type Page } from '@playwright/test';
-import { YEAR, login, readMockJson, seedFiles, watchErrors, withMock } from './helpers';
+import {
+  YEAR,
+  examMenuItem,
+  login,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withMock,
+} from './helpers';
 import { screen } from './views';
 import { EXAMS, cell, gridTable, openGrid, studentIdOf } from './grid-driver';
 
@@ -157,10 +165,126 @@ test('score modal: later groups are built after the first and get colleague chan
   expect(errors).toEqual([]);
 });
 
+// Review 7c m5: the staged paths of the score modal. Idle time is held by a stub, so a later
+// group is still waiting when the test acts.
+test.describe('score modal stages (review 7c m5)', () => {
+  type Idle = { __holdIdle: (hold: boolean) => void };
+  async function holdableIdle(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+      const queue: IdleRequestCallback[] = [];
+      let hold = false;
+      // WebKit has none (review 42 B1): the app then uses setTimeout, which this stub could not
+      // hold, so the stub is installed there too, with a timer underneath.
+      const real: typeof window.requestIdleCallback = window.requestIdleCallback
+        ? window.requestIdleCallback.bind(window)
+        : (cb) => window.setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 8 }), 1);
+      if (!window.cancelIdleCallback) window.cancelIdleCallback = (id) => clearTimeout(id);
+      window.requestIdleCallback = (cb, opts) => {
+        if (!hold) return real(cb, opts);
+        queue.push(cb);
+        return -1;
+      };
+      (window as unknown as Idle).__holdIdle = (h) => {
+        hold = h;
+        if (!h) for (const cb of queue.splice(0)) cb({ didTimeout: false, timeRemaining: () => 8 });
+      };
+    });
+  }
+  const hold = (page: Page, h: boolean) =>
+    page.evaluate((v) => (window as unknown as Idle).__holdIdle(v), h);
+
+  /** A second group with the same students, sorted after the first; returns both names. */
+  async function seedSecondGroup(page: Page): Promise<[string, string]> {
+    await loadApp(page);
+    const group = await withMock(
+      page,
+      async (m, dir) => (await m.readAllJson(dir))[0],
+      `${YEAR}/groups`,
+    );
+    const { _meta, ...rest } = group as { id: string; name: string; _meta?: unknown };
+    void _meta;
+    await seedFiles(page, {
+      [`${YEAR}/groups/kopie.json`]: { ...rest, id: 'kopie', name: `${rest.name} zz` },
+    });
+    return [rest.name, `${rest.name} zz`];
+  }
+  const sections = (page: Page) => page.locator('.dlg .score-group-section');
+
+  test('a colleague change to a group still waiting for idle time shows once it is built', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await holdableIdle(page);
+    const [first, copy] = await seedSecondGroup(page);
+    await login(page);
+    await screen(page, 'toetsen');
+    await hold(page, true);
+    await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
+    await expect(gridTable(page)).toBeVisible();
+    await expect(sections(page)).toHaveCount(1);
+    const headings = page.locator('.dlg .score-group-section .group-heading');
+    await expect(headings).toHaveText([first]);
+    const id = await studentIdOf(page, 0, 0);
+    await withMock(
+      page,
+      (m, { f, exam }) =>
+        m.externalWrite(f, {
+          student_id: Number(f.match(/(\d+)\.json$/)![1]),
+          scores: { [exam]: { q1: 4 } },
+        }),
+      { f: `${YEAR}/scores/nat/${id}.json`, exam: EXAMS.empty },
+    );
+    await expect(cell(page, 0, 2, 0)).toHaveText('4');
+    await hold(page, false);
+    // The copy (same students) was waiting; the fixture's other group of the exam builds too.
+    await expect.poll(() => headings.allTextContents()).toContain(copy);
+    const g = (await headings.allTextContents()).indexOf(copy);
+    // Read right before it was built: the waiting group has the change too.
+    await expect(cell(page, 0, 2, g)).toHaveText('4');
+    expect(errors).toEqual([]);
+  });
+
+  test('closing while a group waits, then another exam: no errors, no extra grid', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await holdableIdle(page);
+    const [, second] = await seedSecondGroup(page);
+    await login(page);
+    await screen(page, 'toetsen');
+    await hold(page, true);
+    await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
+    await expect(sections(page)).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg')).toHaveCount(0);
+    await hold(page, false);
+    await examMenuItem(page, EXAMS.h2, 'Scores invoeren');
+    const headings = page.locator('.dlg .score-group-section .group-heading');
+    await expect(headings.filter({ hasText: second })).toHaveCount(1);
+    const names = await headings.allTextContents();
+    // Each group once: the closed modal's waiting group did not land in this one.
+    expect(new Set(names).size).toBe(names.length);
+    await expect(page.locator('.sc-prebuild')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('an unused prebuild is thrown away after 15 s', async ({ page }) => {
+    await page.clock.install();
+    await login(page);
+    await screen(page, 'toetsen');
+    await openMenuWithPrebuild(page, EXAMS.empty);
+    await expect(page.locator('.sc-prebuild .score-grid-table')).toHaveCount(1);
+    await page.clock.runFor(14_000);
+    await expect(page.locator('.sc-prebuild')).toHaveCount(1);
+    await page.clock.runFor(1_100);
+    await expect(page.locator('.sc-prebuild')).toHaveCount(0);
+  });
+});
+
 // Playwright scrolls the button into view before it clicks, and the browser
 // delivers that scroll event a frame later, which closes a menu that just
 // opened (exam menus close on scroll). Scroll first, let the event pass, click.
-async function openExamMenu(page: Page, examId: string): Promise<void> {
+async function openMenuWithPrebuild(page: Page, examId: string): Promise<void> {
   const btn = page.locator(`[data-action="exam-menu"][data-id="${examId}"]`);
   await btn.scrollIntoViewIfNeeded();
   await page.evaluate(
@@ -185,7 +309,7 @@ test('the exam menu prebuilds the grids without telling colleagues', async ({ pa
   const errors = watchErrors(page);
   await login(page);
   await screen(page, 'toetsen');
-  await openExamMenu(page, EXAMS.empty);
+  await openMenuWithPrebuild(page, EXAMS.empty);
   expect(await scoreModalPresence(page)).toBe(0);
   // Mark the prebuilt grid: the modal must show this very table (review 7c m5).
   await page
@@ -204,7 +328,7 @@ test('the exam menu prebuilds the grids without telling colleagues', async ({ pa
 test('a change while the exam menu is open is in the score modal', async ({ page }) => {
   await login(page);
   await screen(page, 'toetsen');
-  await openExamMenu(page, EXAMS.empty);
+  await openMenuWithPrebuild(page, EXAMS.empty);
   const id = await page
     .locator('.sc-prebuild .score-grid-table')
     .first()

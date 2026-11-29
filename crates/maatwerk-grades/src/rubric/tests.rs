@@ -306,24 +306,3 @@ fn po_grade_follows_decision_16() {
     assert_eq!(po_grade(5.0, 0.0), None);
     assert_eq!(po_grade(f64::NAN, 10.0), None);
 }
-
-#[test]
-fn po_points_count_bonus_in_points_and_diagnostic_nowhere() {
-    let r = rubric();
-    let scores: HashMap<String, f64> = [("a", 6.0), ("b", 5.0), ("c", 3.0), ("d", 3.0)]
-        .into_iter()
-        .map(|(k, v)| (k.to_owned(), v))
-        .collect();
-    let p = po_points(&r, &scores);
-    assert_eq!(
-        p,
-        PoPoints {
-            points: 14.0,
-            max: 17.0
-        }
-    );
-    assert_eq!(po_grade(p.points, p.max).map(crate::round1), Some(8.2));
-    // A category without a score counts 0.
-    let p = po_points(&r, &HashMap::from([("a".to_owned(), 8.0)]));
-    assert_eq!(p.points, 8.0);
-}

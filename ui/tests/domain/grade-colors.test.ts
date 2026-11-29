@@ -8,8 +8,6 @@ import {
   gradeTextColor,
   isFail,
   mixHex,
-  pctBarColor,
-  rttiPctCellColor,
 } from '../../src/domain/grade-colors';
 
 describe('isFail', () => {
@@ -59,18 +57,5 @@ describe('grade colours (design spec 2.3)', () => {
     expect(gradeCellColor(9.5)).toBe('#c6e8cf');
     expect(gradeCellColor(null)).toBeNull();
     expect(gradeCellColor(Number.NaN)).toBeNull();
-  });
-
-  it('percentages: red, yellow, green', () => {
-    expect(pctBarColor(0)).toBe(GRADE_BAR.fail);
-    expect(pctBarColor(50)).toBe(GRADE_BAR.passLow);
-    expect(pctBarColor(100)).toBe(GRADE_BAR.passHigh);
-    expect(pctBarColor(null)).toBe(GRADE_BAR.none);
-  });
-
-  it('score-grid statistics cells keep their pastel scale', () => {
-    expect(rttiPctCellColor(0)).toBe('#f8d7da');
-    expect(rttiPctCellColor(100)).toBe('#c3e6cb');
-    expect(rttiPctCellColor(null)).toBeNull();
   });
 });

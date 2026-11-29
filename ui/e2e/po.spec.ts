@@ -4,7 +4,16 @@
 // 22).
 
 import { expect, test, type Page } from '@playwright/test';
-import { login, readMockJson, seedFiles, watchErrors, withMock, YEAR } from './helpers';
+import {
+  examMenuPick,
+  login,
+  openMenuAt,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
 import { CLASS_3B, NEW_STUDENTS, PO_ID, poSeed, RUBRIC_ID } from './po-seed';
 
 interface Projectgroep {
@@ -39,10 +48,7 @@ async function toetsen(page: Page) {
 }
 
 async function menu(page: Page, examId: string, item: string) {
-  await expect(async () => {
-    await page.locator(`[data-action="exam-menu"][data-id="${examId}"]`).first().click();
-    await page.getByRole('menuitem', { name: item }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, item);
 }
 
 async function pickRubric(page: Page, id: string) {
@@ -334,29 +340,22 @@ test.describe('a PO on the Toetsen screen', () => {
     // The PO overview opens from the card (step 29c, decision 41).
     await expect(card.locator('.tcard-title')).toHaveAttribute('data-action', 'po-overview');
 
-    // A re-render of the list can close the menu: open it again until its items are seen.
     const items = page.locator('.exam-menu-item');
-    await expect(async () => {
-      if (!(await page.locator('.exam-menu').isVisible()))
-        await card.locator('[data-action="exam-menu"]').click();
-      await expect(items).toHaveText(
-        [
-          'Scores invoeren',
-          'Overzicht openen',
-          'Rapport genereren',
-          'Opdrachten genereren',
-          'Herkansing toevoegen',
-          'Projectgroepen',
-          'PO bewerken',
-          'PO verwijderen',
-        ],
-        { timeout: 1000 },
-      );
-      // Scores invoeren is the PO score table from step 23.
-      await expect(items.nth(0)).not.toHaveAttribute('aria-disabled', 'true', { timeout: 1000 });
-      // It has scores: it cannot be deleted.
-      await expect(items.nth(7)).toHaveAttribute('aria-disabled', 'true', { timeout: 1000 });
-    }).toPass();
+    await openMenuAt(card.locator('[data-action="exam-menu"]'));
+    await expect(items).toHaveText([
+      'Scores invoeren',
+      'Overzicht openen',
+      'Rapport genereren',
+      'Opdrachten genereren',
+      'Herkansing toevoegen',
+      'Projectgroepen',
+      'PO bewerken',
+      'PO verwijderen',
+    ]);
+    // Scores invoeren is the PO score table from step 23.
+    await expect(items.nth(0)).not.toHaveAttribute('aria-disabled', 'true');
+    // It has scores: it cannot be deleted.
+    await expect(items.nth(7)).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Escape');
 
     // Projectgroepen: moving a student who has scores asks first (decision 19).

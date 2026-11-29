@@ -5,6 +5,8 @@
 
 mod ai;
 mod auth;
+#[cfg(test)]
+mod command_tests;
 mod commands;
 mod data;
 mod editor;

@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The score lock as the core has it (`maatwerk-core/src/rights/tests.rs`, same cases).
+// The score lock as the core has it (`maatwerk-core/src/rights/tests.rs`, same cases). Most of
+// these functions serve the mock backend's copy of the core's rule (e2e); `editableStudents` and
+// `lockTitle` are the app's own (step 42 audit).
 
 import { describe, expect, it } from 'vitest';
 import {
   bestuurOf,
   changedExams,
+  editableStudents,
   lockTitle,
   ownStudentIds,
   scoreFile,
@@ -42,6 +45,10 @@ describe('rights', () => {
       { subject: 'bio', docenten: ['a'], student_ids: ['4'] },
     ];
     expect([...ownStudentIds(groups, 'nat', 'a')]).toEqual(['1', '2']);
+    // The score grid's lock (services/score-lock.ts): bestuur and admin change every row.
+    expect([...editableStudents(groups, 'nat', 'a', false)!]).toEqual(['1', '2']);
+    expect([...editableStudents(groups, 'nat', 'c', false)!]).toEqual([]);
+    expect(editableStudents(groups, 'nat', 'c', true)).toBeNull();
     expect(bestuurOf({ secties: { nat: { voorzitter: 'v', secretaris: 's' } } }, 'nat')).toEqual([
       'v',
       's',
@@ -110,6 +117,21 @@ describe('rights', () => {
   it('does not let another teacher clear a grading without projectgroep (review m3)', () => {
     const old = { scores: { p1: { c1: 3 } } };
     expect(teacherMayWrite('4', old, { scores: {} }, ctx())).toBe(false);
+  });
+
+  // Review 35-36 n4: the same reading of odd ids as the core (`str_list`, `as_str`).
+  it('reads listed observatie ids as text and projectgroep ids only as text', () => {
+    exams.t3 = { kind: 'toets', obs_ids: [7] as unknown as string[] };
+    const old = { observations: { t3: ['7'] } };
+    expect(teacherMayWrite('3', old, { observations: { t3: [] } }, ctx())).toBe(false);
+
+    exams.p3 = {
+      kind: 'po',
+      projectgroepen: [{ id: 5 as unknown as string, student_ids: ['4', '6'] }],
+    };
+    const grading = { scores: { p3: { c1: 2 } }, po: { p3: { projectgroep: 5 } } };
+    // The core sees no group id, so no move into the group.
+    expect(teacherMayWrite('4', null, grading, ctx({ '6': grading }))).toBe(false);
   });
 });
 

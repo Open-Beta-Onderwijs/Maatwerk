@@ -19,9 +19,8 @@ describe('students file (C8)', () => {
     });
   });
 
-  it('writes { students } for a new file or one in the old array shape', () => {
+  it('writes { students } for a new file', () => {
     const list = [{ id: '101' }];
     expect(encode(FILE, list)).toEqual({ students: [{ id: '101' }] });
-    expect(encode(FILE, list, [{ id: '9' }])).toEqual({ students: [{ id: '101' }] });
   });
 });

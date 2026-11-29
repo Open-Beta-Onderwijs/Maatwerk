@@ -5,7 +5,7 @@
 // same as the group overview's Jaar column (docs/phase-2/step-27-card-numbers.md).
 
 import { expect, test } from '@playwright/test';
-import { YEAR, login, readMockJson, withMock } from './helpers';
+import { YEAR, login, readMockJson, seedFiles, withMock } from './helpers';
 import { screen } from './views';
 
 test('a student card shows bars, the year average with the trend and the last grade', async ({
@@ -29,6 +29,40 @@ test('a student card shows bars, the year average with the trend and the last gr
   await expect(page.locator('.dlg')).toContainText('Sem van den Dekker');
 });
 
+// Review 26-28 m8: the tiny fixture has no years 4-6, so the upper-school fill is seeded.
+test('an upper-school card alternates "laatste" with the SE average', async ({ page }) => {
+  await page.goto('/');
+  const studentsFile = `${YEAR}/students-${YEAR}.json`;
+  const file = await readMockJson<{ students: Record<string, unknown>[] }>(page, studentsFile);
+  const exams = await withMock(
+    page,
+    async (m, y) => (await m.readAllJson(`${y}/exams`)) as Record<string, unknown>[],
+    YEAR,
+  );
+  // Sem van den Dekker (900004) in 5 vwo; every nat test of the year counts for the SE.
+  const files: Record<string, unknown> = {
+    [studentsFile]: {
+      ...file,
+      students: file.students.map((s) =>
+        String(s.id) === '900004' ? { ...s, jaarlaag: '5', stamklas: '5v1' } : s,
+      ),
+    },
+  };
+  for (const e of exams)
+    if (e.subject === 'nat' && e.kind !== 'po' && !e.diagnostic)
+      files[`${YEAR}/exams/${String(e.id)}.json`] = { ...e, type: 'pta', weging_se: 1 };
+  await seedFiles(page, files);
+  await login(page);
+  await screen(page, 'leerlingen');
+  const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' });
+  await expect(card.locator('.s-card__swap-a')).toHaveText('laatste 5,0');
+  await expect(card.locator('.s-card__swap-b')).toHaveText(/^SE \d+,\d$/);
+  await expect(card.locator('.s-card__swap')).toHaveAttribute('title', /^Laatste 5,0 · SE \d+,\d/);
+  // A lower-school card keeps the single line.
+  const lower = page.locator('.s-card').filter({ hasNotText: 'Sem van den Dekker' }).first();
+  await expect(lower.locator('.s-card__swap')).toHaveCount(0);
+});
+
 test('a search keeps the numbers on the cards (computed once per data change)', async ({
   page,
 }) => {
@@ -47,7 +81,7 @@ test('a search keeps the numbers on the cards (computed once per data change)', 
     (n) =>
       (window as unknown as { __maatwerkMock: { calls: unknown[][] } }).__maatwerkMock.calls
         .slice(n)
-        .filter((c) => ['ensureYear', 'readAllJson'].includes(String(c[0]))).length,
+        .filter((c) => ['ensureYear', 'readAllJson', 'vakNumbers'].includes(String(c[0]))).length,
     before,
   );
   expect(reads).toBe(0);

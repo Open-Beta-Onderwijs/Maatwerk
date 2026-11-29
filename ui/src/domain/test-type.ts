@@ -41,9 +41,3 @@ export const TEST_KINDS: readonly { kind: TestKind; label: string }[] = [
 export function testKindLabel(kind: TestKind): string {
   return TEST_KINDS.find((k) => k.kind === kind)?.label ?? '';
 }
-
-/** The colour token of a kind (chart bars read it with cssToken). */
-export function testKindToken(kind: TestKind): '--accent' | '--anti' | '--grade-diagnostic-border' {
-  if (kind === 'diagnostic') return '--grade-diagnostic-border';
-  return kind === 'se' || kind === 'se-po' ? '--anti' : '--accent';
-}

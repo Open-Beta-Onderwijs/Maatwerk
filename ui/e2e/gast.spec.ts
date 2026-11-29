@@ -10,6 +10,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  openExamMenu,
   readMockJson,
   seedFiles,
   watchErrors,
@@ -78,7 +79,18 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
     (m) =>
       m.calls
         .filter(([name]) =>
-          ['writeJson', 'deleteFile', 'writeTextFile', 'savePhoto'].includes(name),
+          [
+            'writeJson',
+            'deleteFile',
+            'writeTextFile',
+            'savePhoto',
+            'saveExamFamily',
+            'createOpdrachtFolder',
+            'saveOpdrachtImage',
+            'importOpdrachtImage',
+            'copyOpdrachtFolder',
+            'deleteOpdrachtFolder',
+          ].includes(name),
         )
         .filter(([, rel]) => !String(rel).startsWith('aanwezigheid/')).length,
   );
@@ -86,12 +98,7 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
 
   // Toetsen: only what reads; Opdrachten genereren is off.
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await expect(async () => {
-    await page.locator(`[data-action="exam-menu"][data-id="${EXAMS.h2}"]`).first().click();
-    await expect(page.getByRole('menuitem', { name: 'Overzicht openen' })).toBeVisible({
-      timeout: 1000,
-    });
-  }).toPass();
+  await openExamMenu(page, `[data-action="exam-menu"][data-id="${EXAMS.h2}"]`);
   const items = page.getByRole('menuitem');
   await expect(items).toHaveText([
     'Scores invoeren',

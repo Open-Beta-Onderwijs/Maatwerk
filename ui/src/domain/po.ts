@@ -4,7 +4,7 @@
 // and students a PO can use, projectgroepen, and the rubric a PO is graded with. File format:
 // docs/reference/data-files-v3.md "PO exams".
 
-import { totalsText, type Rubric, type RubricTotals } from './rubric';
+import type { Rubric, RubricTotals } from './rubric';
 import type { Exam, Projectgroep, Student, StudentId } from './types';
 
 export type { Projectgroep };
@@ -57,12 +57,6 @@ export function rubricFilterNote(scope: PoScope, vakNaam: string): string {
 /** "Onderzoeksverslag (17 + 4 bonus)": a rubric in the PO's dropdown. */
 export function rubricOption(r: Rubric, t: RubricTotals): string {
   return `${r.naam} (${t.bonus ? `${t.normal} + ${t.bonus} bonus` : `${t.normal}`})`;
-}
-
-/** The PO card's line where a test shows its RTTI split (spec 4.13). */
-export function rubricLine(r: Rubric | null | undefined, t: RubricTotals | null): string {
-  if (!r || !t) return 'Rubric ontbreekt: geen cijfer';
-  return `Rubric ${r.naam} · ${totalsText(t, 'card')}`;
 }
 
 /** The grade formula under the rubric preview (decision 16). */

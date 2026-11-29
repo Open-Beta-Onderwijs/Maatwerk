@@ -63,7 +63,7 @@ Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 - **m6 (step 41, robustness):** the rights check and the write are two steps; with `Expect::Any`
   a colleague's change in between is written unchecked, and deleting an unreadable foreign score
   file passes. Return the hash read and write with `Expect::Hash`; fail closed on a read error.
-- n1 (42): e2e paste/cut on a locked row. n2 (41): limit the gast presence exemption to its own
+- ~~n1 (42)~~: done in step 42a (`f4810c3`). n2 (41): limit the gast presence exemption to its own
   file. n4 (42): share Rust/TS rule cases (number vs string ids, `1` vs `1.0`, case). n6: the
   0.26/0.27 version text, settled at the release.
 
@@ -77,12 +77,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 | 29c PO verzameloverzicht, profile observaties  | 37                                                                      |
 | 29c review 29: m1, m6, nits                    | 43 (m1 needs the user's answer)                                         |
 | 29c review 29: m4, m5 / m7                     | 38 / 42                                                                 |
-| Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 45b (M-START-3: closed with v1 in 39a)                                  |
+| Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 50b (M-START-3: closed with v1 in 39a)                                  |
 | 6b, 6a                                         | compat layer 44b; typst warnings 39b; tests 42; images, messages 41     |
 | 5b, 5a                                         | 39 (Typst, v1); 5a m4 and 5b n6 in 41                                   |
 | 4b, 4a                                         | 41 (4b overflow: After 1.0)                                             |
 | 3b                                             | n4 41; m8 42; "queued saves" 35                                         |
-| 3a                                             | styling, m7, U18 43; n5 42; dependency updates 45a (X-02)               |
+| 3a                                             | styling, m7, U18 43; n5 42; dependency updates 50a (X-02)               |
 | Step 2, 2a, 17 m2                              | 39a (most concern v1 goldens) and 39b                                   |
 | Step 0 review: n2, n3, n6, n9                  | 42                                                                      |
 | 7a                                             | m6, n1 39a; m2 drop or use in 41; n3-n6, n8 41                          |
@@ -159,8 +159,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   blocking thread and let the UI wait on `data_folder_status`.~~ Done (Step 10): `CoreSlot`.
 - ~~**Review 6 n10:**~~ Done in step 41: `opdracht_images::import_file` reads the picked file,
   refused above 25 MB before reading. Was: read in the shell with no size cap.
-- **Review 6 m3 (rest):** the real-PDF test runs under the mock CSP (`blob:`), not through the
-  `maatwerk-out` scheme, and does not fail on pdf.js warnings (manual `M-TOE-5` covers the scheme).
+- ~~**Review 6 m3 (rest):**~~ Done in step 42b (`ef3d885`): the PDF comes from the scheme URL
+  under the app's connect-src, pdf.js warnings fail the test. Was: the real-PDF test ran under the
+  mock CSP (`blob:`), not through the `maatwerk-out` scheme (manual `M-TOE-5` covers the WebView).
 - ~~**Review 6 n9 (rest):**~~ Done in step 41: the message names each field's types (SVG for the
   watermark); uploads over 5 MB are refused.
 
@@ -168,7 +169,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   checks the bundle has no MockApi), but no legacy screen uses the typed results yet, so the
   compat shapes in `ui/src/bridge/tauri-api.ts` stay. Per ADR-0002 they are removed screen by
   screen in Step 10, as each screen moves to TypeScript and the typed `{ code, message }` errors.
-- **Command-level tests (from 6a):** covered by `docs/manual-test.md` for now (M-OPD-4/5,
+- ~~**Command-level tests (from 6a):**~~ Done in step 42a (`47e767b`, mock runtime; `print_pdf` stays manual). Was: covered by `docs/manual-test.md` for now (M-OPD-4/5,
   M-TOE-6/7, M-START-3/4); a `tauri::test` mock-runtime test remains a Step 10 option.
 
 ## From Step 6a
@@ -180,7 +181,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   `lib.typ`/`main.typ`) show in the status pill ("Opgeslagen · 1 waarschuwing", details).
 - ~~**`rapporten/` retention:**~~ Done in step 41 (X-06, decision 85): size and "Opruimen" in
   Beheer › Instellingen.
-- **Command-level tests:** the Tauri commands are thin and their core functions are tested, but
+- ~~**Command-level tests:**~~ Done in step 42a (`47e767b`). Was: the Tauri commands are thin and their core functions are tested, but
   no test invokes a command through Tauri (`tauri::test` mock runtime). Add a few for the
   render/print/image commands, or cover them in the 6b manual checklist.
 - ~~**Startup error screen (4b m5)**~~ Done (6b): `data_folder_status` + `restart_app`,
@@ -294,7 +295,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 ## From Step 3b
 
 - ~~**Cut (Ctrl+X) in the score grid (review 3b m5):**~~ Done in step 25 (F-03).
-- **Licence ban covers production deps only (review 3b m8):** `tools/check-npm-licenses.mjs` walks
+- ~~**Licence ban covers production deps only (review 3b m8):**~~ Done in step 42a (`537d764`: `vite/bundle-licences.ts`). Was: `tools/check-npm-licenses.mjs` walks
   `--omit=dev`; Vite would bundle a dev dependency if UI code imported it. Add a check on the
   built bundle (or an ESLint import rule) when the dependency list grows.
 - ~~**Colleague change on an unsaved cell (review 3b n4):**~~ Done in step 41: the mark goes when
@@ -318,7 +319,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   the `typst_rapport` tests) in pdf.js under the CSP (6b, CI after `cargo test`).
 - **Utilities are `!important` (review 3a m7):** a later `el.style.x = …` on an element with a
   `u-*` class for the same property is ignored. Use a component class there instead.
-- **Review 3a n5:** `csp.spec.ts` waits a fixed 600 ms; `smoke.spec.ts` retries opening the exam
+- ~~**Review 3a n5:**~~ Done in step 42a (`0b896d1`). Was: `csp.spec.ts` waits a fixed 600 ms; `smoke.spec.ts` retries opening the exam
   menu while the list re-renders. Replace with a "list rendered" signal when the screens are touched.
 - **U18:** the period separators in the group students modal never rendered; add them if wanted.
 - **Dependency updates after parity (Step 10):** pdfjs-dist 4.9.155, chart.js 4.4.2 and
@@ -346,7 +347,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   top-bar title).
 - ~~**n1 (Step 3):** CSP~~: done in Step 3a (classes + CSSOM style data, `ui/vite/csp.ts`,
   `ui/e2e/csp.spec.ts`).
-- **n3:** `LICENSE` is the SPDX reflowed AGPL-3.0 text; replace with the verbatim gnu.org text when
+- ~~**n3:**~~ Done in step 42a (`537d764`). Was: `LICENSE` is the SPDX reflowed AGPL-3.0 text; replace with the verbatim gnu.org text when
   gnu.org is reachable.
 - ~~**n5:** `tauri.conf.json` `version` duplicates the Cargo workspace version~~ Done 2026-10-30:
   the field is gone (Tauri takes the Cargo version), version bumped to 0.2.0 to match the
@@ -354,9 +355,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**n6:**~~ done in step 41 (user took the recommendation, 2026-11-27): own TOML/YAML files
   carry the SPDX header and `check-spdx.sh` checks them (JSON cannot hold a comment; vendored
   Typst packages stay exempt). Copyright: the one project line in `README.md`, no per-file lines.
-- **n9:** CI hygiene: pin actions by SHA (Dependabot), avoid double runs on push + PR, avoid
+- ~~**n9:**~~ Done in step 42a (`a68d496`). Was: CI hygiene: pin actions by SHA (Dependabot), avoid double runs on push + PR, avoid
   installing the Windows target on Linux runners.
-- **n2:** keep the two licence allowlists (`deny.toml`, `tools/check-npm-licenses.mjs`) in sync;
+- ~~**n2:**~~ Done in step 42a (`537d764`: the npm check reads `deny.toml`). Was: keep the two licence allowlists (`deny.toml`, `tools/check-npm-licenses.mjs`) in sync;
   consider generating one from the other.
 
 ## From Step 7a (review `docs/reviews/step-07a.md`)
@@ -372,7 +373,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**n4:**~~ Done in step 41: a conflict copy must hold the original's id; another id is a
   placement error (test first).
 - **n5:** validate at admin login reads every year (Files-On-Demand downloads) and stamping clones
-  each file. Step 41: moved to 45b (manual tests on a real copy): only measurable there, and
+  each file. Step 41: moved to 50b (manual tests on a real copy): only measurable there, and
   checking fewer years could hide errors.
 - ~~**n6:**~~ Done in step 41: the toggle saves a copy; a failure leaves the cache and screen
   as they were (e2e first).
@@ -409,14 +410,14 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**Review 7c m4 (rest):**~~ Done in step 38.6 (`bae4004`): `loadInstellingen` keeps the cached object when nothing changed. Was: `loadInstellingen` and `invalidateSchool` (School screen) drop a cached
   entry on every visit, which counts as a change, so the kept screens render once more for nothing.
   Load Instellingen without invalidating (the versioned read gives the rev).
-- **Review 7c m5 (rest):** e2e for a colleague's change to a group still waiting for idle time
-  (stub `requestIdleCallback`), closing the score modal while groups are pending, and the 15 s
-  prebuild TTL.
+- ~~**Review 7c m5 (rest):**~~ Done in step 42b (`4bcde4c`). Was: e2e for a colleague's change to
+  a group still waiting for idle time (stub `requestIdleCallback`), closing the score modal while
+  groups are pending, and the 15 s prebuild TTL.
 - ~~**Review 7c n2:**~~ Done in step 38.6 (`bae4004`, list render hook). Was: closing the score modal after a save redraws the exam list without updating
   the kept-screen key, so the next Toetsen visit renders once more.
 - ~~**Review 7c n5:**~~ Closed (step 38.6 check): the card has a fixed `height: 66px` since step 27 and the intrinsic size is the same 66 px. Was: `contain-intrinsic-size: auto 40px` on student cards is an estimate; measure a
   real card (cards not shown yet count as 40 px for the scrollbar).
-- **e2e `examMenuItem` retries** because Playwright's scroll-into-view delivers a `scroll` event a
+- ~~**e2e `examMenuItem` retries**~~ Done in step 42a (`0b896d1`). Was: because Playwright's scroll-into-view delivers a `scroll` event a
   frame after the click, which closes the menu. Replace the retry with the scroll-first click of
   `openExamMenu` in `ui/e2e/perceived-speed.spec.ts`.
 
@@ -466,7 +467,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   hangs the CLI until Ctrl+C. Reuse the editor's watchdog (`LiveEditor`) or run the compile on a
   thread with a deadline before the in-app assistant uses it (ADR-0009 constraint 4, option D).~~
   Done in step 32 (`assignment::with_time_limit`, CLI `--timeout`, AI check); struck in 39b.
-- **m7 `ui/e2e/editor.spec.ts:66-75` depends on wall-clock timing** (the 500 ms error delay of
+- ~~**m7 `ui/e2e/editor.spec.ts:66-75` depends on wall-clock timing**~~ Done in step 42a (`0b896d1`, `page.clock`). Was: (the 500 ms error delay of
   commit 294161a). Use Playwright's `page.clock` or a test hook for `ERROR_DELAY_MS`.
 - **n6 `export_lib`:** an unreadable existing file counts as no clash, writes are not atomic, a
   junction inside `<dir>` is followed. Low risk (the user picks the folder).
@@ -495,7 +496,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   nothing); a panic in `Core::failed` too fills the slot with `Core::broken`.
 - ~~**n2:**~~ Done in step 41: the error message waits for the startup's own import of
   `app.js`. Was: an error before `legacy/globals` loads made the handler import `app.js` early.
-- **n7:** the sandbox test passes on any failure; assert the diagnostic is "not found/denied".
+- ~~**n7:**~~ Done in step 42a (`88645ff`). Was: the sandbox test passes on any failure; assert the diagnostic is "not found/denied".
 - Other nits in `docs/reviews/step-10.md`.
 
 ## From Step 13 (review `docs/reviews/step-13.md`)
@@ -512,12 +513,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **n9:** theme test: cover the dark zwart override and the neutrals table.
 - RTTI chart colours still the old `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; spec 2.6 tokens exist
   (`--rtti-*`), apply with the overview redesign (step 25).
-- **Possibly flaky Rust test:** on 2026-11-05 one local `cargo test --workspace` run (step 13
+- **Possibly flaky Rust test:** step 42a: watcher, snapshots and presence tests 20/20 green, partly under load; not reproduced, cause not found. Was: on 2026-11-05 one local `cargo test --workspace` run (step 13
   gate, PowerShell, other runs idle) exited 101; the failing test was not captured. Three later
   runs (local and CI) passed. Next time: rerun `cargo test --workspace` a few times with output
   kept (`> log 2>&1`) and look for `FAILED`; suspects are the timing-based watcher and snapshot
   tests (`watcher::tests`, `snapshots::tests`).
-- **Flaky e2e on CI:** `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
+- **Flaky e2e on CI:** step 42a: 20/20 green with 8 workers under load; not reproduced. Was: `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
   setting" failed on PR #8 (2026-11-05) at its first step: the mock preview still showed the
   initial page instead of "Goed" after 5 s; a rerun passed. Probably a slow runner; give that
   first wait a longer timeout or wait for the compile event instead of the text.
@@ -534,9 +535,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **m3:** skeleton helpers (`components/skeleton.ts`) and the `.dlg-sticky` table rules are not
   used yet; each area step (V-09 "14 + areas") uses them for its lazy parts. The "lazy modal"
   e2e test checks the fixed size, not the loading state itself.
-- **m4:** no regression test for U12 (CustomSelect destroyed) and U15 (onClose on replace), the
-  footer's left group, or Vitest for `dialog.ts` (Vitest has no DOM environment; adding jsdom
-  is a dependency decision).
+- **m4 (rest):** U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
+  (onClose on replace; no UI path shows it) and Vitest for `dialog.ts` (Vitest has no DOM
+  environment; adding jsdom is a dependency decision, asked in step 42b).
 - **n6 (step 13) rest:** `setBusy` in `instellingen.ts`, `gegevens.ts`, `migration.ts` (PIN
   buttons done in step 14). **n8 rest:** AltGr+T on some layouts (dev menu only).
 - **u-\* utilities:** 103 left, almost all in the big modal files; removed with each area step
@@ -565,7 +566,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Review 15 m2 / step 18:** the migration must write `school.json` (with the higher
   `minAppVersion`) first; the guard sets no limit while `school.json` is unreadable. Also decide
   whether a newer `schema_version` with a `minAppVersion` opens read-only (runbook section 8).
-- **Review 15 m6:** e2e gaps left: another user logging in after logout on the same PC (look,
+- ~~**Review 15 m6:**~~ Done in step 42a (`f4810c3`, `0b896d1`). Was: e2e gaps left: another user logging in after logout on the same PC (look,
   year, filters reset); the U11 test waits 300 ms to see extra writes (a fixed wait).
 - **Review 15 n4-n6:** the version compare exists in Rust and in TS (the TS copy is used by the
   mock only); three HTML-escape helpers (`app.js`, `avatar.ts`, `user-menu.ts`) could share one
@@ -605,7 +606,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   cleaner copy would leave `_meta` out.
 - `toets-overzicht.js` (1200+ lines) stays JS until step 29, its area step (R-05 rule, step 13).
 - Review 20 m5: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
-- Review 20 m6, tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
+- ~~Review 20 m6~~ done in step 42b (`30a0c26`, `247486c`). Was: tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
 
 ## From Step 21
 
@@ -623,7 +624,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - Done in step 37 (`validate-data`): 22 n5 (a `rubric` field, a herkansing with another rubric) and
   PO scores of a student in no projectgroep.
 - The Toetsen list re-renders after its statistics load and closes an open ⋮ menu (seen again in
-  `po.spec.ts`; the helpers retry).
+  `po.spec.ts`). Since step 42 the helpers no longer retry (one `openMenuAt`); the stats fill in
+  place (`toetsen.ts`), so this may be closed after a check by hand.
 
 ## From Step 23
 
@@ -641,7 +643,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 25
 
-- **Review 25 m3/m6:** e2e for the score modal's help popover and footer save status, and for
+- **Review 25 m3/m6:** Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); left: e2e for the score modal's help popover and footer save status, and for
   Ctrl+X over observatie and Cijfer cells (behaves as Delete).
 - **Review 25 n2:** `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
   its own module when it next changes.
@@ -657,7 +659,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Review 26-28 m7:** board 12 "Vergelijken" (OneDrive conflict copy) and "Toets openen" (a broken
   reference) need features behind them; those findings get "Map openen" for now. The rapport
   reads only the SVG watermark (D29 is closed for the app only).
-- **Review 26-28 m8:** e2e for the grade fill on upper-school cards (the fixture has no years
+- ~~**Review 26-28 m8:**~~ Done in step 42b (`aa64808`, `6a59fcd`; the CSV rows now parsed in
+  `domain/groups.ts`). Was: e2e for the grade fill on upper-school cards (the fixture has no years
   4-6), the CSV examples through the importers' own checks, Escape during the avatar flight.
 - **Review 26-28 nits:** see `docs/reviews/step-26-28.md` (n1-n6).
 - **R-05:** `screens/school.js` was touched in step 28 and is still JS.
@@ -682,8 +685,8 @@ See `docs/reviews/step-41.md`. Fixed in step 41: M1-M3, m3, m4, m5, n1-n3, n6, p
 (students-file delete, vak folders, header). Open: m1 (an observatie saved with no jaarlagen or
 schoolsoort, "all", locks no chip; the core refuses a narrowing that leaves out a linked value,
 shown as "Niet opgeslagen"; pre-select or lock the used values), m2 rest (the mock has no
-family rule, no observatie toetstype rule), m6 (`listed_thumbnails_are_cached_by_content` uses
-a process-global decode counter: flaky under parallel tests), m7 (the watcher's same-size rule
+family rule, no observatie toetstype rule), ~~m6~~ (done in step 42b, `d3b2d79`: the decode
+counter is per thread), m7 (the watcher's same-size rule
 reads the wall clock, its m4 test is time-dependent), n4 (`presence.rs:122` comment past 100
 columns), n5 (`changedAt` in `store.js` never shrinks), n7 (refusals name a student id, not a
 name), n8 (quit during open: shutdown can run twice), n9 (`saveExamFamily` loses `updatedBy` on
@@ -696,9 +699,9 @@ See `docs/reviews/step-41b.md`. Open: m2 (a top folder spelled in another case, 
 `Afbeeldingen/`, is encrypted under that spelling; block the migration or normalise), m3 (plain
 OneDrive conflict copies of v3 data files become records after the migration; recognise them in
 the survey), m4 (a debug/test-key build auto-migrates a real v3 folder under the public test key;
-refuse outside the project's `data/`). Flaky test: `opdracht_images::listed_thumbnails_are_cached_by_content`
-reads the global `THUMB_DECODES` while `thumbnails_refuse_images_over_the_decode_limits` decodes
-in parallel (seen once, 2026-11-29).
+refuse outside the project's `data/`). ~~Flaky test~~ fixed in step 42b (`d3b2d79`):
+`listed_thumbnails_are_cached_by_content` read the global `THUMB_DECODES` while another test
+decoded in parallel.
 
 ## From Step 40
 

@@ -1,4 +1,4 @@
-# Maatwerk: phase 2 plan (steps 12-45)
+# Maatwerk: phase 2 plan (steps 12-50)
 
 Phase 2 turns the intake in `ROADMAP.md` section 4 and the design in `docs/phase-2/design/` into
 steps that each fit one Claude Code session of at most 5 hours (**M**), or two sessions with a
@@ -143,24 +143,34 @@ Open questions of the design round, answered (user, 2026-11-18):
 
 Road to 1.0 (user, 2026-11-21; new steps 35-45, ROADMAP F-29..F-32, X-09..X-11):
 
-| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                   | Source |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
-| 78  | Score lock (F-29): a teacher changes scores only of students in groups whose `docenten` include them; other groups of the same exam are shown, locked. Only the scores are locked: every teacher of the vak still adds, edits and deletes exams as today                                                                                                                                                                                   | user   |
-| 79  | Logged in as Sectievoorzitter or Sectiesecretaris, a teacher changes every score of that vak. A PO projectgroep may be graded by the teacher of any of its members; a student's own bonus/malus lines only by that student's teacher (or the voorzitter/secretaris)                                                                                                                                                                        | user   |
-| 80  | Sectiesecretaris (F-30): a second role per sectie with exactly the voorzitter's rights; a dropdown next to Sectievoorzitter on the Gebruikers tab; a login group of its own                                                                                                                                                                                                                                                                | user   |
-| 81  | Gastaccount (F-31): a checkbox per sectie on the Gebruikers tab, next to the two dropdowns. Checked, the login screen shows a Gast for that sectie that logs in without a PIN and reads **everything** of that sectie (student data included; the admin switches it on knowingly). It never writes, creates or deletes                                                                                                                     | user   |
-| 82  | A Gast copies an Opdracht to another sectie with "Kopieer naar…": pick the target sectie, pick yourself as a teacher there, enter your PIN; the copy is made under that teacher's name; linked observaties (of the source vak) are dropped, with a note                                                                                                                                                                                    | user   |
-| 83  | Grade numbers of the list screens are computed in Rust (backlog "Grade cache", part 1), then measured; a disk cache only if the measurement asks for it (where it lives is then decided with the user)                                                                                                                                                                                                                                     | user   |
-| 84  | Typst is upgraded before 1.0 (X-01) in its own step, after the v1 code and goldens are gone; 1.0 ships without ignored advisories                                                                                                                                                                                                                                                                                                          | user   |
-| 85  | `rapporten/` (X-06): Beheer › Instellingen shows its size and an "Opruimen" button that deletes printed copies older than a chosen school year, after a confirm. Nothing automatic                                                                                                                                                                                                                                                         | user   |
-| 86  | PO verzameloverzicht (F-32) before 1.0: the PO overview with the attempt that counts per student and the I/H dot (as decision 35), after a short design check with the user                                                                                                                                                                                                                                                                | user   |
-| 87  | 1.0 ships portable, as now (plus the step 16 bundles), but signing-ready: at the start of step 45 the user gets a to-do list for Windows and macOS signing, and the build is prepared so that signing later is only certificates and secrets, not a code change                                                                                                                                                                            | user   |
-| 88  | The v1 (Electron) paths go at 1.0: v1 import and migration, v1 helpers, the compat layer, v1-only goldens and parity checks. v2 -> v3 migration stays                                                                                                                                                                                                                                                                                      | user   |
-| 89  | AI CLIs not yet checked against the real program get a "bèta" tag in the rail and AI-instellingen until their manual check passes; 1.0 does not wait for them                                                                                                                                                                                                                                                                              | user   |
-| 90  | (2026-11-23, replaces "no rule changes" in 83) The grades crate is the single source of truth for every grade number (CLAUDE.md rule). Where step 38's Rust numbers differ from today's UI (JS/WASM) numbers, Rust wins; every difference goes in a before/after table with its cause, shown to the user at the end of the step, without stopping the work                                                                                 | user   |
-| 91  | Cijfergemiddelden (admin Instellingen, school-wide): per average, r (jaargemiddelde) and SE independently, a method (Afronden / Afkappen) and decimals (0 / 1 / 2). Default afronden 1 (today). Only student r/SE averages follow it; exam numbers stay afronden 1                                                                                                                                                                         | user   |
-| 92  | Where the setting applies: Leerlingen cards (r, SE), Groepsoverzicht Resultaten (r, SE columns, both views), Profiel (r per school year, SE). Group numbers (Groepen card mean/SD/% onv., group overview footer, jaarlaag average, profile peers) use the student averages **as shown** under the setting (decision 21) and are shown at afronden 1. Pass/fail colour and % onvoldoende use the shown value (afkappen 0: 5,9 shows 5, red) | user   |
-| 93  | Every affected student r/SE has a hover text with the setting ("Afgerond op 1 decimaal", "Afgekapt op 0 decimalen"), also at the default; group means get "Gemiddelde van de getoonde cijfers, afgerond op 1 decimaal". An existing tooltip gets the line added. The settings section is a table (rows Methode, Decimalen, Voorbeelden; columns r, SE) with 3-4 live examples per column                                                   | user   |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Source |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 78  | Score lock (F-29): a teacher changes scores only of students in groups whose `docenten` include them; other groups of the same exam are shown, locked. Only the scores are locked: every teacher of the vak still adds, edits and deletes exams as today                                                                                                                                                                                                                                                                                                 | user   |
+| 79  | Logged in as Sectievoorzitter or Sectiesecretaris, a teacher changes every score of that vak. A PO projectgroep may be graded by the teacher of any of its members; a student's own bonus/malus lines only by that student's teacher (or the voorzitter/secretaris)                                                                                                                                                                                                                                                                                      | user   |
+| 80  | Sectiesecretaris (F-30): a second role per sectie with exactly the voorzitter's rights; a dropdown next to Sectievoorzitter on the Gebruikers tab; a login group of its own                                                                                                                                                                                                                                                                                                                                                                              | user   |
+| 81  | Gastaccount (F-31): a checkbox per sectie on the Gebruikers tab, next to the two dropdowns. Checked, the login screen shows a Gast for that sectie that logs in without a PIN and reads **everything** of that sectie (student data included; the admin switches it on knowingly). It never writes, creates or deletes                                                                                                                                                                                                                                   | user   |
+| 82  | A Gast copies an Opdracht to another sectie with "Kopieer naar…": pick the target sectie, pick yourself as a teacher there, enter your PIN; the copy is made under that teacher's name; linked observaties (of the source vak) are dropped, with a note                                                                                                                                                                                                                                                                                                  | user   |
+| 83  | Grade numbers of the list screens are computed in Rust (backlog "Grade cache", part 1), then measured; a disk cache only if the measurement asks for it (where it lives is then decided with the user)                                                                                                                                                                                                                                                                                                                                                   | user   |
+| 84  | Typst is upgraded before 1.0 (X-01) in its own step, after the v1 code and goldens are gone; 1.0 ships without ignored advisories                                                                                                                                                                                                                                                                                                                                                                                                                        | user   |
+| 85  | `rapporten/` (X-06): Beheer › Instellingen shows its size and an "Opruimen" button that deletes printed copies older than a chosen school year, after a confirm. Nothing automatic                                                                                                                                                                                                                                                                                                                                                                       | user   |
+| 86  | PO verzameloverzicht (F-32) before 1.0: the PO overview with the attempt that counts per student and the I/H dot (as decision 35), after a short design check with the user                                                                                                                                                                                                                                                                                                                                                                              | user   |
+| 87  | 1.0 ships portable, as now (plus the step 16 bundles), but signing-ready: at the start of step 50 the user gets a to-do list for Windows and macOS signing, and the build is prepared so that signing later is only certificates and secrets, not a code change                                                                                                                                                                                                                                                                                          | user   |
+| 88  | The v1 (Electron) paths go at 1.0: v1 import and migration, v1 helpers, the compat layer, v1-only goldens and parity checks. v2 -> v3 migration stays                                                                                                                                                                                                                                                                                                                                                                                                    | user   |
+| 89  | AI CLIs not yet checked against the real program get a "bèta" tag in the rail and AI-instellingen until their manual check passes; 1.0 does not wait for them                                                                                                                                                                                                                                                                                                                                                                                            | user   |
+| 90  | (2026-11-23, replaces "no rule changes" in 83) The grades crate is the single source of truth for every grade number (CLAUDE.md rule). Where step 38's Rust numbers differ from today's UI (JS/WASM) numbers, Rust wins; every difference goes in a before/after table with its cause, shown to the user at the end of the step, without stopping the work                                                                                                                                                                                               | user   |
+| 91  | Cijfergemiddelden (admin Instellingen, school-wide): per average, r (jaargemiddelde) and SE independently, a method (Afronden / Afkappen) and decimals (0 / 1 / 2). Default afronden 1 (today). Only student r/SE averages follow it; exam numbers stay afronden 1                                                                                                                                                                                                                                                                                       | user   |
+| 92  | Where the setting applies: Leerlingen cards (r, SE), Groepsoverzicht Resultaten (r, SE columns, both views), Profiel (r per school year, SE). Group numbers (Groepen card mean/SD/% onv., group overview footer, jaarlaag average, profile peers) use the student averages **as shown** under the setting (decision 21) and are shown at afronden 1. Pass/fail colour and % onvoldoende use the shown value (afkappen 0: 5,9 shows 5, red)                                                                                                               | user   |
+| 93  | Every affected student r/SE has a hover text with the setting ("Afgerond op 1 decimaal", "Afgekapt op 0 decimalen"), also at the default; group means get "Gemiddelde van de getoonde cijfers, afgerond op 1 decimaal". An existing tooltip gets the line added. The settings section is a table (rows Methode, Decimalen, Voorbeelden; columns r, SE) with 3-4 live examples per column                                                                                                                                                                 | user   |
+| 94  | (2026-11-29) Features before 1.0 (F-33..F-38, X-12) get steps 45-49, after step 44 (they build on the typed `store/` modules); the old step 45 (signing, reviews, 1.0) becomes step 50                                                                                                                                                                                                                                                                                                                                                                   | user   |
+| 95  | Instellingen menu (F-33): a category list on the left, the selected category on the right. Admin: today's Instellingen cards plus the School screen's settings; Gebruikers, Gegevens and Rubrics stay separate screens                                                                                                                                                                                                                                                                                                                                   | user   |
+| 96  | Sectie Instellingen (F-34): sectievoorzitter and -secretaris get an Instellingen tab with the same layout; first item RTTI uitleg / leeradvies (edited there). The Toetsen tab's RTTI uitleg button goes; other teachers see the text only where it is used                                                                                                                                                                                                                                                                                              | user   |
+| 97  | Groepen cards (F-35): only groups whose students carry an SE average fade Rapport <-> SE; the interval is 1.5x the student cards' interval, on the shared card clock, one constant                                                                                                                                                                                                                                                                                                                                                                       | user   |
+| 98  | Opdrachten genereren (F-36): "Negeer jaarlaag & schoolsoort" and "Negeer observatie", both off by default, saved once per exam with its opdrachten selection                                                                                                                                                                                                                                                                                                                                                                                             | user   |
+| 99  | "Alleen puntentotaal" (F-37) is a regular exam with `structureMode: 'total'` and exactly three questions P (normal), B (bonus), D (diagnostic), no RTTI: the grades crate does not change (same input, same grade). Only regular toetsen (not PO, not the observatie toetstype). The mode can change only while the exam has no scores. A resit chooses freely, default points-only. Skipped by: Vraaganalyse/RTTI-analyse tabs (greyed), student Analyse, Groep RTTI-analyse, the rapport PDF's RTTI part; opdrachten genereren uses observaties only   | user   |
+| 100 | Berichten (F-38), who: an exam or PO thread is read and written by the teachers of a linked group, the sectievoorzitter/-secretaris of the vak and the admin; a tagged colleague who is not linked can read and reply. An opdracht thread: the teachers of the opdracht's vak. Gast never                                                                                                                                                                                                                                                                | user   |
+| 101 | Berichten, shape: one flat list per thread; "Reageer" adds a message with a small quote. Edit shows "(bewerkt)" with the time, no history kept; delete removes the text and shows "Bericht verwijderd" (in quotes too). Tags: @colleague, #question or observatie, and students with their own trigger (`&` or `$`, settled in the design round); buttons under the input insert the trigger                                                                                                                                                             | user   |
+| 102 | Berichten, data: one file per message, `berichten/<thread-id>/<message-id>.json` (encrypted like the rest). Read state per user in `gebruikers/<id>.json` (last-read time per thread). The red number = unread messages by others; messages that tag you count even when you are not linked. Placement in the modals (side panel or popover) is decided in a Claude Design round at the start of step 48                                                                                                                                                 | user   |
+| 103 | 1.0 reads only the current data format (X-12, replaces "v2 -> v3 migration stays" in 88): the last 0.x (step 49a) gets a one-time normalise migration that writes every file with all fields; the user runs it on the real data and confirms no older copies are in use. Then every migration (plain -> encrypted included), the migration screen, the CLI migrate commands and the read-side tolerances for old shapes go; an older folder gets a clear "niet ondersteund" message. The minimum-version guard and `maatwerk-cli decrypt`/`encrypt` stay | user   |
 
 Choices made without the user (2026-11-21, tell the user if they bite): the rights of decisions
 78-82 are enforced in the UI **and** in `maatwerk-core` (the session carries the role; the core
@@ -237,11 +247,16 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 39   | v1 removal and Typst upgrade                                     | L (39a, 39b) | 0.30    | done                       |
 | 40   | AI assistant follow-ups                                          | M            | 0.31    | done                       |
 | 41   | Data and storage robustness, `rapporten/` cleanup, edit locks    | L            | 0.32    | done                       |
-| 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b) | 0.33    | 41b-a: layout report, STOP |
-| 42   | Tests and CI hygiene                                             | M            | 0.34    | todo                       |
+| 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b) | 0.33    | done                       |
+| 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | done, merge after CI + OK  |
 | 43   | Remaining backlog                                                | M            | 0.35    | todo                       |
 | 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | todo                       |
-| 45   | Signing-ready, dependencies, reviews, 1.0                        | L (45a, 45b) | 1.0     | todo                       |
+| 45   | Instellingen menu: admin and sectie                              | M            | 0.37    | todo                       |
+| 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.38    | todo                       |
+| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.39    | todo                       |
+| 48   | Berichten                                                        | L (48a, 48b) | 0.40    | todo                       |
+| 49   | Normalise data, migration code removed                           | L (49a, 49b) | 0.41    | todo                       |
+| 50   | Signing-ready, dependencies, reviews, 1.0                        | L (50a, 50b) | 1.0     | todo                       |
 
 ## 4. Steps
 
@@ -874,6 +889,11 @@ m5 rest, 7c `examMenuItem` retries, 9 m7, 13 "Possibly flaky Rust test", "Flaky 
    n2); SPDX decision for toml/yml (0 n6); the verbatim `LICENSE` (0 n3).
 5. Gate, review, release 0.34.
 
+**Split (2026-11-29):** the user added an audit of obsolete tests (`docs/reviews/step-42-test-audit.md`).
+42a did sub-tasks 1, 2 and 4, the audit and part of 3; 42b: the rest of 3 (20 m6, 26-28 m8, 29 m7,
+33 m4, 34 m6, 7c m5, 19 m9, 35-36 n4, 13 n9, 14 m4 (jsdom: ask), the suspected `is_err()` checks
+and `display.json` of the audit), the real-PDF test through `maatwerk-out` (6b m3), then 5.
+
 ### Step 43: Remaining backlog (M)
 
 Items: backlog 29 m1, m6, n1-n7 (unused utility classes); 3a "Styling cleanup", m7, U18; 13 m3/m4,
@@ -911,13 +931,142 @@ lines): `store.js` 1.522, `editor-init.js` 2.087, `app.js` 827, `modals/groep-ed
   and the compat mapping in `src-tauri/src/error.rs` go; callers use the typed `{ code, message }`
   errors. `allowJs` off and a CI check for `.js` under `ui/src`. Gate, review, release 0.36.
 
-### Step 45: Signing-ready, dependencies, reviews, 1.0 (L, two sessions)
+### Step 45: Instellingen menu: admin and sectie (M)
+
+Items: F-33, F-34. Decisions 95, 96. Visible change: show the diff, baselines after the user's OK.
+
+1. **Design check (user):** a quick mock of the layout (left list with the categories, content
+   on the right, like a larger app's settings window; narrow window behaviour; the selected item
+   remembered for the session). The category names and order are the user's call.
+2. **Settings shell:** one reusable `settings-menu` component (list, content pane, keyboard
+   navigation, deep links such as "Instellingen › Cijfergemiddelden" from other screens), TS.
+3. **Admin:** today's cards (Snapshots with Aanwezige snapshots, Editor, AI-assistent,
+   Cijfergemiddelden, Rapporten/Opruimen) and the School screen's settings become menu items.
+   `screens/school.js` converted to TS as it moves (step 44 may already have done it). Gebruikers,
+   Gegevens and Rubrics stay where they are. The e2e tests that open these cards follow.
+4. **Sectie:** an Instellingen tab for sectievoorzitter and -secretaris (rights of step 35, in the
+   UI and in core), same component; item RTTI uitleg / leeradvies (`modals/rtti-uitleg.ts` content
+   as a pane, not a modal). The Toetsen button goes. The admin edits it through its own menu.
+   Rights tests: a teacher and a Gast do not see the tab, the core refuses their write.
+5. Gate, review, release 0.37.
+
+### Step 46: Groepen cards, opdrachten-genereren toggles (M)
+
+Items: F-35, F-36. Decisions 97, 98. Visible change: show the diff, baselines after the user's OK.
+
+1. **Groepen cards (F-35):** the card grows like an exam card: one or two lines of student names,
+   mean and % onvoldoende bottom right, a grade distribution top right (the exam card's
+   distribution component, placed top right). Bovenbouw groups with an SE average fade between
+   (Rapport grade + its distribution) and (SE average + its distribution), 1.5x the student
+   cards' interval on the shared card clock (step 33b), with `prefers-reduced-motion` respected.
+   **Numbers:** the means and the distribution come from `maatwerk-grades` (via core or WASM);
+   if no crate function fits the group distribution, stop and ask (CLAUDE.md rule, worked
+   examples). Before/after table on the fixtures for anything that changes.
+2. **Opdrachten genereren (F-36):** "Toon alle opdrachten" becomes "Negeer jaarlaag &
+   schoolsoort" (same behaviour); a new "Negeer observatie" shows opdrachten not linked to the
+   observatie (with today's "niet gekoppeld aan deze observatie" note); without it those are
+   hidden. Both off by default, saved per exam with the opdrachten selection (additive field,
+   fixture test; the data rule of section 2 decides whether `minAppVersion` rises). Vitest for
+   the filter, e2e for reopen-remembers.
+3. Gate, review, release 0.38.
+
+### Step 47: "Alleen puntentotaal" exams (L, two sessions)
+
+Items: F-37. Decision 99. A data-format addition (`structureMode: 'total'`): fixture test,
+`minAppVersion` raised (an older app would show three bare questions and RTTI gaps), manual check
+on a copy of real data. Touches many screens: a checklist of every RTTI and per-question view is
+made first (subagent sweep) and ticked off in STATE.
+
+**47a: model, modals, score grid**
+
+1. **Checklist and model:** the sweep of every place that reads questions, RTTI or per-question
+   analysis (UI, core, rapport Typst data, CLI). Core: a `total` exam always has exactly P, B, D
+   (validated on save; B is a bonus question, D a diagnostic one, both as in the rest of the app;
+   no RTTI). A test that its grade equals today's grade of the same three questions (no crate
+   change). The mode can change only without scores (the step 41 "has data" rule, in core too).
+2. **Nieuwe toets / toets-edit:** the option "Alleen puntentotaal (geen losse opgaven en vragen)"
+   in "Opgave- en vraagstructuur", only for regular toetsen. "Aantal vragen" becomes a
+   "Puntentotaal" spinner; RTTI analysis off. Sub-menu "2. Vragen" shows Puntentotaal,
+   Bonuspunten and Diag. punten spinners in one row instead of the question table; the top row
+   (Naam, PTA, D, ...) and "Observaties bij deze toets" stay. Herkansing: free choice, default
+   points-only.
+3. **Score modal:** columns P, B, D with headers "28p \ **P**", "4p \ **B**", "0p \ **D**"; no
+   RTTI header row, no RTTI columns at the end. Score entry, keyboard, paste and locks as today
+   (e2e).
+
+**47b: analysis and the rest of the app**
+
+4. **Exam overview:** Vraaganalyse and RTTI-analyse tabs greyed (with a tooltip); the rest works.
+5. **Skipped elsewhere:** student Analyse, Groep RTTI-analyse, the rapport PDF's RTTI part (a
+   golden for a rapport with such an exam, user's visual check), any other place on the
+   checklist; grades, averages and SE count as usual. Opdrachten genereren: observaties only.
+6. Gate, review, manual check on a copy of real data, release 0.39.
+
+### Step 48: Berichten (L, two sessions)
+
+Items: F-38. Decisions 100-102. New saved data (`berichten/`): additive, fixture test, in
+snapshots, watcher and Gegevenscontrole; manual check on a copy of real data with two machines.
+
+**48a: design, data, threads**
+
+1. **Claude Design round (user, STOP):** the thread in the score modal and the opdracht (side
+   panel or popover), the message button and its menu next to the user button, the tag chips and
+   the trigger for students (`&` or `$`). The user picks; the result goes to
+   `docs/phase-2/design/` as the source of truth.
+2. **Core:** `berichten` module: thread ids (exam/PO family, opdracht), message files (author,
+   time, text with structured tags, quote of, edited time, deleted flag), rights (decision 100,
+   in core: only the author edits or deletes; Gast refused), read state in `gebruikers/<id>.json`,
+   unread count, orphan threads when an exam, opdracht, student or colleague is removed (what the
+   tags then show: decided with the user). Listing many small files is `spawn_blocking`. Tests.
+3. **Thread UI** in the score modal and the opdracht: list, input with @/#/student triggers and
+   the buttons that insert them, quote reply, edit "(bewerkt)", delete "Bericht verwijderd";
+   clicking a #question/observatie tag highlights that column. Live updates through the watcher.
+
+**48b: message button, navigation**
+
+4. **Message button** top right next to the user button: red dot with the unread count; the menu
+   lists the threads the user can see (decision 100), newest first, unread bold. Clicking opens
+   the right tab and the right sequence of modals (exam overview -> score modal -> thread;
+   opdracht -> thread) and marks it read. Opening the modal from elsewhere marks it read too.
+5. Rights and edge cases: tagged-but-not-linked colleague, a colleague who leaves the sectie, a
+   Gast, two machines writing at once (one file per message), conflict copies, Kopieer naar
+   (threads are not copied). e2e per path.
+6. Gate, review (rights and privacy focus: student names in messages), release 0.40.
+
+### Step 49: Normalise data, migration code removed (L, two sessions)
+
+Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3.
+
+**49a: normalise (last 0.x)**
+
+1. **Inventory (user, STOP):** every migration (v2 -> v3, v3 -> v4, plain -> encrypted, legacy
+   ids, devtools) and every read-side tolerance for an older shape (examples: `guessStructureMode`
+   for exams without `structureMode`, optional fields with defaults, the v3 reads in the CLI),
+   written to `docs/phase-2/step-49-normalise.md` with what the normalise migration writes for each.
+   The user approves.
+2. **Normalise migration:** one run that writes every file in the current format with all fields
+   filled, raises the format marker and `minAppVersion`; resumable, claim file, backup as the
+   other migrations. Fixture tests per tolerance. Release 0.41.
+3. **The user runs it (STOP):** on an offline copy first, then the real folder; confirms that no
+   older Maatwerk copies are in use.
+
+**49b: removal**
+
+4. Remove `maatwerk-core::migrate` (all of it, the plain -> encrypted path included), the
+   migration screen, the CLI migrate commands, the plain-v3-only Rust tests, the tolerances of the
+   inventory, and the fixtures/goldens that only serve them. An older or plain folder gets a clear
+   "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund" message (test).
+   `maatwerk-cli decrypt`/`encrypt`, the version guard and snapshots stay. No behaviour change on
+   current data: e2e and visual baselines unchanged. Gate, review; no separate release (ships in
+   1.0).
+
+### Step 50: Signing-ready, dependencies, reviews, 1.0 (L, two sessions)
 
 Items: X-02, X-11; the rest of the backlog (fixed or moved to "After 1.0" with a reason);
 `/security-review` and a whole-codebase review; Step 6 manual M-SYNC-1..4; the Step 6 and 10
 manual re-checks; README and screenshots. Decisions 87-89.
 
-- **45a, preparation and reviews:**
+- **50a, preparation and reviews:**
   1. **First, the user's signing to-do list** (decision 87; Apple enrolment takes days, so it
      comes first): what to buy or apply for and what to hand over, for Windows (certificate
      options such as Azure Trusted Signing or an OV certificate, `signtool`, Tauri's
@@ -937,8 +1086,8 @@ manual re-checks; README and screenshots. Decisions 87-89.
      never depends on `tauri`, dead code, files over ~500 lines, duplication, docs drift, test
      coverage per area). `docs/reviews/review-1.0.md`; blockers and majors fixed; the backlog
      triaged to zero open items outside "After 1.0".
-- **45b, release:**
-  1. Remaining fixes from 45a.
+- **50b, release:**
+  1. Remaining fixes from 50a.
   2. Docs: README (what Maatwerk is, install, screenshots from the fixtures, never real data),
      `docs/manual-test.md` pass, `docs/release.md` 1.0 checklist, ROADMAP and this plan closed,
      the "After 1.0" list (X-03 Tauri 3, disk grade cache if not built, installer and updater,

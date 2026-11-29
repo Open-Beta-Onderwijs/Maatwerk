@@ -5,7 +5,7 @@
 // modal with lazy content does not change size while loading.
 
 import { expect, test, type Page } from '@playwright/test';
-import { readMockJson, withMock, YEAR } from './helpers';
+import { flushTasks, readMockJson, withMock, YEAR } from './helpers';
 import { VIEWS, openView } from './views';
 
 const TOP = 64;
@@ -174,15 +174,22 @@ test.describe('step 39: scrolling with a modal open', () => {
   }
 });
 
+// Views without a primary footer action: overviews, the profile, the score tables and the
+// generate dialogs act in their body (step 42: listed, so the test no longer passes silently).
+const NO_PRIMARY =
+  /overzicht|profiel|^modal-(groep-leerlingen|opdrachten-genereren|po-grade|po-scores|rapport|scores)$/;
+
 for (const v of VIEWS.filter((x) => x.target === 'modal')) {
   test(`${v.name}: footer has the primary action last`, async ({ page }) => {
     await openView(page, v);
     const buttons = topDialog(page).locator('.dlg-footer > button');
-    const n = await buttons.count();
-    const primaries = await topDialog(page).locator('.dlg-footer > .btn--primary').count();
-    if (n === 0 || primaries === 0) return;
-    expect(primaries).toBe(1);
-    await expect(buttons.nth(n - 1)).toHaveClass(/btn--primary/);
+    const primaries = topDialog(page).locator('.dlg-footer > .btn--primary');
+    if (NO_PRIMARY.test(v.name)) {
+      await expect(primaries).toHaveCount(0);
+      return;
+    }
+    await expect(primaries).toHaveCount(1);
+    await expect(buttons.last()).toHaveClass(/btn--primary/);
   });
 }
 
@@ -208,6 +215,7 @@ test.describe('form rules (spec 3.7, 3.9)', () => {
     test(`${name}: labels in a row share one top`, async ({ page }) => {
       await openView(page, view(name));
       const rows = topDialog(page).locator('.form-row');
+      expect(await rows.count()).toBeGreaterThan(0);
       for (let r = 0; r < (await rows.count()); r++) {
         const labels = rows.nth(r).locator(':scope > .form-group > label');
         const tops = new Set<number>();
@@ -240,7 +248,7 @@ test.describe('review 14 fixes', () => {
     await expect(page.locator('.dlg')).toHaveCount(1);
     expect(await page.evaluate(() => !!document.activeElement?.closest('.dlg'))).toBe(true);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
+    await flushTasks(page);
     await expect(page.locator('.dlg')).toHaveCount(1);
   });
 
@@ -303,4 +311,62 @@ test('a modal without actions shows no footer', async ({ page }) => {
   // (The score modal had none until its legend and save status, step 25.)
   await openView(page, view('modal-groep-leerlingen'));
   await expect(topDialog(page).locator('.dlg-footer')).toBeHidden();
+});
+
+// Review 14 m4: the button rule's left group (spec 3.1).
+test('a navigational action stays left of the spacer, the primary last on the right', async ({
+  page,
+}) => {
+  await openView(page, view('modal-po-groepen'));
+  const footer = topDialog(page).locator('.dlg-footer');
+  const back = footer.locator('> [data-align="start"]');
+  await expect(back).toHaveCount(1);
+  await expect(footer.locator('> :first-child')).toHaveAttribute('data-align', 'start');
+  await expect(footer.locator('> .dlg-footer-spacer')).toHaveCount(1);
+  const backRight = (await back.boundingBox())!;
+  for (const b of await footer.locator('> button:not([data-align="start"])').all())
+    expect((await b.boundingBox())!.x).toBeGreaterThan(backRight.x + backRight.width);
+  await expect(footer.locator('> button').last()).toHaveClass(/btn--primary/);
+});
+
+// Review 14 m4 / quirk U12: closing a dialog destroys its CustomSelects, so their document
+// listeners do not pile up per open.
+test('U12: opening and closing a dialog with a dropdown leaves no document listeners', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const live = new Map<string, Set<unknown>>();
+    const add = Document.prototype.addEventListener;
+    const remove = Document.prototype.removeEventListener;
+    type Args = [string, EventListenerOrEventListenerObject, unknown?];
+    Document.prototype.addEventListener = function (this: Document, ...[type, l, o]: Args) {
+      if (!live.has(type)) live.set(type, new Set());
+      live.get(type)!.add(l);
+      return add.call(this, type, l, o as AddEventListenerOptions);
+    };
+    Document.prototype.removeEventListener = function (this: Document, ...[type, l, o]: Args) {
+      live.get(type)?.delete(l);
+      return remove.call(this, type, l, o as EventListenerOptions);
+    };
+    (window as unknown as { __docListeners: () => number }).__docListeners = () =>
+      (live.get('click')?.size ?? 0) + (live.get('keydown')?.size ?? 0);
+  });
+  await openView(page, view('screen-toetsen'));
+  const count = () =>
+    page.evaluate(() => (window as unknown as { __docListeners: () => number }).__docListeners());
+  const openAndClose = async (): Promise<number> => {
+    await page.locator('#btn-add-exam').click();
+    await expect(page.locator('#f-struct-host')).toBeVisible();
+    const open = await count();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg')).toHaveCount(0);
+    return open;
+  };
+  await openAndClose();
+  const closed = await count();
+  for (let i = 0; i < 3; i++) {
+    // The dropdown's listeners are there while it is open (else this test sees nothing).
+    expect(await openAndClose()).toBeGreaterThan(closed);
+    expect(await count()).toBe(closed);
+  }
 });

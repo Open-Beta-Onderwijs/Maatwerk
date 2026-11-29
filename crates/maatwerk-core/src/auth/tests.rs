@@ -211,7 +211,11 @@ fn only_the_logged_in_admin_resets_a_teachers_pin() {
     let err = auth.reset_pin(&s, "gebr-2", SystemTime::now()).unwrap_err();
     assert!(err.to_string().contains("beheerder"), "{err}");
     auth.logout();
-    assert!(auth.reset_pin(&s, "gebr-1", SystemTime::now()).is_err());
+    let err = auth
+        .reset_pin(&s, "gebr-1", SystemTime::now())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("Niet ingelogd"), "{err}");
 
     let admin = auth
         .set_first_pin(&s, "admin", "99999", SystemTime::now())
@@ -353,18 +357,19 @@ fn a_deactivated_admin_cannot_use_a_recovery_code() {
     u["actief"] = json!(false);
     s.write_json(&user_path("admin").unwrap(), &u, Expect::Any)
         .unwrap();
-    assert!(
-        auth.recover(
-            &s,
-            "admin",
-            &codes[0],
-            "11111",
-            Instant::now(),
-            SystemTime::now()
-        )
-        .is_err()
-    );
-    assert!(auth.require_admin(&s).is_err());
+    let err = (auth.recover(
+        &s,
+        "admin",
+        &codes[0],
+        "11111",
+        Instant::now(),
+        SystemTime::now(),
+    ))
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("gedeactiveerd"), "{err}");
+    let err = auth.require_admin(&s).unwrap_err().to_string();
+    assert!(err.contains("Niet ingelogd"), "{err}");
 }
 
 /// Step 15: the teacher's `preferences` (theme, accent, active year; PLAN-2 decisions 3 and 15)

@@ -102,6 +102,8 @@ fn contents_are_json_typ_and_opdracht_images_only() {
         "opdrachten/o1/opdracht.json",
         "opdrachten/o1/opdracht.typ",
         "opdrachten/o1/images/a.png",
+        "afbeeldingen/admin.jpg",
+        "afbeeldingen/x.json",
         "fotos/admin.jpg",
         "fotos/x.json",
         "snapshots/state.json",
@@ -319,27 +321,30 @@ fn a_file_is_restored_from_the_newest_intact_copy() {
     assert_eq!(integrity::check(&back), StampState::Ok);
 
     assert_eq!(find_intact_copy(&s, &rel("school.json")).unwrap(), None);
-    assert!(
-        restore_file(
-            &s,
-            &found.name,
-            &rel("school.json"),
-            None,
-            SystemTime::now()
-        )
-        .is_err()
-    );
-    assert!(restore_file(&s, "x.zip", &g, None, SystemTime::now()).is_err());
-    assert!(
-        restore_file(
-            &s,
-            &found.name,
-            &rel("opdrachten/o1/opdracht.typ"),
-            None,
-            SystemTime::now()
-        )
-        .is_err()
-    );
+    let err = (restore_file(
+        &s,
+        &found.name,
+        &rel("school.json"),
+        None,
+        SystemTime::now(),
+    ))
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("not found: school.json"), "{err}");
+    let err = restore_file(&s, "x.zip", &g, None, SystemTime::now())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("Geen snapshot: x.zip"), "{err}");
+    let err = (restore_file(
+        &s,
+        &found.name,
+        &rel("opdrachten/o1/opdracht.typ"),
+        None,
+        SystemTime::now(),
+    ))
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("only data JSON files are restored"), "{err}");
 }
 
 #[test]

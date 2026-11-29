@@ -448,7 +448,11 @@ fn a_locked_change_to_a_rubric_in_use_is_still_refused() {
             .unwrap_err(),
     );
     assert!(err.contains("in gebruik bij 1 PO"), "{err}");
-    assert!(s.delete(&path).is_err());
+    let err = s.delete(&path).unwrap_err().to_string();
+    assert!(
+        err.contains("in gebruik bij 1 PO en kan niet verwijderd"),
+        "{err}"
+    );
 }
 
 /// Decision 9 (step 41): a jaarlaag or schoolsoort that a linked PO has stays in the rubric;

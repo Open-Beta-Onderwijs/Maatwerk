@@ -29,7 +29,6 @@
 
 import { bestAttempt, compareHistory, resitsOf, resolveBestAttempts } from './domain/attempts';
 import { calcResults, examResults } from './domain/grades';
-import { yearAverage } from './domain/statistics';
 import {
   currentSchoolYear,
   fullName,
@@ -939,12 +938,6 @@ const Store = (() => {
     return results;
   }
 
-  // A student's year average: all tests of the vak and school year (decision 25), so one student
-  // has one year average on every screen.
-  function studentYearAverage(rec, year, subject = _activeSubject) {
-    return yearAverage(getExamsSync(year, subject), rec);
-  }
-
   // Every year's tests of a vak: the SE average takes a resit's weight from its original, which
   // can be in another file than the student's own history (decision 10).
   function getAllExamsSync(subject = _activeSubject) {
@@ -1696,7 +1689,6 @@ const Store = (() => {
     setScore,
     getStudentHistory,
     getAllExamsSync,
-    studentYearAverage,
     calcResults,
     examResults: examResultsMemo,
     studentHasExamData,

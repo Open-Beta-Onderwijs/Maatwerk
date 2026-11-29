@@ -61,8 +61,8 @@ test('a failed save stays in the pill after a good compile; "Opgeslagen" only on
   await page.keyboard.type('\nEen regel die niet wordt opgeslagen');
   await expect(pill).toHaveText('Fout bij opslaan');
   await expect(pill).toHaveAttribute('data-kind', 'error');
-  // The compile of that text is long done; the pill still says the save failed.
-  await page.waitForTimeout(1000);
+  // The compile of that text is done; the pill still says the save failed.
+  await expect.poll(() => withMock(page, (m) => m.editor.idle())).toBe(true);
   await expect(pill).toHaveText('Fout bij opslaan');
 
   await withMock(page, (m) => m.clearFaults());

@@ -88,10 +88,14 @@ fn is_forbidden(r: Result<()>) -> bool {
 }
 
 #[test]
-fn roles_parse_and_print() {
-    for raw in ["docent", "beheer", "bestuur:nat"] {
-        assert_eq!(Role::parse(raw).unwrap().as_string(), raw);
-    }
+fn roles_parse() {
+    assert_eq!(Role::parse("docent").unwrap(), Role::Docent);
+    assert_eq!(Role::parse("beheer").unwrap(), Role::Beheer);
+    assert_eq!(
+        Role::parse("bestuur:nat").unwrap(),
+        Role::Bestuur("nat".into())
+    );
+    assert_eq!(Role::parse("gast:bio").unwrap(), Role::Gast("bio".into()));
     for bad in ["", "gast", "bestuur:", "bestuur:../x", "voorzitter:nat"] {
         assert!(Role::parse(bad).is_err(), "{bad}");
     }

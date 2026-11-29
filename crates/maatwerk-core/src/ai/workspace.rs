@@ -316,9 +316,6 @@ pub fn prepare(
     let request = request_text(provider, resumes, input, &listed, &baseline);
     let path = workdir.join(REQUEST_FILE);
     fs::write(&path, request).map_err(io(&path))?;
-    let base_file = run_dir.join("baseline.json");
-    let json = serde_json::to_vec(&baseline).map_err(|e| invalid(e.to_string()))?;
-    fs::write(&base_file, json).map_err(io(&base_file))?;
     Ok(Prepared {
         workdir: workdir.to_path_buf(),
         run_dir: run_dir.to_path_buf(),
@@ -546,13 +543,6 @@ pub fn syllabus_file(dir: &Path, name: &str) -> Result<PathBuf> {
         return Err(invalid("Ongeldige syllabus."));
     }
     Ok(dir.join(name))
-}
-
-/// Reads the baseline a turn wrote ([`prepare`]), e.g. after the app restarted.
-pub fn read_baseline(run_dir: &Path) -> Result<Baseline> {
-    let path = run_dir.join("baseline.json");
-    let bytes = fs::read(&path).map_err(io(&path))?;
-    serde_json::from_slice(&bytes).map_err(|e| invalid(e.to_string()))
 }
 
 mod images;

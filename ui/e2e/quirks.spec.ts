@@ -9,6 +9,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  flushTasks,
   login,
   logout,
   openOpdrachtEditor,
@@ -146,7 +147,11 @@ test('U7: the user dialog keeps the colour attribute intact', async ({ page }) =
   await login(page, 'nat', 'admin');
   await page.locator('.nav-btn[data-screen="gebruikers"]').click();
   await page.locator(`[data-action="edit-user"][data-id="${TEACHER}"]`).click();
-  await expect(page.locator('#f-ukleur')).not.toHaveAttribute('data-x');
+  // Since step 28 the colour is a swatch's data-ring (first: "Huidige kleur"); an unescaped
+  // quote would put data-x on that button (step 42: the old check looked at the radiogroup).
+  const own = page.locator('#f-ukleur .ring-swatch').first();
+  await expect(own).toHaveAttribute('data-ring', kleur);
+  await expect(page.locator('#f-ukleur [data-x]')).toHaveCount(0);
 });
 
 test('D25: a failed image call in the editor is reported, not swallowed', async ({ page }) => {
@@ -495,7 +500,7 @@ test('U11: Alles/Niets in a filter popover act once, however often someone logge
     if (await page.locator(popover).isHidden()) await page.locator(open).click();
     const before = await writes();
     await page.locator(button).click();
-    await page.waitForTimeout(300); // let every handler's write land
+    await flushTasks(page); // every handler's write has landed (review 15 m6)
     expect(await writes()).toBe(before + 1);
   }
 });

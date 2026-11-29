@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# The CI actions are pinned by commit SHA (backlog 0 n9); Dependabot proposes the updates as PRs,
+# SHA and version comment together. npm and cargo updates stay a manual step (PLAN-2 step 45a).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']

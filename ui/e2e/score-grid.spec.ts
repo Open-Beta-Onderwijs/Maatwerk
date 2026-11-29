@@ -610,6 +610,35 @@ test.describe('undo, saving, colleagues', () => {
     await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 1, q2: 2, q3: 3 });
   });
 
+  // Review 25 m6: over an observatie and over Cijfer, Ctrl+X acts as Delete after copying.
+  test('F-03 Ctrl+X over an observatie unticks it, over Cijfer restores the grade', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.h2);
+    const id = await studentIdOf(page, 0);
+    const box = cell(page, 0, H2.obs1).locator('input[type="checkbox"]');
+    await select(page, 0, H2.obs1);
+    await page.keyboard.press('1');
+    await expect.poll(() => storedObservations(page, id, EXAMS.h2)).toHaveLength(1);
+    await select(page, 0, H2.obs1);
+    await cutSelection(page);
+    await expect(box).not.toBeChecked();
+    await expect.poll(() => storedObservations(page, id, EXAMS.h2)).toEqual([]);
+
+    const override = async () =>
+      (
+        await readMockJson<{ overrides?: Record<string, unknown> } | null>(
+          page,
+          `${YEAR}/scores/nat/${id}.json`,
+        )
+      )?.overrides?.[EXAMS.h2];
+    await typeInto(page, 0, H2.cijfer, '7');
+    await expect.poll(override).toMatchObject({ cijfer: 7 });
+    await select(page, 0, H2.cijfer);
+    expect(await cutSelection(page)).toBe('7,0');
+    await expect.poll(override).toBeUndefined();
+  });
+
   test('G55 a colleague change updates the row and flashes it', async ({ page }) => {
     await openGrid(page, EXAMS.empty);
     const id = await studentIdOf(page, 0);

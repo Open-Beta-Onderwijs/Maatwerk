@@ -15,6 +15,29 @@ const WEBKIT_SELECT_CSP =
   "Refused to apply a stylesheet because its hash, its nonce, or 'unsafe-inline' does not " +
   'appear in the style-src directive of the Content Security Policy.';
 
+/**
+ * Lets the page finish what is already queued: two frames, then one task, so every handler of
+ * the last input and the promise chains it started (the mock answers without timers) have run.
+ * For "nothing more happens" checks on paths without a timer, instead of a fixed wait.
+ */
+export async function flushTasks(page: Page): Promise<void> {
+  await page.evaluate(
+    () =>
+      new Promise<void>((r) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))),
+      ),
+  );
+}
+
+/**
+ * The opened view is done loading: no visible skeleton placeholder left (cards, overviews, charts
+ * fill them in the background; tabs not opened yet keep theirs), then what is queued has run.
+ */
+export async function viewSettled(page: Page): Promise<void> {
+  await expect(page.locator('.skel, .skel-region').filter({ visible: true })).toHaveCount(0);
+  await flushTasks(page);
+}
+
 export function watchErrors(page: Page): string[] {
   const errors: string[] = [];
   const webkit = page.context().browser()?.browserType().name() === 'webkit';
@@ -108,11 +131,6 @@ export async function logout(page: Page): Promise<void> {
 }
 
 /**
- * Opens an exam's menu on the Toetsen screen and picks an item. The exam list
- * re-renders once its statistics are loaded, which can detach an open menu, so
- * this retries until the click lands (backlog: wait for a "list rendered" signal).
- */
-/**
  * Opens the stack (Toetsen, step 33) whose tray holds the attempt card of `examId`, if that card
  * is not the first menu of the exam and the stack is closed. A test without resits: nothing.
  */
@@ -127,18 +145,46 @@ export async function openStackOf(page: Page, examId: string): Promise<void> {
   await expect(holder.first()).not.toHaveAttribute('inert', '');
 }
 
+/**
+ * Opens the ⋮ menu behind `btn` (an exam card's). The menu closes on any scroll, and Playwright's
+ * scroll-into-view delivers its `scroll` event a frame after the click; so scroll first, let two
+ * frames pass, then click once (backlog 7c, replaces the retry loops).
+ */
+export async function openMenuAt(btn: Locator): Promise<void> {
+  const page = btn.page();
+  await btn.scrollIntoViewIfNeeded();
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+  await btn.click();
+  await expect(page.locator('.exam-menu')).toBeVisible();
+}
+
+/** Opens the ⋮ menu of the first card matching `selector` on Toetsen (default: not a stack). */
+export async function openExamMenu(
+  page: Page,
+  selector = '[data-action="exam-menu"]:not([data-kind="summary"])',
+): Promise<void> {
+  await openMenuAt(page.locator(selector).first());
+}
+
 export async function examMenuItem(page: Page, examId: string, item: string): Promise<void> {
-  await expect(async () => {
-    if (
-      !(await page
-        .locator(`.tcard [data-action="exam-menu"][data-id="${examId}"]`)
-        .first()
-        .isVisible())
-    )
-      await openStackOf(page, examId);
-    await page.locator(`[data-action="exam-menu"][data-id="${examId}"]`).first().click();
-    await page.getByRole('menuitem', { name: item }).click({ timeout: 1000 });
-  }).toPass();
+  await expect(page.locator('#exam-list .tcard').first()).toBeVisible();
+  if (
+    !(await page
+      .locator(`.tcard [data-action="exam-menu"][data-id="${examId}"]`)
+      .first()
+      .isVisible())
+  )
+    await openStackOf(page, examId);
+  await openExamMenu(page, `[data-action="exam-menu"][data-id="${examId}"]`);
+  await page.getByRole('menuitem', { name: item }).click();
+}
+
+/** Opens a Toetsen card menu by its full button selector and picks an item. */
+export async function examMenuPick(page: Page, selector: string, item: string): Promise<void> {
+  await openExamMenu(page, selector);
+  await page.getByRole('menuitem', { name: item }).click();
 }
 
 /** Opens the ⋮ menu of a card (Observaties, Opdrachten) and clicks an item (step 34). */

@@ -105,6 +105,53 @@ test('Opdrachten: cards with the ⋮ actions; Kopiëren adds a card', async ({ p
   expect(errors).toEqual([]);
 });
 
+// Review 34 m6: the Opdrachten count follows the schoolsoort filter; the empty state closes an
+// open preview.
+test('Opdrachten: the count follows the schoolsoort filter; no match closes the preview', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const opdrachten = await withMock(
+    page,
+    async (m) => (await m.readOpdrachten()) as { id: string }[],
+  );
+  // One opdracht for Vwo, the others for Havo.
+  const files: Record<string, unknown> = {};
+  opdrachten.forEach((o, i) => {
+    files[`opdrachten/${o.id}/opdracht.json`] = { ...o, schoolsoort: [i === 0 ? 'Vwo' : 'Havo'] };
+  });
+  await seedFiles(page, files);
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  const cards = page.locator('#opdracht-list .icard');
+  const all = opdrachten.length;
+  await expect(cards).toHaveCount(all);
+  await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
+  const toggle = (ss: string) =>
+    page.locator('#pop-ss-toggles .filter-pop-toggle', { hasText: new RegExp(`^${ss}$`) });
+
+  await page.locator('#btn-filter-ss').click();
+  await toggle('Havo').click();
+  await expect(cards).toHaveCount(1);
+  await expect(count(page, 'opdrachten')).toHaveText('1 opdracht');
+  await expect(cards.first()).toHaveAttribute('data-opd-card', opdrachten[0]!.id);
+
+  // A preview open, then no opdracht matches: the empty state, and the preview closes.
+  await page.keyboard.press('Escape');
+  await cards.first().locator('.icard-desc').click();
+  const panel = page.getByRole('region', { name: 'Voorbeeld van de opdracht' });
+  await expect(panel).toBeVisible();
+  await page.locator('#btn-filter-ss').click();
+  await toggle('Vwo').click();
+  await expect(page.locator('#opdracht-list')).toContainText(
+    'Geen opdrachten gevonden voor de huidige filters.',
+  );
+  await expect(count(page, 'opdrachten')).toHaveText('0 opdrachten');
+  await expect(panel).toHaveCount(0);
+  await page.locator('#pop-ss-alles').click();
+  await expect(cards).toHaveCount(all);
+});
+
 // Step 34b: the preview panel (spec 4.17, board 58).
 test.describe('Opdracht preview', () => {
   type Call = [string, ...unknown[]];
@@ -158,6 +205,53 @@ test.describe('Opdracht preview', () => {
     await panel.getByRole('button', { name: 'Voorbeeld sluiten' }).click();
     await expect(panel).toHaveCount(0);
     await expect(first).not.toHaveClass(/icard--selected/);
+    expect(errors).toEqual([]);
+  });
+
+  // Review 34 m6 (spec 4.17, last line): with reduced motion the panel goes at once, without it
+  // the close animation keeps it a moment. Click and look in one synchronous step.
+  for (const reduce of [false, true]) {
+    test(`closing ${reduce ? 'with' : 'without'} reduced motion`, async ({ page }) => {
+      if (reduce) await page.emulateMedia({ reducedMotion: 'reduce' });
+      await login(page);
+      await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+      const card = page.locator('#opdracht-list .icard').first();
+      await card.locator('.icard-desc').click();
+      await expect(page.getByRole('region', { name: 'Voorbeeld van de opdracht' })).toBeVisible();
+      const stillThere = await card.locator('.icard-desc').evaluate((desc) => {
+        (desc as HTMLElement).click();
+        return document.querySelector('[aria-label="Voorbeeld van de opdracht"]') !== null;
+      });
+      expect(stillThere).toBe(!reduce);
+      await expect(page.getByRole('region', { name: 'Voorbeeld van de opdracht' })).toHaveCount(0);
+    });
+  }
+
+  // Review 34 m6: another card clicked while the panel is closing opens that one.
+  test('switching while the close animation runs opens the other opdracht', async ({ page }) => {
+    const errors = watchErrors(page);
+    // A fake clock: the 350 ms close timer runs when the test says, not on a slow runner's time.
+    await page.clock.install();
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const cards = page.locator('#opdracht-list .icard');
+    const panel = page.getByRole('region', { name: 'Voorbeeld van de opdracht' });
+    await cards.nth(0).locator('.icard-desc').click();
+    await expect(panel).toBeVisible();
+    const naam2 = (await cards.nth(1).locator('.icard-title').textContent())!.trim();
+    // Close the first and pick the second in one go, well inside the 350 ms close.
+    await page.locator('#opdracht-list').evaluate((list) => {
+      const descs = list.querySelectorAll<HTMLElement>('.icard .icard-desc');
+      descs[0]!.click();
+      descs[1]!.click();
+    });
+    await expect(panel.locator('.opd-preview-name')).toHaveText(naam2);
+    await expect(cards.nth(1)).toHaveClass(/icard--selected/);
+    await expect(cards.nth(0)).not.toHaveClass(/icard--selected/);
+    // It stays: the first close's timer, past its 350 ms, does not remove it afterwards.
+    await page.clock.runFor(400);
+    await expect(panel).toBeVisible();
+    await expect(page.locator('.icard--selected')).toHaveCount(1);
     expect(errors).toEqual([]);
   });
 

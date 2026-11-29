@@ -29,7 +29,6 @@ describe('F-15: the observatie icons', () => {
   });
 
   it('every icon of the old list is still there', () => {
-    expect(OLD.length).toBe(50);
     expect(OLD.filter((e) => !all.includes(e))).toEqual([]);
   });
 

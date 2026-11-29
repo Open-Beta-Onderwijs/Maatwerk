@@ -133,6 +133,14 @@ fn nothing_outside_the_opdracht_folder_is_readable() {
     let report = check_dir(&dir, RenderOptions::default());
     assert!(!report.ok);
     assert_eq!(report.errors(), 1, "{:?}", report.diagnostics);
+    // The sandbox refused it, not some other error (step 42).
+    assert!(
+        report.diagnostics[0]
+            .message
+            .contains("would escape the project root"),
+        "{:?}",
+        report.diagnostics
+    );
 }
 
 /// Step 10 sandbox: absolute paths, drive paths and packages that are not embedded are not
@@ -143,12 +151,29 @@ fn absolute_paths_and_unknown_packages_are_not_readable() {
     let secret = outer.path().join("geheim.txt");
     fs::write(&secret, "x").unwrap();
     let abs = secret.to_string_lossy().replace('\\', "/");
-    for source in [
-        format!(r#"#read("{abs}")"#),
-        r#"#read("C:/Windows/win.ini")"#.to_owned(),
-        r#"#read("/../../geheim.txt")"#.to_owned(),
-        r#"#import "@preview/nonexistent-maatwerk:0.1.0": *"#.to_owned(),
-        r#"#import "@local/anything:0.1.0": *"#.to_owned(),
+    // Each refused for the sandbox's reason, not for any error (review 10 n7). A machine path:
+    // on Windows its drive (`C:`) is refused; elsewhere a leading `/` is the project root, so
+    // the path is looked up in the opdracht folder, where it does not exist (CI step 42b).
+    let machine_path = if cfg!(windows) {
+        "access denied"
+    } else {
+        "file not found"
+    };
+    for (source, reason) in [
+        (format!(r#"#read("{abs}")"#), machine_path),
+        (r#"#read("C:/Windows/win.ini")"#.to_owned(), "access denied"),
+        (
+            r#"#read("/../../geheim.txt")"#.to_owned(),
+            "would escape the project root",
+        ),
+        (
+            r#"#import "@preview/nonexistent-maatwerk:0.1.0": *"#.to_owned(),
+            "package not found",
+        ),
+        (
+            r#"#import "@local/anything:0.1.0": *"#.to_owned(),
+            "package not found",
+        ),
     ] {
         let dir = outer.path().join("opdracht");
         fs::create_dir_all(&dir).unwrap();
@@ -156,6 +181,12 @@ fn absolute_paths_and_unknown_packages_are_not_readable() {
         fs::write(dir.join("opdracht.typ"), "").unwrap();
         let report = check_dir(&dir, RenderOptions::default());
         assert!(!report.ok, "{source}");
+        assert_eq!(report.errors(), 1, "{source}: {:?}", report.diagnostics);
+        assert!(
+            report.diagnostics[0].message.contains(reason),
+            "{source}: {:?}",
+            report.diagnostics
+        );
     }
 }
 

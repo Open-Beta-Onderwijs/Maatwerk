@@ -266,7 +266,10 @@ fn a_family_save_refuses_gained_observaties_and_nested_ids() {
     save_exam_family(&s, Y, &[own, exam("e1", None)], None, now).unwrap();
     let mut nested = exam("e1", None);
     nested["id"] = json!("x/e1");
-    assert!(save_exam_family(&s, Y, &[nested], None, now).is_err());
+    let err = save_exam_family(&s, Y, &[nested], None, now)
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("Ongeldig toets-id"), "{err}");
 }
 
 fn po(id: &str, parent: Option<&str>) -> serde_json::Value {

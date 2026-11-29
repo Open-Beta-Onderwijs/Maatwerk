@@ -145,10 +145,6 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::stats(&grades))
         }
         // The format (`{methode, decimalen}`) is optional: missing is afronden 1.
-        "meanOfAverages" => {
-            let (values, fmt): (Vec<f64>, Option<g::AverageFormat>) = parse(pad(args, 2))?;
-            json(g::mean_of_averages(&values, fmt.unwrap_or_default()))
-        }
         "statsOfAverages" => {
             let (values, fmt): (Vec<f64>, Option<g::AverageFormat>) = parse(pad(args, 2))?;
             json(g::stats_of_averages(&values, fmt.unwrap_or_default()))
@@ -185,6 +181,7 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             let (grade,): (f64,) = parse(args)?;
             json(g::grade_group(grade))
         }
+        "gradeGroupLabels" => json(g::stats::GRADE_GROUP_LABELS),
         "boxStats" => {
             let (values,): (Vec<f64>,) = parse(args)?;
             json(g::box_stats(&values))
@@ -200,11 +197,6 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         "questionStats" => {
             let (list,): (Vec<AttemptArg>,) = parse(args)?;
             json(g::rtti::question_stats(&attempts(&list)))
-        }
-        "classQuestion" => {
-            let (question, all): (Question, Vec<g::model::QuestionScores>) = parse(args)?;
-            let refs: Vec<_> = all.iter().collect();
-            json(g::rapport::class_question(&question, &refs))
         }
         "classQuestions" => {
             let (questions, all): (Vec<Question>, Vec<g::model::QuestionScores>) = parse(args)?;
@@ -253,17 +245,6 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         "rubricLockedChanges" => {
             let (before, after): (g::rubric::Rubric, g::rubric::Rubric) = parse(args)?;
             json(g::rubric::locked_changes(&before, &after))
-        }
-        "poGrade" => {
-            let (points, max): (f64, f64) = parse(args)?;
-            json(g::rubric::po_grade(points, max))
-        }
-        "poPoints" => {
-            let (rubric, scores): (
-                g::rubric::Rubric,
-                Option<std::collections::HashMap<String, f64>>,
-            ) = parse(args)?;
-            json(g::rubric::po_points(&rubric, &scores.unwrap_or_default()))
         }
         "poLineValid" => {
             let (value,): (Value,) = parse(args)?;
@@ -420,13 +401,11 @@ mod tests {
             ("seAverage", json!([history, [exam()]])),
             ("stats", json!([[5.0, 6.0]])),
             ("mean", json!([[5.0, 6.0]])),
-            ("meanOfAverages", json!([[5.0, 6.0]])),
             ("statsOfAverages", json!([[5.0, 6.0]])),
             (
                 "statsOfAverages",
                 json!([[5.0], {"methode": "afkappen", "decimalen": 0}]),
             ),
-            ("meanOfAverages", json!([[5.0], null])),
             ("shownAverage", json!([5.45])),
             ("isFailShown", json!([5.45])),
             ("pct", json!([1, 0])),
@@ -439,7 +418,7 @@ mod tests {
             ("pooledRtti", json!([history])),
             ("rttiByGradeGroup", json!([attempt])),
             ("questionStats", json!([attempt])),
-            ("classQuestion", json!([question.clone(), [{"q1": 8}]])),
+            ("gradeGroupLabels", json!([])),
             ("adviceBracket", json!([5, 10, null])),
             ("adviceBracket", json!([5, 10, {"laag_midden": "x"}])),
             ("classQuestions", json!([[question], [{"q1": 8}]])),
@@ -458,8 +437,6 @@ mod tests {
                 "rubricLockedChanges",
                 json!([{}, {"categories": [{"id": "a"}]}]),
             ),
-            ("poGrade", json!([5, 10])),
-            ("poPoints", json!([{}, null])),
             ("poLineValid", json!(["x"])),
             ("poLinesSum", json!([null])),
             ("poLinesSum", json!([[5, {"value": "x"}]])),
@@ -467,6 +444,14 @@ mod tests {
         ] {
             run(name, args);
         }
+    }
+
+    #[test]
+    fn the_grade_group_labels_reach_the_ui() {
+        assert_eq!(
+            run("gradeGroupLabels", json!([])),
+            json!(["<4", "4–5", "5–6", "6–7", "7–8", "≥8"])
+        );
     }
 
     #[test]

@@ -5,9 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 // The Store is only needed by data.ts's loader; these tests use the pure parts.
 vi.mock('../../store.js', () => ({ Store: {} }));
 
+import { calcResults } from '../../domain/grades';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { groupColor } from './charts';
-import { verloopPoints } from './rtti-obs';
+import type { ExamOverviewData, StudentData } from './data';
+import { resultatenHtml } from './resultaten';
+import { observatiesHtml, verloopPoints } from './rtti-obs';
 
 const exam = (fields: Partial<Exam>): Exam => ({
   id: 'x',
@@ -49,5 +52,111 @@ describe('group colours', () => {
     expect(groupColor(0, 1)).toBe('color-mix(in srgb, var(--accent) 100%, var(--surface))');
     expect(groupColor(0, 3)).toContain('100%');
     expect(groupColor(2, 3)).toContain('45%');
+  });
+});
+
+// Review 29 m7: the Resultaten footer per group and the Observaties denominators.
+describe('Resultaten footer and Observaties denominators (spec 4.6)', () => {
+  const ex = exam({ id: 'e', obs_ids: ['o1'] });
+  const row = (
+    id: string,
+    qs: Record<string, number>,
+    override?: number,
+    obs: string[] = [],
+  ): [string, StudentData] => {
+    const ov = override === undefined ? undefined : { cijfer: override };
+    const results = calcResults(ex, qs, ov ?? null);
+    return [
+      id,
+      {
+        exam: ex,
+        questionScores: qs,
+        override: ov,
+        results,
+        grade: results.grade,
+        attempt: null,
+        obs,
+      },
+    ];
+  };
+  const students = ['1', '2', '3', '4', '5'].map((id) => ({ id }) as Student);
+  const byStudent = new Map<string, StudentData>([
+    row('1', { q1: 5, q2: 10 }, undefined, ['o1']),
+    row('2', { q1: 10, q2: 0 }),
+    // Override-only: a grade without question scores.
+    row('3', {}, 9, ['o1']),
+    row('4', {}, 4),
+  ]);
+  const data = {
+    exam: ex,
+    year: '2025-2026',
+    isSummary: false,
+    students,
+    byStudent,
+    grades: [],
+    graded: [],
+    attempts: [],
+    groups: [],
+    observaties: [{ id: 'o1', naam: 'Netjes', icon: '★' }],
+    obs: {},
+  } as unknown as ExamOverviewData;
+  /** The GEMIDDELDE row's cells of each section, tags stripped. */
+  const means = (html: string) =>
+    [...html.matchAll(/<tr class="ov-foot ov-foot--mean">(.*?)<\/tr>/g)].map((m) =>
+      [...m[1]!.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => c[1]!.replace(/<[^>]+>/g, '')),
+    );
+
+  it('Totaal over rows with question scores, RTTI over graded rows with points, NVT when none', () => {
+    const html = resultatenHtml(
+      data,
+      [
+        { name: 'A', students: students.slice(0, 3) },
+        { name: 'B', students: [students[3]!, students[4]!] },
+      ],
+      (s) => String(s.id),
+    );
+    const [a, b] = means(html);
+    // Naam, Totaal, Cijfer, o1, R, T1, T2, I.
+    expect(a).toEqual([
+      'GEMIDDELDE',
+      // (15 + 10) / 2: the override-only row has no Totaal.
+      '12,5',
+      // (7,8 + 5,5 + 9,0) / 3 over every graded row, the override-only one included.
+      '7,4',
+      // Ticked: students 1 and 3.
+      '2',
+      // R: (50 + 100) / 2; T1: (100 + 0) / 2; no T2 or I points.
+      '75%',
+      '50%',
+      'NVT',
+      'NVT',
+    ]);
+    // Only an override-only row (student 5 has no data): no Totaal, RTTI NVT.
+    expect(b).toEqual(['GEMIDDELDE', '', '4,0', '0', 'NVT', 'NVT', 'NVT', 'NVT']);
+    expect(html).toContain('A <span class="ov-section__extra">· 3 leerlingen</span>');
+    expect(html).toContain('B <span class="ov-section__extra">· 2 leerlingen</span>');
+  });
+
+  it('counts observaties against the students with a score, per group against its own', () => {
+    const attempt = { exam: ex, questionScores: {}, grade: 6 };
+    const html = observatiesHtml({
+      ...data,
+      grades: [6, 6, 6, 6],
+      attempts: [attempt, attempt, attempt, attempt],
+      groups: [
+        { group: { id: 'g1', name: '3A' }, grades: [6], attempts: [attempt], graded: [] },
+        {
+          group: { id: 'g2', name: '3B' },
+          grades: [6],
+          attempts: [attempt, attempt, attempt],
+          graded: [],
+        },
+      ],
+      obs: { o1: { count: 2, byGroup: { g1: 1, g2: 1 }, byGradeGroup: [0, 0, 0, 2, 0, 0] } },
+    } as unknown as ExamOverviewData);
+    // 2 of 4 overall; 1 of 1 in 3A, 1 of 3 in 3B.
+    // The bar labels ("n (p%)"), not any percentage (a group colour holds "100%").
+    const labels = [...html.matchAll(/class="ov-obs__n">([^<]*)</g)].map((m) => m[1]);
+    expect(labels).toEqual(['2 (50%)', '1 (100%)', '1 (33%)']);
   });
 });

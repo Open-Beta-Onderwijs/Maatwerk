@@ -3,6 +3,8 @@
 // What a group import changes in existing groups (quirk D34: a re-import
 // overwrites them; the user confirms an overview of old vs new first).
 
+import { parseGroupName } from './ids';
+import { SCHOOLSOORTEN } from './schoolsoort';
 import type { Group, StudentId } from './types';
 import { opaqueId } from './v2';
 
@@ -99,4 +101,121 @@ export function withImportIds<T extends Pick<Group, 'name'>>(
     }
     return { ...g, id };
   });
+}
+
+/** The vak names a group CSV may use (lower case) and their keys. */
+const CSV_VAKKEN: Record<string, string> = {
+  bio: 'bio',
+  biologie: 'bio',
+  nat: 'nat',
+  natuurkunde: 'nat',
+  schk: 'schk',
+  scheikunde: 'schk',
+  wi: 'wi',
+  wiskunde: 'wi',
+};
+const CSV_JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
+
+interface CsvTeacher {
+  id: string;
+  voornaam?: string | null;
+  tussenvoegsel?: string | null;
+  achternaam?: string | null;
+}
+
+/** A group as the CSV import makes it, before it gets an id. */
+export interface CsvGroup {
+  name: string;
+  jaarlaag: string;
+  subject: string;
+  schoolsoort: string[];
+  subcategory: string | undefined;
+  docenten: string[];
+  student_ids: StudentId[];
+}
+
+/**
+ * The groups of an imported CSV (columns Naam, Schoolsoort, Vak, Leerjaar, Docent) and why each
+ * skipped row was skipped (plain text, in Dutch). A Docent is matched on the full name; an unknown
+ * one leaves the group without a teacher (review 26-28 m8: moved out of groep-edit.js).
+ */
+export function groupsFromCsvRows(
+  rows: readonly Record<string, string>[],
+  teachers: readonly CsvTeacher[],
+): { groups: CsvGroup[]; skipped: string[] } {
+  const groups: CsvGroup[] = [];
+  const skipped: string[] = [];
+  for (const r of rows) {
+    const naam = (r['Naam'] ?? '').trim();
+    const schoolsoortRaw = (r['Schoolsoort'] ?? '').trim();
+    const vakRaw = (r['Vak'] ?? '').trim();
+    const leerjaarRaw = (r['Leerjaar'] ?? '').trim();
+    const docentRaw = (r['Docent'] ?? '').trim();
+    if (!naam) {
+      skipped.push('Rij overgeslagen: Naam is verplicht.');
+      continue;
+    }
+    const schoolsoort = SCHOOLSOORTEN.find(
+      (ss) => ss.toLowerCase() === schoolsoortRaw.toLowerCase(),
+    );
+    if (!schoolsoort) {
+      skipped.push(`Rij overgeslagen (${naam}): ongeldige Schoolsoort "${schoolsoortRaw}".`);
+      continue;
+    }
+    const subject = CSV_VAKKEN[vakRaw.toLowerCase()];
+    if (!subject) {
+      skipped.push(`Rij overgeslagen (${naam}): ongeldig Vak "${vakRaw}".`);
+      continue;
+    }
+    if (!CSV_JAARLAGEN.includes(leerjaarRaw)) {
+      skipped.push(`Rij overgeslagen (${naam}): ongeldig Leerjaar "${leerjaarRaw}".`);
+      continue;
+    }
+    const teacher = docentRaw
+      ? teachers.find(
+          (u) =>
+            [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ').toLowerCase() ===
+            docentRaw.toLowerCase(),
+        )
+      : undefined;
+    groups.push({
+      name: naam,
+      jaarlaag: leerjaarRaw,
+      subject,
+      schoolsoort: [schoolsoort],
+      subcategory: parseGroupName(naam, subject).subcategory ?? undefined,
+      docenten: teacher ? [teacher.id] : [],
+      student_ids: [],
+    });
+  }
+  return { groups, skipped };
+}
+
+/**
+ * The student-to-group links of an imported groepsindeling CSV (columns Naam, Leerlingnummer):
+ * the group by its exact name, the student by number; why each skipped row was skipped.
+ */
+export function assignmentsFromCsvRows(
+  rows: readonly Record<string, string>[],
+  groups: readonly Pick<Group, 'id' | 'name'>[],
+  students: readonly { id: StudentId }[],
+): { assignments: { groupId: string; studentId: StudentId }[]; skipped: string[] } {
+  const assignments: { groupId: string; studentId: StudentId }[] = [];
+  const skipped: string[] = [];
+  for (const r of rows) {
+    const naam = (r['Naam'] ?? '').trim();
+    const number = (r['Leerlingnummer'] ?? '').trim();
+    const group = groups.find((g) => g.name === naam);
+    if (!group) {
+      skipped.push(`Groep met ${naam} bestaat niet.`);
+      continue;
+    }
+    const student = students.find((s) => String(s.id) === number);
+    if (!student) {
+      skipped.push(`Leerling met leerlingnummer ${number} bestaat niet.`);
+      continue;
+    }
+    assignments.push({ groupId: group.id, studentId: student.id });
+  }
+  return { assignments, skipped };
 }

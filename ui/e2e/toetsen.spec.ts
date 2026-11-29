@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   examMenuItem,
+  examMenuPick,
   login,
   openStackOf,
   readMockJson,
@@ -46,14 +47,12 @@ async function toetsen(page: Page) {
 }
 
 async function menu(page: Page, examId: string, kind: string, item: string) {
-  // As examMenuItem: scrolling to the button can close the menu again; try again then.
   if (kind === 'attempt') await openStackOf(page, examId);
-  await expect(async () => {
-    await page
-      .locator(`[data-action="exam-menu"][data-id="${examId}"][data-kind="${kind}"]`)
-      .click();
-    await page.getByRole('menuitem', { name: item }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(
+    page,
+    `[data-action="exam-menu"][data-id="${examId}"][data-kind="${kind}"]`,
+    item,
+  );
 }
 
 /** The fixture's exams, read before the app logs in. */
@@ -245,6 +244,9 @@ test.describe('exam list (spec 4.7)', () => {
     const others = grid.locator('.tgrid-cell:not(.tgrid-cell--stack)');
     const before = await others.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
     const stackTop = (await cell.boundingBox())!.y;
+    // Both kinds are there, else the loop below checks nothing (step 42).
+    expect(before.some((t) => t <= stackTop + 1)).toBe(true);
+    expect(before.some((t) => t > stackTop + 1)).toBe(true);
     await cell.locator('[data-action="exam-attempts"]').click();
     await expect(async () => {
       const after = await others.evaluateAll((els) =>
@@ -255,6 +257,51 @@ test.describe('exam list (spec 4.7)', () => {
         else expect(top).toBeGreaterThan(before[i]! + 200);
       });
     }).toPass();
+  });
+
+  // Review 33 m4: one open stack per row; more attempts than columns wrap to a second tray row.
+  test('one open stack per row; five attempts take two tray rows', async ({ page }) => {
+    const { original } = await testWithResit(page);
+    const make = (id: string, volgnummer: number, parent?: string): Exam => ({
+      ...original,
+      id,
+      title: parent ? `${id} — HERKANSING` : id,
+      jaarlaag: '6',
+      periode: 1,
+      volgnummer,
+      ...(parent ? { parent_id: parent, description: 'HERKANSING' } : { parent_id: undefined }),
+    });
+    const exams = [
+      make('j6-a', 601),
+      make('j6-b', 602),
+      make('j6-c', 603),
+      ...[1, 2, 3, 4].map((k) => make(`j6-a-h${k}`, 601, 'j6-a')),
+      make('j6-b-h1', 602, 'j6-b'),
+    ];
+    await seedFiles(page, Object.fromEntries(exams.map((e) => [examFile(e.id), e])));
+    await login(page);
+    await toetsen(page);
+    const toggle = (id: string) =>
+      page.locator(`[data-action="exam-attempts"][data-examid="${id}"]`);
+    // Both stacks share the row's tray, named after its first stack.
+    await expect(page.locator('.ttray[data-stacks="j6-a j6-b"]')).toHaveCount(1);
+    await toggle('j6-a').click();
+    await expect(toggle('j6-a')).toHaveAttribute('aria-expanded', 'true');
+    const cards = page.locator('.ttray-card[data-stack-of="j6-a"]');
+    await expect(cards).toHaveCount(5);
+    await expect(async () => {
+      const tops = await cards.evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().top)),
+      );
+      // Three in the first tray row, two in the second.
+      expect(new Set(tops).size).toBe(2);
+      expect(tops.filter((t) => t === Math.min(...tops))).toHaveLength(3);
+    }).toPass();
+    // Opening the other stack of the row closes the first at once.
+    await toggle('j6-b').click();
+    await expect(toggle('j6-b')).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle('j6-a')).toHaveAttribute('aria-expanded', 'false');
+    await expect(cards.first()).toHaveAttribute('inert', '');
   });
 
   test('reduced motion: the stack switches without transitions', async ({ page }) => {
@@ -270,6 +317,34 @@ test.describe('exam list (spec 4.7)', () => {
 });
 
 test.describe('Nieuwe toets (spec 4.11)', () => {
+  // Review 20 m6: wiskunde's jaarlaag and subcategory exclude each other's invalid pairs.
+  test('wiskunde: onderbouw locks the subcategory; a subcategory locks jaarlaag 1-3', async ({
+    page,
+  }) => {
+    const WI_TEACHER = 'gebr-1756713600003';
+    await page.goto('/');
+    const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+    await seedFiles(page, { [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true } });
+    await login(page, 'wi', WI_TEACHER);
+    await toetsen(page);
+    await page.locator('#btn-add-exam').click();
+    const jl = (n: number) => page.locator(`.jl-btn[data-jl="${n}"]`);
+    const sub = (s: string) => page.locator(`.sub-btn[data-sub="${s}"]`);
+
+    await jl(2).click();
+    for (const s of ['wisa', 'wisb', 'wisc', 'wisd']) await expect(sub(s)).toBeDisabled();
+    await jl(5).click();
+    await expect(sub('wisb')).toBeEnabled();
+    await sub('wisb').click();
+    await expect(sub('wisb')).toHaveClass(/selected/);
+    for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
+    await expect(jl(5)).toHaveClass(/selected/);
+    // Clicking the chosen subcategory again frees jaarlaag 1-3.
+    await sub('wisb').click();
+    await expect(sub('wisb')).not.toHaveClass(/selected/);
+    for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
+  });
+
   test('D and PTA exclude each other; D sets Weging to 0, unticking brings it back', async ({
     page,
   }) => {
@@ -448,6 +523,18 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await page.locator('.attempt-kind[data-kind="anders"]').focus();
     await page.keyboard.press('ArrowRight');
     await expect(desc).toHaveValue('INHAAL');
+    // Review 20 m6: the focus stays on the cards (Anders focuses its field, the arrow takes it
+    // back), and only the chosen card is in the tab order (roving tabindex).
+    const kind = (k: string) => page.locator(`.attempt-kind[data-kind="${k}"]`);
+    await expect(kind('inhaal')).toBeFocused();
+    await page.keyboard.press('ArrowLeft');
+    await expect(kind('anders')).toBeFocused();
+    await expect(desc).toBeEnabled();
+    await expect(page.locator('.attempt-kind[tabindex="0"]')).toHaveCount(1);
+    await expect(kind('anders')).toHaveAttribute('tabindex', '0');
+    await page.keyboard.press('ArrowLeft');
+    await expect(kind('anders')).toHaveAttribute('tabindex', '-1');
+    await expect(page.locator('.attempt-kind[tabindex="0"]')).toBeFocused();
   });
 
   test('a new attempt copies the observaties and shows them locked', async ({ page }) => {
@@ -535,6 +622,26 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
       await expect.poll(async () => (await readExam(page, id)).diagnostic).toBe(true);
       expect(await readExam(page, id)).toMatchObject({ weging: 0, type: 'regular' });
     }
+  });
+
+  // Review 20 m6: the new name reaches every attempt's title; descriptions and observaties stay.
+  test('Verzamelkaart: a new name gives each resit its title, keeping description and obs_ids', async ({
+    page,
+  }) => {
+    const { original, resit } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    await menu(page, original.id, 'summary', 'Verzamelkaart bewerken');
+    await page.locator('#f-sum-naam').fill('Nieuwe naam');
+    await page.locator('#f-sum-save').click();
+    await expect(page.locator('.dlg-backdrop')).toHaveCount(0);
+    await expect.poll(async () => (await readExam(page, original.id)).title).toBe('Nieuwe naam');
+    const [o, r] = [await readExam(page, original.id), await readExam(page, resit.id)];
+    expect(r.title).toBe(`Nieuwe naam — ${resit.description}`);
+    expect(r.description).toBe(resit.description);
+    expect(o.description).toBe(original.description);
+    expect(o.obs_ids).toEqual(original.obs_ids);
+    expect(r.obs_ids).toEqual(resit.obs_ids);
   });
 });
 
@@ -792,6 +899,57 @@ test('review 41 M1: a family save keeps the locked top fields as the exams have 
     expect(saved.weging_se).toBeUndefined();
     expect(saved.type).toBe(original.type);
   }).toPass();
+});
+
+// Review 20 m6: the confirm when only an attempt has scores; an attempt's locked top fields.
+test.describe('editing a family (review 20 m6)', () => {
+  test('only the attempt has scores: removing an observatie still asks, naming the attempts', async ({
+    page,
+  }) => {
+    const { original } = await testWithResit(page);
+    // Every score of the original out; the resit keeps its own.
+    const files = await withMock(
+      page,
+      async (m, [year, id]) => {
+        const out: Record<string, unknown> = {};
+        for (const { name, data } of await m.readJsonDir(`${year}/scores/nat`)) {
+          const rec = structuredClone(data) as Record<string, Record<string, unknown> | undefined>;
+          for (const k of ['scores', 'overrides', 'observations']) delete rec[k]?.[id];
+          out[`${year}/scores/nat/${name}`] = rec;
+        }
+        return out;
+      },
+      [YEAR, original.id] as const,
+    );
+    await seedFiles(page, files);
+    await login(page);
+    await toetsen(page);
+    await menu(page, original.id, 'attempt', 'Toets bewerken');
+    // The original itself has no scores: adding a question does not ask.
+    const questions = page.locator('.questions-table tbody tr');
+    const n = await questions.count();
+    await page.locator('#f-addq').click();
+    await expect(questions).toHaveCount(n + 1);
+    await expect(page.locator('.dlg--confirm')).toHaveCount(0);
+    await page.locator('.obs-sel-btn.selected').first().click();
+    await expect(page.locator('.dlg--confirm')).toContainText('deze toets en al zijn pogingen');
+  });
+
+  test('saving an attempt keeps type, periode, weging and weging_se', async ({ page }) => {
+    const { resit } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    await menu(page, resit.id, 'attempt', 'Toets bewerken');
+    await page.locator('#f-etitle2').fill(`${resit.title} (bewerkt)`);
+    await page.locator('#f-esave').click();
+    await expect(page.locator('.dlg-backdrop')).toBeHidden();
+    await expect
+      .poll(async () => (await readExam(page, resit.id)).title)
+      .toBe(`${resit.title} (bewerkt)`);
+    const saved = await readExam(page, resit.id);
+    for (const k of ['type', 'periode', 'weging', 'weging_se'] as const)
+      expect(saved[k], k).toEqual(resit[k]);
+  });
 });
 
 test('review 41 M2: after a family save that failed halfway, saving again works', async ({

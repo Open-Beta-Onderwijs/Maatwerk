@@ -240,10 +240,16 @@ fn refuses_a_v4_folder_a_half_converted_one_and_a_full_output() {
     let full = tmp.path().join("full");
     fs::create_dir_all(&full).unwrap();
     fs::write(full.join("x"), b"x").unwrap();
-    assert!(rename_legacy_ids(&src, Some(&full), now()).is_err());
+    let err = rename_legacy_ids(&src, Some(&full), now())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("is not empty"), "{err}");
 
     fs::write(src.join(KEY_FILE), b"{}").unwrap();
-    assert!(rename_legacy_ids(&src, None, now()).is_err());
+    let err = rename_legacy_ids(&src, None, now())
+        .unwrap_err()
+        .to_string();
+    assert!(err.contains("half-converted"), "{err}");
     fs::remove_file(src.join(KEY_FILE)).unwrap();
 
     let config = fs::read_to_string(src.join("config.json")).unwrap();

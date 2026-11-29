@@ -1,10 +1,116 @@
 # State
 
-Last updated: 2026-11-29 (step 41b: rename-ids tool, waiting for the user)
-Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
-Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-11-29 (step 42b in progress)
+Branch: `step/42-test-hygiene` (main merged in at `f952490`)
+Last tags: `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Plan update (2026-11-29): features before 1.0
+
+The user added pre-1.0 features; `PLAN-2.md` now runs to step 50 (decisions 94-103, ROADMAP
+F-33..F-38, X-12). New steps after 44: 45 Instellingen menu (admin, sectie, RTTI uitleg moves
+there), 46 Groepen cards and opdrachten-genereren toggles, 47 "Alleen puntentotaal" exams, 48
+Berichten (starts with a Claude Design round), 49 normalise migration (last 0.x) then all
+migration code removed. The old step 45 (signing, reviews, 1.0) is now step 50.
+
+## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
+
+Plan: `PLAN-2.md` step 42. User 2026-11-29: also find and remove tests that no longer test
+anything (made obsolete by later features or restrictions) and report what was found.
+Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
+
+- Audit: three read-only subagents (e2e, Vitest, Rust); findings and what was done with each go
+  in `docs/reviews/step-42-test-audit.md` (written at the end of the step).
+- 42.1 `0b896d1`: fixed waits and click retries replaced by signals (editor error delay on a
+  paused fake clock, checked to fail with the delay at 0; one exam-menu opener instead of nine
+  toPass click loops; CSP walkthrough waits for no visible skeleton; `flushTasks`;
+  `MockEditor.idle()`). Flaky suspects: Rust watcher/snapshots/presence 20/20 green (logs
+  kept in the session scratchpad), e2e "compile over the time limit" 20/20 green with 8
+  workers under load; neither reproduced, cause not found.
+- `dca14b2` (e2e audit): U7, card search reads, removed secretaris through the grid, the
+  read-only year change, footer primary list, rights/stack/label guards, gast write list.
+- `4f9fe2e` (Vitest audit): tests of dead code removed with the code (pointsLine,
+  testKindToken, cssToken, rubricLine, pctBarColor, rttiPctCellColor, TS poGrade,
+  Store.studentYearAverage, TS meanOfAverages); Vitest 1014 -> 1008.
+- 42.4 `a68d496` CI: actions by SHA + Dependabot, no double PR runs, no Windows target on
+  Linux/macOS. `537d764`: one licence allowlist (deny.toml), bundle guard, verbatim LICENSE.
+- `88645ff` (Rust audit): sandbox tests pin the reason (10 n7), `afbeeldingen/` in snapshot and
+  watcher tests, dead `greeting` removed, `#[ignore]` reason.
+- 42.2 `47e767b`: command-level tests on Tauri's mock runtime (5 tests).
+- 41b CI: Windows splash baseline `48eed49` pushed on the 41b branch, merged here.
+
+- Test gaps (part of 42.3): `f4810c3` (Ctrl+X over observatie/Cijfer, paste/cut on a locked
+  row with data, next user on the PC), `editableStudents` test, CLI reset-pin on an encrypted
+  folder (`087c96e`). Audit report `docs/reviews/step-42-test-audit.md`; backlog items struck.
+- Local check at the end of 42a: fmt, clippy, cargo test 802 (2 ignored), lint, typecheck,
+  Vitest 1008, e2e chromium 452, all green.
+- **Split** (PLAN-2 step 42 note): 42a done; 42b = rest of sub-task 3, 6b m3, gate, review,
+  release 0.34. Questions for the user in the audit report: grades-crate dead code (`po_points`,
+  `GRADE_GROUP_LABELS`, WASM entries), `Role::as_string`/`read_baseline`/`KeyFile::rotate`,
+  plain-v3-only Rust tests, the v1 bare-array tolerance, `display.json`.
+
+- **User's answers to the audit questions (2026-11-29):**
+  1. Grades crate (OK given): delete `po_points`/`PoPoints` and WASM `poPoints`, and the WASM
+     entries `poGrade`, `meanOfAverages`, `classQuestion`. Keep Rust `po_grade` (used by
+     `grade.rs`), `class_question` (used by `class_questions`), `mean_of_averages`. Export
+     `GRADE_GROUP_LABELS` through WASM and drop the TS copy in `ui/src/utils/grades.ts`.
+     (`po_points` was step 21a's helper; step 21b's `grade.rs` PO path superseded it.)
+  2. Delete `Role::as_string` and `ai::workspace::read_baseline` (no restart recovery planned).
+     Keep `KeyFile::rotate` (key rotation planned).
+  3. Keep the plain-v3-only Rust tests while the CLI reads v3.
+  4. Remove the v1 bare-array students tolerance (data-format change, user's OK).
+  5. Connect `tests/golden/logic/display.json` to the format functions in a test.
+
+**42b (2026-11-29):**
+
+- Baseline: cargo test 802 (2 ignored), Vitest 1008.
+- `140dab2` dev profile for disk space (user: target/ was 451 GB; `cargo clean` freed 492 GiB):
+  no incremental, line tables only, no dependency debug info. Cause of the growth: every
+  release bumps the workspace version, so each step left a new set of test binaries and PDBs
+  (836 exes in `target/debug/deps`). Release exe size check at the end of the step.
+- Follow-up (user, 2026-11-29): incremental caches back on in the dev profile; every release
+  build script (`build:exe`, `build:mac`, `build:linux`) starts with `npm run sweep`
+  (`tools/sweep.mjs` -> `cargo sweep --time 7`, skipped when `CI` is set; needs
+  `cargo install cargo-sweep`). `jsdom` 29.1.1 added as a ui dev dependency (not used yet).
+- Audit answers 1, 2, 4, 5 done: `d252ce2` (grades dead code, `gradeGroupLabels` via WASM),
+  `a6effca` (`Role::as_string`, `read_baseline` and the `baseline.json` write), `06a5026` (v1
+  bare-array students refused, UI and numbers loader), `3db3d47` (display golden test).
+- `d3b2d79` CI 42a fixes: command tests used the Windows app origin on macOS/Linux (ACL refused
+  them as remote); t23 parallel batch asserted job 0 but a job starting after another failed is
+  skipped (doc corrected); thumbnail decode counter raced with a parallel test (now per thread).
+- 41b merged into main and tagged `step-41b`; main and the step branch pushed, CI running
+  (runs 46271710729 main, 46271710415 step 42).
+
+- Sub-task 3 so far: `68c3ca1` 15 `is_err()` pinned (all the intended refusals) and 13 n9
+  (neutrals, dark zwart); `59de076` 35-36 n4 (mock reads ids and the presence folder as the
+  core; tests failed first); `ec56aa5` 33 m4 `gridHtml` and 29 m7 (Resultaten footer,
+  Observaties denominators); `30a0c26`, `247486c` 33 m4 e2e (one open stack per row, two tray
+  rows; the PO Verzamelkaart item is obsolete since step 37) and 20 m6 (all five); `8c224ee`,
+  `dd08d7a` 14 m4 (footer left group, U12). Open for the user: jsdom for Vitest of `dialog.ts`
+  and U15 (no e2e path shows a replaced modal's `onClose`).
+
+- Rest of sub-task 3: `aa64808`, `6a59fcd` 26-28 m8 (CSV rows in `domain/groups.ts`,
+  upper-school card, Escape in the flight); `634ba8f` 34 m6; `4bcde4c` 7c m5; `bd631ab` 19 m9
+  (goldens pin decided values); `ef3d885` 6b m3 (real PDF through the scheme URL). Audit report
+  section 8, backlog struck. Left: jsdom question (U15, `dialog.ts` units), 34 m6 filter
+  predicates refactor (43).
+
+- Gate (local): fmt, clippy, cargo test 803 (2 ignored), cargo deny, lint, typecheck, Vitest
+  1037, licences, SPDX, `npm audit --omit=dev` clean, e2e chromium 467/468 (the 468th was the
+  7c m5 test's own bug, fixed in `6d13ff6`), touched specs on WebKit locally green.
+- CI 42b: run 46276383890 failed on the sandbox test's Unix message (fixed `6d13ff6`), the
+  WebKit idle stub (review B1) and the audit report's Prettier; all fixed, run 46278509672 at
+  `69c881a` in progress.
+- Review `docs/reviews/step-42.md`: 1 blocker, 1 major, 7 minor, 8 nits; B1, M1, m1-m5, n2-n6
+  fixed in `29e3602`; open m6, n1 (43), n7 (44), n8: the dev profile has no local-variable
+  debug info (breakpoints show no locals; set `debug = true` locally if needed).
+- `c449e6f` v0.34.0. Release exe built locally: 19.7 min (with the review and tests running
+  alongside), 75.8 MB. `target/` after it: 8.4 GB (debug 6.0, release 2.4), was 451 GB.
+- Open questions for the user: jsdom for Vitest (U15, `dialog.ts` units).
+
+**Next action:** wait for CI run 46278509672 green and the user's OK, then merge
+`step/42-test-hygiene` into main (merge commit), tag `step-42`, start step 43.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
