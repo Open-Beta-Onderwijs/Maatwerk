@@ -81,6 +81,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::get_data_dir,
             commands::data_folder_status,
             commands::restart_app,
+            commands::key_file_copy,
+            commands::restore_key_file,
             data::choose_data_folder,
             commands::read_text_file,
             commands::read_text_file_versioned,
@@ -107,6 +109,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             data::save_exam_family,
             data::vak_numbers,
             data::stamp_issues,
+            data::tampered_files,
             data::accept_stamp,
             auth::verify_pin,
             auth::set_first_pin,
@@ -281,6 +284,8 @@ pub fn run() {
             let session_file = app.path().app_config_dir()?.join("session.json");
             // `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\output\<pid>`; old runs' folders go after a day.
             let output_dir = app.path().app_cache_dir()?.join("output");
+            // Migration backups (also the automatic v3 -> v4 one at start): local, outside OneDrive.
+            let backup_dir = app.path().app_local_data_dir()?.join("backups");
             let handle = app.handle().clone();
             let slot = Arc::new(state::CoreSlot::default());
             // Where `data::local_config_path` looks: local, not roaming (review 16 n6).
@@ -295,12 +300,18 @@ pub fn run() {
             // Off the main thread (review 6 m6): commands wait for it on their blocking thread.
             slot.open_in_background(
                 move || {
-                    state::open_located(location, session_file, output_dir, move |batch| {
-                        let batch = batch.into_iter().map(DataChange::from).collect();
-                        if let Err(e) = DataChanged(batch).emit(&handle) {
-                            tracing::warn!("emitting data:changed failed: {e}");
-                        }
-                    })
+                    state::open_located(
+                        location,
+                        session_file,
+                        output_dir,
+                        backup_dir,
+                        move |batch| {
+                            let batch = batch.into_iter().map(DataChange::from).collect();
+                            if let Err(e) = DataChanged(batch).emit(&handle) {
+                                tracing::warn!("emitting data:changed failed: {e}");
+                            }
+                        },
+                    )
                 },
                 move |e| {
                     state::Core::failed(failed_dir, failed_session, failed_output, e)
@@ -381,6 +392,7 @@ mod tests {
             "get_data_dir",
             "data_folder_status",
             "restart_app",
+            "key_file_copy",
             "choose_data_folder",
             "read_text_file",
             "read_text_file_versioned",
@@ -397,6 +409,7 @@ mod tests {
             "students_with_data",
             "vak_numbers",
             "stamp_issues",
+            "tampered_files",
             "verify_pin",
             "logout",
             "login_gast",
@@ -473,8 +486,9 @@ mod tests {
             "ensure_dir",
         ];
         // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` is the gast's
-        // one write, as the teacher who gave their PIN (decision 82).
-        const OWN_CHECK: &[&str] = &["ai_send", "copy_opdracht_to_sectie"];
+        // one write, as the teacher who gave their PIN (decision 82); `restore_key_file` writes
+        // only while the folder's key file does not open, so before anyone can log in.
+        const OWN_CHECK: &[&str] = &["ai_send", "copy_opdracht_to_sectie", "restore_key_file"];
 
         let source = include_str!("lib.rs");
         let start = source.find("collect_commands![").unwrap();

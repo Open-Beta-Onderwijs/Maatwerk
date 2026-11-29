@@ -1,10 +1,180 @@
 # State
 
-Last updated: 2026-11-28 (step 41: all CI baselines in, CI green; waiting for the merge OK)
-Branch: `step/41-data-robustness` (from `main` at `3f4a3d7`)
-Last tags: `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-11-29 (step 41b: rename-ids tool, waiting for the user)
+Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
+Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
+
+Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo test 735 green
+(27 suites).
+
+- Step 41 merged into `main` (`4f9b29b`, tag `step-41`) with the user's OK 2026-11-28. Version
+  tag `v0.32.0` and the GitHub release not made: only when the user says so.
+- Sub-task 1: `docs/phase-2/step-41b-storage-layout.md` written from the code (inventory with
+  file:line refs) and the `school` fixture. Questions Q1-Q7 in its section 9 (marker =
+  `schema_version: 4`; names rule; real path lengths; deflate; key file copies; conflict copies
+  skipped; old plain snapshots deleted). Findings beyond the ADR: temp names and snapshot zips
+  expose plain names; name order feeds float sums (sort by logical name); exam/group slugs have
+  no length limit (long-name rule proposed); conflict copies of data files are read as records
+  today.
+
+- User 2026-11-28: `afbeeldingen/`: only the gebruiker photos encrypted, logo and watermark and the folder name plain (replaces "all of it", `7051187`; report + ADR item 5); Q1, Q2,
+  Q4-Q7 answered as recommended (report section 9). Q3 open: the user measures the real folder.
+
+- Q3 numbers (user): root 87, maxrel 63, maxstem 42, over40 1 -> deepest path 209 after
+  encryption; no long-name rule, logical file names capped at 64 bytes (report section 8).
+  Report approved, **ADR-0012 accepted** with a "Settled by the layout report" section.
+  Sub-task 1 done.
+
+- User 2026-11-28: `afbeeldingen/` plain again except the gebruiker photos (`ef40eb0`).
+- Sub-task 2 done: `maatwerk_core::vault` (pure, no I/O): `mod.rs` (format `MWK1` | version |
+  flags | key id | nonce | ct+tag, AD = header + logical path; deflate flag with a 64 MB
+  inflate cap; AES-256-SIV names, AD = parent path, base32 + `.mwk`, 64-byte cap, conflict
+  suffix split at the first non-base32 char), `keys.rs` (`Kek` with id, public test KEK,
+  `KeyFile` = `sleutels.json` with `kek`/`names`/`current`/wrapped entries, rotation keeps the
+  name key, `TestKey`/`WrongKek`), `base32.rs` (canonical only). 20 tests: KATs (XChaCha draft
+  A.3.1, Wycheproof AES-SIV-512 tc 302/303, RFC 5297 A.1, RFC 4648 base32), pinned format and
+  name, round trips, every byte flipped, every truncation, swap, rotation, bomb cap, names,
+  conflict copies, key file tampering. New deps chacha20poly1305 0.11, aes-siv 0.8, hkdf 0.13,
+  getrandom 0.4, zeroize, flate2 (all MIT/Apache; deny ok; notices regenerated). cargo test 755.
+
+- User 2026-11-28: the key is in the local `.env`, the repository secret
+  `MAATWERK_MASTER_KEY` is set, and the backup outside GitHub is done. Format: 64 hex chars.
+- Sub-task 3 done: `vault/master_key.rs` (std only, also compiled into `build.rs` via
+  `#[path]`): parse (64 hex, quotes/whitespace ok; placeholder, `+`, test key refused), `.env`
+  line reader, `release_key` (env wins over `.env`, empty env = unset, else fail unless
+  `MAATWERK_RELEASE_TEST_KEY=1`), `split`/`join` (fixed splitmix mask, reproducible).
+  `build.rs` writes `kek.rs` (`RELEASE_KEK: Option<[[u8;32];2]>`); only `PROFILE=release`
+  reads the key. `Kek::builtin()` joins it at run time behind `black_box`, else `Kek::test()`.
+  No message prints the value (test). `.gitignore` also `.env.*`, `!.env.example`. CI: key
+  only in the three packaging steps; `HAS_MASTER_KEY` boolean gates the package uploads (fork
+  PRs: test key, no upload); a last `if: always()` step deletes `target/**release**/*maatwerk*`
+  before the rust-cache save. `docs/release.md` section 0. Checked: a bad env key fails the
+  release build without echoing it; `npm run build:exe` with `.env` embeds the key (kek.rs
+  `Some`), and neither the raw bytes nor the hex are in `maatwerk.exe` (check printed booleans
+  only). cargo test 761. **41b-a done.**
+
+- Sub-task 4 split: 4a `Storage` mapping, 4b watcher, 4c snapshots, presence and the direct
+  `std::fs` readers (layout report section 10 list).
+- 4a done: `storage/codec.rs` (`Codec` plain/encrypted, `encrypts(rel)` = the report's plain
+  list, `physical`, `entry` -> `File`/`Conflict`/`Foreign`, `logical_of`, `seal`/`open`;
+  only the last segment maps, folder names plain). `Storage` holds a codec: plain unless
+  `config.json` `schema_version` = `ENCRYPTED_VERSION` (4, now in `SUPPORTED_SCHEMA_VERSIONS`;
+  `CURRENT_VERSION` stays 3 until sub-task 5), then `sleutels.json` opened with
+  `Kek::builtin()` (never created on open). `read_bytes`/`physical_path`, listings by logical
+  name (conflict copies and foreign files skipped, a tampered file skipped with a warning),
+  writes seal, an unchanged encrypted write is skipped, `delete` physical. `init_encrypted`
+  (key file then config marker; sub-task 5 seeding). New errors `Tampered` (`tampered`) and
+  `KeyFile` (`key_file`), bindings regenerated. 9 tests in `storage/encrypted_tests.rs`.
+  **Deviation from report section 10 ("CAS on the ciphertext"):** the CAS token stays the
+  SHA-1 of the plain content (the UI, the watcher's own-write hashes and the no-op skip all
+  compare plain content; equal plain content under a new nonce is no conflict). To mention in
+  the report to the user. Note: logical names are case-sensitive in an encrypted folder (AES-SIV
+  over the exact name); the app always writes the same case.
+
+- 4b done: `Engine` holds the `Codec`; paths inside stay logical. Events map physical ->
+  logical (conflict copies, temp and foreign files dropped), scans walk physical files and keep
+  the relevant logical ones, stats and reads go to the physical file, reads decrypt (a file that
+  does not open counts as unreadable: not reported). `Watcher::start(dir, codec, ..)`; the app
+  passes `storage.codec()`. Test `an_encrypted_folder_is_watched_by_logical_path` (colleague
+  change with plain `_meta`, conflict copy ignored, own write not reported, poll add).
+
+- 4c done: snapshots (`contents(root, codec)` picks by logical name, returns physical paths;
+  encrypted zips stored without deflate, key file included; `read_entry` maps and decrypts),
+  presence mtime on the physical file, `Codec::for_folder(root)` (Storage uses it too),
+  Gegevenscontrole on logical files (conflict copies / foreign files by physical name, a file
+  that does not open = "Gewijzigd buiten Maatwerk"; the golden v3 folder encrypted gives the
+  same findings), CLI `stats` through a codec-aware reader (same report plain vs encrypted).
+  Checked and unchanged: `rubric check` (Storage), `data_location` (probes plain files), the AI
+  workspace (fixed list of plain files), the rapport Typst mount (watermark only), the name
+  parsers (locks, rights, rubrics, numbers: logical names from listings). Migration planner:
+  sub-task 5. cargo test 774. **Sub-task 4 done.**
+
+- User 2026-11-28: the CAS token stays the hash of the plain content (4a deviation approved).
+- Sub-task 5 (code done, STOP before a real run): `migrate/v4.rs`, `CURRENT_VERSION` 4.
+  Order: survey (blocked: names > 64 bytes, `minAppVersion` newer) -> claim `migratie.json`
+  (another PC's claim < 1 h blocks) -> plain `school.json`: `minAppVersion` = this app's
+  version (never lowered), logo/watermark under another name copied to `school-logo.<ext>` /
+  `school-watermerk.<ext>` -> key file reused if present, else `create_key_file` (+ copy in
+  `snapshots/`) -> each file sealed, read back, plain removed (`school.json` last) -> verify
+  -> first encrypted snapshot (`snapshots::write_zip_of`), plain zips removed -> marker
+  `schema_version` 4 last -> claim removed. `migrate()` chains v2 -> v3 -> v4 (`migrate_to`
+  for the v3-only tests). **Design choice:** `Storage` still opens a plain v3 folder (plain
+  codec, `SUPPORTED_SCHEMA_VERSIONS` = [3, 4]); the app migrates a v3 folder in `Core::open`
+  before opening it (`auto_migrate`: backup zip in `%LOCALAPPDATA%\..\backups`, check,
+  report), so the CLI tools still read an unmigrated copy. New folders: `seed_initial_data`
+  (`&mut self`) creates them encrypted, and runs before the watcher starts. `Codec::for_folder`
+  is encrypted also when `config.json` is missing but `sleutels.json` exists (not synced yet).
+  `machine.rs` (PC name, moved from the app). CI migrates the school fixture and validates it.
+  Tests: 7 `v4_*` (full run reads back identical + same Gegevenscontrole findings, resume with
+  the same key, claims, long name, logo rename, dry run, v2 -> v4), app
+  `a_v3_folder_is_encrypted_at_start`, new folder encrypted. School fixture (5130 files): 79 s
+  debug build, validates with 0 errors. cargo test 782.
+  Open for the user: (1) an old app still open on the folder becomes writable again once
+  `school.json` is encrypted (it no longer finds `minAppVersion`); its writes land as plain
+  foreign files that the new app ignores and Gegevenscontrole lists. Option: keep a plain
+  `school.json` stub with only `minAppVersion` (ADR item 5's stub, dropped by the report).
+  (2) No progress screen during the automatic migration at start. (3) The check with the
+  0.27 exe on migrated data and the run on the user's offline copy.
+
+- User 2026-11-29: no migration screen needed (a short delay at start is fine); continue with
+  sub-tasks 6 and 7 and finish the step; build a release exe at the end. Open point (1) (an old
+  app still open writes plain foreign files) left as is: the runbook says everyone closes
+  Maatwerk, Gegevenscontrole lists such files.
+- Sub-task 6 done: `Storage` remembers encrypted files that do not open (`tampered_files`,
+  forgotten when read fine or written); every write to one is refused with `tampered` (read-only
+  item, ADR item 7), except the restore (`Expect::Unreadable`, only while it still does not
+  open) and a photo upload (photos are not in the snapshots). `find_intact_copy` also takes an
+  unstamped copy in an encrypted folder (the encryption authenticates it); `restore_file` over a
+  file that does not open: rev = snapshot rev + 1, a user file loses PIN and recovery codes
+  (= admin PIN reset; the confirm says so). Gegevenscontrole kind `tampered` ("Gewijzigd buiten
+  Maatwerk", only "Herstellen uit snapshot"). UI: command `tampered_files`, notice for every
+  user 2 s after login / a background change / a refused read (`domain/tampered.ts`), a refused
+  save reads "Niet opgeslagen: dit bestand is gewijzigd buiten Maatwerk ...". CLI `decrypt` /
+  `encrypt` (`migrate::devtools`; key from env, `.env` or `--env`, `--test-key`; decrypt gives a
+  plain v3 copy without key file and snapshots, conflict copies get their suffix back, files
+  that do not open are listed; encrypt = copy + the app's v4 migration under that KEK). Docs:
+  runbook section 10 (afgeschermd, not prevented, procedure, tools), README, architecture.
+  cargo test 788, Vitest 1013, e2e beheer + shell 25.
+
+- Gate prep: the approved layout report Q5 ("all four" key file copies, "Sleutel herstellen")
+  was not built yet: `storage::key_copies` (`cache_key_file` after every open of an encrypted
+  folder into `<app_local_data>/sleutels/<schoolId>.json`, `key_file_copy`, `restore_key_file`:
+  only while `sleutels.json` is missing or does not open; candidates snapshots copy -> PC cache
+  -> snapshot zips newest first; a candidate must open with the KEK and open a sample file of
+  the folder, so another school's key never fits). Commands `key_file_copy`,
+  `restore_key_file`; start screen error `key_file` advice + "Sleutel herstellen". ADR-0012
+  "Settled in the implementation". cargo test 792; e2e quirks + beheer 33.
+
+- Sub-task 7: gate local green (fmt, clippy, cargo test 793, lint, typecheck, Vitest 1014, e2e
+  beheer/quirks/shell, licences, deny, SPDX). Review `docs/reviews/step-41b.md` (0 B, 3 M, 6 m,
+  6 n) triaged there: M1 fixed (`4e30836`), M2 runbook guard, M3 fixed (`b2b2ca0`), m1 fixed
+  (snapshot PIN kept), m6 rejected, m2-m4 + a flaky thumbnail test to the backlog. Version
+  0.33.0 (`a9c55b9`, CI splash baselines dropped as for 0.32.0). Release exe built with `.env`.
+  Not merged, not tagged, no GitHub release: waiting for the user.
+- Open for the user: the manual check on a copy of real data (runbook section 10 steps 1-3),
+  the check with the 0.27 exe on a migrated copy (should stop at "nieuwere versie"), CI on push,
+  merge + tag `step-41b`, release 0.33.
+
+- User 2026-11-29: the 0.33 exe tested, works; an older version refuses the folder. Open point
+  (1) settled: everyone closes Maatwerk before the update. Pushed for CI (`0380244`).
+- User 2026-11-29 asked for a one-off tool for the legacy (v1 title slug) exam and group ids
+  before the real cutover: `maatwerk-cli rename-ids <data> (<out> | --dry-run)`
+  (`migrate::legacy_ids`). Plain v3 only, writes a new folder: file names, `id`, `parent_id`,
+  score keys (`scores`/`observations`/`overrides`/`po`, in place, order kept); conflict copies
+  of renamed files follow (`<new>-PC.json`); stamp state kept (valid renewed, missing/wrong kept);
+  then checks the copy: Gegevenscontrole kind counts equal, `vak_numbers` equal for every
+  year/vak with new ids mapped back. School fixture: 40 exams + 200 groups, 8 year/vak pairs
+  equal, no old id left, encrypts and validates (0 errors; the 5165 -> 5163 warnings come from
+  the v4 step, the unrenamed original gives the same). Runbook section 10 step 2. cargo test 799.
+- CI 46246442775 (`cf76585`): Linux, macOS only the dropped `splash` baselines (committed from
+  the artifacts, 0.33.0 checked); Windows stopped at prettier on the runbook (code span across
+  a line, reflowed). `9a22dd7` pushed; the Windows `splash` baseline comes from that run.
+
+**Next action:** report to the user; after their OK: merge, tag `step-41b`, release 0.33.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

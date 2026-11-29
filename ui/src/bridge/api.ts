@@ -295,6 +295,13 @@ export interface MaatwerkApi {
   /** "Opnieuw proberen" on the startup error screen: restarts the app. */
   restartApp(): Promise<void>;
   /**
+   * Error `key_file` at start (step 41b): where a copy of `sleutels.json` that fits the folder
+   * was found ("de reservekopie in snapshots", ...); null when none fits.
+   */
+  keyFileCopy(): Promise<string | null>;
+  /** "Sleutel herstellen": puts that copy back; the caller restarts. */
+  restoreKeyFile(): Promise<string>;
+  /**
    * First run / "Andere map kiezen…" (step 16a): the folder dialog; stores the data folder on
    * this PC and resolves to it, `null` if cancelled. Rejects with `invalid_argument` (Dutch
    * message) for a folder that is not a data folder and not empty.
@@ -329,6 +336,8 @@ export interface MaatwerkApi {
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
   stampIssues(): Promise<StampIssue[]>;
+  /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
+  tamperedFiles(): Promise<string[]>;
   /** "Accepteren": re-stamps the file as it is. */
   acceptStamp(relPath: string): Promise<void>;
 

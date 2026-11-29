@@ -10,6 +10,7 @@ import { getCurrentWindow } from '@tauri-apps/api/window';
 import type * as Ai from './ai-api';
 import type { VakNumbers } from '../domain/numbers';
 import { normaliseForTypst } from '../domain/rapport';
+import { TAMPERED_SAVE_REASON } from '../domain/tampered';
 import {
   PORTED_METHODS,
   type DataChange,
@@ -174,6 +175,7 @@ function fsFailure(error: unknown): FsResult {
   const code = asCommandError(error)?.code;
   if (code === 'conflict' || code === 'locked' || code === 'read_only')
     return { ok: false, reason: code };
+  if (code === 'tampered') return { ok: false, reason: TAMPERED_SAVE_REASON };
   return { ok: false, reason: message(error) };
 }
 
@@ -391,6 +393,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     },
     dataFolderStatus: () => orThrow(c.dataFolderStatus()),
     restartApp: () => c.restartApp(),
+    keyFileCopy: () => orThrow(c.keyFileCopy()),
+    restoreKeyFile: () => orThrow(c.restoreKeyFile()),
     chooseDataFolder: () => orThrow(c.chooseDataFolder()),
     problemInfo: () => c.problemInfo(),
     openLogFolder: () => orThrow(c.openLogFolder()).then(() => undefined),
@@ -406,6 +410,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     vakNumbers: async (year, vak) =>
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
     stampIssues: () => orThrow(c.stampIssues()),
+    tamperedFiles: () => orThrow(c.tamperedFiles()),
     async acceptStamp(relPath) {
       await orThrow(c.acceptStamp(relPath));
     },

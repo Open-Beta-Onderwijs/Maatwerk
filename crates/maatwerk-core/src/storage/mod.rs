@@ -6,11 +6,13 @@
 //! All methods block; callers on an async runtime use `spawn_blocking`.
 
 pub(crate) mod atomic;
+mod codec;
 mod commit;
 mod entity;
+mod key_copies;
 
 use std::cell::Cell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
@@ -21,8 +23,11 @@ use base64::Engine as _;
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
+pub(crate) use codec::is_vault_name;
+pub use codec::{Codec, Entry, encrypts};
 pub use commit::default_lock_dir;
 pub use entity::{iso_utc, stamp_meta};
+pub use key_copies::{KeyCopy, cache_key_file, key_file_copy, restore_key_file};
 
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
@@ -40,7 +45,19 @@ pub const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
 
 /// `schema_version` values in `config.json` this build reads and writes (ADR-0003 C1). A folder
 /// without the field is version 1 (the reference format) and must be migrated first.
-pub const SUPPORTED_SCHEMA_VERSIONS: &[u64] = &[crate::migrate::CURRENT_VERSION];
+///
+/// 3 (plain) still opens, with the plain codec: the app migrates such a folder at start before
+/// it opens it (`migrate::v4`), and the tools (`maatwerk-cli`, Gegevenscontrole) can still read
+/// an unmigrated copy. Nothing creates a v3 folder any more: a new folder is encrypted.
+pub const SUPPORTED_SCHEMA_VERSIONS: &[u64] = &[PLAIN_VERSION, crate::migrate::CURRENT_VERSION];
+
+/// The last plain format (step 18).
+pub const PLAIN_VERSION: u64 = 3;
+
+/// The `schema_version` of an encrypted folder (ADR-0012, layout report Q1): apps before 0.33
+/// refuse it at start ("nieuwere versie"). The current format since step 41b: a v3 folder is
+/// migrated to it (`migrate::v4`), a new folder is created encrypted.
+pub const ENCRYPTED_VERSION: u64 = crate::migrate::CURRENT_VERSION;
 
 /// Entries that only exist in a v1 folder; with one of these and no `config.json` the folder is
 /// v1 (the reference only wrote `config.json` when the year was switched).
@@ -120,6 +137,9 @@ pub enum Expect<'a> {
     Missing,
     /// The file's current content must hash to this (S11).
     Hash(&'a str),
+    /// The file must be there and not open: "Herstellen uit snapshot" over a file changed
+    /// outside Maatwerk (ADR-0012 item 7). The only write that replaces such a file.
+    Unreadable,
 }
 
 /// A JSON file read together with the hash of its bytes.
@@ -145,12 +165,16 @@ pub trait WriteObserver: Send + Sync {
 /// folder in one process share the commit lock.
 pub struct Storage {
     dir: DataDir,
+    /// Logical to physical files: plain, or encrypted for an [`ENCRYPTED_VERSION`] folder.
+    codec: Codec,
     commit: commit::CommitLock,
     observer: Option<Arc<dyn WriteObserver>>,
     /// Per-file queues for [`Storage::update`] (S25).
     update_locks: Mutex<HashMap<RelPath, Arc<Mutex<()>>>>,
     /// JSON files read with a missing or wrong `_meta.hash` (C19), until written again.
     stamps: Mutex<BTreeMap<String, StampState>>,
+    /// Encrypted files that did not open since start (ADR-0012 item 7), until written again.
+    tampered: Mutex<BTreeSet<String>>,
     /// Compared with `minAppVersion` in `school.json` ([`Storage::read_only`]).
     app_version: String,
     /// A gast is logged in (step 36): every write is refused, presence files excepted.
@@ -180,17 +204,25 @@ impl Storage {
     pub fn open_with_lock_dir(data_dir: impl AsRef<Path>, lock_dir: &Path) -> Result<Storage> {
         let dir = DataDir::open(data_dir)?;
         let commit = commit::CommitLock::new(dir.root(), lock_dir)?;
-        let storage = Storage {
+        let mut storage = Storage {
             dir,
+            codec: Codec::plain(),
             commit,
             observer: None,
             update_locks: Mutex::new(HashMap::new()),
             stamps: Mutex::new(BTreeMap::new()),
+            tampered: Mutex::new(BTreeSet::new()),
             app_version: crate::app_version::APP_VERSION.to_owned(),
             guest: AtomicBool::new(false),
         };
         storage.check_schema()?;
+        storage.codec = Codec::for_folder(storage.dir.root())?;
         Ok(storage)
+    }
+
+    /// How this folder maps logical to physical files (the watcher and direct readers use it).
+    pub fn codec(&self) -> &Codec {
+        &self.codec
     }
 
     pub fn set_observer(&mut self, observer: Arc<dyn WriteObserver>) {
@@ -284,6 +316,10 @@ impl Storage {
             Ok(Some(config)) => config,
             Ok(None) => {
                 let root = self.dir.root();
+                // An encrypted folder whose `config.json` has not synced yet (step 41b).
+                if root.join(crate::vault::KEY_FILE).is_file() {
+                    return Ok(());
+                }
                 let v1 = V1_MARKERS.iter().any(|m| root.join(m).exists())
                     || !self.list_years().is_empty();
                 // `gebruikers/` is v2 or v3 whose `config.json` has not synced yet; `fotos/` or
@@ -333,6 +369,26 @@ impl Storage {
         stamps.iter().map(|(k, v)| (k.clone(), *v)).collect()
     }
 
+    /// Remembers (logged once) or forgets an encrypted file that does not open.
+    fn note_tampered(&self, rel: &str, tampered: bool) {
+        let mut set = self.tampered.lock().unwrap_or_else(|p| p.into_inner());
+        if !tampered {
+            set.remove(rel);
+        } else if set.insert(rel.to_owned()) {
+            tracing::warn!(
+                path = rel,
+                "encrypted file does not open: changed outside Maatwerk"
+            );
+        }
+    }
+
+    /// Encrypted files that did not open since start, sorted by logical path ("Gewijzigd buiten
+    /// Maatwerk", ADR-0012 item 7). Listings skip them; writes to them are refused.
+    pub fn tampered_files(&self) -> Vec<String> {
+        let set = self.tampered.lock().unwrap_or_else(|p| p.into_inner());
+        set.iter().cloned().collect()
+    }
+
     /// "Accepteren": re-stamps the file as it is now (C19). A missing file is fine.
     pub fn accept_stamp(&self, rel: &RelPath) -> Result<()> {
         let Some(current) = self.read_json_versioned(rel)? else {
@@ -347,13 +403,26 @@ impl Storage {
     // ── Reads ────────────────────────────────────────────────────────────────
 
     /// Raw bytes, `None` if missing (`readWithHash`, S07). A sharing error is retried (4a m6).
+    /// In an encrypted folder: the decrypted content, [`Error::Tampered`] if it does not open.
     pub fn read_bytes(&self, rel: &RelPath) -> Result<Option<Vec<u8>>> {
-        let path = self.dir.resolve(rel)?;
+        let path = self.physical_path(rel)?;
         match atomic::read_retrying(&path) {
-            Ok(bytes) => Ok(Some(bytes)),
-            Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
+            Ok(bytes) => {
+                let opened = self.codec.open(rel, bytes);
+                self.note_tampered(rel.as_str(), matches!(opened, Err(Error::Tampered { .. })));
+                opened.map(Some)
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                self.note_tampered(rel.as_str(), false);
+                Ok(None)
+            }
             Err(e) => Err(Error::io(rel.as_str(), e)),
         }
+    }
+
+    /// The absolute path of the physical file behind the logical `rel`, through the path guard.
+    pub fn physical_path(&self, rel: &RelPath) -> Result<PathBuf> {
+        self.dir.resolve(&self.codec.physical(rel)?)
     }
 
     /// Parsed JSON; `None` if missing, [`Error::CorruptJson`] if it does not parse (S08 with
@@ -408,8 +477,14 @@ impl Storage {
         let mut out = vec![];
         for entry in entries {
             let entry = entry.map_err(|e| Error::io(dir.as_str(), e))?;
-            let name = entry.file_name();
-            let Some(name) = name.to_str() else { continue };
+            let physical = entry.file_name();
+            let Some(physical) = physical.to_str() else {
+                continue;
+            };
+            // Conflict copies and foreign files are not records (layout report Q6).
+            let Entry::File(name) = self.codec.entry(dir.as_str(), physical) else {
+                continue;
+            };
             if !name.ends_with(".json") {
                 continue;
             }
@@ -420,12 +495,29 @@ impl Storage {
             let Ok(bytes) = atomic::read_retrying(&entry.path()) else {
                 continue;
             };
+            let Ok(rel) = dir.join(&name) else { continue };
+            // Skipped like an unparsable file, and remembered for the "gewijzigd buiten
+            // Maatwerk" notice (ADR-0012 item 7).
+            let bytes = match self.codec.open(&rel, bytes) {
+                Ok(bytes) => {
+                    self.note_tampered(rel.as_str(), false);
+                    bytes
+                }
+                Err(Error::Tampered { .. }) => {
+                    self.note_tampered(rel.as_str(), true);
+                    continue;
+                }
+                Err(e) => {
+                    tracing::warn!("{e}");
+                    continue;
+                }
+            };
             let text = String::from_utf8_lossy(&bytes);
             match serde_json::from_str::<Value>(&text) {
                 Ok(Value::Null) | Err(_) => {}
                 Ok(v) => {
                     self.note_stamp(&format!("{}/{name}", dir.as_str()), &v);
-                    out.push((name.to_owned(), v));
+                    out.push((name, v));
                 }
             }
         }
@@ -451,7 +543,12 @@ impl Storage {
             let wanted = entry
                 .file_type()
                 .is_ok_and(|t| if dirs { t.is_dir() } else { t.is_file() });
-            if let (true, Ok(name)) = (wanted, entry.file_name().into_string()) {
+            let Some(name) = entry.file_name().into_string().ok().filter(|_| wanted) else {
+                continue;
+            };
+            if dirs {
+                out.push(name);
+            } else if let Entry::File(name) = self.codec.entry(dir.as_str(), &name) {
                 out.push(name);
             }
         }
@@ -481,7 +578,8 @@ impl Storage {
     /// `data:<mime>;base64,...`, `None` if missing or unreadable (`fs:readPhotoAsDataUrl`).
     pub fn read_photo_data_url(&self, rel: &RelPath) -> Result<Option<String>> {
         // Review 18 m4: not read whole when it is over the cap (the watermark loads at start).
-        let too_big = fs::metadata(self.dir.resolve(rel)?).is_ok_and(|m| m.len() > MAX_PHOTO_BYTES);
+        let too_big =
+            fs::metadata(self.physical_path(rel)?).is_ok_and(|m| m.len() > MAX_PHOTO_BYTES);
         if too_big {
             tracing::warn!("{rel}: larger than {MAX_PHOTO_BYTES} bytes, not shown");
             return Ok(None);
@@ -547,12 +645,17 @@ impl Storage {
         if expect == Expect::Any {
             return Ok(true);
         }
-        let current = self.read_bytes(rel)?.map(|b| hash_hex(&b));
-        Ok(match expect {
-            Expect::Missing => current.is_none(),
-            Expect::Hash(h) => current.as_deref() == Some(h),
-            Expect::Any => true,
-        })
+        Ok(expect_holds_on(&self.current(rel)?, expect))
+    }
+
+    /// The file's plain content now; a tampered file is [`Current::Unreadable`].
+    fn current(&self, rel: &RelPath) -> Result<Current> {
+        match self.read_bytes(rel) {
+            Ok(Some(bytes)) => Ok(Current::Plain(bytes)),
+            Ok(None) => Ok(Current::Missing),
+            Err(Error::Tampered { .. }) => Ok(Current::Unreadable),
+            Err(e) => Err(e),
+        }
     }
 
     fn commit_bytes(
@@ -575,29 +678,54 @@ impl Storage {
         note: bool,
         check: impl FnOnce() -> Result<()>,
     ) -> Result<()> {
-        let path = self.dir.resolve(rel)?;
+        let path = self.physical_path(rel)?;
         self.check_writable(rel)?;
+        let sealed = self.codec.seal(rel, bytes)?;
         // The temp file is written before the commit lock, so the lock covers only the check
         // and the rename (plus its retries and fallback, which are part of the rename).
-        let tmp = atomic::TempFile::write(&path, bytes).map_err(|e| Error::io(rel.as_str(), e))?;
+        let tmp =
+            atomic::TempFile::write(&path, &sealed).map_err(|e| Error::io(rel.as_str(), e))?;
         let _guard = self.commit.acquire(rel.as_str())?;
-        if !self.expect_holds(rel, expect)? {
+        // Encrypted: the current content is read for every write, to skip an unchanged one (a
+        // fresh nonce would change every byte and wake every PC's watcher and OneDrive).
+        let encrypted = self.codec.is_encrypted() && encrypts(rel.as_str());
+        let current = if encrypted || expect != Expect::Any {
+            self.current(rel)?
+        } else {
+            Current::Missing
+        };
+        // A file that does not open stays read-only until it is restored (ADR-0012 item 7). A
+        // photo may be replaced by a new upload (photos are not in the snapshots' restore).
+        if matches!(current, Current::Unreadable) && expect != Expect::Unreadable && !is_photo(rel)
+        {
+            return Err(Error::Tampered {
+                path: rel.to_string(),
+                reason: "read-only until restored from a snapshot".into(),
+            });
+        }
+        if !expect_holds_on(&current, expect) {
             return Err(Error::Conflict {
                 path: rel.to_string(),
                 updated_by: None,
             });
         }
         check()?;
+        if encrypted && matches!(&current, Current::Plain(old) if old.as_slice() == bytes) {
+            return Ok(());
+        }
         let observer = self.observer.as_ref().filter(|_| note);
         if let Some(observer) = observer {
             observer.will_change(rel);
         }
-        let result = tmp.commit(&path, bytes);
+        let result = tmp.commit(&path, &sealed);
         if let Some(observer) = observer {
             match &result {
                 Ok(()) => observer.note_write(rel, bytes),
                 Err(_) => observer.change_failed(rel),
             }
+        }
+        if result.is_ok() {
+            self.note_tampered(rel.as_str(), false);
         }
         result.map_err(|e| Error::io(rel.as_str(), e))
     }
@@ -605,7 +733,7 @@ impl Storage {
     /// Removes the file; a missing file is fine (S19). Reported to the watcher (S18). A rubric in
     /// use is refused (`rubrics::guard_delete`).
     pub fn delete(&self, rel: &RelPath) -> Result<()> {
-        let path = self.dir.resolve(rel)?;
+        let path = self.physical_path(rel)?;
         self.check_writable(rel)?;
         let _guard = self.commit.acquire(rel.as_str())?;
         // Under the lock: no PO from this PC can start using the rubric meanwhile (21 m3), and
@@ -671,14 +799,28 @@ impl Storage {
     /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format:
     /// `config.json` with `schema_version` and the admin account if there are no users yet, plus
     /// the `afbeeldingen/` and `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
-    pub fn seed_initial_data(&self) -> Result<()> {
+    ///
+    /// A new folder is created encrypted (step 41b): the key file and the `config.json` marker
+    /// first ([`init_encrypted`]), then the admin through the encrypted codec.
+    pub fn seed_initial_data(&mut self) -> Result<()> {
         let has_users = self
             .list_dir(&RelPath::parse("gebruikers")?, false)?
             .iter()
             .any(|f| f.ends_with(".json"));
         // Only a new folder gets a version: a folder with data whose `config.json` has not synced
         // yet would otherwise be stamped current without its migration (review 18 M1).
-        if !has_users && self.list_years().is_empty() {
+        let new = !has_users && self.list_years().is_empty();
+        let root = self.dir.root();
+        if new
+            && !self.codec.is_encrypted()
+            && self.refuse_guest().is_ok()
+            && !root.join("config.json").exists()
+            && !root.join(crate::vault::KEY_FILE).exists()
+        {
+            init_encrypted(root)?;
+            self.codec = Codec::for_folder(root)?;
+        }
+        if new {
             let config = RelPath::parse("config.json")?;
             let version = serde_json::json!({ "schema_version": crate::migrate::CURRENT_VERSION });
             match self.write_json(&config, &version, Expect::Missing) {
@@ -717,6 +859,83 @@ impl Storage {
             Err(e) => Err(e),
         }
     }
+}
+
+/// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
+/// with [`ENCRYPTED_VERSION`] (the marker last). Refuses a folder that already has either file.
+pub fn init_encrypted(root: &Path) -> Result<()> {
+    let dir = DataDir::open(root)?;
+    if dir.resolve(&RelPath::parse("config.json")?)?.exists() {
+        return Err(Error::InvalidArgument {
+            message: "config.json already exists".into(),
+        });
+    }
+    create_key_file(root)?;
+    let config = RelPath::parse("config.json")?;
+    let (_, text) =
+        integrity::stamped_text(&serde_json::json!({ "schema_version": ENCRYPTED_VERSION }));
+    atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())
+        .map_err(|e| Error::io("config.json", e))
+}
+
+/// Writes `sleutels.json` with a fresh school key under this build's KEK, and its second copy
+/// `snapshots/sleutels.json` (same bytes, layout report section 5); returns the codec. Refuses
+/// when `sleutels.json` exists: a new key would orphan every file under the old one.
+pub(crate) fn create_key_file(root: &Path) -> Result<Codec> {
+    create_key_file_with(root, &crate::vault::Kek::builtin())
+}
+
+/// [`create_key_file`] under another KEK (the developer tools, key from `.env`).
+pub(crate) fn create_key_file_with(root: &Path, kek: &crate::vault::Kek) -> Result<Codec> {
+    use crate::vault::{KEY_FILE, KeyFile};
+    let dir = DataDir::open(root)?;
+    let main = dir.resolve(&RelPath::parse(KEY_FILE)?)?;
+    let copy = dir.resolve(&RelPath::parse(&format!("snapshots/{KEY_FILE}"))?)?;
+    // A copy without the main file is a lost key, to be restored, never replaced (review 41b
+    // M1: a new key here would overwrite the last copy of the real one).
+    if main.exists() || copy.exists() {
+        return Err(Error::KeyFile {
+            message: format!("{KEY_FILE} or its copy in snapshots already exists"),
+        });
+    }
+    let school_id = uuid::Uuid::new_v4().to_string();
+    let key_error = |e: &dyn std::fmt::Display| Error::KeyFile {
+        message: e.to_string(),
+    };
+    let (file, _) = KeyFile::create(kek, &school_id).map_err(|e| key_error(&e))?;
+    let json = serde_json::to_value(&file).map_err(|e| key_error(&e))?;
+    let bytes = to_js_json(&json);
+    // The main file first: a crash before the copy leaves a usable key (the copy is checked
+    // above).
+    atomic::write_atomic(&main, bytes.as_bytes()).map_err(|e| Error::io(KEY_FILE, e))?;
+    atomic::write_atomic(&copy, bytes.as_bytes()).map_err(|e| Error::io("snapshots", e))?;
+    Codec::from_key_file_with(root, kek)
+}
+
+/// A file's content as a write finds it under the commit lock.
+enum Current {
+    Missing,
+    Plain(Vec<u8>),
+    /// Encrypted and does not open: matches no hash; only `Expect::Unreadable` (a restore) and a
+    /// photo upload replace it.
+    Unreadable,
+}
+
+fn expect_holds_on(current: &Current, expect: Expect<'_>) -> bool {
+    match (expect, current) {
+        (Expect::Any, _) => true,
+        (Expect::Missing, Current::Missing) => true,
+        (Expect::Hash(h), Current::Plain(bytes)) => hash_hex(bytes) == h,
+        (Expect::Unreadable, Current::Unreadable) => true,
+        _ => false,
+    }
+}
+
+/// A gebruiker photo in `afbeeldingen/` (the folder's other files stay plain and never fail).
+fn is_photo(rel: &RelPath) -> bool {
+    rel.as_str()
+        .split_once('/')
+        .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(IMAGES_DIR))
 }
 
 /// A top-level `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/`, `aanwezigheid/`.
@@ -795,5 +1014,7 @@ impl LocalSession {
     }
 }
 
+#[cfg(test)]
+mod encrypted_tests;
 #[cfg(test)]
 mod tests;

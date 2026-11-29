@@ -21,9 +21,11 @@ export async function installBridge(): Promise<MaatwerkApi> {
       __maatwerkMock: unknown;
       __maatwerkMockFiles?: Record<string, unknown>;
       __maatwerkMockFolderStatus?: typeof mock.folderStatus;
+      __maatwerkMockKeyCopy?: string;
     };
     hooks.__maatwerkMock = mock;
     if (hooks.__maatwerkMockFolderStatus) mock.folderStatus = hooks.__maatwerkMockFolderStatus;
+    if (hooks.__maatwerkMockKeyCopy) mock.keyCopy = hooks.__maatwerkMockKeyCopy;
     for (const [relPath, data] of Object.entries(hooks.__maatwerkMockFiles ?? {})) {
       await mock.writeJson(relPath, data);
     }

@@ -22,7 +22,7 @@ use serde_json::Value;
 pub use engine::{IGNORED_DIRS, is_relevant};
 
 use crate::paths::{DataDir, RelPath};
-use crate::storage::WriteObserver;
+use crate::storage::{Codec, WriteObserver};
 use engine::Engine;
 
 /// One reported change (`data:changed` payload item).
@@ -105,17 +105,20 @@ pub struct Watcher {
 }
 
 impl Watcher {
-    /// Starts watching `dir`; `on_changes` receives each batch of external changes.
+    /// Starts watching `dir`, whose files `codec` maps (the storage's, so changes carry logical
+    /// paths); `on_changes` receives each batch of external changes.
     pub fn start(
         dir: DataDir,
+        codec: Codec,
         options: WatchOptions,
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
     ) -> Watcher {
-        Watcher::start_with(dir, options, Box::new(start_notify), on_changes)
+        Watcher::start_with(dir, codec, options, Box::new(start_notify), on_changes)
     }
 
     fn start_with(
         dir: DataDir,
+        codec: Codec,
         options: WatchOptions,
         start_os_watch: Box<StartOsWatch>,
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
@@ -124,7 +127,7 @@ impl Watcher {
             options.poll > engine::DEBOUNCE,
             "the poll interval must exceed the debounce"
         );
-        let engine = Arc::new(Mutex::new(Engine::new(dir)));
+        let engine = Arc::new(Mutex::new(Engine::new(dir, codec)));
         let (tx, rx) = mpsc::channel();
         let ready: Ready = Arc::new((Mutex::new(false), Condvar::new()));
         let driver = Driver {
@@ -250,10 +253,13 @@ impl Driver {
         on_changes: &dyn Fn(Vec<Change>),
         snapshot_done: &std::cell::Cell<bool>,
     ) {
-        let root = lock(&self.engine).root_path();
+        let (root, codec) = {
+            let engine = lock(&self.engine);
+            (engine.root_path(), engine.codec())
+        };
         let first = !snapshot_done.get();
         if first {
-            let scan = engine::scan_all(&root);
+            let scan = engine::scan_all(&root, &codec);
             lock(&self.engine).apply_snapshot(scan);
             snapshot_done.set(true);
         }
@@ -303,7 +309,7 @@ impl Driver {
             }
             if next_poll <= Instant::now() {
                 let year = lock(&self.engine).poll_year();
-                let scan = engine::scan_poll(&root, year.as_deref());
+                let scan = engine::scan_poll(&root, &codec, year.as_deref());
                 lock(&self.engine).apply_poll(year.as_deref(), scan, Instant::now());
                 next_poll = Instant::now() + self.options.poll;
             }

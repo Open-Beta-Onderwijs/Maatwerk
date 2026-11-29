@@ -74,7 +74,7 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.32.0';
+export const MOCK_APP_VERSION = '0.33.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -200,6 +200,8 @@ export class MockApi implements MaatwerkApi {
   /** What `validateDataFolder` and `stampIssues` report; tests fill them. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
   stamps: StampIssue[] = [];
+  /** What `tamperedFiles` reports; tests fill it. */
+  tampered: string[] = [];
   /** What `migrateDataFolder` returns; tests may replace it. */
   migration: MigrationResult = {
     fromVersion: 2,
@@ -925,6 +927,20 @@ export class MockApi implements MaatwerkApi {
     this.record('restartApp', []);
   }
 
+  /** What `keyFileCopy` reports; tests set it. */
+  keyCopy: string | null = null;
+
+  async keyFileCopy(): Promise<string | null> {
+    this.record('keyFileCopy', []);
+    return this.keyCopy;
+  }
+
+  async restoreKeyFile(): Promise<string> {
+    this.record('restoreKeyFile', []);
+    if (!this.keyCopy) throw { code: 'key_file', message: 'no copy', details: {} };
+    return this.keyCopy;
+  }
+
   async chooseDataFolder(): Promise<string | null> {
     this.record('chooseDataFolder', []);
     const picked = this.pickedFolder;
@@ -1246,6 +1262,11 @@ export class MockApi implements MaatwerkApi {
   async stampIssues(): Promise<StampIssue[]> {
     this.record('stampIssues', []);
     return structuredClone(this.stamps);
+  }
+
+  async tamperedFiles(): Promise<string[]> {
+    this.record('tamperedFiles', []);
+    return [...this.tampered];
   }
 
   async acceptStamp(relPath: string): Promise<void> {

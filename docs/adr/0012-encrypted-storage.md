@@ -1,8 +1,45 @@
 # ADR-0012: Encrypted storage in the shared folder
 
-Status: **proposed**, 2026-11-22 (the user's design answers, recorded before step 41b). Accepted
-only together with the storage layout report of step 41b (sub-task 1), which the user approves
-first.
+Status: **accepted**, 2026-11-28, together with the storage layout report
+[`docs/phase-2/step-41b-storage-layout.md`](../phase-2/step-41b-storage-layout.md), which the
+user approved (proposed 2026-11-22).
+
+## Settled by the layout report (overrides the text below where they differ)
+
+- **Format marker:** plain `config.json` `schema_version: 4`; apps 0.9-0.32 refuse the folder at
+  start ("nieuwere versie"). No plain `school.json` stub: `school.json` is fully encrypted at its
+  logical path (items 5, 6 and "Older apps" below).
+- **Names:** a file with encrypted content gets an encrypted name: AES-SIV over the full logical
+  file name, lowercase base32, extension `.mwk`. Folder names fixed by the code (top-level, year,
+  `exams`, `groups`, `scores/<vak>`, `templates/rtti`) and `opdrachten/<id>` folders stay plain
+  (item 3). Logical file names are capped at 64 bytes; no long-name rule.
+- **Plain:** `config.json`, `sleutels.json` (wrapped keys), opdracht `.typ` files and images,
+  snapshot zip names, `rapporten/`, and in `afbeeldingen/` the folder name, `school-logo.*` and
+  `school-watermerk.*`. **The gebruiker photos in `afbeeldingen/` are encrypted** (item 5).
+- **Compression:** deflate (`flate2`) before encryption, flag bit in the header; images not
+  deflated (item 2).
+- **Key file:** `sleutels.json` in the root, a copy in `snapshots/`, in every snapshot zip, and a
+  local cache per PC; "Sleutel herstellen" from a copy, never a silent new key.
+- **Snapshots** zip the physical (encrypted) files as they are; old plain snapshots are deleted
+  after the migration's first encrypted snapshot.
+- **Conflict copies** (`<b32>-<PC>.mwk`) are skipped by listings and reported by
+  Gegevenscontrole.
+
+## Settled in the implementation (step 41b-b)
+
+- **CAS token:** the SHA-1 of the plain content, not of the ciphertext (user, 2026-11-28): equal
+  plain content under a new nonce is no conflict, and an unchanged write is skipped.
+- **Migration:** automatic in `Core::open` on a v3 folder (backup zip first), no progress
+  screen (user, 2026-11-29: a short delay at start is fine). The CLI tools still read a v3 copy.
+- **Tamper (item 7):** a file that does not open is skipped by listings, remembered
+  (`Storage::tampered_files`, a notice for every user) and read-only: every write is refused
+  (`tampered`) except "Herstellen uit snapshot" and a new photo upload (photos are not in the
+  snapshots). A restored user file gets the snapshot's PIN and recovery codes (none can be
+  read from disk; removing them would leave the account open to anyone, review 41b m1).
+- **Key file copies (Q5):** `snapshots/sleutels.json`, every snapshot zip and a cache per PC
+  (`<app_local_data>/sleutels/<schoolId>.json`); "Sleutel herstellen" on the start screen puts
+  back the first copy that opens with the app's KEK and opens a file of the folder.
+- **Dev tools (item 8):** `maatwerk-cli decrypt` / `encrypt` (`migrate::devtools`).
 
 ## Context
 
@@ -42,9 +79,13 @@ real trust boundary.
    - The KEK constant is lightly scrambled in the binary (split and XOR at build time): only
      against `strings`, not a security measure.
 5. **Plain on disk:** `rapporten/` PDFs, opdrachten Typst sources ("Openen in editor" keeps
-   working), images and photos (the user's choice; student photos are the most privacy-sensitive
-   files left plain), and a small plain `school.json` version stub (`minAppVersion` + format
+   working) and the images inside an opdracht folder (Typst reads them by name), and a small
+   plain `school.json` version stub (`minAppVersion` + format
    marker) that older apps can still read. The real school settings move to an encrypted file.
+   **Changed (user, 2026-11-28):** in `afbeeldingen/` the school logo and watermark stay plain
+   (`school-logo.*`, `school-watermerk.*`; the rapport mounts the folder), but the **gebruiker
+   photos are encrypted** (names and contents). Every other file in that folder counts as a
+   photo. (An earlier decision the same day encrypted the whole folder; replaced by this one.)
 6. **Migration: automatic on the first start** of the new version, when the stub has no format
    marker. The user's procedure: run it on an up-to-date offline copy, then replace the online
    folder in one go, while nobody else touches the data. The code still guards against misuse:

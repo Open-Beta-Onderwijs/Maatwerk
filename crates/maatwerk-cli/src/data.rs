@@ -114,7 +114,8 @@ impl MigrateArgs {
     /// Exit code 1 when the migration is blocked or the result does not validate.
     pub fn run(self) -> ExitCode {
         let now = local_now();
-        let report = match migrate::migrate(&self.data, self.backup_dir.as_deref(), now) {
+        let who = maatwerk_core::machine::machine_name_or_unknown();
+        let report = match migrate::migrate(&self.data, self.backup_dir.as_deref(), now, &who) {
             Ok(report) => report,
             Err(e) => return fail(&e),
         };

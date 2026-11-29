@@ -39,7 +39,7 @@ impl Rig {
     fn from_dir(tmp: tempfile::TempDir) -> Rig {
         let dir = DataDir::open(tmp.path()).unwrap();
         let root = dir.root().to_path_buf();
-        let mut engine = Engine::new(dir);
+        let mut engine = Engine::new(dir, Codec::plain());
         engine.snapshot();
         Rig {
             _tmp: tmp,
@@ -542,7 +542,7 @@ fn s39_after_a_notification_error_the_os_watch_is_restarted() {
         restart: Duration::from_millis(200),
         refresh: Duration::from_secs(60),
     };
-    let watcher = Watcher::start_with(dir, options, start, |_| {});
+    let watcher = Watcher::start_with(dir, Codec::plain(), options, start, |_| {});
     let deadline = Instant::now() + Duration::from_secs(5);
     while starts.load(Ordering::SeqCst) < 2 && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(20));
@@ -562,7 +562,7 @@ fn s39_polling_continues_without_os_notifications() {
         refresh: Duration::from_secs(60),
     };
     let (tx, rx) = mpsc::channel();
-    let watcher = Watcher::start_with(dir.clone(), options, start, move |b| {
+    let watcher = Watcher::start_with(dir.clone(), Codec::plain(), options, start, move |b| {
         let _ = tx.send(b);
     });
     watcher.wait_ready();
@@ -580,6 +580,7 @@ fn driver_reports_external_writes_but_not_own_writes() {
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start(
         storage.data_dir().clone(),
+        storage.codec().clone(),
         WatchOptions::default(),
         move |b| {
             let _ = tx.send(b);
@@ -615,7 +616,7 @@ fn m1_review_os_notifications_are_started_afresh_periodically() {
         restart: Duration::from_secs(60),
         refresh: Duration::from_millis(100),
     };
-    let watcher = Watcher::start_with(dir, options, start, |_| {});
+    let watcher = Watcher::start_with(dir, Codec::plain(), options, start, |_| {});
     let deadline = Instant::now() + Duration::from_secs(5);
     while starts.load(Ordering::SeqCst) < 3 && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(20));
@@ -633,7 +634,7 @@ fn n7_a_poll_shorter_than_the_debounce_is_refused() {
         poll: Duration::from_millis(100),
         ..WatchOptions::default()
     };
-    let _ = Watcher::start(dir, options, |_| {});
+    let _ = Watcher::start(dir, Codec::plain(), options, |_| {});
 }
 
 #[test]
@@ -693,7 +694,7 @@ fn n6_a_panic_in_the_watcher_thread_restarts_it() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let (tx, rx) = mpsc::channel();
-    let watcher = Watcher::start_with(dir.clone(), options, start, move |b| {
+    let watcher = Watcher::start_with(dir.clone(), Codec::plain(), options, start, move |b| {
         if counted.fetch_add(1, Ordering::SeqCst) == 0 {
             panic!("callback failed");
         }
@@ -721,8 +722,114 @@ fn n6_close_does_not_wait_for_a_hanging_thread() {
         std::thread::sleep(Duration::from_secs(10));
         Ok(Box::new(()))
     });
-    let watcher = Watcher::start_with(dir, WatchOptions::default(), start, |_| {});
+    let watcher = Watcher::start_with(dir, Codec::plain(), WatchOptions::default(), start, |_| {});
     let t0 = Instant::now();
     watcher.close();
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
+}
+
+/// Step 41b: on an encrypted folder the watcher reports logical paths with the decrypted
+/// `_meta`, ignores conflict copies, and does not report this process's own writes.
+#[test]
+fn an_encrypted_folder_is_watched_by_logical_path() {
+    let tmp = tempfile::tempdir().unwrap();
+    let locks = tempfile::tempdir().unwrap();
+    crate::storage::init_encrypted(tmp.path()).unwrap();
+    let mut ours = Storage::open_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    // A colleague's PC: another handle (its own observer-less storage) on the same folder.
+    let other_locks = tempfile::tempdir().unwrap();
+    let theirs = Storage::open_with_lock_dir(tmp.path(), other_locks.path()).unwrap();
+    let score = RelPath::parse("2025-2026/scores/nat/900001.json").unwrap();
+    theirs
+        .write_json(
+            &score,
+            &json!({ "_meta": { "rev": 1 }, "s": 1 }),
+            Expect::Any,
+        )
+        .unwrap();
+
+    let dir = DataDir::open(tmp.path()).unwrap();
+    let t0 = Instant::now();
+    let at = |ms: u64| t0 + Duration::from_millis(ms);
+    let engine = Arc::new(Mutex::new(Engine::new(dir, ours.codec().clone())));
+    engine.lock().unwrap().snapshot();
+    let physical = ours.physical_path(&score).unwrap();
+
+    // The colleague changes it: reported under the logical path, with the plain `_meta`.
+    theirs
+        .write_json(
+            &score,
+            &json!({ "_meta": { "rev": 2 }, "s": 2 }),
+            Expect::Any,
+        )
+        .unwrap();
+    engine.lock().unwrap().on_event(&physical, at(0));
+    let changes: Vec<Change> = engine.lock().unwrap().advance(at(SETTLE)).concat();
+    assert_eq!(changes.len(), 1, "{changes:?}");
+    assert_eq!(
+        (changes[0].rel_path.as_str(), changes[0].kind),
+        (score.as_str(), ChangeKind::Changed)
+    );
+    // `_meta` as written (with the integrity stamp `write_json` adds).
+    assert_eq!(changes[0].meta.as_ref().unwrap()["rev"], 2);
+
+    // A conflict copy next to it is not a change of any logical file.
+    let copy = physical.with_file_name(format!(
+        "{}-LAPTOP.mwk",
+        physical.file_stem().unwrap().to_str().unwrap()
+    ));
+    std::fs::copy(&physical, &copy).unwrap();
+    engine.lock().unwrap().on_event(&copy, at(1000));
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .advance(at(1000 + SETTLE))
+            .concat()
+            .is_empty()
+    );
+
+    // Our own write is noted with its plain content and not reported back.
+    struct Forward(Arc<Mutex<Engine>>);
+    impl WriteObserver for Forward {
+        fn note_write(&self, rel: &RelPath, content: &[u8]) {
+            self.0.lock().unwrap().note_write(rel.as_str(), content);
+        }
+        fn note_delete(&self, rel: &RelPath) {
+            self.0.lock().unwrap().note_delete(rel.as_str());
+        }
+    }
+    ours.set_observer(Arc::new(Forward(Arc::clone(&engine))));
+    ours.write_json(
+        &score,
+        &json!({ "_meta": { "rev": 3 }, "s": 3 }),
+        Expect::Any,
+    )
+    .unwrap();
+    engine.lock().unwrap().on_event(&physical, at(2000));
+    assert!(
+        engine
+            .lock()
+            .unwrap()
+            .advance(at(2000 + SETTLE))
+            .concat()
+            .is_empty()
+    );
+
+    // The poll finds a file the colleague adds, by its logical path.
+    let added = RelPath::parse("2025-2026/scores/nat/900002.json").unwrap();
+    theirs
+        .write_json(&added, &json!({ "s": 4 }), Expect::Any)
+        .unwrap();
+    engine
+        .lock()
+        .unwrap()
+        .set_scope_year(Some("2025-2026".into()));
+    engine.lock().unwrap().poll(at(3000));
+    let changes: Vec<Change> = engine.lock().unwrap().advance(at(3000 + SETTLE)).concat();
+    let found: Vec<_> = changes
+        .iter()
+        .map(|c| (c.rel_path.as_str(), c.kind))
+        .collect();
+    assert_eq!(found, [(added.as_str(), ChangeKind::Added)]);
 }

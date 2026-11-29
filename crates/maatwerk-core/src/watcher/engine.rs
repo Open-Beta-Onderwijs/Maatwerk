@@ -15,7 +15,7 @@ use serde_json::Value;
 
 use super::{Change, ChangeKind};
 use crate::paths::{DataDir, RelPath, is_year_name};
-use crate::storage::hash_hex;
+use crate::storage::{Codec, hash_hex};
 
 pub(crate) const DEBOUNCE: Duration = Duration::from_millis(500);
 pub(crate) const FLUSH: Duration = Duration::from_millis(100);
@@ -88,8 +88,11 @@ enum Timer {
     Retry,
 }
 
+/// Paths inside the engine are logical (as `Storage` and the UI name files); the codec maps
+/// them to the physical files at the edges: events, scans, stats and reads (step 41b).
 pub(crate) struct Engine {
     dir: DataDir,
+    codec: Codec,
     known: HashMap<String, Known>,
     timers: HashMap<(String, Timer), Instant>,
     batch: Vec<Change>,
@@ -108,9 +111,10 @@ pub(crate) struct Engine {
 pub(crate) type Scan = Vec<(String, Stat)>;
 
 impl Engine {
-    pub(crate) fn new(dir: DataDir) -> Engine {
+    pub(crate) fn new(dir: DataDir, codec: Codec) -> Engine {
         Engine {
             dir,
+            codec,
             known: HashMap::new(),
             timers: HashMap::new(),
             batch: vec![],
@@ -128,10 +132,14 @@ impl Engine {
         self.dir.root()
     }
 
+    pub(crate) fn codec(&self) -> Codec {
+        self.codec.clone()
+    }
+
     /// Initial snapshot: mtime and size of every relevant file (no hashes, so no file is read).
     #[cfg(test)]
     pub(crate) fn snapshot(&mut self) {
-        let scan = scan_all(self.root());
+        let scan = scan_all(self.root(), &self.codec);
         self.apply_snapshot(scan);
     }
 
@@ -148,7 +156,8 @@ impl Engine {
 
     /// A notification from the OS watcher for `abs`.
     pub(crate) fn on_event(&mut self, abs: &Path, now: Instant) {
-        if let Some(rel) = self.dir.rel_of(abs)
+        // A conflict copy, temp file or foreign file has no logical path and is not reported.
+        if let Some(rel) = self.dir.rel_of(abs).and_then(|p| self.codec.logical_of(&p))
             && is_relevant(&rel)
         {
             self.schedule(rel, now);
@@ -320,7 +329,7 @@ impl Engine {
     #[cfg(test)]
     pub(crate) fn poll(&mut self, now: Instant) {
         let year = self.poll_year();
-        let scan = scan_poll(self.root(), year.as_deref());
+        let scan = scan_poll(self.root(), &self.codec, year.as_deref());
         self.apply_poll(year.as_deref(), scan, now);
     }
 
@@ -350,29 +359,40 @@ impl Engine {
         }
     }
 
-    /// Through the path guard: a link inside the data folder must not lead the watcher out.
-    fn path_of(&self, rel: &str) -> Option<PathBuf> {
-        self.dir.resolve(&RelPath::parse(rel).ok()?).ok()
+    /// The physical file of the logical `rel`, through the path guard: a link inside the data
+    /// folder must not lead the watcher out.
+    fn path_of(&self, rel: &RelPath) -> Option<PathBuf> {
+        self.dir.resolve(&self.codec.physical(rel).ok()?).ok()
     }
 
+    /// The plain content. A file that does not decrypt counts as unreadable: not reported, the
+    /// next event or poll looks again (the tamper report is sub-task 6).
     fn read(&self, rel: &str) -> io::Result<Option<Vec<u8>>> {
-        let Some(path) = self.path_of(rel) else {
+        let Some((rel, path)) = RelPath::parse(rel)
+            .ok()
+            .and_then(|r| self.path_of(&r).map(|p| (r, p)))
+        else {
             return Err(io::Error::other("path outside the data folder"));
         };
         match fs::read(path) {
-            Ok(bytes) => Ok(Some(bytes)),
+            Ok(bytes) => self
+                .codec
+                .open(&rel, bytes)
+                .map(Some)
+                .map_err(|e| io::Error::other(e.to_string())),
             Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(None),
             Err(e) => Err(e),
         }
     }
 
     fn stat_of(&self, rel: &str) -> Option<Stat> {
-        stat_of(self.root(), rel)
+        let physical = self.codec.physical(&RelPath::parse(rel).ok()?).ok()?;
+        stat_of(self.root(), physical.as_str())
     }
 }
 
 /// Without the path guard: the poll stats every file in scope every 20 s, and a stat exposes
-/// nothing; only [`Engine::read`] needs the guard.
+/// nothing; only [`Engine::read`] needs the guard. `rel` is the physical path.
 fn stat_of(root: &Path, rel: &str) -> Option<Stat> {
     let mut path = root.to_path_buf();
     path.extend(rel.split('/'));
@@ -383,15 +403,15 @@ fn stat_of(root: &Path, rel: &str) -> Option<Stat> {
     })
 }
 
-/// Every relevant file (the snapshot).
-pub(crate) fn scan_all(root: &Path) -> Scan {
+/// Every relevant file (the snapshot), by logical path.
+pub(crate) fn scan_all(root: &Path, codec: &Codec) -> Scan {
     let mut found = vec![];
     walk(root, "", &mut |rel| found.push(rel));
-    with_stats(root, found)
+    with_stats(root, codec, found)
 }
 
-/// Relevant files outside year folders and in `year` (the poll, S32).
-pub(crate) fn scan_poll(root: &Path, year: Option<&str>) -> Scan {
+/// Relevant files outside year folders and in `year` (the poll, S32), by logical path.
+pub(crate) fn scan_poll(root: &Path, codec: &Codec, year: Option<&str>) -> Scan {
     let Ok(entries) = fs::read_dir(root) else {
         return vec![];
     };
@@ -410,21 +430,26 @@ pub(crate) fn scan_poll(root: &Path, year: Option<&str>) -> Scan {
                 continue;
             }
             walk(root, &name, &mut |rel| found.push(rel));
-        } else if file_type.is_file() && is_relevant(&name) {
+        } else if file_type.is_file() {
             found.push(name);
         }
     }
-    with_stats(root, found)
+    with_stats(root, codec, found)
 }
 
-fn with_stats(root: &Path, rels: Vec<String>) -> Scan {
-    rels.into_iter()
-        .filter_map(|rel| stat_of(root, &rel).map(|stat| (rel, stat)))
+/// Physical paths to `(logical, stat)` for the relevant files with a logical path.
+fn with_stats(root: &Path, codec: &Codec, physical: Vec<String>) -> Scan {
+    physical
+        .into_iter()
+        .filter_map(|p| {
+            let rel = codec.logical_of(&p).filter(|r| is_relevant(r))?;
+            stat_of(root, &p).map(|stat| (rel, stat))
+        })
         .collect()
 }
 
-/// Visits every relevant file below `root/rel_dir`, skipping the ignored top-level folders.
-/// Links are not followed (Node's `Dirent.isDirectory()` is false for them).
+/// Visits every file below `root/rel_dir` (physical paths), skipping the ignored top-level
+/// folders. Links are not followed (Node's `Dirent.isDirectory()` is false for them).
 fn walk(root: &Path, rel_dir: &str, visit: &mut dyn FnMut(String)) {
     let dir = if rel_dir.is_empty() {
         root.to_path_buf()
@@ -451,7 +476,7 @@ fn walk(root: &Path, rel_dir: &str, visit: &mut dyn FnMut(String)) {
                 continue;
             }
             walk(root, &rel, visit);
-        } else if file_type.is_file() && is_relevant(&rel) {
+        } else if file_type.is_file() {
             visit(rel);
         }
     }

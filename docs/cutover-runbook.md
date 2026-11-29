@@ -102,9 +102,13 @@ Maatwerk keeps zips of all data (JSON, `.typ` files and opdracht images; not the
 `rapporten\`) in `data\snapshots\`, named `<YYYY-MM-DD HHmm>.zip`. The first app that starts after
 the interval (Instellingen) writes one in the background.
 
-- **One file changed by accident** (Gegevenscontrole shows "Buiten Maatwerk gewijzigd"):
+- **One file changed by accident** (Gegevenscontrole shows "Buiten Maatwerk gewijzigd", or from
+  format v4 "Gewijzigd buiten Maatwerk" for an afgeschermd file that does not open):
   "Herstellen uit snapshot" puts back the newest intact copy (the dialog names its date). Changes
-  to that file made after that snapshot are lost.
+  to that file made after that snapshot are lost. A user file that does not open gets the PIN
+  and recovery codes of the snapshot back: let that teacher change the PIN afterwards.
+- From format v4 a snapshot zip holds the files as they are on disk (afgeschermd names and
+  contents) and `sleutels.json`; unzipping it as below gives a working v4 folder.
 - **The whole folder** (hard to undo, so a manual step for now):
   1. Everyone closes Maatwerk.
   2. Copy the snapshot zip you want out of `data\snapshots\` to a local folder.
@@ -163,6 +167,50 @@ it, Maatwerk 0.8 and older stop at the start screen ("nieuwere versie"), so:
 Leftovers that format v3 does not use are listed by Gegevenscontrole / `validate-data`
 ("Bestand dat Maatwerk niet gebruikt", "Overgebleven uit gegevensversie 2"). Nothing removes
 them automatically; remove them by hand after checking, or ask for help.
+
+## 10. Format v4: afgeschermde opslag (0.33, step 41b)
+
+Maatwerk 0.33 stores the data **afgeschermd** (ADR-0012): file names and contents in the shared
+folder are encrypted with a key built into the app, so a colleague cannot read or change them in
+Notepad or Explorer. Say "afgeschermd", not "beveiligd": whoever runs the app holds the key, and
+the school's AVG position does not change. OneDrive permissions remain the real boundary.
+
+- **What stays plain:** `config.json` (the format marker), `sleutels.json` (the school key,
+  wrapped; a copy in `snapshots\` and in every snapshot zip), opdracht `.typ` files and images,
+  the school logo and watermark in `afbeeldingen\`, snapshot zip names, and `rapporten\`. Folder
+  names stay as they are; files get names like `k3vq….mwk`.
+- **What it does not prevent:** deleting files, and putting back an older version through
+  OneDrive version history (rollback). Snapshots and the OneDrive history are the defence there.
+  A changed, truncated or swapped file is never read as data.
+- **Key loss = data loss.** Without `sleutels.json` (or one of its copies) and the app's key
+  nothing opens; the developer keeps the app key outside GitHub (`docs/release.md` section 0).
+- **The conversion** runs by itself at the first start of 0.33 on a v3 folder (a short delay,
+  no screen): backup zip in the local app folder, claim `migratie.json`, `minAppVersion` raised,
+  every file converted and checked, the first afgeschermde snapshot, old plain snapshots removed,
+  `schema_version` 4 last. Interrupted, the next start continues. Procedure:
+  1. Everyone closes Maatwerk (an older app still open would write plain files that 0.33
+     ignores; Gegevenscontrole lists them). **Do not give anyone the 0.33 exe yet:** two PCs
+     that start 0.33 on the online v3 folder at the same time each make their own key (OneDrive
+     syncs the claim too slowly to stop the second), and the files of one of them no longer
+     open for the others. Only the admin converts, on the offline copy.
+  2. The admin makes an up-to-date offline copy of `data\`. Optional, once: give the exams and
+     groups that still have an old id (a title slug such as `nat-toets-h1-2025-2026`) the id the
+     app makes now: `maatwerk-cli rename-ids <copy> --dry-run` lists them,
+     `maatwerk-cli rename-ids <copy> <copy-renamed>` writes a renamed copy and checks it (same
+     Gegevenscontrole findings, same numbers for every year and vak); keep its output (old ->
+     new per line) with the backup, and go on with the renamed copy. Then start 0.33 on the copy
+     (`MAATWERK_DATA_DIR` or "Andere map kiezen…") and run Gegevenscontrole.
+  3. Replace the online `data\` by the converted copy in one go; colleagues start 0.33. Apps
+     0.9-0.32 stop at the start screen ("nieuwere versie").
+  4. Empty the OneDrive recycle bin of the old plain files if wanted (they stay in the version
+     history until purged).
+- **"Gewijzigd buiten Maatwerk":** a file that does not open is left out of the lists, cannot be
+  saved, and every user gets a notice naming it. The admin restores it in Beheer ›
+  Gegevenscontrole (section 7), or from the OneDrive version history. Never repaired silently.
+  A photo that does not open is not shown; uploading it again replaces it.
+- **Developer tools** (never given to schools): `maatwerk-cli decrypt <data> <out>` writes a
+  plain v3 copy, `maatwerk-cli encrypt <data> <out>` the afgeschermde copy of a plain v3 folder;
+  the key from `.env` (`MAATWERK_MASTER_KEY`). Only on a copy, never on the shared folder.
 
 ## Log
 

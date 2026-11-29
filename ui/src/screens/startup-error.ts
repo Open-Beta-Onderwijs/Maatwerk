@@ -32,6 +32,15 @@ export function startupErrorText(error: FolderError): StartupErrorText {
           'Gebruik de nieuwste versie van Maatwerk.',
       };
     }
+    case 'key_file':
+      return {
+        title,
+        advice:
+          'Het sleutelbestand van deze gegevensmap (sleutels.json) ontbreekt, is beschadigd of ' +
+          'hoort bij een andere versie van Maatwerk. Zonder sleutel opent geen enkel bestand. ' +
+          'Wacht tot OneDrive klaar is met synchroniseren en probeer het opnieuw, of herstel ' +
+          'de sleutel uit een kopie.',
+      };
     case 'needs_migration':
       // Only v1 gets here: a v2 folder goes to the migration screen.
       return {
@@ -71,6 +80,37 @@ export function canChooseOther(source: DataFolderStatus['source'] | undefined): 
 }
 
 /**
+ * "Sleutel herstellen" (step 41b, layout report Q5): only when a copy of the key file fits the
+ * folder; never a new key. Restarts after the copy is back.
+ */
+async function offerKeyRestore(
+  box: HTMLElement,
+  detail: HTMLElement,
+  api: Pick<MaatwerkApi, 'restartApp' | 'keyFileCopy' | 'restoreKeyFile'>,
+): Promise<void> {
+  const source = await api.keyFileCopy().catch(() => null);
+  if (!source) return;
+  const button = document.createElement('button');
+  button.className = 'btn btn--secondary startup-error-key';
+  button.textContent = 'Sleutel herstellen';
+  button.title = `Zet de sleutel terug uit ${source}`;
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    api
+      .restoreKeyFile()
+      .then(() => api.restartApp())
+      .catch((e: unknown) => {
+        button.disabled = false;
+        detail.textContent = `Technische melding: ${asFolderError(e).message}`;
+      });
+  });
+  const note = document.createElement('p');
+  note.className = 'startup-error-advice';
+  note.textContent = `Er is een kopie van de sleutel gevonden: ${source}.`;
+  box.append(note, button);
+}
+
+/**
  * Replaces the startup screen's content with the message and a retry button, and "Andere map
  * kiezen…" when the folder may be changed (step 16a: e.g. OneDrive moved on this PC).
  */
@@ -78,7 +118,7 @@ export function renderStartupError(
   container: HTMLElement,
   dataDir: string,
   error: FolderError,
-  api: Pick<MaatwerkApi, 'restartApp' | 'chooseDataFolder'>,
+  api: Pick<MaatwerkApi, 'restartApp' | 'chooseDataFolder' | 'keyFileCopy' | 'restoreKeyFile'>,
   source?: DataFolderStatus['source'],
 ): void {
   const text = startupErrorText(error);
@@ -110,6 +150,7 @@ export function renderStartupError(
     });
   });
   box.append(retry);
+  if (error.code === 'key_file') void offerKeyRestore(box, detail, api);
   if (canChooseOther(source)) {
     const other = el('button', 'btn btn--secondary', 'Andere map kiezen…') as HTMLButtonElement;
     const status = el('p', 'choose-folder-status');

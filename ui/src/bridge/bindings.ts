@@ -49,6 +49,13 @@ export const commands = {
 	 */
 	restartApp: () => __TAURI_INVOKE<void>("restart_app"),
 	/**
+	 *  The copy "Sleutel herstellen" would put back when the folder's `sleutels.json` is missing or
+	 *  does not open (where it was found, in Dutch); `null` when it opens or no copy fits.
+	 */
+	keyFileCopy: () => typedError<string | null, CommandError>(__TAURI_INVOKE("key_file_copy")),
+	/**  "Sleutel herstellen" on the startup error screen: puts that copy back (the UI restarts). */
+	restoreKeyFile: () => typedError<string, CommandError>(__TAURI_INVOKE("restore_key_file")),
+	/**
 	 *  Opens the folder dialog and stores the chosen data folder on this PC (step 16a); `null` if
 	 *  cancelled. The UI restarts the app afterwards. Refused when `$MAATWERK_DATA_DIR` or a dev
 	 *  build fixes the folder.
@@ -134,6 +141,11 @@ export const commands = {
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
 	/**  Files read with a missing or wrong stamp since start ("Buiten Maatwerk gewijzigd"). */
 	stampIssues: () => typedError<StampIssue[], CommandError>(__TAURI_INVOKE("stamp_issues")),
+	/**
+	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
+	 *  listings skip them and writes to them are refused until the admin restores them.
+	 */
+	tamperedFiles: () => typedError<string[], CommandError>(__TAURI_INVOKE("tampered_files")),
 	/**  "Accepteren": re-stamps the file as it is now. */
 	acceptStamp: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("accept_stamp", { relPath })),
 	/**
@@ -434,7 +446,7 @@ export type DataFolderStatus = {
 export type DataIssue = {
 	/**  `error` or `warning`. */
 	severity: string,
-	/**  `version`, `corrupt`, `stamp`, `shape`, `placement`, `reference`, `stray`. */
+	/**  `version`, `corrupt`, `stamp`, `tampered`, `shape`, `placement`, `reference`, `stray`. */
 	kind: string,
 	path: string,
 	/**  Dutch. */
@@ -573,6 +585,10 @@ export type ErrorCode = "invalid_path" | "not_found" | "corrupt_json" | "conflic
 "forbidden" | 
 /**  Data depends on what the write would change or delete (step 41); the message is Dutch. */
 "edit_locked" | 
+/**  An encrypted file does not open: changed outside Maatwerk (ADR-0012 item 7). */
+"tampered" | 
+/**  The encrypted folder's key file is missing or does not open with this build's key. */
+"key_file" | 
 /**  No data folder set, chosen or beside the program yet (first run, step 16a). */
 "no_data_folder" | "io" | "typst" | "internal";
 

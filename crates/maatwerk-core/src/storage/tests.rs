@@ -830,15 +830,25 @@ fn photos_as_data_urls() {
 }
 
 #[test]
-fn seed_creates_a_v3_folder_with_the_admin_once() {
-    let (_t, s) = setup();
+fn seed_creates_an_encrypted_folder_with_the_admin_once() {
+    let (_t, mut s) = setup();
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
     assert_eq!(admin["vakken"], json!(["nat", "bio", "schk", "wi"]));
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
-    assert_eq!(config["schema_version"], json!(3));
+    assert_eq!(config["schema_version"], json!(4));
+    // Step 41b: a new folder is encrypted, the admin under an encrypted name.
+    assert!(s.codec().is_encrypted());
+    assert!(s.data_dir().root().join("sleutels.json").is_file());
+    assert!(
+        s.data_dir()
+            .root()
+            .join("snapshots/sleutels.json")
+            .is_file()
+    );
+    assert!(!s.data_dir().root().join("gebruikers/admin.json").exists());
     assert!(s.data_dir().root().join("afbeeldingen").is_dir());
     assert!(s.data_dir().root().join("opdrachten").is_dir());
     assert!(s.stamp_issues().is_empty());
@@ -933,7 +943,10 @@ fn schema_version_c1() {
     fs::create_dir_all(data.join("users")).unwrap();
     needs("review 18 M1: v2 (users/) whose config.json has not synced yet");
     fs::remove_dir(data.join("users")).unwrap();
-    for v in ["4", "99", "\"1\"", "1.5"] {
+    // 4 is the encrypted format (step 41b): without its key file it does not open.
+    fs::write(data.join("config.json"), "{\"schema_version\": 4}").unwrap();
+    assert_eq!(open().err().map(|e| e.code()), Some("key_file"));
+    for v in ["5", "99", "\"1\"", "1.5"] {
         fs::write(
             data.join("config.json"),
             format!("{{\"schema_version\": {v}}}"),
@@ -1130,7 +1143,7 @@ fn min_version_corrupt_school_json_sets_no_limit() {
 
 #[test]
 fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
-    let (_t, s) = setup();
+    let (_t, mut s) = setup();
     s.write_json(
         &rel("gebruikers/jan.json"),
         &json!({"id": "jan"}),

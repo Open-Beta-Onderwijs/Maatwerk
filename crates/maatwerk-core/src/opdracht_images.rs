@@ -679,7 +679,7 @@ mod tests {
 
     #[test]
     fn remove_empty_dirs_keeps_folders_with_files() {
-        let (_tmp, s) = storage();
+        let (_tmp, mut s) = storage();
         s.seed_initial_data().unwrap();
         s.ensure_dir(&RelPath::parse("opdrachten/leeg/images").unwrap())
             .unwrap();

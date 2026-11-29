@@ -13,6 +13,8 @@ use maatwerk_core::grades::{
     Exam, HistoryEntry, ScoreRecord, Stats, Trend, best_attempt, exam_results, round1, se_average,
     stats, trend, year_average,
 };
+use maatwerk_core::paths::RelPath;
+use maatwerk_core::storage::{Codec, Entry};
 use serde::Serialize;
 use serde_json::Value;
 
@@ -116,39 +118,68 @@ struct Report {
     students: Vec<StudentLine>,
 }
 
-fn read_json(path: &Path) -> Result<Value, String> {
-    let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    serde_json::from_str(&text).map_err(|e| format!("{}: {e}", path.display()))
+/// The data folder read by logical path (step 41b: an encrypted folder is decrypted here; the
+/// tool still never writes).
+struct Folder<'a> {
+    root: &'a Path,
+    codec: Codec,
 }
 
-/// The `.json` files of `dir`, by name; none when it does not exist.
-fn json_files(dir: &Path) -> Result<Vec<PathBuf>, String> {
-    let Ok(entries) = std::fs::read_dir(dir) else {
-        return Ok(Vec::new());
-    };
-    let mut files: Vec<PathBuf> = entries
-        .map(|e| e.map(|e| e.path()).map_err(|e| e.to_string()))
-        .collect::<Result<_, _>>()?;
-    files.retain(|p| p.extension().is_some_and(|x| x == "json"));
-    files.sort();
-    Ok(files)
+impl Folder<'_> {
+    /// The JSON file at the logical path `rel`.
+    fn read_json(&self, rel: &str) -> Result<Value, String> {
+        let logical = RelPath::parse(rel).map_err(|e| e.to_string())?;
+        let physical = self.codec.physical(&logical).map_err(|e| e.to_string())?;
+        let mut path = self.root.to_path_buf();
+        path.extend(physical.as_str().split('/'));
+        let bytes = std::fs::read(&path).map_err(|e| format!("{rel}: {e}"))?;
+        let plain = self
+            .codec
+            .open(&logical, bytes)
+            .map_err(|e| e.to_string())?;
+        serde_json::from_slice(&plain).map_err(|e| format!("{rel}: {e}"))
+    }
+
+    /// The logical paths of the `.json` files in the folder `dir`, by name; none when it does
+    /// not exist. Conflict copies and foreign files are left out.
+    fn json_files(&self, dir: &str) -> Result<Vec<String>, String> {
+        let mut path = self.root.to_path_buf();
+        path.extend(dir.split('/'));
+        let Ok(entries) = std::fs::read_dir(path) else {
+            return Ok(Vec::new());
+        };
+        let mut files = Vec::new();
+        for entry in entries {
+            let entry = entry.map_err(|e| e.to_string())?;
+            let Some(physical) = entry.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            if let Entry::File(name) = self.codec.entry(dir, &physical)
+                && name.ends_with(".json")
+            {
+                files.push(format!("{dir}/{name}"));
+            }
+        }
+        files.sort();
+        Ok(files)
+    }
 }
 
 /// The rubric `rubrics/<id>.json`, for grading a PO; `None` when missing or unreadable (the PO then
 /// has no grade; `validate-data` names it).
-fn read_rubric(data: &Path, id: &str) -> Option<Rubric> {
+fn read_rubric(data: &Folder, id: &str) -> Option<Rubric> {
     if id.is_empty() || id.contains(['/', '\\', '.']) {
         return None;
     }
-    serde_json::from_value(read_json(&data.join("rubrics").join(format!("{id}.json"))).ok()?).ok()
+    serde_json::from_value(data.read_json(&format!("rubrics/{id}.json")).ok()?).ok()
 }
 
-fn read_exams(data: &Path, year: &str, vak: &str) -> Result<Vec<Exam>, String> {
+fn read_exams(data: &Folder, year: &str, vak: &str) -> Result<Vec<Exam>, String> {
     let mut exams = Vec::new();
-    for file in json_files(&data.join(year).join("exams"))? {
-        let value = read_json(&file)?;
-        let mut exam: Exam = serde_json::from_value(value.clone())
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+    for file in data.json_files(&format!("{year}/exams"))? {
+        let value = data.read_json(&file)?;
+        let mut exam: Exam =
+            serde_json::from_value(value.clone()).map_err(|e| format!("{file}: {e}"))?;
         // A PO is graded with its rubric (step 22); an exam file never holds one itself.
         exam.rubric = maatwerk_core::rubrics::exam_rubric_id(&value)
             .filter(|_| exam.is_po())
@@ -162,18 +193,20 @@ fn read_exams(data: &Path, year: &str, vak: &str) -> Result<Vec<Exam>, String> {
 }
 
 fn read_records(
-    data: &Path,
+    data: &Folder,
     year: &str,
     vak: &str,
 ) -> Result<BTreeMap<String, ScoreRecord>, String> {
     let mut records = BTreeMap::new();
-    for file in json_files(&data.join(year).join("scores").join(vak))? {
+    for file in data.json_files(&format!("{year}/scores/{vak}"))? {
         let student = file
-            .file_stem()
-            .map(|s| s.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let record = serde_json::from_value(read_json(&file)?)
-            .map_err(|e| format!("{}: {e}", file.display()))?;
+            .rsplit('/')
+            .next()
+            .and_then(|n| n.strip_suffix(".json"))
+            .unwrap_or_default()
+            .to_owned();
+        let record =
+            serde_json::from_value(data.read_json(&file)?).map_err(|e| format!("{file}: {e}"))?;
         records.insert(student, record);
     }
     Ok(records)
@@ -195,11 +228,15 @@ fn school_years(data: &Path) -> Result<Vec<String>, String> {
     Ok(years)
 }
 
-fn report(data: &Path, year: &str, vak: &str) -> Result<Report, String> {
-    let years = school_years(data)?;
+fn report(root: &Path, year: &str, vak: &str) -> Result<Report, String> {
+    let years = school_years(root)?;
     if !years.iter().any(|y| y == year) {
-        return Err(format!("no school year {year} in {}", data.display()));
+        return Err(format!("no school year {year} in {}", root.display()));
     }
+    let data = &Folder {
+        root,
+        codec: Codec::for_folder(root).map_err(|e| e.to_string())?,
+    };
     let exams = read_exams(data, year, vak)?;
     let records = read_records(data, year, vak)?;
 

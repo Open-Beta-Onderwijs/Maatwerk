@@ -912,3 +912,87 @@ fn lock_violations_from_another_pc_are_reported() {
     // Warnings only: nothing becomes an error.
     assert_eq!(report.errors(), clean.errors());
 }
+
+/// The golden folder encrypted (step 41b): every file written through an encrypted `Storage`
+/// with its exact bytes, `config.json` with the encrypted schema version.
+fn encrypted_copy() -> (TempDir, PathBuf) {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    fs::create_dir_all(&data).unwrap();
+    crate::storage::init_encrypted(&data).unwrap();
+    let golden = golden();
+    let storage =
+        crate::storage::Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
+    // The golden config with the encrypted version, stamped as Maatwerk writes it.
+    let mut config: Value =
+        serde_json::from_slice(&fs::read(golden.join("config.json")).unwrap()).unwrap();
+    config["schema_version"] = crate::storage::ENCRYPTED_VERSION.into();
+    storage
+        .write_json(
+            &RelPath::parse("config.json").unwrap(),
+            &config,
+            crate::storage::Expect::Any,
+        )
+        .unwrap();
+    for rel in migrate::walk_all(&golden).unwrap() {
+        if rel == "config.json" {
+            continue;
+        }
+        let bytes = fs::read(golden.join(&rel)).unwrap();
+        storage
+            .write_bytes(
+                &RelPath::parse(&rel).unwrap(),
+                &bytes,
+                crate::storage::Expect::Any,
+            )
+            .unwrap();
+    }
+    (tmp, data)
+}
+
+#[test]
+fn an_encrypted_folder_is_checked_on_its_logical_files() {
+    let plain = validate(&golden()).unwrap();
+    let (_t, data) = encrypted_copy();
+    let report = validate(&data).unwrap();
+    assert_eq!(report.schema_version, crate::storage::ENCRYPTED_VERSION);
+    // The same findings as the plain folder; the key file is one file more.
+    assert_eq!(report.issues, plain.issues);
+    // Two files more: the key file and its copy in `snapshots/`.
+    assert_eq!(report.files_checked, plain.files_checked + 2);
+
+    // A conflict copy, a plain leftover and a swapped file.
+    let codec = Codec::for_folder(&data).unwrap();
+    let physical = |rel: &str| {
+        let p = codec.physical(&RelPath::parse(rel).unwrap()).unwrap();
+        data.join(p.as_str())
+    };
+    let user = "gebruikers/admin.json";
+    let copy = physical(user).with_file_name(format!(
+        "{}-LAPTOP.mwk",
+        physical(user).file_stem().unwrap().to_str().unwrap()
+    ));
+    fs::copy(physical(user), &copy).unwrap();
+    fs::write(data.join("gebruikers/oud.json"), b"{}").unwrap();
+    fs::copy(physical(user), physical("school.json")).unwrap();
+    let report = validate(&data).unwrap();
+    let copy_rel = format!("gebruikers/{}", copy.file_name().unwrap().to_str().unwrap());
+    assert!(has(
+        &report,
+        IssueKind::Stray,
+        &copy_rel,
+        "conflictkopie van gebruikers/admin.json"
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Stray,
+        "gebruikers/oud.json",
+        "niet gebruikt"
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Tampered,
+        "school.json",
+        "opent niet"
+    ));
+}

@@ -222,6 +222,42 @@ test('4b m5: an unusable data folder shows the startup error screen', async ({ p
   expect(calls).not.toContain('listYears');
 });
 
+test('step 41b: a lost key file offers "Sleutel herstellen" from a copy, then restarts', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    w.__maatwerkMockFolderStatus = {
+      dataDir: 'D:/OneDrive/Maatwerk/data',
+      error: { code: 'key_file', message: 'key file: sleutels.json is missing', details: {} },
+    };
+    w.__maatwerkMockKeyCopy = 'de reservekopie in snapshots';
+  });
+  await page.goto('/');
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('sleutels.json');
+  await expect(alert).toContainText('Er is een kopie van de sleutel gevonden: de reservekopie in');
+  await page.getByRole('button', { name: 'Sleutel herstellen' }).click();
+  await expect
+    .poll(async () => withMock(page, (m) => m.calls.map((c) => c[0])))
+    .toEqual(expect.arrayContaining(['restoreKeyFile', 'restartApp']));
+});
+
+test('step 41b: without a fitting copy there is no "Sleutel herstellen"', async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as Record<string, unknown>).__maatwerkMockFolderStatus = {
+      dataDir: 'D:/OneDrive/Maatwerk/data',
+      error: { code: 'key_file', message: 'key file: sleutels.json is missing', details: {} },
+    };
+  });
+  await page.goto('/');
+  await expect(page.getByRole('alert')).toContainText('sleutels.json');
+  await expect
+    .poll(async () => withMock(page, (m) => m.calls.map((c) => c[0])))
+    .toContain('keyFileCopy');
+  await expect(page.getByRole('button', { name: 'Sleutel herstellen' })).toHaveCount(0);
+});
+
 test('C1, step 18: an older folder offers the conversion, after a preview and a confirmation', async ({
   page,
 }) => {

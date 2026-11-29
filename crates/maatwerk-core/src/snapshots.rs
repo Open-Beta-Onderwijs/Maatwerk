@@ -23,7 +23,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
-use crate::storage::{Expect, Storage, stamp_meta};
+use crate::storage::{Codec, Expect, Storage, stamp_meta};
 
 pub const DIR: &str = "snapshots";
 pub const STATE_FILE: &str = "snapshots/state.json";
@@ -167,13 +167,17 @@ pub fn list(storage: &Storage) -> Result<Vec<Snapshot>> {
     Ok(out)
 }
 
-/// The data-relative files a snapshot holds: JSON and `.typ` files and opdracht images, not
-/// the skipped folders or temp files. Sorted.
-pub fn contents(root: &Path) -> Result<Vec<String>> {
+/// The data-relative **physical** files a snapshot holds, chosen by their logical name: JSON
+/// and `.typ` files and opdracht images (in an encrypted folder also `sleutels.json`), not the
+/// skipped folders, temp files, conflict copies or foreign files. Sorted.
+pub fn contents(root: &Path, codec: &Codec) -> Result<Vec<String>> {
     let all = crate::migrate::walk_all(root).map_err(|e| io_err(root, e))?;
     Ok(all
         .into_iter()
-        .filter(|rel| {
+        .filter(|physical| {
+            let Some(rel) = codec.logical_of(physical) else {
+                return false;
+            };
             let parts: Vec<&str> = rel.split('/').collect();
             if SKIPPED_DIRS.contains(&parts[0]) {
                 return false;
@@ -434,7 +438,16 @@ fn release_claim(
 /// Zips [`contents`] to `snapshots/<time>.zip` (via `.zip.partial`, read back before the
 /// rename). Returns the name, the number of files and the zip's size.
 fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize, u64)> {
-    let root = storage.data_dir().root();
+    write_zip_of(storage.data_dir().root(), storage.codec(), at)
+}
+
+/// [`write_zip`] for the folder `root` read through `codec` (the migration writes the first
+/// encrypted snapshot before its marker, without a `Storage`).
+pub(crate) fn write_zip_of(
+    root: &Path,
+    codec: &Codec,
+    at: PrimitiveDateTime,
+) -> Result<(String, usize, u64)> {
     let dir = root.join(DIR);
     fs::create_dir_all(&dir).map_err(|e| io_err(&dir, e))?;
     let base = base_name(at);
@@ -447,12 +460,18 @@ fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize,
         .expect("some free name");
     let target = dir.join(&name);
     let partial = dir.join(format!("{name}.partial"));
-    let files = contents(root)?;
+    let files = contents(root, codec)?;
+    // The files go in as they are on disk; ciphertext does not compress (layout report 6).
+    let method = if codec.is_encrypted() {
+        CompressionMethod::Stored
+    } else {
+        CompressionMethod::Deflated
+    };
     let result = (|| {
         let file = File::create(&partial).map_err(|e| io_err(&partial, e))?;
         let mut zip = ZipWriter::new(file);
         let options = SimpleFileOptions::default()
-            .compression_method(CompressionMethod::Deflated)
+            .compression_method(method)
             .large_file(true);
         let mut stored = 0;
         for rel in &files {
@@ -512,7 +531,8 @@ pub fn prune(storage: &Storage, settings: Settings) -> Result<Vec<String>> {
     Ok(removed)
 }
 
-/// The JSON value of `rel` in one snapshot; `None` when it does not hold the file.
+/// The JSON value of the logical file `rel` in one snapshot; `None` when it does not hold the
+/// file or its copy does not decrypt.
 fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option<Value>> {
     if parse_name(snapshot).is_none() {
         return Err(Error::InvalidArgument {
@@ -530,22 +550,33 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         Err(e) => return Err(io_err(&path, e)),
     };
     let mut zip = ZipArchive::new(file).map_err(|e| io_err(&path, io::Error::other(e)))?;
-    let mut entry = match zip.by_name(rel.as_str()) {
+    let physical = storage.codec().physical(rel)?;
+    let mut entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
         Err(e) => return Err(io_err(&path, io::Error::other(e))),
     };
     let mut buf = Vec::new();
     entry.read_to_end(&mut buf).map_err(|e| io_err(&path, e))?;
-    Ok(serde_json::from_slice(&buf).ok())
+    let Ok(plain) = storage.codec().open(rel, buf) else {
+        return Ok(None);
+    };
+    Ok(serde_json::from_slice(&plain).ok())
 }
 
-/// The newest snapshot holding an intact copy of the JSON file `rel` (good stamp).
+/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or in an
+/// encrypted folder a copy that opened without a stamp (the encryption authenticates it; a
+/// wrong stamp is never intact).
 pub fn find_intact_copy(storage: &Storage, rel: &RelPath) -> Result<Option<Snapshot>> {
+    let encrypted = storage.codec().is_encrypted();
     for s in list(storage)? {
         // An unreadable zip (still syncing) is skipped.
         if let Ok(Some(v)) = read_entry(storage, &s.name, rel)
-            && integrity::check(&v) == StampState::Ok
+            && match integrity::check(&v) {
+                StampState::Ok => true,
+                StampState::Missing => encrypted,
+                StampState::Mismatch => false,
+            }
         {
             return Ok(Some(s));
         }
@@ -562,6 +593,11 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 /// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`). An entity
 /// file gets a fresh `_meta` (rev = disk + 1, `updatedBy` = `user_id`), so edits started from
 /// the old version are conflicts; user files keep their PIN fields from disk.
+///
+/// An encrypted file that does not open (ADR-0012 item 7) is replaced only while it still does
+/// not open ([`Expect::Unreadable`]). Its `_meta.rev` follows the snapshot's. A user file keeps
+/// the snapshot's PIN and recovery codes (none can be read from disk): removing them would let
+/// anyone at the login screen claim the account (review 41b m1); the teacher can change the PIN.
 pub fn restore_file(
     storage: &Storage,
     snapshot: &str,
@@ -579,6 +615,23 @@ pub fn restore_file(
         path: rel.to_string(),
     })?;
     let is_user = rel.as_str().starts_with("gebruikers/");
+    if matches!(storage.read_bytes(rel), Err(Error::Tampered { .. })) {
+        let Value::Object(obj) = value.clone() else {
+            return crate::locks::unlocked(|| {
+                storage
+                    .write_json(rel, &value, Expect::Unreadable)
+                    .map(drop)
+            });
+        };
+        let entity = obj.get("_meta").and_then(|m| m.get("rev")).is_some();
+        let next = if entity {
+            stamp_meta(obj, Some(&value), user_id, at)
+        } else {
+            Value::Object(obj)
+        };
+        return crate::locks::unlocked(|| storage.write_json(rel, &next, Expect::Unreadable))
+            .map(drop);
+    }
     // A repair, not an edit: the edit locks do not apply (step 41). The rubric lock still does.
     crate::locks::unlocked(|| {
         storage.update(

@@ -24,6 +24,7 @@ import { openEditor } from './modals/editor';
 import { renderGebruikers } from './screens/gebruikers';
 import { renderSchool } from './screens/school.js';
 import { needsAttention, renderGegevens } from './screens/gegevens';
+import { isTamperedError, tamperedNotice } from './domain/tampered';
 import { changePinFlow, renewCodesFlow } from './screens/pin';
 import { logoutAfterSaves } from './screens/scores/session';
 import { closeUserMenu, toggleUserMenu } from './components/user-menu';
@@ -521,7 +522,34 @@ export async function showUserBadge(user, subject) {
   applyRoleVisibility(user);
   Presence.start(user.id);
   if (user.isAdmin) void checkDataInBackground();
+  scheduleTamperedCheck();
 }
+
+// Afgeschermde files that do not open (ADR-0012 item 7): the core skips them in
+// lists and refuses saves to them; every user hears which, a moment after the
+// screens that read them (start, a background change, a refused read or save).
+let tamperedTimer = null;
+function scheduleTamperedCheck() {
+  clearTimeout(tamperedTimer);
+  tamperedTimer = setTimeout(() => void checkTampered(), 2000);
+}
+
+async function checkTampered() {
+  try {
+    const user = Store.getActiveUser();
+    if (!user) return;
+    const notice = tamperedNotice(await window.maatwerk.tamperedFiles(), !!user.isAdmin);
+    if (notice) persistentError(notice);
+  } catch (e) {
+    console.warn('[tampered]', e);
+  }
+}
+
+window.addEventListener('unhandledrejection', (e) => {
+  if (!isTamperedError(e.reason)) return;
+  e.preventDefault();
+  scheduleTamperedCheck();
+});
 
 // validate-data at start (Step 7a, C19): the admin hears about files changed
 // outside Maatwerk and broken data without having to look. Never blocks.
@@ -759,6 +787,7 @@ async function runScreenRefresh() {
 }
 
 Sync.on('*', (ev) => {
+  scheduleTamperedCheck();
   const cfg = SCREEN_REFRESH[activeScreenName()];
   if (!cfg || !cfg.types.includes(ev.type)) return;
   const shownYear = cfg.year?.();

@@ -82,6 +82,16 @@ pub enum Error {
     #[error("{message}")]
     EditLocked { path: String, message: String },
 
+    /// An encrypted file does not open (ADR-0012 item 7): changed outside Maatwerk, moved from
+    /// another file, truncated, or under a key this folder does not have. Never read as content.
+    #[error("{path} changed outside Maatwerk ({reason})")]
+    Tampered { path: String, reason: String },
+
+    /// The encrypted folder's key file (`sleutels.json`) is missing, unreadable, made with another
+    /// build's key or with the public test key (ADR-0012 item 4). Nothing can be read.
+    #[error("key file: {message}")]
+    KeyFile { message: String },
+
     /// Any other I/O error.
     #[error("I/O error on {path}: {source}")]
     Io {
@@ -108,6 +118,8 @@ impl Error {
             Error::Forbidden { .. } => "forbidden",
             Error::EditLocked { .. } => "edit_locked",
             Error::GuestReadOnly => "read_only",
+            Error::Tampered { .. } => "tampered",
+            Error::KeyFile { .. } => "key_file",
             Error::Io { .. } => "io",
         }
     }
