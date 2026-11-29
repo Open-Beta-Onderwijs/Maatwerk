@@ -174,9 +174,7 @@ function examChangeAllowed(
       before.filter((o) => !after.includes(o)).every((o) => !listed.includes(o))
     );
   }
-  const group = (exam.projectgroepen ?? []).find((g) =>
-    strList(g.student_ids).includes(student),
-  );
+  const group = (exam.projectgroepen ?? []).find((g) => strList(g.student_ids).includes(student));
   if (!group) return nothingFor(next, examId);
   // Absent, null and [] are the same: no own lines.
   const own = (r: Rec) => {
