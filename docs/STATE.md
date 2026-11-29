@@ -170,6 +170,9 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   year/vak with new ids mapped back. School fixture: 40 exams + 200 groups, 8 year/vak pairs
   equal, no old id left, encrypts and validates (0 errors; the 5165 -> 5163 warnings come from
   the v4 step, the unrenamed original gives the same). Runbook section 10 step 2. cargo test 799.
+- CI 46246442775 (`cf76585`): Linux, macOS only the dropped `splash` baselines (committed from
+  the artifacts, 0.33.0 checked); Windows stopped at prettier on the runbook (code span across
+  a line, reflowed). `9a22dd7` pushed; the Windows `splash` baseline comes from that run.
 
 **Next action:** report to the user; after their OK: merge, tag `step-41b`, release 0.33.
 
