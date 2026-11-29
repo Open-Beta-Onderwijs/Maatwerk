@@ -70,6 +70,25 @@ test('a chosen user gets the PIN block inline; "Andere gebruiker" goes back', as
   await expect(badge(page).locator('.avatar')).toBeVisible();
 });
 
+// Review 26-28 m1: Escape during the flight used to run the reverse from a half-scaled box.
+test('Escape during the flight is ignored; after the landing it goes back', async ({ page }) => {
+  await page.goto('/');
+  await tile(page, 'nat').click();
+  await badge(page).click();
+  await expect(page.locator('#pin-new')).toBeFocused();
+  // Still flying (else this checks nothing).
+  expect(
+    await page.evaluate(() => document.querySelector('.login-hero')?.getAnimations().length ?? 0),
+  ).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await landed(page);
+  await expect(stage(page)).toHaveAttribute('data-stage', 'user');
+  await expect(page.locator('.login-pin')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(stage(page)).toHaveAttribute('data-stage', 'vak');
+  await expect(badge(page)).toBeFocused();
+});
+
 test('keyboard: Enter on a tile and a user, Escape back out, Enter logs in', async ({ page }) => {
   await page.goto('/');
   await tile(page, 'nat').focus();
