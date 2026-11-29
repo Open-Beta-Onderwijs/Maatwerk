@@ -78,9 +78,16 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
 - 41b merged into main and tagged `step-41b`; main and the step branch pushed, CI running
   (runs 46271710729 main, 46271710415 step 42).
 
-**Next action:** rest of sub-task 3 (20 m6, 26-28 m8, 29 m7, 33 m4, 34 m6, 7c m5, 19 m9, 35-36
-n4, 13 n9, 14 m4 (jsdom: ask), the suspected `is_err()` pins), 6b m3 real-PDF through
-`maatwerk-out`, then the gate, review, release 0.34, release exe and target size.
+- Sub-task 3 so far: `68c3ca1` 15 `is_err()` pinned (all the intended refusals) and 13 n9
+  (neutrals, dark zwart); `59de076` 35-36 n4 (mock reads ids and the presence folder as the
+  core; tests failed first); `ec56aa5` 33 m4 `gridHtml` and 29 m7 (Resultaten footer,
+  Observaties denominators); `30a0c26`, `247486c` 33 m4 e2e (one open stack per row, two tray
+  rows; the PO Verzamelkaart item is obsolete since step 37) and 20 m6 (all five); `8c224ee`,
+  `dd08d7a` 14 m4 (footer left group, U12). Open for the user: jsdom for Vitest of `dialog.ts`
+  and U15 (no e2e path shows a replaced modal's `onClose`).
+
+**Next action:** 26-28 m8, 34 m6, 7c m5, 19 m9, then 6b m3 real-PDF through `maatwerk-out`,
+then the gate, review, release 0.34, release exe and target size.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
