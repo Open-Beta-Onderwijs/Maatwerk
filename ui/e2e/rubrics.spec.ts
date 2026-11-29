@@ -5,7 +5,15 @@
 // rubrics and four PO observaties (tools/fixtures/rubrics.mjs).
 
 import { expect, test, type Page } from '@playwright/test';
-import { login, readMockJson, seedFiles, watchErrors, withMock, YEAR } from './helpers';
+import {
+  examMenuPick,
+  login,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
 
 interface Rubric {
   id: string;
@@ -396,10 +404,7 @@ test.describe('observatie toetstype (F-23)', () => {
       subject: string;
     }[];
     const exam = exams.find((e) => !e.parent_id && e.subject === 'nat')!;
-    await expect(async () => {
-      await page.locator(`[data-action="exam-menu"][data-id="${exam.id}"]`).first().click();
-      await page.getByRole('menuitem', { name: 'Toets bewerken' }).click({ timeout: 1000 });
-    }).toPass();
+    await examMenuPick(page, `[data-action="exam-menu"][data-id="${exam.id}"]`, 'Toets bewerken');
     const offered = page.locator('.obs-sel-btn');
     await expect(offered.filter({ hasText: 'Beide soorten' })).toHaveCount(1);
     await expect(offered.filter({ hasText: 'Alleen PO' })).toHaveCount(0);

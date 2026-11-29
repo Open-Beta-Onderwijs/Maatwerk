@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   examMenuItem,
+  examMenuPick,
   login,
   openStackOf,
   readMockJson,
@@ -46,14 +47,12 @@ async function toetsen(page: Page) {
 }
 
 async function menu(page: Page, examId: string, kind: string, item: string) {
-  // As examMenuItem: scrolling to the button can close the menu again; try again then.
   if (kind === 'attempt') await openStackOf(page, examId);
-  await expect(async () => {
-    await page
-      .locator(`[data-action="exam-menu"][data-id="${examId}"][data-kind="${kind}"]`)
-      .click();
-    await page.getByRole('menuitem', { name: item }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(
+    page,
+    `[data-action="exam-menu"][data-id="${examId}"][data-kind="${kind}"]`,
+    item,
+  );
 }
 
 /** The fixture's exams, read before the app logs in. */

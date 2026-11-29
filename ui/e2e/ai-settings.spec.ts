@@ -4,7 +4,15 @@
 // the first-use notice, the "?" install help, and the school switch, against MockAi.
 
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
-import { login, openOpdrachtEditor, seedFiles, TEACHER, watchErrors, withMock } from './helpers';
+import {
+  examMenuPick,
+  login,
+  openOpdrachtEditor,
+  seedFiles,
+  TEACHER,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 const SHOTS = process.env.AI_SHOTS;
 
@@ -252,10 +260,11 @@ test('Laat AI dit oplossen: the editor opens with the input filled and the error
   await login(page);
   await noticeSeen(page);
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await expect(async () => {
-    await page.locator('[data-action="exam-menu"]:not([data-kind="summary"])').first().click();
-    await page.getByRole('menuitem', { name: 'Opdrachten genereren' }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(
+    page,
+    '[data-action="exam-menu"]:not([data-kind="summary"])',
+    'Opdrachten genereren',
+  );
   await page.locator('[data-action="og-key"]').click();
   await expect(page.locator('.og-result .rapport-pdf-frame')).toBeVisible();
   const first = await withMock(page, (m) => {

@@ -4,7 +4,14 @@
 // fixture). Used by the visual regression and the CSP walkthrough.
 
 import { expect, type Page } from '@playwright/test';
-import { cardMenu, examMenuItem, login, openOpdrachtEditor, seedFiles } from './helpers';
+import {
+  cardMenu,
+  examMenuItem,
+  login,
+  openExamMenu,
+  openOpdrachtEditor,
+  seedFiles,
+} from './helpers';
 import { poSeed } from './po-seed';
 
 export interface View {
@@ -35,12 +42,12 @@ async function poStep1(p: Page): Promise<void> {
 
 export async function screen(page: Page, name: string) {
   await page.locator(`.nav-btn[data-screen="${name}"]`).click();
-  await page.waitForTimeout(400);
+  await expect(page.locator(`#screen-${name}`)).toHaveClass(/\bactive\b/);
 }
 
 async function examMenu(page: Page, item: string, kind = ':not([data-kind="summary"])') {
   await screen(page, 'toetsen');
-  await page.locator(`[data-action="exam-menu"]${kind}`).first().click();
+  await openExamMenu(page, `[data-action="exam-menu"]${kind}`);
   await page.getByRole('menuitem', { name: item }).click();
 }
 

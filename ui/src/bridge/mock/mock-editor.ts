@@ -231,6 +231,15 @@ export class MockEditor {
   /** The latest update per session, for tests. */
   readonly updates: EditorUpdateEvent[] = [];
 
+  /** No compile pending and the last update of every session is of its current text, for tests. */
+  idle(): boolean {
+    return [...this.sessions.values()].every(
+      (s) =>
+        s.timer === null &&
+        this.updates.filter((u) => u.session === s.id).at(-1)?.generation === s.generation,
+    );
+  }
+
   open(read: (path: string) => string | null): number {
     for (const id of [...this.sessions.keys()]) this.close(id);
     const id = ++this.next;

@@ -5,7 +5,7 @@
 // modal with lazy content does not change size while loading.
 
 import { expect, test, type Page } from '@playwright/test';
-import { readMockJson, withMock, YEAR } from './helpers';
+import { flushTasks, readMockJson, withMock, YEAR } from './helpers';
 import { VIEWS, openView } from './views';
 
 const TOP = 64;
@@ -240,7 +240,7 @@ test.describe('review 14 fixes', () => {
     await expect(page.locator('.dlg')).toHaveCount(1);
     expect(await page.evaluate(() => !!document.activeElement?.closest('.dlg'))).toBe(true);
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(300);
+    await flushTasks(page);
     await expect(page.locator('.dlg')).toHaveCount(1);
   });
 

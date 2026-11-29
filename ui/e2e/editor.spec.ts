@@ -81,13 +81,24 @@ test('the preview shows only the changed pages and keeps them on errors', async 
 
 test('new errors show after a pause in typing, a fix clears them at once', async ({ page }) => {
   const { frame } = await openEditor(page);
+  // A paused fake clock: the 500 ms delay is measured in fake time, not against a busy runner's
+  // wall clock (review 9 m7). The mock compiles on a 0 ms timer, so each step runs it by 1 ms.
+  await page.clock.install();
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
   await setText(page, frame, 'Goed #fout');
-  // The failed compile is there at once, its error only ~500 ms later.
+  await page.clock.runFor(1);
+  // The failed compile is there at once, its error only 500 ms after the last edit.
   await expect.poll(() => withMock(page, (m) => m.editor.updates.at(-1)!.ok)).toBe(false);
+  await page.clock.runFor(450);
   await expect(frame.locator('.cm-lintRange-error')).toHaveCount(0);
+  await page.clock.runFor(100);
   await expect(frame.locator('.cm-lintRange-error')).toHaveText('fout');
+  // A good result clears it without waiting, and nothing comes back later.
   await setText(page, frame, 'Goed');
-  await expect(frame.locator('.cm-lintRange-error')).toHaveCount(0, { timeout: 300 });
+  await page.clock.runFor(1);
+  await expect(frame.locator('.cm-lintRange-error')).toHaveCount(0);
+  await page.clock.runFor(1_000);
+  await expect(frame.locator('.cm-lintRange-error')).toHaveCount(0);
 });
 
 test('the vragen panel lists labels, points and checks', async ({ page }) => {

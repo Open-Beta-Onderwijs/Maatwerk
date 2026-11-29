@@ -9,6 +9,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  flushTasks,
   login,
   logout,
   openOpdrachtEditor,
@@ -495,7 +496,7 @@ test('U11: Alles/Niets in a filter popover act once, however often someone logge
     if (await page.locator(popover).isHidden()) await page.locator(open).click();
     const before = await writes();
     await page.locator(button).click();
-    await page.waitForTimeout(300); // let every handler's write land
+    await flushTasks(page); // every handler's write has landed (review 15 m6)
     expect(await writes()).toBe(before + 1);
   }
 });

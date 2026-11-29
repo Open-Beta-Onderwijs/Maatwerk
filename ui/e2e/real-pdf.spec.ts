@@ -12,7 +12,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { login, watchErrors, withMock } from './helpers';
+import { examMenuPick, login, watchErrors, withMock } from './helpers';
 
 const PDF = fileURLToPath(new URL('../../target/tmp/e2e/rapport-valid.pdf', import.meta.url));
 
@@ -26,11 +26,11 @@ test('a real rapport renders in the PDF viewer without CSP errors', async ({ pag
   await login(page);
   await withMock(page, (m, b64) => m.useRealPdf(b64), readFileSync(PDF).toString('base64'));
   await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  // Retried: the exam list re-renders once its statistics are loaded (helpers examMenuItem).
-  await expect(async () => {
-    await page.locator('[data-action="exam-menu"]:not([data-kind="summary"])').first().click();
-    await page.getByRole('menuitem', { name: 'Rapport genereren' }).click({ timeout: 1000 });
-  }).toPass();
+  await examMenuPick(
+    page,
+    '[data-action="exam-menu"]:not([data-kind="summary"])',
+    'Rapport genereren',
+  );
   const viewer = page.frameLocator('.rapport-pdf-frame');
   await expect(viewer.locator('canvas').first()).toBeVisible();
   // pdf.js renders pages lazily; scroll through them so every font and glyph is used.
