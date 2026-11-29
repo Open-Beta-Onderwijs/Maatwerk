@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
+import { bundleLicences } from './vite/bundle-licences.ts';
 import { mockCsp } from './vite/csp.ts';
 import { mockEmojiFont } from './vite/emoji-font.ts';
 import { gradesWasm } from './vite/grades-wasm.ts';
@@ -27,6 +28,7 @@ export default defineConfig({
   clearScreen: false,
   plugins: [
     gradesWasm(),
+    bundleLicences(),
     mockFixtures(),
     mockCsp(),
     mockEmojiFont(),

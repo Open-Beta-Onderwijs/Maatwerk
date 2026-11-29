@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # cargo-deny: licence allowlist and supply-chain checks (PLAN.md 2.5).
-# Only AGPL-compatible licences may be shipped in the exe.
+# Only AGPL-compatible licences may be shipped in the exe. The [licenses] allow list is the one
+# allowlist: tools/check-npm-licenses.mjs reads it for the npm packages too (backlog 0 n2).
 
 [graph]
 targets = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"]

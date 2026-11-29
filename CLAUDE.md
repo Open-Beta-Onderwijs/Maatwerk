@@ -58,8 +58,8 @@ npm run build:exe                        # target/release/maatwerk.exe (portable
 - Naming: product/crates/bridge are **Maatwerk** (`maatwerk-core`, `window.maatwerk`). `rtti` only
   in domain code. Track renames in `docs/reference/naming-map.md`.
 - Licences: only MIT/Apache/BSD/ISC/Zlib/MPL/OFL/LGPL/GPL/AGPL-compatible deps, fonts, Typst
-  packages. Update `THIRD_PARTY_LICENSES.md`. Allowlists: `deny.toml`,
-  `tools/check-npm-licenses.mjs`.
+  packages. Update `THIRD_PARTY_LICENSES.md`. One allowlist: `deny.toml` (read by
+  `tools/check-npm-licenses.mjs`; the build refuses bundled dev dependencies).
 - Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` (comment syntax of
   the language), TOML/YAML config too (not JSON). No per-file copyright lines: the project line
   is in `README.md`.
