@@ -73,6 +73,18 @@ describe('obsCardHtml', () => {
     expect(html).toContain('title="Gekoppelde opdrachten: Atomen, Machten"');
   });
 
+  // Review 34 m6: names and icons with < and " stay text.
+  it('escapes the icon and the names of the linked opdrachten', () => {
+    const html = obsCardHtml(
+      { ...o, icon: '<b>"' },
+      { tests: 0, opdrachten: ['A "quote"', '<img src=x>'] },
+    );
+    expect(html).not.toContain('<b>');
+    expect(html).not.toContain('<img');
+    expect(html).toContain('&lt;b&gt;');
+    expect(html).toContain('title="Gekoppelde opdrachten: A &quot;quote&quot;, &lt;img src=x&gt;"');
+  });
+
   it('says "nog niet gebruikt" when nothing links it', () => {
     const html = obsCardHtml({ ...o, toetstypes: undefined }, { tests: 0, opdrachten: [] });
     expect(all(html, 'icard-use')).toEqual(['nog niet gebruikt']);

@@ -53,4 +53,17 @@ describe('opdCardHtml', () => {
       'Rekenfout',
     ]);
   });
+
+  // Review 34 m6: names, descriptions and icons with < and " stay text.
+  it('escapes the name, the description and the observatie names and icons', () => {
+    const obs = new Map<string, Observatie>([['a', { id: 'a', naam: 'Fout "x"', icon: '<i>' }]]);
+    const html = opdCardHtml(
+      { id: 'op-1', naam: '<b>Machten "2"</b>', beschrijving: '<img src=x>', observaties: ['a'] },
+      obs,
+    );
+    expect(html).not.toMatch(/<(b|img|i)[ >]/);
+    expect(html).toContain('title="&lt;b&gt;Machten &quot;2&quot;&lt;/b&gt;"');
+    expect(html).toContain('<div class="icard-desc">&lt;img src=x&gt;</div>');
+    expect(html).toContain('<span title="Fout &quot;x&quot;">&lt;i&gt;</span>');
+  });
 });
