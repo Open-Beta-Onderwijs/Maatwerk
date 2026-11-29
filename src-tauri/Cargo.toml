@@ -41,6 +41,8 @@ uuid = { version = "1.29.0", features = ["v4"] }
 
 [dev-dependencies]
 tempfile = "3.27.0"
+# The mock runtime for the command-level tests (step 42, `src/command_tests.rs`).
+tauri = { workspace = true, features = ["test"] }
 
 [lints]
 workspace = true

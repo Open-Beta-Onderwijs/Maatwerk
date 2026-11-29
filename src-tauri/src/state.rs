@@ -155,7 +155,7 @@ impl CoreSlot {
             .expect("cannot start the thread that opens the data folder");
     }
 
-    fn set(&self, core: Core) -> Arc<Core> {
+    pub(crate) fn set(&self, core: Core) -> Arc<Core> {
         let core = Arc::new(core);
         *lock(&self.core) = Some(Arc::clone(&core));
         self.opened.notify_all();
