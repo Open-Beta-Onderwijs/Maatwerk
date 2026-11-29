@@ -652,7 +652,10 @@ Paths in this section are relative to `_reference/renderer/`.
   still compile; the remaining jobs of a failed opdracht are skipped (they would fail the same
   way) and count as done in the progress. The error lists every failed opdracht once, in job
   order (`N opdrachten bevatten een fout.`, then each `Fout in opdracht "<label>":` block).
-  Tests: `typst_svc::batch` `t23_*`.
+  Tests: `typst_svc::batch` `t23_*`. Step 42: each failed opdracht is named with the lowest job
+  of it that ran; with several workers that need not be its first job (one that starts after
+  another of the same opdracht failed is skipped). The label is the same; only the job index
+  differs.
 
 ### T24. pdf-lib merge discards Typst metadata, outlines and named destinations
 

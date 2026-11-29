@@ -72,15 +72,32 @@ test('a chosen user gets the PIN block inline; "Andere gebruiker" goes back', as
 
 // Review 26-28 m1: Escape during the flight used to run the reverse from a half-scaled box.
 test('Escape during the flight is ignored; after the landing it goes back', async ({ page }) => {
+  // The first flight is paused as it starts, so Escape surely comes mid-flight (review 42: the
+  // 600 ms flight could land first on a slow machine).
+  type Held = { __flights: Animation[] };
+  await page.addInitScript(() => {
+    const held: Animation[] = [];
+    (window as unknown as Held).__flights = held;
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element['animate']>) {
+      const a = animate.apply(this, args);
+      if (this.classList.contains('login-hero') && held.length === 0) {
+        a.pause();
+        held.push(a);
+      }
+      return a;
+    };
+  });
   await page.goto('/');
   await tile(page, 'nat').click();
   await badge(page).click();
   await expect(page.locator('#pin-new')).toBeFocused();
-  // Still flying (else this checks nothing).
-  expect(
-    await page.evaluate(() => document.querySelector('.login-hero')?.getAnimations().length ?? 0),
-  ).toBeGreaterThan(0);
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as Held).__flights.length))
+    .toBe(1);
   await page.keyboard.press('Escape');
+  await expect(stage(page)).toHaveAttribute('data-stage', 'user');
+  await page.evaluate(() => (window as unknown as Held).__flights.forEach((a) => a.play()));
   await landed(page);
   await expect(stage(page)).toHaveAttribute('data-stage', 'user');
   await expect(page.locator('.login-pin')).toBeVisible();

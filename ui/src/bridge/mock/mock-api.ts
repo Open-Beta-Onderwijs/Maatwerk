@@ -743,13 +743,6 @@ export class MockApi implements MaatwerkApi {
 
   // ── Typst (canned output) ─────────────────────────────────────────────────
 
-  /** A real PDF the next renders return instead of the canned one (tests, base64). */
-  private realPdf: Uint8Array | null = null;
-
-  useRealPdf(base64: string): void {
-    this.realPdf = fromBase64(base64);
-  }
-
   /** Typst warnings the next renders return (tests). */
   private renderWarnings: string[] = [];
 
@@ -759,7 +752,7 @@ export class MockApi implements MaatwerkApi {
 
   private storePdf(name: string, pages: string[][]): string {
     const pdfPath = `C:\\Maatwerk-mock\\temp\\${name}`;
-    this.pdfs.set(pdfPath, this.realPdf ?? cannedPdf(pages));
+    this.pdfs.set(pdfPath, cannedPdf(pages));
     const old = this.pdfUrls.get(pdfPath);
     if (old) URL.revokeObjectURL(old);
     this.pdfUrls.delete(pdfPath);
@@ -1157,10 +1150,13 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
     const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
     if (role === 'beheer' && user.isAdmin === true) return null;
-    // The vak in any case, as the core's `eq_ignore_ascii_case` (review 35-36 n4).
+    // As the core: the role's vak, matching the path's in any case (review 35-36 n4); the
+    // bestuur is looked up under the role's vak.
+    const roleVak = /^bestuur:(.+)$/.exec(role)?.[1];
     if (
-      role.toLowerCase() === `bestuur:${vak.toLowerCase()}` &&
-      bestuurOf(this.schoolJson(), vak).includes(userId)
+      roleVak !== undefined &&
+      roleVak.toLowerCase() === vak.toLowerCase() &&
+      bestuurOf(this.schoolJson(), roleVak).includes(userId)
     )
       return null;
     const readJson = (rel: string): Record<string, unknown> | null => {

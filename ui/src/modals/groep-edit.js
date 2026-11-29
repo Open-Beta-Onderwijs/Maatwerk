@@ -561,7 +561,7 @@ export async function openGroupCSVImport() {
         if (!file) return;
         const { rows } = parseCSV(decodeCsv(new Uint8Array(await file.arrayBuffer())));
         const { groups, skipped } = groupsFromCsvRows(rows, users);
-        for (const message of skipped) toast(escHtml(message), 'error');
+        for (const message of skipped) toast(message, 'error');
         toImport = groups;
 
         el.querySelector('#csv-grp-preview').innerHTML =
@@ -646,7 +646,7 @@ export async function openGroupAssignmentCSVImport() {
         const groups = Store.getGroupsSync(year, null);
         const students = Store.getStudentsSync(year);
         const result = assignmentsFromCsvRows(rows, groups, students);
-        for (const message of result.skipped) toast(escHtml(message), 'error');
+        for (const message of result.skipped) toast(message, 'error');
         assignments = result.assignments;
 
         el.querySelector('#csv-assignment-preview').innerHTML =

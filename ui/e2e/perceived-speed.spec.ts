@@ -173,7 +173,12 @@ test.describe('score modal stages (review 7c m5)', () => {
     await page.addInitScript(() => {
       const queue: IdleRequestCallback[] = [];
       let hold = false;
-      const real = window.requestIdleCallback.bind(window);
+      // WebKit has none (review 42 B1): the app then uses setTimeout, which this stub could not
+      // hold, so the stub is installed there too, with a timer underneath.
+      const real: typeof window.requestIdleCallback = window.requestIdleCallback
+        ? window.requestIdleCallback.bind(window)
+        : (cb) => window.setTimeout(() => cb({ didTimeout: false, timeRemaining: () => 8 }), 1);
+      if (!window.cancelIdleCallback) window.cancelIdleCallback = (id) => clearTimeout(id);
       window.requestIdleCallback = (cb, opts) => {
         if (!hold) return real(cb, opts);
         queue.push(cb);
@@ -267,7 +272,7 @@ test.describe('score modal stages (review 7c m5)', () => {
     await page.clock.install();
     await login(page);
     await screen(page, 'toetsen');
-    await openExamMenu(page, EXAMS.empty);
+    await openMenuWithPrebuild(page, EXAMS.empty);
     await expect(page.locator('.sc-prebuild .score-grid-table')).toHaveCount(1);
     await page.clock.runFor(14_000);
     await expect(page.locator('.sc-prebuild')).toHaveCount(1);
@@ -279,7 +284,7 @@ test.describe('score modal stages (review 7c m5)', () => {
 // Playwright scrolls the button into view before it clicks, and the browser
 // delivers that scroll event a frame later, which closes a menu that just
 // opened (exam menus close on scroll). Scroll first, let the event pass, click.
-async function openExamMenu(page: Page, examId: string): Promise<void> {
+async function openMenuWithPrebuild(page: Page, examId: string): Promise<void> {
   const btn = page.locator(`[data-action="exam-menu"][data-id="${examId}"]`);
   await btn.scrollIntoViewIfNeeded();
   await page.evaluate(
@@ -304,7 +309,7 @@ test('the exam menu prebuilds the grids without telling colleagues', async ({ pa
   const errors = watchErrors(page);
   await login(page);
   await screen(page, 'toetsen');
-  await openExamMenu(page, EXAMS.empty);
+  await openMenuWithPrebuild(page, EXAMS.empty);
   expect(await scoreModalPresence(page)).toBe(0);
   // Mark the prebuilt grid: the modal must show this very table (review 7c m5).
   await page
@@ -323,7 +328,7 @@ test('the exam menu prebuilds the grids without telling colleagues', async ({ pa
 test('a change while the exam menu is open is in the score modal', async ({ page }) => {
   await login(page);
   await screen(page, 'toetsen');
-  await openExamMenu(page, EXAMS.empty);
+  await openMenuWithPrebuild(page, EXAMS.empty);
   const id = await page
     .locator('.sc-prebuild .score-grid-table')
     .first()

@@ -155,8 +155,8 @@ describe('Resultaten footer and Observaties denominators (spec 4.6)', () => {
       obs: { o1: { count: 2, byGroup: { g1: 1, g2: 1 }, byGradeGroup: [0, 0, 0, 2, 0, 0] } },
     } as unknown as ExamOverviewData);
     // 2 of 4 overall; 1 of 1 in 3A, 1 of 3 in 3B.
-    expect(html).toContain('50%');
-    expect(html).toContain('100%');
-    expect(html).toContain('33%');
+    // The bar labels ("n (p%)"), not any percentage (a group colour holds "100%").
+    const labels = [...html.matchAll(/class="ov-obs__n">([^<]*)</g)].map((m) => m[1]);
+    expect(labels).toEqual(['2 (50%)', '1 (100%)', '1 (33%)']);
   });
 });

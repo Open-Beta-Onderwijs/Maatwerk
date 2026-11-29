@@ -230,6 +230,8 @@ test.describe('Opdracht preview', () => {
   // Review 34 m6: another card clicked while the panel is closing opens that one.
   test('switching while the close animation runs opens the other opdracht', async ({ page }) => {
     const errors = watchErrors(page);
+    // A fake clock: the 350 ms close timer runs when the test says, not on a slow runner's time.
+    await page.clock.install();
     await login(page);
     await page.locator('.nav-btn[data-screen="opdrachten"]').click();
     const cards = page.locator('#opdracht-list .icard');
@@ -246,8 +248,8 @@ test.describe('Opdracht preview', () => {
     await expect(panel.locator('.opd-preview-name')).toHaveText(naam2);
     await expect(cards.nth(1)).toHaveClass(/icard--selected/);
     await expect(cards.nth(0)).not.toHaveClass(/icard--selected/);
-    // It stays: the first close's timer does not remove it afterwards.
-    await page.waitForTimeout(500);
+    // It stays: the first close's timer, past its 350 ms, does not remove it afterwards.
+    await page.clock.runFor(400);
     await expect(panel).toBeVisible();
     await expect(page.locator('.icard--selected')).toHaveCount(1);
     expect(errors).toEqual([]);

@@ -175,7 +175,7 @@ function examChangeAllowed(
     );
   }
   const group = (exam.projectgroepen ?? []).find((g) =>
-    g.student_ids.map(String).includes(student),
+    strList(g.student_ids).includes(student),
   );
   if (!group) return nothingFor(next, examId);
   // Absent, null and [] are the same: no own lines.
