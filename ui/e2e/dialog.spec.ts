@@ -312,3 +312,60 @@ test('a modal without actions shows no footer', async ({ page }) => {
   await openView(page, view('modal-groep-leerlingen'));
   await expect(topDialog(page).locator('.dlg-footer')).toBeHidden();
 });
+
+// Review 14 m4: the button rule's left group (spec 3.1).
+test('a navigational action stays left of the spacer, the primary last on the right', async ({
+  page,
+}) => {
+  await openView(page, view('modal-po-groepen'));
+  const footer = topDialog(page).locator('.dlg-footer');
+  const back = footer.locator('> [data-align="start"]');
+  await expect(back).toHaveCount(1);
+  await expect(footer.locator('> :first-child')).toHaveAttribute('data-align', 'start');
+  await expect(footer.locator('> .dlg-footer-spacer')).toHaveCount(1);
+  const backRight = (await back.boundingBox())!;
+  for (const b of await footer.locator('> button:not([data-align="start"])').all())
+    expect((await b.boundingBox())!.x).toBeGreaterThan(backRight.x + backRight.width);
+  await expect(footer.locator('> button').last()).toHaveClass(/btn--primary/);
+});
+
+// Review 14 m4 / quirk U12: closing a dialog destroys its CustomSelects, so their document
+// listeners do not pile up per open.
+test('U12: opening and closing a dialog with a dropdown leaves no document listeners', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const live = new Map<string, Set<unknown>>();
+    const add = Document.prototype.addEventListener;
+    const remove = Document.prototype.removeEventListener;
+    Document.prototype.addEventListener = function (type, listener, options) {
+      if (!live.has(type)) live.set(type, new Set());
+      live.get(type)!.add(listener);
+      return add.call(this, type, listener, options);
+    };
+    Document.prototype.removeEventListener = function (type, listener, options) {
+      live.get(type)?.delete(listener);
+      return remove.call(this, type, listener, options);
+    };
+    (window as unknown as { __docListeners: () => number }).__docListeners = () =>
+      (live.get('click')?.size ?? 0) + (live.get('keydown')?.size ?? 0);
+  });
+  await openView(page, view('screen-toetsen'));
+  const count = () =>
+    page.evaluate(() => (window as unknown as { __docListeners: () => number }).__docListeners());
+  const openAndClose = async (): Promise<number> => {
+    await page.locator('#btn-add-exam').click();
+    await expect(page.locator('#f-struct-host')).toBeVisible();
+    const open = await count();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg')).toHaveCount(0);
+    return open;
+  };
+  await openAndClose();
+  const closed = await count();
+  for (let i = 0; i < 3; i++) {
+    // The dropdown's listeners are there while it is open (else this test sees nothing).
+    expect(await openAndClose()).toBeGreaterThan(closed);
+    expect(await count()).toBe(closed);
+  }
+});
