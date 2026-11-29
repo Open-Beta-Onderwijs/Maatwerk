@@ -338,14 +338,15 @@ test('U12: opening and closing a dialog with a dropdown leaves no document liste
     const live = new Map<string, Set<unknown>>();
     const add = Document.prototype.addEventListener;
     const remove = Document.prototype.removeEventListener;
-    Document.prototype.addEventListener = function (type, listener, options) {
+    type Args = [string, EventListenerOrEventListenerObject, unknown?];
+    Document.prototype.addEventListener = function (this: Document, ...[type, l, o]: Args) {
       if (!live.has(type)) live.set(type, new Set());
-      live.get(type)!.add(listener);
-      return add.call(this, type, listener, options);
+      live.get(type)!.add(l);
+      return add.call(this, type, l, o as AddEventListenerOptions);
     };
-    Document.prototype.removeEventListener = function (type, listener, options) {
-      live.get(type)?.delete(listener);
-      return remove.call(this, type, listener, options);
+    Document.prototype.removeEventListener = function (this: Document, ...[type, l, o]: Args) {
+      live.get(type)?.delete(l);
+      return remove.call(this, type, l, o as EventListenerOptions);
     };
     (window as unknown as { __docListeners: () => number }).__docListeners = () =>
       (live.get('click')?.size ?? 0) + (live.get('keydown')?.size ?? 0);
