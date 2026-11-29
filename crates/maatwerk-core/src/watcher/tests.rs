@@ -207,6 +207,7 @@ fn s31_relevance() {
         assert!(is_relevant(rel), "{rel} should be watched");
     }
     for rel in [
+        "afbeeldingen/a.json",
         "fotos/a.json",
         "bak/a.json",
         "templates/a.typ",
@@ -228,9 +229,10 @@ fn s31_relevance() {
 #[test]
 fn s31_events_for_ignored_files_are_dropped() {
     let mut rig = Rig::new();
-    rig.write("fotos/a.json", "{}");
+    // The v3 images folder (step 18); `fotos/` is its v2 name, tested in s31_relevance.
+    rig.write("afbeeldingen/a.json", "{}");
     rig.write("a.txt", "x");
-    rig.event("fotos/a.json", 0);
+    rig.event("afbeeldingen/a.json", 0);
     rig.event("a.txt", 0);
     assert!(rig.changes_to(5_000).is_empty());
     assert_eq!(rig.engine.next_deadline(), None);

@@ -268,7 +268,7 @@ fn render_po_rapport_pdf_makes_a_pdf() {
 /// writes every page at 110 ppi to `target/tmp/po-preview/<seconds>/` (a new folder per run, so
 /// pages still open in an image viewer do not block it).
 #[test]
-#[ignore]
+#[ignore = "manual visual check: writes page images, asserts nothing"]
 fn preview() {
     let d = doc(&case_data());
     let run = std::time::SystemTime::now()
