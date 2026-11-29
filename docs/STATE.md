@@ -86,8 +86,14 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   `dd08d7a` 14 m4 (footer left group, U12). Open for the user: jsdom for Vitest of `dialog.ts`
   and U15 (no e2e path shows a replaced modal's `onClose`).
 
-**Next action:** 26-28 m8, 34 m6, 7c m5, 19 m9, then 6b m3 real-PDF through `maatwerk-out`,
-then the gate, review, release 0.34, release exe and target size.
+- Rest of sub-task 3: `aa64808`, `6a59fcd` 26-28 m8 (CSV rows in `domain/groups.ts`,
+  upper-school card, Escape in the flight); `634ba8f` 34 m6; `4bcde4c` 7c m5; `bd631ab` 19 m9
+  (goldens pin decided values); `ef3d885` 6b m3 (real PDF through the scheme URL). Audit report
+  section 8, backlog struck. Left: jsdom question (U15, `dialog.ts` units), 34 m6 filter
+  predicates refactor (43).
+
+**Next action:** the gate (full local run incl. e2e with `build:mock`), the reviewer subagent
+(`docs/reviews/step-42.md`), release 0.34, release exe and target size, report.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 

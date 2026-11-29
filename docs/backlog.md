@@ -159,8 +159,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   blocking thread and let the UI wait on `data_folder_status`.~~ Done (Step 10): `CoreSlot`.
 - ~~**Review 6 n10:**~~ Done in step 41: `opdracht_images::import_file` reads the picked file,
   refused above 25 MB before reading. Was: read in the shell with no size cap.
-- **Review 6 m3 (rest):** the real-PDF test runs under the mock CSP (`blob:`), not through the
-  `maatwerk-out` scheme, and does not fail on pdf.js warnings (manual `M-TOE-5` covers the scheme).
+- ~~**Review 6 m3 (rest):**~~ Done in step 42b (`ef3d885`): the PDF comes from the scheme URL
+  under the app's connect-src, pdf.js warnings fail the test. Was: the real-PDF test ran under the
+  mock CSP (`blob:`), not through the `maatwerk-out` scheme (manual `M-TOE-5` covers the WebView).
 - ~~**Review 6 n9 (rest):**~~ Done in step 41: the message names each field's types (SVG for the
   watermark); uploads over 5 MB are refused.
 
@@ -409,9 +410,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**Review 7c m4 (rest):**~~ Done in step 38.6 (`bae4004`): `loadInstellingen` keeps the cached object when nothing changed. Was: `loadInstellingen` and `invalidateSchool` (School screen) drop a cached
   entry on every visit, which counts as a change, so the kept screens render once more for nothing.
   Load Instellingen without invalidating (the versioned read gives the rev).
-- **Review 7c m5 (rest):** e2e for a colleague's change to a group still waiting for idle time
-  (stub `requestIdleCallback`), closing the score modal while groups are pending, and the 15 s
-  prebuild TTL.
+- ~~**Review 7c m5 (rest):**~~ Done in step 42b (`4bcde4c`). Was: e2e for a colleague's change to
+  a group still waiting for idle time (stub `requestIdleCallback`), closing the score modal while
+  groups are pending, and the 15 s prebuild TTL.
 - ~~**Review 7c n2:**~~ Done in step 38.6 (`bae4004`, list render hook). Was: closing the score modal after a save redraws the exam list without updating
   the kept-screen key, so the next Toetsen visit renders once more.
 - ~~**Review 7c n5:**~~ Closed (step 38.6 check): the card has a fixed `height: 66px` since step 27 and the intrinsic size is the same 66 px. Was: `contain-intrinsic-size: auto 40px` on student cards is an estimate; measure a
@@ -534,9 +535,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **m3:** skeleton helpers (`components/skeleton.ts`) and the `.dlg-sticky` table rules are not
   used yet; each area step (V-09 "14 + areas") uses them for its lazy parts. The "lazy modal"
   e2e test checks the fixed size, not the loading state itself.
-- **m4:** no regression test for U12 (CustomSelect destroyed) and U15 (onClose on replace), the
-  footer's left group, or Vitest for `dialog.ts` (Vitest has no DOM environment; adding jsdom
-  is a dependency decision).
+- **m4 (rest):** U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
+  (onClose on replace; no UI path shows it) and Vitest for `dialog.ts` (Vitest has no DOM
+  environment; adding jsdom is a dependency decision, asked in step 42b).
 - **n6 (step 13) rest:** `setBusy` in `instellingen.ts`, `gegevens.ts`, `migration.ts` (PIN
   buttons done in step 14). **n8 rest:** AltGr+T on some layouts (dev menu only).
 - **u-\* utilities:** 103 left, almost all in the big modal files; removed with each area step
@@ -605,7 +606,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   cleaner copy would leave `_meta` out.
 - `toets-overzicht.js` (1200+ lines) stays JS until step 29, its area step (R-05 rule, step 13).
 - Review 20 m5: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
-- Review 20 m6, tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
+- ~~Review 20 m6~~ done in step 42b (`30a0c26`, `247486c`). Was: tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
 
 ## From Step 21
 
@@ -657,7 +658,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Review 26-28 m7:** board 12 "Vergelijken" (OneDrive conflict copy) and "Toets openen" (a broken
   reference) need features behind them; those findings get "Map openen" for now. The rapport
   reads only the SVG watermark (D29 is closed for the app only).
-- **Review 26-28 m8:** e2e for the grade fill on upper-school cards (the fixture has no years
+- ~~**Review 26-28 m8:**~~ Done in step 42b (`aa64808`, `6a59fcd`; the CSV rows now parsed in
+  `domain/groups.ts`). Was: e2e for the grade fill on upper-school cards (the fixture has no years
   4-6), the CSV examples through the importers' own checks, Escape during the avatar flight.
 - **Review 26-28 nits:** see `docs/reviews/step-26-28.md` (n1-n6).
 - **R-05:** `screens/school.js` was touched in step 28 and is still JS.
@@ -682,8 +684,8 @@ See `docs/reviews/step-41.md`. Fixed in step 41: M1-M3, m3, m4, m5, n1-n3, n6, p
 (students-file delete, vak folders, header). Open: m1 (an observatie saved with no jaarlagen or
 schoolsoort, "all", locks no chip; the core refuses a narrowing that leaves out a linked value,
 shown as "Niet opgeslagen"; pre-select or lock the used values), m2 rest (the mock has no
-family rule, no observatie toetstype rule), m6 (`listed_thumbnails_are_cached_by_content` uses
-a process-global decode counter: flaky under parallel tests), m7 (the watcher's same-size rule
+family rule, no observatie toetstype rule), ~~m6~~ (done in step 42b, `d3b2d79`: the decode
+counter is per thread), m7 (the watcher's same-size rule
 reads the wall clock, its m4 test is time-dependent), n4 (`presence.rs:122` comment past 100
 columns), n5 (`changedAt` in `store.js` never shrinks), n7 (refusals name a student id, not a
 name), n8 (quit during open: shutdown can run twice), n9 (`saveExamFamily` loses `updatedBy` on
@@ -696,9 +698,9 @@ See `docs/reviews/step-41b.md`. Open: m2 (a top folder spelled in another case, 
 `Afbeeldingen/`, is encrypted under that spelling; block the migration or normalise), m3 (plain
 OneDrive conflict copies of v3 data files become records after the migration; recognise them in
 the survey), m4 (a debug/test-key build auto-migrates a real v3 folder under the public test key;
-refuse outside the project's `data/`). Flaky test: `opdracht_images::listed_thumbnails_are_cached_by_content`
-reads the global `THUMB_DECODES` while `thumbnails_refuse_images_over_the_decode_limits` decodes
-in parallel (seen once, 2026-11-29).
+refuse outside the project's `data/`). ~~Flaky test~~ fixed in step 42b (`d3b2d79`):
+`listed_thumbnails_are_cached_by_content` read the global `THUMB_DECODES` while another test
+decoded in parallel.
 
 ## From Step 40
 

@@ -108,3 +108,35 @@ prove "nothing happens" on paths with app timers (`dialog.spec.ts` scroll and re
 `quirks.spec.ts` file drop, `real-pdf.spec.ts`, visual `SETTLE`). The two flaky suspects ran
 20x each without a failure; Rust timing tests that remain (watcher 3-10 s windows, AI fake CLI,
 editor close-during-compile) are listed in the Rust audit for 42b.
+
+## 8. Step 42b
+
+**Your answers (2026-11-29), done:** `po_points`/`PoPoints` and the WASM entries `poPoints`,
+`poGrade`, `meanOfAverages`, `classQuestion` removed, `GRADE_GROUP_LABELS` reaches the UI through
+WASM (`gradeGroupLabels`, the TS copy is gone) (`d252ce2`); `Role::as_string` and
+`read_baseline` removed, with the `baseline.json` write nothing read (`a6effca`); the v1
+bare-array students file is refused like any unknown shape, in the UI and the numbers loader
+(`06a5026`); `display.json` is tested against `formatGrade`, `isFail` and the grade groups, with
+the two decided differences listed (8,65 exact half-up, decision 3; `≥8`, step 19) (`3db3d47`).
+Kept as you said: `KeyFile::rotate`, the plain-v3 Rust tests.
+
+**Section 3's suspected `is_err()`:** all 15 pinned to their message (`68c3ca1`). Each was the
+intended refusal; none hid another error.
+
+**CI failures of 42a**, fixed in `d3b2d79`: the command tests sent IPC from the Windows origin on
+macOS and Linux, which the ACL refused as remote (they never ran there); the parallel T23 batch
+test asserted job 0, but a job that starts after another of its opdracht failed is skipped, so
+the reported job is the lowest one that *ran* (doc corrected); the thumbnail cache test read a
+process-global counter that a parallel test also moved (41 m6, 41b; now per thread).
+
+**Review test gaps:** 13 n9, 14 m4 (footer left group, U12), 19 m9 (reference goldens pin the
+decided values instead of a tolerance), 20 m6 (all five), 26-28 m8 (the CSV row checks moved to
+`domain/groups.ts` and the examples run through them), 29 m7, 33 m4, 34 m6, 35-36 n4 (the mock
+now reads ids and the presence folder as the core; its tests failed first), 7c m5, 6b m3 (the
+real PDF through the scheme URL under the app's connect-src). Obsolete: 33 m4's "PO
+Verzamelkaart does nothing" (step 37 gave it the verzameloverzicht).
+
+**Left, with the reason:** U15 and unit tests of `dialog.ts` need a DOM in Vitest (jsdom, your
+call); 34 m6's last point (move the Opdrachten filter predicates next to `filterObservaties`) is a
+refactor for step 43; 19 m9's screen wiring is covered since step 38 by `numbers-parity` (the
+screens show Rust's numbers).
