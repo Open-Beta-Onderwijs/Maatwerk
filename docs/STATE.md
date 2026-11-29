@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-11-29 (step 41b: review triaged, 0.33.0, waiting for the user)
+Last updated: 2026-11-29 (step 41b: rename-ids tool, waiting for the user)
 Branch: `step/41b-encrypted-storage` (from `main` at `4f9b29b`)
 Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
@@ -159,7 +159,19 @@ Plan: `PLAN-2.md` step 41b (41b-a: sub-tasks 1-3, 41b-b: 4-7). Baseline: cargo t
   the check with the 0.27 exe on a migrated copy (should stop at "nieuwere versie"), CI on push,
   merge + tag `step-41b`, release 0.33.
 
-**Next action:** report step 41b to the user (STOP); after their OK: push, CI, merge, tag.
+- User 2026-11-29: the 0.33 exe tested, works; an older version refuses the folder. Open point
+  (1) settled: everyone closes Maatwerk before the update. Pushed for CI (`0380244`).
+- User 2026-11-29 asked for a one-off tool for the legacy (v1 title slug) exam and group ids
+  before the real cutover: `maatwerk-cli rename-ids <data> (<out> | --dry-run)`
+  (`migrate::legacy_ids`). Plain v3 only, writes a new folder: file names, `id`, `parent_id`,
+  score keys (`scores`/`observations`/`overrides`/`po`, in place, order kept); conflict copies
+  of renamed files follow (`<new>-PC.json`); stamp state kept (valid renewed, missing/wrong kept);
+  then checks the copy: Gegevenscontrole kind counts equal, `vak_numbers` equal for every
+  year/vak with new ids mapped back. School fixture: 40 exams + 200 groups, 8 year/vak pairs
+  equal, no old id left, encrypts and validates (0 errors; the 5165 -> 5163 warnings come from
+  the v4 step, the unrenamed original gives the same). Runbook section 10 step 2. cargo test 799.
+
+**Next action:** report to the user; after their OK: merge, tag `step-41b`, release 0.33.
 
 ## Step 41 (2026-11-27, on `step/41-data-robustness`): data robustness, `rapporten/`, edit locks
 

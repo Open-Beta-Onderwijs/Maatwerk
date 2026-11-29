@@ -160,7 +160,7 @@ fn plain_config(bytes: &[u8]) -> Vec<u8> {
         .into_bytes()
 }
 
-fn check_out(out: &Path) -> Result<()> {
+pub(super) fn check_out(out: &Path) -> Result<()> {
     match fs::read_dir(out) {
         Ok(mut entries) => match entries.next() {
             Some(_) => Err(invalid(format!(

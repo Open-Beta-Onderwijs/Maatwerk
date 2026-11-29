@@ -15,6 +15,7 @@
 
 mod backup;
 pub mod devtools;
+pub mod legacy_ids;
 mod planner;
 mod report;
 mod v3;

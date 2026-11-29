@@ -2,10 +2,11 @@
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` and `migrate` (Step 7a),
 //! `admin reset-pin` (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19),
-//! `decrypt` and `encrypt` (step 41b).
+//! `decrypt`, `encrypt` and `rename-ids` (step 41b).
 
 mod assignment;
 mod data;
+mod rename;
 mod rubric;
 mod stats;
 mod vault;
@@ -26,6 +27,7 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli admin reset-pin <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
+       maatwerk-cli rename-ids <data-folder> (<out-folder> | --dry-run)
        maatwerk-cli stats <data-folder> --year <school-year> --vak <vak> [--json]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
@@ -56,6 +58,13 @@ name, without sleutels.json and snapshots/; files that do not open are listed an
 encrypt copies a plain v3 folder (without snapshots/) and runs the app's v3 -> v4 migration on the
 copy. The key: MAATWERK_MASTER_KEY from the environment, else from .env in the current folder
 (or --env <file>); --test-key for folders of a debug build. The source is never changed.
+
+rename-ids: gives every exam and group that still has an old id (a title slug such as
+nat-toets-h1-2025-2026) the id the app makes now (toets-…, groep-…), in a copy of a plain v3
+folder written to <out-folder> (new or empty): the file names, the ids, the resits' parent_id and
+the score files' keys. Then checks the copy: the same Gegevenscontrole findings and the same
+numbers for every year and vak. Run it on the offline copy before Maatwerk 0.33 converts it; the
+source is never changed. --dry-run only lists the renames.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
@@ -130,6 +139,10 @@ fn main() -> ExitCode {
             Err(message) => usage_error(&message),
         },
         ["rubric", "check", rest @ ..] => match rubric::CheckArgs::parse(rest) {
+            Ok(args) => args.run(),
+            Err(message) => usage_error(&message),
+        },
+        ["rename-ids", rest @ ..] => match rename::RenameArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },
