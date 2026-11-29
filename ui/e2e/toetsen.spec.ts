@@ -259,6 +259,51 @@ test.describe('exam list (spec 4.7)', () => {
     }).toPass();
   });
 
+  // Review 33 m4: one open stack per row; more attempts than columns wrap to a second tray row.
+  test('one open stack per row; five attempts take two tray rows', async ({ page }) => {
+    const { original } = await testWithResit(page);
+    const make = (id: string, volgnummer: number, parent?: string): Exam => ({
+      ...original,
+      id,
+      title: parent ? `${id} — HERKANSING` : id,
+      jaarlaag: '6',
+      periode: 1,
+      volgnummer,
+      ...(parent ? { parent_id: parent, description: 'HERKANSING' } : { parent_id: undefined }),
+    });
+    const exams = [
+      make('j6-a', 601),
+      make('j6-b', 602),
+      make('j6-c', 603),
+      ...[1, 2, 3, 4].map((k) => make(`j6-a-h${k}`, 601, 'j6-a')),
+      make('j6-b-h1', 602, 'j6-b'),
+    ];
+    await seedFiles(page, Object.fromEntries(exams.map((e) => [examFile(e.id), e])));
+    await login(page);
+    await toetsen(page);
+    const toggle = (id: string) =>
+      page.locator(`[data-action="exam-attempts"][data-examid="${id}"]`);
+    // Both stacks share the row's tray, named after its first stack.
+    await expect(page.locator('.ttray[data-stacks="j6-a j6-b"]')).toHaveCount(1);
+    await toggle('j6-a').click();
+    await expect(toggle('j6-a')).toHaveAttribute('aria-expanded', 'true');
+    const cards = page.locator('.ttray-card[data-stack-of="j6-a"]');
+    await expect(cards).toHaveCount(5);
+    await expect(async () => {
+      const tops = await cards.evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().top)),
+      );
+      // Three in the first tray row, two in the second.
+      expect(new Set(tops).size).toBe(2);
+      expect(tops.filter((t) => t === Math.min(...tops))).toHaveLength(3);
+    }).toPass();
+    // Opening the other stack of the row closes the first at once.
+    await toggle('j6-b').click();
+    await expect(toggle('j6-b')).toHaveAttribute('aria-expanded', 'true');
+    await expect(toggle('j6-a')).toHaveAttribute('aria-expanded', 'false');
+    await expect(cards.first()).toHaveAttribute('inert', '');
+  });
+
   test('reduced motion: the stack switches without transitions', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const { original } = await testWithResit(page);
@@ -794,6 +839,57 @@ test('review 41 M1: a family save keeps the locked top fields as the exams have 
     expect(saved.weging_se).toBeUndefined();
     expect(saved.type).toBe(original.type);
   }).toPass();
+});
+
+// Review 20 m6: the confirm when only an attempt has scores; an attempt's locked top fields.
+test.describe('editing a family (review 20 m6)', () => {
+  test('only the attempt has scores: removing an observatie still asks, naming the attempts', async ({
+    page,
+  }) => {
+    const { original } = await testWithResit(page);
+    // Every score of the original out; the resit keeps its own.
+    const files = await withMock(
+      page,
+      async (m, [year, id]) => {
+        const out: Record<string, unknown> = {};
+        for (const { name, data } of await m.readJsonDir(`${year}/scores/nat`)) {
+          const rec = structuredClone(data) as Record<string, Record<string, unknown> | undefined>;
+          for (const k of ['scores', 'overrides', 'observations']) delete rec[k]?.[id];
+          out[`${year}/scores/nat/${name}`] = rec;
+        }
+        return out;
+      },
+      [YEAR, original.id] as const,
+    );
+    await seedFiles(page, files);
+    await login(page);
+    await toetsen(page);
+    await menu(page, original.id, 'attempt', 'Toets bewerken');
+    // The original itself has no scores: adding a question does not ask.
+    const questions = page.locator('.questions-table tbody tr');
+    const n = await questions.count();
+    await page.locator('#f-addq').click();
+    await expect(questions).toHaveCount(n + 1);
+    await expect(page.locator('.dlg--confirm')).toHaveCount(0);
+    await page.locator('.obs-sel-btn.selected').first().click();
+    await expect(page.locator('.dlg--confirm')).toContainText('deze toets en al zijn pogingen');
+  });
+
+  test('saving an attempt keeps type, periode, weging and weging_se', async ({ page }) => {
+    const { resit } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    await menu(page, resit.id, 'attempt', 'Toets bewerken');
+    await page.locator('#f-etitle2').fill(`${resit.title} (bewerkt)`);
+    await page.locator('#f-esave').click();
+    await expect(page.locator('.dlg-backdrop')).toBeHidden();
+    await expect
+      .poll(async () => (await readExam(page, resit.id)).title)
+      .toBe(`${resit.title} (bewerkt)`);
+    const saved = await readExam(page, resit.id);
+    for (const k of ['type', 'periode', 'weging', 'weging_se'] as const)
+      expect(saved[k], k).toEqual(resit[k]);
+  });
 });
 
 test('review 41 M2: after a family save that failed halfway, saving again works', async ({
