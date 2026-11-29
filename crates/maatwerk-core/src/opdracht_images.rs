@@ -41,9 +41,12 @@ const MAX_DECODE_ALLOC: u64 = 512 * 1024 * 1024;
 static THUMB_CACHE: Mutex<Option<HashMap<String, Option<String>>>> = Mutex::new(None);
 const THUMB_CACHE_SIZE: usize = 512;
 
-/// Decodes done by [`thumbnail_data_url`] (tests: the cache spares them).
+// Decodes done by [`thumbnail_data_url`] on this thread (tests: the cache spares them). Per
+// thread, so a test running alongside that decodes does not count (CI step 42b).
 #[cfg(test)]
-static THUMB_DECODES: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+thread_local! {
+    static THUMB_DECODES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
 
 /// One image of an opdracht.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -382,7 +385,7 @@ fn cached_thumbnail(bytes: &[u8]) -> Option<String> {
 /// decode limits (review 6a m4).
 pub fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
     #[cfg(test)]
-    THUMB_DECODES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    THUMB_DECODES.set(THUMB_DECODES.get() + 1);
     let mut limits = Limits::default();
     limits.max_image_width = Some(MAX_DIMENSION);
     limits.max_image_height = Some(MAX_DIMENSION);
@@ -657,14 +660,10 @@ mod tests {
         let (_tmp, s) = storage();
         store(&s, "op-1", "a", "png", &png(30, 10), false).unwrap();
         let first = list(&s, "op-1").unwrap();
-        let decodes = THUMB_DECODES.load(std::sync::atomic::Ordering::SeqCst);
+        let decodes = THUMB_DECODES.get();
         let again = list(&s, "op-1").unwrap();
         assert_eq!(first, again);
-        assert_eq!(
-            THUMB_DECODES.load(std::sync::atomic::Ordering::SeqCst),
-            decodes,
-            "no new decode"
-        );
+        assert_eq!(THUMB_DECODES.get(), decodes, "no new decode");
     }
 
     #[test]

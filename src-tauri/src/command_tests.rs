@@ -80,7 +80,7 @@ impl Rig {
                 cmd: cmd.into(),
                 callback: CallbackFn(0),
                 error: CallbackFn(1),
-                url: "http://tauri.localhost".parse().unwrap(),
+                url: APP_ORIGIN.parse().unwrap(),
                 body: InvokeBody::Json(args),
                 headers: Default::default(),
                 invoke_key: INVOKE_KEY.to_string(),
@@ -94,6 +94,14 @@ impl Rig {
         err["code"].as_str().unwrap_or_default().to_owned()
     }
 }
+
+/// The app's own origin. Any other counts as remote, and the ACL refuses app commands to it
+/// ("not allowed. Plugin not found", CI step 42a on macOS and Linux).
+const APP_ORIGIN: &str = if cfg!(windows) {
+    "http://tauri.localhost"
+} else {
+    "tauri://localhost"
+};
 
 const OPDRACHT: &str = "opdracht_1756713600200";
 /// A 1×1 PNG.
