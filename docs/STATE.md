@@ -1,9 +1,8 @@
 # State
 
-Last updated: 2026-11-29 (step 42 in progress; step 41b waiting for the user's merge OK)
-Branch: `step/42-test-hygiene` (from `step/41b-encrypted-storage` at `534219f`: 41b is not
-merged yet; merge `main` in once it is)
-Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-11-29 (step 42b in progress)
+Branch: `step/42-test-hygiene` (main merged in at `f952490`)
+Last tags: `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -63,7 +62,25 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   4. Remove the v1 bare-array students tolerance (data-format change, user's OK).
   5. Connect `tests/golden/logic/display.json` to the format functions in a test.
 
-**Next action:** do the answered items in 42b, with the rest of 42b.
+**42b (2026-11-29):**
+
+- Baseline: cargo test 802 (2 ignored), Vitest 1008.
+- `140dab2` dev profile for disk space (user: target/ was 451 GB; `cargo clean` freed 492 GiB):
+  no incremental, line tables only, no dependency debug info. Cause of the growth: every
+  release bumps the workspace version, so each step left a new set of test binaries and PDBs
+  (836 exes in `target/debug/deps`). Release exe size check at the end of the step.
+- Audit answers 1, 2, 4, 5 done: `d252ce2` (grades dead code, `gradeGroupLabels` via WASM),
+  `a6effca` (`Role::as_string`, `read_baseline` and the `baseline.json` write), `06a5026` (v1
+  bare-array students refused, UI and numbers loader), `3db3d47` (display golden test).
+- `d3b2d79` CI 42a fixes: command tests used the Windows app origin on macOS/Linux (ACL refused
+  them as remote); t23 parallel batch asserted job 0 but a job starting after another failed is
+  skipped (doc corrected); thumbnail decode counter raced with a parallel test (now per thread).
+- 41b merged into main and tagged `step-41b`; main and the step branch pushed, CI running
+  (runs 46271710729 main, 46271710415 step 42).
+
+**Next action:** rest of sub-task 3 (20 m6, 26-28 m8, 29 m7, 33 m4, 34 m6, 7c m5, 19 m9, 35-36
+n4, 13 n9, 14 m4 (jsdom: ask), the suspected `is_err()` pins), 6b m3 real-PDF through
+`maatwerk-out`, then the gate, review, release 0.34, release exe and target size.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)
 
