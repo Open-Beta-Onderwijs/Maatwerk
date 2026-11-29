@@ -7,10 +7,10 @@ import { migrationSummary } from './migration';
 describe('migration and data check texts', () => {
   it('summarises a migration in Dutch', () => {
     const lines = migrationSummary({
-      fromVersion: 1,
-      toVersion: 2,
+      fromVersion: 3,
+      toVersion: 4,
       applied: true,
-      backup: 'C:\\b\\maatwerk-backup-v1.zip',
+      backup: 'C:\\b\\maatwerk-backup-v3 2026-11-29 1405.zip',
       written: 10,
       moved: 2,
       deleted: 3,
@@ -20,13 +20,13 @@ describe('migration and data check texts', () => {
         filesChecked: 10,
         issues: [{ severity: 'warning', kind: 'stray', path: 'x', message: 'm' }],
       },
-      reportFile: 'C:\\b\\maatwerk-backup-v1 verslag.txt',
+      reportFile: 'C:\\b\\maatwerk-backup-v3 2026-11-29 1405 verslag.txt',
     });
     expect(lines).toEqual([
-      'Gegevensmap omgezet van versie 1 naar 2.',
+      'Gegevensmap omgezet van versie 3 naar 4.',
       '10 bestanden bijgewerkt, 2 verplaatst, 3 verwijderd.',
-      'Back-up: C:\\b\\maatwerk-backup-v1.zip',
-      'Verslag (ook na het starten te lezen): C:\\b\\maatwerk-backup-v1 verslag.txt',
+      'Back-up: C:\\b\\maatwerk-backup-v3 2026-11-29 1405.zip',
+      'Verslag (ook na het starten te lezen): C:\\b\\maatwerk-backup-v3 2026-11-29 1405 verslag.txt',
       'Meldingen bij het omzetten: geen.',
       'Controle na het omzetten: 10 bestanden gecontroleerd. 0 fouten, 1 waarschuwing',
     ]);

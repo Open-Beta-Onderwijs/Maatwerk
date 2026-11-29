@@ -61,10 +61,6 @@ export const scorePoints = (value: unknown, max: number): number | null =>
 export const statsOfAverages = (averages: number[], fmt?: AverageFormat): Stats | null =>
   coreCall('statsOfAverages', averages, fmt ?? null);
 
-/** The mean of students' averages, as shown under `fmt` (decisions 21, 92). */
-export const meanOfAverages = (averages: number[], fmt?: AverageFormat): number | null =>
-  coreCall('meanOfAverages', averages, fmt ?? null);
-
 /** The weighted year average over one year's tests, unrounded (decision 9). */
 export const yearAverage = (exams: Exam[], rec: ScoreRecord | null | undefined): number | null =>
   coreCall('yearAverage', exams.map(forGrading), recordFor(rec, exams));

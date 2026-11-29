@@ -4,7 +4,7 @@
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import seed from 'virtual:maatwerk-fixtures';
-import { PORTED_METHODS, type DataChange } from '../api';
+import { type DataChange } from '../api';
 import { MockApi } from './mock-api';
 
 let api: MockApi;
@@ -13,11 +13,6 @@ beforeEach(() => {
 });
 
 describe('MockApi', () => {
-  it('implements every ported method', () => {
-    for (const method of PORTED_METHODS) expect(typeof api[method]).toBe('function');
-    expect(PORTED_METHODS).toHaveLength(28);
-  });
-
   it('is seeded from the tiny fixture', async () => {
     expect(await api.listYears()).toEqual(['2025-2026']);
     expect(await api.readJson('config.json')).toEqual({

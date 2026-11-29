@@ -137,11 +137,6 @@ export function lockedChanges(before: Rubric, after: Rubric): string[] {
   return coreCall<string[]>('rubricLockedChanges', before, after);
 }
 
-/** 10 × points ÷ max, between 1,0 and 10,0 (decision 16); null without a max. Not rounded. */
-export function poGrade(points: number, max: number): number | null {
-  return coreCall<number | null>('poGrade', points, max);
-}
-
 /** "17 punten + 4 bonus" (the editor header) or "17 punten · bonus 4" (cards, `style: 'card'`). */
 export function totalsText(t: RubricTotals, style: 'header' | 'card' = 'header'): string {
   const punten = `${t.normal} ${t.normal === 1 ? 'punt' : 'punten'}`;

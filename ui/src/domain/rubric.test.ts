@@ -12,7 +12,6 @@ import {
   normaliseRubric,
   obsHasToetstype,
   obsToetstypes,
-  poGrade,
   totalsText,
   usageText,
   type Rubric,
@@ -100,13 +99,6 @@ describe('rubric rules (WebAssembly)', () => {
     expect(copy._meta).toBeUndefined();
     expect(copy.categories.map((c) => c.id)).not.toContain(must(r.categories[0]).id);
     expect(checkRubric(copy).valid).toBe(true);
-  });
-
-  it('PO grade (decision 16)', () => {
-    expect(poGrade(14, 17)).toBeCloseTo(8.235, 3);
-    expect(poGrade(0, 17)).toBe(1);
-    expect(poGrade(21, 17)).toBe(10);
-    expect(poGrade(3, 0)).toBeNull();
   });
 
   it('toetstypes: absent or empty means toets', () => {

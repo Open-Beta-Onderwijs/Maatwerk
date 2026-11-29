@@ -19,7 +19,6 @@ import {
   placeStudent,
   randomGroups,
   rubricFilterNote,
-  rubricLine,
   rubricOption,
   setRubricLookup,
   unplaced,
@@ -104,10 +103,6 @@ describe('which rubrics and classes fit a PO (decision 22)', () => {
     const t = { categories: 4, normal: 17, bonus: 4, diagnostic: 3 };
     expect(rubricOption(rubric({ naam: 'Verslag' }), t)).toBe('Verslag (17 + 4 bonus)');
     expect(rubricOption(rubric({ naam: 'P' }), { ...t, bonus: 0 })).toBe('P (17)');
-    expect(rubricLine(rubric({ naam: 'Verslag' }), t)).toBe(
-      'Rubric Verslag · 4 categorieën · 17 punten · bonus 4',
-    );
-    expect(rubricLine(undefined, null)).toBe('Rubric ontbreekt: geen cijfer');
     expect(gradeFormula(17)).toBe(
       'Cijfer = 10 × punten ÷ 17, minimaal 1,0 en hoogstens 10,0. Bonuspunten tellen mee in de punten, niet in het maximum.',
     );

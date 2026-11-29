@@ -81,33 +81,10 @@ export function gradeBarColor(g: number | null): string {
   return mixHex(GRADE_BAR.passLow, GRADE_BAR.passHigh, passT(g));
 }
 
-/** Red, yellow, green over 0-100 %: question and RTTI percentages, slider zones. */
-export function pctBarColor(pct: number | null): string {
-  if (pct === null || !Number.isFinite(pct)) return GRADE_BAR.none;
-  const t = clamp01(pct / 100);
-  return t <= 0.5
-    ? mixHex(GRADE_BAR.fail, GRADE_BAR.passLow, t * 2)
-    : mixHex(GRADE_BAR.passLow, GRADE_BAR.passHigh, (t - 0.5) * 2);
-}
-
 /** Score-entry grid cell background of a grade (hex); null for no grade. */
 export function gradeCellColor(g: number | null): string | null {
   if (g === null || !Number.isFinite(g)) return null;
   if (isFail(g)) return '#f7cfca';
   if (g < 7.5) return mixHex('#fbe7a6', '#e3edb4', (g - PASS) / 2);
   return mixHex('#e3edb4', '#c6e8cf', (g - 7.5) / 2);
-}
-
-// Pastel fills of the score grid's statistics cells (unchanged values).
-const PASTEL_RED = '#f8d7da';
-const PASTEL_YELLOW = '#fff3cd';
-const PASTEL_GREEN = '#c3e6cb';
-
-/** RTTI percentage cell: red (0) via yellow (50) to green (100). */
-export function rttiPctCellColor(pct: number | null): string | null {
-  if (pct === null || !Number.isFinite(pct)) return null;
-  const t = clamp01(pct / 100);
-  return t <= 0.5
-    ? mixHex(PASTEL_RED, PASTEL_YELLOW, t * 2)
-    : mixHex(PASTEL_YELLOW, PASTEL_GREEN, (t - 0.5) * 2);
 }

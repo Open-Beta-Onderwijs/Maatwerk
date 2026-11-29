@@ -20,13 +20,9 @@ import { savedLook } from './domain/preferences';
 
 const DEV_KEY = 'maatwerk.dev.look';
 
-/** Token values read by cssToken; cleared when the look changes. */
-const tokenCache = new Map<string, string>();
-
 export function applyLook(look: Look, root: HTMLElement = document.documentElement): void {
   root.dataset.theme = look.theme;
   root.dataset.accent = look.accent;
-  tokenCache.clear();
   root.dispatchEvent(new CustomEvent('maatwerk:look', { detail: look }));
 }
 
@@ -149,16 +145,4 @@ export function installLook(dev: boolean): void {
       panel.hidden = true;
     }
   });
-}
-
-/** The current value of a colour token, for values that cannot use var() (colour mixing in code). */
-export function cssToken(name: string, root: HTMLElement = document.documentElement): string {
-  if (root !== document.documentElement)
-    return getComputedStyle(root).getPropertyValue(name).trim();
-  let v = tokenCache.get(name);
-  if (v === undefined) {
-    v = getComputedStyle(root).getPropertyValue(name).trim();
-    tokenCache.set(name, v);
-  }
-  return v;
 }
