@@ -272,13 +272,30 @@ fn best_grade_map_matches() {
 /// Decision 2 moves an average by at most half a tenth: it is now the mean of rounded grades.
 const ROUNDED_GRADES: f64 = 0.05 + 1e-9;
 
-fn assert_average(got: Option<f64>, want: &Value, label: &str) {
-    match (got, want.as_f64()) {
-        (None, None) => {}
-        (Some(g), Some(w)) => assert!((g - w).abs() <= ROUNDED_GRADES, "{label}: {g} vs {w}"),
+/// Within half a tenth of the reference, and exactly the value decision 2 gives (review 19 m9:
+/// a tolerance alone let a rule change of a tenth pass).
+fn assert_average(got: Option<f64>, want: &Value, exact: Option<f64>, label: &str) {
+    match (got, want.as_f64(), exact) {
+        (None, None, None) => {}
+        (Some(g), Some(w), Some(e)) => {
+            assert!((g - w).abs() <= ROUNDED_GRADES, "{label}: {g} vs {w}");
+            assert!((g - e).abs() < 1e-9, "{label}: {g}, decided {e}");
+        }
         other => panic!("{label}: {other:?}"),
     }
 }
+
+/// Per student of the averages golden: the year average and the SE average as decision 2 makes
+/// them (the mean of the rounded grades), for both the profile and the group overview.
+const DECIDED_AVERAGES: [(&str, Option<f64>, Option<f64>); 7] = [
+    ("student-1", Some(46.0 / 7.0), Some(6.0)),
+    ("student-2", Some(25.0 / 3.0), Some(7.0)),
+    ("student-3", Some(6.0), Some(6.0)),
+    ("student-4", None, None),
+    ("student-5", None, None),
+    ("student-6", Some(6.0), Some(6.0)),
+    ("student-7", Some(17.0 / 3.0), Some(5.5)),
+];
 
 #[test]
 fn averages_match_within_the_rounding_decision() {
@@ -294,16 +311,33 @@ fn averages_match_within_the_rounding_decision() {
         }
         let student = input["studentId"].to_string();
         let rec = d.record(year, &student);
-        assert_average(year_average(exams, &rec), &want["profileYearAvg"], id);
-        assert_average(year_average(exams, &rec), &want["groupYearAvg"], id);
+        let (_, year_avg, se_avg) = DECIDED_AVERAGES
+            .iter()
+            .find(|(s, ..)| *s == id)
+            .unwrap_or_else(|| panic!("{id}: not in DECIDED_AVERAGES"));
+        // The profile and the group overview show the same year average (review 19 m9, M4):
+        // each is checked against its own golden value.
+        assert_average(
+            year_average(exams, &rec),
+            &want["profileYearAvg"],
+            *year_avg,
+            id,
+        );
+        assert_average(
+            year_average(exams, &rec),
+            &want["groupYearAvg"],
+            *year_avg,
+            id,
+        );
         assert_average(
             se_average(&d.history(&student), &all),
             &want["profilePtaAvg"],
+            *se_avg,
             id,
         );
         checked += 1;
     }
-    assert!(checked >= 7);
+    assert_eq!(checked, DECIDED_AVERAGES.len());
 }
 
 #[test]
@@ -329,18 +363,12 @@ fn exam_statistics_match_within_the_rounding_decision() {
             .parse::<f64>()
             .unwrap()
     };
-    assert!(
-        (s.mean - shown(&want["avgG"])).abs() <= 0.1,
-        "{} vs {}",
-        s.mean,
-        want["avgG"]
-    );
-    assert!(
-        (s.sd - shown(&want["sd"])).abs() <= 0.1,
-        "{} vs {}",
-        s.sd,
-        want["sd"]
-    );
+    // Shown with one decimal as the reference; exactly the mean of the rounded grades (decision
+    // 2) underneath, not within a tenth (review 19 m9).
+    assert_eq!(round1(s.mean), shown(&want["avgG"]), "{}", s.mean);
+    assert_eq!(round1(s.sd), shown(&want["sd"]), "{}", s.sd);
+    assert!((s.mean - 37.0 / 7.0).abs() < 1e-12, "{}", s.mean);
+    assert!((s.sd - 2.929860343540808).abs() < 1e-12, "{}", s.sd);
 }
 
 #[test]
@@ -359,6 +387,7 @@ fn grade_groups_match() {
 fn boxplot_keeps_min_and_max_and_differs_only_in_the_quartiles() {
     let g = golden("stats");
     let (input, want) = case(&g, "boxStats");
+    let mut quartiles: Vec<[f64; 3]> = Vec::new();
     for (set, w) in input["sets"]
         .as_array()
         .unwrap()
@@ -376,9 +405,21 @@ fn boxplot_keeps_min_and_max_and_differs_only_in_the_quartiles() {
             Some(b) => {
                 assert_eq!(b.min, w["min"].as_f64().unwrap());
                 assert_eq!(b.max, w["max"].as_f64().unwrap());
+                quartiles.push([b.q1, b.median, b.q3]);
             }
         }
     }
+    // Decision 14 (QUARTILE.INC), not the reference's: pinned (review 19 m9).
+    assert_eq!(
+        quartiles,
+        [
+            [7.0, 7.0, 7.0],
+            [4.0, 5.0, 6.0],
+            [1.75, 2.5, 3.25],
+            [2.0, 3.0, 4.0],
+            [4.95, 5.8, 7.775],
+        ]
+    );
 }
 
 /// Decision 2: only a grade that rounds across a bin edge may move. Grades here are all rounded
@@ -393,8 +434,18 @@ fn histogram_counts_every_grade_once_with_the_same_shape() {
         .iter()
         .map(|v| round1(v.as_f64().unwrap()))
         .collect();
-    for (key, step) in [("step05", 0.5), ("step1", 1.0)] {
+    // The bins decision 2 gives; the reference binned the unrounded grades (review 19 m9).
+    let decided: [(&str, f64, &[usize]); 2] = [
+        (
+            "step05",
+            0.5,
+            &[2, 1, 0, 0, 2, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 2],
+        ),
+        ("step1", 1.0, &[2, 1, 2, 0, 1, 3, 0, 0, 0, 2]),
+    ];
+    for (key, step, bins) in decided {
         let h = histogram(&grades, step);
+        assert_eq!(h.bins, bins, "{key}");
         assert_eq!(h.bins.iter().sum::<usize>(), grades.len());
         assert_eq!(h.bins.len(), want[key]["data"].as_array().unwrap().len());
         assert_eq!(
@@ -430,7 +481,27 @@ fn question_analysis_never_exceeds_the_maximum() {
         .collect();
     let out = question_stats(&attempts);
     assert!(!out.is_empty());
-    for stat in out {
+    for stat in &out {
         assert!(stat.points.scored <= stat.points.max, "{}", stat.question);
     }
+    // Every question pinned (review 19 m9): q1 and q2 hold the N and over-max entries.
+    let got: Vec<(&str, f64, f64)> = out
+        .iter()
+        .map(|s| (s.question.as_str(), clean(s.points.scored), s.points.max))
+        .collect();
+    assert_eq!(
+        got,
+        [
+            ("q1", 40.0, 70.0),
+            ("q2", 45.0, 70.0),
+            ("q3", 40.0, 40.0),
+            ("q4", 40.0, 40.0),
+            ("q5", 38.77, 40.0),
+            ("q6", 20.0, 20.0),
+            ("q7", 18.89, 20.0),
+            ("q8", 10.0, 10.0),
+            ("q9", 10.0, 10.0),
+            ("q10", 9.89, 10.0),
+        ]
+    );
 }
