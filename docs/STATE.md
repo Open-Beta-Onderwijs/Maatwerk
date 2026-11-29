@@ -7,6 +7,14 @@ Last tags: `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
+## Plan update (2026-11-29): features before 1.0
+
+The user added pre-1.0 features; `PLAN-2.md` now runs to step 50 (decisions 94-103, ROADMAP
+F-33..F-38, X-12). New steps after 44: 45 Instellingen menu (admin, sectie, RTTI uitleg moves
+there), 46 Groepen cards and opdrachten-genereren toggles, 47 "Alleen puntentotaal" exams, 48
+Berichten (starts with a Claude Design round), 49 normalise migration (last 0.x) then all
+migration code removed. The old step 45 (signing, reviews, 1.0) is now step 50.
+
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
 Plan: `PLAN-2.md` step 42. User 2026-11-29: also find and remove tests that no longer test

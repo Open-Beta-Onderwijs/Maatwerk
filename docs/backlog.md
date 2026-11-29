@@ -77,12 +77,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 | 29c PO verzameloverzicht, profile observaties  | 37                                                                      |
 | 29c review 29: m1, m6, nits                    | 43 (m1 needs the user's answer)                                         |
 | 29c review 29: m4, m5 / m7                     | 38 / 42                                                                 |
-| Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 45b (M-START-3: closed with v1 in 39a)                                  |
+| Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 50b (M-START-3: closed with v1 in 39a)                                  |
 | 6b, 6a                                         | compat layer 44b; typst warnings 39b; tests 42; images, messages 41     |
 | 5b, 5a                                         | 39 (Typst, v1); 5a m4 and 5b n6 in 41                                   |
 | 4b, 4a                                         | 41 (4b overflow: After 1.0)                                             |
 | 3b                                             | n4 41; m8 42; "queued saves" 35                                         |
-| 3a                                             | styling, m7, U18 43; n5 42; dependency updates 45a (X-02)               |
+| 3a                                             | styling, m7, U18 43; n5 42; dependency updates 50a (X-02)               |
 | Step 2, 2a, 17 m2                              | 39a (most concern v1 goldens) and 39b                                   |
 | Step 0 review: n2, n3, n6, n9                  | 42                                                                      |
 | 7a                                             | m6, n1 39a; m2 drop or use in 41; n3-n6, n8 41                          |
@@ -372,7 +372,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**n4:**~~ Done in step 41: a conflict copy must hold the original's id; another id is a
   placement error (test first).
 - **n5:** validate at admin login reads every year (Files-On-Demand downloads) and stamping clones
-  each file. Step 41: moved to 45b (manual tests on a real copy): only measurable there, and
+  each file. Step 41: moved to 50b (manual tests on a real copy): only measurable there, and
   checking fewer years could hide errors.
 - ~~**n6:**~~ Done in step 41: the toggle saves a copy; a failure leaves the cache and screen
   as they were (e2e first).
