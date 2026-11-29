@@ -151,9 +151,16 @@ fn absolute_paths_and_unknown_packages_are_not_readable() {
     let secret = outer.path().join("geheim.txt");
     fs::write(&secret, "x").unwrap();
     let abs = secret.to_string_lossy().replace('\\', "/");
-    // Each refused for the sandbox's reason, not for any error (review 10 n7).
+    // Each refused for the sandbox's reason, not for any error (review 10 n7). A machine path:
+    // on Windows its drive (`C:`) is refused; elsewhere a leading `/` is the project root, so
+    // the path is looked up in the opdracht folder, where it does not exist (CI step 42b).
+    let machine_path = if cfg!(windows) {
+        "access denied"
+    } else {
+        "file not found"
+    };
     for (source, reason) in [
-        (format!(r#"#read("{abs}")"#), "access denied"),
+        (format!(r#"#read("{abs}")"#), machine_path),
         (r#"#read("C:/Windows/win.ini")"#.to_owned(), "access denied"),
         (
             r#"#read("/../../geheim.txt")"#.to_owned(),

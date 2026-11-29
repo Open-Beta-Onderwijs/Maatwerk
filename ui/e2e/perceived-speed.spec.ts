@@ -210,13 +210,15 @@ test.describe('score modal stages (review 7c m5)', () => {
   }) => {
     const errors = watchErrors(page);
     await holdableIdle(page);
-    await seedSecondGroup(page);
+    const [first, copy] = await seedSecondGroup(page);
     await login(page);
     await screen(page, 'toetsen');
     await hold(page, true);
     await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
     await expect(gridTable(page)).toBeVisible();
     await expect(sections(page)).toHaveCount(1);
+    const headings = page.locator('.dlg .score-group-section .group-heading');
+    await expect(headings).toHaveText([first]);
     const id = await studentIdOf(page, 0, 0);
     await withMock(
       page,
@@ -229,9 +231,11 @@ test.describe('score modal stages (review 7c m5)', () => {
     );
     await expect(cell(page, 0, 2, 0)).toHaveText('4');
     await hold(page, false);
-    await expect(sections(page)).toHaveCount(2);
+    // The copy (same students) was waiting; the fixture's other group of the exam builds too.
+    await expect.poll(() => headings.allTextContents()).toContain(copy);
+    const g = (await headings.allTextContents()).indexOf(copy);
     // Read right before it was built: the waiting group has the change too.
-    await expect(cell(page, 0, 2, 1)).toHaveText('4');
+    await expect(cell(page, 0, 2, g)).toHaveText('4');
     expect(errors).toEqual([]);
   });
 
