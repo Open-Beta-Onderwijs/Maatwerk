@@ -20,6 +20,8 @@ allow = [
   "BSD-3-Clause",
   "0BSD",
   "ISC",
+  # BlueOak: permissive, used by npm packages only (one list for Rust and npm, review 42 n1).
+  "BlueOak-1.0.0",
   "Zlib",
   "BSL-1.0",
   "CC0-1.0",
