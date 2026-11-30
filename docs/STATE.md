@@ -90,8 +90,16 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
   commit). 29 n7: Vorige/Volgende follows the table's display order (unplaced included). Moved:
   13 m3/m4 and 29 n3 to step 44, 29 n5 to step 50.
 
-**Next action:** U18 baselines; rapport RTTI colours; 29 n7; move the leftovers in the plan and
-backlog; then the gate.
+- `44192b1` U18: local baselines updated, the three CI baselines of `modal-groep-leerlingen`
+  deleted (the next CI run writes them; commit them after a look).
+- `85e2f2e` rapport RTTI colours = spec 2.6 (rapport.ts, rapport.typ); goldens updated on
+  purpose: logic `rapport.json`, five Typst case inputs, `rapport-one-student` and
+  `rapport-valid` blessed (only the RTTI pages). Before/after PNGs in the session scratchpad
+  `rapport-rtti/`. Needs the user's OK before the merge (rapport output change).
+- `2cd6a79` 29 n7 (`peersInView`); `6008626` plan: 13 m3/m4, 29 n3 to step 44, 29 n5 to 50.
+
+**Next action:** the gate (PLAN.md 2.2), reviewer subagent (`docs/reviews/step-43.md`), fixes,
+release 0.35, then stop and report.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
