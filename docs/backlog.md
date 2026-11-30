@@ -597,6 +597,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 20
 
+- Step 43: the three reference behaviours below are recorded as quirks B32-B34 (`docs/reference/quirks.md`), behaviour kept.
 - `attempt` of a new resit is `resits.length + 2`: after a resit is deleted the next one can repeat
   a number. The order on the tree is then decided by `volgnummer` and insertion order. Harmless so
   far; a number one above the highest would be cleaner. Reference behaviour, unchanged.
