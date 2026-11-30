@@ -399,8 +399,9 @@ the data in OneDrive or a local folder:
       rows stay while scrolling.
 - [ ] **M-MAC-4** Charts (group overview, profile), the rapport preview (pdf.js: zoom with
       pinch, print button), the opdracht editor (CodeMirror: typing, autocomplete, Cmd+click on
-      a name, the live preview, a click in the preview), dialogs (Escape, stacking; the header padding uses `:has()`, review 14 n5), the tab bar
-      and the user menu (theme, accent) look and work as on Windows.
+      a name, the live preview, a click in the preview), dialogs (Escape, stacking; the header
+      padding uses `:has()`, review 14 n5), the tab bar and the user menu (theme, accent) look
+      and work as on Windows.
 - [ ] **M-MAC-5** Fonts: the UI uses the system font (SF), the editor a monospace font; emoji
       in observaties show in colour; a printed rapport looks as on Windows (bundled fonts).
 - [ ] **M-MAC-6** Two machines (one Windows, one Mac) on the same OneDrive folder: M-SYNC-1..2.
