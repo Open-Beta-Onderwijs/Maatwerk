@@ -14,12 +14,11 @@ import { formatFixed, formatGrade, formatHint, formatShown } from '../../domain/
 import { gradeTextColor, PASS, shownTextColor } from '../../domain/grade-colors';
 import { poLinesSum } from '../../domain/grades';
 import { groupName, isPo, rubricOf } from '../../domain/po';
-import { signedPoints } from '../../domain/po-grading';
 import type { Rubric } from '../../domain/rubric';
 import type { Shown } from '../../domain/numbers';
 import { shownDifference, type AverageFormat, type Stats } from '../../domain/statistics';
 import { testKind } from '../../domain/test-type';
-import { axisPct, examBadgeHtml, kindClass } from '../../overview/common';
+import { axisPct, examBadgeHtml, kindClass, signed } from '../../overview/common';
 import type { TipContent } from '../../overview/tooltip';
 import { esc } from '../../utils/html';
 import type { ProfileTest, YearComparison } from './data';
@@ -43,8 +42,6 @@ export const inBouw = (t: ProfileTest, bouw: Bouw): boolean => {
   const jl = parseInt(String(t.exam.jaarlaag ?? '0'), 10);
   return bouw === 'onderbouw' ? jl >= 1 && jl <= 3 : jl >= 4 && jl <= 6;
 };
-
-const signed = (n: number) => signedPoints(n) || formatFixed(0);
 
 /** The tooltip of a bar: badge and title, the grade, a PO's build-up and category scores. */
 export function barTip(t: ProfileTest): TipContent {

@@ -12,6 +12,7 @@ import { gradingOf, ownLinesOf, type GroupGrading } from '../../domain/po-gradin
 import { checkRubric, type Rubric, type RubricCategory } from '../../domain/rubric';
 import type { Exam, Observatie, PoLine, ScoreRecord, Student } from '../../domain/types';
 import { resitInfo } from '../../overview/resit-dot';
+import { byObsName } from '../../overview/obs-bars';
 
 /** "Herkansing (poging 2)": a resit's projectgroepen carry it in the verzameloverzicht. */
 const resitLabel = (a: Exam) => resitInfo(a)?.title ?? `poging ${a.attempt ?? 2}`;
@@ -217,7 +218,7 @@ export function obsSections(m: PoModel, allObs: readonly Observatie[]): ObsSecti
     const obs = [...new Set([...linked, ...given])]
       .map((id) => byId.get(id))
       .filter((o): o is Observatie => !!o)
-      .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
+      .sort(byObsName);
     return {
       category,
       rows: obs.map((o) => ({

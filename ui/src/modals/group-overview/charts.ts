@@ -5,7 +5,7 @@
 // colour, the RTTI-verloop over the year and an RTTI card per test (PO's left out, with a note).
 
 import { stats } from '../../domain/statistics';
-import { emptyHtml, examBadgeHtml, meanLineHtml } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, meanLineHtml, NOTE_ICON } from '../../overview/common';
 import { boxplotHtml } from '../../overview/boxplot';
 import { histogramHtml, histogramModel } from '../../overview/histogram';
 import { rttiCardHtml } from '../../overview/rtti-card';
@@ -67,10 +67,7 @@ function rttiNote(m: GroupModel): string {
       `${diag.map((c) => c.original.volgnummer ?? '').join(', ')} ${diag.length === 1 ? 'is' : 'zijn'} diagnostisch.`,
     );
   if (!parts.length) return '';
-  return (
-    `<div class="ov-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>` +
-    `<span>${esc(parts.join(' '))}</span></div>`
-  );
+  return `<div class="ov-note">${NOTE_ICON}` + `<span>${esc(parts.join(' '))}</span></div>`;
 }
 
 /** The RTTI tab. `width`: the chart's width in px (measured from the pane). */

@@ -15,7 +15,7 @@ import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
-import type { HistStep } from '../../overview/histogram';
+import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { Store } from '../../store.js';
 import { examGroups, groupStudentsOf } from '../../screens/scores/roster';
 import { openProfielModal } from '../profile';
@@ -165,9 +165,9 @@ export async function openExamOverviewModal(
           void openProfielModal(name.dataset.id, peers);
           return;
         }
-        const bin = t.closest<HTMLButtonElement>('.hist-bin-btn');
-        if (bin && data) {
-          step = Number(bin.dataset.bin) === 1 ? 1 : 0.5;
+        const clicked = clickedHistStep(t);
+        if (clicked && data) {
+          step = clicked;
           const host = el.querySelector<HTMLElement>('.xo-hist-all');
           if (host) {
             host.innerHTML = allHistHtml(data, step);

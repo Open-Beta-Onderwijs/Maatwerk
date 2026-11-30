@@ -20,6 +20,7 @@ import type { TipContent } from '../../overview/tooltip';
 import { trendArrowHtml } from '../../screens/cards/card-html';
 import { esc } from '../../utils/html';
 import { columnGrades, type Cell, type Column, type GroupModel } from './model';
+import { byObsName } from '../../overview/obs-bars';
 
 export interface NameOf {
   (s: GroupModel['rows'][number]['student']): string;
@@ -48,7 +49,7 @@ export function cellTip(
   const obs = cell.obs
     .map((id) => observaties.get(id))
     .filter((o): o is Observatie => !!o)
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
+    .sort(byObsName);
   return { head, sub, obs: cell.grade === null && !obs.length ? null : obs };
 }
 

@@ -7,17 +7,12 @@
 
 import { qKind } from '../../domain/grades';
 import { RTTI_HEX } from '../../domain/rtti-names';
-import { pct, questionStats, stats, type StatAttempt } from '../../domain/statistics';
+import { pct, questionStats, type StatAttempt } from '../../domain/statistics';
 import { testKind } from '../../domain/test-type';
 import type { Exam, Student } from '../../domain/types';
-import { emptyHtml, examBadgeHtml, meanLineHtml, studentCount } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, studentCount } from '../../overview/common';
 import { boxplotHtml } from '../../overview/boxplot';
-import {
-  histogramHtml,
-  histogramModel,
-  stepToggleHtml,
-  type HistStep,
-} from '../../overview/histogram';
+import { allStudentsHistHtml, histCardHtml, type HistStep } from '../../overview/histogram';
 import { rttiLegendHtml } from '../../overview/rtti-line';
 import { esc } from '../../utils/html';
 import { hasPoints, type ExamOverviewData, type Graded } from './data';
@@ -30,37 +25,16 @@ export function groupColor(i: number, n: number): string {
   return `color-mix(in srgb, var(--accent) ${pct}%, var(--surface))`;
 }
 
-function histCard(
-  title: string,
-  grades: number[],
-  step: HistStep,
-  height: number,
-  lead = '',
-): string {
-  const s = grades.length ? stats(grades) : null;
-  return (
-    `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
-    `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(s)}</div>` +
-    histogramHtml(histogramModel(grades, step, height), {
-      height,
-      label: `Cijferverdeling ${title}`,
-    })
-  );
-}
-
 /** The "Alle leerlingen" histogram with its toggle; re-rendered when the step changes. */
 export function allHistHtml(data: ExamOverviewData, step: HistStep): string {
-  return (
-    histCard('Alle leerlingen', data.grades, step, 170, examBadgeHtml(data.exam)) +
-    `${stepToggleHtml(step)}</div>`
-  );
+  return allStudentsHistHtml(data.grades, step, examBadgeHtml(data.exam));
 }
 
 export function verdelingHtml(data: ExamOverviewData, step: HistStep): string {
   if (!data.grades.length) return emptyHtml(NO_SCORES);
   const groups = data.groups
     .filter((g) => g.grades.length)
-    .map((g) => `${histCard(g.group.name, g.grades, 1, 110)}</div>`)
+    .map((g) => `${histCardHtml(g.group.name, g.grades, 1, 110)}</div>`)
     .join('');
   return (
     `<div class="ov-stack"><div class="xo-hist-all">${allHistHtml(data, step)}</div>` +

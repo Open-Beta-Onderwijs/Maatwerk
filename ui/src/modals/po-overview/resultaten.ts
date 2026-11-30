@@ -9,10 +9,9 @@
 // grade's build-up, every observatie of the student and then the category scores.
 
 import { formatFixed, formatGrade } from '../../domain/format';
-import { signedPoints } from '../../domain/po-grading';
 import type { RubricCategory } from '../../domain/rubric';
 import type { Observatie } from '../../domain/types';
-import { ovPillHtml, studentCount } from '../../overview/common';
+import { ovPillHtml, signed, studentCount } from '../../overview/common';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { columnStats, sdText } from '../../overview/sections';
 import type { TipContent } from '../../overview/tooltip';
@@ -33,7 +32,6 @@ const NONE = '—';
 const catLabel = (c: RubricCategory) => (c.soort === 'normaal' ? c.naam : `${c.naam} (${c.soort})`);
 
 /** "+0,3" / "−0,5" with the sign, "0,0" for a sum of nothing. */
-const signed = (n: number) => signedPoints(n) || formatFixed(0);
 
 const lineList = (lines: { label: string; value: number | null }[]) =>
   lines.map((l) => `${l.label || 'Zonder omschrijving'} ${signed(l.value ?? 0)}`).join(' · ');

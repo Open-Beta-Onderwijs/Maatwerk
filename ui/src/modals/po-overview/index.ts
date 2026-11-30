@@ -15,7 +15,7 @@ import type { Exam, Observatie, Student } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
 import { examBadgeHtml } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
-import type { HistStep } from '../../overview/histogram';
+import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
 import { Store } from '../../store.js';
 import { loadPoContext } from '../po-scores';
@@ -147,9 +147,9 @@ export async function openPoOverviewModal(
           render('resultaten', true);
           return;
         }
-        const bin = t.closest<HTMLElement>('.hist-bin-btn');
-        if (bin) {
-          step = Number(bin.dataset.bin) === 1 ? 1 : 0.5;
+        const clicked = clickedHistStep(t);
+        if (clicked) {
+          step = clicked;
           const host = el.querySelector<HTMLElement>('.po-ov-hist-all');
           if (host) {
             host.innerHTML = allHistHtml(model, step);

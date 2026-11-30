@@ -6,6 +6,7 @@
 // style="", legacy/style-data.ts).
 
 import { attemptCode } from '../domain/exam-info';
+import { signedPoints } from '../domain/po-grading';
 import { formatFixed, formatGrade, formatHint, formatShown } from '../domain/format';
 import {
   GRADE_BAR,
@@ -85,4 +86,21 @@ export const LOAD_FAILED = 'Kon de gegevens niet laden. Sluit het venster en pro
 /** The empty state of a tab or card. */
 export function emptyHtml(text: string): string {
   return `<p class="ov-empty hint">${esc(text)}</p>`;
+}
+
+/** The "i" icon of an `.ov-note` (review 29 m6: was written out three times). */
+export const NOTE_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>';
+
+/**
+ * The accent percentage of a heat-map cell for a share `k` (0..1) of the maximum: never
+ * fully transparent, about 84 % at the maximum (board 45).
+ */
+export function heatTint(k: number): number {
+  return Math.round(((24 + k * 190) / 255) * 100);
+}
+
+/** Points with their sign ("+2", "−1"), "0" for none (the PO and profile tables). */
+export function signed(n: number): string {
+  return signedPoints(n) || formatFixed(0);
 }
