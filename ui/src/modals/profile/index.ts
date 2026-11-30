@@ -287,10 +287,13 @@ export async function openProfielModal(
       root = el;
       watchProfile(dlg, { studentId, year, peers, activeTab });
       wireFooter(el, dlg);
-      installGradeTips(el, (key) => {
-        const t = key.startsWith('b') ? barTests[Number(key.slice(1))] : undefined;
-        return t ? barTip(t) : null;
-      });
+      // Removed with the modal (review 29 n4).
+      dlg.onCleanup(
+        installGradeTips(el, (key) => {
+          const t = key.startsWith('b') ? barTests[Number(key.slice(1))] : undefined;
+          return t ? barTip(t) : null;
+        }),
+      );
       el.addEventListener('click', (e) => {
         const btn = (e.target as HTMLElement).closest<HTMLElement>('.pf-tog');
         if (!btn) return;

@@ -43,10 +43,7 @@ export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: strin
     .join('');
   const avgTitle = `Gemiddeld ${key === 'se' ? 'examendossier' : yearLabel(key)}`;
   const avg = rtti.length
-    ? rttiCardHtml({ title: avgTitle, pcts: gem }).replace(
-        'ov-card ov-rcard',
-        'ov-card ov-rcard pf-rcard--avg',
-      )
+    ? rttiCardHtml({ title: avgTitle, pcts: gem, className: 'pf-rcard--avg' })
     : '';
   const note = pos.length
     ? `<div class="ov-note">${NOTE_ICON}<span>${esc(

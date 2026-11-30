@@ -109,7 +109,7 @@ export async function openGroupStudentsModal(
   if (!group) return;
   const students = (Store.getStudentsSync(year) as Student[])
     .filter((s) => group.student_ids.some((id) => String(id) === String(s.id)))
-    .sort((a, b) => (a.achternaam ?? '').localeCompare(b.achternaam ?? ''));
+    .sort((a, b) => (a.achternaam ?? '').localeCompare(b.achternaam ?? '', 'nl'));
   const nameOf = (s: Student) => Store.fullName(s) as string;
   const subtitle = (docent: string) =>
     `${docent} · ${students.length} leerlingen · klik een naam om het leerlingprofiel te openen`;

@@ -8,6 +8,7 @@
 // stays on, as all attempts share the rubric and the observaties (user 2026-11-22).
 
 import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
@@ -128,9 +129,10 @@ export async function openPoOverviewModal(
     activeTab: initialTab,
     body: panes,
     onTab: (id: string) => show(id as TabId),
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, dlg: Dialog) => {
       root = el;
-      const stopTips = installGradeTips(el, (key) => poCellTip(model, allObs, key));
+      // Removed with the modal, also when a refresh replaces it (review 29 n4).
+      dlg.onCleanup(installGradeTips(el, (key) => poCellTip(model, allObs, key)));
       el.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLElement>('[data-action="open-student-from-po"]');
@@ -158,10 +160,9 @@ export async function openPoOverviewModal(
         }
       });
       const currentTab = () => (dialog.activeTab ?? 'resultaten') as TabId;
-      const refresh = modalRefresher(() => {
-        stopTips();
-        return openPoOverviewModal(examId, year, currentTab(), view, isSummary);
-      });
+      const refresh = modalRefresher(() =>
+        openPoOverviewModal(examId, year, currentTab(), view, isSummary),
+      );
       onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });
