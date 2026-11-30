@@ -542,7 +542,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   buttons done in step 14). **n8 rest:** AltGr+T on some layouts (dev menu only).
 - **u-\* utilities:** 103 left, almost all in the big modal files; removed with each area step
   (20-25), as R-05/m7.
-- **n2:** the profile shows the active tab's pane before its charts are built (two frames).
+- ~~**n2:**~~ obsolete (step 43 check): since step 29 the panes show a skeleton until their content is built. Was: the profile shows the active tab's pane before its charts are built (two frames).
 - **n4:** skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
   `tokens.css` with the next token pass.
 - **n5 (step 16):** `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
@@ -591,7 +591,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 ## From Step 19
 
 - ~~m6~~ Closed in step 38: the list screens compute in Rust (`vak_numbers`); the WASM entry parses its arguments once (`24e10ad`). Was: send only the fields the rules read in each WebAssembly call.
-- m8: a message when WebAssembly cannot start; today an empty window. Check the oldest supported macOS WebKit for `'wasm-unsafe-eval'`.
+- ~~m8~~ done in step 43 (splash message, `main.ts`; the oldest-WebKit check is M-MAC-7). Was: a message when WebAssembly cannot start; today an empty window. Check the oldest supported macOS WebKit for `'wasm-unsafe-eval'`.
 - m9: tests of how the screens call the rules (the rules are tested; which arguments a screen passes is not).
 - n3, n6, n7 in `docs/reviews/step-19.md`.
 
