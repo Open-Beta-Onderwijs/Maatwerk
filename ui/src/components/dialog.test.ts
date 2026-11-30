@@ -2,7 +2,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Dialog, openDialog } from './dialog';
+import { openDialog } from './dialog';
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -61,19 +61,5 @@ describe('Dialog', () => {
     expect(lower.isOpen && upper.isOpen).toBe(true);
     upper.close();
     expect(await lower.requestClose()).toBe(true);
-  });
-
-  it('a discarded dialog is never shown and never calls onClose (review 14 m2)', () => {
-    const before = document.activeElement;
-    const onClose = vi.fn();
-    const d = Dialog.discarded({ title: 'Weg', body: '', onClose });
-    expect(d.isOpen).toBe(false);
-    expect(document.body.contains(d.el)).toBe(false);
-    const cleanup = vi.fn();
-    d.onCleanup(cleanup);
-    expect(cleanup).toHaveBeenCalledTimes(1);
-    d.close();
-    expect(onClose).not.toHaveBeenCalled();
-    expect(document.activeElement).toBe(before);
   });
 });

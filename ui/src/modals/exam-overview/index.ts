@@ -57,7 +57,9 @@ export async function openExamOverviewModal(
   initialTab: TabId = 'resultaten',
   prefetched?: ExamOverviewData,
 ): Promise<void> {
-  const exam = ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const exam =
+    prefetched?.exam ?? ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
   const nameOf = (s: Student) => Store.fullName(s) as string;
   const tabs = (
@@ -183,8 +185,9 @@ export async function openExamOverviewModal(
         // Load first, then swap the window (review 29 m4); a failed load keeps the current one.
         const refresh = modalRefresher(async () => {
           const fresh = await loadExamOverview(exam, year, null, isSummary).catch(() => null);
-          if (fresh)
-            await openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh);
+          return fresh
+            ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
+            : null;
         });
         onModalSync('scores', (ev: { year: string; subject: string }) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();

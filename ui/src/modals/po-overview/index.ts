@@ -19,7 +19,7 @@ import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
 import { Store } from '../../store.js';
-import { loadPoContext } from '../po-scores';
+import { loadPoContext, type PoContext } from '../po-scores';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, categorieenHtml, observatiesHtml, verdelingHtml } from './charts';
 import { buildPoModel, type PoModel } from './model';
@@ -51,8 +51,10 @@ export async function openPoOverviewModal(
   initialTab: TabId = 'resultaten',
   initialView: PoView = 'klas',
   isSummary = false,
+  prefetched?: PoContext,
 ): Promise<void> {
-  const ctx = await loadPoContext(examId, year, { withResits: isSummary });
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const ctx = prefetched ?? (await loadPoContext(examId, year, { withResits: isSummary }));
   if (!ctx) return;
   const resits = isSummary ? (Store.getResitsSync(examId, year) as Exam[]) : [];
   const attempts = [ctx.exam, ...resits];
@@ -158,9 +160,12 @@ export async function openPoOverviewModal(
         }
       });
       const currentTab = () => (dialog.activeTab ?? 'resultaten') as TabId;
-      const refresh = modalRefresher(() =>
-        openPoOverviewModal(examId, year, currentTab(), view, isSummary),
-      );
+      const refresh = modalRefresher(async () => {
+        const fresh = await loadPoContext(examId, year, { withResits: isSummary });
+        return fresh
+          ? () => openPoOverviewModal(examId, year, currentTab(), view, isSummary, fresh)
+          : null;
+      });
       onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });

@@ -110,22 +110,18 @@ describe('onModalSync', () => {
   });
 });
 
-describe('modalRefresher (review 14 m2)', () => {
-  /** A refreshable modal: `reopen` waits for the load, then opens a fresh copy. */
+describe('modalRefresher (review 14 m2, review 43 M1)', () => {
+  /** A refreshable modal: the refresh waits for `load`, then opens a fresh copy. */
   function refreshable(load: { p: Promise<void> }) {
     const shown: Dialog[] = [];
-    const open = () =>
-      openModal({
-        key: 'ov',
-        body: '<div style="height:2000px"></div>',
-        onShow: (_e, d) => shown.push(d),
-      });
+    const open = (body = '<div></div>') =>
+      openModal({ key: 'ov', body, onShow: (_e, d) => shown.push(d) });
     const first = open();
     const refresh = modalRefresher(async () => {
       await load.p;
-      open();
+      return () => open('fresh');
     }, 100);
-    return { first, refresh, shown };
+    return { first, refresh, shown, open };
   }
 
   it('replaces the modal and keeps its scroll position', async () => {
@@ -179,16 +175,48 @@ describe('modalRefresher (review 14 m2)', () => {
     expect(shown[1]!.isTop).toBe(true);
   });
 
-  it('a refresh whose load fails leaves the modal and does not retry', async () => {
-    const reopen = vi.fn(async () => {});
-    openModal({ key: 'ov', body: '' });
-    const refresh = modalRefresher(reopen, 100);
+  it('the teacher replacing the modal during the load (Volgende) keeps theirs (review 43 M1)', async () => {
+    const load = gate();
+    const { refresh, shown, open } = refreshable(load);
     refresh();
+    vi.advanceTimersByTime(100);
+    const mine = open('B');
+    load.open();
+    await flush();
+    expect(mine.isTop).toBe(true);
+    expect(shown).toHaveLength(2); // the first and the teacher's, no stale refresh
+  });
+
+  it('closing and opening the same modal again during the load shows the new one (review 43 M1)', async () => {
+    const load = gate();
+    const { first, refresh, shown, open } = refreshable(load);
+    refresh();
+    vi.advanceTimersByTime(100);
+    first.close();
+    const mine = open('C');
+    load.open();
+    await flush();
+    expect(mine.isOpen && mine.isTop).toBe(true);
+    expect(shown).toHaveLength(2);
+  });
+
+  it('a load that fails or finds nothing leaves the modal and does not retry', async () => {
+    const d = openModal({ key: 'ov', body: '' });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const failing = vi.fn(async (): Promise<null> => {
+      throw new Error('kapot');
+    });
+    const empty = vi.fn(async () => null);
+    modalRefresher(failing, 100)();
+    modalRefresher(empty, 100)();
     vi.advanceTimersByTime(100);
     await flush();
     vi.advanceTimersByTime(1000);
     await flush();
-    expect(reopen).toHaveBeenCalledTimes(1);
-    expect(modalOpen()).toBe(true);
+    expect(failing).toHaveBeenCalledTimes(1);
+    expect(empty).toHaveBeenCalledTimes(1);
+    expect(d.isOpen && d.isTop).toBe(true);
+    expect(warn).toHaveBeenCalledTimes(1);
+    warn.mockRestore();
   });
 });

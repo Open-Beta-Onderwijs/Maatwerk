@@ -17,8 +17,6 @@ import {
   showReloadNotice,
   toast,
 } from '../app.js';
-import type { Dialog } from '../components/dialog';
-import { mirrorPressed } from '../components/pressed';
 import { isTicked } from '../components/form';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
 import { formatNTerm } from '../domain/format';
@@ -285,9 +283,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     </div>
     ${obsSection}
     `,
-    onShow: (el: HTMLElement, dialog: Dialog) => {
-      // aria-pressed follows the selected class of the toggles (review 20 m5).
-      dialog.onCleanup(mirrorPressed(el));
+    onShow: (el: HTMLElement) => {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
       if (isEdit) {

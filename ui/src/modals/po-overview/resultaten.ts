@@ -31,8 +31,6 @@ const NONE = '—';
 /** A category in a tooltip: "Theorie", "Extra (bonus)", "Planning (diagnostisch)". */
 const catLabel = (c: RubricCategory) => (c.soort === 'normaal' ? c.naam : `${c.naam} (${c.soort})`);
 
-/** "+0,3" / "−0,5" with the sign, "0,0" for a sum of nothing. */
-
 const lineList = (lines: { label: string; value: number | null }[]) =>
   lines.map((l) => `${l.label || 'Zonder omschrijving'} ${signed(l.value ?? 0)}`).join(' · ');
 

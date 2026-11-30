@@ -130,16 +130,6 @@ export class Dialog {
   /** The dialog that replaced this one (same key, app.js openModal), once it is open. */
   replacedBy: Dialog | null = null;
 
-  /**
-   * A dialog that is never shown: already closed, no onClose, no focus change, cleanups run at
-   * once. What openModal returns for a refresh that must not open (review 14 m2).
-   */
-  static discarded(opts: DialogOptions): Dialog {
-    const d = new Dialog({ ...opts, onClose: undefined });
-    d.closed = true;
-    return d;
-  }
-
   private guard: (() => boolean) | null = null;
   private guardText: CloseGuardText | null = null;
   private cleanups: (() => void)[] = [];

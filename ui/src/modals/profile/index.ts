@@ -49,7 +49,10 @@ export interface Peer {
 function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) {
   const currentTab = () => (dialog.activeTab ?? o.activeTab) as TabId;
   const reopen = () => openProfielModal(o.studentId, o.peers, currentTab());
-  const refresh = modalRefresher(reopen);
+  const refresh = modalRefresher(async () => {
+    const fresh = await loadProfile(o.studentId, o.year);
+    return fresh ? () => openProfielModal(o.studentId, o.peers, currentTab(), fresh) : null;
+  });
   onModalSync('scores', (ev: { id: string; subject: string }) => {
     if (ev.id === String(o.studentId) && ev.subject === Store.getActiveSubject()) refresh();
   });
@@ -96,9 +99,11 @@ export async function openProfielModal(
   studentId: string,
   peers: Peer[] | null = null,
   activeTab: TabId = 'cijferverloop',
+  prefetched?: ProfileData,
 ): Promise<void> {
   const year = (leerlingenState.year || Store.getConfigSync().activeYear) as string;
-  const d = await loadProfile(studentId, year);
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const d = prefetched ?? (await loadProfile(studentId, year));
   if (!d) return;
   const name = Store.fullName(d.student) as string;
   const first = d.student.voornaam || name;

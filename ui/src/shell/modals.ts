@@ -12,6 +12,7 @@ import {
   type CloseGuardText,
   type DialogOptions,
 } from '../components/dialog';
+import { mirrorPressed } from '../components/pressed';
 import { applyStyleData } from '../legacy/style-data';
 import * as Sync from '../sync.js';
 
@@ -24,11 +25,6 @@ export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {
 let modals: Dialog[] = [];
 /** Called when the last modal closes (app.js: a screen refresh that waited for it). */
 let afterLast: () => void = () => {};
-
-/** Modals a modalRefresher is re-opening, by key, while its data loads. */
-const refreshing = new Map<string, Dialog>();
-/** Refreshes dropped because another modal covered theirs during the load. */
-const deferred = new WeakSet<Dialog>();
 
 function currentModal(): Dialog | null {
   return modals[modals.length - 1] ?? null;
@@ -48,23 +44,9 @@ export function setAfterLastModal(fn: () => void): void {
  * Structured modal (see DialogOptions in components/dialog.ts); stacks on whatever is open,
  * except that it replaces a current modal with the same `key` (a refresh re-opens the modal in
  * place).
- *
- * A refresh (modalRefresher) loads before it opens, and the modal may have been closed or covered
- * in the meantime (review 14 m2): then nothing opens and a never-shown dialog is returned
- * (`Dialog.discarded`; onShow is not called). A covered modal is refreshed again once it is on
- * top.
  */
 export function openModal({ onShow, ...opts }: ModalOptions): Dialog {
   const prev = currentModal();
-  const target = opts.key ? refreshing.get(opts.key) : undefined;
-  if (target) {
-    refreshing.delete(opts.key!); // one open per refresh
-    if (!target.isOpen) return Dialog.discarded(opts);
-    if (target !== prev) {
-      deferred.add(target);
-      return Dialog.discarded(opts);
-    }
-  }
   const replaced = opts.key && prev?.key === opts.key ? prev : null;
   // U15: the replaced modal closes properly (cleanups, its onClose).
   replaced?.close();
@@ -82,6 +64,8 @@ export function openModal({ onShow, ...opts }: ModalOptions): Dialog {
   if (replaced) replaced.replacedBy = d;
   // Before any measuring: see src/legacy/style-data.ts.
   applyStyleData(d.el);
+  // Toggle buttons expose their state (review 20 m5, 43 m5).
+  d.onCleanup(mirrorPressed(d.el));
   // After the push, so guardModalClose/onModalSync inside act on this modal.
   onShow?.(d.el, d);
   return d;
@@ -180,39 +164,52 @@ export function onModalCleanup(fn: () => void, d: Dialog | null = currentModal()
 }
 
 /**
- * Returns a function that runs `reopen` (re-running the modal's open function) at most once per
- * `ms`, keeping the modal's scroll position. Does nothing if the modal has been closed or
- * replaced in the meantime, also while `reopen` loads (openModal drops that open, review 14 m2);
- * waits while another modal is stacked on it. Used for modals that only display data, so they
+ * What a refresh does: load the fresh data (async), then return the function that opens the
+ * modal with it, synchronously (`openXModal(..., data)` opens before its first await), or null
+ * when there is nothing to show.
+ */
+export type RefreshLoad = () => Promise<(() => unknown) | null | undefined>;
+
+/**
+ * Returns a function that refreshes the modal `d` at most once per `ms`, keeping its scroll
+ * position: it loads, and only then decides, in the same task as the open, whether the modal is
+ * still open and on top (review 14 m2, review 43 M1). A modal the teacher closed or replaced
+ * during the load (Volgende, another card) is left alone; one covered by another modal or a
+ * notice is refreshed again once it is on top. Used for modals that only display data, so they
  * can refresh silently. The modal needs a `key` (that is how the refresh replaces it).
  */
 export function modalRefresher(
-  reopen: () => unknown,
+  load: RefreshLoad,
   ms = 500,
   d: Dialog | null = currentModal(),
 ): () => void {
+  if (d && !d.key) console.warn('[modal] modalRefresher on a modal without a key: it would stack');
   let timer: ReturnType<typeof setTimeout> | undefined;
+  const covered = () => currentModal() !== d || document.getElementById('reload-notice') !== null;
   return () => {
     clearTimeout(timer);
     timer = setTimeout(async function run() {
       if (!d?.isOpen) return;
-      // Covered by a stacked modal (a profile over a group overview) or a notice: try again once
-      // it is on top.
-      if (currentModal() !== d || document.getElementById('reload-notice')) {
+      if (covered()) {
+        timer = setTimeout(run, ms);
+        return;
+      }
+      let open: (() => unknown) | null | undefined;
+      try {
+        open = await load();
+      } catch (e) {
+        console.warn('[modal] refresh', e);
+        return;
+      }
+      if (!d.isOpen || !open) return;
+      if (covered()) {
         timer = setTimeout(run, ms);
         return;
       }
       const y = d.body.scrollTop;
-      const key = d.key;
-      if (key) refreshing.set(key, d);
-      try {
-        await reopen();
-      } finally {
-        if (key && refreshing.get(key) === d) refreshing.delete(key);
-      }
+      void open();
       // The scroll position goes to the modal that replaced this one, not to whatever is on top.
       if (d.replacedBy) d.replacedBy.body.scrollTop = y;
-      else if (deferred.delete(d)) timer = setTimeout(run, ms);
     }, ms);
   };
 }

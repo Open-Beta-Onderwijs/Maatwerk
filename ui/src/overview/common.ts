@@ -98,7 +98,7 @@ export function heatTint(k: number): number {
   return Math.round(((24 + k * 190) / 255) * 100);
 }
 
-/** Points with their sign ("+2", "−1"), "0" for none (the PO and profile tables). */
+/** Points with their sign ("+0,3", "−0,5"), "0,0" for a sum of nothing (the PO and profile tables). */
 export function signed(n: number): string {
   return signedPoints(n) || formatFixed(0);
 }

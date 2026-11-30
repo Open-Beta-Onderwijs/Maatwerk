@@ -249,7 +249,8 @@ export function stackTabKey(container: HTMLElement, e: KeyboardEvent): void {
   if (!next && !e.shiftKey) {
     // Past the end: on to what follows the list, not into a tray at its end.
     const inDom = tabbables(container);
-    const doc = tabbables(document);
+    // Only what is rendered: the hidden screens' buttons cannot take the focus (review 43 M2).
+    const doc = tabbables(document).filter((el) => el.getClientRects().length > 0);
     next = doc[doc.indexOf(inDom[inDom.length - 1]!) + 1];
   }
   if (!next) return; // the browser leaves the list as usual

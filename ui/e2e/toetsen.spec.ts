@@ -286,6 +286,15 @@ test.describe('exam list (spec 4.7)', () => {
     expect(await where()).toBe(original.id);
   });
 
+  test('Tab on the last element of the list moves on (review 43 M2)', async ({ page }) => {
+    await login(page);
+    await toetsen(page);
+    const last = page.locator('#exam-list .tcard [data-action="exam-menu"]').last();
+    await last.focus();
+    await page.keyboard.press('Tab');
+    await expect(last).not.toBeFocused();
+  });
+
   test('an open ⋮ menu stays open while the numbers fill in (backlog 22)', async ({ page }) => {
     await login(page);
     await page.locator('.nav-btn[data-screen="toetsen"]').click();

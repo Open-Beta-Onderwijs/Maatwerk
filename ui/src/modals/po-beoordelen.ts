@@ -466,7 +466,10 @@ export function openPoGrading(
 
       // A colleague's change to a member file: reload if nothing is pending here; otherwise the
       // next save reports the conflict.
-      const reload = modalRefresher(() => reopenFresh());
+      const reload = modalRefresher(async () => {
+        const fresh = await loadPoContext(exam.id, year);
+        return fresh ? () => openPoGrading(fresh, groupId, onChanged) : () => dialog.close();
+      });
       onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
         if (ev.year !== year || ev.subject !== subject || !members.includes(ev.id)) return;
         if (snapshot() === saved && !save.busy() && !stopped) {
