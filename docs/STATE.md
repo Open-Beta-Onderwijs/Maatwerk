@@ -82,10 +82,16 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
   (BlueOak into `deny.toml`); `49f044b` 8b CSP report checked (real typing logs the style
   report, nothing shown; pinned by e2e), 8b m6 already done; `ebd19c2` 22 closed (e2e).
 
-**Next action:** 34 m2, m4, m6, nits; 34 m6 filter predicates (42); then the gate. Proposed to
-move (ask the user): 13 m3/m4 (form input base, visible) and 29 n3 (split `overview.css`) to
-step 44; 29 n5 (tooltips by keyboard: which approach) and n7 (Vorige/Volgende in table order) are
-questions. Ask the user: U18 diff OK? Rapport RTTI colours?
+- `98a4b84` 34 m2 (cards in `.opd-cards`, the preview survives a re-render), m4 (keyboard open
+  focuses ✕, region named with the opdracht); `4464a23` 34 m6 (`opdrachten/filter.ts` + units),
+  nits n1-n3, n5 (n4 kept on purpose), n7 open (card-menu arrow keys).
+- **User's answers (2026-11-30):** U18 diff OK, update the 3 baselines. Rapport PDF: switch the
+  RTTI colours to the app's spec 2.6 colours (regenerate the rapport goldens, reason in the
+  commit). 29 n7: Vorige/Volgende follows the table's display order (unplaced included). Moved:
+  13 m3/m4 and 29 n3 to step 44, 29 n5 to step 50.
+
+**Next action:** U18 baselines; rapport RTTI colours; 29 n7; move the leftovers in the plan and
+backlog; then the gate.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
