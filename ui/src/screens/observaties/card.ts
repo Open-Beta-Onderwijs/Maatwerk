@@ -58,7 +58,7 @@ export function obsDeleteBlock(
   opdrachten: readonly string[] = [],
 ): string | null {
   if (usedInTest)
-    return 'Deze observatie is gekoppeld aan een toets en kan dus niet worden verwijderd.';
+    return 'Deze observatie is gekoppeld aan een toets (ook in een ander schooljaar) en kan dus niet worden verwijderd.';
   if (usedInRubric) return 'Deze observatie staat in een rubric en kan dus niet worden verwijderd.';
   if (opdrachten.length) {
     const what = opdrachten.length === 1 ? 'een opdracht' : 'opdrachten';

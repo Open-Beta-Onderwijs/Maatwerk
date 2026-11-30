@@ -716,7 +716,7 @@ off a CLI's background self-updater; consider `DISABLE_AUTOUPDATER=1` for Claude
 
 ## From Step 34
 
-Review `docs/reviews/step-34.md`: ~~m2~~, ~~m4~~ done in step 43 (cards in `.opd-cards`, the panel beside them survives a re-render; keyboard open focuses ✕, the region names its opdracht). Was: m2 (every re-render of the Opdrachten list rebuilds the preview
+Review `docs/reviews/step-34.md`: ~~m2~~, ~~m4~~ done in step 43; ~~m6~~ (filter predicates in `opdrachten/filter.ts` with units; the e2e points were done in step 42) and nits n1-n3, n5 done, n4 kept on purpose (the window listener sees height changes the observer does not), n6 nothing to do; open: n7 (`card-menu.ts` arrow keys and first-item focus) (cards in `.opd-cards`, the panel beside them survives a re-render; keyboard open focuses ✕, the region names its opdracht). Was: m2 (every re-render of the Opdrachten list rebuilds the preview
 panel: its scroll position and focus are lost; keep the panel outside `#opdracht-list`), m4 in
 part (focus does not move into the panel on open; the rest is fixed), m6 (e2e: Opdrachten filters
 and their empty state, reduced motion, switching during the close animation, escaping of names),

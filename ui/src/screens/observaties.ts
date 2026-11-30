@@ -123,8 +123,9 @@ export async function renderObservaties(): Promise<void> {
   setFilterCount('filter-row-observaties', countText(obs.length, 'observatie', 'observaties'));
 
   if (obs.length === 0) {
-    container.innerHTML =
-      '<p class="hint">Nog geen observaties. Klik "+ Observatie toevoegen" om te beginnen.</p>';
+    container.innerHTML = (Store.getObservatiesSync() as ObsFields[]).length
+      ? '<p class="hint">Geen observaties gevonden voor de huidige filters.</p>'
+      : '<p class="hint">Nog geen observaties. Klik "+ Observatie toevoegen" om te beginnen.</p>';
     return;
   }
   const useOf = obsUse(exams ?? [], opdrachten ?? []);

@@ -144,7 +144,8 @@ function fitPanel(): void {
 /** Puts every card in its slot (open: two columns; closed: three, as the grid). */
 function place(open: boolean): void {
   const g = grid();
-  if (!g) return;
+  // Not laid out (the screen is hidden): no slots of width 0; the next render places them (34 n3).
+  if (!g || !g.clientWidth) return;
   const list = cards();
   const slots = cardSlots(list.length, g.clientWidth, open);
   if (open) fitPanel();
@@ -216,7 +217,7 @@ function panelHtml(o: OpdFields): string {
         <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="opd-preview-body">${skelRegion('<span class="skel opd-page opd-page--skel"></span>', 'Voorbeeld laden…')}</div>
-      <div class="opd-preview-foot"><span class="opd-preview-page"></span><span class="icard-spacer"></span><span>PDF · gegenereerd uit de opdracht (Typst)</span></div>
+      <div class="opd-preview-foot"><span class="opd-preview-page"></span><span class="icard-spacer"></span><span>Voorbeeld · gegenereerd uit de opdracht (Typst)</span></div>
     </div>`;
 }
 
@@ -347,6 +348,7 @@ export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): v
     void v.offsetHeight;
     v.classList.add('opd-view--open');
     document.addEventListener('keydown', onKey);
+    // The window's height too: the observer below only sees the list's size (34 n4).
     window.addEventListener('resize', fitPanel);
     resizeObs ??= new ResizeObserver(() => {
       if (selected) place(true);

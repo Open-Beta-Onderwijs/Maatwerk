@@ -24,6 +24,7 @@ import { Store } from '../store.js';
 import { ICONS } from '../utils/icons.js';
 import { countText, setFilterCount } from './cards/item-card';
 import { compareOpdrachten, opdCardHtml, type OpdFields } from './opdrachten/card';
+import { filterOpdrachten, matchesSchoolsoort } from './opdrachten/filter';
 import {
   closePreview,
   forgetPreviews,
@@ -158,36 +159,24 @@ export async function renderOpdrachten(): Promise<void> {
   const allOpdrachten = Store.getOpdrachtenSync() as OpdFields[];
   const allObs = (allObsRaw ?? []).filter((o) => o && o.id);
 
-  // ── Filters ────────────────────────────────────────────────────────────────
-  // Items without schoolsoort / jaarlagen / vakken always pass that filter.
+  // ── Filters (opdrachten/filter.ts) ─────────────────────────────────────────
   const schoolsoortFilter: Set<string> = getSchoolsoortFilter();
-  const adminSubject: string | null = getAdminSubjectFilter();
-  const matchesSchoolsoort = (item: { schoolsoort?: string[] }) =>
-    !(item.schoolsoort ?? []).length ||
-    (item.schoolsoort ?? []).some((ss) => schoolsoortFilter.has(ss));
-  const matchesVak = (o: OpdFields) =>
-    !adminSubject ||
-    !(o.vakken ?? []).length ||
-    (o.vakken ?? []).some((v) =>
-      adminSubject === 'wi' ? v.startsWith('wis') : v === adminSubject,
-    );
 
   // Observatie filter options: observaties matching the current schoolsoort + jaarlagen
   const obsOptions = allObs
-    .filter((obs) => matchesSchoolsoort(obs) && matchesJaarlaagFilter(obs.jaarlagen))
+    .filter(
+      (obs) => matchesSchoolsoort(obs, schoolsoortFilter) && matchesJaarlaagFilter(obs.jaarlagen),
+    )
     .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
   setObservatieFilterOptions(obsOptions);
   const obsFilter: Set<string> | null = getObservatieFilter();
 
-  const opdrachten = allOpdrachten
-    .filter(
-      (o) =>
-        matchesSchoolsoort(o) &&
-        matchesJaarlaagFilter(o.jaarlagen) &&
-        matchesVak(o) &&
-        (!obsFilter || (o.observaties ?? []).some((id) => obsFilter.has(id))),
-    )
-    .sort(compareOpdrachten);
+  const opdrachten = filterOpdrachten(allOpdrachten, {
+    schoolsoort: schoolsoortFilter,
+    subject: getAdminSubjectFilter(),
+    jaarlaag: matchesJaarlaagFilter,
+    observaties: obsFilter,
+  }).sort(compareOpdrachten);
   setFilterCount('filter-row-opdrachten', countText(opdrachten.length, 'opdracht', 'opdrachten'));
 
   if (opdrachten.length === 0) {
