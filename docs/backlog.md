@@ -605,7 +605,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - A new resit copies every field of the original with `...parent`, `_meta` too. Works today; a
   cleaner copy would leave `_meta` out.
 - `toets-overzicht.js` (1200+ lines) stays JS until step 29, its area step (R-05 rule, step 13).
-- Review 20 m5: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
+- ~~Review 20 m5~~ done in step 43 (`components/pressed.ts` mirrors `selected`; groups get role="group" and their label). Was: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
 - ~~Review 20 m6~~ done in step 42b (`30a0c26`, `247486c`). Was: tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
 
 ## From Step 21

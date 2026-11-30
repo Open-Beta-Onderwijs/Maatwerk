@@ -4,7 +4,8 @@
 // editor (toets-edit.ts).
 
 import { formSnapshot, guardModalClose, openModal, toast } from '../app.js';
-import { esc } from '../components/dialog';
+import { esc, type Dialog } from '../components/dialog';
+import { mirrorPressed } from '../components/pressed';
 import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select.js';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
@@ -105,7 +106,9 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       Diagnostische toets: telt niet mee voor rapport of SE. Weging staat op 0.
     </p>
     `,
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, dialog: Dialog) => {
+      // aria-pressed follows the selected class of the toggles (review 20 m5).
+      dialog.onCleanup(mirrorPressed(el));
       wireSpinners(el);
 
       const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;

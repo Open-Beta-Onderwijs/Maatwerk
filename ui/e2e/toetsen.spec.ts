@@ -390,11 +390,16 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(sub('wisb')).toBeEnabled();
     await sub('wisb').click();
     await expect(sub('wisb')).toHaveClass(/selected/);
+    // Review 20 m5: the state is exposed as aria-pressed, the group named by its label.
+    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sub('wisa')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('group', { name: 'Subcategorie' })).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
     // Clicking the chosen subcategory again frees jaarlaag 1-3.
     await sub('wisb').click();
     await expect(sub('wisb')).not.toHaveClass(/selected/);
+    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'false');
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
@@ -485,6 +490,12 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await page.locator('.pts-btn[data-qi="0"][data-pts="10"]').click();
     await page.locator('.rtti-btn[data-qi="0"][data-rtti="I"]').click();
     await expect(summary).toContainText(/I: 10 \(\d+%\)/);
+    // Review 20 m5: the row buttons expose their state.
+    for (const sel of [
+      '.rtti-btn[data-qi="0"][data-rtti="I"]',
+      '.pts-btn[data-qi="0"][data-pts="10"]',
+    ])
+      await expect(page.locator(sel)).toHaveAttribute('aria-pressed', 'true');
     await page.locator('.kind-sel[data-qi="0"]').selectOption('bonus');
     await expect(summary).toContainText('(+10 bonus)');
     await expect(summary).toContainText('I: 0 (0%)');
