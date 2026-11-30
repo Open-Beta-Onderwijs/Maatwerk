@@ -12,9 +12,9 @@ import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
-import type { Exam, Observatie, Student } from '../../domain/types';
+import type { Exam, Observatie } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
-import { examBadgeHtml } from '../../overview/common';
+import { examBadgeHtml, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
@@ -137,9 +137,7 @@ export async function openPoOverviewModal(
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLElement>('[data-action="open-student-from-po"]');
         if (name?.dataset.id) {
-          const peers = model.placed
-            .map((r) => ctx.students.get(r.id))
-            .filter((s): s is Student => !!s);
+          const peers = peersInView(name, 'open-student-from-po', (id) => ctx.students.get(id));
           void openProfielModal(name.dataset.id, peers);
           return;
         }

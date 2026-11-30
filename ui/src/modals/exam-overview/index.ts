@@ -13,7 +13,7 @@ import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
-import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { Store } from '../../store.js';
@@ -161,7 +161,8 @@ export async function openExamOverviewModal(
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLButtonElement>('[data-action="open-student-from-exam"]');
         if (name?.dataset.id) {
-          const peers = data?.students.filter((s) => data!.byStudent.has(String(s.id))) ?? null;
+          const byId = new Map((data?.students ?? []).map((s) => [String(s.id), s]));
+          const peers = peersInView(name, 'open-student-from-exam', (id) => byId.get(id));
           void openProfielModal(name.dataset.id, peers);
           return;
         }

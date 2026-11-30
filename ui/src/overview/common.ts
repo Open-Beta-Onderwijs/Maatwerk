@@ -102,3 +102,24 @@ export function heatTint(k: number): number {
 export function signed(n: number): string {
   return signedPoints(n) || formatFixed(0);
 }
+
+/**
+ * The students in the order the clicked table shows them, for Vorige/Volgende in the profile
+ * (review 29 n7): the visible name buttons of the clicked tab pane, once each, unplaced students
+ * included.
+ */
+export function peersInView<S>(
+  from: Element,
+  action: string,
+  byId: (id: string) => S | undefined,
+): S[] {
+  const pane = from.closest('[role="tabpanel"]') ?? from.ownerDocument;
+  const ids = [
+    ...new Set(
+      [...pane.querySelectorAll<HTMLElement>(`[data-action="${action}"]`)]
+        .filter((b) => !b.closest('[hidden], .hidden'))
+        .map((b) => b.dataset.id ?? ''),
+    ),
+  ];
+  return ids.map(byId).filter((s): s is S => s !== undefined);
+}
