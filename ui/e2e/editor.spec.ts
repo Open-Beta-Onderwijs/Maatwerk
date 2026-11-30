@@ -295,3 +295,29 @@ test('closing the editor closes the session', async ({ page }) => {
   expect(calls).toContain('editorOpen');
   expect(calls).toContain('editorClose');
 });
+
+// Backlog 8b "CSP report on native editing", checked in step 43: real typing over a multi-line
+// selection makes Chromium (so WebView2) insert a styled span, which the strict CSP blocks and
+// logs. CodeMirror rewrites that DOM: nothing visible, nothing reaches the teacher. Pinned here
+// so another kind of error, or a report the app shows, is noticed.
+test('typing over a multi-line selection: only the inline-style CSP log, nothing shown', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const { frame } = await openEditor(page);
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('ControlOrMeta+A');
+  await page.keyboard.type('= Nieuw');
+  await expect(frame.locator('.cm-content')).toContainText('= Nieuw');
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Enter');
+  await page.keyboard.type('regel een\nregel twee');
+  await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Shift+Home');
+  await page.keyboard.type('vervangen');
+  await expect(frame.locator('.cm-content')).toContainText('vervangen');
+  const uiErrors = await withMock(page, (m) => m.uiErrors.join('\n'));
+  expect(uiErrors).toBe('');
+  // Chromium: "Applying inline style violates ... 'style-src 'self''"; WebKit words it differently.
+  for (const e of errors) expect(e).toMatch(/style-src 'self'/);
+});

@@ -442,7 +442,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - ~~**m5:** help queries whose caller gave up (2 s) still run later on the compile thread and count
   against the next compile's time limit; pass a cancel flag.~~ Done (39b): skipped when reached.
-- **m6:** the editor iframe uses `window.confirm` (close with unsaved changes since 3a, "Herstel
+- ~~**m6:**~~ done (step 43 check: the editor has its own dialog, `editor-init.js`, M-OPD-9). Was: the editor iframe uses `window.confirm` (close with unsaved changes since 3a, "Herstel
   standaardversie" since 8b); move both to the app's own dialog (Step 10).
 - ~~**n1:** vragen checks: string punten count as missing, an image-only answer as empty, "buiten
   een opgave" only before the first opgave.~~ Done (39b): string punten parsed (else their own
@@ -457,7 +457,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Jumps after an error:** while the last compile failed, preview clicks and the cursor sync do
   nothing (by design, review 8a n7); consider mapping through the last good source.
 
-- **CSP report on native editing:** typing over a multi-line selection makes Chrome insert a
+- ~~**CSP report on native editing:**~~ checked in step 43: real typing does trigger it in Chromium (WebView2), a console log only (no user message, nothing visible; CodeMirror rewrites the span). CSP kept strict; pinned by an e2e test in `editor.spec.ts`. Was: typing over a multi-line selection makes Chrome insert a
   styled span in the editor's contenteditable, which the CSP blocks and reports (seen in e2e;
   CodeMirror rewrites that DOM, nothing visible). Check whether real typing triggers it.
 
