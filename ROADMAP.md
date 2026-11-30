@@ -116,6 +116,8 @@ from the inventory keep their old ID in "Source".
 | F-36 | Opdrachten genereren: "Negeer jaarlaag & schoolsoort" (today's "Toon alle opdrachten") and "Negeer observatie" toggles, off by default, saved per exam with the selection                                                                                                                                                                                                                                                                      | Observaties and opdrachten | P2  | S    | no                          | user 2026-11-29                    |
 | F-37 | "Alleen puntentotaal" exams: P, B and D only, no questions and no RTTI; compact score grid; skipped in every RTTI and question analysis                                                                                                                                                                                                                                                                                                        | Toetsen                    | P2  | L    | yes (design check)          | user 2026-11-29                    |
 | F-38 | Berichten: threads on exams, PO's and opdrachten with @colleague, #question/observatie and student tags, quoted replies, edit/delete, unread count on a message button next to the user button, click-through to the right tab and modals                                                                                                                                                                                                      | Shell, Toetsen, Opdrachten | P2  | L    | yes (design round)          | user 2026-11-29                    |
+| F-39 | CSV imports: example as a table plus the raw text in every import; Leerlingen: "Tussenvoegsel uit Achternaam halen", Geslacht Man/Vrouw, Stamklas uppercase (existing data migrated); Groepen: vak aliases, several docenten by name or afkorting, matches shown in the preview                                                                                                                                                                | Leerlingen and Groepen     | P2  | M    | no                          | user 2026-11-30                    |
+| F-40 | Gebruikers importeren, heractiveren en deactiveren (admin, start of the school year): match by afkorting, update and reactivate, list who was not imported again with an opt-in deactivate                                                                                                                                                                                                                                                     | Beheer                     | P2  | M    | no                          | user 2026-11-30                    |
 
 ### 4.2 Bugs and quirks (B)
 
@@ -221,6 +223,8 @@ does it.
 | F-36 | P2   | 46           |
 | F-37 | P2   | 47           |
 | F-38 | P2   | 48           |
+| F-39 | P2   | 44c          |
+| F-40 | P2   | 44c          |
 | B-01 | Done | 10           |
 | B-02 | P1   | 19           |
 | B-03 | P1   | 19           |

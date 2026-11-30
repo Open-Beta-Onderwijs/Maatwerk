@@ -172,6 +172,27 @@ Road to 1.0 (user, 2026-11-21; new steps 35-45, ROADMAP F-29..F-32, X-09..X-11):
 | 102 | Berichten, data: one file per message, `berichten/<thread-id>/<message-id>.json` (encrypted like the rest). Read state per user in `gebruikers/<id>.json` (last-read time per thread). The red number = unread messages by others; messages that tag you count even when you are not linked. Placement in the modals (side panel or popover) is decided in a Claude Design round at the start of step 48                                                                                                                                                 | user   |
 | 103 | 1.0 reads only the current data format (X-12, replaces "v2 -> v3 migration stays" in 88): the last 0.x (step 49a) gets a one-time normalise migration that writes every file with all fields; the user runs it on the real data and confirms no older copies are in use. Then every migration (plain -> encrypted included), the migration screen, the CLI migrate commands and the read-side tolerances for old shapes go; an older folder gets a clear "niet ondersteund" message. The minimum-version guard and `maatwerk-cli decrypt`/`encrypt` stay | user   |
 
+CSV imports (user, 2026-11-30; new step 44c, ROADMAP F-39, F-40):
+
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Source |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 104 | Step 44c "CSV imports" comes after step 44 (the import modals are TypeScript by then); the releases of steps 45-49 move up one minor                                                                                                                                                                                                                                                                                                                                                                                                                            | user   |
+| 105 | Every CSV import modal (Leerlingen, Groepen, Groepsindeling, Gebruikers) shows the example first as a table, then the raw CSV text as today (both visible), with "Voorbeeld opslaan…"                                                                                                                                                                                                                                                                                                                                                                           | user   |
+| 106 | "Tussenvoegsel uit Achternaam halen" (Leerlingen and Gebruikers import; the preview updates when it is switched): the value of the row's own Tussenvoegsel column is removed from the Achternaam where it stands as whole words at the start ("van der Berg") or the end ("Berg, van der", "Berg; van der"), case-insensitive, together with the commas, semicolons and whitespace around it. The Tussenvoegsel column is kept as is; no word list. Changed Achternaam cells are highlighted, with a count above the table; rows without a match stay unchanged | user   |
+| 107 | Leerlingen import, Geslacht (any case): M, Man, Jongen -> M; V, Vrouw, Meisje -> V; X, Anders -> X; any other value is imported empty and marked in the preview                                                                                                                                                                                                                                                                                                                                                                                                 | user   |
+| 108 | Stamklas is not case-sensitive and stored uppercase ("3a" and "3A" are the stamklas "3A"): the import and Leerling bewerken write uppercase, and a 44c data migration uppercases the stored stamklassen once (removed again in 49b with the other migrations)                                                                                                                                                                                                                                                                                                   | user   |
+| 109 | Vak values in the Groepen and Gebruikers imports, case-insensitive: nat = natuurkunde, nat, na, nk; bio = biologie, biol, bio, bi; schk = scheikunde, schk, sk, sch; wi = wiskunde, wis, wi, wa-wd, wia-wid, wisa-wisd (wiskunde A/B/C/D are all wi). One alias table for both imports                                                                                                                                                                                                                                                                          | user   |
+| 110 | Groepen import, Docent: one or more, comma-separated, each the full name or the afkorting (case-insensitive) of an active gebruiker; an unknown or ambiguous value is red in the preview and the group is imported without that docent. The preview shows what every Vak and Docent value matched ("na -> Natuurkunde", "Vr -> Jan de Vries")                                                                                                                                                                                                                   | user   |
+| 111 | Gebruikers tab (admin): button "Gebruikers importeren, heractiveren en deactiveren", columns Voornaam, Tussenvoegsel, Achternaam, Afkorting, Schoolsoort, Vakken (Schoolsoort and Vakken comma-separated, Vakken per decision 109). Gebruikers are school-wide, so no schooljaar question                                                                                                                                                                                                                                                                       | user   |
+| 112 | A row matches a gebruiker by Afkorting (case-insensitive); an empty or duplicate Afkorting skips the row (shown in the preview). A match gets the CSV's names, Schoolsoort and Vakken (old -> new in the preview) and is reactivated if needed; PIN, kleur, foto and roles stay. A new gebruiker gets the next ring colour and no PIN (set at first login, as today). The admin is never matched or deactivated                                                                                                                                                 | user   |
+| 113 | The preview lists Nieuw, Bijgewerkt, Heractiveerd and "Niet opnieuw geïmporteerd" (active non-admin gebruikers whose afkorting is not in the CSV). The checkbox "Niet opnieuw geïmporteerde gebruikers deactiveren" is off by default; deactivating is the same as the existing button (group docent links and sectie roles stay, shown as today). Used at the start of every school year                                                                                                                                                                       | user   |
+
+Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
+uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
+that vak is linked with an amber note in the preview; an afkorting shared by two existing
+gebruikers matches neither (the row is skipped and marked); the Gebruikers import is enforced in
+`maatwerk-core` too (admin only, as the other rights).
+
 Choices made without the user (2026-11-21, tell the user if they bite): the rights of decisions
 78-82 are enforced in the UI **and** in `maatwerk-core` (the session carries the role; the core
 refuses a write the role does not allow), as the PIN already guards the shared PC this way; step
@@ -251,11 +272,12 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | done, merge after CI + OK  |
 | 43   | Remaining backlog                                                | M            | 0.35    | todo                       |
 | 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | todo                       |
-| 45   | Instellingen menu: admin and sectie                              | M            | 0.37    | todo                       |
-| 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.38    | todo                       |
-| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.39    | todo                       |
-| 48   | Berichten                                                        | L (48a, 48b) | 0.40    | todo                       |
-| 49   | Normalise data, migration code removed                           | L (49a, 49b) | 0.41    | todo                       |
+| 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | todo                       |
+| 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | todo                       |
+| 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | todo                       |
+| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | todo                       |
+| 48   | Berichten                                                        | L (48a, 48b) | 0.41    | todo                       |
+| 49   | Normalise data, migration code removed                           | L (49a, 49b) | 0.42    | todo                       |
 | 50   | Signing-ready, dependencies, reviews, 1.0                        | L (50a, 50b) | 1.0     | todo                       |
 
 ## 4. Steps
@@ -931,6 +953,42 @@ lines): `store.js` 1.522, `editor-init.js` 2.087, `app.js` 827, `modals/groep-ed
   and the compat mapping in `src-tauri/src/error.rs` go; callers use the typed `{ code, message }`
   errors. `allowJs` off and a CI check for `.js` under `ui/src`. Gate, review, release 0.36.
 
+### Step 44c: CSV imports (L, two sessions)
+
+Items: F-39, F-40. Decisions 105-113. A data change (the stamklas migration, decision 108): the
+data rule of section 2 applies (fixture test, manual check on a copy of real data; whether
+`minAppVersion` rises is decided there: uppercase values are readable by older apps), STOP before
+the first run on real data. Visible change: show the diff, baselines after the user's OK. All
+parsing and matching is pure TS in `ui/src/domain/` with Vitest; the modals only render.
+
+**44c-a: shared parts, Leerlingen, Groepen**
+
+1. **Shared import parts:** the vak alias table (decision 109, replaces `CSV_VAKKEN`), the
+   tussenvoegsel strip (decision 106), the Geslacht and Stamklas normalisers (107, 108), the
+   docent matcher (110). Vitest with worked examples: every alias; "van der Berg", "Berg, van der",
+   `"Berg; van der"` (quoted in a `;` file), "Van Der Berg" with "van der", no match, a
+   tussenvoegsel that occurs in the middle only ("Vries-de Boer" with "de": unchanged), empty
+   Tussenvoegsel column; "Vr", "vR", "Vr, Ko", an ambiguous afkorting, a full name. The example
+   block (decision 105): a table built from the example text, then the raw text, in all four
+   modals (Groepsindeling gets only this).
+2. **Leerlingen:** the toggle with a live preview (highlighted cells and count), Geslacht and
+   Stamklas normalised in the preview and the import, Leerling bewerken uppercases Stamklas. The
+   stamklas migration in `maatwerk-core::migrate` (one-time, resumable, claim file and backup as the
+   others; fixture test); STOP before the user runs it on a copy of real data.
+3. **Groepen:** aliases and several docenten; preview columns Vak and Docent(en) with raw value ->
+   match, unmatched red, wrong-vak docent amber. Vitest for the rows, e2e for the preview.
+
+**44c-b: Gebruikers import, release**
+
+4. **Gebruikers import:** the button on the Gebruikers tab (admin only), the modal with example,
+   file, toggle and the preview sections of decision 113 (old -> new per changed field), the
+   deactivate checkbox, and one write per gebruiker through the existing save path; the core
+   refuses it for a non-admin. Vitest for matching (new, updated, reactivated, not imported,
+   skipped: empty, duplicate in the CSV, shared in Maatwerk, unknown vak or schoolsoort); e2e for
+   a full start-of-year run (import, deactivate, the deactivated list on the tab, first login of a
+   new gebruiker sets a PIN).
+5. Gate, review, manual check on a copy of real data (migration and imports), release 0.37.
+
 ### Step 45: Instellingen menu: admin and sectie (M)
 
 Items: F-33, F-34. Decisions 95, 96. Visible change: show the diff, baselines after the user's OK.
@@ -948,7 +1006,7 @@ Items: F-33, F-34. Decisions 95, 96. Visible change: show the diff, baselines af
    UI and in core), same component; item RTTI uitleg / leeradvies (`modals/rtti-uitleg.ts` content
    as a pane, not a modal). The Toetsen button goes. The admin edits it through its own menu.
    Rights tests: a teacher and a Gast do not see the tab, the core refuses their write.
-5. Gate, review, release 0.37.
+5. Gate, review, release 0.38.
 
 ### Step 46: Groepen cards, opdrachten-genereren toggles (M)
 
@@ -968,7 +1026,7 @@ Items: F-35, F-36. Decisions 97, 98. Visible change: show the diff, baselines af
    hidden. Both off by default, saved per exam with the opdrachten selection (additive field,
    fixture test; the data rule of section 2 decides whether `minAppVersion` rises). Vitest for
    the filter, e2e for reopen-remembers.
-3. Gate, review, release 0.38.
+3. Gate, review, release 0.39.
 
 ### Step 47: "Alleen puntentotaal" exams (L, two sessions)
 
@@ -1000,7 +1058,7 @@ made first (subagent sweep) and ticked off in STATE.
 5. **Skipped elsewhere:** student Analyse, Groep RTTI-analyse, the rapport PDF's RTTI part (a
    golden for a rapport with such an exam, user's visual check), any other place on the
    checklist; grades, averages and SE count as usual. Opdrachten genereren: observaties only.
-6. Gate, review, manual check on a copy of real data, release 0.39.
+6. Gate, review, manual check on a copy of real data, release 0.40.
 
 ### Step 48: Berichten (L, two sessions)
 
@@ -1031,7 +1089,7 @@ snapshots, watcher and Gegevenscontrole; manual check on a copy of real data wit
 5. Rights and edge cases: tagged-but-not-linked colleague, a colleague who leaves the sectie, a
    Gast, two machines writing at once (one file per message), conflict copies, Kopieer naar
    (threads are not copied). e2e per path.
-6. Gate, review (rights and privacy focus: student names in messages), release 0.40.
+6. Gate, review (rights and privacy focus: student names in messages), release 0.41.
 
 ### Step 49: Normalise data, migration code removed (L, two sessions)
 
@@ -1046,7 +1104,7 @@ Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3.
    The user approves.
 2. **Normalise migration:** one run that writes every file in the current format with all fields
    filled, raises the format marker and `minAppVersion`; resumable, claim file, backup as the
-   other migrations. Fixture tests per tolerance. Release 0.41.
+   other migrations. Fixture tests per tolerance. Release 0.42.
 3. **The user runs it (STOP):** on an offline copy first, then the real folder; confirms that no
    older Maatwerk copies are in use.
 

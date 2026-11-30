@@ -14,6 +14,18 @@ there), 46 Groepen cards and opdrachten-genereren toggles, 47 "Alleen puntentota
 Berichten (starts with a Claude Design round), 49 normalise migration (last 0.x) then all
 migration code removed. The old step 45 (signing, reviews, 1.0) is now step 50.
 
+## Plan update (2026-11-30): step 44c, CSV imports
+
+The user added step 44c "CSV imports" after step 44 (decisions 104-113, ROADMAP F-39, F-40;
+`PLAN-2.md` step 44c). Named 44c because 44a/44b are step 44's sessions. Leerlingen import:
+"Tussenvoegsel uit Achternaam halen" (removes the row's own Tussenvoegsel value from the start or
+end of the Achternaam), Geslacht Man/Vrouw, Stamklas uppercase (existing data migrated in 44c).
+Groepen import: vak aliases, several docenten by name or afkorting, matches shown. Every import
+shows its example as a table plus the raw text. New admin button "Gebruikers importeren,
+heractiveren en deactiveren" (match by afkorting, opt-in deactivation of the ones not in the CSV).
+Releases of steps 45-49 move up one minor (0.38-0.42). Still next: the step 42 merge follow-up and
+step 43.
+
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
 Plan: `PLAN-2.md` step 42. User 2026-11-29: also find and remove tests that no longer test
