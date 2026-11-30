@@ -167,7 +167,7 @@ export function openPoGrading(
   const reopenFresh = async (prefer?: string) => {
     const fresh = await loadPoContext(exam.id, year);
     if (fresh) openPoGrading(fresh, groupId, onChanged, { prefer });
-    else closeModal();
+    else dialog.close(); // this modal, not whatever is on top after the load (review 14 m2)
   };
 
   /** Stops saving and tells the teacher why; OK reloads (or closes when the PO is gone). */
@@ -184,7 +184,7 @@ export function openPoGrading(
   const name = groupName(group, index);
   const memberLine = members.map((m) => `${esc(ctx.name(m))} (${esc(ctx.classTag(m))})`).join(', ');
 
-  openModal({
+  const dialog = openModal({
     title: `${name} beoordelen`,
     key: 'po-grade',
     subtitleHtml: `${esc(exam.title)} · ${memberLine}`,

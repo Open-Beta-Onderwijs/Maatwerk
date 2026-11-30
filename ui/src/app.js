@@ -33,10 +33,10 @@ import { openAiSettings } from './modals/ai-settings';
 import { avatarHtml, loadAvatarPhotos, renderAvatar } from './components/avatar';
 import * as Sync from './sync.js';
 import * as Presence from './presence.js';
-import { applyStyleData } from './legacy/style-data';
 import { showAbout } from './screens/about';
 import { afterPaint, perfSpan } from './utils/perf';
-import { alertDialog, confirmDialog, openDialog } from './components/dialog';
+import { alertDialog, confirmDialog } from './components/dialog';
+import { modalOpen, setAfterLastModal } from './shell/modals';
 import {
   READ_ONLY_SAVE_TEXT,
   isReadOnlyError,
@@ -206,199 +206,31 @@ export function renderScreen(name) {
 }
 
 // ── Modal ─────────────────────────────────────────────────────────────────────
-// Every modal is a dialog (components/dialog.ts), opened through openModal().
-// The helpers below act on the current modal: the top one opened that way
-// (confirms and notices do not count).
+// Every modal is a dialog (components/dialog.ts), opened through openModal()
+// (shell/modals.ts, re-exported below with its helpers).
 
 /** Open the full-screen Typst editor for an assignment. Imported from modals/editor.ts. */
 export { openEditor };
 export { confirmDialog, alertDialog };
-
-/** Modals opened through openModal, bottom first. */
-let _modals = [];
-
-function currentModal() {
-  return _modals[_modals.length - 1] ?? null;
-}
-
-/** True while any modal is open. */
-export function modalOpen() {
-  return _modals.length > 0;
-}
-
-/**
- * Structured modal (see DialogOptions in components/dialog.ts); stacks on
- * whatever is open, except that it replaces a current modal with the same
- * `key` (a refresh re-opens the modal in place).
- */
-export function openModal({ onShow, ...opts }) {
-  const prev = currentModal();
-  // U15: the replaced modal closes properly (cleanups, its onClose).
-  if (opts.key && prev?.key === opts.key) prev.close();
-  const d = openDialog({
-    ...opts,
-    onClose: () => {
-      _modals = _modals.filter((m) => m !== d);
-      opts.onClose?.();
-      if (_screenRefreshPending && !_modals.length) scheduleScreenRefresh();
-      // The modal underneath is on top again: deliver what it missed.
-      queueMicrotask(flushHeldSync);
-    },
-  });
-  _modals.push(d);
-  // Before any measuring: see src/legacy/style-data.ts.
-  applyStyleData(d.el);
-  // After the push, so guardModalClose/onModalSync inside act on this modal.
-  onShow?.(d.el, d);
-  return d;
-}
-
-/** Close the current modal without its guard (after saving, Annuleren). */
-export function closeModal() {
-  currentModal()?.close();
-}
-
-/** Close the current modal through its close guard (like ✕). */
-export function requestCloseModal() {
-  return currentModal()?.requestClose() ?? Promise.resolve(false);
-}
-
-// ── Unsaved changes ───────────────────────────────────────────────────────────
-// A modal with a form registers guardModalClose(isDirty); closing it with ✕,
-// Escape or a click next to it then asks for confirmation while isDirty() is
-// true. Annuleren and closing after saving (closeModal()) are not guarded.
-
-/** `text`: optional `{ message, title, okLabel }` instead of the unsaved-changes question. */
-export function guardModalClose(isDirty, text = null) {
-  currentModal()?.setGuard(isDirty, text);
-}
-
-/**
- * The state of every form control in `root` as a string, to compare against a
- * snapshot taken when the modal opened: input values, toggle buttons
- * (.selected / data-checked) and CustomSelect labels.
- */
-export function formSnapshot(root) {
-  const parts = [];
-  root.querySelectorAll('input, textarea, select').forEach((f) => {
-    parts.push(f.type === 'checkbox' || f.type === 'radio' ? f.checked : f.value);
-  });
-  root.querySelectorAll('button').forEach((b) => {
-    parts.push(`${b.classList.contains('selected')}${b.dataset.checked ?? ''}`);
-  });
-  root.querySelectorAll('.csel-trigger').forEach((t) => parts.push(t.textContent));
-  return JSON.stringify(parts);
-}
-
-// ── Background changes while a modal is open ──────────────────────────────────
-// Subscriptions made with onModalSync() end automatically when the modal closes
-// or is replaced by another one, so modals never react to changes after they
-// are gone.
-
-// Background changes for a modal that has another modal stacked on it (a
-// profile over a group overview) wait until it is on top again. Its handlers
-// may show a reload notice whose OK closes or re-opens "the current modal";
-// that must be this one, not the one on top of it (review 14 M1).
-const _heldSync = new Map(); // Dialog -> [() => void]
-
-function flushHeldSync() {
-  const top = currentModal();
-  const held = top && _heldSync.get(top);
-  if (!held) return;
-  _heldSync.delete(top);
-  held.forEach((run) => run());
-}
-
-/** Subscribe to background changes of `type` for as long as the current modal is open. */
-export function onModalSync(type, handler) {
-  const d = currentModal();
-  if (!d) return;
-  const off = Sync.on(type, (ev) => {
-    if (!d.isOpen) return;
-    if (currentModal() === d) return handler(ev);
-    if (!_heldSync.has(d)) _heldSync.set(d, []);
-    _heldSync.get(d).push(() => handler(ev));
-  });
-  d.onCleanup(() => {
-    off();
-    _heldSync.delete(d);
-  });
-}
-
-/** Run fn when the current modal closes or is replaced by another one. */
-export function onModalCleanup(fn) {
-  const d = currentModal();
-  if (d) d.onCleanup(fn);
-  else fn();
-}
-
-/**
- * Returns a function that runs `reopen` (re-running the modal's open function)
- * at most once per `ms`, keeping the modal's scroll position. Does nothing if
- * the modal has been closed or replaced in the meantime; waits while another
- * modal is stacked on it. Used for modals that
- * only display data, so they can refresh silently.
- */
-export function modalRefresher(reopen, ms = 500) {
-  const d = currentModal();
-  let timer = null;
-  return () => {
-    clearTimeout(timer);
-    timer = setTimeout(async function run() {
-      if (!d?.isOpen) return;
-      // Covered by a stacked modal (a profile over a group overview) or a
-      // notice: try again once it is on top.
-      if (currentModal() !== d || document.getElementById('reload-notice')) {
-        timer = setTimeout(run, ms);
-        return;
-      }
-      const y = d.body.scrollTop;
-      await reopen();
-      const now = currentModal();
-      if (now) now.body.scrollTop = y;
-    }, ms);
-  };
-}
+// The modal stack lives in shell/modals.ts.
+export {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  modalOpen,
+  modalRefresher,
+  onModalCleanup,
+  onModalSync,
+  openModal,
+  requestCloseModal,
+  showReloadNotice,
+} from './shell/modals';
 
 /** Full name of the user who made a background change, or 'een collega' if unknown. */
 export async function changedByName(ev) {
   const id = ev.meta?.updatedBy ?? ev.after?._meta?.updatedBy;
   const user = id ? (await Store.loadUsers()).find((u) => u.id === id) : null;
   return user ? Store.fullName(user) : 'een collega';
-}
-
-/**
- * Blocking notice on top of an open modal whose data changed in the background.
- * OK calls onOk (typically: close and reopen the modal). Only one notice is
- * shown at a time; the reload that follows picks up any later changes too.
- */
-export function showReloadNotice(message, onOk) {
-  if (document.getElementById('reload-notice')) return;
-  const d = openDialog({
-    role: 'alertdialog',
-    size: 'sm',
-    className: 'dlg--confirm',
-    dialogId: 'reload-notice',
-    closeButton: false,
-    backdropCloses: false,
-    dismissible: false, // only OK: the modal underneath must be reloaded first
-    body: `<h2 class="dlg-confirm-title">Gewijzigd door een collega</h2>
-      <p class="dlg-confirm-msg">${escHtml(message)}</p>`,
-    footer: [
-      {
-        label: 'OK',
-        variant: 'primary',
-        id: 'ok',
-        onClick: async (dlg) => {
-          dlg.close();
-          await onOk?.();
-        },
-      },
-    ],
-  });
-  // No Escape: the modal underneath must be reloaded first.
-  d.el.addEventListener('keydown', (e) => e.stopPropagation());
-  d.el.querySelector('[data-action="ok"]').focus();
 }
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -758,6 +590,11 @@ let _screenRefreshTimer = null;
 function activeScreenName() {
   return document.querySelector('.screen.active')?.id.replace('screen-', '') ?? null;
 }
+
+// A refresh that waited for the modals runs once the last one closes.
+setAfterLastModal(() => {
+  if (_screenRefreshPending) scheduleScreenRefresh();
+});
 
 function scheduleScreenRefresh() {
   _screenRefreshPending = true;

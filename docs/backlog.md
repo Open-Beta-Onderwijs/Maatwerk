@@ -528,14 +528,14 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 14 (review `docs/reviews/step-14.md`)
 
-- **m2:** async work after an `await` still targets "the current modal": `modalRefresher` can
+- ~~**m2:**~~ done in step 43 (`shell/modals.ts`: a refresh closed or covered during its load does not open; helpers take the dialog). Was: async work after an `await` still targets "the current modal": `modalRefresher` can
   re-open a modal that was closed during the reopen's await, and `pushModalChart` after an await
   attaches to whatever is on top. Fix with the area steps: pass the `Dialog` to the helpers
   (`d.onCleanup`) instead of the module-level current modal.
 - **m3:** skeleton helpers (`components/skeleton.ts`) and the `.dlg-sticky` table rules are not
   used yet; each area step (V-09 "14 + areas") uses them for its lazy parts. The "lazy modal"
   e2e test checks the fixed size, not the loading state itself.
-- **m4 (rest):** U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
+- ~~**m4 (rest):**~~ done in step 43 (jsdom: `dialog.test.ts`, `shell/modals.test.ts`). U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
   (onClose on replace; no UI path shows it) and Vitest for `dialog.ts` (Vitest has no DOM
   environment; adding jsdom is a dependency decision, asked in step 42b).
 - **n6 (step 13) rest:** `setBusy` in `instellingen.ts`, `gegevens.ts`, `migration.ts` (PIN
