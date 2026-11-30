@@ -981,12 +981,12 @@ body::after {
 .presence-badge.presence-active {
   box-shadow:
     0 0 0 2px var(--surface),
-    0 0 0 4px #27ae60;
+    0 0 0 4px var(--presence-active);
 }
 .presence-badge.presence-idle {
   box-shadow:
     0 0 0 2px var(--surface),
-    0 0 0 4px #f39c12;
+    0 0 0 4px var(--presence-idle);
 }
 .remote-cursor {
   position: absolute;
@@ -1255,10 +1255,10 @@ body::after {
   transform: translateY(0);
 }
 .toast-info {
-  background: #2e3e50;
+  background: var(--toast-info);
 }
 .toast-success {
-  background: #1e7b3c;
+  background: var(--toast-success);
 }
 .toast-error {
   background: var(--danger-fill);

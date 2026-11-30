@@ -505,7 +505,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   input an explicit size; CustomSelect trigger, `.toolbar select`, `.voorzitter-row select` and
   `.questions-table input` on the spec 3.2 look.
 - **m7 (R-05):** JS files touched only for class renames stay JS until their area step.
-- **n5:** raw colours left in component CSS (`#3a404b` pressed segment in dark); `.grade-pill`
+- **n5:** ~~raw colours~~ (step 43: component colours are tokens in `tokens.css`, pixel-identical) left in component CSS (`#3a404b` pressed segment in dark); `.grade-pill`
   to the spec 2.3 sizes (min-width 44, radius 6, 1.5 px) with the overview redesign (step 25).
 - **n6:** `setBusy` drops icons; use it in `pin.ts`, `instellingen.ts`, `gegevens.ts`,
   `migration.ts` (step 14 dialog component).
@@ -543,7 +543,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **u-\* utilities:** 103 left, almost all in the big modal files; removed with each area step
   (20-25), as R-05/m7.
 - ~~**n2:**~~ obsolete (step 43 check): since step 29 the panes show a skeleton until their content is built. Was: the profile shows the active tab's pane before its charts are built (two frames).
-- **n4:** skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
+- ~~**n4:**~~ done in step 43 (in `tokens.css`). Was: skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
   `tokens.css` with the next token pass.
 - **n5 (step 16):** `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
   WKWebView versions on the macOS/Linux checklist.

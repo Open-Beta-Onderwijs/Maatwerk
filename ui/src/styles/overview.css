@@ -197,7 +197,7 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  border-left: 2px dashed #e5736b;
+  border-left: 2px dashed var(--fail-line);
 }
 
 /* ── Histogram ─────────────────────────────────────────────────────────────── */
@@ -293,7 +293,7 @@
 }
 .ov-box__key-pass {
   height: 12px;
-  border-left: 2px dashed #e5736b;
+  border-left: 2px dashed var(--fail-line);
 }
 .ov-box {
   display: flex;
@@ -584,8 +584,8 @@ html[data-theme='dark'] .ov-box__box {
   width: 290px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #1b2230;
-  color: #fff;
+  background: var(--tip-bg);
+  color: var(--tip-text);
   box-shadow: 0 8px 24px rgba(16, 24, 40, 0.28);
   font-size: 12px;
   font-style: normal;
@@ -610,18 +610,11 @@ html[data-theme='dark'] .ov-box__box {
 .ov-tip--wide .ov-tip__rows {
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
 }
-html[data-theme='dark'] .ov-tip {
-  background: #e7eaf0;
-  color: #1b2230;
-}
 .ov-tip__head {
   font-size: 13px;
 }
 .ov-tip__mute {
-  color: #c3c9d4;
-}
-html[data-theme='dark'] .ov-tip__mute {
-  color: #4a5363;
+  color: var(--tip-mute);
 }
 .ov-tip__rows {
   display: grid;
@@ -1304,7 +1297,7 @@ html[data-theme='dark'] .ov-tip__mute {
   position: absolute;
   right: 0;
   left: 0;
-  border-top: 2px dashed #e5736b;
+  border-top: 2px dashed var(--fail-line);
 }
 .pf-bars__year {
   position: absolute;

@@ -179,32 +179,20 @@
   color: var(--muted);
 }
 .trend-arrow--strongUp {
-  color: #0e9f4f;
+  color: var(--trend-strong-up);
   transform: rotate(-50deg);
 }
 .trend-arrow--slightUp {
-  color: #4e8f63;
+  color: var(--trend-slight-up);
   transform: rotate(-25deg);
 }
 .trend-arrow--slightDown {
-  color: #b4654f;
+  color: var(--trend-slight-down);
   transform: rotate(25deg);
 }
 .trend-arrow--strongDown {
-  color: #d92d20;
+  color: var(--trend-strong-down);
   transform: rotate(50deg);
-}
-:root[data-theme='dark'] .trend-arrow--strongUp {
-  color: #3ddc84;
-}
-:root[data-theme='dark'] .trend-arrow--slightUp {
-  color: #86c99c;
-}
-:root[data-theme='dark'] .trend-arrow--slightDown {
-  color: #e6a08f;
-}
-:root[data-theme='dark'] .trend-arrow--strongDown {
-  color: #ff6b5e;
 }
 
 /* ── Group card (variant B) ───────────────────────────────────────────────── */

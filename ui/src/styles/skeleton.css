@@ -2,15 +2,6 @@
 
 /* Skeleton placeholders (components/skeleton.ts, design spec 3.4). */
 
-:root {
-  --skel-a: #eef0f3;
-  --skel-b: #f7f8fa;
-}
-html[data-theme='dark'] {
-  --skel-a: #262b33;
-  --skel-b: #323843;
-}
-
 .skel {
   display: block;
   background: var(--skel-a);
