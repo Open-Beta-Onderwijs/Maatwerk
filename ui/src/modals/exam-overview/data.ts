@@ -37,7 +37,7 @@ export interface StudentData {
   override: Override | undefined;
   results: Results | null;
   grade: number | null;
-  /** True when a resit counts (verzameloverzicht). */
+  /** The attempt that counts in the verzameloverzicht, else null. */
   attempt: Exam | null;
   obs: string[];
 }

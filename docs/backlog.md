@@ -121,7 +121,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   and ~~m5~~ done in step 38.6 (`bae4004`: refresh loads first; preload, `examStats` from the Rust
   numbers); ~~m6~~ (done in step 43: `overview/histogram.ts` card and step click, `overview/common.ts` `NOTE_ICON`, `heatTint`, `signed`, `byObsName` everywhere)
   duplication (histogram card, heat tint, info icon, `signed`, obs sort); m7 test gaps; nits
-  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`.
+  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`. Step 43: ~~n1~~, ~~n2~~ done (81 unused `u-*` rules and 15 orphaned classes removed; dead exports gone).
 - ~~**Profile observaties**~~: done in step 37 (`7045331`, the user's OK on the numbers).
 
 ## From the Step 10 manual test (`docs/reviews/manual-test-step-10.md`, 2026-11-03)

@@ -16,7 +16,7 @@ import {
   shownTextColor,
 } from '../domain/grade-colors';
 import type { Shown } from '../domain/numbers';
-import { testBadgeClass, testKind, type TestKind } from '../domain/test-type';
+import { testBadgeClass, type TestKind } from '../domain/test-type';
 import { pct, type AverageFormat, type Stats } from '../domain/statistics';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
@@ -31,8 +31,6 @@ export function examBadgeHtml(exam: Exam, title?: string): string {
 export function kindClass(kind: TestKind): string {
   return `ov-kind--${kind}`;
 }
-
-export { testKind };
 
 /**
  * A grade pill of the overviews (board 45): `—` muted for no grade, grey italic for a diagnostic

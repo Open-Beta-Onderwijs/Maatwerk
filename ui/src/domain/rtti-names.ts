@@ -17,14 +17,6 @@ export const RTTI_NAMES: Readonly<Record<RttiCategory, string>> = {
   I: 'inzicht',
 };
 
-/** The colour token of each category (design spec 2.6). */
-export const RTTI_TOKENS: Readonly<Record<RttiCategory, string>> = {
-  R: '--rtti-r',
-  T1: '--rtti-t1',
-  T2: '--rtti-t2',
-  I: '--rtti-i',
-};
-
 /** The UI colours as hex, for SVG attributes (same values as the tokens, both themes). */
 export const RTTI_HEX: Readonly<Record<RttiCategory, string>> = {
   R: '#3A9A4A',
@@ -36,10 +28,4 @@ export const RTTI_HEX: Readonly<Record<RttiCategory, string>> = {
 /** "T1 (training)": a category with its name, for tooltips and help text. */
 export function rttiLabel(cat: RttiCategory): string {
   return `${cat} (${RTTI_NAMES[cat]})`;
-}
-
-/** The name with a capital ("Training"), for headings. */
-export function rttiTitle(cat: RttiCategory): string {
-  const n = RTTI_NAMES[cat];
-  return n.charAt(0).toUpperCase() + n.slice(1);
 }

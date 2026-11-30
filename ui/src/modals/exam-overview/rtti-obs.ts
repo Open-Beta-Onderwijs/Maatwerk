@@ -32,7 +32,7 @@ import { hasPoints, type ExamOverviewData } from './data';
 
 const pctsOf = (list: StatAttempt[]) => rttiPercents(pooledRtti(list), [...RTTI_CATS]);
 
-/** The cards and an empty verloop card; `fillVerloop` draws the chart once the data is there. */
+/** The cards and an empty verloop card; index.ts draws the chart (`verloopHtml`) once the data is there. */
 export function rttiHtml(data: ExamOverviewData): string {
   if (!hasPoints(data.attempts)) return emptyHtml('Geen RTTI data beschikbaar.');
   const cards = [

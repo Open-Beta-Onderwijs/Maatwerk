@@ -65,8 +65,3 @@ export function meanSdRowsHtml(columns: FootColumn[], { lead = 1 } = {}): string
     `<tr class="ov-foot ov-foot--sd"><td class="ov-foot__label">STANDAARDDEVIATIE</td>${pad}${sd}</tr>`
   );
 }
-
-/** A heading row over a group's students ("Groep 5A · 12 leerlingen"). */
-export function sectionHeadHtml(text: string, colspan: number): string {
-  return `<tr class="ov-section"><th class="ov-section__head" colspan="${colspan}" scope="colgroup">${esc(text)}</th></tr>`;
-}

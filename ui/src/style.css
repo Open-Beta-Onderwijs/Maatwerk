@@ -246,12 +246,6 @@ body::after {
 .toolbar select:disabled {
   opacity: 0.5;
 }
-.toolbar-spacer {
-  flex: 1;
-}
-.toolbar-right {
-  margin-left: auto;
-}
 
 /* ── Section headings ─────────────────────────────────────────────────────── */
 .section-heading-jaarlaag {
@@ -318,15 +312,6 @@ body::after {
   cursor: default;
   vertical-align: middle;
   line-height: 1;
-}
-
-/* Vertical separator between button groups on exam cards */
-.card-vsep {
-  width: 0;
-  height: 18px;
-  border-left: 1px solid var(--border-strong);
-  margin: 0 6px;
-  flex-shrink: 0;
 }
 
 /* ⋮ action-menu button on exam cards */
@@ -507,11 +492,6 @@ body::after {
   justify-content: center;
   flex-shrink: 0;
 }
-.jl-locked {
-  opacity: 0.45 !important;
-  cursor: not-allowed !important;
-  pointer-events: none !important;
-}
 
 /* ── Schoolsoort + Vakken toggle buttons (all contexts): control height ─── */
 .ss-toggle,
@@ -520,7 +500,6 @@ body::after {
 .school-ss-btn,
 .vak-toggle,
 .vak-g-btn,
-.subj-btn,
 .docent-toggle {
   height: var(--h-control) !important;
   padding-top: 0 !important;
@@ -693,10 +672,6 @@ body::after {
   flex: none;
   width: 108px;
 }
-.spinner-wrap-xs {
-  flex: none;
-  width: 100px;
-}
 
 /* Section (Opgave) buttons in questions editor */
 .sec-btn-group {
@@ -795,13 +770,6 @@ body::after {
   margin-top: 8px;
 }
 
-.checkbox-list {
-  max-height: 200px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 8px;
-}
 .checkbox-item {
   display: flex;
   align-items: center;
@@ -1258,16 +1226,6 @@ body::after {
   margin: 14px 0 8px;
 }
 
-/* Charts inside modal */
-.chart-wrap {
-  position: relative; /* required for Chart.js responsive sizing */
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-btn);
-  padding: 16px;
-  margin-bottom: 16px;
-}
-
 /* ── Toast notifications ──────────────────────────────────────────────────── */
 #toast-container {
   position: fixed;
@@ -1442,70 +1400,6 @@ code {
   background: var(--accent-soft);
   font-weight: 600;
   color: var(--accent-text);
-}
-
-/* toolbar label (replaces <label> wrapping a select) */
-.toolbar-label {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text);
-  white-space: nowrap;
-}
-
-/* ── Group name button (Groepen tab) ──────────────────────────────────────── */
-.group-name-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  font-weight: 700 !important;
-  font-size: 14px;
-  color: var(--accent-text);
-  text-align: left;
-  font-family: inherit;
-}
-.group-name-btn:hover {
-  text-decoration: underline;
-}
-
-/* ── Group students list in modal ─────────────────────────────────────────── */
-.group-student-list {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 420px;
-  overflow-y: auto;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px;
-}
-.group-student-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 6px 10px;
-  border-radius: 4px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  font-size: 13px;
-  color: var(--text);
-  transition: background 0.1s;
-}
-.group-student-row:hover {
-  background: var(--bg);
-}
-.gsrow-name {
-  font-weight: 500;
-  color: var(--accent-text);
-}
-.gsrow-id {
-  font-size: 11px;
-  color: var(--muted);
-  flex-shrink: 0;
 }
 
 /* ── Disabled spinner overlay ─────────────────────────────────────────────── */
@@ -1956,10 +1850,6 @@ td.grade-override-stale::after {
 }
 
 /* Grade pill in tables (utils/grades.ts gradePillHtml); colours via data-border-color/data-color */
-.grade-cell-td {
-  text-align: center;
-  padding: 3px 4px;
-}
 .grade-pill {
   display: inline-block;
   min-width: 34px;
@@ -1988,17 +1878,8 @@ td.grade-override-stale::after {
 /* Utilities: one declaration each, from the former inline styles. !important, as
    in Bootstrap: an inline style beat every selector, and so must these (no JS
    sets the same property on these elements). Shorthand before longhand. */
-.u-d-flex {
-  display: flex !important;
-}
 .u-d-block {
   display: block !important;
-}
-.u-items-center {
-  align-items: center !important;
-}
-.u-justify-end {
-  justify-content: flex-end !important;
 }
 .u-flex-wrap {
   flex-wrap: wrap !important;
@@ -2009,9 +1890,6 @@ td.grade-override-stale::after {
 .u-flex-1 {
   flex: 1 !important;
 }
-.u-flex-1-5 {
-  flex: 1.5 !important;
-}
 .u-flex-2 {
   flex: 2 !important;
 }
@@ -2021,206 +1899,26 @@ td.grade-override-stale::after {
 .u-flex-none {
   flex: none !important;
 }
-.u-shrink-0 {
-  flex-shrink: 0 !important;
-}
-.u-gap-0 {
-  gap: 0 !important;
-}
-.u-gap-4 {
-  gap: 4px !important;
-}
-.u-gap-6 {
-  gap: 6px !important;
-}
-.u-gap-8 {
-  gap: 8px !important;
-}
-.u-gap-12 {
-  gap: 12px !important;
-}
-.u-gap-14 {
-  gap: 14px !important;
-}
 .u-gap-20 {
   gap: 20px !important;
-}
-.u-bg-highlight {
-  background: var(--accent-soft) !important;
-}
-.u-bg-page {
-  background: var(--bg) !important;
-}
-.u-bg-surface {
-  background: var(--surface) !important;
-}
-.u-border {
-  border: 1px solid var(--border) !important;
-}
-.u-border-b-2 {
-  border-bottom: 2px solid var(--border) !important;
-}
-.u-border-l-2 {
-  border-left: 2px solid var(--border) !important;
-}
-.u-border-t-2 {
-  border-top: 2px solid var(--border) !important;
-}
-.u-border-r-light {
-  border-right: 1px solid var(--border) !important;
-}
-.u-border-light {
-  border-color: var(--border-strong) !important;
-}
-.u-rounded {
-  border-radius: var(--r-btn) !important;
-}
-.u-collapse {
-  border-collapse: collapse !important;
-}
-.u-text-subtle {
-  color: var(--disabled) !important;
-}
-.u-text-faint {
-  color: var(--disabled) !important;
 }
 .u-text-muted {
   color: var(--muted) !important;
 }
-.u-cursor-default {
-  cursor: default !important;
-}
-.u-cursor-not-allowed {
-  cursor: not-allowed !important;
-}
-.u-cursor-pointer {
-  cursor: pointer !important;
-}
-.u-fs-11 {
-  font-size: 11px !important;
-}
-.u-fs-12 {
-  font-size: 12px !important;
-}
 .u-fs-13 {
   font-size: 13px !important;
-}
-.u-fs-16 {
-  font-size: 16px !important;
 }
 .u-italic {
   font-style: italic !important;
 }
-.u-fw-600 {
-  font-weight: 600 !important;
-}
 .u-uppercase {
   text-transform: uppercase !important;
-}
-.u-text-center {
-  text-align: center !important;
-}
-.u-text-right {
-  text-align: right !important;
 }
 .u-nowrap {
   white-space: nowrap !important;
 }
-.u-align-middle {
-  vertical-align: middle !important;
-}
-.u-relative {
-  position: relative !important;
-}
-.u-overflow-x-auto {
-  overflow-x: auto !important;
-}
-.u-opacity-55 {
-  opacity: 0.55 !important;
-}
-.u-no-pointer {
-  pointer-events: none !important;
-}
-.u-h-28 {
-  height: 28px !important;
-}
-.u-h-30 {
-  height: 30px !important;
-}
-.u-h-36 {
-  height: 36px !important;
-}
-.u-h-200 {
-  height: 200px !important;
-}
-.u-h-220 {
-  height: 220px !important;
-}
-.u-h-240 {
-  height: 240px !important;
-}
-.u-h-260 {
-  height: 260px !important;
-}
-.u-h-280 {
-  height: 280px !important;
-}
-.u-min-h-36 {
-  min-height: 36px !important;
-}
-.u-w-full {
-  width: 100% !important;
-}
-.u-w-30 {
-  width: 30px !important;
-}
-.u-w-36 {
-  width: 36px !important;
-}
-.u-w-48 {
-  width: 48px !important;
-}
-.u-w-50 {
-  width: 50px !important;
-}
-.u-w-80 {
-  width: 80px !important;
-}
-.u-w-90 {
-  width: 90px !important;
-}
-.u-w-108 {
-  width: 108px !important;
-}
-.u-w-110 {
-  width: 110px !important;
-}
-.u-w-270 {
-  width: 270px !important;
-}
 .u-min-w-0 {
   min-width: 0 !important;
-}
-.u-min-w-90 {
-  min-width: 90px !important;
-}
-.u-min-w-110 {
-  min-width: 110px !important;
-}
-.u-min-w-160 {
-  min-width: 160px !important;
-}
-.u-m-0 {
-  margin: 0 !important;
-}
-.u-mx-3 {
-  margin: 0 3px !important;
-}
-.u-mx-4 {
-  margin: 0 4px !important;
-}
-.u-my-8 {
-  margin: 8px 0 !important;
 }
 .u-my-8-4 {
   margin: 8px 0 4px !important;
@@ -2228,29 +1926,11 @@ td.grade-override-stale::after {
 .u-mb-0 {
   margin-bottom: 0 !important;
 }
-.u-mb-10 {
-  margin-bottom: 10px !important;
-}
 .u-mb-12 {
   margin-bottom: 12px !important;
 }
-.u-mb-14 {
-  margin-bottom: 14px !important;
-}
-.u-mb-16 {
-  margin-bottom: 16px !important;
-}
-.u-mb-20 {
-  margin-bottom: 20px !important;
-}
-.u-mr-5 {
-  margin-right: 5px !important;
-}
 .u-mt-4 {
   margin-top: 4px !important;
-}
-.u-mt-6 {
-  margin-top: 6px !important;
 }
 .u-mt-8 {
   margin-top: 8px !important;
@@ -2258,44 +1938,11 @@ td.grade-override-stale::after {
 .u-mt-10 {
   margin-top: 10px !important;
 }
-.u-mt-14 {
-  margin-top: 14px !important;
-}
 .u-mt-16 {
   margin-top: 16px !important;
 }
-.u-p-0 {
-  padding: 0 !important;
-}
-.u-p-2 {
-  padding: 2px !important;
-}
-.u-p-8 {
-  padding: 8px !important;
-}
-.u-p-10 {
-  padding: 10px !important;
-}
-.u-p-panel {
-  padding: 10px 12px 14px !important;
-}
-.u-px-6 {
-  padding: 0 6px !important;
-}
-.u-py-4 {
-  padding: 4px 0 !important;
-}
 .u-py-7 {
   padding: 7px 0 !important;
-}
-.u-p-2-4 {
-  padding: 2px 4px !important;
-}
-.u-p-3-4 {
-  padding: 3px 4px !important;
-}
-.u-p-4-6 {
-  padding: 4px 6px !important;
 }
 
 /* ── Group import: old vs new per overwritten group (D34) ─────────────────── */
