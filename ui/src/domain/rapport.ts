@@ -30,11 +30,15 @@ import {
   type Student,
 } from './types';
 
+/**
+ * The RTTI colours in the rapport: the app's (design spec 2.6, `RTTI_HEX`), user 2026-11-30.
+ * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
+ */
 export const RTTI_COLORS: Record<string, string> = {
-  R: '#5cb85c',
-  T1: '#5bc0de',
-  T2: '#f0ad4e',
-  I: '#d9534f',
+  R: '#3a9a4a',
+  T1: '#2a9fc4',
+  T2: '#e0922f',
+  I: '#d24a45',
 };
 
 export function lerpHex(hex1: string, hex2: string, t: number): string {

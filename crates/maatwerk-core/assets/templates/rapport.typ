@@ -373,20 +373,20 @@
 //   T2 — orange + diagonal white stripes   (╱)
 //   I  — red   + crosshatch white stripes  (╳)
 
-#let FILL_R = rgb("#5cb85c")
+#let FILL_R = rgb("#3a9a4a")
 
 #let FILL_T1 = tiling(size: (7pt, 7pt))[
-  #place(rect(fill: rgb("#5bc0de"), width: 7pt, height: 7pt))
+  #place(rect(fill: rgb("#2a9fc4"), width: 7pt, height: 7pt))
   #place(dy: 3.5pt, line(length: 7pt, stroke: (paint: white, thickness: 1.5pt)))
 ]
 
 #let FILL_T2 = tiling(size: (7pt, 7pt))[
-  #place(rect(fill: rgb("#f0ad4e"), width: 7pt, height: 7pt))
+  #place(rect(fill: rgb("#e0922f"), width: 7pt, height: 7pt))
   #place(line(start: (0pt, 7pt), end: (7pt, 0pt), stroke: (paint: white, thickness: 1.5pt)))
 ]
 
 #let FILL_I = tiling(size: (7pt, 7pt))[
-  #place(rect(fill: rgb("#d9534f"), width: 7pt, height: 7pt))
+  #place(rect(fill: rgb("#d24a45"), width: 7pt, height: 7pt))
   #place(line(start: (0pt, 7pt), end: (7pt, 0pt), stroke: (paint: white, thickness: 1.5pt)))
   #place(line(start: (0pt, 0pt), end: (7pt, 7pt), stroke: (paint: white, thickness: 1.5pt)))
 ]
@@ -407,10 +407,10 @@
     (cat, rgb(color), fill, float(p.scored), float(p.max))
   }
   (
-    row("R", "#5cb85c", FILL_R),
-    row("T1", "#5bc0de", FILL_T1),
-    row("T2", "#f0ad4e", FILL_T2),
-    row("I", "#d9534f", FILL_I),
+    row("R", "#3a9a4a", FILL_R),
+    row("T1", "#2a9fc4", FILL_T1),
+    row("T2", "#e0922f", FILL_T2),
+    row("I", "#d24a45", FILL_I),
   )
 }
 
