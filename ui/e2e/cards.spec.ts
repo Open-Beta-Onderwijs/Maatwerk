@@ -102,11 +102,13 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + box.width - 30, box.y + box.height - 12);
   await expect(page.locator('.dlg .gl-th').first()).toBeVisible();
-  // Board 45 (decision 27, replaces V-02's lines): a gap before every periode and before JAAR.
+  // U18 (user 2026-11-30, replaces board 45's 8px gap): a 1px line before every periode but the
+  // first and before JAAR.
   await expect(page.locator('.dlg .gl-th', { hasText: 'JAAR' })).toHaveCSS(
     'border-left-width',
-    '8px',
+    '1px',
   );
+  await expect(page.locator('.dlg .gl-th').first()).toHaveCSS('border-left-width', '0px');
 });
 
 test('the admin keeps the plain student list, without grades', async ({ page }) => {
