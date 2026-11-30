@@ -113,7 +113,7 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
 
 **Next action:** CI on `step/43-backlog` writes the three `modal-groep-leerlingen` CI baselines
 (the visual job fails once): copy them from the artifacts, look, commit, rerun CI green. Then
-the user's OK (incl. the rapport colour change, before/after PNGs in the session scratchpad
+the user's merge OK (the rapport colour change: OK given 2026-11-30; before/after PNGs in the scratchpad
 `rapport-rtti/`): merge into main (merge commit), tag `step-43`, start step 44.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
