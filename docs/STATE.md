@@ -53,8 +53,16 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
 - Flake seen once: `store.test.ts` "reads a single file again when it changed while the read
   was in flight" timed out (5.9 s) in a full Vitest run; 0.5 s alone, green on the rerun.
 
-**Next action:** sub-task 2 (shared helpers: 15 n5 `utils/html.ts` escape, 9 n9 `el()`, 21 n8
-`SCHOOLSOORTEN`, 15 n4 version compare, 29 m6 duplication, 25 n2 keyboard handler module).
+- Sub-task 2 (shared helpers) done: `fec995a` 15 n5 (eight escapes -> `utils/html.ts`), 9 n9
+  (`utils/dom.ts` `el()`), 15 n4 (TS version compare -> `bridge/mock/mock-version.ts`; 21 n8 was
+  done in step 37); `9f87b04` 29 m6 (histogram card and step click in `overview/histogram.ts`;
+  `NOTE_ICON`, `heatTint`, `signed` in `overview/common.ts`; `byObsName` everywhere);
+  `3da0daf` 25 n2 (`scores/grid-keys.ts` with Vitest units). Vitest 1067, touched e2e green.
+
+**Next action:** sub-task 3 (styling: raw colours to tokens 13 n5, 14 n4, RTTI colours; 3a
+utility consolidation; 29 n-items unused classes; visible changes need the user's OK on the
+diff), plus U18 lines. Then the loose items of the step's Items line (13 m3/m4, n8; 14 n5, n6;
+20 quirks; 22 re-renders; 8b m6, CSP report; 3a m7; 42 review m6, n1; 34 m6 filter predicates).
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
