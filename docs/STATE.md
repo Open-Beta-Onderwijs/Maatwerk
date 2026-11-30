@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-11-29 (step 42b in progress)
-Branch: `step/42-test-hygiene` (main merged in at `f952490`)
-Last tags: `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-11-30 (step 43 in progress)
+Branch: `step/43-backlog` (from main `9071894`)
+Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -25,6 +25,20 @@ shows its example as a table plus the raw text. New admin button "Gebruikers imp
 heractiveren en deactiveren" (match by afkorting, opt-in deactivation of the ones not in the CSV).
 Releases of steps 45-49 move up one minor (0.38-0.42). Still next: the step 42 merge follow-up and
 step 43.
+
+## Step 43 (2026-11-30, on `step/43-backlog`): remaining backlog
+
+Plan: `PLAN-2.md` step 43. Step 42 merged into main 2026-11-29 (`9071894`, tag `step-42`);
+main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037.
+
+- User's answers (2026-11-30): **U18** add thin 1px lines between the periodes and before
+  Gemiddelde in the group students modal's top header row too (today an 8px gap,
+  `overview.css` `th.gl-th`); visible change, diff to the user first. **U15**: yes, Vitest units
+  for `dialog.ts` under jsdom (replaced modal's `onClose`), with sub-task 1.
+- **29 m1** needs no question: already decided and done (user 2026-11-15; students without a
+  score are not counted in the Observaties tab, `exam-overview/data.ts` comment); struck.
+
+**Next action:** sub-task 1 (Dialog and async: 14 m2, 14 n2, 19 m8, 33 m3, 20 m5, U15 jsdom).
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
@@ -121,7 +135,7 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   alongside), 75.8 MB. `target/` after it: 8.4 GB (debug 6.0, release 2.4), was 451 GB.
 - Open questions for the user: jsdom for Vitest (U15, `dialog.ts` units).
 
-**Next action:** wait for CI run 46278509672 green and the user's OK, then merge
+**Next action (done 2026-11-29: merged, tagged):** wait for CI run 46278509672 green and the user's OK, then merge
 `step/42-test-hygiene` into main (merge commit), tag `step-42`, start step 43.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)

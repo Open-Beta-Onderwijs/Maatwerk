@@ -116,7 +116,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 ## From step 29c (overviews, 2026-11-15)
 
 - ~~**PO verzameloverzicht**~~: done in step 37 (`0475956`).
-- **Review 29 (deferred minors):** m1 exam overview Observaties counts students without a score
+- **Review 29 (deferred minors):** ~~m1~~ (done: only students with a score count, user 2026-11-15) exam overview Observaties counts students without a score
   but takes the percentage of those with one (asked the user which population to use); ~~m4~~
   and ~~m5~~ done in step 38.6 (`bae4004`: refresh loads first; preload, `examStats` from the Rust
   numbers); m6
@@ -321,7 +321,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   `u-*` class for the same property is ignored. Use a component class there instead.
 - ~~**Review 3a n5:**~~ Done in step 42a (`0b896d1`). Was: `csp.spec.ts` waits a fixed 600 ms; `smoke.spec.ts` retries opening the exam
   menu while the list re-renders. Replace with a "list rendered" signal when the screens are touched.
-- **U18:** the period separators in the group students modal never rendered; add them if wanted.
+- **U18:** the period separators in the group students modal never rendered; add them if wanted. User 2026-11-30: wanted (1px lines in the top header row), step 43.
 - **Dependency updates after parity (Step 10):** pdfjs-dist 4.9.155, chart.js 4.4.2 and
   chartjs-plugin-annotation 3.0.1 are pinned to the reference versions.
 
