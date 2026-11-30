@@ -59,10 +59,27 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
   `NOTE_ICON`, `heatTint`, `signed` in `overview/common.ts`; `byObsName` everywhere);
   `3da0daf` 25 n2 (`scores/grid-keys.ts` with Vitest units). Vitest 1067, touched e2e green.
 
-**Next action:** sub-task 3 (styling: raw colours to tokens 13 n5, 14 n4, RTTI colours; 3a
-utility consolidation; 29 n-items unused classes; visible changes need the user's OK on the
-diff), plus U18 lines. Then the loose items of the step's Items line (13 m3/m4, n8; 14 n5, n6;
-20 quirks; 22 re-renders; 8b m6, CSP report; 3a m7; 42 review m6, n1; 34 m6 filter predicates).
+- Sub-task 3 (styling) so far:
+  - `4a0069e` 29 n1, n2: 81 unused `u-*` rules and 15 orphaned classes removed (an orphan
+    scan of all CSS classes against the sources; `cm-*`, `dlg-sticky*` and runtime-built names
+    kept), dead overview exports. Visual: 174 views unchanged.
+  - `8ed3fdf` 29 n4 (tooltip disposers on the dialog: needed since 14 m2 can drop a refresh),
+    n6 (`rttiCardHtml` className, 'nl' sort).
+  - `2c90fb6` 13 n5, 14 n4: component colours as tokens in `tokens.css`, same values per theme
+    (pixel-identical, visual suite green).
+  - `b9fd3d7` U18: 1px lines before every periode but the first and before JAAR, all rows;
+    dead `gradePillHtml`/`gradeStatHtml`/`gradeDotHtml` and their CSS removed (3a pill sizes
+    moot). **Visual diff for the user** (3 views `modal-groep-leerlingen`, light/dark/geel):
+    before/after PNGs in the session scratchpad `u18-diff/`. Baselines NOT updated yet.
+  - The 3 `splash` visual views fail locally on the version number only (baseline from before
+    0.34.0); refreshed with the release as usual.
+  - Not done: RTTI colours of the **rapport PDF** (`domain/rapport.ts` `RTTI_COLORS`, old
+    `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; the UI uses the spec 2.6 colours): a visible PDF change,
+    question for the user. 3a utility consolidation: 22 `u-*` utilities left (all used).
+
+**Next action:** loose items of the step's Items line (13 m3/m4, n8; 14 n5, n6; 20 quirks; 22
+re-renders; 8b m6, CSP report; 3a m7; 42 review m6, n1; 34 m2, m4, m6, nits; 29 n3, n5, n7),
+then the gate. Ask the user: U18 diff OK? Rapport RTTI colours?
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
