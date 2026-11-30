@@ -38,7 +38,23 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
 - **29 m1** needs no question: already decided and done (user 2026-11-15; students without a
   score are not counted in the Observaties tab, `exam-overview/data.ts` comment); struck.
 
-**Next action:** sub-task 1 (Dialog and async: 14 m2, 14 n2, 19 m8, 33 m3, 20 m5, U15 jsdom).
+- Sub-task 1 (Dialog and async) done:
+  - `445eaa6` 14 m2 + U15: the modal stack moved to `ui/src/shell/modals.ts` (TS, re-exported
+    by `app.js`). A refresh whose modal was closed or covered during its load no longer opens
+    (`Dialog.discarded`); a covered one refreshes once on top; scroll goes to `replacedBy`. First
+    jsdom units (`dialog.test.ts`, `shell/modals.test.ts`; the m2 tests fail without the fix).
+    `po-beoordelen` closes its own dialog after a failed reload.
+  - `0bcec2b` 19 m8: a failed start-up (WebAssembly) shows a message on the splash; e2e blocks
+    `WebAssembly.instantiate`. Oldest-WebKit check added as M-MAC-7. 14 n2 closed as obsolete
+    (skeleton panes since step 29).
+  - `8db8cf1` 33 m3: Tab from an open stack's toggle goes through its attempts, then on in the
+    row (`stackTabKey`; e2e fails without it).
+  - `d484f11` 20 m5: `components/pressed.ts` mirrors `selected` to `aria-pressed`, groups named.
+- Flake seen once: `store.test.ts` "reads a single file again when it changed while the read
+  was in flight" timed out (5.9 s) in a full Vitest run; 0.5 s alone, green on the rerun.
+
+**Next action:** sub-task 2 (shared helpers: 15 n5 `utils/html.ts` escape, 9 n9 `el()`, 21 n8
+`SCHOOLSOORTEN`, 15 n4 version compare, 29 m6 duplication, 25 n2 keyboard handler module).
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
