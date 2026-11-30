@@ -204,3 +204,55 @@ export function initStacks(container: HTMLElement): void {
   });
   observer.observe(container);
 }
+
+// ── Keyboard: the attempts of an open stack follow its toggle (review 33 m3) ──
+// In the DOM a row's tray comes after the whole row, so Tab would reach the attempts of a stack
+// in column 0 only after the cards in columns 1 and 2. The order below puts them right after
+// the stack's toggle instead; Shift+Tab walks it backwards.
+
+const TABBABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function tabbables(root: ParentNode): HTMLElement[] {
+  return [...root.querySelectorAll<HTMLElement>(TABBABLE)].filter(
+    (el) => !el.closest('[inert], [hidden]'),
+  );
+}
+
+/** The tab order of the list: every element outside the trays, each open stack's attempts after its toggle. */
+export function stackTabOrder(container: HTMLElement): HTMLElement[] {
+  const order: HTMLElement[] = [];
+  for (const el of tabbables(container)) {
+    if (el.closest('.ttray')) continue;
+    order.push(el);
+    const id = el.matches('.tstack-toggle') ? el.dataset.examid : undefined;
+    if (!id || phaseOf(id) !== 2) continue;
+    const tray = trayOf(container, id);
+    if (!tray) continue;
+    const cards = [
+      ...tray.querySelectorAll<HTMLElement>(`.ttray-card[data-stack-of="${CSS.escape(id)}"]`),
+    ].sort((a, b) => Number(a.dataset.k ?? 0) - Number(b.dataset.k ?? 0));
+    order.push(...cards.flatMap(tabbables));
+  }
+  return order;
+}
+
+/** Keydown on the list: Tab and Shift+Tab follow stackTabOrder. */
+export function stackTabKey(container: HTMLElement, e: KeyboardEvent): void {
+  if (e.key !== 'Tab' || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+  const active = document.activeElement as HTMLElement | null;
+  if (!active || !container.contains(active)) return;
+  const order = stackTabOrder(container);
+  const i = order.indexOf(active);
+  if (i < 0) return;
+  let next: HTMLElement | undefined = order[i + (e.shiftKey ? -1 : 1)];
+  if (!next && !e.shiftKey) {
+    // Past the end: on to what follows the list, not into a tray at its end.
+    const inDom = tabbables(container);
+    const doc = tabbables(document);
+    next = doc[doc.indexOf(inDom[inDom.length - 1]!) + 1];
+  }
+  if (!next) return; // the browser leaves the list as usual
+  e.preventDefault();
+  next.focus();
+}

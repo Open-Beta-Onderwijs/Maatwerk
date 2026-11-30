@@ -724,7 +724,7 @@ and the nits. Also: the preview does not notice a colleague changing only `opdra
 
 ## From Step 33
 
-Review `docs/reviews/step-33.md`: m3 (tab order reaches the attempts only after the rest of the
+Review `docs/reviews/step-33.md`: ~~m3~~ (done in step 43: Tab order `stack.ts` `stackTabKey`; the other m3 points were done in step 33) (tab order reaches the attempts only after the rest of the
 row), m4 (test gaps: `gridHtml` unit test; e2e for a Verzamelkaart click, a PO Verzamelkaart, one
 open stack per row, more than three attempts; a stronger reduced-motion check; the Verzamelkaart's
 observatie rule shared with `exam-overview/data.ts`), and the nits.

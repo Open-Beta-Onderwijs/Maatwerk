@@ -233,6 +233,59 @@ test.describe('exam list (spec 4.7)', () => {
     await expect.poll(async () => (await tray.boundingBox())!.height).toBe(0);
   });
 
+  test('Tab goes from an open stack toggle through its attempts, then on in the row (review 33 m3)', async ({
+    page,
+  }) => {
+    const { original } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    const toggle = page.locator(`[data-action="exam-attempts"][data-examid="${original.id}"]`);
+    await toggle.click();
+    await expect(page.locator(`.ttray-card[data-stack-of="${original.id}"]`).first()).toHaveClass(
+      /ttray-card--usable/,
+    );
+    // What Tab reaches after the toggle without the tray: the next focusable outside any tray.
+    const afterToggle = await page.evaluate((id) => {
+      const sel =
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+      const outer = [...document.querySelectorAll<HTMLElement>(`#exam-list :is(${sel})`)].filter(
+        (el) => !el.closest('.ttray, [inert]'),
+      );
+      const t = document.querySelector(`[data-action="exam-attempts"][data-examid="${id}"]`);
+      const next = outer[outer.indexOf(t as HTMLElement) + 1];
+      next?.setAttribute('data-test-next', '1');
+      return !!next;
+    }, original.id);
+    const where = () =>
+      page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        return (
+          a.closest<HTMLElement>('.ttray-card')?.dataset.stackOf ??
+          (a.dataset.testNext ? 'next' : a.className)
+        );
+      });
+
+    await toggle.focus();
+    await page.keyboard.press('Tab');
+    expect(await where()).toBe(original.id);
+    await page.keyboard.press('Shift+Tab');
+    await expect(toggle).toBeFocused();
+
+    const seen: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const w = await where();
+      seen.push(w);
+      if (w !== original.id) break;
+    }
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.slice(0, -1).every((w) => w === original.id)).toBe(true);
+    if (afterToggle) expect(seen.at(-1)).toBe('next');
+    // And back: Shift+Tab from there returns into the last attempt.
+    await page.keyboard.press('Shift+Tab');
+    expect(await where()).toBe(original.id);
+  });
+
   test('cards below a stack move down while it is open; cards beside it do not', async ({
     page,
   }) => {
