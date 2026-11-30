@@ -115,6 +115,7 @@ async function render(o: OpdFields): Promise<Rendered> {
   }
 }
 
+/** The list and the panel (review 34 m2: the cards are drawn into `.opd-cards`, the panel beside it). */
 function view(): HTMLElement | null {
   return document.getElementById('opdracht-list');
 }
@@ -204,7 +205,7 @@ function headMeta(o: OpdFields, n: number | null): string {
 
 function panelHtml(o: OpdFields): string {
   return `
-    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van de opdracht">
+    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van de opdracht: ${esc(o.naam ?? '')}">
       <div class="opd-preview-head">
         <div class="opd-preview-titles">
           <span class="opd-preview-name">${esc(o.naam ?? '')}</span>
@@ -323,8 +324,12 @@ function detach(): void {
   resizeObs?.disconnect();
 }
 
-/** Opens the preview of `id`, switches to it, or (the same card again) closes it. */
-export function togglePreview(id: string, h: PreviewHost): void {
+/**
+ * Opens the preview of `id`, switches to it, or (the same card again) closes it. Opened with the
+ * keyboard, the focus moves to the panel's ✕ (review 34 m4: else Kopiëren and ✕ are only reached
+ * after every remaining card).
+ */
+export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): void {
   host = h;
   if (selected === id) {
     closePreview();
@@ -351,6 +356,8 @@ export function togglePreview(id: string, h: PreviewHost): void {
   place(true);
   markSelected();
   if (wasOpen) show(o);
+  if (byKeyboard)
+    panel()?.querySelector<HTMLElement>('[data-preview="close"]')?.focus({ preventScroll: true });
 }
 
 export function closePreview(): void {

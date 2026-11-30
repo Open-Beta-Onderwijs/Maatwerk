@@ -220,7 +220,7 @@ test.describe('Opdracht preview', () => {
       await expect(page.getByRole('region', { name: 'Voorbeeld van de opdracht' })).toBeVisible();
       const stillThere = await card.locator('.icard-desc').evaluate((desc) => {
         (desc as HTMLElement).click();
-        return document.querySelector('[aria-label="Voorbeeld van de opdracht"]') !== null;
+        return document.querySelector('[aria-label^="Voorbeeld van de opdracht"]') !== null;
       });
       expect(stillThere).toBe(!reduce);
       await expect(page.getByRole('region', { name: 'Voorbeeld van de opdracht' })).toHaveCount(0);
@@ -252,6 +252,48 @@ test.describe('Opdracht preview', () => {
     await page.clock.runFor(400);
     await expect(panel).toBeVisible();
     await expect(page.locator('.icard--selected')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+
+  test('a re-render keeps the panel, its scroll and focus; the keyboard opens into it (review 34 m2, m4)', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const cards = page.locator('#opdracht-list .icard');
+    const panel = page.getByRole('region', { name: 'Voorbeeld van de opdracht' });
+    // Keyboard: Enter on the card's title opens the preview and moves the focus to its ✕.
+    await cards.nth(0).locator('.icard-title').focus();
+    await page.keyboard.press('Enter');
+    await expect(panel).toBeVisible();
+    const close = panel.locator('[data-preview="close"]');
+    await expect(close).toBeFocused();
+    const naam = (await cards.nth(0).locator('.icard-title').textContent())!.trim();
+    await expect(panel).toHaveAccessibleName(`Voorbeeld van de opdracht: ${naam}`);
+
+    // A re-render of the list (a colleague's change does the same) keeps the very panel.
+    await expect(panel.locator('.opd-page').first()).toBeVisible();
+    await panel.locator('.opd-preview-body').evaluate((b) => {
+      b.style.height = '120px'; // room to scroll, whatever the page size
+      b.scrollTop = 40;
+      (b as HTMLElement & { marker?: number }).marker = 1;
+    });
+    // A colleague renames another opdracht: the list is drawn again.
+    const otherId = (await cards.nth(1).getAttribute('data-opd-card'))!;
+    const file = `opdrachten/${otherId}/opdracht.json`;
+    const other = await readMockJson<Record<string, unknown>>(page, file);
+    await withMock(page, (m, [p, d]) => m.externalWrite(p as string, d as never), [
+      file,
+      { ...other, naam: 'Hernoemd door een collega' },
+    ] as const);
+    await expect(page.locator('#opdracht-list')).toContainText('Hernoemd door een collega');
+    await expect(page.locator('.icard--selected')).toHaveCount(1);
+    const kept = await panel
+      .locator('.opd-preview-body')
+      .evaluate((b) => [(b as HTMLElement & { marker?: number }).marker, b.scrollTop]);
+    expect(kept).toEqual([1, 40]);
+    await expect(close).toBeFocused();
     expect(errors).toEqual([]);
   });
 

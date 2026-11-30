@@ -136,7 +136,8 @@ function wireList(container: HTMLElement): void {
     const action = target.closest<HTMLElement>('[data-action]');
     if (action && container.contains(action)) {
       if (action.dataset.action === 'opd-menu') toggleMenu(action);
-      else if (action.dataset.action === 'preview') togglePreview(action.dataset.id ?? '', host);
+      else if (action.dataset.action === 'preview')
+        togglePreview(action.dataset.id ?? '', host, (ev as MouseEvent).detail === 0);
       return;
     }
     const card = target.closest<HTMLElement>('[data-opd-card]');
@@ -190,13 +191,27 @@ export async function renderOpdrachten(): Promise<void> {
   setFilterCount('filter-row-opdrachten', countText(opdrachten.length, 'opdracht', 'opdrachten'));
 
   if (opdrachten.length === 0) {
-    container.innerHTML = allOpdrachten.length
+    cardsHost(container).innerHTML = allOpdrachten.length
       ? '<p class="hint">Geen opdrachten gevonden voor de huidige filters.</p>'
       : '<p class="hint">Nog geen opdrachten. Klik "+ Opdracht toevoegen" om te beginnen.</p>';
     restorePreview(host);
     return;
   }
   const obsById = new Map(allObs.map((o) => [o.id, o]));
-  container.innerHTML = `<div class="igrid">${opdrachten.map((o) => opdCardHtml(o, obsById)).join('')}</div>`;
+  cardsHost(container).innerHTML =
+    `<div class="igrid">${opdrachten.map((o) => opdCardHtml(o, obsById)).join('')}</div>`;
   restorePreview(host);
+}
+
+/**
+ * The cards' own wrapper in the list. The preview panel is its sibling, so a re-render (a colleague's
+ * change, a copy, a filter) keeps the panel, its scroll position and its focus (review 34 m2).
+ */
+function cardsHost(container: HTMLElement): HTMLElement {
+  let host = container.querySelector<HTMLElement>(':scope > .opd-cards');
+  if (!host) {
+    container.innerHTML = '<div class="opd-cards"></div>';
+    host = container.firstElementChild as HTMLElement;
+  }
+  return host;
 }
