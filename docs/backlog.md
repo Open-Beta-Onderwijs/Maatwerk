@@ -75,7 +75,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 | Section                                        | Step                                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
 | 29c PO verzameloverzicht, profile observaties  | 37                                                                      |
-| 29c review 29: m1, m6, nits                    | 43 (m1 needs the user's answer)                                         |
+| 29c review 29: m1, m6, nits                    | 43 (n3 to 44, n5 to 50)                                                 |
 | 29c review 29: m4, m5 / m7                     | 38 / 42                                                                 |
 | Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 50b (M-START-3: closed with v1 in 39a)                                  |
 | 6b, 6a                                         | compat layer 44b; typst warnings 39b; tests 42; images, messages 41     |

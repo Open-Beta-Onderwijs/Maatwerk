@@ -936,7 +936,11 @@ at the start:** 29 m1 (which students the exam overview's Observaties percentage
 ### Step 44: TypeScript complete, compat layer removed (L, two sessions)
 
 Items: R-05 (the rest), backlog 6b "Compat layer", 15 "R-05 (shell)", 14 n3, 13 m7, 26-28 R-05,
-14 "u-\* utilities" (what is left in these files). No behaviour change: e2e and visual baselines
+14 "u-\* utilities" (what is left in these files); moved here from step 43 (user, 2026-11-30): 29
+n3 (split `styles/overview.css` per modal, no visual change) and 13 m3/m4 (the form input base
+and the spec 3.2 look for CustomSelect, toolbar selects and question inputs: a visible restyle,
+its own last sub-task with the diff shown to the user, the one exception to the zero-diff gate
+below). No behaviour change: e2e and visual baselines
 unchanged is the gate (zero visual diffs). The JS left after step 34 (2026-11-21 count, ~7.100
 lines): `store.js` 1.522, `editor-init.js` 2.087, `app.js` 827, `modals/groep-edit.js` 752,
 `shell/filter-bar.js` 527, `screens/school.js` 328, `pdf-viewer.js` 291, `modals/leerling-edit.js`
@@ -1120,7 +1124,8 @@ Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3.
 
 ### Step 50: Signing-ready, dependencies, reviews, 1.0 (L, two sessions)
 
-Items: X-02, X-11; the rest of the backlog (fixed or moved to "After 1.0" with a reason);
+Items: X-02, X-11; the rest of the backlog (fixed or moved to "After 1.0" with a reason), with
+29 n5 (overview tooltips by keyboard: one approach for all modals) in the accessibility part;
 `/security-review` and a whole-codebase review; Step 6 manual M-SYNC-1..4; the Step 6 and 10
 manual re-checks; README and screenshots. Decisions 87-89.
 
