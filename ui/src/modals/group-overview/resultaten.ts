@@ -55,16 +55,30 @@ export function cellTip(
 
 export function resultatenHtml(m: GroupModel, nameOf: NameOf): string {
   const jaarSpan = m.showSe ? 2 : 1;
+  // A thin line before every periode but the first and before JAAR, through the whole table
+  // (U18, user 2026-11-30; the reference meant to draw them).
+  const starts = new Set<number>();
+  let at = 0;
+  m.periodes.forEach((p, i) => {
+    if (i > 0) starts.add(at);
+    at += p.span;
+  });
+  const sep = (j: number) => (starts.has(j) ? ' gl-sep' : '');
   const groupRow =
     `<tr class="ov-head-group"><th class="ov-head-gap"></th>` +
-    m.periodes.map((p) => `<th colspan="${p.span}" class="gl-th">${esc(p.label)}</th>`).join('') +
-    `<th colspan="${jaarSpan}" class="gl-th gl-th--jaar">JAAR</th></tr>`;
+    m.periodes
+      .map(
+        (p, i) =>
+          `<th colspan="${p.span}" class="gl-th${i > 0 ? ' gl-sep' : ''}">${esc(p.label)}</th>`,
+      )
+      .join('') +
+    `<th colspan="${jaarSpan}" class="gl-th gl-th--jaar gl-sep">JAAR</th></tr>`;
   const headRow =
     `<tr><th class="ov-name-th">Naam</th>` +
     m.columns
-      .map((c) => `<th class="gl-col">${examBadgeHtml(c.original, examTitle(c))}</th>`)
+      .map((c, j) => `<th class="gl-col${sep(j)}">${examBadgeHtml(c.original, examTitle(c))}</th>`)
       .join('') +
-    `<th class="gl-col gl-col--jaar ov-col-jaar" title="Gewogen jaargemiddelde">gem.</th>` +
+    `<th class="gl-col gl-col--jaar ov-col-jaar gl-sep" title="Gewogen jaargemiddelde">gem.</th>` +
     (m.showSe
       ? `<th class="gl-col gl-col--jaar ov-col-jaar" title="Gemiddelde examendossier">SE</th>`
       : '') +
@@ -84,11 +98,11 @@ export function resultatenHtml(m: GroupModel, nameOf: NameOf): string {
           const col = m.columns[j]!;
           const pill = ovPillHtml(cell.grade, col.diagnostic);
           const align = j >= half && j > 0 ? ' data-tip-align="right"' : '';
-          return `<td class="gl-cell" data-tip="${i}|${j}"${align} tabindex="-1">${gradeWithDotHtml(pill, cell.resit, { dotted: cell.obs.length > 0 })}</td>`;
+          return `<td class="gl-cell${sep(j)}" data-tip="${i}|${j}"${align} tabindex="-1">${gradeWithDotHtml(pill, cell.resit, { dotted: cell.obs.length > 0 })}</td>`;
         })
         .join('');
       const jaar =
-        `<td class="ov-col-jaar">${ovShownPillHtml(r.year, m.formats.r)}</td>` +
+        `<td class="ov-col-jaar gl-sep">${ovShownPillHtml(r.year, m.formats.r)}</td>` +
         (m.showSe ? `<td class="ov-col-jaar">${ovShownPillHtml(r.se, m.formats.se)}</td>` : '');
       return `<tr class="ov-row">${name}${cells}${jaar}</tr>`;
     })
@@ -97,13 +111,14 @@ export function resultatenHtml(m: GroupModel, nameOf: NameOf): string {
     ...m.columns.map((c, j) => ({
       cell: columnStats(columnGrades(m, j)),
       diagnostic: c.diagnostic,
+      className: sep(j).trim() || undefined,
     })),
     {
       cell: averagesStats(
         m.rows.map((r) => r.yearAvg).filter((g): g is number => g !== null),
         m.formats.r,
       ),
-      className: 'ov-col-jaar',
+      className: 'ov-col-jaar gl-sep',
       meanOfShown: true,
     },
     ...(m.showSe

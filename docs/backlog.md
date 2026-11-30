@@ -321,7 +321,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   `u-*` class for the same property is ignored. Use a component class there instead.
 - ~~**Review 3a n5:**~~ Done in step 42a (`0b896d1`). Was: `csp.spec.ts` waits a fixed 600 ms; `smoke.spec.ts` retries opening the exam
   menu while the list re-renders. Replace with a "list rendered" signal when the screens are touched.
-- **U18:** the period separators in the group students modal never rendered; add them if wanted. User 2026-11-30: wanted (1px lines in the top header row), step 43.
+- **U18:** the period separators in the group students modal never rendered; add them if wanted. User 2026-11-30: wanted. Step 43: 1px lines before every periode but the first and before JAAR, in every row (baselines after the user's OK).
 - **Dependency updates after parity (Step 10):** pdfjs-dist 4.9.155, chart.js 4.4.2 and
   chartjs-plugin-annotation 3.0.1 are pinned to the reference versions.
 

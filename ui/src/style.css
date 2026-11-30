@@ -1849,32 +1849,6 @@ td.grade-override-stale::after {
   height: 32px;
 }
 
-/* Grade pill in tables (utils/grades.ts gradePillHtml); colours via data-border-color/data-color */
-.grade-pill {
-  display: inline-block;
-  min-width: 34px;
-  padding: 1px 5px;
-  border: 2px solid;
-  border-radius: 4px;
-  font-size: 12px;
-  font-weight: 500;
-}
-.grade-pill--fail {
-  font-weight: bold;
-}
-
-/* Mean ± sd line with a coloured dot (utils/grades.ts gradeStatHtml) */
-.stat-line {
-  display: flex;
-  align-items: center;
-  gap: 0;
-}
-.stat-dot {
-  vertical-align: middle;
-  margin: 0 3px 0 0;
-  flex-shrink: 0;
-}
-
 /* Utilities: one declaration each, from the former inline styles. !important, as
    in Bootstrap: an inline style beat every selector, and so must these (no JS
    sets the same property on these elements). Shorthand before longhand. */
