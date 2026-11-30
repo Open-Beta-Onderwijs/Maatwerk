@@ -6,6 +6,7 @@
 
 import type { DataFolderStatus, MaatwerkApi } from '../bridge/api';
 import { chooseAndRestart } from './choose-folder';
+import { el } from '../utils/dom';
 
 /** The status error, or a rejection of the first reads (code `unknown` when it has none). */
 type FolderError = Omit<NonNullable<DataFolderStatus['error']>, 'code'> & { code: string };
@@ -122,12 +123,6 @@ export function renderStartupError(
   source?: DataFolderStatus['source'],
 ): void {
   const text = startupErrorText(error);
-  const el = (tag: string, className: string, content = ''): HTMLElement => {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.textContent = content;
-    return node;
-  };
   const box = el('div', 'startup-error');
   box.setAttribute('role', 'alert');
   box.append(

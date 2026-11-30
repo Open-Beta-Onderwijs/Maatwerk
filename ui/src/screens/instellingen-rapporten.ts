@@ -10,6 +10,7 @@ import type { MaatwerkApi, RapportenYear } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
 import { CustomSelect } from '../custom-select.js';
 import { formatSize } from '../domain/format';
+import { el } from '../utils/dom';
 
 type Api = Pick<MaatwerkApi, 'rapportenUsage' | 'rapportenCleanup'>;
 
@@ -49,13 +50,6 @@ export function toRemove(
   return years
     .filter((y) => y.schooljaar < before)
     .reduce((t, y) => ({ files: t.files + y.files, kb: t.kb + y.kb }), { files: 0, kb: 0 });
-}
-
-function el(tag: string, className = '', content = ''): HTMLElement {
-  const e = document.createElement(tag);
-  if (className) e.className = className;
-  if (content) e.textContent = content;
-  return e;
 }
 
 /** The card; fills itself once the usage is read. */

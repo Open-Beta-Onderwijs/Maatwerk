@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+import { esc as escHtmlCS } from './utils/html';
+
 /**
  * CustomSelect — lightweight div-based dropdown that replaces <select>.
  * Bypasses the native OS control so Electron never triggers the black-box flash.
@@ -14,6 +16,7 @@
  *   sel.getValue();          // → '2025-2026'
  *   sel.setDisabled(true);
  */
+
 class CustomSelect {
   constructor(host, { placeholder = '—', onChange = null, disabled = false } = {}) {
     this._host = host;
@@ -197,12 +200,5 @@ class CustomSelect {
 }
 
 // Local escaper so this file has no external dependency
-function escHtmlCS(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
 
 export { CustomSelect };

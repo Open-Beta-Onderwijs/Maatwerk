@@ -471,7 +471,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   commit 294161a). Use Playwright's `page.clock` or a test hook for `ERROR_DELAY_MS`.
 - **n6 `export_lib`:** an unreadable existing file counts as no clash, writes are not atomic, a
   junction inside `<dir>` is followed. Low risk (the user picks the folder).
-- **n9** `el()` helper duplicated in `ui/src/screens/migration.ts` and `gegevens.ts`; share one in
+- ~~**n9**~~ done in step 43 (`utils/dom.ts`, six copies). Was: `el()` helper duplicated in `ui/src/screens/migration.ts` and `gegevens.ts`; share one in
   the Step 10 UI refactor.
 
 ## Other
@@ -568,7 +568,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   whether a newer `schema_version` with a `minAppVersion` opens read-only (runbook section 8).
 - ~~**Review 15 m6:**~~ Done in step 42a (`f4810c3`, `0b896d1`). Was: e2e gaps left: another user logging in after logout on the same PC (look,
   year, filters reset); the U11 test waits 300 ms to see extra writes (a fixed wait).
-- **Review 15 n4-n6:** the version compare exists in Rust and in TS (the TS copy is used by the
+- **Review 15 n4-n6:** ~~n4~~, ~~n5~~ done in step 43 (the TS compare moved to `bridge/mock/mock-version.ts`; eight escape helpers are now `utils/html.ts` `esc`). Was: the version compare exists in Rust and in TS (the TS copy is used by the
   mock only); three HTML-escape helpers (`app.js`, `avatar.ts`, `user-menu.ts`) could share one
   `utils/html.ts`; presence reads `school.json` twice per heartbeat when read-only.
 

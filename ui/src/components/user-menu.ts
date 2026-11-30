@@ -11,6 +11,7 @@
 
 import { ACCENTS, ACCENT_FILL, type Accent, type Look, type Theme } from '../domain/look';
 import { avatarHtml, loadAvatarPhotos, type AvatarUser } from './avatar';
+import { esc } from '../utils/html';
 
 export interface UserMenuOptions {
   /** The avatar button in the top bar. */
@@ -53,14 +54,6 @@ export function isUserMenuOpen(): boolean {
 
 export function closeUserMenu(focusAnchor = false): void {
   open?.close(focusAnchor);
-}
-
-function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 }
 
 /** Opens the menu, or closes it when it is open. */

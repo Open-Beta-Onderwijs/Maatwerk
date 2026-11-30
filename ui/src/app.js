@@ -53,6 +53,7 @@ import {
   resetFilterBar,
   updateEigenLabel,
 } from './shell/filter-bar.js';
+import { esc as escHtml } from './utils/html';
 export {
   getAdminSubjectFilter,
   getEigenOnly,
@@ -260,13 +261,7 @@ export function persistentError(message) {
 }
 
 // ── Shared utilities ──────────────────────────────────────────────────────────
-export function escHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+export { escHtml };
 
 // ── CustomSelect instances (created once at init, reused every render) ─────────
 /** @type {Record<string, any>} */

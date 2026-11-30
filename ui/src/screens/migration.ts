@@ -10,15 +10,9 @@
 import type { MaatwerkApi, MigrationResult } from '../bridge/api';
 import { issueCounts, issueTable } from './gegevens';
 import { asFolderError } from './startup-error';
+import { el } from '../utils/dom';
 
 type Api = Pick<MaatwerkApi, 'migrateDataFolder' | 'restartApp'>;
-
-function el(tag: string, className: string, content = ''): HTMLElement {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = content;
-  return node;
-}
 
 /** The summary after a migration, as lines of Dutch text. */
 export function migrationSummary(r: MigrationResult): string[] {

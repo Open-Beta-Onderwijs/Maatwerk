@@ -10,15 +10,7 @@
 // goes through `data-badge-color` (legacy/style-data.ts). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
-/** HTML-escapes text (kept here: the editor iframe imports this file without the dialog). */
-function escHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+import { esc as escHtml } from '../utils/html';
 
 export interface AvatarUser {
   id?: string;
