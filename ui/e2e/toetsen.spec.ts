@@ -286,6 +286,20 @@ test.describe('exam list (spec 4.7)', () => {
     expect(await where()).toBe(original.id);
   });
 
+  test('an open ⋮ menu stays open while the numbers fill in (backlog 22)', async ({ page }) => {
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    // Open a menu as soon as the cards are there, while the numbers may still be skeletons.
+    const btn = page.locator('.tcard [data-action="exam-menu"]').first();
+    await btn.click();
+    const menuEl = page.locator('.exam-menu');
+    await expect(menuEl).toBeVisible();
+    await expect(page.locator('.tcard [data-count] .skel')).toHaveCount(0);
+    await expect(page.locator('.tcard [data-count]').first()).toHaveText(/leerling/);
+    await expect(menuEl).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('cards below a stack move down while it is open; cards beside it do not', async ({
     page,
   }) => {

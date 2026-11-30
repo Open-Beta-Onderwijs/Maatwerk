@@ -624,7 +624,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - Done in step 37 (`validate-data`): 22 n5 (a `rubric` field, a herkansing with another rubric) and
   PO scores of a student in no projectgroep.
-- The Toetsen list re-renders after its statistics load and closes an open ⋮ menu (seen again in
+- ~~Toetsen list re-renders~~ closed in step 43: an e2e test opens a ⋮ menu as the cards appear and it stays open while the numbers fill in (5/5). Was: the Toetsen list re-renders after its statistics load and closes an open ⋮ menu (seen again in
   `po.spec.ts`). Since step 42 the helpers no longer retry (one `openMenuAt`); the stats fill in
   place (`toetsen.ts`), so this may be closed after a check by hand.
 
