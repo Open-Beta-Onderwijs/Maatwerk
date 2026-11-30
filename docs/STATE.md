@@ -98,8 +98,12 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
   `rapport-rtti/`. Needs the user's OK before the merge (rapport output change).
 - `2cd6a79` 29 n7 (`peersInView`); `6008626` plan: 13 m3/m4, 29 n3 to step 44, 29 n5 to 50.
 
-**Next action:** the gate (PLAN.md 2.2), reviewer subagent (`docs/reviews/step-43.md`), fixes,
-release 0.35, then stop and report.
+- Gate (local, 2026-11-30): fmt, clippy, cargo test 803 (2 ignored), lint, typecheck, Vitest
+  1079 (+ 47 node tests), licences, SPDX, `npm audit --omit=dev` clean, cargo deny ok. Full
+  e2e chromium and the reviewer subagent running.
+
+**Next action:** e2e result, the review (`docs/reviews/step-43.md`), fix blockers/majors,
+release 0.35, push the branch for CI (writes the U18 CI baselines), then stop and report.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
