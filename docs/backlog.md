@@ -645,7 +645,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - **Review 25 m3/m6:** Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); left: e2e for the score modal's help popover and footer save status, and for
   Ctrl+X over observatie and Cijfer cells (behaves as Delete).
-- **Review 25 n2:** `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
+- ~~**Review 25 n2:**~~ done in step 43 (`scores/grid-keys.ts` with units; `group-grid.ts` 447 lines). Was: `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
   its own module when it next changes.
 
 ## From Steps 26-28
