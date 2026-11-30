@@ -77,9 +77,15 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
     `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; the UI uses the spec 2.6 colours): a visible PDF change,
     question for the user. 3a utility consolidation: 22 `u-*` utilities left (all used).
 
-**Next action:** loose items of the step's Items line (13 m3/m4, n8; 14 n5, n6; 20 quirks; 22
-re-renders; 8b m6, CSP report; 3a m7; 42 review m6, n1; 34 m2, m4, m6, nits; 29 n3, n5, n7),
-then the gate. Ask the user: U18 diff OK? Rapport RTTI colours?
+- Loose items: `0f43aa0` 20 quirks B32-B34; `805a16e` 13 n8 (dev menu in the capture phase,
+  AltGr), 14 n5 on the checklists, 14 n6 obsolete; `87214a6` 42 m6 (`packageDir` Vitest), n1
+  (BlueOak into `deny.toml`); `49f044b` 8b CSP report checked (real typing logs the style
+  report, nothing shown; pinned by e2e), 8b m6 already done; `ebd19c2` 22 closed (e2e).
+
+**Next action:** 34 m2, m4, m6, nits; 34 m6 filter predicates (42); then the gate. Proposed to
+move (ask the user): 13 m3/m4 (form input base, visible) and 29 n3 (split `overview.css`) to
+step 44; 29 n5 (tooltips by keyboard: which approach) and n7 (Vorige/Volgende in table order) are
+questions. Ask the user: U18 diff OK? Rapport RTTI colours?
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
