@@ -399,7 +399,7 @@ the data in OneDrive or a local folder:
       rows stay while scrolling.
 - [ ] **M-MAC-4** Charts (group overview, profile), the rapport preview (pdf.js: zoom with
       pinch, print button), the opdracht editor (CodeMirror: typing, autocomplete, Cmd+click on
-      a name, the live preview, a click in the preview), dialogs (Escape, stacking), the tab bar
+      a name, the live preview, a click in the preview), dialogs (Escape, stacking; the header padding uses `:has()`, review 14 n5), the tab bar
       and the user menu (theme, accent) look and work as on Windows.
 - [ ] **M-MAC-5** Fonts: the UI uses the system font (SF), the editor a monospace font; emoji
       in observaties show in colour; a printed rapport looks as on Windows (bundled fonts).
@@ -422,7 +422,7 @@ local copy of the shared folder synced as in README "Linux: the shared folder":
       beside the AppImage it opens that folder without asking, without one it asks "Kies de
       gegevensmap" (M-START-8).
 - [ ] **M-LNX-3** The checks of M-MAC-3..5 with Ctrl instead of Cmd (score grid, charts, pdf.js,
-      editor, dialogs, tab bar, fonts and emoji; WebKitGTK).
+      editor, dialogs (header padding: `:has()`, review 14 n5), tab bar, fonts and emoji; WebKitGTK).
 - [ ] **M-LNX-4** Two users on the same Linux PC each start Maatwerk on their own copy and save
       a score (the lock folder is per user).
 - [ ] **M-LNX-5** One Windows PC and the Linux PC on the same shared folder (OneDrive Client for

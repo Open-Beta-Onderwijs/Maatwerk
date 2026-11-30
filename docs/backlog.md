@@ -509,7 +509,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   to the spec 2.3 sizes (min-width 44, radius 6, 1.5 px) with the overview redesign (step 25).
 - **n6:** `setBusy` drops icons; use it in `pin.ts`, `instellingen.ts`, `gegevens.ts`,
   `migration.ts` (step 14 dialog component).
-- **n8:** dev theme menu: Escape also reaches open modals; AltGr+T on some layouts (dev only).
+- ~~**n8:**~~ done in step 43 (capture phase, AltGr ignored). Was: dev theme menu: Escape also reaches open modals; AltGr+T on some layouts (dev only).
 - **n9:** theme test: cover the dark zwart override and the neutrals table.
 - RTTI chart colours still the old `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; spec 2.6 tokens exist
   (`--rtti-*`), apply with the overview redesign (step 25).
@@ -545,9 +545,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**n2:**~~ obsolete (step 43 check): since step 29 the panes show a skeleton until their content is built. Was: the profile shows the active tab's pane before its charts are built (two frames).
 - ~~**n4:**~~ done in step 43 (in `tokens.css`). Was: skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
   `tokens.css` with the next token pass.
-- **n5 (step 16):** `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
+- ~~**n5 (step 16):**~~ on the checklists since step 43 (M-MAC-4, M-LNX). Was: `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
   WKWebView versions on the macOS/Linux checklist.
-- **n6:** account modal: "Uitloggen" (primary) is in the body, not the footer; with the user menu
+- ~~**n6:**~~ obsolete (step 43 check): the account modal is gone, Uitloggen is in the user menu (step 15). Was: account modal: "Uitloggen" (primary) is in the body, not the footer; with the user menu
   (F-17, step 15).
 - **n3:** JS files over 500 lines (`toets-overzicht.js`, `profiel.js`, `toets-edit.js`,
   `scores.js`, `groep-edit.js`, `opdrachten-genereren.js`, `rapport.js`): split in their area
