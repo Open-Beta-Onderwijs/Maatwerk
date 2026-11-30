@@ -102,8 +102,19 @@ main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037
   1079 (+ 47 node tests), licences, SPDX, `npm audit --omit=dev` clean, cargo deny ok. Full
   e2e chromium and the reviewer subagent running.
 
-**Next action:** e2e result, the review (`docs/reviews/step-43.md`), fix blockers/majors,
-release 0.35, push the branch for CI (writes the U18 CI baselines), then stop and report.
+- E2e chromium 474/475 at first: the group card test still expected board 45's 8px gap; updated
+  to the U18 lines (`dfd0803`).
+- Review `docs/reviews/step-43.md`: 0 blockers, 2 majors, 5 minors, 8 nits. M1 (a refresh took
+  over the teacher's own open of the same modal during its load) and M2 (Tab stuck on the last
+  card) fixed in `69476a2`, with m1, m3-m5, n1-n4; resolution in the review file.
+- Gate after the fixes: fmt, clippy, cargo test 803 (2 ignored), lint, typecheck, Vitest 1080,
+  e2e chromium 476, visual 177 (local), licences, SPDX, audit, cargo deny ok.
+- `bc22414` v0.35.0. Branch pushed for CI.
+
+**Next action:** CI on `step/43-backlog` writes the three `modal-groep-leerlingen` CI baselines
+(the visual job fails once): copy them from the artifacts, look, commit, rerun CI green. Then
+the user's OK (incl. the rapport colour change, before/after PNGs in the session scratchpad
+`rapport-rtti/`): merge into main (merge commit), tag `step-43`, start step 44.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
