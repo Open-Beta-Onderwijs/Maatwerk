@@ -15,6 +15,7 @@ import {
   readMockJson,
   seedFiles,
   TEACHER,
+  watchErrors,
   withMock,
   YEAR,
 } from './helpers';
@@ -385,4 +386,37 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
     await flushTasks(page);
     await expect(page.locator('.toast-persistent')).toHaveCount(0);
   });
+});
+
+// Step 44b (user 2026-12-01): the CustomSelect works by keyboard alone.
+test('a year select by keyboard: arrows, Enter chooses, Escape closes, focus stays', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  // A second school year.
+  await seedFiles(page, { '2024-2025/students-2024-2025.json': { students: [] } });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  const host = page.locator('#toetsen-year-select');
+  const trigger = host.locator('.csel-trigger');
+  await expect(trigger).toContainText('2025-2026');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(host).toHaveClass(/csel--open/);
+  await expect(host.locator('[data-value="2025-2026"]')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(host.locator('[data-value="2024-2025"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(host).not.toHaveClass(/csel--open/);
+  await expect(trigger).toContainText('2024-2025');
+  await expect(trigger).toBeFocused();
+  // Enter on the trigger opens it again; Escape closes without a change.
+  await page.keyboard.press('Enter');
+  await expect(host).toHaveClass(/csel--open/);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Escape');
+  await expect(host).not.toHaveClass(/csel--open/);
+  await expect(trigger).toContainText('2024-2025');
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
 });

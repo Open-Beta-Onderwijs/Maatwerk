@@ -9,6 +9,11 @@
  *   sel.setValue('2025-2026');
  *   sel.getValue();          // '2025-2026'
  *   sel.setDisabled(true);
+ *
+ * Keyboard (step 44b, user 2026-12-01): on the trigger, ArrowDown/ArrowUp/Enter/Space open the
+ * list with focus on the chosen option. In the list: ArrowDown/ArrowUp, Home/End move, Enter or
+ * Space chooses, Escape closes (focus back on the trigger), Tab closes and moves on, typing jumps
+ * to the next option starting with the typed letters.
  */
 
 import { esc } from './utils/html';
@@ -27,6 +32,11 @@ export interface CustomSelectOptions {
 /** Every live CustomSelect by its host: the dialog destroys the ones in a dialog it closes (U12). */
 const byHost = new WeakMap<Element, CustomSelect>();
 
+/** Type-ahead: letters typed within this many ms form one search. */
+const TYPE_AHEAD_MS = 700;
+
+let nextId = 0;
+
 export class CustomSelect {
   /** The CustomSelect built on `host`, if any. */
   static of(host: Element): CustomSelect | undefined {
@@ -42,6 +52,8 @@ export class CustomSelect {
   #options: SelectOption[] = [];
   #disabled: boolean;
   #open = false;
+  #typed = '';
+  #typedAt = 0;
 
   constructor(
     host: HTMLElement,
@@ -64,6 +76,8 @@ export class CustomSelect {
     this.#dropdown = document.createElement('div');
     this.#dropdown.className = 'csel-dropdown';
     this.#dropdown.setAttribute('role', 'listbox');
+    this.#dropdown.id = `csel-list-${++nextId}`;
+    this.#trigger.setAttribute('aria-controls', this.#dropdown.id);
 
     host.append(this.#trigger, this.#dropdown);
     this.#renderTrigger();
@@ -81,6 +95,21 @@ export class CustomSelect {
       if (item) this.#select(item.dataset.value!);
     });
 
+    this.#trigger.addEventListener('keydown', (e) => {
+      if (this.#disabled || this.#open) return;
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      this.#openDropdown();
+    });
+    // Enter and Space on the trigger are its click; the list takes focus when it opens.
+    this.#dropdown.addEventListener('keydown', (e) => this.#listKey(e));
+    this.#dropdown.addEventListener('focusout', (e) => {
+      // Tab took focus out of the list: it closes. (A click elsewhere closes it through the
+      // document listener; WebKit gives a clicked button no focus, so `to` is null then.)
+      const to = e.relatedTarget as Node | null;
+      if (this.#open && to && !this.#host.contains(to)) this.#close();
+    });
+
     if (disabled) this.#setDisabledState(true);
   }
 
@@ -93,7 +122,7 @@ export class CustomSelect {
       .map(
         (o) => `
       <div class="csel-option${o.value === this.#value ? ' csel-option--selected' : ''}"
-           role="option" data-value="${esc(o.value)}"
+           role="option" tabindex="-1" data-value="${esc(o.value)}"
            aria-selected="${o.value === this.#value}">
         ${esc(o.label)}
       </div>`,
@@ -140,19 +169,84 @@ export class CustomSelect {
   readonly #keydown = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
     e.preventDefault(); // handled: the dialog around it stays open
+    const hadFocus = this.#dropdown.contains(document.activeElement);
     this.#close();
+    if (hadFocus) this.#trigger.focus();
   };
 
-  #select(value: string): void {
-    if (value === this.#value) {
-      this.#close();
-      return;
+  #optionEls(): HTMLElement[] {
+    return [...this.#dropdown.querySelectorAll<HTMLElement>('[data-value]')];
+  }
+
+  /** Focuses option `i` of the list (clamped) and scrolls it into view. */
+  #focusOption(i: number): void {
+    const els = this.#optionEls();
+    if (!els.length) return;
+    const el = els[Math.max(0, Math.min(i, els.length - 1))]!;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({ block: 'nearest' });
+  }
+
+  #listKey(e: KeyboardEvent): void {
+    const els = this.#optionEls();
+    const at = els.indexOf(document.activeElement as HTMLElement);
+    switch (e.key) {
+      case 'ArrowDown':
+        this.#focusOption(at + 1);
+        break;
+      case 'ArrowUp':
+        this.#focusOption(at < 0 ? els.length - 1 : at - 1);
+        break;
+      case 'Home':
+        this.#focusOption(0);
+        break;
+      case 'End':
+        this.#focusOption(els.length - 1);
+        break;
+      case 'Enter':
+      case ' ':
+        if (at >= 0) this.#select(els[at]!.dataset.value!, true);
+        break;
+      case 'Tab':
+        return; // focusout closes the list; Tab moves on as usual
+      default:
+        if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;
+        this.#typeAhead(e.key, at);
     }
-    this.#value = value;
-    this.#renderTrigger();
-    this.#markSelected();
+    e.preventDefault();
+  }
+
+  /** The next option (after the focused one) whose label starts with the typed letters. */
+  #typeAhead(key: string, at: number): void {
+    const now = Date.now();
+    this.#typed = now - this.#typedAt > TYPE_AHEAD_MS ? key : this.#typed + key;
+    this.#typedAt = now;
+    const typed = this.#typed.toLocaleLowerCase('nl');
+    // One letter repeated cycles through the options with that letter.
+    const repeat = [...typed].every((c) => c === typed[0]);
+    const prefix = repeat ? typed[0]! : typed;
+    const n = this.#options.length;
+    const from = repeat || typed.length === 1 ? at + 1 : Math.max(at, 0);
+    for (let k = 0; k < n; k++) {
+      const i = (from + k) % n;
+      if (this.#options[i]!.label.trim().toLocaleLowerCase('nl').startsWith(prefix)) {
+        this.#focusOption(i);
+        return;
+      }
+    }
+  }
+
+  /** `refocus`: chosen by keyboard, so focus goes back to the trigger. */
+  #select(value: string, refocus = false): void {
+    const changed = value !== this.#value;
+    if (changed) {
+      this.#value = value;
+      this.#renderTrigger();
+      this.#markSelected();
+    }
     this.#close();
-    this.#onChange?.(value);
+    if (refocus) this.#trigger.focus();
+    if (changed) this.#onChange?.(value);
   }
 
   #markSelected(): void {
@@ -190,6 +284,9 @@ export class CustomSelect {
     style.top = up ? 'auto' : `${rect.bottom}px`;
     style.bottom = up ? `${window.innerHeight - rect.top}px` : 'auto';
     this.#host.classList.toggle('csel--up', up);
+    // Focus on the chosen option (else the first), so the keys work at once.
+    const chosen = this.#options.findIndex((o) => o.value === this.#value);
+    this.#focusOption(Math.max(chosen, 0));
   }
 
   #close(): void {
