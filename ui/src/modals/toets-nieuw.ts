@@ -3,7 +3,8 @@
 // Nieuwe toets, step 1 "Gegevens" (design spec 4.11). Step 2 is the question
 // editor (toets-edit.ts).
 
-import { formSnapshot, guardModalClose, openModal, toast } from '../app.js';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';

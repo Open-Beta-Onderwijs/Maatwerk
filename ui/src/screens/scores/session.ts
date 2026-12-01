@@ -3,7 +3,7 @@
 // The open score modal's shared state (spec docs/specs/score-grid.md): the group grids, the save
 // queue, the undo history and the hooks for colleagues' changes. One modal at a time.
 
-import { persistentError, toast } from '../../app.js';
+import { persistentError, toast } from '../../shell/toast';
 import type { ScoreGrid } from '../../components/score-grid/score-grid';
 import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
 import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';

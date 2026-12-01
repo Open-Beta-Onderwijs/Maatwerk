@@ -6,7 +6,13 @@
 // resits, computed by the caller) is the same modal with Vraaganalyse and RTTI-analyse disabled.
 // R-05: was modals/toets-overzicht.js.
 
-import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import {
+  closeModal,
+  modalRefresher,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../../shell/modals';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';

@@ -12,7 +12,7 @@ export interface PinOutcomeLike {
 /** The fields of a user record the dialogs need. */
 export interface PinUser {
   id: string;
-  voornaam: string;
+  voornaam?: string;
   tussenvoegsel?: string;
   achternaam?: string;
   isAdmin?: boolean;

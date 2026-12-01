@@ -6,30 +6,19 @@
 // is inline on the login screen (screens/login/pin-panel.ts, V-04). PINs are checked in Rust (maatwerk-core::auth); the
 // UI only shows the outcome. The PIN guards the shared PC, not the files.
 
-import {
-  closeModal,
-  escHtml,
-  guardModalClose as guardModalCloseJs,
-  openModal as openModalJs,
-  toast,
-} from '../app.js';
+import { closeModal, guardModalClose, openModal } from '../shell/modals';
+import { esc } from '../utils/html';
+import { toast } from '../shell/toast';
 import type { MaatwerkApi, PinCheck } from '../bridge/api';
 import { setBusy } from '../components/button';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
-import type { Dialog, DialogOptions } from '../components/dialog';
+import type { User } from '../store';
 import {
   newPinProblem,
   pinCheckMessage,
   recoveryCodesText,
   type PinUser,
 } from '../domain/accounts';
-
-// app.js is untyped.
-const openModal = openModalJs as (opts: DialogOptions) => Dialog;
-const guardModalClose = guardModalCloseJs as (
-  isDirty: () => boolean,
-  text?: { message: string; title: string; okLabel: string } | null,
-) => void;
 
 export type PinApi = Pick<
   MaatwerkApi,
@@ -204,7 +193,7 @@ export function showRecoveryCodes(user: PinUser, codes: string[], api: PinApi): 
     <p>Met deze codes kom je erin als je je pincode vergeten bent. Elke code werkt één keer.
        <strong>Ze worden maar één keer getoond.</strong> Druk ze af of sla ze op, en bewaar ze
        op een veilige plek (niet in de gedeelde map).</p>
-    <ol class="recovery-codes">${codes.map((c) => `<li><code>${escHtml(c)}</code></li>`).join('')}</ol>
+    <ol class="recovery-codes">${codes.map((c) => `<li><code>${esc(c)}</code></li>`).join('')}</ol>
     <div class="form-actions">
       <button class="btn btn--secondary" id="codes-print">Afdrukken</button>
       <button class="btn btn--secondary" id="codes-save">Opslaan als…</button>
@@ -306,11 +295,11 @@ function renewCodesDialog(api: PinApi): Promise<PinCheck | null> {
 /** "Pincode wijzigen" in the user menu (F-17); `onUserChanged` gets the record as written. */
 export async function changePinFlow(
   api: PinApi,
-  onUserChanged: (user: unknown) => void,
+  onUserChanged: (user: User) => void,
 ): Promise<void> {
   const check = await changePinDialog(api);
   if (check?.user) {
-    onUserChanged(check.user);
+    onUserChanged(check.user as unknown as User); // the record as the core wrote it
     toast('Pincode gewijzigd.', 'success');
   }
 }
@@ -319,9 +308,9 @@ export async function changePinFlow(
 export async function renewCodesFlow(
   user: PinUser,
   api: PinApi,
-  onUserChanged: (user: unknown) => void,
+  onUserChanged: (user: User) => void,
 ): Promise<void> {
   const check = await renewCodesDialog(api);
-  if (check?.user) onUserChanged(check.user);
+  if (check?.user) onUserChanged(check.user as unknown as User);
   if (check?.recoveryCodes) await showRecoveryCodes(user, check.recoveryCodes, api);
 }

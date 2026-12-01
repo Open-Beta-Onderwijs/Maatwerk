@@ -6,7 +6,8 @@
 // (class filter; click adds to the active group, or drag), right the groups. Empty groups are
 // dropped on save; a student who changes group takes the new group's scores (decision 19).
 
-import { closeModal, guardModalClose, openModal, persistentError, toast } from '../app.js';
+import { closeModal, guardModalClose, openModal } from '../shell/modals';
+import { persistentError, toast } from '../shell/toast';
 import { confirmDialog, esc, openDialog } from '../components/dialog';
 import {
   classesByStudent,

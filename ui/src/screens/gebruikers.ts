@@ -6,7 +6,10 @@
 // deactivate), GEDEACTIVEERDE GEBRUIKERS and SECTIEVOORZITTERS (one card, a
 // row per vak). PIN reset and sectievoorzitters: Step 7b.
 
-import { toast, escHtml, getAdminSubjectFilter, confirmDialog as confirmDialogJs } from '../app.js';
+import { toast } from '../shell/toast';
+import { esc } from '../utils/html';
+import { getAdminSubjectFilter } from '../shell/filter-bar';
+import { confirmDialog } from '../components/dialog';
 import { ICONS } from '../utils/icons';
 import { avatarHtml, loadAvatarPhotos } from '../components/avatar';
 import { VAK_EMOJI } from '../domain/login';
@@ -16,11 +19,6 @@ import { Store, type User } from '../store';
 
 const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
 const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
-
-const confirmDialog = confirmDialogJs as (
-  message: string,
-  opts: { title: string; okLabel: string; danger?: boolean },
-) => Promise<boolean>;
 
 const fullName = (u: EditableUser) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
@@ -61,7 +59,7 @@ async function renderAll(): Promise<void> {
 }
 
 function userCard(user: EditableUser): string {
-  const id = escHtml(user.id);
+  const id = esc(user.id);
   const vakken = (user.vakken ?? []).map((v) => SUBJECT_LABEL[v] ?? v).join(', ') || '—';
   const pill = user.pinHash
     ? ''
@@ -81,8 +79,8 @@ function userCard(user: EditableUser): string {
       <div class="card gebruiker-card">
         ${avatarHtml(user, { size: 52 })}
         <div class="gebruiker-card-body">
-          <div class="gebruiker-card-name"><b>${escHtml(fullName(user))}</b>${pill}</div>
-          <div class="gebruiker-card-vakken">${escHtml(vakken)}</div>
+          <div class="gebruiker-card-name"><b>${esc(fullName(user))}</b>${pill}</div>
+          <div class="gebruiker-card-vakken">${esc(vakken)}</div>
         </div>
         <div class="card-actions">${actions}</div>
       </div>`;
@@ -175,13 +173,13 @@ function roleSelect(
     `<option value="">Geen</option>`,
     ...offered.map(
       (u) =>
-        `<option value="${escHtml(u.id)}"${u.id === current ? ' selected' : ''}>${escHtml(fullName(u))}</option>`,
+        `<option value="${esc(u.id)}"${u.id === current ? ' selected' : ''}>${esc(fullName(u))}</option>`,
     ),
   ];
   // Someone who no longer teaches the vak (or left) stays visible until changed.
   if (current && !offered.some((u) => u.id === current)) {
     options.push(
-      `<option value="${escHtml(current)}" selected>(niet meer actief voor dit vak)</option>`,
+      `<option value="${esc(current)}" selected>(niet meer actief voor dit vak)</option>`,
     );
   }
   const id = `${role === 'voorzitter' ? 'vz' : 'sec'}-${vak}`;
@@ -203,7 +201,7 @@ async function renderVoorzitters(): Promise<void> {
     const sec = secties[vak]?.secretaris ?? '';
     return `
       <div class="voorzitter-row">
-        <span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${escHtml(SUBJECT_LABEL[vak] ?? vak)}</span>
+        <span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${esc(SUBJECT_LABEL[vak] ?? vak)}</span>
         ${roleSelect(vak, 'voorzitter', teachers, vz, sec)}
         ${roleSelect(vak, 'secretaris', teachers, sec, vz)}
         <label class="voorzitter-gast" title="Een gast logt zonder pincode in, leest alles van dit vak (ook leerlinggegevens) en kan niets wijzigen.">

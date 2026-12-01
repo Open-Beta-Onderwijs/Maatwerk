@@ -6,7 +6,13 @@
 // replace it in place. New scores and exam edits refresh it silently on the same tab. R-05: was
 // modals/profiel.js (Chart.js); now HTML and CSS like the other overviews.
 
-import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import {
+  closeModal,
+  modalRefresher,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion } from '../../components/skeleton';
 import type { Student } from '../../domain/types';

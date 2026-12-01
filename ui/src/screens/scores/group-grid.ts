@@ -4,7 +4,8 @@
 // typed, pasted or cut; undo; colleagues' changes and cursors; the numpad keys
 // (docs/specs/score-grid.md).
 
-import { escHtml, persistentError, toast } from '../../app.js';
+import { esc } from '../../utils/html';
+import { persistentError, toast } from '../../shell/toast';
 import {
   createScoreGrid,
   type CellChange,
@@ -167,7 +168,7 @@ export function createGroupGrid(
       box.style.cssText =
         `left:${r.left - base.left}px;top:${r.top - base.top}px;` +
         `width:${r.width}px;height:${r.height}px;--cursor-color:${cursor.color}`;
-      box.innerHTML = `<span class="remote-cursor-flag">${escHtml(cursor.name)}</span>`;
+      box.innerHTML = `<span class="remote-cursor-flag">${esc(cursor.name)}</span>`;
       layer.appendChild(box);
     }
   }

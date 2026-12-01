@@ -1,17 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // ── Group add/edit & CSV import modals ────────────────────────────────────────
-import {
-  openModal,
-  closeModal,
-  toast,
-  escHtml,
-  SEL,
-  onModalSync,
-  showReloadNotice,
-  changedByName,
-  confirmDialog,
-} from '../app.js';
+import { openModal, closeModal, onModalSync, showReloadNotice } from '../shell/modals';
+import { toast } from '../shell/toast';
+import { esc } from '../utils/html';
+import { groupsYear } from '../shell/year-selects';
+import { changedByName } from '../sync';
+import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';
 import { askSchoolYear } from './school-year';
 import { CSV_EXAMPLES, csvExampleHtml, wireCsvExample } from '../utils/csv-example';
@@ -27,7 +22,7 @@ import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { fullName, jaarlaagFromStamklas, makeGroupId, parseGroupName } from '../domain/ids';
 
 export async function openGroupModal(id) {
-  const year = SEL.groupsYear.getValue() || Store.getConfigSync().activeYear;
+  const year = groupsYear();
   const [students, users] = await Promise.all([Store.getStudents(year), Store.loadUsers()]);
   students.sort((a, b) => {
     const scmp = (a.stamklas ?? '').localeCompare(b.stamklas ?? '');
@@ -103,7 +98,7 @@ export async function openGroupModal(id) {
       .map((u) => {
         const uName = [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
         const sel = (selectedDocentIds ?? []).includes(u.id);
-        return `<button type="button" class="tog-btn docent-toggle${sel ? ' selected' : ''}" data-docent-id="${escHtml(u.id)}">${escHtml(uName)}</button>`;
+        return `<button type="button" class="tog-btn docent-toggle${sel ? ' selected' : ''}" data-docent-id="${esc(u.id)}">${esc(uName)}</button>`;
       })
       .join('');
   }
@@ -111,7 +106,7 @@ export async function openGroupModal(id) {
   let studentsSection;
   if (isEdit) {
     const headerCols = groupsInJaarlaag
-      .map((g) => `<th class="gst-group-th">${escHtml(g.name)}</th>`)
+      .map((g) => `<th class="gst-group-th">${esc(g.name)}</th>`)
       .join('');
     const rows = students
       .map((s) => {
@@ -120,15 +115,15 @@ export async function openGroupModal(id) {
           .map((g) => {
             const checked = g.student_ids.includes(s.id) ? 'checked' : '';
             return `<td class="gst-check-td"><input type="checkbox"
-              data-student-id="${escHtml(s.id)}"
-              data-group-id="${escHtml(g.id)}"
-              data-subcategory="${escHtml(g.subcategory ?? '')}"
+              data-student-id="${esc(s.id)}"
+              data-group-id="${esc(g.id)}"
+              data-subcategory="${esc(g.subcategory ?? '')}"
               ${checked} /></td>`;
           })
           .join('');
-        return `<tr data-student-id="${escHtml(s.id)}" data-stamklas-jl="${escHtml(jl)}">
-          <td>${escHtml(fullName(s))}</td>
-          <td class="gst-stamklas">${escHtml(s.stamklas ?? '')}</td>
+        return `<tr data-student-id="${esc(s.id)}" data-stamklas-jl="${esc(jl)}">
+          <td>${esc(fullName(s))}</td>
+          <td class="gst-stamklas">${esc(s.stamklas ?? '')}</td>
           ${cols}
         </tr>`;
       })
@@ -137,7 +132,7 @@ export async function openGroupModal(id) {
     studentsSection = `
       <div class="gst-label-row">
         <label>Leerlingen</label>
-        ${group.jaarlaag ? `<button type="button" id="f-g-jl-filter" class="btn btn--primary btn--sm" data-active="1">Alleen leerlingen van jaarlaag ${escHtml(String(group.jaarlaag))} tonen</button>` : ''}
+        ${group.jaarlaag ? `<button type="button" id="f-g-jl-filter" class="btn btn--primary btn--sm" data-active="1">Alleen leerlingen van jaarlaag ${esc(String(group.jaarlaag))} tonen</button>` : ''}
       </div>
       <div class="gst-scroll">
         <table class="gst-table">
@@ -162,7 +157,7 @@ export async function openGroupModal(id) {
     <div class="u-gap-20 form-row">
       <div class="u-flex-1 u-min-w-0 form-group">
         <label>Naam (bijv. 6nat4 of 2anat)</label>
-        <input id="f-gname" type="text" value="${escHtml(group.name)}" ${locked ? 'disabled' : ''} />
+        <input id="f-gname" type="text" value="${esc(group.name)}" ${locked ? 'disabled' : ''} />
       </div>
       <div class="u-flex-none form-group">
         <label>Schoolsoort</label>
@@ -187,7 +182,7 @@ export async function openGroupModal(id) {
     : `
     <div class="form-group">
       <label>Naam (bijv. 6nat4 of 2anat)</label>
-      <input id="f-gname" type="text" value="${escHtml(group.name)}" ${hasStudents ? 'disabled' : ''} />
+      <input id="f-gname" type="text" value="${esc(group.name)}" ${hasStudents ? 'disabled' : ''} />
     </div>
     <div class="form-group">
       <label>Schoolsoort</label>
@@ -468,7 +463,7 @@ export async function openGroupModal(id) {
 export async function deleteGroup(id) {
   if (!(await confirmDialog('Groep verwijderen?', { okLabel: 'Verwijderen', danger: true })))
     return;
-  const year = SEL.groupsYear.getValue() || Store.getConfigSync().activeYear;
+  const year = groupsYear();
   await Store.deleteGroup(id, year);
   toast('Groep verwijderd.', 'info');
   renderGroepen();
@@ -499,12 +494,12 @@ function groupOverwritesHtml(overwrites, students, users) {
             return u ? fullName(u) : String(id);
           })
         : list.map(String);
-    return names.length ? escHtml(names.join(', ')) : '—';
+    return names.length ? esc(names.join(', ')) : '—';
   };
   return overwrites
     .map(
       (o) => `
-      <h5 class="group-diff-title">${escHtml(o.name)}</h5>
+      <h5 class="group-diff-title">${esc(o.name)}</h5>
       <table class="preview-table group-diff"><tbody>
         ${o.fields
           .map(
@@ -515,13 +510,13 @@ function groupOverwritesHtml(overwrites, students, users) {
         ${o.removedStudentIds
           .map(
             (id) =>
-              `<tr class="diff-removed"><td>− ${escHtml(String(id))}</td><td>${escHtml(studentName(id))}</td></tr>`,
+              `<tr class="diff-removed"><td>− ${esc(String(id))}</td><td>${esc(studentName(id))}</td></tr>`,
           )
           .join('')}
         ${o.addedStudentIds
           .map(
             (id) =>
-              `<tr class="diff-added"><td>+ ${escHtml(String(id))}</td><td>${escHtml(studentName(id))}</td></tr>`,
+              `<tr class="diff-added"><td>+ ${esc(String(id))}</td><td>${esc(studentName(id))}</td></tr>`,
           )
           .join('')}
       </tbody></table>`,
@@ -574,7 +569,7 @@ export async function openGroupCSVImport() {
                  <tbody>${toImport
                    .map(
                      (g) =>
-                       `<tr><td>${escHtml(g.name)}</td><td>${escHtml(g.schoolsoort.join(', '))}</td><td>${escHtml(g.subject)}</td><td>${escHtml(String(g.jaarlaag))}</td></tr>`,
+                       `<tr><td>${esc(g.name)}</td><td>${esc(g.schoolsoort.join(', '))}</td><td>${esc(g.subject)}</td><td>${esc(String(g.jaarlaag))}</td></tr>`,
                    )
                    .join('')}</tbody>
                </table>`;

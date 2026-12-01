@@ -10,7 +10,7 @@
 // Rendering is on demand, cached per opdracht until it changes (its `_meta.rev`, or the editor
 // closing), with a page-sized placeholder meanwhile.
 
-import { modalOpen } from '../../app.js';
+import { modalOpen } from '../../shell/modals';
 import { Store } from '../../store';
 import { esc } from '../../components/dialog';
 import { skelRegion } from '../../components/skeleton';

@@ -3,15 +3,15 @@
 // The Toetsen screen (design spec 4.7, F-27): filtering, the cards and stacks (toetsen/cards.ts,
 // toetsen/stack.ts), their numbers and warnings, and the ⋮ menu (exam-menu.ts).
 
+import { esc } from '../utils/html';
+import { yearSelects } from '../shell/year-selects';
 import {
-  escHtml,
-  SEL,
   getSchoolsoortFilter,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getEigenOnly,
   getAdminSubjectFilter,
-} from '../app.js';
+} from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
@@ -38,7 +38,7 @@ import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
 
 function currentYear(): string {
-  return SEL.toetsenYear.getValue() || Store.getConfigSync().activeYear;
+  return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
 }
 
 export function renderToetsen() {
@@ -46,9 +46,9 @@ export function renderToetsen() {
   const years = [...Store.listYearsSync()];
   if (!years.includes(cfg.activeYear)) years.unshift(cfg.activeYear);
 
-  const selected = SEL.toetsenYear.getValue() || cfg.activeYear;
-  SEL.toetsenYear.setOptions(years.map((y) => ({ value: y, label: y })));
-  SEL.toetsenYear.setValue(years.includes(selected) ? selected : years[0]);
+  const selected = yearSelects().toetsenYear.getValue() || cfg.activeYear;
+  yearSelects().toetsenYear.setOptions(years.map((y) => ({ value: y, label: y })));
+  yearSelects().toetsenYear.setValue(years.includes(selected) ? selected : years[0]);
 
   document.getElementById('btn-add-exam')!.onclick = () => openExamModal(null);
   document.getElementById('btn-add-po')!.onclick = async () => {
@@ -59,7 +59,7 @@ export function renderToetsen() {
   document.getElementById('btn-toetsen-rtti-uitleg')!.onclick = () => openRttiUitlegModal();
   renderLegend();
   // Started first: the statistics wait for this one folder read (Step 7c).
-  void Store.preloadScores(SEL.toetsenYear.getValue() || cfg.activeYear).catch(() => {});
+  void Store.preloadScores(yearSelects().toetsenYear.getValue() || cfg.activeYear).catch(() => {});
   return renderToetsenList(); // the tab span ends when the list is in (review 7c n4)
 }
 
@@ -69,7 +69,7 @@ function renderLegend(): void {
   if (!legend || legend.childElementCount) return;
   legend.innerHTML = TEST_KINDS.map(
     ({ kind, label }) =>
-      `<span class="test-legend-item"><span class="${testKindBadgeClass(kind)} test-legend-swatch" aria-hidden="true"></span>${escHtml(label)}</span>`,
+      `<span class="test-legend-item"><span class="${testKindBadgeClass(kind)} test-legend-swatch" aria-hidden="true"></span>${esc(label)}</span>`,
   ).join('');
 }
 
@@ -121,7 +121,7 @@ async function fillExamPresence(): Promise<void> {
   const container = document.getElementById('exam-list');
   const spans = container?.querySelectorAll<HTMLElement>('[data-presence-exam]');
   if (!spans?.length) return;
-  const year = SEL.toetsenYear.getValue();
+  const year = currentYear();
   const subject = Store.getActiveSubject();
   const users = await Store.loadUsers();
   spans.forEach((span) => {
@@ -214,7 +214,7 @@ function fillCard(card: HTMLElement, numbers: CardNumbers, best: boolean, diagno
   card.querySelector('[data-obs]')!.innerHTML = obs
     .map(
       (o) =>
-        `<span class="tcard-obs-item" title="${escHtml(o.title)}"><span aria-hidden="true">${escHtml(o.icon)}</span><b>${o.count}</b></span>`,
+        `<span class="tcard-obs-item" title="${esc(o.title)}"><span aria-hidden="true">${esc(o.icon)}</span><b>${o.count}</b></span>`,
     )
     .join('');
   const avg = card.querySelector<HTMLElement>('[data-avg]')!;
@@ -268,7 +268,7 @@ function wireList(container: HTMLElement): void {
     if (action && container.contains(action)) {
       switch (action.dataset.action) {
         case 'exam-menu':
-          void toggleExamMenu(action, SEL.toetsenYear.getValue());
+          void toggleExamMenu(action, currentYear());
           return;
         case 'exam-attempts':
           toggleStack(container, action.dataset.examid ?? '');
@@ -298,7 +298,7 @@ function listHtml(exams: Exam[], attemptsOf: (e: Exam) => Exam[]): string {
   return [...byJl]
     .map(
       ([jl, list]) =>
-        `<section class="tsection"><h3 class="tsection-label">Jaarlaag ${escHtml(jl)}</h3>${gridHtml(list, attemptsOf)}</section>`,
+        `<section class="tsection"><h3 class="tsection-label">Jaarlaag ${esc(jl)}</h3>${gridHtml(list, attemptsOf)}</section>`,
     )
     .join('');
 }
@@ -313,7 +313,7 @@ export function setListRenderHook(hook: () => void): void {
 
 export async function renderToetsenList() {
   onListRender();
-  const year: string = SEL.toetsenYear.getValue();
+  const year = currentYear();
   const exams = filteredExams(year);
   const container = document.getElementById('exam-list')!;
   const gen = ++generation;
@@ -325,7 +325,7 @@ export async function renderToetsenList() {
   wireList(container);
 
   if (exams.length === 0) {
-    container.innerHTML = `<p class="hint">Geen toetsen voor ${escHtml(year)}.</p>`;
+    container.innerHTML = `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
     return;
   }
 

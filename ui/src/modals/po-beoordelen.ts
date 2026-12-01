@@ -20,9 +20,9 @@ import {
   onModalCleanup,
   onModalSync,
   openModal,
-  persistentError,
   showReloadNotice,
-} from '../app.js';
+} from '../shell/modals';
+import { persistentError } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { formatGrade } from '../domain/format';
 import { gradeCellColor } from '../domain/grade-colors';

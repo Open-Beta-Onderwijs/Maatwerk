@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // ── Student add/edit & CSV import modals ─────────────────────────────────────
-import {
-  openModal,
-  closeModal,
-  toast,
-  escHtml,
-  onModalSync,
-  showReloadNotice,
-  confirmDialog,
-} from '../app.js';
+import { openModal, closeModal, onModalSync, showReloadNotice } from '../shell/modals';
+import { toast } from '../shell/toast';
+import { esc } from '../utils/html';
+import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';
 import { askSchoolYear } from './school-year';
 import { studentsFromCsvRows } from '../domain/csv';
@@ -234,14 +229,14 @@ export async function openStudentCSVImport() {
         <p class="u-my-8-4"><strong>${parsed.length}</strong> leerlingen gevonden (eerste 5):</p>
         <table class="preview-table">
           <thead><tr>${Object.keys(parsed[0])
-            .map((h) => `<th>${escHtml(h)}</th>`)
+            .map((h) => `<th>${esc(h)}</th>`)
             .join('')}</tr></thead>
           <tbody>${parsed
             .slice(0, 5)
             .map(
               (r) =>
                 `<tr>${Object.values(r)
-                  .map((v) => `<td>${escHtml(v)}</td>`)
+                  .map((v) => `<td>${esc(v)}</td>`)
                   .join('')}</tr>`,
             )
             .join('')}

@@ -5,7 +5,8 @@
 // The photo is saved as afbeeldingen/<user id>.jpg (D28: the name follows the
 // user id) and the user file gets the path, merged like the preferences.
 
-import { closeModal, openModal as openModalJs, toast } from '../app.js';
+import { closeModal, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import {
   avatarInitials,
   forgetAvatarPhotos,
@@ -13,12 +14,9 @@ import {
   type AvatarUser,
 } from '../components/avatar';
 import { setBusy } from '../components/button';
-import type { Dialog, DialogOptions } from '../components/dialog';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
-import { Store } from '../store';
-
-const openModal = openModalJs as (opts: DialogOptions) => Dialog;
+import { Store, type User } from '../store';
 
 /** The photo file of a user: one name per user id (D28). */
 export function photoPathFor(userId: string): string {
@@ -34,7 +32,7 @@ interface PhotoApi {
 export async function openFotoWijzigen(
   user: AvatarUser & { id: string },
   api: PhotoApi,
-  onSaved: (saved: unknown) => void,
+  onSaved: (saved: User) => void,
 ): Promise<void> {
   const current = user.foto ? await api.readPhotoAsDataUrl(user.foto).catch(() => null) : null;
   openModal({

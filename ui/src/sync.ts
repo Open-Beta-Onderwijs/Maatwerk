@@ -15,6 +15,7 @@
  */
 
 import type { DataChange } from './bridge/api';
+import { fullName } from './domain/ids';
 import type { Student } from './domain/types';
 import { type ChangeType, type ExternalChange, Store } from './store';
 
@@ -101,4 +102,13 @@ export function studentChange(
  */
 export function refresh(relPath: string): Promise<void> {
   return enqueue({ relPath, kind: 'changed', meta: null });
+}
+
+/** Full name of the user who made a background change, or 'een collega' if unknown. */
+export async function changedByName(ev: ExternalChange): Promise<string> {
+  const after = ev.after as { _meta?: { updatedBy?: unknown } } | null;
+  const id = ev.meta?.updatedBy ?? after?._meta?.updatedBy;
+  const user =
+    typeof id === 'string' && id ? (await Store.loadUsers()).find((u) => u.id === id) : null;
+  return user ? fullName(user) : 'een collega';
 }

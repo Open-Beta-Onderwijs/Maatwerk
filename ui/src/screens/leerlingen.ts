@@ -7,14 +7,14 @@
 // The admin keeps the plain list (no vak, so no grades), with edit and delete.
 
 import { ICONS } from '../utils/icons';
+import { esc } from '../utils/html';
+import { yearSelects } from '../shell/year-selects';
 import {
-  escHtml,
-  SEL,
   getSchoolsoortFilter,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getEigenOnly,
-} from '../app.js';
+} from '../shell/filter-bar';
 import { openProfielModal } from '../modals/profile';
 import { inIdleSlices, type IdleJob } from '../utils/idle';
 import { perfSpan } from '../utils/perf';
@@ -39,19 +39,11 @@ interface Student {
   _geslacht?: string;
 }
 
-interface CustomSelect {
-  setOptions(o: { value: string; label: string }[]): void;
-  setValue(v: string): void;
-  getValue(): string;
-}
-
-// Read when used: app.js fills SEL after this module (a circular import) is loaded.
-const sel = () => SEL as unknown as { studentYear: CustomSelect };
 const filters = {
-  schoolsoort: () => getSchoolsoortFilter() as Set<string>,
-  jaarlaag: () => getJaarlagFilter() as Set<string>,
-  jaarlaagKlas: () => getJaarlagKlasFilter() as Set<string>,
-  eigen: () => getEigenOnly() as boolean,
+  schoolsoort: () => getSchoolsoortFilter(),
+  jaarlaag: () => getJaarlagFilter(),
+  jaarlaagKlas: () => getJaarlagKlasFilter(),
+  eigen: () => getEigenOnly(),
 };
 
 export const leerlingenState: { year: string | null; search: string } = { year: null, search: '' };
@@ -68,10 +60,10 @@ export function renderLeerlingen(): void {
   const allYears: string[] = [...(Store.listYearsSync() as string[])];
   if (!allYears.includes(cfg.activeYear)) allYears.unshift(cfg.activeYear);
 
-  sel().studentYear.setOptions(allYears.map((y) => ({ value: y, label: y })));
+  yearSelects().studentYear.setOptions(allYears.map((y) => ({ value: y, label: y })));
   if (!leerlingenState.year || !allYears.includes(leerlingenState.year))
     leerlingenState.year = cfg.activeYear;
-  sel().studentYear.setValue(leerlingenState.year);
+  yearSelects().studentYear.setValue(leerlingenState.year);
 
   const searchInput = document.getElementById('student-search') as HTMLInputElement;
   searchInput.value = leerlingenState.search;
@@ -139,11 +131,11 @@ function filteredStudents(year: string, query: string): Student[] {
 }
 
 function teacherCardHtml(s: Student): string {
-  const id = escHtml(s.id);
+  const id = esc(s.id);
   return `
       <button type="button" class="card s-card" data-action="profile" data-id="${id}">
         <span class="s-card__who">
-          <span class="s-card__name">${escHtml(fullName(s))}</span>
+          <span class="s-card__name">${esc(fullName(s))}</span>
           <span class="s-card__nr">${id}</span>
         </span>
         <span class="s-card__grades" data-card-grades="${id}"></span>
@@ -151,14 +143,14 @@ function teacherCardHtml(s: Student): string {
 }
 
 function adminRowHtml(s: Student): string {
-  const id = escHtml(s.id);
+  const id = esc(s.id);
   return `
       <div class="card s-row">
         <div class="card-main">
           <div class="student-card-row">
-            <span class="s-row__name">${escHtml(fullName(s))}</span>
+            <span class="s-row__name">${esc(fullName(s))}</span>
             <span class="card-sep">·</span>
-            <span class="student-id-inline">${id}${s._geslacht ? ' · ' + escHtml(s._geslacht) : ''}</span>
+            <span class="student-id-inline">${id}${s._geslacht ? ' · ' + esc(s._geslacht) : ''}</span>
           </div>
         </div>
         <div class="card-actions">
@@ -203,12 +195,12 @@ export function renderStudentList({ staged = true } = {}): void {
     const stamklas = s.stamklas || '—';
     const jl = (jaarlaagFromStamklas(stamklas) as string) || '—';
     if (jl !== lastJl) {
-      html += `<div class="section-heading-jaarlaag">Jaarlaag ${escHtml(jl)}</div>`;
+      html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
       lastJl = jl;
       lastSk = null;
     }
     if (stamklas !== lastSk) {
-      html += `<div class="section-heading-stamklas">${escHtml(stamklas)}</div>`;
+      html += `<div class="section-heading-stamklas">${esc(stamklas)}</div>`;
       lastSk = stamklas;
     }
     html += isAdmin ? adminRowHtml(s) : teacherCardHtml(s);

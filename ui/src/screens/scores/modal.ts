@@ -3,15 +3,15 @@
 // The "Scores invoeren" modal of a test (design spec 4.10): header actions, presence of
 // colleagues, their changes while it is open, and the group grids.
 
+import { changedByName } from '../../sync';
 import {
-  changedByName,
   closeModal,
-  escHtml,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-} from '../../app.js';
+} from '../../shell/modals';
+import { esc } from '../../utils/html';
 import { formatNumber } from '../../domain/format';
 import { testBadgeClass } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
@@ -59,7 +59,7 @@ const HELP_ROWS: [string, string][] = [
 const HELP_HTML = `
   <div class="sc-help-pop" id="sc-help-pop" role="tooltip">
     <table class="sc-help-table">${HELP_ROWS.map(
-      ([k, v]) => `<tr><th scope="row">${escHtml(k)}</th><td>${escHtml(v)}</td></tr>`,
+      ([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`,
     ).join('')}</table>
     <p>Cijfer overschrijven: typ een cijfer in de kolom Cijfer. Leegmaken of rechtermuisklik
       herstelt het berekende cijfer.</p>
@@ -90,9 +90,9 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     // The exam badge sits before the exam name, in the line under the title.
     subtitleHtml: `${
       exam.volgnummer
-        ? `<span class="${testBadgeClass(exam)}">${escHtml(String(exam.volgnummer))}</span>`
+        ? `<span class="${testBadgeClass(exam)}">${esc(String(exam.volgnummer))}</span>`
         : ''
-    }<span class="sc-exam-name">${escHtml(exam.title ?? '')}</span>`,
+    }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,
     // One header row (board 13): the actions sit between the title and ✕; only the grids
@@ -115,7 +115,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
       <span class="sc-nterm">N-term
         <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
-          data-val="${escHtml(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
+          data-val="${esc(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
           <button type="button" class="spin-btn spin-minus" aria-label="N-term lager">&minus;</button>
           <input class="spin-val" aria-label="N-term" value="${formatNumber(exam.n_term ?? 1)}" />
           <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>

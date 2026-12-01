@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { toast, escHtml, applyWatermerk } from '../app.js';
+import { toast } from '../shell/toast';
+import { esc } from '../utils/html';
+import { applyWatermerk } from '../shell/watermerk';
 import { ICONS } from '../utils/icons';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { fullName } from '../domain/ids';
@@ -58,7 +60,7 @@ function buildHtml(school, logoUrl, watermerkUrl) {
 }
 
 function logoHtml(url) {
-  if (url) return `<img src="${escHtml(url)}" class="school-logo-img" alt="Logo" />`;
+  if (url) return `<img src="${esc(url)}" class="school-logo-img" alt="Logo" />`;
   return `<div class="school-logo-empty">Nog niet ingesteld</div>`;
 }
 
@@ -70,7 +72,7 @@ function textFieldRow(field, value) {
       <div class="school-field-label">${label}</div>
       <div class="school-field-value-wrap">
         <span class="school-field-text school-field-${field}${hasValue ? '' : ' school-placeholder'}"
-              data-value="${escHtml(value)}">${hasValue ? escHtml(value) : 'Nog niet ingesteld'}</span>
+              data-value="${esc(value)}">${hasValue ? esc(value) : 'Nog niet ingesteld'}</span>
         <button class="btn btn--icon" data-action="edit-field" data-field="${field}"
                 title="${label} bewerken">${ICONS.pen}</button>
       </div>
@@ -93,7 +95,7 @@ function schoolsoortRow(selected) {
 
 function watermerkRow(url) {
   const preview = url
-    ? `<img src="${escHtml(url)}" class="school-watermark-img" alt="Watermerk" />`
+    ? `<img src="${esc(url)}" class="school-watermark-img" alt="Watermerk" />`
     : `<span class="school-placeholder">Nog niet ingesteld</span>`;
   return `
     <div class="school-field-row" data-field="watermerk">

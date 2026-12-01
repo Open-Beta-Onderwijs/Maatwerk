@@ -7,7 +7,13 @@
 // attempt that counts per student (the best grade), with the I/H dot right of the grade; every tab
 // stays on, as all attempts share the rubric and the observaties (user 2026-11-22).
 
-import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import {
+  closeModal,
+  modalRefresher,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';

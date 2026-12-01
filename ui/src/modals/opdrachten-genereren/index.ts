@@ -7,15 +7,15 @@
 // F-14) too, shows which students receive which opdracht and compiles them into one PDF: one
 // block per student, ordered by group and name, each starting on an odd page.
 
+import { changedByName } from '../../sync';
 import {
-  changedByName,
   closeModal,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-  toast,
-} from '../../app.js';
+} from '../../shell/modals';
+import { toast } from '../../shell/toast';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';

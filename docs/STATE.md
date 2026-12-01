@@ -38,8 +38,21 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
 - **44a done.** JS left: `app.js` 724, `editor-init.js` 2.112, `modals/groep-edit.js` 681,
   `shell/filter-bar.js` 527, `screens/school.js` 347, `pdf-viewer.js` 291,
   `modals/leerling-edit.js` 262.
-- Open question for the user (later, with 13 m3/m4): CustomSelect has no keyboard support
-  (no arrow keys/Enter/type-ahead in the list; options are not focusable).
+- **User (2026-12-01):** CustomSelect keyboard support (arrow keys, Enter, Escape, type-ahead,
+  focusable options) goes into the 13 m3/m4 restyle sub-task. 44b answers: `app.js` is split
+  into `shell/` modules and every caller imports from the real source (app.ts re-exports
+  nothing, screens register with the navigation instead of app importing them in a loop);
+  "Leerling toevoegen" with an existing leerlingnummer is refused with a toast naming the
+  student (was a silent overwrite); the School logo hint names all five types ("PNG, JPG, GIF,
+  SVG of WebP", visible text change).
+- 44b sub-task 1 (see git log): `app.js` -> `app.ts` (start-up only, exports nothing) plus
+  `shell/` `nav` (screens register, `onNavigate`, `invalidateViews`), `toast`, `year-selects`
+  (`yearSelects()`, `groupsYear()`), `user-badge`, `notices` (one unhandled-rejection handler),
+  `screen-refresh`, `watermerk`; `changedByName` in `sync.ts`. `filter-bar.js` -> `.ts` (one
+  multi-select popover helper; labels and the jaarlaag match in `filter-labels.ts` + units).
+  All callers import from the real modules; the `openModalJs`/`SEL as unknown` casts are gone,
+  which surfaced type gaps (PIN/photo callbacks, `loadInstellingen`, the year getters). Vitest
+  1120, e2e chromium 476.
 
 **Next action:** step 43: when CI run 46641906427 is green, the user's merge OK, merge into main,
 tag `step-43`, then merge main into `step/44-typescript`. Step 44b (`PLAN-2.md` step 44):

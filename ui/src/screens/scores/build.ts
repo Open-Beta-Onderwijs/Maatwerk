@@ -3,7 +3,7 @@
 // Building the score modal's group grids, and building them ahead while an exam's menu is open
 // (Step 7c).
 
-import { escHtml } from '../../app.js';
+import { esc } from '../../utils/html';
 import {
   recomputeRow,
   recomputeSummaryRow,
@@ -74,9 +74,9 @@ export async function loadScoreGrid(
     if (groupLocked) section.classList.add('score-group-section--locked');
     const lockText = groupLocked ? lock.title((group.docenten ?? []).map(String)) : '';
     const lockIcon = groupLocked
-      ? `<span class="sc-group-lock" role="img" aria-label="${escHtml(lockText)}" title="${escHtml(lockText)}">${LOCK_ICON}</span>`
+      ? `<span class="sc-group-lock" role="img" aria-label="${esc(lockText)}" title="${esc(lockText)}">${LOCK_ICON}</span>`
       : '';
-    section.innerHTML = `<div class="sc-group-head"><div class="sc-group-title"><h3 class="group-heading">${escHtml(group.name)}</h3>${lockIcon}<span class="sc-group-info"></span></div></div><div class="score-grid-host"></div>`;
+    section.innerHTML = `<div class="sc-group-head"><div class="sc-group-title"><h3 class="group-heading">${esc(group.name)}</h3>${lockIcon}<span class="sc-group-info"></span></div></div><div class="score-grid-host"></div>`;
     container.appendChild(section);
 
     session.activeObs = examObservaties(exam);

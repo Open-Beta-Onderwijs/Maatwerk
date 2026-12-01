@@ -9,7 +9,7 @@
 // the opdracht methods of the live editor always use that opdracht; only messages from the
 // editor frame count.
 
-import { confirmDialog } from '../app.js';
+import { confirmDialog } from '../components/dialog';
 import { editorSubtitle } from '../domain/editor-header';
 import {
   AI_PANEL_WIDTH,

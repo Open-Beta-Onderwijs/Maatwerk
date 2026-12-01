@@ -5,15 +5,15 @@
 // each rendered when first opened; placeholders while the scores load. R-05: was
 // modals/groep-leerlingen.js.
 
+import { changedByName } from '../../sync';
 import {
-  changedByName,
   closeModal,
   modalRefresher,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-} from '../../app.js';
+} from '../../shell/modals';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import type { VakNumbers } from '../../domain/numbers';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';

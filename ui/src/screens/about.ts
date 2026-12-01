@@ -5,7 +5,9 @@
 // the full licence texts. Not in the reference. Opened from the startup screen
 // and from the title in the top bar.
 
-import { escHtml, openModal, toast } from '../app.js';
+import { esc } from '../utils/html';
+import { openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import type { DataFolderStatus, MaatwerkApi } from '../bridge/api';
 import { chooseAndRestart } from './choose-folder';
 import { canChooseOther } from './startup-error';
@@ -22,8 +24,8 @@ const TEXTS = {
 export function aboutHtml(version: string, build: string): string {
   return `
     <div class="about-modal">
-    <p class="about-version"><strong>Maatwerk</strong> versie ${escHtml(version)} (build ${escHtml(build)})</p>
-    <p>${escHtml(COPYRIGHT)}</p>
+    <p class="about-version"><strong>Maatwerk</strong> versie ${esc(version)} (build ${esc(build)})</p>
+    <p>${esc(COPYRIGHT)}</p>
     <p>
       Maatwerk is vrije software: je mag het verspreiden en/of aanpassen onder de voorwaarden van
       de GNU Affero General Public License, versie 3 of (naar keuze) een latere versie, zoals
@@ -34,7 +36,7 @@ export function aboutHtml(version: string, build: string): string {
       zonder de impliciete garantie van VERKOOPBAARHEID of GESCHIKTHEID VOOR EEN BEPAALD DOEL.
       Zie de licentietekst voor details.
     </p>
-    <p>Broncode: <span class="about-url">${escHtml(SOURCE_URL)}</span></p>
+    <p>Broncode: <span class="about-url">${esc(SOURCE_URL)}</span></p>
     <p class="small muted">
       Maatwerk bevat software, lettertypen en Typst-pakketten van derden, elk onder een eigen
       licentie (zie "Licenties van derden").

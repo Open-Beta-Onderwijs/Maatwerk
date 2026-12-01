@@ -5,7 +5,8 @@
 // and compiling: src/services/rapport.ts. Converted from modals/rapport.js in step 24 (R-05);
 // the RTTI uitleg modal moved to rtti-uitleg.ts.
 
-import { toast, openModal } from '../app.js';
+import { toast } from '../shell/toast';
+import { openModal } from '../shell/modals';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import { isPo } from '../domain/po';

@@ -6,7 +6,8 @@
 // "Openen in PDF-viewer" opens the rendered PDF in the system viewer; no copy is saved in
 // rapporten/ (there is no toets or class to name it after).
 
-import { openModal, toast } from '../app.js';
+import { openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Opdracht } from '../domain/types';

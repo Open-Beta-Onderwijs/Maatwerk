@@ -144,10 +144,13 @@ export function forgetFile(relPath: string): void {
  * changed: dropping it counted as a data change, so the kept screens rendered once more for
  * nothing (review 7c m4, step 38.6).
  */
-export async function loadInstellingen(): Promise<unknown> {
+/** `instellingen.json`, or null when the school has none yet. */
+export type Instellingen = Record<string, unknown>;
+
+export async function loadInstellingen(): Promise<Instellingen | null> {
   const rel = 'instellingen.json';
-  const fresh = decode(rel, await window.maatwerk.readJson(rel));
-  const old = cachedFile<unknown>(rel);
+  const fresh = decode(rel, await window.maatwerk.readJson(rel)) as Instellingen | null;
+  const old = cachedFile<Instellingen | null>(rel);
   if (old !== undefined && JSON.stringify(old) === JSON.stringify(fresh)) return old;
   cache.files.set(rel, fresh);
   return fresh;

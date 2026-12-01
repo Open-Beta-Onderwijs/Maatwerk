@@ -3,7 +3,9 @@
 // Generating the opdrachten (one block per student, each on an odd page) or the answer key, and
 // showing the PDF. A failed batch lists every failed opdracht (T23).
 
-import { closeModal, escHtml, toast } from '../../app.js';
+import { closeModal } from '../../shell/modals';
+import { esc } from '../../utils/html';
+import { toast } from '../../shell/toast';
 import type { BatchJob } from '../../bridge/api';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
@@ -113,7 +115,7 @@ export async function generate(
     toast(`Fout bij het genereren van de ${what.toLowerCase()}.`, 'error');
     const failures = parseBatchFailures(res.error, jobs);
     if (!failures) {
-      content.innerHTML = `<pre class="hint rapport-error">${escHtml(res.error)}</pre>`;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(res.error)}</pre>`;
       return;
     }
     // Step 32c (board 63, decision 75): per opdracht, with "Laat AI dit oplossen".

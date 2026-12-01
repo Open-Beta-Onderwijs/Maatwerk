@@ -3,7 +3,8 @@
 // A small context menu at a point, with the look of the exam card menus (the Cijfer cell's
 // "Berekend cijfer herstellen").
 
-import { escHtml, onModalCleanup } from '../../app.js';
+import { esc } from '../../utils/html';
+import { onModalCleanup } from '../../shell/modals';
 
 export interface CellMenuItem {
   icon: string;
@@ -18,7 +19,7 @@ export function showCellMenu(x: number, y: number, items: CellMenuItem[]): void 
   menu.innerHTML = items
     .map(
       (it, i) =>
-        `<button class="exam-menu-item" role="menuitem" data-idx="${i}"><span class="exam-menu-icon">${escHtml(it.icon)}</span><span>${escHtml(it.label)}</span></button>`,
+        `<button class="exam-menu-item" role="menuitem" data-idx="${i}"><span class="exam-menu-icon">${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`,
     )
     .join('');
   document.body.appendChild(menu);

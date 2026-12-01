@@ -6,16 +6,10 @@
 // and jaarlaag are offered (a field without a choice does not filter). Not filtered by toetstype
 // (decision 23).
 
-import {
-  closeModal,
-  escHtml,
-  formSnapshot,
-  guardModalClose,
-  openEditor,
-  openModal as openModalJs,
-  toast,
-} from '../app.js';
-import type { Dialog, DialogOptions } from '../components/dialog';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { esc } from '../utils/html';
+import { openEditor } from './editor';
+import { toast } from '../shell/toast';
 import type { Observatie, Opdracht } from '../domain/types';
 import { Store } from '../store';
 import { openEditor as openEditorWith } from './editor';
@@ -27,8 +21,6 @@ import {
   vakkenField,
   wireChips,
 } from './obs-opd-fields';
-
-const openModal = openModalJs as (opts: DialogOptions) => Dialog;
 
 interface OpdrachtForm extends Opdracht {
   naam: string;
@@ -61,7 +53,7 @@ function obsChipsHtml(list: ObsLike[], selected: ReadonlySet<string>): string {
   return list
     .map((o) => {
       const on = selected.has(o.id);
-      return `<button type="button" class="tog-btn chip-btn opd-obs-chip${on ? ' selected' : ''}" data-obsid="${escHtml(o.id)}" aria-pressed="${on}" title="${escHtml(String(o.uitleg ?? o.naam ?? ''))}"><span class="opd-obs-chip-icon" aria-hidden="true">${escHtml(o.icon ?? '')}</span>${escHtml(o.naam ?? '')}</button>`;
+      return `<button type="button" class="tog-btn chip-btn opd-obs-chip${on ? ' selected' : ''}" data-obsid="${esc(o.id)}" aria-pressed="${on}" title="${esc(String(o.uitleg ?? o.naam ?? ''))}"><span class="opd-obs-chip-icon" aria-hidden="true">${esc(o.icon ?? '')}</span>${esc(o.naam ?? '')}</button>`;
     })
     .join('');
 }
@@ -101,11 +93,11 @@ export async function openOpdrachtModal(
     body: `
     <div class="form-group">
       <label for="f-opnam">Naam</label>
-      <input id="f-opnam" type="text" value="${escHtml(data.naam)}" placeholder="bijv. Krachten analyseren" />
+      <input id="f-opnam" type="text" value="${esc(data.naam)}" placeholder="bijv. Krachten analyseren" />
     </div>
     <div class="form-group">
       <label for="f-opbes">Beschrijving</label>
-      <textarea id="f-opbes" rows="3" placeholder="Korte omschrijving van de opdracht...">${escHtml(data.beschrijving ?? '')}</textarea>
+      <textarea id="f-opbes" rows="3" placeholder="Korte omschrijving van de opdracht...">${esc(data.beschrijving ?? '')}</textarea>
     </div>
     ${schoolsoortField('op-ss-group', data.schoolsoort ?? [])}
     ${vakkenField('op-vak-group', data.vakken ?? [])}

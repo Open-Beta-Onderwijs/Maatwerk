@@ -2,7 +2,8 @@
 
 // Schooljaar kiezen: asked before a CSV import (leerlingen, groepen).
 
-import { closeModal, openModal, toast } from '../app.js';
+import { closeModal, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { CustomSelect } from '../custom-select';
 
 /** Asks for which school year to import; the chosen year, or null when closed otherwise. */

@@ -10,7 +10,7 @@
 // goes through `data-badge-color` (legacy/style-data.ts). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
-import { esc as escHtml } from '../utils/html';
+import { esc } from '../utils/html';
 
 export interface AvatarUser {
   id?: string;
@@ -73,12 +73,11 @@ function parts(user: AvatarUser, opts: AvatarOptions) {
 /** The avatar as HTML; call `loadAvatarPhotos` on its container afterwards for the photo. */
 export function avatarHtml(user: AvatarUser, opts: AvatarOptions): string {
   const { initials, cls, len, color } = parts(user, opts);
-  const photo =
-    opts.photo !== false && user.foto ? ` data-avatar-foto="${escHtml(user.foto)}"` : '';
-  const title = opts.title ? ` title="${escHtml(opts.title)}"` : '';
+  const photo = opts.photo !== false && user.foto ? ` data-avatar-foto="${esc(user.foto)}"` : '';
+  const title = opts.title ? ` title="${esc(opts.title)}"` : '';
   return (
-    `<span class="${cls}" data-len="${len}" data-badge-color="${escHtml(color)}"${photo}${title}>` +
-    `<span class="avatar-initials">${escHtml(initials)}</span></span>`
+    `<span class="${cls}" data-len="${len}" data-badge-color="${esc(color)}"${photo}${title}>` +
+    `<span class="avatar-initials">${esc(initials)}</span></span>`
   );
 }
 

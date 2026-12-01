@@ -1,0 +1,168 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The avatar in the top bar and what logging in and out changes in the shell (split from
+// app.js in step 44b): the user menu (F-17), the tabs per role, the gast mode (step 36), the
+// filter bar, presence and the background checks.
+
+import { renderAvatar } from '../components/avatar';
+import { closeUserMenu, toggleUserMenu } from '../components/user-menu';
+import { fullName } from '../domain/ids';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { openAiSettings } from '../modals/ai-settings';
+import { openFotoWijzigen } from '../modals/foto-wijzigen';
+import * as Presence from '../presence';
+import { showAbout } from '../screens/about';
+import { changePinFlow, renewCodesFlow } from '../screens/pin';
+import { aiSchoolEnabled } from '../screens/instellingen';
+import { logoutAfterSaves } from '../screens/scores/session';
+import { setGuest } from '../services/read-only';
+import { type ActiveRole, Store, type User } from '../store';
+import { applyLook, baseLook, currentLook } from '../theme';
+import { initFilterBar, resetFilterBar } from './filter-bar';
+import { navigateTo } from './nav';
+import { checkDataInBackground, scheduleTamperedCheck } from './notices';
+import { toast } from './toast';
+import { forgetYear } from './year-selects';
+
+/** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
+const ADMIN_ONLY = ['gebruikers', 'school', 'gegevens', 'instellingen'];
+const TEACHER_ONLY = ['toetsen', 'rubrics', 'observaties'];
+
+const readPhoto = (rel: string) => window.maatwerk.readPhotoAsDataUrl(rel);
+
+function badgeButton(): HTMLElement {
+  const btn = document.getElementById('user-badge-btn');
+  if (!btn) throw new Error('#user-badge-btn missing');
+  return btn;
+}
+
+/** Spec 3.6: square for the admin and a sectievoorzitter login. */
+const squareAvatar = (user: User, role: ActiveRole | null) => !!user.isAdmin || !!role;
+
+function drawAvatar(btn: HTMLElement, user: User, role: ActiveRole | null): void {
+  void renderAvatar(
+    btn,
+    user,
+    { size: 38, ring: 'accent', square: squareAvatar(user, role) },
+    readPhoto,
+  );
+}
+
+export function roleLabel(role: ActiveRole | null): string {
+  if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
+  if (!role?.bestuur) return '';
+  const name = role.kind === 'secretaris' ? 'Sectiesecretaris' : 'Sectievoorzitter';
+  return `${name} ${SUBJECT_DISPLAY[role.bestuur] ?? role.bestuur}`;
+}
+
+/** The line under the name in the user menu (spec 3.6). */
+function menuSubtitle(user: User, role: ActiveRole | null): string {
+  if (role) return roleLabel(role);
+  if (user.isAdmin) return 'Beheerder';
+  const vak = Store.getActiveSubject();
+  return vak ? `Docent · ${SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
+}
+
+function applyRoleVisibility(user: User): void {
+  const hidden = user.isAdmin ? TEACHER_ONLY : ADMIN_ONLY;
+  document.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => {
+    btn.classList.toggle('hidden', hidden.includes(btn.dataset.screen ?? ''));
+  });
+}
+
+function setGastMode(on: boolean): void {
+  // Step 36: the gast reads, never writes; `data-gast` hides every create/edit/delete control.
+  document.documentElement.toggleAttribute('data-gast', on);
+  document.getElementById('gast-pill')?.classList.toggle('hidden', !on);
+}
+
+/** After a login: the avatar, the tabs and filters of this user, presence, the checks. */
+export async function showUserBadge(user: User, subject: string | null): Promise<void> {
+  const role = Store.getActiveRole();
+  const gast = Store.isGast();
+  setGastMode(gast);
+  const btn = badgeButton();
+  btn.dataset.userId = user.id;
+  drawAvatar(btn, user, role);
+  btn.title = `${fullName(user)}${role ? ` (${roleLabel(role)})` : ''}: gebruikersmenu`;
+  btn.setAttribute('aria-label', 'Gebruikersmenu');
+  btn.classList.remove('hidden');
+
+  // The admin filters on vak; a teacher toggles "eigen".
+  document.getElementById('admin-vak-wrap')?.classList.toggle('hidden', !user.isAdmin);
+  document.getElementById('btn-filter-eigen')?.classList.toggle('hidden', !!user.isAdmin || gast);
+
+  await initFilterBar(user, subject);
+  applyRoleVisibility(user);
+  void Presence.start(user.id);
+  if (user.isAdmin) void checkDataInBackground();
+  scheduleTamperedCheck();
+}
+
+function logOut(): void {
+  closeUserMenu();
+  setGuest(false);
+  setGastMode(false);
+  Presence.stop();
+  const btn = badgeButton();
+  btn.classList.add('hidden');
+  btn.replaceChildren();
+  delete btn.dataset.userId;
+  delete btn.dataset.avatarFoto;
+  forgetYear();
+  applyLook(baseLook());
+  resetFilterBar();
+  navigateTo('startup');
+}
+
+function openUserMenu(): void {
+  const user = Store.getActiveUser();
+  if (!user) return;
+  const role = Store.getActiveRole();
+  const api = window.maatwerk;
+  const btn = badgeButton();
+  const onUserChanged = (saved: User) => Store.cacheUser(saved);
+  const gast = Store.isGast();
+  toggleUserMenu({
+    anchor: btn,
+    user,
+    name: fullName(user),
+    subtitle: menuSubtitle(user, role),
+    square: squareAvatar(user, role),
+    look: currentLook(),
+    // Applied at once; saved in the teacher's own file (F-18, decision 3).
+    onLook: (look) => {
+      applyLook(look);
+      void Store.savePreferences({ theme: look.theme, accent: look.accent });
+    },
+    onChangePin: () => void changePinFlow(api, onUserChanged),
+    onChangePhoto: () =>
+      void openFotoWijzigen(user, api, (saved) => {
+        onUserChanged(saved);
+        drawAvatar(btn, saved, role);
+      }),
+    onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
+    onLogout: () => {
+      logoutAfterSaves(() => api.logout());
+      logOut();
+    },
+    gast,
+    // Step 32c (board 62): the school switch decides whether the item opens or explains.
+    ai: gast
+      ? undefined
+      : {
+          school: Store.loadInstellingen().then(aiSchoolEnabled),
+          onOpen: () =>
+            void openAiSettings({ ai: api.ai, gebruiker: user.id }).catch((e: unknown) =>
+              toast(e instanceof Error ? e.message : String(e), 'error'),
+            ),
+        },
+    readPhoto,
+  });
+}
+
+/** The About button and the avatar (F-17: it opens the user menu). */
+export function wireUserBadge(): void {
+  document.getElementById('btn-about')?.addEventListener('click', showAbout);
+  badgeButton().addEventListener('click', openUserMenu);
+}

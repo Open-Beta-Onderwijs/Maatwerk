@@ -5,7 +5,8 @@
 // last row holds the Rubric (only rubrics of the vak with a shared schoolsoort and the jaarlaag)
 // and below it a preview with the categories and the grade formula. Step 2 is po-groepen.ts.
 
-import { closeModal, formSnapshot, guardModalClose, openModal, toast } from '../app.js';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';

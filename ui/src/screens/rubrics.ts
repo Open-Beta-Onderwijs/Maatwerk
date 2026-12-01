@@ -4,7 +4,9 @@
 // category chips, totals and the lock pill "In gebruik bij n PO's". Teachers and
 // sectievoorzitters only (decision 25). Rubrics are shared per vak, like observaties.
 
-import { confirmDialog, getSchoolsoortFilter, matchesJaarlaagFilter, toast } from '../app.js';
+import { confirmDialog } from '../components/dialog';
+import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import {
   checkRubric,
@@ -70,7 +72,7 @@ function card(r: Rubric): string {
 }
 
 function visible(rubrics: Rubric[]): Rubric[] {
-  const ss = getSchoolsoortFilter() as Set<string>;
+  const ss = getSchoolsoortFilter();
   return rubrics
     .filter((r) => !r.schoolsoort.length || r.schoolsoort.some((s) => ss.has(s)))
     .filter((r) => matchesJaarlaagFilter(r.jaarlagen))

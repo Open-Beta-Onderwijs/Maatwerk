@@ -8,7 +8,10 @@
 //          rest fades out. "Andere gebruiker" plays it in reverse.
 // Under prefers-reduced-motion the movement becomes a fade.
 
-import { escHtml, navigateTo, showUserBadge, toast } from '../../app.js';
+import { esc } from '../../utils/html';
+import { navigateTo } from '../../shell/nav';
+import { showUserBadge } from '../../shell/user-badge';
+import { toast } from '../../shell/toast';
 import { setGuest } from '../../services/read-only';
 import { avatarHtml, loadAvatarPhotos } from '../../components/avatar';
 import {
@@ -43,10 +46,10 @@ function reducedMotion(): boolean {
 function tileHtml(t: VakTile): string {
   const off = t.disabled ? ' disabled title="Nog geen gebruikers voor dit vak"' : '';
   return `
-    <button type="button" class="subject-card login-tile" data-subject="${escHtml(t.key)}"
+    <button type="button" class="subject-card login-tile" data-subject="${esc(t.key)}"
             aria-pressed="false"${off}>
       <span class="subject-emoji" aria-hidden="true">${t.emoji}</span>
-      <span class="subject-label">${escHtml(t.name)}</span>
+      <span class="subject-label">${esc(t.name)}</span>
       ${t.disabled ? '<span class="login-tile-none">nog geen gebruikers</span>' : ''}
     </button>`;
 }
@@ -56,12 +59,12 @@ function userHtml(u: LoginUser, role: LoginRole): string {
   // teacher's own badge the only one with their id.
   const idAttr =
     role === 'voorzitter' || role === 'secretaris' || role === 'gast'
-      ? `class="user-badge badge-${role} login-user" data-${role}-id="${escHtml(u.id)}"`
-      : `class="user-badge login-user" data-user-id="${escHtml(u.id)}"`;
+      ? `class="user-badge badge-${role} login-user" data-${role}-id="${esc(u.id)}"`
+      : `class="user-badge login-user" data-user-id="${esc(u.id)}"`;
   return `
     <button type="button" ${idAttr} data-role="${role}">
       ${avatarHtml(u, { size: 80, square: role !== 'docent' })}
-      <span class="badge-name">${escHtml(u.voornaam)}</span>
+      <span class="badge-name">${esc(u.voornaam)}</span>
     </button>`;
 }
 

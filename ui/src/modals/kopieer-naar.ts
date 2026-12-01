@@ -5,7 +5,8 @@
 // (throttled like a login) and writes the copy under that teacher's name. The copy's vak is the
 // target; the linked observaties (of this vak) stay behind, and the dialog says so.
 
-import { closeModal, openModal, toast } from '../app.js';
+import { closeModal, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
 import type { Opdracht } from '../domain/types';

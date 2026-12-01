@@ -6,7 +6,8 @@
 // are checked live with the core's code (WebAssembly); Opslaan stays disabled while anything is
 // invalid. While a PO uses the rubric, categories, maxima and soort are locked (decision 20).
 
-import { closeModal, guardModalClose, openModal, toast } from '../app.js';
+import { closeModal, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
 import {

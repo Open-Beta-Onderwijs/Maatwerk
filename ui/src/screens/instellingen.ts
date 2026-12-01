@@ -19,6 +19,7 @@ import {
   type SnapshotSettings,
 } from '../domain/snapshot-settings';
 import { el } from '../utils/dom';
+import type { Toast } from '../shell/toast';
 
 type Api = Pick<
   MaatwerkApi,
@@ -117,7 +118,7 @@ export async function renderInstellingen(
   container: HTMLElement,
   api: Api,
   store: Store,
-  toast: (message: string, type?: string) => void,
+  toast: Toast,
 ): Promise<void> {
   const [instellingen, snapshots] = await Promise.all([
     store.loadInstellingen(),

@@ -6,15 +6,15 @@
 // "Beoordelen" and its status. Grading itself is the projectgroep's modal (po-beoordelen.ts),
 // also opened by a double-click on a row. Unplaced students are listed last, without a grade.
 
+import { alertDialog } from '../components/dialog';
 import {
-  alertDialog,
   closeModal,
   modalRefresher,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-} from '../app.js';
+} from '../shell/modals';
 import { esc } from '../components/dialog';
 import { formatGrade } from '../domain/format';
 import { gradeCellColor } from '../domain/grade-colors';

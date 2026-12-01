@@ -5,6 +5,7 @@
 // import also takes commas). The names are made up.
 
 import { esc } from './html';
+import type { Toast } from '../shell/toast';
 
 export interface CsvExample {
   /** The suggested file name. */
@@ -52,7 +53,7 @@ export function wireCsvExample(
   root: HTMLElement,
   example: CsvExample,
   api: { saveTextAs(name: string, content: string): Promise<string | null> },
-  toast: (message: string, type?: string) => void,
+  toast: Toast,
 ): void {
   root.querySelector('[data-action="save-csv-example"]')?.addEventListener('click', async () => {
     try {
