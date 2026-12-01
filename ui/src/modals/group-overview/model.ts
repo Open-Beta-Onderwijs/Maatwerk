@@ -24,6 +24,7 @@ import {
 import { testKind, type TestKind } from '../../domain/test-type';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { resitInfo, type ResitInfo } from '../../overview/resit-dot';
+import { byObsName } from '../../overview/obs-bars';
 
 export interface Column {
   original: Exam;
@@ -253,7 +254,7 @@ export function obsRows(m: GroupModel, observaties: Observatie[]): ObsRow[] {
   ]);
   return observaties
     .filter((o) => ids.has(o.id))
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'))
+    .sort(byObsName)
     .map((obs) => {
       const counts = m.columns.map((col, j) =>
         obsFits(obs, col) || m.rows.some((r) => r.cells[j]!.obs.includes(obs.id))

@@ -83,6 +83,17 @@
   color: var(--muted);
 }
 
+/* Start-up failed (review 19 m8): the message replaces the bar. */
+.splash--failed .splash-bar {
+  display: none;
+}
+
+.splash--failed .splash-status {
+  max-width: 480px;
+  color: var(--danger);
+  text-align: center;
+}
+
 .splash-version {
   position: absolute;
   bottom: 24px;

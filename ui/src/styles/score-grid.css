@@ -82,7 +82,7 @@
   font-style: italic;
 }
 .score-grid-table th.sg-hdr-diag {
-  background-color: #eef0f3;
+  background-color: var(--sc-n);
   font-style: italic;
 }
 .sc-qh {
@@ -171,10 +171,10 @@
 }
 /* A bar before the number: scores missing, an invalid score, an overwritten grade. */
 .score-grid-table td.sc-row--partial {
-  box-shadow: inset 3px 0 0 #f2c94c;
+  box-shadow: inset 3px 0 0 var(--mark-partial);
 }
 .score-grid-table td.sc-row--invalid {
-  box-shadow: inset 3px 0 0 #e5736b;
+  box-shadow: inset 3px 0 0 var(--mark-invalid);
 }
 .score-grid-table td.sc-row--override {
   box-shadow: inset 3px 0 0 var(--accent);
@@ -183,19 +183,19 @@
 /* Score tints (also the footer legend). */
 .sc-legend i.sc-full,
 .score-grid-table td.sc-full {
-  background-color: #dff1e5;
+  background-color: var(--sc-full);
 }
 .sc-legend i.sc-part,
 .score-grid-table td.sc-part {
-  background-color: #fcf1cf;
+  background-color: var(--sc-part);
 }
 .sc-legend i.sc-zero,
 .score-grid-table td.sc-zero {
-  background-color: #fbe1de;
+  background-color: var(--sc-zero);
 }
 .sc-legend i.sc-n,
 .score-grid-table td.sc-n {
-  background-color: #eef0f3;
+  background-color: var(--sc-n);
 }
 .score-grid-table td.sc-n {
   color: var(--muted);
@@ -206,14 +206,14 @@
   font-style: italic;
 }
 .score-grid-table td.sc-bonus:not(.sc-full, .sc-part, .sc-zero, .sc-n) {
-  background-color: #f4f8fe;
+  background-color: var(--sc-bonus);
 }
 .score-grid-table td.sc-diag:not(.sc-full, .sc-part, .sc-zero, .sc-n) {
-  background-color: #f7f8fa;
+  background-color: var(--sc-diag);
 }
 .score-grid-table td.sc-bad {
-  background-color: #b42318;
-  color: #ffffff;
+  background-color: var(--sc-bad);
+  color: var(--sc-on-bad);
   font-weight: 700;
 }
 

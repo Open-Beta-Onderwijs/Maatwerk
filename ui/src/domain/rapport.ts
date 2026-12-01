@@ -8,6 +8,7 @@
 
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
+import { RTTI_HEX } from './rtti-names';
 import {
   adviceBracket,
   classQuestions,
@@ -30,12 +31,13 @@ import {
   type Student,
 } from './types';
 
-export const RTTI_COLORS: Record<string, string> = {
-  R: '#5cb85c',
-  T1: '#5bc0de',
-  T2: '#f0ad4e',
-  I: '#d9534f',
-};
+/**
+ * The RTTI colours in the rapport: the app's (design spec 2.6, `RTTI_HEX`), user 2026-11-30.
+ * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
+ */
+export const RTTI_COLORS: Record<string, string> = Object.fromEntries(
+  Object.entries(RTTI_HEX).map(([cat, hex]) => [cat, hex.toLowerCase()]),
+);
 
 export function lerpHex(hex1: string, hex2: string, t: number): string {
   const h = (hex: string) => [

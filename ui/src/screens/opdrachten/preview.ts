@@ -115,6 +115,7 @@ async function render(o: OpdFields): Promise<Rendered> {
   }
 }
 
+/** The list and the panel (review 34 m2: the cards are drawn into `.opd-cards`, the panel beside it). */
 function view(): HTMLElement | null {
   return document.getElementById('opdracht-list');
 }
@@ -143,7 +144,8 @@ function fitPanel(): void {
 /** Puts every card in its slot (open: two columns; closed: three, as the grid). */
 function place(open: boolean): void {
   const g = grid();
-  if (!g) return;
+  // Not laid out (the screen is hidden): no slots of width 0; the next render places them (34 n3).
+  if (!g || !g.clientWidth) return;
   const list = cards();
   const slots = cardSlots(list.length, g.clientWidth, open);
   if (open) fitPanel();
@@ -204,7 +206,7 @@ function headMeta(o: OpdFields, n: number | null): string {
 
 function panelHtml(o: OpdFields): string {
   return `
-    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van de opdracht">
+    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van de opdracht: ${esc(o.naam ?? '')}">
       <div class="opd-preview-head">
         <div class="opd-preview-titles">
           <span class="opd-preview-name">${esc(o.naam ?? '')}</span>
@@ -215,7 +217,7 @@ function panelHtml(o: OpdFields): string {
         <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="opd-preview-body">${skelRegion('<span class="skel opd-page opd-page--skel"></span>', 'Voorbeeld laden…')}</div>
-      <div class="opd-preview-foot"><span class="opd-preview-page"></span><span class="icard-spacer"></span><span>PDF · gegenereerd uit de opdracht (Typst)</span></div>
+      <div class="opd-preview-foot"><span class="opd-preview-page"></span><span class="icard-spacer"></span><span>Voorbeeld · gegenereerd uit de opdracht (Typst)</span></div>
     </div>`;
 }
 
@@ -323,8 +325,12 @@ function detach(): void {
   resizeObs?.disconnect();
 }
 
-/** Opens the preview of `id`, switches to it, or (the same card again) closes it. */
-export function togglePreview(id: string, h: PreviewHost): void {
+/**
+ * Opens the preview of `id`, switches to it, or (the same card again) closes it. Opened with the
+ * keyboard, the focus moves to the panel's ✕ (review 34 m4: else Kopiëren and ✕ are only reached
+ * after every remaining card).
+ */
+export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): void {
   host = h;
   if (selected === id) {
     closePreview();
@@ -342,6 +348,7 @@ export function togglePreview(id: string, h: PreviewHost): void {
     void v.offsetHeight;
     v.classList.add('opd-view--open');
     document.addEventListener('keydown', onKey);
+    // The window's height too: the observer below only sees the list's size (34 n4).
     window.addEventListener('resize', fitPanel);
     resizeObs ??= new ResizeObserver(() => {
       if (selected) place(true);
@@ -351,6 +358,8 @@ export function togglePreview(id: string, h: PreviewHost): void {
   place(true);
   markSelected();
   if (wasOpen) show(o);
+  if (byKeyboard)
+    panel()?.querySelector<HTMLElement>('[data-preview="close"]')?.focus({ preventScroll: true });
 }
 
 export function closePreview(): void {

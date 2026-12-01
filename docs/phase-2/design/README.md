@@ -181,8 +181,8 @@ A test's badge (the `201`-style code) shows its type. Same rule everywhere a tes
 ### 2.6 RTTI colours
 
 UI: R `#3A9A4A`, T1 `#2A9FC4`, T2 `#E0922F`, I `#D24A45` (the existing `#5cb85c/#5bc0de/#f0ad4e/
-#d9534f`, deepened for contrast on white). The rapport keeps its own colours unless the user
-decides otherwise (rapport output change).
+#d9534f`, deepened for contrast on white). Since step 43 the rapport uses these colours too (user
+2026-11-30; it kept the old ones until then).
 
 **Names (user, 2026-11-14, F-26):** R = reproductie, T1 = training, T2 = transfer, I = inzicht,
 everywhere in the UI (legends, tooltips, headings, help text), as the rapport already does

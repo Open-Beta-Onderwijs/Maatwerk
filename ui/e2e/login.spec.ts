@@ -27,6 +27,22 @@ test('the splash shows the version and is gone once the vak tiles are there', as
   await expect(page.locator('#splash')).toHaveCount(0);
 });
 
+test('without WebAssembly the splash says why Maatwerk cannot start (review 19 m8)', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    WebAssembly.instantiate = (() =>
+      Promise.reject(
+        new Error('blocked by the test'),
+      )) as unknown as typeof WebAssembly.instantiate;
+  });
+  await page.goto('/');
+  const status = page.locator('#splash-status[role="alert"]');
+  await expect(status).toContainText('rekenmodule (WebAssembly)');
+  await expect(page.locator('#splash.splash--failed .splash-bar')).toBeHidden();
+  await expect(tile(page, 'nat')).toHaveCount(0);
+});
+
 test('choosing a vak moves the tiles up and shows its users per group', async ({ page }) => {
   await page.goto('/');
   await expect(stage(page)).toHaveAttribute('data-stage', 'start');

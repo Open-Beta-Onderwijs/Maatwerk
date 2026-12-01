@@ -8,17 +8,18 @@
 // stays on, as all attempts share the rubric and the observaties (user 2026-11-22).
 
 import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
-import type { Exam, Observatie, Student } from '../../domain/types';
+import type { Exam, Observatie } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
-import { examBadgeHtml } from '../../overview/common';
+import { examBadgeHtml, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
-import type { HistStep } from '../../overview/histogram';
+import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
 import { Store } from '../../store.js';
-import { loadPoContext } from '../po-scores';
+import { loadPoContext, type PoContext } from '../po-scores';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, categorieenHtml, observatiesHtml, verdelingHtml } from './charts';
 import { buildPoModel, type PoModel } from './model';
@@ -50,8 +51,10 @@ export async function openPoOverviewModal(
   initialTab: TabId = 'resultaten',
   initialView: PoView = 'klas',
   isSummary = false,
+  prefetched?: PoContext,
 ): Promise<void> {
-  const ctx = await loadPoContext(examId, year, { withResits: isSummary });
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const ctx = prefetched ?? (await loadPoContext(examId, year, { withResits: isSummary }));
   if (!ctx) return;
   const resits = isSummary ? (Store.getResitsSync(examId, year) as Exam[]) : [];
   const attempts = [ctx.exam, ...resits];
@@ -128,16 +131,15 @@ export async function openPoOverviewModal(
     activeTab: initialTab,
     body: panes,
     onTab: (id: string) => show(id as TabId),
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, dlg: Dialog) => {
       root = el;
-      const stopTips = installGradeTips(el, (key) => poCellTip(model, allObs, key));
+      // Removed with the modal, also when a refresh replaces it (review 29 n4).
+      dlg.onCleanup(installGradeTips(el, (key) => poCellTip(model, allObs, key)));
       el.addEventListener('click', (e) => {
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLElement>('[data-action="open-student-from-po"]');
         if (name?.dataset.id) {
-          const peers = model.placed
-            .map((r) => ctx.students.get(r.id))
-            .filter((s): s is Student => !!s);
+          const peers = peersInView(name, 'open-student-from-po', (id) => ctx.students.get(id));
           void openProfielModal(name.dataset.id, peers);
           return;
         }
@@ -147,9 +149,9 @@ export async function openPoOverviewModal(
           render('resultaten', true);
           return;
         }
-        const bin = t.closest<HTMLElement>('.hist-bin-btn');
-        if (bin) {
-          step = Number(bin.dataset.bin) === 1 ? 1 : 0.5;
+        const clicked = clickedHistStep(t);
+        if (clicked) {
+          step = clicked;
           const host = el.querySelector<HTMLElement>('.po-ov-hist-all');
           if (host) {
             host.innerHTML = allHistHtml(model, step);
@@ -158,9 +160,11 @@ export async function openPoOverviewModal(
         }
       });
       const currentTab = () => (dialog.activeTab ?? 'resultaten') as TabId;
-      const refresh = modalRefresher(() => {
-        stopTips();
-        return openPoOverviewModal(examId, year, currentTab(), view, isSummary);
+      const refresh = modalRefresher(async () => {
+        const fresh = await loadPoContext(examId, year, { withResits: isSummary });
+        return fresh
+          ? () => openPoOverviewModal(examId, year, currentTab(), view, isSummary, fresh)
+          : null;
       });
       onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();

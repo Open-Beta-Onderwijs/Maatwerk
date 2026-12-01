@@ -18,6 +18,7 @@ import {
   snapshotSettings,
   type SnapshotSettings,
 } from '../domain/snapshot-settings';
+import { el } from '../utils/dom';
 
 type Api = Pick<
   MaatwerkApi,
@@ -84,13 +85,6 @@ const FIELDS: { key: keyof SnapshotSettings; label: string; unit: string; hint: 
 ];
 
 const TIMEOUT_LABEL = 'Tijdslimiet voor het compileren';
-
-function el(tag: string, className = '', content = ''): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.textContent = content;
-  return node;
-}
 
 /** A labelled number field with its unit inside (board 12). */
 function unitField(

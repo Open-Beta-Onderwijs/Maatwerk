@@ -33,7 +33,7 @@ import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
-import { initStacks, toggleStack } from './toetsen/stack';
+import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 
 function currentYear(): string {
@@ -262,6 +262,8 @@ function openFromCard(btn: HTMLElement): void {
 function wireList(container: HTMLElement): void {
   if (container.dataset.wired) return;
   container.dataset.wired = '1';
+  // Tab reaches an open stack's attempts right after its toggle (review 33 m3).
+  container.addEventListener('keydown', (ev) => stackTabKey(container, ev));
   container.addEventListener('click', (ev) => {
     const target = ev.target as Element;
     const action = target.closest<HTMLElement>('[data-action]');

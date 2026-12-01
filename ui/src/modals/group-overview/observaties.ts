@@ -5,7 +5,7 @@
 // empty where the observatie does not fit the test (its toetstypes), "—" for none; Totaal =
 // times given this year.
 
-import { emptyHtml, examBadgeHtml, pctOf } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, heatTint, pctOf } from '../../overview/common';
 import type { Observatie } from '../../domain/types';
 import { esc } from '../../utils/html';
 import { obsRows, type GroupModel } from './model';
@@ -14,7 +14,7 @@ import { obsRows, type GroupModel } from './model';
 export function heatPct(n: number, groupSize: number): number {
   if (!n || !groupSize) return 0;
   const k = Math.min(1, n / (groupSize * 0.5));
-  return Math.round(((24 + k * 190) / 255) * 100);
+  return heatTint(k);
 }
 
 export function observatiesHtml(m: GroupModel, observaties: Observatie[]): string {

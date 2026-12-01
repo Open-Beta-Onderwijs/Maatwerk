@@ -14,29 +14,12 @@ import { classQuestions, stats } from '../../domain/statistics';
 import { testKind } from '../../domain/test-type';
 import type { Observatie, Question } from '../../domain/types';
 import { boxplotHtml } from '../../overview/boxplot';
-import { emptyHtml, examBadgeHtml, meanLineHtml, pctOf, studentCount } from '../../overview/common';
-import {
-  histogramHtml,
-  histogramModel,
-  stepToggleHtml,
-  type HistStep,
-} from '../../overview/histogram';
+import { emptyHtml, examBadgeHtml, pctOf, studentCount } from '../../overview/common';
+import { allStudentsHistHtml, histCardHtml, type HistStep } from '../../overview/histogram';
 import { esc } from '../../utils/html';
 import { gradesOf, levelCounts, levelText, obsSections, type PoModel, type PoRow } from './model';
 
 const NO_GRADES = 'Nog geen cijfers: beoordeel eerst een projectgroep.';
-
-function histCard(title: string, grades: number[], step: HistStep, height: number, lead = '') {
-  const s = grades.length ? stats(grades) : null;
-  return (
-    `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
-    `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(s)}</div>` +
-    histogramHtml(histogramModel(grades, step, height), {
-      height,
-      label: `Cijferverdeling ${title}`,
-    })
-  );
-}
 
 const byKlas = (m: PoModel) =>
   m.klassen
@@ -45,16 +28,13 @@ const byKlas = (m: PoModel) =>
 
 /** The "Alle leerlingen" histogram with its toggle; re-rendered when the step changes. */
 export function allHistHtml(m: PoModel, step: HistStep): string {
-  return (
-    histCard('Alle leerlingen', gradesOf(m.placed), step, 170, examBadgeHtml(m.exam)) +
-    `${stepToggleHtml(step)}</div>`
-  );
+  return allStudentsHistHtml(gradesOf(m.placed), step, examBadgeHtml(m.exam));
 }
 
 export function verdelingHtml(m: PoModel, step: HistStep): string {
   if (!gradesOf(m.placed).length) return emptyHtml(NO_GRADES);
   const cards = byKlas(m)
-    .map((x) => `${histCard(x.klas, gradesOf(x.rows), 1, 110)}</div>`)
+    .map((x) => `${histCardHtml(x.klas, gradesOf(x.rows), 1, 110)}</div>`)
     .join('');
   return (
     `<div class="ov-stack"><div class="po-ov-hist-all">${allHistHtml(m, step)}</div>` +

@@ -16,7 +16,7 @@ import {
   type StatAttempt,
 } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
-import { emptyHtml } from '../../overview/common';
+import { emptyHtml, NOTE_ICON } from '../../overview/common';
 import { obsBarsHtml, obsGroupBarsHtml } from '../../overview/obs-bars';
 import { rttiCardHtml } from '../../overview/rtti-card';
 import {
@@ -32,7 +32,7 @@ import { hasPoints, type ExamOverviewData } from './data';
 
 const pctsOf = (list: StatAttempt[]) => rttiPercents(pooledRtti(list), [...RTTI_CATS]);
 
-/** The cards and an empty verloop card; `fillVerloop` draws the chart once the data is there. */
+/** The cards and an empty verloop card; index.ts draws the chart (`verloopHtml`) once the data is there. */
 export function rttiHtml(data: ExamOverviewData): string {
   if (!hasPoints(data.attempts)) return emptyHtml('Geen RTTI data beschikbaar.');
   const cards = [
@@ -46,7 +46,7 @@ export function rttiHtml(data: ExamOverviewData): string {
     `<div class="ov-card xo-verloop"><div class="ov-card__head"><h3 class="ov-card__h3">RTTI-verloop dit schooljaar, jaarlaag ${esc(String(data.exam.jaarlaag ?? ''))}</h3>` +
     `<span class="ov-card__spacer"></span><span class="ov-meanline">deze toets gemarkeerd</span></div>${rttiLegendHtml()}` +
     `<div class="xo-verloop__chart"><p class="hint">Laden…</p></div>` +
-    `<div class="ov-note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>` +
+    `<div class="ov-note">${NOTE_ICON}` +
     `<span>Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop.</span></div></div>` +
     rttiGradeGroupsHtml(data) +
     `</div>`

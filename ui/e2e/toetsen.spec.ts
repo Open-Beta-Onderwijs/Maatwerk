@@ -233,6 +233,82 @@ test.describe('exam list (spec 4.7)', () => {
     await expect.poll(async () => (await tray.boundingBox())!.height).toBe(0);
   });
 
+  test('Tab goes from an open stack toggle through its attempts, then on in the row (review 33 m3)', async ({
+    page,
+  }) => {
+    const { original } = await testWithResit(page);
+    await login(page);
+    await toetsen(page);
+    const toggle = page.locator(`[data-action="exam-attempts"][data-examid="${original.id}"]`);
+    await toggle.click();
+    await expect(page.locator(`.ttray-card[data-stack-of="${original.id}"]`).first()).toHaveClass(
+      /ttray-card--usable/,
+    );
+    // What Tab reaches after the toggle without the tray: the next focusable outside any tray.
+    const afterToggle = await page.evaluate((id) => {
+      const sel =
+        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
+      const outer = [...document.querySelectorAll<HTMLElement>(`#exam-list :is(${sel})`)].filter(
+        (el) => !el.closest('.ttray, [inert]'),
+      );
+      const t = document.querySelector(`[data-action="exam-attempts"][data-examid="${id}"]`);
+      const next = outer[outer.indexOf(t as HTMLElement) + 1];
+      next?.setAttribute('data-test-next', '1');
+      return !!next;
+    }, original.id);
+    const where = () =>
+      page.evaluate(() => {
+        const a = document.activeElement as HTMLElement;
+        return (
+          a.closest<HTMLElement>('.ttray-card')?.dataset.stackOf ??
+          (a.dataset.testNext ? 'next' : a.className)
+        );
+      });
+
+    await toggle.focus();
+    await page.keyboard.press('Tab');
+    expect(await where()).toBe(original.id);
+    await page.keyboard.press('Shift+Tab');
+    await expect(toggle).toBeFocused();
+
+    const seen: string[] = [];
+    for (let i = 0; i < 20; i++) {
+      await page.keyboard.press('Tab');
+      const w = await where();
+      seen.push(w);
+      if (w !== original.id) break;
+    }
+    expect(seen.length).toBeGreaterThan(1);
+    expect(seen.slice(0, -1).every((w) => w === original.id)).toBe(true);
+    if (afterToggle) expect(seen.at(-1)).toBe('next');
+    // And back: Shift+Tab from there returns into the last attempt.
+    await page.keyboard.press('Shift+Tab');
+    expect(await where()).toBe(original.id);
+  });
+
+  test('Tab on the last element of the list moves on (review 43 M2)', async ({ page }) => {
+    await login(page);
+    await toetsen(page);
+    const last = page.locator('#exam-list .tcard [data-action="exam-menu"]').last();
+    await last.focus();
+    await page.keyboard.press('Tab');
+    await expect(last).not.toBeFocused();
+  });
+
+  test('an open ⋮ menu stays open while the numbers fill in (backlog 22)', async ({ page }) => {
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    // Open a menu as soon as the cards are there, while the numbers may still be skeletons.
+    const btn = page.locator('.tcard [data-action="exam-menu"]').first();
+    await btn.click();
+    const menuEl = page.locator('.exam-menu');
+    await expect(menuEl).toBeVisible();
+    await expect(page.locator('.tcard [data-count] .skel')).toHaveCount(0);
+    await expect(page.locator('.tcard [data-count]').first()).toHaveText(/leerling/);
+    await expect(menuEl).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('cards below a stack move down while it is open; cards beside it do not', async ({
     page,
   }) => {
@@ -337,11 +413,16 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(sub('wisb')).toBeEnabled();
     await sub('wisb').click();
     await expect(sub('wisb')).toHaveClass(/selected/);
+    // Review 20 m5: the state is exposed as aria-pressed, the group named by its label.
+    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sub('wisa')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('group', { name: 'Subcategorie' })).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
     // Clicking the chosen subcategory again frees jaarlaag 1-3.
     await sub('wisb').click();
     await expect(sub('wisb')).not.toHaveClass(/selected/);
+    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'false');
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
@@ -432,6 +513,12 @@ test.describe('Toets bewerken (spec 4.11)', () => {
     await page.locator('.pts-btn[data-qi="0"][data-pts="10"]').click();
     await page.locator('.rtti-btn[data-qi="0"][data-rtti="I"]').click();
     await expect(summary).toContainText(/I: 10 \(\d+%\)/);
+    // Review 20 m5: the row buttons expose their state.
+    for (const sel of [
+      '.rtti-btn[data-qi="0"][data-rtti="I"]',
+      '.pts-btn[data-qi="0"][data-pts="10"]',
+    ])
+      await expect(page.locator(sel)).toHaveAttribute('aria-pressed', 'true');
     await page.locator('.kind-sel[data-qi="0"]').selectOption('bonus');
     await expect(summary).toContainText('(+10 bonus)');
     await expect(summary).toContainText('I: 0 (0%)');

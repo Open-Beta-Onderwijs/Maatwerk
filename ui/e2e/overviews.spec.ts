@@ -127,6 +127,17 @@ test.describe('exam overview (board 46)', () => {
     await expect(d.locator('.xo-summary')).toContainText(/\d+ leerlingen · .*onvoldoende/);
   });
 
+  test('Vorige/Volgende in the profile follow the table order (review 29 n7)', async ({ page }) => {
+    const d = await openExamOverview(page);
+    const names = d.locator('.xo-table [data-action="open-student-from-exam"]');
+    const order = (await names.allTextContents()).map((t) => t.trim());
+    expect(order.length).toBeGreaterThan(2);
+    await names.nth(1).click();
+    const profile = page.locator('.modal-profile');
+    await expect(profile.locator('#prof-prev')).toContainText(order[0]!);
+    await expect(profile.locator('#prof-next')).toContainText(order[2]!);
+  });
+
   test('the name column is 360px wide, narrower in a narrow window so the table fits', async ({
     page,
   }) => {

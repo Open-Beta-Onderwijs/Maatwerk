@@ -5,11 +5,7 @@
 // e.g. a character no font has. Folded by default: the count is the message,
 // the Typst texts are for whoever fixes the text.
 
-const esc = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
+import { esc } from '../utils/html';
 
 /** The panel for `warnings`, or '' when there are none. */
 export function renderWarningsHtml(warnings: readonly string[] | undefined): string {

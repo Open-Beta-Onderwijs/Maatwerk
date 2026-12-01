@@ -167,7 +167,7 @@ export function openPoGrading(
   const reopenFresh = async (prefer?: string) => {
     const fresh = await loadPoContext(exam.id, year);
     if (fresh) openPoGrading(fresh, groupId, onChanged, { prefer });
-    else closeModal();
+    else dialog.close(); // this modal, not whatever is on top after the load (review 14 m2)
   };
 
   /** Stops saving and tells the teacher why; OK reloads (or closes when the PO is gone). */
@@ -184,7 +184,7 @@ export function openPoGrading(
   const name = groupName(group, index);
   const memberLine = members.map((m) => `${esc(ctx.name(m))} (${esc(ctx.classTag(m))})`).join(', ');
 
-  openModal({
+  const dialog = openModal({
     title: `${name} beoordelen`,
     key: 'po-grade',
     subtitleHtml: `${esc(exam.title)} · ${memberLine}`,
@@ -466,7 +466,10 @@ export function openPoGrading(
 
       // A colleague's change to a member file: reload if nothing is pending here; otherwise the
       // next save reports the conflict.
-      const reload = modalRefresher(() => reopenFresh());
+      const reload = modalRefresher(async () => {
+        const fresh = await loadPoContext(exam.id, year);
+        return fresh ? () => openPoGrading(fresh, groupId, onChanged) : () => dialog.close();
+      });
       onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
         if (ev.year !== year || ev.subject !== subject || !members.includes(ev.id)) return;
         if (snapshot() === saved && !save.busy() && !stopped) {

@@ -7,7 +7,8 @@
 
 import { formatFixed } from '../domain/format';
 import { gradeBarColor } from '../domain/grade-colors';
-import { histogram } from '../domain/statistics';
+import { histogram, stats } from '../domain/statistics';
+import { meanLineHtml, studentCount } from './common';
 import { esc } from '../utils/html';
 
 export type HistStep = 0.5 | 1;
@@ -82,4 +83,38 @@ export function stepToggleHtml(step: HistStep): string {
     `<div class="ov-step"><span class="ov-step__label">Stapgrootte:</span>` +
     `<div class="btn-toggle-group">${btn(0.5, '0,5 punten')}${btn(1, '1 punt')}</div></div>`
   );
+}
+
+/**
+ * A histogram card: title, student count, the mean line and the bars. `lead` goes before the
+ * title (a test badge). The card is left open: the caller closes it with `</div>`.
+ */
+export function histCardHtml(
+  title: string,
+  grades: number[],
+  step: HistStep,
+  height: number,
+  lead = '',
+): string {
+  const s = grades.length ? stats(grades) : null;
+  return (
+    `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
+    `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(s)}</div>` +
+    histogramHtml(histogramModel(grades, step, height), {
+      height,
+      label: `Cijferverdeling ${title}`,
+    })
+  );
+}
+
+/** The "Alle leerlingen" card with its Stapgrootte toggle; re-rendered when the step changes. */
+export function allStudentsHistHtml(grades: number[], step: HistStep, lead: string): string {
+  return histCardHtml('Alle leerlingen', grades, step, 170, lead) + `${stepToggleHtml(step)}</div>`;
+}
+
+/** The step of a click on a Stapgrootte button, or null when the click was elsewhere. */
+export function clickedHistStep(target: Element): HistStep | null {
+  const bin = target.closest<HTMLElement>('.hist-bin-btn');
+  if (!bin) return null;
+  return Number(bin.dataset.bin) === 1 ? 1 : 0.5;
 }

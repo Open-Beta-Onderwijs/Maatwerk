@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-11-29 (step 42b in progress)
-Branch: `step/42-test-hygiene` (main merged in at `f952490`)
-Last tags: `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-11-30 (step 43 in progress)
+Branch: `step/43-backlog` (from main `9071894`)
+Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -13,6 +13,108 @@ F-33..F-38, X-12). New steps after 44: 45 Instellingen menu (admin, sectie, RTTI
 there), 46 Groepen cards and opdrachten-genereren toggles, 47 "Alleen puntentotaal" exams, 48
 Berichten (starts with a Claude Design round), 49 normalise migration (last 0.x) then all
 migration code removed. The old step 45 (signing, reviews, 1.0) is now step 50.
+
+## Plan update (2026-11-30): step 44c, CSV imports
+
+The user added step 44c "CSV imports" after step 44 (decisions 104-113, ROADMAP F-39, F-40;
+`PLAN-2.md` step 44c). Named 44c because 44a/44b are step 44's sessions. Leerlingen import:
+"Tussenvoegsel uit Achternaam halen" (removes the row's own Tussenvoegsel value from the start or
+end of the Achternaam), Geslacht Man/Vrouw, Stamklas uppercase (existing data migrated in 44c).
+Groepen import: vak aliases, several docenten by name or afkorting, matches shown. Every import
+shows its example as a table plus the raw text. New admin button "Gebruikers importeren,
+heractiveren en deactiveren" (match by afkorting, opt-in deactivation of the ones not in the CSV).
+Releases of steps 45-49 move up one minor (0.38-0.42). Still next: the step 42 merge follow-up and
+step 43.
+
+## Step 43 (2026-11-30, on `step/43-backlog`): remaining backlog
+
+Plan: `PLAN-2.md` step 43. Step 42 merged into main 2026-11-29 (`9071894`, tag `step-42`);
+main CI run 46284717143 green. Baseline: cargo test 803 (2 ignored), Vitest 1037.
+
+- User's answers (2026-11-30): **U18** add thin 1px lines between the periodes and before
+  Gemiddelde in the group students modal's top header row too (today an 8px gap,
+  `overview.css` `th.gl-th`); visible change, diff to the user first. **U15**: yes, Vitest units
+  for `dialog.ts` under jsdom (replaced modal's `onClose`), with sub-task 1.
+- **29 m1** needs no question: already decided and done (user 2026-11-15; students without a
+  score are not counted in the Observaties tab, `exam-overview/data.ts` comment); struck.
+
+- Sub-task 1 (Dialog and async) done:
+  - `445eaa6` 14 m2 + U15: the modal stack moved to `ui/src/shell/modals.ts` (TS, re-exported
+    by `app.js`). A refresh whose modal was closed or covered during its load no longer opens
+    (`Dialog.discarded`); a covered one refreshes once on top; scroll goes to `replacedBy`. First
+    jsdom units (`dialog.test.ts`, `shell/modals.test.ts`; the m2 tests fail without the fix).
+    `po-beoordelen` closes its own dialog after a failed reload.
+  - `0bcec2b` 19 m8: a failed start-up (WebAssembly) shows a message on the splash; e2e blocks
+    `WebAssembly.instantiate`. Oldest-WebKit check added as M-MAC-7. 14 n2 closed as obsolete
+    (skeleton panes since step 29).
+  - `8db8cf1` 33 m3: Tab from an open stack's toggle goes through its attempts, then on in the
+    row (`stackTabKey`; e2e fails without it).
+  - `d484f11` 20 m5: `components/pressed.ts` mirrors `selected` to `aria-pressed`, groups named.
+- Flake seen once: `store.test.ts` "reads a single file again when it changed while the read
+  was in flight" timed out (5.9 s) in a full Vitest run; 0.5 s alone, green on the rerun.
+
+- Sub-task 2 (shared helpers) done: `fec995a` 15 n5 (eight escapes -> `utils/html.ts`), 9 n9
+  (`utils/dom.ts` `el()`), 15 n4 (TS version compare -> `bridge/mock/mock-version.ts`; 21 n8 was
+  done in step 37); `9f87b04` 29 m6 (histogram card and step click in `overview/histogram.ts`;
+  `NOTE_ICON`, `heatTint`, `signed` in `overview/common.ts`; `byObsName` everywhere);
+  `3da0daf` 25 n2 (`scores/grid-keys.ts` with Vitest units). Vitest 1067, touched e2e green.
+
+- Sub-task 3 (styling) so far:
+  - `4a0069e` 29 n1, n2: 81 unused `u-*` rules and 15 orphaned classes removed (an orphan
+    scan of all CSS classes against the sources; `cm-*`, `dlg-sticky*` and runtime-built names
+    kept), dead overview exports. Visual: 174 views unchanged.
+  - `8ed3fdf` 29 n4 (tooltip disposers on the dialog: needed since 14 m2 can drop a refresh),
+    n6 (`rttiCardHtml` className, 'nl' sort).
+  - `2c90fb6` 13 n5, 14 n4: component colours as tokens in `tokens.css`, same values per theme
+    (pixel-identical, visual suite green).
+  - `b9fd3d7` U18: 1px lines before every periode but the first and before JAAR, all rows;
+    dead `gradePillHtml`/`gradeStatHtml`/`gradeDotHtml` and their CSS removed (3a pill sizes
+    moot). **Visual diff for the user** (3 views `modal-groep-leerlingen`, light/dark/geel):
+    before/after PNGs in the session scratchpad `u18-diff/`. Baselines NOT updated yet.
+  - The 3 `splash` visual views fail locally on the version number only (baseline from before
+    0.34.0); refreshed with the release as usual.
+  - Not done: RTTI colours of the **rapport PDF** (`domain/rapport.ts` `RTTI_COLORS`, old
+    `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; the UI uses the spec 2.6 colours): a visible PDF change,
+    question for the user. 3a utility consolidation: 22 `u-*` utilities left (all used).
+
+- Loose items: `0f43aa0` 20 quirks B32-B34; `805a16e` 13 n8 (dev menu in the capture phase,
+  AltGr), 14 n5 on the checklists, 14 n6 obsolete; `87214a6` 42 m6 (`packageDir` Vitest), n1
+  (BlueOak into `deny.toml`); `49f044b` 8b CSP report checked (real typing logs the style
+  report, nothing shown; pinned by e2e), 8b m6 already done; `ebd19c2` 22 closed (e2e).
+
+- `98a4b84` 34 m2 (cards in `.opd-cards`, the preview survives a re-render), m4 (keyboard open
+  focuses ✕, region named with the opdracht); `4464a23` 34 m6 (`opdrachten/filter.ts` + units),
+  nits n1-n3, n5 (n4 kept on purpose), n7 open (card-menu arrow keys).
+- **User's answers (2026-11-30):** U18 diff OK, update the 3 baselines. Rapport PDF: switch the
+  RTTI colours to the app's spec 2.6 colours (regenerate the rapport goldens, reason in the
+  commit). 29 n7: Vorige/Volgende follows the table's display order (unplaced included). Moved:
+  13 m3/m4 and 29 n3 to step 44, 29 n5 to step 50.
+
+- `44192b1` U18: local baselines updated, the three CI baselines of `modal-groep-leerlingen`
+  deleted (the next CI run writes them; commit them after a look).
+- `85e2f2e` rapport RTTI colours = spec 2.6 (rapport.ts, rapport.typ); goldens updated on
+  purpose: logic `rapport.json`, five Typst case inputs, `rapport-one-student` and
+  `rapport-valid` blessed (only the RTTI pages). Before/after PNGs in the session scratchpad
+  `rapport-rtti/`. Needs the user's OK before the merge (rapport output change).
+- `2cd6a79` 29 n7 (`peersInView`); `6008626` plan: 13 m3/m4, 29 n3 to step 44, 29 n5 to 50.
+
+- Gate (local, 2026-11-30): fmt, clippy, cargo test 803 (2 ignored), lint, typecheck, Vitest
+  1079 (+ 47 node tests), licences, SPDX, `npm audit --omit=dev` clean, cargo deny ok. Full
+  e2e chromium and the reviewer subagent running.
+
+- E2e chromium 474/475 at first: the group card test still expected board 45's 8px gap; updated
+  to the U18 lines (`dfd0803`).
+- Review `docs/reviews/step-43.md`: 0 blockers, 2 majors, 5 minors, 8 nits. M1 (a refresh took
+  over the teacher's own open of the same modal during its load) and M2 (Tab stuck on the last
+  card) fixed in `69476a2`, with m1, m3-m5, n1-n4; resolution in the review file.
+- Gate after the fixes: fmt, clippy, cargo test 803 (2 ignored), lint, typecheck, Vitest 1080,
+  e2e chromium 476, visual 177 (local), licences, SPDX, audit, cargo deny ok.
+- `bc22414` v0.35.0. Branch pushed for CI.
+
+**Next action:** CI on `step/43-backlog` writes the three `modal-groep-leerlingen` CI baselines
+(the visual job fails once): copy them from the artifacts, look, commit, rerun CI green. Then
+the user's merge OK (the rapport colour change: OK given 2026-11-30; before/after PNGs in the scratchpad
+`rapport-rtti/`): merge into main (merge commit), tag `step-43`, start step 44.
 
 ## Step 42 (2026-11-29, on `step/42-test-hygiene`): tests and CI hygiene
 
@@ -109,7 +211,7 @@ Baseline: cargo test 799 (2 ignored), Vitest 1014, e2e chromium green.
   alongside), 75.8 MB. `target/` after it: 8.4 GB (debug 6.0, release 2.4), was 451 GB.
 - Open questions for the user: jsdom for Vitest (U15, `dialog.ts` units).
 
-**Next action:** wait for CI run 46278509672 green and the user's OK, then merge
+**Next action (done 2026-11-29: merged, tagged):** wait for CI run 46278509672 green and the user's OK, then merge
 `step/42-test-hygiene` into main (merge commit), tag `step-42`, start step 43.
 
 ## Step 41b (2026-11-28, on `step/41b-encrypted-storage`): encrypted storage (ADR-0012)

@@ -127,6 +127,8 @@ export class Dialog {
   readonly footer: HTMLElement;
   /** Changes on every open/close, for async work that must not outlive the dialog. */
   readonly session: number;
+  /** The dialog that replaced this one (same key, app.js openModal), once it is open. */
+  replacedBy: Dialog | null = null;
 
   private guard: (() => boolean) | null = null;
   private guardText: CloseGuardText | null = null;

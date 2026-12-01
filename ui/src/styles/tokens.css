@@ -212,3 +212,55 @@ html[data-theme='dark'][data-accent='zwart'] .score-grid {
   --accent: #111418;
   --on-accent: #ffffff;
 }
+
+/* ── Component colours (review 13 n5, 14 n4: no raw colours in component CSS) ── */
+/* The score fills (board 13) stay light in the dark theme too, in the score grid and the PO
+ * score table, with dark text on them. */
+:root {
+  --sc-full: #dff1e5;
+  --sc-part: #fcf1cf;
+  --sc-zero: #fbe1de;
+  --sc-n: #eef0f3;
+  --sc-bonus: #f4f8fe;
+  --sc-diag: #f7f8fa;
+  --sc-ink: #1b2230;
+  --sc-bad: #b42318;
+  --sc-on-bad: #ffffff;
+  /* The bar before a score row: scores missing, an invalid score. */
+  --mark-partial: #f2c94c;
+  --mark-invalid: #e5736b;
+  /* The dashed 5,5 line in the charts and on the cards. */
+  --fail-line: #e5736b;
+  /* The grade tooltip of the overviews: dark on light, light on dark. */
+  --tip-bg: #1b2230;
+  --tip-text: #ffffff;
+  --tip-mute: #c3c9d4;
+  /* Trend arrows (F-08, spec 2.4). */
+  --trend-strong-up: #0e9f4f;
+  --trend-slight-up: #4e8f63;
+  --trend-slight-down: #b4654f;
+  --trend-strong-down: #d92d20;
+  /* The pressed option of a segmented control. */
+  --segment-pressed: var(--surface);
+  /* Skeleton placeholders (components/skeleton.ts, spec 3.4). */
+  --skel-a: #eef0f3;
+  --skel-b: #f7f8fa;
+  /* Presence rings: a colleague active or idle in the same exam. */
+  --presence-active: #27ae60;
+  --presence-idle: #f39c12;
+  /* Toasts, the same in both themes. */
+  --toast-info: #2e3e50;
+  --toast-success: #1e7b3c;
+}
+html[data-theme='dark'] {
+  --tip-bg: #e7eaf0;
+  --tip-text: #1b2230;
+  --tip-mute: #4a5363;
+  --trend-strong-up: #3ddc84;
+  --trend-slight-up: #86c99c;
+  --trend-slight-down: #e6a08f;
+  --trend-strong-down: #ff6b5e;
+  --segment-pressed: #3a404b;
+  --skel-a: #262b33;
+  --skel-b: #323843;
+}

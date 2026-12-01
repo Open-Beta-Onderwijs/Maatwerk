@@ -20,6 +20,7 @@ import type {
 } from '../../domain/types';
 import { Store } from '../../store.js';
 import { gradeGroupIdx } from '../../utils/grades';
+import { byObsName } from '../../overview/obs-bars';
 
 /** The attempt that counts per student in the verzameloverzicht (computeBestGradeMap). */
 export interface BestEntry {
@@ -36,7 +37,7 @@ export interface StudentData {
   override: Override | undefined;
   results: Results | null;
   grade: number | null;
-  /** True when a resit counts (verzameloverzicht). */
+  /** The attempt that counts in the verzameloverzicht, else null. */
   attempt: Exam | null;
   obs: string[];
 }
@@ -102,7 +103,7 @@ export async function loadExamOverview(
   const observaties = obsIds
     .map((id) => allObs.find((o) => o.id === id))
     .filter((o): o is Observatie => !!o)
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
+    .sort(byObsName);
   const obs: Record<string, ObsCount> = {};
   for (const o of observaties)
     obs[o.id] = { count: 0, byGroup: {}, byGradeGroup: Array(6).fill(0) };

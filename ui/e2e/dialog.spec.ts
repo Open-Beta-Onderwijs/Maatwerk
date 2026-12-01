@@ -370,3 +370,20 @@ test('U12: opening and closing a dialog with a dropdown leaves no document liste
     expect(await count()).toBe(closed);
   }
 });
+
+test('dev theme menu: Escape closes the menu, not a confirm under it (review 13 n8)', async ({
+  page,
+}) => {
+  await openView(page, view('modal-rtti-uitleg'));
+  await page.locator('.dlg').first().locator('textarea').first().fill('Gewijzigde uitleg');
+  await page.keyboard.press('Escape');
+  const ask = page.locator('.dlg--confirm');
+  await expect(ask).toBeVisible();
+  // The confirm keeps its keys to itself; the menu listens in the capture phase.
+  const menu = page.locator('.dev-look');
+  await page.keyboard.press('Control+Alt+t');
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(ask).toBeVisible();
+});

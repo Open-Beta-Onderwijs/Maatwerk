@@ -75,7 +75,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 | Section                                        | Step                                                                    |
 | ---------------------------------------------- | ----------------------------------------------------------------------- |
 | 29c PO verzameloverzicht, profile observaties  | 37                                                                      |
-| 29c review 29: m1, m6, nits                    | 43 (m1 needs the user's answer)                                         |
+| 29c review 29: m1, m6, nits                    | 43 (n3 to 44, n5 to 50)                                                 |
 | 29c review 29: m4, m5 / m7                     | 38 / 42                                                                 |
 | Manual tests 6 and 10 (re-checks, M-SYNC-1..4) | 50b (M-START-3: closed with v1 in 39a)                                  |
 | 6b, 6a                                         | compat layer 44b; typst warnings 39b; tests 42; images, messages 41     |
@@ -116,12 +116,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 ## From step 29c (overviews, 2026-11-15)
 
 - ~~**PO verzameloverzicht**~~: done in step 37 (`0475956`).
-- **Review 29 (deferred minors):** m1 exam overview Observaties counts students without a score
+- **Review 29 (deferred minors):** ~~m1~~ (done: only students with a score count, user 2026-11-15) exam overview Observaties counts students without a score
   but takes the percentage of those with one (asked the user which population to use); ~~m4~~
   and ~~m5~~ done in step 38.6 (`bae4004`: refresh loads first; preload, `examStats` from the Rust
-  numbers); m6
+  numbers); ~~m6~~ (done in step 43: `overview/histogram.ts` card and step click, `overview/common.ts` `NOTE_ICON`, `heatTint`, `signed`, `byObsName` everywhere)
   duplication (histogram card, heat tint, info icon, `signed`, obs sort); m7 test gaps; nits
-  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`.
+  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`. Step 43: ~~n1~~, ~~n2~~ done (81 unused `u-*` rules and 15 orphaned classes removed; dead exports gone), ~~n4~~, ~~n6~~ and ~~n7~~ (Vorige/Volgende in table order) done; n3 (split `overview.css`) moved to step 44, n5 (tooltips by keyboard) to step 50 (user 2026-11-30).
 - ~~**Profile observaties**~~: done in step 37 (`7045331`, the user's OK on the numbers).
 
 ## From the Step 10 manual test (`docs/reviews/manual-test-step-10.md`, 2026-11-03)
@@ -321,7 +321,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   `u-*` class for the same property is ignored. Use a component class there instead.
 - ~~**Review 3a n5:**~~ Done in step 42a (`0b896d1`). Was: `csp.spec.ts` waits a fixed 600 ms; `smoke.spec.ts` retries opening the exam
   menu while the list re-renders. Replace with a "list rendered" signal when the screens are touched.
-- **U18:** the period separators in the group students modal never rendered; add them if wanted.
+- **U18:** the period separators in the group students modal never rendered; add them if wanted. User 2026-11-30: wanted. Step 43: 1px lines before every periode but the first and before JAAR, in every row (baselines after the user's OK).
 - **Dependency updates after parity (Step 10):** pdfjs-dist 4.9.155, chart.js 4.4.2 and
   chartjs-plugin-annotation 3.0.1 are pinned to the reference versions.
 
@@ -442,7 +442,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - ~~**m5:** help queries whose caller gave up (2 s) still run later on the compile thread and count
   against the next compile's time limit; pass a cancel flag.~~ Done (39b): skipped when reached.
-- **m6:** the editor iframe uses `window.confirm` (close with unsaved changes since 3a, "Herstel
+- ~~**m6:**~~ done (step 43 check: the editor has its own dialog, `editor-init.js`, M-OPD-9). Was: the editor iframe uses `window.confirm` (close with unsaved changes since 3a, "Herstel
   standaardversie" since 8b); move both to the app's own dialog (Step 10).
 - ~~**n1:** vragen checks: string punten count as missing, an image-only answer as empty, "buiten
   een opgave" only before the first opgave.~~ Done (39b): string punten parsed (else their own
@@ -457,7 +457,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Jumps after an error:** while the last compile failed, preview clicks and the cursor sync do
   nothing (by design, review 8a n7); consider mapping through the last good source.
 
-- **CSP report on native editing:** typing over a multi-line selection makes Chrome insert a
+- ~~**CSP report on native editing:**~~ checked in step 43: real typing does trigger it in Chromium (WebView2), a console log only (no user message, nothing visible; CodeMirror rewrites the span). CSP kept strict; pinned by an e2e test in `editor.spec.ts`. Was: typing over a multi-line selection makes Chrome insert a
   styled span in the editor's contenteditable, which the CSP blocks and reports (seen in e2e;
   CodeMirror rewrites that DOM, nothing visible). Check whether real typing triggers it.
 
@@ -471,7 +471,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   commit 294161a). Use Playwright's `page.clock` or a test hook for `ERROR_DELAY_MS`.
 - **n6 `export_lib`:** an unreadable existing file counts as no clash, writes are not atomic, a
   junction inside `<dir>` is followed. Low risk (the user picks the folder).
-- **n9** `el()` helper duplicated in `ui/src/screens/migration.ts` and `gegevens.ts`; share one in
+- ~~**n9**~~ done in step 43 (`utils/dom.ts`, six copies). Was: `el()` helper duplicated in `ui/src/screens/migration.ts` and `gegevens.ts`; share one in
   the Step 10 UI refactor.
 
 ## Other
@@ -501,15 +501,15 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 13 (review `docs/reviews/step-13.md`)
 
-- **m3/m4 (step 14, form rules):** scope the input base to form contexts or give every inline
+- **m3/m4 (step 14, form rules; moved to step 44 by the user 2026-11-30):** scope the input base to form contexts or give every inline
   input an explicit size; CustomSelect trigger, `.toolbar select`, `.voorzitter-row select` and
   `.questions-table input` on the spec 3.2 look.
 - **m7 (R-05):** JS files touched only for class renames stay JS until their area step.
-- **n5:** raw colours left in component CSS (`#3a404b` pressed segment in dark); `.grade-pill`
+- **n5:** ~~raw colours~~ (step 43: component colours are tokens in `tokens.css`, pixel-identical) left in component CSS (`#3a404b` pressed segment in dark); `.grade-pill`
   to the spec 2.3 sizes (min-width 44, radius 6, 1.5 px) with the overview redesign (step 25).
 - **n6:** `setBusy` drops icons; use it in `pin.ts`, `instellingen.ts`, `gegevens.ts`,
   `migration.ts` (step 14 dialog component).
-- **n8:** dev theme menu: Escape also reaches open modals; AltGr+T on some layouts (dev only).
+- ~~**n8:**~~ done in step 43 (capture phase, AltGr ignored). Was: dev theme menu: Escape also reaches open modals; AltGr+T on some layouts (dev only).
 - **n9:** theme test: cover the dark zwart override and the neutrals table.
 - RTTI chart colours still the old `#5cb85c/#5bc0de/#f0ad4e/#d9534f`; spec 2.6 tokens exist
   (`--rtti-*`), apply with the overview redesign (step 25).
@@ -528,26 +528,26 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 14 (review `docs/reviews/step-14.md`)
 
-- **m2:** async work after an `await` still targets "the current modal": `modalRefresher` can
+- ~~**m2:**~~ done in step 43 (`shell/modals.ts`: a refresh closed or covered during its load does not open; helpers take the dialog). Was: async work after an `await` still targets "the current modal": `modalRefresher` can
   re-open a modal that was closed during the reopen's await, and `pushModalChart` after an await
   attaches to whatever is on top. Fix with the area steps: pass the `Dialog` to the helpers
   (`d.onCleanup`) instead of the module-level current modal.
 - **m3:** skeleton helpers (`components/skeleton.ts`) and the `.dlg-sticky` table rules are not
   used yet; each area step (V-09 "14 + areas") uses them for its lazy parts. The "lazy modal"
   e2e test checks the fixed size, not the loading state itself.
-- **m4 (rest):** U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
+- ~~**m4 (rest):**~~ done in step 43 (jsdom: `dialog.test.ts`, `shell/modals.test.ts`). U12 and the footer's left group are tested since step 42b (`8c224ee`). Open: U15
   (onClose on replace; no UI path shows it) and Vitest for `dialog.ts` (Vitest has no DOM
   environment; adding jsdom is a dependency decision, asked in step 42b).
 - **n6 (step 13) rest:** `setBusy` in `instellingen.ts`, `gegevens.ts`, `migration.ts` (PIN
   buttons done in step 14). **n8 rest:** AltGr+T on some layouts (dev menu only).
 - **u-\* utilities:** 103 left, almost all in the big modal files; removed with each area step
   (20-25), as R-05/m7.
-- **n2:** the profile shows the active tab's pane before its charts are built (two frames).
-- **n4:** skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
+- ~~**n2:**~~ obsolete (step 43 check): since step 29 the panes show a skeleton until their content is built. Was: the profile shows the active tab's pane before its charts are built (two frames).
+- ~~**n4:**~~ done in step 43 (in `tokens.css`). Was: skeleton colours are raw hex in `styles/skeleton.css` (spec 3.4 values); move to
   `tokens.css` with the next token pass.
-- **n5 (step 16):** `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
+- ~~**n5 (step 16):**~~ on the checklists since step 43 (M-MAC-4, M-LNX). Was: `:has()` in `styles/dialog.css` (header padding): check WebKitGTK and
   WKWebView versions on the macOS/Linux checklist.
-- **n6:** account modal: "Uitloggen" (primary) is in the body, not the footer; with the user menu
+- ~~**n6:**~~ obsolete (step 43 check): the account modal is gone, Uitloggen is in the user menu (step 15). Was: account modal: "Uitloggen" (primary) is in the body, not the footer; with the user menu
   (F-17, step 15).
 - **n3:** JS files over 500 lines (`toets-overzicht.js`, `profiel.js`, `toets-edit.js`,
   `scores.js`, `groep-edit.js`, `opdrachten-genereren.js`, `rapport.js`): split in their area
@@ -568,7 +568,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   whether a newer `schema_version` with a `minAppVersion` opens read-only (runbook section 8).
 - ~~**Review 15 m6:**~~ Done in step 42a (`f4810c3`, `0b896d1`). Was: e2e gaps left: another user logging in after logout on the same PC (look,
   year, filters reset); the U11 test waits 300 ms to see extra writes (a fixed wait).
-- **Review 15 n4-n6:** the version compare exists in Rust and in TS (the TS copy is used by the
+- **Review 15 n4-n6:** ~~n4~~, ~~n5~~ done in step 43 (the TS compare moved to `bridge/mock/mock-version.ts`; eight escape helpers are now `utils/html.ts` `esc`). Was: the version compare exists in Rust and in TS (the TS copy is used by the
   mock only); three HTML-escape helpers (`app.js`, `avatar.ts`, `user-menu.ts`) could share one
   `utils/html.ts`; presence reads `school.json` twice per heartbeat when read-only.
 
@@ -591,12 +591,13 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 ## From Step 19
 
 - ~~m6~~ Closed in step 38: the list screens compute in Rust (`vak_numbers`); the WASM entry parses its arguments once (`24e10ad`). Was: send only the fields the rules read in each WebAssembly call.
-- m8: a message when WebAssembly cannot start; today an empty window. Check the oldest supported macOS WebKit for `'wasm-unsafe-eval'`.
+- ~~m8~~ done in step 43 (splash message, `main.ts`; the oldest-WebKit check is M-MAC-7). Was: a message when WebAssembly cannot start; today an empty window. Check the oldest supported macOS WebKit for `'wasm-unsafe-eval'`.
 - m9: tests of how the screens call the rules (the rules are tested; which arguments a screen passes is not).
 - n3, n6, n7 in `docs/reviews/step-19.md`.
 
 ## From Step 20
 
+- Step 43: the three reference behaviours below are recorded as quirks B32-B34 (`docs/reference/quirks.md`), behaviour kept.
 - `attempt` of a new resit is `resits.length + 2`: after a resit is deleted the next one can repeat
   a number. The order on the tree is then decided by `volgnummer` and insertion order. Harmless so
   far; a number one above the highest would be cleaner. Reference behaviour, unchanged.
@@ -605,7 +606,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - A new resit copies every field of the original with `...parent`, `_meta` too. Works today; a
   cleaner copy would leave `_meta` out.
 - `toets-overzicht.js` (1200+ lines) stays JS until step 29, its area step (R-05 rule, step 13).
-- Review 20 m5: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
+- ~~Review 20 m5~~ done in step 43 (`components/pressed.ts` mirrors `selected`; groups get role="group" and their label). Was: `aria-pressed` on Schoolsoort, Jaarlaag, Periode, Subcategorie and the question row buttons (state is only a class).
 - ~~Review 20 m6~~ done in step 42b (`30a0c26`, `247486c`). Was: tests still missing: confirm when only an attempt has scores; locked top fields unchanged on saving; Verzamelkaart `obs_ids` and resit title; wiskunde interlock in Nieuwe toets; keyboard focus on Soort poging.
 
 ## From Step 21
@@ -623,7 +624,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - Done in step 37 (`validate-data`): 22 n5 (a `rubric` field, a herkansing with another rubric) and
   PO scores of a student in no projectgroep.
-- The Toetsen list re-renders after its statistics load and closes an open ⋮ menu (seen again in
+- ~~Toetsen list re-renders~~ closed in step 43: an e2e test opens a ⋮ menu as the cards appear and it stays open while the numbers fill in (5/5). Was: the Toetsen list re-renders after its statistics load and closes an open ⋮ menu (seen again in
   `po.spec.ts`). Since step 42 the helpers no longer retry (one `openMenuAt`); the stats fill in
   place (`toetsen.ts`), so this may be closed after a check by hand.
 
@@ -645,7 +646,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 - **Review 25 m3/m6:** Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); left: e2e for the score modal's help popover and footer save status, and for
   Ctrl+X over observatie and Cijfer cells (behaves as Delete).
-- **Review 25 n2:** `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
+- ~~**Review 25 n2:**~~ done in step 43 (`scores/grid-keys.ts` with units; `group-grid.ts` 447 lines). Was: `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
   its own module when it next changes.
 
 ## From Steps 26-28
@@ -715,7 +716,7 @@ off a CLI's background self-updater; consider `DISABLE_AUTOUPDATER=1` for Claude
 
 ## From Step 34
 
-Review `docs/reviews/step-34.md`: m2 (every re-render of the Opdrachten list rebuilds the preview
+Review `docs/reviews/step-34.md`: ~~m2~~, ~~m4~~ done in step 43; ~~m6~~ (filter predicates in `opdrachten/filter.ts` with units; the e2e points were done in step 42) and nits n1-n3, n5 done, n4 kept on purpose (the window listener sees height changes the observer does not), n6 nothing to do; open: n7 (`card-menu.ts` arrow keys and first-item focus) (cards in `.opd-cards`, the panel beside them survives a re-render; keyboard open focuses ✕, the region names its opdracht). Was: m2 (every re-render of the Opdrachten list rebuilds the preview
 panel: its scroll position and focus are lost; keep the panel outside `#opdracht-list`), m4 in
 part (focus does not move into the panel on open; the rest is fixed), m6 (e2e: Opdrachten filters
 and their empty state, reduced motion, switching during the close animation, escaping of names),
@@ -724,7 +725,7 @@ and the nits. Also: the preview does not notice a colleague changing only `opdra
 
 ## From Step 33
 
-Review `docs/reviews/step-33.md`: m3 (tab order reaches the attempts only after the rest of the
+Review `docs/reviews/step-33.md`: ~~m3~~ (done in step 43: Tab order `stack.ts` `stackTabKey`; the other m3 points were done in step 33) (tab order reaches the attempts only after the rest of the
 row), m4 (test gaps: `gridHtml` unit test; e2e for a Verzamelkaart click, a PO Verzamelkaart, one
 open stack per row, more than three attempts; a stronger reduced-motion check; the Verzamelkaart's
 observatie rule shared with `exam-overview/data.ts`), and the nits.

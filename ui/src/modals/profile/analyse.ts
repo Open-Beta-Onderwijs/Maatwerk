@@ -10,15 +10,13 @@ import { isPo } from '../../domain/po';
 import { RTTI_CATS } from '../../domain/rtti-names';
 import { pooledRtti, rttiGemHistory, rttiPercents } from '../../domain/statistics';
 import type { Observatie } from '../../domain/types';
-import { examBadgeHtml } from '../../overview/common';
+import { examBadgeHtml, heatTint, NOTE_ICON } from '../../overview/common';
 import { rttiCardHtml } from '../../overview/rtti-card';
 import { rttiLegendHtml } from '../../overview/rtti-line';
 import { esc } from '../../utils/html';
 import { attemptCode } from '../../domain/exam-info';
 import type { ProfileData, ProfileTest } from './data';
-
-const NOTE_ICON =
-  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>';
+import { byObsName } from '../../overview/obs-bars';
 
 /** The attempts of a school year, or of the examendossier (`se`). */
 export function rttiTests(d: ProfileData, key: string): ProfileTest[] {
@@ -45,10 +43,7 @@ export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: strin
     .join('');
   const avgTitle = `Gemiddeld ${key === 'se' ? 'examendossier' : yearLabel(key)}`;
   const avg = rtti.length
-    ? rttiCardHtml({ title: avgTitle, pcts: gem }).replace(
-        'ov-card ov-rcard',
-        'ov-card ov-rcard pf-rcard--avg',
-      )
+    ? rttiCardHtml({ title: avgTitle, pcts: gem, className: 'pf-rcard--avg' })
     : '';
   const note = pos.length
     ? `<div class="ov-note">${NOTE_ICON}<span>${esc(
@@ -69,7 +64,7 @@ export function obsTableHtml(d: ProfileData, yearLabel: (yr: string) => string):
   const rows = ids
     .map((id) => byId.get(id))
     .filter((o): o is Observatie => !!o)
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
+    .sort(byObsName);
   if (!rows.length) return '<p class="hint ov-empty">Nog geen observaties.</p>';
   const max = Math.max(
     1,
@@ -88,7 +83,7 @@ export function obsTableHtml(d: ProfileData, yearLabel: (yr: string) => string):
           total += n;
           if (!n) return `<td><span class="ov-heat__cell ov-heat__cell--none">—</span></td>`;
           const k = n / max;
-          const pct = Math.round(((24 + k * 190) / 255) * 100);
+          const pct = heatTint(k);
           return `<td><span class="ov-heat__cell${k > 0.55 ? ' ov-heat__cell--strong' : ''}" data-bg="color-mix(in srgb, var(--accent) ${pct}%, transparent)">${n}×</span></td>`;
         })
         .join('');

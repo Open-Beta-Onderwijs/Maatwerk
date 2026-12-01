@@ -221,16 +221,16 @@
 }
 /* Category cells on the score grid's light fills, also in the dark theme (as the grid). */
 .po-sc-row td.po-sc-cell--max {
-  background: #dff1e5;
-  color: #1b2230;
+  background: var(--sc-full);
+  color: var(--sc-ink);
 }
 .po-sc-row td.po-sc-cell--zero {
-  background: #fbe1de;
-  color: #1b2230;
+  background: var(--sc-zero);
+  color: var(--sc-ink);
 }
 .po-sc-row td.po-sc-cell--mid {
-  background: #fcf1cf;
-  color: #1b2230;
+  background: var(--sc-part);
+  color: var(--sc-ink);
 }
 .po-sc-minus {
   color: var(--danger);
@@ -242,7 +242,7 @@
   font-weight: 700;
 }
 .po-sc-row td.po-sc-grade[data-bg] {
-  color: #1b2230;
+  color: var(--sc-ink);
 }
 
 .dlg--po-scores .dlg-footer {

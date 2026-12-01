@@ -6,6 +6,7 @@
 // how every PC starts. Not in the reference (it always used data/ beside the exe).
 
 import type { MaatwerkApi } from '../bridge/api';
+import { el } from '../utils/dom';
 
 type ChooseApi = Pick<MaatwerkApi, 'chooseDataFolder' | 'restartApp'>;
 
@@ -48,12 +49,6 @@ export async function chooseAndRestart(api: ChooseApi, status: HTMLElement): Pro
 
 /** Replaces the startup screen's content with the first-run folder choice. */
 export function renderChooseFolder(container: HTMLElement, api: ChooseApi): void {
-  const el = (tag: string, className: string, content = ''): HTMLElement => {
-    const node = document.createElement(tag);
-    node.className = className;
-    node.textContent = content;
-    return node;
-  };
   const box = el('section', 'startup-error choose-folder');
   box.setAttribute('aria-labelledby', 'choose-folder-title');
   const title = el('h2', 'startup-error-title', CHOOSE_TEXT.title);

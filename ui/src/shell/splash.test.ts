@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hideSplash, setSplashStatus } from './splash';
+import { hideSplash, setSplashStatus, showSplashError, startFailureText } from './splash';
 
 // Vitest runs without a DOM here: a minimal stand-in for the two elements.
 function fakeDocument(reduced = false) {
   const classes = new Set<string>(['splash']);
-  const status = { textContent: 'Gegevens laden…' };
+  const status = {
+    textContent: 'Gegevens laden…',
+    attrs: {} as Record<string, string>,
+    setAttribute(k: string, v: string) {
+      this.attrs[k] = v;
+    },
+  };
   const splash = {
     dataset: {} as Record<string, string>,
     classList: { add: (c: string) => classes.add(c) },
@@ -63,5 +69,24 @@ describe('splash (F-06)', () => {
       hideSplash(doc);
       setSplashStatus('x', doc);
     }).not.toThrow();
+  });
+});
+
+describe('start-up failure (review 19 m8)', () => {
+  it('keeps the splash, hides the bar and shows the message as an alert', () => {
+    const { doc, status, classes } = fakeDocument();
+    showSplashError('Maatwerk kan niet starten.', doc);
+    expect(classes.has('splash--failed')).toBe(true);
+    expect(status.textContent).toBe('Maatwerk kan niet starten.');
+    expect(status.attrs.role).toBe('alert');
+  });
+
+  it('names WebAssembly when the grade rules cannot start, else the error', () => {
+    const wasm = Object.assign(new Error('WebAssembly start niet: CompileError'), {
+      name: 'WasmStartError',
+    });
+    expect(startFailureText(wasm)).toContain('rekenmodule (WebAssembly)');
+    expect(startFailureText(new Error('kapot'))).toBe('Maatwerk kan niet starten: kapot');
+    expect(startFailureText(null)).toBe('Maatwerk kan niet starten: null');
   });
 });

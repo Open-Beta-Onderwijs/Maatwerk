@@ -7,6 +7,7 @@
 
 import type { DataCheck, DataIssue, MaatwerkApi } from '../bridge/api';
 import { snapshotLabel } from './instellingen';
+import { el } from '../utils/dom';
 
 type Api = Pick<
   MaatwerkApi,
@@ -33,13 +34,6 @@ const KIND_LABEL: Record<string, string> = {
   reference: 'Verwijzing',
   stray: 'Los bestand',
 };
-
-function el(tag: string, className = '', content = ''): HTMLElement {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  node.textContent = content;
-  return node;
-}
 
 /** "3 fouten, 1 waarschuwing" (Dutch counts). */
 export function issueCounts(issues: Pick<DataIssue, 'severity'>[]): string {

@@ -7,10 +7,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isAllowed } from './spdx.mjs';
 
-// One allowlist for Rust and npm (backlog 0 n2): deny.toml [licenses].allow, read here, plus the
-// licences only npm packages use. OFL-1.1 is for fonts only.
-const NPM_ONLY = ['BlueOak-1.0.0'];
-const ALLOWED = new Set([...denyAllowlist(), ...NPM_ONLY]);
+// One allowlist for Rust and npm (backlog 0 n2, review 42 n1): deny.toml [licenses].allow, read
+// here. OFL-1.1 is for fonts only.
+const ALLOWED = new Set(denyAllowlist());
 
 /** The `allow = [...]` list of the `[licenses]` table in deny.toml. */
 function denyAllowlist() {

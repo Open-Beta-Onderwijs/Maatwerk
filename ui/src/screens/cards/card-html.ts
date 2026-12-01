@@ -25,14 +25,7 @@ import {
   shownTextColor,
 } from '../../domain/grade-colors';
 import type { Stats } from '../../domain/statistics';
-
-function esc(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
+import { esc } from '../../utils/html';
 
 /** Bar height (px) for a grade: proportional, 28 px for a 10, at least 3. */
 export function barHeight(grade: number): number {

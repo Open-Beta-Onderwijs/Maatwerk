@@ -73,6 +73,7 @@ import {
   unmarkedWarnings,
   vragenSummary,
 } from './editor-live';
+import { esc } from './utils/html';
 
 blockFileDrops();
 
@@ -1619,13 +1620,6 @@ const IMAGE_MIME_EXT = {
   'image/svg+xml': 'svg',
 };
 const FIGURE_CAPTION = 'Onderschrift hier';
-
-const esc = (s) =>
-  String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
 
 // Label for a new figure: the image name, made unique within the document.
 function figureLabel(name) {

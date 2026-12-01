@@ -503,6 +503,33 @@ Paths in this section are relative to `_reference/renderer/`.
   so the app is consistent there, but the port and a macOS build must pick the order on purpose. The
   harness pins NTFS order (`docs/testing.md`, harness assumptions).
 
+### B32. A new resit's attempt number can repeat after a resit is deleted
+
+- **Where:** reference `modals/herkansing.js`; port `ui/src/modals/herkansing.ts:46`
+  (`nextAttempt = resits.length + 2`, attempt 1 is the original).
+- **Evidence:** with resits 2 and 3, deleting 2 and adding one gives a second attempt 3. The tree
+  then orders them by `volgnummer` and insertion order.
+- **Port (step 43, backlog 20):** reference behaviour kept. Nothing reads `attempt` for a number
+  (the best attempt per student is chosen by grade); one above the highest would be cleaner.
+
+### B33. Two attempts with the same first letter get the same code
+
+- **Where:** port `ui/src/domain/exam-info.ts` `attemptCode`: `501-` plus the first letter of the
+  description.
+- **Evidence:** two inhaals, or an "Anders" description starting with an I next to an inhaal, both
+  show `501-I` on their badge.
+- **Port (step 43, backlog 20):** reference behaviour kept. The tree and the cards also show the
+  attempt's label, so the two can still be told apart.
+
+### B34. A new resit copies every field of its original, `_meta` too
+
+- **Where:** port `ui/src/modals/herkansing.ts:144` (`{ ...parent, ... }`), as the reference.
+- **Evidence:** the new exam file starts with the original's `_meta` (`updatedBy`, `updatedAt`, rev
+  fields) until the save writes its own.
+- **Port (step 43, backlog 20):** behaviour kept: the core's write stamps `updatedBy`, the time
+  and the hash afresh; the new file's `rev` may continue from the copied one, which is harmless
+  (a new file has no conflict to check). Leaving `_meta` out of the copy would be cleaner.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

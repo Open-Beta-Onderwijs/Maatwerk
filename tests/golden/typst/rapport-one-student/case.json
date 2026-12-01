@@ -27,7 +27,7 @@
               "label": "I1",
               "rtti": "R",
               "kind": "normal",
-              "rtti_color": "#5cb85c",
+              "rtti_color": "#3a9a4a",
               "score": 3.5,
               "max": 5,
               "class_avg": 3.5,
@@ -38,7 +38,7 @@
               "label": "I2",
               "rtti": "T1",
               "kind": "normal",
-              "rtti_color": "#5bc0de",
+              "rtti_color": "#2a9fc4",
               "score": 1.5,
               "max": 5,
               "class_avg": 1.5,
@@ -49,7 +49,7 @@
               "label": "II3",
               "rtti": "T2",
               "kind": "normal",
-              "rtti_color": "#f0ad4e",
+              "rtti_color": "#e0922f",
               "score": 3.5,
               "max": 5,
               "class_avg": 3.5,
@@ -60,7 +60,7 @@
               "label": "III4",
               "rtti": "I",
               "kind": "normal",
-              "rtti_color": "#d9534f",
+              "rtti_color": "#d24a45",
               "score": 0.5,
               "max": 1,
               "class_avg": 0.5,
@@ -71,7 +71,7 @@
               "label": "III5",
               "rtti": "T2",
               "kind": "bonus",
-              "rtti_color": "#f0ad4e",
+              "rtti_color": "#e0922f",
               "score": 1.5,
               "max": 2,
               "class_avg": 1.5,
@@ -120,7 +120,7 @@
   "wrappers": [
     {
       "file": "temp/_rapport_run.typ",
-      "source": "#import \"rtti_export.typ\": setup, render\n\n#let exam_info = (name: \"Toets één leerling\", subject_display: \"Natuurkunde\", global_max_points: 5, n_term: 1, uitleg_rtti: (R: \"Uitleg R.\", T1: \"Uitleg T1.\", T2: \"Uitleg T2.\", I: \"Uitleg I.\"))\n#let student_data = ((name: \"D'Angelo O'Neill\", student_nr: \"900001\", group: \"3 nat cluster\", score: 10.5, max_score: 16, grade: \"6,9\", grade_num: 6.9, grade_overridden: false, vragen: ((label: \"I1\", rtti: \"R\", kind: \"normal\", rtti_color: \"#5cb85c\", score: 3.5, max: 5, class_avg: 3.5, class_pct: 70, dot_color: \"#c2cb5a\"), (label: \"I2\", rtti: \"T1\", kind: \"normal\", rtti_color: \"#5bc0de\", score: 1.5, max: 5, class_avg: 1.5, class_pct: 30, dot_color: \"#f5ae5d\"), (label: \"II3\", rtti: \"T2\", kind: \"normal\", rtti_color: \"#f0ad4e\", score: 3.5, max: 5, class_avg: 3.5, class_pct: 70, dot_color: \"#c2cb5a\"), (label: \"III4\", rtti: \"I\", kind: \"normal\", rtti_color: \"#d9534f\", score: 0.5, max: 1, class_avg: 0.5, class_pct: 50, dot_color: \"#ffd54f\"), (label: \"III5\", rtti: \"T2\", kind: \"bonus\", rtti_color: \"#f0ad4e\", score: 1.5, max: 2, class_avg: 1.5, class_pct: 75, dot_color: \"#b3c85d\"),), observaties: (), leeradvies_rows: ((cat: \"R\", score_str: \"3,5 / 5 (70%)\", advies: \"—\"), (cat: \"T1\", score_str: \"1,5 / 5 (30%)\", advies: \"Advies T1 laag.\"), (cat: \"T2\", score_str: \"3,5 / 5 (70%)\", advies: \"—\"),)),)\n\n#show: setup\n#render(exam_info, student_data)\n"
+      "source": "#import \"rtti_export.typ\": setup, render\n\n#let exam_info = (name: \"Toets één leerling\", subject_display: \"Natuurkunde\", global_max_points: 5, n_term: 1, uitleg_rtti: (R: \"Uitleg R.\", T1: \"Uitleg T1.\", T2: \"Uitleg T2.\", I: \"Uitleg I.\"))\n#let student_data = ((name: \"D'Angelo O'Neill\", student_nr: \"900001\", group: \"3 nat cluster\", score: 10.5, max_score: 16, grade: \"6,9\", grade_num: 6.9, grade_overridden: false, vragen: ((label: \"I1\", rtti: \"R\", kind: \"normal\", rtti_color: \"#3a9a4a\", score: 3.5, max: 5, class_avg: 3.5, class_pct: 70, dot_color: \"#c2cb5a\"), (label: \"I2\", rtti: \"T1\", kind: \"normal\", rtti_color: \"#2a9fc4\", score: 1.5, max: 5, class_avg: 1.5, class_pct: 30, dot_color: \"#f5ae5d\"), (label: \"II3\", rtti: \"T2\", kind: \"normal\", rtti_color: \"#e0922f\", score: 3.5, max: 5, class_avg: 3.5, class_pct: 70, dot_color: \"#c2cb5a\"), (label: \"III4\", rtti: \"I\", kind: \"normal\", rtti_color: \"#d24a45\", score: 0.5, max: 1, class_avg: 0.5, class_pct: 50, dot_color: \"#ffd54f\"), (label: \"III5\", rtti: \"T2\", kind: \"bonus\", rtti_color: \"#e0922f\", score: 1.5, max: 2, class_avg: 1.5, class_pct: 75, dot_color: \"#b3c85d\"),), observaties: (), leeradvies_rows: ((cat: \"R\", score_str: \"3,5 / 5 (70%)\", advies: \"—\"), (cat: \"T1\", score_str: \"1,5 / 5 (30%)\", advies: \"Advies T1 laag.\"), (cat: \"T2\", score_str: \"3,5 / 5 (70%)\", advies: \"—\"),)),)\n\n#show: setup\n#render(exam_info, student_data)\n"
     }
   ],
   "pdf": {
@@ -150,11 +150,11 @@
     },
     {
       "file": "p2.png",
-      "sha256": "5802d599e7323ce327858d0c1753b414a88ec537f891ff1f23df41a895766faf",
-      "bytes": 9798
+      "sha256": "c43710e43437783abf20a901767ee37c4f293cd3d1ca2c7be4a2e95c60c8a691",
+      "bytes": 9954
     }
   ],
   "port": {
-    "blessed": "Typst 0.15.1 (step 39b), checked by the user 2026-11-25"
+    "blessed": "step 43: RTTI colours of the app (design spec 2.6), user 2026-11-30"
   }
 }

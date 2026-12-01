@@ -4,6 +4,8 @@
 // opslaan…" as a file to fill in (semicolons, as Dutch Excel writes them; the
 // import also takes commas). The names are made up.
 
+import { esc } from './html';
+
 export interface CsvExample {
   /** The suggested file name. */
   file: string;
@@ -33,10 +35,6 @@ export const CSV_EXAMPLES = {
     text: ['Naam;Leerlingnummer', '3a nat;100001', '3a nat;100002', '4b bio;100003'].join('\r\n'),
   },
 } satisfies Record<string, CsvExample>;
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 /** The example block: the columns, the example and the save button. */
 export function csvExampleHtml(example: CsvExample): string {

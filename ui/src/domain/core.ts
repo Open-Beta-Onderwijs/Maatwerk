@@ -23,7 +23,16 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
 const bytes = Uint8Array.from(atob(wasmBase64), (c) => c.charCodeAt(0));
-const { instance } = await WebAssembly.instantiate(bytes);
+let instance: WebAssembly.Instance;
+try {
+  ({ instance } = await WebAssembly.instantiate(bytes));
+} catch (e) {
+  // No WebAssembly, or a webview whose CSP does not know 'wasm-unsafe-eval': main.ts shows a
+  // message on the splash instead of an app that never starts (review 19 m8).
+  const err = new Error(`WebAssembly start niet: ${String(e)}`, { cause: e });
+  err.name = 'WasmStartError';
+  throw err;
+}
 const core = instance.exports as unknown as Exports;
 
 function write(c: Exports, text: string): [number, number] {

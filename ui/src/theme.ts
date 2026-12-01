@@ -136,13 +136,22 @@ export function installLook(dev: boolean): void {
   applyLook(readDevLook());
   const panel = devMenu();
   document.body.append(panel);
-  document.addEventListener('keydown', (e) => {
-    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 't') {
-      e.preventDefault();
-      panel.hidden = !panel.hidden;
-    } else if (e.key === 'Escape' && !panel.hidden) {
-      e.preventDefault(); // n8: closes the menu, not an open dialog
-      panel.hidden = true;
-    }
-  });
+  // Capture phase: an open dialog handles Escape on its own element, before the document
+  // (review 13 n8: Escape closes the menu, not the dialog under it).
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      // AltGr is Ctrl+Alt on some layouts; AltGr+T types a character there (13 n8).
+      const altGr = e.getModifierState?.('AltGraph') ?? false;
+      if (e.ctrlKey && e.altKey && !altGr && e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        panel.hidden = !panel.hidden;
+      } else if (e.key === 'Escape' && !panel.hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        panel.hidden = true;
+      }
+    },
+    true,
+  );
 }

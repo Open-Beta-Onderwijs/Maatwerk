@@ -50,7 +50,7 @@ import { readFormats, type VakNumbers } from '../../domain/numbers';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
 import { stampMeta } from '../../domain/ids';
-import { requiredVersion } from '../../services/read-only';
+import { requiredVersion } from './mock-version';
 import { checkRubric, lockedChanges, type Rubric } from '../../domain/rubric';
 import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';

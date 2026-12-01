@@ -9,7 +9,6 @@ import {
   createScoreGrid,
   type CellChange,
   type CellValue,
-  type KeyContext,
   type ScoreGrid,
 } from '../../components/score-grid/score-grid';
 import {
@@ -28,6 +27,7 @@ import * as Presence from '../../presence.js';
 import { Store } from '../../store.js';
 import { showCellMenu, type CellMenuItem } from './cell-menu';
 import { gridColumns, gridLayout, isObsCol, isQCol, type RowStatus } from './cells';
+import { gridKeyHandler } from './grid-keys';
 import {
   REMOTE_FLASH_MS,
   asOneStep,
@@ -53,7 +53,7 @@ export function createGroupGrid(
   isLocked: (studentId: string) => boolean = () => false,
 ): ScoreGrid {
   const layout = gridLayout(exam, obsArr.length, gridData);
-  const { O, firstQCol, lastQCol, obsStart, lastObsCol, gradeCol, summaryIdx, stdIdx } = layout;
+  const { O, firstQCol, lastQCol, obsStart, gradeCol, summaryIdx, stdIdx } = layout;
   const firstDataRow = 0;
   const lastDataRow = layout.lastDataRow;
   const overrides = (gridData.overrides ??= {});
@@ -397,107 +397,20 @@ export function createGroupGrid(
 
   const columns = gridColumns({ exam, obs: obsArr, data: gridData, layout, rowStatus, decorate });
 
-  // ── Keyboard ──────────────────────────────────────────────────────────────
-  // Runs before the grid's own handling (arrows, typing, Escape, F2, Delete). Returns true
-  // when the key was handled here.
-  function onKeyDown(event: KeyboardEvent, { row, col, editing }: KeyContext): boolean {
-    if (row >= summaryIdx) return false;
-    const handled = () => {
-      event.preventDefault();
-      event.stopPropagation();
-      return true;
-    };
-
-    // Numpad dot → write N directly into the question cell (also while typing, which
-    // discards the typed value).
-    if (event.code === 'NumpadDecimal' && session.numpadDotIsN && qCol(col)) {
-      if (editing) grid.cancelEditing();
-      onGridChange([{ row, col, oldValue: gridData[row]![col] as CellValue, newValue: 'N' }]);
-      return handled();
-    }
-
-    // Enter / Numpad Enter / multiply → confirm the edit + the next editable cell.
-    if (event.code === 'Enter' || event.code === 'NumpadEnter' || event.code === 'NumpadMultiply') {
-      if (editing) grid.finishEditing();
-      if (col === gradeCol) {
-        // Cijfer: confirm and go to the next student's grade.
-        if (row < lastDataRow) goTo(row + 1, col);
-        return handled();
-      }
-      const pos = editableCols.indexOf(col);
-      if (pos !== editableCols.length - 1) {
-        goTo(row, editableCols[pos + 1]);
-      } else if (row < lastDataRow) {
-        // Last editable cell, next student exists: first empty question or the same column.
-        goTo(row + 1, firstEmptyQ(row + 1) ?? col);
-      }
-      return handled();
-    }
-
-    // Tab → next question, then the observaties, then the next student's first question;
-    // stops after the last student. Shift+Tab: the previous one.
-    if (event.key === 'Tab' && (qCol(col) || obsCol(col))) {
-      if (editing) grid.finishEditing();
-      const pos = editableCols.indexOf(col);
-      if (event.shiftKey) {
-        if (pos > 0) goTo(row, editableCols[pos - 1]);
-      } else if (pos < editableCols.length - 1) {
-        goTo(row, editableCols[pos + 1]);
-      } else if (row < lastDataRow) {
-        goTo(row + 1, firstQCol);
-      }
-      return handled();
-    }
-
-    // F1, F2, … → toggle observatie 1, 2, … of this student, without moving the selection
-    // or closing an open editor (as the reference).
-    const fKey = /^F(\d{1,2})$/.exec(event.key);
-    if (fKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
-      const obsIdx = Number(fKey[1]) - 1;
-      if (obsIdx >= O) return false;
-      setObs(row, obsIdx, gridData[row]![obsStart + obsIdx] !== true);
-      return handled();
-    }
-
-    // The keys below only apply when not typing in a cell.
-    if (editing) return false;
-
-    // Numpad divide → previous editable cell.
-    if (event.code === 'NumpadDivide') {
-      const pos = editableCols.indexOf(col);
-      if (pos > 0) goTo(row, editableCols[pos - 1]);
-      return handled();
-    }
-
-    // Numpad minus / plus → previous / next student (first empty question, or the same col).
-    if (event.code === 'NumpadSubtract' || event.code === 'NumpadAdd') {
-      const targetRow = event.code === 'NumpadAdd' ? row + 1 : row - 1;
-      if (targetRow >= firstDataRow && targetRow <= lastDataRow) {
-        goTo(targetRow, firstEmptyQ(targetRow) ?? col);
-      }
-      return handled();
-    }
-
-    if (event.key === 'Home') {
-      if (qCol(col)) goTo(row, firstQCol);
-      else if (obsCol(col)) goTo(row, col === obsStart ? firstQCol : obsStart);
-      return handled();
-    }
-
-    if (event.key === 'End') {
-      if (qCol(col)) goTo(row, col === lastQCol && O > 0 ? lastObsCol : lastQCol);
-      else if (obsCol(col)) goTo(row, lastObsCol);
-      return handled();
-    }
-
-    // Observatie cells: 0 unchecks, 1 checks (other printable keys do nothing).
-    if (obsCol(col) && (event.key === '0' || event.key === '1')) {
-      setObs(row, col - obsStart, event.key === '1');
-      return handled();
-    }
-
-    return false;
-  }
+  // ── Keyboard (grid-keys.ts) ────────────────────────────────────────────────
+  const onKeyDown = gridKeyHandler({
+    layout,
+    gridData,
+    editableCols,
+    qCol,
+    obsCol,
+    firstEmptyQ,
+    goTo,
+    setObs,
+    onGridChange,
+    numpadDotIsN: () => session.numpadDotIsN,
+    grid: () => grid,
+  });
 
   const grid = createScoreGrid(container, {
     data: gridData as CellValue[][],

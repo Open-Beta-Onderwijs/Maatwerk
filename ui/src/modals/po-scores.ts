@@ -226,8 +226,10 @@ export async function openPoScoresModal(
   examId: string,
   year: string,
   grade?: (ctx: PoContext, groupId: string, refresh: () => void) => void,
+  prefetched?: PoContext,
 ): Promise<void> {
-  const ctx = await loadPoContext(examId, year);
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const ctx = prefetched ?? (await loadPoContext(examId, year));
   if (!ctx) return;
   const { exam } = ctx;
   const badge = exam.volgnummer
@@ -258,8 +260,10 @@ export async function openPoScoresModal(
           saved.dataset.kind = kind;
         }),
       );
-      const reopen = () => openPoScoresModal(examId, year, grade);
-      const refresh = modalRefresher(reopen, 200);
+      const refresh = modalRefresher(async () => {
+        const fresh = await loadPoContext(examId, year);
+        return fresh ? () => openPoScoresModal(examId, year, grade, fresh) : null;
+      }, 200);
       let generation = Store.generation();
       // Back from a stacked dialog (Projectgroepen, PO bewerken): refresh what it changed.
       el.addEventListener('focusin', () => {

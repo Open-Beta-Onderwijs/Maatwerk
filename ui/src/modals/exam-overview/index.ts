@@ -13,9 +13,9 @@ import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
-import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
+import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
-import type { HistStep } from '../../overview/histogram';
+import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { Store } from '../../store.js';
 import { examGroups, groupStudentsOf } from '../../screens/scores/roster';
 import { openProfielModal } from '../profile';
@@ -57,7 +57,9 @@ export async function openExamOverviewModal(
   initialTab: TabId = 'resultaten',
   prefetched?: ExamOverviewData,
 ): Promise<void> {
-  const exam = ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
+  // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
+  const exam =
+    prefetched?.exam ?? ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
   const nameOf = (s: Student) => Store.fullName(s) as string;
   const tabs = (
@@ -161,13 +163,14 @@ export async function openExamOverviewModal(
         const t = e.target as HTMLElement;
         const name = t.closest<HTMLButtonElement>('[data-action="open-student-from-exam"]');
         if (name?.dataset.id) {
-          const peers = data?.students.filter((s) => data!.byStudent.has(String(s.id))) ?? null;
+          const byId = new Map((data?.students ?? []).map((s) => [String(s.id), s]));
+          const peers = peersInView(name, 'open-student-from-exam', (id) => byId.get(id));
           void openProfielModal(name.dataset.id, peers);
           return;
         }
-        const bin = t.closest<HTMLButtonElement>('.hist-bin-btn');
-        if (bin && data) {
-          step = Number(bin.dataset.bin) === 1 ? 1 : 0.5;
+        const clicked = clickedHistStep(t);
+        if (clicked && data) {
+          step = clicked;
           const host = el.querySelector<HTMLElement>('.xo-hist-all');
           if (host) {
             host.innerHTML = allHistHtml(data, step);
@@ -182,8 +185,9 @@ export async function openExamOverviewModal(
         // Load first, then swap the window (review 29 m4); a failed load keeps the current one.
         const refresh = modalRefresher(async () => {
           const fresh = await loadExamOverview(exam, year, null, isSummary).catch(() => null);
-          if (fresh)
-            await openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh);
+          return fresh
+            ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
+            : null;
         });
         onModalSync('scores', (ev: { year: string; subject: string }) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();
