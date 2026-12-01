@@ -1,10 +1,34 @@
 # State
 
-Last updated: 2026-11-30 (step 43 in progress)
-Branch: `step/43-backlog` (from main `9071894`)
+Last updated: 2026-12-01 (step 44a in progress)
+Branch: `step/44-typescript` (from `step/43-backlog` `6eb794e`: step 43 is not merged yet)
 Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
+
+Plan: `PLAN-2.md` step 44. Branched from the step 43 head because step 43 waits for CI and the
+user's merge OK; when 43 is merged, merge main into this branch.
+Baseline: cargo test green (all suites), Vitest 1080 (the 3 `store.test.ts` tests timed out once
+on a cold transform cache, green on the rerun; fixed in 44a by warming the import).
+
+- Step 43 follow-up: `6eb794e` the three CI baselines of `modal-groep-leerlingen` (written by CI
+  run 46511259176, checked by eye) pushed; CI run 46641906427 running (Windows, Linux green).
+- **User (2026-12-01):** good code over a one-to-one copy: ask when old JS is strange, with a
+  recommendation. Answers for store.js: trim the Store to data access (pure helpers from
+  `domain/` directly, unused members removed), fix `deleteOpdracht` ignoring a refused delete,
+  typed cache maps instead of the Proxy, `preload()` reads the year list once.
+- 44a sub-task 1 `f537b1d`: `store.js` -> `src/store/` (cache, session, io, users, groups,
+  exams, scores, catalog, opdrachten, years, external, index; all under 350 lines). Vitest 1095,
+  e2e chromium 476, visual 174 + the 3 splash views (version digits only, as before).
+  `saveInstellingen` stays (used through the injected store in `screens/instellingen.ts`);
+  `setActiveSubject` stays (golden tests). The `window.Store` legacy global stays until the
+  JS files that use it are converted (app.js, groep-edit, leerling-edit, school, filter-bar,
+  sync).
+
+**Next action:** 44a sub-task 2: `sync.js`, `presence.js`, `utils/csv.js`, `utils/icons.js`,
+`custom-select.js` to TS. Then 44b (`PLAN-2.md` step 44).
 
 ## Plan update (2026-11-29): features before 1.0
 
