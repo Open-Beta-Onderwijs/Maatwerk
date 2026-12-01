@@ -355,6 +355,7 @@ punten, antwoord}` from the document. A changed copy of `lib.typ` version 1 stil
 - New crates/licences to add later: `notify`, `lopdf`, `typst*`, `tracing*`, `thiserror`,
   `tauri-specta`/`specta`, `sha1`/`sha2`; all MIT/Apache. Each goes through `cargo deny`.
 - The compat layer is temporary code; it is deleted screen by screen after parity (Step 10).
+  Removed in phase-2 step 44b: the bridge rejects with the typed errors everywhere.
 
 ## Alternatives considered
 

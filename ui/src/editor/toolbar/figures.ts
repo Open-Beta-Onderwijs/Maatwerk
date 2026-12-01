@@ -9,6 +9,7 @@
 import { EditorView } from '@codemirror/view';
 import { esc } from '../../utils/html';
 import { askOr } from '../bridge';
+import type { ImageStored } from '../../bridge/api';
 import { editor } from '../files';
 import { refreshPreview } from '../preview';
 import { insertFigure } from './insert';
@@ -26,14 +27,6 @@ interface ImageInfo {
   file: string;
   name: string;
   thumb?: string | null;
-}
-
-interface SaveResult {
-  ok?: boolean;
-  exists?: boolean;
-  file?: string;
-  name?: string;
-  error?: string;
 }
 
 /** Where a new image comes from: pasted bytes or a file picked in the main window. */
@@ -141,32 +134,32 @@ async function saveNamedImage(overwrite: boolean): Promise<void> {
   const p = panel();
   const name = p.querySelector<HTMLInputElement>('#fig-name')?.value.trim() ?? '';
   if (!source) return;
-  const failed = (err: Error): SaveResult => ({ ok: false, error: err.message });
+  const failed = (err: Error): ImageStored => ({ status: 'rejected', message: err.message });
   const result =
     source.kind === 'paste'
-      ? await askOr<SaveResult | null, 'maatwerk-save-image'>(
+      ? await askOr<ImageStored, 'maatwerk-save-image'>(
           'maatwerk-save-image',
           { name, ext: source.ext, base64: source.base64, overwrite },
           failed,
         )
-      : await askOr<SaveResult | null, 'maatwerk-import-image'>(
+      : await askOr<ImageStored, 'maatwerk-import-image'>(
           'maatwerk-import-image',
           { token: source.token, name, overwrite },
           failed,
         );
-  if (result?.ok && result.file && result.name) {
+  if (result.status === 'saved') {
     closeActivePopup();
     pendingSource = null;
     // An overwritten image may keep its size and time stamp: read it again (review 8a m3).
     refreshPreview();
     if (editor.view) insertFigure(editor.view, result.file, result.name);
-  } else if (result?.exists) {
+  } else if (result.status === 'exists') {
     showFigError(
       `Er bestaat al een afbeelding "${result.name}". Kies een andere naam of overschrijf hem.`,
     );
     p.querySelector<HTMLElement>('[data-fig="overwrite"]')?.toggleAttribute('hidden', false);
   } else {
-    showFigError(result?.error ?? 'De afbeelding kon niet worden opgeslagen.');
+    showFigError(result.message || 'De afbeelding kon niet worden opgeslagen.');
   }
 }
 

@@ -7,7 +7,7 @@
  */
 
 import { stampMeta as stampMetaBy } from '../domain/ids';
-import type { FsResult } from '../bridge/api';
+import { errorCode, refusalReason, type BackendError } from '../bridge/errors';
 import { decode, encode } from '../domain/v2';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
 import { changed, invalidate } from './cache';
@@ -41,23 +41,20 @@ export function update<T>(
 ): Promise<T> {
   const run = async (): Promise<T> => {
     for (let attempt = 0; attempt < 5; attempt++) {
-      const read = await window.maatwerk.readJsonVersioned(relPath);
-      if ('error' in read) throw new Error(`Bestand ${relPath} is onleesbaar: ${read.error}`);
+      const read = await readVersioned(relPath);
       const onDisk = decode(relPath, read.data) as T | null;
       const next = mutator((onDisk ?? fallback()) as T, onDisk);
-      const result = await window.maatwerk.writeJson(relPath, encode(relPath, next, read.data), {
-        cas: true,
-        expectedHash: read.hash,
-      });
-      if (result.ok) {
-        changed();
-        return next;
+      try {
+        await window.maatwerk.writeJson(relPath, encode(relPath, next, read.data), {
+          cas: true,
+          expectedHash: read.hash,
+        });
+      } catch (e) {
+        if (errorCode(e) !== 'conflict') throw refusedWrite(relPath, e);
+        continue;
       }
-      if (result.reason === READ_ONLY_CODE) {
-        noteReadOnly();
-        throw readOnlyError();
-      }
-      if (result.reason !== 'conflict') throw saveFailed(relPath, result.reason);
+      changed();
+      return next;
     }
     throw saveFailed(relPath, 'conflict');
   };
@@ -85,7 +82,8 @@ export function conflictError(meta: { updatedBy?: string | null } | null | undef
 }
 
 /** A write or delete the core refused: the read-only error, or SAVE_FAILED with the core's reason. */
-function refusedWrite(relPath: string, reason: string): StoreError {
+function refusedWrite(relPath: string, error: unknown): StoreError {
+  const reason = refusalReason(error);
   if (reason === READ_ONLY_CODE) {
     noteReadOnly();
     return readOnlyError();
@@ -98,26 +96,36 @@ function refusedWrite(relPath: string, reason: string): StoreError {
  * caller shows no "verwijderd" and the item stays (review 41 M3).
  */
 export async function deleteFile(relPath: string): Promise<void> {
-  const result: FsResult | null | undefined = await window.maatwerk.deleteFile(relPath);
-  if (result && !result.ok) throw refusedWrite(relPath, result.reason);
+  try {
+    await window.maatwerk.deleteFile(relPath);
+  } catch (e) {
+    throw refusedWrite(relPath, e);
+  }
   changed();
+}
+
+/**
+ * readJsonVersioned; an unreadable file throws with its hash: saving with that hash replaces
+ * exactly the unreadable file (review 4a m4).
+ */
+async function readVersioned(relPath: string): Promise<{ data: unknown; hash: string | null }> {
+  try {
+    return await window.maatwerk.readJsonVersioned(relPath);
+  } catch (e) {
+    if (errorCode(e) !== 'corrupt_json') throw e;
+    const error = e as BackendError;
+    throw Object.assign(new Error(`Bestand ${relPath} is onleesbaar: ${error.message}`), {
+      unreadableHash: error.details.found ?? null,
+    });
+  }
 }
 
 /**
  * Whole-file editors (RTTI templates): read a file with its content hash and write it back only
  * if it is still that version (ADR-0003 C6).
  */
-export async function loadVersioned(
-  relPath: string,
-): Promise<{ data: unknown; hash: string | null }> {
-  const read = await window.maatwerk.readJsonVersioned(relPath);
-  if ('error' in read) {
-    // Saving with this hash replaces exactly the unreadable file (review 4a m4).
-    throw Object.assign(new Error(`Bestand ${relPath} is onleesbaar: ${read.error}`), {
-      unreadableHash: read.unreadableHash ?? null,
-    });
-  }
-  return { data: read.data, hash: read.hash };
+export function loadVersioned(relPath: string): Promise<{ data: unknown; hash: string | null }> {
+  return readVersioned(relPath);
 }
 
 /** Writes `data` if the file is still at `hash`; a conflict throws an error with code 'conflict'. */
@@ -126,17 +134,19 @@ export async function saveVersioned(
   data: unknown,
   hash: string | null | undefined,
 ): Promise<string | undefined> {
-  const result = await window.maatwerk.writeJson(relPath, data, {
-    cas: true,
-    expectedHash: hash ?? null,
-  });
-  if (result.ok) {
-    changed();
-    invalidate(relPath);
-    return result.hash;
+  let written: string;
+  try {
+    written = await window.maatwerk.writeJson(relPath, data, {
+      cas: true,
+      expectedHash: hash ?? null,
+    });
+  } catch (e) {
+    if (errorCode(e) === 'conflict') throw conflictError(null);
+    throw refusedWrite(relPath, e);
   }
-  if (result.reason === 'conflict') throw conflictError(null);
-  throw refusedWrite(relPath, result.reason);
+  changed();
+  invalidate(relPath);
+  return written;
 }
 
 /** Version info stored in single-object files (exams, groups, observaties, opdrachten). */

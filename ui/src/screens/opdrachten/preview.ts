@@ -89,14 +89,10 @@ async function render(o: OpdFields): Promise<Rendered> {
     let out: Rendered;
     try {
       const r = await window.maatwerk.renderAssignmentSvg(o.id, o.naam ?? '');
-      out = r.success
-        ? {
-            rev,
-            urls: r.pages.map((svg) =>
-              URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })),
-            ),
-          }
-        : { rev, error: r.error };
+      out = {
+        rev,
+        urls: r.pages.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))),
+      };
     } catch (e) {
       out = { rev, error: (e as Error).message ?? String(e) };
     }

@@ -15,7 +15,7 @@
  *   'active' — they also edited a score in the last 120 s (green)
  *   'idle'   — online, but no recent edit (orange)
  */
-import { type AvatarUser, avatarHtml, loadAvatarPhotos } from './components/avatar';
+import { type AvatarUser, avatarHtml, loadAvatarPhotos, readPhoto } from './components/avatar';
 import * as Sync from './sync';
 
 const HEARTBEAT_MS = 15000;
@@ -212,7 +212,7 @@ function notify(): void {
 
 /** Loads the photos of the presence avatars under `root`. */
 export function loadPhotos(root: ParentNode) {
-  return loadAvatarPhotos(root, (rel) => window.maatwerk.readPhotoAsDataUrl(rel));
+  return loadAvatarPhotos(root, readPhoto);
 }
 
 /** Avatar of a colleague with a green (active) or orange (idle) ring (photos: B-04). */

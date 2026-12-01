@@ -5,16 +5,17 @@
 // refusal was ignored: the folder went and the list showed the opdracht as deleted.
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { backendError } from '../bridge/errors';
 
 const OPDRACHT = { id: 'o1', naam: 'Krachten', _meta: { rev: 1 } };
 
-function fakeBridge(deleteReason: string | null) {
+function fakeBridge(deleteRefusal: string | null) {
   return {
     readOpdrachten: vi.fn(async () => [OPDRACHT]),
-    deleteFile: vi.fn(async () =>
-      deleteReason === null ? { ok: true } : { ok: false, reason: deleteReason },
-    ),
-    deleteOpdrachtFolder: vi.fn(async () => ({ ok: true })),
+    deleteFile: vi.fn(async () => {
+      if (deleteRefusal !== null) throw backendError('edit_locked', deleteRefusal);
+    }),
+    deleteOpdrachtFolder: vi.fn(async () => {}),
   };
 }
 

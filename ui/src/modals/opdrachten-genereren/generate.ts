@@ -6,7 +6,7 @@
 import { closeModal } from '../../shell/modals';
 import { esc } from '../../utils/html';
 import { toast } from '../../shell/toast';
-import type { BatchJob } from '../../bridge/api';
+import type { BatchJob, RenderedBatch } from '../../bridge/api';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
 import { renderWarningsHtml } from '../../components/render-warnings';
@@ -94,7 +94,8 @@ export async function generate(
     if (progressEl.isConnected) progressEl.textContent = `${done} / ${total}`;
   });
 
-  let res: Awaited<ReturnType<typeof window.maatwerk.renderAssignmentBatch>>;
+  let res: RenderedBatch | null = null;
+  let error = '';
   try {
     res = await window.maatwerk.renderAssignmentBatch(jobs, {
       includeAnswers: state.includeAnswers,
@@ -102,7 +103,7 @@ export async function generate(
       outputName: kind === 'key' ? 'antwoordsleutel.pdf' : 'opdrachten.pdf',
     });
   } catch (e) {
-    res = { success: false, error: String((e as Error)?.message ?? e) };
+    error = String((e as Error)?.message ?? e);
   } finally {
     offProgress();
     state.busy = false;
@@ -111,11 +112,11 @@ export async function generate(
   backBtn.disabled = false;
   renderSummary(el, state);
 
-  if (!res.success) {
+  if (!res) {
     toast(`Fout bij het genereren van de ${what.toLowerCase()}.`, 'error');
-    const failures = parseBatchFailures(res.error, jobs);
+    const failures = parseBatchFailures(error, jobs);
     if (!failures) {
-      content.innerHTML = `<pre class="hint rapport-error">${esc(res.error)}</pre>`;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(error)}</pre>`;
       return;
     }
     // Step 32c (board 63, decision 75): per opdracht, with "Laat AI dit oplossen".

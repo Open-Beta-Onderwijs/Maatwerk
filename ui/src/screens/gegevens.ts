@@ -286,7 +286,10 @@ export async function renderGegevens(
     }
   };
   const openFolder = async (path: string) => {
-    const problem = await api.openDataFolder(folderOf(path)).catch((e) => String(e));
+    const problem = await api.openDataFolder(folderOf(path)).then(
+      () => '',
+      (e: unknown) => (e as Error)?.message ?? String(e),
+    );
     if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt: ${problem}`));
   };
   const restore = async (path: string, tampered: boolean) => {

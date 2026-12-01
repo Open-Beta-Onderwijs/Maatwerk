@@ -318,10 +318,10 @@ test.describe('Opdracht preview', () => {
   test('a render error shows its message in the panel', async ({ page }) => {
     await login(page);
     await withMock(page, (m) => {
-      (m as unknown as Record<string, unknown>).renderAssignmentSvg = async () => ({
-        success: false,
-        error: 'opdracht.typ:3: unknown variable: foo',
-      });
+      // As the backend: a failed compile rejects with code `typst` and Typst's text.
+      (m as unknown as Record<string, unknown>).renderAssignmentSvg = async () => {
+        throw Object.assign(new Error('opdracht.typ:3: unknown variable: foo'), { code: 'typst' });
+      };
     });
     await page.locator('.nav-btn[data-screen="opdrachten"]').click();
     await page.locator('#opdracht-list .icard').first().locator('.icard-desc').click();

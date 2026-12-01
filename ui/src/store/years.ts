@@ -2,6 +2,7 @@
 
 /** Start-up and loading a school year (students, groups, exams) for a vak. */
 
+import { orFallback } from '../bridge/errors';
 import { load } from './cache';
 import { loadObservaties, loadRubrics } from './catalog';
 import { loadExams } from './exams';
@@ -34,7 +35,7 @@ export async function loadYear(
 
 /** Warms config, school and the year list before the start-up screen. */
 export async function preload(): Promise<void> {
-  setYears(await window.maatwerk.listYears());
+  setYears(await orFallback(window.maatwerk.listYears(), [], 'store'));
   await load('config.json');
   await load('school.json');
 }

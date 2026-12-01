@@ -9,7 +9,7 @@
 import { closeModal, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
-import { avatarInitials, forgetAvatarPhotos } from '../components/avatar';
+import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/avatar';
 import { setBusy } from '../components/button';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
@@ -86,9 +86,7 @@ export async function openUserModal(
     : isAdmin
       ? 'Beheerder bewerken'
       : 'Gebruiker bewerken';
-  const current = user?.foto
-    ? await window.maatwerk.readPhotoAsDataUrl(user.foto).catch(() => null)
-    : null;
+  const current = user?.foto ? await readPhoto(user.foto) : null;
 
   const schoolSS = (Store.getSchoolSync() as { schoolsoort?: string[] }).schoolsoort ?? [];
   const offSS = schoolSS.length ? SCHOOLSOORTEN.filter((s) => !schoolSS.includes(s)) : [];

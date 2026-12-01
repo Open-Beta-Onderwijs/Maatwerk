@@ -5,23 +5,15 @@
 // offers their version or a copy of this one. Closing waits for the writes (U9).
 
 import { ask, askConfirm, notifyParent } from './bridge';
+import { errorCode } from '../bridge/errors';
 import { MAIN_FILE, editor, entry, opdrachtId, stripBom, switchTo, textOf } from './files';
 import type { EditorFile } from './protocol';
 import { setDirty, setStatus } from './status';
 
 const AUTOSAVE_MS = 600;
 
-interface WriteResult {
-  ok?: boolean;
-  hash?: string;
-  reason?: string;
-}
-
-/** Writes opdracht.typ with the AI's pending images, if any (review 32 m4). */
-export type MainWriter = (
-  content: string,
-  write: () => Promise<WriteResult | null>,
-) => Promise<WriteResult | null>;
+/** Writes opdracht.typ with the AI's pending images, if any (review 32 m4); the new hash. */
+export type MainWriter = (content: string, write: () => Promise<string>) => Promise<string>;
 
 let saving: Promise<boolean> = Promise.resolve(true); // the last write, so a close can wait
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
@@ -76,28 +68,25 @@ export function saveNow(file: EditorFile = editor.current): Promise<boolean> {
     }
     try {
       const write = () =>
-        ask<WriteResult | null, 'maatwerk-write-text'>('maatwerk-write-text', {
+        ask<string, 'maatwerk-write-text'>('maatwerk-write-text', {
           file,
           content,
           expectedHash: e.baseHash ?? undefined,
         });
-      const result =
+      e.baseHash =
         file === MAIN_FILE && mainWriter ? await mainWriter(content, write) : await write();
-      if (result?.reason === 'conflict') {
-        showConflict(true, file);
-        setStatus('Niet opgeslagen', null, true);
-        lastSaveFailed = true;
-        return false;
-      }
-      if (!result?.ok) throw new Error('niet opgeslagen');
-      e.baseHash = result.hash ?? null;
       // Saved: unless the text changed while it was written (then the next save follows).
       setStatus('Opgeslagen');
       if (textOf(file) === content && saveTimer === null) setDirty(false);
       lastSaveFailed = false;
       return true;
     } catch (err) {
-      setStatus('Fout bij opslaan', (err as Error).message);
+      if (errorCode(err) === 'conflict') {
+        showConflict(true, file);
+        setStatus('Niet opgeslagen', null, true);
+      } else {
+        setStatus('Fout bij opslaan', (err as Error).message);
+      }
       lastSaveFailed = true;
       return false;
     }

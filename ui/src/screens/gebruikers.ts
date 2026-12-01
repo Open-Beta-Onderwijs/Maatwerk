@@ -11,7 +11,7 @@ import { esc } from '../utils/html';
 import { getAdminSubjectFilter } from '../shell/filter-bar';
 import { confirmDialog } from '../components/dialog';
 import { ICONS } from '../utils/icons';
-import { avatarHtml, loadAvatarPhotos } from '../components/avatar';
+import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { VAK_EMOJI } from '../domain/login';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
@@ -106,7 +106,7 @@ async function renderUserList(): Promise<void> {
   if (!active.length && !adminUser) html = `<p class="hint">Nog geen gebruikers aangemaakt.</p>`;
 
   container.innerHTML = html;
-  void loadAvatarPhotos(container, (rel) => window.maatwerk.readPhotoAsDataUrl(rel));
+  void loadAvatarPhotos(container, readPhoto);
 
   container.onclick = async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');

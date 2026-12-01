@@ -165,10 +165,10 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - ~~**Review 6 n9 (rest):**~~ Done in step 41: the message names each field's types (SVG for the
   watermark); uploads over 5 MB are refused.
 
-- **Compat layer stays (PLAN Step 6b):** `TauriApi` is the only backend in the app bundle (CI
-  checks the bundle has no MockApi), but no legacy screen uses the typed results yet, so the
-  compat shapes in `ui/src/bridge/tauri-api.ts` stay. Per ADR-0002 they are removed screen by
-  screen in Step 10, as each screen moves to TypeScript and the typed `{ code, message }` errors.
+- ~~**Compat layer stays (PLAN Step 6b):**~~ Done in step 44b: every bridge method resolves to
+  its data and rejects with a `BackendError` (`ui/src/bridge/errors.ts`); the reference's result
+  shapes are gone from `tauri-api.ts`, `api.ts` and the mock. Was: kept until the screens used
+  the typed `{ code, message }` errors.
 - ~~**Command-level tests (from 6a):**~~ Done in step 42a (`47e767b`, mock runtime; `print_pdf` stays manual). Was: covered by `docs/manual-test.md` for now (M-OPD-4/5,
   M-TOE-6/7, M-START-3/4); a `tauri::test` mock-runtime test remains a Step 10 option.
 

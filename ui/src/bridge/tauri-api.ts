@@ -1,34 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The real backend: the generated tauri-specta commands (bindings.ts, ADR-0005)
-// plus the compat layer that turns their typed `{ code, message, details }`
-// errors into each method's reference result shape (docs/reference/ipc-api.md),
-// so the legacy screens run unchanged.
+// The real backend: the generated tauri-specta commands (bindings.ts, ADR-0005).
+// A command's `{ status: 'error' }` becomes a rejected `BackendError` with Rust's
+// `{ code, message, details }` (errors.ts).
 
 import { Channel, convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type * as Ai from './ai-api';
 import type { VakNumbers } from '../domain/numbers';
 import { normaliseForTypst } from '../domain/rapport';
-import { TAMPERED_SAVE_REASON } from '../domain/tampered';
-import {
-  PORTED_METHODS,
-  type DataChange,
-  type FsResult,
-  type ImageResult,
-  type Json,
-  type MaatwerkApi,
-  type Unsubscribe,
-} from './api';
+import type { DataChange, Json, MaatwerkApi, Unsubscribe } from './api';
 import {
   commands,
   events,
   type CommandError,
   type EditorUpdateEvent,
-  type ErrorCode,
-  type ImageStored,
   type Value,
 } from './bindings';
+import { BackendError, backendError } from './errors';
+
+export { BackendError } from './errors';
 
 type Commands = typeof commands;
 type Result<T> = { status: 'ok'; data: T } | { status: 'error'; error: CommandError };
@@ -74,33 +65,7 @@ const tauriBackend: Backend = {
   outputUrl: (outputId) => convertFileSrc(outputId, OUTPUT_SCHEME),
 };
 
-/** A rejected backend call, with the stable code from Rust. */
-export class BackendError extends Error {
-  readonly code: ErrorCode | 'unknown';
-  readonly details: CommandError['details'];
-
-  constructor(error: unknown) {
-    const typed = asCommandError(error);
-    super(typed ? typed.message : String(error));
-    this.name = 'BackendError';
-    this.code = typed?.code ?? 'unknown';
-    this.details = typed?.details ?? {};
-  }
-}
-
-/** Framework failures (bad arguments, unknown command) reject with a string, not our shape. */
-function asCommandError(error: unknown): CommandError | null {
-  if (typeof error === 'object' && error !== null && 'code' in error && 'message' in error) {
-    return error as CommandError;
-  }
-  return null;
-}
-
-function message(error: unknown): string {
-  return asCommandError(error)?.message ?? String(error);
-}
-
-/** The data or throw: for methods whose reference handler rejects on error. */
+/** The data, or the error as a BackendError. */
 async function orThrow<T>(call: Promise<Result<T>>): Promise<T> {
   const r = await call;
   if (r.status === 'error') throw new BackendError(r.error);
@@ -154,43 +119,6 @@ function createAiApi(c: Commands): Ai.AiApi {
   };
 }
 
-/**
- * The data or a fallback: for methods whose reference handler never rejects.
- * An unusable data folder still throws: an empty app without a message would
- * hide it (review 4b m5).
- */
-async function orElse<T, F>(call: Promise<Result<T>>, fallback: F): Promise<T | F> {
-  const r = await call;
-  if (r.status === 'ok') return r.data;
-  const code = asCommandError(r.error)?.code;
-  if (code === 'unsupported_schema' || code === 'needs_migration') throw new BackendError(r.error);
-  return fallback;
-}
-
-/**
- * `{ ok: false, reason }`: `conflict`, `locked` and `read_only` by code, else the message (a
- * `forbidden` score write, step 35, gives its Dutch message).
- */
-function fsFailure(error: unknown): FsResult {
-  const code = asCommandError(error)?.code;
-  if (code === 'conflict' || code === 'locked' || code === 'read_only')
-    return { ok: false, reason: code };
-  if (code === 'tampered') return { ok: false, reason: TAMPERED_SAVE_REASON };
-  return { ok: false, reason: message(error) };
-}
-
-/** `{ status }` from Rust to the reference's `{ ok, ... }` image results. */
-function imageResult(stored: ImageStored): ImageResult {
-  switch (stored.status) {
-    case 'saved':
-      return { ok: true, file: stored.file, name: stored.name };
-    case 'exists':
-      return { ok: false, exists: true, name: stored.name };
-    case 'rejected':
-      return { ok: false, error: stored.message };
-  }
-}
-
 /** Compile warnings (e.g. characters without a font); the reference dropped them (T14). */
 function logWarnings(warnings: string[]): void {
   for (const w of warnings) console.warn('[typst]', w);
@@ -216,180 +144,124 @@ function subscribe<T>(
   };
 }
 
+/** A rendered result after its warnings went to the console. */
+async function rendered<T extends { warnings: string[] }>(call: Promise<Result<T>>): Promise<T> {
+  const data = await orThrow(call);
+  logWarnings(data.warnings);
+  return data;
+}
+
+async function done(call: Promise<Result<null>>): Promise<void> {
+  await orThrow(call);
+}
+
 export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
   const c = backend.commands;
   // Presence calls run in call order: Tauri runs commands concurrently, and a
   // logout overtaken by a heartbeat would leave the teacher online (review 4b m3).
   let presenceQueue: Promise<unknown> = Promise.resolve();
-  const api: Partial<MaatwerkApi> = {
+  return {
     ai: createAiApi(c),
 
     // ── JSON storage ────────────────────────────────────────────────────────
-    // Missing and corrupt both give null (D2); the Store reads through
-    // readJsonVersioned where the difference matters.
-    readJson: (relPath) => orElse(c.readJson(relPath), null),
-
-    async readJsonVersioned(relPath) {
-      const r = await c.readJsonVersioned(relPath);
-      if (r.status === 'error') {
-        // corrupt_json: `found` is the hash of the unreadable bytes (review 4a m4).
-        const unreadableHash =
-          r.error.code === 'corrupt_json' ? (r.error.details.found ?? null) : null;
-        return { error: message(r.error), unreadableHash };
-      }
-      return r.data ?? { data: null, hash: null };
-    },
-
-    async writeJson(relPath, data, opts) {
-      const cas = Boolean(opts?.cas);
-      const r = await c.writeJson(relPath, data as Value, cas, opts?.expectedHash ?? null);
-      return r.status === 'ok' ? { ok: true, hash: r.data } : fsFailure(r.error);
-    },
-
-    listYears: () => orElse(c.listYears(), [] as string[]),
+    readJson: (relPath) => orThrow(c.readJson(relPath)),
+    readJsonVersioned: async (relPath) =>
+      (await orThrow(c.readJsonVersioned(relPath))) ?? { data: null, hash: null },
+    writeJson: (relPath, data, opts) =>
+      orThrow(c.writeJson(relPath, data as Value, Boolean(opts?.cas), opts?.expectedHash ?? null)),
+    listYears: () => orThrow(c.listYears()),
     ensureYear: (year) => orThrow(c.ensureYear(year)),
     readAllJson: (dir) => orThrow(c.readAllJson(dir)) as Promise<Json[]>,
     readJsonDir: (dir) => orThrow(c.readJsonDir(dir)) as Promise<{ name: string; data: Json }[]>,
     readOpdrachten: () => orThrow(c.readOpdrachten()) as Promise<Json[]>,
-
-    async deleteFile(relPath) {
-      const r = await c.deleteFile(relPath);
-      return r.status === 'ok' ? { ok: true } : fsFailure(r.error);
-    },
-
-    async ensureDir(relPath) {
-      await orThrow(c.ensureDir(relPath));
-    },
+    deleteFile: (relPath) => done(c.deleteFile(relPath)),
+    ensureDir: (relPath) => done(c.ensureDir(relPath)),
     getDataDir: () => orThrow(c.getDataDir()),
 
     // ── Text files ──────────────────────────────────────────────────────────
     readTextFile: (relPath) => orThrow(c.readTextFile(relPath)),
     readTextFileVersioned: (relPath) => orThrow(c.readTextFileVersioned(relPath)),
-    async writeTextFile(relPath, content, expectedHash) {
-      const r = await c.writeTextFile(relPath, content, expectedHash ?? null);
-      if (r.status === 'ok') return { ok: true, hash: r.data };
-      if (asCommandError(r.error)?.code === 'conflict') return { ok: false, reason: 'conflict' };
-      throw new BackendError(r.error);
-    },
-    async createOpdrachtFolder(opdrachtId) {
-      await orThrow(c.createOpdrachtFolder(opdrachtId));
-      return { ok: true };
-    },
+    writeTextFile: (relPath, content, expectedHash) =>
+      orThrow(c.writeTextFile(relPath, content, expectedHash ?? null)),
+    createOpdrachtFolder: (opdrachtId) => done(c.createOpdrachtFolder(opdrachtId)),
 
     // ── Opdracht images ─────────────────────────────────────────────────────
     // An invalid opdracht id rejects ('Ongeldige opdracht.'), as in the reference.
     listOpdrachtImages: (opdrachtId) => orThrow(c.listOpdrachtImages(opdrachtId)),
-    async saveOpdrachtImage(opdrachtId, name, ext, base64, overwrite) {
-      return imageResult(
-        await orThrow(c.saveOpdrachtImage(opdrachtId, name, ext, base64, Boolean(overwrite))),
-      );
-    },
+    saveOpdrachtImage: (opdrachtId, name, ext, base64, overwrite) =>
+      orThrow(c.saveOpdrachtImage(opdrachtId, name, ext, base64, Boolean(overwrite))),
     pickImageFile: () => orThrow(c.pickImageFile()),
-    async importOpdrachtImage(opdrachtId, token, name, overwrite) {
-      return imageResult(
-        await orThrow(c.importOpdrachtImage(opdrachtId, token, name, Boolean(overwrite))),
-      );
-    },
-    readClipboardImage: () => orElse(c.readClipboardImage(), null),
-    async copyOpdrachtFolder(fromId, toId) {
-      await orThrow(c.copyOpdrachtFolder(fromId, toId));
-      return { ok: true };
-    },
-    async deleteOpdrachtFolder(opdrachtId) {
-      await orThrow(c.deleteOpdrachtFolder(opdrachtId));
-      return { ok: true };
-    },
+    importOpdrachtImage: (opdrachtId, token, name, overwrite) =>
+      orThrow(c.importOpdrachtImage(opdrachtId, token, name, Boolean(overwrite))),
+    readClipboardImage: () => orThrow(c.readClipboardImage()),
+    copyOpdrachtFolder: (fromId, toId) => done(c.copyOpdrachtFolder(fromId, toId)),
+    deleteOpdrachtFolder: (opdrachtId) => done(c.deleteOpdrachtFolder(opdrachtId)),
 
     // ── Presence, session, photos ───────────────────────────────────────────
     // The reference only logs presence failures; a heartbeat must not throw.
     updatePresence(userId, state) {
       const run = presenceQueue.then(async () => {
         const r = await c.updatePresence(userId ?? null, (state ?? null) as Value);
-        if (r.status === 'error') console.warn('[presence]', message(r.error));
+        if (r.status === 'error') console.warn('[presence]', new BackendError(r.error).message);
       });
       presenceQueue = run.catch(() => {});
       return run;
     },
     readLocalSession: () =>
-      orElse(c.readLocalSession(), null) as Promise<Record<string, unknown> | null>,
-    async writeLocalSession(data) {
-      await orThrow(c.writeLocalSession(data as Value));
-    },
-    readPhotoAsDataUrl: (relPath) => orElse(c.readPhotoAsDataUrl(relPath), null),
-    async savePhoto(relPath, base64Data) {
-      await orThrow(c.savePhoto(relPath, base64Data));
-    },
+      orThrow(c.readLocalSession()) as Promise<Record<string, unknown> | null>,
+    writeLocalSession: (data) => done(c.writeLocalSession(data as Value)),
+    readPhotoAsDataUrl: (relPath) => orThrow(c.readPhotoAsDataUrl(relPath)),
+    savePhoto: (relPath, base64Data) => done(c.savePhoto(relPath, base64Data)),
 
     // ── Typst ───────────────────────────────────────────────────────────────
-    // Every failure is `{ success: false, error }`; a compile error's message
-    // is Typst's error text.
-    async renderRapportPdf(examId, students, examInfo) {
-      // Restores what the reference's toTypst did to the payload (review 5a M1).
-      const r = await c.renderRapportPdf(
-        examId,
-        normaliseForTypst(students) as Value,
-        normaliseForTypst(examInfo) as Value,
-      );
-      if (r.status === 'error') return { success: false, error: message(r.error) };
-      logWarnings(r.data.warnings);
-      return { success: true, pdfPath: r.data.pdfPath, warnings: r.data.warnings };
-    },
-    async renderPoRapportPdf(examId, students, poInfo) {
-      const r = await c.renderPoRapportPdf(
-        examId,
-        normaliseForTypst(students) as Value,
-        normaliseForTypst(poInfo) as Value,
-      );
-      if (r.status === 'error') return { success: false, error: message(r.error) };
-      logWarnings(r.data.warnings);
-      return { success: true, pdfPath: r.data.pdfPath, warnings: r.data.warnings };
-    },
-    async renderAssignmentSvg(opdrachtId, title, previewContent) {
-      const r = await c.renderAssignmentSvg(opdrachtId, title, previewContent ?? null);
-      if (r.status === 'error') return { success: false, error: message(r.error) };
-      logWarnings(r.data.warnings);
-      return { success: true, pages: r.data.pages };
-    },
+    // A failed compile rejects with `typst`, its message Typst's error text.
+    // Restores what the reference's toTypst did to the payload (review 5a M1).
+    renderRapportPdf: (examId, students, examInfo) =>
+      rendered(
+        c.renderRapportPdf(
+          examId,
+          normaliseForTypst(students) as Value,
+          normaliseForTypst(examInfo) as Value,
+        ),
+      ),
+    renderPoRapportPdf: (examId, students, poInfo) =>
+      rendered(
+        c.renderPoRapportPdf(
+          examId,
+          normaliseForTypst(students) as Value,
+          normaliseForTypst(poInfo) as Value,
+        ),
+      ),
+    renderAssignmentSvg: (opdrachtId, title, previewContent) =>
+      rendered(c.renderAssignmentSvg(opdrachtId, title, previewContent ?? null)),
     async renderAssignmentBatch(jobs, opts) {
       if (!Array.isArray(jobs) || jobs.length === 0)
-        return { success: false, error: 'Er is niets om te genereren.' };
-      const r = await c.renderAssignmentBatch(
-        jobs.map((j) => ({
-          key: String(j.key),
-          opdrachtId: j.opdrachtId,
-          label: j.label ?? null,
-          header: (j.header ?? null) as Value,
-          mode: j.mode ?? null,
-        })),
-        {
-          includeAnswers: opts?.includeAnswers ?? null,
-          duplex: opts?.duplex ?? null,
-          outputName: opts?.outputName ?? null,
-        },
+        throw backendError('invalid_argument', 'Er is niets om te genereren.');
+      return rendered(
+        c.renderAssignmentBatch(
+          jobs.map((j) => ({
+            key: String(j.key),
+            opdrachtId: j.opdrachtId,
+            label: j.label ?? null,
+            header: (j.header ?? null) as Value,
+            mode: j.mode ?? null,
+          })),
+          {
+            includeAnswers: opts?.includeAnswers ?? null,
+            duplex: opts?.duplex ?? null,
+            outputName: opts?.outputName ?? null,
+          },
+        ),
       );
-      if (r.status === 'error') return { success: false, error: message(r.error) };
-      logWarnings(r.data.warnings);
-      return {
-        success: true,
-        pdfPath: r.data.pdfPath,
-        pages: r.data.pages,
-        warnings: r.data.warnings,
-      };
     },
 
     // ── Shell ───────────────────────────────────────────────────────────────
-    async openPath(target) {
-      const r = await c.openPath(target);
-      return r.status === 'ok' ? '' : message(r.error);
-    },
-    async openDataFolder(relPath) {
-      const r = await c.openDataFolder(relPath);
-      return r.status === 'ok' ? '' : message(r.error);
-    },
+    openPath: (target) => done(c.openPath(target)),
+    openDataFolder: (relPath) => done(c.openDataFolder(relPath)),
     printPdf: (pdfPath, name) => orThrow(c.printPdf(pdfPath, name)),
     async setWatchYear(year) {
       const r = await c.setWatchYear(year);
-      if (r.status === 'error') console.warn('[sync]', message(r.error));
+      if (r.status === 'error') console.warn('[sync]', new BackendError(r.error).message);
     },
     dataFolderStatus: () => orThrow(c.dataFolderStatus()),
     restartApp: () => c.restartApp(),
@@ -411,9 +283,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
     stampIssues: () => orThrow(c.stampIssues()),
     tamperedFiles: () => orThrow(c.tamperedFiles()),
-    async acceptStamp(relPath) {
-      await orThrow(c.acceptStamp(relPath));
-    },
+    acceptStamp: (relPath) => done(c.acceptStamp(relPath)),
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),
     setFirstPin: (userId, pin, role) => orThrow(c.setFirstPin(userId, pin, role ?? null)),
     changePin: (currentPin, newPin) => orThrow(c.changePin(currentPin, newPin)),
@@ -433,9 +303,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     rapportenUsage: () => orThrow(c.rapportenUsage()),
     rapportenCleanup: (before) => orThrow(c.rapportenCleanup(before)),
     snapshotForFile: (relPath) => orThrow(c.snapshotForFile(relPath)),
-    async restoreFromSnapshot(relPath, snapshot) {
-      await orThrow(c.restoreFromSnapshot(relPath, snapshot));
-    },
+    restoreFromSnapshot: (relPath, snapshot) => done(c.restoreFromSnapshot(relPath, snapshot)),
 
     // ── Live editor ─────────────────────────────────────────────────────────
     editorOpen: (opdrachtId, title) => orThrow(c.editorOpen(opdrachtId, title)),
@@ -483,8 +351,4 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     pdfUrl: (pdfPath) => backend.outputUrl(pdfPath),
     emojiFontUrl: () => backend.outputUrl(EMOJI_FONT_PATH),
   };
-  for (const method of PORTED_METHODS) {
-    if (!(method in api)) throw new Error(`TauriApi misses ${method}`);
-  }
-  return api as MaatwerkApi;
 }

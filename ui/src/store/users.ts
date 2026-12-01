@@ -4,9 +4,10 @@
 
 import { stampMeta as stampMetaBy } from '../domain/ids';
 import { type Preferences, withPreferences } from '../domain/preferences';
+import { orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import { READ_ONLY_CODE, isReadOnly } from '../services/read-only';
-import { cache, cachedFile, changed, invalidate, load } from './cache';
+import { cache, cachedFile, changed, invalidate, load, readOrNull } from './cache';
 import { conflictError, saveEntity, stampMeta, update } from './io';
 import { getActiveUser, replaceActiveUser, withActiveYear } from './session';
 import type { Config, FilterState, LocalSession, School, StoreError, User } from './types';
@@ -149,7 +150,7 @@ export type Instellingen = Record<string, unknown>;
 
 export async function loadInstellingen(): Promise<Instellingen | null> {
   const rel = 'instellingen.json';
-  const fresh = decode(rel, await window.maatwerk.readJson(rel)) as Instellingen | null;
+  const fresh = decode(rel, await readOrNull(rel)) as Instellingen | null;
   const old = cachedFile<Instellingen | null>(rel);
   if (old !== undefined && JSON.stringify(old) === JSON.stringify(fresh)) return old;
   cache.files.set(rel, fresh);
@@ -166,8 +167,14 @@ export async function saveInstellingen(
 }
 
 // ── Session (machine-local, not synced) ────────────────────────────────────
+/** The machine-local session file; null when missing or unreadable (a fresh login then). */
+async function readLocalSession(): Promise<LocalSession | null> {
+  const session = await orFallback(window.maatwerk.readLocalSession(), null, 'session');
+  return session as LocalSession | null;
+}
+
 async function readSession(): Promise<LocalSession> {
-  return ((await window.maatwerk.readLocalSession()) as LocalSession | null) ?? {};
+  return (await readLocalSession()) ?? {};
 }
 
 export async function saveLastSession(subject: string, userId: string): Promise<void> {
@@ -180,7 +187,7 @@ export async function saveLastSession(subject: string, userId: string): Promise<
 }
 
 export async function loadLastSession(): Promise<LocalSession | null> {
-  return (await window.maatwerk.readLocalSession()) as LocalSession | null;
+  return readLocalSession();
 }
 
 /** The filter bar's state; the lists may be Sets. */

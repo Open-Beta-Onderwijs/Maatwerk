@@ -230,8 +230,9 @@ describe('rapport golden (compileRapport on the Store)', () => {
         studentData: structuredClone(studentData),
         examInfo: structuredClone(examInfo),
       });
-      // The reference's result shape, which the golden pins (no `warnings`, F-04 is new).
-      return { success: true, pdfPath: 'captured' } as Awaited<
+      // The reference's result shape, which the golden pins (no `warnings`, F-04 is new);
+      // compileRapport passes the result through unchanged.
+      return { success: true, pdfPath: 'captured' } as unknown as Awaited<
         ReturnType<typeof session.api.renderRapportPdf>
       >;
     };

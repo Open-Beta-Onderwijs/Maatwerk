@@ -56,4 +56,6 @@ export interface EditorResponse {
   id: number;
   result?: unknown;
   error?: string;
+  /** The backend error's code (`conflict`, ...) when the call failed with one. */
+  code?: string;
 }

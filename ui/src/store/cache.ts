@@ -12,6 +12,7 @@
 
 import type { Exam, Group, Observatie, Opdracht } from '../domain/types';
 import type { Rubric } from '../domain/rubric';
+import { orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import type { User } from './types';
 
@@ -105,13 +106,21 @@ export function changedSince(relPath: string, tick: number): boolean {
   return (changedAt.get(relPath) ?? -1) > tick;
 }
 
+/**
+ * A JSON file from disk, null when missing or unreadable (the screens run on without it; the
+ * stamp and tamper notices report unreadable files). An unusable data folder still throws.
+ */
+export function readOrNull(relPath: string): Promise<unknown> {
+  return orFallback(window.maatwerk.readJson(relPath), null, 'store');
+}
+
 /** A file from the cache or disk (decoded); a newer cached version wins over the read. */
 export async function load<T>(relPath: string): Promise<T | null> {
   const hit = cache.files.get(relPath);
   if (hit !== undefined) return hit as T | null;
   for (let attempt = 0; ; attempt++) {
     const started = externalTick;
-    const data = decode(relPath, await window.maatwerk.readJson(relPath));
+    const data = decode(relPath, await readOrNull(relPath));
     // A newer version may have been cached meanwhile (an own write, a refresh): keep it.
     const now = cache.files.get(relPath);
     if (now !== undefined) return now as T | null;

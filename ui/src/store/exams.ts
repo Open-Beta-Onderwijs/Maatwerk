@@ -7,7 +7,7 @@ import { nextVolgnummer } from '../domain/ids';
 import { type Exam, type CijferCard, type VraagCard, withExamDefaults } from '../domain/types';
 import { decode } from '../domain/v2';
 import { isReadOnlyError, noteReadOnly, readOnlyError } from '../services/read-only';
-import { cache, changed, listKey } from './cache';
+import { cache, changed, listKey, readOrNull } from './cache';
 import { conflictError, deleteFile, saveEntity, saveFailed, stampMeta, update } from './io';
 import { getActiveSubject, ypExam } from './session';
 import type { StoreError } from './types';
@@ -108,7 +108,7 @@ async function refreshExams(year: string, exams: Exam[]): Promise<void> {
   for (const exam of exams) {
     const rel = ypExam(year, exam.id);
     try {
-      const fresh = decode(rel, await window.maatwerk.readJson(rel)) as Exam | null;
+      const fresh = decode(rel, await readOrNull(rel)) as Exam | null;
       if (fresh) putCachedExam(year, fresh, exam.subject);
       else {
         const key = listKey(year, subjectOr(exam.subject));

@@ -12,6 +12,7 @@ import { isPrintRequest } from '../utils/pdf-frame';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Opdracht } from '../domain/types';
+import type { RenderedBatch } from '../bridge/api';
 
 /** The batch job for one plain copy of `opdracht`. */
 export function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam'>) {
@@ -32,9 +33,9 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
 
   const onMessage = (e: MessageEvent) => {
     if (!isPrintRequest(e) || !pdfPath) return;
-    void window.maatwerk.openPath(pdfPath).then((err) => {
-      if (err) toast(`Openen mislukt: ${err}`, 'error');
-    });
+    window.maatwerk
+      .openPath(pdfPath)
+      .catch((err) => toast(`Openen mislukt: ${(err as Error)?.message ?? err}`, 'error'));
   };
   window.addEventListener('message', onMessage);
 
@@ -56,7 +57,7 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
     const mine = ++run;
     pdfPath = null;
     content.innerHTML = '<div class="rapport-spinner">Opdracht wordt gegenereerd…</div>';
-    let res: Awaited<ReturnType<typeof window.maatwerk.renderAssignmentBatch>>;
+    let res: RenderedBatch;
     try {
       res = await window.maatwerk.renderAssignmentBatch([plainJob(opdracht)], {
         includeAnswers: answers.checked,
@@ -64,14 +65,12 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
         outputName: 'opdracht.pdf',
       });
     } catch (e) {
-      res = { success: false, error: String((e as Error)?.message ?? e) };
-    }
-    if (mine !== run || !content.isConnected) return;
-    if (!res.success) {
-      content.innerHTML = `<pre class="hint rapport-error">${esc(res.error)}</pre>`;
+      if (mine !== run || !content.isConnected) return;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(String((e as Error)?.message ?? e))}</pre>`;
       toast('Fout bij het genereren van de opdracht.', 'error');
       return;
     }
+    if (mine !== run || !content.isConnected) return;
     pdfPath = res.pdfPath;
     const pdfUrl = window.maatwerk.pdfUrl(res.pdfPath);
     content.innerHTML = `${renderWarningsHtml(res.warnings)}<iframe class="rapport-pdf-frame" src="pdf-viewer.html?file=${encodeURIComponent(pdfUrl)}"></iframe>`;

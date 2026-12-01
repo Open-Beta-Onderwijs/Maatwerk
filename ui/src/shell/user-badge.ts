@@ -4,7 +4,7 @@
 // app.js in step 44b): the user menu (F-17), the tabs per role, the gast mode (step 36), the
 // filter bar, presence and the background checks.
 
-import { renderAvatar } from '../components/avatar';
+import { readPhoto, renderAvatar } from '../components/avatar';
 import { closeUserMenu, toggleUserMenu } from '../components/user-menu';
 import { fullName } from '../domain/ids';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
@@ -27,8 +27,6 @@ import { forgetYear } from './year-selects';
 /** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
 const ADMIN_ONLY = ['gebruikers', 'school', 'gegevens', 'instellingen'];
 const TEACHER_ONLY = ['toetsen', 'rubrics', 'observaties'];
-
-const readPhoto = (rel: string) => window.maatwerk.readPhotoAsDataUrl(rel);
 
 function badgeButton(): HTMLElement {
   const btn = document.getElementById('user-badge-btn');

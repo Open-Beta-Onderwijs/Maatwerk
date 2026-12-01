@@ -14,16 +14,16 @@ import { isPo } from '../domain/po';
 import { skippedNoticeHtml } from '../domain/po-rapport';
 import { printName } from '../domain/print';
 import type { Exam, Observatie } from '../domain/types';
+import type { RenderedPdf } from '../bridge/api';
 import { compilePoRapport, compileRapport } from '../services/rapport';
 import { Store } from '../store';
 import { loadPoContext } from './po-scores';
 
-type Rendered =
-  { success: true; pdfPath: string; warnings?: string[] } | { success: false; error: string };
-
 /** What a render gives the viewer: the PDF (or why not), and the classes for the file name. */
 interface Outcome {
-  result: Rendered | null;
+  result: RenderedPdf | null;
+  /** Why there is no PDF: a compile error (Typst's text) or a failed load. */
+  error?: string;
   groupNames: (string | null | undefined)[];
   /** HTML above the PDF (the PO's students without a rapport). */
   notice?: string;
@@ -42,8 +42,11 @@ function stopListening(): void {
 export async function printOutput(outputId: string, name: unknown): Promise<void> {
   if (Store.isGast()) {
     // Step 36 (user): a gast previews only; the PDF opens, nothing goes into rapporten/.
-    const err = await window.maatwerk.openPath(outputId);
-    if (err) toast(`Openen mislukt: ${err}`, 'error');
+    try {
+      await window.maatwerk.openPath(outputId);
+    } catch (err) {
+      toast(`Openen mislukt: ${(err as Error)?.message ?? err}`, 'error');
+    }
     return;
   }
   try {
@@ -66,7 +69,7 @@ async function toetsOutcome(exam: Exam, year: string): Promise<Outcome> {
       return window.maatwerk.renderRapportPdf(examId, students, examInfo);
     },
   };
-  const result = (await compileRapport(exam, year, { Store, api })) as Rendered;
+  const result = await compileRapport(exam, year, { Store, api });
   return { result, groupNames };
 }
 
@@ -89,7 +92,7 @@ async function poOutcome(exam: Exam, year: string): Promise<Outcome> {
     { renderPoRapportPdf: (...a) => window.maatwerk.renderPoRapportPdf(...a) },
   );
   return {
-    result: result as Rendered | null,
+    result,
     groupNames: classes,
     notice: skippedNoticeHtml(skipped),
     empty:
@@ -108,22 +111,19 @@ async function showRapportPdf(content: HTMLElement, exam: Exam, year: string): P
   try {
     outcome = isPo(exam) ? await poOutcome(exam, year) : await toetsOutcome(exam, year);
   } catch (err) {
-    outcome = {
-      result: { success: false, error: String((err as Error)?.message ?? err) },
-      groupNames: [],
-    };
+    outcome = { result: null, error: String((err as Error)?.message ?? err), groupNames: [] };
   }
   // The user may have navigated away / closed the modal while compiling
   if (!content.isConnected) return;
 
   const { result } = outcome;
-  if (!result) {
-    content.innerHTML = `${outcome.notice ?? ''}<p class="hint">${esc(outcome.empty ?? '')}</p>`;
+  if (outcome.error !== undefined) {
+    content.innerHTML = `<pre class="hint rapport-error">${esc(outcome.error)}</pre>`;
+    toast('Compilatiefout bij het genereren van het rapport.', 'error');
     return;
   }
-  if (!result.success) {
-    content.innerHTML = `<pre class="hint rapport-error">${esc(String(result.error))}</pre>`;
-    toast('Compilatiefout bij het genereren van het rapport.', 'error');
+  if (!result) {
+    content.innerHTML = `${outcome.notice ?? ''}<p class="hint">${esc(outcome.empty ?? '')}</p>`;
     return;
   }
 

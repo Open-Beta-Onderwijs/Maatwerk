@@ -755,10 +755,7 @@ export class AiPanel {
   }
 
   /** The editor's save of `opdracht.typ` (see [`Applier.saveWithImages`], review 32 m4). */
-  saveWithImages<T extends { ok?: boolean } | null | undefined>(
-    content: string,
-    write: () => Promise<T>,
-  ): Promise<T> {
+  saveWithImages<T>(content: string, write: () => Promise<T>): Promise<T> {
     return this.proposals.saveWithImages(content, write);
   }
 

@@ -54,16 +54,18 @@ describe('MockApi: only the admin changes the Cijfergemiddelden (rights, step 38
     const api = new MockApi(seed);
     await api.setFirstPin('gebr-1756713600001', '12345');
     const inst = ((await api.readJson('instellingen.json')) ?? {}) as Record<string, unknown>;
-    const refused = await api.writeJson('instellingen.json', {
-      ...inst,
-      gemiddelden: { r: { methode: 'afkappen', decimalen: 0 } },
-    } as never);
-    expect(refused).toMatchObject({ ok: false });
-    expect((refused as { reason: string }).reason).toMatch(/Alleen de beheerder/);
-    const other = await api.writeJson('instellingen.json', {
+    await expect(
+      api.writeJson('instellingen.json', {
+        ...inst,
+        gemiddelden: { r: { methode: 'afkappen', decimalen: 0 } },
+      } as never),
+    ).rejects.toMatchObject({
+      code: 'forbidden',
+      message: expect.stringMatching(/Alleen de beheerder/),
+    });
+    await api.writeJson('instellingen.json', {
       ...inst,
       editor: { compileTimeoutSeconds: 60 },
     } as never);
-    expect(other).toMatchObject({ ok: true });
   });
 });

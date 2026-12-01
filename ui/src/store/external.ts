@@ -9,7 +9,15 @@
 
 import type { DataChange } from '../bridge/api';
 import { decode } from '../domain/v2';
-import { cache, cachedFile, changed, listKey, noteExternalChange, yearOfKey } from './cache';
+import {
+  cache,
+  cachedFile,
+  changed,
+  listKey,
+  noteExternalChange,
+  readOrNull,
+  yearOfKey,
+} from './cache';
 import {
   getObservatiesSync,
   getRubricsSync,
@@ -170,7 +178,7 @@ export async function applyExternalChange({
     inScope: false,
   };
   const readFresh = async () =>
-    kind === 'deleted' ? null : decode(relPath, await window.maatwerk.readJson(relPath));
+    kind === 'deleted' ? null : decode(relPath, await readOrNull(relPath));
 
   // Serialised with own writes to the same file, so a refresh can never put an older version in
   // the cache than one this app just wrote.

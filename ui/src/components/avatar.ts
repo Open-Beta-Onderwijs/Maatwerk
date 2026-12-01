@@ -10,6 +10,7 @@
 // goes through `data-badge-color` (utils/style-data.ts). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
+import { orFallback } from '../bridge/errors';
 import { esc } from '../utils/html';
 
 export interface AvatarUser {
@@ -154,6 +155,14 @@ async function loadAvatarPhoto(
   img.src = url;
   el.append(img);
   el.classList.add('avatar--photo');
+}
+
+/**
+ * A photo, logo or watermark as a data URL; null when missing or unreadable (the avatar keeps
+ * its initials). An unusable data folder still throws.
+ */
+export function readPhoto(relPath: string): Promise<string | null> {
+  return orFallback(window.maatwerk.readPhotoAsDataUrl(relPath), null, 'photo');
 }
 
 /** Loads the photo of every avatar under `root`. */

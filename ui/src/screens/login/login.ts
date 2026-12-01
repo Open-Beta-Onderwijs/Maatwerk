@@ -13,7 +13,7 @@ import { navigateTo } from '../../shell/nav';
 import { showUserBadge } from '../../shell/user-badge';
 import { toast } from '../../shell/toast';
 import { setGuest } from '../../services/read-only';
-import { avatarHtml, loadAvatarPhotos } from '../../components/avatar';
+import { avatarHtml, loadAvatarPhotos, readPhoto } from '../../components/avatar';
 import {
   gastUser,
   loginGroups,
@@ -136,8 +136,6 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   const pin = root.querySelector('.login-pin') as HTMLElement;
   const slot = root.querySelector('.login-hero-slot') as HTMLElement;
   const form = root.querySelector('.login-pin-form') as HTMLFormElement;
-  const readPhoto = (rel: string) => window.maatwerk.readPhotoAsDataUrl(rel);
-
   let vak: string | null = null;
   /** The badge the hero flew from, while a user is chosen. */
   let source: HTMLButtonElement | null = null;

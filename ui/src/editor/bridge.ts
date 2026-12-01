@@ -4,7 +4,7 @@
 // iframe has no bridge of its own: every file, compile and AI call is a message to the main
 // window (modals/editor.ts, protocol in protocol.ts), answered with `maatwerk-response`.
 
-import type { EditorNotice, EditorRequest } from './protocol';
+import type { EditorNotice, EditorRequest, EditorResponse } from './protocol';
 import { setStatus } from './status';
 
 type Pending = { resolve: (result: unknown) => void; reject: (err: Error) => void };
@@ -29,12 +29,12 @@ export function onAppMessage(handler: (msg: unknown) => void): void {
 }
 
 onAppMessage((data) => {
-  const msg = data as { type?: string; id?: number; result?: unknown; error?: string } | null;
+  const msg = data as Partial<EditorResponse> | null;
   if (msg?.type !== 'maatwerk-response' || msg.id === undefined) return;
   const call = pending.get(msg.id);
   if (!call) return;
   pending.delete(msg.id);
-  if (msg.error !== undefined) call.reject(new Error(msg.error));
+  if (msg.error !== undefined) call.reject(Object.assign(new Error(msg.error), { code: msg.code }));
   else call.resolve(msg.result);
 });
 

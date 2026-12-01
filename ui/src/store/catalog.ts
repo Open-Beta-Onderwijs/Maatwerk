@@ -10,6 +10,7 @@ import { setRubricLookup } from '../domain/po';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { type Rubric, type RubricUse, normaliseRubric } from '../domain/rubric';
 import type { Exam, Observatie } from '../domain/types';
+import { orFallback, refusalReason } from '../bridge/errors';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
 import { cache, changed, listKey } from './cache';
 import { SAVE_FAILED, deleteFile, saveEntity } from './io';
@@ -123,13 +124,15 @@ export async function upsertRubric(rubric: Rubric, subject = getActiveSubject()!
 }
 
 export async function deleteRubric(id: string, subject = getActiveSubject()!): Promise<void> {
-  const result = await window.maatwerk.deleteFile(ypRubric(id));
-  if (result && !result.ok) {
-    if (result.reason === READ_ONLY_CODE) {
+  try {
+    await window.maatwerk.deleteFile(ypRubric(id));
+  } catch (e) {
+    const reason = refusalReason(e);
+    if (reason === READ_ONLY_CODE) {
       noteReadOnly();
       throw readOnlyError();
     }
-    throw refused(result.reason);
+    throw refused(reason);
   }
   changed();
   await reloadRubrics(subject);
@@ -147,7 +150,7 @@ export async function rubricUsage(): Promise<Partial<Record<string, RubricUse[]>
  * m6). One read per year; cached like the rest.
  */
 export async function loadObsUsage(): Promise<void> {
-  const years = (await window.maatwerk.listYears()) ?? [];
+  const years = await orFallback(window.maatwerk.listYears(), [] as string[], 'store');
   const subjects = Object.keys(SUBJECT_DISPLAY);
   await Promise.all([
     ...subjects.map((s) => loadRubrics(s)),

@@ -60,13 +60,7 @@ export default defineConfig(
         {
           patterns: [
             {
-              group: [
-                '../bridge*',
-                '../store*',
-                '../app*',
-                '../screens*',
-                '../modals*',
-              ],
+              group: ['../bridge*', '../store*', '../app*', '../screens*', '../modals*'],
               message: 'Domain code does not depend on the bridge or the UI.',
             },
           ],

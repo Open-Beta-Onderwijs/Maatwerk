@@ -9,7 +9,9 @@
 // the opdracht methods of the live editor always use that opdracht; only messages from the
 // editor frame count.
 
+import { errorCode, orFallback } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
+import { readPhoto } from '../components/avatar';
 import { editorSubtitle } from '../domain/editor-header';
 import {
   AI_PANEL_WIDTH,
@@ -88,9 +90,7 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
 async function userAvatar() {
   const user = Store.getActiveUser();
   if (!user) return null;
-  const photo = user.foto
-    ? await window.maatwerk.readPhotoAsDataUrl(user.foto).catch(() => null)
-    : null;
+  const photo = user.foto ? await readPhoto(user.foto) : null;
   return {
     user: {
       voornaam: user.voornaam,
@@ -153,8 +153,12 @@ function aiContext(frame: HTMLIFrameElement, opdracht: Opdracht) {
     opdrachten,
     observaties,
     async preview(text: string) {
-      const r = await window.maatwerk.renderAssignmentSvg(latest.id, latest.naam ?? '', text);
-      return r.success ? { pages: r.pages } : { error: r.error };
+      try {
+        const r = await window.maatwerk.renderAssignmentSvg(latest.id, latest.naam ?? '', text);
+        return { pages: r.pages };
+      } catch (e) {
+        return { error: String((e as Error)?.message ?? e) };
+      }
     },
     emit(runId: string, event: unknown) {
       frame.contentWindow?.postMessage(
@@ -204,7 +208,11 @@ function handleEditorMessage(
       .then(call)
       .then(
         (result) => send({ result }),
-        (err: unknown) => send({ error: String((err as Error)?.message ?? err) }),
+        (err: unknown) =>
+          send({
+            error: String((err as Error)?.message ?? err),
+            code: errorCode(err) ?? undefined,
+          }),
       );
   };
   const path = (file: unknown) => `opdrachten/${opdracht.id}/${fileOf(file)}`;
@@ -219,11 +227,7 @@ function handleEditorMessage(
       // C17 "Mijn versie bewaren als kopie": copy the opdracht, then put the editor text in it.
       return answer(async () => {
         const copy = (await Store.copyOpdracht(opdracht.id)) as Opdracht;
-        const written = await api.writeTextFile(
-          `opdrachten/${copy.id}/opdracht.typ`,
-          String(msg.content),
-        );
-        if (!written.ok) throw new Error('kopie niet opgeslagen');
+        await api.writeTextFile(`opdrachten/${copy.id}/opdracht.typ`, String(msg.content));
         return { id: copy.id, naam: copy.naam };
       });
     case 'maatwerk-list-images':
@@ -237,7 +241,8 @@ function handleEditorMessage(
     case 'maatwerk-import-image':
       return answer(() => api.importOpdrachtImage(opdracht.id, msg.token, msg.name, msg.overwrite));
     case 'maatwerk-clipboard-image':
-      return answer(() => api.readClipboardImage());
+      // No image or no access: both "nothing on the clipboard" to the editor.
+      return answer(() => orFallback(api.readClipboardImage(), null, 'clipboard'));
     case 'maatwerk-editor': {
       const { method, args } = msg;
       if (!EDITOR_METHODS.has(method) || !Array.isArray(args))

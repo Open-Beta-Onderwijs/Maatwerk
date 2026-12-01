@@ -4,7 +4,7 @@
 // saves, afgeschermde files that do not open, the admin's data check, the read-only banner and a
 // colleague's new exam. `installNotices()` registers the listeners once at start.
 
-import { avatarHtml, loadAvatarPhotos } from '../components/avatar';
+import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { showReadOnlyBanner } from '../components/read-only-banner';
 import { fullName } from '../domain/ids';
 import { isTamperedError, tamperedNotice } from '../domain/tampered';
@@ -150,7 +150,7 @@ async function showExamAddedNotice(exam: Exam, year: string): Promise<void> {
     <button class="bg-notice-close" aria-label="Melding sluiten">✕</button>`;
   card.addEventListener('click', () => card.remove());
   container.appendChild(card);
-  void loadAvatarPhotos(card, (rel) => window.maatwerk.readPhotoAsDataUrl(rel));
+  void loadAvatarPhotos(card, readPhoto);
 }
 
 let installed = false;

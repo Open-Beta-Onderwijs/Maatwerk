@@ -4,6 +4,7 @@
 // motto, the school's schoolsoorten and the watermark. Text fields are edited inline and saved
 // over the version this screen showed (C16); schoolsoort toggles save at once.
 
+import { readPhoto } from '../components/avatar';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { fullName } from '../domain/ids';
 import { type School, Store, type StoreError } from '../store';
@@ -48,8 +49,7 @@ function screen(): HTMLElement {
   return el;
 }
 
-const readImage = (rel: string | undefined) =>
-  rel ? window.maatwerk.readPhotoAsDataUrl(rel) : Promise.resolve(null);
+const readImage = (rel: string | undefined) => (rel ? readPhoto(rel) : Promise.resolve(null));
 
 export async function renderSchool(): Promise<void> {
   const container = screen();
@@ -313,7 +313,7 @@ async function saveImageField(
   if (field === 'watermerk') void applyWatermerk();
   toast('Afbeelding opgeslagen.', 'success');
 
-  const url = await window.maatwerk.readPhotoAsDataUrl(relPath);
+  const url = await readPhoto(relPath);
   if (!url) return;
   if (field === 'logo') query(container, '#school-logo-area').innerHTML = logoImgHtml(url);
   else query(container, '#school-watermark-preview').innerHTML = watermerkImgHtml(url);
