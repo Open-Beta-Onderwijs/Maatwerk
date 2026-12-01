@@ -76,12 +76,23 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   `toolbar/` (`symbols`, `insert` + units, `popups`, `figures`, `index`). `allowJs` off, the
   JS lint block and its globals gone, CI policy job fails on `.js` under `ui/src`.
 
-**Next action:** step 44b, next session: the compat layer (`bridge/api.ts` `FsResult`,
-`ImageResult` and the other reference result shapes, `bridge/tauri-api.ts`, the compat mapping
-in `src-tauri/src/error.rs`; ~30 caller files move to the typed `{ code, message }` errors),
-then 29 n3 (`overview.css` per modal), 13 m3/m4 with CustomSelect keyboard support (visible,
-diff to the user), the `admin-school` baselines once the user has seen the diff, gate, review,
-release 0.36.
+- **User (2026-12-01):** the School hint line visual diff is OK. Local `admin-school` baselines
+  updated (3 views, gitignored); the tracked CI baselines (`visual-ci-*`) of that view are
+  replaced from CI's own run after the push, as in earlier steps.
+- 44b sub-task 4 `7b0bd37`: compat layer removed. Every bridge method resolves to its data and
+  rejects with `BackendError` (`bridge/errors.ts`: `backendError`, `errorCode`, `orFallback`,
+  `refusalReason`); typed results `ImageStored`, `RenderedPdf/Svg/Batch`; writes resolve to the
+  hash. Lenient callers say so (store `readOrNull`, `orFallback` for years/session/clipboard/
+  rapport advice, `components/avatar` `readPhoto` for the ten photo readers); the editor iframe
+  gets `code` over postMessage (conflict bar). Mock throws the core's codes. `error.rs` had no
+  mapping left (doc comment only). Also fixed HEAD: `tsconfig.node.json` `allowJs` (the `.mjs`
+  test helpers; broken since `allowJs` left the base config), `eslint.config.js` formatted.
+  Vitest 1147, e2e chromium 476, visual 174 unchanged + splash (version digits).
+  Not done (noted): `bridge/mock/mock-api.ts` is ~1.770 lines (test double, not split).
+
+**Next action:** step 44b: 29 n3 (`overview.css` per modal, zero visual diff), then 13 m3/m4
+with CustomSelect keyboard support (visible, diff to the user), gate, review, release 0.36,
+CI baselines of `admin-school` from CI's run.
 
 ## Plan update (2026-11-29): features before 1.0
 
