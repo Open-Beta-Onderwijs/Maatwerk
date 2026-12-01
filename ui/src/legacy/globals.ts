@@ -4,7 +4,7 @@
 // scripts, so screens use them as globals. This module recreates those globals;
 // main.ts imports it before app.js. Remove a global once no legacy file uses it.
 
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { qKind } from '../domain/grades';
 import { Store } from '../store';
 

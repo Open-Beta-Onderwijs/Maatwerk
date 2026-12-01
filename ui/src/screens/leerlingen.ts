@@ -6,7 +6,7 @@
 // The grades fill in after the cards are there (screens/cards/student-grades.ts).
 // The admin keeps the plain list (no vak, so no grades), with edit and delete.
 
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import {
   escHtml,
   SEL,

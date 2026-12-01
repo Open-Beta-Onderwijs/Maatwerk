@@ -11,7 +11,7 @@ import { attemptCode, attemptLabel, metaLine } from '../../domain/exam-info';
 import { isPo, rubricOf } from '../../domain/po';
 import { testBadgeClass, testKind, testKindLabel } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
-import { ICONS } from '../../utils/icons.js';
+import { ICONS } from '../../utils/icons';
 import { cardLine1, cardRtti, miniHistogram, type MiniBar } from './card-model';
 
 /** Which card a ⋮ menu belongs to: no resits, the Verzamelkaart of a stack, or one attempt. */

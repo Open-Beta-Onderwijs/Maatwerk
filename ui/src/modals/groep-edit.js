@@ -12,7 +12,8 @@ import {
   changedByName,
   confirmDialog,
 } from '../app.js';
-import { decodeCsv, parseCSV, askSchoolYear } from '../utils/csv.js';
+import { decodeCsv, parseCSV } from '../domain/csv';
+import { askSchoolYear } from './school-year';
 import { CSV_EXAMPLES, csvExampleHtml, wireCsvExample } from '../utils/csv-example';
 import {
   assignmentsFromCsvRows,
@@ -531,8 +532,7 @@ function groupOverwritesHtml(overwrites, students, users) {
 export async function openGroupCSVImport() {
   const cfg = await Store.getConfig();
   const existingYears = Store.listYearsSync();
-  const ui = { openModal, closeModal, toast };
-  const year = await askSchoolYear(cfg.activeYear, existingYears, ui);
+  const year = await askSchoolYear(cfg.activeYear, existingYears);
   if (!year) return;
 
   const users = await Store.loadUsers();
@@ -615,8 +615,7 @@ export async function openGroupCSVImport() {
 export async function openGroupAssignmentCSVImport() {
   const cfg = await Store.getConfig();
   const existingYears = Store.listYearsSync();
-  const ui = { openModal, closeModal, toast };
-  const year = await askSchoolYear(cfg.activeYear, existingYears, ui);
+  const year = await askSchoolYear(cfg.activeYear, existingYears);
   if (!year) return;
 
   openModal({

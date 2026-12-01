@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { toast, escHtml, applyWatermerk } from '../app.js';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { fullName } from '../domain/ids';
 

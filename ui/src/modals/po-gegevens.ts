@@ -8,7 +8,7 @@
 import { closeModal, formSnapshot, guardModalClose, openModal, toast } from '../app.js';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import {
   gradeFormula,
   matchingRubrics,
@@ -194,7 +194,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
 
   const note = el.querySelector<HTMLElement>('#po-rubric-note')!;
   const preview = el.querySelector<HTMLElement>('#po-preview')!;
-  const sel = new CustomSelect(el.querySelector('#po-rubric-host'), {
+  const sel = new CustomSelect(el.querySelector<HTMLElement>('#po-rubric-host')!, {
     placeholder: '— kies een rubric —',
     disabled: !!locks.rubric || locks.family,
   });

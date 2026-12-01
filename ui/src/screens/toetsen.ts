@@ -24,7 +24,7 @@ import { openExamModal } from '../modals/toets-edit';
 import { openBestGradesOverviewModal } from '../modals/herkansing';
 import { openNewPoModal } from '../modals/po-gegevens';
 import { openRttiUitlegModal } from '../modals/rtti-uitleg';
-import * as Presence from '../presence.js';
+import * as Presence from '../presence';
 import { presenceUser } from '../domain/login';
 import { Store } from '../store';
 import { yieldSlice } from '../utils/idle';
@@ -123,12 +123,11 @@ async function fillExamPresence(): Promise<void> {
   if (!spans?.length) return;
   const year = SEL.toetsenYear.getValue();
   const subject = Store.getActiveSubject();
-  const users: { id: string }[] = await Store.loadUsers();
+  const users = await Store.loadUsers();
   spans.forEach((span) => {
     span.innerHTML = Presence.inScoreModal(year, subject, span.dataset.presenceExam)
-      .map((o: { userId: string; status: string }) => {
-        const user = presenceUser(users, o.userId) as
-          { id: string; [k: string]: unknown } | undefined;
+      .map((o) => {
+        const user = presenceUser(users, o.userId);
         return user ? Presence.badgeHtml(user, o.status, `${fullName(user)} werkt hierin`) : '';
       })
       .join('');

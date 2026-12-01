@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// ── CSV utilities ─────────────────────────────────────────────────────────────
+// Schooljaar kiezen: asked before a CSV import (leerlingen, groepen).
 
-// Parsing and decoding: src/domain/csv.ts. Kept as a re-export for the screens.
-export { decodeCsv, parseCSV } from '../domain/csv';
+import { closeModal, openModal, toast } from '../app.js';
+import { CustomSelect } from '../custom-select';
 
-/**
- * Show a year-selection modal before running a CSV import.
- * Returns a promise that resolves to the chosen year or null.
- *
- * @param {string}   activeYear
- * @param {string[]} existingYears
- * @param {{ openModal: Function, closeModal: Function, toast: Function }} ui
- */
-export function askSchoolYear(activeYear, existingYears, ui) {
-  const { openModal, closeModal, toast } = ui;
+/** Asks for which school year to import; the chosen year, or null when closed otherwise. */
+export function askSchoolYear(activeYear: string, existingYears: string[]): Promise<string | null> {
   return new Promise((resolve) => {
     const allYears = [...new Set([activeYear, ...existingYears])].sort((a, b) =>
       b.localeCompare(a),
@@ -40,15 +32,15 @@ export function askSchoolYear(activeYear, existingYears, ui) {
         <input id="f-import-year-custom" type="text" placeholder="2025-2026" />
       </div>
     `,
-      onShow: (el) => {
-        const yearSel = new CustomSelect(el.querySelector('#f-import-year-host'), {
+      onShow: (el: HTMLElement) => {
+        const yearSel = new CustomSelect(el.querySelector<HTMLElement>('#f-import-year-host')!, {
           placeholder: '— kies schooljaar —',
         });
         yearSel.setOptions(allYears.map((y) => ({ value: y, label: y })));
         yearSel.setValue(activeYear);
 
-        el.querySelector('#f-year-ok').addEventListener('click', () => {
-          const custom = el.querySelector('#f-import-year-custom').value.trim();
+        el.querySelector('#f-year-ok')!.addEventListener('click', () => {
+          const custom = el.querySelector<HTMLInputElement>('#f-import-year-custom')!.value.trim();
           const chosen = custom || yearSel.getValue();
           if (!chosen) {
             toast('Kies een schooljaar.', 'error');

@@ -16,7 +16,7 @@ import {
 } from '../domain/rubric';
 import { openRubricEditor } from '../modals/rubric-editor';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 const LOCK_ICON =

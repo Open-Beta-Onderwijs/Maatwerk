@@ -23,7 +23,7 @@ import {
   type GridData,
 } from '../../domain/scoregrid';
 import type { Exam, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
-import * as Presence from '../../presence.js';
+import * as Presence from '../../presence';
 import { Store } from '../../store';
 import { showCellMenu, type CellMenuItem } from './cell-menu';
 import { gridColumns, gridLayout, isObsCol, isQCol, type RowStatus } from './cells';

@@ -24,7 +24,7 @@ import { openPoGrading } from '../modals/po-beoordelen';
 import { openPoResitModal, openProjectgroepenModal } from '../modals/po-groepen';
 import { openPoScoresModal } from '../modals/po-scores';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { perfSpan } from '../utils/perf';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';

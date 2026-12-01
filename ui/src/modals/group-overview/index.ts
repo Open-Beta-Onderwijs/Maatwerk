@@ -28,6 +28,7 @@ import { buildGroupModel, type GroupModel } from './model';
 import { fitHeat, observatiesHtml } from './observaties';
 import { cellTip, resultatenHtml } from './resultaten';
 import { fullName } from '../../domain/ids';
+import { studentChange } from '../../sync';
 
 type TabId = 'resultaten' | 'cijferverdeling' | 'boxplot' | 'rtti' | 'observaties';
 
@@ -47,12 +48,6 @@ interface Person {
 }
 
 // The version of one student in a students-file change (before, after), as JSON.
-function studentVersions(ev: { before?: Student[]; after?: Student[] }, id: string) {
-  const find = (list: Student[] | undefined) =>
-    JSON.stringify((list ?? []).find((s) => s.id === id) ?? null);
-  return [find(ev.before), find(ev.after)];
-}
-
 const personName = (u: Person) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
 
@@ -172,14 +167,14 @@ export async function openGroupStudentsModal(
         const data = await loadGroupData(group, students, year).catch(() => null);
         return data ? () => openGroupStudentsModal(groupId, year, active, data) : null;
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== Store.getActiveSubject()) return;
         if (group.student_ids.some((id) => String(id) === ev.id)) refresh();
       });
-      onModalSync('exam', (ev: { year: string }) => {
+      onModalSync('exam', (ev) => {
         if (ev.year === year) refresh();
       });
-      onModalSync('group', async (ev: { id: string; year: string; after?: unknown }) => {
+      onModalSync('group', async (ev) => {
         if (ev.id !== groupId || ev.year !== year) return;
         const who = await changedByName(ev);
         if (!ev.after) showReloadNotice(`Deze groep is verwijderd door ${who}.`, closeModal);
@@ -189,12 +184,9 @@ export async function openGroupStudentsModal(
             reopen,
           );
       });
-      onModalSync('students', (ev: { year: string; before?: Student[]; after?: Student[] }) => {
+      onModalSync('students', (ev) => {
         if (ev.year !== year) return;
-        const changed = group.student_ids.some((id) => {
-          const [before, after] = studentVersions(ev, String(id));
-          return before !== after;
-        });
+        const changed = group.student_ids.some((id) => studentChange(ev, String(id)) !== 'same');
         if (!changed) return;
         showReloadNotice(
           'Leerlinggegevens zijn gewijzigd door een collega. Het venster wordt opnieuw geladen.',

@@ -42,7 +42,7 @@ import { testBadgeClass } from '../domain/test-type';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
 import { onPoSave } from '../services/po-save-status';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
 import { fullName } from '../domain/ids';
@@ -294,10 +294,10 @@ export async function openPoScoresModal(
       el.querySelector('#po-sc-edit')?.addEventListener('click', () => {
         void openPoEditModal(examId, year);
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });
-      onModalSync('exam', (ev: { id: string; year: string; after: unknown }) => {
+      onModalSync('exam', (ev) => {
         if (ev.id !== examId || ev.year !== year) return;
         if (ev.after) refresh();
         else showReloadNotice('Deze PO is verwijderd door een collega.', closeModal);

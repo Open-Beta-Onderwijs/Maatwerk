@@ -6,7 +6,7 @@
 import { formSnapshot, guardModalClose, openModal, toast } from '../app.js';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import type { Exam } from '../domain/types';
 import { Store } from '../store';
@@ -171,7 +171,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
 
       wirePeriode(el);
 
-      const structSel = new CustomSelect(el.querySelector('#f-struct-host'), {
+      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-struct-host')!, {
         placeholder: '— kies structuur —',
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);

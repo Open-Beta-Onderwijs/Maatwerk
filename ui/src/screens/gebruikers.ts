@@ -7,7 +7,7 @@
 // row per vak). PIN reset and sectievoorzitters: Step 7b.
 
 import { toast, escHtml, getAdminSubjectFilter, confirmDialog as confirmDialogJs } from '../app.js';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { avatarHtml, loadAvatarPhotos } from '../components/avatar';
 import { VAK_EMOJI } from '../domain/login';
 import { SUBJECT_DISPLAY } from '../domain/rapport';

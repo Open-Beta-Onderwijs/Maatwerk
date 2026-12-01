@@ -27,7 +27,7 @@ import {
   normaliseRubric,
 } from '../domain/rubric';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import {
   applyLevelDisplay,
   boundInvalid,

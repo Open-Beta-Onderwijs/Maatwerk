@@ -7,7 +7,7 @@ import { persistentError, toast } from '../../app.js';
 import type { ScoreGrid } from '../../components/score-grid/score-grid';
 import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
 import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';
-import * as Presence from '../../presence.js';
+import * as Presence from '../../presence';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError, noteReadOnly } from '../../services/read-only';
 import { beforeQuit } from '../../services/quit-guard';
 import { fullName } from '../../domain/ids';

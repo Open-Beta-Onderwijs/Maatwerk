@@ -20,8 +20,9 @@ import {
 import { serialize } from './io';
 import { getOpdrachtenSync, reloadOpdrachten } from './opdrachten';
 import { getActiveSubject, getConfigSync } from './session';
-import type { User } from './types';
-import type { Exam, Group, Observatie } from '../domain/types';
+import type { Rubric } from '../domain/rubric';
+import type { Exam, Group, Observatie, Opdracht, ScoreRecord, Student } from '../domain/types';
+import type { School, User } from './types';
 
 export type ChangeType =
   | 'scores'
@@ -38,20 +39,48 @@ export type ChangeType =
   | 'presence'
   | 'other';
 
-/** A described external change. `inScope`: it concerns the active vak (admin: any) and year. */
-export interface ExternalChange {
-  type: ChangeType;
+/** Fields every change has; a type narrows some of them (`ChangePayload`). */
+interface ChangeBase {
   kind: DataChange['kind'];
   relPath: string;
   meta: DataChange['meta'];
   year: string | null;
   subject: string | null;
   id: string | null;
-  /** The file before and after (null: absent or not cached); its shape follows `type`. */
+  /** The file before and after (null: absent, or not cached so not re-read). */
   before: unknown;
   after: unknown;
+  /** The change concerns the active vak (admin: any) and the active year. */
   inScope: boolean;
 }
+
+/** What each type of change tells about the file. */
+interface ChangePayload {
+  scores: {
+    year: string;
+    subject: string;
+    id: string;
+    before: ScoreRecord | null;
+    after: ScoreRecord | null;
+  };
+  exam: { year: string; id: string; before: Exam | null; after: Exam | null };
+  group: { year: string; id: string; before: Group | null; after: Group | null };
+  students: { year: string; before: Student[] | null; after: Student[] | null };
+  observatie: { id: string; before: Observatie | null; after: Observatie | null };
+  rubric: { id: string; before: Rubric | null };
+  opdracht: { id: string; before: Opdracht | null; after: Opdracht | null };
+  opdrachtTyp: { id: string };
+  presence: { id: string };
+  gebruikers: { id: string; before: User | null; after: User | null };
+  school: { before: School | null; after: School | null };
+  instellingen: object;
+  other: object;
+}
+
+/** A described external change; `ExternalChange<'scores'>` is one of a score file. */
+export type ExternalChange<T extends ChangeType = ChangeType> = T extends ChangeType
+  ? Omit<ChangeBase, keyof ChangePayload[T]> & ChangePayload[T] & { type: T }
+  : never;
 
 const YEAR = '(\\d{4}-\\d{4})';
 const PATTERNS: [ChangeType, RegExp][] = [
@@ -104,7 +133,7 @@ function patchCachedLists<T extends { id: string }>(
 }
 
 /** Re-reads a cached file (scores, students, school) into the cache; untouched when not cached. */
-async function refreshFile(ev: ExternalChange, read: () => Promise<unknown>, absent: unknown) {
+async function refreshFile(ev: ChangeBase, read: () => Promise<unknown>, absent: unknown) {
   if (cachedFile(ev.relPath) === undefined) return;
   ev.before = cachedFile(ev.relPath);
   ev.after = (await read()) ?? absent;
@@ -127,7 +156,8 @@ export async function applyExternalChange({
     }
   }
   const m = (i: number) => match?.[i] ?? null;
-  const ev: ExternalChange = {
+  // Filled per type below; its shape then matches `ExternalChange` of that type.
+  const ev: ChangeBase & { type: ChangeType } = {
     type,
     kind,
     relPath,
@@ -233,10 +263,10 @@ export async function applyExternalChange({
   });
 
   ev.inScope = changeIsInScope(ev);
-  return ev;
+  return ev as ExternalChange;
 }
 
-function changeIsInScope(ev: ExternalChange): boolean {
+function changeIsInScope(ev: ChangeBase & { type: ChangeType }): boolean {
   if (ev.year && ev.year !== getConfigSync().activeYear) return false;
   const subject = getActiveSubject();
   if (!subject) return true; // admin (or not logged in): every vak

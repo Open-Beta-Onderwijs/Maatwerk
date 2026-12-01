@@ -32,6 +32,7 @@ import {
 import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
 import { fullName } from '../../domain/ids';
 import { SUBJECT_DISPLAY } from '../../domain/rapport';
+import { studentChange } from '../../sync';
 
 type TabId = 'cijferverloop' | 'analyse';
 
@@ -55,19 +56,17 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
     const fresh = await loadProfile(o.studentId, o.year);
     return fresh ? () => openProfielModal(o.studentId, o.peers, currentTab(), fresh) : null;
   });
-  onModalSync('scores', (ev: { id: string; subject: string }) => {
+  onModalSync('scores', (ev) => {
     if (ev.id === String(o.studentId) && ev.subject === Store.getActiveSubject()) refresh();
   });
-  onModalSync('exam', (ev: { subject: string }) => {
+  onModalSync('exam', (ev) => {
     if (ev.subject === Store.getActiveSubject()) refresh();
   });
-  onModalSync('students', (ev: { year: string; before?: Student[]; after?: Student[] }) => {
+  onModalSync('students', (ev) => {
     if (ev.year !== o.year) return;
-    const find = (list?: Student[]) =>
-      JSON.stringify((list ?? []).find((s) => s.id === o.studentId) ?? null);
-    const after = find(ev.after);
-    if (find(ev.before) === after) return;
-    if (after === 'null')
+    const change = studentChange(ev, o.studentId);
+    if (change === 'same') return;
+    if (change === 'removed')
       showReloadNotice('Deze leerling is verwijderd door een collega.', closeModal);
     else
       showReloadNotice(

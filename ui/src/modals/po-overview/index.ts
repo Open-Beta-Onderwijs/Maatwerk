@@ -166,10 +166,10 @@ export async function openPoOverviewModal(
           ? () => openPoOverviewModal(examId, year, currentTab(), view, isSummary, fresh)
           : null;
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });
-      onModalSync('exam', (ev: { id: string; year: string; after?: unknown }) => {
+      onModalSync('exam', (ev) => {
         if (ev.year !== year) return;
         // The verzameloverzicht also follows its resits, and a new one (its parent_id).
         const after = ev.after as Exam | undefined;

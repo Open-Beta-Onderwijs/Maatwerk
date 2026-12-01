@@ -5,7 +5,7 @@
 
 import { closeModal, escHtml, openModal, toast } from '../app.js';
 import { isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
 import { formatNTerm, formatNumber } from '../domain/format';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
@@ -123,7 +123,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
       wireSpinners(el);
 
-      const structSel = new CustomSelect(el.querySelector('#f-resit-struct-host'), {
+      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-resit-struct-host')!, {
         placeholder: '— kies structuur —',
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);

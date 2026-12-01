@@ -190,10 +190,10 @@ export async function openExamOverviewModal(
             ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
             : null;
         });
-        onModalSync('scores', (ev: { year: string; subject: string }) => {
+        onModalSync('scores', (ev) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();
         });
-        onModalSync('exam', (ev: { id: string; year: string; after?: unknown }) => {
+        onModalSync('exam', (ev) => {
           if (ev.id !== examId || ev.year !== year) return;
           if (ev.after) refresh();
           else showReloadNotice('Deze toets is verwijderd door een collega.', closeModal);

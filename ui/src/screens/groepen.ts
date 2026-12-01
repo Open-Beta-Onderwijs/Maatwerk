@@ -5,7 +5,7 @@
 // the first names (two lines at most); right the mean ± SD of the year
 // averages and % onvoldoende, upper school "SE … · R …". No trend per group.
 
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import {
   escHtml,
   SEL,

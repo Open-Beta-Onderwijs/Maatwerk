@@ -8,7 +8,7 @@
 
 import type { MaatwerkApi, RapportenYear } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { formatSize } from '../domain/format';
 import { el } from '../utils/dom';
 

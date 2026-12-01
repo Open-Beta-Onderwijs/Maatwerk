@@ -10,7 +10,8 @@ import {
   showReloadNotice,
   confirmDialog,
 } from '../app.js';
-import { decodeCsv, parseCSV, askSchoolYear } from '../utils/csv.js';
+import { decodeCsv, parseCSV } from '../domain/csv';
+import { askSchoolYear } from './school-year';
 import { studentsFromCsvRows } from '../domain/csv';
 import { CSV_EXAMPLES, csvExampleHtml, wireCsvExample } from '../utils/csv-example';
 import { normalStudentId } from '../domain/v2';
@@ -21,12 +22,7 @@ import {
   JAARLAGEN,
 } from '../screens/leerlingen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
-
-// The version of one student in a students-file change (before, after), as JSON.
-function studentVersions(ev, id) {
-  const find = (list) => JSON.stringify((list ?? []).find((s) => s.id === id) ?? null);
-  return [find(ev.before), find(ev.after)];
-}
+import { studentChange } from '../sync';
 
 export function openStudentModal(id) {
   const jaarlaagHtml = JAARLAGEN.map(
@@ -102,9 +98,9 @@ export function openStudentModal(id) {
       if (id) {
         onModalSync('students', (ev) => {
           if (ev.year !== year) return;
-          const [before, after] = studentVersions(ev, id);
-          if (before === after) return;
-          if (after === 'null') {
+          const change = studentChange(ev, id);
+          if (change === 'same') return;
+          if (change === 'removed') {
             showReloadNotice('Deze leerling is verwijderd door een collega.', () => {
               closeModal();
               renderStudentList();
@@ -202,8 +198,7 @@ export async function deleteStudent(id) {
 export async function openStudentCSVImport() {
   const cfg = await Store.getConfig();
   const existingYears = Store.listYearsSync();
-  const ui = { openModal, closeModal, toast };
-  const year = await askSchoolYear(cfg.activeYear, existingYears, ui);
+  const year = await askSchoolYear(cfg.activeYear, existingYears);
   if (!year) return;
 
   openModal({

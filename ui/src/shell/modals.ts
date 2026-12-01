@@ -14,7 +14,7 @@ import {
 } from '../components/dialog';
 import { mirrorPressed } from '../components/pressed';
 import { applyStyleData } from '../legacy/style-data';
-import * as Sync from '../sync.js';
+import * as Sync from '../sync';
 
 export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {
   /** Runs after the modal is on the stack, so the helpers inside act on it. */
@@ -139,13 +139,13 @@ function flushHeldSync(): void {
 }
 
 /** Subscribe to background changes of `type` for as long as the modal `d` is open. */
-export function onModalSync<E = never>(
-  type: string,
-  handler: (ev: E) => unknown,
+export function onModalSync<T extends Sync.SyncType>(
+  type: T,
+  handler: (ev: Sync.SyncEventOf<T>) => unknown,
   d: Dialog | null = currentModal(),
 ): void {
   if (!d?.isOpen) return;
-  const off = Sync.on(type, (ev: E) => {
+  const off = Sync.on(type, (ev) => {
     if (!d.isOpen) return;
     if (currentModal() === d) return handler(ev);
     if (!heldSync.has(d)) heldSync.set(d, []);

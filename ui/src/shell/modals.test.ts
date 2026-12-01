@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // A tiny in-memory Sync: emit() plays a colleague's change.
 const listeners = new Map<string, Set<(ev: unknown) => void>>();
-vi.mock('../sync.js', () => ({
+vi.mock('../sync', () => ({
   on: (type: string, fn: (ev: unknown) => void) => {
     if (!listeners.has(type)) listeners.set(type, new Set());
     listeners.get(type)!.add(fn);

@@ -15,7 +15,7 @@ import {
 import { formatNumber } from '../../domain/format';
 import { testBadgeClass } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
-import * as Presence from '../../presence.js';
+import * as Presence from '../../presence';
 import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
@@ -39,14 +39,6 @@ import { fullName } from '../../domain/ids';
 export interface ScoreModalDeps {
   openExamModal(examId: string, onSaved: () => unknown): void;
   renderToetsenList(): void;
-}
-
-interface SyncEvent {
-  id: string;
-  year?: string;
-  subject?: string;
-  kind?: string;
-  after: unknown;
 }
 
 // Shortcuts and explanation, shown under the ? button on hover, focus or click (spec 4.10).
@@ -185,12 +177,12 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       onModalCleanup(() => (modalState.open = false));
 
       // ── Presence: tell colleagues we're here, show who else is ─────────────
-      Presence.setScoreModal({ year, subject: Store.getActiveSubject(), examId });
+      Presence.setScoreModal({ year, subject: Store.getActiveSubject()!, examId });
       onModalCleanup(() => Presence.setScoreModal(null));
       onModalCleanup(Presence.onChange(() => void renderPresence(el, examId, year)));
 
       // ── Changes made by other teachers while this modal is open ────────────
-      onModalSync('scores', (ev: SyncEvent) => {
+      onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== Store.getActiveSubject()) return;
         if (ev.after === null && ev.kind !== 'deleted') return; // not loaded here
         session.rowUpdaters.forEach((apply) => apply(ev.id, ev.after as never));
@@ -198,7 +190,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
 
       // An N-term change by someone else is applied in place. Any other edit of this exam
       // reloads the modal; a deleted exam closes it.
-      onModalSync('exam', async (ev: SyncEvent) => {
+      onModalSync('exam', async (ev) => {
         const active = session.activeExam;
         if (ev.id !== examId || ev.year !== year || !active) return;
         const after = ev.after as Exam | null;
@@ -239,7 +231,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         observatie: 'Observaties',
       } as const;
       for (const type of Object.keys(NOTICE_SUBJECT) as (keyof typeof NOTICE_SUBJECT)[]) {
-        onModalSync(type, async (ev: SyncEvent) => {
+        onModalSync(type, async (ev) => {
           if (ev.year && ev.year !== year) return;
           const active = session.activeExam;
           if (!active || rosterSignature(active, year) === session.activeRoster) return;
@@ -281,29 +273,16 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
   });
 }
 
-interface PresenceEntry {
-  userId: string;
-  status: string;
-  scoreModal: { cell?: { studentId: string; questionId: string } };
-}
-
-interface PresenceUser {
-  id: string;
-  kleur?: string;
-  voornaam?: string;
-  afkorting?: string;
-  [key: string]: unknown;
-}
-
 // Badges of colleagues in this score modal (green: entered scores in the last 2 minutes,
 // orange: only has it open) and their cursor positions in the grids.
 async function renderPresence(el: HTMLElement, examId: string, year: string): Promise<void> {
   const host = el.querySelector<HTMLElement>('#sc-presence');
   if (!host) return;
-  const users = (await Store.loadUsers()) as PresenceUser[];
-  const others = (Presence.inScoreModal(year, Store.getActiveSubject(), examId) as PresenceEntry[])
-    .map((o) => ({ ...o, user: presenceUser(users, o.userId) as PresenceUser | undefined }))
-    .filter((o): o is PresenceEntry & { user: PresenceUser } => !!o.user);
+  const users = await Store.loadUsers();
+  const others = Presence.inScoreModal(year, Store.getActiveSubject(), examId).flatMap((o) => {
+    const user = presenceUser(users, o.userId);
+    return user ? [{ ...o, user }] : [];
+  });
   host.innerHTML = others
     .map((o) => {
       const name = fullName(o.user);
@@ -318,7 +297,7 @@ async function renderPresence(el: HTMLElement, examId: string, year: string): Pr
   const active = others.find((o) => o.status === 'active');
   session.remoteFlashColor = active?.user.kleur ?? REMOTE_FLASH_COLOR;
   const cursors = others.flatMap((o) =>
-    o.scoreModal.cell
+    o.scoreModal?.cell
       ? [
           {
             ...o.scoreModal.cell,

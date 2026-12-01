@@ -4,7 +4,7 @@
 // Shared SVG icons — used in the exam card menu and on icon buttons app-wide
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const svgIcon = (paths) =>
+const svgIcon = (paths: string) =>
   `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
 
 export const ICONS = {

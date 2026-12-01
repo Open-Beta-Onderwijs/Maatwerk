@@ -31,7 +31,7 @@ import { testBadgeClass } from '../domain/test-type';
 import type { Exam, Student } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import { stepper } from './exam-fields';
 import { openNewPoModal, poSteps, type PoDraft } from './po-gegevens';

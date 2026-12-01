@@ -16,7 +16,7 @@ import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-
 import type { Exam, Opdracht } from '../domain/types';
 import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric, toetstypeFilterChip } from './observatie-toetstype';
 import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';

@@ -38,7 +38,7 @@ import { testBadgeClass } from '../domain/test-type';
 import type { Exam, QuestionKind, Rtti } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -287,7 +287,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
       if (isEdit) {
-        onModalSync('exam', async (ev: { id: string; year: string; after: unknown }) => {
+        onModalSync('exam', async (ev) => {
           if (ev.id !== exam.id || ev.year !== toetsYear) return;
           const who = await changedByName(ev);
           if (!ev.after) {

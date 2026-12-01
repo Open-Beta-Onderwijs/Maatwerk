@@ -25,13 +25,6 @@ import { generate } from './generate';
 import { renderObsList, renderStudentList, renderSummary } from './lists';
 import { couplingJson, fmtOnder, fmtPunten, type OgState } from './state';
 
-interface SyncEvent {
-  id?: string;
-  year?: string;
-  subject?: string;
-  after?: unknown;
-}
-
 export async function openOpdrachtenGenererenModal(examId: string, year: string): Promise<void> {
   const exam = (Store.getExamsSync(year) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
@@ -315,18 +308,18 @@ function initModal(el: HTMLElement, state: OgState, year: string): void {
     timer = setTimeout(() => void recompute(el, state, year), 400);
   };
   onModalCleanup(() => clearTimeout(timer));
-  onModalSync('scores', (ev: SyncEvent) => {
+  onModalSync('scores', (ev) => {
     if (ev.year === year && ev.subject === subject) refresh();
   });
-  onModalSync('students', (ev: SyncEvent) => {
+  onModalSync('students', (ev) => {
     if (ev.year === year) refresh();
   });
-  onModalSync('group', (ev: SyncEvent) => {
+  onModalSync('group', (ev) => {
     if (ev.year === year) refresh();
   });
   onModalSync('opdracht', refresh);
   onModalSync('observatie', refresh);
-  onModalSync('exam', async (ev: SyncEvent) => {
+  onModalSync('exam', async (ev) => {
     if (ev.id !== exam.id || ev.year !== year) return;
     const who = await changedByName(ev);
     if (!ev.after) {

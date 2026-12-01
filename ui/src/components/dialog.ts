@@ -15,6 +15,7 @@
 // - Cleanup on close: registered functions, then every CustomSelect inside
 //   (U12).
 
+import { CustomSelect } from '../custom-select';
 import { esc } from '../utils/html';
 import { setBusy } from './button';
 
@@ -114,10 +115,6 @@ let stack: Dialog[] = [];
 let seq = 0;
 
 export { esc };
-
-interface Destroyable {
-  destroy(): void;
-}
 
 export class Dialog {
   readonly backdrop: HTMLDivElement;
@@ -435,9 +432,7 @@ export class Dialog {
         console.error(e);
       }
     }
-    this.el.querySelectorAll('.csel').forEach((host) => {
-      (host as HTMLElement & { _csel?: Destroyable })._csel?.destroy();
-    });
+    this.el.querySelectorAll('.csel').forEach((host) => CustomSelect.of(host)?.destroy());
     this.backdrop.remove();
     const top = stack[stack.length - 1];
     const focus = this.prevFocus as HTMLElement | null;
