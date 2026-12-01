@@ -68,12 +68,20 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   this branch (`81f8cce`).
 - **User (2026-12-01):** the editor's "cursor in math" check follows the highlighter's rules
   (skips `\$`, comments, strings, raw blocks; was: every `$` from the start of the file).
+- 44b sub-task 3: `editor-init.js` (2.112 lines) -> `editor-init.ts` (entry, ~230) + `editor/`
+  `bridge` (typed `ask` over protocol.ts, messages to the own origin both ways), `files`
+  (shared state, tabs), `layout-files` (banner, diff, restore), `preview`, `save`, `ai-host`,
+  `typst-language` (+ `inMathAt`, units; `\$` is an escape in the colouring too),
+  `wrap-indent`, `context-menu` (Knippen only removes what reached the clipboard),
+  `toolbar/` (`symbols`, `insert` + units, `popups`, `figures`, `index`). `allowJs` off, the
+  JS lint block and its globals gone, CI policy job fails on `.js` under `ui/src`.
 
-**Next action:** step 44b: `editor-init.js` split into `editor/` TS modules (bridge, typst
-language, wrap indent, files, preview, save, AI host, toolbar; math check per the user's
-answer), then the compat layer, `allowJs` off, CI check, 29 n3, 13 m3/m4 with CustomSelect
-keyboard support (visible, diff to the user), the `admin-school` baselines after the user's
-look, gate, review, release 0.36.
+**Next action:** step 44b, next session: the compat layer (`bridge/api.ts` `FsResult`,
+`ImageResult` and the other reference result shapes, `bridge/tauri-api.ts`, the compat mapping
+in `src-tauri/src/error.rs`; ~30 caller files move to the typed `{ code, message }` errors),
+then 29 n3 (`overview.css` per modal), 13 m3/m4 with CustomSelect keyboard support (visible,
+diff to the user), the `admin-school` baselines once the user has seen the diff, gate, review,
+release 0.36.
 
 ## Plan update (2026-11-29): features before 1.0
 

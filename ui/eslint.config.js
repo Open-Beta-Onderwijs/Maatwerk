@@ -46,27 +46,6 @@ export default defineConfig(
     },
   },
   {
-    // Legacy JS imported from the reference renderer (Step 3a). It uses the
-    // globals that src/legacy/globals.ts installs, and its idioms (`catch (_)`,
-    // unused callback parameters, `a ? b() : c()`). New code is TypeScript.
-    files: ['src/**/*.js'],
-    languageOptions: {
-      globals: {
-        Store: 'readonly',
-        qKind: 'readonly',
-        CustomSelect: 'readonly',
-      },
-    },
-    rules: {
-      'no-empty': ['error', { allowEmptyCatch: true }],
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { args: 'none', caughtErrors: 'none', varsIgnorePattern: '^_' },
-      ],
-      '@typescript-eslint/no-unused-expressions': ['error', { allowTernary: true }],
-    },
-  },
-  {
     // Domain modules are pure (ADR-0002 section 6): no window/DOM, no I/O.
     files: ['src/domain/**/*.ts'],
     rules: {
@@ -85,11 +64,10 @@ export default defineConfig(
                 '../bridge*',
                 '../store*',
                 '../app*',
-                '../legacy*',
                 '../screens*',
                 '../modals*',
               ],
-              message: 'Domain code does not depend on the bridge or the legacy UI.',
+              message: 'Domain code does not depend on the bridge or the UI.',
             },
           ],
         },

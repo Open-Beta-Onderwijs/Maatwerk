@@ -77,7 +77,10 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
   window.addEventListener('message', handler);
   unsubscribeUpdates?.();
   unsubscribeUpdates = window.maatwerk.onEditorUpdate((update) => {
-    frame.contentWindow?.postMessage({ type: 'maatwerk-editor-update', update }, '*');
+    frame.contentWindow?.postMessage(
+      { type: 'maatwerk-editor-update', update },
+      window.location.origin,
+    );
   });
 }
 
@@ -154,7 +157,10 @@ function aiContext(frame: HTMLIFrameElement, opdracht: Opdracht) {
       return r.success ? { pages: r.pages } : { error: r.error };
     },
     emit(runId: string, event: unknown) {
-      frame.contentWindow?.postMessage({ type: 'maatwerk-ai-event', runId, event }, '*');
+      frame.contentWindow?.postMessage(
+        { type: 'maatwerk-ai-event', runId, event },
+        window.location.origin,
+      );
     },
     takeStart() {
       const start = pendingStart;
@@ -188,7 +194,10 @@ function handleEditorMessage(
   }
   const { id } = msg;
   const send = (response: Omit<EditorResponse, 'type' | 'id'>) =>
-    frame.contentWindow?.postMessage({ type: 'maatwerk-response', id, ...response }, '*');
+    frame.contentWindow?.postMessage(
+      { type: 'maatwerk-response', id, ...response },
+      window.location.origin,
+    );
   // D25: a failed call is answered too (with `error`), so the editor's promise settles.
   const answer = (call: () => unknown) => {
     Promise.resolve()
