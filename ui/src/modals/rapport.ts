@@ -6,6 +6,7 @@
 // the RTTI uitleg modal moved to rtti-uitleg.ts.
 
 import { toast } from '../shell/toast';
+import { isPrintRequest } from '../utils/pdf-frame';
 import { openModal } from '../shell/modals';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
@@ -138,7 +139,7 @@ async function showRapportPdf(content: HTMLElement, exam: Exam, year: string): P
   const name = printName('Rapport', year, exam, outcome.groupNames);
   stopListening();
   printListener = (e) => {
-    if (e.data?.type === 'print-pdf') void printOutput(outputId, name);
+    if (isPrintRequest(e)) void printOutput(outputId, name);
   };
   window.addEventListener('message', printListener);
 

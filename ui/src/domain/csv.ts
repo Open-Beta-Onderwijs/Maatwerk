@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // CSV import (business-rules.md section 9). Ported from utils/csv.js
-// (parseCSV) and modals/leerling-edit.js (student rows); pinned by
+// (parseCSV) and modals/leerling-import.ts (student rows); pinned by
 // tests/golden/logic/csv.json.
 
 import type { Student } from './types';

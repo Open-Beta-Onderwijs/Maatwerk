@@ -18,15 +18,11 @@ import {
 import { openProfielModal } from '../modals/profile';
 import { inIdleSlices, type IdleJob } from '../utils/idle';
 import { perfSpan } from '../utils/perf';
-import { openStudentModal, deleteStudent, openStudentCSVImport } from '../modals/leerling-edit.js';
+import { openStudentModal, deleteStudent } from '../modals/leerling-edit';
+import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
 import { fullName, jaarlaagFromStamklas } from '../domain/ids';
-
-// Re-export modals so existing consumers keep working
-export { openGroupStudentsModal } from '../modals/group-overview';
-export { openProfielModal } from '../modals/profile';
-export { openStudentModal, deleteStudent, openStudentCSVImport } from '../modals/leerling-edit.js';
 
 interface Student {
   id: string;

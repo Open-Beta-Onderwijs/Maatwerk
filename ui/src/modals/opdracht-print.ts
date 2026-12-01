@@ -8,6 +8,7 @@
 
 import { openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
+import { isPrintRequest } from '../utils/pdf-frame';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Opdracht } from '../domain/types';
@@ -30,7 +31,7 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
   let run = 0;
 
   const onMessage = (e: MessageEvent) => {
-    if (e.data?.type !== 'print-pdf' || !pdfPath) return;
+    if (!isPrintRequest(e) || !pdfPath) return;
     void window.maatwerk.openPath(pdfPath).then((err) => {
       if (err) toast(`Openen mislukt: ${err}`, 'error');
     });

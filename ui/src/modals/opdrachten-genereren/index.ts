@@ -16,6 +16,7 @@ import {
   showReloadNotice,
 } from '../../shell/modals';
 import { toast } from '../../shell/toast';
+import { isPrintRequest } from '../../utils/pdf-frame';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';
@@ -294,8 +295,7 @@ function initModal(el: HTMLElement, state: OgState, year: string): void {
   // The PDF viewer's "Afdrukken" button: a named copy in rapporten/<schooljaar>/,
   // opened in the system viewer (ADR-0002 section 9).
   const onMessage = (e: MessageEvent) => {
-    if (e.data?.type === 'print-pdf' && state.printPath)
-      void printOutput(state.printPath, state.printName);
+    if (isPrintRequest(e) && state.printPath) void printOutput(state.printPath, state.printName);
   };
   window.addEventListener('message', onMessage);
   onModalCleanup(() => window.removeEventListener('message', onMessage));

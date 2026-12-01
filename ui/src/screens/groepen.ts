@@ -15,28 +15,15 @@ import {
   getEigenOnly,
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
-import { applyStyleData } from '../legacy/style-data';
+import { applyStyleData } from '../utils/style-data';
 import { vakNumbers } from '../services/vak-numbers';
 import { Store } from '../store';
 import { perfSpan } from '../utils/perf';
-import { openGroupStudentsModal } from './leerlingen';
+import { openGroupStudentsModal } from '../modals/group-overview';
 import { groupGradesHtml } from './cards/card-html';
 
-// ── Modal imports (used directly in this screen file) ───────────────────────
-import {
-  openGroupModal,
-  deleteGroup,
-  openGroupCSVImport,
-  openGroupAssignmentCSVImport,
-} from '../modals/groep-edit.js';
-
-// ── Re-exports for backward compatibility ───────────────────────────────────
-export {
-  openGroupModal,
-  deleteGroup,
-  openGroupCSVImport,
-  openGroupAssignmentCSVImport,
-} from '../modals/groep-edit.js';
+import { deleteGroup, openGroupModal } from '../modals/groep-edit';
+import { openGroupAssignmentCSVImport, openGroupCSVImport } from '../modals/groep-import';
 
 interface Group {
   id: string;

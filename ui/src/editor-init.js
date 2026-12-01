@@ -41,7 +41,7 @@ import {
   bracketMatching,
 } from '@codemirror/language';
 import { Tag, tags } from '@lezer/highlight';
-import { applyStyleData } from './legacy/style-data';
+import { applyStyleData } from './utils/style-data';
 import { renderAvatar } from './components/avatar';
 import editorCmCss from './editor-cm.css?inline';
 import { blockFileDrops } from './utils/no-file-drop';

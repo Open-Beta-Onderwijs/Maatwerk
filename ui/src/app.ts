@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 /**
- * The main window's start-up (app.js until step 44b). main.ts imports it once the bridge and
- * the legacy globals exist. It wires the shell (navigation, filter bar, year selects, user
+ * The main window's start-up (app.js until step 44b). main.ts imports it once the bridge
+ * exists. It wires the shell (navigation, filter bar, year selects, user
  * badge, notices, background refresh), registers the screens and opens the first screen. It
  * exports nothing: screens and modals import the shell modules they use directly.
  */

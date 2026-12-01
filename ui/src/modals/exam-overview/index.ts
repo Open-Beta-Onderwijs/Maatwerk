@@ -18,7 +18,7 @@ import { formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';

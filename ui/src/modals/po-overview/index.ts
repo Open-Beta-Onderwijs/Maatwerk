@@ -19,7 +19,7 @@ import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
 import type { Exam, Observatie } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { examBadgeHtml, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';

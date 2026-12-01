@@ -7,7 +7,7 @@
 // top bar and the user menu, spec 3.6), or a presence state.
 //
 // The markup is static HTML (no style attribute: strict CSP); the ring colour
-// goes through `data-badge-color` (legacy/style-data.ts). Photos are loaded
+// goes through `data-badge-color` (utils/style-data.ts). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
 import { esc } from '../utils/html';

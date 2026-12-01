@@ -16,7 +16,7 @@ import {
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion } from '../../components/skeleton';
 import type { Student } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
 import { installGradeTips } from '../../overview/tooltip';
 import { leerlingenState } from '../../screens/leerlingen';

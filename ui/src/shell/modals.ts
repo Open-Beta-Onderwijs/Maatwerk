@@ -13,7 +13,7 @@ import {
   type DialogOptions,
 } from '../components/dialog';
 import { mirrorPressed } from '../components/pressed';
-import { applyStyleData } from '../legacy/style-data';
+import { applyStyleData } from '../utils/style-data';
 import * as Sync from '../sync';
 
 export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {

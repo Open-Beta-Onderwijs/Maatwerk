@@ -17,7 +17,7 @@ import {
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import type { VakNumbers } from '../../domain/numbers';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { installGradeTips } from '../../overview/tooltip';
 import { emptyHtml, LOAD_FAILED } from '../../overview/common';
 import { vakNumbers } from '../../services/vak-numbers';

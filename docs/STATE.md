@@ -53,6 +53,14 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   All callers import from the real modules; the `openModalJs`/`SEL as unknown` casts are gone,
   which surfaced type gaps (PIN/photo callbacks, `loadInstellingen`, the year getters). Vitest
   1120, e2e chromium 476.
+- 44b sub-task 2: `school.ts` (logo hint names all five types; Enter twice no longer saves
+  twice), `leerling-edit.ts` (existing leerlingnummer refused; delete falls back to the active
+  year) + `leerling-import.ts`, `groep-edit.ts` (sorts a copy, the Store's cached students list
+  was sorted in place) + `groep-import.ts` (one shared import modal), `pdf-viewer.ts` (print
+  message to the own origin; `utils/pdf-frame.ts` `isPrintRequest` checks the origin in the
+  three receivers). `legacy/globals.ts` removed (no module uses `window.Store` any more),
+  `legacy/style-data.ts` -> `utils/style-data.ts`. JS left: `editor-init.js` only.
+  Flake seen once under full-suite load: e2e `editor.spec.ts:82` (error delay), 30/30 alone.
 
 **Next action:** step 43: when CI run 46641906427 is green, the user's merge OK, merge into main,
 tag `step-43`, then merge main into `step/44-typescript`. Step 44b (`PLAN-2.md` step 44):

@@ -17,7 +17,7 @@ import { attemptLabel } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
 import { TEST_KINDS, testKindBadgeClass } from '../domain/test-type';
 import type { Exam, Observatie, ScoreValue } from '../domain/types';
-import { applyStyleData } from '../legacy/style-data';
+import { applyStyleData } from '../utils/style-data';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
 import { openExamModal } from '../modals/toets-edit';

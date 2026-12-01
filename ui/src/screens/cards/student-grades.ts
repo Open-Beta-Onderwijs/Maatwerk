@@ -8,7 +8,7 @@
 
 import { studentCard } from '../../domain/cards';
 import type { Exam } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { vakNumbers } from '../../services/vak-numbers';
 import { yieldSlice } from '../../utils/idle';
 import { Store } from '../../store';

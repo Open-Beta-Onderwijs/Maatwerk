@@ -39,7 +39,7 @@ import {
   type GroupGrading,
 } from '../domain/po-grading';
 import type { Exam, PoLine, ScoreRecord } from '../domain/types';
-import { applyStyleData } from '../legacy/style-data';
+import { applyStyleData } from '../utils/style-data';
 import { reportPoSave } from '../services/po-save-status';
 import { beforeQuit } from '../services/quit-guard';
 import { oneAtATime } from '../utils/one-at-a-time';

@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Entry point of the main window. Order matters: the bridge (window.maatwerk)
-// and the legacy globals must exist before app.ts evaluates, so they are
-// awaited and app.ts is imported dynamically.
+// must exist before app.ts evaluates (it starts the watcher and reads the data
+// folder), so it is awaited and app.ts is imported dynamically.
 import { installBridge } from './bridge';
 import { installErrorReporting } from './services/problems';
 import { installQuitGuard } from './services/quit-guard';
-import { watchStyleData } from './legacy/style-data';
+import { watchStyleData } from './utils/style-data';
 import { blockFileDrops } from './utils/no-file-drop';
 import { installLook } from './theme';
 import { registerEmojiFont } from './utils/emoji-font';
@@ -29,7 +29,6 @@ async function start(): Promise<void> {
     console.error(message);
     persistentError(message);
   });
-  await import('./legacy/globals');
   await import('./app');
 }
 
