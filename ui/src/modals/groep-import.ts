@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // "Groepen importeren" and "Groepsindeling importeren" from CSV files (split from
-// groep-edit.js in step 44b; reworked in step 44c).
+// groep-edit.js in step 44b).
 
 import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';

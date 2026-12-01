@@ -18,7 +18,7 @@ type Api = Pick<
   | 'openDataFolder'
 >;
 
-/** Asks the admin; resolves true for the confirm button (app.js confirmDialog). */
+/** Asks the admin; resolves true for the confirm button (components/dialog confirmDialog). */
 export type Confirm = (
   message: string,
   opts: { title: string; okLabel: string; danger?: boolean; cancelLabel?: string | null },

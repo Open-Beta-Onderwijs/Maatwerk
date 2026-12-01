@@ -439,7 +439,9 @@ export class MockApi implements MaatwerkApi {
    */
   private refuseWrite(relPath: string, next: Json | null): void {
     if (this.readOnly() || this.guestRefuses(relPath))
-      throw backendError('read_only', 'read-only', this.guest ? { found: 'gast' } : {});
+      throw backendError('read_only', 'read-only', {
+        found: this.guest ? 'gast' : this.readOnly(),
+      });
     const rubric =
       next === null ? this.rubricDeleteGuard(relPath) : this.rubricGuard(relPath, next);
     if (rubric) throw backendError('invalid_argument', rubric);
@@ -908,7 +910,7 @@ export class MockApi implements MaatwerkApi {
 
   /** Rejects like a backend command refused with `read_only`. */
   private refuseIfReadOnly(): void {
-    if (this.readOnly()) throw backendError('read_only', 'read-only');
+    if (this.readOnly()) throw backendError('read_only', 'read-only', { found: this.readOnly() });
     if (this.guest) throw backendError('read_only', 'gast', { found: 'gast' });
   }
 

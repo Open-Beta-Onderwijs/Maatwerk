@@ -52,7 +52,7 @@ export function isReadOnly(): boolean {
   return readOnly || guest;
 }
 
-/** Called by app.js: shows the banner the first time the app turns read-only. */
+/** Called by shell/notices.ts: shows the banner the first time the app turns read-only. */
 export function onReadOnly(fn: () => void): void {
   listener = fn;
 }

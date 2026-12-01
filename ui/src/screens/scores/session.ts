@@ -93,7 +93,7 @@ export function renderAllGrids(): void {
 /**
  * Queues `write` (a Store call saving one cell of `student`) behind the saves before it. The
  * cell counts as "save in flight" from now on, so background updates leave it alone. A conflict
- * rejects the returned promise (reported by the global handler in app.js); any other failure
+ * rejects the returned promise (reported by the global handler in shell/notices.ts); any other failure
  * is shown and marks the cell as not saved.
  */
 export function saveCell(

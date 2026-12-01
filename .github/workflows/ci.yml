@@ -30,7 +30,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git ls-files 'ui/src/*.js' | grep .; then
+          if git ls-files 'ui/src/*.js' 'ui/src/*.mjs' 'ui/src/*.cjs' 'ui/src/*.jsx' | grep .; then
             echo "JavaScript under ui/src: write it in TypeScript"; exit 1
           fi
       - name: cargo deny

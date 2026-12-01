@@ -4,7 +4,7 @@
 // 12): CodeMirror extensions for diagnostics, autocomplete, hover and go to
 // definition (typst-ide through the bridge), patching the SVG preview with
 // only the changed pages, mapping clicks between preview and source, the
-// vragen panel and the "Bekijk verschillen" view. editor-init.js wires these
+// vragen panel and the "Bekijk verschillen" view. editor-init.ts wires these
 // to the session; every bridge call goes through `LiveHost.call`, which the
 // iframe proxies to the parent window.
 

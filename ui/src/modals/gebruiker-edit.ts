@@ -253,7 +253,7 @@ export async function openUserModal(
         };
         try {
           // C16: saved over the version this form was opened with. A conflict or a
-          // read-only refusal goes to the app's own message (app.js).
+          // read-only refusal goes to the app's own message (shell/notices.ts).
           await Store.upsertUser(saved, user?._meta?.rev);
         } catch (e) {
           // A refused save leaves the photo as it was (review 26-28 m2).

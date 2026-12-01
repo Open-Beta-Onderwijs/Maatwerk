@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* The editor lives in a shadow root of #cm-container (editor-init.js): CodeMirror
+/* The editor lives in a shadow root of #cm-container (editor-init.ts): CodeMirror
    then uses constructable stylesheets, which the strict CSP allows, instead of a
    <style> element. This sheet is adopted into that shadow root. :host(#cm-container)
    keeps the specificity of the former #cm-container rules. */

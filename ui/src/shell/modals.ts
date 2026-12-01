@@ -3,7 +3,7 @@
 // The modal stack. Every modal is a dialog (components/dialog.ts), opened through openModal().
 // The helpers below act on the current modal: the top one opened that way (confirms and notices
 // do not count). Code that runs after an await passes its own dialog (`d`) instead, since another
-// modal may be on top by then (review 14 m2). Re-exported by app.js.
+// modal may be on top by then (review 14 m2).
 
 import {
   Dialog,
@@ -23,7 +23,7 @@ export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {
 
 /** Modals opened through openModal, bottom first. */
 let modals: Dialog[] = [];
-/** Called when the last modal closes (app.js: a screen refresh that waited for it). */
+/** Called when the last modal closes (shell/screen-refresh.ts: a redraw that waited for it). */
 let afterLast: () => void = () => {};
 
 function currentModal(): Dialog | null {

@@ -303,7 +303,7 @@ function listHtml(exams: Exam[], attemptsOf: (e: Exam) => Exam[]): string {
     .join('');
 }
 
-/** Called at the start of every list render (app.js: the kept-screen key, review 7c n2). */
+/** Called at the start of every list render (shell/nav.ts: the kept-screen key, review 7c n2). */
 let onListRender: () => void = () => {};
 
 /** Sets what a list render reports, so a redraw from a modal also counts as rendered. */

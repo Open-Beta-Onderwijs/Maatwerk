@@ -2,6 +2,16 @@
 
 Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 
+## From Step 44 (review `docs/reviews/step-44.md`)
+
+- **44 m4 (step 44c):** tests for the user decisions of 44b: "Leerling toevoegen" refuses an
+  existing leerlingnummer (toast names the student), groep-edit sorts a copy of the students
+  list, School "Enter twice" saves once.
+- **44 n6 (step 44c):** `leerling-edit.ts` sets `saving` only after the duplicate check's await
+  (a double click passes twice: same student, two toasts). `store/io.ts` `saveVersioned`
+  could name the colleague from the conflict's `details.updatedBy` (visible text: ask the
+  user).
+
 ## From Step 39 (review `docs/reviews/step-39.md`)
 
 - **n1:** the batch's poisoned-lock recovery around the merge cursor cannot help (a panic in

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "Leerlingen importeren" from a CSV file (split from leerling-edit.js in step 44b; reworked in
-// step 44c).
+// "Leerlingen importeren" from a CSV file (split from leerling-edit.js in step 44b).
 
 import { decodeCsv, parseCSV, studentsFromCsvRows } from '../domain/csv';
 import { leerlingenState, renderLeerlingen } from '../screens/leerlingen';

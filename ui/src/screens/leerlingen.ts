@@ -159,7 +159,7 @@ function adminRowHtml(s: Student): string {
 /**
  * Renders the filtered list. `staged`: the first cards now, the rest in idle
  * time; a background refresh passes false, so the whole list is there when
- * app.js restores the scroll position (review 7c M1).
+ * The navigation (shell/) restores the scroll position (review 7c M1).
  */
 export function renderStudentList({ staged = true } = {}): void {
   _listJob?.cancel(); // cards of an earlier render still waiting for idle time

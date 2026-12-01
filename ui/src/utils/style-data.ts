@@ -25,7 +25,7 @@ const ATTRS = Object.keys(PROPS);
 const SELECTOR = ATTRS.map((a) => `[${a}]`).join(',');
 
 // Applied once and the attribute removed, like an inline style that is parsed
-// once: moving the element later (app.js moves the filter bar) or changing
+// once: moving the element later (shell/filter-bar.ts moves the filter bar) or changing
 // el.style afterwards behaves as it did with style="".
 function apply(el: Element): void {
   if (!(el instanceof HTMLElement || el instanceof SVGElement)) return;
@@ -47,7 +47,7 @@ export function applyStyleData(root: ParentNode): void {
  * Keeps style data applied for everything added to the document later. The
  * observer runs as a microtask: before the next paint, but after the rest of
  * the current task. Code that measures layout or toggles el.style right after
- * setting innerHTML must call applyStyleData first (openModal in app.js does).
+ * setting innerHTML must call applyStyleData first (openModal in shell/modals.ts does).
  */
 export function watchStyleData(doc: Document = document): void {
   applyStyleData(doc);

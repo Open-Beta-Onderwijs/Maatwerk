@@ -125,11 +125,7 @@ function logWarnings(warnings: string[]): void {
 }
 
 /** Subscribes through a promise-returning listen; the returned function also works before it resolves. */
-function subscribe<T>(
-  listen: (cb: (payload: T) => void) => Promise<() => void>,
-  cb: (payload: T) => void,
-  what: string,
-): Unsubscribe {
+function subscribe<C>(listen: (cb: C) => Promise<() => void>, cb: C, what: string): Unsubscribe {
   let stopped = false;
   let unlisten: (() => void) | null = null;
   listen(cb)
@@ -333,18 +329,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     onCloseRequested: (cb) => {
       const listen = backend.listenCloseRequested;
       if (!listen) return () => {};
-      let stopped = false;
-      let unlisten: (() => void) | null = null;
-      listen(cb)
-        .then((fn) => {
-          if (stopped) fn();
-          else unlisten = fn;
-        })
-        .catch((e) => console.error('[close] cannot listen:', e));
-      return () => {
-        stopped = true;
-        unlisten?.();
-      };
+      return subscribe((f) => listen(f), cb, 'close');
     },
     onAssignmentProgress: (cb) =>
       subscribe((f) => backend.listenAssignmentProgress(f), cb, 'assignment progress'),

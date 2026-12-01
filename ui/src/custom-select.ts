@@ -53,6 +53,8 @@ export class CustomSelect {
   #disabled: boolean;
   #open = false;
   #typed = '';
+  /** A Tab in the list is moving focus (see the focusout listener). */
+  #tabbing = false;
   #typedAt = 0;
 
   constructor(
@@ -104,10 +106,12 @@ export class CustomSelect {
     // Enter and Space on the trigger are its click; the list takes focus when it opens.
     this.#dropdown.addEventListener('keydown', (e) => this.#listKey(e));
     this.#dropdown.addEventListener('focusout', (e) => {
-      // Tab took focus out of the list: it closes. (A click elsewhere closes it through the
-      // document listener; WebKit gives a clicked button no focus, so `to` is null then.)
+      // Tab or Shift+Tab (onto the trigger) took focus out of the list: it closes. A click
+      // elsewhere closes it through the document listener; a click on the trigger toggles it.
       const to = e.relatedTarget as Node | null;
-      if (this.#open && to && !this.#host.contains(to)) this.#close();
+      const tabbed = this.#tabbing;
+      this.#tabbing = false;
+      if (this.#open && to && (tabbed || !this.#host.contains(to))) this.#close();
     });
 
     if (disabled) this.#setDisabledState(true);
@@ -208,6 +212,7 @@ export class CustomSelect {
         if (at >= 0) this.#select(els[at]!.dataset.value!, true);
         break;
       case 'Tab':
+        this.#tabbing = true;
         return; // focusout closes the list; Tab moves on as usual
       default:
         if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) return;

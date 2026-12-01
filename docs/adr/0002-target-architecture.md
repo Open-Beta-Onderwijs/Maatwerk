@@ -42,7 +42,8 @@ core has no `tauri` dependency.
 - **One error type in Rust:** `thiserror` enums in core, serialised as
   `{ code, message, details }` (`code` is a stable string such as `conflict`, `locked`,
   `not_found`, `corrupt_json`, `invalid_path`, `io`, `typst`). The UI maps `code` to Dutch text.
-- **Compat layer in `ui/src/bridge`:** reproduces the 4 old result shapes (`{ok,reason}`,
+- **Compat layer in `ui/src/bridge`** (removed in phase-2 step 44b: every method now rejects
+  with a `BackendError`, `ui/src/bridge/errors.ts`): reproduced the 4 old result shapes (`{ok,reason}`,
   `{ok,error}`, `{success,error}`, `null`/throw) per method, so screens run unchanged until they
   are migrated. Each method's old shape is pinned by a contract test.
 - **Generated bindings: `tauri-specta`** (MIT), pinned to an exact version. It generates both the

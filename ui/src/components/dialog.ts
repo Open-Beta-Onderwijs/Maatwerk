@@ -97,7 +97,7 @@ export interface DialogOptions {
   bodyClass?: string;
   /**
    * Modals with the same key replace each other instead of stacking (a
-   * refresh, a next step). Used by app.js openModal.
+   * refresh, a next step). Used by openModal (shell/modals.ts).
    */
   key?: string;
 }
@@ -124,7 +124,7 @@ export class Dialog {
   readonly footer: HTMLElement;
   /** Changes on every open/close, for async work that must not outlive the dialog. */
   readonly session: number;
-  /** The dialog that replaced this one (same key, app.js openModal), once it is open. */
+  /** The dialog that replaced this one (same key, shell/modals.ts openModal), once it is open. */
   replacedBy: Dialog | null = null;
 
   private guard: (() => boolean) | null = null;

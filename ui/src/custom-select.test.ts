@@ -195,6 +195,20 @@ describe('CustomSelect', () => {
       expect(host.classList.contains('csel--open')).toBe(false);
     });
 
+    it('Shift+Tab back onto the trigger closes it too (review 44 m2)', () => {
+      const { host, trigger } = makeMany();
+      trigger.click();
+      const option = document.activeElement!;
+      key(option, 'Tab');
+      option.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: trigger }));
+      expect(host.classList.contains('csel--open')).toBe(false);
+      // Focus moving to the trigger without Tab (a click on it) leaves the toggle to the click.
+      trigger.click();
+      const again = document.activeElement!;
+      again.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: trigger }));
+      expect(host.classList.contains('csel--open')).toBe(true);
+    });
+
     it('the options are focusable but not in the tab order; the trigger names the list', () => {
       const { host, trigger } = makeMany();
       const options = [...host.querySelectorAll('[role="option"]')];

@@ -232,7 +232,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
 
         // The whole family at once (decision 5): the core checks the members agree. Each
         // resit: its title from the new name and its own description.
-        // A refusal is reported by app.js; the dialog stays open.
+        // A refusal is reported by shell/notices.ts; the dialog stays open.
         await Store.saveExamFamily(
           [
             ...resits.map((resit) => ({

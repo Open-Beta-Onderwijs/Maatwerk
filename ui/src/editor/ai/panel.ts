@@ -3,7 +3,7 @@
 // The AI rail and chat panel in the editor (step 32b, spec 4.8.1, boards 59-61, decisions
 // 48-75). One conversation per provider per opdracht; one run per opdracht at a time, while
 // the editor stays editable (decision 63). The bridge calls go through the main window
-// (client.ts); the editor's text and undo history stay in editor-init.js (PanelHost).
+// (client.ts); the editor's text and undo history stay in the editor (ai-host.ts, PanelHost).
 
 import type {
   AiMessage,

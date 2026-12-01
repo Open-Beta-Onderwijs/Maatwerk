@@ -27,7 +27,8 @@ export async function installBridge(): Promise<MaatwerkApi> {
     if (hooks.__maatwerkMockFolderStatus) mock.folderStatus = hooks.__maatwerkMockFolderStatus;
     if (hooks.__maatwerkMockKeyCopy) mock.keyCopy = hooks.__maatwerkMockKeyCopy;
     for (const [relPath, data] of Object.entries(hooks.__maatwerkMockFiles ?? {})) {
-      await mock.writeJson(relPath, data);
+      // A refused seed (after a seeded read-only school.json) is skipped, as before step 44b.
+      await mock.writeJson(relPath, data).catch(() => {});
     }
     mock.calls.length = 0;
     api = mock;

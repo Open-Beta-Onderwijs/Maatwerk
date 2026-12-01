@@ -73,7 +73,7 @@ export function saveFailed(relPath: string, reason: unknown): StoreError {
   });
 }
 
-/** Thrown when saving an object someone else saved after it was loaded here (app.js shows it). */
+/** Thrown when saving an object someone else saved after it was loaded here (shell/notices.ts shows it). */
 export function conflictError(meta: { updatedBy?: string | null } | null | undefined): StoreError {
   return Object.assign(new Error('conflict'), {
     code: 'conflict',
@@ -105,18 +105,20 @@ export async function deleteFile(relPath: string): Promise<void> {
 }
 
 /**
- * readJsonVersioned; an unreadable file throws with its hash: saving with that hash replaces
- * exactly the unreadable file (review 4a m4).
+ * readJsonVersioned. Any failed read throws "onleesbaar" without a code, as before step 44b
+ * (review 44 m1: a tampered file too). Corrupt JSON carries its hash: saving with that hash
+ * replaces exactly the unreadable file (review 4a m4).
  */
 async function readVersioned(relPath: string): Promise<{ data: unknown; hash: string | null }> {
   try {
     return await window.maatwerk.readJsonVersioned(relPath);
   } catch (e) {
-    if (errorCode(e) !== 'corrupt_json') throw e;
     const error = e as BackendError;
-    throw Object.assign(new Error(`Bestand ${relPath} is onleesbaar: ${error.message}`), {
-      unreadableHash: error.details.found ?? null,
-    });
+    const hash = errorCode(e) === 'corrupt_json' ? (error.details?.found ?? null) : null;
+    throw Object.assign(
+      new Error(`Bestand ${relPath} is onleesbaar: ${error?.message ?? String(e)}`),
+      { unreadableHash: hash },
+    );
   }
 }
 

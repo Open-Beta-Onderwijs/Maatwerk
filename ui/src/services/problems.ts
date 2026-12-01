@@ -3,7 +3,7 @@
 // Unexpected failures (PLAN Step 10): an error the UI did not handle goes to
 // the log file through the bridge, and the teacher sees one Dutch message that
 // points to "Over Maatwerk > Probleem melden" (screens/about.ts), which shows
-// where the log files are. Save conflicts have their own handler in app.js.
+// where the log files are. Save conflicts have their own handler in shell/notices.ts.
 
 import type { MaatwerkApi } from '../bridge/api';
 
@@ -48,9 +48,9 @@ export function reportUnexpected(
   kind: 'error' | 'rejection',
   reason: unknown,
 ): boolean {
-  // Save conflicts and read-only refusals have their own message (app.js).
+  // Save conflicts and read-only refusals have their own message (shell/notices.ts).
   const code = (reason as { code?: unknown } | null)?.code;
-  // Refusals with a Dutch reason are shown by app.js (step 41).
+  // Refusals with a Dutch reason are shown by shell/notices.ts (step 41).
   if (
     code === 'conflict' ||
     code === 'read_only' ||
