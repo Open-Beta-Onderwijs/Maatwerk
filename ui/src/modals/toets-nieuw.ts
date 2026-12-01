@@ -9,7 +9,7 @@ import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select.js';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import type { Exam } from '../domain/types';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -21,6 +21,7 @@ import {
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { makeExamId } from '../domain/ids';
 
 /** The steps above a new test; the other step cannot be clicked. */
 export function examSteps(active: 'gegevens' | 'vragen') {
@@ -211,7 +212,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
         }
 
         const exam: Exam = {
-          id: Store.makeExamId(),
+          id: makeExamId(),
           title,
           jaarlaag,
           subcategory,

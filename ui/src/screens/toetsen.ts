@@ -26,7 +26,7 @@ import { openNewPoModal } from '../modals/po-gegevens';
 import { openRttiUitlegModal } from '../modals/rtti-uitleg';
 import * as Presence from '../presence.js';
 import { presenceUser } from '../domain/login';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { yieldSlice } from '../utils/idle';
 import { afterPaint, perfSpan } from '../utils/perf';
 import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
@@ -35,6 +35,7 @@ import { vakNumbers } from '../services/vak-numbers';
 import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
 import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
+import { fullName } from '../domain/ids';
 
 function currentYear(): string {
   return SEL.toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -100,9 +101,9 @@ async function computeExamWarnings(
       const num = Number(v);
       if (isNaN(num) || num < 0 || num > q.max_points) invalid = true;
     }
-    if (invalid) problems.push({ name: Store.fullName(s), issue: 'ongeldig' });
+    if (invalid) problems.push({ name: fullName(s), issue: 'ongeldig' });
     else if (filled > 0 && filled < exam.questions.length)
-      problems.push({ name: Store.fullName(s), issue: 'onvolledig' });
+      problems.push({ name: fullName(s), issue: 'onvolledig' });
   }
   return problems.length > 0 ? problems : null;
 }
@@ -128,9 +129,7 @@ async function fillExamPresence(): Promise<void> {
       .map((o: { userId: string; status: string }) => {
         const user = presenceUser(users, o.userId) as
           { id: string; [k: string]: unknown } | undefined;
-        return user
-          ? Presence.badgeHtml(user, o.status, `${Store.fullName(user)} werkt hierin`)
-          : '';
+        return user ? Presence.badgeHtml(user, o.status, `${fullName(user)} werkt hierin`) : '';
       })
       .join('');
     void Presence.loadPhotos(span);

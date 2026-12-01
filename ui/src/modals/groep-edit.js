@@ -23,6 +23,7 @@ import {
 import { removeWithDataText, removedWithData } from '../domain/group-membership';
 import { renderGroepen } from '../screens/groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { fullName, jaarlaagFromStamklas, makeGroupId, parseGroupName } from '../domain/ids';
 
 export async function openGroupModal(id) {
   const year = SEL.groupsYear.getValue() || Store.getConfigSync().activeYear;
@@ -113,7 +114,7 @@ export async function openGroupModal(id) {
       .join('');
     const rows = students
       .map((s) => {
-        const jl = Store.jaarlaagFromStamklas(s.stamklas);
+        const jl = jaarlaagFromStamklas(s.stamklas);
         const cols = groupsInJaarlaag
           .map((g) => {
             const checked = g.student_ids.includes(s.id) ? 'checked' : '';
@@ -125,7 +126,7 @@ export async function openGroupModal(id) {
           })
           .join('');
         return `<tr data-student-id="${escHtml(s.id)}" data-stamklas-jl="${escHtml(jl)}">
-          <td>${escHtml(Store.fullName(s))}</td>
+          <td>${escHtml(fullName(s))}</td>
           <td class="gst-stamklas">${escHtml(s.stamklas ?? '')}</td>
           ${cols}
         </tr>`;
@@ -366,7 +367,7 @@ export async function openGroupModal(id) {
         return;
       }
       const resolvedSubject = vakSelected.dataset.vak;
-      const parsed = Store.parseGroupName(name, resolvedSubject);
+      const parsed = parseGroupName(name, resolvedSubject);
       if (resolvedSubject === 'wi' && !parsed.subcategory) {
         toast(
           'Kan de subcategorie niet afleiden uit de naam. Gebruik bijv. 4wisa1, 5wisb2 of 3wi1 voor onderbouw.',
@@ -403,7 +404,7 @@ export async function openGroupModal(id) {
             const students = Store.getStudentsSync(year);
             const names = leaving.map((sid) => {
               const st = students.find((x) => String(x.id) === sid);
-              return st ? Store.fullName(st) : sid;
+              return st ? fullName(st) : sid;
             });
             if (!(await confirmDialog(removeWithDataText(names), { okLabel: 'Doorgaan' }))) return;
           }
@@ -440,7 +441,7 @@ export async function openGroupModal(id) {
           await Store.upsertGroup(updated, year);
         }
       } else {
-        const gid = Store.makeGroupId();
+        const gid = makeGroupId();
         await Store.upsertGroup(
           {
             id: gid,
@@ -486,7 +487,7 @@ const GROUP_FIELD_LABELS = {
 function groupOverwritesHtml(overwrites, students, users) {
   const studentName = (id) => {
     const s = students.find((x) => String(x.id) === String(id));
-    return s ? Store.fullName(s) : '(onbekende leerling)';
+    return s ? fullName(s) : '(onbekende leerling)';
   };
   const show = (field, v) => {
     const list = Array.isArray(v) ? v : v === undefined || v === null || v === '' ? [] : [v];
@@ -494,7 +495,7 @@ function groupOverwritesHtml(overwrites, students, users) {
       field === 'docenten'
         ? list.map((id) => {
             const u = users.find((x) => x.id === id);
-            return u ? Store.fullName(u) : String(id);
+            return u ? fullName(u) : String(id);
           })
         : list.map(String);
     return names.length ? escHtml(names.join(', ')) : '—';

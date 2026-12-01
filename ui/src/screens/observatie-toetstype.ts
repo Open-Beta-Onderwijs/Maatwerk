@@ -7,7 +7,7 @@
 import { choiceChip, type ChoiceChip } from '../components/choice-chip';
 import { esc } from '../components/dialog';
 import type { Toetstype } from '../domain/rubric';
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 export type ToetstypeFilter = 'alle' | Toetstype;
 

@@ -41,10 +41,11 @@ import type { Rubric } from '../domain/rubric';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
 import { onPoSave } from '../services/po-save-status';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
+import { fullName } from '../domain/ids';
 
 /** What the table and the grading modal read of one PO. */
 export interface PoContext {
@@ -92,7 +93,7 @@ export async function loadPoContext(
     records.set(id, (await Store.getStudentScores(id, year, subject)) as ScoreRecord);
   const name = (id: string) => {
     const s = students.get(id);
-    return s ? (Store.fullName(s) as string) : `Leerling ${id}`;
+    return s ? (fullName(s) as string) : `Leerling ${id}`;
   };
   return {
     exam,

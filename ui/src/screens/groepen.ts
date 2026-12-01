@@ -17,7 +17,7 @@ import {
 } from '../app.js';
 import { applyStyleData } from '../legacy/style-data';
 import { vakNumbers } from '../services/vak-numbers';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { perfSpan } from '../utils/perf';
 import { openGroupStudentsModal } from './leerlingen';
 import { groupGradesHtml } from './cards/card-html';

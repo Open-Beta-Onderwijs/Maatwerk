@@ -29,7 +29,7 @@ import {
 import { obsToetstypes } from '../domain/rubric';
 import type { Observatie } from '../domain/types';
 import { readToetstypes, toetstypeField } from '../screens/observatie-toetstype';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import {
   jaarlagenField,
   readChips,
@@ -88,6 +88,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const all = Store.getObservatiesSync() as ObsForm[];
   const found = existingId ? all.find((o) => o.id === existingId) : undefined;
   const isEdit = !!found;
+  const vak = Store.getActiveSubject()!;
   const obs: ObsForm = found
     ? structuredClone(found)
     : {
@@ -97,12 +98,12 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         uitleg: '',
         leeradvies: '',
         schoolsoort: [],
-        subjects: [Store.getActiveSubject()],
+        subjects: [vak],
         jaarlagen: [],
       };
   // Legacy single-subject field.
-  if (!Array.isArray(obs.subjects) || obs.subjects.length === 0)
-    obs.subjects = obs.subject ? [obs.subject] : [Store.getActiveSubject()];
+  const subjects = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [vak];
+  obs.subjects = subjects;
   const usedInTest = isEdit && Store.obsIsUsedInAnyExam(obs.id);
   // Decision 12: what a linked test or rubric uses stays (the core refuses the same change).
   const links: ObsLinkScopes = isEdit
@@ -111,7 +112,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const initialScope: ObsScope = {
     jaarlagen: (obs.jaarlagen ?? []).map(String),
     schoolsoort: obs.schoolsoort ?? [],
-    subjects: obs.subjects,
+    subjects,
   };
   const locked = obsLockedValues(links, initialScope);
   const lock = (values: string[]) => ({ locked: values, lockTitle: OBS_LOCK_TITLE });
@@ -152,7 +153,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
             placeholder="Bijvoorbeeld: Vergeet nooit te controleren of je de eenheid vergeten bent. Gebruik de GFBA-methode (Gegevens, Formule, Berekening &amp; Antwoord).">${escHtml(obs.leeradvies ?? '')}</textarea>
         </div>
         ${schoolsoortField('obs-ss-group', obs.schoolsoort ?? [], lock(locked.schoolsoort))}
-        ${vakkenField('obs-subj-group', obs.subjects, lock(locked.vakken))}
+        ${vakkenField('obs-subj-group', subjects, lock(locked.vakken))}
         <div class="obs-edit-row">
           ${jaarlagenField('obs-jl-group', obs.jaarlagen ?? [], lock(locked.jaarlagen))}
           ${toetstypeField(obsToetstypes(obs), usedInTest, isEdit ? obs.id : undefined)}

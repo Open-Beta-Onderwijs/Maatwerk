@@ -29,7 +29,7 @@ type Bracket = 'laag' | 'midden' | 'hoog';
 function q<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   return root.querySelector(selector) as T;
 }
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 const RTTI_CATS = ['R', 'T1', 'T2', 'I'] as const; // as domain/rtti-names.ts, typed as a tuple
 

@@ -15,7 +15,7 @@ import {
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
 import type { Exam, Opdracht } from '../domain/types';
 import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { countText, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric, toetstypeFilterChip } from './observatie-toetstype';
@@ -114,7 +114,7 @@ export async function renderObservaties(): Promise<void> {
   ])) as [Exam[], Opdracht[], void];
   const obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
     toetstype: chip.value(),
-    subject: Store.getActiveSubject(),
+    subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
     jaarlagenKlas: getJaarlagKlasFilter(),

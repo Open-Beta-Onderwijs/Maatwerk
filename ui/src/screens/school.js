@@ -3,6 +3,7 @@
 import { toast, escHtml, applyWatermerk } from '../app.js';
 import { ICONS } from '../utils/icons.js';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { fullName } from '../domain/ids';
 
 // Image types the data folder takes for afbeeldingen/ (maatwerk-core IMAGE_EXTS) and Typst can show.
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'];
@@ -213,7 +214,7 @@ function startTextEdit(field, container, school) {
       if (e?.code === 'conflict') {
         const users = await Store.loadUsers();
         const other = users.find((u) => u.id === e.updatedBy);
-        const door = other ? ` door ${Store.fullName(other)}` : '';
+        const door = other ? ` door ${fullName(other)}` : '';
         toast(
           `De schoolgegevens zijn intussen${door} gewijzigd en worden opnieuw geladen.`,
           'error',

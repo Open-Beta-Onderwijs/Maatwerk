@@ -13,12 +13,13 @@ import {
 } from '../../domain/scoregrid';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { LOCK_ICON, scoreLock } from '../../services/score-lock';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { nextIdle } from '../../utils/idle';
 import { perfSpan, timed } from '../../utils/perf';
 import { createGroupGrid } from './group-grid';
 import { examGroups, examObservaties, groupStudentsOf, rosterSignature } from './roster';
 import { destroyGridInstances, scoreSavesDone, session } from './session';
+import { fullName } from '../../domain/ids';
 
 /**
  * Builds one grid per group. The first group is built at once; each further group waits for
@@ -97,7 +98,7 @@ export async function loadScoreGrid(
       const rec = scoreRecs[si];
       const examScores = rec?.scores?.[examId] ?? {};
       const examObsIds = rec?.observations?.[examId] ?? [];
-      const row: GridCell[] = [String(s.id), Store.fullName(s)];
+      const row: GridCell[] = [String(s.id), fullName(s)];
       exam.questions.forEach((q) => {
         const v = examScores[q.id];
         row.push(v === undefined ? '' : v === null ? 'N' : scoreCellText(v));

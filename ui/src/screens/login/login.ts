@@ -22,19 +22,14 @@ import {
   type VakTile,
 } from '../../domain/login';
 import { hideSplash } from '../../shell/splash';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { applyUserLook } from '../../theme';
 import { showAbout } from '../about';
 import { backendLogoutDone, scoreSavesDone } from '../scores/session';
 import { mountPinPanel } from './pin-panel';
+import { SUBJECT_DISPLAY } from '../../domain/rapport';
 
 type Stage = 'start' | 'vak' | 'user';
-
-// store.js is untyped: its default parameter reads as `null`.
-const setActiveUser = Store.setActiveUser as (
-  user: LoginUser,
-  role: { bestuur: string; kind: 'voorzitter' | 'secretaris' } | { gast: string } | null,
-) => void;
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const FLIGHT_MS = 600;
@@ -116,19 +111,20 @@ function flipTransform(from: DOMRect, to: DOMRect): string {
 export async function renderStartup(): Promise<void> {
   const container = document.getElementById('screen-startup') as HTMLElement;
   try {
-    const [users, session] = (await Promise.all([
+    const [users, session] = await Promise.all([
       Store.loadUsers(),
       Store.loadLastSession(),
       Store.loadSchool(),
-    ])) as [LoginUser[], { lastSubject?: string } | null, unknown];
-    mountLogin(container, users, session?.lastSubject ?? null);
+    ]);
+    // The login lists users with a name (every user file has one).
+    mountLogin(container, users as LoginUser[], session?.lastSubject ?? null);
   } finally {
     hideSplash();
   }
 }
 
 function mountLogin(container: HTMLElement, users: LoginUser[], remembered: string | null): void {
-  const display = Store.SUBJECT_DISPLAY as Record<string, string>;
+  const display = SUBJECT_DISPLAY;
   const tiles = vakTiles(users, display);
   container.innerHTML = shellHtml(tiles);
 
@@ -217,7 +213,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       user: picked.user,
       role: picked.role,
       vak,
-      vakName: (Store.SUBJECT_DISPLAY as Record<string, string>)[vak] ?? vak,
+      vakName: SUBJECT_DISPLAY[vak] ?? vak,
       api: window.maatwerk,
       onBack: () => void back(),
       onLoggedIn: (fresh) => logIn(fresh, picked.role),
@@ -301,7 +297,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     if (!gast) Store.cacheUser(fresh);
     // Score saves still queued belong to the previous user (review 3b M1).
     await scoreSavesDone();
-    setActiveUser(
+    Store.setActiveUser(
       fresh,
       role === 'voorzitter' || role === 'secretaris'
         ? { bestuur: subject, kind: role }

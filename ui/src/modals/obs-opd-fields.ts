@@ -5,7 +5,7 @@
 
 import { escHtml } from '../app.js';
 import { VAK_CHIPS } from '../domain/vakken';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
 /** The vak codes of observaties and opdrachten (wiskunde in its variants). */

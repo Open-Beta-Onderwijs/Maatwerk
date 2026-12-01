@@ -12,7 +12,7 @@ import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure'
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -25,6 +25,7 @@ import {
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
 import { openExamOverviewModal } from './exam-overview';
+import { makeExamId } from '../domain/ids';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
 const ATTEMPT_KINDS = [
@@ -142,7 +143,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         }
         const resitExam: Exam = {
           ...parent,
-          id: Store.makeExamId(),
+          id: makeExamId(),
           title: `${parent.title} — ${description}`,
           description,
           attempt: nextAttempt,

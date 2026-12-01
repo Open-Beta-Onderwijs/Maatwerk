@@ -24,7 +24,7 @@ import {
 } from '../../domain/scoregrid';
 import type { Exam, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
 import * as Presence from '../../presence.js';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { showCellMenu, type CellMenuItem } from './cell-menu';
 import { gridColumns, gridLayout, isObsCol, isQCol, type RowStatus } from './cells';
 import { gridKeyHandler } from './grid-keys';
@@ -87,7 +87,7 @@ export function createGroupGrid(
   const save = (row: number, col: number, write: () => Promise<unknown>) =>
     saveCell(students[row], col, write);
   // Saves are queued and may run after a switch of subject: pin this one.
-  const subject = Store.getActiveSubject();
+  const subject = Store.getActiveSubject()!;
 
   // Cells recently changed by someone else ("row:col" -> time the flash ends).
   const flashUntil = new Map<string, number>();

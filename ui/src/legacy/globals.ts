@@ -6,7 +6,7 @@
 
 import { CustomSelect } from '../custom-select.js';
 import { qKind } from '../domain/grades';
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 // Chart.js went with the last canvas chart (step 29c): the overviews are HTML and CSS.
 Object.assign(window, { CustomSelect, Store, qKind });

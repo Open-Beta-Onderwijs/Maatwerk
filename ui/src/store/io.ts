@@ -1,0 +1,164 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * Writes. `update()` re-reads a file from disk, applies a mutator and writes the result only if
+ * nobody changed the file in between (compare-and-swap on a content hash, checked by the core);
+ * on a conflict it starts over with the fresh file. Writes per file are serialised.
+ */
+
+import { stampMeta as stampMetaBy } from '../domain/ids';
+import type { FsResult } from '../bridge/api';
+import { decode, encode } from '../domain/v2';
+import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
+import { changed, invalidate } from './cache';
+import { getActiveUser } from './session';
+import type { StoreError } from './types';
+
+/** The `code` of an Error from a refused write (review 21 n7). */
+export const SAVE_FAILED = 'save_failed';
+
+const writeQueues = new Map<string, Promise<unknown>>();
+
+/** Runs `fn` after all earlier queued work on `relPath` (own writes, external refreshes). */
+export function serialize<T>(relPath: string, fn: () => Promise<T>): Promise<T> {
+  const queued = (writeQueues.get(relPath) ?? Promise.resolve()).then(fn, fn);
+  writeQueues.set(
+    relPath,
+    queued.catch(() => {}),
+  );
+  return queued;
+}
+
+/**
+ * Applies `mutator(current, onDisk)` to the latest version on disk and writes it. `current` is
+ * the on-disk data (or `fallback()` when the file is absent) and may be mutated; `onDisk` is
+ * null for a new file. Throwing from the mutator aborts the write.
+ */
+export function update<T>(
+  relPath: string,
+  mutator: (current: T, onDisk: T | null) => T,
+  fallback: () => T | null = () => null,
+): Promise<T> {
+  const run = async (): Promise<T> => {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const read = await window.maatwerk.readJsonVersioned(relPath);
+      if ('error' in read) throw new Error(`Bestand ${relPath} is onleesbaar: ${read.error}`);
+      const onDisk = decode(relPath, read.data) as T | null;
+      const next = mutator((onDisk ?? fallback()) as T, onDisk);
+      const result = await window.maatwerk.writeJson(relPath, encode(relPath, next, read.data), {
+        cas: true,
+        expectedHash: read.hash,
+      });
+      if (result.ok) {
+        changed();
+        return next;
+      }
+      if (result.reason === READ_ONLY_CODE) {
+        noteReadOnly();
+        throw readOnlyError();
+      }
+      if (result.reason !== 'conflict') throw saveFailed(relPath, result.reason);
+    }
+    throw saveFailed(relPath, 'conflict');
+  };
+  return serialize(relPath, run);
+}
+
+/**
+ * A write the backend refused: the message as before (logs, Probleem melden), plus `code`
+ * SAVE_FAILED, the `relPath` and the backend's `reason` (a core refusal's Dutch text).
+ */
+export function saveFailed(relPath: string, reason: unknown): StoreError {
+  return Object.assign(new Error(`Save failed for ${relPath}: ${String(reason)}`), {
+    code: SAVE_FAILED,
+    relPath,
+    reason,
+  });
+}
+
+/** Thrown when saving an object someone else saved after it was loaded here (app.js shows it). */
+export function conflictError(meta: { updatedBy?: string | null } | null | undefined): StoreError {
+  return Object.assign(new Error('conflict'), {
+    code: 'conflict',
+    updatedBy: meta?.updatedBy ?? null,
+  });
+}
+
+/** A write or delete the core refused: the read-only error, or SAVE_FAILED with the core's reason. */
+function refusedWrite(relPath: string, reason: string): StoreError {
+  if (reason === READ_ONLY_CODE) {
+    noteReadOnly();
+    return readOnlyError();
+  }
+  return saveFailed(relPath, reason);
+}
+
+/**
+ * Deletes a file. A delete the core refused (an edit lock, read-only, a guest) throws, so the
+ * caller shows no "verwijderd" and the item stays (review 41 M3).
+ */
+export async function deleteFile(relPath: string): Promise<void> {
+  const result: FsResult | null | undefined = await window.maatwerk.deleteFile(relPath);
+  if (result && !result.ok) throw refusedWrite(relPath, result.reason);
+  changed();
+}
+
+/**
+ * Whole-file editors (RTTI templates): read a file with its content hash and write it back only
+ * if it is still that version (ADR-0003 C6).
+ */
+export async function loadVersioned(
+  relPath: string,
+): Promise<{ data: unknown; hash: string | null }> {
+  const read = await window.maatwerk.readJsonVersioned(relPath);
+  if ('error' in read) {
+    // Saving with this hash replaces exactly the unreadable file (review 4a m4).
+    throw Object.assign(new Error(`Bestand ${relPath} is onleesbaar: ${read.error}`), {
+      unreadableHash: read.unreadableHash ?? null,
+    });
+  }
+  return { data: read.data, hash: read.hash };
+}
+
+/** Writes `data` if the file is still at `hash`; a conflict throws an error with code 'conflict'. */
+export async function saveVersioned(
+  relPath: string,
+  data: unknown,
+  hash: string | null | undefined,
+): Promise<string | undefined> {
+  const result = await window.maatwerk.writeJson(relPath, data, {
+    cas: true,
+    expectedHash: hash ?? null,
+  });
+  if (result.ok) {
+    changed();
+    invalidate(relPath);
+    return result.hash;
+  }
+  if (result.reason === 'conflict') throw conflictError(null);
+  throw refusedWrite(relPath, result.reason);
+}
+
+/** Version info stored in single-object files (exams, groups, observaties, opdrachten). */
+export function stampMeta<T extends object>(obj: T, onDisk: T | null) {
+  return stampMetaBy(obj, onDisk, getActiveUser()?.id ?? null);
+}
+
+/**
+ * Saves a single-object file. `baseRev` is the `_meta.rev` of the version the edit started
+ * from; if the file on disk has moved on since, nothing is written. `force`: overwrite
+ * regardless (deliberate replacements such as a CSV import).
+ */
+export function saveEntity<T extends { _meta?: { rev?: number; updatedBy?: string | null } }>(
+  relPath: string,
+  entity: T,
+  baseRev: number | undefined,
+  { force = false }: { force?: boolean } = {},
+): Promise<T> {
+  return update<T>(relPath, (_current, onDisk) => {
+    if (!force && onDisk && (onDisk._meta?.rev ?? 0) !== (baseRev ?? 0)) {
+      throw conflictError(onDisk._meta);
+    }
+    return stampMeta({ ...entity }, onDisk);
+  });
+}

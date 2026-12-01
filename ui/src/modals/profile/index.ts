@@ -14,7 +14,7 @@ import { applyStyleData } from '../../legacy/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED } from '../../overview/common';
 import { installGradeTips } from '../../overview/tooltip';
 import { leerlingenState } from '../../screens/leerlingen';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { esc } from '../../utils/html';
 import { obsTableHtml, rttiCardsHtml } from './analyse';
 import {
@@ -30,6 +30,8 @@ import {
   type Bouw,
 } from './cijferverloop';
 import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
+import { fullName } from '../../domain/ids';
+import { SUBJECT_DISPLAY } from '../../domain/rapport';
 
 type TabId = 'cijferverloop' | 'analyse';
 
@@ -77,7 +79,7 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
 
 function subtitle(d: ProfileData): string {
   const s = d.student;
-  const vak = (Store.SUBJECT_DISPLAY as Record<string, string>)[Store.getActiveSubject() as string];
+  const vak = SUBJECT_DISPLAY[Store.getActiveSubject() as string];
   return [
     String(s.id),
     d.currentJaarlaag ? `jaarlaag ${d.currentJaarlaag}` : '',
@@ -105,7 +107,7 @@ export async function openProfielModal(
   // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
   const d = prefetched ?? (await loadProfile(studentId, year));
   if (!d) return;
-  const name = Store.fullName(d.student) as string;
+  const name = fullName(d.student) as string;
   const first = d.student.voornaam || name;
 
   const idx = peers && peers.length > 1 ? peers.findIndex((p) => p.id === studentId) : -1;
@@ -113,10 +115,10 @@ export async function openProfielModal(
   const next = idx >= 0 && idx < peers!.length - 1 ? peers![idx + 1]! : null;
   const footerHtml =
     (prev
-      ? `<button class="btn btn--secondary" id="prof-prev" data-align="start">← Vorige (${esc(Store.fullName(prev as Partial<Student>))})</button>`
+      ? `<button class="btn btn--secondary" id="prof-prev" data-align="start">← Vorige (${esc(fullName(prev as Partial<Student>))})</button>`
       : '') +
     (next
-      ? `<button class="btn btn--secondary" id="prof-next">Volgende (${esc(Store.fullName(next as Partial<Student>))}) →</button>`
+      ? `<button class="btn btn--secondary" id="prof-next">Volgende (${esc(fullName(next as Partial<Student>))}) →</button>`
       : '');
 
   if (!d.history.length) {

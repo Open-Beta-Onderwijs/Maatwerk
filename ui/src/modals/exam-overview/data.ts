@@ -18,7 +18,7 @@ import type {
   ScoreRecord,
   Student,
 } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { gradeGroupIdx } from '../../utils/grades';
 import { byObsName } from '../../overview/obs-bars';
 

@@ -19,8 +19,9 @@ import { openProfielModal } from '../modals/profile';
 import { inIdleSlices, type IdleJob } from '../utils/idle';
 import { perfSpan } from '../utils/perf';
 import { openStudentModal, deleteStudent, openStudentCSVImport } from '../modals/leerling-edit.js';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
+import { fullName, jaarlaagFromStamklas } from '../domain/ids';
 
 // Re-export modals so existing consumers keep working
 export { openGroupStudentsModal } from '../modals/group-overview';
@@ -46,8 +47,6 @@ interface CustomSelect {
 
 // Read when used: app.js fills SEL after this module (a circular import) is loaded.
 const sel = () => SEL as unknown as { studentYear: CustomSelect };
-// store.js is untyped: its parameter types are guesses.
-const fullName = Store.fullName as (s: object) => string;
 const filters = {
   schoolsoort: () => getSchoolsoortFilter() as Set<string>,
   jaarlaag: () => getJaarlagFilter() as Set<string>,
@@ -202,7 +201,7 @@ export function renderStudentList({ staged = true } = {}): void {
   for (const s of students) {
     let html = '';
     const stamklas = s.stamklas || '—';
-    const jl = (Store.jaarlaagFromStamklas(stamklas) as string) || '—';
+    const jl = (jaarlaagFromStamklas(stamklas) as string) || '—';
     if (jl !== lastJl) {
       html += `<div class="section-heading-jaarlaag">Jaarlaag ${escHtml(jl)}</div>`;
       lastJl = jl;

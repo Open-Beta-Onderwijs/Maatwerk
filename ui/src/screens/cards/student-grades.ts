@@ -11,7 +11,7 @@ import type { Exam } from '../../domain/types';
 import { applyStyleData } from '../../legacy/style-data';
 import { vakNumbers } from '../../services/vak-numbers';
 import { yieldSlice } from '../../utils/idle';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { perfSpan } from '../../utils/perf';
 import { studentGradesHtml } from './card-html';
 import { startSwapClock } from './swap-clock';

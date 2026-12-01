@@ -4,7 +4,7 @@
 // the admin's vak filter, schoolsoort, jaarlaag, jaarlaag-klas (wi), the
 // observatie filter (Opdrachten) and the "eigen" toggle. One bar element moves
 // to the active screen's filter row (app.js navigateTo). The selection is kept
-// per user on this PC (Store.saveFilterState). Stays JS until Store is typed
+// per user on this PC (Store.saveFilterState). Converted to TS in step 44b
 // (step 19).
 
 import { renderScreen } from '../app.js';

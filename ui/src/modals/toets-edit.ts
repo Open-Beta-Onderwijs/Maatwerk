@@ -37,7 +37,7 @@ import { rttiLabel } from '../domain/rtti-names';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, QuestionKind, Rtti } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {

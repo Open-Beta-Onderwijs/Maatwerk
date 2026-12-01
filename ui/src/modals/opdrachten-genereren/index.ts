@@ -19,7 +19,7 @@ import {
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { printOutput } from '../rapport';
 import { generate } from './generate';
 import { renderObsList, renderStudentList, renderSummary } from './lists';
@@ -35,7 +35,7 @@ interface SyncEvent {
 export async function openOpdrachtenGenererenModal(examId: string, year: string): Promise<void> {
   const exam = (Store.getExamsSync(year) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
-  const subject = exam.subject ?? Store.getActiveSubject();
+  const subject = exam.subject ?? Store.getActiveSubject()!;
   await Promise.all([Store.getOpdrachten(), Store.getObservaties(subject)]);
 
   const state: OgState = {
@@ -293,7 +293,7 @@ function onClick(el: HTMLElement, state: OgState, year: string, target: HTMLElem
 
 function initModal(el: HTMLElement, state: OgState, year: string): void {
   const { exam } = state;
-  const subject = exam.subject ?? Store.getActiveSubject();
+  const subject = exam.subject ?? Store.getActiveSubject()!;
 
   el.addEventListener('change', (e) => onChange(el, state, year, e.target as HTMLInputElement));
   el.addEventListener('click', (e) => onClick(el, state, year, e.target as HTMLElement));

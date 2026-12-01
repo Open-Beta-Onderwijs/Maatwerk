@@ -2,7 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../../store.js', () => ({ Store: {} }));
+vi.mock('../../store', () => ({ Store: {} }));
 
 import type { Results } from '../../domain/grades';
 import { setRubricLookup } from '../../domain/po';

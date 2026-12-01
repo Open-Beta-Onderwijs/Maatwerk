@@ -132,6 +132,7 @@ export interface Group {
   student_ids: StudentId[];
   /** The group's teachers (user ids); their scores are theirs to change (step 35). */
   docenten?: string[];
+  _meta?: Meta;
   [key: string]: unknown;
 }
 
@@ -171,6 +172,10 @@ export interface Observatie {
   icon?: string;
   /** `toets`, `po` or both (step 21, decision 23); absent means `toets`. */
   toetstypes?: string[];
+  /** The vakken it belongs to; older files have a single `subject`. */
+  subjects?: string[];
+  subject?: string;
+  _meta?: Meta;
   [key: string]: unknown;
 }
 
@@ -181,6 +186,7 @@ export interface Opdracht {
   jaarlagen?: (string | number)[];
   schoolsoort?: string[];
   observaties?: string[];
+  _meta?: Meta;
   [key: string]: unknown;
 }
 

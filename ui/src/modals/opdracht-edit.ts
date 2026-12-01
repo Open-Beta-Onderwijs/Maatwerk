@@ -17,7 +17,7 @@ import {
 } from '../app.js';
 import type { Dialog, DialogOptions } from '../components/dialog';
 import type { Observatie, Opdracht } from '../domain/types';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { openEditor as openEditorWith } from './editor';
 import { aiStartCard, type AiStartCard } from './opdracht-ai';
 import {

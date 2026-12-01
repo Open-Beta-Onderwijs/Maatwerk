@@ -27,10 +27,11 @@ import {
   type EditorMessage,
   type EditorResponse,
 } from '../editor/protocol';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import type { AiStart } from '../editor/ai-protocol';
 import { handleAiRequest } from './editor-ai';
 import { forgetPreviews } from '../screens/opdrachten/preview';
+import { fullName } from '../domain/ids';
 
 /** Live editor methods the iframe may call (ADR-0002 section 6: method allowlist). */
 const EDITOR_METHODS = new Set([
@@ -96,7 +97,7 @@ async function userAvatar() {
       isAdmin: user.isAdmin,
     },
     square: !!user.isAdmin || !!Store.getActiveRole(),
-    name: Store.fullName(user),
+    name: fullName(user),
     photo,
   };
 }

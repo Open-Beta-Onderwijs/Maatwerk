@@ -225,7 +225,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     ai: createAiApi(c),
 
     // ── JSON storage ────────────────────────────────────────────────────────
-    // Missing and corrupt both give null (D2); store.js reads through
+    // Missing and corrupt both give null (D2); the Store reads through
     // readJsonVersioned where the difference matters.
     readJson: (relPath) => orElse(c.readJson(relPath), null),
 

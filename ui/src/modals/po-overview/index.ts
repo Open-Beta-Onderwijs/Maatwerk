@@ -18,7 +18,7 @@ import { examBadgeHtml, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { loadPoContext, type PoContext } from '../po-scores';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, categorieenHtml, observatiesHtml, verdelingHtml } from './charts';

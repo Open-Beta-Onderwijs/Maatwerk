@@ -8,12 +8,13 @@ import type { BatchJob } from '../../bridge/api';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
 import { renderWarningsHtml } from '../../components/render-warnings';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { includedStudents, type OgState } from './state';
 import { renderSummary } from './lists';
 import { FIX_ERRORS_TEXT } from '../../editor/ai/model';
 import { openEditor } from '../editor';
 import { failureView, fixProvider, forAi, parseBatchFailures } from './failures';
+import { fullName } from '../../domain/ids';
 
 export type GenerateKind = 'student' | 'key';
 
@@ -27,7 +28,7 @@ function studentJobs(state: OgState): BatchJob[] {
       mode: 'student' as const,
       header: {
         title: opdracht.naam ?? '',
-        student: Store.fullName(student),
+        student: fullName(student),
         group: group?.name ?? '',
         exam: exam.title ?? '',
         observaties: obs.map((o) => ({ icon: o.icon ?? '', name: o.naam ?? '' })),

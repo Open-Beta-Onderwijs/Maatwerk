@@ -17,7 +17,7 @@ import { testBadgeClass } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
 import * as Presence from '../../presence.js';
 import { presenceUser } from '../../domain/login';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
 import { spinnerValue, wireSpinners } from '../../utils/spinners';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
@@ -34,6 +34,7 @@ import {
   waitForPendingSaves,
   wireHistory,
 } from './session';
+import { fullName } from '../../domain/ids';
 
 export interface ScoreModalDeps {
   openExamModal(examId: string, onSaved: () => unknown): void;
@@ -305,7 +306,7 @@ async function renderPresence(el: HTMLElement, examId: string, year: string): Pr
     .filter((o): o is PresenceEntry & { user: PresenceUser } => !!o.user);
   host.innerHTML = others
     .map((o) => {
-      const name = Store.fullName(o.user);
+      const name = fullName(o.user);
       const what =
         o.status === 'active'
           ? 'heeft de afgelopen 2 minuten scores ingevoerd'

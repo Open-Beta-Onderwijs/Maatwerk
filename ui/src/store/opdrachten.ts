@@ -1,0 +1,139 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * Opdrachten (one folder each, C14) and the coupling of an exam's observaties and grade/question
+ * cards to them. The coupling rules are in `domain/opdrachten.ts`; these supply the active vak
+ * and the cached opdrachten.
+ */
+
+import {
+  type Assignments,
+  assignOpdrachten,
+  opdrachtCijferCards,
+  opdrachtCoupling,
+  opdrachtMatchesExam as opdrachtMatchesExamFor,
+  opdrachtVraagCards,
+} from '../domain/opdrachten';
+import type { CijferCard, Exam, Opdracht, ScoreRecord, VraagCard } from '../domain/types';
+import { cache, changed } from './cache';
+import { getObservaties, getObservatiesSync } from './catalog';
+import { getGroupsSync, getStudentsSync } from './groups';
+import { deleteFile, saveEntity } from './io';
+import { getStudentScores, preloadScores } from './scores';
+import { getActiveSubject, ypOpdracht } from './session';
+import { loadYear } from './years';
+
+async function loadOpdrachten(): Promise<Opdracht[]> {
+  let list = cache.opdrachten.get();
+  if (list === undefined) {
+    const all = (await window.maatwerk.readOpdrachten()) as (Opdracht | null)[];
+    list = all.filter((o): o is Opdracht => Boolean(o?.id));
+    cache.opdrachten.set(list);
+  }
+  return list;
+}
+
+/** Drops the cached opdrachten and reads them again. */
+export async function reloadOpdrachten(): Promise<void> {
+  cache.opdrachten.clear();
+  await loadOpdrachten();
+}
+
+export function getOpdrachtenSync(): Opdracht[] {
+  return cache.opdrachten.get() ?? [];
+}
+
+export function getOpdrachten(): Promise<Opdracht[]> {
+  return loadOpdrachten();
+}
+
+export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
+  const baseRev =
+    opdracht._meta?.rev ?? getOpdrachtenSync().find((o) => o.id === opdracht.id)?._meta?.rev;
+  const clean = { ...opdracht };
+  delete clean.typFile; // v1 field; the text is always opdracht.typ
+  await saveEntity(ypOpdracht(opdracht.id), clean, baseRev);
+  await reloadOpdrachten();
+}
+
+/**
+ * Copies an opdracht: its folder (Typst files and images; the images are relative to the folder,
+ * so no paths change) and a fresh opdracht.json. Returns the new opdracht.
+ */
+export async function copyOpdracht(id: string): Promise<Opdracht> {
+  const original = getOpdrachtenSync().find((o) => o.id === id);
+  if (!original) throw new Error('Opdracht niet gevonden.');
+  const newId = `opdracht_${Date.now()}`;
+  await window.maatwerk.copyOpdrachtFolder(id, newId);
+  changed();
+  const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
+  delete copy._meta;
+  Object.assign(copy, { id: newId, naam: `${original.naam} (kopie)` });
+  await upsertOpdracht(copy);
+  return copy;
+}
+
+/**
+ * Deletes an opdracht: its opdracht.json first, so a delete the core refuses (an edit lock,
+ * read-only, a gast) throws before anything else changes, as for groups and exams (review 41 M3).
+ */
+export async function deleteOpdracht(id: string): Promise<void> {
+  await deleteFile(ypOpdracht(id));
+  await window.maatwerk.deleteOpdrachtFolder(id);
+  await reloadOpdrachten();
+}
+
+// ── Coupling (per exam) ────────────────────────────────────────────────────
+// exam.opdrachten = { [obsId]: [opdrachtId, …] } couples the observaties of an exam to remedial
+// opdrachten. Observaties without a saved coupling fall back to the matching opdrachten that list
+// the observatie in their observaties[].
+export function opdrachtMatchesExam(opdracht: Opdracht, exam: Exam): boolean {
+  return opdrachtMatchesExamFor(opdracht, exam, getActiveSubject());
+}
+
+export function getOpdrachtCoupling(exam: Exam) {
+  return opdrachtCoupling(exam, getOpdrachtenSync(), getActiveSubject());
+}
+
+export function getOpdrachtCijferCards(exam: Exam): CijferCard[] {
+  return opdrachtCijferCards(exam, getOpdrachtenSync());
+}
+
+export function getOpdrachtVraagCards(exam: Exam): VraagCard[] {
+  return opdrachtVraagCards(exam, getOpdrachtenSync());
+}
+
+/**
+ * Who gets which opdracht for `exam`, given `coupling` ({ obsId: [opdrachtId] }), the grade
+ * cards and the question cards (F-14); see `assignOpdrachten`.
+ */
+export async function getOpdrachtAssignments(
+  exam: Exam,
+  year: string,
+  coupling: Record<string, string[]>,
+  cijferCards: CijferCard[] = [],
+  vraagCards: VraagCard[] = [],
+): Promise<Assignments> {
+  const subject = exam.subject ?? getActiveSubject()!;
+  await Promise.all([
+    loadYear(year, subject),
+    // A failed folder read falls back to single reads below (review 7c m2).
+    preloadScores(year, subject).catch(() => {}),
+    getObservaties(subject),
+    loadOpdrachten(),
+  ]);
+  const students = getStudentsSync(year);
+  const records = new Map<string, ScoreRecord>();
+  for (const s of students) records.set(s.id, await getStudentScores(s.id, year, subject));
+  return assignOpdrachten({
+    exam,
+    students,
+    recordOf: (id) => records.get(id),
+    observaties: getObservatiesSync(subject),
+    opdrachten: getOpdrachtenSync(),
+    groups: getGroupsSync(year, subject),
+    coupling,
+    cijferCards,
+    vraagCards,
+  });
+}

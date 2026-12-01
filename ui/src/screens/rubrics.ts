@@ -15,8 +15,9 @@ import {
   type RubricUse,
 } from '../domain/rubric';
 import { openRubricEditor } from '../modals/rubric-editor';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 const LOCK_ICON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -33,7 +34,7 @@ export function usesOf(id: string): RubricUse[] {
 
 /** "Havo, Vwo · Natuurkunde · jaarlaag 3, 4". */
 export function rubricMeta(r: Rubric): string {
-  const vak = (Store.SUBJECT_DISPLAY as Record<string, string>)[r.subject] ?? r.subject;
+  const vak = SUBJECT_DISPLAY[r.subject] ?? r.subject;
   const jl = r.jaarlagen.length ? `jaarlaag ${r.jaarlagen.join(', ')}` : '';
   return [r.schoolsoort.join(', '), vak, jl].filter(Boolean).join(' · ');
 }

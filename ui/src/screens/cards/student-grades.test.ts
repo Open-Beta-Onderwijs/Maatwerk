@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // for a newer generation.
 const state = vi.hoisted(() => ({ generation: 1, calls: 0, release: [] as (() => void)[] }));
 
-vi.mock('../../store.js', () => ({
+vi.mock('../../store', () => ({
   Store: {
     generation: () => state.generation,
     getActiveSubject: () => 'nat',

@@ -16,7 +16,10 @@ import { isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import type { Rubric } from '../../domain/rubric';
 import { vakNumbers } from '../../services/vak-numbers';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
+import { jaarlaagFromStamklas } from '../../domain/ids';
+import { calcResults } from '../../domain/grades';
+import { resolveBestAttempts } from '../../domain/attempts';
 
 /**
  * Per observatie, in how many of the year's tests and PO's the student got it. A test counts the
@@ -72,10 +75,10 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const student = students.find((s) => s.id === studentId);
   if (!student) return null;
   const raw = (await Store.getStudentHistory(studentId)) as HistoryEntry[];
-  const history = Store.resolveBestAttempts(raw) as HistoryEntry[];
+  const history = resolveBestAttempts(raw) as HistoryEntry[];
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,
-    res: Store.calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
+    res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
   });
   const counted = history.map(withRes).filter(graded);
   const attempts = raw.map(withRes).filter(graded);
@@ -99,7 +102,7 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
     jaarlaagByYear,
     obsPerYear,
     observaties: Store.getObservatiesSync() as Observatie[],
-    currentJaarlaag: parseInt(Store.jaarlaagFromStamklas(student.stamklas ?? '') || '0', 10),
+    currentJaarlaag: parseInt(jaarlaagFromStamklas(student.stamklas ?? '') || '0', 10),
   };
 }
 
@@ -140,7 +143,7 @@ export async function yearComparisons(d: ProfileData): Promise<YearComparison[]>
   const numbersOf = (yr: string) => vakNumbers(yr, subject, generation);
   const peersOf = (yr: string, jl: string) =>
     (Store.getStudentsSync(yr) as Student[]).filter(
-      (s) => Store.jaarlaagFromStamklas(s.stamklas ?? '') === jl,
+      (s) => jaarlaagFromStamklas(s.stamklas ?? '') === jl,
     );
   const out: YearComparison[] = [];
   for (const yr of d.years) {

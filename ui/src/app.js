@@ -54,6 +54,8 @@ import {
   updateEigenLabel,
 } from './shell/filter-bar.js';
 import { esc as escHtml } from './utils/html';
+import { fullName } from './domain/ids';
+import { SUBJECT_DISPLAY } from './domain/rapport';
 export {
   getAdminSubjectFilter,
   getEigenOnly,
@@ -231,7 +233,7 @@ export {
 export async function changedByName(ev) {
   const id = ev.meta?.updatedBy ?? ev.after?._meta?.updatedBy;
   const user = id ? (await Store.loadUsers()).find((u) => u.id === id) : null;
-  return user ? Store.fullName(user) : 'een collega';
+  return user ? fullName(user) : 'een collega';
 }
 
 // ── Notifications ─────────────────────────────────────────────────────────────
@@ -337,7 +339,7 @@ export async function showUserBadge(user, subject) {
     { size: 38, ring: 'accent', square: user.isAdmin || !!role },
     readPhoto,
   );
-  userBadgeBtn.title = `${Store.fullName(user)}${role ? ` (${roleLabel(role)})` : ''}: gebruikersmenu`;
+  userBadgeBtn.title = `${fullName(user)}${role ? ` (${roleLabel(role)})` : ''}: gebruikersmenu`;
   userBadgeBtn.setAttribute('aria-label', 'Gebruikersmenu');
   userBadgeBtn.classList.remove('hidden');
 
@@ -413,10 +415,10 @@ function applyRoleVisibility(user) {
 }
 
 function roleLabel(role) {
-  if (role?.gast) return `Gast · ${Store.SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
+  if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
   if (!role?.bestuur) return '';
   const name = role.kind === 'secretaris' ? 'Sectiesecretaris' : 'Sectievoorzitter';
-  return `${name} ${Store.SUBJECT_DISPLAY[role.bestuur] ?? role.bestuur}`;
+  return `${name} ${SUBJECT_DISPLAY[role.bestuur] ?? role.bestuur}`;
 }
 
 /** The line under the name in the user menu (spec 3.6). */
@@ -424,7 +426,7 @@ function menuSubtitle(user, role) {
   if (role) return roleLabel(role);
   if (user.isAdmin) return 'Beheerder';
   const vak = Store.getActiveSubject();
-  return vak ? `Docent · ${Store.SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
+  return vak ? `Docent · ${SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
 }
 
 // F-17: the avatar opens the user menu (look, PIN, uitloggen).
@@ -437,7 +439,7 @@ userBadgeBtn.addEventListener('click', () => {
   toggleUserMenu({
     anchor: userBadgeBtn,
     user,
-    name: Store.fullName(user),
+    name: fullName(user),
     subtitle: menuSubtitle(user, role),
     square: user.isAdmin || !!role,
     look: currentLook(),
@@ -509,7 +511,7 @@ window.addEventListener('unhandledrejection', async (e) => {
   e.preventDefault();
   const users = await Store.loadUsers();
   const other = users.find((u) => u.id === e.reason.updatedBy);
-  const door = other ? ` door ${Store.fullName(other)}` : '';
+  const door = other ? ` door ${fullName(other)}` : '';
   persistentError(
     `Niet opgeslagen: dit is intussen${door} gewijzigd. Sluit het venster en open het opnieuw.`,
   );
@@ -666,7 +668,7 @@ async function showExamAddedNotice(exam, year) {
       <div class="bg-notice-title">Nieuwe toets toegevoegd</div>
       <div class="bg-notice-exam">${escHtml(exam.title)}</div>
       <div class="bg-notice-meta">${escHtml(details)}</div>
-      <div class="bg-notice-meta">door ${escHtml(creator ? Store.fullName(creator) : 'een collega')}</div>
+      <div class="bg-notice-meta">door ${escHtml(creator ? fullName(creator) : 'een collega')}</div>
     </div>
     <button class="bg-notice-close" aria-label="Melding sluiten">✕</button>`;
   card.addEventListener('click', () => card.remove());

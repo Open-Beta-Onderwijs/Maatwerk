@@ -13,27 +13,14 @@ import type { Dialog, DialogOptions } from '../components/dialog';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
-import { Store } from '../store.js';
+import { Store, type User } from '../store';
 import { photoPathFor } from './foto-wijzigen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
 const openModal = openModalJs as (opts: DialogOptions) => Dialog;
 
-export interface EditableUser {
-  id: string;
-  voornaam: string;
-  tussenvoegsel?: string;
-  achternaam?: string;
-  afkorting?: string | null;
-  kleur?: string | null;
-  foto?: string | null;
-  schoolsoort?: string[];
-  vakken?: string[];
-  isAdmin?: boolean;
-  actief?: boolean;
-  pinHash?: string;
-  _meta?: { rev?: number };
-}
+/** A user file as the Gebruikers screens edit it: every user has a voornaam. */
+export type EditableUser = User & { voornaam: string };
 
 const SUBJECTS = ['bio', 'nat', 'schk', 'wi'];
 
@@ -76,8 +63,6 @@ export function ringChoices(current: string | null | undefined): { c: string; na
     list.unshift({ c: own, name: 'Huidige kleur' });
   return list;
 }
-
-const save = Store.upsertUser as (user: EditableUser, baseRev?: number) => Promise<unknown>;
 
 function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off: string[] = []) {
   return items
@@ -272,7 +257,7 @@ export async function openUserModal(
         try {
           // C16: saved over the version this form was opened with. A conflict or a
           // read-only refusal goes to the app's own message (app.js).
-          await save(saved, user?._meta?.rev);
+          await Store.upsertUser(saved, user?._meta?.rev);
         } catch (e) {
           // A refused save leaves the photo as it was (review 26-28 m2).
           if (choice.kind === 'new') await undoPhoto(foto!, user?.foto ?? null, current);

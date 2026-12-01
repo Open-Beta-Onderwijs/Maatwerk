@@ -30,11 +30,13 @@ import { poHasGrading, takeNewGroupGrading } from './po-regroup';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, Student } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import { stepper } from './exam-fields';
 import { openNewPoModal, poSteps, type PoDraft } from './po-gegevens';
+import { fullName as studentName, makeExamId } from '../domain/ids';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 export interface GroupsOptions {
   /** `new`: step 2 of a new PO; `edit`: an existing PO's groups; `resit`: a new herkansing. */
@@ -58,7 +60,7 @@ const RANDOM_SIZE_DEFAULT = 3;
 const DRAG_TYPE = 'application/x-maatwerk-student';
 
 function fullName(s: Student | undefined, id: string): string {
-  return s ? (Store.fullName(s) as string) : `Leerling ${id}`;
+  return s ? studentName(s) : `Leerling ${id}`;
 }
 
 /** Opens the groups of `po` (see the module docs). */
@@ -90,8 +92,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
   if (!state.groups.length) state.groups.push({ id: newGroupId(), student_ids: [] });
   state.active = state.groups[0]!.id;
 
-  const vak =
-    (Store.SUBJECT_DISPLAY as Record<string, string>)[po.subject ?? ''] ?? po.subject ?? '';
+  const vak = SUBJECT_DISPLAY[po.subject ?? ''] ?? po.subject ?? '';
   const scopeText = [vak, (po.schoolsoort ?? []).join(', '), `jaarlaag ${po.jaarlaag}`].join(' · ');
   const title =
     mode === 'edit'
@@ -479,7 +480,7 @@ export async function openPoResitModal(parentId: string, year: string): Promise<
   const resit: PoDraft = {
     ...base,
     kind: 'po',
-    id: Store.makeExamId(),
+    id: makeExamId(),
     title: `${parent.title} — HERKANSING`,
     description: 'HERKANSING',
     attempt: resits.length + 2, // attempt 1 is the original

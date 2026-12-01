@@ -10,7 +10,7 @@ import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types'
 import * as Presence from '../../presence.js';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError, noteReadOnly } from '../../services/read-only';
 import { beforeQuit } from '../../services/quit-guard';
-import { Store } from '../../store.js';
+import { fullName } from '../../domain/ids';
 
 /** A colleague's position in a grid (presence). */
 export interface RemoteCursor {
@@ -128,7 +128,7 @@ export function saveCell(
       persistentError(
         isReadOnlyError(err)
           ? READ_ONLY_SAVE_TEXT
-          : `Score niet opgeslagen (${student ? Store.fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
+          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
       );
     } finally {
       const n = (pendingSaves.get(key) ?? 1) - 1;

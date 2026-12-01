@@ -4,7 +4,8 @@
 // signature of both (with the observaties) so a colleague's change can tell when to reload.
 
 import type { Exam, Group, Observatie, Student } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
+import { fullName } from '../../domain/ids';
 
 /** Groups (in display order) whose students take this exam. */
 export function examGroups(
@@ -72,7 +73,7 @@ export function rosterSignature(exam: Exam, year: string): string {
       g.id,
       g.name,
       g.docenten ?? [], // the score lock follows the teachers (step 35)
-      groupStudentsOf(g, allStudents).map((s) => [s.id, Store.fullName(s)]),
+      groupStudentsOf(g, allStudents).map((s) => [s.id, fullName(s)]),
     ]),
     obs: (exam.obs_ids ?? []).map((id) => {
       const o = allObs.find((x) => x.id === id);

@@ -3,7 +3,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 // The Store is only needed by data.ts's loader; these tests use the pure parts.
-vi.mock('../../store.js', () => ({ Store: {} }));
+vi.mock('../../store', () => ({ Store: {} }));
 
 import { calcResults } from '../../domain/grades';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';

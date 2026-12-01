@@ -23,7 +23,7 @@ import { openPoEditModal } from '../modals/po-gegevens';
 import { openPoGrading } from '../modals/po-beoordelen';
 import { openPoResitModal, openProjectgroepenModal } from '../modals/po-groepen';
 import { openPoScoresModal } from '../modals/po-scores';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { perfSpan } from '../utils/perf';
 import { openExamOverviewModal } from '../modals/exam-overview';

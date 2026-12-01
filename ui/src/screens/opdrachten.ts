@@ -20,7 +20,7 @@ import type { Observatie, Opdracht } from '../domain/types';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { ICONS } from '../utils/icons.js';
 import { countText, setFilterCount } from './cards/item-card';
 import { compareOpdrachten, opdCardHtml, type OpdFields } from './opdrachten/card';

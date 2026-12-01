@@ -44,7 +44,7 @@ import { reportPoSave } from '../services/po-save-status';
 import { beforeQuit } from '../services/quit-guard';
 import { oneAtATime } from '../utils/one-at-a-time';
 import { LOCK_ICON, scoreLock } from '../services/score-lock';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import {
   categoryHtml,
   chipHtml,

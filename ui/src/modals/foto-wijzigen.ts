@@ -16,7 +16,7 @@ import { setBusy } from '../components/button';
 import type { Dialog, DialogOptions } from '../components/dialog';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 const openModal = openModalJs as (opts: DialogOptions) => Dialog;
 
@@ -29,8 +29,6 @@ interface PhotoApi {
   readPhotoAsDataUrl(relPath: string): Promise<string | null>;
   savePhoto(relPath: string, base64Data: string): Promise<void>;
 }
-
-const saveOwnPhoto = Store.saveOwnPhoto as (foto: string | null) => Promise<unknown>;
 
 /** Opens the dialog; `onSaved` gets the user record as written. */
 export async function openFotoWijzigen(
@@ -68,7 +66,7 @@ export async function openFotoWijzigen(
             foto = photoPathFor(user.id);
             await api.savePhoto(foto, choice.base64);
           }
-          const saved = await saveOwnPhoto(foto);
+          const saved = await Store.saveOwnPhoto(foto);
           forgetAvatarPhotos(); // the new photo under the same name shows at once
           if (saved) onSaved(saved);
           closeModal();

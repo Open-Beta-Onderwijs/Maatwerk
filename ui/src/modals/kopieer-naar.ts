@@ -10,7 +10,9 @@ import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
 import type { Opdracht } from '../domain/types';
 import { errorMessage, holdOff } from '../screens/pin';
-import { Store } from '../store.js';
+import { Store } from '../store';
+import { fullName } from '../domain/ids';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 interface TeacherLike {
   id: string;
@@ -24,12 +26,12 @@ interface TeacherLike {
 export function teachersOf(users: readonly TeacherLike[], vak: string): TeacherLike[] {
   return users
     .filter((u) => u.actief !== false && !u.isAdmin && (u.vakken ?? []).includes(vak))
-    .sort((a, b) => (Store.fullName(a) as string).localeCompare(Store.fullName(b) as string, 'nl'));
+    .sort((a, b) => (fullName(a) as string).localeCompare(fullName(b) as string, 'nl'));
 }
 
 export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
   const users = (await Store.loadUsers()) as TeacherLike[];
-  const display = Store.SUBJECT_DISPLAY as Record<string, string>;
+  const display = SUBJECT_DISPLAY;
   const own = Store.getActiveSubject() as string;
   const secties = Object.keys(display).filter((v) => v !== own && teachersOf(users, v).length > 0);
   const linked = (opdracht.observaties ?? []).length;
@@ -78,9 +80,7 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
         const list = vak.value ? teachersOf(users, vak.value) : [];
         docent.innerHTML = list.length
           ? `<option value="">Kies jezelf</option>${list
-              .map(
-                (u) => `<option value="${esc(u.id)}">${esc(Store.fullName(u) as string)}</option>`,
-              )
+              .map((u) => `<option value="${esc(u.id)}">${esc(fullName(u) as string)}</option>`)
               .join('')}`
           : '<option value="">Kies eerst een sectie</option>';
         docent.disabled = !list.length;
@@ -116,7 +116,7 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
           closeModal();
           const teacher = users.find((u) => u.id === docent.value);
           toast(
-            `Gekopieerd naar ${display[vak.value] ?? vak.value}, op naam van ${teacher ? (Store.fullName(teacher) as string) : docent.value}.`,
+            `Gekopieerd naar ${display[vak.value] ?? vak.value}, op naam van ${teacher ? (fullName(teacher) as string) : docent.value}.`,
             'success',
           );
         } catch (e) {

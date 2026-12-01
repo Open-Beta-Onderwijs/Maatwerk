@@ -4,10 +4,11 @@
 // their opdrachten, and the students who get something.
 
 import { escHtml } from '../../app.js';
-import { examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
+import { cijferCardReason, examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
 import type { Observatie, Opdracht } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from './state';
+import { fullName } from '../../domain/ids';
 
 const NO_CANDIDATES =
   '<p class="muted og-empty">Geen passende opdrachten. Vink "Toon alle opdrachten" aan of maak een opdracht aan op het tabblad Opdrachten.</p>';
@@ -57,7 +58,7 @@ function isEditing(list: Element): boolean {
 function renderCijferList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-cijfer-list')!;
   if (isEditing(list)) return;
-  const reasonIcon = Store.cijferCardReason({ onder: 0 }).icon;
+  const reasonIcon = cijferCardReason({ onder: 0 }).icon;
   list.innerHTML = state.cijfer
     .map((card) => {
       const selected = card.opdrachten ?? [];
@@ -190,7 +191,7 @@ export function renderStudentList(el: HTMLElement, state: OgState): void {
       <label class="og-student">
         <input type="checkbox" data-action="og-student" data-id="${escHtml(id)}"
           ${state.excluded.has(id) ? '' : 'checked'} />
-        <span class="og-student-name">${escHtml(Store.fullName(student))}</span>
+        <span class="og-student-name">${escHtml(fullName(student))}</span>
         <span class="og-chips">${ops}</span>
       </label>`;
   }

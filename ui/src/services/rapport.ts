@@ -14,7 +14,7 @@ import {
 } from '../domain/rapport';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
 
-/** The part of the legacy Store (src/store.js) the rapport uses. */
+/** The part of the Store the rapport uses (injected: the tests pass their own). */
 export interface RapportStore {
   loadYear(year: string, subject?: string | null): Promise<void>;
   preloadScores(year: string, subject?: string): Promise<void>;

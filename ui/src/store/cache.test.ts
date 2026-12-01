@@ -4,7 +4,7 @@
 // file. The change is skipped (nothing cached yet), so without a re-read the read's older
 // content stayed until the next login. A fake bridge lets the test hold a read.
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 interface Held {
   release: (data: unknown) => void;
@@ -40,6 +40,12 @@ function fakeBridge() {
 
 let fake: ReturnType<typeof fakeBridge>;
 
+// The first import transforms the Store's whole module graph: on a cold cache in a full run that
+// took over the 5 s test timeout (step 44 baseline). Later imports after resetModules are fast.
+beforeAll(async () => {
+  await import('./index');
+}, 30_000);
+
 beforeEach(() => {
   vi.resetModules();
   fake = fakeBridge();
@@ -56,7 +62,7 @@ const v2 = { student_id: '101', scores: { e1: { q1: 2 } } };
 
 describe('Store: a colleague change during a read (backlog 7c)', () => {
   it('reads a single file again when it changed while the read was in flight', async () => {
-    const { Store } = await import('./store.js');
+    const { Store } = await import('./index');
     fake.disk.set(FILE, v1);
     fake.holdReads(true);
     const pending = Store.getStudentScores('101', '2025-2026', 'nat');
@@ -67,12 +73,12 @@ describe('Store: a colleague change during a read (backlog 7c)', () => {
     fake.holdReads(false);
     fake.held.shift()!.release(v1);
     const got = await pending;
-    expect(got.scores.e1.q1).toBe(2);
+    expect(got.scores?.e1?.q1).toBe(2);
     expect(fake.bridge.readJson).toHaveBeenCalledTimes(2);
   });
 
   it('does not cache a folder read entry that changed during the read', async () => {
-    const { Store } = await import('./store.js');
+    const { Store } = await import('./index');
     fake.disk.set(FILE, v1);
     fake.holdReads(true);
     const preload = Store.preloadScores('2025-2026', 'nat', ['101']);
@@ -83,11 +89,11 @@ describe('Store: a colleague change during a read (backlog 7c)', () => {
     fake.held.shift()!.release(null);
     await preload;
     const got = await Store.getStudentScores('101', '2025-2026', 'nat');
-    expect(got.scores.e1.q1).toBe(2);
+    expect(got.scores?.e1?.q1).toBe(2);
   });
 
   it('a read with no change meanwhile is cached as before (one read)', async () => {
-    const { Store } = await import('./store.js');
+    const { Store } = await import('./index');
     fake.disk.set(FILE, v1);
     await Store.getStudentScores('101', '2025-2026', 'nat');
     await Store.getStudentScores('101', '2025-2026', 'nat');

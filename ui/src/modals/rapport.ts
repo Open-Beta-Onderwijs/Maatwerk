@@ -13,7 +13,7 @@ import { skippedNoticeHtml } from '../domain/po-rapport';
 import { printName } from '../domain/print';
 import type { Exam, Observatie } from '../domain/types';
 import { compilePoRapport, compileRapport } from '../services/rapport';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { loadPoContext } from './po-scores';
 
 type Rendered =

@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+/**
+ * The Store's cache (step 44: typed maps instead of one Proxy whose keys mixed file paths with
+ * list keys).
+ *
+ * `generation` counts changes to cached data (Step 7c): screens keep their DOM while it is
+ * unchanged. Replacing or dropping a cached entry counts; filling an empty one from disk does
+ * not (the data did not change). In-place edits of cached arrays happen only next to a write or
+ * an external change, which count through `changed()`.
+ */
+
+import type { Exam, Group, Observatie, Opdracht } from '../domain/types';
+import type { Rubric } from '../domain/rubric';
+import { decode } from '../domain/v2';
+import type { User } from './types';
+
+let generation = 0;
+
+/** Counts a change to cached data. */
+export function changed(): void {
+  generation++;
+}
+
+/** Grows whenever cached data changes (own writes, external changes). */
+export function currentGeneration(): number {
+  return generation;
+}
+
+/** A Map whose replacing `set` and whose `delete` of a present entry count as a change. */
+class TrackedMap<K, V> extends Map<K, V> {
+  override set(key: K, value: V): this {
+    const old = super.get(key);
+    if (old !== undefined && old !== value) changed();
+    return super.set(key, value);
+  }
+  override delete(key: K): boolean {
+    if (super.get(key) !== undefined) changed();
+    return super.delete(key);
+  }
+}
+
+/** One cached value (the user list, the opdrachten), tracked like a map entry. */
+class TrackedSlot<V> {
+  #value: V | undefined;
+  get(): V | undefined {
+    return this.#value;
+  }
+  set(value: V): void {
+    if (this.#value !== undefined && this.#value !== value) changed();
+    this.#value = value;
+  }
+  clear(): void {
+    if (this.#value !== undefined) changed();
+    this.#value = undefined;
+  }
+}
+
+/** The key of a year's list per vak; `ALL` is the admin's list of every vak's groups. */
+export const ALL = '*';
+export const listKey = (year: string, subject: string | null): string =>
+  `${year}/${subject ?? ALL}`;
+/** The year of a list key. */
+export const yearOfKey = (key: string): string => key.slice(0, key.indexOf('/'));
+
+export const cache = {
+  /** Decoded files by path (students, scores, config, school, instellingen); null: no file. */
+  files: new TrackedMap<string, unknown>(),
+  /** Exams per year and vak: `listKey(year, subject)`. */
+  exams: new TrackedMap<string, Exam[]>(),
+  /** Groups per year and vak; `listKey(year, null)` holds every vak's (the admin's). */
+  groups: new TrackedMap<string, Group[]>(),
+  /** Observaties per vak. */
+  observaties: new TrackedMap<string, Observatie[]>(),
+  /** Rubrics per vak. */
+  rubrics: new TrackedMap<string, Rubric[]>(),
+  users: new TrackedSlot<User[]>(),
+  opdrachten: new TrackedSlot<Opdracht[]>(),
+};
+
+/** The cached file at `relPath`, typed by the caller; undefined when not cached. */
+export function cachedFile<T>(relPath: string): T | undefined {
+  return cache.files.get(relPath) as T | undefined;
+}
+
+// External changes per path while a read is in flight (backlog 7c): a change reported before a
+// read returns is skipped by applyExternalChange when nothing is cached yet, so the read's older
+// content would stay until the next login. Each change bumps a counter; a read that started
+// before the path's last change reads again (one file) or caches nothing (a folder).
+let externalTick = 0;
+const changedAt = new Map<string, number>(); // relPath -> externalTick of its last change
+
+/** The tick to compare a read with: take it before the read starts. */
+export function readTick(): number {
+  return externalTick;
+}
+
+/** Notes an external change of `relPath`. */
+export function noteExternalChange(relPath: string): void {
+  changedAt.set(relPath, ++externalTick);
+}
+
+/** Whether `relPath` changed externally after `tick`. */
+export function changedSince(relPath: string, tick: number): boolean {
+  return (changedAt.get(relPath) ?? -1) > tick;
+}
+
+/** A file from the cache or disk (decoded); a newer cached version wins over the read. */
+export async function load<T>(relPath: string): Promise<T | null> {
+  const hit = cache.files.get(relPath);
+  if (hit !== undefined) return hit as T | null;
+  for (let attempt = 0; ; attempt++) {
+    const started = externalTick;
+    const data = decode(relPath, await window.maatwerk.readJson(relPath));
+    // A newer version may have been cached meanwhile (an own write, a refresh): keep it.
+    const now = cache.files.get(relPath);
+    if (now !== undefined) return now as T | null;
+    if (changedSince(relPath, started) && attempt < 3) continue;
+    cache.files.set(relPath, data);
+    return data as T | null;
+  }
+}
+
+/** Forgets a cached file: the next read takes it from disk. */
+export function invalidate(relPath: string): void {
+  cache.files.delete(relPath);
+}

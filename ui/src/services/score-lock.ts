@@ -7,7 +7,8 @@
 
 import { editableStudents, lockTitle } from '../domain/rights';
 import type { Group } from '../domain/types';
-import { Store } from '../store.js';
+import { Store } from '../store';
+import { fullName } from '../domain/ids';
 
 interface UserLike {
   id: string;
@@ -40,7 +41,7 @@ export function scoreLock(vak: string, year: string): ScoreLock {
   const users = (Store.getUsersSync() ?? []) as UserLike[];
   const name = (id: string) => {
     const u = users.find((x) => x.id === id);
-    return u ? (Store.fullName(u) as string) : id;
+    return u ? (fullName(u) as string) : id;
   };
   const bestuur = (
     [

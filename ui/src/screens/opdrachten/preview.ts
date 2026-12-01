@@ -11,7 +11,7 @@
 // closing), with a page-sized placeholder meanwhile.
 
 import { modalOpen } from '../../app.js';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { esc } from '../../components/dialog';
 import { skelRegion } from '../../components/skeleton';
 import { cardSlots, gridHeight, pageInView } from './preview-layout';
