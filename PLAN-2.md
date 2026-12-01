@@ -271,7 +271,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b) | 0.33    | done                       |
 | 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | done                       |
 | 43   | Remaining backlog                                                | M            | 0.35    | done, merge after CI + OK  |
-| 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | todo                       |
+| 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | 44a done                   |
 | 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | todo                       |
 | 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | todo                       |
 | 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | todo                       |

@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-01 (step 44a in progress)
+Last updated: 2026-12-01 (step 44a done)
 Branch: `step/44-typescript` (from `step/43-backlog` `6eb794e`: step 43 is not merged yet)
 Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
@@ -27,8 +27,25 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   JS files that use it are converted (app.js, groep-edit, leerling-edit, school, filter-bar,
   sync).
 
-**Next action:** 44a sub-task 2: `sync.js`, `presence.js`, `utils/csv.js`, `utils/icons.js`,
-`custom-select.js` to TS. Then 44b (`PLAN-2.md` step 44).
+- 44a sub-task 2 `c39d609`: `sync.ts` (events typed per change type: `ExternalChange<'scores'>`
+  etc.; `onModalSync` handlers infer them; `studentChange()` replaces three copies),
+  `presence.ts` (status tick only while logged in), `custom-select.ts` (document listeners only
+  while the list is open, `CustomSelect.of(host)` instead of the `_csel` expando; U12 e2e opens
+  the list first), `utils/icons.ts`; `utils/csv.js` removed (callers import `domain/csv`;
+  `askSchoolYear` -> `modals/school-year.ts`). jsdom units for CustomSelect and studentChange.
+  Vitest 1103, e2e chromium 476, visual 174 + splash (version digits).
+- Step 43 CI run 46641906427: Windows, Linux green; macOS tests green, app bundle building.
+- **44a done.** JS left: `app.js` 724, `editor-init.js` 2.112, `modals/groep-edit.js` 681,
+  `shell/filter-bar.js` 527, `screens/school.js` 347, `pdf-viewer.js` 291,
+  `modals/leerling-edit.js` 262.
+- Open question for the user (later, with 13 m3/m4): CustomSelect has no keyboard support
+  (no arrow keys/Enter/type-ahead in the list; options are not focusable).
+
+**Next action:** step 43: when CI run 46641906427 is green, the user's merge OK, merge into main,
+tag `step-43`, then merge main into `step/44-typescript`. Step 44b (`PLAN-2.md` step 44):
+`app.js`, `filter-bar.js`, `groep-edit.js`, `leerling-edit.js`, `school.js`, `pdf-viewer.js`,
+`editor-init.js` (split), then the compat layer, `allowJs` off, CI check, 29 n3, 13 m3/m4
+(visible, diff to the user), gate, review, release 0.36.
 
 ## Plan update (2026-11-29): features before 1.0
 
