@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-01 (step 44a done)
-Branch: `step/44-typescript` (from `step/43-backlog` `6eb794e`: step 43 is not merged yet)
-Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-12-01 (step 44b in progress)
+Branch: `step/44-typescript` (main merged in after step 43, `81f8cce`)
+Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -61,12 +61,19 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   three receivers). `legacy/globals.ts` removed (no module uses `window.Store` any more),
   `legacy/style-data.ts` -> `utils/style-data.ts`. JS left: `editor-init.js` only.
   Flake seen once under full-suite load: e2e `editor.spec.ts:82` (error delay), 30/30 alone.
+  Visual: only `admin-school` (3 views, the hint line) and `splash` (version digits) differ;
+  before/after PNGs in the session scratchpad `school-hint/`. Baselines NOT updated yet (the
+  user sees the diff first).
+- **Step 43 merged** (user's OK 2026-12-01): `f09a276`, tag `step-43`, pushed; main merged into
+  this branch (`81f8cce`).
+- **User (2026-12-01):** the editor's "cursor in math" check follows the highlighter's rules
+  (skips `\$`, comments, strings, raw blocks; was: every `$` from the start of the file).
 
-**Next action:** step 43: when CI run 46641906427 is green, the user's merge OK, merge into main,
-tag `step-43`, then merge main into `step/44-typescript`. Step 44b (`PLAN-2.md` step 44):
-`app.js`, `filter-bar.js`, `groep-edit.js`, `leerling-edit.js`, `school.js`, `pdf-viewer.js`,
-`editor-init.js` (split), then the compat layer, `allowJs` off, CI check, 29 n3, 13 m3/m4
-(visible, diff to the user), gate, review, release 0.36.
+**Next action:** step 44b: `editor-init.js` split into `editor/` TS modules (bridge, typst
+language, wrap indent, files, preview, save, AI host, toolbar; math check per the user's
+answer), then the compat layer, `allowJs` off, CI check, 29 n3, 13 m3/m4 with CustomSelect
+keyboard support (visible, diff to the user), the `admin-school` baselines after the user's
+look, gate, review, release 0.36.
 
 ## Plan update (2026-11-29): features before 1.0
 
