@@ -90,9 +90,17 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   Vitest 1147, e2e chromium 476, visual 174 unchanged + splash (version digits).
   Not done (noted): `bridge/mock/mock-api.ts` is ~1.770 lines (test double, not split).
 
-**Next action:** step 44b: 29 n3 (`overview.css` per modal, zero visual diff), then 13 m3/m4
-with CustomSelect keyboard support (visible, diff to the user), gate, review, release 0.36,
-CI baselines of `admin-school` from CI's run.
+- 44b sub-task 5 `c505653`: 29 n3, `overview.css` split into contiguous slices imported in the
+  same order (shared, charts, tables, group, exam, po, profile). Visual unchanged.
+- 44b sub-task 6 `5b4618c`: 13 m3/m4 + CustomSelect keyboard (arrows, Home/End, Enter/Space,
+  Escape, Tab, type-ahead; focusable options). Visible, keyboard only: trigger `:focus-visible`
+  ring per spec 3.2, focused option outline. Before/after PNGs (light, dark) in the session
+  scratchpad `csel-diff/`; **waiting for the user's OK** on that look. The rest of m3/m4 was
+  already on spec; the dead `.questions-table` input rule went (zero pixel diff).
+
+**Next action:** step 44 gate (2.2), reviewer subagent (`docs/reviews/step-44.md`), fix
+blockers/majors, then stop and report. After the user's OK: release 0.36, CI baselines of
+`admin-school` from CI's run, merge, tag `step-44`.
 
 ## Plan update (2026-11-29): features before 1.0
 
