@@ -98,9 +98,17 @@ on a cold transform cache, green on the rerun; fixed in 44a by warming the impor
   scratchpad `csel-diff/`; **waiting for the user's OK** on that look. The rest of m3/m4 was
   already on spec; the dead `.questions-table` input rule went (zero pixel diff).
 
-**Next action:** step 44 gate (2.2), reviewer subagent (`docs/reviews/step-44.md`), fix
-blockers/majors, then stop and report. After the user's OK: release 0.36, CI baselines of
-`admin-school` from CI's run, merge, tag `step-44`.
+- Gate (local, 2026-12-01): fmt, clippy, cargo test, lint, typecheck, Vitest, node tests,
+  licences, cargo deny, SPDX, e2e chromium 477 all green.
+- Review `docs/reviews/step-44.md`: 0 blockers, 0 majors, 4 minors, 7 nits. Fixed in
+  `22da0ca`: m1 (a save onto a tampered file fails as "onleesbaar" again, as at step-43), m2
+  (Shift+Tab closes the select), m3 (error helper and saveWithImages units), n1-n5, n7.
+  Deferred to 44c (backlog): m4 tests, n6 leftovers. Vitest 1173, e2e chromium 477.
+- **Stopped and reported (end of step).**
+
+**Next action:** wait for the user's OK on the CustomSelect focus ring (scratchpad
+`csel-diff/`). Then: push, CI (replace the `admin-school` CI baselines from CI's own run),
+release 0.36, merge into main, tag `step-44`. Then step 44c.
 
 ## Plan update (2026-11-29): features before 1.0
 
