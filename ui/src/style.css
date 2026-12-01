@@ -21,6 +21,12 @@
 @import './styles/cards.css';
 @import './styles/beheer.css';
 @import './styles/overview.css';
+@import './styles/overview-charts.css';
+@import './styles/overview-tables.css';
+@import './styles/overview-group.css';
+@import './styles/overview-exam.css';
+@import './styles/overview-po.css';
+@import './styles/overview-profile.css';
 @import './styles/obs-opd.css';
 @import './styles/item-cards.css';
 @import './styles/ai-install.css';

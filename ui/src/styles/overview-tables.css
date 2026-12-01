@@ -1,0 +1,225 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Overview tooltips and tables with group sections (step 29). src/overview/. */
+
+/* ── Grade tooltip ─────────────────────────────────────────────────────────── */
+.ov-tip {
+  position: fixed;
+  z-index: 1001;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 290px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tip-bg);
+  color: var(--tip-text);
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.28);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+.ov-tip[hidden] {
+  display: none;
+}
+/* Taller than the window (many categories): wider, the rows in two columns. The cap is a last
+   resort; overview/tooltip.ts places it on screen. */
+.ov-tip {
+  max-height: calc(100vh - 16px);
+  overflow: hidden;
+}
+.ov-tip--wide {
+  width: 560px;
+  max-width: calc(100vw - 16px);
+}
+.ov-tip--wide .ov-tip__rows {
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+}
+.ov-tip__head {
+  font-size: 13px;
+}
+.ov-tip__mute {
+  color: var(--tip-mute);
+}
+.ov-tip__rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 12px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.ov-tip__obs {
+  display: flex;
+  gap: 8px;
+}
+.ov-tip__icon {
+  flex: none;
+  width: 18px;
+  text-align: center;
+}
+[data-tip] {
+  cursor: help;
+}
+
+/* ── Tables with group sections ────────────────────────────────────────────── */
+.ov-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ov-table thead {
+  /* Flush with the top of the dialog body, not its padding: rows scrolled up stay hidden. */
+  position: sticky;
+  top: calc(-1 * var(--dlg-body-pt, 0px));
+  z-index: 2;
+}
+.ov-table thead th {
+  padding: 8px;
+  border-bottom: 2px solid var(--border);
+  background: var(--surface);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ov-table thead tr.ov-head-group th {
+  padding: 10px 8px 2px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-align: left;
+}
+.ov-table thead tr.ov-head-group th.ov-head-gap {
+  border-bottom: 0;
+}
+.ov-table tbody td {
+  height: 29px;
+  padding: 0 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: center;
+  white-space: nowrap;
+}
+.ov-table tbody tr.ov-row:hover td {
+  background: rgba(127, 140, 160, 0.07);
+}
+.ov-table .ov-col-jaar {
+  background: var(--foot);
+}
+.ov-table tbody tr.ov-row:hover td.ov-col-jaar {
+  background: color-mix(in srgb, var(--foot) 93%, rgb(127, 140, 160));
+}
+.ov-table th.ov-section__head {
+  padding: 16px 8px 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+}
+.ov-foot td {
+  background: var(--foot);
+  text-align: center;
+}
+.ov-foot--mean td {
+  height: 32px;
+  border-top: 2px solid var(--border);
+}
+.ov-foot--sd td {
+  height: 28px;
+  color: var(--muted);
+}
+.ov-foot td.ov-foot__label {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-align: left;
+}
+.ov-table tfoot {
+  position: sticky;
+  bottom: calc(-1 * var(--dlg-body-pb, 0px));
+  z-index: 1;
+}
+.ov-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ov-name__link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ov-name__link:hover {
+  text-decoration: underline;
+}
+.ov-name__nr {
+  color: var(--muted);
+  font-size: 12px;
+}
+.ov-table td.ov-name-td {
+  padding: 0 8px;
+  text-align: left;
+}
+
+/* The heat-tinted counts of the group overview's Observaties table. */
+.ov-heat {
+  border-collapse: separate;
+  border-spacing: 0 6px;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+.ov-heat th {
+  padding: 0 4px;
+  font-weight: 600;
+}
+.ov-heat th.ov-heat__name {
+  padding: 0 8px;
+  text-align: left;
+}
+.ov-heat td {
+  height: 38px;
+  text-align: center;
+}
+.ov-heat td.ov-heat__name {
+  padding: 0 8px;
+  text-align: left;
+}
+.ov-heat__cell {
+  display: inline-block;
+  width: 88px;
+  padding: 6px 0;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.ov-heat-wrap {
+  overflow-x: auto;
+}
+.ov-heat--compact .ov-heat__pct {
+  display: none;
+}
+.ov-heat--compact .ov-heat__cell {
+  width: 44px;
+}
+.ov-heat__cell--none {
+  color: var(--muted);
+}
+.ov-heat__cell--strong {
+  color: #fff;
+}
+.ov-heat__tot {
+  color: var(--muted);
+  font-weight: 600;
+}

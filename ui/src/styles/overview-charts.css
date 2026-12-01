@@ -1,0 +1,377 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Overview charts (step 29): histogram, boxplot, RTTI, observatie bars. src/overview/. */
+
+/* ── Histogram ─────────────────────────────────────────────────────────────── */
+.ov-hist__plot {
+  position: relative;
+}
+.ov-hist__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  border-bottom: 1px solid var(--border);
+}
+.ov-hist__col {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  min-width: 0;
+  height: 100%;
+}
+.ov-hist__n {
+  font-size: 10px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ov-hist__n--zero {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ov-hist__bar {
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+}
+.ov-hist__bar--empty {
+  border-radius: 0;
+  background: var(--border);
+}
+.ov-hist__pass {
+  top: -6px;
+}
+.ov-hist__labels {
+  display: flex;
+  gap: 3px;
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+.ov-hist__labels > span {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+}
+.ov-step {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ov-step__label {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ── Boxplot ───────────────────────────────────────────────────────────────── */
+.ov-box__legend {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 0 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ov-box__legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ov-box__key-box {
+  width: 22px;
+  height: 12px;
+  border: 2px solid var(--muted);
+  border-radius: 3px;
+}
+.ov-box__key-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text);
+}
+.ov-box__key-pass {
+  height: 12px;
+  border-left: 2px dashed var(--fail-line);
+}
+.ov-box {
+  display: flex;
+  flex-direction: column;
+}
+.ov-box__row,
+.ov-box__axis-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ov-box__row {
+  height: 64px;
+  border-bottom: 1px solid var(--line);
+}
+.ov-box__label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 260px;
+  min-width: 0;
+}
+.ov-box__label > :last-child {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-box__plot {
+  position: relative;
+  flex: 1;
+  height: 40px;
+}
+.ov-box__med {
+  flex: none;
+  width: 110px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.ov-box__med b {
+  color: var(--text);
+}
+.ov-box__whisker {
+  position: absolute;
+  top: 19px;
+  height: 2px;
+  background: var(--k);
+}
+.ov-box__cap {
+  position: absolute;
+  top: 12px;
+  width: 2px;
+  height: 16px;
+  background: var(--k);
+}
+.ov-box__box {
+  position: absolute;
+  top: 4px;
+  height: 32px;
+  border: 2px solid var(--k);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--k) 15%, transparent);
+}
+html[data-theme='dark'] .ov-box__box {
+  background: color-mix(in srgb, var(--k) 25%, transparent);
+}
+.ov-kind--po .ov-box__box,
+.ov-kind--se-po .ov-box__box {
+  background: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--k) 67%, transparent) 0 6px,
+    color-mix(in srgb, var(--k) 10%, transparent) 6px 12px
+  );
+}
+.ov-box__median {
+  position: absolute;
+  top: 4px;
+  width: 3px;
+  height: 32px;
+  background: var(--k);
+}
+.ov-box__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border: 1.5px solid var(--surface);
+  border-radius: 50%;
+  background: var(--text);
+  box-sizing: content-box;
+}
+.ov-box__axis {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  padding-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+/* ── RTTI ──────────────────────────────────────────────────────────────────── */
+.ov-rtti--r {
+  background: var(--rtti-r);
+}
+.ov-rtti--t1 {
+  background: var(--rtti-t1);
+}
+.ov-rtti--t2 {
+  background: var(--rtti-t2);
+}
+.ov-rtti--i {
+  background: var(--rtti-i);
+}
+.ov-rtti-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.ov-rtti-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ov-rtti-legend__name {
+  color: var(--muted);
+}
+.ov-rtti-key {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+}
+.ov-rline {
+  position: relative;
+}
+.ov-rline__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.ov-rline__hl {
+  fill: var(--accent-ring);
+}
+.ov-rline__grid {
+  stroke: var(--line);
+}
+.ov-rline__axis {
+  stroke: var(--border);
+}
+.ov-rline__ylabel {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.ov-rline__dot {
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+.ov-rline__value {
+  font-size: 11px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.ov-rline__codes {
+  position: absolute;
+  right: 0;
+  bottom: 8px;
+  left: 0;
+  height: 22px;
+}
+.ov-rline__code {
+  position: absolute;
+  transform: translateX(-50%);
+}
+.ov-rcard__bars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: end;
+  gap: 18px;
+  height: 170px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+.ov-rcard__col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 100%;
+}
+.ov-rcard__v {
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.ov-rcard__v--nvt {
+  color: var(--muted);
+  font-weight: 400;
+}
+.ov-rcard__bar {
+  width: 100%;
+  max-width: 56px;
+  border-radius: 4px 4px 0 0;
+}
+.ov-rcard__keys {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  padding: 4px 12px 0;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ── Observatie bars ───────────────────────────────────────────────────────── */
+.ov-obs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ov-obs__row {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 260px) minmax(0, 1fr) 76px;
+  align-items: center;
+  gap: 10px;
+  min-height: 28px;
+}
+.ov-obs__row--head {
+  grid-template-columns: 22px minmax(0, 1fr);
+}
+.ov-obs__row--thin {
+  grid-template-columns: 22px minmax(0, 260px) minmax(0, 1fr) 76px;
+  min-height: 18px;
+  font-size: 12px;
+}
+.ov-obs__row--thin .ov-obs__series {
+  grid-column: 2;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-obs__group {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.ov-obs__icon {
+  font-size: 17px;
+  text-align: center;
+}
+.ov-obs__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ov-obs__track {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+.ov-obs__row--thin .ov-obs__track {
+  height: 8px;
+}
+.ov-obs__bar {
+  height: 100%;
+  min-width: 2px;
+  border-radius: 6px;
+  background: var(--accent);
+}
+.ov-obs__n {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
