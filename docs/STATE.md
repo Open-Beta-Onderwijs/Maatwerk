@@ -91,7 +91,10 @@ hidden`, so in the flex column of `.ai-review-hunks` its min-height is 0 and eve
   committed after a look. Windows skipped the visual step (e2e failure above): it writes its
   18 in the next run.
 
-**Next action:** CI on the pushed branch; commit the Windows baselines CI wrote (each platform's own
+- Run 46941536084: Windows e2e 488 green (editor test fixed); its 18 baselines committed.
+
+**Next action:** the run after the Windows baselines must pass on all three platforms (user
+reruns macOS in the morning if GitHub cancels it) (each platform's own
 folder, after a look); the next run must pass. Merge (after 44c), tag `step-45`.
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
