@@ -88,8 +88,8 @@ test.describe('PO toevoegen, step 1 (spec 4.13)', () => {
     await toetsen(page);
     // "+ PO toevoegen" sits left of "+ Toets toevoegen".
     const add = page.locator('#screen-toetsen .header-actions .btn');
-    await expect(add.nth(1)).toHaveText('+ PO toevoegen');
-    await expect(add.nth(2)).toHaveText('+ Toets toevoegen');
+    await expect(add.nth(0)).toHaveText('+ PO toevoegen');
+    await expect(add.nth(1)).toHaveText('+ Toets toevoegen');
 
     await page.locator('#btn-add-po').click();
     const d = dlg(page);

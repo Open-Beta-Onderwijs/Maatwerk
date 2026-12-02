@@ -93,18 +93,18 @@ test.describe('tab bar (spec 3.5, V-05, V-12)', () => {
     await expect(page.locator('.app-brand .brand-word.theme-dark-only')).toBeHidden();
   });
 
-  test('the admin sees seven tabs', async ({ page }) => {
+  test('the admin sees five tabs (School and Gegevenscontrole are in Instellingen)', async ({
+    page,
+  }) => {
     await login(page, 'nat', 'admin');
     await expect(visibleTabs(page)).toHaveText([
       'Leerlingen',
       'Groepen',
       'Opdrachten',
       'Gebruikers',
-      'School',
-      'Gegevenscontrole',
       'Instellingen',
     ]);
-    await expect(visibleTabs(page).locator('svg.nav-icon')).toHaveCount(7);
+    await expect(visibleTabs(page).locator('svg.nav-icon')).toHaveCount(5);
   });
 });
 
