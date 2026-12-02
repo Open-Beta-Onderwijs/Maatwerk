@@ -1,10 +1,26 @@
 # State
 
-Last updated: 2026-12-01 (step 44b in progress)
-Branch: `step/44-typescript` (main merged in after step 43, `81f8cce`)
+Last updated: 2026-12-02 (step 44c in progress)
+Branch: `step/44c-csv-imports` (from the step 44 head `97cb86b`; step 44 waits for its CI
+rerun, macOS runner not acquired, then the merge)
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 44c (2026-12-02, on `step/44c-csv-imports`): CSV imports
+
+Plan: `PLAN-2.md` step 44c (decisions 104-113). Branched from the step 44 head while step 44's
+CI reruns (user, 2026-12-02); when 44 is merged, merge main into this branch. Baseline: cargo
+test green (all suites), Vitest green, node tests 47.
+
+- Sub-task 1 `bed97b2`: `domain/csv-import.ts` (vak aliases replace `CSV_VAKKEN`,
+  `stripTussenvoegsel`, `geslachtFromCsv`, `normalStamklas`, `matchDocenten`; active non-admin
+  gebruikers only) + 75 Vitest cases. `csvExampleHtml` shows the example as a table, then the
+  raw text (visible in the three import modals; no visual baseline covers them, the visual
+  views stop at the school-year question).
+
+**Next action:** sub-task 2 (Leerlingen: toggle, live preview, Geslacht/Stamklas, Leerling
+bewerken uppercase, stamklas migration in core; STOP before a real-data run).
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 
