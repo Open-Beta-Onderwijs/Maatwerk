@@ -1,8 +1,28 @@
 # State
 
-Last updated: 2026-12-02 (step 44c in progress)
-Branch: `step/44c-csv-imports` (from the step 44 head `97cb86b`; step 44 waits for its CI
-rerun, macOS runner not acquired, then the merge)
+Last updated: 2026-12-02 (step 45 started)
+Branch: `step/45-instellingen-menu` (from the step 44c head `7b54f2a`; 44c waits for CI and the
+user's answers, then merges into main; merge main into this branch afterwards)
+
+## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
+
+Plan: `PLAN-2.md` step 45 (decisions 95, 96, 114-117). Note: `main` (step 44 merged and tagged)
+still says 0.35.0; the 0.36 bump was not made. Hotfix ships with 0.38 (user).
+
+- **User (2026-12-02):** admin menu also gets Sectiebestuur (from Gebruikers) and
+  Gegevenscontrole (Gegevens tab goes); Snapshots and Aanwezige snapshots are two items; teacher
+  settings stay in the user menu; sectie tab gets RTTI uitleg + a read-only Sectie item; the
+  AI-editor diff hotfix (scrolling diff panel, draggable separator, preview zoom) is a commit in
+  this step (decisions 114-117).
+
+- Sub-task 1 design check (user, 2026-12-02): admin list grouped under headings SCHOOL (School,
+  Secties, Cijfergemiddelden, RTTI uitleg), GEGEVENS (Snapshots, Aanwezige snapshots,
+  Gegevenscontrole, Afgedrukte rapporten), PROGRAMMA (Editor, AI-assistent). Below ~900 px the
+  list becomes a select above the content. RTTI uitleg pane has its own vak select (starts on
+  the topbar vak). School stays one item. Sectie tab: RTTI uitleg, then Sectie (read-only).
+  Selected item remembered for the session.
+
+**Next action:** sub-task 2, the `settings-menu` component.
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
