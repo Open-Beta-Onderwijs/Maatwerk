@@ -46,7 +46,18 @@ still says 0.35.0; the 0.36 bump was not made. Hotfix ships with 0.38 (user).
   **Behaviour change to tell the user:** teachers could edit the RTTI uitleg before; now only
   the sectiebestuur and the admin (as decision 96 says).
 
-**Next action:** sub-task 5, the AI-editor diff hotfix (decision 117).
+- Sub-task 5 (hotfix, decision 117): cause of the squeezed diffs: `.ai-hunk` has `overflow:
+hidden`, so in the flex column of `.ai-review-hunks` its min-height is 0 and every hunk shrank
+  to fit (the column never scrolled). Children of the left list, the hunks and the pages keep
+  their height (`flex-shrink: 0`). New `editor/ai/review-layout.ts`: separator "Breedte
+  voorbeeld" between hunks and preview (drag, arrows 20 px, Home/End, double click = 380 px;
+  the hunks keep 360 px), zoom buttons Uitzoomen / level (click = 100%) / Inzoomen and Ctrl +
+  wheel (50-300 %), horizontal scroll when zoomed. Width and zoom are kept while the editor is
+  open (not saved per user: would need a new host message; ask the user). e2e "a long proposal
+  scrolls" failed before the fix (scrollHeight = clientHeight), passes now; 2 Vitest units.
+  Screens: scratchpad `ai-review-hotfix/`.
+
+**Next action:** gate, review, release 0.38 (sub-task 6).
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`

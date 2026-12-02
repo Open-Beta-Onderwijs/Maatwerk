@@ -482,3 +482,77 @@ test('only images the text names are stored; a failed store keeps the text', asy
   await expect(frame.locator('#editor-status')).toContainText('Opgeslagen');
   expect(errors).toEqual([]);
 });
+
+test('Voorstel bekijken: a long proposal scrolls; the preview resizes and zooms (hotfix 0.38)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const frame = await openClaude(page);
+  const lines = Array.from({ length: 120 }, (_, i) => `// Regel ${i + 1} van het voorstel`);
+  await withMock(page, (m, append) => (m.ai.nextTurn = { append }), `\n${lines.join('\n')}\n`);
+  const panel = frame.getByRole('region', { name: 'AI-assistent' });
+  await panel.getByRole('textbox', { name: 'Bericht' }).fill('Veel');
+  await panel.getByRole('button', { name: 'Versturen' }).click();
+  await panel.locator('.ai-diff-card').getByRole('button', { name: 'Bekijken' }).click();
+  const dialog = frame.getByRole('dialog', { name: 'Voorstel van Claude Code' });
+  await expect(dialog.getByRole('img', { name: 'Pagina 1' })).toBeVisible();
+
+  // The hunks keep their full height; the middle panel scrolls instead of squeezing them.
+  const hunks = dialog.locator('.ai-review-hunks');
+  const sizes = await hunks.evaluate((el) => ({
+    scroll: el.scrollHeight,
+    client: el.clientHeight,
+    clipped: [...el.querySelectorAll<HTMLElement>('.ai-hunk')].some(
+      (h) => h.scrollHeight > h.clientHeight + 1,
+    ),
+  }));
+  expect(sizes.scroll).toBeGreaterThan(sizes.client);
+  expect(sizes.clipped).toBe(false);
+  await shot(page, '07-review-long');
+  await hunks.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(dialog.getByText('// Regel 120 van het voorstel').last()).toBeInViewport();
+
+  // The separator between the hunks and the preview: keys, drag, double click.
+  const preview = dialog.getByRole('complementary', { name: 'PDF-voorbeeld' });
+  const handle = dialog.getByRole('separator', { name: 'Breedte voorbeeld' });
+  await expect(handle).toHaveAttribute('aria-valuenow', '380');
+  await handle.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(handle).toHaveAttribute('aria-valuenow', '400');
+  const box = (await handle.boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 - 200, y, { steps: 5 });
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow', '600');
+  expect(Math.round((await preview.boundingBox())!.width)).toBe(600);
+  await handle.dblclick();
+  await expect(handle).toHaveAttribute('aria-valuenow', '380');
+
+  // Zoom: in, out, back to 100 %; the page grows with it.
+  const page1 = dialog.getByRole('img', { name: 'Pagina 1' });
+  const zoomText = dialog.locator('.ai-review-zoom-level');
+  await expect(zoomText).toHaveText('100%');
+  const before = (await page1.boundingBox())!.width;
+  await dialog.getByRole('button', { name: 'Inzoomen' }).click();
+  await dialog.getByRole('button', { name: 'Inzoomen' }).click();
+  await expect(zoomText).toHaveText('150%');
+  await shot(page, '08-review-zoomed');
+  await expect.poll(async () => (await page1.boundingBox())!.width).toBeGreaterThan(before * 1.4);
+  // Wider than the panel: it scrolls sideways.
+  expect(
+    await dialog.locator('.ai-review-pages').evaluate((el) => el.scrollWidth > el.clientWidth),
+  ).toBe(true);
+  await dialog.getByRole('button', { name: 'Uitzoomen' }).click();
+  await expect(zoomText).toHaveText('125%');
+  await zoomText.click(); // back to 100 %
+  await expect(zoomText).toHaveText('100%');
+  // Ctrl + wheel over the pages zooms too.
+  await page1.hover();
+  await page.keyboard.down('Control');
+  await page.mouse.wheel(0, -100);
+  await page.keyboard.up('Control');
+  await expect(zoomText).toHaveText('125%');
+  expect(errors).toEqual([]);
+});
