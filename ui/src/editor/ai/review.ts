@@ -3,11 +3,13 @@
 // "Voorstel bekijken" (decision 69, board 61): a dialog with the files and hunks to choose on
 // the left, the side-by-side hunks in the middle, and a preview of the chosen proposal or the
 // current version on the right. "Toepassen (n)" applies the chosen hunks and images as one undo
-// step (the panel's `apply`).
+// step (the panel's `apply`). Hotfix in step 45 (decision 117): the hunks scroll, the preview's
+// width follows a separator, and the preview zooms (review-layout.ts).
 
 import type { AiProvider, CheckReport, ProposalView } from '../../bridge/ai-api';
 import type { EditorAi } from './client';
 import { h, icon, monogramEl } from './dom';
+import { mountPreviewSplit, mountPreviewZoom } from './review-layout';
 import {
   applyHunks,
   hunkLocation,
@@ -77,8 +79,31 @@ export async function openReview(o: ReviewOptions): Promise<void> {
   const pageInfo = h('span', { class: 'ai-review-pageinfo' });
   const note = h('p', { class: 'ai-review-note' });
   const tabs = h('div', { class: 'ai-seg', role: 'tablist', 'aria-label': 'Welke versie' });
+  const split = h('div', { class: 'ai-review-split' });
+  const zoomBtn = (label: string, name: 'plus' | 'minus') =>
+    h(
+      'button',
+      { type: 'button', class: 'ai-btn ai-btn-sm', 'aria-label': label, title: label },
+      icon(name, 14, 2.4),
+    );
+  const zoomOut = zoomBtn('Uitzoomen', 'minus');
+  const zoomIn = zoomBtn('Inzoomen', 'plus');
+  const zoomLevel = h('button', {
+    type: 'button',
+    class: 'ai-btn ai-btn-sm ai-review-zoom-level',
+    title: 'Terug naar 100%',
+  });
+  const zoom = h(
+    'div',
+    { class: 'ai-review-zoom', role: 'group', 'aria-label': 'Zoom' },
+    zoomOut,
+    zoomLevel,
+    zoomIn,
+  );
 
+  let unmountSplit = () => {};
   const close = () => {
+    unmountSplit();
     dialog.remove();
     openDialog = null;
     document.removeEventListener('keydown', onKey, true);
@@ -515,10 +540,11 @@ export async function openReview(o: ReviewOptions): Promise<void> {
           ),
           middle,
         ),
+        split,
         h(
           'aside',
           { class: 'ai-review-preview', 'aria-label': 'PDF-voorbeeld' },
-          h('div', { class: 'ai-review-bar' }, tabs, pageInfo),
+          h('div', { class: 'ai-review-bar' }, tabs, zoom, pageInfo),
           pages,
           note,
         ),
@@ -526,6 +552,8 @@ export async function openReview(o: ReviewOptions): Promise<void> {
     ),
   );
   document.body.append(dialog);
+  unmountSplit = mountPreviewSplit(split.parentElement!, split);
+  mountPreviewZoom(pages, { out: zoomOut, level: zoomLevel, in: zoomIn });
   document.addEventListener('keydown', onKey, true);
   openDialog = dialog;
   render();

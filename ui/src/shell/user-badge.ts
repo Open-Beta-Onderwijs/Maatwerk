@@ -13,19 +13,20 @@ import { openFotoWijzigen } from '../modals/foto-wijzigen';
 import * as Presence from '../presence';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
-import { aiSchoolEnabled } from '../screens/instellingen';
+import { aiSchoolEnabled } from '../screens/instellingen/form';
 import { logoutAfterSaves } from '../screens/scores/session';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
+import { forgetSettingsItems } from '../components/settings-menu';
 import { applyLook, baseLook, currentLook } from '../theme';
 import { initFilterBar, resetFilterBar } from './filter-bar';
-import { navigateTo } from './nav';
+import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
 import { checkDataInBackground, scheduleTamperedCheck } from './notices';
 import { toast } from './toast';
 import { forgetYear } from './year-selects';
 
 /** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
-const ADMIN_ONLY = ['gebruikers', 'school', 'gegevens', 'instellingen'];
+const ADMIN_ONLY = ['gebruikers', 'instellingen'];
 const TEACHER_ONLY = ['toetsen', 'rubrics', 'observaties'];
 
 function badgeButton(): HTMLElement {
@@ -61,8 +62,13 @@ function menuSubtitle(user: User, role: ActiveRole | null): string {
   return vak ? `Docent · ${SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
 }
 
-function applyRoleVisibility(user: User): void {
-  const hidden = user.isAdmin ? TEACHER_ONLY : ADMIN_ONLY;
+function applyRoleVisibility(user: User, role: ActiveRole | null): void {
+  // Step 45 (decision 96): a sectievoorzitter or -secretaris login has an Instellingen tab too.
+  const hidden = user.isAdmin
+    ? TEACHER_ONLY
+    : role?.bestuur
+      ? ADMIN_ONLY.filter((s) => s !== 'instellingen')
+      : ADMIN_ONLY;
   document.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => {
     btn.classList.toggle('hidden', hidden.includes(btn.dataset.screen ?? ''));
   });
@@ -91,7 +97,7 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   document.getElementById('btn-filter-eigen')?.classList.toggle('hidden', !!user.isAdmin || gast);
 
   await initFilterBar(user, subject);
-  applyRoleVisibility(user);
+  applyRoleVisibility(user, role);
   void Presence.start(user.id);
   if (user.isAdmin) void checkDataInBackground();
   scheduleTamperedCheck();
@@ -108,6 +114,8 @@ function logOut(): void {
   delete btn.dataset.userId;
   delete btn.dataset.avatarFoto;
   forgetYear();
+  forgetSettingsItems(); // the next user's Instellingen start at the top
+  setLeaveGuard(null); // nothing of this user's screens may ask the next one
   applyLook(baseLook());
   resetFilterBar();
   navigateTo('startup');
@@ -140,7 +148,9 @@ function openUserMenu(): void {
         drawAvatar(btn, saved, role);
       }),
     onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
-    onLogout: () => {
+    onLogout: async () => {
+      // Unsaved RTTI uitleg text asks first (review 45 M2).
+      if (!(await confirmLeave())) return;
       logoutAfterSaves(() => api.logout());
       logOut();
     },

@@ -51,7 +51,7 @@ test('Escape closes an open dropdown first, not the modal around it', async ({ p
 test('stacked dialogs: the guard question stacks, Escape closes only the top one', async ({
   page,
 }) => {
-  await openView(page, view('modal-rtti-uitleg'));
+  await openView(page, view('modal-observatie-edit'));
   const modal = page.locator('.dlg').first();
   await modal.locator('textarea').first().fill('Gewijzigde uitleg');
 
@@ -378,7 +378,7 @@ test('U12: opening and closing a dialog with a dropdown leaves no document liste
 test('dev theme menu: Escape closes the menu, not a confirm under it (review 13 n8)', async ({
   page,
 }) => {
-  await openView(page, view('modal-rtti-uitleg'));
+  await openView(page, view('modal-observatie-edit'));
   await page.locator('.dlg').first().locator('textarea').first().fill('Gewijzigde uitleg');
   await page.keyboard.press('Escape');
   const ask = page.locator('.dlg--confirm');

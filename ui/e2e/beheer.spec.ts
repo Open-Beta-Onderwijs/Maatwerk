@@ -2,14 +2,31 @@
 
 // Step 28: the Beheer screens (design spec 4.9, board 12): Gebruikers,
 // School, Gegevenscontrole (findings as cards), Instellingen (units, the
-// snapshots there are), the CSV example (F-02). Every page load starts a fresh MockApi.
+// snapshots there are), the CSV example (F-02). Step 45: Instellingen is a settings menu.
+// Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { TEACHER, YEAR, chooseVak, enterPin, login, logout, withMock } from './helpers';
+import {
+  TEACHER,
+  YEAR,
+  chooseVak,
+  enterPin,
+  login,
+  logout,
+  openSettings,
+  settingsItem,
+  withMock,
+} from './helpers';
 
 async function admin(page: Page, tab: string) {
   await login(page, 'nat', 'admin');
   await page.locator(`.nav-btn[data-screen="${tab}"]`).click();
+}
+
+/** The admin's Instellingen, item `item` (step 45). */
+async function adminSettings(page: Page, item: string) {
+  await login(page, 'nat', 'admin');
+  await openSettings(page, item);
 }
 
 test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ page }) => {
@@ -21,12 +38,72 @@ test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ 
     .locator('.card-actions button')
     .evaluateAll((bs) => bs.map((b) => (b as HTMLElement).dataset.action));
   expect(actions).toEqual(['edit-user', 'toggle-user']); // no PIN yet: no "Pincode resetten"
+  // The sectie roles moved to Instellingen › Secties (step 45, decision 114).
+  await expect(page.locator('.voorzitter-row')).toHaveCount(0);
+  await openSettings(page, 'secties');
   await expect(page.locator('.voorzitter-row')).toHaveCount(4);
   await expect(page.locator('.voorzitter-row').first()).toContainText('Natuurkunde');
 });
 
+test('Instellingen: the admin menu, grouped, one pane at a time, remembered (step 45)', async ({
+  page,
+}) => {
+  await login(page, 'nat', 'admin');
+  // School and Gegevenscontrole are menu items now, not tabs.
+  await expect(page.locator('.nav-btn[data-screen="school"]')).toHaveCount(0);
+  await expect(page.locator('.nav-btn[data-screen="gegevens"]')).toHaveCount(0);
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  const nav = page.getByRole('navigation', { name: 'Instellingen' });
+  await expect(nav.locator('.settings-menu__group')).toHaveText([
+    'School',
+    'Gegevens',
+    'Programma',
+  ]);
+  await expect(nav.locator('.settings-menu__item')).toHaveText([
+    'School',
+    'Secties',
+    'Cijfergemiddelden',
+    'RTTI uitleg',
+    'Snapshots',
+    'Aanwezige snapshots',
+    'Gegevenscontrole',
+    'Afgedrukte rapporten',
+    'Editor',
+    'AI-assistent',
+  ]);
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('School');
+  await expect(page.locator('.settings-menu__pane:visible')).toHaveCount(1);
+  // Wide: the list on the left, the pane right of it at the same height, no select.
+  await expect(page.locator('.settings-menu__picker')).toBeHidden();
+  const navBox = (await nav.boundingBox())!;
+  const paneBox = (await page.locator('.settings-menu__pane:visible').boundingBox())!;
+  expect(paneBox.x).toBeGreaterThanOrEqual(navBox.x + navBox.width);
+  expect(Math.abs(paneBox.y - navBox.y)).toBeLessThan(40);
+  // "Opslaan" only with the items saved in instellingen.json.
+  await expect(page.locator('#inst-save')).toBeHidden();
+  await nav.locator('[aria-current="page"]').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('Cijfergemiddelden');
+  await expect(page.locator('#inst-save')).toBeVisible();
+  await page.keyboard.press('End');
+  await expect(page.locator('.settings-menu__pane[data-item="ai"]')).toBeVisible();
+  // Another tab and back: the same item.
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('AI-assistent');
+  // A narrow window: the list becomes a select above the pane.
+  await page.setViewportSize({ width: 800, height: 700 });
+  await expect(nav).toBeHidden();
+  const picker = page.locator('.settings-menu__picker');
+  await expect(picker.locator('.csel-label')).toHaveText('Programma › AI-assistent');
+  await picker.locator('.csel-trigger').click();
+  await picker.locator('.csel-option[data-value="secties"]').click();
+  await expect(page.locator('.settings-menu__pane[data-item="secties"]')).toBeVisible();
+});
+
 test('School: logo panel and watermark with their buttons', async ({ page }) => {
-  await admin(page, 'school');
+  await adminSettings(page, 'school');
   await expect(page.getByRole('button', { name: 'Logo wijzigen…' })).toBeVisible();
   await expect(page.locator('.school-logo-wrap')).toContainText('Gebruikt in de rapporten.');
   await expect(page.getByRole('button', { name: 'Watermerk wijzigen…' })).toBeVisible();
@@ -36,7 +113,7 @@ test('School: logo panel and watermark with their buttons', async ({ page }) => 
 test('Gegevenscontrole: a clean check is a green card; findings are cards with actions', async ({
   page,
 }) => {
-  await admin(page, 'gegevens');
+  await adminSettings(page, 'gegevens');
   await expect(page.locator('.gegevens-clean')).toContainText('Geen fouten of waarschuwingen');
   await expect(page.locator('.gegevens-clean')).toContainText(
     /bestanden gecontroleerd · vandaag om \d\d:\d\d/,
@@ -82,7 +159,7 @@ test('Gegevenscontrole: a clean check is a green card; findings are cards with a
 test('Gegevenscontrole: an afgeschermd file that does not open can only be restored (step 41b)', async ({
   page,
 }) => {
-  await admin(page, 'gegevens');
+  await adminSettings(page, 'gegevens');
   await withMock(page, (m) => {
     m.dataCheck = {
       filesChecked: 12,
@@ -139,15 +216,20 @@ test('Instellingen: fields with units, Opslaan top right, the snapshots with the
   await chooseVak(page, 'nat');
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await openSettings(page, 'snapshots');
   await expect(page.locator('.screen-header #inst-save')).toBeVisible();
-  await expect(page.locator('.unit-input__unit')).toHaveText([
+  await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
     'uur',
     'dagen',
     'weken',
     'maanden',
+  ]);
+  await settingsItem(page, 'editor');
+  await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
     'seconden',
   ]);
+  await settingsItem(page, 'snapshot-list');
+  await expect(page.locator('#inst-save')).toBeHidden();
   await expect(page.locator('.snapshot-list li')).toHaveText([
     /04-11-2026 11:18\s*dagelijks/,
     /28-10-2026 09:05\s*dagelijks/,
@@ -172,7 +254,7 @@ test('Instellingen: printed copies per school year, Opruimen after a confirm (st
   await chooseVak(page, 'nat');
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await openSettings(page, 'rapporten');
   const card = page.locator('#inst-rapporten');
   await expect(card.locator('#inst-rapporten-total')).toHaveText('In totaal 4 bestanden, 3 MB.');
   await expect(card.locator('li')).toHaveText([
@@ -207,7 +289,7 @@ test('Instellingen: printed copies per school year, Opruimen after a confirm (st
 test('Instellingen: the school AI switch is saved in instellingen.json (step 32c)', async ({
   page,
 }) => {
-  await admin(page, 'instellingen');
+  await adminSettings(page, 'ai');
   const sw = page.getByRole('switch', { name: 'Docenten mogen de AI-assistent gebruiken' });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('.inst-ai__tag')).toHaveText('Aan');
@@ -225,7 +307,7 @@ test('Instellingen: the school AI switch is saved in instellingen.json (step 32c
 test('Instellingen: Cijfergemiddelden per average, live examples, saved (step 38)', async ({
   page,
 }) => {
-  await admin(page, 'instellingen');
+  await adminSettings(page, 'gemiddelden');
   const r = page.getByRole('group', { name: 'Methode Jaargemiddelde (r)' });
   const rDec = page.getByRole('group', { name: 'Decimalen Jaargemiddelde (r)' });
   const examples = page.locator('.inst-gem__list').first();
@@ -445,4 +527,27 @@ test('44c: the student import normalises and previews, the strip is live (decisi
     ['Berg', 'V', '3A'],
     ['Jansen', '', '3A'],
   ]);
+});
+
+test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45)', async ({
+  page,
+}) => {
+  await adminSettings(page, 'rtti');
+  const vak = page.locator('#rtti-uitleg-vak');
+  await expect(vak.locator('.csel-label')).toHaveText('Natuurkunde');
+  const tabs = page.locator('.rtti-pane__tabs [role="tab"]');
+  await expect(tabs).toHaveText(['1', '2', '3', '4', '5', '6']);
+  // A change asks first when there is unsaved text.
+  await page.locator('textarea[data-uitleg="R"]').fill('Natuurkunde-uitleg');
+  await vak.locator('.csel-trigger').click();
+  await vak.locator('.csel-option[data-value="wi"]').click();
+  const ask = page.getByRole('alertdialog', { name: 'Niet opgeslagen' });
+  await ask.getByRole('button', { name: 'Ander vak' }).click();
+  await expect(tabs).toHaveCount(15);
+  await expect(tabs.nth(3)).toHaveText('A4');
+  await page.locator('textarea[data-uitleg="R"]').fill('Wiskunde-uitleg');
+  await page.locator('#btn-rtti-uitleg-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
+  const saved = await withMock(page, (m) => JSON.parse(m.peek('templates/rtti/wi_1.json') ?? '{}'));
+  expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
 });

@@ -599,3 +599,96 @@ fn only_the_admin_changes_the_cijfergemiddelden() {
     )));
     assert!(check_json_write(&s, Some(&admin), &rel, None).is_ok());
 }
+
+#[test]
+fn rtti_template_paths_name_their_vak() {
+    assert_eq!(
+        rtti_template_vak("templates/rtti/nat_3.json").as_deref(),
+        Some("nat")
+    );
+    assert_eq!(
+        rtti_template_vak("Templates/RTTI/WISB_5.JSON").as_deref(),
+        Some("wi")
+    );
+    assert_eq!(
+        rtti_template_vak("templates/rtti/wi_1.json").as_deref(),
+        Some("wi")
+    );
+    assert_eq!(rtti_template_vak("templates/rtti/nat.json"), None);
+    assert_eq!(rtti_template_vak("templates/rtti/_3.json"), None);
+    assert_eq!(rtti_template_vak("templates/rtti/sub/nat_3.json"), None);
+    assert_eq!(rtti_template_vak("templates/other/nat_3.json"), None);
+    assert_eq!(rtti_template_vak("templates/rtti/nat_3.txt"), None);
+}
+
+#[test]
+fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
+    let (_t, s) = setup();
+    let nat = RelPath::parse("templates/rtti/nat_3.json").unwrap();
+    let wi = RelPath::parse("templates/rtti/wisb_5.json").unwrap();
+    let text = json!({ "uitleg": { "R": "Leren" } });
+    let ok = |who: &Session, rel: &RelPath| check_json_write(&s, Some(who), rel, Some(&text));
+    assert!(ok(&session("admin", Role::Beheer), &nat).is_ok());
+    assert!(ok(&session("admin", Role::Beheer), &wi).is_ok());
+    assert!(ok(&session("gebr-v", Role::Bestuur("nat".into())), &nat).is_ok());
+    assert!(ok(&session("gebr-s", Role::Bestuur("nat".into())), &nat).is_ok());
+    // Another vak's bestuur, a teacher, a claimed role and no session are refused.
+    assert!(is_forbidden(ok(
+        &session("gebr-v", Role::Bestuur("nat".into())),
+        &wi
+    )));
+    assert!(is_forbidden(ok(&session("gebr-a", Role::Docent), &nat)));
+    assert!(is_forbidden(ok(
+        &session("gebr-a", Role::Bestuur("nat".into())),
+        &nat
+    )));
+    assert!(is_forbidden(check_json_write(&s, None, &nat, Some(&text))));
+    assert!(matches!(
+        ok(&session("gast-nat", Role::Gast("nat".into())), &nat),
+        Err(Error::GuestReadOnly)
+    ));
+    // A delete needs the right too.
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&session("gebr-a", Role::Docent)),
+        &nat,
+        None
+    )));
+    assert!(check_json_write(&s, Some(&session("admin", Role::Beheer)), &nat, None).is_ok());
+    assert!(
+        check_json_write(
+            &s,
+            Some(&session("gebr-v", Role::Bestuur("nat".into()))),
+            &nat,
+            None
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn the_wiskunde_bestuur_writes_the_bovenbouw_variants() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &json!({ "secties": { "wi": { "voorzitter": "gebr-b" } } }),
+        Expect::Any,
+    )
+    .unwrap();
+    let b = session("gebr-b", Role::Bestuur("wi".into()));
+    let text = json!({ "uitleg": {} });
+    for file in ["wi_2", "wisa_4", "WISD_6"] {
+        let rel = RelPath::parse(&format!("templates/rtti/{file}.json")).unwrap();
+        assert!(
+            check_json_write(&s, Some(&b), &rel, Some(&text)).is_ok(),
+            "{file}"
+        );
+    }
+    let nat = RelPath::parse("templates/rtti/nat_4.json").unwrap();
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&b),
+        &nat,
+        Some(&text)
+    )));
+}

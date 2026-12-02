@@ -28,6 +28,8 @@ import {
   seedFiles,
   watchErrors,
   withMock,
+  openSettings,
+  settingsItem,
 } from './helpers';
 import { CLASS_3B, NEW_STUDENTS, PO_ID, poExam, poSeed } from './po-seed';
 
@@ -208,7 +210,7 @@ test('the admin assigns a sectiesecretaris next to the voorzitter', async ({ pag
   await chooseVak(page, 'nat');
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await openSettings(page, 'secties');
   await expect(page.locator('#sec-nat')).toHaveValue(S);
   // The voorzitter is not offered as secretaris, and the other way round.
   await expect(page.locator(`#sec-nat option[value="${B}"]`)).toHaveCount(0);
@@ -268,4 +270,76 @@ test('PO: a mixed projectgroep may be graded, not another teacher’s own lines 
   await expect(d.locator('input[type=range]').first()).toBeDisabled();
   await expect(d.locator('#po-gr-overall')).toBeDisabled();
   expect(errors).toEqual([]);
+});
+
+test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a teacher not', async ({
+  page,
+}) => {
+  await seed(page);
+  await page.goto('/');
+  await chooseVak(page, 'nat');
+  await page.locator(`.badge-secretaris[data-secretaris-id="${S}"]`).click();
+  await enterPin(page);
+  // The Toetsen button went (decision 96).
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await expect(page.locator('#btn-toetsen-rtti-uitleg')).toHaveCount(0);
+  const tab = page.locator('.nav-btn[data-screen="instellingen"]');
+  await tab.click();
+  const nav = page.getByRole('navigation', { name: 'Instellingen' });
+  await expect(nav.locator('.settings-menu__item')).toHaveText(['RTTI uitleg', 'Sectie']);
+  await expect(nav.locator('.settings-menu__group')).toHaveCount(0);
+  // Their own vak: no vak choice.
+  await expect(page.locator('#rtti-uitleg-vak')).toHaveCount(0);
+  await page.locator('textarea[data-uitleg="R"]').fill('Uitleg van de sectie');
+  await page.locator('#btn-rtti-uitleg-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
+  const saved = await readMockJson<{ uitleg: Record<string, string> }>(
+    page,
+    'templates/rtti/nat_1.json',
+  );
+  expect(saved.uitleg.R).toBe('Uitleg van de sectie');
+
+  // Leaving with unsaved text asks first.
+  await page.locator('textarea[data-uitleg="T1"]').fill('Nog niet opgeslagen');
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  const ask = page.getByRole('alertdialog', { name: 'Niet opgeslagen' });
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('#screen-instellingen')).toHaveClass(/\bactive\b/);
+
+  await settingsItem(page, 'sectie');
+  const list = page.locator('.sectie-overview__list');
+  await expect(list.locator('dt')).toHaveText([
+    'Vak',
+    'Sectievoorzitter',
+    'Sectiesecretaris',
+    'Gastaccount',
+    /^Docenten \(\d+\)$/,
+  ]);
+  await expect(list.locator('dd').first()).toHaveText('Natuurkunde');
+  await expect(list.locator('dd').nth(3)).toHaveText('Uit');
+
+  // Review 45 M1: a click on the active tab rebuilds the screen, so it asks too.
+  await tab.click();
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('textarea[data-uitleg="T1"]')).toHaveValue('Nog niet opgeslagen');
+
+  // Review 45 M2: logging out asks as well; after it, the next login is not asked anything.
+  await logout(page);
+  await ask.getByRole('button', { name: 'Weggaan' }).click();
+  await chooseVak(page, 'nat');
+  await page.locator(`.user-badge[data-user-id="${S}"]`).click();
+  await enterPin(page);
+  await expect(page.locator('#topbar')).toBeVisible();
+  // The same person logged in as a teacher: no Instellingen tab, and the write is refused.
+  await expect(tab).toBeHidden();
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await expect(page.locator('#screen-toetsen')).toHaveClass(/\bactive\b/);
+  await expect(ask).toHaveCount(0);
+  const refused = await withMock(page, (m) =>
+    m.writeJson('templates/rtti/nat_1.json', { uitleg: { R: 'x' } }).then(
+      () => '',
+      (e: unknown) => String((e as Error).message),
+    ),
+  );
+  expect(refused).toContain('Alleen de sectievoorzitter, de sectiesecretaris of de beheerder');
 });

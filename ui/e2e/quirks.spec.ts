@@ -18,6 +18,7 @@ import {
   TEACHER,
   withMock,
   YEAR,
+  openSettings,
 } from './helpers';
 
 const NASTY = `<b>x</b> & "y" a &lt; b </textarea>`;
@@ -51,25 +52,23 @@ test('U7: the login screen shows teacher names as text', async ({ page }) => {
   await expect(badge.locator('b, i')).toHaveCount(0);
 });
 
-test('U6: the RTTI uitleg modal keeps teacher text as typed', async ({ page }) => {
+test('U6: the RTTI uitleg keeps teacher text as typed', async ({ page }) => {
   const file = 'templates/rtti/nat_3.json'; // C11
   await page.goto('/');
   const template = await readMockJson<{ uitleg: Record<string, string> }>(page, file);
   await seedFiles(page, { [file]: { ...template, uitleg: { ...template.uitleg, R: NASTY } } });
-  await login(page);
-  await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await page.locator('#btn-toetsen-rtti-uitleg').click();
-  await page.locator('.dlg-tabs [role="tab"]', { hasText: /^3$/ }).click();
+  await login(page, 'nat', 'admin');
+  await openSettings(page, 'rtti');
+  await page.locator('.rtti-pane__tabs [role="tab"]', { hasText: /^3$/ }).click();
   await expect(page.locator('textarea[data-uitleg="R"]')).toHaveValue(NASTY);
 });
 
 test('4a m4: an unreadable RTTI template is replaced only after asking', async ({ page }) => {
   const file = 'templates/rtti/nat_3.json';
-  await login(page);
+  await login(page, 'nat', 'admin');
   await withMock(page, (m, f) => m.externalWriteText(f, '{ "uitleg": '), file);
-  await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await page.locator('#btn-toetsen-rtti-uitleg').click();
-  await page.locator('.dlg-tabs [role="tab"]', { hasText: /^3$/ }).click();
+  await openSettings(page, 'rtti');
+  await page.locator('.rtti-pane__tabs [role="tab"]', { hasText: /^3$/ }).click();
   await page.locator('textarea[data-uitleg="R"]').fill('Nieuwe uitleg');
   await page.locator('#btn-rtti-uitleg-save').click();
   const ask = page.getByRole('alertdialog', { name: 'Onleesbaar bestand' });
@@ -341,7 +340,7 @@ test('C17: a colleague saved the opdracht meanwhile: keep my text, choose what h
 
 test('6a M1: an unsupported logo type is refused with a message', async ({ page }) => {
   await login(page, 'nat', 'admin');
-  await page.locator('.nav-btn[data-screen="school"]').click();
+  await openSettings(page, 'school');
   const input = page.locator('#input-logo');
   await expect(input).toHaveAttribute('accept', '.png,.jpg,.jpeg,.gif,.svg,.webp');
   await input.setInputFiles({ name: 'logo.bmp', mimeType: 'image/bmp', buffer: Buffer.from('BM') });

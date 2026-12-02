@@ -67,7 +67,8 @@ test('still too narrow: inactive tabs show only their icon, the active tab its n
   await page.locator('.nav-btn[data-screen="groepen"]').click();
   const groepen = page.locator('.nav-btn[data-screen="groepen"] span');
   const gebruikers = page.locator('.nav-btn[data-screen="gebruikers"]');
-  await page.setViewportSize({ width: 900, height: 700 });
+  // Five admin tabs since step 45 (School and Gegevenscontrole moved): 900 px fits their names.
+  await page.setViewportSize({ width: 700, height: 700 });
   await expect(wordmark(page)).toHaveCount(0);
   expect(await navFits(page)).toBe(true);
   // The active tab keeps its name; an inactive one shows its icon, its name a tooltip and the

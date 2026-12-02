@@ -15,6 +15,7 @@ import {
   seedFiles,
   watchErrors,
   withMock,
+  openSettings,
 } from './helpers';
 
 const BIO = 'gebr-1756713600002'; // Docent Leven, bio
@@ -46,7 +47,7 @@ test('the admin switches the Gastaccount of a sectie on', async ({ page }) => {
   await expect(page.locator('.badge-gast')).toHaveCount(0);
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await openSettings(page, 'secties');
   await page.locator('input[data-gast-vak="nat"]').check();
   await expect(page.locator('.toast').last()).toHaveText('Gastaccount Natuurkunde aangezet.');
   const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
@@ -64,6 +65,8 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
   const tabs = page.locator('.nav-btn:visible');
   const names = await tabs.evaluateAll((bs) => bs.map((b) => (b as HTMLElement).dataset.screen));
   expect(names.length).toBeGreaterThan(3);
+  // No Instellingen tab for a gast (step 45, decision 96).
+  expect(names).not.toContain('instellingen');
   for (const name of names) {
     await page.locator(`.nav-btn[data-screen="${name}"]`).click();
     await expect(page.locator(`#screen-${name}`)).toBeVisible();

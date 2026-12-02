@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Beheer › Instellingen, card "Afgedrukte rapporten" (step 41, X-06, PLAN-2 decision 85): how
+// Instellingen › Afgedrukte rapporten (step 41, X-06, PLAN-2 decision 85): how
 // much room the printed copies in `rapporten/<schooljaar>/` take, per school year, and
 // "Opruimen", which deletes the copies of the school years before a chosen one after a confirm
 // with the count. Nothing automatic. The core decides what a copy is
 // (`maatwerk_core::rapporten`); this only shows it.
 
-import type { MaatwerkApi, RapportenYear } from '../bridge/api';
-import { confirmDialog } from '../components/dialog';
-import { CustomSelect } from '../custom-select';
-import { formatSize } from '../domain/format';
-import { el } from '../utils/dom';
-import type { Toast } from '../shell/toast';
+import type { MaatwerkApi, RapportenYear } from '../../bridge/api';
+import { confirmDialog } from '../../components/dialog';
+import { CustomSelect } from '../../custom-select';
+import { formatSize } from '../../domain/format';
+import { el } from '../../utils/dom';
+import type { Toast } from '../../shell/toast';
 
 type Api = Pick<MaatwerkApi, 'rapportenUsage' | 'rapportenCleanup'>;
 
@@ -62,15 +62,11 @@ export function rapportenCard(api: Api, toast: Toast): HTMLElement {
     try {
       years = await api.rapportenUsage();
     } catch (e) {
-      card.replaceChildren(
-        el('h3', 'inst-card__title', 'Afgedrukte rapporten'),
-        el('p', 'hint', `Kon de map rapporten niet lezen: ${message(e)}`),
-      );
+      card.replaceChildren(el('p', 'hint', `Kon de map rapporten niet lezen: ${message(e)}`));
       return;
     }
     const total = toRemove(years, '9999-9999');
     card.replaceChildren(
-      el('h3', 'inst-card__title', 'Afgedrukte rapporten'),
       el(
         'p',
         'hint',
@@ -155,7 +151,6 @@ export function rapportenCard(api: Api, toast: Toast): HTMLElement {
       await fill();
     });
   };
-  card.append(el('h3', 'inst-card__title', 'Afgedrukte rapporten'), el('p', 'hint', 'Laden…'));
   void fill();
   return card;
 }

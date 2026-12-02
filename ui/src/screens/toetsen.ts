@@ -23,7 +23,6 @@ import { openPoOverviewModal } from '../modals/po-overview';
 import { openExamModal } from '../modals/toets-edit';
 import { openBestGradesOverviewModal } from '../modals/herkansing';
 import { openNewPoModal } from '../modals/po-gegevens';
-import { openRttiUitlegModal } from '../modals/rtti-uitleg';
 import * as Presence from '../presence';
 import { presenceUser } from '../domain/login';
 import { Store } from '../store';
@@ -56,7 +55,6 @@ export function renderToetsen() {
     await Store.loadYear(year);
     openNewPoModal(year);
   };
-  document.getElementById('btn-toetsen-rtti-uitleg')!.onclick = () => openRttiUitlegModal();
   renderLegend();
   // Started first: the statistics wait for this one folder read (Step 7c).
   void Store.preloadScores(yearSelects().toetsenYear.getValue() || cfg.activeYear).catch(() => {});

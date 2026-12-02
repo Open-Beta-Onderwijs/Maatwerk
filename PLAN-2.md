@@ -187,6 +187,15 @@ CSV imports (user, 2026-11-30; new step 44c, ROADMAP F-39, F-40):
 | 112 | A row matches a gebruiker by Afkorting (case-insensitive); an empty or duplicate Afkorting skips the row (shown in the preview). A match gets the CSV's names, Schoolsoort and Vakken (old -> new in the preview) and is reactivated if needed; PIN, kleur, foto and roles stay. A new gebruiker gets the next ring colour and no PIN (set at first login, as today). The admin is never matched or deactivated                                                                                                                                                 | user   |
 | 113 | The preview lists Nieuw, Bijgewerkt, Heractiveerd and "Niet opnieuw geïmporteerd" (active non-admin gebruikers whose afkorting is not in the CSV). The checkbox "Niet opnieuw geïmporteerde gebruikers deactiveren" is off by default; deactivating is the same as the existing button (group docent links and sectie roles stay, shown as today). Used at the start of every school year                                                                                                                                                                       | user   |
 
+Instellingen menu (user, 2026-12-02; step 45):
+
+| #   | Decision                                                                                                                                                                                                                                                                                          | Source |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 114 | (amends 95) The admin's Instellingen menu also takes the Gebruikers tab's Sectiebestuur block (voorzitter, secretaris, Gastaccount per sectie; Gebruikers keeps the list and the import) and Gegevenscontrole (the Gegevens tab goes). Snapshots (settings) and Aanwezige snapshots are two items | user   |
+| 115 | A teacher's own settings (Thema, Accentkleur, Foto, Pincode, Herstelcodes, AI-instellingen) stay in the user menu; ordinary teachers get no Instellingen tab                                                                                                                                      | user   |
+| 116 | The sectie Instellingen tab (voorzitter, secretaris) has RTTI uitleg / leeradvies plus a read-only "Sectie" item: voorzitter, secretaris, Gastaccount on/off, the teachers of the vak. No rights change                                                                                           | user   |
+| 117 | AI-editor hotfix in step 45 (ships with 0.38): the diff panel scrolls when its content is taller than the window, the separator between diff and preview can be dragged, and the preview can be zoomed in and out                                                                                 | user   |
+
 Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
 uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
 that vak is linked with an amber note in the preview; an afkorting shared by two existing
@@ -273,7 +282,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 43   | Remaining backlog                                                | M            | 0.35    | done                       |
 | 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | review done, user OK       |
 | 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | review done, waits for OK  |
-| 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | todo                       |
+| 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | review done, waits for OK  |
 | 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | todo                       |
 | 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | todo                       |
 | 48   | Berichten                                                        | L (48a, 48b) | 0.41    | todo                       |
@@ -995,7 +1004,10 @@ parsing and matching is pure TS in `ui/src/domain/` with Vitest; the modals only
 
 ### Step 45: Instellingen menu: admin and sectie (M)
 
-Items: F-33, F-34. Decisions 95, 96. Visible change: show the diff, baselines after the user's OK.
+Items: F-33, F-34. Decisions 95, 96, 114-117. Visible change: show the diff, baselines after the
+user's OK. Also: Sectiebestuur and Gegevenscontrole move into the admin menu (decision 114), a
+read-only Sectie item for the sectie tab (116), and the AI-editor diff hotfix as its own commit
+(117: scrolling diff panel, draggable diff/preview separator, preview zoom).
 
 1. **Design check (user):** a quick mock of the layout (left list with the categories, content
    on the right, like a larger app's settings window; narrow window behaviour; the selected item

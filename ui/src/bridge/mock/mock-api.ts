@@ -68,6 +68,7 @@ import {
   bestuurOf,
   forbiddenMessage,
   ownStudentIds,
+  rttiTemplateVak,
   scoreFile,
   teacherMayWrite,
   type ExamLike,
@@ -1146,6 +1147,8 @@ export class MockApi implements MaatwerkApi {
   private rightsGuard(relPath: string, data: Json): string | null {
     if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
+    const rttiVak = rttiTemplateVak(relPath);
+    if (rttiVak) return this.rttiGuard(rttiVak);
     const parts = scoreFile(relPath);
     const userId = this.authSession;
     if (!parts || !userId) return null;
@@ -1218,7 +1221,29 @@ export class MockApi implements MaatwerkApi {
     })();
     return admin
       ? null
-      : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).';
+      : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).';
+  }
+
+  /**
+   * `rights::check_rtti_write` (step 45, decision 96): the RTTI uitleg of a vak is written by its
+   * sectievoorzitter or -secretaris or the admin. As the score lock, no login lets it through.
+   */
+  private rttiGuard(vak: string): string | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    const allowed = (() => {
+      try {
+        const role = this.authRole ?? 'docent';
+        if (role === 'beheer') return this.roleAllowed(userId, 'beheer');
+        return role === `bestuur:${vak}` && this.roleAllowed(userId, role);
+      } catch {
+        return false;
+      }
+    })();
+    return allowed
+      ? null
+      : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI ' +
+          'uitleg en het leeradvies (Instellingen › RTTI uitleg).';
   }
 
   /**

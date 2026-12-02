@@ -11,11 +11,24 @@ import {
   editableStudents,
   lockTitle,
   ownStudentIds,
+  rttiTemplateVak,
   scoreFile,
   teacherMayWrite,
   type ExamLike,
   type ScoreWriteContext,
 } from './rights';
+
+describe('rttiTemplateVak (as rights::rtti_template_vak, step 45)', () => {
+  it('names the vak of an RTTI uitleg file; the wiskunde variants are wi', () => {
+    expect(rttiTemplateVak('templates/rtti/nat_3.json')).toBe('nat');
+    expect(rttiTemplateVak('Templates/RTTI/WISB_5.JSON')).toBe('wi');
+    expect(rttiTemplateVak('templates/rtti/wi_1.json')).toBe('wi');
+    expect(rttiTemplateVak('templates/rtti/nat.json')).toBeNull();
+    expect(rttiTemplateVak('templates/rtti/_3.json')).toBeNull();
+    expect(rttiTemplateVak('templates/rtti/sub/nat_3.json')).toBeNull();
+    expect(rttiTemplateVak('templates/other/nat_3.json')).toBeNull();
+  });
+});
 
 const exams: Record<string, ExamLike> = {
   t1: { kind: 'toets', obs_ids: ['o1', 'o2'] },

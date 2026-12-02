@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Beheer > Gegevenscontrole (Step 7a): the result of `validate-data` on the
+// Instellingen › Gegevenscontrole (Step 7a; a screen until step 45): the result of `validate-data` on the
 // shared folder (ADR-0003 C19, docs/reference/data-files-v2.md). Files changed
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 
-import type { DataCheck, DataIssue, MaatwerkApi } from '../bridge/api';
-import { snapshotLabel } from './instellingen';
-import { el } from '../utils/dom';
+import type { DataCheck, DataIssue, MaatwerkApi } from '../../bridge/api';
+import { snapshotLabel } from './form';
+import { el } from '../../utils/dom';
 
 type Api = Pick<
   MaatwerkApi,
@@ -249,9 +249,7 @@ export async function renderGegevens(
   const top = el('div', 'gegevens-intro');
   top.append(intro, run);
   const result = el('div', 'gegevens-result');
-  const header = el('div', 'screen-header');
-  header.append(el('h2', '', 'Gegevenscontrole'));
-  box.append(header, top, result);
+  box.append(top, result);
   container.replaceChildren(box);
 
   const check = async () => {

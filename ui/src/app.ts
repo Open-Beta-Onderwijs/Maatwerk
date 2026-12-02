@@ -9,7 +9,6 @@
 
 import { renderChooseFolder } from './screens/choose-folder';
 import { renderGebruikers } from './screens/gebruikers';
-import { renderGegevens } from './screens/gegevens';
 import { renderGroepen, renderGroepenForYear } from './screens/groepen';
 import { leerlingenState, renderLeerlingen, renderStudentList } from './screens/leerlingen';
 import { renderStartup } from './screens/login/login';
@@ -18,10 +17,8 @@ import { renderObservaties } from './screens/observaties';
 import { renderOpdrachten } from './screens/opdrachten';
 import { renderInstellingen } from './screens/instellingen';
 import { renderRubrics } from './screens/rubrics';
-import { renderSchool } from './screens/school';
 import { asFolderError, renderStartupError } from './screens/startup-error';
 import { renderToetsen, renderToetsenList, setListRenderHook } from './screens/toetsen';
-import { confirmDialog } from './components/dialog';
 import { noteReadOnly } from './services/read-only';
 import { wireFilterBar } from './shell/filter-bar';
 import { markRendered, navigateTo, registerScreens, wireNavButtons } from './shell/nav';
@@ -51,22 +48,19 @@ registerScreens({
   observaties: renderObservaties,
   opdrachten: renderOpdrachten,
   gebruikers: renderGebruikers,
-  school: renderSchool,
-  gegevens: () =>
-    renderGegevens(
-      screenHost('screen-gegevens'),
-      window.maatwerk,
-      confirmDialog,
-      async (path: string) => {
+  instellingen: () =>
+    renderInstellingen(screenHost('screen-instellingen'), {
+      api: window.maatwerk,
+      store: Store,
+      toast,
+      onRestored: async (path: string) => {
         // Own writes are not echoed by the watcher (review 7b M2): refreshed as a colleague's
         // change would be, so year data (groups, exams, scores) is current at once (7b).
         await Sync.refresh(path);
         Store.forgetFile(path);
         toast('Hersteld uit de snapshot.', 'success');
       },
-    ),
-  instellingen: () =>
-    renderInstellingen(screenHost('screen-instellingen'), window.maatwerk, Store, toast),
+    }),
 });
 
 // Every Toetsen list render counts as rendered for the current view, also a redraw after the

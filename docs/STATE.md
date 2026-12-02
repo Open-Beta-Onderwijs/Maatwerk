@@ -1,9 +1,109 @@
 # State
 
-Last updated: 2026-12-02 (step 44c in progress)
-Branch: `step/44c-csv-imports` (from the step 44 head `97cb86b`; step 44 waits for its CI
-rerun, macOS runner not acquired, then the merge)
-Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-12-02 (steps 44c and 45 merged, v0.38.0)
+Branch: `main` (step 45 merged; next: step 46)
+
+## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
+
+Plan: `PLAN-2.md` step 45 (decisions 95, 96, 114-117). Note: `main` (step 44 merged and tagged)
+still says 0.35.0; the 0.36 bump was not made. Hotfix ships with 0.38 (user).
+
+- **User (2026-12-02):** admin menu also gets Sectiebestuur (from Gebruikers) and
+  Gegevenscontrole (Gegevens tab goes); Snapshots and Aanwezige snapshots are two items; teacher
+  settings stay in the user menu; sectie tab gets RTTI uitleg + a read-only Sectie item; the
+  AI-editor diff hotfix (scrolling diff panel, draggable separator, preview zoom) is a commit in
+  this step (decisions 114-117).
+
+- Sub-task 1 design check (user, 2026-12-02): admin list grouped under headings SCHOOL (School,
+  Secties, Cijfergemiddelden, RTTI uitleg), GEGEVENS (Snapshots, Aanwezige snapshots,
+  Gegevenscontrole, Afgedrukte rapporten), PROGRAMMA (Editor, AI-assistent). Below ~900 px the
+  list becomes a select above the content. RTTI uitleg pane has its own vak select (starts on
+  the topbar vak). School stays one item. Sectie tab: RTTI uitleg, then Sectie (read-only).
+  Selected item remembered for the session.
+
+- Sub-task 2 `68f07ae`: `components/settings-menu.ts` (list with group headings, pane = title +
+  body built once and kept, CustomSelect below 900 px, arrows/Home/End, one tab stop, remembered
+  per key for the session, `rememberSettingsItem` for deep links) + 6 jsdom units.
+- Sub-task 3 (admin): `screens/instellingen.ts` is the menu; panes in `screens/instellingen/`
+  (`form.ts` = the instellingen.json cards + Aanwezige snapshots, `secties.ts` from Gebruikers,
+  `school.ts`, `gegevens.ts`, `gemiddelden.ts`, `rapporten.ts` moved in). Card titles that
+  repeated the pane title dropped. "Opslaan" shows only on Snapshots, Cijfergemiddelden, Editor,
+  AI-assistent (one save for all four). School and Gegevens tabs gone; texts say "Instellingen ›
+  Gegevenscontrole". e2e helpers `openSettings`/`settingsItem`; visual views
+  `admin-instellingen-<item>` replace `admin-school`, `admin-gegevens`, `admin-instellingen`.
+  Note: e2e runs on `dist-mock`: `npm run build:mock` first.
+
+- Sub-task 4 (sectie): `modals/rtti-uitleg.ts` -> `screens/instellingen/rtti-uitleg.ts` as a pane
+  (jaarlaag tabs, own Opslaan; the admin has a vak select starting on the topbar vak, asks
+  before dropping unsaved text; the sectie gets its own vak fixed). New `nav.setLeaveGuard`: a
+  tab click with unsaved RTTI text asks first. Admin item "RTTI uitleg" under SCHOOL; sectie
+  menu `RTTI uitleg`, `Sectie` (read-only `renderSectieOverview`). Tab shown for a bestuur
+  login, not for a teacher or gast. Toetsen button gone. Core `rights::check_rtti_write`
+  (`templates/rtti/<key>_<jaar>.json`, wisa..wisd = wi): admin or bestuur of the vak; gast
+  GuestReadOnly; others Forbidden (+2 tests), mirrored in the mock (`domain/rights.ts`
+  `rttiTemplateVak` + Vitest). dialog.spec's dirty-modal tests use Observatie bewerken now.
+  **Behaviour change to tell the user:** teachers could edit the RTTI uitleg before; now only
+  the sectiebestuur and the admin (as decision 96 says).
+
+- Sub-task 5 (hotfix, decision 117): cause of the squeezed diffs: `.ai-hunk` has `overflow:
+hidden`, so in the flex column of `.ai-review-hunks` its min-height is 0 and every hunk shrank
+  to fit (the column never scrolled). Children of the left list, the hunks and the pages keep
+  their height (`flex-shrink: 0`). New `editor/ai/review-layout.ts`: separator "Breedte
+  voorbeeld" between hunks and preview (drag, arrows 20 px, Home/End, double click = 380 px;
+  the hunks keep 360 px), zoom buttons Uitzoomen / level (click = 100%) / Inzoomen and Ctrl +
+  wheel (50-300 %), horizontal scroll when zoomed. Width and zoom are kept while the editor is
+  open (not saved per user: would need a new host message; ask the user). e2e "a long proposal
+  scrolls" failed before the fix (scrollHeight = clientHeight), passes now; 2 Vitest units.
+  Screens: scratchpad `ai-review-hotfix/`.
+
+- Gate (local, 2026-12-02): fmt, clippy, cargo test 813 (2 ignored), cargo deny, lint,
+  typecheck, Vitest 1291 + node 47, licences, SPDX, e2e chromium 489 green. Layout bug found in
+  the visual views (CustomSelect host's display rule kept the narrow picker in the wide grid),
+  fixed `73f8551` with an e2e position check.
+- Review `docs/reviews/step-45.md`: 0 blockers, 2 majors, 6 minors, 8 nits; all fixed in
+  `1f7698d` except m5's sectie/narrow visual views and a leave-guard unit (resolution in the
+  review). Version **0.38.0** (0.36/0.37 were never bumped: steps 44 and 44c have no own
+  version commit).
+- **Visual for the user** (local baselines written for the new views, nothing tracked updated):
+  new `admin-instellingen-<item>` (10 items x 3 looks), changed `admin-gebruikers` (no
+  Sectiebestuur), `screen-toetsen`, `screen-toetsen-po`, `exam-menu` (no RTTI button),
+  `user-menu-admin` (five tabs), `splash` (version). Images: session scratchpad
+  `instellingen-45/` (before/after) and `ai-review-hotfix/`.
+- **Stopped and reported (end of step).**
+- **User (2026-12-02):** RTTI uitleg write rights (sectiebestuur + admin only) are correct and go
+  in the release notes; AI preview width/zoom per session is fine (no per-user save); 0.35 ->
+  0.38 is fine; visuals OK. Release note (Dutch, for the v0.38.0 release): "Alleen het
+  sectiebestuur en de beheerder kunnen de RTTI-uitleg nog aanpassen (via Instellingen › RTTI
+  uitleg); docenten zien hem alleen."
+- Local baselines updated: the 8 changed views x 3 looks (also `admin-groepen` and
+  `admin-leerlingen`: only the five-tab bar differs, same change as `user-menu-admin`); local
+  visual 195 green. CI baselines of those 8 views deleted on all three platforms (new
+  `admin-instellingen-*` have none yet), so CI writes them.
+
+- CI: `pin-project-lite` 0.2.17 yanked (cargo deny), bumped to 0.2.19 + notices. Run
+  46935487683: Windows failed on `editor.spec.ts` "new errors show after a pause" (also 44c's
+  run): the edit reaches the mock by postMessage in real time, the test ran the paused fake
+  clock before it arrived, so the compile timer never ran. Test now waits for the mock to hold
+  the typed text (`setTextSent`). Never failed locally; after the fix 15/15 repeats pass.
+
+- Run 46935487683: Linux and macOS e2e 488 green; their 18 baselines (10 new + 8 changed)
+  committed after a look. Windows skipped the visual step (e2e failure above): it writes its
+  18 in the next run.
+
+- Run 46941536084: Windows e2e 488 green (editor test fixed); its 18 baselines committed.
+
+- Run 46947223065 (`db9800e`): all four jobs green (Windows, Linux, macOS, policy).
+  Release exe 0.38.0 built locally for the user (`target/release/maatwerk.exe`).
+
+- **User (2026-12-02):** 44c answers: m4 and m5 stay as they are, the rest OK; real-data check
+  with the 0.38.0 exe (stamklas fix and imports) works. 44c merged into main (`c8563f4`, tag
+  `step-44c`), main merged into this branch, this branch merged into main, tags `step-45` and
+  `v0.38.0` (no separate 0.36/0.37 release).
+
+**Next action:** main CI on the merge; the `v0.38.0` tag run builds the release files;
+publishing stays manual (`docs/release.md` section 4, release note above). Then step 46.
+Last tags: `step-45`, `v0.38.0` (merge into main, user's OK after CI run 46947223065 green),
+`step-44c` (merge `c8563f4`), `step-44` (merge `8cd9b26`), `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -63,7 +163,8 @@ test green (all suites), Vitest green, node tests 47.
   any length). After the fixes: cargo test, clippy, Vitest 1272, e2e chromium 481 green.
 - **Stopped and reported (end of step).**
 
-**Next action:** the user's answers: visual diff `admin-gebruikers` (scratchpad
+**Done (2026-12-02):** merged into main and tagged `step-44c`; the user's answers are under step
+45. Was: the user's answers: visual diff `admin-gebruikers` (scratchpad
 `imports-44c/`), the import modals' look, m1/m4/m5, the real-data check (stamklas fix and the
 imports, with the release exe). Then: update the baselines, step 44 merged into main and main
 into this branch, release 0.37, push, CI, merge, tag `step-44c`.

@@ -79,13 +79,40 @@ test('the preview shows only the changed pages and keeps them on errors', async 
   expect(errors).toEqual([]);
 });
 
+/** Number of `editorUpdate` calls the mock has seen. */
+function editorUpdates(page: Page): Promise<number> {
+  return withMock(page, (m) => m.calls.filter((c) => c[0] === 'editorUpdate').length);
+}
+
+/**
+ * Types `text` and waits until the mock holds it, so a paused fake clock can run its compile.
+ * The edit reaches the host by postMessage (real time): advancing the clock before it arrives
+ * leaves the compile timer unrun (Windows CI, steps 44c and 45).
+ */
+async function setTextSent(page: Page, frame: FrameLocator, text: string): Promise<void> {
+  const before = await editorUpdates(page);
+  await setText(page, frame, text);
+  await expect
+    .poll(() =>
+      withMock(
+        page,
+        (m, [from, len]) => {
+          const sent = m.calls.filter((c) => c[0] === 'editorUpdate').slice(from);
+          return sent.at(-1)?.[3] === len;
+        },
+        [before, text.length] as const,
+      ),
+    )
+    .toBe(true);
+}
+
 test('new errors show after a pause in typing, a fix clears them at once', async ({ page }) => {
   const { frame } = await openEditor(page);
   // A paused fake clock: the 500 ms delay is measured in fake time, not against a busy runner's
   // wall clock (review 9 m7). The mock compiles on a 0 ms timer, so each step runs it by 1 ms.
   await page.clock.install();
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
-  await setText(page, frame, 'Goed #fout');
+  await setTextSent(page, frame, 'Goed #fout');
   await page.clock.runFor(1);
   // The failed compile is there at once, its error only 500 ms after the last edit.
   await expect.poll(() => withMock(page, (m) => m.editor.updates.at(-1)!.ok)).toBe(false);
@@ -94,7 +121,7 @@ test('new errors show after a pause in typing, a fix clears them at once', async
   await page.clock.runFor(100);
   await expect(frame.locator('.cm-lintRange-error')).toHaveText('fout');
   // A good result clears it without waiting, and nothing comes back later.
-  await setText(page, frame, 'Goed');
+  await setTextSent(page, frame, 'Goed');
   await page.clock.runFor(1);
   await expect(frame.locator('.cm-lintRange-error')).toHaveCount(0);
   await page.clock.runFor(1_000);
