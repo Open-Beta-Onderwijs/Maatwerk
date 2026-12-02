@@ -27,9 +27,15 @@ test green (all suites), Vitest green, node tests 47.
   folder, claim file + backup zip, each students file rewritten through Storage (encrypted,
   CAS), marker `stamklasUpper` in `config.json` (additive) written last, so it runs once and
   resumes. **`minAppVersion` rises to 0.37** (older apps read-only afterwards). Removed in 49b.
+- Sub-task 2 core `9a83602`: `migrate::uppercase_stamklassen` (`stamklas.rs`; claim via
+  `v4::claim`, backup only when something changes, `minAppVersion` = `APP_VERSION`, CAS
+  writes, marker last) called in `Core::open` after seeding, before the watcher, encrypted
+  folders only; failure is a warning. 5 tests (`stamklas_tests.rs`) + the app start-up test.
+  `data-files-v3.md` documents the marker. **STOP: the run on a copy of real data waits for
+  the user** (at the end of the step, with the imports).
 
-**Next action:** sub-task 2 (Leerlingen: toggle, live preview, Geslacht/Stamklas, Leerling
-bewerken uppercase, stamklas migration in core; STOP before a real-data run).
+**Next action:** sub-task 3 (Groepen: aliases, several docenten, preview columns Vak and
+Docent(en) with raw -> match, unmatched red, wrong-vak amber; Vitest rows, e2e preview).
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 
