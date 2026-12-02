@@ -75,9 +75,11 @@ describe('CSV examples (F-02)', () => {
     ]);
   });
 
-  it('shows the columns and the example, escaped', () => {
-    const html = csvExampleHtml({ file: 'x.csv', text: 'A;B\n<1>;2' });
-    expect(html).toContain('<code>A, B</code>');
-    expect(html).toContain('&lt;1&gt;;2');
+  it('shows the example as a table, then as text, escaped (decision 105)', () => {
+    const html = csvExampleHtml({ file: 'x.csv', text: 'A;B\n<1>;"2;3"' });
+    expect(html).toContain('<thead><tr><th>A</th><th>B</th></tr></thead>');
+    expect(html).toContain('<tr><td>&lt;1&gt;</td><td>2;3</td></tr>');
+    expect(html).toContain('&lt;1&gt;;&quot;2;3&quot;');
+    expect(html.indexOf('<table')).toBeLessThan(html.indexOf('<pre'));
   });
 });

@@ -3,6 +3,7 @@
 // What a group import changes in existing groups (quirk D34: a re-import
 // overwrites them; the user confirms an overview of old vs new first).
 
+import { vakFromCsv } from './csv-import';
 import { parseGroupName } from './ids';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import type { Group, StudentId } from './types';
@@ -103,17 +104,6 @@ export function withImportIds<T extends Pick<Group, 'name'>>(
   });
 }
 
-/** The vak names a group CSV may use (lower case) and their keys. */
-const CSV_VAKKEN: Record<string, string> = {
-  bio: 'bio',
-  biologie: 'bio',
-  nat: 'nat',
-  natuurkunde: 'nat',
-  schk: 'schk',
-  scheikunde: 'schk',
-  wi: 'wi',
-  wiskunde: 'wi',
-};
 const CSV_JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
 
 interface CsvTeacher {
@@ -163,7 +153,7 @@ export function groupsFromCsvRows(
       skipped.push(`Rij overgeslagen (${naam}): ongeldige Schoolsoort "${schoolsoortRaw}".`);
       continue;
     }
-    const subject = CSV_VAKKEN[vakRaw.toLowerCase()];
+    const subject = vakFromCsv(vakRaw);
     if (!subject) {
       skipped.push(`Rij overgeslagen (${naam}): ongeldig Vak "${vakRaw}".`);
       continue;

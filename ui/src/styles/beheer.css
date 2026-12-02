@@ -323,6 +323,14 @@
 .csv-example p {
   margin: 0;
 }
+.csv-example__table {
+  width: 100%;
+  overflow-x: auto;
+}
+.csv-example__table .preview-table {
+  margin-top: 0;
+  white-space: nowrap;
+}
 .csv-example__text {
   width: 100%;
   margin: 0;
