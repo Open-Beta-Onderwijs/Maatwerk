@@ -57,7 +57,25 @@ hidden`, so in the flex column of `.ai-review-hunks` its min-height is 0 and eve
   scrolls" failed before the fix (scrollHeight = clientHeight), passes now; 2 Vitest units.
   Screens: scratchpad `ai-review-hotfix/`.
 
-**Next action:** gate, review, release 0.38 (sub-task 6).
+- Gate (local, 2026-12-02): fmt, clippy, cargo test 813 (2 ignored), cargo deny, lint,
+  typecheck, Vitest 1291 + node 47, licences, SPDX, e2e chromium 489 green. Layout bug found in
+  the visual views (CustomSelect host's display rule kept the narrow picker in the wide grid),
+  fixed `73f8551` with an e2e position check.
+- Review `docs/reviews/step-45.md`: 0 blockers, 2 majors, 6 minors, 8 nits; all fixed in
+  `1f7698d` except m5's sectie/narrow visual views and a leave-guard unit (resolution in the
+  review). Version **0.38.0** (0.36/0.37 were never bumped: steps 44 and 44c have no own
+  version commit).
+- **Visual for the user** (local baselines written for the new views, nothing tracked updated):
+  new `admin-instellingen-<item>` (10 items x 3 looks), changed `admin-gebruikers` (no
+  Sectiebestuur), `screen-toetsen`, `screen-toetsen-po`, `exam-menu` (no RTTI button),
+  `user-menu-admin` (five tabs), `splash` (version). Images: session scratchpad
+  `instellingen-45/` (before/after) and `ai-review-hotfix/`.
+- **Stopped and reported (end of step).**
+
+**Next action:** the user's look at the screens and answers (RTTI rights change for teachers;
+width/zoom of the AI preview kept per session, not per user). Then update the changed
+baselines, push, CI (CI baselines of the new and changed views from CI's own run), merge (after
+44c), tag `step-45`.
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
