@@ -213,6 +213,19 @@ impl Core {
                 if let Err(e) = storage.seed_initial_data() {
                     tracing::warn!("seeding the data folder failed: {e}");
                 }
+                // Step 44c, once: stamklassen upper case (before the watcher: own writes).
+                if storage.codec().is_encrypted() {
+                    let who = maatwerk_core::machine::machine_name_or_unknown();
+                    let now = maatwerk_core::typst_svc::local_now();
+                    if let Err(e) = maatwerk_core::migrate::uppercase_stamklassen(
+                        &storage,
+                        &backup_dir,
+                        &who,
+                        now,
+                    ) {
+                        tracing::warn!("upper-casing the stamklassen failed: {e}");
+                    }
+                }
                 // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
                 if storage.codec().is_encrypted()
                     && let Err(e) = maatwerk_core::storage::cache_key_file(
@@ -575,6 +588,12 @@ mod tests {
         std::fs::create_dir_all(data.join("gebruikers")).unwrap();
         std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
         std::fs::write(data.join("gebruikers/jan.json"), r#"{"id":"jan"}"#).unwrap();
+        std::fs::create_dir_all(data.join("2025-2026")).unwrap();
+        std::fs::write(
+            data.join("2025-2026/students-2025-2026.json"),
+            r#"{"students":[{"id":"1","achternaam":"Abbing","stamklas":"3a"}]}"#,
+        )
+        .unwrap();
         let core = open(data.clone(), tmp.path());
         let error = core.data_folder_status().error;
         assert!(error.is_none(), "{error:?}");
@@ -586,6 +605,12 @@ mod tests {
         );
         let jan = maatwerk_core::paths::RelPath::parse("gebruikers/jan.json").unwrap();
         assert_eq!(storage.read_json(&jan).unwrap().unwrap()["id"], "jan");
+        // Step 44c: the stamklas fix ran after the migration, once.
+        let students =
+            maatwerk_core::paths::RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
+        let students = storage.read_json(&students).unwrap().unwrap();
+        assert_eq!(students["students"][0]["stamklas"], "3A");
+        assert!(maatwerk_core::migrate::stamklas_done(storage).unwrap());
         let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
             .unwrap()
             .flatten()

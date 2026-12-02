@@ -3,6 +3,7 @@
 // What a group import changes in existing groups (quirk D34: a re-import
 // overwrites them; the user confirms an overview of old vs new first).
 
+import { type DocentCandidate, type DocentMatch, matchDocenten, vakFromCsv } from './csv-import';
 import { parseGroupName } from './ids';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import type { Group, StudentId } from './types';
@@ -103,25 +104,7 @@ export function withImportIds<T extends Pick<Group, 'name'>>(
   });
 }
 
-/** The vak names a group CSV may use (lower case) and their keys. */
-const CSV_VAKKEN: Record<string, string> = {
-  bio: 'bio',
-  biologie: 'bio',
-  nat: 'nat',
-  natuurkunde: 'nat',
-  schk: 'schk',
-  scheikunde: 'schk',
-  wi: 'wi',
-  wiskunde: 'wi',
-};
 const CSV_JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
-
-interface CsvTeacher {
-  id: string;
-  voornaam?: string | null;
-  tussenvoegsel?: string | null;
-  achternaam?: string | null;
-}
 
 /** A group as the CSV import makes it, before it gets an id. */
 // A type, not an interface: it is passed where a `Group` (with an index signature) is expected.
@@ -135,16 +118,28 @@ export type CsvGroup = {
   student_ids: StudentId[];
 };
 
+/** One imported group with what its Vak and Docent cells matched, for the preview. */
+export interface CsvGroupRow {
+  group: CsvGroup;
+  /** The Vak cell as written ("na"). */
+  vakRaw: string;
+  /** Each value of the Docent cell and what it matched (decision 110). */
+  docenten: DocentMatch[];
+}
+
 /**
  * The groups of an imported CSV (columns Naam, Schoolsoort, Vak, Leerjaar, Docent) and why each
- * skipped row was skipped (plain text, in Dutch). A Docent is matched on the full name; an unknown
- * one leaves the group without a teacher (review 26-28 m8: moved out of the import modal).
+ * skipped row was skipped (plain text, in Dutch). Vak takes the aliases of decision 109. Docent
+ * holds one or more comma-separated full names or afkortingen (decision 110); a value that fits
+ * no active gebruiker, or several, leaves the group without that docent, and `rows` says what
+ * every value matched (review 26-28 m8: moved out of the import modal).
  */
 export function groupsFromCsvRows(
   rows: readonly Record<string, string>[],
-  teachers: readonly CsvTeacher[],
-): { groups: CsvGroup[]; skipped: string[] } {
+  teachers: readonly DocentCandidate[],
+): { groups: CsvGroup[]; rows: CsvGroupRow[]; skipped: string[] } {
   const groups: CsvGroup[] = [];
+  const matched: CsvGroupRow[] = [];
   const skipped: string[] = [];
   for (const r of rows) {
     const naam = (r['Naam'] ?? '').trim();
@@ -163,7 +158,7 @@ export function groupsFromCsvRows(
       skipped.push(`Rij overgeslagen (${naam}): ongeldige Schoolsoort "${schoolsoortRaw}".`);
       continue;
     }
-    const subject = CSV_VAKKEN[vakRaw.toLowerCase()];
+    const subject = vakFromCsv(vakRaw);
     if (!subject) {
       skipped.push(`Rij overgeslagen (${naam}): ongeldig Vak "${vakRaw}".`);
       continue;
@@ -172,24 +167,20 @@ export function groupsFromCsvRows(
       skipped.push(`Rij overgeslagen (${naam}): ongeldig Leerjaar "${leerjaarRaw}".`);
       continue;
     }
-    const teacher = docentRaw
-      ? teachers.find(
-          (u) =>
-            [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ').toLowerCase() ===
-            docentRaw.toLowerCase(),
-        )
-      : undefined;
-    groups.push({
+    const docenten = matchDocenten(docentRaw, teachers, subject);
+    const group: CsvGroup = {
       name: naam,
       jaarlaag: leerjaarRaw,
       subject,
       schoolsoort: [schoolsoort],
       subcategory: parseGroupName(naam, subject).subcategory ?? undefined,
-      docenten: teacher ? [teacher.id] : [],
+      docenten: [...new Set(docenten.flatMap((m) => (m.user ? [m.user.id] : [])))],
       student_ids: [],
-    });
+    };
+    groups.push(group);
+    matched.push({ group, vakRaw, docenten });
   }
-  return { groups, skipped };
+  return { groups, rows: matched, skipped };
 }
 
 /**

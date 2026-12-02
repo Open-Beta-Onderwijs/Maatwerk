@@ -1,10 +1,72 @@
 # State
 
-Last updated: 2026-12-01 (step 44b in progress)
-Branch: `step/44-typescript` (main merged in after step 43, `81f8cce`)
+Last updated: 2026-12-02 (step 44c in progress)
+Branch: `step/44c-csv-imports` (from the step 44 head `97cb86b`; step 44 waits for its CI
+rerun, macOS runner not acquired, then the merge)
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 44c (2026-12-02, on `step/44c-csv-imports`): CSV imports
+
+Plan: `PLAN-2.md` step 44c (decisions 104-113). Branched from the step 44 head while step 44's
+CI reruns (user, 2026-12-02); when 44 is merged, merge main into this branch. Baseline: cargo
+test green (all suites), Vitest green, node tests 47.
+
+- Sub-task 1 `bed97b2`: `domain/csv-import.ts` (vak aliases replace `CSV_VAKKEN`,
+  `stripTussenvoegsel`, `geslachtFromCsv`, `normalStamklas`, `matchDocenten`; active non-admin
+  gebruikers only) + 75 Vitest cases. `csvExampleHtml` shows the example as a table, then the
+  raw text (visible in the three import modals; no visual baseline covers them, the visual
+  views stop at the school-year question).
+- Sub-task 2 UI `037ea91`: `studentImportRows` (Stamklas upper, Geslacht M/V/X with unknown
+  values empty + reported, opt-in strip with the CSV's Achternaam kept for the preview); the
+  modal previews every student (scroll box, changed cells amber, unknown Geslacht red, counts),
+  Leerling bewerken uppercases. csv golden test maps the reference's `3a` to `3A` (decision
+  108). e2e `beheer.spec.ts` "44c: the student import ...".
+- **User (2026-12-02), stamklas migration:** a data fix, **no schema bump**: at start on a v4
+  folder, claim file + backup zip, each students file rewritten through Storage (encrypted,
+  CAS), marker `stamklasUpper` in `config.json` (additive) written last, so it runs once and
+  resumes. **`minAppVersion` rises to 0.37** (older apps read-only afterwards). Removed in 49b.
+- Sub-task 2 core `9a83602`: `migrate::uppercase_stamklassen` (`stamklas.rs`; claim via
+  `v4::claim`, backup only when something changes, `minAppVersion` = `APP_VERSION`, CAS
+  writes, marker last) called in `Core::open` after seeding, before the watcher, encrypted
+  folders only; failure is a warning. 5 tests (`stamklas_tests.rs`) + the app start-up test.
+  `data-files-v3.md` documents the marker. **STOP: the run on a copy of real data waits for
+  the user** (at the end of the step, with the imports).
+
+- Sub-task 3 `2574825`, `ad64242`: `groupsFromCsvRows` returns `rows` (vak raw, docent
+  matches); preview "na → Natuurkunde", docenten ok / unknown, ambiguous (red, left out) /
+  other vak (amber, linked), counts above. Group example gets `5v wisb;Vwo;wisb;5;JV, KO`,
+  student example upper-case stamklassen. Vitest 1257, e2e beheer 44c + D34 green.
+  Screens for the user (light, dark): session scratchpad `imports-44c/`. **44c-a done.**
+
+- Sub-task 4 `6059103`, `0750de5`: core `rights::check_user_write` (only the admin creates or
+  deletes a gebruiker or changes `ADMIN_USER_FIELDS`: names, afkorting, schoolsoort, vakken,
+  actief, isAdmin, kleur; own preferences/photo open as before), mirrored in the mock.
+  `domain/gebruikers-import.ts` `planUserImport` (+7 Vitest), `domain/gebruikers.ts`
+  (`RING_COLOURS` moved, `ADMIN_USER_FIELDS`). Modal `modals/gebruiker-import.ts`, button on the
+  Gebruikers tab. Choices: every row sharing a duplicate CSV afkorting is skipped; the admin's
+  afkorting is skipped; an empty Voornaam is skipped (the app requires one); a skipped row's
+  afkorting still keeps that gebruiker out of "niet opnieuw"; new ids `gebr-<ms>` (one ms per
+  new gebruiker); next ring colour = palette index by the count of non-admin gebruikers.
+  e2e start-of-year run green. Vitest 1269.
+- **Visual:** `admin-gebruikers` (3 looks) differs by the new header button; before/after and
+  the modal screens in the session scratchpad `imports-44c/`. Baselines NOT updated yet.
+
+- Gate (local, 2026-12-02): fmt, clippy (one needless borrow fixed, `1f872f8`), cargo test all
+  suites, Vitest 1269, node 47, licences, cargo deny, SPDX, e2e chromium 480 green.
+- Review `docs/reviews/step-44c.md`: 0 blockers, 2 majors, 6 minors, 8 nits. Fixed: M1 (the
+  Gebruikers import refuses missing columns, reads any header case, offers deactivation only
+  after a match), M2 (no write changes `pinHash`/`recoveryCodeHashes`; a non-admin writes only
+  their own gebruiker file; pre-existing gap), m2, m3. For the user: m1 (`minAppVersion` =
+  running version), m4 (gebruikers without afkorting never match), m5 (afkorting upper case,
+  any length). After the fixes: cargo test, clippy, Vitest 1272, e2e chromium 481 green.
+- **Stopped and reported (end of step).**
+
+**Next action:** the user's answers: visual diff `admin-gebruikers` (scratchpad
+`imports-44c/`), the import modals' look, m1/m4/m5, the real-data check (stamklas fix and the
+imports, with the release exe). Then: update the baselines, step 44 merged into main and main
+into this branch, release 0.37, push, CI, merge, tag `step-44c`.
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 

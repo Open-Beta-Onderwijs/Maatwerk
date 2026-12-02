@@ -5,7 +5,7 @@
 // snapshots there are), the CSV example (F-02). Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { TEACHER, chooseVak, enterPin, login, withMock } from './helpers';
+import { TEACHER, YEAR, chooseVak, enterPin, login, logout, withMock } from './helpers';
 
 async function admin(page: Page, tab: string) {
   await login(page, 'nat', 'admin');
@@ -270,4 +270,179 @@ test('F-02: the CSV import shows an example that can be saved', async ({ page })
   const saved = await withMock(page, (m) => m.calls.find((c) => c[0] === 'saveTextAs'));
   expect(saved?.[1]).toBe('Voorbeeld leerlingen.csv');
   expect(String(saved?.[2])).toContain('100001;Anna;de;Vries');
+});
+
+test('44c: a start-of-year Gebruikers import, deactivation and a new gebruiker’s first login (decisions 111-113)', async ({
+  page,
+}) => {
+  await admin(page, 'gebruikers');
+  await page
+    .getByRole('button', { name: 'Gebruikers importeren, heractiveren en deactiveren' })
+    .click();
+  await expect(page.getByRole('table', { name: 'Voorbeeld als tabel' })).toContainText('Afkorting');
+  // DVN: new achternaam; DDS: inactive, comes back; NC: new; DLE (bio): not in the file.
+  const csv = [
+    'Voornaam;Tussenvoegsel;Achternaam;Afkorting;Schoolsoort;Vakken',
+    'Docent;van;Natuurkunde;dvn;Havo, Vwo;nat, schk',
+    'Docent;de;Som;DDS;Vwo;wiskunde',
+    'Nieuwe;;Collega;NC;Havo;bio',
+    'Fout;;Vak;FV;Havo;Engels',
+  ].join('\r\n');
+  await page.locator('#f-csv-users').setInputFiles({
+    name: 'gebruikers.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf-8'),
+  });
+  await expect(page.getByTestId('csv-users-new')).toHaveText('Nieuw (1)');
+  await expect(page.getByTestId('csv-users-updated')).toHaveText('Bijgewerkt (1)');
+  await expect(page.getByTestId('csv-users-reactivated')).toHaveText('Heractiveerd (1)');
+  await expect(page.getByTestId('csv-users-missing')).toHaveText('Niet opnieuw geïmporteerd (1)');
+  await expect(page.getByTestId('csv-users-skipped')).toHaveText('Overgeslagen (1)');
+  const preview = page.locator('#csv-users-preview');
+  await expect(preview).toContainText('Natuur → Natuurkunde');
+  await expect(preview).toContainText('Docent Leven (DLE)');
+  await expect(preview).toContainText('Onbekend vak "Engels"');
+  const deactivate = page.getByLabel('Niet opnieuw geïmporteerde gebruikers deactiveren');
+  await expect(deactivate).not.toBeChecked();
+  await deactivate.check();
+  await page.locator('#f-csv-users-import').click();
+  await expect(page.locator('.toast').last()).toContainText(
+    '3 gebruikers opgeslagen, 1 gedeactiveerd',
+  );
+
+  // The tab: DLE deactivated, DDS active again, the new gebruiker without a PIN.
+  const card = (name: string) => page.locator('.gebruiker-card', { hasText: name });
+  await expect(card('Docent Leven').locator('[data-action="toggle-user"]')).toHaveAttribute(
+    'title',
+    'Gebruiker activeren',
+  );
+  await expect(card('Docent de Som').locator('[data-action="toggle-user"]')).toHaveAttribute(
+    'title',
+    'Gebruiker deactiveren',
+  );
+  await expect(card('Nieuwe Collega').locator('.pill--amber')).toHaveText('Nog geen pincode');
+  const added = await withMock(page, async (m) => {
+    const all = (await m.readAllJson('gebruikers')) as { id: string; afkorting?: string }[];
+    return all.find((u) => u.afkorting === 'NC')!;
+  });
+
+  // The new gebruiker chooses a PIN at the first login (same app session, after logging out).
+  await logout(page);
+  await chooseVak(page, 'bio');
+  await page.locator(`.user-badge[data-user-id="${added.id}"]`).click();
+  await enterPin(page);
+  await expect(page.locator('#topbar')).toBeVisible();
+  await expect(page.locator('#user-badge-btn')).toContainText('NC');
+});
+
+test('44c review M1: a gebruikers file without all columns is refused, nobody to deactivate', async ({
+  page,
+}) => {
+  await admin(page, 'gebruikers');
+  await page.locator('#btn-import-users').click();
+  const upload = (text: string) =>
+    page.locator('#f-csv-users').setInputFiles({
+      name: 'g.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(text, 'utf-8'),
+    });
+  await upload('VOORNAAM;ACHTERNAAM;AFKORTING\r\nDocent;Natuur;DVN\r\n');
+  await expect(page.getByTestId('csv-users-columns')).toContainText(
+    'mist de kolommen Tussenvoegsel, Schoolsoort, Vakken',
+  );
+  await expect(page.locator('#f-csv-users-import')).toBeDisabled();
+  // All columns, but no row matches an existing gebruiker: no deactivation offered.
+  await upload(
+    'VOORNAAM;TUSSENVOEGSEL;ACHTERNAAM;AFKORTING;SCHOOLSOORT;VAKKEN\r\nNieuw;;Iemand;NI;Havo;nat\r\n',
+  );
+  await expect(page.getByTestId('csv-users-no-match')).toBeVisible();
+  await expect(page.locator('#f-csv-users-deactivate')).toHaveCount(0);
+});
+
+test('44c: the group import shows what Vak and Docent matched (decisions 109-110)', async ({
+  page,
+}) => {
+  await admin(page, 'groepen');
+  await page.locator('#btn-import-groups').click();
+  await page.locator('#f-year-ok').click();
+  // DVN teaches nat; DLE teaches bio (amber); DDS is inactive and Xy unknown (red).
+  await page.locator('#f-csv-groups').setInputFiles({
+    name: 'groepen.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'Naam;Schoolsoort;Vak;Leerjaar;Docent\r\n4x na;havo;na;4;"dvn, DLE, DDS, Xy"\r\n4y wb;Vwo;Wiskunde;4;\r\n',
+    ),
+  });
+  const rows = page.locator('#csv-grp-preview tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).locator('td').nth(2)).toHaveText('na → Natuurkunde');
+  await expect(rows.nth(1).locator('td').nth(2)).toHaveText('Wiskunde');
+  const docent = rows.nth(0).locator('td').nth(4);
+  await expect(docent.locator('[data-docent-status="ok"]')).toHaveText('dvn → Docent van Natuur');
+  await expect(docent.locator('[data-docent-status="other-vak"]')).toContainText(
+    'DLE → Docent Leven (geen Natuurkunde)',
+  );
+  await expect(docent.locator('[data-docent-status="unknown"]')).toHaveText([
+    'DDS (onbekend)',
+    'Xy (onbekend)',
+  ]);
+  await expect(page.locator('#csv-grp-preview .csv-note--invalid')).toContainText(
+    '2 docenten niet gevonden',
+  );
+
+  await page.locator('#f-csv-grp-import').click();
+  await expect(page.locator('.toast').last()).toContainText('2 groepen geïmporteerd');
+  const groups = await withMock(
+    page,
+    async (m, dir) => (await m.readAllJson(dir)) as { name: string; docenten?: string[] }[],
+    `${YEAR}/groups`,
+  );
+  expect(groups.find((g) => g.name === '4x na')?.docenten).toEqual([TEACHER, 'gebr-1756713600002']);
+});
+
+test('44c: the student import normalises and previews, the strip is live (decisions 105-108)', async ({
+  page,
+}) => {
+  await admin(page, 'leerlingen');
+  await page.locator('#btn-import-students').click();
+  await page.locator('#f-year-ok').click();
+  // The example as a table first, then as text.
+  const example = page.getByRole('table', { name: 'Voorbeeld als tabel' });
+  await expect(example.locator('th').first()).toHaveText('Leerlingnummer');
+  await expect(example.locator('tbody tr')).toHaveCount(3);
+
+  const csv = [
+    'Leerlingnummer;Voornaam;Tussenvoegsel;Achternaam;Geslacht;Stamklas;Jaarlaag;Schoolsoort',
+    '990001;Anna;van der;"Berg; van der";Vrouw;3a;3;Havo',
+    '990002;Bram;;Jansen;onbekend;3a;3;Havo',
+  ].join('\r\n');
+  await page.locator('#f-csv-students').setInputFiles({
+    name: 'leerlingen.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf-8'),
+  });
+  const preview = page.locator('#csv-preview');
+  await expect(preview.locator('tbody tr')).toHaveCount(2);
+  await expect(preview.locator('tbody tr').first()).toContainText('3A');
+  await expect(preview.locator('.csv-cell--invalid')).toHaveText('onbekend');
+  await expect(page.getByTestId('csv-geslacht-invalid')).toContainText('1 onbekend Geslacht');
+  await expect(preview.locator('.csv-cell--changed')).toHaveCount(0);
+
+  await page.getByLabel('Tussenvoegsel uit Achternaam halen').check();
+  await expect(preview.locator('.csv-cell--changed')).toHaveText('Berg');
+  await expect(page.getByTestId('csv-stripped')).toContainText('1 achternaam aangepast');
+
+  await page.locator('#f-csv-import').click();
+  await expect(page.locator('.toast').last()).toContainText('2 leerlingen geïmporteerd');
+  const { students } = await withMock(
+    page,
+    (m, rel) =>
+      JSON.parse(m.peek(rel) ?? '{"students":[]}') as { students: Record<string, unknown>[] },
+    `${YEAR}/students-${YEAR}.json`,
+  );
+  const imported = students.filter((s) => String(s['id']).startsWith('99000'));
+  expect(imported.map((s) => [s['achternaam'], s['geslacht'], s['stamklas']])).toEqual([
+    ['Berg', 'V', '3A'],
+    ['Jansen', '', '3A'],
+  ]);
 });

@@ -33,6 +33,11 @@ data/
 nieuwere versie van Maatwerk"). The migration raises `school.json` `minAppVersion` to `0.9.0`
 when it is absent or lower (decision 5), so later additive changes can use the read-only guard.
 
+`config.json` `stamklasUpper: true` (step 44c, decision 108, additive): the one-time fix that
+stored every `stamklas` upper case has run (`maatwerk_core::migrate::uppercase_stamklassen`, at
+start on an encrypted folder; backup zip first, `minAppVersion` raised to that app's version).
+The import and Leerling bewerken write upper case from then on. Goes in step 49b.
+
 ## Exams
 
 | Field             | Type              | Default   | Meaning                                                                                                                                                  |

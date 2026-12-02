@@ -449,6 +449,102 @@ fn review_m3_a_grading_without_projectgroep_is_not_cleared_by_another_teacher() 
 }
 
 #[test]
+fn only_the_admin_adds_removes_or_changes_a_gebruiker() {
+    let (_t, s) = setup();
+    let rel = RelPath::parse("gebruikers/gebr-a.json").unwrap();
+    let new_rel = RelPath::parse("gebruikers/gebr-new.json").unwrap();
+    let old = s.read_json(&rel).unwrap().unwrap();
+    let admin = session("admin", Role::Beheer);
+    let teacher = session("gebr-a", Role::Docent);
+    let voorzitter = session("gebr-v", Role::Bestuur("nat".into()));
+    let fake = session("gebr-a", Role::Beheer);
+
+    // What the Gebruikers import writes: names, afkorting, vakken, actief; a new gebruiker.
+    let mut imported = old.clone();
+    imported["achternaam"] = json!("Vries");
+    imported["afkorting"] = json!("VR");
+    imported["vakken"] = json!(["nat", "schk"]);
+    let mut deactivated = old.clone();
+    deactivated["actief"] = json!(false);
+    let fresh = json!({ "id": "gebr-new", "voornaam": "Nieuw", "actief": true });
+    for (r, v) in [(&rel, &imported), (&rel, &deactivated), (&new_rel, &fresh)] {
+        assert!(check_json_write(&s, Some(&admin), r, Some(v)).is_ok());
+        for who in [&teacher, &voorzitter, &fake] {
+            assert!(is_forbidden(check_json_write(&s, Some(who), r, Some(v))));
+        }
+        assert!(is_forbidden(check_json_write(&s, None, r, Some(v))));
+    }
+    assert!(check_json_write(&s, Some(&admin), &rel, None).is_ok());
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&teacher),
+        &rel,
+        None
+    )));
+
+    // A teacher's own preferences and photo stay open, as before.
+    let mut own = old.clone();
+    own["preferences"] = json!({ "theme": "dark" });
+    own["foto"] = json!("afbeeldingen/gebr-a.jpg");
+    assert!(check_json_write(&s, Some(&teacher), &rel, Some(&own)).is_ok());
+    // Review 44c M2: but not someone else's file, and not without a login.
+    let other = RelPath::parse("gebruikers/gebr-b.json").unwrap();
+    let mut theirs = s.read_json(&other).unwrap().unwrap();
+    theirs["preferences"] = json!({ "theme": "dark" });
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&teacher),
+        &other,
+        Some(&theirs)
+    )));
+    assert!(is_forbidden(check_json_write(&s, None, &rel, Some(&own))));
+    assert!(check_json_write(&s, Some(&admin), &other, Some(&theirs)).is_ok());
+}
+
+/// Review 44c M2: clearing or setting a PIN through a plain write would let anyone choose the
+/// admin's first PIN. Only the core's PIN flows touch these fields, not even the admin's write.
+#[test]
+fn nobody_changes_the_pin_fields_through_a_write() {
+    let (_t, s) = setup();
+    let rel = RelPath::parse("gebruikers/admin.json").unwrap();
+    let mut with_pin = s.read_json(&rel).unwrap().unwrap();
+    with_pin["pinHash"] = json!("hash");
+    with_pin["recoveryCodeHashes"] = json!(["a"]);
+    s.write_json(&rel, &with_pin, Expect::Any).unwrap();
+    let admin = session("admin", Role::Beheer);
+    let teacher = session("gebr-a", Role::Docent);
+    for field in PIN_USER_FIELDS {
+        for value in [Value::Null, json!("other")] {
+            let mut next = with_pin.clone();
+            next[field] = value;
+            for who in [Some(&admin), Some(&teacher), None] {
+                assert!(is_forbidden(check_json_write(&s, who, &rel, Some(&next))));
+            }
+        }
+        let mut dropped = with_pin.clone();
+        dropped.as_object_mut().unwrap().remove(field);
+        assert!(is_forbidden(check_json_write(
+            &s,
+            Some(&admin),
+            &rel,
+            Some(&dropped)
+        )));
+    }
+    // A new gebruiker with a PIN of its own is refused too; the admin's edit that keeps it passes.
+    let new_rel = RelPath::parse("gebruikers/gebr-x.json").unwrap();
+    let preset = json!({ "id": "gebr-x", "voornaam": "X", "pinHash": "h" });
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&admin),
+        &new_rel,
+        Some(&preset)
+    )));
+    let mut renamed = with_pin.clone();
+    renamed["voornaam"] = json!("Beheer");
+    assert!(check_json_write(&s, Some(&admin), &rel, Some(&renamed)).is_ok());
+}
+
+#[test]
 fn only_the_admin_changes_the_cijfergemiddelden() {
     let (_t, s) = setup();
     let rel = RelPath::parse("instellingen.json").unwrap();

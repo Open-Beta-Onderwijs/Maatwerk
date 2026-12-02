@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { decodeCsv, parseCSV, studentsFromCsvRows } from '../../src/domain/csv';
+import { decodeCsv, parseCSV, studentImportRows, studentsFromCsvRows } from '../../src/domain/csv';
 import { goldenCase, inputOf, loadGolden, run } from '../golden';
 
 const golden = loadGolden('csv');
@@ -23,15 +23,74 @@ describe('csv golden', () => {
       const c = goldenCase(golden, id);
       const { text } = inputOf<{ text: string }>(c);
       const rows = parseCSV(text).rows;
-      // C8: the same students, with the reference's numeric ids as strings.
-      const expected = c.output as { rows: unknown; students: { id: unknown }[] };
+      // C8: the same students, with the reference's numeric ids as strings; decision 108
+      // (step 44c): the stamklas upper case.
+      const expected = c.output as {
+        rows: unknown;
+        students: { id: unknown; stamklas: string }[];
+      };
       const v2 = {
         ...expected,
-        students: expected.students.map((st) => ({ ...st, id: String(st.id) })),
+        students: expected.students.map((st) => ({
+          ...st,
+          id: String(st.id),
+          stamklas: st.stamklas.toUpperCase(),
+        })),
       };
       expect(await run(() => ({ rows, students: studentsFromCsvRows(rows) }))).toEqual(v2);
     });
   }
+});
+
+describe('studentImportRows (step 44c, decisions 106-108)', () => {
+  const text = [
+    'Leerlingnummer;Voornaam;Tussenvoegsel;Achternaam;Geslacht;Stamklas;Jaarlaag;Schoolsoort',
+    '1;Anna;van der;"Berg; van der";Vrouw;3a;3;Havo',
+    '2;Bram;de;de Boer;jongen; 3b ;3;Havo',
+    '3;Chris;;Dijk;F;4c;4;Vwo',
+    '4;Dana;de;Vries-de Boer;;4c;4;Vwo',
+    '5;Eva;;;V;4c;4;Vwo',
+  ].join('\n');
+  const rows = parseCSV(text).rows;
+
+  it('normalises Geslacht and Stamklas and reports an unknown Geslacht', () => {
+    const result = studentImportRows(rows);
+    expect(result.map((r) => [r.student.id, r.student.geslacht, r.student.stamklas])).toEqual([
+      ['1', 'V', '3A'],
+      ['2', 'M', '3B'],
+      ['3', '', '4C'],
+      ['4', '', '4C'],
+    ]);
+    expect(result.map((r) => r.geslachtInvalid)).toEqual([undefined, undefined, 'F', undefined]);
+  });
+
+  it('keeps the Achternaam unless the strip is switched on', () => {
+    expect(studentImportRows(rows).map((r) => r.student.achternaam)).toEqual([
+      'Berg; van der',
+      'de Boer',
+      'Dijk',
+      'Vries-de Boer',
+    ]);
+    expect(studentImportRows(rows).some((r) => r.achternaamWas !== undefined)).toBe(false);
+  });
+
+  it('takes the own Tussenvoegsel out when switched on, and says what it was', () => {
+    const result = studentImportRows(rows, { stripTussenvoegsel: true });
+    expect(
+      result.map((r) => [r.student.achternaam, r.student.tussenvoegsel, r.achternaamWas]),
+    ).toEqual([
+      ['Berg', 'van der', 'Berg; van der'],
+      ['Boer', 'de', 'de Boer'],
+      ['Dijk', '', undefined],
+      ['Vries-de Boer', 'de', undefined],
+    ]);
+  });
+
+  it('studentsFromCsvRows gives the same students', () => {
+    expect(studentsFromCsvRows(rows, { stripTussenvoegsel: true })).toEqual(
+      studentImportRows(rows, { stripTussenvoegsel: true }).map((r) => r.student),
+    );
+  });
 });
 
 describe('B22: fixed in the port', () => {

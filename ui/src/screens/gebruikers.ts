@@ -15,6 +15,7 @@ import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { VAK_EMOJI } from '../domain/login';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
+import { openUserCSVImport } from '../modals/gebruiker-import';
 import { Store, type User } from '../store';
 
 const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
@@ -33,6 +34,7 @@ export async function renderGebruikers(): Promise<void> {
     <div class="screen-header">
       <h2>Gebruikers</h2>
       <div class="header-actions">
+        <button class="btn btn--secondary" id="btn-import-users">↑ Gebruikers importeren, heractiveren en deactiveren</button>
         <button class="btn btn--primary" id="btn-add-user">+ Gebruiker toevoegen</button>
       </div>
     </div>
@@ -51,6 +53,9 @@ export async function renderGebruikers(): Promise<void> {
   container
     .querySelector('#btn-add-user')!
     .addEventListener('click', () => void openUserModal(null, renderAll));
+  container
+    .querySelector('#btn-import-users')!
+    .addEventListener('click', () => openUserCSVImport(renderAll));
 }
 
 async function renderAll(): Promise<void> {

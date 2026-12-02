@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { groupOverwrites, withImportIds } from '../../src/domain/groups';
+import { groupOverwrites, groupsFromCsvRows, withImportIds } from '../../src/domain/groups';
 import type { Group } from '../../src/domain/types';
 
 const group = (over: Partial<Group> = {}): Group => ({
@@ -13,6 +13,61 @@ const group = (over: Partial<Group> = {}): Group => ({
   docenten: ['gebr-1'],
   student_ids: ['900001', '900002'],
   ...over,
+});
+
+describe('groupsFromCsvRows (step 44c, decisions 109-110)', () => {
+  const teachers = [
+    {
+      id: 'u-jan',
+      voornaam: 'Jan',
+      tussenvoegsel: 'de',
+      achternaam: 'Vries',
+      afkorting: 'Vr',
+      actief: true,
+      vakken: ['nat'],
+    },
+    { id: 'u-kim', voornaam: 'Kim', achternaam: 'Oost', afkorting: 'Ko', vakken: ['bio'] },
+    { id: 'u-a', voornaam: 'Ad', achternaam: 'Bos', afkorting: 'Bo', vakken: ['nat'] },
+    { id: 'u-b', voornaam: 'Bo', achternaam: 'Bos', afkorting: 'bo', vakken: ['nat'] },
+  ];
+  const row = (Naam: string, Vak: string, Docent: string) => ({
+    Naam,
+    Schoolsoort: 'havo',
+    Vak,
+    Leerjaar: '4',
+    Docent,
+  });
+
+  it('takes the vak aliases and links every matched docent', () => {
+    const { groups, rows, skipped } = groupsFromCsvRows(
+      [row('4h na1', 'na', 'vR, kim oost'), row('4h wa', 'WA', ''), row('4h sk', 'sk', 'Vr, Vr')],
+      teachers,
+    );
+    expect(skipped).toEqual([]);
+    expect(groups.map((g) => [g.subject, g.schoolsoort, g.docenten])).toEqual([
+      ['nat', ['Havo'], ['u-jan', 'u-kim']],
+      ['wi', ['Havo'], []],
+      ['schk', ['Havo'], ['u-jan']],
+    ]);
+    expect(rows.map((r) => r.vakRaw)).toEqual(['na', 'WA', 'sk']);
+    // Kim does not teach natuurkunde: linked, marked for the amber note.
+    expect(rows[0]!.docenten.map((m) => [m.raw, m.status, m.otherVak ?? false])).toEqual([
+      ['vR', 'ok', false],
+      ['kim oost', 'ok', true],
+    ]);
+  });
+
+  it('leaves an unknown or ambiguous docent out and says so', () => {
+    const { groups, rows } = groupsFromCsvRows([row('4h na2', 'nat', 'Xy, bo, Vr')], teachers);
+    expect(groups[0]!.docenten).toEqual(['u-jan']);
+    expect(rows[0]!.docenten.map((m) => m.status)).toEqual(['unknown', 'ambiguous', 'ok']);
+  });
+
+  it('still skips an unknown vak', () => {
+    const { groups, skipped } = groupsFromCsvRows([row('4h ak', 'ak', 'Vr')], teachers);
+    expect(groups).toEqual([]);
+    expect(skipped).toEqual(['Rij overgeslagen (4h ak): ongeldig Vak "ak".']);
+  });
 });
 
 describe('groupOverwrites (D34)', () => {

@@ -5,6 +5,7 @@
 
 import { CustomSelect } from '../custom-select';
 import { confirmDialog } from '../components/dialog';
+import { normalStamklas } from '../domain/csv-import';
 import { fullName } from '../domain/ids';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import type { Student } from '../domain/types';
@@ -196,7 +197,7 @@ export function openStudentModal(id: string | null): void {
           voornaam: f.voornaam.value.trim(),
           tussenvoegsel: f.tussenvoegsel.value.trim(),
           achternaam,
-          stamklas: f.stamklas.value.trim(),
+          stamklas: normalStamklas(f.stamklas.value), // decision 108: "3a" is "3A"
           geslacht: geslacht.getValue() ?? '',
           jaarlaag: jlButtons.find((b) => b.classList.contains('selected'))?.dataset.jl ?? '',
           schoolsoort: ssButtons
