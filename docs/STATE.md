@@ -40,8 +40,22 @@ test green (all suites), Vitest green, node tests 47.
   student example upper-case stamklassen. Vitest 1257, e2e beheer 44c + D34 green.
   Screens for the user (light, dark): session scratchpad `imports-44c/`. **44c-a done.**
 
-**Next action:** show the user the `imports-44c/` screens; sub-task 4 (Gebruikers import,
-decisions 111-113, core admin check).
+- Sub-task 4 `6059103`, `0750de5`: core `rights::check_user_write` (only the admin creates or
+  deletes a gebruiker or changes `ADMIN_USER_FIELDS`: names, afkorting, schoolsoort, vakken,
+  actief, isAdmin, kleur; own preferences/photo open as before), mirrored in the mock.
+  `domain/gebruikers-import.ts` `planUserImport` (+7 Vitest), `domain/gebruikers.ts`
+  (`RING_COLOURS` moved, `ADMIN_USER_FIELDS`). Modal `modals/gebruiker-import.ts`, button on the
+  Gebruikers tab. Choices: every row sharing a duplicate CSV afkorting is skipped; the admin's
+  afkorting is skipped; an empty Voornaam is skipped (the app requires one); a skipped row's
+  afkorting still keeps that gebruiker out of "niet opnieuw"; new ids `gebr-<ms>` (one ms per
+  new gebruiker); next ring colour = palette index by the count of non-admin gebruikers.
+  e2e start-of-year run green. Vitest 1269.
+- **Visual:** `admin-gebruikers` (3 looks) differs by the new header button; before/after and
+  the modal screens in the session scratchpad `imports-44c/`. Baselines NOT updated yet.
+
+**Next action:** sub-task 5: gate, reviewer subagent, then stop and report (screens, visual
+diff, the real-data check of the stamklas fix and the imports). Release 0.37 after the user's
+OK and step 44's merge.
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 
