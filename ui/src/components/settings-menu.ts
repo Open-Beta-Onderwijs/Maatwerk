@@ -37,6 +37,10 @@ export interface SettingsMenuOptions {
   label?: string;
 }
 
+/** The menu keys: the admin's and the sectiebestuur's Instellingen (step 45). */
+export const ADMIN_SETTINGS = 'instellingen-admin';
+export const SECTIE_SETTINGS = 'instellingen-sectie';
+
 const remembered = new Map<string, string>();
 
 /** Opens menu `key` on item `id` the next time it is built or selected (deep links). */
@@ -103,6 +107,10 @@ export function settingsMenu(
   picker.setOptions(
     items.map((i) => ({ value: i.id, label: i.group ? `${i.group} › ${i.label}` : i.label })),
   );
+  // The narrow window's select sits in a group with the list's name (review 45 n6); its button
+  // keeps the chosen item as its own name.
+  pickerBox.setAttribute('role', 'group');
+  pickerBox.setAttribute('aria-label', label);
 
   function build(item: SettingsItem): Promise<void> {
     let done = built.get(item.id);
@@ -111,6 +119,7 @@ export function settingsMenu(
       done = Promise.resolve()
         .then(() => item.render(body))
         .catch((e: unknown) => {
+          built.delete(item.id); // the next select tries again (review 45 n7)
           body.replaceChildren(
             el('p', 'pin-error', `Laden mislukt: ${e instanceof Error ? e.message : String(e)}`),
           );

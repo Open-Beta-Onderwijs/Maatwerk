@@ -4,6 +4,7 @@
 // saves, afgeschermde files that do not open, the admin's data check, the read-only banner and a
 // colleague's new exam. `installNotices()` registers the listeners once at start.
 
+import { ADMIN_SETTINGS, rememberSettingsItem } from '../components/settings-menu';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { showReadOnlyBanner } from '../components/read-only-banner';
 import { fullName } from '../domain/ids';
@@ -62,6 +63,8 @@ export async function checkDataInBackground(): Promise<void> {
       errors ? `${errors} ${errors === 1 ? 'fout' : 'fouten'}` : '',
     ].filter(Boolean);
     persistentError(`Gegevenscontrole: ${parts.join(', ')}. Zie Instellingen › Gegevenscontrole.`);
+    // The admin's next visit to Instellingen opens that item (review 45 m4).
+    rememberSettingsItem(ADMIN_SETTINGS, 'gegevens');
   } catch (e) {
     console.warn('[gegevens]', e);
   }

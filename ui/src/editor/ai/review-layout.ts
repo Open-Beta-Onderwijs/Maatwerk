@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // "Voorstel bekijken" layout (hotfix in step 45, decision 117): the separator between the hunks
-// and the preview, and the preview's zoom. Both are kept while the editor stays open, so the next
-// proposal opens as the teacher left the last one.
+// and the preview, and the preview's zoom. Both are kept in this module for the rest of the app
+// session (not saved), so the next proposal opens as the teacher left the last one.
 
 /** The preview's width in px: 380 as board 61, the hunks keep at least `HUNKS_MIN`. */
 export const PREVIEW_WIDTH = { min: 280, initial: 380 } as const;
@@ -32,7 +32,7 @@ export function nextZoom(current: number, direction: 1 | -1): number {
 }
 
 /** The separator on `handle`: drag, arrow keys (20 px), Home/End, double click = 380 px. */
-export function mountPreviewSplit(body: HTMLElement, handle: HTMLElement): void {
+export function mountPreviewSplit(body: HTMLElement, handle: HTMLElement): () => void {
   const fit = (v: number) => clampPreviewWidth(v, body.getBoundingClientRect().width);
   const apply = (v: number) => {
     previewWidth = fit(v);
@@ -83,8 +83,10 @@ export function mountPreviewSplit(body: HTMLElement, handle: HTMLElement): void 
     e.preventDefault();
     apply(target);
   });
-  // A narrower window keeps the hunks their room.
-  new ResizeObserver(() => apply(previewWidth)).observe(body);
+  // A narrower window keeps the hunks their room. The caller disconnects it on close.
+  const observer = new ResizeObserver(() => apply(previewWidth));
+  observer.observe(body);
+  return () => observer.disconnect();
 }
 
 /**

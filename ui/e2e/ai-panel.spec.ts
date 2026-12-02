@@ -523,10 +523,10 @@ test('Voorstel bekijken: a long proposal scrolls; the preview resizes and zooms 
   const y = box.y + box.height / 2;
   await page.mouse.move(box.x + box.width / 2, y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 - 200, y, { steps: 5 });
+  await page.mouse.move(box.x + box.width / 2 - 100, y, { steps: 5 });
   await page.mouse.up();
-  await expect(handle).toHaveAttribute('aria-valuenow', '600');
-  expect(Math.round((await preview.boundingBox())!.width)).toBe(600);
+  await expect(handle).toHaveAttribute('aria-valuenow', '500');
+  expect(Math.round((await preview.boundingBox())!.width)).toBe(500);
   await handle.dblclick();
   await expect(handle).toHaveAttribute('aria-valuenow', '380');
 

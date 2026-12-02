@@ -654,4 +654,41 @@ fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
         &nat,
         None
     )));
+    assert!(check_json_write(&s, Some(&session("admin", Role::Beheer)), &nat, None).is_ok());
+    assert!(
+        check_json_write(
+            &s,
+            Some(&session("gebr-v", Role::Bestuur("nat".into()))),
+            &nat,
+            None
+        )
+        .is_ok()
+    );
+}
+
+#[test]
+fn the_wiskunde_bestuur_writes_the_bovenbouw_variants() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &json!({ "secties": { "wi": { "voorzitter": "gebr-b" } } }),
+        Expect::Any,
+    )
+    .unwrap();
+    let b = session("gebr-b", Role::Bestuur("wi".into()));
+    let text = json!({ "uitleg": {} });
+    for file in ["wi_2", "wisa_4", "WISD_6"] {
+        let rel = RelPath::parse(&format!("templates/rtti/{file}.json")).unwrap();
+        assert!(
+            check_json_write(&s, Some(&b), &rel, Some(&text)).is_ok(),
+            "{file}"
+        );
+    }
+    let nat = RelPath::parse("templates/rtti/nat_4.json").unwrap();
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&b),
+        &nat,
+        Some(&text)
+    )));
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Beheer › Instellingen › Cijfergemiddelden (step 38, decisions 91-93, board 64): per student
+// Instellingen › Cijfergemiddelden (step 38, decisions 91-93, board 64): per student
 // average, r (jaargemiddelde) and SE, a method (afronden / afkappen) and 0, 1 or 2 decimals,
 // school-wide in `instellingen.json` `gemiddelden`. A table with rows Methode, Decimalen and
 // Voorbeelden; the examples are the grade rules' (`shownAverage`), live.

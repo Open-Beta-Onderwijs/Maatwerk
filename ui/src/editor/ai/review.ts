@@ -101,7 +101,9 @@ export async function openReview(o: ReviewOptions): Promise<void> {
     zoomIn,
   );
 
+  let unmountSplit = () => {};
   const close = () => {
+    unmountSplit();
     dialog.remove();
     openDialog = null;
     document.removeEventListener('keydown', onKey, true);
@@ -550,7 +552,7 @@ export async function openReview(o: ReviewOptions): Promise<void> {
     ),
   );
   document.body.append(dialog);
-  mountPreviewSplit(split.parentElement!, split);
+  unmountSplit = mountPreviewSplit(split.parentElement!, split);
   mountPreviewZoom(pages, { out: zoomOut, level: zoomLevel, in: zoomIn });
   document.addEventListener('keydown', onKey, true);
   openDialog = dialog;

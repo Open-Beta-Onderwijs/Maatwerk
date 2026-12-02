@@ -2,7 +2,8 @@
 
 // Step 28: the Beheer screens (design spec 4.9, board 12): Gebruikers,
 // School, Gegevenscontrole (findings as cards), Instellingen (units, the
-// snapshots there are), the CSV example (F-02). Step 45: Instellingen is a settings menu. Every page load starts a fresh MockApi.
+// snapshots there are), the CSV example (F-02). Step 45: Instellingen is a settings menu.
+// Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
 import {

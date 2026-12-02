@@ -318,18 +318,23 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(list.locator('dd').first()).toHaveText('Natuurkunde');
   await expect(list.locator('dd').nth(3)).toHaveText('Uit');
 
-  // The same person logged in as a teacher: no Instellingen tab, and the write is refused.
-  await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  await page
-    .getByRole('alertdialog', { name: 'Niet opgeslagen' })
-    .getByRole('button', { name: 'Weggaan' })
-    .click();
+  // Review 45 M1: a click on the active tab rebuilds the screen, so it asks too.
+  await tab.click();
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('textarea[data-uitleg="T1"]')).toHaveValue('Nog niet opgeslagen');
+
+  // Review 45 M2: logging out asks as well; after it, the next login is not asked anything.
   await logout(page);
+  await ask.getByRole('button', { name: 'Weggaan' }).click();
   await chooseVak(page, 'nat');
   await page.locator(`.user-badge[data-user-id="${S}"]`).click();
   await enterPin(page);
   await expect(page.locator('#topbar')).toBeVisible();
+  // The same person logged in as a teacher: no Instellingen tab, and the write is refused.
   await expect(tab).toBeHidden();
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  await expect(page.locator('#screen-toetsen')).toHaveClass(/\bactive\b/);
+  await expect(ask).toHaveCount(0);
   const refused = await withMock(page, (m) =>
     m.writeJson('templates/rtti/nat_1.json', { uitleg: { R: 'x' } }).then(
       () => '',

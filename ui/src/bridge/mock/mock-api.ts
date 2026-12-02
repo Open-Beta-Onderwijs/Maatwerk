@@ -1221,7 +1221,7 @@ export class MockApi implements MaatwerkApi {
     })();
     return admin
       ? null
-      : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).';
+      : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).';
   }
 
   /**

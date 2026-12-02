@@ -20,7 +20,7 @@ import { type ActiveRole, Store, type User } from '../store';
 import { forgetSettingsItems } from '../components/settings-menu';
 import { applyLook, baseLook, currentLook } from '../theme';
 import { initFilterBar, resetFilterBar } from './filter-bar';
-import { navigateTo } from './nav';
+import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
 import { checkDataInBackground, scheduleTamperedCheck } from './notices';
 import { toast } from './toast';
 import { forgetYear } from './year-selects';
@@ -115,6 +115,7 @@ function logOut(): void {
   delete btn.dataset.avatarFoto;
   forgetYear();
   forgetSettingsItems(); // the next user's Instellingen start at the top
+  setLeaveGuard(null); // nothing of this user's screens may ask the next one
   applyLook(baseLook());
   resetFilterBar();
   navigateTo('startup');
@@ -147,7 +148,9 @@ function openUserMenu(): void {
         drawAvatar(btn, saved, role);
       }),
     onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
-    onLogout: () => {
+    onLogout: async () => {
+      // Unsaved RTTI uitleg text asks first (review 45 M2).
+      if (!(await confirmLeave())) return;
       logoutAfterSaves(() => api.logout());
       logOut();
     },

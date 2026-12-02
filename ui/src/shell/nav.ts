@@ -121,26 +121,35 @@ let leaveGuard: (() => boolean) | null = null;
 
 /**
  * A screen with unsaved input that a visit rebuilds (Instellingen › RTTI uitleg, step 45): while
- * `guard` says true, a tab click asks before leaving. Cleared once the teacher leaves.
+ * `guard` says true, leaving it (a tab click, also on its own tab, or logging out) asks first.
  */
 export function setLeaveGuard(guard: (() => boolean) | null): void {
   leaveGuard = guard;
+}
+
+/**
+ * Asks before unsaved input is dropped; true when the caller may go on. The guard is cleared
+ * once the teacher agrees (or there was nothing to lose), so it never outlives its screen.
+ */
+export async function confirmLeave(): Promise<boolean> {
+  if (leaveGuard?.()) {
+    const ok = await confirmDialog(
+      'Je hebt wijzigingen die nog niet zijn opgeslagen. Weggaan zonder op te slaan?',
+      { title: 'Niet opgeslagen', okLabel: 'Weggaan', danger: true },
+    );
+    if (!ok) return false;
+  }
+  leaveGuard = null;
+  return true;
 }
 
 /** The tab buttons in the top bar. */
 export function wireNavButtons(): void {
   document.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const name = btn.dataset.screen as ScreenName;
-      if (name !== activeScreenName() && leaveGuard?.()) {
-        const ok = await confirmDialog(
-          'Je hebt wijzigingen die nog niet zijn opgeslagen. Weggaan zonder op te slaan?',
-          { title: 'Niet opgeslagen', okLabel: 'Weggaan', danger: true },
-        );
-        if (!ok) return;
-      }
-      if (name !== activeScreenName()) leaveGuard = null;
-      navigateTo(name);
+      // Also a click on the active tab: a screen that is not kept renders again (review 45 M1).
+      if (!(await confirmLeave())) return;
+      navigateTo(btn.dataset.screen as ScreenName);
     });
   });
 }

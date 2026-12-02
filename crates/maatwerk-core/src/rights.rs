@@ -274,7 +274,7 @@ fn check_settings_write(
         Ok(())
     } else {
         Err(forbidden(
-            "Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).",
+            "Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).",
         ))
     }
 }
@@ -318,7 +318,8 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
         Some(Role::Beheer) => Ok(()),
         Some(Role::Bestuur(v)) if v.eq_ignore_ascii_case(vak) => Ok(()),
         _ => Err(forbidden(
-            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI              uitleg en het leeradvies (Instellingen › RTTI uitleg).",
+            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI \
+             uitleg en het leeradvies (Instellingen › RTTI uitleg).",
         )),
     }
 }

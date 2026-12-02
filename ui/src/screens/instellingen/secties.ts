@@ -12,16 +12,16 @@ import { Store } from '../../store';
 import { esc } from '../../utils/html';
 import { el } from '../../utils/dom';
 
-export const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
-export const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
+const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
+const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
 
-export type SectieRole = 'voorzitter' | 'secretaris';
-export const ROLE_NAME: Record<SectieRole, string> = {
+type SectieRole = 'voorzitter' | 'secretaris';
+const ROLE_NAME: Record<SectieRole, string> = {
   voorzitter: 'Sectievoorzitter',
   secretaris: 'Sectiesecretaris',
 };
 
-export const fullName = (u: EditableUser) =>
+const fullName = (u: EditableUser) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
 
 const loadUsers = async () => (await Store.loadUsers()) as EditableUser[];

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Beheer › Instellingen, card "Afgedrukte rapporten" (step 41, X-06, PLAN-2 decision 85): how
+// Instellingen › Afgedrukte rapporten (step 41, X-06, PLAN-2 decision 85): how
 // much room the printed copies in `rapporten/<schooljaar>/` take, per school year, and
 // "Opruimen", which deletes the copies of the school years before a chosen one after a confirm
 // with the count. Nothing automatic. The core decides what a copy is

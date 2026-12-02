@@ -9,7 +9,12 @@
 
 import type { MaatwerkApi } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
-import { settingsMenu, type SettingsItem } from '../components/settings-menu';
+import {
+  ADMIN_SETTINGS,
+  SECTIE_SETTINGS,
+  settingsMenu,
+  type SettingsItem,
+} from '../components/settings-menu';
 import type { ActiveRole } from '../store';
 import type { Toast } from '../shell/toast';
 import { el } from '../utils/dom';
@@ -39,10 +44,6 @@ interface Store {
   saveInstellingen(data: Record<string, unknown>, baseRev: number | undefined): Promise<unknown>;
 }
 
-/** The menu keys of the admin's and the sectiebestuur's Instellingen (`rememberSettingsItem`). */
-export const ADMIN_MENU = 'instellingen-admin';
-export const SECTIE_MENU = 'instellingen-sectie';
-
 /** Items whose fields live in `instellingen.json` (saved with "Opslaan"). */
 const FORM_ITEMS = new Set(['snapshots', 'editor', 'ai', 'gemiddelden']);
 
@@ -66,9 +67,10 @@ export async function renderInstellingen(
     else container.replaceChildren();
     return;
   }
+  const revOf = (v: unknown) => (v as { _meta?: { rev?: number } } | null)?._meta?.rev;
   const instellingen = await store.loadInstellingen();
-  const baseRev = (instellingen?._meta as { rev?: number } | undefined)?.rev;
-  const form = instellingenForm(instellingen);
+  let baseRev = revOf(instellingen);
+  let form = instellingenForm(instellingen);
 
   // "Opslaan" top right of the screen (spec 4.9).
   const header = el('div', 'screen-header');
@@ -78,7 +80,9 @@ export async function renderInstellingen(
   headerActions.append(save);
   header.append(el('h2', '', 'Instellingen'), headerActions);
 
-  const put = (card: HTMLElement) => (body: HTMLElement) => void body.replaceChildren(card);
+  // The four instellingen.json items show the current form (rebuilt after a conflict).
+  type FormItem = 'snapshots' | 'editor' | 'ai' | 'gemiddelden';
+  const put = (id: FormItem) => (body: HTMLElement) => void body.replaceChildren(form[id]);
   const items: SettingsItem[] = [
     { id: 'school', group: 'School', label: 'School', render: (b) => renderSchool(b) },
     { id: 'secties', group: 'School', label: 'Secties', render: renderSectiebestuur },
@@ -86,10 +90,10 @@ export async function renderInstellingen(
       id: 'gemiddelden',
       group: 'School',
       label: 'Cijfergemiddelden',
-      render: put(form.gemiddelden),
+      render: put('gemiddelden'),
     },
     { id: 'rtti', group: 'School', label: 'RTTI uitleg', render: (b) => renderRttiUitleg(b) },
-    { id: 'snapshots', group: 'Gegevens', label: 'Snapshots', render: put(form.snapshots) },
+    { id: 'snapshots', group: 'Gegevens', label: 'Snapshots', render: put('snapshots') },
     {
       id: 'snapshot-list',
       group: 'Gegevens',
@@ -108,10 +112,10 @@ export async function renderInstellingen(
       label: 'Afgedrukte rapporten',
       render: (b) => b.replaceChildren(rapportenCard(api, toast)),
     },
-    { id: 'editor', group: 'Programma', label: 'Editor', render: put(form.editor) },
-    { id: 'ai', group: 'Programma', label: 'AI-assistent', render: put(form.ai) },
+    { id: 'editor', group: 'Programma', label: 'Editor', render: put('editor') },
+    { id: 'ai', group: 'Programma', label: 'AI-assistent', render: put('ai') },
   ];
-  const menu = settingsMenu(ADMIN_MENU, items, {
+  const menu = settingsMenu(ADMIN_SETTINGS, items, {
     onSelect: (id) => save.classList.toggle('hidden', !FORM_ITEMS.has(id)),
   });
   save.classList.toggle('hidden', !FORM_ITEMS.has(menu.selected()));
@@ -127,7 +131,10 @@ export async function renderInstellingen(
     }
     save.disabled = true;
     try {
-      await store.saveInstellingen(result.data, baseRev);
+      // The panes stay as they are (review 45 M1: a rebuild dropped unsaved RTTI text or an
+      // open School edit); only the version to save over moves on.
+      const saved = await store.saveInstellingen(result.data, baseRev);
+      baseRev = revOf(saved) ?? baseRev;
       toast('Instellingen opgeslagen.', 'success');
     } catch (e) {
       toast(
@@ -138,8 +145,14 @@ export async function renderInstellingen(
             : String(e),
         'error',
       );
+      // Only the four instellingen.json items reload; the other panes keep what is typed.
+      const fresh = await store.loadInstellingen();
+      baseRev = revOf(fresh);
+      form = instellingenForm(fresh);
+      for (const id of FORM_ITEMS) menu.pane(id)?.replaceChildren(form[id as FormItem]);
+    } finally {
+      save.disabled = false;
     }
-    await renderInstellingen(container, deps);
   });
   await menu.ready;
 }
@@ -148,7 +161,7 @@ export async function renderInstellingen(
 async function renderSectieInstellingen(container: HTMLElement, vak: string): Promise<void> {
   const header = el('div', 'screen-header');
   header.append(el('h2', '', 'Instellingen'));
-  const menu = settingsMenu(SECTIE_MENU, [
+  const menu = settingsMenu(SECTIE_SETTINGS, [
     { id: 'rtti', label: 'RTTI uitleg', render: (b) => renderRttiUitleg(b, { vak }) },
     { id: 'sectie', label: 'Sectie', render: (b) => renderSectieOverview(b, vak) },
   ]);

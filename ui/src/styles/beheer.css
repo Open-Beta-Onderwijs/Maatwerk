@@ -203,35 +203,15 @@
 }
 
 /* ── Instellingen ─────────────────────────────────────────────────────────── */
-.instellingen {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
-  align-items: start;
-  gap: 16px;
-  max-width: 1100px;
-}
-.instellingen-col {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
 .card.inst-card {
   display: block;
   padding: 18px 20px;
-}
-.inst-card__title {
-  margin: 0 0 8px;
-  font-size: 16px;
-  font-weight: 650;
 }
 .inst-card__head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.inst-card__head .inst-card__title {
-  margin: 0;
 }
 .inst-grid {
   display: grid;
@@ -305,11 +285,6 @@
 }
 .inst-rapporten__clean .form-group {
   flex: 1;
-}
-@media (max-width: 1000px) {
-  .instellingen {
-    grid-template-columns: 1fr;
-  }
 }
 
 /* ── Settings menu (step 45, components/settings-menu.ts) ──────────────────── */

@@ -219,6 +219,37 @@ interface Loaded {
   unreadable: Set<number>;
 }
 
+/**
+ * A stored file as the pane edits it: every block and category present (an older template may
+ * lack the grenswaarden, rapport.ts T10), the grenswaarden whole numbers 0-100 (review 45 m3).
+ */
+export function normalTabData(data: Partial<AdviesData> | null): AdviesData {
+  const base = defaultTabData();
+  if (!data || typeof data !== 'object') return base;
+  const out: AdviesData = {
+    ...data,
+    uitleg: { ...base.uitleg, ...(data.uitleg ?? {}) },
+    leeradvies: { ...base.leeradvies },
+    grenswaarden: { ...base.grenswaarden },
+  };
+  for (const cat of RTTI_CATS) {
+    out.leeradvies[cat] = { ...base.leeradvies[cat]!, ...(data.leeradvies?.[cat] ?? {}) };
+    const g = data.grenswaarden?.[cat];
+    const num = (v: unknown, d: number) => {
+      const n = Math.round(Number(v));
+      return Number.isFinite(n) ? Math.min(100, Math.max(0, n)) : d;
+    };
+    const d = base.grenswaarden[cat]!;
+    out.grenswaarden[cat] = {
+      ...(g ?? {}),
+      laag_midden: num(g?.laag_midden, d.laag_midden),
+      midden_hoog: num(g?.midden_hoog, d.midden_hoog),
+    };
+  }
+  for (const cat of RTTI_CATS) out.uitleg[cat] = String(out.uitleg[cat] ?? '');
+  return out;
+}
+
 async function loadVak(vak: string): Promise<Loaded> {
   const tabs = buildTabs(vak);
   const loaded: Loaded = { tabs, data: [], hash: [], saved: [], unreadable: new Set() };
@@ -233,7 +264,7 @@ async function loadVak(vak: string): Promise<Loaded> {
           data: AdviesData | null;
           hash: string;
         };
-        loaded.data[i] = data ?? defaultTabData();
+        loaded.data[i] = normalTabData(data);
         loaded.hash[i] = hash;
         loaded.saved[i] = data ? JSON.stringify(data) : null;
       } catch (e) {
@@ -419,37 +450,40 @@ export async function renderRttiUitleg(
 
   saveBtn.addEventListener('click', async () => {
     readCurrentTabIntoData(activeTab);
-    const { tabs } = loaded;
+    // This vak's state, also when something changes meanwhile (review 45 m2); the vak and the
+    // jaarlaag cannot change while it saves.
+    const l = loaded;
+    const { tabs } = l;
     setBusy(saveBtn, true);
+    vakSelect?.setDisabled(true);
+    tabRow.inert = true;
     // Unchanged tabs whose file exists are skipped, so they cannot conflict. A missing file is
     // still written, as in the reference: the rapport falls back from a missing variant file
     // to the subject file. Review 4a m4: an unreadable file is replaced only when asked.
     let skip = new Set<number>();
-    if (loaded.unreadable.size) {
-      const names = [...loaded.unreadable].map((i) => `tabblad ${tabs[i]!.label}`).join(', ');
+    if (l.unreadable.size) {
+      const names = [...l.unreadable].map((i) => `tabblad ${tabs[i]!.label}`).join(', ');
       const overwrite = await confirmDialog(
         `Het bestand van ${names} is onleesbaar (beschadigd of half gesynchroniseerd). ` +
           'Overschrijven met wat je hier ziet? Anders worden alleen de andere tabbladen opgeslagen.',
         { title: 'Onleesbaar bestand', okLabel: 'Overschrijven', danger: true },
       );
-      if (!overwrite) skip = new Set(loaded.unreadable);
+      if (!overwrite) skip = new Set(l.unreadable);
     }
     const results = await Promise.allSettled(
       tabs.map(async (t, i) => {
         if (skip.has(i)) return;
-        const json = JSON.stringify(loaded.data[i]);
-        if (loaded.saved[i] !== null && loaded.saved[i] === json) return;
+        const json = JSON.stringify(l.data[i]);
+        if (l.saved[i] !== null && l.saved[i] === json) return;
         const relPath = rttiExplFilePath(t.fileKey, t.jaar);
-        loaded.hash[i] = (await Store.saveVersioned(
-          relPath,
-          loaded.data[i],
-          loaded.hash[i],
-        )) as string;
-        loaded.saved[i] = json;
-        loaded.unreadable.delete(i);
+        l.hash[i] = (await Store.saveVersioned(relPath, l.data[i], l.hash[i])) as string;
+        l.saved[i] = json;
+        l.unreadable.delete(i);
       }),
     );
     setBusy(saveBtn, false);
+    vakSelect?.setDisabled(false);
+    tabRow.inert = false;
     const failed = tabs.filter((_, i) => results[i]!.status === 'rejected');
     const reasons = results.flatMap((r) => (r.status === 'rejected' ? [r.reason as unknown] : []));
     if (failed.length === 0) {
