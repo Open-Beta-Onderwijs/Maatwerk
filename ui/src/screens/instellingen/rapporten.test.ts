@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { cleanupChoices, filesText, sizeText, toRemove } from './instellingen-rapporten';
-import { formatSize } from '../domain/format';
+import { cleanupChoices, filesText, sizeText, toRemove } from './rapporten';
+import { formatSize } from '../../domain/format';
 
 const years = [
   { schooljaar: '2023-2024', files: 1, kb: 100 },

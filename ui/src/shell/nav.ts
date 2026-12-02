@@ -21,8 +21,6 @@ export type ScreenName =
   | 'observaties'
   | 'opdrachten'
   | 'gebruikers'
-  | 'school'
-  | 'gegevens'
   | 'instellingen';
 
 export type ScreenRender = () => unknown;

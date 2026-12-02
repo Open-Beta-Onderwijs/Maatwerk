@@ -1,134 +1,62 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Beheer > Instellingen (Step 7b): `instellingen.json`: the snapshot interval
-// and how many snapshots are kept (maatwerk-core::snapshots), and since Step 8b
-// the editor's compile time limit (maatwerk-core::typst_svc::EditorSettings,
-// ADR-0002 section 12), since step 32c the school's AI switch (`ai.enabled`), and since step 38
-// the Cijfergemiddelden (`gemiddelden`, instellingen-gemiddelden.ts). The app that starts first after the interval writes
-// `snapshots/<datum tijd>.zip` in the background; restoring the whole folder is
-// a manual step (docs/cutover-runbook.md).
+// SCREEN: Instellingen (step 45, F-33, decisions 95, 114): a settings menu (category list left,
+// the item right). The admin's items: School, Secties, Cijfergemiddelden; Snapshots, Aanwezige
+// snapshots, Gegevenscontrole, Afgedrukte rapporten; Editor, AI-assistent. The items stored in
+// `instellingen.json` share one "Opslaan" in the header, shown while one of them is open.
 
-import type { MaatwerkApi, SnapshotEntry } from '../bridge/api';
-import { switchControl } from '../components/switch';
-import { gemiddeldenCard } from './instellingen-gemiddelden';
-import { rapportenCard } from './instellingen-rapporten';
-import {
-  SNAPSHOT_DEFAULTS,
-  SNAPSHOT_LIMITS,
-  snapshotSettings,
-  type SnapshotSettings,
-} from '../domain/snapshot-settings';
-import { el } from '../utils/dom';
+import type { MaatwerkApi } from '../bridge/api';
+import { confirmDialog } from '../components/dialog';
+import { settingsMenu, type SettingsItem } from '../components/settings-menu';
 import type { Toast } from '../shell/toast';
+import { el } from '../utils/dom';
+import { instellingenForm, snapshotListCard } from './instellingen/form';
+import { renderGegevens } from './instellingen/gegevens';
+import { rapportenCard } from './instellingen/rapporten';
+import { renderSchool } from './instellingen/school';
+import { renderSectiebestuur } from './instellingen/secties';
 
 type Api = Pick<
   MaatwerkApi,
-  'listSnapshots' | 'openDataFolder' | 'rapportenUsage' | 'rapportenCleanup'
+  | 'listSnapshots'
+  | 'openDataFolder'
+  | 'rapportenUsage'
+  | 'rapportenCleanup'
+  | 'validateDataFolder'
+  | 'acceptStamp'
+  | 'snapshotForFile'
+  | 'restoreFromSnapshot'
 >;
-
-export { SNAPSHOT_DEFAULTS, snapshotSettings, type SnapshotSettings };
-const LIMITS = SNAPSHOT_LIMITS;
-
-/** EditorSettings: `editor.compileTimeoutSeconds`, whole seconds. */
-export const COMPILE_TIMEOUT_DEFAULT = 30;
-const COMPILE_TIMEOUT_LIMITS: [number, number] = [2, 300];
-
-/** The compile time limit in `instellingen.json`, or the default when missing or out of range. */
-export function compileTimeoutSeconds(instellingen: unknown): number {
-  const v = (instellingen as { editor?: Record<string, unknown> } | null)?.editor
-    ?.compileTimeoutSeconds;
-  const [min, max] = COMPILE_TIMEOUT_LIMITS;
-  return typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max
-    ? v
-    : COMPILE_TIMEOUT_DEFAULT;
-}
-
-/** The school's AI switch (`ai.enabled`, step 32c): on unless it is `false` (maatwerk_core::ai::school). */
-export function aiSchoolEnabled(instellingen: unknown): boolean {
-  const ai = (instellingen as { ai?: { enabled?: unknown } } | null)?.ai;
-  return ai?.enabled !== false;
-}
-
-/** Dutch problem with a value typed in the form, or null. */
-export function settingProblem(
-  key: keyof SnapshotSettings | 'compileTimeoutSeconds',
-  raw: string,
-): string | null {
-  const [min, max] = key === 'compileTimeoutSeconds' ? COMPILE_TIMEOUT_LIMITS : LIMITS[key];
-  const n = Number(raw.trim());
-  if (!/^\d+$/.test(raw.trim()) || n < min || n > max) {
-    return `Vul een heel getal van ${min} tot en met ${max} in.`;
-  }
-  return null;
-}
-
-/** `2026-10-31 0815.zip` -> `31-10-2026 08:15`. */
-export function snapshotLabel(name: string): string {
-  const m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})(\d{2})/.exec(name);
-  return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}:${m[5]}` : name;
-}
 
 interface Store {
   loadInstellingen(): Promise<Record<string, unknown> | null>;
   saveInstellingen(data: Record<string, unknown>, baseRev: number | undefined): Promise<unknown>;
 }
 
-const FIELDS: { key: keyof SnapshotSettings; label: string; unit: string; hint: string }[] = [
-  {
-    key: 'intervalHours',
-    label: 'Nieuwe snapshot na',
-    unit: 'uur',
-    hint: 'De eerste Maatwerk die daarna start, maakt op de achtergrond een snapshot.',
-  },
-  { key: 'daily', label: 'Bewaar dagelijkse', unit: 'dagen', hint: '' },
-  { key: 'weekly', label: 'Bewaar wekelijkse', unit: 'weken', hint: '' },
-  { key: 'monthly', label: 'Bewaar maandelijkse', unit: 'maanden', hint: '' },
-];
+/** The menu key of the admin's Instellingen (deep links: `rememberSettingsItem`). */
+export const ADMIN_MENU = 'instellingen-admin';
 
-const TIMEOUT_LABEL = 'Tijdslimiet voor het compileren';
+/** Items whose fields live in `instellingen.json` (saved with "Opslaan"). */
+const FORM_ITEMS = new Set(['snapshots', 'editor', 'ai', 'gemiddelden']);
 
-/** A labelled number field with its unit inside (board 12). */
-function unitField(
-  id: string,
-  label: string,
-  unit: string,
-  value: number,
-  [min, max]: [number, number],
-  hint: string,
-): { group: HTMLElement; input: HTMLInputElement } {
-  const group = el('div', 'form-group inst-field');
-  const lab = el('label', '', label) as HTMLLabelElement;
-  lab.htmlFor = id;
-  const wrap = el('span', 'unit-input');
-  const input = document.createElement('input');
-  input.id = id;
-  input.type = 'number';
-  input.inputMode = 'numeric';
-  input.min = String(min);
-  input.max = String(max);
-  input.value = String(value);
-  wrap.append(input, el('span', 'unit-input__unit', unit));
-  group.append(lab, wrap);
-  if (hint) group.append(el('span', 'form-hint muted', hint));
-  return { group, input };
+export interface InstellingenDeps {
+  api: Api;
+  store: Store;
+  toast: Toast;
+  /** After "Herstellen uit snapshot" in Gegevenscontrole. */
+  onRestored: (path: string) => void | Promise<void>;
 }
 
-/** Renders the tab into `container`. `toast` shows the outcome of a save. */
+/** Renders the screen into `container`. */
 export async function renderInstellingen(
   container: HTMLElement,
-  api: Api,
-  store: Store,
-  toast: Toast,
+  deps: InstellingenDeps,
 ): Promise<void> {
-  const [instellingen, snapshots] = await Promise.all([
-    store.loadInstellingen(),
-    api.listSnapshots().catch(() => [] as SnapshotEntry[]),
-  ]);
-  const current = snapshotSettings(instellingen);
-  const timeout = compileTimeoutSeconds(instellingen);
+  const { api, store, toast } = deps;
+  const instellingen = await store.loadInstellingen();
   const baseRev = (instellingen?._meta as { rev?: number } | undefined)?.rev;
+  const form = instellingenForm(instellingen);
 
-  container.replaceChildren();
   // "Opslaan" top right of the screen (spec 4.9).
   const header = el('div', 'screen-header');
   const save = el('button', 'btn btn--primary', 'Opslaan') as HTMLButtonElement;
@@ -137,148 +65,56 @@ export async function renderInstellingen(
   headerActions.append(save);
   header.append(el('h2', '', 'Instellingen'), headerActions);
 
-  const box = el('div', 'instellingen');
-  const left = el('div', 'instellingen-col');
-
-  const snapCard = el('section', 'card inst-card');
-  snapCard.append(
-    el('h3', 'inst-card__title', 'Snapshots'),
-    el(
-      'p',
-      'hint',
-      'Een snapshot is een zip van alle gegevens (zonder foto’s en rapporten) in de map ' +
-        'snapshots in de gegevensmap. Hij beschermt tegen per ongeluk gewiste of overschreven ' +
-        'gegevens, niet tegen het verdwijnen van de hele gedeelde map: gebruik daarvoor ook de ' +
-        'versiegeschiedenis van OneDrive.',
-    ),
-  );
-  const grid = el('div', 'inst-grid');
-  const inputs = new Map<keyof SnapshotSettings, HTMLInputElement>();
-  for (const f of FIELDS) {
-    const { group, input } = unitField(
-      `inst-${f.key}`,
-      f.label,
-      f.unit,
-      current[f.key],
-      LIMITS[f.key],
-      f.hint,
-    );
-    inputs.set(f.key, input);
-    grid.append(group);
-  }
-  snapCard.append(grid);
-
-  const editorCard = el('section', 'card inst-card');
-  const { group: timeoutGroup, input: timeoutInput } = unitField(
-    'inst-compileTimeoutSeconds',
-    TIMEOUT_LABEL,
-    'seconden',
-    timeout,
-    COMPILE_TIMEOUT_LIMITS,
-    'Een opdracht die langer nodig heeft, wordt in de editor afgebroken met een melding. ' +
-      `Standaard ${COMPILE_TIMEOUT_DEFAULT} seconden; geldt voor editors die daarna worden geopend.`,
-  );
-  editorCard.append(el('h3', 'inst-card__title', 'Editor'), timeoutGroup);
-
-  // AI-assistent (board 62, decision 73): the switch for every teacher of the school.
-  const aiCard = el('section', 'card inst-card inst-ai');
-  const aiHead = el('div', 'inst-card__head');
-  const aiTag = el('span', 'inst-ai__tag');
-  aiHead.append(el('h3', 'inst-card__title', 'AI-assistent'), aiTag);
-  const showTag = (on: boolean) => {
-    aiTag.textContent = on ? 'Aan' : 'Uit voor alle docenten';
-    aiTag.classList.toggle('is-on', on);
-  };
-  const aiSwitch = switchControl({
-    id: 'inst-ai-enabled',
-    label: 'Docenten mogen de AI-assistent gebruiken',
-    hint:
-      'Docenten gebruiken een AI-programma op hun eigen computer, met hun eigen account of ' +
-      'abonnement. Alleen de opdracht en de gekozen context worden verstuurd, nooit ' +
-      'leerlinggegevens. Uit: de AI-balk, de AI-optie bij Opdracht toevoegen en ‘Laat AI dit ' +
-      'oplossen’ verdwijnen voor alle docenten van deze school.',
-    checked: aiSchoolEnabled(instellingen),
-    onChange: showTag,
+  const put = (card: HTMLElement) => (body: HTMLElement) => void body.replaceChildren(card);
+  const items: SettingsItem[] = [
+    { id: 'school', group: 'School', label: 'School', render: (b) => renderSchool(b) },
+    { id: 'secties', group: 'School', label: 'Secties', render: renderSectiebestuur },
+    {
+      id: 'gemiddelden',
+      group: 'School',
+      label: 'Cijfergemiddelden',
+      render: put(form.gemiddelden),
+    },
+    { id: 'snapshots', group: 'Gegevens', label: 'Snapshots', render: put(form.snapshots) },
+    {
+      id: 'snapshot-list',
+      group: 'Gegevens',
+      label: 'Aanwezige snapshots',
+      render: async (b) => b.replaceChildren(await snapshotListCard(api, toast)),
+    },
+    {
+      id: 'gegevens',
+      group: 'Gegevens',
+      label: 'Gegevenscontrole',
+      render: (b) => renderGegevens(b, api, confirmDialog, deps.onRestored),
+    },
+    {
+      id: 'rapporten',
+      group: 'Gegevens',
+      label: 'Afgedrukte rapporten',
+      render: (b) => b.replaceChildren(rapportenCard(api, toast)),
+    },
+    { id: 'editor', group: 'Programma', label: 'Editor', render: put(form.editor) },
+    { id: 'ai', group: 'Programma', label: 'AI-assistent', render: put(form.ai) },
+  ];
+  const menu = settingsMenu(ADMIN_MENU, items, {
+    onSelect: (id) => save.classList.toggle('hidden', !FORM_ITEMS.has(id)),
   });
-  showTag(aiSwitch.checked());
-  aiCard.append(aiHead, aiSwitch.element);
-  // Cijfergemiddelden (board 64, decisions 91-93): below the AI card.
-  const gemiddelden = gemiddeldenCard(instellingen);
-  left.append(snapCard, editorCard, aiCard, gemiddelden.element);
-
-  // Right: the snapshots there are, with their kind, and "Map openen".
-  const listCard = el('section', 'card inst-card inst-snapshots');
-  const listHead = el('div', 'inst-card__head');
-  const openBtn = el('button', 'btn btn--text btn--sm', 'Map openen') as HTMLButtonElement;
-  openBtn.addEventListener('click', async () => {
-    const problem = await api.openDataFolder('snapshots').then(
-      () => '',
-      (e: unknown) => (e as Error)?.message ?? String(e),
-    );
-    if (problem) toast(`Map openen mislukt: ${problem}`, 'error');
-  });
-  listHead.append(el('h3', 'inst-card__title', 'Aanwezige snapshots'), openBtn);
-  listCard.append(listHead);
-  if (snapshots.length) {
-    // The kind comes from maatwerk-core::snapshots::kinds (review 26-28 m6).
-    const list = el('ul', 'snapshot-list');
-    for (const { name, kind } of snapshots) {
-      const li = el('li');
-      li.append(el('span', 'snapshot-date', snapshotLabel(name)));
-      if (kind) li.append(el('span', 'snapshot-kind', kind));
-      list.append(li);
-    }
-    listCard.append(list);
-  } else {
-    listCard.append(el('p', 'hint', 'Nog geen snapshots.'));
-  }
-  // Below the snapshots: the printed copies and "Opruimen" (step 41, decision 85).
-  const right = el('div', 'instellingen-col');
-  right.append(listCard, rapportenCard(api, toast));
-  box.append(left, right);
-  container.append(header, box);
+  save.classList.toggle('hidden', !FORM_ITEMS.has(menu.selected()));
+  container.replaceChildren(header, menu.element);
 
   save.addEventListener('click', async () => {
-    const next: Partial<SnapshotSettings> = {};
-    for (const f of FIELDS) {
-      const input = inputs.get(f.key)!;
-      const problem = settingProblem(f.key, input.value);
-      if (problem) {
-        toast(`${f.label}: ${problem}`, 'error');
-        input.focus();
-        return;
-      }
-      next[f.key] = Number(input.value.trim());
-    }
-    const timeoutProblem = settingProblem('compileTimeoutSeconds', timeoutInput.value);
-    if (timeoutProblem) {
-      toast(`${TIMEOUT_LABEL}: ${timeoutProblem}`, 'error');
-      timeoutInput.focus();
+    const result = form.collect();
+    if ('problem' in result) {
+      toast(result.problem, 'error');
+      await menu.select(result.item);
+      result.input.focus();
       return;
     }
-    const editor = {
-      ...((instellingen?.editor as Record<string, unknown> | undefined) ?? {}),
-      compileTimeoutSeconds: Number(timeoutInput.value.trim()),
-    };
-    // Additive (step 32c): other fields under `ai` are kept.
-    const ai = {
-      ...((instellingen?.ai as Record<string, unknown> | undefined) ?? {}),
-      enabled: aiSwitch.checked(),
-    };
     save.disabled = true;
     try {
-      await store.saveInstellingen(
-        {
-          ...(instellingen ?? {}),
-          snapshots: { ...current, ...next },
-          editor,
-          ai,
-          gemiddelden: gemiddelden.value(),
-        },
-        baseRev,
-      );
+      await store.saveInstellingen(result.data, baseRev);
       toast('Instellingen opgeslagen.', 'success');
-      await renderInstellingen(container, api, store, toast);
     } catch (e) {
       toast(
         (e as { code?: string }).code === 'conflict'
@@ -288,7 +124,8 @@ export async function renderInstellingen(
             : String(e),
         'error',
       );
-      await renderInstellingen(container, api, store, toast);
     }
+    await renderInstellingen(container, deps);
   });
+  await menu.ready;
 }

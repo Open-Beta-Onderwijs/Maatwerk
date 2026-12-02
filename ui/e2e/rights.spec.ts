@@ -28,6 +28,7 @@ import {
   seedFiles,
   watchErrors,
   withMock,
+  openSettings,
 } from './helpers';
 import { CLASS_3B, NEW_STUDENTS, PO_ID, poExam, poSeed } from './po-seed';
 
@@ -208,7 +209,7 @@ test('the admin assigns a sectiesecretaris next to the voorzitter', async ({ pag
   await chooseVak(page, 'nat');
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await openSettings(page, 'secties');
   await expect(page.locator('#sec-nat')).toHaveValue(S);
   // The voorzitter is not offered as secretaris, and the other way round.
   await expect(page.locator(`#sec-nat option[value="${B}"]`)).toHaveCount(0);

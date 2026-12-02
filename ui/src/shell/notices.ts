@@ -9,7 +9,7 @@ import { showReadOnlyBanner } from '../components/read-only-banner';
 import { fullName } from '../domain/ids';
 import { isTamperedError, tamperedNotice } from '../domain/tampered';
 import type { Exam } from '../domain/types';
-import { needsAttention } from '../screens/gegevens';
+import { needsAttention } from '../screens/instellingen/gegevens';
 import {
   READ_ONLY_SAVE_TEXT,
   isReadOnlyError,
@@ -61,7 +61,7 @@ export async function checkDataInBackground(): Promise<void> {
         : '',
       errors ? `${errors} ${errors === 1 ? 'fout' : 'fouten'}` : '',
     ].filter(Boolean);
-    persistentError(`Gegevenscontrole: ${parts.join(', ')}. Zie het tabblad Gegevenscontrole.`);
+    persistentError(`Gegevenscontrole: ${parts.join(', ')}. Zie Instellingen › Gegevenscontrole.`);
   } catch (e) {
     console.warn('[gegevens]', e);
   }

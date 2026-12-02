@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { exampleRows } from './instellingen-gemiddelden';
+import { exampleRows } from './gemiddelden';
 
 const texts = (methode: 'afronden' | 'afkappen', decimalen: 0 | 1 | 2) =>
   exampleRows({ methode, decimalen }).map((r) => r.text);

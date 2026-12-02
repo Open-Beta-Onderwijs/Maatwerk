@@ -11,6 +11,7 @@ import {
   openExamMenu,
   openOpdrachtEditor,
   seedFiles,
+  openSettings,
 } from './helpers';
 import { poSeed } from './po-seed';
 
@@ -116,18 +117,34 @@ export const VIEWS: View[] = [
       open: (p) => screen(p, name),
     }),
   ),
-  ...['leerlingen', 'groepen', 'gebruikers', 'school', 'gegevens', 'instellingen'].map(
-    (name): View => ({
-      name: `admin-${name}`,
-      user: 'admin',
-      target: 'page',
-      open: async (p) => {
-        // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
-        if (name === 'gegevens') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
-        await screen(p, name);
-      },
-    }),
-  ),
+  ...['leerlingen', 'groepen', 'gebruikers'].map((name): View => ({
+    name: `admin-${name}`,
+    user: 'admin',
+    target: 'page',
+    open: (p) => screen(p, name),
+  })),
+  // Step 45: Instellingen is a settings menu; one view per item (School and Gegevenscontrole
+  // were tabs of their own).
+  ...[
+    'school',
+    'secties',
+    'gemiddelden',
+    'snapshots',
+    'snapshot-list',
+    'gegevens',
+    'rapporten',
+    'editor',
+    'ai',
+  ].map((item): View => ({
+    name: `admin-instellingen-${item}`,
+    user: 'admin',
+    target: 'page',
+    open: async (p) => {
+      // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
+      if (item === 'gegevens') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+      await openSettings(p, item);
+    },
+  })),
   ...(
     [
       ['leerling-edit', click('leerlingen', '[data-action="edit-student"]')],

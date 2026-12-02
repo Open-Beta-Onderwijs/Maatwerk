@@ -13,7 +13,7 @@ import { openFotoWijzigen } from '../modals/foto-wijzigen';
 import * as Presence from '../presence';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
-import { aiSchoolEnabled } from '../screens/instellingen';
+import { aiSchoolEnabled } from '../screens/instellingen/form';
 import { logoutAfterSaves } from '../screens/scores/session';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
@@ -25,7 +25,7 @@ import { toast } from './toast';
 import { forgetYear } from './year-selects';
 
 /** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
-const ADMIN_ONLY = ['gebruikers', 'school', 'gegevens', 'instellingen'];
+const ADMIN_ONLY = ['gebruikers', 'instellingen'];
 const TEACHER_ONLY = ['toetsen', 'rubrics', 'observaties'];
 
 function badgeButton(): HTMLElement {

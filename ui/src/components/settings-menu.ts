@@ -15,7 +15,7 @@ export interface SettingsItem {
   label: string;
   /** Heading the item is listed under; consecutive items with the same group share it. */
   group?: string;
-  /** Fills the pane; called once, the first time the item is selected. */
+  /** Fills the pane's body (below its title); called once, the first time the item is selected. */
   render(pane: HTMLElement): void | Promise<void>;
 }
 
@@ -26,7 +26,7 @@ export interface SettingsMenu {
   /** Shows the item `id` (unknown ids show the first item). Resolves once its pane is built. */
   select(id: string): Promise<void>;
   selected(): string;
-  /** The pane of `id`, built or not. */
+  /** The body of `id`'s pane, built or not. */
   pane(id: string): HTMLElement | undefined;
 }
 
@@ -60,7 +60,8 @@ export function settingsMenu(
   items: SettingsItem[],
   { onSelect, label = 'Instellingen' }: SettingsMenuOptions = {},
 ): SettingsMenu {
-  if (!items.length) throw new Error('settingsMenu: no items');
+  if (!items[0]) throw new Error('settingsMenu: no items');
+  const first: SettingsItem = items[0];
   const root = el('div', 'settings-menu');
   const pickerHost = el('div', 'settings-menu__picker');
   const nav = el('nav', 'settings-menu__nav');
@@ -82,14 +83,18 @@ export function settingsMenu(
     btn.tabIndex = -1;
     buttons.set(item.id, btn);
     nav.append(btn);
+    // The pane: the item's title, then the body its `render` fills.
     const pane = el('section', 'settings-menu__pane');
     pane.dataset.item = item.id;
     pane.setAttribute('aria-label', item.label);
     pane.hidden = true;
+    pane.append(el('h3', 'settings-menu__title', item.label), el('div', 'settings-menu__body'));
     paneById.set(item.id, pane);
     panes.append(pane);
   }
 
+  const paneBody = (id: string) =>
+    paneById.get(id)?.querySelector<HTMLElement>(':scope > .settings-menu__body') ?? undefined;
   let current = '';
   const picker = new CustomSelect(pickerHost, { onChange: (v) => void select(v) });
   picker.setOptions(
@@ -99,11 +104,11 @@ export function settingsMenu(
   function build(item: SettingsItem): Promise<void> {
     let done = built.get(item.id);
     if (!done) {
-      const pane = paneById.get(item.id)!;
+      const body = paneBody(item.id)!;
       done = Promise.resolve()
-        .then(() => item.render(pane))
+        .then(() => item.render(body))
         .catch((e: unknown) => {
-          pane.replaceChildren(
+          body.replaceChildren(
             el('p', 'pin-error', `Laden mislukt: ${e instanceof Error ? e.message : String(e)}`),
           );
         });
@@ -113,7 +118,7 @@ export function settingsMenu(
   }
 
   async function select(id: string): Promise<void> {
-    const item = items.find((i) => i.id === id) ?? items[0];
+    const item = items.find((i) => i.id === id) ?? first;
     current = item.id;
     remembered.set(key, item.id);
     for (const [itemId, btn] of buttons) {
@@ -147,19 +152,20 @@ export function settingsMenu(
             : e.key === 'End'
               ? ids.length - 1
               : -1;
-    if (to < 0) return;
+    const target = ids[to];
+    if (to < 0 || target === undefined) return;
     e.preventDefault();
-    void select(ids[to]);
-    buttons.get(ids[to])!.focus();
+    void select(target);
+    buttons.get(target)?.focus();
   });
 
   root.append(pickerHost, nav, panes);
-  const ready = select(remembered.get(key) ?? items[0].id);
+  const ready = select(remembered.get(key) ?? first.id);
   return {
     element: root,
     ready,
     select,
     selected: () => current,
-    pane: (id) => paneById.get(id),
+    pane: paneBody,
   };
 }

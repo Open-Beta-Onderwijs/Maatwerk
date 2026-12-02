@@ -17,6 +17,8 @@ import {
   watchErrors,
   withMock,
   YEAR,
+  openSettings,
+  settingsItem,
 } from './helpers';
 
 type User = { pinHash?: string; recoveryCodeHashes?: string[]; _meta: { rev: number } };
@@ -149,7 +151,7 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
   await page.goto('/');
   await pickUser(page, 'admin');
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await openSettings(page, 'secties');
   await page.locator('#vz-nat').selectOption(TEACHER);
   await expect(page.locator('.toast').last()).toHaveText(
     'Sectievoorzitter Natuurkunde opgeslagen.',
@@ -205,9 +207,10 @@ test('the admin sets the snapshot interval in Instellingen', async ({ page }) =>
   });
   await pickUser(page, 'admin');
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await openSettings(page, 'snapshot-list');
   await expect(page.locator('.snapshot-list .snapshot-date')).toHaveText(['31-10-2026 08:15']);
   await expect(page.locator('.snapshot-list .snapshot-kind')).toHaveText(['dagelijks']);
+  await settingsItem(page, 'snapshots');
   await page.locator('#inst-intervalHours').fill('0');
   await page.locator('#inst-save').click();
   await expect(page.locator('.toast').last()).toContainText('heel getal van 1 tot en met 744');
@@ -226,7 +229,7 @@ test('the admin sets the editor compile time limit; the editor uses it', async (
   await page.goto('/');
   await pickUser(page, 'admin');
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await openSettings(page, 'editor');
   const input = page.locator('#inst-compileTimeoutSeconds');
   await expect(input).toHaveValue('30');
   await input.fill('1');
@@ -278,7 +281,7 @@ test('a file changed outside Maatwerk is restored from a snapshot', async ({ pag
   );
   await pickUser(page, 'admin');
   await enterPin(page);
-  await page.locator('.nav-btn[data-screen="gegevens"]').click();
+  await openSettings(page, 'gegevens');
   await page.getByRole('button', { name: 'Herstellen uit snapshot' }).click();
   await expect(page.locator('.dlg--confirm')).toContainText('30-10-2026 08:00');
   await page.locator('.dlg--confirm [data-action="ok"]').click();
@@ -312,7 +315,7 @@ test('a restored group shows at once, without a new login (backlog 7b)', async (
   // The groups are cached first: the restore must update that cache, not only the file.
   await page.locator('.nav-btn[data-screen="groepen"]').click();
   await expect(page.locator('.g-card', { hasText: '3a nat' })).toBeVisible();
-  await page.locator('.nav-btn[data-screen="gegevens"]').click();
+  await openSettings(page, 'gegevens');
   await page.getByRole('button', { name: 'Herstellen uit snapshot' }).click();
   await page.locator('.dlg--confirm [data-action="ok"]').click();
   await expect(page.locator('.toast').last()).toContainText('Hersteld uit de snapshot');

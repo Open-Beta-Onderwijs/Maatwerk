@@ -8,7 +8,7 @@ import {
   settingProblem,
   snapshotLabel,
   snapshotSettings,
-} from './instellingen';
+} from './form';
 import { checkedLine, folderOf } from './gegevens';
 
 describe('Instellingen: the school AI switch (step 32c)', () => {

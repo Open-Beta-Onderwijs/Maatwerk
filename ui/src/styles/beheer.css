@@ -379,10 +379,17 @@
   min-width: 0;
 }
 .settings-menu__pane {
+  max-width: 760px;
+}
+.settings-menu__title {
+  margin: 0 0 12px;
+  font-size: 18px;
+  font-weight: 650;
+}
+.settings-menu__body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 760px;
 }
 .settings-menu__pane[hidden] {
   display: none;

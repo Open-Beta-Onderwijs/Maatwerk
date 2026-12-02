@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SCREEN: School, the admin's school information (TS in step 44b): logo, naam, ondertitel,
+// Instellingen › School (a screen until step 45), the admin's school information (TS in step 44b): logo, naam, ondertitel,
 // motto, the school's schoolsoorten and the watermark. Text fields are edited inline and saved
 // over the version this screen showed (C16); schoolsoort toggles save at once.
 
-import { readPhoto } from '../components/avatar';
-import { SCHOOLSOORTEN } from '../domain/schoolsoort';
-import { fullName } from '../domain/ids';
-import { type School, Store, type StoreError } from '../store';
-import { toast } from '../shell/toast';
-import { applyWatermerk } from '../shell/watermerk';
-import { esc } from '../utils/html';
-import { ICONS } from '../utils/icons';
+import { readPhoto } from '../../components/avatar';
+import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
+import { fullName } from '../../domain/ids';
+import { type School, Store, type StoreError } from '../../store';
+import { toast } from '../../shell/toast';
+import { applyWatermerk } from '../../shell/watermerk';
+import { esc } from '../../utils/html';
+import { ICONS } from '../../utils/icons';
 
 type TextField = 'naam' | 'ondertitel' | 'motto';
 type ImageField = 'logo' | 'watermerk';
@@ -43,16 +43,10 @@ const LOGO_ACCEPT = LOGO_TYPES.exts.map((ext) => `.${ext}`).join(',');
 // The largest logo or watermark: the core shows nothing bigger (review 18 m4).
 const MAX_IMAGE_MB = 5;
 
-function screen(): HTMLElement {
-  const el = document.getElementById('screen-school');
-  if (!el) throw new Error('#screen-school missing');
-  return el;
-}
-
 const readImage = (rel: string | undefined) => (rel ? readPhoto(rel) : Promise.resolve(null));
 
-export async function renderSchool(): Promise<void> {
-  const container = screen();
+/** Renders the School item of Instellingen (step 45; a screen of its own until then). */
+export async function renderSchool(container: HTMLElement): Promise<void> {
   container.innerHTML = `<p class="hint">Laden…</p>`;
   const school: SchoolInfo = (await Store.loadSchool()) ?? {};
   const [logoUrl, watermerkUrl] = await Promise.all([
@@ -67,9 +61,6 @@ export async function renderSchool(): Promise<void> {
 
 function buildHtml(school: SchoolInfo, logoUrl: string | null, watermerkUrl: string | null) {
   return `
-    <div class="screen-header">
-      <h2>School</h2>
-    </div>
     <div class="school-card">
       <div class="school-logo-wrap">
         <span class="school-field-label">Logo</span>
@@ -235,7 +226,8 @@ function startTextEdit(container: HTMLElement, school: SchoolInfo, field: TextFi
   const save = async () => {
     if (saving) return;
     saving = true;
-    if (await saveText(school, field, input.value.trim())) showValue(container, school, field);
+    if (await saveText(container, school, field, input.value.trim()))
+      showValue(container, school, field);
     else saving = false;
   };
   confirm.addEventListener('click', () => void save());
@@ -247,7 +239,12 @@ function startTextEdit(container: HTMLElement, school: SchoolInfo, field: TextFi
 }
 
 /** Saves one text field; false when the edit stays open (a failed save). */
-async function saveText(school: SchoolInfo, field: TextField, value: string): Promise<boolean> {
+async function saveText(
+  container: HTMLElement,
+  school: SchoolInfo,
+  field: TextField,
+  value: string,
+): Promise<boolean> {
   try {
     // C16: saved over the version this screen showed; a colleague's save in between is not
     // overwritten but shown.
@@ -262,7 +259,7 @@ async function saveText(school: SchoolInfo, field: TextField, value: string): Pr
       const door = other ? ` door ${fullName(other)}` : '';
       toast(`De schoolgegevens zijn intussen${door} gewijzigd en worden opnieuw geladen.`, 'error');
       Store.invalidateSchool();
-      await renderSchool();
+      await renderSchool(container);
       return false;
     }
     toast('Opslaan mislukt.', 'error');

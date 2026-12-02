@@ -22,7 +22,19 @@ still says 0.35.0; the 0.36 bump was not made. Hotfix ships with 0.38 (user).
   the topbar vak). School stays one item. Sectie tab: RTTI uitleg, then Sectie (read-only).
   Selected item remembered for the session.
 
-**Next action:** sub-task 2, the `settings-menu` component.
+- Sub-task 2 `68f07ae`: `components/settings-menu.ts` (list with group headings, pane = title +
+  body built once and kept, CustomSelect below 900 px, arrows/Home/End, one tab stop, remembered
+  per key for the session, `rememberSettingsItem` for deep links) + 6 jsdom units.
+- Sub-task 3 (admin): `screens/instellingen.ts` is the menu; panes in `screens/instellingen/`
+  (`form.ts` = the instellingen.json cards + Aanwezige snapshots, `secties.ts` from Gebruikers,
+  `school.ts`, `gegevens.ts`, `gemiddelden.ts`, `rapporten.ts` moved in). Card titles that
+  repeated the pane title dropped. "Opslaan" shows only on Snapshots, Cijfergemiddelden, Editor,
+  AI-assistent (one save for all four). School and Gegevens tabs gone; texts say "Instellingen ›
+  Gegevenscontrole". e2e helpers `openSettings`/`settingsItem`; visual views
+  `admin-instellingen-<item>` replace `admin-school`, `admin-gegevens`, `admin-instellingen`.
+  Note: e2e runs on `dist-mock`: `npm run build:mock` first.
+
+**Next action:** sub-task 4, sectie Instellingen tab (RTTI uitleg pane, Sectie overview, rights).
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`

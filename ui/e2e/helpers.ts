@@ -201,3 +201,15 @@ export async function openOpdrachtEditor(page: Page, id?: string): Promise<void>
     : page.locator('#opdracht-list .icard').first();
   await cardMenu(card, 'Openen in de editor');
 }
+
+/** Opens Instellingen and its item `item` (step 45, the settings menu). */
+export async function openSettings(page: Page, item: string): Promise<void> {
+  await page.locator('.nav-btn[data-screen="instellingen"]').click();
+  await settingsItem(page, item);
+}
+
+/** Shows the item `item` of the open settings menu. */
+export async function settingsItem(page: Page, item: string): Promise<void> {
+  await page.locator(`.settings-menu__item[data-item="${item}"]`).click();
+  await expect(page.locator(`.settings-menu__pane[data-item="${item}"]`)).toBeVisible();
+}

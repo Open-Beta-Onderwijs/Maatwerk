@@ -18,6 +18,7 @@ import {
   TEACHER,
   withMock,
   YEAR,
+  openSettings,
 } from './helpers';
 
 const NASTY = `<b>x</b> & "y" a &lt; b </textarea>`;
@@ -341,7 +342,7 @@ test('C17: a colleague saved the opdracht meanwhile: keep my text, choose what h
 
 test('6a M1: an unsupported logo type is refused with a message', async ({ page }) => {
   await login(page, 'nat', 'admin');
-  await page.locator('.nav-btn[data-screen="school"]').click();
+  await openSettings(page, 'school');
   const input = page.locator('#input-logo');
   await expect(input).toHaveAttribute('accept', '.png,.jpg,.jpeg,.gif,.svg,.webp');
   await input.setInputFiles({ name: 'logo.bmp', mimeType: 'image/bmp', buffer: Buffer.from('BM') });

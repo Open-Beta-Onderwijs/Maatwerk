@@ -5,10 +5,10 @@
 // school-wide in `instellingen.json` `gemiddelden`. A table with rows Methode, Decimalen and
 // Voorbeelden; the examples are the grade rules' (`shownAverage`), live.
 
-import { formatShown } from '../domain/format';
-import { shownTextColor } from '../domain/grade-colors';
-import { readFormats, type Formats } from '../domain/numbers';
-import { isFailShown, shownAverage, type AverageFormat } from '../domain/statistics';
+import { formatShown } from '../../domain/format';
+import { shownTextColor } from '../../domain/grade-colors';
+import { readFormats, type Formats } from '../../domain/numbers';
+import { isFailShown, shownAverage, type AverageFormat } from '../../domain/statistics';
 
 /**
  * The examples of decision 93, plus 6,666... (e.g. 6,0 and 7,0 twice): the only one that differs
@@ -62,7 +62,6 @@ export function gemiddeldenCard(instellingen: unknown): {
   const chosen: Formats = readFormats(instellingen);
   const card = el('section', 'card inst-card inst-gem');
   card.append(
-    el('h3', 'inst-card__title', 'Cijfergemiddelden'),
     el(
       'p',
       'hint',
