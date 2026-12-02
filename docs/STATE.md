@@ -1,8 +1,7 @@
 # State
 
-Last updated: 2026-12-02 (step 45 started)
-Branch: `step/45-instellingen-menu` (from the step 44c head `7b54f2a`; 44c waits for CI and the
-user's answers, then merges into main; merge main into this branch afterwards)
+Last updated: 2026-12-02 (steps 44c and 45 merged, v0.38.0)
+Branch: `main` (step 45 merged; next: step 46)
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 
@@ -96,11 +95,15 @@ hidden`, so in the flex column of `.ai-review-hunks` its min-height is 0 and eve
 - Run 46947223065 (`db9800e`): all four jobs green (Windows, Linux, macOS, policy).
   Release exe 0.38.0 built locally for the user (`target/release/maatwerk.exe`).
 
-**Next action:** merge order: step 44c first (waits for the user's answers; its CI failure was
-the editor test fixed here), then merge main into this branch, merge into main, tag `step-45`
-and `v0.38.0` (each platform's own
-folder, after a look); the next run must pass. Merge (after 44c), tag `step-45`.
-Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+- **User (2026-12-02):** 44c answers: m4 and m5 stay as they are, the rest OK; real-data check
+  with the 0.38.0 exe (stamklas fix and imports) works. 44c merged into main (`c8563f4`, tag
+  `step-44c`), main merged into this branch, this branch merged into main, tags `step-45` and
+  `v0.38.0` (no separate 0.36/0.37 release).
+
+**Next action:** main CI on the merge; the `v0.38.0` tag run builds the release files;
+publishing stays manual (`docs/release.md` section 4, release note above). Then step 46.
+Last tags: `step-45`, `v0.38.0` (merge into main, user's OK after CI run 46947223065 green),
+`step-44c` (merge `c8563f4`), `step-44` (merge `8cd9b26`), `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
 
@@ -160,7 +163,8 @@ test green (all suites), Vitest green, node tests 47.
   any length). After the fixes: cargo test, clippy, Vitest 1272, e2e chromium 481 green.
 - **Stopped and reported (end of step).**
 
-**Next action:** the user's answers: visual diff `admin-gebruikers` (scratchpad
+**Done (2026-12-02):** merged into main and tagged `step-44c`; the user's answers are under step
+45. Was: the user's answers: visual diff `admin-gebruikers` (scratchpad
 `imports-44c/`), the import modals' look, m1/m4/m5, the real-data check (stamklas fix and the
 imports, with the release exe). Then: update the baselines, step 44 merged into main and main
 into this branch, release 0.37, push, CI, merge, tag `step-44c`.
