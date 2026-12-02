@@ -302,9 +302,15 @@ fn is_user_file(rel: &str) -> bool {
     )
 }
 
-/// Step 44c: only the admin creates or deletes a gebruiker or changes an [`ADMIN_USER_FIELDS`]
-/// field (so the Gebruikers import is the admin's, in the core as in the UI); other changes pass
-/// for everyone, as before.
+/// The PIN fields of a gebruiker: set only by the core's own PIN flows (first PIN, change,
+/// reset, recovery codes in `auth`), never by a UI write (review 44c M2).
+pub const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
+
+/// Step 44c (review M2): a UI write to `gebruikers/<id>.json`.
+/// - The PIN fields never change through it, for anyone.
+/// - The admin creates, deletes and changes gebruikers (the screen and its CSV import).
+/// - Anyone else writes only their own file and keeps its [`ADMIN_USER_FIELDS`] (preferences,
+///   photo).
 fn check_user_write(
     storage: &Storage,
     session: Option<&Session>,
@@ -312,25 +318,41 @@ fn check_user_write(
     new: Option<&Value>,
 ) -> Result<()> {
     let old = storage.read_json(rel).ok().flatten();
+    let field =
+        |v: Option<&Value>, f: &str| v.and_then(|v| v.get(f)).filter(|x| !x.is_null()).cloned();
+    if new.is_some()
+        && PIN_USER_FIELDS
+            .iter()
+            .any(|f| field(old.as_ref(), f) != field(new, f))
+    {
+        return Err(forbidden(
+            "De pincode wijzig je alleen via het inlogscherm of met Pincode resetten.",
+        ));
+    }
+    let Some(session) = session else {
+        return Err(forbidden("Niet ingelogd."));
+    };
+    let role = effective_role(storage, session)?;
+    if role == Some(Role::Beheer) {
+        return Ok(());
+    }
+    let own = rel
+        .as_str()
+        .split('/')
+        .nth(1)
+        .and_then(|file| file.get(..file.len().saturating_sub(5)))
+        == Some(session.user_id.as_str());
     let same = match (&old, new) {
         (Some(old), Some(new)) => ADMIN_USER_FIELDS.iter().all(|f| old.get(*f) == new.get(*f)),
         _ => false, // a new gebruiker, or a delete
     };
-    if same {
+    if role.is_some() && !matches!(role, Some(Role::Gast(_))) && own && same {
         return Ok(());
     }
-    let admin = match session {
-        Some(session) => effective_role(storage, session)? == Some(Role::Beheer),
-        None => false,
-    };
-    if admin {
-        Ok(())
-    } else {
-        Err(forbidden(
-            "Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen \
-             (Beheer › Gebruikers).",
-        ))
-    }
+    Err(forbidden(
+        "Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen \
+         (Beheer › Gebruikers).",
+    ))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]

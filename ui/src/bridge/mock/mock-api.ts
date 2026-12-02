@@ -9,7 +9,7 @@
 // `mock$<pin>`, not hashed: the rules (4-8 digits, delays, session, admin
 // checks) match maatwerk-core::auth. Nothing is persisted: a reload starts over.
 
-import { ADMIN_USER_FIELDS } from '../../domain/gebruikers';
+import { ADMIN_USER_FIELDS, PIN_USER_FIELDS } from '../../domain/gebruikers';
 import type {
   BatchJob,
   BatchOptions,
@@ -1236,10 +1236,10 @@ export class MockApi implements MaatwerkApi {
       }
     })();
     const next = data as Record<string, unknown> | null;
-    const same =
-      old !== null &&
-      ADMIN_USER_FIELDS.every((f) => JSON.stringify(old[f]) === JSON.stringify(next?.[f]));
-    if (same) return null;
+    const value = (o: Record<string, unknown> | null, f: string) => JSON.stringify(o?.[f] ?? null);
+    // Review 44c M2: the PIN fields change only through the PIN flows, for anyone.
+    if (PIN_USER_FIELDS.some((f) => value(old, f) !== value(next, f)))
+      return 'De pincode wijzig je alleen via het inlogscherm of met Pincode resetten.';
     const admin = (() => {
       try {
         return this.authRole === 'beheer' && this.roleAllowed(userId, 'beheer');
@@ -1247,7 +1247,12 @@ export class MockApi implements MaatwerkApi {
         return false;
       }
     })();
-    return admin
+    if (admin) return null;
+    const own = relPath.replace(/^gebruikers\//i, '').replace(/\.json$/i, '') === userId;
+    const same =
+      old !== null &&
+      ADMIN_USER_FIELDS.every((f) => JSON.stringify(old[f]) === JSON.stringify(next?.[f]));
+    return own && same && this.authRole !== 'gast' && !this.authRole?.startsWith('gast')
       ? null
       : 'Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen (Beheer › Gebruikers).';
   }

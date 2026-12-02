@@ -272,7 +272,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | done                       |
 | 43   | Remaining backlog                                                | M            | 0.35    | done                       |
 | 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | review done, user OK       |
-| 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | in progress                |
+| 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | review done, waits for OK  |
 | 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | todo                       |
 | 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | todo                       |
 | 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | todo                       |

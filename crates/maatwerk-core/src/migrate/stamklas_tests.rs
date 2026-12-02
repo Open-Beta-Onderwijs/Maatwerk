@@ -206,6 +206,16 @@ fn a_read_only_app_does_nothing() {
 }
 
 #[test]
+fn a_folder_without_config_json_waits() {
+    let r = Rig::new();
+    let before = r.stamklassen();
+    fs::remove_file(r.data.join("config.json")).unwrap();
+    assert_eq!(r.fix("PC-1").unwrap(), None);
+    assert_eq!(r.stamklassen(), before);
+    assert!(!r.data.join(CLAIM_FILE).exists());
+}
+
+#[test]
 fn nothing_to_change_sets_the_marker_without_a_backup() {
     let r = Rig::new();
     let storage = r.storage();

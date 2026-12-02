@@ -335,6 +335,30 @@ test('44c: a start-of-year Gebruikers import, deactivation and a new gebruikerâ€
   await expect(page.locator('#user-badge-btn')).toContainText('NC');
 });
 
+test('44c review M1: a gebruikers file without all columns is refused, nobody to deactivate', async ({
+  page,
+}) => {
+  await admin(page, 'gebruikers');
+  await page.locator('#btn-import-users').click();
+  const upload = (text: string) =>
+    page.locator('#f-csv-users').setInputFiles({
+      name: 'g.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from(text, 'utf-8'),
+    });
+  await upload('VOORNAAM;ACHTERNAAM;AFKORTING\r\nDocent;Natuur;DVN\r\n');
+  await expect(page.getByTestId('csv-users-columns')).toContainText(
+    'mist de kolommen Tussenvoegsel, Schoolsoort, Vakken',
+  );
+  await expect(page.locator('#f-csv-users-import')).toBeDisabled();
+  // All columns, but no row matches an existing gebruiker: no deactivation offered.
+  await upload(
+    'VOORNAAM;TUSSENVOEGSEL;ACHTERNAAM;AFKORTING;SCHOOLSOORT;VAKKEN\r\nNieuw;;Iemand;NI;Havo;nat\r\n',
+  );
+  await expect(page.getByTestId('csv-users-no-match')).toBeVisible();
+  await expect(page.locator('#f-csv-users-deactivate')).toHaveCount(0);
+});
+
 test('44c: the group import shows what Vak and Docent matched (decisions 109-110)', async ({
   page,
 }) => {

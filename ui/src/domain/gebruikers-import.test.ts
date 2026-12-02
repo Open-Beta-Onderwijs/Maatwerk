@@ -4,7 +4,12 @@ import { describe, expect, it } from 'vitest';
 
 import { parseCSV } from './csv';
 import { RING_COLOURS } from './gebruikers';
-import { type ImportUser, planUserImport } from './gebruikers-import';
+import {
+  type ImportUser,
+  matchedExisting,
+  missingUserColumns,
+  planUserImport,
+} from './gebruikers-import';
 
 const HEADER = 'Voornaam;Tussenvoegsel;Achternaam;Afkorting;Schoolsoort;Vakken';
 const rowsOf = (...lines: string[]) => parseCSV([HEADER, ...lines].join('\n')).rows;
@@ -45,6 +50,29 @@ const piet: ImportUser = {
 const twinA: ImportUser = { id: 'gebr-4', voornaam: 'Ad', afkorting: 'BO', actief: true };
 const twinB: ImportUser = { id: 'gebr-5', voornaam: 'Bo', afkorting: 'bo', actief: false };
 const users = [admin, jan, kim, piet, twinA, twinB];
+
+describe('missingUserColumns (review 44c M1)', () => {
+  it('names the missing columns, any case', () => {
+    expect(missingUserColumns(HEADER.toUpperCase().split(';'))).toEqual([]);
+    expect(missingUserColumns(['Voornaam', 'Achternaam', ' afkorting '])).toEqual([
+      'Tussenvoegsel',
+      'Schoolsoort',
+      'Vakken',
+    ]);
+    expect(missingUserColumns([])).toHaveLength(6);
+  });
+
+  it('reads the cells under an upper-case header', () => {
+    const rows = parseCSV(`${HEADER.toUpperCase()}\nJan;de;Vries;vr;Havo;nat`).rows;
+    const plan = planUserImport(rows, users);
+    expect(plan.ongewijzigd).toBe(1);
+    expect(matchedExisting(plan)).toBe(1);
+  });
+
+  it('matches nobody in an empty file', () => {
+    expect(matchedExisting(planUserImport([], users))).toBe(0);
+  });
+});
 
 describe('planUserImport (decisions 111-113)', () => {
   it('updates a match by afkorting, any case, and keeps PIN, kleur, foto and the rest', () => {

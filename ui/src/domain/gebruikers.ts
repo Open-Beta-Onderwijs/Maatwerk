@@ -33,3 +33,6 @@ export const ADMIN_USER_FIELDS = [
   'isAdmin',
   'kleur',
 ] as const;
+
+/** The PIN fields: changed only by the core's PIN flows, never by a write (review 44c M2). */
+export const PIN_USER_FIELDS = ['pinHash', 'recoveryCodeHashes'] as const;

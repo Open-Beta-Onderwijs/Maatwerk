@@ -13,6 +13,8 @@ import {
   type ImportUser,
   type UserImportItem,
   type UserImportPlan,
+  matchedExisting,
+  missingUserColumns,
   planUserImport,
 } from '../domain/gebruikers-import';
 import { closeModal, openModal } from '../shell/modals';
@@ -114,8 +116,12 @@ export function userPlanHtml(plan: UserImportPlan): string {
       'csv-users-missing',
       `<p class="form-hint muted">Actieve gebruikers waarvan de afkorting niet in het bestand staat.</p>
        <ul class="csv-list">${niet}</ul>
-       <label class="csv-check"><input type="checkbox" id="f-csv-users-deactivate" /> <span>Niet opnieuw geïmporteerde gebruikers deactiveren</span></label>
-       <p class="form-hint muted">Zoals de knop Deactiveren: hun koppelingen aan groepen en rollen in een sectie blijven staan.</p>`,
+       ${
+         matchedExisting(plan) > 0
+           ? `<label class="csv-check"><input type="checkbox" id="f-csv-users-deactivate" /> <span>Niet opnieuw geïmporteerde gebruikers deactiveren</span></label>
+       <p class="form-hint muted">Zoals de knop Deactiveren: hun koppelingen aan groepen en rollen in een sectie blijven staan.</p>`
+           : `<p class="csv-note csv-note--warn" data-testid="csv-users-no-match">Geen enkele rij hoort bij een bestaande gebruiker: controleer de kolom Afkorting. Deactiveren kan pas als het bestand bestaande gebruikers bevat.</p>`
+       }`,
     ),
     section(
       'Overgeslagen',
@@ -166,10 +172,18 @@ export function openUserCSVImport(onDone: () => Promise<void>): void {
       const button = el.querySelector<HTMLButtonElement>('#f-csv-users-import');
       if (!input || !strip || !preview || !button) return;
       let csvRows: Record<string, string>[] | null = null;
+      let missing: string[] = [];
       let plan: UserImportPlan | null = null;
 
       const render = async () => {
         if (!csvRows) return;
+        if (missing.length) {
+          // Review 44c M1: a missing column would clear that field or match nobody.
+          plan = null;
+          preview.innerHTML = `<p class="csv-note csv-note--invalid" data-testid="csv-users-columns">Dit bestand mist ${missing.length === 1 ? 'de kolom' : 'de kolommen'} ${esc(missing.join(', '))}. Gebruik de kolommen van het voorbeeld.</p>`;
+          button.disabled = true;
+          return;
+        }
         const users = (await Store.loadUsers()).map((u): ImportUser => ({ ...u }));
         // The deactivate choice survives a re-render (the strip toggle).
         const deactivate =
@@ -187,7 +201,9 @@ export function openUserCSVImport(onDone: () => Promise<void>): void {
       input.addEventListener('change', async () => {
         const file = input.files?.[0];
         if (!file) return;
-        csvRows = parseCSV(decodeCsv(new Uint8Array(await file.arrayBuffer()))).rows;
+        const parsed = parseCSV(decodeCsv(new Uint8Array(await file.arrayBuffer())));
+        csvRows = parsed.rows;
+        missing = parsed.headers.length ? missingUserColumns(parsed.headers) : [];
         await render();
       });
       strip.addEventListener('change', () => void render());
@@ -209,6 +225,8 @@ export function openUserCSVImport(onDone: () => Promise<void>): void {
         if (deactivate) parts.push(`${result.deactivated} gedeactiveerd`);
         if (result.failed.length) {
           toast(`${parts.join(', ')}. Niet gelukt: ${result.failed.join('; ')}`, 'error');
+          // Review 44c m3: plan again from what is saved now, so a retry does only the rest.
+          await render();
         } else {
           toast(`${parts.join(', ')}.`, 'success');
           closeModal();
@@ -223,7 +241,7 @@ const rowsFound = (n: number) => (n ? '' : '<p class="hint">Geen rijen gevonden.
 
 const hasWork = (plan: UserImportPlan, deactivate: boolean) =>
   plan.nieuw.length + plan.bijgewerkt.length + plan.heractiveerd.length > 0 ||
-  (deactivate && plan.nietOpnieuw.length > 0);
+  (deactivate && matchedExisting(plan) > 0 && plan.nietOpnieuw.length > 0);
 
 /**
  * Writes the plan: one save per gebruiker, each over the version the plan read (a gebruiker

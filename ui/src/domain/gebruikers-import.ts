@@ -81,8 +81,35 @@ export interface UserImportOptions {
   now?: number;
 }
 
-const cell = (r: Record<string, string>, name: string) =>
-  (r[name] ?? r[name.toLowerCase()] ?? '').trim();
+/** The columns a gebruikers CSV must have (decision 111), any case. */
+export const USER_COLUMNS = [
+  'Voornaam',
+  'Tussenvoegsel',
+  'Achternaam',
+  'Afkorting',
+  'Schoolsoort',
+  'Vakken',
+] as const;
+
+/**
+ * The columns of {@link USER_COLUMNS} the header lacks (review 44c M1: a missing column would
+ * clear that field for every matched gebruiker, or leave every gebruiker unmatched).
+ */
+export function missingUserColumns(headers: readonly string[]): string[] {
+  const have = new Set(headers.map((h) => h.trim().toLowerCase()));
+  return USER_COLUMNS.filter((c) => !have.has(c.toLowerCase()));
+}
+
+/** A cell by column name, any case of the header. */
+const cell = (r: Record<string, string>, name: string) => {
+  const want = name.toLowerCase();
+  const k = Object.keys(r).find((h) => h.trim().toLowerCase() === want);
+  return (k === undefined ? '' : (r[k] ?? '')).trim();
+};
+
+/** How many rows matched a gebruiker that exists (deactivating needs at least one). */
+export const matchedExisting = (plan: UserImportPlan) =>
+  plan.bijgewerkt.length + plan.heractiveerd.length + plan.ongewijzigd;
 
 const key = (afkorting: string | null | undefined) => (afkorting ?? '').trim().toLowerCase();
 

@@ -53,9 +53,20 @@ test green (all suites), Vitest green, node tests 47.
 - **Visual:** `admin-gebruikers` (3 looks) differs by the new header button; before/after and
   the modal screens in the session scratchpad `imports-44c/`. Baselines NOT updated yet.
 
-**Next action:** sub-task 5: gate, reviewer subagent, then stop and report (screens, visual
-diff, the real-data check of the stamklas fix and the imports). Release 0.37 after the user's
-OK and step 44's merge.
+- Gate (local, 2026-12-02): fmt, clippy (one needless borrow fixed, `1f872f8`), cargo test all
+  suites, Vitest 1269, node 47, licences, cargo deny, SPDX, e2e chromium 480 green.
+- Review `docs/reviews/step-44c.md`: 0 blockers, 2 majors, 6 minors, 8 nits. Fixed: M1 (the
+  Gebruikers import refuses missing columns, reads any header case, offers deactivation only
+  after a match), M2 (no write changes `pinHash`/`recoveryCodeHashes`; a non-admin writes only
+  their own gebruiker file; pre-existing gap), m2, m3. For the user: m1 (`minAppVersion` =
+  running version), m4 (gebruikers without afkorting never match), m5 (afkorting upper case,
+  any length). After the fixes: cargo test, clippy, Vitest 1272, e2e chromium 481 green.
+- **Stopped and reported (end of step).**
+
+**Next action:** the user's answers: visual diff `admin-gebruikers` (scratchpad
+`imports-44c/`), the import modals' look, m1/m4/m5, the real-data check (stamklas fix and the
+imports, with the release exe). Then: update the baselines, step 44 merged into main and main
+into this branch, release 0.37, push, CI, merge, tag `step-44c`.
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 

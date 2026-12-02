@@ -6,7 +6,8 @@
 //! older app (which writes lower case again) opens the folder read-only. Runs at start on an
 //! encrypted folder, through [`Storage`] (encrypted, CAS), in this order:
 //!
-//! 1. Nothing to do when `config.json` has [`STAMKLAS_MARKER`], or this app may not write.
+//! 1. Nothing to do when `config.json` has [`STAMKLAS_MARKER`] or is missing (not synced yet),
+//!    or this app may not write.
 //! 2. **Claim** `migratie.json`, as the v4 step (another PC's fresh claim blocks).
 //! 3. **Backup zip** of the folder outside it, when a stamklas will change.
 //! 4. **`minAppVersion`** raised to this app's version.
@@ -64,6 +65,14 @@ pub fn uppercase_stamklassen(
     now: OffsetDateTime,
 ) -> Result<Option<StamklasFix>> {
     if storage.read_only().is_some() || stamklas_done(storage)? {
+        return Ok(None);
+    }
+    // No `config.json` yet (still syncing): the marker has nowhere to go, so wait for a later
+    // start instead of running every time (review 44c m2).
+    if storage
+        .read_json(&RelPath::parse("config.json")?)?
+        .is_none()
+    {
         return Ok(None);
     }
     let root = storage.data_dir().root().to_path_buf();
