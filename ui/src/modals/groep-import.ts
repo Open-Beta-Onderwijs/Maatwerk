@@ -5,7 +5,9 @@
 
 import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';
+import { VAK_NAMES, type VakKey, candidateName } from '../domain/csv-import';
 import {
+  type CsvGroupRow,
   type GroupOverwrite,
   assignmentsFromCsvRows,
   groupOverwrites,
@@ -159,6 +161,63 @@ function groupOverwritesHtml(
     .join('');
 }
 
+/** "na → Natuurkunde"; just the name when the cell already says it. */
+function vakCell(row: CsvGroupRow): string {
+  const name = VAK_NAMES[row.group.subject as VakKey] ?? row.group.subject;
+  return row.vakRaw.toLowerCase() === name.toLowerCase()
+    ? esc(name)
+    : `${esc(row.vakRaw)} → ${esc(name)}`;
+}
+
+/** Each Docent value and what it matched (decision 110): unmatched red, another vak amber. */
+function docentCell(row: CsvGroupRow): string {
+  const vak = VAK_NAMES[row.group.subject as VakKey] ?? row.group.subject;
+  return row.docenten
+    .map((m) => {
+      if (!m.user) {
+        const why = m.status === 'ambiguous' ? 'meerdere gebruikers' : 'onbekend';
+        return `<span class="csv-bad" data-docent-status="${m.status}">${esc(m.raw)} (${why})</span>`;
+      }
+      const name = candidateName(m.user);
+      const text =
+        m.raw.toLowerCase() === name.toLowerCase() ? esc(name) : `${esc(m.raw)} → ${esc(name)}`;
+      return m.otherVak
+        ? `<span class="csv-warn" data-docent-status="other-vak" title="${esc(`${name} geeft geen ${vak}; wordt toch gekoppeld`)}">${text} (geen ${esc(vak)})</span>`
+        : `<span data-docent-status="ok">${text}</span>`;
+    })
+    .join(', ');
+}
+
+/** The groups as they will be imported, with what every Vak and Docent value matched. */
+function groupPreviewHtml(rows: readonly CsvGroupRow[]): string {
+  if (!rows.length) return '<p class="hint">Geen geldige groepen gevonden.</p>';
+  const all = rows.flatMap((r) => r.docenten);
+  const bad = all.filter((m) => !m.user).length;
+  const other = all.filter((m) => m.otherVak).length;
+  const notes = [
+    bad
+      ? `<p class="csv-note csv-note--invalid">${bad === 1 ? '1 docent' : `${bad} docenten`} niet gevonden (rood): de groep wordt zonder ${bad === 1 ? 'die docent' : 'hen'} geïmporteerd.</p>`
+      : '',
+    other
+      ? `<p class="csv-note csv-note--warn">${other === 1 ? '1 docent geeft' : `${other} docenten geven`} het vak van de groep niet (oranje): toch gekoppeld.</p>`
+      : '',
+  ].join('');
+  return `
+    <p class="u-my-8-4"><strong>${rows.length}</strong> ${rows.length === 1 ? 'groep' : 'groepen'} klaar om te importeren:</p>
+    ${notes}
+    <div class="csv-preview__scroll">
+      <table class="preview-table">
+        <thead><tr><th>Naam</th><th>Schoolsoort</th><th>Vak</th><th>Leerjaar</th><th>Docent(en)</th></tr></thead>
+        <tbody>${rows
+          .map(
+            (r) =>
+              `<tr><td>${esc(r.group.name)}</td><td>${esc(r.group.schoolsoort.join(', '))}</td><td>${vakCell(r)}</td><td>${esc(r.group.jaarlaag)}</td><td>${docentCell(r)}</td></tr>`,
+          )
+          .join('')}</tbody>
+      </table>
+    </div>`;
+}
+
 async function chooseYear(): Promise<string | null> {
   const cfg = await Store.getConfig();
   return askSchoolYear(cfg.activeYear, Store.listYearsSync());
@@ -177,23 +236,10 @@ export async function openGroupCSVImport(): Promise<void> {
     ids: { input: 'f-csv-groups', preview: 'csv-grp-preview', button: 'f-csv-grp-import' },
     year,
     read: (rows) => {
-      const { groups, skipped } = groupsFromCsvRows(rows, users);
-      for (const message of skipped) toast(message, 'error');
-      toImport = groups;
-      const html =
-        groups.length === 0
-          ? '<p class="hint">Geen geldige groepen gevonden.</p>'
-          : `<p class="u-my-8-4"><strong>${groups.length}</strong> groepen klaar om te importeren:</p>
-               <table class="preview-table">
-                 <thead><tr><th>Naam</th><th>Schoolsoort</th><th>Vak</th><th>Leerjaar</th></tr></thead>
-                 <tbody>${groups
-                   .map(
-                     (g) =>
-                       `<tr><td>${esc(g.name)}</td><td>${esc(g.schoolsoort.join(', '))}</td><td>${esc(g.subject)}</td><td>${esc(String(g.jaarlaag))}</td></tr>`,
-                   )
-                   .join('')}</tbody>
-               </table>`;
-      return { html, ok: groups.length > 0 };
+      const result = groupsFromCsvRows(rows, users);
+      for (const message of result.skipped) toast(message, 'error');
+      toImport = result.groups;
+      return { html: groupPreviewHtml(result.rows), ok: result.groups.length > 0 };
     },
     run: async () => {
       // D34: an import replaces existing groups with the same name, including their students;

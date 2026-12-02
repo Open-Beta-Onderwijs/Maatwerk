@@ -16,8 +16,11 @@ describe('CSV examples (F-02)', () => {
   });
 
   // Review 26-28 m8: through the imports' own checks, so a row they skip cannot ship.
-  it('the group example imports as two groups, its Docent matched by name', () => {
-    const teachers = [{ id: 'gebr-1', voornaam: 'Jan', tussenvoegsel: 'de', achternaam: 'Vries' }];
+  it('the group example imports as three groups, its Docenten matched by name and afkorting', () => {
+    const teachers = [
+      { id: 'gebr-1', voornaam: 'Jan', tussenvoegsel: 'de', achternaam: 'Vries', afkorting: 'JV' },
+      { id: 'gebr-2', voornaam: 'Kim', achternaam: 'Oost', afkorting: 'KO' },
+    ];
     const { groups, skipped } = groupsFromCsvRows(
       parseCSV(CSV_EXAMPLES.groups.text).rows,
       teachers,
@@ -26,6 +29,7 @@ describe('CSV examples (F-02)', () => {
     expect(groups.map((g) => [g.name, g.schoolsoort, g.subject, g.jaarlaag, g.docenten])).toEqual([
       ['3a nat', ['Havo'], 'nat', '3', ['gebr-1']],
       ['4b bio', ['Vwo'], 'bio', '4', []],
+      ['5v wisb', ['Vwo'], 'wi', '5', ['gebr-1', 'gebr-2']],
     ]);
   });
 

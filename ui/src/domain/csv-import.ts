@@ -131,7 +131,8 @@ export interface DocentMatch {
   otherVak?: boolean;
 }
 
-const fullNameOf = (u: DocentCandidate) =>
+/** "Jan de Vries": the full name a Docent value may use. */
+export const candidateName = (u: DocentCandidate): string =>
   [u.voornaam, u.tussenvoegsel, u.achternaam]
     .map((p) => (p ?? '').trim())
     .filter(Boolean)
@@ -158,7 +159,7 @@ export function matchDocenten(
     .map((value): DocentMatch => {
       const key = fold(value);
       const byAfkorting = candidates.filter((u) => fold(u.afkorting ?? '') === key);
-      const byName = candidates.filter((u) => fold(fullNameOf(u)) === key);
+      const byName = candidates.filter((u) => fold(candidateName(u)) === key);
       const found = [...new Set([...byAfkorting, ...byName])];
       if (found.length === 0) return { raw: value, status: 'unknown' };
       if (found.length > 1) return { raw: value, status: 'ambiguous' };

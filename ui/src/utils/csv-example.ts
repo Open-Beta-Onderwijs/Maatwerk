@@ -30,6 +30,7 @@ export const CSV_EXAMPLES = {
       'Naam;Schoolsoort;Vak;Leerjaar;Docent',
       '3a nat;Havo;Natuurkunde;3;Jan de Vries',
       '4b bio;Vwo;Biologie;4;',
+      '5v wisb;Vwo;wisb;5;JV, KO',
     ].join('\r\n'),
   },
   assignment: {

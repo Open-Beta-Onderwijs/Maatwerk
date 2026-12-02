@@ -272,6 +272,47 @@ test('F-02: the CSV import shows an example that can be saved', async ({ page })
   expect(String(saved?.[2])).toContain('100001;Anna;de;Vries');
 });
 
+test('44c: the group import shows what Vak and Docent matched (decisions 109-110)', async ({
+  page,
+}) => {
+  await admin(page, 'groepen');
+  await page.locator('#btn-import-groups').click();
+  await page.locator('#f-year-ok').click();
+  // DVN teaches nat; DLE teaches bio (amber); DDS is inactive and Xy unknown (red).
+  await page.locator('#f-csv-groups').setInputFiles({
+    name: 'groepen.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(
+      'Naam;Schoolsoort;Vak;Leerjaar;Docent\r\n4x na;havo;na;4;"dvn, DLE, DDS, Xy"\r\n4y wb;Vwo;Wiskunde;4;\r\n',
+    ),
+  });
+  const rows = page.locator('#csv-grp-preview tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0).locator('td').nth(2)).toHaveText('na → Natuurkunde');
+  await expect(rows.nth(1).locator('td').nth(2)).toHaveText('Wiskunde');
+  const docent = rows.nth(0).locator('td').nth(4);
+  await expect(docent.locator('[data-docent-status="ok"]')).toHaveText('dvn → Docent van Natuur');
+  await expect(docent.locator('[data-docent-status="other-vak"]')).toContainText(
+    'DLE → Docent Leven (geen Natuurkunde)',
+  );
+  await expect(docent.locator('[data-docent-status="unknown"]')).toHaveText([
+    'DDS (onbekend)',
+    'Xy (onbekend)',
+  ]);
+  await expect(page.locator('#csv-grp-preview .csv-note--invalid')).toContainText(
+    '2 docenten niet gevonden',
+  );
+
+  await page.locator('#f-csv-grp-import').click();
+  await expect(page.locator('.toast').last()).toContainText('2 groepen geïmporteerd');
+  const groups = await withMock(
+    page,
+    async (m, dir) => (await m.readAllJson(dir)) as { name: string; docenten?: string[] }[],
+    `${YEAR}/groups`,
+  );
+  expect(groups.find((g) => g.name === '4x na')?.docenten).toEqual([TEACHER, 'gebr-1756713600002']);
+});
+
 test('44c: the student import normalises and previews, the strip is live (decisions 105-108)', async ({
   page,
 }) => {
