@@ -331,6 +331,59 @@
   margin-top: 0;
   white-space: nowrap;
 }
+
+/* ── CSV import: options and the preview (step 44c) ──────────────────────── */
+.csv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.csv-check + .form-hint {
+  margin: 2px 0 12px;
+}
+.csv-note {
+  margin: 4px 0;
+  font-size: 12px;
+}
+.csv-note--changed {
+  color: var(--text);
+}
+.csv-note--invalid {
+  color: var(--danger);
+}
+.csv-note--warn {
+  color: var(--warn);
+}
+.csv-preview__scroll {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+.csv-preview__scroll .preview-table {
+  margin-top: 0;
+  border: none;
+  white-space: nowrap;
+}
+.csv-preview__scroll thead th {
+  position: sticky;
+  top: 0;
+}
+.preview-table td.csv-cell--changed {
+  background: var(--warn-soft);
+}
+.preview-table td.csv-cell--invalid {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.preview-table td .csv-warn {
+  color: var(--warn);
+}
+.preview-table td .csv-bad {
+  color: var(--danger);
+}
 .csv-example__text {
   width: 100%;
   margin: 0;

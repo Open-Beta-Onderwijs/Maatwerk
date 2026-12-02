@@ -5,7 +5,7 @@
 // snapshots there are), the CSV example (F-02). Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { TEACHER, chooseVak, enterPin, login, withMock } from './helpers';
+import { TEACHER, YEAR, chooseVak, enterPin, login, withMock } from './helpers';
 
 async function admin(page: Page, tab: string) {
   await login(page, 'nat', 'admin');
@@ -270,4 +270,51 @@ test('F-02: the CSV import shows an example that can be saved', async ({ page })
   const saved = await withMock(page, (m) => m.calls.find((c) => c[0] === 'saveTextAs'));
   expect(saved?.[1]).toBe('Voorbeeld leerlingen.csv');
   expect(String(saved?.[2])).toContain('100001;Anna;de;Vries');
+});
+
+test('44c: the student import normalises and previews, the strip is live (decisions 105-108)', async ({
+  page,
+}) => {
+  await admin(page, 'leerlingen');
+  await page.locator('#btn-import-students').click();
+  await page.locator('#f-year-ok').click();
+  // The example as a table first, then as text.
+  const example = page.getByRole('table', { name: 'Voorbeeld als tabel' });
+  await expect(example.locator('th').first()).toHaveText('Leerlingnummer');
+  await expect(example.locator('tbody tr')).toHaveCount(3);
+
+  const csv = [
+    'Leerlingnummer;Voornaam;Tussenvoegsel;Achternaam;Geslacht;Stamklas;Jaarlaag;Schoolsoort',
+    '990001;Anna;van der;"Berg; van der";Vrouw;3a;3;Havo',
+    '990002;Bram;;Jansen;onbekend;3a;3;Havo',
+  ].join('\r\n');
+  await page.locator('#f-csv-students').setInputFiles({
+    name: 'leerlingen.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf-8'),
+  });
+  const preview = page.locator('#csv-preview');
+  await expect(preview.locator('tbody tr')).toHaveCount(2);
+  await expect(preview.locator('tbody tr').first()).toContainText('3A');
+  await expect(preview.locator('.csv-cell--invalid')).toHaveText('onbekend');
+  await expect(page.getByTestId('csv-geslacht-invalid')).toContainText('1 onbekend Geslacht');
+  await expect(preview.locator('.csv-cell--changed')).toHaveCount(0);
+
+  await page.getByLabel('Tussenvoegsel uit Achternaam halen').check();
+  await expect(preview.locator('.csv-cell--changed')).toHaveText('Berg');
+  await expect(page.getByTestId('csv-stripped')).toContainText('1 achternaam aangepast');
+
+  await page.locator('#f-csv-import').click();
+  await expect(page.locator('.toast').last()).toContainText('2 leerlingen geïmporteerd');
+  const { students } = await withMock(
+    page,
+    (m, rel) =>
+      JSON.parse(m.peek(rel) ?? '{"students":[]}') as { students: Record<string, unknown>[] },
+    `${YEAR}/students-${YEAR}.json`,
+  );
+  const imported = students.filter((s) => String(s['id']).startsWith('99000'));
+  expect(imported.map((s) => [s['achternaam'], s['geslacht'], s['stamklas']])).toEqual([
+    ['Berg', 'V', '3A'],
+    ['Jansen', '', '3A'],
+  ]);
 });

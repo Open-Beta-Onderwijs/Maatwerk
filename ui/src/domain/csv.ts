@@ -4,6 +4,7 @@
 // (parseCSV) and modals/leerling-import.ts (student rows); pinned by
 // tests/golden/logic/csv.json.
 
+import { geslachtFromCsv, normalStamklas, stripTussenvoegsel } from './csv-import';
 import type { Student } from './types';
 import { normalStudentId } from './v2';
 
@@ -78,31 +79,71 @@ export function decodeCsv(bytes: Uint8Array): string {
   }
 }
 
+export interface StudentImportOptions {
+  /** "Tussenvoegsel uit Achternaam halen" (decision 106; off by default). */
+  stripTussenvoegsel?: boolean;
+}
+
+/** One imported student with what the import changed or could not read, for the preview. */
+export interface StudentImportRow {
+  student: Student;
+  /** The CSV's Achternaam, when the tussenvoegsel strip changed it. */
+  achternaamWas?: string;
+  /** The CSV's Geslacht, when it is not an accepted value (imported empty, decision 107). */
+  geslachtInvalid?: string;
+}
+
 /**
- * Students from the rows of a student CSV (column names in Title case or lower
- * case). Rows without a number or achternaam are dropped. Ids are strings
- * (ADR-0003 C8), so a re-import matches existing students (quirk B21); which
- * ids are accepted is unchanged (`normalStudentId`).
+ * The students of a student CSV (column names in Title case or lower case) with, per student,
+ * what the import changed (decisions 106-108): Stamklas upper case, Geslacht as M/V/X (an
+ * unknown value empty and reported), optionally the row's own Tussenvoegsel taken out of the
+ * Achternaam. Rows without a number or achternaam are dropped. Ids are strings (ADR-0003 C8), so
+ * a re-import matches existing students (quirk B21); which ids are accepted is unchanged
+ * (`normalStudentId`).
  */
-export function studentsFromCsvRows(rows: Record<string, string>[]): Student[] {
-  return rows
-    .map((r) => {
-      const ssRaw = (r['Schoolsoort'] ?? r['schoolsoort'] ?? '').trim();
-      return {
-        id: normalStudentId(r['Leerlingnummer'] ?? r['leerlingnummer']),
-        voornaam: r['Voornaam'] ?? r['voornaam'] ?? '',
-        tussenvoegsel: r['Tussenvoegsel'] ?? r['tussenvoegsel'] ?? '',
-        achternaam: r['Achternaam'] ?? r['achternaam'] ?? '',
-        geslacht: r['Geslacht'] ?? r['geslacht'] ?? '',
-        stamklas: r['Stamklas'] ?? r['stamklas'] ?? '',
-        jaarlaag: String(r['Jaarlaag'] ?? r['jaarlaag'] ?? '').trim(),
-        schoolsoort: ssRaw
-          ? ssRaw
-              .split(',')
-              .map((s) => s.trim())
-              .filter(Boolean)
-          : [],
-      };
-    })
-    .filter((s) => s.id && s.achternaam);
+export function studentImportRows(
+  rows: readonly Record<string, string>[],
+  options: StudentImportOptions = {},
+): StudentImportRow[] {
+  const result: StudentImportRow[] = [];
+  for (const r of rows) {
+    const ssRaw = (r['Schoolsoort'] ?? r['schoolsoort'] ?? '').trim();
+    const tussenvoegsel = r['Tussenvoegsel'] ?? r['tussenvoegsel'] ?? '';
+    const csvAchternaam = r['Achternaam'] ?? r['achternaam'] ?? '';
+    const achternaam = options.stripTussenvoegsel
+      ? stripTussenvoegsel(csvAchternaam, tussenvoegsel)
+      : csvAchternaam;
+    const geslachtRaw = r['Geslacht'] ?? r['geslacht'] ?? '';
+    const geslacht = geslachtFromCsv(geslachtRaw);
+    const student: Student = {
+      id: normalStudentId(r['Leerlingnummer'] ?? r['leerlingnummer']),
+      voornaam: r['Voornaam'] ?? r['voornaam'] ?? '',
+      tussenvoegsel,
+      achternaam,
+      geslacht: geslacht.value,
+      stamklas: normalStamklas(r['Stamklas'] ?? r['stamklas']),
+      jaarlaag: String(r['Jaarlaag'] ?? r['jaarlaag'] ?? '').trim(),
+      schoolsoort: ssRaw
+        ? ssRaw
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [],
+    };
+    if (!student.id || !student.achternaam) continue;
+    result.push({
+      student,
+      ...(achternaam !== csvAchternaam ? { achternaamWas: csvAchternaam } : {}),
+      ...(geslacht.invalid ? { geslachtInvalid: geslachtRaw.trim() } : {}),
+    });
+  }
+  return result;
+}
+
+/** The students of a student CSV, as {@link studentImportRows} makes them. */
+export function studentsFromCsvRows(
+  rows: readonly Record<string, string>[],
+  options: StudentImportOptions = {},
+): Student[] {
+  return studentImportRows(rows, options).map((r) => r.student);
 }
