@@ -610,7 +610,7 @@ mod tests {
             maatwerk_core::paths::RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
         let students = storage.read_json(&students).unwrap().unwrap();
         assert_eq!(students["students"][0]["stamklas"], "3A");
-        assert!(maatwerk_core::migrate::stamklas_done(&storage).unwrap());
+        assert!(maatwerk_core::migrate::stamklas_done(storage).unwrap());
         let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
             .unwrap()
             .flatten()
