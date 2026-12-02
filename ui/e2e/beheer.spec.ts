@@ -5,7 +5,7 @@
 // snapshots there are), the CSV example (F-02). Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { TEACHER, YEAR, chooseVak, enterPin, login, withMock } from './helpers';
+import { TEACHER, YEAR, chooseVak, enterPin, login, logout, withMock } from './helpers';
 
 async function admin(page: Page, tab: string) {
   await login(page, 'nat', 'admin');
@@ -270,6 +270,69 @@ test('F-02: the CSV import shows an example that can be saved', async ({ page })
   const saved = await withMock(page, (m) => m.calls.find((c) => c[0] === 'saveTextAs'));
   expect(saved?.[1]).toBe('Voorbeeld leerlingen.csv');
   expect(String(saved?.[2])).toContain('100001;Anna;de;Vries');
+});
+
+test('44c: a start-of-year Gebruikers import, deactivation and a new gebruiker’s first login (decisions 111-113)', async ({
+  page,
+}) => {
+  await admin(page, 'gebruikers');
+  await page
+    .getByRole('button', { name: 'Gebruikers importeren, heractiveren en deactiveren' })
+    .click();
+  await expect(page.getByRole('table', { name: 'Voorbeeld als tabel' })).toContainText('Afkorting');
+  // DVN: new achternaam; DDS: inactive, comes back; NC: new; DLE (bio): not in the file.
+  const csv = [
+    'Voornaam;Tussenvoegsel;Achternaam;Afkorting;Schoolsoort;Vakken',
+    'Docent;van;Natuurkunde;dvn;Havo, Vwo;nat, schk',
+    'Docent;de;Som;DDS;Vwo;wiskunde',
+    'Nieuwe;;Collega;NC;Havo;bio',
+    'Fout;;Vak;FV;Havo;Engels',
+  ].join('\r\n');
+  await page.locator('#f-csv-users').setInputFiles({
+    name: 'gebruikers.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv, 'utf-8'),
+  });
+  await expect(page.getByTestId('csv-users-new')).toHaveText('Nieuw (1)');
+  await expect(page.getByTestId('csv-users-updated')).toHaveText('Bijgewerkt (1)');
+  await expect(page.getByTestId('csv-users-reactivated')).toHaveText('Heractiveerd (1)');
+  await expect(page.getByTestId('csv-users-missing')).toHaveText('Niet opnieuw geïmporteerd (1)');
+  await expect(page.getByTestId('csv-users-skipped')).toHaveText('Overgeslagen (1)');
+  const preview = page.locator('#csv-users-preview');
+  await expect(preview).toContainText('Natuur → Natuurkunde');
+  await expect(preview).toContainText('Docent Leven (DLE)');
+  await expect(preview).toContainText('Onbekend vak "Engels"');
+  const deactivate = page.getByLabel('Niet opnieuw geïmporteerde gebruikers deactiveren');
+  await expect(deactivate).not.toBeChecked();
+  await deactivate.check();
+  await page.locator('#f-csv-users-import').click();
+  await expect(page.locator('.toast').last()).toContainText(
+    '3 gebruikers opgeslagen, 1 gedeactiveerd',
+  );
+
+  // The tab: DLE deactivated, DDS active again, the new gebruiker without a PIN.
+  const card = (name: string) => page.locator('.gebruiker-card', { hasText: name });
+  await expect(card('Docent Leven').locator('[data-action="toggle-user"]')).toHaveAttribute(
+    'title',
+    'Gebruiker activeren',
+  );
+  await expect(card('Docent de Som').locator('[data-action="toggle-user"]')).toHaveAttribute(
+    'title',
+    'Gebruiker deactiveren',
+  );
+  await expect(card('Nieuwe Collega').locator('.pill--amber')).toHaveText('Nog geen pincode');
+  const added = await withMock(page, async (m) => {
+    const all = (await m.readAllJson('gebruikers')) as { id: string; afkorting?: string }[];
+    return all.find((u) => u.afkorting === 'NC')!;
+  });
+
+  // The new gebruiker chooses a PIN at the first login (same app session, after logging out).
+  await logout(page);
+  await chooseVak(page, 'bio');
+  await page.locator(`.user-badge[data-user-id="${added.id}"]`).click();
+  await enterPin(page);
+  await expect(page.locator('#topbar')).toBeVisible();
+  await expect(page.locator('#user-badge-btn')).toContainText('NC');
 });
 
 test('44c: the group import shows what Vak and Docent matched (decisions 109-110)', async ({

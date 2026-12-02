@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { parseCSV, studentsFromCsvRows } from '../domain/csv';
+import { planUserImport } from '../domain/gebruikers-import';
 import { assignmentsFromCsvRows, groupsFromCsvRows } from '../domain/groups';
 import { CSV_EXAMPLES, csvExampleHtml } from './csv-example';
 
@@ -30,6 +31,16 @@ describe('CSV examples (F-02)', () => {
       ['3a nat', ['Havo'], 'nat', '3', ['gebr-1']],
       ['4b bio', ['Vwo'], 'bio', '4', []],
       ['5v wisb', ['Vwo'], 'wi', '5', ['gebr-1', 'gebr-2']],
+    ]);
+  });
+
+  it('the gebruikers example plans three new gebruikers, nothing skipped', () => {
+    const plan = planUserImport(parseCSV(CSV_EXAMPLES.users.text).rows, [], { now: 1 });
+    expect(plan.skipped).toEqual([]);
+    expect(plan.nieuw.map((i) => [i.user.afkorting, i.user.schoolsoort, i.user.vakken])).toEqual([
+      ['VRI', ['Havo', 'Vwo'], ['nat', 'schk']],
+      ['OOS', ['Vwo'], ['bio']],
+      ['DIJ', ['Havo'], ['wi']],
     ]);
   });
 

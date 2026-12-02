@@ -8,18 +8,19 @@ import { stripTussenvoegsel, vakFromCsv } from './csv-import';
 import { RING_COLOURS } from './gebruikers';
 import { SCHOOLSOORTEN } from './schoolsoort';
 
-/** The gebruiker fields the import reads and writes. */
+/** The gebruiker fields the import reads and writes (the store's `User` fits). */
 export interface ImportUser {
   id: string;
-  voornaam?: string | null;
-  tussenvoegsel?: string | null;
-  achternaam?: string | null;
+  voornaam?: string;
+  tussenvoegsel?: string;
+  achternaam?: string;
   afkorting?: string | null;
-  schoolsoort?: string[] | null;
-  vakken?: string[] | null;
+  schoolsoort?: string[];
+  vakken?: string[];
   actief?: boolean;
   isAdmin?: boolean;
   kleur?: string | null;
+  foto?: string | null;
   [key: string]: unknown;
 }
 

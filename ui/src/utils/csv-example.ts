@@ -33,6 +33,15 @@ export const CSV_EXAMPLES = {
       '5v wisb;Vwo;wisb;5;JV, KO',
     ].join('\r\n'),
   },
+  users: {
+    file: 'Voorbeeld gebruikers.csv',
+    text: [
+      'Voornaam;Tussenvoegsel;Achternaam;Afkorting;Schoolsoort;Vakken',
+      'Jan;de;Vries;VRI;Havo, Vwo;Natuurkunde, Scheikunde',
+      'Kim;;Oost;OOS;Vwo;bio',
+      'Sam;van;Dijk;DIJ;Havo;wisb',
+    ].join('\r\n'),
+  },
   assignment: {
     file: 'Voorbeeld groepsindeling.csv',
     text: ['Naam;Leerlingnummer', '3a nat;100001', '3a nat;100002', '4b bio;100003'].join('\r\n'),

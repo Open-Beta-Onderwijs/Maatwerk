@@ -357,6 +357,15 @@
 .csv-note--warn {
   color: var(--warn);
 }
+.csv-section {
+  margin: 16px 0 6px;
+  font-size: 14px;
+}
+.csv-list {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+  font-size: 13px;
+}
 .csv-preview__scroll {
   max-height: 320px;
   overflow: auto;
