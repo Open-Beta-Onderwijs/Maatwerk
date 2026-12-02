@@ -34,8 +34,14 @@ test green (all suites), Vitest green, node tests 47.
   `data-files-v3.md` documents the marker. **STOP: the run on a copy of real data waits for
   the user** (at the end of the step, with the imports).
 
-**Next action:** sub-task 3 (Groepen: aliases, several docenten, preview columns Vak and
-Docent(en) with raw -> match, unmatched red, wrong-vak amber; Vitest rows, e2e preview).
+- Sub-task 3 `2574825`, `ad64242`: `groupsFromCsvRows` returns `rows` (vak raw, docent
+  matches); preview "na → Natuurkunde", docenten ok / unknown, ambiguous (red, left out) /
+  other vak (amber, linked), counts above. Group example gets `5v wisb;Vwo;wisb;5;JV, KO`,
+  student example upper-case stamklassen. Vitest 1257, e2e beheer 44c + D34 green.
+  Screens for the user (light, dark): session scratchpad `imports-44c/`. **44c-a done.**
+
+**Next action:** show the user the `imports-44c/` screens; sub-task 4 (Gebruikers import,
+decisions 111-113, core admin check).
 
 ## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
 
