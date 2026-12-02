@@ -371,6 +371,10 @@
   position: sticky;
   top: 0;
 }
+.preview-table td.csv-cell--wrap {
+  min-width: 240px;
+  white-space: normal;
+}
 .preview-table td.csv-cell--changed {
   background: var(--warn-soft);
 }

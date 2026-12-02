@@ -19,9 +19,9 @@ export const CSV_EXAMPLES = {
     file: 'Voorbeeld leerlingen.csv',
     text: [
       'Leerlingnummer;Voornaam;Tussenvoegsel;Achternaam;Geslacht;Stamklas;Jaarlaag;Schoolsoort',
-      '100001;Anna;de;Vries;V;3a;3;Havo',
-      '100002;Bram;;Jansen;M;3a;3;Havo, Vwo',
-      '100003;Chris;van;Dijk;X;4b;4;Vwo',
+      '100001;Anna;de;Vries;V;3A;3;Havo',
+      '100002;Bram;;Jansen;M;3A;3;Havo, Vwo',
+      '100003;Chris;van;Dijk;X;4B;4;Vwo',
     ].join('\r\n'),
   },
   groups: {

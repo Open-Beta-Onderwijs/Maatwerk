@@ -199,7 +199,7 @@ function groupPreviewHtml(rows: readonly CsvGroupRow[]): string {
       ? `<p class="csv-note csv-note--invalid">${bad === 1 ? '1 docent' : `${bad} docenten`} niet gevonden (rood): de groep wordt zonder ${bad === 1 ? 'die docent' : 'hen'} geïmporteerd.</p>`
       : '',
     other
-      ? `<p class="csv-note csv-note--warn">${other === 1 ? '1 docent geeft' : `${other} docenten geven`} het vak van de groep niet (oranje): toch gekoppeld.</p>`
+      ? `<p class="csv-note csv-note--warn">${other === 1 ? '1 docent geeft' : `${other} docenten geven`} het vak van de groep niet (gemarkeerd): toch gekoppeld.</p>`
       : '',
   ].join('');
   return `
@@ -211,7 +211,7 @@ function groupPreviewHtml(rows: readonly CsvGroupRow[]): string {
         <tbody>${rows
           .map(
             (r) =>
-              `<tr><td>${esc(r.group.name)}</td><td>${esc(r.group.schoolsoort.join(', '))}</td><td>${vakCell(r)}</td><td>${esc(r.group.jaarlaag)}</td><td>${docentCell(r)}</td></tr>`,
+              `<tr><td>${esc(r.group.name)}</td><td>${esc(r.group.schoolsoort.join(', '))}</td><td>${vakCell(r)}</td><td>${esc(r.group.jaarlaag)}</td><td class="csv-cell--wrap">${docentCell(r)}</td></tr>`,
           )
           .join('')}</tbody>
       </table>
