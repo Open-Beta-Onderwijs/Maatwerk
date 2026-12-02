@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The bridge between the UI and the backend: the 28 ported methods of the
-// reference `window.rtti` (docs/reference/ipc-api.md; ADR-0002 section 2) plus
-// the two event subscriptions. Result shapes are the reference's ("compat
-// shapes"), so the legacy screens run unchanged. Typed errors from Rust are
-// mapped to these shapes by TauriApi (tauri-api.ts, ADR-0005).
+// The bridge between the UI and the backend: the methods ported from the
+// reference `window.rtti` (docs/reference/ipc-api.md; ADR-0002 section 2), the
+// ones added in the port, and the event subscriptions. Every method resolves to
+// its data and rejects with a `BackendError` (`errors.ts`: Rust's `{ code,
+// message, details }`); "missing" is a value (null), not an error. The
+// reference's result shapes (`{ ok, reason }`, `{ success, error }`, ...) are
+// gone (step 44b).
 //
 // Dropped on purpose: listScoreFiles, typstVersion, compileTypst (no call
 // site) and renderAssignmentPdf (only reachable through a dead editor proxy
@@ -30,20 +32,15 @@ import type {
   EditorOpened,
   EditorRange,
   EditorUpdateEvent,
+  ImageStored,
   ProjectFileInfo,
+  RenderedBatch,
+  RenderedPdf,
+  RenderedSvg,
 } from './bindings';
 
-/** `{ ok, reason }` results of the fs write/delete methods. */
-export type FsResult = { ok: true; hash?: string } | { ok: false; reason: string };
-
-/** Results of the opdracht image methods. */
-export type ImageResult =
-  | { ok: true; file: string; name: string }
-  | { ok: false; error: string }
-  | { ok: false; exists: true; name: string };
-
-/** `{ success, error }` results of the Typst methods. */
-export type RenderResult<T> = ({ success: true } & T) | { success: false; error: string };
+/** Results of the opdracht image methods; `rejected` carries Dutch text for the teacher. */
+export type { ImageStored, RenderedBatch, RenderedPdf, RenderedSvg } from './bindings';
 
 export interface DataChange {
   /** Posix path relative to the data folder. */
@@ -145,22 +142,24 @@ export interface MaatwerkApi {
   readonly ai: AiApi;
 
   // ── JSON storage ──────────────────────────────────────────────────────────
-  /** Parsed JSON, or null when missing or unparsable. */
+  /** Parsed JSON, or null when missing; an unreadable file rejects with `corrupt_json`. */
   readJson(relPath: string): Promise<Json | null>;
   /**
-   * `{ data, hash }`; `{ data: null, hash: null }` when missing; `{ error, unreadableHash }` when
-   * unreadable: writing with `expectedHash: unreadableHash` replaces exactly that file (4a m4).
+   * `{ data, hash }`; `{ data: null, hash: null }` when missing. An unreadable file rejects with
+   * `corrupt_json`, `details.found` its hash: writing with that `expectedHash` replaces exactly
+   * that file (4a m4).
    */
-  readJsonVersioned(
-    relPath: string,
-  ): Promise<
-    { data: Json; hash: string | null } | { error: string; unreadableHash?: string | null }
-  >;
+  readJsonVersioned(relPath: string): Promise<{ data: Json; hash: string | null }>;
+  /**
+   * Resolves to the new content hash. With `cas`, the file must still have `expectedHash`
+   * (null: must not exist), else `conflict`. Refusals: `read_only`, `locked`, `forbidden`,
+   * `edit_locked`, `invalid_argument` (Dutch message), `tampered`.
+   */
   writeJson(
     relPath: string,
     data: Json,
     opts?: { cas?: boolean; expectedHash?: string | null },
-  ): Promise<FsResult>;
+  ): Promise<string>;
   /** Year folders (`YYYY-YYYY`), newest first. */
   listYears(): Promise<string[]>;
   /** Creates the year's folder skeleton; returns its absolute path. */
@@ -171,7 +170,8 @@ export interface MaatwerkApi {
   readJsonDir(dirRelPath: string): Promise<{ name: string; data: Json }[]>;
   /** Every `opdrachten/<id>/opdracht.json` (C14). */
   readOpdrachten(): Promise<Json[]>;
-  deleteFile(relPath: string): Promise<FsResult>;
+  /** Refused like writeJson; a missing file is no error. */
+  deleteFile(relPath: string): Promise<void>;
   ensureDir(relPath: string): Promise<void>;
   /** Absolute data folder; the editor only uses it as a "ready" flag. */
   getDataDir(): Promise<string>;
@@ -181,17 +181,12 @@ export interface MaatwerkApi {
   /** The text and its hash for a later checked write (C17); null when missing. */
   readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null>;
   /**
-   * Writes `opdrachten/<id>/<name>.typ`. With `expectedHash` the file must
-   * still have that hash (`''`: must not exist), else `{ ok: false, reason:
-   * 'conflict' }` (C17).
+   * Writes `opdrachten/<id>/<name>.typ`; resolves to the new hash. With `expectedHash` the file
+   * must still have that hash (`''`: must not exist), else `conflict` (C17).
    */
-  writeTextFile(
-    relPath: string,
-    content: string,
-    expectedHash?: string | null,
-  ): Promise<{ ok: true; hash: string } | { ok: false; reason: 'conflict' }>;
+  writeTextFile(relPath: string, content: string, expectedHash?: string | null): Promise<string>;
   /** `main.typ`, `lib.typ` and `opdracht.typ` for a new opdracht; existing files stay. */
-  createOpdrachtFolder(opdrachtId: string): Promise<{ ok: true }>;
+  createOpdrachtFolder(opdrachtId: string): Promise<void>;
 
   // ── Opdracht images ───────────────────────────────────────────────────────
   listOpdrachtImages(opdrachtId: string): Promise<OpdrachtImage[]>;
@@ -201,19 +196,19 @@ export interface MaatwerkApi {
     ext: string,
     base64: string,
     overwrite?: boolean,
-  ): Promise<ImageResult>;
+  ): Promise<ImageStored>;
   pickImageFile(): Promise<{ token: string; name: string; ext: string } | null>;
   importOpdrachtImage(
     opdrachtId: string,
     token: string,
     name: string,
     overwrite?: boolean,
-  ): Promise<ImageResult>;
+  ): Promise<ImageStored>;
   /** Clipboard image as base64 PNG, or null. */
   readClipboardImage(): Promise<string | null>;
   /** Copies the Typst files and images of an opdracht folder (not `opdracht.json`). */
-  copyOpdrachtFolder(fromId: string, toId: string): Promise<{ ok: true }>;
-  deleteOpdrachtFolder(opdrachtId: string): Promise<{ ok: true }>;
+  copyOpdrachtFolder(fromId: string, toId: string): Promise<void>;
+  deleteOpdrachtFolder(opdrachtId: string): Promise<void>;
 
   // ── Presence, session, photos ─────────────────────────────────────────────
   updatePresence(userId: string | null, state?: Record<string, unknown>): Promise<void>;
@@ -225,39 +220,38 @@ export interface MaatwerkApi {
   // ── Typst ─────────────────────────────────────────────────────────────────
   // `pdfPath` in the results is an output ID in the app (not a file path):
   // pass it to pdfUrl, openPath or printPdf. `warnings` are Typst's warning
-  // texts (e.g. a character no font has); the dialogs show them (F-04).
+  // texts (e.g. a character no font has); the dialogs show them (F-04). A
+  // failed compile rejects with `typst`, its message Typst's error text.
   renderRapportPdf(
     examId: string,
     students: unknown[],
     examInfo: Record<string, unknown>,
-  ): Promise<RenderResult<{ pdfPath: string; warnings: string[] }>>;
+  ): Promise<RenderedPdf>;
   /** The PO rapport (step 24): `students` and `poInfo` from `domain/po-rapport.ts`. */
   renderPoRapportPdf(
     examId: string,
     students: unknown[],
     poInfo: Record<string, unknown>,
-  ): Promise<RenderResult<{ pdfPath: string; warnings: string[] }>>;
+  ): Promise<RenderedPdf>;
   renderAssignmentSvg(
     opdrachtId: string,
     title: string,
     previewContent?: string,
-  ): Promise<RenderResult<{ pages: string[] }>>;
-  renderAssignmentBatch(
-    jobs: BatchJob[],
-    opts?: BatchOptions,
-  ): Promise<RenderResult<{ pdfPath: string; pages: number; warnings: string[] }>>;
+  ): Promise<RenderedSvg>;
+  /** No jobs: rejects with `invalid_argument` ("Er is niets om te genereren."). */
+  renderAssignmentBatch(jobs: BatchJob[], opts?: BatchOptions): Promise<RenderedBatch>;
 
   // ── Shell ─────────────────────────────────────────────────────────────────
   /**
    * Opens a render output (`pdfPath`) or a printed copy (`rapporten/<schooljaar>/<name>.pdf`)
-   * with the OS; `''` on success, else an error text. Nothing else (review 6a M1).
+   * with the OS. Nothing else (review 6a M1).
    */
-  openPath(target: string): Promise<string>;
+  openPath(target: string): Promise<void>;
   /**
-   * Shows a folder of the data folder in the file manager (`''` = the data folder itself);
-   * `''` on success, else an error text. Folders only (step 28).
+   * Shows a folder of the data folder in the file manager (`''` = the data folder itself).
+   * Folders only (step 28).
    */
-  openDataFolder(relPath: string): Promise<string>;
+  openDataFolder(relPath: string): Promise<void>;
 
   // ── Events ────────────────────────────────────────────────────────────────
   onDataChanged(cb: (changes: DataChange[]) => void): Unsubscribe;
@@ -445,41 +439,6 @@ export interface MaatwerkApi {
   /** The bundled text of `main.typ` or `lib.typ` ("Bekijk verschillen"). */
   bundledProjectFile(file: string): Promise<string>;
 }
-
-/**
- * The 28 ported reference methods, for contract tests and the parity table.
- * Three were renamed for the opdracht folders (C14, see the top of the file).
- */
-export const PORTED_METHODS = [
-  'readJson',
-  'readJsonVersioned',
-  'writeJson',
-  'listYears',
-  'ensureYear',
-  'readAllJson',
-  'deleteFile',
-  'ensureDir',
-  'getDataDir',
-  'readTextFile',
-  'writeTextFile',
-  'createOpdrachtFolder',
-  'listOpdrachtImages',
-  'saveOpdrachtImage',
-  'pickImageFile',
-  'importOpdrachtImage',
-  'readClipboardImage',
-  'copyOpdrachtFolder',
-  'deleteOpdrachtFolder',
-  'updatePresence',
-  'readLocalSession',
-  'writeLocalSession',
-  'readPhotoAsDataUrl',
-  'savePhoto',
-  'renderRapportPdf',
-  'renderAssignmentSvg',
-  'renderAssignmentBatch',
-  'openPath',
-] as const satisfies readonly (keyof MaatwerkApi)[];
 
 declare global {
   interface Window {

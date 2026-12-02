@@ -3,6 +3,7 @@
 // The ported Store against tests/golden/logic/attempts.json (BR 5).
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { type HistoryEntry, resolveBestAttempts } from '../../src/domain/attempts';
 import { round1 } from '../../src/domain/core';
 import { goldenCase, inputOf, loadGolden, run } from '../golden';
 import { openStore, type LegacyStore } from '../store-session';
@@ -67,8 +68,8 @@ describe('attempts golden (Store)', () => {
   for (const c of golden.cases.filter((x) => x.id.startsWith('student-'))) {
     it(`${c.id} (${c.rule})`, async () => {
       const { studentId } = inputOf<{ studentId: number }>(c);
-      const history = (await Store.getStudentHistory!(studentId)) as Entry[];
-      const best = await run(() => Store.resolveBestAttempts!(history));
+      const history = (await Store.getStudentHistory!(studentId)) as (HistoryEntry & Entry)[];
+      const best = await run(() => resolveBestAttempts(history));
       const actual = {
         history: history.map(slimEntry),
         resolveBestAttempts: Array.isArray(best) ? best.map(slimEntry) : best,

@@ -4,19 +4,19 @@
 // 4.11): one top row, the question table with a sticky heading, the observaties
 // and the totals in the footer.
 
+import { changedByName } from '../sync';
 import {
-  changedByName,
   closeModal,
-  confirmDialog,
-  escHtml,
   formSnapshot,
   guardModalClose,
   onModalSync,
   openModal,
-  SEL,
   showReloadNotice,
-  toast,
-} from '../app.js';
+} from '../shell/modals';
+import { confirmDialog } from '../components/dialog';
+import { esc } from '../utils/html';
+import { yearSelects } from '../shell/year-selects';
+import { toast } from '../shell/toast';
 import { isTicked } from '../components/form';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
 import { formatNTerm } from '../domain/format';
@@ -37,8 +37,8 @@ import { rttiLabel } from '../domain/rtti-names';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, QuestionKind, Rtti } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -66,7 +66,7 @@ export async function openExamModal(
   afterSave: (() => void) | null = null,
 ): Promise<void> {
   const cfg = await Store.getConfig();
-  const year: string = SEL.toetsenYear.getValue() || cfg.activeYear;
+  const year: string = yearSelects().toetsenYear.getValue() || cfg.activeYear;
   await Store.loadYear(year);
 
   if (!existingId) {
@@ -116,7 +116,7 @@ export interface ExamEditorOptions {
 }
 
 function badgeHtml(e: Exam): string {
-  return `<span class="${testBadgeClass(e)}">${escHtml(attemptCode(e))}</span>`;
+  return `<span class="${testBadgeClass(e)}">${esc(attemptCode(e))}</span>`;
 }
 
 /** Options of a question's row buttons: the row is one line (spec 4.11). */
@@ -133,13 +133,13 @@ function questionRow(
     .map((label, si) => {
       const selected = sec === si + 1 && !seq;
       const locked = i === 0 || seq;
-      return `<button type="button" class="sec-btn${selected ? ' selected' : ''}${locked ? ' locked' : ''}${seq ? ' sec-btn-inactive' : ''}" data-qi="${i}" data-sec="${si + 1}"${seq ? ' disabled' : ''}>${seq ? '' : escHtml(label)}</button>`;
+      return `<button type="button" class="sec-btn${selected ? ' selected' : ''}${locked ? ' locked' : ''}${seq ? ' sec-btn-inactive' : ''}" data-qi="${i}" data-sec="${si + 1}"${seq ? ' disabled' : ''}>${seq ? '' : esc(label)}</button>`;
     })
     .join('');
   const ptsBtns = Array.from({ length: 11 }, (_, n) => {
     // Below a score already entered: refused (decision 11), unless it is the saved max.
     const why = q.max_points === n ? null : maxRefusal(highest, q.id, n);
-    const off = why ? ` disabled title="${escHtml(why)}"` : '';
+    const off = why ? ` disabled title="${esc(why)}"` : '';
     return `<button type="button" class="tog-btn pts-btn${q.max_points === n ? ' selected' : ''}${why ? ' tog-btn-disabled' : ''}" data-qi="${i}" data-pts="${n}"${off}>${n}</button>`;
   }).join('');
   const kind = q.kind ?? 'normal';
@@ -157,7 +157,7 @@ function questionRow(
   return `
     <tr data-qi="${i}">
       <td><div class="sec-btn-group">${secBtns}</div></td>
-      <td><span class="qi-nr-display">${escHtml(questionLabel(q, mode))}</span></td>
+      <td><span class="qi-nr-display">${esc(questionLabel(q, mode))}</span></td>
       <td><div class="btn-toggle-group">${ptsBtns}</div></td>
       <td>
         <select class="kind-sel" data-qi="${i}" aria-label="Soort vraag">
@@ -220,7 +220,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     : newAttemptOf
       ? {
           title: 'Nieuwe poging',
-          subtitleHtml: `van ${badgeHtml(newAttemptOf)} ${escHtml(newAttemptOf.title)}`,
+          subtitleHtml: `van ${badgeHtml(newAttemptOf)} ${esc(newAttemptOf.title)}`,
         }
       : { title: 'Nieuwe toets', subtitle: context, ...examSteps('vragen') };
 
@@ -234,7 +234,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           ${availableObs
             .map(
               (o) =>
-                `<button type="button" class="tog-btn exam-obs-chip obs-sel-btn${obsBefore.includes(o.id) ? ' selected' : ''}" data-obs-id="${escHtml(o.id)}" aria-pressed="${obsBefore.includes(o.id)}"><span aria-hidden="true">${escHtml(o.icon)}</span>${escHtml(o.naam)}</button>`,
+                `<button type="button" class="tog-btn exam-obs-chip obs-sel-btn${obsBefore.includes(o.id) ? ' selected' : ''}" data-obs-id="${esc(o.id)}" aria-pressed="${obsBefore.includes(o.id)}"><span aria-hidden="true">${esc(o.icon)}</span>${esc(o.naam)}</button>`,
             )
             .join('')}
         </div>
@@ -256,7 +256,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     <div class="form-row exam-edit-top">
       <div class="exam-edit-name u-mb-0 form-group">
         <label for="f-etitle2">Naam</label>
-        <input id="f-etitle2" type="text" value="${escHtml(exam.title)}" />
+        <input id="f-etitle2" type="text" value="${esc(exam.title)}" />
       </div>
       ${kindBoxFields({ pta: 'f-epta-btn', diag: 'f-ediag-btn' }, { pta: isPta, diag: isDiag }, lockTopFields)}
       <div class="u-flex-none u-mb-0 form-group">
@@ -287,7 +287,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
       if (isEdit) {
-        onModalSync('exam', async (ev: { id: string; year: string; after: unknown }) => {
+        onModalSync('exam', async (ev) => {
           if (ev.id !== exam.id || ev.year !== toetsYear) return;
           const who = await changedByName(ev);
           if (!ev.after) {
@@ -506,7 +506,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
 }
 
 export async function deleteExam(id: string): Promise<void> {
-  const toetsYear: string = SEL.toetsenYear.getValue() || Store.getConfigSync().activeYear;
+  const toetsYear: string =
+    yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
   if (Store.examHasResits(id, toetsYear)) {
     toast('Er zijn herkansingen gekoppeld aan deze toets. Verwijder die eerst.', 'error');
     return;

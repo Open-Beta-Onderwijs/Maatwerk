@@ -19,6 +19,7 @@ import {
   type SnapshotSettings,
 } from '../domain/snapshot-settings';
 import { el } from '../utils/dom';
+import type { Toast } from '../shell/toast';
 
 type Api = Pick<
   MaatwerkApi,
@@ -117,7 +118,7 @@ export async function renderInstellingen(
   container: HTMLElement,
   api: Api,
   store: Store,
-  toast: (message: string, type?: string) => void,
+  toast: Toast,
 ): Promise<void> {
   const [instellingen, snapshots] = await Promise.all([
     store.loadInstellingen(),
@@ -210,7 +211,10 @@ export async function renderInstellingen(
   const listHead = el('div', 'inst-card__head');
   const openBtn = el('button', 'btn btn--text btn--sm', 'Map openen') as HTMLButtonElement;
   openBtn.addEventListener('click', async () => {
-    const problem = await api.openDataFolder('snapshots').catch((e) => String(e));
+    const problem = await api.openDataFolder('snapshots').then(
+      () => '',
+      (e: unknown) => (e as Error)?.message ?? String(e),
+    );
     if (problem) toast(`Map openen mislukt: ${problem}`, 'error');
   });
   listHead.append(el('h3', 'inst-card__title', 'Aanwezige snapshots'), openBtn);

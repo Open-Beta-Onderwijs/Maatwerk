@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import seed from 'virtual:maatwerk-fixtures';
 import { type DataChange } from '../api';
 import { MockApi } from './mock-api';
+import { BackendError } from '../errors';
 
 let api: MockApi;
 beforeEach(() => {
@@ -24,38 +25,42 @@ describe('MockApi', () => {
     expect(exams.length).toBeGreaterThan(0);
   });
 
-  it('readJson returns null for missing and unparsable files (D2)', async () => {
+  it('readJson: null for a missing file, corrupt_json with the hash for an unparsable one', async () => {
     expect(await api.readJson('nope.json')).toBeNull();
+    expect(await api.readJsonVersioned('nope.json')).toEqual({ data: null, hash: null });
     api.externalWriteText('broken.json', '{');
-    expect(await api.readJson('broken.json')).toBeNull();
-    expect(await api.readJsonVersioned('broken.json')).toHaveProperty('error');
+    const corrupt = {
+      code: 'corrupt_json',
+      details: { path: 'broken.json', found: expect.stringMatching(/^[0-9a-f]{40}$/) },
+    };
+    await expect(api.readJson('broken.json')).rejects.toMatchObject(corrupt);
+    await expect(api.readJsonVersioned('broken.json')).rejects.toBeInstanceOf(BackendError);
+    await expect(api.readJsonVersioned('broken.json')).rejects.toMatchObject(corrupt);
   });
 
   it('writes JSON like JSON.stringify(x, null, 2) plus a newline (C13), returns the SHA-1', async () => {
-    const res = await api.writeJson('a/b.json', { x: 1 });
-    expect(res).toEqual({ ok: true, hash: expect.stringMatching(/^[0-9a-f]{40}$/) });
+    const hash = await api.writeJson('a/b.json', { x: 1 });
+    expect(hash).toMatch(/^[0-9a-f]{40}$/);
     expect(api.peek('a/b.json')).toBe('{\n  "x": 1\n}\n');
-    const versioned = await api.readJsonVersioned('a/b.json');
-    expect(versioned).toEqual({ data: { x: 1 }, hash: (res as { hash: string }).hash });
+    expect(await api.readJsonVersioned('a/b.json')).toEqual({ data: { x: 1 }, hash });
   });
 
   it('CAS: writes only when the expected hash matches; null means "must not exist"', async () => {
-    const first = await api.writeJson('c.json', 1, { cas: true, expectedHash: null });
-    expect(first).toMatchObject({ ok: true });
-    const second = await api.writeJson('c.json', 2, { cas: true, expectedHash: null });
-    expect(second).toEqual({ ok: false, reason: 'conflict' });
-    const { hash } = (await api.readJsonVersioned('c.json')) as { hash: string };
-    const third = await api.writeJson('c.json', 3, { cas: true, expectedHash: hash });
-    expect(third).toMatchObject({ ok: true });
+    await api.writeJson('c.json', 1, { cas: true, expectedHash: null });
+    await expect(
+      api.writeJson('c.json', 2, { cas: true, expectedHash: null }),
+    ).rejects.toMatchObject({ code: 'conflict', details: { path: 'c.json' } });
+    const { hash } = await api.readJsonVersioned('c.json');
+    await api.writeJson('c.json', 3, { cas: true, expectedHash: hash });
     expect(await api.readJson('c.json')).toBe(3);
   });
 
   it('CAS: a write landing while the hash is computed is a conflict, not lost', async () => {
     await api.writeJson('r.json', { v: 1 });
-    const { hash } = (await api.readJsonVersioned('r.json')) as { hash: string };
+    const { hash } = await api.readJsonVersioned('r.json');
     const pending = api.writeJson('r.json', { v: 2 }, { cas: true, expectedHash: hash });
     api.externalWrite('r.json', { v: 'colleague' }); // synchronous, during the await
-    expect(await pending).toEqual({ ok: false, reason: 'conflict' });
+    await expect(pending).rejects.toMatchObject({ code: 'conflict' });
     expect(await api.readJson('r.json')).toEqual({ v: 'colleague' });
   });
 
@@ -95,22 +100,21 @@ describe('MockApi', () => {
   it('opdracht images: clean names, refuse duplicates, validate ids', async () => {
     const png = 'iVBORw0KGgo=';
     expect(await api.saveOpdrachtImage('op-1', 'Remweg auto!', 'PNG', png)).toEqual({
-      ok: true,
+      status: 'saved',
       file: 'images/Remweg-auto.png',
       name: 'Remweg-auto',
     });
     expect(await api.saveOpdrachtImage('op-1', 'Remweg auto', 'jpg', png)).toEqual({
-      ok: false,
-      exists: true,
+      status: 'exists',
       name: 'Remweg-auto',
     });
     expect(await api.saveOpdrachtImage('op-1', '!!', 'png', png)).toEqual({
-      ok: false,
-      error: 'Geef de afbeelding een naam.',
+      status: 'rejected',
+      message: 'Geef de afbeelding een naam.',
     });
     expect(await api.saveOpdrachtImage('op-1', 'x', 'bmp', png)).toEqual({
-      ok: false,
-      error: 'Bestandstype .bmp wordt niet ondersteund.',
+      status: 'rejected',
+      message: 'Bestandstype .bmp wordt niet ondersteund.',
     });
     await expect(api.listOpdrachtImages('../x')).rejects.toThrow('Ongeldige opdracht.');
     await api.createOpdrachtFolder('op-1');
@@ -129,14 +133,15 @@ describe('MockApi', () => {
     const path = 'opdrachten/op-1/opdracht.typ';
     const first = await api.readTextFileVersioned(path);
     const mine = await api.writeTextFile(path, '= mijn', first!.hash);
-    expect(mine).toMatchObject({ ok: true });
+    expect(mine).toMatch(/^[0-9a-f]{40}$/);
     api.externalWriteText(path, '= collega');
-    expect(await api.writeTextFile(path, '= weer mijn', (mine as { hash: string }).hash)).toEqual({
-      ok: false,
-      reason: 'conflict',
+    await expect(api.writeTextFile(path, '= weer mijn', mine)).rejects.toMatchObject({
+      code: 'conflict',
     });
     expect(api.peek(path)).toBe('= collega');
-    await expect(api.writeTextFile('opdrachten/x.typ', '')).rejects.toThrow('invalid path');
+    await expect(api.writeTextFile('opdrachten/x.typ', '')).rejects.toMatchObject({
+      code: 'invalid_path',
+    });
     await api.writeJson('opdrachten/op-1/opdracht.json', { id: 'op-1' });
     expect((await api.readOpdrachten()).map((o) => (o as { id: string }).id)).toContain('op-1');
   });
@@ -156,37 +161,35 @@ describe('MockApi', () => {
   it('a gast writes presence files only, the folder name in any case', async () => {
     await api.writeJson('school.json', { naam: 'S', secties: { nat: { gast: true } } });
     await api.loginGast('nat');
-    expect(await api.writeJson('aanwezigheid/g.json', {})).toHaveProperty('ok', true);
-    expect(await api.writeJson('Aanwezigheid/g.json', {})).toHaveProperty('ok', true);
-    const refused = { ok: false, reason: 'read_only' };
-    expect(await api.writeJson('aanwezigheid', {})).toEqual(refused);
-    expect(await api.writeJson('aanwezigheidx/g.json', {})).toEqual(refused);
-    expect(await api.writeJson('2025-2026/exams/t.json', {})).toEqual(refused);
+    await api.writeJson('aanwezigheid/g.json', {});
+    await api.writeJson('Aanwezigheid/g.json', {});
+    const refused = { code: 'read_only', details: { found: 'gast' } };
+    await expect(api.writeJson('aanwezigheid', {})).rejects.toMatchObject(refused);
+    await expect(api.writeJson('aanwezigheidx/g.json', {})).rejects.toMatchObject(refused);
+    await expect(api.writeJson('2025-2026/exams/t.json', {})).rejects.toMatchObject(refused);
   });
 
   it('batch render validates input and reports progress', async () => {
-    expect(await api.renderAssignmentBatch([])).toEqual({
-      success: false,
-      error: 'Er is niets om te genereren.',
+    await expect(api.renderAssignmentBatch([])).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: 'Er is niets om te genereren.',
     });
-    expect(await api.renderAssignmentBatch([{ key: 'a', opdrachtId: '../x' }])).toEqual({
-      success: false,
-      error: 'Ongeldige opdracht.',
-    });
+    await expect(
+      api.renderAssignmentBatch([{ key: 'a', opdrachtId: '../x' }]),
+    ).rejects.toMatchObject({ code: 'invalid_argument', message: 'Ongeldige opdracht.' });
     const progress: number[] = [];
     api.onAssignmentProgress((p) => progress.push(p.done));
     const res = await api.renderAssignmentBatch([
       { key: 'a', opdrachtId: 'a' },
       { key: 'b', opdrachtId: 'b' },
     ]);
-    expect(res).toMatchObject({ success: true, pages: 2 });
+    expect(res).toMatchObject({ pages: 2 });
     expect(progress).toEqual([0, 1, 2]);
   });
 
   it('render output is a real PDF reachable through pdfUrl', async () => {
     const res = await api.renderRapportPdf('e1', [{ name: 'Test' }], { title: 'Toets' });
-    expect(res.success).toBe(true);
-    const url = api.pdfUrl((res as { pdfPath: string }).pdfPath);
+    const url = api.pdfUrl(res.pdfPath);
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
     expect(new TextDecoder().decode(bytes.slice(0, 8))).toBe('%PDF-1.4');
   });

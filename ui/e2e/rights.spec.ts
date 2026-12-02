@@ -134,11 +134,15 @@ test('a teacher changes only the scores of own students; other groups are locked
   // The backend refuses the write too (the core's rule, mirrored by the mock).
   const refused = await withMock(
     page,
-    (m, rel) => m.writeJson(rel, { student_id: '900101', scores: { x: { q: 1 } } }),
+    (m, rel) =>
+      m.writeJson(rel, { student_id: '900101', scores: { x: { q: 1 } } }).then(
+        () => null,
+        (e: { code: string; message: string }) => ({ code: e.code, message: e.message }),
+      ),
     `${YEAR}/scores/nat/${NEW_STUDENTS[0]}.json`,
   );
-  expect(refused).toMatchObject({ ok: false });
-  expect((refused as { reason: string }).reason).toContain('niet in een van je groepen');
+  expect(refused?.code).toBe('forbidden');
+  expect(refused?.message).toContain('niet in een van je groepen');
   expect(errors).toEqual([]);
 });
 

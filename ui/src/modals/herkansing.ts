@@ -3,16 +3,18 @@
 // Nieuwe poging (inhaal, herkansing, anders; design spec 4.11, F-12), the
 // overview over the best attempts and the Verzamelkaart.
 
-import { closeModal, escHtml, openModal, toast } from '../app.js';
+import { closeModal, openModal } from '../shell/modals';
+import { esc } from '../utils/html';
+import { toast } from '../shell/toast';
 import { isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
 import { formatNTerm, formatNumber } from '../domain/format';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam } from '../domain/types';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -25,6 +27,7 @@ import {
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
 import { openExamOverviewModal } from './exam-overview';
+import { makeExamId } from '../domain/ids';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
 const ATTEMPT_KINDS = [
@@ -47,8 +50,8 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
   const code = attemptCode(parent);
 
   const fromOriginal = [
-    `Jaarlaag <b>${escHtml(String(parent.jaarlaag))}</b>`,
-    `Periode <b>${escHtml(String(parent.periode ?? '—'))}</b>`,
+    `Jaarlaag <b>${esc(String(parent.jaarlaag))}</b>`,
+    `Periode <b>${esc(String(parent.periode ?? '—'))}</b>`,
     `Weging <b>${formatNumber(parent.weging ?? 1)}</b>`,
     ...(parent.type === 'pta'
       ? [`Weging SE <b>${formatNumber(parent.weging_se ?? parent.weging ?? 1)}</b>`]
@@ -57,7 +60,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
   openModal({
     title: 'Nieuwe poging',
-    subtitleHtml: `van <span class="${testBadgeClass(parent)}">${escHtml(code)}</span> ${escHtml(parent.title)}`,
+    subtitleHtml: `van <span class="${testBadgeClass(parent)}">${esc(code)}</span> ${esc(parent.title)}`,
     // Verder replaces it with the exam editor (step 2).
     key: 'exam-edit',
     className: 'dlg--attempt',
@@ -122,7 +125,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
       wireSpinners(el);
 
-      const structSel = new CustomSelect(el.querySelector('#f-resit-struct-host'), {
+      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-resit-struct-host')!, {
         placeholder: '— kies structuur —',
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);
@@ -142,7 +145,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         }
         const resitExam: Exam = {
           ...parent,
-          id: Store.makeExamId(),
+          id: makeExamId(),
           title: `${parent.title} — ${description}`,
           description,
           attempt: nextAttempt,
@@ -193,7 +196,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
     <div class="u-gap-20 u-flex-wrap form-row">
       <div class="u-flex-fill u-min-w-0 u-mb-0 form-group">
         <label for="f-sum-naam">Naam</label>
-        <input id="f-sum-naam" type="text" value="${escHtml(parent.title)}" />
+        <input id="f-sum-naam" type="text" value="${esc(parent.title)}" />
       </div>
       ${kindBoxFields({ pta: 'f-sum-pta', diag: 'f-sum-diag' }, { pta: parent.type === 'pta', diag: !!parent.diagnostic })}
       <div class="u-flex-none u-mb-0 form-group">
@@ -229,7 +232,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
 
         // The whole family at once (decision 5): the core checks the members agree. Each
         // resit: its title from the new name and its own description.
-        // A refusal is reported by app.js; the dialog stays open.
+        // A refusal is reported by shell/notices.ts; the dialog stays open.
         await Store.saveExamFamily(
           [
             ...resits.map((resit) => ({

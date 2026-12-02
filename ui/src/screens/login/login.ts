@@ -8,9 +8,12 @@
 //          rest fades out. "Andere gebruiker" plays it in reverse.
 // Under prefers-reduced-motion the movement becomes a fade.
 
-import { escHtml, navigateTo, showUserBadge, toast } from '../../app.js';
+import { esc } from '../../utils/html';
+import { navigateTo } from '../../shell/nav';
+import { showUserBadge } from '../../shell/user-badge';
+import { toast } from '../../shell/toast';
 import { setGuest } from '../../services/read-only';
-import { avatarHtml, loadAvatarPhotos } from '../../components/avatar';
+import { avatarHtml, loadAvatarPhotos, readPhoto } from '../../components/avatar';
 import {
   gastUser,
   loginGroups,
@@ -22,19 +25,14 @@ import {
   type VakTile,
 } from '../../domain/login';
 import { hideSplash } from '../../shell/splash';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { applyUserLook } from '../../theme';
 import { showAbout } from '../about';
 import { backendLogoutDone, scoreSavesDone } from '../scores/session';
 import { mountPinPanel } from './pin-panel';
+import { SUBJECT_DISPLAY } from '../../domain/rapport';
 
 type Stage = 'start' | 'vak' | 'user';
-
-// store.js is untyped: its default parameter reads as `null`.
-const setActiveUser = Store.setActiveUser as (
-  user: LoginUser,
-  role: { bestuur: string; kind: 'voorzitter' | 'secretaris' } | { gast: string } | null,
-) => void;
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const FLIGHT_MS = 600;
@@ -48,10 +46,10 @@ function reducedMotion(): boolean {
 function tileHtml(t: VakTile): string {
   const off = t.disabled ? ' disabled title="Nog geen gebruikers voor dit vak"' : '';
   return `
-    <button type="button" class="subject-card login-tile" data-subject="${escHtml(t.key)}"
+    <button type="button" class="subject-card login-tile" data-subject="${esc(t.key)}"
             aria-pressed="false"${off}>
       <span class="subject-emoji" aria-hidden="true">${t.emoji}</span>
-      <span class="subject-label">${escHtml(t.name)}</span>
+      <span class="subject-label">${esc(t.name)}</span>
       ${t.disabled ? '<span class="login-tile-none">nog geen gebruikers</span>' : ''}
     </button>`;
 }
@@ -61,12 +59,12 @@ function userHtml(u: LoginUser, role: LoginRole): string {
   // teacher's own badge the only one with their id.
   const idAttr =
     role === 'voorzitter' || role === 'secretaris' || role === 'gast'
-      ? `class="user-badge badge-${role} login-user" data-${role}-id="${escHtml(u.id)}"`
-      : `class="user-badge login-user" data-user-id="${escHtml(u.id)}"`;
+      ? `class="user-badge badge-${role} login-user" data-${role}-id="${esc(u.id)}"`
+      : `class="user-badge login-user" data-user-id="${esc(u.id)}"`;
   return `
     <button type="button" ${idAttr} data-role="${role}">
       ${avatarHtml(u, { size: 80, square: role !== 'docent' })}
-      <span class="badge-name">${escHtml(u.voornaam)}</span>
+      <span class="badge-name">${esc(u.voornaam)}</span>
     </button>`;
 }
 
@@ -116,19 +114,20 @@ function flipTransform(from: DOMRect, to: DOMRect): string {
 export async function renderStartup(): Promise<void> {
   const container = document.getElementById('screen-startup') as HTMLElement;
   try {
-    const [users, session] = (await Promise.all([
+    const [users, session] = await Promise.all([
       Store.loadUsers(),
       Store.loadLastSession(),
       Store.loadSchool(),
-    ])) as [LoginUser[], { lastSubject?: string } | null, unknown];
-    mountLogin(container, users, session?.lastSubject ?? null);
+    ]);
+    // The login lists users with a name (every user file has one).
+    mountLogin(container, users as LoginUser[], session?.lastSubject ?? null);
   } finally {
     hideSplash();
   }
 }
 
 function mountLogin(container: HTMLElement, users: LoginUser[], remembered: string | null): void {
-  const display = Store.SUBJECT_DISPLAY as Record<string, string>;
+  const display = SUBJECT_DISPLAY;
   const tiles = vakTiles(users, display);
   container.innerHTML = shellHtml(tiles);
 
@@ -137,8 +136,6 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   const pin = root.querySelector('.login-pin') as HTMLElement;
   const slot = root.querySelector('.login-hero-slot') as HTMLElement;
   const form = root.querySelector('.login-pin-form') as HTMLFormElement;
-  const readPhoto = (rel: string) => window.maatwerk.readPhotoAsDataUrl(rel);
-
   let vak: string | null = null;
   /** The badge the hero flew from, while a user is chosen. */
   let source: HTMLButtonElement | null = null;
@@ -217,7 +214,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       user: picked.user,
       role: picked.role,
       vak,
-      vakName: (Store.SUBJECT_DISPLAY as Record<string, string>)[vak] ?? vak,
+      vakName: SUBJECT_DISPLAY[vak] ?? vak,
       api: window.maatwerk,
       onBack: () => void back(),
       onLoggedIn: (fresh) => logIn(fresh, picked.role),
@@ -301,7 +298,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     if (!gast) Store.cacheUser(fresh);
     // Score saves still queued belong to the previous user (review 3b M1).
     await scoreSavesDone();
-    setActiveUser(
+    Store.setActiveUser(
       fresh,
       role === 'voorzitter' || role === 'secretaris'
         ? { bestuur: subject, kind: role }

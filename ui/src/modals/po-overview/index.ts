@@ -7,18 +7,24 @@
 // attempt that counts per student (the best grade), with the I/H dot right of the grade; every tab
 // stays on, as all attempts share the rubric and the observaties (user 2026-11-22).
 
-import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import {
+  closeModal,
+  modalRefresher,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
 import type { Exam, Observatie } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { examBadgeHtml, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { loadPoContext, type PoContext } from '../po-scores';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, categorieenHtml, observatiesHtml, verdelingHtml } from './charts';
@@ -166,10 +172,10 @@ export async function openPoOverviewModal(
           ? () => openPoOverviewModal(examId, year, currentTab(), view, isSummary, fresh)
           : null;
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });
-      onModalSync('exam', (ev: { id: string; year: string; after?: unknown }) => {
+      onModalSync('exam', (ev) => {
         if (ev.year !== year) return;
         // The verzameloverzicht also follows its resits, and a new one (its parent_id).
         const after = ev.after as Exam | undefined;

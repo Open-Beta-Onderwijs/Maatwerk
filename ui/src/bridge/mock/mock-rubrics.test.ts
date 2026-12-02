@@ -20,17 +20,16 @@ describe('MockApi rubric guard', () => {
     const api = new MockApi(seed);
     await api.writeJson('school.json', { naam: 'S', minAppVersion: '0.9.0' });
     const r = newRubric('nat');
-    let res = await api.writeJson(`rubrics/${r.id}.json`, r as never);
-    expect(res).toMatchObject({ ok: false });
-    expect((res as { reason: string }).reason).toMatch(/^Rubric niet opgeslagen: Geef de rubric/);
+    await expect(api.writeJson(`rubrics/${r.id}.json`, r as never)).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: expect.stringMatching(/^Rubric niet opgeslagen: Geef de rubric/),
+    });
     const good = duplicateRubric(await fixtureRubric(api));
-    res = await api.writeJson(`rubrics/other.json`, good as never);
-    expect((res as { reason: string }).reason).toBe(
-      `Rubric niet opgeslagen: het id hoort other te zijn`,
-    );
+    await expect(api.writeJson(`rubrics/other.json`, good as never)).rejects.toMatchObject({
+      message: `Rubric niet opgeslagen: het id hoort other te zijn`,
+    });
     expect(await minAppVersion(api)).toBe('0.9.0');
-    res = await api.writeJson(`rubrics/${good.id}.json`, good as never);
-    expect(res.ok).toBe(true);
+    await api.writeJson(`rubrics/${good.id}.json`, good as never);
     expect(await minAppVersion(api)).toBe('0.12.0');
   });
 
@@ -52,15 +51,16 @@ describe('MockApi rubric guard', () => {
     const samen = changed.categories.find((c) => c.id === 'cat-samen');
     if (!samen) throw new Error('fixture lacks cat-samen');
     samen.soort = 'normaal';
-    const res = await api.writeJson(`rubrics/${r.id}.json`, changed as never);
-    expect((res as { reason: string }).reason).toBe(
-      'Rubric niet opgeslagen: in gebruik bij 1 PO, dus maxima en soort liggen vast. ' +
+    await expect(api.writeJson(`rubrics/${r.id}.json`, changed as never)).rejects.toMatchObject({
+      message:
+        'Rubric niet opgeslagen: in gebruik bij 1 PO, dus maxima en soort liggen vast. ' +
         'De soort van "Samenwerken" is gewijzigd (Diagnostisch → Normaal)',
-    );
-    expect(await api.deleteFile(`rubrics/${r.id}.json`)).toEqual({
-      ok: false,
-      reason: 'Deze rubric is in gebruik bij 1 PO en kan niet verwijderd worden',
     });
-    expect(await api.deleteFile('rubrics/rubric-practicum.json')).toEqual({ ok: true });
+    await expect(api.deleteFile(`rubrics/${r.id}.json`)).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: 'Deze rubric is in gebruik bij 1 PO en kan niet verwijderd worden',
+    });
+    await api.deleteFile('rubrics/rubric-practicum.json');
+    expect(api.peek('rubrics/rubric-practicum.json')).toBeNull();
   });
 });

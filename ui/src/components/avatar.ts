@@ -7,10 +7,11 @@
 // top bar and the user menu, spec 3.6), or a presence state.
 //
 // The markup is static HTML (no style attribute: strict CSP); the ring colour
-// goes through `data-badge-color` (legacy/style-data.ts). Photos are loaded
+// goes through `data-badge-color` (utils/style-data.ts). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
-import { esc as escHtml } from '../utils/html';
+import { orFallback } from '../bridge/errors';
+import { esc } from '../utils/html';
 
 export interface AvatarUser {
   id?: string;
@@ -73,12 +74,11 @@ function parts(user: AvatarUser, opts: AvatarOptions) {
 /** The avatar as HTML; call `loadAvatarPhotos` on its container afterwards for the photo. */
 export function avatarHtml(user: AvatarUser, opts: AvatarOptions): string {
   const { initials, cls, len, color } = parts(user, opts);
-  const photo =
-    opts.photo !== false && user.foto ? ` data-avatar-foto="${escHtml(user.foto)}"` : '';
-  const title = opts.title ? ` title="${escHtml(opts.title)}"` : '';
+  const photo = opts.photo !== false && user.foto ? ` data-avatar-foto="${esc(user.foto)}"` : '';
+  const title = opts.title ? ` title="${esc(opts.title)}"` : '';
   return (
-    `<span class="${cls}" data-len="${len}" data-badge-color="${escHtml(color)}"${photo}${title}>` +
-    `<span class="avatar-initials">${escHtml(initials)}</span></span>`
+    `<span class="${cls}" data-len="${len}" data-badge-color="${esc(color)}"${photo}${title}>` +
+    `<span class="avatar-initials">${esc(initials)}</span></span>`
   );
 }
 
@@ -155,6 +155,14 @@ async function loadAvatarPhoto(
   img.src = url;
   el.append(img);
   el.classList.add('avatar--photo');
+}
+
+/**
+ * A photo, logo or watermark as a data URL; null when missing or unreadable (the avatar keeps
+ * its initials). An unusable data folder still throws.
+ */
+export function readPhoto(relPath: string): Promise<string | null> {
+  return orFallback(window.maatwerk.readPhotoAsDataUrl(relPath), null, 'photo');
 }
 
 /** Loads the photo of every avatar under `root`. */

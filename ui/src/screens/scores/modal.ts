@@ -3,21 +3,21 @@
 // The "Scores invoeren" modal of a test (design spec 4.10): header actions, presence of
 // colleagues, their changes while it is open, and the group grids.
 
+import { changedByName } from '../../sync';
 import {
-  changedByName,
   closeModal,
-  escHtml,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-} from '../../app.js';
+} from '../../shell/modals';
+import { esc } from '../../utils/html';
 import { formatNumber } from '../../domain/format';
 import { testBadgeClass } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
-import * as Presence from '../../presence.js';
+import * as Presence from '../../presence';
 import { presenceUser } from '../../domain/login';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
 import { spinnerValue, wireSpinners } from '../../utils/spinners';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
@@ -34,18 +34,11 @@ import {
   waitForPendingSaves,
   wireHistory,
 } from './session';
+import { fullName } from '../../domain/ids';
 
 export interface ScoreModalDeps {
   openExamModal(examId: string, onSaved: () => unknown): void;
   renderToetsenList(): void;
-}
-
-interface SyncEvent {
-  id: string;
-  year?: string;
-  subject?: string;
-  kind?: string;
-  after: unknown;
 }
 
 // Shortcuts and explanation, shown under the ? button on hover, focus or click (spec 4.10).
@@ -66,7 +59,7 @@ const HELP_ROWS: [string, string][] = [
 const HELP_HTML = `
   <div class="sc-help-pop" id="sc-help-pop" role="tooltip">
     <table class="sc-help-table">${HELP_ROWS.map(
-      ([k, v]) => `<tr><th scope="row">${escHtml(k)}</th><td>${escHtml(v)}</td></tr>`,
+      ([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`,
     ).join('')}</table>
     <p>Cijfer overschrijven: typ een cijfer in de kolom Cijfer. Leegmaken of rechtermuisklik
       herstelt het berekende cijfer.</p>
@@ -97,9 +90,9 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     // The exam badge sits before the exam name, in the line under the title.
     subtitleHtml: `${
       exam.volgnummer
-        ? `<span class="${testBadgeClass(exam)}">${escHtml(String(exam.volgnummer))}</span>`
+        ? `<span class="${testBadgeClass(exam)}">${esc(String(exam.volgnummer))}</span>`
         : ''
-    }<span class="sc-exam-name">${escHtml(exam.title ?? '')}</span>`,
+    }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,
     // One header row (board 13): the actions sit between the title and ✕; only the grids
@@ -122,7 +115,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
       <span class="sc-nterm">N-term
         <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
-          data-val="${escHtml(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
+          data-val="${esc(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
           <button type="button" class="spin-btn spin-minus" aria-label="N-term lager">&minus;</button>
           <input class="spin-val" aria-label="N-term" value="${formatNumber(exam.n_term ?? 1)}" />
           <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>
@@ -184,12 +177,12 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       onModalCleanup(() => (modalState.open = false));
 
       // ── Presence: tell colleagues we're here, show who else is ─────────────
-      Presence.setScoreModal({ year, subject: Store.getActiveSubject(), examId });
+      Presence.setScoreModal({ year, subject: Store.getActiveSubject()!, examId });
       onModalCleanup(() => Presence.setScoreModal(null));
       onModalCleanup(Presence.onChange(() => void renderPresence(el, examId, year)));
 
       // ── Changes made by other teachers while this modal is open ────────────
-      onModalSync('scores', (ev: SyncEvent) => {
+      onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== Store.getActiveSubject()) return;
         if (ev.after === null && ev.kind !== 'deleted') return; // not loaded here
         session.rowUpdaters.forEach((apply) => apply(ev.id, ev.after as never));
@@ -197,7 +190,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
 
       // An N-term change by someone else is applied in place. Any other edit of this exam
       // reloads the modal; a deleted exam closes it.
-      onModalSync('exam', async (ev: SyncEvent) => {
+      onModalSync('exam', async (ev) => {
         const active = session.activeExam;
         if (ev.id !== examId || ev.year !== year || !active) return;
         const after = ev.after as Exam | null;
@@ -238,7 +231,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         observatie: 'Observaties',
       } as const;
       for (const type of Object.keys(NOTICE_SUBJECT) as (keyof typeof NOTICE_SUBJECT)[]) {
-        onModalSync(type, async (ev: SyncEvent) => {
+        onModalSync(type, async (ev) => {
           if (ev.year && ev.year !== year) return;
           const active = session.activeExam;
           if (!active || rosterSignature(active, year) === session.activeRoster) return;
@@ -280,32 +273,19 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
   });
 }
 
-interface PresenceEntry {
-  userId: string;
-  status: string;
-  scoreModal: { cell?: { studentId: string; questionId: string } };
-}
-
-interface PresenceUser {
-  id: string;
-  kleur?: string;
-  voornaam?: string;
-  afkorting?: string;
-  [key: string]: unknown;
-}
-
 // Badges of colleagues in this score modal (green: entered scores in the last 2 minutes,
 // orange: only has it open) and their cursor positions in the grids.
 async function renderPresence(el: HTMLElement, examId: string, year: string): Promise<void> {
   const host = el.querySelector<HTMLElement>('#sc-presence');
   if (!host) return;
-  const users = (await Store.loadUsers()) as PresenceUser[];
-  const others = (Presence.inScoreModal(year, Store.getActiveSubject(), examId) as PresenceEntry[])
-    .map((o) => ({ ...o, user: presenceUser(users, o.userId) as PresenceUser | undefined }))
-    .filter((o): o is PresenceEntry & { user: PresenceUser } => !!o.user);
+  const users = await Store.loadUsers();
+  const others = Presence.inScoreModal(year, Store.getActiveSubject(), examId).flatMap((o) => {
+    const user = presenceUser(users, o.userId);
+    return user ? [{ ...o, user }] : [];
+  });
   host.innerHTML = others
     .map((o) => {
-      const name = Store.fullName(o.user);
+      const name = fullName(o.user);
       const what =
         o.status === 'active'
           ? 'heeft de afgelopen 2 minuten scores ingevoerd'
@@ -317,7 +297,7 @@ async function renderPresence(el: HTMLElement, examId: string, year: string): Pr
   const active = others.find((o) => o.status === 'active');
   session.remoteFlashColor = active?.user.kleur ?? REMOTE_FLASH_COLOR;
   const cursors = others.flatMap((o) =>
-    o.scoreModal.cell
+    o.scoreModal?.cell
       ? [
           {
             ...o.scoreModal.cell,

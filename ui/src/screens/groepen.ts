@@ -5,38 +5,25 @@
 // the first names (two lines at most); right the mean ± SD of the year
 // averages and % onvoldoende, upper school "SE … · R …". No trend per group.
 
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
+import { esc } from '../utils/html';
+import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
-  escHtml,
-  SEL,
   getSchoolsoortFilter,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getEigenOnly,
   getAdminSubjectFilter,
-} from '../app.js';
-import { applyStyleData } from '../legacy/style-data';
+} from '../shell/filter-bar';
+import { applyStyleData } from '../utils/style-data';
 import { vakNumbers } from '../services/vak-numbers';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { perfSpan } from '../utils/perf';
-import { openGroupStudentsModal } from './leerlingen';
+import { openGroupStudentsModal } from '../modals/group-overview';
 import { groupGradesHtml } from './cards/card-html';
 
-// ── Modal imports (used directly in this screen file) ───────────────────────
-import {
-  openGroupModal,
-  deleteGroup,
-  openGroupCSVImport,
-  openGroupAssignmentCSVImport,
-} from '../modals/groep-edit.js';
-
-// ── Re-exports for backward compatibility ───────────────────────────────────
-export {
-  openGroupModal,
-  deleteGroup,
-  openGroupCSVImport,
-  openGroupAssignmentCSVImport,
-} from '../modals/groep-edit.js';
+import { deleteGroup, openGroupModal } from '../modals/groep-edit';
+import { openGroupAssignmentCSVImport, openGroupCSVImport } from '../modals/groep-import';
 
 interface Group {
   id: string;
@@ -56,23 +43,14 @@ interface Person {
   achternaam?: string;
 }
 
-interface CustomSelect {
-  setOptions(o: { value: string; label: string }[]): void;
-  setValue(v: string): void;
-  getValue(): string;
-}
-
-// Read when used: app.js fills SEL after this module (a circular import) is loaded.
-const sel = () => SEL as unknown as { groupsYear: CustomSelect };
-
 export function renderGroepen(): Promise<void> {
   const cfg = Store.getConfigSync() as { activeYear: string };
   const years: string[] = [...(Store.listYearsSync() as string[])];
   if (!years.includes(cfg.activeYear)) years.unshift(cfg.activeYear);
 
-  const currentYear = sel().groupsYear.getValue() || cfg.activeYear;
-  sel().groupsYear.setOptions(years.map((y) => ({ value: y, label: y })));
-  sel().groupsYear.setValue(years.includes(currentYear) ? currentYear : years[0]!);
+  const currentYear = yearSelects().groupsYear.getValue() || cfg.activeYear;
+  yearSelects().groupsYear.setOptions(years.map((y) => ({ value: y, label: y })));
+  yearSelects().groupsYear.setValue(years.includes(currentYear) ? currentYear : years[0]!);
 
   const isAdmin = Store.isAdminActive() as boolean;
   const btnAdd = document.getElementById('btn-add-group') as HTMLButtonElement;
@@ -88,7 +66,7 @@ export function renderGroepen(): Promise<void> {
     btnImport.onclick = () => openGroupCSVImport();
     btnImportAssignment.onclick = () => openGroupAssignmentCSVImport();
   }
-  return renderGroepenForYear(sel().groupsYear.getValue()); // the tab span ends when the list is in (review 7c n4)
+  return renderGroepenForYear(groupsYear()); // the tab span ends when the list is in (review 7c n4)
 }
 
 const SUBCATEGORY_TO_FILTER: Record<string, string> = {
@@ -102,14 +80,14 @@ const SUBCATEGORY_TO_FILTER: Record<string, string> = {
 function filteredGroups(year: string): Group[] {
   let groups = [...(Store.getGroupsSync(year) as Group[])];
   const isAdmin = Store.isAdminActive() as boolean;
-  const adminSubj = isAdmin ? (getAdminSubjectFilter() as string | null) : null;
+  const adminSubj = isAdmin ? getAdminSubjectFilter() : null;
   // Admin: filter by selected subject in the topbar filter bar
   if (adminSubj) groups = groups.filter((g) => g.subject === adminSubj);
 
   const activeSubject = isAdmin ? adminSubj : (Store.getActiveSubject() as string | null);
-  const schoolsoortFilter = getSchoolsoortFilter() as Set<string>;
-  const jaarlagFilter = getJaarlagFilter() as Set<string>;
-  const jaarlagKlasFilter = getJaarlagKlasFilter() as Set<string>;
+  const schoolsoortFilter = getSchoolsoortFilter();
+  const jaarlagFilter = getJaarlagFilter();
+  const jaarlagKlasFilter = getJaarlagKlasFilter();
   const activeUser = Store.getActiveUser() as { id: string } | null;
 
   // Schoolsoort filter — always applied (empty set = show nothing)
@@ -144,7 +122,7 @@ function personName(u: Person): string {
 
 function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
   const isAdmin = Store.isAdminActive() as boolean;
-  const id = escHtml(g.id);
+  const id = esc(g.id);
   const firstNames = g.student_ids
     .map((sid) => {
       const s = students.find((s) => s.id === sid);
@@ -168,19 +146,19 @@ function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
         <button class="btn btn--icon" data-action="edit-group" data-id="${id}" title="Leerlingen en docenten van de groep (sectievoorzitter)" aria-label="Groep bewerken">${ICONS.pen}</button>`
       : '';
   const pill = (g.schoolsoort ?? []).length
-    ? `<span class="g-card__type">${escHtml((g.schoolsoort ?? []).join(', '))}</span>`
+    ? `<span class="g-card__type">${esc((g.schoolsoort ?? []).join(', '))}</span>`
     : '';
   return `
       <div class="card g-card">
         <div class="g-card__info">
           <span class="g-card__head">
-            <button type="button" class="g-card__open" data-action="open-group" data-id="${id}"${isAdmin ? ' disabled' : ''}>${escHtml(g.name)}</button>
+            <button type="button" class="g-card__open" data-action="open-group" data-id="${id}"${isAdmin ? ' disabled' : ''}>${esc(g.name)}</button>
             ${pill}
           </span>
-          <span class="g-card__meta">${escHtml(docenten)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span>
+          <span class="g-card__meta">${esc(docenten)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span>
         </div>
         <div class="g-card__grades" ${n > 0 ? `data-grade-stats="${id}"` : ''}></div>
-        <p class="g-card__names">${escHtml(firstNames)}</p>
+        <p class="g-card__names">${esc(firstNames)}</p>
         ${actions ? `<div class="g-card__actions">${actions}</div>` : ''}
       </div>`;
 }
@@ -193,7 +171,7 @@ export async function renderGroepenForYear(year: string): Promise<void> {
 
   if (groups.length === 0) {
     container.className = 'card-list';
-    container.innerHTML = `<p class="hint">Geen groepen voor ${escHtml(year)}.</p>`;
+    container.innerHTML = `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
     return;
   }
 
@@ -203,7 +181,7 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   for (const g of groups) {
     const jl = String(g.jaarlaag ?? '—');
     if (jl !== lastJl) {
-      html += `<div class="section-heading-jaarlaag">Jaarlaag ${escHtml(jl)}</div>`;
+      html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
       lastJl = jl;
     }
     html += groupCardHtml(g, students, users);
@@ -216,7 +194,8 @@ export async function renderGroepenForYear(year: string): Promise<void> {
     if (b.dataset.action === 'open-group')
       void openGroupStudentsModal(
         id,
-        sel().groupsYear.getValue() || (Store.getConfigSync() as { activeYear: string }).activeYear,
+        yearSelects().groupsYear.getValue() ||
+          (Store.getConfigSync() as { activeYear: string }).activeYear,
       );
     else if (b.dataset.action === 'edit-group') void openGroupModal(id);
     else if (b.dataset.action === 'del-group') void deleteGroup(id);

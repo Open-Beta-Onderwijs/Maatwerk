@@ -109,7 +109,7 @@ Watcher rows: `crates/maatwerk-core/src/watcher/tests.rs`.
 | --------------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | S01-S06                     | port              | `atomic::tests::s01_*`-`s06_*` (rename failures injected); S06 temp name gets a counter                                                               |
 | S07, S09-S12, S19           | port              | `tests::s07_*`, `s09_*`-`s12_*`, `s19_*`                                                                                                              |
-| S08                         | fixed (D2)        | `tests::s08_*`: corrupt is `corrupt_json`, not `null`; the bridge compat layer maps it back                                                           |
+| S08                         | fixed (D2)        | `tests::s08_*`: corrupt is `corrupt_json`, not `null`; the store reads it as missing (`readOrNull`)                                                   |
 | S13-S17                     | fixed (C3)        | `tests::s13_s16_no_lock_files_in_the_data_folder`                                                                                                     |
 | S18                         | port              | `tests::s18_*` (`WriteObserver`)                                                                                                                      |
 | S20-S27                     | port              | `tests::s20_*`-`s27_*` (`Storage::update`, `save_entity`); the UI keeps its JS `update` for now                                                       |

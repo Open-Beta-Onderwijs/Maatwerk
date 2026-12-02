@@ -3,11 +3,12 @@
 // The lists of the Opdrachten genereren modal: observaties, grade cards and question cards with
 // their opdrachten, and the students who get something.
 
-import { escHtml } from '../../app.js';
-import { examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
+import { esc } from '../../utils/html';
+import { cijferCardReason, examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
 import type { Observatie, Opdracht } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from './state';
+import { fullName } from '../../domain/ids';
 
 const NO_CANDIDATES =
   '<p class="muted og-empty">Geen passende opdrachten. Vink "Toon alle opdrachten" aan of maak een opdracht aan op het tabblad Opdrachten.</p>';
@@ -37,10 +38,10 @@ function opdrachtItems(
       ].filter(Boolean);
       return `
             <label class="checkbox-item og-op-item">
-              <input type="checkbox" ${data} data-op="${escHtml(o.id)}" ${selected.includes(o.id) ? 'checked' : ''} />
-              <span class="og-op-name">${escHtml(o.naam)}</span>
-              ${o.beschrijving ? `<span class="muted">${escHtml(o.beschrijving)}</span>` : ''}
-              ${tags.length ? `<span class="og-tag">${escHtml(tags.join(' · '))}</span>` : ''}
+              <input type="checkbox" ${data} data-op="${esc(o.id)}" ${selected.includes(o.id) ? 'checked' : ''} />
+              <span class="og-op-name">${esc(o.naam)}</span>
+              ${o.beschrijving ? `<span class="muted">${esc(o.beschrijving)}</span>` : ''}
+              ${tags.length ? `<span class="og-tag">${esc(tags.join(' · '))}</span>` : ''}
             </label>`;
     })
     .join('');
@@ -57,12 +58,12 @@ function isEditing(list: Element): boolean {
 function renderCijferList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-cijfer-list')!;
   if (isEditing(list)) return;
-  const reasonIcon = Store.cijferCardReason({ onder: 0 }).icon;
+  const reasonIcon = cijferCardReason({ onder: 0 }).icon;
   list.innerHTML = state.cijfer
     .map((card) => {
       const selected = card.opdrachten ?? [];
       const nStudents = state.assignments?.cijferStudents?.[card.id]?.length;
-      const card_ = escHtml(card.id);
+      const card_ = esc(card.id);
       return `
       <div class="og-obs">
         <div class="og-obs-head">
@@ -91,12 +92,12 @@ function renderVraagList(el: HTMLElement, state: OgState): void {
     .map((card) => {
       const selected = card.opdrachten ?? [];
       const nStudents = state.assignments?.vraagStudents?.[card.id]?.length;
-      const card_ = escHtml(card.id);
+      const card_ = esc(card.id);
       const max = questions.find((q) => q.id === card.vraag)?.max_points;
       const options = questions
         .map(
           (q) =>
-            `<option value="${escHtml(q.id)}"${q.id === card.vraag ? ' selected' : ''}>${escHtml(vraagLabel(exam, q.id))}</option>`,
+            `<option value="${esc(q.id)}"${q.id === card.vraag ? ' selected' : ''}>${esc(vraagLabel(exam, q.id))}</option>`,
         )
         .join('');
       return `
@@ -108,7 +109,7 @@ function renderVraagList(el: HTMLElement, state: OgState): void {
             <input type="text" inputmode="decimal" class="og-cijfer-input" data-action="og-vraag-onder"
               data-card="${card_}" value="${fmtPunten(card.onder)}" aria-label="Puntengrens" />
             punten
-            ${max === undefined ? '' : `<span class="muted og-vraag-max">(max. ${escHtml(puntenText(max))}; N telt mee, leeg niet)</span>`}
+            ${max === undefined ? '' : `<span class="muted og-vraag-max">(max. ${esc(puntenText(max))}; N telt mee, leeg niet)</span>`}
           </span>
           <span class="muted">${countLabel(nStudents)}</span>
           <button type="button" class="btn btn--text og-cijfer-remove" data-action="og-vraag-remove"
@@ -141,14 +142,14 @@ export function renderObsList(el: HTMLElement, state: OgState): void {
     const items = opdrachtItems(
       state,
       selected,
-      `data-action="og-couple" data-obs="${escHtml(obsId)}"`,
+      `data-action="og-couple" data-obs="${esc(obsId)}"`,
       (o) => [listed(o) ? '' : 'niet gekoppeld aan deze observatie'],
       (a, b) => Number(!listed(a)) - Number(!listed(b)),
     );
     return `
       <div class="og-obs">
         <div class="og-obs-head">
-          <span class="og-obs-name" title="${escHtml(obs.uitleg ?? '')}">${escHtml(obs.icon)} ${escHtml(obs.naam)}</span>
+          <span class="og-obs-name" title="${esc(obs.uitleg ?? '')}">${esc(obs.icon)} ${esc(obs.naam)}</span>
           <span class="muted">${countLabel(nStudents)}</span>
         </div>
         <div class="og-op-list">${items}</div>
@@ -174,23 +175,23 @@ export function renderStudentList(el: HTMLElement, state: OgState): void {
   for (const { student, group, items } of students) {
     const groupName = group?.name ?? 'Zonder groep';
     if (groupName !== lastGroup) {
-      html += `<div class="og-group-head">${escHtml(groupName)}</div>`;
+      html += `<div class="og-group-head">${esc(groupName)}</div>`;
       lastGroup = groupName;
     }
     const id = String(student.id);
     const ops = items
       .map(
         ({ opdracht, obs }) =>
-          `<span class="og-chip" title="${escHtml(obs.map((o) => o.naam).join(', '))}">${obs
-            .map((o) => escHtml(o.icon))
-            .join('')} ${escHtml(opdracht.naam)}</span>`,
+          `<span class="og-chip" title="${esc(obs.map((o) => o.naam).join(', '))}">${obs
+            .map((o) => esc(o.icon))
+            .join('')} ${esc(opdracht.naam)}</span>`,
       )
       .join('');
     html += `
       <label class="og-student">
-        <input type="checkbox" data-action="og-student" data-id="${escHtml(id)}"
+        <input type="checkbox" data-action="og-student" data-id="${esc(id)}"
           ${state.excluded.has(id) ? '' : 'checked'} />
-        <span class="og-student-name">${escHtml(Store.fullName(student))}</span>
+        <span class="og-student-name">${esc(fullName(student))}</span>
         <span class="og-chips">${ops}</span>
       </label>`;
   }

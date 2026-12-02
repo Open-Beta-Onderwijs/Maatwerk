@@ -129,10 +129,7 @@ export class Applier {
    * provider's (m3). An image that cannot be stored stays pending and does not stop the text
    * (m4).
    */
-  async saveWithImages<T extends { ok?: boolean } | null | undefined>(
-    content: string,
-    write: () => Promise<T>,
-  ): Promise<T> {
+  async saveWithImages<T>(content: string, write: () => Promise<T>): Promise<T> {
     const text = content.toLowerCase();
     const commits: { key: ProviderKey; a: Applied; used: string[]; stored: string[] }[] = [];
     for (const [key, a] of this.applied) {
@@ -160,10 +157,6 @@ export class Applier {
     } catch (err) {
       await rollBack();
       throw err;
-    }
-    if (!result?.ok) {
-      await rollBack();
-      return result;
     }
     for (const c of commits) {
       c.a.images = [...new Set([...c.a.images, ...c.stored])];

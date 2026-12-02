@@ -10,8 +10,8 @@
 // Rendering is on demand, cached per opdracht until it changes (its `_meta.rev`, or the editor
 // closing), with a page-sized placeholder meanwhile.
 
-import { modalOpen } from '../../app.js';
-import { Store } from '../../store.js';
+import { modalOpen } from '../../shell/modals';
+import { Store } from '../../store';
 import { esc } from '../../components/dialog';
 import { skelRegion } from '../../components/skeleton';
 import { cardSlots, gridHeight, pageInView } from './preview-layout';
@@ -89,14 +89,10 @@ async function render(o: OpdFields): Promise<Rendered> {
     let out: Rendered;
     try {
       const r = await window.maatwerk.renderAssignmentSvg(o.id, o.naam ?? '');
-      out = r.success
-        ? {
-            rev,
-            urls: r.pages.map((svg) =>
-              URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })),
-            ),
-          }
-        : { rev, error: r.error };
+      out = {
+        rev,
+        urls: r.pages.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))),
+      };
     } catch (e) {
       out = { rev, error: (e as Error).message ?? String(e) };
     }

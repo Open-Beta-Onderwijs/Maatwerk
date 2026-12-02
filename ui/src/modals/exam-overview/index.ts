@@ -6,23 +6,30 @@
 // resits, computed by the caller) is the same modal with Vraaganalyse and RTTI-analyse disabled.
 // R-05: was modals/toets-overzicht.js.
 
-import { closeModal, modalRefresher, onModalSync, openModal, showReloadNotice } from '../../app.js';
+import {
+  closeModal,
+  modalRefresher,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../../shell/modals';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
 import { formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
-import { applyStyleData } from '../../legacy/style-data';
+import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { examGroups, groupStudentsOf } from '../../screens/scores/roster';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, verdelingHtml, vraagHtml } from './charts';
 import { loadExamOverview, type BestEntry, type ExamOverviewData } from './data';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
+import { fullName } from '../../domain/ids';
 
 type TabId =
   'resultaten' | 'cijferverdeling' | 'boxplots' | 'vraaganalyse' | 'rtti-analyse' | 'observaties';
@@ -61,7 +68,7 @@ export async function openExamOverviewModal(
   const exam =
     prefetched?.exam ?? ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
-  const nameOf = (s: Student) => Store.fullName(s) as string;
+  const nameOf = (s: Student) => fullName(s) as string;
   const tabs = (
     [
       { id: 'resultaten', label: 'Resultaten' },
@@ -189,10 +196,10 @@ export async function openExamOverviewModal(
             ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
             : null;
         });
-        onModalSync('scores', (ev: { year: string; subject: string }) => {
+        onModalSync('scores', (ev) => {
           if (ev.year === year && ev.subject === Store.getActiveSubject()) refresh();
         });
-        onModalSync('exam', (ev: { id: string; year: string; after?: unknown }) => {
+        onModalSync('exam', (ev) => {
           if (ev.id !== examId || ev.year !== year) return;
           if (ev.after) refresh();
           else showReloadNotice('Deze toets is verwijderd door een collega.', closeModal);

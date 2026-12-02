@@ -9,7 +9,9 @@
 // the opdracht methods of the live editor always use that opdracht; only messages from the
 // editor frame count.
 
-import { confirmDialog } from '../app.js';
+import { errorCode, orFallback } from '../bridge/errors';
+import { confirmDialog } from '../components/dialog';
+import { readPhoto } from '../components/avatar';
 import { editorSubtitle } from '../domain/editor-header';
 import {
   AI_PANEL_WIDTH,
@@ -27,10 +29,11 @@ import {
   type EditorMessage,
   type EditorResponse,
 } from '../editor/protocol';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import type { AiStart } from '../editor/ai-protocol';
 import { handleAiRequest } from './editor-ai';
 import { forgetPreviews } from '../screens/opdrachten/preview';
+import { fullName } from '../domain/ids';
 
 /** Live editor methods the iframe may call (ADR-0002 section 6: method allowlist). */
 const EDITOR_METHODS = new Set([
@@ -76,7 +79,10 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
   window.addEventListener('message', handler);
   unsubscribeUpdates?.();
   unsubscribeUpdates = window.maatwerk.onEditorUpdate((update) => {
-    frame.contentWindow?.postMessage({ type: 'maatwerk-editor-update', update }, '*');
+    frame.contentWindow?.postMessage(
+      { type: 'maatwerk-editor-update', update },
+      window.location.origin,
+    );
   });
 }
 
@@ -84,9 +90,7 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
 async function userAvatar() {
   const user = Store.getActiveUser();
   if (!user) return null;
-  const photo = user.foto
-    ? await window.maatwerk.readPhotoAsDataUrl(user.foto).catch(() => null)
-    : null;
+  const photo = user.foto ? await readPhoto(user.foto) : null;
   return {
     user: {
       voornaam: user.voornaam,
@@ -96,7 +100,7 @@ async function userAvatar() {
       isAdmin: user.isAdmin,
     },
     square: !!user.isAdmin || !!Store.getActiveRole(),
-    name: Store.fullName(user),
+    name: fullName(user),
     photo,
   };
 }
@@ -149,11 +153,18 @@ function aiContext(frame: HTMLIFrameElement, opdracht: Opdracht) {
     opdrachten,
     observaties,
     async preview(text: string) {
-      const r = await window.maatwerk.renderAssignmentSvg(latest.id, latest.naam ?? '', text);
-      return r.success ? { pages: r.pages } : { error: r.error };
+      try {
+        const r = await window.maatwerk.renderAssignmentSvg(latest.id, latest.naam ?? '', text);
+        return { pages: r.pages };
+      } catch (e) {
+        return { error: String((e as Error)?.message ?? e) };
+      }
     },
     emit(runId: string, event: unknown) {
-      frame.contentWindow?.postMessage({ type: 'maatwerk-ai-event', runId, event }, '*');
+      frame.contentWindow?.postMessage(
+        { type: 'maatwerk-ai-event', runId, event },
+        window.location.origin,
+      );
     },
     takeStart() {
       const start = pendingStart;
@@ -187,14 +198,21 @@ function handleEditorMessage(
   }
   const { id } = msg;
   const send = (response: Omit<EditorResponse, 'type' | 'id'>) =>
-    frame.contentWindow?.postMessage({ type: 'maatwerk-response', id, ...response }, '*');
+    frame.contentWindow?.postMessage(
+      { type: 'maatwerk-response', id, ...response },
+      window.location.origin,
+    );
   // D25: a failed call is answered too (with `error`), so the editor's promise settles.
   const answer = (call: () => unknown) => {
     Promise.resolve()
       .then(call)
       .then(
         (result) => send({ result }),
-        (err: unknown) => send({ error: String((err as Error)?.message ?? err) }),
+        (err: unknown) =>
+          send({
+            error: String((err as Error)?.message ?? err),
+            code: errorCode(err) ?? undefined,
+          }),
       );
   };
   const path = (file: unknown) => `opdrachten/${opdracht.id}/${fileOf(file)}`;
@@ -209,11 +227,7 @@ function handleEditorMessage(
       // C17 "Mijn versie bewaren als kopie": copy the opdracht, then put the editor text in it.
       return answer(async () => {
         const copy = (await Store.copyOpdracht(opdracht.id)) as Opdracht;
-        const written = await api.writeTextFile(
-          `opdrachten/${copy.id}/opdracht.typ`,
-          String(msg.content),
-        );
-        if (!written.ok) throw new Error('kopie niet opgeslagen');
+        await api.writeTextFile(`opdrachten/${copy.id}/opdracht.typ`, String(msg.content));
         return { id: copy.id, naam: copy.naam };
       });
     case 'maatwerk-list-images':
@@ -227,7 +241,8 @@ function handleEditorMessage(
     case 'maatwerk-import-image':
       return answer(() => api.importOpdrachtImage(opdracht.id, msg.token, msg.name, msg.overwrite));
     case 'maatwerk-clipboard-image':
-      return answer(() => api.readClipboardImage());
+      // No image or no access: both "nothing on the clipboard" to the editor.
+      return answer(() => orFallback(api.readClipboardImage(), null, 'clipboard'));
     case 'maatwerk-editor': {
       const { method, args } = msg;
       if (!EDITOR_METHODS.has(method) || !Array.isArray(args))

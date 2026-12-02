@@ -5,10 +5,11 @@
 // last row holds the Rubric (only rubrics of the vak with a shared schoolsoort and the jaarlaag)
 // and below it a preview with the categories and the grade formula. Step 2 is po-groepen.ts.
 
-import { closeModal, formSnapshot, guardModalClose, openModal, toast } from '../app.js';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import {
   gradeFormula,
   matchingRubrics,
@@ -20,7 +21,7 @@ import { checkRubric, type Rubric } from '../domain/rubric';
 import type { Exam } from '../domain/types';
 import { rubricChip } from '../screens/rubrics';
 import { renderToetsen } from '../screens/toetsen';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -33,6 +34,8 @@ import {
 } from './exam-fields';
 import { showProjectgroepen } from './po-groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { makeExamId } from '../domain/ids';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 /** The steps above a new PO; the other step cannot be clicked. */
 export function poSteps(active: 'gegevens' | 'groepen') {
@@ -66,7 +69,7 @@ interface Locks {
 export type PoDraft = Exam & { kind: 'po' };
 
 function vakNaam(subject: string | undefined): string {
-  return (Store.SUBJECT_DISPLAY as Record<string, string>)[subject ?? ''] ?? subject ?? '';
+  return SUBJECT_DISPLAY[subject ?? ''] ?? subject ?? '';
 }
 
 /** Wiskunde A/B/C/D, as for a test (user 2026-11-10): from jaarlaag 4, then required. */
@@ -169,7 +172,7 @@ interface FormControls {
  */
 function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
   wireSpinners(el);
-  const subject = base.subject ?? Store.getActiveSubject();
+  const subject = base.subject ?? Store.getActiveSubject()!;
   const ptaBtn = el.querySelector<HTMLElement>('#po-pta')!;
   const diagBtn = el.querySelector<HTMLElement>('#po-diag')!;
   const wegingEl = el.querySelector<HTMLElement>('#po-weging')!;
@@ -192,7 +195,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
 
   const note = el.querySelector<HTMLElement>('#po-rubric-note')!;
   const preview = el.querySelector<HTMLElement>('#po-preview')!;
-  const sel = new CustomSelect(el.querySelector('#po-rubric-host'), {
+  const sel = new CustomSelect(el.querySelector<HTMLElement>('#po-rubric-host')!, {
     placeholder: '— kies een rubric —',
     disabled: !!locks.rubric || locks.family,
   });
@@ -325,10 +328,10 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
 /** A new, empty PO of the active vak. */
 function blankPo(): PoDraft {
   return {
-    id: Store.makeExamId(),
+    id: makeExamId(),
     kind: 'po',
     title: '',
-    subject: Store.getActiveSubject(),
+    subject: Store.getActiveSubject() ?? undefined,
     schoolsoort: [],
     jaarlaag: undefined,
     periode: null,

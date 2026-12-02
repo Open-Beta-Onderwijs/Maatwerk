@@ -8,9 +8,10 @@
 
 import type { MaatwerkApi, RapportenYear } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { formatSize } from '../domain/format';
 import { el } from '../utils/dom';
+import type { Toast } from '../shell/toast';
 
 type Api = Pick<MaatwerkApi, 'rapportenUsage' | 'rapportenCleanup'>;
 
@@ -53,10 +54,7 @@ export function toRemove(
 }
 
 /** The card; fills itself once the usage is read. */
-export function rapportenCard(
-  api: Api,
-  toast: (message: string, type?: string) => void,
-): HTMLElement {
+export function rapportenCard(api: Api, toast: Toast): HTMLElement {
   const card = el('section', 'card inst-card inst-rapporten');
   card.id = 'inst-rapporten';
   const fill = async (): Promise<void> => {

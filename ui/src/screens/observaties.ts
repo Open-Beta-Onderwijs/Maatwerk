@@ -4,19 +4,19 @@
 // row, alphabetical; a click on a card opens Observatie bewerken; ⋮ has Bewerken and Verwijderen
 // (disabled with the reason when a test, a rubric or an opdracht links the observatie).
 
+import { confirmDialog } from '../components/dialog';
 import {
-  confirmDialog,
   getEigenOnly,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getSchoolsoortFilter,
-  toast,
-} from '../app.js';
+} from '../shell/filter-bar';
+import { toast } from '../shell/toast';
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
 import type { Exam, Opdracht } from '../domain/types';
 import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric, toetstypeFilterChip } from './observatie-toetstype';
 import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';
@@ -114,7 +114,7 @@ export async function renderObservaties(): Promise<void> {
   ])) as [Exam[], Opdracht[], void];
   const obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
     toetstype: chip.value(),
-    subject: Store.getActiveSubject(),
+    subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
     jaarlagenKlas: getJaarlagKlasFilter(),

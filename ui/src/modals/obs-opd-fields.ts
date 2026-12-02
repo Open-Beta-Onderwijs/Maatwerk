@@ -3,9 +3,9 @@
 // The chip fields that Observatie bewerken and Opdracht bewerken share (design spec 4.12, board
 // 15): Schoolsoort, Vakken and Jaarlagen as toggle buttons.
 
-import { escHtml } from '../app.js';
+import { esc } from '../utils/html';
 import { VAK_CHIPS } from '../domain/vakken';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
 /** The vak codes of observaties and opdrachten (wiskunde in its variants). */
@@ -41,13 +41,13 @@ export function chipField({
       const on = selected.includes(key);
       const lock = on && locked.includes(key);
       const off = lock || disabled.includes(key);
-      const title = lock && lockTitle ? ` title="${escHtml(lockTitle)}"` : '';
+      const title = lock && lockTitle ? ` title="${esc(lockTitle)}"` : '';
       return `<button type="button" class="tog-btn chip-btn${square ? ' chip-btn--square' : ''}${on ? ' selected' : ''}${off ? ' tog-btn-disabled' : ''}"
-        data-${attr}="${escHtml(key)}" aria-pressed="${on}"${off ? ' disabled' : ''}${title}>${escHtml(text)}</button>`;
+        data-${attr}="${esc(key)}" aria-pressed="${on}"${off ? ' disabled' : ''}${title}>${esc(text)}</button>`;
     })
     .join('');
   return `<div class="form-group">
-      <span class="form-label" id="${id}-label">${escHtml(label)}</span>
+      <span class="form-label" id="${id}-label">${esc(label)}</span>
       <div class="btn-toggle-group" id="${id}" role="group" aria-labelledby="${id}-label">${buttons}</div>
     </div>`;
 }

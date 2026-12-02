@@ -4,15 +4,9 @@
 // next to Naam, Korte uitleg, Leeradvies, Schoolsoort, Vakken, Jaarlagen, Toetstype), the icon
 // picker on the right (search, categories, 200+ emoji; F-15). Fixed height.
 
-import {
-  closeModal,
-  escHtml,
-  formSnapshot,
-  guardModalClose,
-  openModal as openModalJs,
-  toast,
-} from '../app.js';
-import type { Dialog, DialogOptions } from '../components/dialog';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { esc } from '../utils/html';
+import { toast } from '../shell/toast';
 import {
   DEFAULT_OBS_ICON,
   ICON_CATEGORIES,
@@ -29,7 +23,7 @@ import {
 import { obsToetstypes } from '../domain/rubric';
 import type { Observatie } from '../domain/types';
 import { readToetstypes, toetstypeField } from '../screens/observatie-toetstype';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import {
   jaarlagenField,
   readChips,
@@ -37,8 +31,6 @@ import {
   vakkenField,
   wireChips,
 } from './obs-opd-fields';
-
-const openModal = openModalJs as (opts: DialogOptions) => Dialog;
 
 interface ObsForm extends Observatie {
   naam: string;
@@ -65,12 +57,12 @@ function pickerGridHtml(groups: IconCategory[], selected: string): string {
   return groups
     .map(
       (g) => `
-      <div class="obs-picker-group-label">${escHtml(g.label)}</div>
+      <div class="obs-picker-group-label">${esc(g.label)}</div>
       <div class="obs-picker-grid">${g.icons
         .map(
           (i) =>
-            `<button type="button" class="obs-icon-btn${i.emoji === selected ? ' selected' : ''}" data-icon="${escHtml(i.emoji)}"
-              aria-pressed="${i.emoji === selected}" aria-label="${escHtml(i.words.split(' ')[0] ?? i.emoji)}" title="${escHtml(i.words)}">${escHtml(i.emoji)}</button>`,
+            `<button type="button" class="obs-icon-btn${i.emoji === selected ? ' selected' : ''}" data-icon="${esc(i.emoji)}"
+              aria-pressed="${i.emoji === selected}" aria-label="${esc(i.words.split(' ')[0] ?? i.emoji)}" title="${esc(i.words)}">${esc(i.emoji)}</button>`,
         )
         .join('')}</div>`,
     )
@@ -88,6 +80,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const all = Store.getObservatiesSync() as ObsForm[];
   const found = existingId ? all.find((o) => o.id === existingId) : undefined;
   const isEdit = !!found;
+  const vak = Store.getActiveSubject()!;
   const obs: ObsForm = found
     ? structuredClone(found)
     : {
@@ -97,12 +90,12 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         uitleg: '',
         leeradvies: '',
         schoolsoort: [],
-        subjects: [Store.getActiveSubject()],
+        subjects: [vak],
         jaarlagen: [],
       };
   // Legacy single-subject field.
-  if (!Array.isArray(obs.subjects) || obs.subjects.length === 0)
-    obs.subjects = obs.subject ? [obs.subject] : [Store.getActiveSubject()];
+  const subjects = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [vak];
+  obs.subjects = subjects;
   const usedInTest = isEdit && Store.obsIsUsedInAnyExam(obs.id);
   // Decision 12: what a linked test or rubric uses stays (the core refuses the same change).
   const links: ObsLinkScopes = isEdit
@@ -111,7 +104,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const initialScope: ObsScope = {
     jaarlagen: (obs.jaarlagen ?? []).map(String),
     schoolsoort: obs.schoolsoort ?? [],
-    subjects: obs.subjects,
+    subjects,
   };
   const locked = obsLockedValues(links, initialScope);
   const lock = (values: string[]) => ({ locked: values, lockTitle: OBS_LOCK_TITLE });
@@ -134,25 +127,25 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         <div class="obs-edit-name">
           <div class="form-group">
             <span class="form-label">Icoon</span>
-            <span class="obs-edit-icon" id="obs-icon-preview" role="img" aria-label="Gekozen icoon">${escHtml(obs.icon)}</span>
+            <span class="obs-edit-icon" id="obs-icon-preview" role="img" aria-label="Gekozen icoon">${esc(obs.icon)}</span>
           </div>
           <div class="form-group obs-edit-naam">
             <label for="f-onam">Naam</label>
-            <input id="f-onam" type="text" value="${escHtml(obs.naam)}" placeholder="bijv. Eenheid vergeten" />
+            <input id="f-onam" type="text" value="${esc(obs.naam)}" placeholder="bijv. Eenheid vergeten" />
           </div>
         </div>
         <div class="form-group">
           <label for="f-ouit">Korte uitleg</label>
           <textarea id="f-ouit" rows="2"
-            placeholder="Bijvoorbeeld: Leerling is bij het beantwoorden van rekenvragen de eenheid vergeten.">${escHtml(obs.uitleg ?? '')}</textarea>
+            placeholder="Bijvoorbeeld: Leerling is bij het beantwoorden van rekenvragen de eenheid vergeten.">${esc(obs.uitleg ?? '')}</textarea>
         </div>
         <div class="form-group">
           <label for="f-oleeradvies">Leeradvies <span class="form-label-hint">Voor de leerling, in de toetsanalyse</span></label>
           <textarea id="f-oleeradvies" rows="4"
-            placeholder="Bijvoorbeeld: Vergeet nooit te controleren of je de eenheid vergeten bent. Gebruik de GFBA-methode (Gegevens, Formule, Berekening &amp; Antwoord).">${escHtml(obs.leeradvies ?? '')}</textarea>
+            placeholder="Bijvoorbeeld: Vergeet nooit te controleren of je de eenheid vergeten bent. Gebruik de GFBA-methode (Gegevens, Formule, Berekening &amp; Antwoord).">${esc(obs.leeradvies ?? '')}</textarea>
         </div>
         ${schoolsoortField('obs-ss-group', obs.schoolsoort ?? [], lock(locked.schoolsoort))}
-        ${vakkenField('obs-subj-group', obs.subjects, lock(locked.vakken))}
+        ${vakkenField('obs-subj-group', subjects, lock(locked.vakken))}
         <div class="obs-edit-row">
           ${jaarlagenField('obs-jl-group', obs.jaarlagen ?? [], lock(locked.jaarlagen))}
           ${toetstypeField(obsToetstypes(obs), usedInTest, isEdit ? obs.id : undefined)}
@@ -168,7 +161,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
             ${categories
               .map(
                 (c) =>
-                  `<button type="button" class="obs-picker-cat${c === 'Alle' ? ' selected' : ''}" data-cat="${escHtml(c)}" aria-pressed="${c === 'Alle'}">${escHtml(c)}</button>`,
+                  `<button type="button" class="obs-picker-cat${c === 'Alle' ? ' selected' : ''}" data-cat="${esc(c)}" aria-pressed="${c === 'Alle'}">${esc(c)}</button>`,
               )
               .join('')}
           </div>

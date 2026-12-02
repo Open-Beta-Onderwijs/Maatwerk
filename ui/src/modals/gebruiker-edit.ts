@@ -6,34 +6,20 @@
 // components/photo-crop.ts). The user id is made once, so the photo's name and
 // the user file always match (D28).
 
-import { closeModal, escHtml, openModal as openModalJs, toast } from '../app.js';
-import { avatarInitials, forgetAvatarPhotos } from '../components/avatar';
+import { closeModal, openModal } from '../shell/modals';
+import { esc } from '../utils/html';
+import { toast } from '../shell/toast';
+import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/avatar';
 import { setBusy } from '../components/button';
-import type { Dialog, DialogOptions } from '../components/dialog';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
-import { Store } from '../store.js';
+import { Store, type User } from '../store';
 import { photoPathFor } from './foto-wijzigen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
-const openModal = openModalJs as (opts: DialogOptions) => Dialog;
-
-export interface EditableUser {
-  id: string;
-  voornaam: string;
-  tussenvoegsel?: string;
-  achternaam?: string;
-  afkorting?: string | null;
-  kleur?: string | null;
-  foto?: string | null;
-  schoolsoort?: string[];
-  vakken?: string[];
-  isAdmin?: boolean;
-  actief?: boolean;
-  pinHash?: string;
-  _meta?: { rev?: number };
-}
+/** A user file as the Gebruikers screens edit it: every user has a voornaam. */
+export type EditableUser = User & { voornaam: string };
 
 const SUBJECTS = ['bio', 'nat', 'schk', 'wi'];
 
@@ -77,14 +63,12 @@ export function ringChoices(current: string | null | undefined): { c: string; na
   return list;
 }
 
-const save = Store.upsertUser as (user: EditableUser, baseRev?: number) => Promise<unknown>;
-
 function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off: string[] = []) {
   return items
     .map(([key, label]) => {
       const disabled = off.includes(key);
       return `<button type="button" class="tog-btn ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
-        data-${kind}="${escHtml(key)}" aria-pressed="${on.includes(key)}"${disabled ? ' disabled' : ''}>${escHtml(label)}</button>`;
+        data-${kind}="${esc(key)}" aria-pressed="${on.includes(key)}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
     })
     .join('');
 }
@@ -102,9 +86,7 @@ export async function openUserModal(
     : isAdmin
       ? 'Beheerder bewerken'
       : 'Gebruiker bewerken';
-  const current = user?.foto
-    ? await window.maatwerk.readPhotoAsDataUrl(user.foto).catch(() => null)
-    : null;
+  const current = user?.foto ? await readPhoto(user.foto) : null;
 
   const schoolSS = (Store.getSchoolSync() as { schoolsoort?: string[] }).schoolsoort ?? [];
   const offSS = schoolSS.length ? SCHOOLSOORTEN.filter((s) => !schoolSS.includes(s)) : [];
@@ -115,21 +97,21 @@ export async function openUserModal(
     <div class="form-row user-form-names">
       <div class="u-flex-2 form-group">
         <label for="f-uvoornaam">Voornaam</label>
-        <input id="f-uvoornaam" type="text" value="${escHtml(user?.voornaam ?? '')}" />
+        <input id="f-uvoornaam" type="text" value="${esc(user?.voornaam ?? '')}" />
       </div>
       <div class="u-flex-1 form-group">
         <label for="f-utussen">Tussenvoegsel</label>
-        <input id="f-utussen" type="text" value="${escHtml(user?.tussenvoegsel ?? '')}" placeholder="van" />
+        <input id="f-utussen" type="text" value="${esc(user?.tussenvoegsel ?? '')}" placeholder="van" />
       </div>
       <div class="u-flex-2 form-group">
         <label for="f-uachter">Achternaam</label>
-        <input id="f-uachter" type="text" value="${escHtml(user?.achternaam ?? '')}" />
+        <input id="f-uachter" type="text" value="${esc(user?.achternaam ?? '')}" />
       </div>
     </div>
     <div class="form-row user-form-badge">
       <div class="form-group">
         <label for="f-uafkorting">Afkorting</label>
-        <input id="f-uafkorting" type="text" maxlength="5" value="${escHtml(user?.afkorting ?? '')}" placeholder="bijv. JAN" class="u-uppercase user-form-afk" />
+        <input id="f-uafkorting" type="text" maxlength="5" value="${esc(user?.afkorting ?? '')}" placeholder="bijv. JAN" class="u-uppercase user-form-afk" />
       </div>
       <div class="form-group u-flex-1">
         <span class="form-label" id="f-ukleur-label">Kleur</span>
@@ -137,8 +119,8 @@ export async function openUserModal(
           ${rings
             .map(
               (r) =>
-                `<button type="button" class="ring-swatch" role="radio" data-ring="${escHtml(r.c)}"
-                   aria-label="${escHtml(r.name)}" title="${escHtml(r.name)}"></button>`,
+                `<button type="button" class="ring-swatch" role="radio" data-ring="${esc(r.c)}"
+                   aria-label="${esc(r.name)}" title="${esc(r.name)}"></button>`,
             )
             .join('')}
         </div>
@@ -271,8 +253,8 @@ export async function openUserModal(
         };
         try {
           // C16: saved over the version this form was opened with. A conflict or a
-          // read-only refusal goes to the app's own message (app.js).
-          await save(saved, user?._meta?.rev);
+          // read-only refusal goes to the app's own message (shell/notices.ts).
+          await Store.upsertUser(saved, user?._meta?.rev);
         } catch (e) {
           // A refused save leaves the photo as it was (review 26-28 m2).
           if (choice.kind === 'new') await undoPhoto(foto!, user?.foto ?? null, current);

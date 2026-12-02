@@ -6,7 +6,8 @@
 // unchanged (Step 7b; checked in Rust, maatwerk-core::auth). The admin's
 // "Pincode vergeten?" and the recovery codes stay dialogs (screens/pin.ts).
 
-import { escHtml, toast } from '../../app.js';
+import { esc } from '../../utils/html';
+import { toast } from '../../shell/toast';
 import type { PinCheck } from '../../bridge/api';
 import { setBusy } from '../../components/button';
 import { fullUserName, newPinProblem } from '../../domain/accounts';
@@ -65,8 +66,8 @@ export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { f
   form.noValidate = true;
   form.innerHTML = `
     <div class="login-pin-head">
-      <h2 class="login-pin-name">${escHtml(fullUserName(user))}</h2>
-      <span class="login-pin-role">${escHtml(roleLabel(opts.role))} · ${escHtml(opts.vakName)}</span>
+      <h2 class="login-pin-name">${esc(fullUserName(user))}</h2>
+      <span class="login-pin-role">${esc(roleLabel(opts.role))} · ${esc(opts.vakName)}</span>
     </div>
     <div class="login-pin-fields"></div>
     <div class="login-pin-actions">

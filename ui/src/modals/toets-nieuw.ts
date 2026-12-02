@@ -3,13 +3,14 @@
 // Nieuwe toets, step 1 "Gegevens" (design spec 4.11). Step 2 is the question
 // editor (toets-edit.ts).
 
-import { formSnapshot, guardModalClose, openModal, toast } from '../app.js';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
-import { CustomSelect } from '../custom-select.js';
+import { CustomSelect } from '../custom-select';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import type { Exam } from '../domain/types';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
@@ -21,6 +22,7 @@ import {
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { makeExamId } from '../domain/ids';
 
 /** The steps above a new test; the other step cannot be clicked. */
 export function examSteps(active: 'gegevens' | 'vragen') {
@@ -170,7 +172,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
 
       wirePeriode(el);
 
-      const structSel = new CustomSelect(el.querySelector('#f-struct-host'), {
+      const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-struct-host')!, {
         placeholder: '— kies structuur —',
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);
@@ -211,7 +213,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
         }
 
         const exam: Exam = {
-          id: Store.makeExamId(),
+          id: makeExamId(),
           title,
           jaarlaag,
           subcategory,

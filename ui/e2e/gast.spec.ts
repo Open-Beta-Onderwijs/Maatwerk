@@ -123,10 +123,14 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
   // The backend (mock) refuses writes; presence is allowed.
   const refused = await withMock(
     page,
-    (m, rel) => m.writeJson(rel, { x: 1 }),
+    (m, rel) =>
+      m.writeJson(rel, { x: 1 }).then(
+        () => null,
+        (e: { code: string }) => e.code,
+      ),
     `${YEAR}/exams/x.json`,
   );
-  expect(refused).toMatchObject({ ok: false, reason: 'read_only' });
+  expect(refused).toBe('read_only');
 
   // The user menu has no PIN or photo item.
   await page.locator('#user-badge-btn').click();

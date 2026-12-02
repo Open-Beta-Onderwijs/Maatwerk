@@ -5,6 +5,7 @@
 // Dependencies are passed in, so tests run it on a MockApi without the DOM.
 
 import type { MaatwerkApi } from '../bridge/api';
+import { orFallback } from '../bridge/errors';
 import { buildPoRapportData, type PoRapportInput } from '../domain/po-rapport';
 import {
   buildRapportData,
@@ -14,7 +15,7 @@ import {
 } from '../domain/rapport';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
 
-/** The part of the legacy Store (src/store.js) the rapport uses. */
+/** The part of the Store the rapport uses (injected: the tests pass their own). */
 export interface RapportStore {
   loadYear(year: string, subject?: string | null): Promise<void>;
   preloadScores(year: string, subject?: string): Promise<void>;
@@ -36,7 +37,8 @@ export async function loadAdviesData(
   api: Pick<MaatwerkApi, 'readJson'>,
 ): Promise<AdviesData> {
   for (const path of rttiExplFileCandidates(exam)) {
-    const data = (await api.readJson(path)) as AdviesData | null;
+    // An unreadable file counts as missing: the next candidate, else the defaults.
+    const data = (await orFallback(api.readJson(path), null, 'rapport')) as AdviesData | null;
     if (data) return data;
   }
   return defaultTabData();

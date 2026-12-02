@@ -18,7 +18,7 @@ type Api = Pick<
   | 'openDataFolder'
 >;
 
-/** Asks the admin; resolves true for the confirm button (app.js confirmDialog). */
+/** Asks the admin; resolves true for the confirm button (components/dialog confirmDialog). */
 export type Confirm = (
   message: string,
   opts: { title: string; okLabel: string; danger?: boolean; cancelLabel?: string | null },
@@ -286,7 +286,10 @@ export async function renderGegevens(
     }
   };
   const openFolder = async (path: string) => {
-    const problem = await api.openDataFolder(folderOf(path)).catch((e) => String(e));
+    const problem = await api.openDataFolder(folderOf(path)).then(
+      () => '',
+      (e: unknown) => (e as Error)?.message ?? String(e),
+    );
     if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt: ${problem}`));
   };
   const restore = async (path: string, tampered: boolean) => {

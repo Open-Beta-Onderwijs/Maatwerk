@@ -20,9 +20,9 @@ import {
   onModalCleanup,
   onModalSync,
   openModal,
-  persistentError,
   showReloadNotice,
-} from '../app.js';
+} from '../shell/modals';
+import { persistentError } from '../shell/toast';
 import { esc } from '../components/dialog';
 import { formatGrade } from '../domain/format';
 import { gradeCellColor } from '../domain/grade-colors';
@@ -39,12 +39,12 @@ import {
   type GroupGrading,
 } from '../domain/po-grading';
 import type { Exam, PoLine, ScoreRecord } from '../domain/types';
-import { applyStyleData } from '../legacy/style-data';
+import { applyStyleData } from '../utils/style-data';
 import { reportPoSave } from '../services/po-save-status';
 import { beforeQuit } from '../services/quit-guard';
 import { oneAtATime } from '../utils/one-at-a-time';
 import { LOCK_ICON, scoreLock } from '../services/score-lock';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import {
   categoryHtml,
   chipHtml,
@@ -470,7 +470,7 @@ export function openPoGrading(
         const fresh = await loadPoContext(exam.id, year);
         return fresh ? () => openPoGrading(fresh, groupId, onChanged) : () => dialog.close();
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== subject || !members.includes(ev.id)) return;
         if (snapshot() === saved && !save.busy() && !stopped) {
           stopped = true; // the reload replaces this dialog; do not save on its close
@@ -479,7 +479,7 @@ export function openPoGrading(
         }
       });
       // The PO itself (review 23 M1): deleted, or this group's members changed.
-      onModalSync('exam', (ev: { id: string; year: string; after: Exam | null }) => {
+      onModalSync('exam', (ev) => {
         if (ev.id !== exam.id || ev.year !== year || stopped) return;
         if (!ev.after) {
           conflict('Deze PO is verwijderd door een collega.', closeModal);

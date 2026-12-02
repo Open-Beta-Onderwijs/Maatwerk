@@ -330,7 +330,8 @@ test('a navigational action stays left of the spacer, the primary last on the ri
 });
 
 // Review 14 m4 / quirk U12: closing a dialog destroys its CustomSelects, so their document
-// listeners do not pile up per open.
+// listeners do not pile up per open. Since step 44 a CustomSelect listens only while its list is
+// open; the test opens the list, so a select left open when the dialog closes is covered too.
 test('U12: opening and closing a dialog with a dropdown leaves no document listeners', async ({
   page,
 }) => {
@@ -356,16 +357,19 @@ test('U12: opening and closing a dialog with a dropdown leaves no document liste
     page.evaluate(() => (window as unknown as { __docListeners: () => number }).__docListeners());
   const openAndClose = async (): Promise<number> => {
     await page.locator('#btn-add-exam').click();
-    await expect(page.locator('#f-struct-host')).toBeVisible();
+    await page.locator('#f-struct-host .csel-trigger').click();
+    await expect(page.locator('#f-struct-host')).toHaveClass(/csel--open/);
     const open = await count();
-    await page.keyboard.press('Escape');
+    await page.keyboard.press('Escape'); // closes the list
+    await expect(page.locator('#f-struct-host')).not.toHaveClass(/csel--open/);
+    await page.keyboard.press('Escape'); // closes the dialog
     await expect(page.locator('.dlg')).toHaveCount(0);
     return open;
   };
   await openAndClose();
   const closed = await count();
   for (let i = 0; i < 3; i++) {
-    // The dropdown's listeners are there while it is open (else this test sees nothing).
+    // The list's listeners are there while it is open (else this test sees nothing).
     expect(await openAndClose()).toBeGreaterThan(closed);
     expect(await count()).toBe(closed);
   }

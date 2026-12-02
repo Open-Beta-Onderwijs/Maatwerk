@@ -3,14 +3,14 @@
 // The open score modal's shared state (spec docs/specs/score-grid.md): the group grids, the save
 // queue, the undo history and the hooks for colleagues' changes. One modal at a time.
 
-import { persistentError, toast } from '../../app.js';
+import { persistentError, toast } from '../../shell/toast';
 import type { ScoreGrid } from '../../components/score-grid/score-grid';
 import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
 import type { Exam, Observatie, ScoreRecord, Student } from '../../domain/types';
-import * as Presence from '../../presence.js';
+import * as Presence from '../../presence';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError, noteReadOnly } from '../../services/read-only';
 import { beforeQuit } from '../../services/quit-guard';
-import { Store } from '../../store.js';
+import { fullName } from '../../domain/ids';
 
 /** A colleague's position in a grid (presence). */
 export interface RemoteCursor {
@@ -93,7 +93,7 @@ export function renderAllGrids(): void {
 /**
  * Queues `write` (a Store call saving one cell of `student`) behind the saves before it. The
  * cell counts as "save in flight" from now on, so background updates leave it alone. A conflict
- * rejects the returned promise (reported by the global handler in app.js); any other failure
+ * rejects the returned promise (reported by the global handler in shell/notices.ts); any other failure
  * is shown and marks the cell as not saved.
  */
 export function saveCell(
@@ -128,7 +128,7 @@ export function saveCell(
       persistentError(
         isReadOnlyError(err)
           ? READ_ONLY_SAVE_TEXT
-          : `Score niet opgeslagen (${student ? Store.fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
+          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
       );
     } finally {
       const n = (pendingSaves.get(key) ?? 1) - 1;

@@ -21,6 +21,12 @@
 @import './styles/cards.css';
 @import './styles/beheer.css';
 @import './styles/overview.css';
+@import './styles/overview-charts.css';
+@import './styles/overview-tables.css';
+@import './styles/overview-group.css';
+@import './styles/overview-exam.css';
+@import './styles/overview-po.css';
+@import './styles/overview-profile.css';
 @import './styles/obs-opd.css';
 @import './styles/item-cards.css';
 @import './styles/ai-install.css';
@@ -812,13 +818,9 @@ body::after {
 }
 .questions-table input[type='text'],
 .questions-table input[type='number'] {
-  /* Dense table (step 13 decision): 26 px, like the selects next to them. */
+  /* Dense table: height, padding, radius and font as the selects next to them (controls.css,
+   * review 13 m4). */
   width: 100%;
-  height: 26px;
-  padding: 0 6px;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  font-size: 12px;
 }
 
 /* ── CSV preview table ────────────────────────────────────────────────────── */
@@ -1343,9 +1345,11 @@ code {
 .csel-trigger:hover {
   border-color: var(--muted);
 }
-.csel--open .csel-trigger {
+.csel--open .csel-trigger,
+.csel-trigger:focus-visible {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
+  outline: none; /* the ring is the box-shadow (spec 3.2) */
 }
 .csel--disabled .csel-trigger {
   opacity: 0.45;
@@ -1395,6 +1399,11 @@ code {
 }
 .csel-option:hover {
   background: var(--bg);
+}
+/* The option the keyboard is on (step 44b). */
+.csel-option:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
 }
 .csel-option--selected {
   background: var(--accent-soft);

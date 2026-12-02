@@ -4,7 +4,7 @@
 // right-aligned, flipped up when there is no room; Escape, a click outside, scrolling or a resize
 // closes it. One menu is open at a time.
 
-import { ICONS } from '../utils/icons.js';
+import { ICONS } from '../utils/icons';
 import { esc } from './dialog';
 
 export interface MenuAction {

@@ -4,7 +4,9 @@
 // category chips, totals and the lock pill "In gebruik bij n PO's". Teachers and
 // sectievoorzitters only (decision 25). Rubrics are shared per vak, like observaties.
 
-import { confirmDialog, getSchoolsoortFilter, matchesJaarlaagFilter, toast } from '../app.js';
+import { confirmDialog } from '../components/dialog';
+import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar';
+import { toast } from '../shell/toast';
 import { esc } from '../components/dialog';
 import {
   checkRubric,
@@ -15,8 +17,9 @@ import {
   type RubricUse,
 } from '../domain/rubric';
 import { openRubricEditor } from '../modals/rubric-editor';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 const LOCK_ICON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
@@ -33,7 +36,7 @@ export function usesOf(id: string): RubricUse[] {
 
 /** "Havo, Vwo · Natuurkunde · jaarlaag 3, 4". */
 export function rubricMeta(r: Rubric): string {
-  const vak = (Store.SUBJECT_DISPLAY as Record<string, string>)[r.subject] ?? r.subject;
+  const vak = SUBJECT_DISPLAY[r.subject] ?? r.subject;
   const jl = r.jaarlagen.length ? `jaarlaag ${r.jaarlagen.join(', ')}` : '';
   return [r.schoolsoort.join(', '), vak, jl].filter(Boolean).join(' · ');
 }
@@ -69,7 +72,7 @@ function card(r: Rubric): string {
 }
 
 function visible(rubrics: Rubric[]): Rubric[] {
-  const ss = getSchoolsoortFilter() as Set<string>;
+  const ss = getSchoolsoortFilter();
   return rubrics
     .filter((r) => !r.schoolsoort.length || r.schoolsoort.some((s) => ss.has(s)))
     .filter((r) => matchesJaarlaagFilter(r.jaarlagen))

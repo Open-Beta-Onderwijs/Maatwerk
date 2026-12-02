@@ -7,7 +7,7 @@
 import { esc } from '../components/dialog';
 import { field, isTicked, setTick, tickBox } from '../components/form';
 import { formatNumber } from '../domain/format';
-import { Store } from '../store.js';
+import { Store } from '../store';
 import { setSpinnerEnabled, setSpinnerValue, spinnerValue } from '../utils/spinners';
 
 export const PTA_TITLE = 'PTA: de toets hoort bij het Programma van Toetsing en Afsluiting';

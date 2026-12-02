@@ -13,8 +13,17 @@ export function currentSchoolYear(now: Date = new Date()): string {
   return now.getMonth() >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
 }
 
+/** A student's or teacher's name parts. */
+export interface NameParts {
+  id?: string;
+  voornaam?: string;
+  tussenvoegsel?: string;
+  achternaam?: string;
+  name?: string;
+}
+
 /** "voornaam tussenvoegsel achternaam", else the legacy `name`, else `#id`. */
-export function fullName(s: Partial<Student>): string {
+export function fullName(s: NameParts): string {
   if (s.voornaam || s.achternaam)
     return [s.voornaam, s.tussenvoegsel, s.achternaam].filter(Boolean).join(' ');
   return s.name ?? `#${s.id}`;

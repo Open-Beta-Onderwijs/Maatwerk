@@ -5,7 +5,7 @@
 
 import { clearGrading, gradingOf, groupSource, writeGrading } from '../domain/po-grading';
 import type { Exam, ScoreRecord } from '../domain/types';
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 /**
  * Decision 19: a student who changed projectgroep takes the new group's grading (scores,
@@ -14,7 +14,7 @@ import { Store } from '../store.js';
  */
 export async function takeNewGroupGrading(po: Exam, year: string, moved: string[]): Promise<void> {
   const movedSet = new Set(moved);
-  const subject = po.subject ?? Store.getActiveSubject();
+  const subject = po.subject ?? Store.getActiveSubject()!;
   for (const s of moved) {
     const g = (po.projectgroepen ?? []).find((x) => x.student_ids.map(String).includes(s));
     if (!g) continue;
@@ -35,7 +35,7 @@ export async function takeNewGroupGrading(po: Exam, year: string, moved: string[
  * before moving students; review 23 m6).
  */
 export async function poHasGrading(po: Exam, year: string): Promise<boolean> {
-  const subject = po.subject ?? Store.getActiveSubject();
+  const subject = po.subject ?? Store.getActiveSubject()!;
   for (const s of (po.projectgroepen ?? []).flatMap((g) => g.student_ids.map(String)))
     if (await Store.studentHasExamData(s, po.id, year, subject)) return true;
   return false;

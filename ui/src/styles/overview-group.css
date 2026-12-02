@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Group overview modal (modals/group-overview, board 45). */
+
+/* ── Group overview (modals/group-overview, board 45) ──────────────────────── */
+/* U18: a thin line between the periodes and before JAAR, in every row. */
+.gl-table .gl-sep {
+  border-left: 1px solid var(--border);
+}
+.gl-table thead th.ov-name-th {
+  text-align: left;
+}
+.gl-table thead th.gl-col {
+  width: 76px;
+  text-align: center;
+}
+.gl-table thead th.gl-col--jaar {
+  width: 70px;
+  color: var(--muted);
+}
+.gl-table td.gl-cell {
+  position: relative;
+}
+.ov-grid--flush {
+  padding-top: 0;
+}

@@ -1,10 +1,114 @@
 # State
 
-Last updated: 2026-11-30 (step 43 in progress)
-Branch: `step/43-backlog` (from main `9071894`)
-Last tags: `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
+Last updated: 2026-12-01 (step 44b in progress)
+Branch: `step/44-typescript` (main merged in after step 43, `81f8cce`)
+Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`
+
+## Step 44 (2026-12-01, on `step/44-typescript`): TypeScript complete, compat layer removed
+
+Plan: `PLAN-2.md` step 44. Branched from the step 43 head because step 43 waits for CI and the
+user's merge OK; when 43 is merged, merge main into this branch.
+Baseline: cargo test green (all suites), Vitest 1080 (the 3 `store.test.ts` tests timed out once
+on a cold transform cache, green on the rerun; fixed in 44a by warming the import).
+
+- Step 43 follow-up: `6eb794e` the three CI baselines of `modal-groep-leerlingen` (written by CI
+  run 46511259176, checked by eye) pushed; CI run 46641906427 running (Windows, Linux green).
+- **User (2026-12-01):** good code over a one-to-one copy: ask when old JS is strange, with a
+  recommendation. Answers for store.js: trim the Store to data access (pure helpers from
+  `domain/` directly, unused members removed), fix `deleteOpdracht` ignoring a refused delete,
+  typed cache maps instead of the Proxy, `preload()` reads the year list once.
+- 44a sub-task 1 `f537b1d`: `store.js` -> `src/store/` (cache, session, io, users, groups,
+  exams, scores, catalog, opdrachten, years, external, index; all under 350 lines). Vitest 1095,
+  e2e chromium 476, visual 174 + the 3 splash views (version digits only, as before).
+  `saveInstellingen` stays (used through the injected store in `screens/instellingen.ts`);
+  `setActiveSubject` stays (golden tests). The `window.Store` legacy global stays until the
+  JS files that use it are converted (app.js, groep-edit, leerling-edit, school, filter-bar,
+  sync).
+
+- 44a sub-task 2 `c39d609`: `sync.ts` (events typed per change type: `ExternalChange<'scores'>`
+  etc.; `onModalSync` handlers infer them; `studentChange()` replaces three copies),
+  `presence.ts` (status tick only while logged in), `custom-select.ts` (document listeners only
+  while the list is open, `CustomSelect.of(host)` instead of the `_csel` expando; U12 e2e opens
+  the list first), `utils/icons.ts`; `utils/csv.js` removed (callers import `domain/csv`;
+  `askSchoolYear` -> `modals/school-year.ts`). jsdom units for CustomSelect and studentChange.
+  Vitest 1103, e2e chromium 476, visual 174 + splash (version digits).
+- Step 43 CI run 46641906427: Windows, Linux green; macOS tests green, app bundle building.
+- **44a done.** JS left: `app.js` 724, `editor-init.js` 2.112, `modals/groep-edit.js` 681,
+  `shell/filter-bar.js` 527, `screens/school.js` 347, `pdf-viewer.js` 291,
+  `modals/leerling-edit.js` 262.
+- **User (2026-12-01):** CustomSelect keyboard support (arrow keys, Enter, Escape, type-ahead,
+  focusable options) goes into the 13 m3/m4 restyle sub-task. 44b answers: `app.js` is split
+  into `shell/` modules and every caller imports from the real source (app.ts re-exports
+  nothing, screens register with the navigation instead of app importing them in a loop);
+  "Leerling toevoegen" with an existing leerlingnummer is refused with a toast naming the
+  student (was a silent overwrite); the School logo hint names all five types ("PNG, JPG, GIF,
+  SVG of WebP", visible text change).
+- 44b sub-task 1 (see git log): `app.js` -> `app.ts` (start-up only, exports nothing) plus
+  `shell/` `nav` (screens register, `onNavigate`, `invalidateViews`), `toast`, `year-selects`
+  (`yearSelects()`, `groupsYear()`), `user-badge`, `notices` (one unhandled-rejection handler),
+  `screen-refresh`, `watermerk`; `changedByName` in `sync.ts`. `filter-bar.js` -> `.ts` (one
+  multi-select popover helper; labels and the jaarlaag match in `filter-labels.ts` + units).
+  All callers import from the real modules; the `openModalJs`/`SEL as unknown` casts are gone,
+  which surfaced type gaps (PIN/photo callbacks, `loadInstellingen`, the year getters). Vitest
+  1120, e2e chromium 476.
+- 44b sub-task 2: `school.ts` (logo hint names all five types; Enter twice no longer saves
+  twice), `leerling-edit.ts` (existing leerlingnummer refused; delete falls back to the active
+  year) + `leerling-import.ts`, `groep-edit.ts` (sorts a copy, the Store's cached students list
+  was sorted in place) + `groep-import.ts` (one shared import modal), `pdf-viewer.ts` (print
+  message to the own origin; `utils/pdf-frame.ts` `isPrintRequest` checks the origin in the
+  three receivers). `legacy/globals.ts` removed (no module uses `window.Store` any more),
+  `legacy/style-data.ts` -> `utils/style-data.ts`. JS left: `editor-init.js` only.
+  Flake seen once under full-suite load: e2e `editor.spec.ts:82` (error delay), 30/30 alone.
+  Visual: only `admin-school` (3 views, the hint line) and `splash` (version digits) differ;
+  before/after PNGs in the session scratchpad `school-hint/`. Baselines NOT updated yet (the
+  user sees the diff first).
+- **Step 43 merged** (user's OK 2026-12-01): `f09a276`, tag `step-43`, pushed; main merged into
+  this branch (`81f8cce`).
+- **User (2026-12-01):** the editor's "cursor in math" check follows the highlighter's rules
+  (skips `\$`, comments, strings, raw blocks; was: every `$` from the start of the file).
+- 44b sub-task 3: `editor-init.js` (2.112 lines) -> `editor-init.ts` (entry, ~230) + `editor/`
+  `bridge` (typed `ask` over protocol.ts, messages to the own origin both ways), `files`
+  (shared state, tabs), `layout-files` (banner, diff, restore), `preview`, `save`, `ai-host`,
+  `typst-language` (+ `inMathAt`, units; `\$` is an escape in the colouring too),
+  `wrap-indent`, `context-menu` (Knippen only removes what reached the clipboard),
+  `toolbar/` (`symbols`, `insert` + units, `popups`, `figures`, `index`). `allowJs` off, the
+  JS lint block and its globals gone, CI policy job fails on `.js` under `ui/src`.
+
+- **User (2026-12-01):** the School hint line visual diff is OK. Local `admin-school` baselines
+  updated (3 views, gitignored); the tracked CI baselines (`visual-ci-*`) of that view are
+  replaced from CI's own run after the push, as in earlier steps.
+- 44b sub-task 4 `7b0bd37`: compat layer removed. Every bridge method resolves to its data and
+  rejects with `BackendError` (`bridge/errors.ts`: `backendError`, `errorCode`, `orFallback`,
+  `refusalReason`); typed results `ImageStored`, `RenderedPdf/Svg/Batch`; writes resolve to the
+  hash. Lenient callers say so (store `readOrNull`, `orFallback` for years/session/clipboard/
+  rapport advice, `components/avatar` `readPhoto` for the ten photo readers); the editor iframe
+  gets `code` over postMessage (conflict bar). Mock throws the core's codes. `error.rs` had no
+  mapping left (doc comment only). Also fixed HEAD: `tsconfig.node.json` `allowJs` (the `.mjs`
+  test helpers; broken since `allowJs` left the base config), `eslint.config.js` formatted.
+  Vitest 1147, e2e chromium 476, visual 174 unchanged + splash (version digits).
+  Not done (noted): `bridge/mock/mock-api.ts` is ~1.770 lines (test double, not split).
+
+- 44b sub-task 5 `c505653`: 29 n3, `overview.css` split into contiguous slices imported in the
+  same order (shared, charts, tables, group, exam, po, profile). Visual unchanged.
+- 44b sub-task 6 `5b4618c`: 13 m3/m4 + CustomSelect keyboard (arrows, Home/End, Enter/Space,
+  Escape, Tab, type-ahead; focusable options). Visible, keyboard only: trigger `:focus-visible`
+  ring per spec 3.2, focused option outline. Before/after PNGs (light, dark) in the session
+  scratchpad `csel-diff/`; **waiting for the user's OK** on that look. The rest of m3/m4 was
+  already on spec; the dead `.questions-table` input rule went (zero pixel diff).
+
+- Gate (local, 2026-12-01): fmt, clippy, cargo test, lint, typecheck, Vitest, node tests,
+  licences, cargo deny, SPDX, e2e chromium 477 all green.
+- Review `docs/reviews/step-44.md`: 0 blockers, 0 majors, 4 minors, 7 nits. Fixed in
+  `22da0ca`: m1 (a save onto a tampered file fails as "onleesbaar" again, as at step-43), m2
+  (Shift+Tab closes the select), m3 (error helper and saveWithImages units), n1-n5, n7.
+  Deferred to 44c (backlog): m4 tests, n6 leftovers. Vitest 1173, e2e chromium 477.
+- **Stopped and reported (end of step).**
+
+**Next action:** wait for the user's OK on the CustomSelect focus ring (scratchpad
+`csel-diff/`). Then: push, CI (replace the `admin-school` CI baselines from CI's own run),
+release 0.36, merge into main, tag `step-44`. Then step 44c.
 
 ## Plan update (2026-11-29): features before 1.0
 

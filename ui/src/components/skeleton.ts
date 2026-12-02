@@ -3,7 +3,7 @@
 // Placeholders while data lazy-loads (V-09, design spec 3.4): the final
 // layout with skeleton blocks of the same size as the real content, so a
 // modal or screen does not change size or jump when the data arrives.
-// Sizes go through the style data attributes (legacy/style-data.ts: the CSP
+// Sizes go through the style data attributes (utils/style-data.ts: the CSP
 // forbids style="").
 
 function size(v: number | string): string {

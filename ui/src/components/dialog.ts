@@ -15,6 +15,7 @@
 // - Cleanup on close: registered functions, then every CustomSelect inside
 //   (U12).
 
+import { CustomSelect } from '../custom-select';
 import { esc } from '../utils/html';
 import { setBusy } from './button';
 
@@ -96,7 +97,7 @@ export interface DialogOptions {
   bodyClass?: string;
   /**
    * Modals with the same key replace each other instead of stacking (a
-   * refresh, a next step). Used by app.js openModal.
+   * refresh, a next step). Used by openModal (shell/modals.ts).
    */
   key?: string;
 }
@@ -115,10 +116,6 @@ let seq = 0;
 
 export { esc };
 
-interface Destroyable {
-  destroy(): void;
-}
-
 export class Dialog {
   readonly backdrop: HTMLDivElement;
   readonly el: HTMLElement;
@@ -127,7 +124,7 @@ export class Dialog {
   readonly footer: HTMLElement;
   /** Changes on every open/close, for async work that must not outlive the dialog. */
   readonly session: number;
-  /** The dialog that replaced this one (same key, app.js openModal), once it is open. */
+  /** The dialog that replaced this one (same key, shell/modals.ts openModal), once it is open. */
   replacedBy: Dialog | null = null;
 
   private guard: (() => boolean) | null = null;
@@ -435,9 +432,7 @@ export class Dialog {
         console.error(e);
       }
     }
-    this.el.querySelectorAll('.csel').forEach((host) => {
-      (host as HTMLElement & { _csel?: Destroyable })._csel?.destroy();
-    });
+    this.el.querySelectorAll('.csel').forEach((host) => CustomSelect.of(host)?.destroy());
     this.backdrop.remove();
     const top = stack[stack.length - 1];
     const focus = this.prevFocus as HTMLElement | null;

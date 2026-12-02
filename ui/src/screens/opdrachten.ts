@@ -5,23 +5,23 @@
 // Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 
+import { confirmDialog } from '../components/dialog';
 import {
-  confirmDialog,
   getAdminSubjectFilter,
   getObservatieFilter,
   getSchoolsoortFilter,
   matchesJaarlaagFilter,
-  openEditor,
   setObservatieFilterOptions,
-  toast,
-} from '../app.js';
+} from '../shell/filter-bar';
+import { openEditor } from '../modals/editor';
+import { toast } from '../shell/toast';
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
 import type { Observatie, Opdracht } from '../domain/types';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import { compareOpdrachten, opdCardHtml, type OpdFields } from './opdrachten/card';
 import { filterOpdrachten, matchesSchoolsoort } from './opdrachten/filter';

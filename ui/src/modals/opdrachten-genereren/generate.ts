@@ -3,17 +3,20 @@
 // Generating the opdrachten (one block per student, each on an odd page) or the answer key, and
 // showing the PDF. A failed batch lists every failed opdracht (T23).
 
-import { closeModal, escHtml, toast } from '../../app.js';
-import type { BatchJob } from '../../bridge/api';
+import { closeModal } from '../../shell/modals';
+import { esc } from '../../utils/html';
+import { toast } from '../../shell/toast';
+import type { BatchJob, RenderedBatch } from '../../bridge/api';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
 import { renderWarningsHtml } from '../../components/render-warnings';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { includedStudents, type OgState } from './state';
 import { renderSummary } from './lists';
 import { FIX_ERRORS_TEXT } from '../../editor/ai/model';
 import { openEditor } from '../editor';
 import { failureView, fixProvider, forAi, parseBatchFailures } from './failures';
+import { fullName } from '../../domain/ids';
 
 export type GenerateKind = 'student' | 'key';
 
@@ -27,7 +30,7 @@ function studentJobs(state: OgState): BatchJob[] {
       mode: 'student' as const,
       header: {
         title: opdracht.naam ?? '',
-        student: Store.fullName(student),
+        student: fullName(student),
         group: group?.name ?? '',
         exam: exam.title ?? '',
         observaties: obs.map((o) => ({ icon: o.icon ?? '', name: o.naam ?? '' })),
@@ -91,7 +94,8 @@ export async function generate(
     if (progressEl.isConnected) progressEl.textContent = `${done} / ${total}`;
   });
 
-  let res: Awaited<ReturnType<typeof window.maatwerk.renderAssignmentBatch>>;
+  let res: RenderedBatch | null = null;
+  let error = '';
   try {
     res = await window.maatwerk.renderAssignmentBatch(jobs, {
       includeAnswers: state.includeAnswers,
@@ -99,7 +103,7 @@ export async function generate(
       outputName: kind === 'key' ? 'antwoordsleutel.pdf' : 'opdrachten.pdf',
     });
   } catch (e) {
-    res = { success: false, error: String((e as Error)?.message ?? e) };
+    error = String((e as Error)?.message ?? e);
   } finally {
     offProgress();
     state.busy = false;
@@ -108,11 +112,11 @@ export async function generate(
   backBtn.disabled = false;
   renderSummary(el, state);
 
-  if (!res.success) {
+  if (!res) {
     toast(`Fout bij het genereren van de ${what.toLowerCase()}.`, 'error');
-    const failures = parseBatchFailures(res.error, jobs);
+    const failures = parseBatchFailures(error, jobs);
     if (!failures) {
-      content.innerHTML = `<pre class="hint rapport-error">${escHtml(res.error)}</pre>`;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(error)}</pre>`;
       return;
     }
     // Step 32c (board 63, decision 75): per opdracht, with "Laat AI dit oplossen".

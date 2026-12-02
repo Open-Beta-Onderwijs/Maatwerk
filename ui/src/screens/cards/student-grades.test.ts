@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // for a newer generation.
 const state = vi.hoisted(() => ({ generation: 1, calls: 0, release: [] as (() => void)[] }));
 
-vi.mock('../../store.js', () => ({
+vi.mock('../../store', () => ({
   Store: {
     generation: () => state.generation,
     getActiveSubject: () => 'nat',
@@ -26,7 +26,7 @@ vi.mock('../../domain/cards', () => ({ studentCard: () => ({}) }));
 vi.mock('./card-html', () => ({ studentGradesHtml: () => `<b>gen ${state.generation}</b>` }));
 vi.mock('./swap-clock', () => ({ startSwapClock: () => {} }));
 vi.mock('../../utils/idle', () => ({ yieldSlice: async () => {} }));
-vi.mock('../../legacy/style-data', () => ({ applyStyleData: () => {} }));
+vi.mock('../../utils/style-data', () => ({ applyStyleData: () => {} }));
 vi.stubGlobal('CSS', { escape: (s: string) => s });
 
 const { fillStudentGrades } = await import('./student-grades');

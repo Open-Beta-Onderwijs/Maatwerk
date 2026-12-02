@@ -6,22 +6,19 @@
 // deactivate), GEDEACTIVEERDE GEBRUIKERS and SECTIEVOORZITTERS (one card, a
 // row per vak). PIN reset and sectievoorzitters: Step 7b.
 
-import { toast, escHtml, getAdminSubjectFilter, confirmDialog as confirmDialogJs } from '../app.js';
-import { ICONS } from '../utils/icons.js';
-import { avatarHtml, loadAvatarPhotos } from '../components/avatar';
+import { toast } from '../shell/toast';
+import { esc } from '../utils/html';
+import { getAdminSubjectFilter } from '../shell/filter-bar';
+import { confirmDialog } from '../components/dialog';
+import { ICONS } from '../utils/icons';
+import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { VAK_EMOJI } from '../domain/login';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
-import { Store } from '../store.js';
+import { Store, type User } from '../store';
 
 const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
 const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
-
-const confirmDialog = confirmDialogJs as (
-  message: string,
-  opts: { title: string; okLabel: string; danger?: boolean },
-) => Promise<boolean>;
-const upsertUser = Store.upsertUser as (u: EditableUser, rev?: number) => Promise<unknown>;
 
 const fullName = (u: EditableUser) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
@@ -62,7 +59,7 @@ async function renderAll(): Promise<void> {
 }
 
 function userCard(user: EditableUser): string {
-  const id = escHtml(user.id);
+  const id = esc(user.id);
   const vakken = (user.vakken ?? []).map((v) => SUBJECT_LABEL[v] ?? v).join(', ') || '—';
   const pill = user.pinHash
     ? ''
@@ -82,8 +79,8 @@ function userCard(user: EditableUser): string {
       <div class="card gebruiker-card">
         ${avatarHtml(user, { size: 52 })}
         <div class="gebruiker-card-body">
-          <div class="gebruiker-card-name"><b>${escHtml(fullName(user))}</b>${pill}</div>
-          <div class="gebruiker-card-vakken">${escHtml(vakken)}</div>
+          <div class="gebruiker-card-name"><b>${esc(fullName(user))}</b>${pill}</div>
+          <div class="gebruiker-card-vakken">${esc(vakken)}</div>
         </div>
         <div class="card-actions">${actions}</div>
       </div>`;
@@ -109,7 +106,7 @@ async function renderUserList(): Promise<void> {
   if (!active.length && !adminUser) html = `<p class="hint">Nog geen gebruikers aangemaakt.</p>`;
 
   container.innerHTML = html;
-  void loadAvatarPhotos(container, (rel) => window.maatwerk.readPhotoAsDataUrl(rel));
+  void loadAvatarPhotos(container, readPhoto);
 
   container.onclick = async (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
@@ -125,7 +122,7 @@ async function renderUserList(): Promise<void> {
       );
       if (!ok) return;
       try {
-        Store.cacheUser(await window.maatwerk.resetPin(user.id));
+        Store.cacheUser((await window.maatwerk.resetPin(user.id)) as User);
         toast(`Pincode van ${user.voornaam} gereset.`, 'success');
       } catch (err) {
         toast(err instanceof Error ? err.message : String(err), 'error');
@@ -136,7 +133,7 @@ async function renderUserList(): Promise<void> {
       // left the toggled state on screen).
       const next = { ...user, actief: !user.actief };
       try {
-        await upsertUser(next);
+        await Store.upsertUser(next);
         toast(
           next.actief ? `${next.voornaam} geactiveerd.` : `${next.voornaam} gedeactiveerd.`,
           'success',
@@ -158,11 +155,6 @@ async function renderUserList(): Promise<void> {
 
 // ── Sectiebestuur (school.json `secties`, decision 13; secretaris step 35) ─
 type SectieRole = 'voorzitter' | 'secretaris';
-type Secties = Record<
-  string,
-  { voorzitter?: string | null; secretaris?: string | null; gast?: boolean }
->;
-
 const ROLE_NAME: Record<SectieRole, string> = {
   voorzitter: 'Sectievoorzitter',
   secretaris: 'Sectiesecretaris',
@@ -181,13 +173,13 @@ function roleSelect(
     `<option value="">Geen</option>`,
     ...offered.map(
       (u) =>
-        `<option value="${escHtml(u.id)}"${u.id === current ? ' selected' : ''}>${escHtml(fullName(u))}</option>`,
+        `<option value="${esc(u.id)}"${u.id === current ? ' selected' : ''}>${esc(fullName(u))}</option>`,
     ),
   ];
   // Someone who no longer teaches the vak (or left) stays visible until changed.
   if (current && !offered.some((u) => u.id === current)) {
     options.push(
-      `<option value="${escHtml(current)}" selected>(niet meer actief voor dit vak)</option>`,
+      `<option value="${esc(current)}" selected>(niet meer actief voor dit vak)</option>`,
     );
   }
   const id = `${role === 'voorzitter' ? 'vz' : 'sec'}-${vak}`;
@@ -201,10 +193,7 @@ function roleSelect(
 async function renderVoorzitters(): Promise<void> {
   const container = document.getElementById('voorzitter-list');
   if (!container) return;
-  const [users, school] = (await Promise.all([loadUsers(), Store.loadSchool()])) as [
-    EditableUser[],
-    { secties?: Secties } | null,
-  ];
+  const [users, school] = await Promise.all([loadUsers(), Store.loadSchool()]);
   const secties = school?.secties ?? {};
   container.innerHTML = SUBJECTS.map((vak) => {
     const teachers = users.filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak));
@@ -212,7 +201,7 @@ async function renderVoorzitters(): Promise<void> {
     const sec = secties[vak]?.secretaris ?? '';
     return `
       <div class="voorzitter-row">
-        <span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${escHtml(SUBJECT_LABEL[vak] ?? vak)}</span>
+        <span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${esc(SUBJECT_LABEL[vak] ?? vak)}</span>
         ${roleSelect(vak, 'voorzitter', teachers, vz, sec)}
         ${roleSelect(vak, 'secretaris', teachers, sec, vz)}
         <label class="voorzitter-gast" title="Een gast logt zonder pincode in, leest alles van dit vak (ook leerlinggegevens) en kan niets wijzigen.">
@@ -227,7 +216,7 @@ async function renderVoorzitters(): Promise<void> {
       const vak = box.dataset.gastVak!;
       const on = box.checked;
       try {
-        await Store.updateSchool((s: { secties?: Secties }) => {
+        await Store.updateSchool((s) => {
           const next = { ...(s.secties ?? {}) };
           const sectie = { ...(next[vak] ?? {}) };
           if (on) sectie.gast = true;
@@ -249,7 +238,7 @@ async function renderVoorzitters(): Promise<void> {
       const role = select.dataset.role as SectieRole;
       const id = select.value || null;
       try {
-        await Store.updateSchool((s: { secties?: Secties }) => {
+        await Store.updateSchool((s) => {
           const next = { ...(s.secties ?? {}) };
           const sectie = { ...(next[vak] ?? {}) };
           if (id) sectie[role] = id;

@@ -3,14 +3,9 @@
 // The RTTI uitleg and leeradvies texts per jaarlaag (`templates/rtti/`, C11), opened from the
 // Toetsen screen. Moved out of modals/rapport.js (step 24, R-05).
 
-import {
-  toast,
-  openModal,
-  closeModal,
-  escHtml,
-  guardModalClose,
-  requestCloseModal,
-} from '../app.js';
+import { toast } from '../shell/toast';
+import { openModal, closeModal, guardModalClose, requestCloseModal } from '../shell/modals';
+import { esc } from '../utils/html';
 import { rttiLabel } from '../domain/rtti-names';
 import { GRADE_BAR } from '../domain/grade-colors';
 import { setBusy } from '../components/button';
@@ -29,7 +24,7 @@ type Bracket = 'laag' | 'midden' | 'hoog';
 function q<T extends Element = HTMLElement>(root: ParentNode, selector: string): T {
   return root.querySelector(selector) as T;
 }
-import { Store } from '../store.js';
+import { Store } from '../store';
 
 const RTTI_CATS = ['R', 'T1', 'T2', 'I'] as const; // as domain/rtti-names.ts, typed as a tuple
 
@@ -112,7 +107,7 @@ function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string 
     (cat) => `
     <tr>
       <td title="${rttiLabel(cat)}">${cat}</td>
-      <td><textarea rows="3" data-uitleg="${cat}" placeholder="${RTTI_PLACEHOLDERS[cat].uitleg}">${escHtml(data.uitleg[cat])}</textarea></td>
+      <td><textarea rows="3" data-uitleg="${cat}" placeholder="${RTTI_PLACEHOLDERS[cat].uitleg}">${esc(data.uitleg[cat])}</textarea></td>
     </tr>`,
   ).join('');
 
@@ -121,9 +116,9 @@ function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string 
       (cat) => `
     <tr>
       <td title="${rttiLabel(cat)}">${cat}</td>
-      <td><textarea rows="5" data-adv="${cat}-laag" placeholder="${RTTI_PLACEHOLDERS[cat].laag}">${escHtml(data.leeradvies[cat]?.laag)}</textarea></td>
-      <td><textarea rows="5" data-adv="${cat}-midden" placeholder="${RTTI_PLACEHOLDERS[cat].midden}">${escHtml(data.leeradvies[cat]?.midden)}</textarea></td>
-      <td><textarea rows="5" data-adv="${cat}-hoog" placeholder="${RTTI_PLACEHOLDERS[cat].hoog}">${escHtml(data.leeradvies[cat]?.hoog)}</textarea></td>
+      <td><textarea rows="5" data-adv="${cat}-laag" placeholder="${RTTI_PLACEHOLDERS[cat].laag}">${esc(data.leeradvies[cat]?.laag)}</textarea></td>
+      <td><textarea rows="5" data-adv="${cat}-midden" placeholder="${RTTI_PLACEHOLDERS[cat].midden}">${esc(data.leeradvies[cat]?.midden)}</textarea></td>
+      <td><textarea rows="5" data-adv="${cat}-hoog" placeholder="${RTTI_PLACEHOLDERS[cat].hoog}">${esc(data.leeradvies[cat]?.hoog)}</textarea></td>
     </tr>`,
     )
     .join('');

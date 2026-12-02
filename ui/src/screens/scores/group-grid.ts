@@ -4,7 +4,8 @@
 // typed, pasted or cut; undo; colleagues' changes and cursors; the numpad keys
 // (docs/specs/score-grid.md).
 
-import { escHtml, persistentError, toast } from '../../app.js';
+import { esc } from '../../utils/html';
+import { persistentError, toast } from '../../shell/toast';
 import {
   createScoreGrid,
   type CellChange,
@@ -23,8 +24,8 @@ import {
   type GridData,
 } from '../../domain/scoregrid';
 import type { Exam, Observatie, Override, ScoreRecord, Student } from '../../domain/types';
-import * as Presence from '../../presence.js';
-import { Store } from '../../store.js';
+import * as Presence from '../../presence';
+import { Store } from '../../store';
 import { showCellMenu, type CellMenuItem } from './cell-menu';
 import { gridColumns, gridLayout, isObsCol, isQCol, type RowStatus } from './cells';
 import { gridKeyHandler } from './grid-keys';
@@ -87,7 +88,7 @@ export function createGroupGrid(
   const save = (row: number, col: number, write: () => Promise<unknown>) =>
     saveCell(students[row], col, write);
   // Saves are queued and may run after a switch of subject: pin this one.
-  const subject = Store.getActiveSubject();
+  const subject = Store.getActiveSubject()!;
 
   // Cells recently changed by someone else ("row:col" -> time the flash ends).
   const flashUntil = new Map<string, number>();
@@ -167,7 +168,7 @@ export function createGroupGrid(
       box.style.cssText =
         `left:${r.left - base.left}px;top:${r.top - base.top}px;` +
         `width:${r.width}px;height:${r.height}px;--cursor-color:${cursor.color}`;
-      box.innerHTML = `<span class="remote-cursor-flag">${escHtml(cursor.name)}</span>`;
+      box.innerHTML = `<span class="remote-cursor-flag">${esc(cursor.name)}</span>`;
       layer.appendChild(box);
     }
   }

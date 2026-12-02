@@ -7,35 +7,29 @@
 // F-14) too, shows which students receive which opdracht and compiles them into one PDF: one
 // block per student, ordered by group and name, each starting on an odd page.
 
+import { changedByName } from '../../sync';
 import {
-  changedByName,
   closeModal,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-  toast,
-} from '../../app.js';
+} from '../../shell/modals';
+import { toast } from '../../shell/toast';
+import { isPrintRequest } from '../../utils/pdf-frame';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';
-import { Store } from '../../store.js';
+import { Store } from '../../store';
 import { printOutput } from '../rapport';
 import { generate } from './generate';
 import { renderObsList, renderStudentList, renderSummary } from './lists';
 import { couplingJson, fmtOnder, fmtPunten, type OgState } from './state';
 
-interface SyncEvent {
-  id?: string;
-  year?: string;
-  subject?: string;
-  after?: unknown;
-}
-
 export async function openOpdrachtenGenererenModal(examId: string, year: string): Promise<void> {
   const exam = (Store.getExamsSync(year) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
-  const subject = exam.subject ?? Store.getActiveSubject();
+  const subject = exam.subject ?? Store.getActiveSubject()!;
   await Promise.all([Store.getOpdrachten(), Store.getObservaties(subject)]);
 
   const state: OgState = {
@@ -293,7 +287,7 @@ function onClick(el: HTMLElement, state: OgState, year: string, target: HTMLElem
 
 function initModal(el: HTMLElement, state: OgState, year: string): void {
   const { exam } = state;
-  const subject = exam.subject ?? Store.getActiveSubject();
+  const subject = exam.subject ?? Store.getActiveSubject()!;
 
   el.addEventListener('change', (e) => onChange(el, state, year, e.target as HTMLInputElement));
   el.addEventListener('click', (e) => onClick(el, state, year, e.target as HTMLElement));
@@ -301,8 +295,7 @@ function initModal(el: HTMLElement, state: OgState, year: string): void {
   // The PDF viewer's "Afdrukken" button: a named copy in rapporten/<schooljaar>/,
   // opened in the system viewer (ADR-0002 section 9).
   const onMessage = (e: MessageEvent) => {
-    if (e.data?.type === 'print-pdf' && state.printPath)
-      void printOutput(state.printPath, state.printName);
+    if (isPrintRequest(e) && state.printPath) void printOutput(state.printPath, state.printName);
   };
   window.addEventListener('message', onMessage);
   onModalCleanup(() => window.removeEventListener('message', onMessage));
@@ -315,18 +308,18 @@ function initModal(el: HTMLElement, state: OgState, year: string): void {
     timer = setTimeout(() => void recompute(el, state, year), 400);
   };
   onModalCleanup(() => clearTimeout(timer));
-  onModalSync('scores', (ev: SyncEvent) => {
+  onModalSync('scores', (ev) => {
     if (ev.year === year && ev.subject === subject) refresh();
   });
-  onModalSync('students', (ev: SyncEvent) => {
+  onModalSync('students', (ev) => {
     if (ev.year === year) refresh();
   });
-  onModalSync('group', (ev: SyncEvent) => {
+  onModalSync('group', (ev) => {
     if (ev.year === year) refresh();
   });
   onModalSync('opdracht', refresh);
   onModalSync('observatie', refresh);
-  onModalSync('exam', async (ev: SyncEvent) => {
+  onModalSync('exam', async (ev) => {
     if (ev.id !== exam.id || ev.year !== year) return;
     const who = await changedByName(ev);
     if (!ev.after) {

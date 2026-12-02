@@ -6,15 +6,15 @@
 // "Beoordelen" and its status. Grading itself is the projectgroep's modal (po-beoordelen.ts),
 // also opened by a double-click on a row. Unplaced students are listed last, without a grade.
 
+import { alertDialog } from '../components/dialog';
 import {
-  alertDialog,
   closeModal,
   modalRefresher,
   onModalCleanup,
   onModalSync,
   openModal,
   showReloadNotice,
-} from '../app.js';
+} from '../shell/modals';
 import { esc } from '../components/dialog';
 import { formatGrade } from '../domain/format';
 import { gradeCellColor } from '../domain/grade-colors';
@@ -41,10 +41,11 @@ import type { Rubric } from '../domain/rubric';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
 import { onPoSave } from '../services/po-save-status';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
+import { fullName } from '../domain/ids';
 
 /** What the table and the grading modal read of one PO. */
 export interface PoContext {
@@ -92,7 +93,7 @@ export async function loadPoContext(
     records.set(id, (await Store.getStudentScores(id, year, subject)) as ScoreRecord);
   const name = (id: string) => {
     const s = students.get(id);
-    return s ? (Store.fullName(s) as string) : `Leerling ${id}`;
+    return s ? (fullName(s) as string) : `Leerling ${id}`;
   };
   return {
     exam,
@@ -293,10 +294,10 @@ export async function openPoScoresModal(
       el.querySelector('#po-sc-edit')?.addEventListener('click', () => {
         void openPoEditModal(examId, year);
       });
-      onModalSync('scores', (ev: { year: string; subject: string; id: string }) => {
+      onModalSync('scores', (ev) => {
         if (ev.year === year && ev.subject === ctx.subject && ctx.records.has(ev.id)) refresh();
       });
-      onModalSync('exam', (ev: { id: string; year: string; after: unknown }) => {
+      onModalSync('exam', (ev) => {
         if (ev.id !== examId || ev.year !== year) return;
         if (ev.after) refresh();
         else showReloadNotice('Deze PO is verwijderd door een collega.', closeModal);

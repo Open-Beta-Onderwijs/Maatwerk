@@ -124,7 +124,8 @@ interface CsvTeacher {
 }
 
 /** A group as the CSV import makes it, before it gets an id. */
-export interface CsvGroup {
+// A type, not an interface: it is passed where a `Group` (with an index signature) is expected.
+export type CsvGroup = {
   name: string;
   jaarlaag: string;
   subject: string;
@@ -132,12 +133,12 @@ export interface CsvGroup {
   subcategory: string | undefined;
   docenten: string[];
   student_ids: StudentId[];
-}
+};
 
 /**
  * The groups of an imported CSV (columns Naam, Schoolsoort, Vak, Leerjaar, Docent) and why each
  * skipped row was skipped (plain text, in Dutch). A Docent is matched on the full name; an unknown
- * one leaves the group without a teacher (review 26-28 m8: moved out of groep-edit.js).
+ * one leaves the group without a teacher (review 26-28 m8: moved out of the import modal).
  */
 export function groupsFromCsvRows(
   rows: readonly Record<string, string>[],

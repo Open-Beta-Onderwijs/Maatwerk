@@ -3,7 +3,7 @@
 // The modal stack. Every modal is a dialog (components/dialog.ts), opened through openModal().
 // The helpers below act on the current modal: the top one opened that way (confirms and notices
 // do not count). Code that runs after an await passes its own dialog (`d`) instead, since another
-// modal may be on top by then (review 14 m2). Re-exported by app.js.
+// modal may be on top by then (review 14 m2).
 
 import {
   Dialog,
@@ -13,8 +13,8 @@ import {
   type DialogOptions,
 } from '../components/dialog';
 import { mirrorPressed } from '../components/pressed';
-import { applyStyleData } from '../legacy/style-data';
-import * as Sync from '../sync.js';
+import { applyStyleData } from '../utils/style-data';
+import * as Sync from '../sync';
 
 export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {
   /** Runs after the modal is on the stack, so the helpers inside act on it. */
@@ -23,7 +23,7 @@ export interface ModalOptions extends Omit<DialogOptions, 'onShow'> {
 
 /** Modals opened through openModal, bottom first. */
 let modals: Dialog[] = [];
-/** Called when the last modal closes (app.js: a screen refresh that waited for it). */
+/** Called when the last modal closes (shell/screen-refresh.ts: a redraw that waited for it). */
 let afterLast: () => void = () => {};
 
 function currentModal(): Dialog | null {
@@ -139,13 +139,13 @@ function flushHeldSync(): void {
 }
 
 /** Subscribe to background changes of `type` for as long as the modal `d` is open. */
-export function onModalSync<E = never>(
-  type: string,
-  handler: (ev: E) => unknown,
+export function onModalSync<T extends Sync.SyncType>(
+  type: T,
+  handler: (ev: Sync.SyncEventOf<T>) => unknown,
   d: Dialog | null = currentModal(),
 ): void {
   if (!d?.isOpen) return;
-  const off = Sync.on(type, (ev: E) => {
+  const off = Sync.on(type, (ev) => {
     if (!d.isOpen) return;
     if (currentModal() === d) return handler(ev);
     if (!heldSync.has(d)) heldSync.set(d, []);

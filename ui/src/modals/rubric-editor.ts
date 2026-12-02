@@ -6,7 +6,8 @@
 // are checked live with the core's code (WebAssembly); Opslaan stays disabled while anything is
 // invalid. While a PO uses the rubric, categories, maxima and soort are locked (decision 20).
 
-import { closeModal, guardModalClose, openModal, toast } from '../app.js';
+import { closeModal, guardModalClose, openModal } from '../shell/modals';
+import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
 import {
@@ -26,8 +27,8 @@ import {
   type Soort,
   normaliseRubric,
 } from '../domain/rubric';
-import { Store } from '../store.js';
-import { ICONS } from '../utils/icons.js';
+import { Store } from '../store';
+import { ICONS } from '../utils/icons';
 import {
   applyLevelDisplay,
   boundInvalid,
@@ -37,6 +38,7 @@ import {
   soortSegmented,
 } from './rubric-levels';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
 
@@ -105,7 +107,7 @@ function toggles(
 }
 
 export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOptions): void {
-  const subject: string = Store.getActiveSubject();
+  const subject = Store.getActiveSubject()!;
   const isNew = !!opts.isNew || !existing;
   const draft = normaliseRubric(existing ? structuredClone(existing) : newRubric(subject));
   const original = isNew ? null : structuredClone(draft);
@@ -123,7 +125,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
   const ssOptions = schoolSS.length
     ? SCHOOLSOORTEN.filter((s) => schoolSS.includes(s) || draft.schoolsoort.includes(s))
     : [...SCHOOLSOORTEN];
-  const vak = (Store.SUBJECT_DISPLAY as Record<string, string>)[draft.subject] ?? draft.subject;
+  const vak = SUBJECT_DISPLAY[draft.subject] ?? draft.subject;
   const initial = JSON.stringify(draft);
   let check: RubricCheck = checkRubric(draft);
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The error every command returns: `{ code, message, details }` (ADR-0002 section 2). The UI
-//! maps `code` to Dutch text or to a method's compat shape (`ui/src/bridge/tauri-api.ts`).
+//! rejects with it as a `BackendError` (`ui/src/bridge/errors.ts`) and maps `code` to Dutch text.
 
 use maatwerk_core::Error;
 use serde::Serialize;
