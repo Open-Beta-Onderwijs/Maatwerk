@@ -72,6 +72,12 @@ test('Instellingen: the admin menu, grouped, one pane at a time, remembered (ste
   ]);
   await expect(nav.locator('[aria-current="page"]')).toHaveText('School');
   await expect(page.locator('.settings-menu__pane:visible')).toHaveCount(1);
+  // Wide: the list on the left, the pane right of it at the same height, no select.
+  await expect(page.locator('.settings-menu__picker')).toBeHidden();
+  const navBox = (await nav.boundingBox())!;
+  const paneBox = (await page.locator('.settings-menu__pane:visible').boundingBox())!;
+  expect(paneBox.x).toBeGreaterThanOrEqual(navBox.x + navBox.width);
+  expect(Math.abs(paneBox.y - navBox.y)).toBeLessThan(40);
   // "Opslaan" only with the items saved in instellingen.json.
   await expect(page.locator('#inst-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();

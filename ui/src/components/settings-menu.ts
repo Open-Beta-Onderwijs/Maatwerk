@@ -63,7 +63,10 @@ export function settingsMenu(
   if (!items[0]) throw new Error('settingsMenu: no items');
   const first: SettingsItem = items[0];
   const root = el('div', 'settings-menu');
-  const pickerHost = el('div', 'settings-menu__picker');
+  // The select's host sits inside the picker: CustomSelect gives its host its own display rule.
+  const pickerBox = el('div', 'settings-menu__picker');
+  const pickerHost = el('div');
+  pickerBox.append(pickerHost);
   const nav = el('nav', 'settings-menu__nav');
   nav.setAttribute('aria-label', label);
   const panes = el('div', 'settings-menu__panes');
@@ -159,7 +162,7 @@ export function settingsMenu(
     buttons.get(target)?.focus();
   });
 
-  root.append(pickerHost, nav, panes);
+  root.append(pickerBox, nav, panes);
   const ready = select(remembered.get(key) ?? first.id);
   return {
     element: root,

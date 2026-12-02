@@ -316,14 +316,17 @@
 .settings-menu {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-areas: 'nav panes';
   align-items: start;
   gap: 24px;
   max-width: 1100px;
 }
 .settings-menu__picker {
   display: none;
+  grid-area: picker;
 }
 .settings-menu__nav {
+  grid-area: nav;
   position: sticky;
   top: 0;
   display: flex;
@@ -376,6 +379,7 @@
   outline-offset: 0;
 }
 .settings-menu__panes {
+  grid-area: panes;
   min-width: 0;
 }
 .settings-menu__pane {
@@ -439,6 +443,7 @@
 @media (max-width: 900px) {
   .settings-menu {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'picker' 'panes';
     gap: 16px;
   }
   .settings-menu__picker {
