@@ -145,8 +145,8 @@ pub(crate) fn run_with(
     Ok(survey)
 }
 
-/// Step 1. Refuses while another PC's fresh claim is there.
-fn claim(root: &Path, who: &str, now: OffsetDateTime) -> Result<()> {
+/// Step 1. Refuses while another PC's fresh claim is there. Also the stamklas fix's claim.
+pub(super) fn claim(root: &Path, who: &str, now: OffsetDateTime) -> Result<()> {
     let path = root.join(CLAIM_FILE);
     if let Some(claim) = read_json(&path) {
         let by = claim.get("by").and_then(Value::as_str).unwrap_or("");

@@ -18,6 +18,15 @@ test green (all suites), Vitest green, node tests 47.
   gebruikers only) + 75 Vitest cases. `csvExampleHtml` shows the example as a table, then the
   raw text (visible in the three import modals; no visual baseline covers them, the visual
   views stop at the school-year question).
+- Sub-task 2 UI `037ea91`: `studentImportRows` (Stamklas upper, Geslacht M/V/X with unknown
+  values empty + reported, opt-in strip with the CSV's Achternaam kept for the preview); the
+  modal previews every student (scroll box, changed cells amber, unknown Geslacht red, counts),
+  Leerling bewerken uppercases. csv golden test maps the reference's `3a` to `3A` (decision
+  108). e2e `beheer.spec.ts` "44c: the student import ...".
+- **User (2026-12-02), stamklas migration:** a data fix, **no schema bump**: at start on a v4
+  folder, claim file + backup zip, each students file rewritten through Storage (encrypted,
+  CAS), marker `stamklasUpper` in `config.json` (additive) written last, so it runs once and
+  resumes. **`minAppVersion` rises to 0.37** (older apps read-only afterwards). Removed in 49b.
 
 **Next action:** sub-task 2 (Leerlingen: toggle, live preview, Geslacht/Stamklas, Leerling
 bewerken uppercase, stamklas migration in core; STOP before a real-data run).

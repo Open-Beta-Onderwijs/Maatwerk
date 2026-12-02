@@ -18,6 +18,7 @@ pub mod devtools;
 pub mod legacy_ids;
 mod planner;
 mod report;
+mod stamklas;
 mod v3;
 mod v4;
 
@@ -32,6 +33,7 @@ use time::OffsetDateTime;
 pub use backup::{BACKUP_PREFIX, check_backup_dir};
 pub(crate) use planner::walk_all;
 pub use report::{report_text, save_report};
+pub use stamklas::{STAMKLAS_MARKER, StamklasFix, stamklas_done, uppercase_stamklassen};
 pub use v3::V3_MIN_APP_VERSION;
 pub(crate) use v3::{V2_IMAGES, V2_PRESENCE};
 pub use v4::CLAIM_FILE;
@@ -294,6 +296,8 @@ fn posix(rel: &Path) -> String {
         .join("/")
 }
 
+#[cfg(test)]
+mod stamklas_tests;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
