@@ -9,6 +9,7 @@
 // `mock$<pin>`, not hashed: the rules (4-8 digits, delays, session, admin
 // checks) match maatwerk-core::auth. Nothing is persisted: a reload starts over.
 
+import { ADMIN_USER_FIELDS } from '../../domain/gebruikers';
 import type {
   BatchJob,
   BatchOptions,
@@ -1144,6 +1145,7 @@ export class MockApi implements MaatwerkApi {
    */
   private rightsGuard(relPath: string, data: Json): string | null {
     if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
+    if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const parts = scoreFile(relPath);
     const userId = this.authSession;
     if (!parts || !userId) return null;
@@ -1217,6 +1219,37 @@ export class MockApi implements MaatwerkApi {
     return admin
       ? null
       : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).';
+  }
+
+  /**
+   * `rights::check_user_write` (step 44c): only the admin adds a gebruiker or changes the fields
+   * the admin sets. As the score lock, the mock lets a write without a login through.
+   */
+  private userGuard(relPath: string, data: Json): string | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    const old = (() => {
+      try {
+        return JSON.parse(this.readText(relPath) ?? 'null') as Record<string, unknown> | null;
+      } catch {
+        return null;
+      }
+    })();
+    const next = data as Record<string, unknown> | null;
+    const same =
+      old !== null &&
+      ADMIN_USER_FIELDS.every((f) => JSON.stringify(old[f]) === JSON.stringify(next?.[f]));
+    if (same) return null;
+    const admin = (() => {
+      try {
+        return this.authRole === 'beheer' && this.roleAllowed(userId, 'beheer');
+      } catch {
+        return false;
+      }
+    })();
+    return admin
+      ? null
+      : 'Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen (Beheer › Gebruikers).';
   }
 
   private schoolJson(): {

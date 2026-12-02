@@ -449,6 +449,47 @@ fn review_m3_a_grading_without_projectgroep_is_not_cleared_by_another_teacher() 
 }
 
 #[test]
+fn only_the_admin_adds_removes_or_changes_a_gebruiker() {
+    let (_t, s) = setup();
+    let rel = RelPath::parse("gebruikers/gebr-a.json").unwrap();
+    let new_rel = RelPath::parse("gebruikers/gebr-new.json").unwrap();
+    let old = s.read_json(&rel).unwrap().unwrap();
+    let admin = session("admin", Role::Beheer);
+    let teacher = session("gebr-a", Role::Docent);
+    let voorzitter = session("gebr-v", Role::Bestuur("nat".into()));
+    let fake = session("gebr-a", Role::Beheer);
+
+    // What the Gebruikers import writes: names, afkorting, vakken, actief; a new gebruiker.
+    let mut imported = old.clone();
+    imported["achternaam"] = json!("Vries");
+    imported["afkorting"] = json!("VR");
+    imported["vakken"] = json!(["nat", "schk"]);
+    let mut deactivated = old.clone();
+    deactivated["actief"] = json!(false);
+    let fresh = json!({ "id": "gebr-new", "voornaam": "Nieuw", "actief": true });
+    for (r, v) in [(&rel, &imported), (&rel, &deactivated), (&new_rel, &fresh)] {
+        assert!(check_json_write(&s, Some(&admin), r, Some(v)).is_ok());
+        for who in [&teacher, &voorzitter, &fake] {
+            assert!(is_forbidden(check_json_write(&s, Some(who), r, Some(v))));
+        }
+        assert!(is_forbidden(check_json_write(&s, None, r, Some(v))));
+    }
+    assert!(check_json_write(&s, Some(&admin), &rel, None).is_ok());
+    assert!(is_forbidden(check_json_write(
+        &s,
+        Some(&teacher),
+        &rel,
+        None
+    )));
+
+    // A teacher's own preferences and photo stay open, as before.
+    let mut own = old.clone();
+    own["preferences"] = json!({ "theme": "dark" });
+    own["foto"] = json!("afbeeldingen/gebr-a.jpg");
+    assert!(check_json_write(&s, Some(&teacher), &rel, Some(&own)).is_ok());
+}
+
+#[test]
 fn only_the_admin_changes_the_cijfergemiddelden() {
     let (_t, s) = setup();
     let rel = RelPath::parse("instellingen.json").unwrap();

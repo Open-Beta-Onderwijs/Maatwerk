@@ -189,8 +189,9 @@ pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
         .then_some((year, vak, stem))
 }
 
-/// Checks a JSON write from the UI against the session's rights. Guarded: score files (step 35)
-/// and the Cijfergemiddelden in `instellingen.json` (step 38); `new` = `None` is a delete.
+/// Checks a JSON write from the UI against the session's rights. Guarded: score files (step 35),
+/// the Cijfergemiddelden in `instellingen.json` (step 38) and what the admin sets of a gebruiker
+/// (step 44c); `new` = `None` is a delete.
 pub fn check_json_write(
     storage: &Storage,
     session: Option<&Session>,
@@ -202,6 +203,9 @@ pub fn check_json_write(
         .eq_ignore_ascii_case(crate::snapshots::SETTINGS_FILE)
     {
         return check_settings_write(storage, session, rel, new);
+    }
+    if is_user_file(rel.as_str()) {
+        return check_user_write(storage, session, rel, new);
     }
     let Some((year, vak, student)) = score_file(rel.as_str()) else {
         return Ok(());
@@ -268,6 +272,63 @@ fn check_settings_write(
     } else {
         Err(forbidden(
             "Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).",
+        ))
+    }
+}
+
+/// The fields of a gebruiker that only the admin sets (Beheer › Gebruikers and its CSV import,
+/// decisions 111-113). A teacher's own file keeps changing the rest (preferences, photo).
+pub const ADMIN_USER_FIELDS: [&str; 9] = [
+    "voornaam",
+    "tussenvoegsel",
+    "achternaam",
+    "afkorting",
+    "schoolsoort",
+    "vakken",
+    "actief",
+    "isAdmin",
+    "kleur",
+];
+
+/// `gebruikers/<id>.json` (one level, any case).
+fn is_user_file(rel: &str) -> bool {
+    let mut parts = rel.split('/');
+    matches!(
+        (parts.next(), parts.next(), parts.next()),
+        (Some(dir), Some(file), None)
+            if dir.eq_ignore_ascii_case("gebruikers")
+                && file.len() > 5
+                && file[file.len() - 5..].eq_ignore_ascii_case(".json")
+    )
+}
+
+/// Step 44c: only the admin creates or deletes a gebruiker or changes an [`ADMIN_USER_FIELDS`]
+/// field (so the Gebruikers import is the admin's, in the core as in the UI); other changes pass
+/// for everyone, as before.
+fn check_user_write(
+    storage: &Storage,
+    session: Option<&Session>,
+    rel: &RelPath,
+    new: Option<&Value>,
+) -> Result<()> {
+    let old = storage.read_json(rel).ok().flatten();
+    let same = match (&old, new) {
+        (Some(old), Some(new)) => ADMIN_USER_FIELDS.iter().all(|f| old.get(*f) == new.get(*f)),
+        _ => false, // a new gebruiker, or a delete
+    };
+    if same {
+        return Ok(());
+    }
+    let admin = match session {
+        Some(session) => effective_role(storage, session)? == Some(Role::Beheer),
+        None => false,
+    };
+    if admin {
+        Ok(())
+    } else {
+        Err(forbidden(
+            "Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen \
+             (Beheer › Gebruikers).",
         ))
     }
 }

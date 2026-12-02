@@ -12,6 +12,7 @@ import { toast } from '../shell/toast';
 import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/avatar';
 import { setBusy } from '../components/button';
 import { mountPhotoCrop } from '../components/photo-crop';
+import { RING_COLOURS } from '../domain/gebruikers';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
@@ -22,22 +23,6 @@ import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 export type EditableUser = User & { voornaam: string };
 
 const SUBJECTS = ['bio', 'nat', 'schk', 'wi'];
-
-/** The ring colours of board 12, in order. */
-export const RING_COLOURS = [
-  '#2F6FD6',
-  '#3DBE4A',
-  '#E2C410',
-  '#E07A1F',
-  '#C93636',
-  '#C2387A',
-  '#8A3FC2',
-  '#4F46C8',
-  '#0F7F86',
-  '#8B5A2B',
-  '#4A5568',
-  '#1B2230',
-];
 
 const RING_NAMES = [
   'Blauw',
