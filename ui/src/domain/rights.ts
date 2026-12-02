@@ -54,6 +54,17 @@ export function scoreFile(relPath: string): [string, string, string] | null {
   return m ? [m[1]!, m[2]!, m[3]!] : null;
 }
 
+/**
+ * As `rights::rtti_template_vak` (step 45): the vak of `templates/rtti/<key>_<jaar>.json`, the
+ * key itself or `wi` for the bovenbouw variants `wisa`..`wisd`; else null.
+ */
+export function rttiTemplateVak(relPath: string): string | null {
+  const m = /^templates\/rtti\/([^/]+)_([^/_]+)\.json$/i.exec(relPath);
+  if (!m?.[1]) return null;
+  const key = m[1].toLowerCase();
+  return /^wis[a-d]$/.test(key) ? 'wi' : key;
+}
+
 const isObj = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
 const entry = (rec: Rec, key: string, exam: string): unknown => {

@@ -4,17 +4,21 @@
 // the item right). The admin's items: School, Secties, Cijfergemiddelden; Snapshots, Aanwezige
 // snapshots, Gegevenscontrole, Afgedrukte rapporten; Editor, AI-assistent. The items stored in
 // `instellingen.json` share one "Opslaan" in the header, shown while one of them is open.
+// A sectievoorzitter or -secretaris login (decisions 96, 116) gets the same menu with RTTI uitleg
+// (their vak) and a read-only Sectie item.
 
 import type { MaatwerkApi } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
 import { settingsMenu, type SettingsItem } from '../components/settings-menu';
+import type { ActiveRole } from '../store';
 import type { Toast } from '../shell/toast';
 import { el } from '../utils/dom';
 import { instellingenForm, snapshotListCard } from './instellingen/form';
 import { renderGegevens } from './instellingen/gegevens';
 import { rapportenCard } from './instellingen/rapporten';
+import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
-import { renderSectiebestuur } from './instellingen/secties';
+import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
 
 type Api = Pick<
   MaatwerkApi,
@@ -29,12 +33,15 @@ type Api = Pick<
 >;
 
 interface Store {
+  getActiveRole(): ActiveRole | null;
+  isAdminActive(): boolean;
   loadInstellingen(): Promise<Record<string, unknown> | null>;
   saveInstellingen(data: Record<string, unknown>, baseRev: number | undefined): Promise<unknown>;
 }
 
-/** The menu key of the admin's Instellingen (deep links: `rememberSettingsItem`). */
+/** The menu keys of the admin's and the sectiebestuur's Instellingen (`rememberSettingsItem`). */
 export const ADMIN_MENU = 'instellingen-admin';
+export const SECTIE_MENU = 'instellingen-sectie';
 
 /** Items whose fields live in `instellingen.json` (saved with "Opslaan"). */
 const FORM_ITEMS = new Set(['snapshots', 'editor', 'ai', 'gemiddelden']);
@@ -53,6 +60,12 @@ export async function renderInstellingen(
   deps: InstellingenDeps,
 ): Promise<void> {
   const { api, store, toast } = deps;
+  const bestuur = store.getActiveRole()?.bestuur;
+  if (!store.isAdminActive()) {
+    if (bestuur) await renderSectieInstellingen(container, bestuur);
+    else container.replaceChildren();
+    return;
+  }
   const instellingen = await store.loadInstellingen();
   const baseRev = (instellingen?._meta as { rev?: number } | undefined)?.rev;
   const form = instellingenForm(instellingen);
@@ -75,6 +88,7 @@ export async function renderInstellingen(
       label: 'Cijfergemiddelden',
       render: put(form.gemiddelden),
     },
+    { id: 'rtti', group: 'School', label: 'RTTI uitleg', render: (b) => renderRttiUitleg(b) },
     { id: 'snapshots', group: 'Gegevens', label: 'Snapshots', render: put(form.snapshots) },
     {
       id: 'snapshot-list',
@@ -127,5 +141,17 @@ export async function renderInstellingen(
     }
     await renderInstellingen(container, deps);
   });
+  await menu.ready;
+}
+
+/** The sectievoorzitter's or -secretaris' Instellingen (decisions 96, 116): their own vak only. */
+async function renderSectieInstellingen(container: HTMLElement, vak: string): Promise<void> {
+  const header = el('div', 'screen-header');
+  header.append(el('h2', '', 'Instellingen'));
+  const menu = settingsMenu(SECTIE_MENU, [
+    { id: 'rtti', label: 'RTTI uitleg', render: (b) => renderRttiUitleg(b, { vak }) },
+    { id: 'sectie', label: 'Sectie', render: (b) => renderSectieOverview(b, vak) },
+  ]);
+  container.replaceChildren(header, menu.element);
   await menu.ready;
 }

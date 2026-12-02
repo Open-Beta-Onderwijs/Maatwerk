@@ -17,6 +17,7 @@ import { aiSchoolEnabled } from '../screens/instellingen/form';
 import { logoutAfterSaves } from '../screens/scores/session';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
+import { forgetSettingsItems } from '../components/settings-menu';
 import { applyLook, baseLook, currentLook } from '../theme';
 import { initFilterBar, resetFilterBar } from './filter-bar';
 import { navigateTo } from './nav';
@@ -61,8 +62,13 @@ function menuSubtitle(user: User, role: ActiveRole | null): string {
   return vak ? `Docent · ${SUBJECT_DISPLAY[vak] ?? vak}` : 'Docent';
 }
 
-function applyRoleVisibility(user: User): void {
-  const hidden = user.isAdmin ? TEACHER_ONLY : ADMIN_ONLY;
+function applyRoleVisibility(user: User, role: ActiveRole | null): void {
+  // Step 45 (decision 96): a sectievoorzitter or -secretaris login has an Instellingen tab too.
+  const hidden = user.isAdmin
+    ? TEACHER_ONLY
+    : role?.bestuur
+      ? ADMIN_ONLY.filter((s) => s !== 'instellingen')
+      : ADMIN_ONLY;
   document.querySelectorAll<HTMLElement>('.nav-btn').forEach((btn) => {
     btn.classList.toggle('hidden', hidden.includes(btn.dataset.screen ?? ''));
   });
@@ -91,7 +97,7 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   document.getElementById('btn-filter-eigen')?.classList.toggle('hidden', !!user.isAdmin || gast);
 
   await initFilterBar(user, subject);
-  applyRoleVisibility(user);
+  applyRoleVisibility(user, role);
   void Presence.start(user.id);
   if (user.isAdmin) void checkDataInBackground();
   scheduleTamperedCheck();
@@ -108,6 +114,7 @@ function logOut(): void {
   delete btn.dataset.userId;
   delete btn.dataset.avatarFoto;
   forgetYear();
+  forgetSettingsItems(); // the next user's Instellingen start at the top
   applyLook(baseLook());
   resetFilterBar();
   navigateTo('startup');

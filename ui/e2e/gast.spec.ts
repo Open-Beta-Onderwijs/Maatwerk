@@ -65,6 +65,8 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
   const tabs = page.locator('.nav-btn:visible');
   const names = await tabs.evaluateAll((bs) => bs.map((b) => (b as HTMLElement).dataset.screen));
   expect(names.length).toBeGreaterThan(3);
+  // No Instellingen tab for a gast (step 45, decision 96).
+  expect(names).not.toContain('instellingen');
   for (const name of names) {
     await page.locator(`.nav-btn[data-screen="${name}"]`).click();
     await expect(page.locator(`#screen-${name}`)).toBeVisible();

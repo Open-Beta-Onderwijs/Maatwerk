@@ -34,7 +34,19 @@ still says 0.35.0; the 0.36 bump was not made. Hotfix ships with 0.38 (user).
   `admin-instellingen-<item>` replace `admin-school`, `admin-gegevens`, `admin-instellingen`.
   Note: e2e runs on `dist-mock`: `npm run build:mock` first.
 
-**Next action:** sub-task 4, sectie Instellingen tab (RTTI uitleg pane, Sectie overview, rights).
+- Sub-task 4 (sectie): `modals/rtti-uitleg.ts` -> `screens/instellingen/rtti-uitleg.ts` as a pane
+  (jaarlaag tabs, own Opslaan; the admin has a vak select starting on the topbar vak, asks
+  before dropping unsaved text; the sectie gets its own vak fixed). New `nav.setLeaveGuard`: a
+  tab click with unsaved RTTI text asks first. Admin item "RTTI uitleg" under SCHOOL; sectie
+  menu `RTTI uitleg`, `Sectie` (read-only `renderSectieOverview`). Tab shown for a bestuur
+  login, not for a teacher or gast. Toetsen button gone. Core `rights::check_rtti_write`
+  (`templates/rtti/<key>_<jaar>.json`, wisa..wisd = wi): admin or bestuur of the vak; gast
+  GuestReadOnly; others Forbidden (+2 tests), mirrored in the mock (`domain/rights.ts`
+  `rttiTemplateVak` + Vitest). dialog.spec's dirty-modal tests use Observatie bewerken now.
+  **Behaviour change to tell the user:** teachers could edit the RTTI uitleg before; now only
+  the sectiebestuur and the admin (as decision 96 says).
+
+**Next action:** sub-task 5, the AI-editor diff hotfix (decision 117).
 Last tags: `step-43` (merge `f09a276`, user's OK after CI run 46641906427 green), `step-42` (merge `9071894`, main CI run 46284717143 green), `step-41b` (merge `9374793`, user's OK after CI run 46252435318 green), `step-41` (merge `4f9b29b`), `step-40` (merge `3f4a3d7`), `step-39` (merge `df87d83`), `step-38` (merge `0459ac2`), `step-37` (merge `c9677c0`), `step-35`, `step-36` (merge `82e7c92`), `step-34` (merge `49ad3d4`), `step-33b`, `step-33`, `step-32` (merges `18cf902`, `aa04a67`, `a6a9357`), `step-31`,
 `step-30`, `v0.19.0` (merge `a32e7fc`), `step-28` (`5a832ca`), `step-27` (`33188e8`), `step-26`
 (`d8c741c`), `v0.16.0`, `step-25`

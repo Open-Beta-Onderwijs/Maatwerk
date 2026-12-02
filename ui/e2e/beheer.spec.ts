@@ -62,6 +62,7 @@ test('Instellingen: the admin menu, grouped, one pane at a time, remembered (ste
     'School',
     'Secties',
     'Cijfergemiddelden',
+    'RTTI uitleg',
     'Snapshots',
     'Aanwezige snapshots',
     'Gegevenscontrole',
@@ -519,4 +520,27 @@ test('44c: the student import normalises and previews, the strip is live (decisi
     ['Berg', 'V', '3A'],
     ['Jansen', '', '3A'],
   ]);
+});
+
+test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45)', async ({
+  page,
+}) => {
+  await adminSettings(page, 'rtti');
+  const vak = page.locator('#rtti-uitleg-vak');
+  await expect(vak.locator('.csel-label')).toHaveText('Natuurkunde');
+  const tabs = page.locator('.rtti-pane__tabs [role="tab"]');
+  await expect(tabs).toHaveText(['1', '2', '3', '4', '5', '6']);
+  // A change asks first when there is unsaved text.
+  await page.locator('textarea[data-uitleg="R"]').fill('Natuurkunde-uitleg');
+  await vak.locator('.csel-trigger').click();
+  await vak.locator('.csel-option[data-value="wi"]').click();
+  const ask = page.getByRole('alertdialog', { name: 'Niet opgeslagen' });
+  await ask.getByRole('button', { name: 'Ander vak' }).click();
+  await expect(tabs).toHaveCount(15);
+  await expect(tabs.nth(3)).toHaveText('A4');
+  await page.locator('textarea[data-uitleg="R"]').fill('Wiskunde-uitleg');
+  await page.locator('#btn-rtti-uitleg-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
+  const saved = await withMock(page, (m) => JSON.parse(m.peek('templates/rtti/wi_1.json') ?? '{}'));
+  expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
 });

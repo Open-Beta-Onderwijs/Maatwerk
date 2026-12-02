@@ -394,6 +394,48 @@
 .settings-menu__pane[hidden] {
   display: none;
 }
+/* RTTI uitleg (step 45): the advice table needs the room. */
+.settings-menu__pane[data-item='rtti'] {
+  max-width: 1100px;
+}
+.rtti-pane__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+}
+.rtti-pane__vak {
+  width: 200px;
+  margin: 0;
+}
+.rtti-pane__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rtti-pane__footer {
+  display: flex;
+  justify-content: flex-end;
+}
+/* Sectie (step 45): read-only. */
+.sectie-overview__list {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 24px;
+  margin: 0;
+  font-size: 14px;
+}
+.sectie-overview__list dt {
+  color: var(--muted);
+}
+.sectie-overview__list dd {
+  margin: 0;
+}
+.sectie-overview__docenten {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 @media (max-width: 900px) {
   .settings-menu {
     grid-template-columns: minmax(0, 1fr);

@@ -73,6 +73,43 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<void> {
   await fillRoles(list);
 }
 
+/**
+ * Instellingen › Sectie of a sectievoorzitter or -secretaris (decision 116): who holds the roles,
+ * whether the Gastaccount is on and the teachers of the vak. Read-only: the admin sets them.
+ */
+export async function renderSectieOverview(body: HTMLElement, vak: string): Promise<void> {
+  const [users, school] = await Promise.all([loadUsers(), Store.loadSchool()]);
+  const sectie = school?.secties?.[vak] ?? {};
+  const name = (id: string | null | undefined) => {
+    const user = id ? users.find((u) => u.id === id) : undefined;
+    return user ? fullName(user) : 'Niemand';
+  };
+  const teachers = users
+    .filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak))
+    .map((u) => (u.afkorting ? `${fullName(u)} (${u.afkorting})` : fullName(u)))
+    .sort((a, b) => a.localeCompare(b, 'nl'));
+
+  const card = el('section', 'card inst-card sectie-overview');
+  const list = el('dl', 'sectie-overview__list');
+  const row = (term: string, value: HTMLElement | string) => {
+    const dd = el('dd');
+    dd.append(value);
+    list.append(el('dt', '', term), dd);
+  };
+  row('Vak', SUBJECT_LABEL[vak] ?? vak);
+  row(ROLE_NAME.voorzitter, name(sectie.voorzitter));
+  row(ROLE_NAME.secretaris, name(sectie.secretaris));
+  row('Gastaccount', sectie.gast === true ? 'Aan' : 'Uit');
+  const docenten = el('ul', 'sectie-overview__docenten');
+  for (const t of teachers) docenten.append(el('li', '', t));
+  row(`Docenten (${teachers.length})`, teachers.length ? docenten : 'Geen');
+  card.append(list);
+  body.replaceChildren(
+    card,
+    el('p', 'hint', 'De beheerder wijzigt de sectierollen, het gastaccount en de docenten.'),
+  );
+}
+
 async function fillRoles(container: HTMLElement): Promise<void> {
   const [users, school] = await Promise.all([loadUsers(), Store.loadSchool()]);
   const secties = school?.secties ?? {};

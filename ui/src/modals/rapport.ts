@@ -3,7 +3,7 @@
 // MODAL: Rapport (opened from the Toetsen screen): the toets rapport, or for a PO the PO rapport
 // (step 24), in the PDF viewer. Report data: src/domain/rapport.ts and po-rapport.ts; loading
 // and compiling: src/services/rapport.ts. Converted from modals/rapport.js in step 24 (R-05);
-// the RTTI uitleg modal moved to rtti-uitleg.ts.
+// the RTTI uitleg moved to Instellingen (screens/instellingen/rtti-uitleg.ts).
 
 import { toast } from '../shell/toast';
 import { isPrintRequest } from '../utils/pdf-frame';

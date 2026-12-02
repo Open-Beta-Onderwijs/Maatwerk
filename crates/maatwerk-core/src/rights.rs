@@ -190,8 +190,8 @@ pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
 }
 
 /// Checks a JSON write from the UI against the session's rights. Guarded: score files (step 35),
-/// the Cijfergemiddelden in `instellingen.json` (step 38) and what the admin sets of a gebruiker
-/// (step 44c); `new` = `None` is a delete.
+/// the Cijfergemiddelden in `instellingen.json` (step 38), what the admin sets of a gebruiker
+/// (step 44c) and the RTTI uitleg / leeradvies files (step 45); `new` = `None` is a delete.
 pub fn check_json_write(
     storage: &Storage,
     session: Option<&Session>,
@@ -206,6 +206,9 @@ pub fn check_json_write(
     }
     if is_user_file(rel.as_str()) {
         return check_user_write(storage, session, rel, new);
+    }
+    if let Some(vak) = rtti_template_vak(rel.as_str()) {
+        return check_rtti_write(storage, session, &vak);
     }
     let Some((year, vak, student)) = score_file(rel.as_str()) else {
         return Ok(());
@@ -273,6 +276,50 @@ fn check_settings_write(
         Err(forbidden(
             "Alleen de beheerder mag de cijfergemiddelden wijzigen (Beheer › Instellingen).",
         ))
+    }
+}
+
+/// The vak of `templates/rtti/<key>_<jaar>.json` (the RTTI uitleg and leeradvies per jaarlaag,
+/// C11; any ASCII case): the key itself, or `wi` for the bovenbouw variants `wisa`..`wisd`.
+pub fn rtti_template_vak(rel: &str) -> Option<String> {
+    let mut parts = rel.split('/');
+    let (Some(dir), Some(sub), Some(file), None) =
+        (parts.next(), parts.next(), parts.next(), parts.next())
+    else {
+        return None;
+    };
+    if !dir.eq_ignore_ascii_case("templates") || !sub.eq_ignore_ascii_case("rtti") {
+        return None;
+    }
+    let stem = file
+        .len()
+        .checked_sub(5)
+        .filter(|&n| file.is_char_boundary(n) && file[n..].eq_ignore_ascii_case(".json"))
+        .map(|n| &file[..n])?;
+    let (key, jaar) = stem.rsplit_once('_')?;
+    if key.is_empty() || jaar.is_empty() {
+        return None;
+    }
+    let key = key.to_ascii_lowercase();
+    Some(match key.as_str() {
+        "wisa" | "wisb" | "wisc" | "wisd" => "wi".to_owned(),
+        _ => key,
+    })
+}
+
+/// Step 45 (decision 96): the RTTI uitleg and leeradvies of a vak are set in Instellingen by its
+/// sectievoorzitter or -secretaris, or by the admin; a teacher or a gast reads them only.
+fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> Result<()> {
+    let session = session.ok_or_else(|| forbidden("Niet ingelogd."))?;
+    if matches!(session.role, Role::Gast(_)) {
+        return Err(Error::GuestReadOnly);
+    }
+    match effective_role(storage, session)? {
+        Some(Role::Beheer) => Ok(()),
+        Some(Role::Bestuur(v)) if v.eq_ignore_ascii_case(vak) => Ok(()),
+        _ => Err(forbidden(
+            "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI              uitleg en het leeradvies (Instellingen › RTTI uitleg).",
+        )),
     }
 }
 
