@@ -5,7 +5,7 @@
 // same as the group overview's Jaar column (docs/phase-2/step-27-card-numbers.md).
 
 import { expect, test } from '@playwright/test';
-import { YEAR, login, readMockJson, seedFiles, withMock } from './helpers';
+import { YEAR, cardMenu, login, readMockJson, seedFiles, withMock } from './helpers';
 import { screen } from './views';
 
 test('a student card shows bars, the year average with the trend and the last grade', async ({
@@ -217,10 +217,16 @@ test('the admin keeps the plain student list, without grades', async ({ page }) 
   await expect(page.locator('#student-list .s-card')).toHaveCount(0);
   await expect(page.locator('#student-list .trend-arrow')).toHaveCount(0);
   await expect(page.locator('[data-action="edit-student"]').first()).toBeVisible();
-  // Group cards for the admin too, with the edit and delete buttons above the card.
+  // Group cards for the admin too, with Bewerken and Verwijderen in the ⋮ menu.
   await screen(page, 'groepen');
-  const edit = page.locator(`[data-action="edit-group"][data-id="3a-nat-${YEAR}"]`);
-  await edit.click();
+  const card = page.locator(`[data-group-card="3a-nat-${YEAR}"]`);
+  await card.getByRole('button', { name: 'Meer acties' }).click();
+  // A group with students cannot be deleted: the item says why.
+  await expect(page.getByRole('menuitem', { name: 'Verwijderen' })).toHaveAttribute(
+    'title',
+    'Deze groep heeft leerlingen en kan dus niet worden verwijderd.',
+  );
+  await page.getByRole('menuitem', { name: 'Bewerken', exact: true }).click();
   await expect(page.locator('#f-gname')).toBeVisible();
 });
 
@@ -289,7 +295,7 @@ test('removing a student with scores from a group asks first; the scores stay (e
   const group = `3a-nat-${YEAR}`;
   await login(page, 'nat', 'admin'); // the group's composition: admin (edit-locks 2.2)
   await screen(page, 'groepen');
-  await page.locator(`[data-action="edit-group"][data-id="${group}"]`).click();
+  await cardMenu(page.locator(`[data-group-card="${group}"]`), 'Bewerken');
   const withData = new Set(await withMock(page, (m, y) => m.studentsWithData(y), YEAR));
   const boxes = page.locator(`input[type="checkbox"][data-group-id="${group}"]:checked`);
   const ids = await boxes.evaluateAll((els) =>

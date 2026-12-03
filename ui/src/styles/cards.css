@@ -318,12 +318,26 @@
   -webkit-line-clamp: 2;
   line-clamp: 2;
 }
+/* The ⋮ menu (admin, sectiebestuur), above the name's card-wide click area; styled as on the
+   Opdrachten cards (item-cards.css). */
 .g-card__actions {
   position: relative;
   z-index: 1;
   display: flex;
-  gap: 6px;
-  margin-left: auto;
+  margin: -4px -6px -4px auto;
+}
+.g-card__actions .card-menu-btn {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.g-card__actions .card-menu-btn:hover,
+.g-card__actions .card-menu-btn.active {
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 /* Upper school: Rapport and SE fade into each other on the group clock (decision 97):

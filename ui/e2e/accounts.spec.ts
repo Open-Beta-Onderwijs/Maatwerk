@@ -167,7 +167,7 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
   await pickUser(page, TEACHER);
   await enterPin(page);
   await page.locator('.nav-btn[data-screen="groepen"]').click();
-  await expect(page.locator('[data-action="edit-group"]')).toHaveCount(0);
+  await expect(page.locator('[data-action="group-menu"]')).toHaveCount(0);
 
   // Through the sectievoorzitter badge (same PIN): edit button, locked fields.
   await logout(page);
@@ -181,11 +181,16 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
   await enterPin(page);
   await page.locator('.nav-btn[data-screen="groepen"]').click();
   const group = `3a-nat-${YEAR}`;
-  await page.locator(`[data-action="edit-group"][data-id="${group}"]`).click();
+  // The ⋮ menu: Bewerken only, no Verwijderen for the sectiebestuur.
+  await page
+    .locator(`[data-group-card="${group}"]`)
+    .getByRole('button', { name: 'Meer acties' })
+    .click();
+  await expect(page.getByRole('menuitem', { name: 'Verwijderen' })).toHaveCount(0);
+  await page.getByRole('menuitem', { name: 'Bewerken', exact: true }).click();
   await expect(page.locator('#f-gname')).toBeDisabled();
   await expect(page.locator('.jl-toggle').first()).toBeDisabled();
   await expect(page.locator('.docent-toggle').first()).toBeEnabled();
-  await expect(page.locator('[data-action="del-group"]')).toHaveCount(0);
   await page.locator('.docent-toggle').first().click();
   await page.locator('.dlg [data-action="save"]').click();
   await expect(page.locator('.toast').last()).toHaveText('Groep opgeslagen.');

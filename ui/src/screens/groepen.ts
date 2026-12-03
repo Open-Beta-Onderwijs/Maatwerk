@@ -8,6 +8,12 @@
 // (decision 97, the shared card clock). No trend per group.
 
 import { ICONS } from '../utils/icons';
+import {
+  cardMenuButton,
+  closeCardMenu,
+  isCardMenuOpen,
+  showCardMenu,
+} from '../components/card-menu';
 import { esc } from '../utils/html';
 import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
@@ -141,13 +147,10 @@ function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
       .map(personName)
       .join(', ') || 'Geen docent';
   const n = g.student_ids.length;
-  const actions = isAdmin
-    ? `
-        <button class="btn btn--icon" data-action="edit-group" data-id="${id}" title="Groep bewerken" aria-label="Groep bewerken">${ICONS.pen}</button>
-        <button class="btn btn--icon btn--icon-danger" data-action="del-group" data-id="${id}"${n > 0 ? ' disabled title="Deze groep heeft leerlingen en kan dus niet worden verwijderd."' : ' title="Groep verwijderen"'} aria-label="Groep verwijderen">${ICONS.trash}</button>`
-    : Store.isSectiebestuurActive(g.subject)
-      ? `
-        <button class="btn btn--icon" data-action="edit-group" data-id="${id}" title="Leerlingen en docenten van de groep (sectievoorzitter)" aria-label="Groep bewerken">${ICONS.pen}</button>`
+  // The admin's and the sectiebestuur's actions sit in a ⋮ menu, as on the Opdrachten cards.
+  const actions =
+    isAdmin || Store.isSectiebestuurActive(g.subject)
+      ? cardMenuButton({ action: 'group-menu', id: g.id })
       : '';
   const pill = (g.schoolsoort ?? []).length
     ? `<span class="g-card__type">${esc((g.schoolsoort ?? []).join(', '))}</span>`
@@ -209,8 +212,7 @@ export async function renderGroepenForYear(year: string): Promise<void> {
         yearSelects().groupsYear.getValue() ||
           (Store.getConfigSync() as { activeYear: string }).activeYear,
       );
-    else if (b.dataset.action === 'edit-group') void openGroupModal(id);
-    else if (b.dataset.action === 'del-group') void deleteGroup(id);
+    else if (b.dataset.action === 'group-menu') toggleGroupMenu(b, groups);
   };
 
   // Fill grade stats asynchronously — does not block initial render
@@ -219,6 +221,36 @@ export async function renderGroepenForYear(year: string): Promise<void> {
     year,
     container,
   );
+}
+
+/** The ⋮ menu of a group card: Bewerken, and for the admin Verwijderen (only an empty group). */
+function toggleGroupMenu(btn: HTMLElement, groups: readonly Group[]): void {
+  if (isCardMenuOpen(btn)) {
+    closeCardMenu();
+    return;
+  }
+  const g = groups.find((x) => x.id === btn.dataset.id);
+  if (!g) return;
+  const isAdmin = Store.isAdminActive() as boolean;
+  // The sectiebestuur edits the students and teachers of the group only (the modal says so).
+  const edit = { icon: ICONS.pen, label: 'Bewerken', run: () => void openGroupModal(g.id) };
+  if (!isAdmin) {
+    void showCardMenu(btn, [edit]);
+    return;
+  }
+  void showCardMenu(btn, [
+    edit,
+    'sep',
+    {
+      icon: ICONS.trash,
+      label: 'Verwijderen',
+      danger: true,
+      disabled: g.student_ids.length
+        ? 'Deze groep heeft leerlingen en kan dus niet worden verwijderd.'
+        : null,
+      run: () => void deleteGroup(g.id),
+    },
+  ]);
 }
 
 // ── Grade stats ──────────────────────────────────────────────────────────────

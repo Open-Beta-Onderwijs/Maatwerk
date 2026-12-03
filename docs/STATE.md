@@ -45,6 +45,11 @@ Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo,
 
 - Version **0.39.0**.
 - **Stopped and reported (end of step).**
+- **User (2026-12-03):** the fade is right (the combined line is only reduced motion, an OS
+  setting); the n4 trade-off is OK. The admin's (and the sectiebestuur's) group actions go in a
+  ⋮ menu as on the Opdrachten cards: Bewerken, Verwijderen (disabled with the reason while the
+  group has students; admin only). e2e moved to the menu; `admin-groepen` changes again
+  (scratchpad `groepen-46/admin-menu.png`).
 
 **Next action:** the user looks at the visual diffs and the release note; after the OK: update
 the baselines (local, then CI), real-data check, merge, tags `step-46`, `v0.39.0`. Then step 47.

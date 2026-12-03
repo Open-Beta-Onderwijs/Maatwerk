@@ -150,7 +150,13 @@ export const VIEWS: View[] = [
     [
       ['leerling-edit', click('leerlingen', '[data-action="edit-student"]')],
       ['leerling-csv-year', click('leerlingen', '#btn-import-students')],
-      ['groep-edit', click('groepen', '[data-action="edit-group"]')],
+      [
+        'groep-edit',
+        async (p: Page) => {
+          await screen(p, 'groepen');
+          await cardMenu(p.locator('.g-card').first(), 'Bewerken');
+        },
+      ],
       ['groep-csv-year', click('groepen', '#btn-import-groups')],
     ] as const
   ).map(([name, open]): View => ({
