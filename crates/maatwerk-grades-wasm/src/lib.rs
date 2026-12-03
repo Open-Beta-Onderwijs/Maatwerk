@@ -149,6 +149,10 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             let (values, fmt): (Vec<f64>, Option<g::AverageFormat>) = parse(pad(args, 2))?;
             json(g::stats_of_averages(&values, fmt.unwrap_or_default()))
         }
+        "histogramOfAverages" => {
+            let (values, fmt): (Vec<f64>, Option<g::AverageFormat>) = parse(pad(args, 2))?;
+            json(g::histogram_of_averages(&values, fmt.unwrap_or_default()))
+        }
         "isFailShown" => {
             let (x,): (f64,) = parse(args)?;
             json(g::is_fail_shown(x))
@@ -406,6 +410,7 @@ mod tests {
                 "statsOfAverages",
                 json!([[5.0], {"methode": "afkappen", "decimalen": 0}]),
             ),
+            ("histogramOfAverages", json!([[5.0, 6.0]])),
             ("shownAverage", json!([5.45])),
             ("isFailShown", json!([5.45])),
             ("pct", json!([1, 0])),
@@ -464,6 +469,9 @@ mod tests {
             (s["mean"].clone(), s["fails"].clone()),
             (json!(6.0), json!(50.0))
         );
+        let k2 = json!({"methode": "afkappen", "decimalen": 2});
+        let h = run("histogramOfAverages", json!([[5.478, 7.96], k2]));
+        assert_eq!(h["bins"], json!([0, 0, 0, 0, 1, 0, 0, 1, 0, 0]));
         assert!(dispatch("shownAverage", r#"[5.0, {"decimalen": 3}]"#).is_err());
     }
 

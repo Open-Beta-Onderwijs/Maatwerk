@@ -5,7 +5,7 @@
 use crate::attempts::{HistoryEntry, best_attempt, families, resolve_best_attempts};
 use crate::model::{Exam, ScoreRecord};
 use crate::round::{AverageFormat, is_fail_shown, round0, shown_average};
-use crate::stats::{Stats, mean, stats};
+use crate::stats::{Histogram, Stats, histogram, mean, stats};
 
 /// `sum(weight x grade) / sum(weight)`; a weight of 0 or less falls out; `None` when nothing counts.
 fn weighted(pairs: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
@@ -74,6 +74,22 @@ pub fn stats_of_averages(averages: &[f64], fmt: AverageFormat) -> Option<Stats> 
         fails: round0(100.0 * fails as f64 / shown.len().max(1) as f64),
         ..stats(&shown)?
     })
+}
+
+/// The distribution of students' averages as shown under `fmt` (step 46, user 2026-12-03): the
+/// bins of `histogram(_, 1)` (whole grades, 0,5 to either side), but a value is placed by its
+/// shown value in hundredths, so a bar never disagrees with `stats_of_averages`' % onvoldoende
+/// (afkappen 2: 5,47 sits in the "5" bin, left of the pass line). At 0 or 1 decimals this is
+/// `histogram` of the shown values.
+pub fn histogram_of_averages(averages: &[f64], fmt: AverageFormat) -> Histogram {
+    let mut out = histogram(&[], 1.0);
+    let count = out.bins.len() as i64;
+    for a in averages {
+        let hundredths = (shown_average(*a, fmt) * 100.0).round() as i64;
+        let index = (hundredths - 50).div_euclid(100).clamp(0, count - 1);
+        out.bins[index as usize] += 1;
+    }
+    out
 }
 
 #[cfg(test)]
@@ -298,5 +314,41 @@ mod tests {
         ];
         // Resit 8,0 with the original's weight 1, plus 6,0: 7,0; with weight 9 it would be 7,8.
         assert_eq!(se_average(&history, &exams), Some(7.0));
+    }
+
+    fn fmt(method: crate::round::Method, decimals: u8) -> AverageFormat {
+        AverageFormat::new(method, decimals).unwrap()
+    }
+
+    #[test]
+    fn histogram_of_averages_agrees_with_the_fails() {
+        use crate::round::Method::{Afkappen, Afronden};
+        // The worked example the user chose (option B): afkappen 2.
+        let raws = [5.478, 5.5, 6.449, 7.96];
+        let k2 = fmt(Afkappen, 2);
+        let h = histogram_of_averages(&raws, k2);
+        assert_eq!(h.bins, vec![0, 0, 0, 0, 1, 2, 0, 1, 0, 0]);
+        assert_eq!(h.bins[..h.pass_bin].iter().sum::<usize>(), 1);
+        assert_eq!(stats_of_averages(&raws, k2).unwrap().fails, 25.0);
+        // The tenths-based histogram would put 5,47 in the "6" bin.
+        let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, k2)).collect();
+        assert_eq!(histogram(&shown, 1.0).bins[4], 0);
+        // At 0 or 1 decimals it is the histogram of the shown values.
+        for f in [
+            fmt(Afronden, 1),
+            fmt(Afkappen, 0),
+            fmt(Afronden, 0),
+            fmt(Afkappen, 1),
+        ] {
+            let raws = [0.2, 1.04, 4.449, 5.45, 5.95, 6.5, 7.49, 9.96, 10.0];
+            let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, f)).collect();
+            assert_eq!(histogram_of_averages(&raws, f), histogram(&shown, 1.0));
+        }
+        // Edges: 5,50 is in the pass bin, 10,0 in the last, nothing gives empty bins.
+        let a2 = fmt(Afronden, 2);
+        let h = histogram_of_averages(&[5.5, 10.0, 0.0, 1.49, 1.5], a2);
+        assert_eq!(h.bins, vec![2, 1, 0, 0, 0, 1, 0, 0, 0, 1]);
+        assert_eq!(h.pass_bin, 5);
+        assert_eq!(histogram_of_averages(&[], a2).bins, vec![0; 10]);
     }
 }
