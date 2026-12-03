@@ -163,8 +163,8 @@ test green (all suites), Vitest green, node tests 47.
   any length). After the fixes: cargo test, clippy, Vitest 1272, e2e chromium 481 green.
 - **Stopped and reported (end of step).**
 
-**Done (2026-12-02):** merged into main and tagged `step-44c`; the user's answers are under step
-45. Was: the user's answers: visual diff `admin-gebruikers` (scratchpad
+**Done (2026-12-02):** merged into main and tagged `step-44c`; the user's answers are in the
+step 45 section. Was: the user's answers: visual diff `admin-gebruikers` (scratchpad
 `imports-44c/`), the import modals' look, m1/m4/m5, the real-data check (stamklas fix and the
 imports, with the release exe). Then: update the baselines, step 44 merged into main and main
 into this branch, release 0.37, push, CI, merge, tag `step-44c`.
