@@ -5,35 +5,39 @@
 
 import { esc } from '../../utils/html';
 import { cijferCardReason, examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
+import { offeredOpdrachten } from '../../domain/opdrachten-filter';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from './state';
 import { fullName } from '../../domain/ids';
 
-const NO_CANDIDATES =
-  '<p class="muted og-empty">Geen passende opdrachten. Vink "Toon alle opdrachten" aan of maak een opdracht aan op het tabblad Opdrachten.</p>';
+const noCandidates = (obs: boolean) =>
+  `<p class="muted og-empty">Geen passende opdrachten. Zet ${obs ? '"Negeer jaarlaag &amp; schoolsoort" of "Negeer observatie"' : '"Negeer jaarlaag &amp; schoolsoort"'} aan, of maak een opdracht aan op het tabblad Opdrachten.</p>`;
 
 const NOTHING_LINKED =
   '<p class="og-warn">Geen opdracht gekoppeld: deze leerlingen krijgen hiervoor niets.</p>';
 
-/** A list of opdrachten to tick; `data` are the checkbox's data attributes. */
-function opdrachtItems(
-  state: OgState,
-  selected: string[],
-  data: string,
-  tagsOf: (o: Opdracht) => string[] = () => [],
-  order?: (a: Opdracht, b: Opdracht) => number,
-): string {
+/**
+ * A list of opdrachten to tick (the two switches decide which, F-36); `data` are the checkbox's
+ * data attributes. Under an observatie (`obsId`) the linked opdrachten come first.
+ */
+function opdrachtItems(state: OgState, selected: string[], data: string, obsId?: string): string {
   const { exam } = state;
-  const candidates = (Store.getOpdrachtenSync() as Opdracht[])
-    .filter((o) => state.showAll || Store.opdrachtMatchesExam(o, exam) || selected.includes(o.id))
-    .sort((a, b) => order?.(a, b) || (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
-  if (!candidates.length) return NO_CANDIDATES;
+  const candidates = offeredOpdrachten(Store.getOpdrachtenSync() as Opdracht[], {
+    filter: state.filter,
+    selected,
+    fits: (o) => Store.opdrachtMatchesExam(o, exam),
+    obsId,
+  }).sort(
+    (a, b) =>
+      Number(!a.linked) - Number(!b.linked) ||
+      (a.opdracht.naam ?? '').localeCompare(b.opdracht.naam ?? '', 'nl'),
+  );
+  if (!candidates.length) return noCandidates(obsId !== undefined);
   return candidates
-    .map((o) => {
-      const fits = Store.opdrachtMatchesExam(o, exam);
+    .map(({ opdracht: o, fits, linked }) => {
       const tags = [
-        ...tagsOf(o),
+        linked ? '' : 'niet gekoppeld aan deze observatie',
         fits ? '' : 'past niet bij vak/jaarlaag/schoolsoort van de toets',
       ].filter(Boolean);
       return `
@@ -137,14 +141,11 @@ export function renderObsList(el: HTMLElement, state: OgState): void {
     if (!obs) return '';
     const selected = coupling[obsId] ?? [];
     const nStudents = assignments?.obsStudents?.[obsId]?.length;
-    // Opdrachten that list this observatie come first.
-    const listed = (o: Opdracht) => (o.observaties ?? []).includes(obsId);
     const items = opdrachtItems(
       state,
       selected,
       `data-action="og-couple" data-obs="${esc(obsId)}"`,
-      (o) => [listed(o) ? '' : 'niet gekoppeld aan deze observatie'],
-      (a, b) => Number(!listed(a)) - Number(!listed(b)),
+      obsId,
     );
     return `
       <div class="og-obs">

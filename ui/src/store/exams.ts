@@ -4,7 +4,14 @@
 
 import { resitsOf } from '../domain/attempts';
 import { nextVolgnummer } from '../domain/ids';
-import { type Exam, type CijferCard, type VraagCard, withExamDefaults } from '../domain/types';
+import { savedOpdrachtenFilter } from '../domain/opdrachten-filter';
+import {
+  type Exam,
+  type CijferCard,
+  type OpdrachtenFilter,
+  type VraagCard,
+  withExamDefaults,
+} from '../domain/types';
 import { decode } from '../domain/v2';
 import { isReadOnlyError, noteReadOnly, readOnlyError } from '../services/read-only';
 import { cache, changed, listKey, readOrNull } from './cache';
@@ -156,8 +163,9 @@ export function setExamNTerm(
 }
 
 /**
- * Saves the opdrachten coupling (and the grade and question cards) into the latest version of
- * the exam on disk, like the N-term: only these fields. Empty card lists remove their key.
+ * Saves the opdrachten coupling (and the grade and question cards, and the two switches of F-36)
+ * into the latest version of the exam on disk, like the N-term: only these fields. Empty card
+ * lists and a filter with both switches off remove their key.
  */
 export function setExamOpdrachten(
   examId: string,
@@ -166,9 +174,13 @@ export function setExamOpdrachten(
   subject = getActiveSubject(),
   cijferCards: CijferCard[] = [],
   vraagCards: VraagCard[] = [],
+  filter: OpdrachtenFilter = {},
 ): Promise<Exam> {
   return updateExamFields(year, examId, subject, (exam) => {
     exam.opdrachten = coupling;
+    const saved = savedOpdrachtenFilter(filter);
+    if (saved) exam.opdrachtenFilter = saved;
+    else delete exam.opdrachtenFilter;
     if (cijferCards.length) exam.opdrachtenCijfer = cijferCards;
     else delete exam.opdrachtenCijfer;
     if (vraagCards.length) exam.opdrachtenVraag = vraagCards;

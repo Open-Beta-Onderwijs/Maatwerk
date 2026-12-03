@@ -5,7 +5,8 @@
 
 import type { Assignment, Assignments } from '../../domain/opdrachten';
 import type { PrintName } from '../../domain/print';
-import type { CijferCard, Exam, VraagCard } from '../../domain/types';
+import { savedOpdrachtenFilter } from '../../domain/opdrachten-filter';
+import type { CijferCard, Exam, OpdrachtenFilter, VraagCard } from '../../domain/types';
 import { formatFixed, formatNumber } from '../../domain/format';
 
 export interface OgState {
@@ -18,7 +19,8 @@ export interface OgState {
   vraag: VraagCard[];
   /** The coupling as last saved (or loaded), to detect changes. */
   savedJson: string;
-  showAll: boolean;
+  /** "Negeer jaarlaag & schoolsoort", "Negeer observatie" (F-36): saved with the coupling. */
+  filter: Required<OpdrachtenFilter>;
   /** Student ids unticked for this run. */
   excluded: Set<string>;
   includeAnswers: boolean;
@@ -30,7 +32,12 @@ export interface OgState {
 
 /** The saved part of the state, as one string. */
 export const couplingJson = (state: OgState): string =>
-  JSON.stringify({ obs: state.coupling, cijfer: state.cijfer, vraag: state.vraag });
+  JSON.stringify({
+    obs: state.coupling,
+    cijfer: state.cijfer,
+    vraag: state.vraag,
+    filter: savedOpdrachtenFilter(state.filter) ?? null,
+  });
 
 export const countLabel = (n: number | undefined): string =>
   n === undefined ? '' : n === 1 ? '1 leerling' : `${n} leerlingen`;
