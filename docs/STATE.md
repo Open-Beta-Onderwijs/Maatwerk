@@ -51,8 +51,12 @@ Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo,
   group has students; admin only). e2e moved to the menu; `admin-groepen` changes again
   (scratchpad `groepen-46/admin-menu.png`).
 
-**Next action:** the user looks at the visual diffs and the release note; after the OK: update
-the baselines (local, then CI), real-data check, merge, tags `step-46`, `v0.39.0`. Then step 47.
+- **User (2026-12-03):** visuals OK. Local baselines updated (`screen-groepen`, `admin-groepen`,
+  `modal-opdrachten-genereren`, `splash` x 3 looks; local visual 195 green); their CI baselines
+  deleted on all three platforms so CI writes them. Branch pushed for CI.
+
+**Next action:** CI on the branch (commit the baselines it writes after a look); real-data check
+of the Opdrachten genereren switches; then merge, tags `step-46`, `v0.39.0`. Then step 47.
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 
