@@ -13,10 +13,11 @@ use serde_json::Value;
 use super::format::Formats;
 use super::load::{Student, YearData, is_upper};
 use crate::grades::attempts::families;
+use crate::grades::stats::Histogram;
 use crate::grades::{
     AverageFormat, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats, Trend,
-    best_attempt, exam_results, histogram, is_fail_shown, se_average, shown_average, stats,
-    stats_of_averages, trend, year_average,
+    best_attempt, exam_results, histogram, histogram_of_averages, is_fail_shown, se_average,
+    shown_average, stats, stats_of_averages, trend, year_average,
 };
 
 /// One bar of a student card: a test's best attempt, in volgnummer order.
@@ -93,6 +94,10 @@ pub struct GroupNumbers {
     pub year: Option<Stats>,
     /// The same of the SE averages (upper school only).
     pub se: Option<Stats>,
+    /// The card's distribution of the shown year averages (step 46); `None` with `year`.
+    pub year_histogram: Option<Histogram>,
+    /// The same of the SE averages.
+    pub se_histogram: Option<Histogram>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -343,19 +348,25 @@ pub fn compute(
                 .filter(|s| members.contains(s.id.as_str()))
                 .filter_map(|s| out_students.get(&s.id).and_then(pick))
                 .collect();
-            stats_of_averages(&raws, fmt)
+            let stats = stats_of_averages(&raws, fmt);
+            let hist = stats.map(|_| histogram_of_averages(&raws, fmt));
+            (stats, hist)
         };
         let upper = upper_groups.iter().any(|u| u.id == g.id);
+        let (year, year_histogram) = of(&|n| n.average.map(|a| a.raw), formats.r);
+        let (se, se_histogram) = if upper {
+            of(&|n| n.se.map(|a| a.raw), formats.se)
+        } else {
+            (None, None)
+        };
         out_groups.insert(
             g.id.clone(),
             GroupNumbers {
                 upper,
-                year: of(&|n| n.average.map(|a| a.raw), formats.r),
-                se: if upper {
-                    of(&|n| n.se.map(|a| a.raw), formats.se)
-                } else {
-                    None
-                },
+                year,
+                se,
+                year_histogram,
+                se_histogram,
             },
         );
     }
@@ -556,5 +567,10 @@ mod tests {
         assert_eq!((year.mean, year.fails), (5.5, 50.0));
         assert_eq!(n.students["a"].se.unwrap().shown, 4.0);
         assert_eq!(g.se.unwrap().mean, 5.0);
+        // The distributions of the shown values (step 46): r 5 and 6, SE 4 and 6.
+        let bins = |h: &Option<Histogram>| h.as_ref().unwrap().bins.clone();
+        assert_eq!(bins(&g.year_histogram), [0, 0, 0, 0, 1, 1, 0, 0, 0, 0]);
+        assert_eq!(n.students["b"].se.unwrap().shown, 6.0);
+        assert_eq!(bins(&g.se_histogram), [0, 0, 0, 1, 0, 1, 0, 0, 0, 0]);
     }
 }

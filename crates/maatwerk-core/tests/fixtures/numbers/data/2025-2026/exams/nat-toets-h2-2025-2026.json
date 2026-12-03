@@ -98,5 +98,6 @@
     "updatedAt": "2025-09-03T08:00:00.000Z"
   },
   "kind": "toets",
-  "diagnostic": false
+  "diagnostic": false,
+  "weging_se": 1
 }

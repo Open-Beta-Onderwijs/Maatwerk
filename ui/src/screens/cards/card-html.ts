@@ -24,7 +24,8 @@ import {
   gradeTextColor,
   shownTextColor,
 } from '../../domain/grade-colors';
-import type { Stats } from '../../domain/statistics';
+import type { Histogram, Stats } from '../../domain/statistics';
+import { miniBars, miniHistHtml } from './mini-hist';
 import { esc } from '../../utils/html';
 
 /** Bar height (px) for a grade: proportional, 28 px for a 10, at least 3. */
@@ -114,19 +115,77 @@ function meanSd(s: Stats, label = ''): string {
   );
 }
 
+interface GroupLayer {
+  /** "R" or "SE"; empty for a lower-school group (only the year average). */
+  tag: string;
+  stats: Stats;
+  hist: Histogram | null;
+  /** The histogram's label. */
+  label: string;
+}
+
+/** What a group card shows: the year averages, and in the upper school also the SE averages. */
+function groupLayers(n: GroupCardNumbers): GroupLayer[] {
+  const both = !!(n.year && n.se);
+  const out: GroupLayer[] = [];
+  if (n.year)
+    out.push({
+      tag: both ? 'R' : '',
+      stats: n.year,
+      hist: n.yearHistogram,
+      label: 'Verdeling van de rapportcijfers',
+    });
+  if (n.se)
+    out.push({
+      tag: 'SE',
+      stats: n.se,
+      hist: n.seHistogram,
+      label: 'Verdeling van de SE-cijfers',
+    });
+  return out;
+}
+
 /**
- * The right part of a group card: lower school "7,6 ± 1,4" and the
- * onvoldoende line; upper school (variant B) "SE … · R …" on one line.
+ * Two layers that fade into each other on the group clock (decision 97, swap-clock.ts). `still`
+ * is what reduced motion shows instead, and what a screen reader reads (always: the fading
+ * layers are hidden from it, so it does not read a value that is about to change).
  */
-export function groupGradesHtml(n: GroupCardNumbers): string {
-  if (!n.year && !n.se) return '';
-  const fails = n.year ?? n.se!;
-  if (!n.se || !n.year) {
-    const s = (n.year ?? n.se)!;
-    return `<span class="g-card__line">${meanSd(s, n.year ? '' : 'SE')}</span>${failsHtml(fails)}`;
-  }
-  return (
-    `<span class="g-card__line">${meanSd(n.se, 'SE')} <span class="g-card__sd">·</span> ${meanSd(n.year, 'R')}</span>` +
-    failsHtml(fails)
-  );
+function swapHtml(a: string, b: string, still: string): string {
+  return `<span class="g-swap"><span class="g-swap-a" aria-hidden="true">${a}</span><span class="g-swap-b" aria-hidden="true">${b}</span><span class="g-swap-still">${still}</span></span>`;
+}
+
+function distHtml(l: GroupLayer): string {
+  if (!l.hist) return '';
+  const { bars, passPct } = miniBars(l.hist);
+  return `<span class="tcard-hist" role="img" aria-label="${esc(l.label)}">${miniHistHtml(bars, passPct)}</span>`;
+}
+
+function layerStatsHtml(l: GroupLayer): string {
+  return `<span class="g-card__line">${meanSd(l.stats, l.tag)}</span>${failsHtml(l.stats)}`;
+}
+
+/**
+ * The distribution at the top right of a group card (F-35): the exam card's mini histogram of the
+ * shown averages. Upper school: Rapport and SE fade into each other; reduced motion keeps Rapport.
+ * Applying the style data must follow.
+ */
+export function groupDistHtml(n: GroupCardNumbers): string {
+  const [a, b] = groupLayers(n);
+  if (!a) return '';
+  return b ? swapHtml(distHtml(a), distHtml(b), distHtml(a)) : distHtml(a);
+}
+
+/**
+ * Mean ± SD and % onvoldoende at the bottom right of a group card: lower school "7,6 ± 1,4";
+ * upper school "R …" and "SE …" fading with the distribution, each with its own % onvoldoende;
+ * reduced motion shows "SE … · R …" on one line with the year's % onvoldoende (variant B).
+ */
+export function groupStatsHtml(n: GroupCardNumbers): string {
+  const [a, b] = groupLayers(n);
+  if (!a) return `<span class="g-card__fails">nog geen cijfers</span>`;
+  if (!b) return layerStatsHtml(a);
+  const still =
+    `<span class="g-card__line">${meanSd(b.stats, 'SE')} <span class="g-card__sd">·</span> ${meanSd(a.stats, 'R')}</span>` +
+    failsHtml(a.stats);
+  return swapHtml(layerStatsHtml(a), layerStatsHtml(b), still);
 }

@@ -2,7 +2,13 @@
 
 import { describe, expect, it } from 'vitest';
 import type { ShownAverage, StudentCard } from '../../domain/cards';
-import { barHeight, groupGradesHtml, studentGradesHtml, trendArrowHtml } from './card-html';
+import {
+  barHeight,
+  groupDistHtml,
+  groupStatsHtml,
+  studentGradesHtml,
+  trendArrowHtml,
+} from './card-html';
 
 const a1 = (value: number): ShownAverage => ({
   value,
@@ -91,29 +97,64 @@ describe('student card markup (F-07)', () => {
   });
 });
 
-describe('group card markup (F-09)', () => {
+describe('group card markup (F-09, F-35)', () => {
   const year = { n: 20, mean: 6.6, sd: 1.5, fails: 14 };
   const se = { n: 20, mean: 6.2, sd: 1.3, fails: 25 };
+  const upper = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10];
+  const hist = (bins: number[]) => ({ bins, upper, passBin: 5 });
+  const yearHistogram = hist([0, 0, 0, 1, 2, 9, 6, 2, 0, 0]);
+  const seHistogram = hist([0, 0, 0, 0, 5, 9, 6, 0, 0, 0]);
+  const lower = { year, se: null, yearHistogram, seHistogram: null };
+  const both = { year, se, yearHistogram, seHistogram };
+  const none = { year: null, se: null, yearHistogram: null, seHistogram: null };
+  const still = (html: string) =>
+    html.match(/<span class="g-swap-still">(.*)<\/span><\/span>$/s)![1]!;
+  const layer = (html: string, k: 'a' | 'b') =>
+    html.match(
+      new RegExp(
+        `<span class="g-swap-${k}" aria-hidden="true">(.*?)</span><span class="g-swap-`,
+        's',
+      ),
+    )![1]!;
 
-  it('lower school: mean ± SD and % onvoldoende', () => {
-    const html = groupGradesHtml({ year, se: null });
+  it('lower school: mean ± SD and % onvoldoende, the year distribution', () => {
+    const html = groupStatsHtml(lower);
     expect(text(html)).toBe('6,6 ± 1,5 14% onvoldoende');
     expect(html).toContain('title="Gemiddelde van de getoonde cijfers, afgerond op 1 decimaal"');
     expect(html).not.toContain('g-card__fails--alarm');
+    expect(html).not.toContain('g-swap');
+    const dist = groupDistHtml(lower);
+    expect(dist).toContain('aria-label="Verdeling van de rapportcijfers"');
+    expect(dist.match(/class="tcard-bin"/g)).toHaveLength(5);
+    expect(dist).toContain('title="≥5,5 en &lt;6,5: 9"');
+    expect(dist).toContain('data-left="50%"');
   });
 
-  it('upper school (variant B): SE and R on one line; the year line counts the fails', () => {
-    const html = groupGradesHtml({ year, se });
-    expect(text(html)).toBe('SE 6,2 ± 1,3 · R 6,6 ± 1,5 14% onvoldoende');
+  it('upper school: R and SE fade, each with its own % onvoldoende (decision 97)', () => {
+    const html = groupStatsHtml(both);
+    expect(text(layer(html, 'a'))).toBe('R 6,6 ± 1,5 14% onvoldoende');
+    expect(text(layer(html, 'b'))).toBe('SE 6,2 ± 1,3 25% onvoldoende');
+    // Reduced motion and the screen reader: variant B on one line, the year counts the fails.
+    expect(text(still(html))).toBe('SE 6,2 ± 1,3 · R 6,6 ± 1,5 14% onvoldoende');
+    const dist = groupDistHtml(both);
+    expect(layer(dist, 'a')).toContain('Verdeling van de rapportcijfers');
+    expect(layer(dist, 'b')).toContain('Verdeling van de SE-cijfers');
+    expect(still(dist)).toContain('Verdeling van de rapportcijfers');
+  });
+
+  it('only an SE average: the SE alone, tagged', () => {
+    const html = groupStatsHtml({ ...none, se, seHistogram });
+    expect(text(html)).toBe('SE 6,2 ± 1,3 25% onvoldoende');
   });
 
   it('% onvoldoende in the danger colour from 20%', () => {
-    expect(groupGradesHtml({ year: { ...year, fails: 20 }, se: null })).toContain(
+    expect(groupStatsHtml({ ...lower, year: { ...year, fails: 20 } })).toContain(
       'g-card__fails--alarm',
     );
   });
 
-  it('nothing to show without averages', () => {
-    expect(groupGradesHtml({ year: null, se: null })).toBe('');
+  it('without averages: no distribution, "nog geen cijfers"', () => {
+    expect(groupDistHtml(none)).toBe('');
+    expect(text(groupStatsHtml(none))).toBe('nog geen cijfers');
   });
 });

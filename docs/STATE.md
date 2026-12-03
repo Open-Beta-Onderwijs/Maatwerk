@@ -1,7 +1,62 @@
 # State
 
-Last updated: 2026-12-02 (steps 44c and 45 merged, v0.38.0)
-Branch: `main` (step 45 merged; next: step 46)
+Last updated: 2026-12-03 (step 46 done, waits for the user)
+Branch: `step/46-groepen-opdrachten`
+
+## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
+
+Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo, Vitest, node).
+
+- **User (2026-12-03), group distribution:** option B: new crate fn `histogram_of_averages`
+  (bins of `histogram(_, 1)`, a student placed by the shown value in hundredths so the bars
+  agree with % onvoldoende; afkappen 2: 5,47 sits in bar 5, not 6). Documented in
+  `docs/phase-2/step-19-grade-rules.md`.
+- Sub-task 1a `582b127`: crate fn + tests, WASM `histogramOfAverages`, core `GroupNumbers`
+  `yearHistogram`/`seHistogram`, MockApi mirror; numbers golden regenerated (only the two
+  added fields; no existing number moved, so no before/after table).
+- Sub-task 1b `a1b1e0d` (F-35): card like the exam card (head: name, pill, actions; names +
+  mini histogram top right; meta + mean ± SD / % onv. bottom right). Upper school fades R and
+  SE (each its own histogram and % onv.) on the shared clock: `swap-clock.ts` ticks every
+  2,25 s, student side flips every 2 ticks, group side every 3 (`GROUP_SWAP_FACTOR` 1.5).
+  Reduced motion and screen readers: the still layer (variant B line + R histogram). Vitest
+  (markup, clock) and e2e (layout, seeded upper group "5x nat": the fade and reduced motion).
+- **Visual for the user:** `screen-groepen`, `admin-groepen` x 3 looks change (baselines not
+  updated). Images: session scratchpad `groepen-46/` (upper-school phases a, b, reduced motion).
+
+- Sub-task 2 `2f8ee58` (F-36): "Negeer jaarlaag & schoolsoort" (was "Toon alle opdrachten")
+  and "Negeer observatie" (unlinked opdrachten under an observatie only when on; a ticked one
+  always shows). Saved as the additive exam field `opdrachtenFilter` (only switches that are
+  on; both off removes the key) by `setExamOpdrachten`. **No `minAppVersion` raise:** an older
+  app ignores the key, and its saves keep it (setExamOpdrachten edits only its fields, Toets
+  bewerken spreads the exam, core `save_exam_family` works on JSON values); at worst the
+  switches read off. Pure filter `domain/opdrachten-filter.ts` (Vitest), e2e reopen-remembers.
+  **Behaviour change to tell the user (release note):** under an observatie, opdrachten not
+  linked to it no longer show by default; "Negeer observatie" brings them back.
+- Gate (local): fmt, clippy, cargo test 815, cargo deny, lint, typecheck, Vitest 1304, node 47,
+  licences, SPDX, e2e chromium 492 green. Visual: 186 same, 9 changed = the 3 expected views x 3
+  looks (`screen-groepen`, `admin-groepen`, `modal-opdrachten-genereren`), baselines not updated.
+- Review `docs/reviews/step-46.md`: 0 blockers, 1 major, 5 minors, 6 nits; M1, m1-m5, n1-n3
+  fixed (resolution in the review), n4-n6 left. Numbers golden now has an upper group "5x nat"
+  (SE paths covered); only SE values moved, because the golden's nat tests are now PTA.
+- **Real-data check (data rule) before the release:** open Opdrachten genereren on a copy of the
+  real data, switch both on, close, reopen (remembered), switch off (key gone).
+- **Open for the user:** the visual diffs (scratchpad `groepen-46/`), the release note above,
+  n4 (screen readers and reduced motion get the R side and the variant-B line only).
+
+- Version **0.39.0**.
+- **Stopped and reported (end of step).**
+- **User (2026-12-03):** the fade is right (the combined line is only reduced motion, an OS
+  setting); the n4 trade-off is OK. The admin's (and the sectiebestuur's) group actions go in a
+  ⋮ menu as on the Opdrachten cards: Bewerken, Verwijderen (disabled with the reason while the
+  group has students; admin only). e2e moved to the menu; `admin-groepen` changes again
+  (scratchpad `groepen-46/admin-menu.png`).
+
+- **User (2026-12-03):** visuals OK. Local baselines updated (`screen-groepen`, `admin-groepen`,
+  `modal-opdrachten-genereren`, `splash` x 3 looks; local visual 195 green); their CI baselines
+  deleted on all three platforms so CI writes them. Branch pushed for CI.
+
+**Next action:** CI on the branch (commit the baselines it writes after a look); real-data check
+of the Opdrachten genereren switches; then merge, tags `step-46`, `v0.39.0`. Then step 47.
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 

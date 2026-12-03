@@ -20,6 +20,7 @@ import { isPrintRequest } from '../../utils/pdf-frame';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';
+import { opdrachtenFilterOf } from '../../domain/opdrachten-filter';
 import { Store } from '../../store';
 import { printOutput } from '../rapport';
 import { generate } from './generate';
@@ -38,7 +39,7 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
     cijfer: Store.getOpdrachtCijferCards(exam),
     vraag: Store.getOpdrachtVraagCards(exam),
     savedJson: '',
-    showAll: false,
+    filter: opdrachtenFilterOf(exam),
     excluded: new Set(),
     includeAnswers: true,
     assignments: null,
@@ -60,9 +61,14 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
        <div class="og-scroll">
          <div class="og-section-head">
            <h4>Observaties, cijfers en vragen koppelen aan opdrachten</h4>
-           <label class="og-inline-check">
-             <input type="checkbox" data-action="og-show-all" /> Toon alle opdrachten
-           </label>
+           <span class="og-filter">
+             <label class="og-inline-check" title="Ook opdrachten voor een ander vak, een andere jaarlaag of schoolsoort">
+               <input type="checkbox" data-action="og-negeer-jaarlaag"${state.filter.negeerJaarlaag ? ' checked' : ''} /> Negeer jaarlaag &amp; schoolsoort
+             </label>
+             <label class="og-inline-check" title="Bij een observatie ook opdrachten die niet aan die observatie gekoppeld zijn">
+               <input type="checkbox" data-action="og-negeer-observatie"${state.filter.negeerObservatie ? ' checked' : ''} /> Negeer observatie
+             </label>
+           </span>
          </div>
          <div class="og-obs-list"></div>
          <div class="og-cijfer-list"></div>
@@ -140,6 +146,7 @@ async function saveCoupling(state: OgState, year: string): Promise<void> {
       state.exam.subject,
       state.cijfer,
       state.vraag,
+      state.filter,
     );
     state.savedJson = json;
   } catch (e) {
@@ -170,8 +177,10 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
   const cijferCard = () => state.cijfer.find((c) => c.id === t.dataset.card);
   const vraagCard = () => state.vraag.find((c) => c.id === t.dataset.card);
   switch (t.dataset.action) {
-    case 'og-show-all':
-      state.showAll = t.checked;
+    case 'og-negeer-jaarlaag':
+    case 'og-negeer-observatie':
+      if (t.dataset.action === 'og-negeer-jaarlaag') state.filter.negeerJaarlaag = t.checked;
+      else state.filter.negeerObservatie = t.checked;
       renderObsList(el, state);
       break;
     case 'og-answers':

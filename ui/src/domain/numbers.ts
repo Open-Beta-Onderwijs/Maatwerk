@@ -51,6 +51,10 @@ export interface GroupNumbers {
   upper: boolean;
   year: Stats | null;
   se: Stats | null;
+  /** The card's distribution of the shown year averages (step 46); null with `year`. */
+  yearHistogram: Histogram | null;
+  /** The same of the SE averages. */
+  seHistogram: Histogram | null;
 }
 
 export interface Formats {

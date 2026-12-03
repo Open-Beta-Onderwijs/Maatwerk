@@ -84,6 +84,13 @@ export interface Histogram {
 export const histogram = (grades: number[], step: 0.5 | 1): Histogram =>
   coreCall('histogram', grades, step);
 
+/**
+ * The step-1 bins of students' averages as shown under `fmt`, placed by the shown value in
+ * hundredths so the bars agree with `statsOfAverages`' % onvoldoende (step 46).
+ */
+export const histogramOfAverages = (averages: number[], fmt?: AverageFormat): Histogram =>
+  coreCall('histogramOfAverages', averages, fmt ?? null);
+
 export interface BoxStats {
   min: number;
   q1: number;

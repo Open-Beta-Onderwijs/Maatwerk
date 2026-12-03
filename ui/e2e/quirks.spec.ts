@@ -19,6 +19,7 @@ import {
   withMock,
   YEAR,
   openSettings,
+  cardMenu,
 } from './helpers';
 
 const NASTY = `<b>x</b> & "y" a &lt; b </textarea>`;
@@ -360,8 +361,8 @@ test('review 41 M3: a delete the core refuses is reported, not shown as done', a
   await seedFiles(page, { [rel]: { ...group, id, name: 'Lege groep', student_ids: [] } });
   await login(page, 'nat', 'admin');
   await page.locator('.nav-btn[data-screen="groepen"]').click();
-  const del = page.locator(`[data-action="del-group"][data-id="${id}"]`);
-  await expect(del).toBeVisible();
+  const card = page.locator(`[data-group-card="${id}"]`);
+  await expect(card.getByRole('button', { name: 'Meer acties' })).toBeVisible();
   // A colleague's student lands in the group; this window has not seen it yet.
   await withMock(
     page,
@@ -373,7 +374,7 @@ test('review 41 M3: a delete the core refuses is reported, not shown as done', a
     },
     { rel, student: String((group.student_ids as string[])[0]) },
   );
-  await del.click();
+  await cardMenu(card, 'Verwijderen');
   await page.getByRole('button', { name: 'Verwijderen', exact: true }).click();
   await expect(page.getByText(/Niet opgeslagen: Deze groep heeft 1 leerling/)).toBeVisible();
   await expect(page.locator('.toast', { hasText: 'Groep verwijderd' })).toHaveCount(0);
@@ -392,11 +393,11 @@ test('M-GRP-1: a deleted group disappears from the admin list', async ({ page })
   });
   await login(page, 'nat', 'admin');
   await page.locator('.nav-btn[data-screen="groepen"]').click();
-  const del = page.locator(`[data-action="del-group"][data-id="${id}"]`);
-  await del.click();
+  const card = page.locator(`[data-group-card="${id}"]`);
+  await cardMenu(card, 'Verwijderen');
   await page.getByRole('button', { name: 'Verwijderen', exact: true }).click();
   await expect(page.locator('.toast')).toContainText('Groep verwijderd');
-  await expect(del).toHaveCount(0);
+  await expect(card).toHaveCount(0);
 });
 
 test('U20: a file dropped on the editor is ignored', async ({ page }) => {

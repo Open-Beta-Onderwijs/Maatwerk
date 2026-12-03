@@ -54,6 +54,8 @@ export interface Exam {
   /** Saved coupling { obsId: [opdrachtId] }. */
   opdrachten?: Record<string, string[]>;
   opdrachtenCijfer?: CijferCard[];
+  /** Step 46 (F-36, decision 98): the Opdrachten genereren filter; absent = both off. */
+  opdrachtenFilter?: OpdrachtenFilter;
   academic_year?: string;
   _meta?: Meta;
   [key: string]: unknown;
@@ -157,6 +159,17 @@ export interface VraagCard {
 /** The v3 defaults of an exam: `kind: 'toets'`, `diagnostic: false` when absent. */
 export function withExamDefaults<E extends Partial<Exam>>(exam: E): E {
   return { ...exam, kind: exam.kind ?? 'toets', diagnostic: exam.diagnostic ?? false };
+}
+
+/**
+ * The two switches of Opdrachten genereren, saved with the exam's opdrachten selection (decision
+ * 98). Only a switch that is on is written; both off removes the key.
+ */
+export interface OpdrachtenFilter {
+  /** Also opdrachten for another vak, jaarlaag or schoolsoort (before: "Toon alle opdrachten"). */
+  negeerJaarlaag?: boolean;
+  /** Also opdrachten not linked to the observatie, under each observatie. */
+  negeerObservatie?: boolean;
 }
 
 export interface CijferCard {

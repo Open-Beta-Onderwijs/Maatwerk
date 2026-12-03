@@ -3,7 +3,15 @@
 // Step 17: Typst warnings in the rapport and opdrachten dialogs (F-04).
 
 import { expect, test, type Page } from '@playwright/test';
-import { cardMenu, examMenuPick, login, watchErrors, withMock } from './helpers';
+import {
+  YEAR,
+  cardMenu,
+  examMenuPick,
+  login,
+  readMockJson,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 const WARNING = 'warning: unknown font family: Comic\n  ┌─ opdracht.typ:3:12';
 
@@ -45,7 +53,7 @@ test('Opdrachten genereren: a question card links opdrachten to a low score on o
   const errors = watchErrors(page);
   await login(page);
   await examMenu(page, 'Opdrachten genereren');
-  await page.locator('[data-action="og-show-all"]').check();
+  await page.locator('[data-action="og-negeer-jaarlaag"]').check();
   await page.getByRole('button', { name: '+ Vraag onder … punten toevoegen' }).click();
   const card = page.locator('[data-vraag-card]');
   await expect(card).toHaveCount(1);
@@ -76,6 +84,57 @@ test('Opdrachten genereren: a question card links opdrachten to a low score on o
   await expect(page.locator('.og-root')).toHaveCount(0);
   await examMenu(page, 'Opdrachten genereren');
   await expect(page.locator('[data-vraag-card]').getByLabel('Puntengrens')).toHaveValue('100');
+  expect(errors).toEqual([]);
+});
+
+// F-36 (step 46, decision 98): two switches, off by default, saved with the exam's selection.
+test('Opdrachten genereren: "Negeer observatie" and "Negeer jaarlaag & schoolsoort" are remembered per exam', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await examMenu(page, 'Opdrachten genereren');
+  const examId = (await page
+    .locator('[data-action="exam-menu"]:not([data-kind="summary"])')
+    .first()
+    .getAttribute('data-id'))!;
+  const jaarlaag = page.locator('[data-action="og-negeer-jaarlaag"]');
+  const observatie = page.locator('[data-action="og-negeer-observatie"]');
+  await expect(jaarlaag).not.toBeChecked();
+  await expect(observatie).not.toBeChecked();
+  // Off: under an observatie only opdrachten linked to it.
+  const obsItems = page.locator('.og-obs-list .og-op-item');
+  const note = 'niet gekoppeld aan deze observatie';
+  await expect(obsItems.first()).toBeVisible();
+  await expect(obsItems.filter({ hasText: note })).toHaveCount(0);
+  const before = await obsItems.count();
+  await observatie.check();
+  await expect(obsItems.filter({ hasText: note }).first()).toBeVisible();
+  expect(await obsItems.count()).toBeGreaterThan(before);
+  await jaarlaag.check();
+
+  // Saved on the exam when the modal closes, and back on reopening.
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.og-root')).toHaveCount(0);
+  const file = `${YEAR}/exams/${examId}.json`;
+  await expect
+    .poll(
+      async () => (await readMockJson<{ opdrachtenFilter?: unknown }>(page, file)).opdrachtenFilter,
+    )
+    .toEqual({ negeerJaarlaag: true, negeerObservatie: true });
+  await examMenu(page, 'Opdrachten genereren');
+  await expect(jaarlaag).toBeChecked();
+  await expect(observatie).toBeChecked();
+  await expect(obsItems.filter({ hasText: note }).first()).toBeVisible();
+
+  // Both off again: the key goes (older exams have none).
+  await jaarlaag.uncheck();
+  await observatie.uncheck();
+  await expect(obsItems.filter({ hasText: note })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect
+    .poll(async () => 'opdrachtenFilter' in (await readMockJson<object>(page, file)))
+    .toBe(false);
   expect(errors).toEqual([]);
 });
 

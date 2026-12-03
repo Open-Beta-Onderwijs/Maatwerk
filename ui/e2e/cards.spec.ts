@@ -5,7 +5,7 @@
 // same as the group overview's Jaar column (docs/phase-2/step-27-card-numbers.md).
 
 import { expect, test } from '@playwright/test';
-import { YEAR, login, readMockJson, seedFiles, withMock } from './helpers';
+import { YEAR, cardMenu, login, readMockJson, seedFiles, withMock } from './helpers';
 import { screen } from './views';
 
 test('a student card shows bars, the year average with the trend and the last grade', async ({
@@ -98,6 +98,28 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   await expect(card.locator('.g-card__fails')).toHaveClass(/g-card__fails--alarm/);
   await expect(card.locator('.g-card__meta')).toHaveText('Docent van Natuur · 8 leerlingen');
   await expect(card.locator('.g-card__names')).toContainText('Bram, D');
+  // F-35: the exam card's distribution, top right; mean and % onvoldoende bottom right.
+  const dist = card.getByRole('img', { name: 'Verdeling van de rapportcijfers' });
+  await expect(dist.locator('.tcard-bin')).toHaveCount(10);
+  const rect = async (l: typeof card) => (await l.boundingBox())!;
+  const [c, d, m, g] = [
+    await rect(card),
+    await rect(dist),
+    await rect(card.locator('.g-card__meta')),
+    await rect(card.locator('.g-card__grades')),
+  ];
+  expect(c.x + c.width - (d.x + d.width)).toBeLessThan(24);
+  expect(d.y + d.height).toBeLessThanOrEqual(g.y + 1);
+  expect(g.x).toBeGreaterThan(m.x + m.width);
+  // A click on the distribution or the numbers opens the group too (review 46 M1).
+  // (By position: the card's 1 px hover lift keeps Playwright's stability wait busy.)
+  for (const area of [dist, card.locator('.g-card__mean')]) {
+    const r = await rect(area);
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+    await expect(page.locator('.dlg .gl-th').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg')).toHaveCount(0);
+  }
   // Anywhere on the card (the name's button covers it).
   const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + box.width - 30, box.y + box.height - 12);
@@ -111,6 +133,83 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   await expect(page.locator('.dlg .gl-th').first()).toHaveCSS('border-left-width', '0px');
 });
 
+/**
+ * "5x nat": an upper-school group with the students of 3a nat (a group with students keeps its
+ * jaarlaag, so a new one), every nat test counting for the SE (decision 97).
+ */
+async function seedUpperGroup(page: import('@playwright/test').Page): Promise<void> {
+  await page.goto('/');
+  const group = await readMockJson<Record<string, unknown>>(
+    page,
+    `${YEAR}/groups/3a-nat-${YEAR}.json`,
+  );
+  const exams = await withMock(
+    page,
+    async (m, y) => (await m.readAllJson(`${y}/exams`)) as Record<string, unknown>[],
+    YEAR,
+  );
+  const id = `5x-nat-${YEAR}`;
+  const files: Record<string, unknown> = {
+    [`${YEAR}/groups/${id}.json`]: {
+      ...group,
+      _meta: undefined,
+      id,
+      name: '5x nat',
+      jaarlaag: '5',
+    },
+  };
+  for (const e of exams)
+    if (e.subject === 'nat' && e.kind !== 'po' && !e.diagnostic)
+      files[`${YEAR}/exams/${String(e.id)}.json`] = { ...e, type: 'pta', weging_se: 1 };
+  await seedFiles(page, files);
+}
+
+test('an upper-school group card fades Rapport and SE at 1,5x the student interval', async ({
+  page,
+}) => {
+  await seedUpperGroup(page);
+  await page.clock.install();
+  await login(page);
+  await screen(page, 'groepen');
+  await page.clock.pauseAt(new Date(Date.now() + 60_000));
+  const card = page.locator('.g-card', { hasText: '5x nat' });
+  const grades = card.locator('.g-card__grades');
+  await expect(grades.locator('.g-swap-a')).toHaveText(/^R \d,\d ± \d,\d\d+% onvoldoende$/);
+  await expect(grades.locator('.g-swap-b')).toHaveText(/^SE \d,\d ± \d,\d\d+% onvoldoende$/);
+  const distA = card.locator('.g-card__dist .g-swap-a');
+  await expect(distA.getByRole('img', { includeHidden: true })).toHaveAttribute(
+    'aria-label',
+    'Verdeling van de rapportcijfers',
+  );
+  // The screen reader reads the still layer only: both values, never one about to change.
+  await expect(grades.locator('.g-swap-still')).toHaveText(/^SE .* · R .*onvoldoende$/);
+  const html = page.locator('html');
+  const shows = async (side: 'a' | 'b') => {
+    await expect(html).toHaveAttribute('data-group-swap', side);
+    await expect(grades.locator('.g-swap-a')).toHaveCSS('opacity', side === 'a' ? '1' : '0');
+    await expect(grades.locator('.g-swap-b')).toHaveCSS('opacity', side === 'a' ? '0' : '1');
+    await expect(distA).toHaveCSS('opacity', side === 'a' ? '1' : '0');
+    // Only the shown layer takes the mouse: its own bar tooltips (review 46 m1).
+    await expect(distA).toHaveCSS('pointer-events', side === 'a' ? 'auto' : 'none');
+  };
+  const now = (await html.getAttribute('data-group-swap')) as 'a' | 'b';
+  await shows(now);
+  // The clock ticks every 2,25 s; the group side flips every third tick (6,75 s).
+  const ticksToFlip = async () => {
+    for (let k = 1; k <= 3; k++) {
+      await page.clock.runFor(2250);
+      if ((await html.getAttribute('data-group-swap')) !== now) return k;
+    }
+    return 0;
+  };
+  expect(await ticksToFlip()).toBeGreaterThan(0);
+  await shows(now === 'a' ? 'b' : 'a');
+  await page.clock.runFor(4500);
+  await shows(now === 'a' ? 'b' : 'a');
+  await page.clock.runFor(2250);
+  await shows(now);
+});
+
 test('the admin keeps the plain student list, without grades', async ({ page }) => {
   await login(page, 'nat', 'admin');
   await screen(page, 'leerlingen');
@@ -118,10 +217,16 @@ test('the admin keeps the plain student list, without grades', async ({ page }) 
   await expect(page.locator('#student-list .s-card')).toHaveCount(0);
   await expect(page.locator('#student-list .trend-arrow')).toHaveCount(0);
   await expect(page.locator('[data-action="edit-student"]').first()).toBeVisible();
-  // Group cards for the admin too, with the edit and delete buttons above the card.
+  // Group cards for the admin too, with Bewerken and Verwijderen in the ⋮ menu.
   await screen(page, 'groepen');
-  const edit = page.locator(`[data-action="edit-group"][data-id="3a-nat-${YEAR}"]`);
-  await edit.click();
+  const card = page.locator(`[data-group-card="3a-nat-${YEAR}"]`);
+  await card.getByRole('button', { name: 'Meer acties' }).click();
+  // A group with students cannot be deleted: the item says why.
+  await expect(page.getByRole('menuitem', { name: 'Verwijderen' })).toHaveAttribute(
+    'title',
+    'Deze groep heeft leerlingen en kan dus niet worden verwijderd.',
+  );
+  await page.getByRole('menuitem', { name: 'Bewerken', exact: true }).click();
   await expect(page.locator('#f-gname')).toBeVisible();
 });
 
@@ -166,6 +271,22 @@ test.describe('reduced motion', () => {
     await card.hover();
     await expect(card).toHaveCSS('transform', 'none');
   });
+
+  test('an upper-school group card stands still: SE and R on one line, the R distribution', async ({
+    page,
+  }) => {
+    await seedUpperGroup(page);
+    await login(page);
+    await screen(page, 'groepen');
+    const card = page.locator('.g-card', { hasText: '5x nat' });
+    await expect(card.locator('.g-card__grades .g-swap-a')).toBeHidden();
+    await expect(card.locator('.g-card__grades .g-swap-b')).toBeHidden();
+    await expect(card.locator('.g-card__grades .g-swap-still')).toBeVisible();
+    await expect(card.locator('.g-card__grades .g-swap-still .g-card__line')).toHaveText(
+      /^SE \d,\d ± \d,\d · R \d,\d ± \d,\d$/,
+    );
+    await expect(card.getByRole('img', { name: 'Verdeling van de rapportcijfers' })).toBeVisible();
+  });
 });
 
 test('removing a student with scores from a group asks first; the scores stay (edit-locks 2.2)', async ({
@@ -174,7 +295,7 @@ test('removing a student with scores from a group asks first; the scores stay (e
   const group = `3a-nat-${YEAR}`;
   await login(page, 'nat', 'admin'); // the group's composition: admin (edit-locks 2.2)
   await screen(page, 'groepen');
-  await page.locator(`[data-action="edit-group"][data-id="${group}"]`).click();
+  await cardMenu(page.locator(`[data-group-card="${group}"]`), 'Bewerken');
   const withData = new Set(await withMock(page, (m, y) => m.studentsWithData(y), YEAR));
   const boxes = page.locator(`input[type="checkbox"][data-group-id="${group}"]:checked`);
   const ids = await boxes.evaluateAll((els) =>

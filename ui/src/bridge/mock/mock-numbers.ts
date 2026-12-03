@@ -24,6 +24,7 @@ import {
 import { forGrading } from '../../domain/po';
 import {
   histogram,
+  histogramOfAverages,
   isFailShown,
   seAverage,
   shownAverage,
@@ -244,19 +245,23 @@ export function vakNumbers(
 
   const outGroups = new Map<string, GroupNumbers>();
   for (const g of groups) {
-    const of = (pick: (n: StudentNumbers) => number | null, fmt: AverageFormat) =>
-      statsOfAverages(
-        students
-          .filter((s) => g.members.has(s.id))
-          .map((s) => pick(outStudents.get(s.id)!))
-          .filter((x): x is number => x !== null),
-        fmt,
-      );
+    const of = (pick: (n: StudentNumbers) => number | null, fmt: AverageFormat) => {
+      const raws = students
+        .filter((s) => g.members.has(s.id))
+        .map((s) => pick(outStudents.get(s.id)!))
+        .filter((x): x is number => x !== null);
+      const st = statsOfAverages(raws, fmt);
+      return { stats: st, hist: st ? histogramOfAverages(raws, fmt) : null };
+    };
     const upper = upperGroups.some((u) => u.id === g.id);
+    const year = of((n) => n.average?.raw ?? null, formats.r);
+    const se = upper ? of((n) => n.se?.raw ?? null, formats.se) : { stats: null, hist: null };
     outGroups.set(g.id, {
       upper,
-      year: of((n) => n.average?.raw ?? null, formats.r),
-      se: upper ? of((n) => n.se?.raw ?? null, formats.se) : null,
+      year: year.stats,
+      se: se.stats,
+      yearHistogram: year.hist,
+      seHistogram: se.hist,
     });
   }
 

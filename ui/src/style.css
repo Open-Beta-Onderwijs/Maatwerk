@@ -1080,6 +1080,13 @@ body::after {
 .og-section-head + .og-obs-list {
   margin-bottom: 20px;
 }
+/* F-36: the two switches side by side; they wrap under each other in a narrow window. */
+.og-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px 16px;
+}
 .og-inline-check {
   display: inline-flex;
   align-items: center;
