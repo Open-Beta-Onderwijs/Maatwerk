@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-03 (step 46 in progress)
+Last updated: 2026-12-03 (step 46 done, waits for the user)
 Branch: `step/46-groepen-opdrachten`
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
@@ -43,7 +43,11 @@ Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo,
 - **Open for the user:** the visual diffs (scratchpad `groepen-46/`), the release note above,
   n4 (screen readers and reduced motion get the R side and the variant-B line only).
 
-**Next action:** version 0.39.0, then stop and report (step 46 done, waits for the user's OK).
+- Version **0.39.0**.
+- **Stopped and reported (end of step).**
+
+**Next action:** the user looks at the visual diffs and the release note; after the OK: update
+the baselines (local, then CI), real-data check, merge, tags `step-46`, `v0.39.0`. Then step 47.
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 
