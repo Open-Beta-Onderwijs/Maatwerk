@@ -195,17 +195,18 @@
   transform: rotate(50deg);
 }
 
-/* ── Group card (variant B) ───────────────────────────────────────────────── */
+/* ── Group card (F-35, step 46: shaped like the exam card) ─────────────────── */
 .card.g-card {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   grid-template-areas:
-    'info grades'
-    'names actions';
+    'head head'
+    'names dist'
+    'meta grades';
   align-items: start;
-  column-gap: 12px;
-  row-gap: 10px;
+  column-gap: 14px;
+  row-gap: 8px;
   padding: 16px 18px;
   border-radius: 12px;
   transition:
@@ -216,17 +217,12 @@
   transform: translateY(-1px);
   box-shadow: var(--shadow-card-hover);
 }
-.g-card__info {
-  grid-area: info;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
 .g-card__head {
+  grid-area: head;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 }
 /* The name opens the group; its ::after covers the card, so the whole card is
    the button. The edit and delete buttons sit above it. */
@@ -268,11 +264,20 @@
   white-space: nowrap;
 }
 .g-card__meta {
+  grid-area: meta;
+  align-self: end;
   font-size: 13px;
   color: var(--muted);
 }
+/* The exam card's mini histogram (toetsen.css .tcard-hist), top right. */
+.g-card__dist {
+  grid-area: dist;
+  display: flex;
+  justify-content: flex-end;
+}
 .g-card__grades {
   grid-area: grades;
+  align-self: end;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -302,6 +307,7 @@
 }
 .g-card__names {
   grid-area: names;
+  align-self: start;
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -313,14 +319,65 @@
   line-clamp: 2;
 }
 .g-card__actions {
-  grid-area: actions;
   position: relative;
   z-index: 1;
   display: flex;
   gap: 6px;
-  align-self: end;
+  margin-left: auto;
+}
+
+/* Upper school: Rapport and SE fade into each other on the group clock (decision 97):
+   swap-clock.ts flips data-group-swap on <html> every 6,75 s (1,5 x the student cards), the
+   fade is the student cards' 0,7 s. The still layer is what a screen reader reads, and what
+   reduced motion shows. */
+.g-swap {
+  position: relative;
+  display: grid;
+  justify-items: end;
+}
+.g-swap > span {
+  grid-area: 1 / 1;
+}
+.g-card__grades .g-swap-a,
+.g-card__grades .g-swap-b,
+.g-card__grades .g-swap-still {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+}
+.g-swap-a,
+.g-swap-b {
+  transition: opacity 0.7s ease-in-out;
+}
+.g-swap-b,
+:root[data-group-swap='b'] .g-swap-a {
+  opacity: 0;
+}
+:root[data-group-swap='b'] .g-swap-b {
+  opacity: 1;
+}
+.g-swap > .g-swap-still {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Later than and as specific as the .g-card__grades rule above. */
+  .g-swap > .g-swap-a,
+  .g-swap > .g-swap-b {
+    display: none;
+  }
+  .g-swap > .g-swap-still {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
   .card.g-card {
     transition: none;
   }

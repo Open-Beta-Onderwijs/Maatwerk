@@ -8,7 +8,7 @@
 
 import { formatGrade } from './format';
 import type { Formats, StudentNumbers } from './numbers';
-import type { AverageFormat, Stats, Trend } from './statistics';
+import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
 import type { Exam } from './types';
 
 /** One bar of a student card: one test (its best attempt), in volgnummer order. */
@@ -77,6 +77,10 @@ export interface GroupCardNumbers {
   year: Stats | null;
   /** The same of the SE averages (upper school only). */
   se: Stats | null;
+  /** The distribution of the year averages (step 46, from the crate). */
+  yearHistogram: Histogram | null;
+  /** The same of the SE averages. */
+  seHistogram: Histogram | null;
 }
 
 /** % onvoldoende is shown in the danger colour from 20% (spec 4.4). */

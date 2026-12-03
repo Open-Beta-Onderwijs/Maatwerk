@@ -1,9 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SCREEN: Groepen. Group cards side by side per jaarlaag (F-09, design spec
-// 4.4, variant B): name with the schoolsoort pill, "<docent> · <n> leerlingen",
-// the first names (two lines at most); right the mean ± SD of the year
-// averages and % onvoldoende, upper school "SE … · R …". No trend per group.
+// SCREEN: Groepen. Group cards side by side per jaarlaag, shaped like the exam
+// cards (F-09, F-35, step 46): name with the schoolsoort pill and the actions on
+// top; the first names (two lines at most) with the distribution of the
+// averages top right; "<docent> · <n> leerlingen" with the mean ± SD and %
+// onvoldoende at the bottom. Upper school: Rapport and SE fade into each other
+// (decision 97, the shared card clock). No trend per group.
 
 import { ICONS } from '../utils/icons';
 import { esc } from '../utils/html';
@@ -20,7 +22,9 @@ import { vakNumbers } from '../services/vak-numbers';
 import { Store } from '../store';
 import { perfSpan } from '../utils/perf';
 import { openGroupStudentsModal } from '../modals/group-overview';
-import { groupGradesHtml } from './cards/card-html';
+import { groupDistHtml, groupStatsHtml } from './cards/card-html';
+import { startSwapClock } from './cards/swap-clock';
+import { skelLine } from '../components/skeleton';
 
 import { deleteGroup, openGroupModal } from '../modals/groep-edit';
 import { openGroupAssignmentCSVImport, openGroupCSVImport } from '../modals/groep-import';
@@ -148,18 +152,19 @@ function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
   const pill = (g.schoolsoort ?? []).length
     ? `<span class="g-card__type">${esc((g.schoolsoort ?? []).join(', '))}</span>`
     : '';
+  // A group with students waits for its numbers (skeleton); an empty one has none.
+  const stats = n > 0 ? skelLine(70) : '';
   return `
-      <div class="card g-card">
-        <div class="g-card__info">
-          <span class="g-card__head">
-            <button type="button" class="g-card__open" data-action="open-group" data-id="${id}"${isAdmin ? ' disabled' : ''}>${esc(g.name)}</button>
-            ${pill}
-          </span>
-          <span class="g-card__meta">${esc(docenten)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span>
+      <div class="card g-card" data-group-card="${id}">
+        <div class="g-card__head">
+          <button type="button" class="g-card__open" data-action="open-group" data-id="${id}"${isAdmin ? ' disabled' : ''}>${esc(g.name)}</button>
+          ${pill}
+          ${actions ? `<span class="g-card__actions">${actions}</span>` : ''}
         </div>
-        <div class="g-card__grades" ${n > 0 ? `data-grade-stats="${id}"` : ''}></div>
         <p class="g-card__names">${esc(firstNames)}</p>
-        ${actions ? `<div class="g-card__actions">${actions}</div>` : ''}
+        <div class="g-card__dist" data-grade-dist></div>
+        <span class="g-card__meta">${esc(docenten)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span>
+        <div class="g-card__grades" data-grade-stats>${stats}</div>
       </div>`;
 }
 
@@ -217,6 +222,8 @@ let fillRun = 0;
 async function fillGroupGradeStats(groups: Group[], year: string, container: HTMLElement) {
   const run = ++fillRun;
   const end = perfSpan('groepen:stats');
+  // The Rapport / SE fade of the upper school: the shared card clock (decision 97).
+  startSwapClock();
   // The numbers are the core's (step 38): one call per vak, shared with Leerlingen and Toetsen.
   const subjects = [...new Set(groups.map((g) => g.subject).filter((s): s is string => !!s))];
   const generation = Store.generation() as number;
@@ -226,13 +233,20 @@ async function fillGroupGradeStats(groups: Group[], year: string, container: HTM
   if (run !== fillRun) return;
   const bySubject = new Map(subjects.map((s, i) => [s, results[i]]));
   for (const g of groups) {
+    const card = container.querySelector<HTMLElement>(`[data-group-card="${CSS.escape(g.id)}"]`);
+    if (!card) continue;
     const numbers = g.subject ? bySubject.get(g.subject)?.groups[g.id] : undefined;
-    if (!numbers) continue;
-    const el = container.querySelector<HTMLElement>(`[data-grade-stats="${CSS.escape(g.id)}"]`);
-    if (!el) continue;
-    // Decision 21/92: mean, SD and % onvoldoende of the members' averages as shown.
-    el.innerHTML = groupGradesHtml({ year: numbers.year, se: numbers.upper ? numbers.se : null });
-    applyStyleData(el);
+    // Decisions 21/92: mean, SD, % onvoldoende and the distribution of the members' averages as
+    // shown, all from the crate (step 46). No numbers (a failed call): "nog geen cijfers".
+    const shown = {
+      year: numbers?.year ?? null,
+      se: numbers?.upper ? numbers.se : null,
+      yearHistogram: numbers?.yearHistogram ?? null,
+      seHistogram: numbers?.upper ? numbers.seHistogram : null,
+    };
+    card.querySelector<HTMLElement>('[data-grade-dist]')!.innerHTML = groupDistHtml(shown);
+    card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);
+    applyStyleData(card);
   }
   end();
 }

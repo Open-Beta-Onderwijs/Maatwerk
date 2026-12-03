@@ -10,7 +10,7 @@ import { gradeBarColor } from '../../domain/grade-colors';
 import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
-import { histogram, stats } from '../../domain/statistics';
+import { histogram, stats, type Histogram } from '../../domain/statistics';
 import type { Exam, Observatie } from '../../domain/types';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
@@ -77,7 +77,14 @@ export const MINI_HIST_H = 46;
 
 /** The mini histogram: the bins of spec 3.10 with step 1 and grade colours. */
 export function miniHistogram(grades: number[]): { bars: MiniBar[]; passPct: number } {
-  const { bins, upper, passBin } = histogram(grades, 1);
+  return miniBars(histogram(grades, 1));
+}
+
+/** The mini histogram of crate bins (step 1), as the exam card draws them; also the Groepen card. */
+export function miniBars({ bins, upper, passBin }: Histogram): {
+  bars: MiniBar[];
+  passPct: number;
+} {
   const max = Math.max(1, ...bins);
   const label = (i: number) => (i === upper.length - 1 ? '≤' : '<') + formatFixed(upper[i]!);
   const bars = bins.map((n, i) => ({
