@@ -1,7 +1,29 @@
 # State
 
-Last updated: 2026-12-02 (steps 44c and 45 merged, v0.38.0)
-Branch: `main` (step 45 merged; next: step 46)
+Last updated: 2026-12-03 (step 46 in progress)
+Branch: `step/46-groepen-opdrachten`
+
+## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
+
+Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo, Vitest, node).
+
+- **User (2026-12-03), group distribution:** option B: new crate fn `histogram_of_averages`
+  (bins of `histogram(_, 1)`, a student placed by the shown value in hundredths so the bars
+  agree with % onvoldoende; afkappen 2: 5,47 sits in bar 5, not 6). Documented in
+  `docs/phase-2/step-19-grade-rules.md`.
+- Sub-task 1a `582b127`: crate fn + tests, WASM `histogramOfAverages`, core `GroupNumbers`
+  `yearHistogram`/`seHistogram`, MockApi mirror; numbers golden regenerated (only the two
+  added fields; no existing number moved, so no before/after table).
+- Sub-task 1b `a1b1e0d` (F-35): card like the exam card (head: name, pill, actions; names +
+  mini histogram top right; meta + mean ± SD / % onv. bottom right). Upper school fades R and
+  SE (each its own histogram and % onv.) on the shared clock: `swap-clock.ts` ticks every
+  2,25 s, student side flips every 2 ticks, group side every 3 (`GROUP_SWAP_FACTOR` 1.5).
+  Reduced motion and screen readers: the still layer (variant B line + R histogram). Vitest
+  (markup, clock) and e2e (layout, seeded upper group "5x nat": the fade and reduced motion).
+- **Visual for the user:** `screen-groepen`, `admin-groepen` x 3 looks change (baselines not
+  updated). Images: session scratchpad `groepen-46/` (upper-school phases a, b, reduced motion).
+
+**Next action:** sub-task 2 (F-36 opdrachten genereren toggles).
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 
