@@ -6,11 +6,13 @@
 
 import { pointTotals } from '../../domain/exam-info';
 import { formatFixed, formatNumber } from '../../domain/format';
-import { gradeBarColor } from '../../domain/grade-colors';
 import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
-import { histogram, stats, type Histogram } from '../../domain/statistics';
+import { histogram, stats } from '../../domain/statistics';
+import { miniBars, type MiniBar } from '../cards/mini-hist';
+
+export { MINI_HIST_H, miniBars, type MiniBar } from '../cards/mini-hist';
 import type { Exam, Observatie } from '../../domain/types';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
@@ -63,36 +65,9 @@ export function cardRtti(e: Exam): { parts: RttiPart[]; title: string } | null {
   };
 }
 
-export interface MiniBar {
-  /** Height in px; an empty bin is a 1 px line. */
-  height: number;
-  /** Hex colour; null for an empty bin (the border colour). */
-  color: string | null;
-  /** "≥5,5 en <6,5: 3" */
-  title: string;
-}
-
-/** Height of the mini histogram (spec: 104 × 46). */
-export const MINI_HIST_H = 46;
-
 /** The mini histogram: the bins of spec 3.10 with step 1 and grade colours. */
 export function miniHistogram(grades: number[]): { bars: MiniBar[]; passPct: number } {
   return miniBars(histogram(grades, 1));
-}
-
-/** The mini histogram of crate bins (step 1), as the exam card draws them; also the Groepen card. */
-export function miniBars({ bins, upper, passBin }: Histogram): {
-  bars: MiniBar[];
-  passPct: number;
-} {
-  const max = Math.max(1, ...bins);
-  const label = (i: number) => (i === upper.length - 1 ? '≤' : '<') + formatFixed(upper[i]!);
-  const bars = bins.map((n, i) => ({
-    height: n ? Math.round((n / max) * (MINI_HIST_H - 6)) + 2 : 1,
-    color: n ? gradeBarColor(0.5 + (i + 0.5)) : null,
-    title: `${i ? `≥${formatFixed(upper[i - 1]!)} en ` : ''}${label(i)}: ${n}`,
-  }));
-  return { bars, passPct: (passBin / bins.length) * 100 };
 }
 
 export interface TopObs {

@@ -8,9 +8,9 @@
   ],
   "n_term": 2.5,
   "weging": 0.5,
-  "weging_se": 0.5,
+  "weging_se": 1,
   "periode": "3",
-  "type": "regular",
+  "type": "pta",
   "structureMode": "roman",
   "questions": [
     {

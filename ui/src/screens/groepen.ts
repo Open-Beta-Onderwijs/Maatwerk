@@ -193,7 +193,14 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   }
   container.innerHTML = html;
   container.onclick = (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
+    const target = e.target as HTMLElement;
+    // The distribution and the numbers sit above the name's card-wide click area (they carry
+    // tooltips): a click there opens the group too (review 46 M1).
+    const b =
+      target.closest<HTMLButtonElement>('button[data-action]') ??
+      target
+        .closest('[data-group-card]')
+        ?.querySelector<HTMLButtonElement>('button[data-action="open-group"]');
     if (!b || b.disabled || !container.contains(b)) return;
     const id = b.dataset.id!;
     if (b.dataset.action === 'open-group')
@@ -236,13 +243,18 @@ async function fillGroupGradeStats(groups: Group[], year: string, container: HTM
     const card = container.querySelector<HTMLElement>(`[data-group-card="${CSS.escape(g.id)}"]`);
     if (!card) continue;
     const numbers = g.subject ? bySubject.get(g.subject)?.groups[g.id] : undefined;
+    if (!numbers) {
+      // A failed call (or no vak): no numbers, not "nog geen cijfers" (review 46 n3).
+      card.querySelector<HTMLElement>('[data-grade-stats]')!.replaceChildren();
+      continue;
+    }
     // Decisions 21/92: mean, SD, % onvoldoende and the distribution of the members' averages as
-    // shown, all from the crate (step 46). No numbers (a failed call): "nog geen cijfers".
+    // shown, all from the crate (step 46).
     const shown = {
-      year: numbers?.year ?? null,
-      se: numbers?.upper ? numbers.se : null,
-      yearHistogram: numbers?.yearHistogram ?? null,
-      seHistogram: numbers?.upper ? numbers.seHistogram : null,
+      year: numbers.year,
+      se: numbers.upper ? numbers.se : null,
+      yearHistogram: numbers.yearHistogram,
+      seHistogram: numbers.upper ? numbers.seHistogram : null,
     };
     card.querySelector<HTMLElement>('[data-grade-dist]')!.innerHTML = groupDistHtml(shown);
     card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);

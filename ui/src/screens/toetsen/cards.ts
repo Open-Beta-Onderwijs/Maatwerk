@@ -12,7 +12,10 @@ import { isPo, rubricOf } from '../../domain/po';
 import { testBadgeClass, testKind, testKindLabel } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
 import { ICONS } from '../../utils/icons';
-import { cardLine1, cardRtti, miniHistogram, type MiniBar } from './card-model';
+import { miniHistHtml } from '../cards/mini-hist';
+import { cardLine1, cardRtti, miniHistogram } from './card-model';
+
+export { miniHistHtml } from '../cards/mini-hist';
 
 /** Which card a ⋮ menu belongs to: no resits, the Verzamelkaart of a stack, or one attempt. */
 export type CardKind = 'solo' | 'summary' | 'attempt';
@@ -53,18 +56,6 @@ function title(e: Exam, kind: CardKind, text: string): string {
 
 function menuButton(examId: string, kind: CardKind): string {
   return `<button type="button" class="btn btn--icon exam-menu-btn" data-action="exam-menu" data-id="${esc(examId)}" data-kind="${kind}" title="Meer acties" aria-label="Meer acties" aria-haspopup="menu" aria-expanded="false">${ICONS.dots}</button>`;
-}
-
-/** The mini histogram's bars, as style data (the CSP): applyStyleData must follow. */
-export function miniHistHtml(bars: readonly MiniBar[], passPct: number): string {
-  return (
-    bars
-      .map(
-        (b) =>
-          `<span class="tcard-bin${b.color ? '' : ' tcard-bin--empty'}" title="${esc(b.title)}" data-h="${b.height}px"${b.color ? ` data-bg="${b.color}"` : ''}></span>`,
-      )
-      .join('') + `<span class="tcard-pass" data-left="${passPct}%" aria-hidden="true"></span>`
-  );
 }
 
 /** The pills: the attempt's label, the kind, and for a resit the lock pill. */

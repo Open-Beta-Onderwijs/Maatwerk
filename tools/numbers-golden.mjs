@@ -45,6 +45,25 @@ const inst = fs.existsSync(settings) ? JSON.parse(fs.readFileSync(settings, 'utf
 delete inst.gemiddelden;
 fs.writeFileSync(settings, `${JSON.stringify(inst, null, 2)}\n`);
 
+// Step 46 review m3: the tiny fixture has no upper school. "5x nat" is an upper-school group with
+// the students of 3a nat, and every regular nat test counts for the SE, so the golden holds SE
+// averages, the SE group stats and the SE distribution (seHistogram) at both formats.
+for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) {
+  const groups = path.join(data, year, 'groups');
+  const base = path.join(groups, `3a-nat-${year}.json`);
+  if (!fs.existsSync(base)) continue;
+  const id = `5x-nat-${year}`;
+  const group = { ...JSON.parse(fs.readFileSync(base, 'utf8')), id, name: '5x nat', jaarlaag: '5' };
+  fs.writeFileSync(path.join(groups, `${id}.json`), `${JSON.stringify(group, null, 2)}\n`);
+  const exams = path.join(data, year, 'exams');
+  for (const f of fs.readdirSync(exams)) {
+    const file = path.join(exams, f);
+    const e = JSON.parse(fs.readFileSync(file, 'utf8'));
+    if (e.subject !== 'nat' || e.kind === 'po' || e.diagnostic || e.parent_id) continue;
+    fs.writeFileSync(file, `${JSON.stringify({ ...e, type: 'pta', weging_se: 1 }, null, 2)}\n`);
+  }
+}
+
 execFileSync('cargo', ['build', '-q', '-p', 'maatwerk-cli'], { cwd: ROOT, stdio: 'inherit' });
 const cli = path.join(
   ROOT,

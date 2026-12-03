@@ -16,14 +16,17 @@ export const SWAP_HALF_MS = 4500;
 /** The group cards' interval against the student cards' (decision 97): the one constant. */
 export const GROUP_SWAP_FACTOR = 1.5;
 
-/** Half of the group cards' cycle: 6,75 s. */
-export const GROUP_SWAP_HALF_MS = SWAP_HALF_MS * GROUP_SWAP_FACTOR;
+/** Half of the group cards' cycle: 6,75 s (whole milliseconds). */
+export const GROUP_SWAP_HALF_MS = Math.round(SWAP_HALF_MS * GROUP_SWAP_FACTOR);
+
+const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
 
 /**
- * The clock's tick: both halves are whole numbers of ticks (4,5 s = 2 ticks, 6,75 s = 3), so one
- * timer drives both attributes and they stay in a fixed phase to each other.
+ * The clock's tick: the largest interval both halves are whole multiples of (4,5 s and 6,75 s:
+ * 2,25 s, so 2 and 3 ticks), whatever the factor (review 46 m2). One timer drives both
+ * attributes and they stay in a fixed phase to each other.
  */
-const TICK_MS = SWAP_HALF_MS / 2;
+export const TICK_MS = gcd(SWAP_HALF_MS, GROUP_SWAP_HALF_MS);
 const CARD_TICKS = SWAP_HALF_MS / TICK_MS;
 const GROUP_TICKS = GROUP_SWAP_HALF_MS / TICK_MS;
 

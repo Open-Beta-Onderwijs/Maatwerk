@@ -25,8 +25,7 @@ import {
   shownTextColor,
 } from '../../domain/grade-colors';
 import type { Histogram, Stats } from '../../domain/statistics';
-import { miniHistHtml } from '../toetsen/cards';
-import { miniBars } from '../toetsen/card-model';
+import { miniBars, miniHistHtml } from './mini-hist';
 import { esc } from '../../utils/html';
 
 /** Bar height (px) for a grade: proportional, 28 px for a 10, at least 3. */
@@ -158,7 +157,7 @@ function swapHtml(a: string, b: string, still: string): string {
 function distHtml(l: GroupLayer): string {
   if (!l.hist) return '';
   const { bars, passPct } = miniBars(l.hist);
-  return `<span class="tcard-hist g-card__hist" role="img" aria-label="${esc(l.label)}">${miniHistHtml(bars, passPct)}</span>`;
+  return `<span class="tcard-hist" role="img" aria-label="${esc(l.label)}">${miniHistHtml(bars, passPct)}</span>`;
 }
 
 function layerStatsHtml(l: GroupLayer): string {

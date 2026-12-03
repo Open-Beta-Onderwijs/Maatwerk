@@ -5,7 +5,13 @@
 // animation per card took seconds on a full Leerlingen list).
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GROUP_SWAP_HALF_MS, SWAP_HALF_MS, startSwapClock, stopSwapClock } from './swap-clock';
+import {
+  GROUP_SWAP_HALF_MS,
+  SWAP_HALF_MS,
+  TICK_MS,
+  startSwapClock,
+  stopSwapClock,
+} from './swap-clock';
 
 const root = { dataset: {} as Record<string, string> };
 
@@ -51,6 +57,7 @@ describe('the swap clock', () => {
 
   it('fades the group cards at 1,5 times the interval, on the same timer (decision 97)', () => {
     expect(GROUP_SWAP_HALF_MS).toBe(6750);
+    expect(TICK_MS).toBe(2250);
     startSwapClock();
     expect(root.dataset.groupSwap).toBe('a');
     vi.advanceTimersByTime(SWAP_HALF_MS);

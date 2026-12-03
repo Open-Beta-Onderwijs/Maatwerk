@@ -357,6 +357,14 @@
 :root[data-group-swap='b'] .g-swap-b {
   opacity: 1;
 }
+/* Only the shown layer answers the mouse, so a bar's tooltip is its own (review 46 m1). */
+.g-swap-b,
+:root[data-group-swap='b'] .g-swap-a {
+  pointer-events: none;
+}
+:root[data-group-swap='b'] .g-swap-b {
+  pointer-events: auto;
+}
 .g-swap > .g-swap-still {
   position: absolute;
   width: 1px;

@@ -375,6 +375,26 @@ fn a_diagnostic_test_may_keep_its_weging_se() {
 }
 
 #[test]
+fn step_46_the_opdrachten_filter_is_a_valid_exam_field() {
+    // F-36 (review 46 m5): the additive `opdrachtenFilter` of Opdrachten genereren. Editing the
+    // file here breaks its stamp; nothing else may be reported for it.
+    let rel = "2025-2026/exams/nat-toets-1-2025-2026.json";
+    let (_tmp, data) = copy();
+    edit_exam(&data, rel, |e| {
+        e.insert(
+            "opdrachtenFilter".into(),
+            serde_json::json!({ "negeerJaarlaag": true, "negeerObservatie": true }),
+        );
+    });
+    let report = validate(&data).unwrap();
+    let issues = issues_for(&report, rel);
+    assert!(
+        issues.iter().all(|i| i.kind == IssueKind::Stamp),
+        "{issues:#?}"
+    );
+}
+
+#[test]
 fn step_18_exam_fields_are_checked() {
     let (_tmp, data) = copy();
     let rel = "2025-2026/exams/nat-toets-1-2025-2026.json";

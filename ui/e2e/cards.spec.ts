@@ -111,6 +111,15 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   expect(c.x + c.width - (d.x + d.width)).toBeLessThan(24);
   expect(d.y + d.height).toBeLessThanOrEqual(g.y + 1);
   expect(g.x).toBeGreaterThan(m.x + m.width);
+  // A click on the distribution or the numbers opens the group too (review 46 M1).
+  // (By position: the card's 1 px hover lift keeps Playwright's stability wait busy.)
+  for (const area of [dist, card.locator('.g-card__mean')]) {
+    const r = await rect(area);
+    await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+    await expect(page.locator('.dlg .gl-th').first()).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg')).toHaveCount(0);
+  }
   // Anywhere on the card (the name's button covers it).
   const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + box.width - 30, box.y + box.height - 12);
@@ -180,6 +189,8 @@ test('an upper-school group card fades Rapport and SE at 1,5x the student interv
     await expect(grades.locator('.g-swap-a')).toHaveCSS('opacity', side === 'a' ? '1' : '0');
     await expect(grades.locator('.g-swap-b')).toHaveCSS('opacity', side === 'a' ? '0' : '1');
     await expect(distA).toHaveCSS('opacity', side === 'a' ? '1' : '0');
+    // Only the shown layer takes the mouse: its own bar tooltips (review 46 m1).
+    await expect(distA).toHaveCSS('pointer-events', side === 'a' ? 'auto' : 'none');
   };
   const now = (await html.getAttribute('data-group-swap')) as 'a' | 'b';
   await shows(now);

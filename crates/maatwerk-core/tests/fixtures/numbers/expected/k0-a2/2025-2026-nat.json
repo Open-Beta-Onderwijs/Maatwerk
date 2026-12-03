@@ -56,9 +56,9 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 3.5,
-        "shown": 3.5,
-        "fails": true
+        "raw": 6.0,
+        "shown": 6.0,
+        "fails": false
       }
     },
     "900002": {
@@ -97,8 +97,8 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 3.0,
-        "shown": 3.0,
+        "raw": 5.3,
+        "shown": 5.3,
         "fails": true
       }
     },
@@ -138,8 +138,8 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 4.1,
-        "shown": 4.1,
+        "raw": 5.466666666666666,
+        "shown": 5.47,
         "fails": true
       }
     },
@@ -179,8 +179,8 @@
         "level": "strongDown"
       },
       "se": {
-        "raw": 8.9,
-        "shown": 8.9,
+        "raw": 7.566666666666667,
+        "shown": 7.57,
         "fails": false
       }
     },
@@ -215,8 +215,8 @@
         "level": "level"
       },
       "se": {
-        "raw": 5.4,
-        "shown": 5.4,
+        "raw": 5.15,
+        "shown": 5.15,
         "fails": true
       }
     },
@@ -256,8 +256,8 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 2.7,
-        "shown": 2.7,
+        "raw": 4.8,
+        "shown": 4.8,
         "fails": true
       }
     },
@@ -297,8 +297,8 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 4.4,
-        "shown": 4.4,
+        "raw": 4.933333333333333,
+        "shown": 4.93,
         "fails": true
       }
     },
@@ -339,8 +339,8 @@
         "level": "strongUp"
       },
       "se": {
-        "raw": 4.1,
-        "shown": 4.1,
+        "raw": 5.0,
+        "shown": 5.0,
         "fails": true
       }
     }
@@ -777,6 +777,75 @@
         "passBin": 5
       },
       "seHistogram": null
+    },
+    "5x-nat-2025-2026": {
+      "upper": true,
+      "year": {
+        "n": 8,
+        "mean": 4.625,
+        "sd": 1.4086784586980805,
+        "fails": 88.0
+      },
+      "se": {
+        "n": 8,
+        "mean": 5.5275,
+        "sd": 0.848318189124812,
+        "fails": 75.0
+      },
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          1,
+          4,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          1,
+          0,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      }
     }
   }
 }

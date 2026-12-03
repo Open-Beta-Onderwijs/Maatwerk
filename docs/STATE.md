@@ -23,7 +23,27 @@ Plan: `PLAN-2.md` step 46 (F-35, F-36, decisions 97, 98). Baseline green (cargo,
 - **Visual for the user:** `screen-groepen`, `admin-groepen` x 3 looks change (baselines not
   updated). Images: session scratchpad `groepen-46/` (upper-school phases a, b, reduced motion).
 
-**Next action:** sub-task 2 (F-36 opdrachten genereren toggles).
+- Sub-task 2 `2f8ee58` (F-36): "Negeer jaarlaag & schoolsoort" (was "Toon alle opdrachten")
+  and "Negeer observatie" (unlinked opdrachten under an observatie only when on; a ticked one
+  always shows). Saved as the additive exam field `opdrachtenFilter` (only switches that are
+  on; both off removes the key) by `setExamOpdrachten`. **No `minAppVersion` raise:** an older
+  app ignores the key, and its saves keep it (setExamOpdrachten edits only its fields, Toets
+  bewerken spreads the exam, core `save_exam_family` works on JSON values); at worst the
+  switches read off. Pure filter `domain/opdrachten-filter.ts` (Vitest), e2e reopen-remembers.
+  **Behaviour change to tell the user (release note):** under an observatie, opdrachten not
+  linked to it no longer show by default; "Negeer observatie" brings them back.
+- Gate (local): fmt, clippy, cargo test 815, cargo deny, lint, typecheck, Vitest 1304, node 47,
+  licences, SPDX, e2e chromium 492 green. Visual: 186 same, 9 changed = the 3 expected views x 3
+  looks (`screen-groepen`, `admin-groepen`, `modal-opdrachten-genereren`), baselines not updated.
+- Review `docs/reviews/step-46.md`: 0 blockers, 1 major, 5 minors, 6 nits; M1, m1-m5, n1-n3
+  fixed (resolution in the review), n4-n6 left. Numbers golden now has an upper group "5x nat"
+  (SE paths covered); only SE values moved, because the golden's nat tests are now PTA.
+- **Real-data check (data rule) before the release:** open Opdrachten genereren on a copy of the
+  real data, switch both on, close, reopen (remembered), switch off (key gone).
+- **Open for the user:** the visual diffs (scratchpad `groepen-46/`), the release note above,
+  n4 (screen readers and reduced motion get the R side and the variant-B line only).
+
+**Next action:** version 0.39.0, then stop and report (step 46 done, waits for the user's OK).
 
 ## Step 45 (2026-12-02, on `step/45-instellingen-menu`): Instellingen menu
 

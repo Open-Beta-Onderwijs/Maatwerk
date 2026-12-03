@@ -10,7 +10,7 @@
   "weging": 1,
   "weging_se": 1,
   "periode": "1",
-  "type": "regular",
+  "type": "pta",
   "structureMode": "roman",
   "questions": [
     {
