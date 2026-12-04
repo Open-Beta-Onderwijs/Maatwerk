@@ -7,8 +7,10 @@ vi.mock('../../store', () => ({ Store: {} }));
 
 import { calcResults } from '../../domain/grades';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
+import { totalQuestions } from '../../domain/total-exam';
 import { groupColor } from './charts';
 import type { ExamOverviewData, StudentData } from './data';
+import { overviewTabs } from './index';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, verloopPoints } from './rtti-obs';
 
@@ -158,5 +160,56 @@ describe('Resultaten footer and Observaties denominators (spec 4.6)', () => {
     // The bar labels ("n (p%)"), not any percentage (a group colour holds "100%").
     const labels = [...html.matchAll(/class="ov-obs__n">([^<]*)</g)].map((m) => m[1]);
     expect(labels).toEqual(['2 (50%)', '1 (100%)', '1 (33%)']);
+  });
+});
+
+// Step 47b.4 (F-37, decision 99): an "alleen puntentotaal" exam has no questions or RTTI to show.
+describe('exam overview of a total exam', () => {
+  const total = exam({ id: 't', structureMode: 'total', questions: totalQuestions(28, 4, 5) });
+  const greyed = (tabs: ReturnType<typeof overviewTabs>) =>
+    tabs.filter((t) => t.disabled).map((t) => t.id);
+
+  it('greys out Vraaganalyse and RTTI-analyse with a tooltip, also in the verzameloverzicht', () => {
+    for (const isSummary of [false, true]) {
+      const tabs = overviewTabs(total, isSummary);
+      expect(greyed(tabs)).toEqual(['vraaganalyse', 'rtti-analyse']);
+      expect(tabs.find((t) => t.id === 'vraaganalyse')!.title).toContain('alleen een puntentotaal');
+    }
+    expect(greyed(overviewTabs(exam({}), false))).toEqual([]);
+    expect(overviewTabs(exam({}), true).find((t) => t.disabled)!.title).toContain(
+      'verzameloverzicht',
+    );
+  });
+
+  it('Resultaten has no RTTI columns', () => {
+    const qs = { P: 20, B: 2 };
+    const results = calcResults(total, qs, null);
+    const d = {
+      exam: total,
+      questionScores: qs,
+      results,
+      grade: results.grade,
+      attempt: null,
+      obs: [],
+    };
+    const data = {
+      exam: total,
+      isSummary: false,
+      byStudent: new Map([['1', d]]),
+      observaties: [],
+    } as unknown as ExamOverviewData;
+    const html = resultatenHtml(data, [{ name: 'A', students: [{ id: '1' }] }], () => 'Een');
+    expect(html).not.toContain('xo-col-rtti');
+    expect(html).toContain('colspan="3"');
+    expect(html).toContain('22 / 28');
+    // No RTTI and no observaties: no empty filler cell in the SD row.
+    expect(html).not.toContain('colspan="0"');
+  });
+
+  it('is left out of the RTTI-verloop', async () => {
+    const exams = [exam({ id: 'a', volgnummer: 301 }), { ...total, volgnummer: 302 }];
+    const recs: ScoreRecord = { scores: { a: { q1: 5, q2: 10 }, t: { P: 20 } } };
+    const points = await verloopPoints(exams, '3', [{ id: '1' }], async () => recs);
+    expect(points.map((p) => p.exam.id)).toEqual(['a']);
   });
 });

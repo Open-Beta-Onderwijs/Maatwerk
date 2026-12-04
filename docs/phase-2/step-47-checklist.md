@@ -63,9 +63,10 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 
 ## 47b.4: exam overview (`modals/exam-overview/`)
 
-- [ ] `index.ts`: Vraaganalyse and RTTI-analyse greyed with a tooltip.
-- [ ] `resultaten.ts`: no RTTI columns or footer means.
-- [ ] `rtti-obs.ts` `verloopPoints`: leave total exams out (as PO).
+- [x] `index.ts`: Vraaganalyse and RTTI-analyse greyed with a tooltip (also in the
+      verzameloverzicht of a total original; `overviewTabs`).
+- [x] `resultaten.ts`: no RTTI columns or footer means (and no empty `colspan="0"` filler).
+- [x] `rtti-obs.ts` `verloopPoints`: leave total exams out (as PO).
 - NONE: `data.ts`, `rtti-obs.ts` `observatiesHtml`.
 
 ## 47b.5: rest of the app

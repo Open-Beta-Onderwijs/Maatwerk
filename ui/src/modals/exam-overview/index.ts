@@ -30,6 +30,7 @@ import { loadExamOverview, type BestEntry, type ExamOverviewData } from './data'
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
 import { fullName } from '../../domain/ids';
+import { isTotalExam } from '../../domain/total-exam';
 
 type TabId =
   'resultaten' | 'cijferverdeling' | 'boxplots' | 'vraaganalyse' | 'rtti-analyse' | 'observaties';
@@ -41,6 +42,35 @@ const ONLY_INDIVIDUAL =
  * shares them, so the tab counts those of the attempt that counts (user 2026-11-22).
  */
 const SUMMARY_DISABLED = new Set<TabId>(['vraaganalyse', 'rtti-analyse']);
+const ONLY_QUESTIONS =
+  'Dit tabblad is niet beschikbaar voor een toets met alleen een puntentotaal: die heeft geen losse vragen en geen RTTI.';
+
+export interface OverviewTab {
+  id: TabId;
+  label: string;
+  disabled?: boolean;
+  title?: string;
+}
+
+/**
+ * The tabs, with Vraaganalyse and RTTI-analyse greyed out for the verzameloverzicht and for an
+ * "alleen puntentotaal" exam (F-37, decision 99); the tooltip says why.
+ */
+export function overviewTabs(exam: Exam, isSummary: boolean): OverviewTab[] {
+  const reason = isTotalExam(exam) ? ONLY_QUESTIONS : isSummary ? ONLY_INDIVIDUAL : null;
+  return (
+    [
+      { id: 'resultaten', label: 'Resultaten' },
+      { id: 'cijferverdeling', label: 'Cijferverdeling' },
+      { id: 'boxplots', label: 'Boxplot cijfers' },
+      { id: 'vraaganalyse', label: 'Vraaganalyse' },
+      { id: 'rtti-analyse', label: 'RTTI-analyse' },
+      { id: 'observaties', label: 'Observaties' },
+    ] as OverviewTab[]
+  ).map((t) =>
+    reason && SUMMARY_DISABLED.has(t.id) ? { ...t, disabled: true, title: reason } : t,
+  );
+}
 
 function summaryHtml(data: ExamOverviewData): string {
   const s = data.grades.length ? stats(data.grades) : null;
@@ -69,20 +99,8 @@ export async function openExamOverviewModal(
     prefetched?.exam ?? ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
   const nameOf = (s: Student) => fullName(s) as string;
-  const tabs = (
-    [
-      { id: 'resultaten', label: 'Resultaten' },
-      { id: 'cijferverdeling', label: 'Cijferverdeling' },
-      { id: 'boxplots', label: 'Boxplot cijfers' },
-      { id: 'vraaganalyse', label: 'Vraaganalyse' },
-      { id: 'rtti-analyse', label: 'RTTI-analyse' },
-      { id: 'observaties', label: 'Observaties' },
-    ] as { id: TabId; label: string; disabled?: boolean; title?: string }[]
-  ).map((t) =>
-    isSummary && SUMMARY_DISABLED.has(t.id) ? { ...t, disabled: true, title: ONLY_INDIVIDUAL } : t,
-  );
-  const start: TabId =
-    isSummary && tabs.find((t) => t.id === initialTab)?.disabled ? 'resultaten' : initialTab;
+  const tabs = overviewTabs(exam, isSummary);
+  const start: TabId = tabs.find((t) => t.id === initialTab)?.disabled ? 'resultaten' : initialTab;
 
   const panes = tabs
     .map(

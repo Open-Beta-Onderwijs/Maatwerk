@@ -298,3 +298,30 @@ test.describe('score modal of a total exam (F-37)', () => {
     await expect(info).toContainText('nog niet compleet');
   });
 });
+
+test.describe('exam overview of a total exam (F-37, step 47b)', () => {
+  test('Vraaganalyse and RTTI-analyse are greyed with a reason; Resultaten has no RTTI', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await seedTotalExam(page, { P: 20, B: 2 });
+    await login(page);
+    await toetsen(page);
+    await examMenuItem(page, PT, 'Overzicht openen');
+    const d = page.locator('.dlg').last();
+    await expect(d.locator('.xo-table')).toBeVisible();
+    for (const tab of ['vraaganalyse', 'rtti-analyse']) {
+      const btn = d.locator(`.dlg-tab[data-tab="${tab}"]`);
+      await expect(btn).toBeDisabled();
+      await expect(btn).toHaveAttribute('title', /alleen een puntentotaal/);
+    }
+    await expect(d.locator('.xo-col-rtti')).toHaveCount(0);
+    await expect(d.locator('.xo-table .ov-row', { hasText: '22 / 28' }).first()).toBeVisible();
+    // The other tabs work.
+    for (const tab of ['cijferverdeling', 'boxplots', 'observaties']) {
+      await d.locator(`.dlg-tab[data-tab="${tab}"]`).click();
+      await expect(d.locator(`#tab-${tab} .skel-region`)).toHaveCount(0);
+    }
+    expect(errors).toEqual([]);
+  });
+});

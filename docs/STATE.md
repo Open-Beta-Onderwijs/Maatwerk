@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47a done)
+Last updated: 2026-12-04 (step 47b, sub-task 4)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -47,7 +47,17 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   "2 · Vragen". User OK on "complete once P is entered" (sub-task 3).
 - **Stopped at the 47a checkpoint (user).**
 
-**Next action:** 47b, sub-task 4 (exam overview; checklist 47b.4).
+- **CI (2026-12-04):** the v0.39.0 tag run failed on macOS: WebKit flake in `dialog.spec.ts`
+  (step 39 wheel test; the wheel right after closing a modal is latched to the removed dialog
+  body). Test fix on `fix/webkit-wheel-latch` (move + wheel again inside the poll; 10/10 WebKit
+  locally); failed job re-run.
+- Sub-task 4 (exam overview): Vraaganalyse and RTTI-analyse greyed with the reason as tooltip
+  (`overviewTabs`; for the verzameloverzicht of a total original too: the tab state follows the
+  original); Resultaten without RTTI columns; RTTI-verloop skips total exams. Vitest, e2e
+  `puntentotaal.spec.ts`.
+
+**Next action:** 47b, sub-task 5 (rest of the app; checklist 47b.5), starting with the cards,
+profile Analyse and group overview, then the rapport, opdrachten genereren and fixtures.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 
