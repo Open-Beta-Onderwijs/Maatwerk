@@ -94,9 +94,13 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
 - Branch pushed for CI.
 - CI run 47354492629 failed only on the visual steps (the 12 missing baselines x 3 platforms,
   written as expected). Baselines from its artifacts committed after a look; pushed for a rerun.
+- Step 48 prep: Claude Design prompt in `docs/phase-2/design/step-48-prompt.md` (user runs the
+  round). **User (2026-12-04), decision 118:** an opdracht's thread is in the preview panel and
+  the editor; card markers are left to the design variants.
 
-**Next action:** CI rerun on the branch green; then the real-data check on a copy (a total exam: create, scores, Toets bewerken, rapport, overview), merge,
-tags `step-47`, `v0.40.0` (user's OK).
+**Next action:** CI rerun on the branch green; then the real-data check on a copy (a total exam:
+create, scores, Toets bewerken, rapport, overview), merge, tags `step-47`, `v0.40.0` (user's OK).
+Then step 48: the user's Claude Design round (prompt above) comes first.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

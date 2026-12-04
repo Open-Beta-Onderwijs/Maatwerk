@@ -195,6 +195,7 @@ Instellingen menu (user, 2026-12-02; step 45):
 | 115 | A teacher's own settings (Thema, Accentkleur, Foto, Pincode, Herstelcodes, AI-instellingen) stay in the user menu; ordinary teachers get no Instellingen tab                                                                                                                                      | user   |
 | 116 | The sectie Instellingen tab (voorzitter, secretaris) has RTTI uitleg / leeradvies plus a read-only "Sectie" item: voorzitter, secretaris, Gastaccount on/off, the teachers of the vak. No rights change                                                                                           | user   |
 | 117 | AI-editor hotfix in step 45 (ships with 0.38): the diff panel scrolls when its content is taller than the window, the separator between diff and preview can be dragged, and the preview can be zoomed in and out                                                                                 | user   |
+| 118 | (2026-12-04, step 48 design round) An opdracht's thread is in both the preview panel and the editor. Whether cards (exam/PO, opdracht) show a thread marker is left to the Claude Design variants; the user picks from them                                                                       | user   |
 
 Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
 uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
