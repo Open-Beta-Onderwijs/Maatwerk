@@ -35,8 +35,8 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   screenshots for the user: scratchpad `puntentotaal-47/` (`PUNTENTOTAAL_SHOTS=<dir>`).
 
 - Sub-task 3 (score modal): headers "28p / P", "4p / B", "0p / D" (no RTTI line); no spacer or
-  R%…I% columns (the row data keeps them, NVT); error text names P/B/D. **Own choice, to
-  confirm with the user:** a total exam's row (and the card's "onvolledig") is complete once P
+  R%…I% columns (the row data keeps them, NVT); error text names P/B/D. **User OK
+  (2026-12-04):** a total exam's row (and the card's "onvolledig") is complete once P
   is entered; B and D may stay empty (an ordinary exam still wants every question). Vitest
   (row/group status, recompute), e2e (headers, typing, arrows, paste, completeness).
 - **47a done** (sub-tasks 1-3). Screens for the user's design check: scratchpad
@@ -44,7 +44,7 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
 
 - **User (2026-12-04):** 47a visuals OK. Tag `v0.39.0` made on the step 46 merge (`ecafd10`)
   and pushed. Backlog "From Step 47": sentences explaining P, B and D between the steppers of
-  "2 · Vragen". Still open: the user's OK on "complete once P is entered" (sub-task 3).
+  "2 · Vragen". User OK on "complete once P is entered" (sub-task 3).
 - **Stopped at the 47a checkpoint (user).**
 
 **Next action:** 47b, sub-task 4 (exam overview; checklist 47b.4).
