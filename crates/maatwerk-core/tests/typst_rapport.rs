@@ -168,6 +168,27 @@ fn rapport_total_matches_the_golden() {
     assert_matches_golden("rapport-total", &case, &doc);
 }
 
+/// The Scoretabel header labels of a rapport whose scale goes to `max`, as one squashed string.
+fn header_labels(max: u32) -> String {
+    let mut data = total_data();
+    data.exam_info["global_max_points"] = Value::from(max);
+    let doc = compile(&data, true).unwrap().output;
+    let p1 = squash(&page_text(&doc, 0));
+    let start = p1.find("Jij(●)").expect("header") + "Jij(●)".len();
+    let end = p1.find("Gemiddeld").expect("header end");
+    p1[start..end].to_string()
+}
+
+#[test]
+fn the_scoretabel_header_thins_out_and_keeps_both_ends() {
+    // User, 2026-12-04: multiples of 5 above 20 and of 10 above 100, 0 and the max always; a
+    // multiple whose circle would touch the max's is left out (review 47 M1).
+    assert_eq!(header_labels(23), "0510152023");
+    assert_eq!(header_labels(41), "0510152025303541");
+    assert_eq!(header_labels(14), "02468101214");
+    assert_eq!(header_labels(101), "0102030405060708090101");
+}
+
 #[test]
 fn a_total_exam_has_no_rtti_column_uitleg_or_charts() {
     let doc = compile(&total_data(), true).unwrap().output;

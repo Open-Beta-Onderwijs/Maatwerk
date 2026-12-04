@@ -247,10 +247,13 @@
 
     // Tick + label from 0 to global_max: every integer up to 10, then only the multiples of 2
     // (above 10), 5 (above 20) or 10 (above 100), so the circles do not overlap (user,
-    // 2026-12-04). Both ends are always shown (23: 0, 5, 10, 15, 20, 23). The rows below still
-    // show every score.
+    // 2026-12-04). Both ends are always shown (23: 0, 5, 10, 15, 20, 23); a multiple whose circle
+    // would touch the maximum's is left out (41: ..., 35, 41; review 47 M1, user's OK). The rows
+    // below still show every score.
     let step = if gm > 100 { 10 } else if gm > 20 { 5 } else if gm > 10 { 2 } else { 1 }
-    let ticks = range(0, gm + 1, step: step)
+    let x_of(v) = float(v) / float(gm) * TRACK_W
+    let ticks = range(0, gm + 1, step: step).filter(v =>
+      v == 0 or v == gm or x_of(gm) - x_of(v) >= 2 * dots.r + 0.05)
     if calc.rem(gm, step) != 0 { ticks.push(gm) }
     for v in ticks {
       let x = float(v) / float(gm) * TRACK_W
