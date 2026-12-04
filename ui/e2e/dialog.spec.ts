@@ -148,8 +148,16 @@ test.describe('step 39: scrolling with a modal open', () => {
       // Closed: the page scrolls again.
       await page.keyboard.press('Escape');
       await expect(page.locator('.dlg')).toHaveCount(0);
-      await page.mouse.wheel(0, 1500);
-      await expect.poll(() => pageTop(page)).toBeGreaterThan(0);
+      // WebKit latches a wheel gesture to its first target (the dialog body, now removed): a
+      // wheel right after closing can go nowhere. Move, and wheel again until it lands (CI
+      // macOS flake, v0.39.0).
+      await page.mouse.move(20, 200);
+      await expect
+        .poll(async () => {
+          await page.mouse.wheel(0, 500);
+          return pageTop(page);
+        })
+        .toBeGreaterThan(0);
     });
   }
 
