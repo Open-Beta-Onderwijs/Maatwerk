@@ -6,8 +6,7 @@ Branch: `step/47-puntentotaal`
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
 Plan: `PLAN-2.md` step 47 (F-37, decision 99). Baseline green (cargo, Vitest 1308, node 47).
-Note: `main` has the step 46 merge and tag `step-46`; the tag `v0.39.0` is not there (for the
-user to push with the release).
+Tags `step-46` and `v0.39.0` are on the step 46 merge.
 
 - **Checklist** (subagent sweep of every question/RTTI reader): `docs/phase-2/step-47-checklist.md`,
   ticked off there per sub-task. Settled by decision 99: `structureMode` is not a family field
@@ -43,8 +42,12 @@ user to push with the release).
 - **47a done** (sub-tasks 1-3). Screens for the user's design check: scratchpad
   `puntentotaal-47/` (1 Nieuwe toets, 2 Vragen, 3 Nieuwe poging, 4 Scores).
 
-**Next action:** 47b, sub-task 4 (exam overview; checklist 47b.4), after the user's look at the
-47a screens.
+- **User (2026-12-04):** 47a visuals OK. Tag `v0.39.0` made on the step 46 merge (`ecafd10`)
+  and pushed. Backlog "From Step 47": sentences explaining P, B and D between the steppers of
+  "2 · Vragen". Still open: the user's OK on "complete once P is entered" (sub-task 3).
+- **Stopped at the 47a checkpoint (user).**
+
+**Next action:** 47b, sub-task 4 (exam overview; checklist 47b.4).
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 
