@@ -105,8 +105,7 @@ async function computeExamWarnings(
       if (isNaN(num) || num < 0 || num > q.max_points) invalid = true;
     }
     if (invalid) problems.push({ name: fullName(s), issue: 'ongeldig' });
-    else if (any && filled < required)
-      problems.push({ name: fullName(s), issue: 'onvolledig' });
+    else if (any && filled < required) problems.push({ name: fullName(s), issue: 'onvolledig' });
   }
   return problems.length > 0 ? problems : null;
 }
