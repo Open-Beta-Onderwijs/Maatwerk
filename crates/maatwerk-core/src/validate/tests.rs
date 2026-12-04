@@ -1016,3 +1016,39 @@ fn an_encrypted_folder_is_checked_on_its_logical_files() {
         "opent niet"
     ));
 }
+
+#[test]
+fn a_total_exam_has_no_rtti_warning_and_its_shape_is_checked() {
+    // Step 47 (decision 99): P, B, D without RTTI is fine; anything else is a warning.
+    let (_tmp, data) = copy();
+    let rel = "2025-2026/exams/nat-toets-1-2025-2026.json";
+    let pbd = serde_json::json!([
+        {"id": "P", "max_points": 28, "rtti": "", "kind": "normal"},
+        {"id": "B", "max_points": 4, "rtti": "", "kind": "bonus"},
+        {"id": "D", "max_points": 0, "rtti": "", "kind": "diag"}
+    ]);
+    edit_exam(&data, rel, |e| {
+        e.insert("structureMode".into(), "total".into());
+        e.insert("questions".into(), pbd.clone());
+    });
+    let report = validate(&data).unwrap();
+    assert!(
+        !has(&report, IssueKind::Shape, rel, "RTTI-categorie"),
+        "{:#?}",
+        report.issues
+    );
+    assert!(
+        !has(&report, IssueKind::Shape, rel, "puntentotaal"),
+        "{:#?}",
+        report.issues
+    );
+    edit_exam(&data, rel, |e| {
+        e.get_mut("questions").unwrap()[1]["kind"] = "normal".into();
+    });
+    let report = validate(&data).unwrap();
+    assert!(
+        has(&report, IssueKind::Shape, rel, "alleen een puntentotaal"),
+        "{:#?}",
+        report.issues
+    );
+}

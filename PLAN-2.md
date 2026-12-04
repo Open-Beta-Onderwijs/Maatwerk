@@ -284,7 +284,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | review done, waits for OK  |
 | 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | review done, waits for OK  |
 | 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | review done, waits for OK  |
-| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | todo                       |
+| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | in progress                |
 | 48   | Berichten                                                        | L (48a, 48b) | 0.41    | todo                       |
 | 49   | Normalise data, migration code removed                           | L (49a, 49b) | 0.42    | todo                       |
 | 50   | Signing-ready, dependencies, reviews, 1.0                        | L (50a, 50b) | 1.0     | todo                       |

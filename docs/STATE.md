@@ -1,7 +1,30 @@
 # State
 
-Last updated: 2026-12-03 (step 46 done, waits for the user)
-Branch: `step/46-groepen-opdrachten`
+Last updated: 2026-12-04 (step 47a, sub-task 1 done)
+Branch: `step/47-puntentotaal`
+
+## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
+
+Plan: `PLAN-2.md` step 47 (F-37, decision 99). Baseline green (cargo, Vitest 1308, node 47).
+Note: `main` has the step 46 merge and tag `step-46`; the tag `v0.39.0` is not there (for the
+user to push with the release).
+
+- **Checklist** (subagent sweep of every question/RTTI reader): `docs/phase-2/step-47-checklist.md`,
+  ticked off there per sub-task. Settled by decision 99: `structureMode` is not a family field
+  (a herkansing picks freely); opdrachten genereren for a total exam = observaties only.
+- **Reading of decision 99:** "regular toetsen" = not a PO (PTA and diagnostic tests may be
+  total). Question ids `P`, `B`, `D` with kinds normal/bonus/diag and `rtti: ""`.
+- Sub-task 1 (model): core `total_exam` (shape check, `TOTAL_EXAM_MIN_APP_VERSION` 0.40.0);
+  `rubrics::guard_write` refuses a malformed total exam and raises `minAppVersion`;
+  `locks::guard_exam` keeps the mode once the exam has data (both ways, also with the same ids);
+  `validate-data`: no RTTI warning for a total exam, a shape warning. Test: a total exam grades
+  as the same three questions today (Rust and TS; no crate change). Mock mirror
+  (`domain/total-exam.ts`, `mock-api`, `mock-locks`; `MOCK_APP_VERSION` 0.33 -> 0.40 so the
+  mock is not read-only after the raise). `Question.rtti` may be `''`. Docs: data-files-v3,
+  exam schema. Version **0.40.0** now (as step 22 did), so this build is not locked out by its
+  own raise.
+
+**Next action:** sub-task 2 (Nieuwe toets, toets bewerken, herkansing; checklist 47a.2).
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

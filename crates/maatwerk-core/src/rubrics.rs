@@ -24,6 +24,7 @@ use serde_json::Value;
 use crate::app_version::{self, MIN_APP_VERSION_FIELD};
 use crate::paths::RelPath;
 use crate::storage::{Expect, Storage, stamp_meta};
+use crate::total_exam;
 use crate::{Error, Result};
 
 /// The folder of the rubric files.
@@ -230,6 +231,11 @@ pub(crate) fn guard_write(
         Some(PO_MIN_APP_VERSION)
     } else if json_in(rel.as_str(), "observaties").is_some() && is_po_observatie(value) {
         Some(PO_MIN_APP_VERSION)
+    } else if is_exam_path(rel.as_str()) && total_exam::is_total_exam(value) {
+        if let Some(problem) = total_exam::total_exam_problem(value) {
+            return Err(refuse(problem));
+        }
+        Some(total_exam::TOTAL_EXAM_MIN_APP_VERSION)
     } else if is_exam_path(rel.as_str()) && is_po_exam(value) {
         Some(PO_EXAM_MIN_APP_VERSION)
     } else if is_score_path(rel.as_str()) && has_po_grading(value) {

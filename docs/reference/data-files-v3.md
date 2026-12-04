@@ -239,6 +239,26 @@ gemiddelden: {
   survives).
 - `validate-data` does not check it (unusable values count as the default).
 
+## "Alleen puntentotaal" exams (0.40, step 47)
+
+Additive within v3 (PLAN-2 decision 99, F-37). A regular test (not a PO) with
+`structureMode: "total"` has exactly three questions, in this order:
+
+```
+questions: [ { id: "P", max_points, rtti: "", kind: "normal" },
+             { id: "B", max_points, rtti: "", kind: "bonus" },
+             { id: "D", max_points, rtti: "", kind: "diag" } ]
+```
+
+- No sections, numbers or RTTI. The grade is the grades crate's grade of these three questions,
+  unchanged: an empty `rtti` counts in no category (decision 18), bonus and diag as for any test.
+  Every RTTI and per-question analysis skips the test.
+- The mode is chosen or dropped only while the test has no data (`maatwerk_core::locks`). A
+  herkansing picks its own mode (not a family field).
+- Guard: a malformed total exam is refused (`maatwerk_core::total_exam`); the first one raises
+  `school.json` `minAppVersion` to **0.40.0**: an older app would show three bare questions with
+  RTTI gaps and could save them as an ordinary test.
+
 ## `validate-data`
 
 Step 35 adds: `secties.<vak>.secretaris` naming no user (missing), the voorzitter (warning), or no
@@ -257,5 +277,5 @@ that names no rubric (warning).
 
 Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a diagnostic test
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
-question and opdracht references. Leftover v2 folders are strays with their own message. Nothing
+question and opdracht references, the shape of a total exam (warning). Leftover v2 folders are strays with their own message. Nothing
 is ever removed by `validate-data`.
