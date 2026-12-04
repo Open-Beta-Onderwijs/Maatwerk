@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47b, scoretabel header)
+Last updated: 2026-12-04 (step 47 review fixed, pushed for CI)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -85,12 +85,17 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
 
 - Local visual baselines updated (195 green); the CI baselines of the 12 views deleted on all
   three platforms (`057c7c1`), CI writes them. Gate (local): fmt, clippy, cargo test, cargo deny,
-  lint, typecheck, Vitest 1331, node 48, licences, SPDX green. Reviewer subagent running
-  (`docs/reviews/step-47.md`).
+  lint, typecheck, Vitest 1331, node 48, licences, SPDX, e2e chromium 500 green.
+- Review `docs/reviews/step-47.md`: 0 blockers, 1 major, 3 minors, 7 nits. **User
+  (2026-12-04):** M1 drop the header multiple that would touch the max (41: ..., 35, 41); m2
+  RTTI per counted attempt in a mixed family, the note names the students left out (both in
+  decision 99). M1, m1-m3, n1-n6 fixed (resolution in the review); n7 = CI baselines below.
+  After the fixes: Vitest 1339, node 48, e2e chromium 500, local visual 195 green.
+- Branch pushed for CI.
 
-**Next action (user, 2026-12-04):** fix the review's findings, then push for CI (commit the CI
-baselines after a look); then real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
-look at the macOS re-run.
+**Next action:** CI on the branch: commit the 12 x 3 baselines it writes after a look; then the
+real-data check on a copy (a total exam: create, scores, Toets bewerken, rapport, overview), merge,
+tags `step-47`, `v0.40.0` (user's OK).
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

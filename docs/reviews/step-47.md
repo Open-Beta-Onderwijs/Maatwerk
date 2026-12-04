@@ -186,3 +186,26 @@ points-only").
 - **n7.** Commit `057c7c1` deletes the CI visual baselines of 12 views on all three platforms.
   Until the CI-written baselines are committed, CI does not check those views. STATE has it as
   the next action. Make sure they are back before the merge to `main`.
+
+## Resolution (implementer, 2026-12-04)
+
+- **M1** fixed with the user's OK: a header multiple whose circle would touch the maximum's is
+  left out (41: 0, 5, ..., 35, 41; 23 and 28 unchanged), the half-point radius included. Test
+  `the_scoretabel_header_thins_out_and_keeps_both_ends` (14, 23, 41, 101). Goldens unchanged.
+- **m1** fixed: the steppers start at the exam's own maximum, never above it; Vitest
+  `toets-edit-total.test.ts` (failing first).
+- **m2** fixed, the user chose "per counted attempt": the group overview pools only the counted
+  attempts with RTTI and the note names how many students it leaves out; the verzameloverzicht
+  Resultaten shows RTTI columns when an attempt that counts has RTTI (a total row reads NVT). The
+  RTTI-verloop reads originals only and the RTTI-analyse tab is greyed in the verzameloverzicht,
+  so neither changes. Recorded in decision 99. Vitest for both mixed directions.
+- **m3** fixed: decision 99 and step 47.2 record the resit default, no mode switch in Toets
+  bewerken and "complete once P is entered".
+- **n1, n2** fixed: one helper `entryState` (`domain/total-exam.ts`) for the row status, the
+  group line and the exam card; doc comments name the P-only rule.
+- **n3, n4** fixed: `questionLabel` keeps the `?? ''` guard; header and error text use
+  `formatNumber`.
+- **n5** fixed: mock tests for ordinary -> total with data and a P without `kind`/`rtti`.
+- **n6** fixed: the PDF is written only with `MAATWERK_RAPPORT_TOTAL_PDF=<file>`.
+- **n7** open by design: CI writes the 12 baselines on this push; they are committed after a look,
+  before the merge.
