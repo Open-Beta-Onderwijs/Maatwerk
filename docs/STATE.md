@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47b, sub-task 4)
+Last updated: 2026-12-04 (step 47b, sub-task 5)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -56,8 +56,21 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   original); Resultaten without RTTI columns; RTTI-verloop skips total exams. Vitest, e2e
   `puntentotaal.spec.ts`.
 
-**Next action:** 47b, sub-task 5 (rest of the app; checklist 47b.5), starting with the cards,
-profile Analyse and group overview, then the rapport, opdrachten genereren and fixtures.
+- Sub-task 5 (rest of the app), done so far: exam card without RTTI line; profile Analyse and
+  Groep RTTI-analyse leave total tests out with a note (as PO); Opdrachten genereren without
+  question cards ("Cijfer onder …" cards stay, the exam has a grade: my reading of
+  "observaties only", to confirm with the user). Rapport: `examInfo.total` (no RTTI column,
+  uitleg page or charts; rows P, B, D by id without a 0-point B/D; leeradvies only from
+  observaties, left out without rows); core skips the uitleg markup check for it. New Typst
+  golden `rapport-total` (blessed, **pending the user's look**; PDF in the session scratchpad
+  `puntentotaal-47/5-rapport-total.pdf`). Existing rapport goldens unchanged.
+- **Open question for the user:** the fixture item (a total exam in `tools/fixtures`): a scored
+  exam moves year averages of its takers (numbers golden before/after table) and adds a card
+  and an overview column (visual baselines, e2e counts).
+
+**Next action:** the user's answer on the fixture item; then the rest of the checklist, the
+gate, review, real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
+look at the macOS re-run.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 
