@@ -11,6 +11,7 @@ import {
 } from './exam-info';
 import { formatNTerm } from './format';
 import { testBadgeClass, testKind, testKindLabel } from './test-type';
+import { totalQuestions } from './total-exam';
 import type { Exam, Question } from './types';
 
 const q = (max_points: number, rtti: string, kind?: string): Question =>
@@ -68,6 +69,16 @@ describe('point totals', () => {
     );
     expect(questionSummary([q(4, 'R'), q(2, 'R', 'bonus')])).toBe(
       '2 vragen · 4 punten (+2 bonus) · R: 4 (100%) · T1: 0 (0%) · T2: 0 (0%) · I: 0 (0%)',
+    );
+  });
+});
+
+describe('summary of a total exam (step 47)', () => {
+  it('has no vragen or RTTI, only points, bonus and diag. points', () => {
+    expect(questionSummary(totalQuestions(28), true)).toBe('28 punten');
+    expect(questionSummary(totalQuestions(28, 4), true)).toBe('28 punten (+4 bonus)');
+    expect(questionSummary(totalQuestions(28, 4, 5), true)).toBe(
+      '28 punten (+4 bonus) · 5 diagnostisch',
     );
   });
 });

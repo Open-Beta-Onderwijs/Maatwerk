@@ -23,6 +23,27 @@ import {
 import { showExamEditor } from './toets-edit';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
+import { totalQuestions } from '../domain/total-exam';
+
+/**
+ * "Aantal vragen", or "Puntentotaal" for an "alleen puntentotaal" exam (step 47): both steppers
+ * are there, the structure select shows one (`showCountField`).
+ */
+export function countFields(countId: string, count: number, totalId: string, points: number) {
+  return `<div class="exam-count-swap">
+      ${stepperField('Aantal vragen', countId, { value: count, step: 1, min: 1, max: 40 })}
+      ${stepperField('Puntentotaal', totalId, { value: points, step: 1, min: 1, max: 999 })}
+    </div>`;
+}
+
+/** Shows the stepper of the chosen structure; the other is hidden. */
+export function showCountField(root: ParentNode, countId: string, totalId: string, mode: string) {
+  const total = mode === 'total';
+  root.querySelector<HTMLElement>(`#${countId}`)!.closest<HTMLElement>('.form-group')!.hidden =
+    total;
+  root.querySelector<HTMLElement>(`#${totalId}`)!.closest<HTMLElement>('.form-group')!.hidden =
+    !total;
+}
 
 /** The steps above a new test; the other step cannot be clicked. */
 export function examSteps(active: 'gegevens' | 'vragen') {
@@ -99,7 +120,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
         <label>Opgave- &amp; Vraagstructuur</label>
         <div id="f-struct-host" class="csel-host"></div>
       </div>
-      ${stepperField('Aantal vragen', 'f-enum', { value: 10, step: 1, min: 1, max: 40 })}
+      ${countFields('f-enum', 10, 'f-etotal', 30)}
       ${stepperField('N-term', 'f-enterm', { value: 1, shown: '1,0', step: 0.1, min: 0, max: 3 })}
     </div>
     <p class="exam-diag-note" id="f-diag-note" hidden>
@@ -174,9 +195,11 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
 
       const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-struct-host')!, {
         placeholder: '— kies structuur —',
+        onChange: (mode) => showCountField(el, 'f-enum', 'f-etotal', mode),
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);
       structSel.setValue('roman');
+      showCountField(el, 'f-enum', 'f-etotal', 'roman');
 
       const initialForm = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initialForm);
@@ -189,8 +212,10 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           (b) => b.dataset.ss ?? '',
         );
         const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm'));
+        const mode = structSel.getValue() || 'roman';
         const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-enum')));
-        if (!title || isNaN(nterm) || count < 1) {
+        const points = spinnerValue(el.querySelector<HTMLElement>('#f-etotal'));
+        if (!title || isNaN(nterm) || count < 1 || !(points >= 1)) {
           toast('Vul alle velden in.', 'error');
           return;
         }
@@ -222,8 +247,8 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
           periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
           ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-          structureMode: structSel.getValue() || 'roman',
-          questions: blankQuestions(count),
+          structureMode: mode,
+          questions: mode === 'total' ? totalQuestions(points) : blankQuestions(count),
         };
         showExamEditor(exam, { year: toetsYear, afterSave });
       });

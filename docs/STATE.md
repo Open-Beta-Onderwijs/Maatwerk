@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47a, sub-task 1 done)
+Last updated: 2026-12-04 (step 47a, sub-task 2 done)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -24,7 +24,18 @@ user to push with the release).
   exam schema. Version **0.40.0** now (as step 22 did), so this build is not locked out by its
   own raise.
 
-**Next action:** sub-task 2 (Nieuwe toets, toets bewerken, herkansing; checklist 47a.2).
+- **User (2026-12-04):** a resit's structure select starts on the original's structure (a total
+  original: total, else its numbering); Toets bewerken gets no mode switch (chosen only at
+  creation).
+- Sub-task 2 (modals): "Alleen puntentotaal (geen losse opgaven en vragen)" is the last
+  structure option; Nieuwe toets and Nieuwe poging swap "Aantal vragen" for "Puntentotaal"
+  (whole points, 1-999). The editor shows Puntentotaal, Bonuspunten, Diag. punten steppers in
+  one row (`modals/toets-edit-total.ts`) instead of the table; a stepper stops at the highest
+  score entered (tooltip with the decision 11 text) and a changed maximum after scores asks
+  first. Footer: "28 punten (+4 bonus) · 5 diagnostisch". e2e `puntentotaal.spec.ts` (4);
+  screenshots for the user: scratchpad `puntentotaal-47/` (`PUNTENTOTAAL_SHOTS=<dir>`).
+
+**Next action:** sub-task 3 (score modal; checklist 47a.3).
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

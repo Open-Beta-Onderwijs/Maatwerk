@@ -34,15 +34,16 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 
 ## 47a.2: Nieuwe toets, toets bewerken, herkansing
 
-- [ ] `domain/question-structure.ts`: `total` in `STRUCTURE_OPTIONS` ("Alleen puntentotaal (geen
+- [x] `domain/question-structure.ts`: `total` in `STRUCTURE_OPTIONS` ("Alleen puntentotaal (geen
       losse opgaven en vragen)"), a P/B/D builder, labels P, B, D (`questionLabel`).
-- [ ] `modals/toets-nieuw.ts`: the option (regular toetsen only); "Aantal vragen" becomes
+- [x] `modals/toets-nieuw.ts`: the option (regular toetsen only); "Aantal vragen" becomes
       "Puntentotaal"; save builds P/B/D.
-- [ ] `modals/toets-edit.ts`: "2. Vragen" shows Puntentotaal, Bonuspunten, Diag. punten in one
-      row; top row and "Observaties bij deze toets" stay; no add/delete/RTTI; mode change only
-      without scores.
-- [ ] `modals/herkansing.ts`: free choice, default total when the original is total.
-- [ ] `domain/exam-info.ts` `questionSummary`: no RTTI parts.
+- [x] `modals/toets-edit.ts`: "2. Vragen" shows Puntentotaal, Bonuspunten, Diag. punten in one
+      row; top row and "Observaties bij deze toets" stay; no add/delete/RTTI. No mode switch in
+      Toets bewerken (user, 2026-12-04): chosen at creation; the core refuses a switch with data.
+- [x] `modals/herkansing.ts`: free choice, starts on the original's structure (user,
+      2026-12-04); a total resit starts with the original's P, B, D maxima.
+- [x] `domain/exam-info.ts` `questionSummary`: no RTTI parts.
 - NONE: `modals/exam-fields.ts`, `domain/question-locks.ts`, `domain/has-data.ts`,
   `modals/kopieer-naar.ts` (copies opdrachten only), CSV (no exam CSV).
 

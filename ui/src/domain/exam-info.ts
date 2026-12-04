@@ -39,12 +39,19 @@ export function pointTotals(questions: readonly Question[]): PointTotals {
 
 /**
  * "12 vragen · 41 punten · R: 3 (7%) · …": the footer of the question editor. The percentages are
- * of the normal points, whole, and need not add up to 100.
+ * of the normal points, whole, and need not add up to 100. A total exam (step 47) has no vragen or
+ * RTTI: "28 punten (+4 bonus)", and its diagnostic points when it has any.
  */
-export function questionSummary(questions: readonly Question[]): string {
+export function questionSummary(questions: readonly Question[], total = false): string {
   const t = pointTotals(questions);
   const n = questions.length;
   const points = `${formatNumber(t.normal)} punten${t.bonus > 0 ? ` (+${formatNumber(t.bonus)} bonus)` : ''}`;
+  if (total) {
+    const diag = questions
+      .filter((q) => q.kind === 'diag' && q.max_points > 0)
+      .map((q) => `${formatNumber(q.max_points)} diagnostisch`);
+    return [points, ...diag].join(' · ');
+  }
   const cats = RTTI.map((c) => `${c}: ${formatNumber(t.byRtti[c])} (${t.share[c]}%)`);
   return [`${n} ${n === 1 ? 'vraag' : 'vragen'}`, points, ...cats].join(' · ');
 }
