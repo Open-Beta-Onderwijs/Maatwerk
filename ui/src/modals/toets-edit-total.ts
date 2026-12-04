@@ -32,11 +32,14 @@ export function totalPointsHtml(
 ): string {
   const max = totalMaxima(exam);
   const steppers = TOTAL_QUESTIONS.map(([id], i) => {
-    const min = lowest(id, highest);
-    // The stepper stops at the highest score entered; its tooltip says why.
-    const why = min > (id === 'P' ? 1 : 0) ? maxRefusal(highest, id, min - 1) : null;
+    const floor = lowest(id, highest);
+    const current = max[i] ?? 0;
+    // The stepper stops at the highest score entered; its tooltip says why. A maximum already
+    // below that floor (a stored score above it) is kept, never raised implicitly (review 47 m1).
+    const min = Math.min(floor, current);
+    const why = floor > (id === 'P' ? 1 : 0) ? maxRefusal(highest, id, floor - 1) : null;
     const field = stepperField(LABELS[id] ?? id, spinnerId(id), {
-      value: Math.max(min, max[i] ?? 0),
+      value: current,
       step: 1,
       min,
       max: 999,
