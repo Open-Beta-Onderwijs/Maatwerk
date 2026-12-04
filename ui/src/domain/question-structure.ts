@@ -113,7 +113,7 @@ export function cascadeStructure(
 /** The label of a question: `II3`, `1a`, or `3` when numbered straight through. */
 export function questionLabel(q: NumberedQuestion, mode: string): string {
   if (mode === 'total') return q.id;
-  return mode === 'seq' ? String(q.number) : `${q.section}${q.number}`;
+  return mode === 'seq' ? String(q.number ?? '') : `${q.section ?? ''}${q.number ?? ''}`;
 }
 
 /** The questions of a new exam or attempt: `count` times 2 points, T1. */

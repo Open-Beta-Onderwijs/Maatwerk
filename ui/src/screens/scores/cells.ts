@@ -6,7 +6,7 @@
 
 import { esc } from '../../utils/html';
 import type { CellValue, Column } from '../../components/score-grid/score-grid';
-import { formatGrade, parseDecimalLoose } from '../../domain/format';
+import { formatGrade, formatNumber, parseDecimalLoose } from '../../domain/format';
 import { gradeCellColor } from '../../domain/grade-colors';
 import { qKind } from '../../domain/grades';
 import { parseScoreNum, type GridData } from '../../domain/scoregrid';
@@ -125,7 +125,7 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     return (
       `<span class="sc-qh"${title}>` +
       (total ? '' : `<span class="hdr-rtti">${esc(q.rtti)}</span>`) +
-      `<span class="hdr-pts">${esc(String(q.max_points))}p</span>` +
+      `<span class="hdr-pts">${esc(formatNumber(q.max_points))}p</span>` +
       (total
         ? `<span class="hdr-vraag">${esc(q.id)}</span></span>`
         : `<span class="hdr-opgave">${esc(String(q.section ?? ''))}</span>` +
