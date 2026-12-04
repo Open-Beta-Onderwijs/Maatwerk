@@ -3,7 +3,7 @@
 // The Toetsen screen (design spec 4.7, F-27): filtering, the cards and stacks (toetsen/cards.ts,
 // toetsen/stack.ts), their numbers and warnings, and the ⋮ menu (exam-menu.ts).
 
-import { isRequiredQuestion } from '../domain/total-exam';
+import { entryState } from '../domain/total-exam';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import {
@@ -90,22 +90,16 @@ async function computeExamWarnings(
     const rec = await Store.getStudentScores(s.id, year);
     const examScores: Record<string, ScoreValue> | undefined = rec?.scores?.[exam.id];
     if (!examScores || Object.keys(examScores).length === 0) continue;
-    let filled = 0;
-    let any = false;
-    let invalid = false;
-    // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
-    const required = exam.questions.filter((q) => isRequiredQuestion(exam, q)).length;
-    for (const q of exam.questions) {
+    const invalid = exam.questions.some((q) => {
       const v = examScores[q.id];
-      if (v === undefined) continue; // not entered
-      any = true;
-      if (isRequiredQuestion(exam, q)) filled++;
-      if (v === null) continue; // 'N': valid
+      if (v === undefined || v === null) return false; // not entered, or 'N': valid
       const num = Number(v);
-      if (isNaN(num) || num < 0 || num > q.max_points) invalid = true;
-    }
+      return isNaN(num) || num < 0 || num > q.max_points;
+    });
+    // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
+    const { any, complete } = entryState(exam, (q) => examScores[q.id] !== undefined);
     if (invalid) problems.push({ name: fullName(s), issue: 'ongeldig' });
-    else if (any && filled < required) problems.push({ name: fullName(s), issue: 'onvolledig' });
+    else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
   }
   return problems.length > 0 ? problems : null;
 }

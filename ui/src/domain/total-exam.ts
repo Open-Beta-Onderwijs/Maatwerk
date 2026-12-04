@@ -34,6 +34,24 @@ export function isRequiredQuestion(exam: unknown, q: Pick<Question, 'id'>): bool
   return !isTotalExam(exam) || q.id === 'P';
 }
 
+/**
+ * Whether a student's scores for `exam` have any entry, and whether every required question has
+ * one ("N" counts as an entry). `entered(q, i)` says whether question `i` has an entry. The one
+ * completeness rule of the score modal, its group line and the exam card (review 47 n2).
+ */
+export function entryState(
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
+  entered: (q: Question, i: number) => boolean,
+): { any: boolean; complete: boolean } {
+  let any = false;
+  let complete = true;
+  exam.questions.forEach((q, i) => {
+    if (entered(q, i)) any = true;
+    else if (isRequiredQuestion(exam, q)) complete = false;
+  });
+  return { any, complete };
+}
+
 /** The three questions of a total exam with these maxima. */
 export function totalQuestions(points: number, bonus = 0, diag = 0): Question[] {
   const max = [points, bonus, diag];
