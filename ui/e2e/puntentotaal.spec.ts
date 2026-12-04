@@ -29,7 +29,11 @@ const PT = 'nat-puntentoets';
 /** A folder for screenshots of the modals (design check by hand). */
 const SHOTS = process.env.PUNTENTOTAAL_SHOTS;
 const shot = async (page: Page, name: string) => {
-  if (SHOTS) await page.locator('.dlg').last().screenshot({ path: `${SHOTS}/${name}.png` });
+  if (SHOTS)
+    await page
+      .locator('.dlg')
+      .last()
+      .screenshot({ path: `${SHOTS}/${name}.png` });
 };
 
 const pbd = (p: number, b: number, d: number): Question[] => [
