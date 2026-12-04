@@ -220,18 +220,26 @@ export function columnGrades(m: GroupModel, j: number): number[] {
 }
 
 /**
- * RTTI per test column (PO's left out, decision 32; "alleen puntentotaal" tests too, decision 99):
- * pooled over the attempts that count.
+ * RTTI per test column (PO's left out, decision 32): pooled over the attempts that count. An
+ * "alleen puntentotaal" attempt has no RTTI (decision 99) and is left out per student, also in a
+ * family that mixes both modes; `skipped` counts those students (review 47 m2, user 2026-12-04).
  */
-export function rttiColumns(m: GroupModel): { col: Column; pcts: (number | null)[] }[] {
+export function rttiColumns(
+  m: GroupModel,
+): { col: Column; pcts: (number | null)[]; skipped: number }[] {
   return m.columns
     .map((col, j) => ({ col, j }))
-    .filter(({ col }) => !col.po && !col.total)
+    .filter(({ col }) => !col.po)
     .map(({ col, j }) => {
-      const entries = m.rows
+      const counted = m.rows
         .map((r) => r.cells[j]!.entry)
         .filter((e): e is HistoryEntry => e !== null);
-      return { col, pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]) };
+      const entries = counted.filter((e) => !isTotalExam(e.exam));
+      return {
+        col,
+        pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]),
+        skipped: counted.length - entries.length,
+      };
     })
     .filter((x) => x.pcts.some((p) => p !== null));
 }

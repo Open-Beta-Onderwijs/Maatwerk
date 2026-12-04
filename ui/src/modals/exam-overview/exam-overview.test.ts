@@ -206,6 +206,32 @@ describe('exam overview of a total exam', () => {
     expect(html).not.toContain('colspan="0"');
   });
 
+  // Review 47 m2 (user, 2026-12-04): the verzameloverzicht follows the attempts that count.
+  it('Resultaten of a total original shows the RTTI of ordinary resits that count', () => {
+    const ordinary = exam({ id: 't-h', parent_id: 't' });
+    const row = (e: typeof total, qs: Record<string, number>) => {
+      const results = calcResults(e, qs, null);
+      return { exam: e, questionScores: qs, results, grade: results.grade, attempt: e, obs: [] };
+    };
+    const data = {
+      exam: total,
+      isSummary: true,
+      byStudent: new Map([
+        ['1', row(total, { P: 20 })],
+        ['2', row(ordinary, { q1: 5, q2: 10 })],
+      ]),
+      observaties: [],
+    } as unknown as ExamOverviewData;
+    const students = [{ id: '1' }, { id: '2' }];
+    const html = resultatenHtml(data, [{ name: 'A', students }], () => 'Een');
+    expect(html).toContain('xo-col-rtti');
+    expect(html).toContain('NVT'); // the total attempt's row
+    // Only total attempts: no RTTI columns, as before.
+    data.byStudent.delete('2');
+    const onlyTotal = resultatenHtml(data, [{ name: 'A', students }], () => 'Een');
+    expect(onlyTotal).not.toContain('xo-col-rtti');
+  });
+
   it('is left out of the RTTI-verloop', async () => {
     const exams = [exam({ id: 'a', volgnummer: 301 }), { ...total, volgnummer: 302 }];
     const recs: ScoreRecord = { scores: { a: { q1: 5, q2: 10 }, t: { P: 20 } } };

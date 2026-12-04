@@ -55,9 +55,15 @@ function gradeCell(d: StudentData | undefined, isSummary: boolean): string {
 
 type RttiCat = (typeof RTTI_CATS)[number];
 
-/** The RTTI columns: none for a total exam (decision 99). */
+/**
+ * The RTTI columns: none when no attempt shown has RTTI, i.e. every one is a total exam
+ * (decision 99). In the verzameloverzicht the attempts that count decide, so a total original
+ * with ordinary resits still shows them; a total attempt's row reads NVT (review 47 m2).
+ */
 function rttiCats(data: ExamOverviewData): readonly RttiCat[] {
-  return isTotalExam(data.exam) ? [] : RTTI_CATS;
+  if (!isTotalExam(data.exam)) return RTTI_CATS;
+  if (!data.isSummary) return [];
+  return [...data.byStudent.values()].some((d) => !isTotalExam(d.exam)) ? RTTI_CATS : [];
 }
 
 function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolean): string {
