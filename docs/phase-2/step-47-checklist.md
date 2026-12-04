@@ -75,11 +75,13 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 - [x] `modals/profile/analyse.ts` `rttiCardsHtml`: leave total out, with a note (as PO).
 - [x] `modals/group-overview/model.ts` `columnsOf`/`rttiColumns`, `charts.ts` `rttiNote`
       (`Column.total`, from the original).
-- [ ] Rapport: `domain/rapport.ts` (`assembleVragen`, `buildLeeradviesRows`,
+- [x] Rapport: `domain/rapport.ts` (`assembleVragen`, `buildLeeradviesRows`,
       `rttiExplFileCandidates`, `buildRapportData`), `services/rapport.ts`, `modals/rapport.ts`,
       `assets/templates/rapport.typ` (a `total` flag like `grade_only`: no RTTI column, pages or
       uitleg; P/B/D in the lollipop); `typst_svc/rapport.rs` `rapport_eval_fields`; Typst golden
-      `rapport-total` (user's visual check).
+      `rapport-total` (user's visual check). Done: `examInfo.total`, rows P/B/D by id without a
+      0-point B or D, leeradvies from observaties only (left out without rows); the advice file
+      is still read (harmless). Golden blessed, **pending the user's look**.
 - [x] Opdrachten genereren: `modals/opdrachten-genereren/index.ts` `hasQuestions` false for
       total; `domain/opdrachten.ts` `opdrachtVraagCards` [] for total. "Cijfer onder …" cards stay
       (the exam has a grade); the menu item stays off without observaties, as for any toets.

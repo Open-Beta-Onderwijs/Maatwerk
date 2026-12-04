@@ -148,6 +148,54 @@ fn rapport_valid_matches_the_golden() {
     golden("rapport-valid");
 }
 
+/// The "alleen puntentotaal" rapport (step 47b, decision 99): its data is `buildRapportData`'s
+/// output (`ui/tests/domain/rapport-total.test.ts` checks that), complete, so no core fields are
+/// added here.
+fn total_data() -> RapportData {
+    let args = decode(&load_case("rapport-total")["call"]["args"]);
+    RapportData {
+        students: args[1].clone(),
+        exam_info: args[2].clone(),
+    }
+}
+
+#[test]
+fn rapport_total_matches_the_golden() {
+    let case = load_case("rapport-total");
+    let doc = compile(&total_data(), true)
+        .unwrap_or_else(|e| panic!("{}", e.to_text()))
+        .output;
+    assert_matches_golden("rapport-total", &case, &doc);
+}
+
+#[test]
+fn a_total_exam_has_no_rtti_column_uitleg_or_charts() {
+    let doc = compile(&total_data(), true).unwrap().output;
+    let all = all_text(&doc);
+    for absent in ["RTTI", "Reproductie", "Inzicht", "Uitleg R"] {
+        assert!(!all.contains(absent), "{absent} in {all}");
+    }
+    // Rows P and B (the 0-point D is left out), the observatie's advice, the histogram.
+    let p1 = page_text(&doc, 0);
+    assert!(p1.contains("Vraag") && p1.contains("Bonus"), "{p1}");
+    assert!(all.contains("Schat eerst de uitkomst."), "{all}");
+    // One page per student (padded to even), not two plus the RTTI page.
+    assert_eq!(doc.pages().len(), 6, "{}", footer_numbers(&doc).join(" "));
+}
+
+#[test]
+fn a_total_exam_does_not_check_the_rtti_uitleg_it_does_not_show() {
+    let mut data = total_data();
+    data.exam_info["uitleg_rtti"]["I"] = Value::from("#bestaatniet()");
+    let (_tmp, dir) = data_dir(true);
+    let pdf = render_rapport_pdf(fonts(), &data, &dir, fixed_now())
+        .unwrap_or_else(|e| panic!("a total rapport ignores the uitleg: {}", e.to_text()));
+    // For a look at full resolution (the golden PNGs are 50 ppi).
+    let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("golden/rapport-total.pdf");
+    std::fs::create_dir_all(out.parent().unwrap()).unwrap();
+    std::fs::write(&out, &pdf.output).unwrap();
+}
+
 #[test]
 fn t4_a_rapport_without_watermark_compiles_without_one() {
     // The reference failed with "file not found (searched at …school-watermerk.svg)" (T4).

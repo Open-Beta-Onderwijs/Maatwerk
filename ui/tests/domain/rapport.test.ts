@@ -40,6 +40,8 @@ function comparable(output: unknown): unknown {
     'score_pct',
     'grade_bin',
     'grade_bins',
+    // Step 47b: the "alleen puntentotaal" flag (its own test: rapport-total.test.ts).
+    'total',
     'dot_color',
     'score',
   ]);

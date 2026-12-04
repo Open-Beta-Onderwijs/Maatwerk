@@ -22,6 +22,7 @@ import {
   scorePoints,
 } from './statistics';
 import { fullName, jaarlaagFromStamklas } from './ids';
+import { isTotalExam } from './total-exam';
 import {
   type Exam,
   type Group,
@@ -85,21 +86,23 @@ const isNotEntered = (v: unknown) =>
 
 /**
  * The per-question data of one student. `classResults` is the class's result per question,
- * from `classQuestions`.
+ * from `classQuestions`. An "alleen puntentotaal" exam (decision 99) has the rows P, B, D,
+ * labelled by id, without the bonus or diag. row when its maximum is 0.
  */
 export function assembleVragen(
-  exam: Pick<Exam, 'questions'>,
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
   classResults: ClassQuestion[],
 ): Vraag[] {
-  return exam.questions.map((q, i) => {
+  const total = isTotalExam(exam);
+  const rows = exam.questions.map((q, i) => {
     const raw = questionScores?.[q.id];
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
     // with a grey dot (T26, decisions 4 and 5). The check is the grade rules' (step 38 answer D).
     const score = isNotEntered(raw) ? null : scorePoints(raw, q.max_points);
     const { classAvg, classPct } = classResults[i]!;
 
-    const label = q.section ? `${q.section}${q.number}` : String(q.number);
+    const label = total ? q.id : q.section ? `${q.section}${q.number}` : String(q.number);
 
     return {
       label,
@@ -113,6 +116,7 @@ export function assembleVragen(
       dot_color: scoreDotColor(score, q.max_points),
     };
   });
+  return total ? rows.filter((v) => v.kind === 'normal' || v.max > 0) : rows;
 }
 
 export const WI_SUB_DISPLAY: Record<string, string> = {
@@ -402,6 +406,9 @@ export function buildRapportData({
 
   const examInfo = {
     name: exam?.title ?? '',
+    // "Alleen puntentotaal" (decision 99): no RTTI column, uitleg or charts in the template. The
+    // leeradvies has only the observatie rows (the RTTI totals are all 0).
+    total: isTotalExam(exam),
     subject_display: subjectDisplayName(exam.subject),
     global_max_points: globalMax,
     n_term: exam?.n_term ?? 1,
