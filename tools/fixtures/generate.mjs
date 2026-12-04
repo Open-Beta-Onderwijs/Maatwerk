@@ -583,6 +583,35 @@ function makeExams(p, r, observaties, opdrachten, year) {
       _meta: meta(T0 + 30 * 86_400_000, 'gebr-1756713600001'),
     });
   }
+  // "Alleen puntentotaal" (step 47b, decision 99): P, B, D without RTTI on the first vak and
+  // jaarlaag of the active year. Appended last and scored from its own PRNG (makeScores), so no
+  // other exam or score changes.
+  if (year === YEAR) {
+    const subject = p.subjects[0];
+    const jl = p.jaarlagen[0];
+    const title = 'Puntentoets';
+    exams.push({
+      id: examId(subject, title, year),
+      title,
+      jaarlaag: jl,
+      schoolsoort: ['Havo', 'Vwo'],
+      n_term: 1,
+      weging: 1,
+      weging_se: 1,
+      periode: '3',
+      type: 'regular',
+      structureMode: 'total',
+      questions: [
+        { id: 'P', max_points: 40, rtti: '', kind: 'normal' },
+        { id: 'B', max_points: 4, rtti: '', kind: 'bonus' },
+        { id: 'D', max_points: 6, rtti: '', kind: 'diag' },
+      ],
+      obs_ids: exams[0].obs_ids.slice(0, 2),
+      subject,
+      volgnummer: Number(jl) * 100 + 52,
+      _meta: meta(T0 + 40 * 86_400_000, 'gebr-1756713600001'),
+    });
+  }
   // Every exam a test, none diagnostic; resits keep the original's observaties, locked (the
   // same ones here).
   return exams.map((e) =>
@@ -597,15 +626,18 @@ function makeExams(p, r, observaties, opdrachten, year) {
   );
 }
 
-function makeScores(p, r, students, groups, exams, observaties) {
+function makeScores(p, rMain, students, groups, exams, observaties) {
   const records = new Map(); // `${subject}/${id}` -> record
   const rec = (subject, sid) => {
     const key = `${subject}/${sid}`;
     if (!records.has(key)) records.set(key, { student_id: sid, scores: {}, observations: {} });
     return records.get(key);
   };
+  // The total exam draws from its own PRNG: adding it moved no other score (step 47b).
+  const totalR = prng(p.seed + 47);
   for (const exam of exams) {
     if (exam.title === 'Lege toets') continue;
+    const r = exam.structureMode === 'total' ? totalR : rMain;
     let takers = students.filter(
       (s) =>
         s.jaarlaag === exam.jaarlaag &&

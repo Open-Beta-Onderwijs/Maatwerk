@@ -64,12 +64,21 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   observaties, left out without rows); core skips the uitleg markup check for it. New Typst
   golden `rapport-total` (blessed, **pending the user's look**; PDF in the session scratchpad
   `puntentotaal-47/5-rapport-total.pdf`). Existing rapport goldens unchanged.
-- **Open question for the user:** the fixture item (a total exam in `tools/fixtures`): a scored
-  exam moves year averages of its takers (numbers golden before/after table) and adds a card
-  and an overview column (visual baselines, e2e counts).
+- **User (2026-12-04):** fixture item: a scored total exam with its own PRNG. Done:
+  `nat-puntentoets-2025-2026` (P 40, B 4, D 6, volgnummer 352) in `tiny` and `school`, after the
+  resit chain, `prng(seed + 47)`; a regenerate differs only in that exam and its score entries.
+  Manifest updated; numbers golden regenerated, before/after table in
+  `docs/phase-2/step-47-numbers.md` (only the 8 takers and the three nat groups move; **for the
+  user's OK**). e2e: `cards.spec.ts` values follow the table; `shell.spec.ts` expected 0.33.0
+  (stale since 47a's mock version bump, now 0.40.0). Chromium e2e 500 green.
+- **Visual (not updated, for the user):** 12 views x 3 looks change: the fixture exam
+  (`screen-toetsen`, `screen-toetsen-po`, `exam-menu`, `screen-leerlingen`, `screen-groepen`,
+  `admin-groepen`, `screen-observaties`, `modal-groep-leerlingen`, `modal-profiel-*`,
+  `user-menu-teacher`) and `splash` (version 0.40.0 from 47a). Images: session scratchpad
+  `puntentotaal-47/visual/`.
 
-**Next action:** the user's answer on the fixture item; then the rest of the checklist, the
-gate, review, real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
+**Next action:** the user's look at the rapport golden, the numbers table and the visuals (then
+update the baselines, local and CI); then the gate, review, real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
 look at the macOS re-run.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles

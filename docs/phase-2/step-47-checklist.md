@@ -85,7 +85,7 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 - [x] Opdrachten genereren: `modals/opdrachten-genereren/index.ts` `hasQuestions` false for
       total; `domain/opdrachten.ts` `opdrachtVraagCards` [] for total. "Cijfer onder …" cards stay
       (the exam has a grade); the menu item stays off without observaties, as for any toets.
-- [ ] Fixtures: a total exam in `tools/fixtures/generate.mjs` (numbers golden moves: only the new
+- [x] Fixtures: a total exam in `tools/fixtures/generate.mjs` (numbers golden moves: only the new
       exam's values), `tests/support/scenario.mjs`, logic goldens.
 - NONE: `domain/statistics.ts` (callers decide), `domain/grades.ts`, `store/*`,
   `screens/exam-menu.ts`, `domain/rtti-names.ts`, `overview/rtti-*`, `profile/cijferverloop.ts`,

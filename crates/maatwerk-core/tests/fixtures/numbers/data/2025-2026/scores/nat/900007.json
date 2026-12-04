@@ -34,12 +34,20 @@
       "q13": 1.5,
       "q14": 3,
       "q16": 0.5
+    },
+    "nat-puntentoets-2025-2026": {
+      "P": 20.5,
+      "B": "N",
+      "D": 1
     }
   },
   "observations": {
     "nat-toets-h1-krachten-nergie-2025-2026": [
       "obs-1756713600100",
       "obs-1756713600102"
+    ],
+    "nat-puntentoets-2025-2026": [
+      "obs-1756713600101"
     ]
   }
 }

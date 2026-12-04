@@ -14,10 +14,10 @@ test('a student card shows bars, the year average with the trend and the last gr
   await login(page);
   await screen(page, 'leerlingen');
   const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' });
-  await expect(card.locator('.s-card__avg-value')).toHaveText('8,3');
+  await expect(card.locator('.s-card__avg-value')).toHaveText('7,7');
   await expect(card.locator('.trend-arrow')).toHaveAttribute('aria-label', 'Trend: sterk omlaag');
-  await expect(card.locator('.s-card__small')).toHaveText('laatste 5,0');
-  await expect(card.locator('.s-card__bar')).toHaveCount(3);
+  await expect(card.locator('.s-card__small')).toHaveText('laatste 5,4');
+  await expect(card.locator('.s-card__bar')).toHaveCount(4);
   await expect(card.locator('.s-card__nr')).toHaveText('900004');
   // Cards in a grid: the second card sits next to the first.
   const boxes = await page
@@ -55,9 +55,9 @@ test('an upper-school card alternates "laatste" with the SE average', async ({ p
   await login(page);
   await screen(page, 'leerlingen');
   const card = page.locator('.s-card', { hasText: 'Sem van den Dekker' });
-  await expect(card.locator('.s-card__swap-a')).toHaveText('laatste 5,0');
+  await expect(card.locator('.s-card__swap-a')).toHaveText('laatste 5,4');
   await expect(card.locator('.s-card__swap-b')).toHaveText(/^SE \d+,\d$/);
-  await expect(card.locator('.s-card__swap')).toHaveAttribute('title', /^Laatste 5,0 · SE \d+,\d/);
+  await expect(card.locator('.s-card__swap')).toHaveAttribute('title', /^Laatste 5,4 · SE \d+,\d/);
   // A lower-school card keeps the single line.
   const lower = page.locator('.s-card').filter({ hasNotText: 'Sem van den Dekker' }).first();
   await expect(lower.locator('.s-card__swap')).toHaveCount(0);
@@ -76,7 +76,7 @@ test('a search keeps the numbers on the cards (computed once per data change)', 
   await page.locator('#student-search').fill('Sem');
   // At once from the cache: no blank card, no new reads.
   await expect(page.locator('.s-card')).toHaveCount(1);
-  await expect(page.locator('.s-card__avg-value')).toHaveText('8,3');
+  await expect(page.locator('.s-card__avg-value')).toHaveText('7,7');
   const reads = await page.evaluate(
     (n) =>
       (window as unknown as { __maatwerkMock: { calls: unknown[][] } }).__maatwerkMock.calls
@@ -93,7 +93,7 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   await login(page);
   await screen(page, 'groepen');
   const card = page.locator('.g-card', { hasText: '3a nat' });
-  await expect(card.locator('.g-card__line')).toHaveText('5,1 ± 1,3');
+  await expect(card.locator('.g-card__line')).toHaveText('4,9 ± 1,1');
   await expect(card.locator('.g-card__fails')).toHaveText('88% onvoldoende');
   await expect(card.locator('.g-card__fails')).toHaveClass(/g-card__fails--alarm/);
   await expect(card.locator('.g-card__meta')).toHaveText('Docent van Natuur · 8 leerlingen');
