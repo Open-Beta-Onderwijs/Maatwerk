@@ -68,8 +68,8 @@ function build(e: Exam = exam) {
 
 describe('rapport of an "alleen puntentotaal" exam', () => {
   const { studentData, examInfo } = build();
-  const [noa, jens, lina] = ['900201', '900202', '900203'].map(
-    (id) => studentData.find((s) => s.student_nr === id)!,
+  const [noa, jens, lina] = ['900201', '900202', '900203'].map((id) =>
+    studentData.find((s) => s.student_nr === id)!,
   );
 
   it('marks the exam as total for the template', () => {
