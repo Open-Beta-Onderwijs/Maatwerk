@@ -80,8 +80,9 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
       `assets/templates/rapport.typ` (a `total` flag like `grade_only`: no RTTI column, pages or
       uitleg; P/B/D in the lollipop); `typst_svc/rapport.rs` `rapport_eval_fields`; Typst golden
       `rapport-total` (user's visual check).
-- [ ] Opdrachten genereren: `modals/opdrachten-genereren/index.ts` `hasQuestions` false for
-      total; `domain/opdrachten.ts` `opdrachtVraagCards` [] for total.
+- [x] Opdrachten genereren: `modals/opdrachten-genereren/index.ts` `hasQuestions` false for
+      total; `domain/opdrachten.ts` `opdrachtVraagCards` [] for total. "Cijfer onder …" cards stay
+      (the exam has a grade); the menu item stays off without observaties, as for any toets.
 - [ ] Fixtures: a total exam in `tools/fixtures/generate.mjs` (numbers golden moves: only the new
       exam's values), `tests/support/scenario.mjs`, logic goldens.
 - NONE: `domain/statistics.ts` (callers decide), `domain/grades.ts`, `store/*`,

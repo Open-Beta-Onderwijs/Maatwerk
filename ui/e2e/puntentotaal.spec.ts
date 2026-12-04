@@ -74,16 +74,22 @@ async function readExams(page: Page): Promise<Exam[]> {
 }
 
 /** A total exam (P 28, B 4, D 0) made from a fixture nat test, optionally with a score. */
-async function seedTotalExam(page: Page, score?: Record<string, number>): Promise<Exam> {
+async function seedTotalExam(
+  page: Page,
+  score?: Record<string, number>,
+  keepObs = false,
+): Promise<Exam> {
   await page.goto('/');
-  const base = (await readExams(page)).find((e) => !e.parent_id && e.subject === 'nat')!;
+  const base = (await readExams(page)).find(
+    (e) => !e.parent_id && e.subject === 'nat' && (!keepObs || e.obs_ids?.length),
+  )!;
   const exam: Exam = {
     ...base,
     id: PT,
     title: 'Puntentoets H3',
     structureMode: 'total',
     questions: pbd(28, 4, 0),
-    obs_ids: [],
+    obs_ids: keepObs ? (base.obs_ids ?? []) : [],
     opdrachtenVraag: [],
   };
   delete exam._meta;
@@ -324,4 +330,21 @@ test.describe('exam overview of a total exam (F-37, step 47b)', () => {
     }
     expect(errors).toEqual([]);
   });
+});
+
+test('Opdrachten genereren of a total exam has no question cards (decision 99)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  // With the fixture test's observaties: without any the menu item is off.
+  const ex = await seedTotalExam(page, { P: 20 }, true);
+  expect(ex.obs_ids?.length).toBeGreaterThan(0);
+  await login(page);
+  await toetsen(page);
+  await examMenuItem(page, PT, 'Opdrachten genereren');
+  const d = page.locator('.dlg').last();
+  await expect(d.locator('[data-action="og-cijfer-add"]')).toBeVisible();
+  await expect(d.locator('[data-action="og-vraag-add"]')).toHaveCount(0);
+  await expect(d.locator('.og-vraag-list > *')).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

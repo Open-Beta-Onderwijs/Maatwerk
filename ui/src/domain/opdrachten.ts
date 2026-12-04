@@ -18,6 +18,7 @@ import { fullName } from './ids';
 import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
+import { isTotalExam } from './total-exam';
 import {
   type CijferCard,
   type Exam,
@@ -116,7 +117,8 @@ export function cijferCardReason(card: Pick<CijferCard, 'onder'>): { icon: strin
  * cards whose question is gone. A PO has none (it has no questions).
  */
 export function opdrachtVraagCards(exam: Exam, opdrachten: Opdracht[]): VraagCard[] {
-  if (isPo(exam)) return [];
+  // No question cards for a PO or an "alleen puntentotaal" exam (decision 99).
+  if (isPo(exam) || isTotalExam(exam)) return [];
   const exists = new Set(opdrachten.map((o) => o.id));
   const questions = new Set((exam.questions ?? []).map((q) => q.id));
   return (exam.opdrachtenVraag ?? [])

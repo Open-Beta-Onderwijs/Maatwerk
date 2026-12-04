@@ -51,6 +51,7 @@ describe('F-14: a score on one question below X', () => {
       { id: 'v1', vraag: 'q7', onder: 2, opdrachten: ['op1'] },
     ]);
     expect(opdrachtVraagCards({ ...exam, kind: 'po' } as Exam, ops)).toEqual([]);
+    expect(opdrachtVraagCards({ ...exam, structureMode: 'total' } as Exam, ops)).toEqual([]);
   });
 
   it('the reason names the question as the exam numbers it', () => {
