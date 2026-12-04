@@ -83,8 +83,13 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   10 (above 100), both ends always (23: 0, 5, 10, 15, 20, 23); rows unchanged. Done, only
   `rapport-total` re-blessed (max 28: 0, 5, ..., 25, 28).
 
-**Next action:** update the visual baselines (local and CI); then the gate, review, push for CI,
-real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
+- Local visual baselines updated (195 green); the CI baselines of the 12 views deleted on all
+  three platforms (`057c7c1`), CI writes them. Gate (local): fmt, clippy, cargo test, cargo deny,
+  lint, typecheck, Vitest 1331, node 48, licences, SPDX green. Reviewer subagent running
+  (`docs/reviews/step-47.md`).
+
+**Next action (user, 2026-12-04):** fix the review's findings, then push for CI (commit the CI
+baselines after a look); then real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
 look at the macOS re-run.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
