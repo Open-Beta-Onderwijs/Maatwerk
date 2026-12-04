@@ -221,7 +221,7 @@
     "success": true
   },
   "port": {
-    "blessed": "step 47b: new rapport-total golden (alleen puntentotaal), pending the user visual check"
+    "blessed": "step 47b: scoretabel header shows every 2nd/5th/10th point above 10/20/100, both ends always (user, 2026-12-04)"
   },
   "pdf": {
     "pageCount": 6,
@@ -231,7 +231,7 @@
           595.28,
           841.89
         ],
-        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Noa Bakker (900201)\nJe hebt 30 / 28 punten behaald en had dus 107% goed. De N-term is N=1. Je cijfer is een \n10,0\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\nGemiddeld (\n◇\n)\nP\n27 / 28\n27\n20,5 / 28 (73%)\nB\nBonus\n3 / 4\n3\n3,0 / 4 (75%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\n1 / 2\nNatuurkunde Puntentoets H3 — Noa Bakker"
+        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Noa Bakker (900201)\nJe hebt 30 / 28 punten behaald en had dus 107% goed. De N-term is N=1. Je cijfer is een \n10,0\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n5\n10\n15\n20\n25\n28\nGemiddeld (\n◇\n)\nP\n27 / 28\n27\n20,5 / 28 (73%)\nB\nBonus\n3 / 4\n3\n3,0 / 4 (75%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\n1 / 2\nNatuurkunde Puntentoets H3 — Noa Bakker"
       },
       {
         "size": [
@@ -259,7 +259,7 @@
           595.28,
           841.89
         ],
-        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Jens Visser (900202)\nJe hebt 14 / 28 punten behaald en had dus 50% goed. De N-term is N=1. Je cijfer is een \n5,5\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\nGemiddeld (\n◇\n)\nP\n14 / 28\n14\n20,5 / 28 (73%)\nB\nBonus\nN / 4\n0\n3,0 / 4 (75%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\n±\nSchat eerst de uitkomst.\n1 / 2\nNatuurkunde Puntentoets H3 — Jens Visser"
+        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Jens Visser (900202)\nJe hebt 14 / 28 punten behaald en had dus 50% goed. De N-term is N=1. Je cijfer is een \n5,5\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n5\n10\n15\n20\n25\n28\nGemiddeld (\n◇\n)\nP\n14 / 28\n14\n20,5 / 28 (73%)\nB\nBonus\nN / 4\n0\n3,0 / 4 (75%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\n±\nSchat eerst de uitkomst.\n1 / 2\nNatuurkunde Puntentoets H3 — Jens Visser"
       },
       {
         "size": [
@@ -273,8 +273,8 @@
   "png": [
     {
       "file": "p1.png",
-      "sha256": "e4bf058087d687f00fde3687a044c0c87fc69cb9bf3d95d24b4141751ccdc7a1",
-      "bytes": 20057
+      "sha256": "55435bc810f34e86178fcfeef19d7bb97ac3639d98b0007f139ab53651c95b69",
+      "bytes": 19183
     },
     {
       "file": "p2.png",
@@ -293,8 +293,8 @@
     },
     {
       "file": "p5.png",
-      "sha256": "a1643dc80431fca6f1c4bfe252937c40c32350a2aa4a9969c8f410df38704b33",
-      "bytes": 22631
+      "sha256": "394a2fe3ff71173b4d1e7960d46446e0fd318a2c4d260a3c97f3a2a536656578",
+      "bytes": 21744
     },
     {
       "file": "p6.png",

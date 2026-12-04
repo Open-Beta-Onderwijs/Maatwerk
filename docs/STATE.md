@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47b, sub-task 5)
+Last updated: 2026-12-04 (step 47b, scoretabel header)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -77,8 +77,14 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
   `user-menu-teacher`) and `splash` (version 0.40.0 from 47a). Images: session scratchpad
   `puntentotaal-47/visual/`.
 
-**Next action:** the user's look at the rapport golden, the numbers table and the visuals (then
-update the baselines, local and CI); then the gate, review, real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
+- **User (2026-12-04):** rapport, numbers table and visuals OK; "Cijfer onder …" cards stay and a
+  0-point B/D row is left out (both confirmed). Change asked: the Scoretabel header (both rapports,
+  shared `scale_track`) shows every point up to 10, then multiples of 2 (above 10), 5 (above 20),
+  10 (above 100), both ends always (23: 0, 5, 10, 15, 20, 23); rows unchanged. Done, only
+  `rapport-total` re-blessed (max 28: 0, 5, ..., 25, 28).
+
+**Next action:** update the visual baselines (local and CI); then the gate, review, push for CI,
+real-data check, release 0.40. Merge `fix/webkit-wheel-latch` to main after a
 look at the macOS re-run.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles

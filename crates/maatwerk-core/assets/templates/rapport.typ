@@ -245,8 +245,14 @@
       stroke: (paint: gray.lighten(40%), thickness: 0.5pt),
     )
 
-    // Tick + label at every integer from 0 to global_max
-    for v in range(0, gm + 1) {
+    // Tick + label from 0 to global_max: every integer up to 10, then only the multiples of 2
+    // (above 10), 5 (above 20) or 10 (above 100), so the circles do not overlap (user,
+    // 2026-12-04). Both ends are always shown (23: 0, 5, 10, 15, 20, 23). The rows below still
+    // show every score.
+    let step = if gm > 100 { 10 } else if gm > 20 { 5 } else if gm > 10 { 2 } else { 1 }
+    let ticks = range(0, gm + 1, step: step)
+    if calc.rem(gm, step) != 0 { ticks.push(gm) }
+    for v in ticks {
       let x = float(v) / float(gm) * TRACK_W
       line((x, BL - 0.1), (x, BL + 0.1), stroke: gray)
       circle((x, BL), radius: dots.r, fill: gray.darken(10%), stroke: none)
