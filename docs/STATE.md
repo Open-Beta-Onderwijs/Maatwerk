@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-04 (step 47a, sub-task 2 done)
+Last updated: 2026-12-04 (step 47a done)
 Branch: `step/47-puntentotaal`
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
@@ -35,7 +35,16 @@ user to push with the release).
   first. Footer: "28 punten (+4 bonus) · 5 diagnostisch". e2e `puntentotaal.spec.ts` (4);
   screenshots for the user: scratchpad `puntentotaal-47/` (`PUNTENTOTAAL_SHOTS=<dir>`).
 
-**Next action:** sub-task 3 (score modal; checklist 47a.3).
+- Sub-task 3 (score modal): headers "28p / P", "4p / B", "0p / D" (no RTTI line); no spacer or
+  R%…I% columns (the row data keeps them, NVT); error text names P/B/D. **Own choice, to
+  confirm with the user:** a total exam's row (and the card's "onvolledig") is complete once P
+  is entered; B and D may stay empty (an ordinary exam still wants every question). Vitest
+  (row/group status, recompute), e2e (headers, typing, arrows, paste, completeness).
+- **47a done** (sub-tasks 1-3). Screens for the user's design check: scratchpad
+  `puntentotaal-47/` (1 Nieuwe toets, 2 Vragen, 3 Nieuwe poging, 4 Scores).
+
+**Next action:** 47b, sub-task 4 (exam overview; checklist 47b.4), after the user's look at the
+47a screens.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

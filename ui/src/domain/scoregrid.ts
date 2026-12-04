@@ -19,6 +19,7 @@ import { round1 } from './core';
 import { formatFixed, formatGrade, formatNumber, parseDecimal, parseDecimalLoose } from './format';
 import { calcResults } from './grades';
 import { classQuestions, scorePoints, stats } from './statistics';
+import { isRequiredQuestion } from './total-exam';
 import type { Exam, Override, Question, QuestionScores } from './types';
 
 export type GridCell = string | boolean | number | null | undefined;
@@ -88,24 +89,32 @@ export function normalizeScore(
  */
 export function computeRowStatus(
   row: GridCell[] | undefined,
-  exam: Pick<Exam, 'questions'>,
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
 ): 'ok' | 'partial' | 'invalid' {
   if (!row || row[0] === '__avg__' || row[0] === '__std__') return 'ok';
   let filled = 0,
+    any = false,
     invalid = false;
+  const required = requiredCount(exam);
   for (let qi = 0; qi < exam.questions.length; qi++) {
     const q = exam.questions[qi]!;
     const val = row[2 + qi];
     if (val === '' || val === undefined || val === null) continue;
-    filled++;
+    any = true;
+    if (isRequiredQuestion(exam, q)) filled++;
     const upper = String(val).toUpperCase().trim();
     if (upper === 'N') continue;
     const num = parseScoreNum(val);
     if (isNaN(num) || scorePoints(num, q.max_points) === null) invalid = true;
   }
   if (invalid) return 'invalid';
-  if (filled > 0 && filled < exam.questions.length) return 'partial';
+  if (any && filled < required) return 'partial';
   return 'ok';
+}
+
+/** How many questions a complete row has entered (step 47: only P of a total exam). */
+function requiredCount(exam: Pick<Exam, 'questions' | 'structureMode'>): number {
+  return exam.questions.filter((q) => isRequiredQuestion(exam, q)).length;
 }
 
 /** A row's question cells as the core reads them: empty left out, N null, a number, or the text. */
@@ -272,21 +281,28 @@ export interface GroupStatus {
  * "<k> met een ongeldige score" first when there are any. A student is complete when every
  * question has an entry (N counts) and none is invalid.
  */
-export function groupStatus(rows: GridCell[][], exam: Pick<Exam, 'questions'>): GroupStatus {
+export function groupStatus(
+  rows: GridCell[][],
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
+): GroupStatus {
   const N = exam.questions.length;
+  const required = requiredCount(exam);
   let invalid = 0,
     incomplete = 0,
     anyEntry = false;
   for (const row of rows) {
     const status = computeRowStatus(row, exam);
-    let filled = 0;
+    let filled = 0,
+      any = false;
     for (let qi = 0; qi < N; qi++) {
       const v = row[2 + qi];
-      if (v !== '' && v !== undefined && v !== null) filled++;
+      if (v === '' || v === undefined || v === null) continue;
+      any = true;
+      if (isRequiredQuestion(exam, exam.questions[qi]!)) filled++;
     }
-    if (filled > 0) anyEntry = true;
+    if (any) anyEntry = true;
     if (status === 'invalid') invalid++;
-    else if (filled < N) incomplete++;
+    else if (filled < required) incomplete++;
   }
   if (invalid > 0) {
     const rest = incomplete > 0 ? `, ${incomplete} nog niet compleet` : '';

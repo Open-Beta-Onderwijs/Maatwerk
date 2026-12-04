@@ -49,13 +49,17 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 
 ## 47a.3: score modal
 
-- [ ] `screens/scores/cells.ts` `qHeader`: "28p \ **P**", "4p \ **B**", "0p \ **D**"; no RTTI
+- [x] `screens/scores/cells.ts` `qHeader`: "28p \ **P**", "4p \ **B**", "0p \ **D**"; no RTTI
       header row; `gridColumns` without the RTTI % columns.
-- [ ] `domain/scoregrid.ts` `recomputeRow`, `recomputeSummaryRow`: no RTTI columns.
-- [ ] `screens/scores/group-grid.ts:264` error label: P/B/D.
-- [ ] e2e: entry, keyboard, paste, locks.
-- NONE: `domain/scoregrid.ts` `computeRowStatus`, `groupStatus` and `screens/toetsen.ts` fill
-  check (as today for a bonus/diag question); `screens/scores/build.ts`; `domain/attempts.ts`.
+- [x] `domain/scoregrid.ts` `recomputeRow`, `recomputeSummaryRow`: no RTTI columns.
+- [x] `screens/scores/group-grid.ts:264` error label: P/B/D.
+- [x] e2e: entry, keyboard, paste, locks.
+- [x] `domain/scoregrid.ts` `computeRowStatus`, `groupStatus`, `screens/toetsen.ts` fill check:
+      a total exam's row is complete with P (B and D may stay empty); only B is incomplete.
+- [x] e2e: entry, keyboard, paste (`puntentotaal.spec.ts`). Score locks (rights) do not depend
+      on the structure: unchanged, covered by `rights.spec.ts`.
+- NONE: `screens/scores/build.ts`; `domain/attempts.ts`; the R%…I% cells stay in the row data
+  (NVT), only not shown.
 
 ## 47b.4: exam overview (`modals/exam-overview/`)
 

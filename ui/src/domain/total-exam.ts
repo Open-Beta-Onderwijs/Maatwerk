@@ -26,6 +26,14 @@ export function isTotalExam(exam: unknown): boolean {
   return (exam as ExamLike | null | undefined)?.structureMode === TOTAL_MODE;
 }
 
+/**
+ * Whether a question must be entered for a student's scores to be complete. Every question of an
+ * ordinary exam; only P of a total exam: bonus and diag. points are often left empty.
+ */
+export function isRequiredQuestion(exam: unknown, q: Pick<Question, 'id'>): boolean {
+  return !isTotalExam(exam) || q.id === 'P';
+}
+
 /** The three questions of a total exam with these maxima. */
 export function totalQuestions(points: number, bonus = 0, diag = 0): Question[] {
   const max = [points, bonus, diag];

@@ -311,3 +311,37 @@ describe('scoregrid golden', () => {
     expect(grid).toEqual(expected);
   });
 });
+
+describe('a total exam in the grid (step 47)', () => {
+  const exam: Exam = {
+    id: 't',
+    n_term: 1,
+    structureMode: 'total',
+    questions: [
+      { id: 'P', max_points: 28, rtti: '', kind: 'normal' },
+      { id: 'B', max_points: 4, rtti: '', kind: 'bonus' },
+      { id: 'D', max_points: 5, rtti: '', kind: 'diag' },
+    ],
+  };
+  const r = (p: string, b = '', d = '') => ['s', 'Naam', p, b, d];
+
+  it('a row is complete with P; bonus and diag. points may stay empty', () => {
+    expect(computeRowStatus(r('20'), exam)).toBe('ok');
+    expect(computeRowStatus(r('N'), exam)).toBe('ok');
+    expect(computeRowStatus(r('', '3'), exam)).toBe('partial');
+    expect(computeRowStatus(r('20', '9'), exam)).toBe('invalid');
+    expect(groupStatus([r('20'), r('14', '2')], exam).text).toBe('alle scores ingevuld');
+    expect(groupStatus([r('20'), r('', '2')], exam).text).toBe('1 nog niet compleet');
+    expect(groupStatus([r(''), r('')], exam).text).toBe('nog geen scores');
+    // An ordinary exam with the same questions still wants every one.
+    const plain = { ...exam, structureMode: 'seq' };
+    expect(computeRowStatus(r('20'), plain)).toBe('partial');
+  });
+
+  it('Totaal and Cijfer as usual, RTTI NVT', () => {
+    const data: GridData = [r('20', '3'), ['__avg__'], ['__std__']];
+    recomputeRow(data, exam, 0);
+    expect(data[0]!.slice(5, 9)).toEqual(['', '23 / 28', expect.any(String), '']);
+    expect(data[0]!.slice(9, 13)).toEqual(['NVT', 'NVT', 'NVT', 'NVT']);
+  });
+});

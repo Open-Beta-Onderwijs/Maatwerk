@@ -4,7 +4,25 @@
 // Nieuwe poging.
 
 import { expect, test, type Page } from '@playwright/test';
-import { examMenuPick, login, seedFiles, watchErrors, withMock, YEAR } from './helpers';
+import {
+  cell,
+  gridTable,
+  headerTexts,
+  pasteText,
+  select,
+  storedScores,
+  studentIdOf,
+  typeInto,
+} from './grid-driver';
+import {
+  examMenuItem,
+  examMenuPick,
+  login,
+  seedFiles,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
 
 interface Question {
   id: string;
@@ -222,5 +240,61 @@ test.describe('Alleen puntentotaal (F-37)', () => {
     const resit = (await readExams(page)).find((e) => e.parent_id === PT)!;
     expect(resit.structureMode).toBe('seq');
     expect(resit.questions.every((q) => q.rtti === 'T1')).toBe(true);
+  });
+});
+
+test.describe('score modal of a total exam (F-37)', () => {
+  // #, Naam, P, B, D, spacer, Totaal, Cijfer: no RTTI columns.
+  const COL = { P: 2, B: 3, D: 4, totaal: 6, cijfer: 7 };
+
+  test('columns P, B, D with their points; no RTTI header or columns', async ({ page }) => {
+    const errors = watchErrors(page);
+    await seedTotalExam(page);
+    await login(page);
+    await toetsen(page);
+    await examMenuItem(page, PT, 'Scores invoeren');
+    await expect(gridTable(page)).toBeVisible();
+    const h = await headerTexts(page);
+    expect(h.slice(2, 5)).toEqual(['28pP', '4pB', '0pD']);
+    expect(h.slice(COL.totaal)).toEqual(['Totaal', 'Cijfer']);
+    await expect(gridTable(page).locator('.hdr-rtti')).toHaveCount(0);
+    await expect(gridTable(page).locator('.sc-pct-key')).toHaveCount(0);
+    await shot(page, '4-scores');
+    expect(errors).toEqual([]);
+  });
+
+  test('typing, keyboard and paste save P, B, D; a row is complete with P', async ({ page }) => {
+    await seedTotalExam(page);
+    await login(page);
+    await toetsen(page);
+    await examMenuItem(page, PT, 'Scores invoeren');
+    await expect(gridTable(page)).toBeVisible();
+    const info = page.locator('.dlg .sc-group-info').first();
+
+    await typeInto(page, 0, COL.P, '20');
+    await expect(cell(page, 0, COL.totaal)).toHaveText('20 / 28');
+    // Only P entered: complete (bonus and diag. points may stay empty).
+    await expect(cell(page, 0, 1)).not.toHaveClass(/sc-name--/);
+    await typeInto(page, 0, COL.B, '3');
+    await expect(cell(page, 0, COL.totaal)).toHaveText('23 / 28');
+    // Arrow keys move from B to D (max 0 here); D counts in nothing.
+    await select(page, 0, COL.B);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('0');
+    await page.keyboard.press('Enter');
+    await expect(cell(page, 0, COL.totaal)).toHaveText('23 / 28');
+    const first = await studentIdOf(page, 0);
+    await expect.poll(() => storedScores(page, first, PT)).toEqual({ P: 20, B: 3, D: 0 });
+
+    // Paste a row: P and B.
+    await select(page, 1, COL.P);
+    await pasteText(page, '14	2');
+    const second = await studentIdOf(page, 1);
+    await expect.poll(() => storedScores(page, second, PT)).toEqual({ P: 14, B: 2 });
+    await expect(cell(page, 1, COL.cijfer)).not.toHaveText('');
+
+    // Only B: P missing, so not complete.
+    await typeInto(page, 2, COL.B, '1');
+    await expect(info).toContainText('nog niet compleet');
   });
 });
