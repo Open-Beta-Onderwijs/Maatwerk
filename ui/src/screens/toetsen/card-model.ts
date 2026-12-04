@@ -9,6 +9,7 @@ import { formatFixed, formatNumber } from '../../domain/format';
 import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
+import { isTotalExam } from '../../domain/total-exam';
 import { histogram, stats } from '../../domain/statistics';
 import { miniBars, type MiniBar } from '../cards/mini-hist';
 
@@ -57,7 +58,8 @@ export interface RttiPart {
 
 /** Line 2: the points per RTTI category; null for a PO (rubrics can have many categories). */
 export function cardRtti(e: Exam): { parts: RttiPart[]; title: string } | null {
-  if (isPo(e)) return null;
+  // No RTTI line for a PO or an "alleen puntentotaal" exam (decision 99).
+  if (isPo(e) || isTotalExam(e)) return null;
   const t = pointTotals(e.questions ?? []);
   return {
     parts: RTTI.map((cat) => ({ cat, text: `${formatNumber(t.byRtti[cat])}p` })),

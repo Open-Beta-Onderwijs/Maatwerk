@@ -71,9 +71,10 @@ as is (listed so the review can see it was looked at). Tick a line when it is do
 
 ## 47b.5: rest of the app
 
-- [ ] `screens/toetsen/card-model.ts` `cardRtti`: null for total.
-- [ ] `modals/profile/analyse.ts` `rttiCardsHtml`: leave total out, with a note (as PO).
-- [ ] `modals/group-overview/model.ts` `columnsOf`/`rttiColumns`, `charts.ts` `rttiNote`.
+- [x] `screens/toetsen/card-model.ts` `cardRtti`: null for total.
+- [x] `modals/profile/analyse.ts` `rttiCardsHtml`: leave total out, with a note (as PO).
+- [x] `modals/group-overview/model.ts` `columnsOf`/`rttiColumns`, `charts.ts` `rttiNote`
+      (`Column.total`, from the original).
 - [ ] Rapport: `domain/rapport.ts` (`assembleVragen`, `buildLeeradviesRows`,
       `rttiExplFileCandidates`, `buildRapportData`), `services/rapport.ts`, `modals/rapport.ts`,
       `assets/templates/rapport.typ` (a `total` flag like `grade_only`: no RTTI column, pages or

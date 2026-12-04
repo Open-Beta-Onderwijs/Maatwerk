@@ -10,6 +10,7 @@ import { isUpperSchool } from '../../domain/cards';
 import { groupName, isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import { RTTI_CATS } from '../../domain/rtti-names';
+import { isTotalExam } from '../../domain/total-exam';
 import { DEFAULT_FORMAT, type Formats, type Shown, type VakNumbers } from '../../domain/numbers';
 import {
   isFailShown,
@@ -32,6 +33,8 @@ export interface Column {
   attempts: Exam[];
   kind: TestKind;
   po: boolean;
+  /** An "alleen puntentotaal" original (decision 99): no RTTI. */
+  total: boolean;
   diagnostic: boolean;
   /** The observaties linked to any attempt (a PO: the rubric's and every category's too). */
   obsIds: string[];
@@ -122,6 +125,7 @@ export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
       attempts,
       kind: testKind(original),
       po,
+      total: !po && isTotalExam(original),
       diagnostic: !!original.diagnostic,
       obsIds,
       periode: periodeOf(original),
@@ -215,11 +219,14 @@ export function columnGrades(m: GroupModel, j: number): number[] {
   return m.rows.map((r) => r.cells[j]!.grade).filter((g): g is number => g !== null);
 }
 
-/** RTTI per test column (PO's left out, decision 32): pooled over the attempts that count. */
+/**
+ * RTTI per test column (PO's left out, decision 32; "alleen puntentotaal" tests too, decision 99):
+ * pooled over the attempts that count.
+ */
 export function rttiColumns(m: GroupModel): { col: Column; pcts: (number | null)[] }[] {
   return m.columns
     .map((col, j) => ({ col, j }))
-    .filter(({ col }) => !col.po)
+    .filter(({ col }) => !col.po && !col.total)
     .map(({ col, j }) => {
       const entries = m.rows
         .map((r) => r.cells[j]!.entry)

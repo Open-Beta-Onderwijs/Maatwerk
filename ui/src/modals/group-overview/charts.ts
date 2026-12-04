@@ -56,11 +56,16 @@ function rttiNote(m: GroupModel): string {
   const code = (c: GroupModel['columns'][number]) =>
     `${c.original.volgnummer ?? ''} ${c.original.title ?? ''}`.trim();
   const po = m.columns.filter((c) => c.po);
+  const total = m.columns.filter((c) => c.total);
   const diag = m.columns.filter((c) => c.diagnostic && !c.po);
   const parts: string[] = [];
   if (po.length)
     parts.push(
       `${po.map(code).join(', ')} ${po.length === 1 ? 'is een praktische opdracht en heeft' : 'zijn praktische opdrachten en hebben'} geen RTTI-verdeling.`,
+    );
+  if (total.length)
+    parts.push(
+      `${total.map(code).join(', ')} ${total.length === 1 ? 'is een toets met alleen een puntentotaal en heeft' : 'zijn toetsen met alleen een puntentotaal en hebben'} geen RTTI-verdeling.`,
     );
   if (diag.length)
     parts.push(

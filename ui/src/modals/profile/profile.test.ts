@@ -9,7 +9,8 @@ import { setRubricLookup } from '../../domain/po';
 import type { Rubric } from '../../domain/rubric';
 import { barsHtml, barTip, dumbRowHtml, inBouw } from './cijferverloop';
 import type { Exam, ScoreRecord } from '../../domain/types';
-import { obsCounts, type ProfileTest } from './data';
+import { rttiCardsHtml } from './analyse';
+import { obsCounts, type ProfileData, type ProfileTest } from './data';
 
 const test = (fields: Partial<ProfileTest['exam']>, grade: number, extra = {}): ProfileTest => ({
   exam: {
@@ -125,5 +126,30 @@ describe('obsCounts (step 37, backlog 29c)', () => {
   it('a test counts a duplicated id twice, as before step 37 (review 37 m3)', () => {
     const dup = { observations: { t: ['o-toets', 'o-toets'] } } as unknown as ScoreRecord;
     expect(obsCounts([toets], dup, () => null)).toEqual({ 'o-toets': 2 });
+  });
+});
+
+describe('Analyse RTTI cards (decision 99)', () => {
+  it('leaves "alleen puntentotaal" tests out, with a note', () => {
+    const rtti = { R: 50, T1: 100, T2: 'NVT', I: 'NVT' };
+    const d = {
+      attempts: [
+        test({ id: 'a', volgnummer: 301, title: 'Krachten' }, 6, { res: { grade: 6, ...rtti } }),
+        test({ id: 't', volgnummer: 302, title: 'Puntentoets', structureMode: 'total' }, 7),
+        test({ id: 'u', volgnummer: 303, title: 'Tweede', structureMode: 'total' }, 8),
+      ],
+      history: [],
+    } as unknown as ProfileData;
+    const html = rttiCardsHtml(d, '2025-2026', (y) => y);
+    expect(html).toContain('Krachten');
+    expect(html).not.toContain('>Puntentoets<');
+    expect(html).toContain(
+      '302 Puntentoets, 303 Tweede zijn toetsen met alleen een puntentotaal en hebben geen RTTI-verdeling',
+    );
+    // Only total tests: the empty message and the note.
+    const only = { ...d, attempts: d.attempts.slice(1, 2) } as ProfileData;
+    const h2 = rttiCardsHtml(only, '2025-2026', (y) => y);
+    expect(h2).toContain('Geen toetsen met RTTI-scores');
+    expect(h2).toContain('302 Puntentoets is een toets met alleen een puntentotaal');
   });
 });
