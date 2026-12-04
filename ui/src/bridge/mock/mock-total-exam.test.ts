@@ -51,4 +51,14 @@ describe('MockApi total exam guards', () => {
       api.writeJson(`${Y}/exams/pt-1.json`, totalExam('pt-1', 'seq') as never),
     ).rejects.toMatchObject({ message: expect.stringMatching(/Alleen puntentotaal.*ligt vast/) });
   });
+
+  // Review 47 n5: the other direction, as `locks::guard_exam`'s Rust test.
+  it('keeps the ordinary mode once the exam has scores', async () => {
+    const api = new MockApi(seed);
+    await api.writeJson(`${Y}/exams/pt-2.json`, totalExam('pt-2', 'seq') as never);
+    await api.writeJson(`${Y}/scores/nat/pt-student.json`, { scores: { 'pt-2': { P: 20 } } });
+    await expect(
+      api.writeJson(`${Y}/exams/pt-2.json`, totalExam('pt-2') as never),
+    ).rejects.toMatchObject({ message: expect.stringMatching(/ligt vast/) });
+  });
 });

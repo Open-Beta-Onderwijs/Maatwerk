@@ -36,6 +36,14 @@ describe('total exam shape', () => {
     expect(totalExamProblem({ structureMode: 'roman', questions: [] })).toBeNull();
   });
 
+  // Review 47 n5: as the core, a P without `kind` (normal) or `rtti` is fine.
+  it('accepts a P without kind or rtti', () => {
+    const e = totalExam();
+    delete (e.questions[0] as { kind?: unknown }).kind;
+    delete (e.questions[0] as { rtti?: unknown }).rtti;
+    expect(totalExamProblem(e)).toBeNull();
+  });
+
   it('refuses other questions, an RTTI tag, a wrong kind and a PO', () => {
     const bad = (mutate: (e: Exam) => void) => {
       const e = totalExam();

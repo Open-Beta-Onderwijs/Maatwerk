@@ -190,10 +190,12 @@ fn a_total_exam_does_not_check_the_rtti_uitleg_it_does_not_show() {
     let (_tmp, dir) = data_dir(true);
     let pdf = render_rapport_pdf(fonts(), &data, &dir, fixed_now())
         .unwrap_or_else(|e| panic!("a total rapport ignores the uitleg: {}", e.to_text()));
-    // For a look at full resolution (the golden PNGs are 50 ppi).
-    let out = std::path::Path::new(env!("CARGO_TARGET_TMPDIR")).join("golden/rapport-total.pdf");
-    std::fs::create_dir_all(out.parent().unwrap()).unwrap();
-    std::fs::write(&out, &pdf.output).unwrap();
+    assert!(!pdf.output.is_empty());
+    // For a look at full resolution (the golden PNGs are 50 ppi), only when asked (review 47 n6):
+    // `MAATWERK_RAPPORT_TOTAL_PDF=<file> cargo test ... a_total_exam`.
+    if let Ok(out) = std::env::var("MAATWERK_RAPPORT_TOTAL_PDF") {
+        std::fs::write(out, &pdf.output).unwrap();
+    }
 }
 
 #[test]
