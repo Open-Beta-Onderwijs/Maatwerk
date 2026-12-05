@@ -125,7 +125,14 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   menu (like the avatar; the board shows no menu in the editor). **Tell the user.**
 - e2e: Chromium full suite 511 green; `berichten.spec.ts` 13 (WebKit green up to 4c).
 
-**Next action:** 48b sub-task 5 (rights and edge cases, e2e per path).
+- Sub-task 5 done: core `de82179` (two PCs at once, conflict copy skipped and reported as
+  conflictkopie, colleague off the group / tagged of another vak / deactivated, Kopieer naar
+  leaves the thread); e2e `bb9799d` (Gast, tagged colleague of another vak in the thread dialog,
+  removed tags, two writers, Kopieer naar in `gast.spec.ts`). The thread dialog offers `@` only
+  (`ThreadContext.onlyColleagues`). No core code change was needed.
+
+**Next action:** 48b sub-task 6: gate, reviewer subagent (rights and privacy focus), fixes, stop
+and report (release 0.41 and the visual look wait for the user).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
