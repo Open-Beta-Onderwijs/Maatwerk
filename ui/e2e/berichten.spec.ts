@@ -373,3 +373,39 @@ test.describe('The message button and menu (48b)', () => {
     await expect(menu.locator('.ber-menu__row')).toHaveCount(1);
   });
 });
+
+test.describe('Thread markers on the cards (48b, design 5)', () => {
+  test('an unread thread marks its exam card; the marker opens the thread', async ({ page }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    const card = page.locator(`.tcard[data-exam-card="${EXAMS.h2}"]`).first();
+    await expect(card).toBeVisible();
+    await expect(card.locator('.ber-card-pill')).toHaveCount(0);
+    await colleagueWrites(page, THREAD, { tagMe: true });
+    const pill = card.locator('.ber-card-pill');
+    await expect(pill).toHaveText('@ 1');
+    await expect(pill).toHaveAttribute('aria-label', 'Berichten: 1 ongelezen, je bent getagd');
+    await shot(page, '6-card-marker');
+    await pill.click();
+    await expect(page.locator('.dlg.modal-scores')).toBeVisible();
+    await expect(page.locator('.sc-ber-side')).toBeVisible();
+    // Read now: the marker goes (read cards show nothing).
+    await expect(card.locator('.ber-card-pill')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('an opdracht card shows the count without @; read, it shows nothing', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const first = page.locator('#opdracht-list [data-opd-card]').first();
+    const id = await first.getAttribute('data-opd-card');
+    await colleagueWrites(page, `opdracht_${id}`);
+    const pill = first.locator('.ber-card-pill');
+    await expect(pill).toHaveText('1');
+    await pill.click();
+    await expect(page.locator('#opd-preview .opd-ber-drawer')).toBeVisible();
+    await expect(first.locator('.ber-card-pill')).toHaveCount(0);
+  });
+});

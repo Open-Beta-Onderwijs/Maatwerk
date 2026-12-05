@@ -5,7 +5,10 @@
 // Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 
-import { requestThreadOpen } from '../components/berichten/signals';
+import { fillMarkers } from '../components/berichten/card-markers';
+import { onRead, openThread, requestThreadOpen } from '../components/berichten/signals';
+import { opdrachtThreadId } from '../domain/berichten';
+import * as Sync from '../sync';
 import { confirmDialog } from '../components/dialog';
 import {
   getAdminSubjectFilter,
@@ -212,7 +215,22 @@ export async function renderOpdrachten(): Promise<void> {
   cardsHost(container).innerHTML =
     `<div class="igrid">${opdrachten.map((o) => opdCardHtml(o, obsById)).join('')}</div>`;
   restorePreview(host);
+  fillOpdrachtMarkers();
 }
+
+/** The thread markers on the cards (step 48b, design 5). */
+function fillOpdrachtMarkers(): void {
+  const container = document.getElementById('opdracht-list');
+  if (!container) return;
+  void fillMarkers({
+    container,
+    menuSelector: '[data-action="opd-menu"]',
+    threadOf: (btn) => (btn.dataset.id ? opdrachtThreadId(btn.dataset.id) : null),
+    onOpen: openThread,
+  });
+}
+Sync.on('bericht', fillOpdrachtMarkers);
+onRead(fillOpdrachtMarkers);
 
 /**
  * The cards' own wrapper in the list. The preview panel is its sibling, so a re-render (a colleague's

@@ -10,7 +10,7 @@ import {
   isBerichtenMenuOpen,
   toggleBerichtenMenu,
 } from '../components/berichten/menu';
-import { onRead } from '../components/berichten/signals';
+import { onRead, setThreadOpener } from '../components/berichten/signals';
 import { pillText, totalUnread, unreadAria } from '../domain/berichten';
 import { openThreadAt } from '../screens/berichten-nav';
 import { Store } from '../store';
@@ -61,6 +61,7 @@ async function toggleMenu(btn: HTMLButtonElement): Promise<void> {
 
 /** Once at start. */
 export function wireBerichtenButton(): void {
+  setThreadOpener((row) => void openThreadAt(row));
   const btn = button();
   btn?.addEventListener('click', () => void toggleMenu(btn));
 }

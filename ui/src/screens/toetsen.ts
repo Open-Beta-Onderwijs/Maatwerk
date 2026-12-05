@@ -36,6 +36,10 @@ import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/card
 import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
+import { fillMarkers } from '../components/berichten/card-markers';
+import { onRead, openThread } from '../components/berichten/signals';
+import { examThreadId } from '../domain/berichten';
+import * as Sync from '../sync';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -131,6 +135,22 @@ async function fillExamPresence(): Promise<void> {
   });
 }
 Presence.onChange(fillExamPresence);
+
+/** The thread markers on the cards (step 48b, design 5). */
+function fillExamMarkers(): void {
+  const container = document.getElementById('exam-list');
+  if (!container) return;
+  const year = currentYear();
+  const all = Store.getExamsSync(year) as Exam[];
+  void fillMarkers({
+    container,
+    menuSelector: '[data-action="exam-menu"]',
+    threadOf: (btn) => examThreadId(year, all, btn.dataset.id ?? ''),
+    onOpen: openThread,
+  });
+}
+Sync.on('bericht', fillExamMarkers);
+onRead(fillExamMarkers);
 
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {
@@ -329,6 +349,7 @@ export async function renderToetsenList() {
   applyStyleData(container);
   initStacks(container);
   void fillExamPresence();
+  fillExamMarkers();
   // The cards with their placeholders paint first; the numbers follow in slices (perf hotfix
   // 0.24.1: computed at once they held the first paint back for seconds on a school laptop).
   void afterPaint()
