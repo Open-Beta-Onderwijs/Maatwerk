@@ -48,6 +48,8 @@ export interface ThreadContext {
   thread: string;
   /** `toets`, `po` or `opdracht`: which triggers and buttons the composer has. */
   kind: 'toets' | 'po' | 'opdracht';
+  /** Only `@` (the thread dialog of screens/berichten-nav.ts: no questions or groups at hand). */
+  onlyColleagues?: boolean;
   /** Header: the exam badge ("SE", "PO", ...) and the exam or opdracht name. */
   badge?: string;
   title: string;
@@ -104,19 +106,30 @@ export class BerichtenThread {
     this.el.innerHTML = `${ctx.header === false ? '' : this.headerHtml()}
       <div class="ber-list" role="log" aria-live="polite" aria-label="Berichten"></div>`;
     this.list = this.el.querySelector('.ber-list')!;
+    const only = !!ctx.onlyColleagues;
     this.composer = new Composer({
-      triggers: opdracht ? ['@', '#'] : ['@', '#', '&'],
+      triggers: only ? ['@'] : opdracht ? ['@', '#'] : ['@', '#', '&'],
       buttons: [
         ['@', '@ Collega'],
-        [
-          '#',
-          opdracht ? '# Observatie' : ctx.kind === 'po' ? '# Categorie' : '# Vraag of observatie',
-        ],
-        ...(opdracht ? [] : ([['&', '& Leerling']] as const)),
+        ...(only
+          ? []
+          : ([
+              [
+                '#',
+                opdracht
+                  ? '# Observatie'
+                  : ctx.kind === 'po'
+                    ? '# Categorie'
+                    : '# Vraag of observatie',
+              ],
+            ] as const)),
+        ...(opdracht || only ? [] : ([['&', '& Leerling']] as const)),
       ],
-      placeholder: opdracht
-        ? 'Schrijf een bericht… (@ collega, # observatie)'
-        : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
+      placeholder: only
+        ? 'Schrijf een bericht… (@ collega)'
+        : opdracht
+          ? 'Schrijf een bericht… (@ collega, # observatie)'
+          : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
       suggestions: (t) => ctx.suggestions(t),
       submit: (text, tags) => this.submit(text, tags),
       onEscape: () => ctx.onClose?.(),

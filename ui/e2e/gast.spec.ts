@@ -153,6 +153,20 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   const count = () => withMock(page, async (m) => (await m.readOpdrachten()).length);
   const before = await count();
+  // Step 48b: a message on the original stays there; the copy starts without a thread.
+  const MSG = '20261205T090000000Z-6f6f6f6f';
+  await withMock(
+    page,
+    (m, id) =>
+      m.externalWrite(`berichten/opdracht_opdracht_1756713600200/${id}.json`, {
+        id,
+        author: 'gebr-1756713600001',
+        createdAt: '2026-12-05T09:00:00.000Z',
+        text: 'Over deze opdracht',
+        tags: [],
+      }),
+    MSG,
+  );
   await page.locator('[data-action="opd-menu"][data-id="opdracht_1756713600200"]').click();
   await page.getByRole('menuitem', { name: 'Kopieer naar…' }).click();
   const d = page.locator('.dlg').last();
@@ -171,6 +185,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Gekopieerd naar Biologie');
   const all = (await withMock(page, (m) => m.readOpdrachten())) as {
+    id: string;
     vakken?: string[];
     observaties?: string[];
     _meta?: { createdBy?: string };
@@ -179,4 +194,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   const copy = all.find((c) => c.vakken?.[0] === 'bio' && c._meta?.createdBy === BIO);
   expect(copy).toBeTruthy();
   expect(copy!.observaties).toEqual([]);
+  const peek = (rel: string) => withMock(page, (m, p) => m.peek(p), rel);
+  expect(await peek(`berichten/opdracht_opdracht_1756713600200/${MSG}.json`)).not.toBeNull();
+  expect(await peek(`berichten/opdracht_${copy!.id}/${MSG}.json`)).toBeNull();
 });

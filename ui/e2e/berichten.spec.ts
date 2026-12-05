@@ -6,9 +6,11 @@
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMS, openGrid } from './grid-driver';
 import {
+  chooseVak,
   examMenuPick,
   login,
   openOpdrachtEditor,
+  readMockJson,
   seedFiles,
   TEACHER,
   watchErrors,
@@ -431,6 +433,120 @@ test.describe('The message button in the editor header (48b)', () => {
     const menu = page.locator('#ber-menu');
     await expect(menu).toBeVisible();
     await expect(menu.locator('.ber-menu__row')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+});
+
+const BIO = 'gebr-1756713600002'; // Docent Leven, bio (gast.spec.ts)
+
+/** A message file written from another machine (the watcher reports it). */
+async function externalMessage(
+  page: Page,
+  thread: string,
+  msg: { id: string; author: string; text: string; tags?: unknown[]; at?: string },
+) {
+  await withMock(
+    page,
+    (m, { t, msg: x }) =>
+      m.externalWrite(`berichten/${t}/${x.id}.json`, {
+        id: x.id,
+        author: x.author,
+        createdAt: x.at ?? '2026-12-05T09:00:00.000Z',
+        text: x.text,
+        tags: x.tags ?? [],
+      }),
+    { t: thread, msg },
+  );
+}
+
+test.describe('Rights and edge cases (48b sub-task 5)', () => {
+  test('a Gast sees no message button, no markers and no Berichten buttons', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto('/');
+    await expect(page.locator('.subject-card').first()).toBeVisible();
+    const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+    await seedFiles(page, { 'school.json': { ...school, secties: { nat: { gast: true } } } });
+    await page.goto('/');
+    await chooseVak(page, 'nat');
+    await page.locator('.badge-gast[data-gast-id="gast-nat"]').click();
+    await expect(page.locator('#topbar')).toBeVisible();
+    await externalMessage(page, THREAD, {
+      id: '20261205T090000000Z-1a1a1a1a',
+      author: TEACHER,
+      text: 'Voor de sectie',
+    });
+    await expect(page.locator('#ber-btn')).toBeHidden();
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    await expect(page.locator(`.tcard[data-exam-card="${EXAMS.h2}"]`).first()).toBeVisible();
+    await expect(page.locator('.ber-card-pill')).toHaveCount(0);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    await page.locator('#opdracht-list .icard').first().locator('.icard-desc').click();
+    await expect(page.locator('#opd-preview')).toBeVisible();
+    await expect(page.locator('#opd-preview [data-preview="berichten"]')).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  test('a tagged colleague of another vak reads and replies in the thread dialog', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await login(page, 'bio', BIO);
+    const mark = String.fromCharCode(0xfffc);
+    await externalMessage(page, THREAD, {
+      id: '20261205T090000000Z-2b2b2b2b',
+      author: TEACHER,
+      text: `${mark}, kijk jij even mee?`,
+      tags: [{ kind: 'collega', id: BIO, label: 'L. Docent' }],
+    });
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    const row = page.locator('#ber-menu .ber-menu__row');
+    await expect(row.locator('.ber-menu__tagged')).toHaveText('@ jij');
+    await row.click();
+    // The Toetsen tab lists bio exams only: the thread opens in a dialog of its own.
+    const dlg = page.locator('.dlg--ber-thread');
+    await expect(dlg).toBeVisible();
+    await expect(dlg.locator('.ber-msg')).toHaveCount(1);
+    await expect(dlg.locator('.ber-chip--me')).toBeVisible();
+    await expect(dlg.locator('.ber-trigger')).toHaveText(['@ Collega']);
+    await dlg.locator('.ber-input').click();
+    await page.keyboard.type('Ziet er goed uit');
+    await page.keyboard.press('Enter');
+    await expect(dlg.locator('.ber-msg--own')).toHaveCount(1);
+    await expect(btn.locator('.ber-pill')).toHaveText('');
+    expect(errors).toEqual([]);
+  });
+
+  test('removed tags strike through; two PCs writing at once both show', async ({ page }) => {
+    const errors = watchErrors(page);
+    await openGrid(page, EXAMS.h2);
+    const mark = String.fromCharCode(0xfffc);
+    // A question removed since, and a colleague who no longer exists.
+    await externalMessage(page, THREAD, {
+      id: '20261205T090000000Z-3c3c3c3c',
+      author: TEACHER,
+      text: `${mark} en ${mark}`,
+      tags: [
+        { kind: 'vraag', id: 'q-weg', label: '9', maxPoints: 2 },
+        { kind: 'collega', id: 'gebr-weg', label: 'X. Weg' },
+      ],
+    });
+    // Two PCs in the same millisecond: two files.
+    for (const suffix of ['4d4d4d4d', '5e5e5e5e'])
+      await externalMessage(page, THREAD, {
+        id: `20261205T091000000Z-${suffix}`,
+        author: TEACHER,
+        text: `Van PC ${suffix}`,
+        at: '2026-12-05T09:10:00.000Z',
+      });
+    await page.locator('#sc-berichten').click();
+    const side = page.locator('.sc-ber-side');
+    await expect(side.locator('.ber-msg')).toHaveCount(3);
+    const removed = side.locator('.ber-chip--removed');
+    await expect(removed).toHaveCount(2);
+    await expect(removed.first()).toHaveAttribute('title', 'Deze vraag bestaat niet meer');
+    await expect(side.locator('.ber-text', { hasText: 'Van PC' })).toHaveCount(2);
     expect(errors).toEqual([]);
   });
 });

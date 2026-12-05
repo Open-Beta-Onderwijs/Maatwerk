@@ -125,6 +125,7 @@ export function openThreadDialog(row: ThreadSummary): void {
         audience: 'Wie de toets leest en wie getagd is',
         me,
         users: new Map(users.map((u) => [u.id, u])),
+        onlyColleagues: true,
         suggestions: (t) => (t === '@' ? colleagues : []),
       };
     }
