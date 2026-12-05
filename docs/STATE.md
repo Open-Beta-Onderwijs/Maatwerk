@@ -100,8 +100,24 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   baselines of the 12 views updated (visual 195 green); their CI baselines dropped on all three
   platforms (`d965ee7`), CI writes them.
 
-**Next action:** 48b sub-task 4 (message button and menu next to the user button, navigation to
-the thread, card markers B).
+- 48b sub-task 4 split: **4a** core badge fields (`e31ec18`: `ThreadSummary.code`, `examType`,
+  `diagnostic`), **4b** button + menu + navigation (`8bfea8e`), **4c** card markers B, **4d** the
+  button in the editor header (iframe: protocol messages).
+- 4b done: `shell/berichten-button.ts` (pill over all threads; refresh on Sync `bericht`,
+  `gebruikers` and reads here via `components/berichten/signals.ts`), `components/berichten/menu.ts`
+  (design 4), `screens/berichten-nav.ts` (row -> Toetsen, overview, Scores invoeren with the
+  panel open through `requestThreadOpen`; opdracht -> preview + drawer), `nav.screenReady()`.
+  e2e 3 new (Chromium + WebKit green).
+- **Choices made without the user (tell them):** a thread the screens cannot show opens in a
+  dialog of its own: an exam of another vak than the login's (a tagged colleague; the screens
+  list one vak), or an opdracht the filters hide. In that dialog an exam thread offers `@` only
+  (no `#`/`&`: the questions and groups are not at hand). The admin (no Toetsen tab) gets the
+  overview and Scores invoeren over the current screen. Menu author: "A. Bakker" (initial +
+  achternaam), the full name when there is no achternaam.
+- **Visual:** every view with the top bar gets the button: baselines change (user's look at the
+  gate).
+
+**Next action:** 4c card markers (design 5), then 4d the editor header button.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
