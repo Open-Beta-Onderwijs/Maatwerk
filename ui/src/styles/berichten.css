@@ -615,3 +615,34 @@ button.ber-chip[aria-pressed='true'] {
     transition: none;
   }
 }
+
+/* ── Opdracht preview drawer (design 3.2, B1) ──────────────────────────── */
+/* The panel is sticky, so it contains the drawer; its top is the header's height (set in JS). */
+.opd-ber-drawer {
+  position: absolute;
+  top: var(--opd-ber-top, 64px);
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  width: min(400px, 100%);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  animation: ber-drawer-in 250ms ease;
+}
+.opd-ber-drawer .ber-thread {
+  flex: 1;
+  height: auto;
+}
+@keyframes ber-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opd-ber-drawer {
+    animation: none;
+  }
+}

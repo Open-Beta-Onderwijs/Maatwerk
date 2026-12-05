@@ -18,6 +18,8 @@ export interface People {
   obs: Observatie[];
   vak: string;
   me: string;
+  /** Set for an opdracht thread: the active teachers of its vakken (decision 100). */
+  linked?: Set<string>;
 }
 
 /** "3a, 3b en 3c". */
@@ -44,6 +46,7 @@ export function audienceLine(p: People): string {
 
 /** The linked teachers: group docenten, voorzitter, secretaris and the admins (decision 100). */
 export function linkedIds(p: People): Set<string> {
+  if (p.linked) return p.linked;
   const ids = new Set(p.groups.flatMap((g) => g.docenten ?? []));
   for (const id of [Store.voorzitterOf(p.vak), Store.secretarisOf(p.vak)]) if (id) ids.add(id);
   for (const u of p.users) if (u.isAdmin) ids.add(u.id);

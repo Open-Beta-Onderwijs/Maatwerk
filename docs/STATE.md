@@ -61,10 +61,15 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   its column; the dialog becomes a grid with the panel beside the scrolling body; a refresh
   (prefetched data) keeps the panel open. e2e (3 in `berichten.spec.ts`, Chromium + WebKit).
 
-**Next action:** 48.3c: the opdracht thread: preview-panel drawer (design 3.2: button between
-"Openen in editor" and ✕, 400 px drawer over the pages) and the editor's right column (3.3:
-rail section "BERICHT", tabs AI-assistent | Berichten). `#` = observaties of the opdracht only.
-Then the decision-122 width rule for the other data modals.
+- 3c part 1 (preview drawer) done: `screens/opdrachten/preview-berichten.ts`: button with the
+  pill between "Openen in editor" and ✕ (none for a Gast), 400 px drawer over the pages under
+  the header; Escape closes the drawer before the preview; closes when the panel switches or
+  closes. Shared `components/berichten/opdracht.ts` (context: vak teachers and admins linked,
+  `#` = the opdracht's observaties). e2e (Chromium + WebKit).
+
+**Next action:** 48.3c part 2: the editor's right column (design 3.3): rail section "BERICHT"
+with a button and pill, tabs AI-assistent | Berichten, the thread without its own header; the
+AI chat keeps its state. Then the decision-122 width rule for the other data modals.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

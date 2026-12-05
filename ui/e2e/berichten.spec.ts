@@ -140,3 +140,36 @@ test.describe('Berichten in the PO scores', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Berichten in the opdracht preview', () => {
+  test('the drawer slides over the pages; @ and # observatie only; Escape closes it', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' }); // the panel's slide would move the pages
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    await page.locator('#opdracht-list .icard').first().locator('.icard-desc').click();
+    const preview = page.locator('#opd-preview');
+    await expect(preview.locator('.opd-page').first()).toBeVisible();
+    const pageBox = (await preview.locator('.opd-page').first().boundingBox())!;
+    const btn = preview.locator('[data-preview="berichten"]');
+    await btn.click();
+    const drawer = preview.locator('.opd-ber-drawer');
+    await expect(drawer).toBeVisible();
+    // Over the pages: they do not move.
+    expect((await preview.locator('.opd-page').first().boundingBox())!.x).toBe(pageBox.x);
+    await expect(drawer.locator('.ber-trigger')).toHaveText(['@ Collega', '# Observatie']);
+    await expect(drawer.locator('.ber-audience')).toContainText('en wie getagd is');
+    await drawer.locator('.ber-input').click();
+    await page.keyboard.type('Opgave 2 klopt niet');
+    await page.keyboard.press('Enter');
+    await expect(drawer.locator('.ber-msg--own')).toHaveCount(1);
+    // Escape in the empty composer closes the drawer, not the preview.
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(preview).toBeVisible();
+    await expect(btn).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+});
