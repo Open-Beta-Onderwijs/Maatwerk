@@ -34,9 +34,17 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   (test). Gegevenscontrole: `validate/messages.rs` (placement, shape, author, quote, tag marks,
   gone thread).
 
-**Next action:** 48.3: thread UI in the score modal (side panel A) and the opdracht (preview
-drawer B1, editor AI column A), data-modal width rule (decision 122). Read the design spec
-`docs/phase-2/design/step-48-berichten.md` and board 73 first.
+- Sub-task 3 split: **3a** thread component, **3b** score modal (side panel, column marking,
+  decision 122 width), **3c** opdracht drawer and editor tab, **3d** e2e.
+- 3a done: `domain/berichten.ts` (ids, parts, labels, triggers, suggestions; Vitest),
+  `components/berichten/composer.ts` (contenteditable with inline chips: the stored text keeps
+  tag positions, so not the mock's chip-box + textarea) and `thread.ts` (list, Nieuw divider,
+  quotes, ⋮ menu via card-menu, Bewerken, Verwijderen without a confirm as the design says,
+  live reload on the `bericht` change), `styles/berichten.css`; jsdom tests.
+
+**Next action:** 48.3b: the thread in the score modal and PO score modal (design 3.1): header
+button with pill, 380 px side panel, modal grows (decision 122, README 3.3), column marking from
+`#` chips, suggestions (colleagues, questions, observaties, categorieën, students), audience line.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

@@ -41,4 +41,11 @@ export const ICONS = {
   users: svgIcon(
     '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
   ),
+  // Berichten (step 48): a speech bubble, Reageer, Versturen, who reads the thread.
+  message: svgIcon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
+  reply: svgIcon('<path d="M9 17 4 12l5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/>'),
+  send: svgIcon('<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'),
+  eye: svgIcon(
+    '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  ),
 };
