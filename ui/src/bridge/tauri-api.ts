@@ -301,6 +301,14 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     snapshotForFile: (relPath) => orThrow(c.snapshotForFile(relPath)),
     restoreFromSnapshot: (relPath, snapshot) => done(c.restoreFromSnapshot(relPath, snapshot)),
 
+    // ── Berichten ───────────────────────────────────────────────────────────
+    berichtenThreads: () => orThrow(c.berichtenThreads()),
+    berichtenThread: (thread) => orThrow(c.berichtenThread(thread)),
+    berichtenPost: (thread, input) => orThrow(c.berichtenPost(thread, input)),
+    berichtenEdit: (thread, messageId, input) => orThrow(c.berichtenEdit(thread, messageId, input)),
+    berichtenDelete: (thread, messageId) => orThrow(c.berichtenDelete(thread, messageId)),
+    berichtenMarkRead: (thread) => orThrow(c.berichtenMarkRead(thread)),
+
     // ── Live editor ─────────────────────────────────────────────────────────
     editorOpen: (opdrachtId, title) => orThrow(c.editorOpen(opdrachtId, title)),
     editorUpdate: (session, path, text) => orThrow(c.editorUpdate(session, path, text)),

@@ -5,6 +5,7 @@
 
 mod ai;
 mod auth;
+mod berichten;
 #[cfg(test)]
 mod command_tests;
 mod commands;
@@ -128,6 +129,12 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             auth::rapporten_cleanup,
             auth::snapshot_for_file,
             auth::restore_from_snapshot,
+            berichten::berichten_threads,
+            berichten::berichten_thread,
+            berichten::berichten_post,
+            berichten::berichten_edit,
+            berichten::berichten_delete,
+            berichten::berichten_mark_read,
             render::render_rapport_pdf,
             render::render_po_rapport_pdf,
             render::render_assignment_svg,

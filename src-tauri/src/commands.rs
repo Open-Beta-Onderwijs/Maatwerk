@@ -33,6 +33,19 @@ pub(crate) fn rel(raw: &str) -> Res<RelPath> {
     Ok(RelPath::parse(raw)?)
 }
 
+/// A path for a generic read: `berichten/` is refused (`forbidden`), its threads are read only
+/// through the berichten commands, which check who may (decision 100).
+pub(crate) fn readable(raw: &str) -> Res<RelPath> {
+    let rel = rel(raw)?;
+    if maatwerk_core::berichten::is_berichten_path(&rel) {
+        return Err(maatwerk_core::Error::Forbidden {
+            message: "Berichten worden alleen via het berichtenpaneel gelezen.".into(),
+        }
+        .into());
+    }
+    Ok(rel)
+}
+
 /// A JSON file and the SHA-1 of its bytes, the CAS token for the next write.
 #[derive(Serialize, Type)]
 pub struct VersionedJson {
@@ -45,7 +58,7 @@ pub struct VersionedJson {
 #[specta::specta]
 pub async fn read_json(state: State<'_, Shared>, rel_path: String) -> Res<Option<Value>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_json(&rel(&rel_path)?)?)
+        Ok(c.storage()?.read_json(&readable(&rel_path)?)?)
     })
     .await
 }
@@ -58,7 +71,7 @@ pub async fn read_json_versioned(
     rel_path: String,
 ) -> Res<Option<VersionedJson>> {
     blocking(state, move |c| {
-        let v = c.storage()?.read_json_versioned(&rel(&rel_path)?)?;
+        let v = c.storage()?.read_json_versioned(&readable(&rel_path)?)?;
         Ok(v.map(|v| VersionedJson {
             data: v.data,
             hash: v.hash,
@@ -123,7 +136,7 @@ pub async fn ensure_year(state: State<'_, Shared>, year: String) -> Res<String> 
 #[specta::specta]
 pub async fn read_all_json(state: State<'_, Shared>, dir_rel_path: String) -> Res<Vec<Value>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_all_json(&rel(&dir_rel_path)?)?)
+        Ok(c.storage()?.read_all_json(&readable(&dir_rel_path)?)?)
     })
     .await
 }
@@ -141,7 +154,9 @@ pub struct NamedJson {
 #[specta::specta]
 pub async fn read_json_dir(state: State<'_, Shared>, dir_rel_path: String) -> Res<Vec<NamedJson>> {
     blocking(state, move |c| {
-        let files = c.storage()?.read_all_json_named(&rel(&dir_rel_path)?)?;
+        let files = c
+            .storage()?
+            .read_all_json_named(&readable(&dir_rel_path)?)?;
         Ok(files
             .into_iter()
             .map(|(name, data)| NamedJson { name, data })
@@ -176,7 +191,7 @@ pub async fn delete_file(state: State<'_, Shared>, rel_path: String) -> Res<()> 
 #[specta::specta]
 pub async fn ensure_dir(state: State<'_, Shared>, rel_path: String) -> Res<()> {
     blocking(state, move |c| {
-        c.storage()?.ensure_dir(&rel(&rel_path)?)?;
+        c.storage()?.ensure_dir(&readable(&rel_path)?)?;
         Ok(())
     })
     .await
@@ -246,7 +261,7 @@ pub fn restart_app(app: tauri::AppHandle) {
 #[specta::specta]
 pub async fn read_text_file(state: State<'_, Shared>, rel_path: String) -> Res<Option<String>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_text(&rel(&rel_path)?)?)
+        Ok(c.storage()?.read_text(&readable(&rel_path)?)?)
     })
     .await
 }
@@ -266,7 +281,7 @@ pub async fn read_text_file_versioned(
     rel_path: String,
 ) -> Res<Option<VersionedText>> {
     blocking(state, move |c| {
-        let bytes = c.storage()?.read_bytes(&rel(&rel_path)?)?;
+        let bytes = c.storage()?.read_bytes(&readable(&rel_path)?)?;
         Ok(bytes.map(|b| VersionedText {
             hash: maatwerk_core::storage::hash_hex(&b),
             text: String::from_utf8_lossy(&b).into_owned(),
@@ -348,7 +363,7 @@ pub async fn read_photo_as_data_url(
     rel_path: String,
 ) -> Res<Option<String>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_photo_data_url(&rel(&rel_path)?)?)
+        Ok(c.storage()?.read_photo_data_url(&readable(&rel_path)?)?)
     })
     .await
 }

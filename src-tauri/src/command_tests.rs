@@ -58,6 +58,12 @@ impl Rig {
                 crate::opdrachten::save_opdracht_image,
                 crate::opdrachten::list_opdracht_images,
                 crate::render::render_assignment_svg,
+                crate::commands::read_all_json,
+                crate::commands::read_text_file,
+                crate::berichten::berichten_post,
+                crate::berichten::berichten_thread,
+                crate::berichten::berichten_threads,
+                crate::berichten::berichten_mark_read,
             ])
             .build(mock_context(tauri::test::noop_assets()))
             .unwrap();
@@ -277,5 +283,70 @@ fn the_preview_renders_pages_and_a_typst_error_comes_back_as_one() {
             .as_str()
             .is_some_and(|m| m.contains("would escape the project root")),
         "{err}"
+    );
+}
+
+/// Step 48 (decision 100): `berichten/` is read and written only through the berichten
+/// commands; the generic ones refuse it. A teacher of the vak posts and reads an opdracht thread.
+#[test]
+fn berichten_go_only_through_their_own_commands() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    let put = |rel: &str, v: Value| {
+        storage
+            .write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    put(
+        "gebruikers/gebr-a.json",
+        json!({ "id": "gebr-a", "actief": true, "vakken": ["nat"] }),
+    );
+    put(
+        &format!("opdrachten/{OPDRACHT}/opdracht.json"),
+        json!({ "id": OPDRACHT, "naam": "Eenheden", "vakken": ["nat"] }),
+    );
+    rig.core
+        .auth
+        .set_first_pin(storage, "gebr-a", "1234", std::time::SystemTime::now())
+        .unwrap();
+    let thread = format!("opdracht_{OPDRACHT}");
+    let posted = rig
+        .invoke(
+            "berichten_post",
+            json!({ "thread": thread, "input": { "text": "Opgave 2 klopt niet" } }),
+        )
+        .unwrap();
+    assert_eq!(posted["author"], "gebr-a", "{posted}");
+    let view = rig
+        .invoke("berichten_thread", json!({ "thread": thread }))
+        .unwrap();
+    assert_eq!(view["messages"][0]["text"], "Opgave 2 klopt niet", "{view}");
+    assert_eq!(view["title"], "Eenheden");
+    let list = rig.invoke("berichten_threads", json!({})).unwrap();
+    assert_eq!(list[0]["thread"], thread.as_str(), "{list}");
+    rig.invoke("berichten_mark_read", json!({ "thread": thread }))
+        .unwrap();
+
+    let file = format!("berichten/{thread}/{}.json", posted["id"].as_str().unwrap());
+    for (cmd, args) in [
+        ("read_json", json!({ "relPath": file })),
+        ("read_text_file", json!({ "relPath": file })),
+        (
+            "read_all_json",
+            json!({ "dirRelPath": format!("Berichten/{thread}") }),
+        ),
+    ] {
+        assert_eq!(rig.error_code(cmd, args), "forbidden", "{cmd}");
+    }
+    assert_eq!(
+        rig.error_code(
+            "write_json",
+            json!({ "relPath": file, "data": {}, "cas": true, "expectedHash": null }),
+        ),
+        "forbidden"
+    );
+    assert_eq!(
+        rig.error_code("berichten_thread", json!({ "thread": "../x" })),
+        "invalid_argument"
     );
 }

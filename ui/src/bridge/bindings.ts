@@ -197,6 +197,21 @@ export const commands = {
 	snapshotForFile: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("snapshot_for_file", { relPath })),
 	/**  "Herstellen uit snapshot": writes that snapshot's copy of the JSON file back. Admin only. */
 	restoreFromSnapshot: (relPath: string, snapshot: string) => typedError<null, CommandError>(__TAURI_INVOKE("restore_from_snapshot", { relPath, snapshot })),
+	/**  The threads the session may read, newest first (the message menu). */
+	berichtenThreads: () => typedError<ThreadSummary[], CommandError>(__TAURI_INVOKE("berichten_threads")),
+	/**
+	 *  One thread; error `forbidden` when the session may not read it, `not_found` when its exam
+	 *  or opdracht is gone.
+	 */
+	berichtenThread: (thread: string) => typedError<ThreadView, CommandError>(__TAURI_INVOKE("berichten_thread", { thread })),
+	/**  Posts a message; returns it. */
+	berichtenPost: (thread: string, input: MessageInput) => typedError<Message, CommandError>(__TAURI_INVOKE("berichten_post", { thread, input })),
+	/**  Bewerken (only the author). */
+	berichtenEdit: (thread: string, messageId: string, input: MessageInput) => typedError<Message, CommandError>(__TAURI_INVOKE("berichten_edit", { thread, messageId, input })),
+	/**  Verwijderen (only the author): the message stays as "Bericht verwijderd". */
+	berichtenDelete: (thread: string, messageId: string) => typedError<Message, CommandError>(__TAURI_INVOKE("berichten_delete", { thread, messageId })),
+	/**  Marks the thread read; returns the stored time (`null` for a Gast). */
+	berichtenMarkRead: (thread: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("berichten_mark_read", { thread })),
 	/**
 	 *  All students of one toets in one PDF. `examId` is unused, as in the reference. The UI passes
 	 *  the payload through `normaliseForTypst` first.
@@ -621,6 +636,26 @@ export type ImageStored = { status: "saved"; file: string; name: string } |
 /**  Not saved; `message` is Dutch text for the teacher. */
 { status: "rejected"; message: string };
 
+/**  One message (`berichten/<thread>/<id>.json`). */
+export type Message = {
+	id: string,
+	author: string,
+	createdAt: string,
+	/**  One U+FFFC per tag, in the order of `tags`. */
+	text: string,
+	tags?: Tag[],
+	quoteOf?: string | null,
+	editedAt?: string | null,
+	deleted?: boolean,
+};
+
+/**  A new or edited message from the composer. */
+export type MessageInput = {
+	text: string,
+	tags?: Tag[],
+	quoteOf?: string | null,
+};
+
 export type MigrationResult = {
 	fromVersion: number,
 	toVersion: number,
@@ -772,6 +807,48 @@ export type StampIssue = {
 	path: string,
 	/**  `missing` or `mismatch`. */
 	state: string,
+};
+
+/**  A tag in a message and the label it showed when written. */
+export type Tag = {
+	kind: TagKind,
+	id: string,
+	label: string,
+	/**  A `vraag` tag: max points when written (decision 124). */
+	maxPoints?: number | null,
+	/**  A `vraag` tag: RTTI when written (decision 124). */
+	rtti?: string | null,
+};
+
+/**  The kinds of tag (`@`, `#`, `&`; decisions 101, 121). */
+export type TagKind = "collega" | "vraag" | "observatie" | "categorie" | "leerling";
+
+/**  One row of the message menu (decision 120). */
+export type ThreadSummary = {
+	thread: string,
+	title: string,
+	vak: string,
+	po: boolean,
+	newestAt: string,
+	previewAuthor: string | null,
+	/**  Tags written out; students as "&leerling" (decision 120). */
+	preview: string | null,
+	unread: number,
+	tagged: number,
+};
+
+/**  A thread as the panel shows it. */
+export type ThreadView = {
+	thread: string,
+	title: string,
+	vak: string,
+	po: boolean,
+	/**  Oldest first. */
+	messages: Message[],
+	lastRead: string | null,
+	unread: number,
+	/**  The linked teachers (the eye line, the `@` list). */
+	linked: string[],
 };
 
 export type Value = null | boolean | number | string | Value[] | { [key in string]: Value };
