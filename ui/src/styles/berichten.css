@@ -646,3 +646,113 @@ button.ber-chip[aria-pressed='true'] {
     animation: none;
   }
 }
+
+/* ── Icon buttons of the thread (self-contained: the editor has no buttons.css) ── */
+.ber-thread .ber-act,
+.ber-thread .ber-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-btn-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.ber-thread .ber-close {
+  width: 32px;
+  height: 32px;
+}
+.ber-thread .ber-act svg,
+.ber-thread .ber-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Opdrachten-editor (design 3.3): rail section, column, tabs ─────────── */
+#side-rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 60px;
+  background: var(--foot);
+  border-left: 1px solid var(--border);
+}
+#side-rail #ai-rail {
+  border-left: 0;
+  background: transparent;
+  padding-bottom: 6px;
+}
+#ber-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+#ai-rail:not([hidden]) + #ber-rail {
+  margin: 0 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.ber-rail-btn {
+  position: relative;
+}
+.ber-rail-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.ber-rail-btn .ber-pill {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  box-shadow: 0 0 0 2px var(--foot);
+}
+#ber-panel {
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  min-width: 380px;
+  flex-shrink: 0;
+  min-height: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+#ber-panel[hidden] {
+  display: none;
+}
+#ber-panel .ber-thread {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.ber-tabs {
+  display: flex;
+  flex: none;
+  gap: 18px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ber-tabs[hidden] {
+  display: none;
+}
+.ber-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ber-tab.is-active {
+  border-bottom-color: var(--accent-text);
+  color: var(--text);
+  font-weight: 600;
+}

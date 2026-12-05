@@ -138,7 +138,9 @@ export class Composer {
       const w = this.input.clientWidth;
       if (w === inputWidth) return;
       inputWidth = w;
-      this.fitInput();
+      // Next frame: resizing the observed input inside its own callback is a ResizeObserver
+      // loop (WebKit reports it when the chat comes back from behind the Berichten tab).
+      requestAnimationFrame(() => this.fitInput());
     }).observe(this.input);
     this.clip = h(
       'button',

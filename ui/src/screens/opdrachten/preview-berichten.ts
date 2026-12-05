@@ -79,7 +79,14 @@ export function wirePreviewBerichten(p: HTMLElement, o: OpdrachtLike): void {
     const ctx = await opdrachtThreadContext(o, me);
     if (!btn.isConnected) return;
     const view = new BerichtenThread(
-      { ...ctx, thread, compact: true, onClose: close, onRead: () => setUnread(0) },
+      {
+        ...ctx,
+        thread,
+        compact: true,
+        onClose: close,
+        onRead: () => setUnread(0),
+        subscribe: (changed) => Sync.on('bericht', (ev) => ev.id === thread && changed()),
+      },
       window.maatwerk,
     );
     const el = document.createElement('div');

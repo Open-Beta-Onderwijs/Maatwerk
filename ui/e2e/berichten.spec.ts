@@ -5,7 +5,16 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMS, openGrid } from './grid-driver';
-import { examMenuPick, login, seedFiles, TEACHER, watchErrors, withMock, YEAR } from './helpers';
+import {
+  examMenuPick,
+  login,
+  openOpdrachtEditor,
+  seedFiles,
+  TEACHER,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
 import { PO_ID, poSeed } from './po-seed';
 
 const THREAD = `toets_${YEAR}_${EXAMS.h2}`;
@@ -170,6 +179,65 @@ test.describe('Berichten in the opdracht preview', () => {
     await expect(drawer).toHaveCount(0);
     await expect(preview).toBeVisible();
     await expect(btn).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+});
+
+test.describe('Berichten in the Opdrachten-editor', () => {
+  test('BERICHT rail button and the AI-assistent | Berichten tabs share the column', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.setViewportSize({ width: 1600, height: 900 });
+    await login(page);
+    await withMock(
+      page,
+      (m, g) => m.ai.saveSettings(g, { enabled: true, timeLimitMinutes: 5, noticeSeen: true }),
+      TEACHER,
+    );
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    await openOpdrachtEditor(page);
+    const frame = page.frameLocator('#editor-frame');
+    await expect(frame.locator('.cm-content')).toBeVisible();
+    const railBtn = frame.locator('#ber-rail .ber-rail-btn');
+    await expect(railBtn).toHaveAttribute('aria-label', 'Berichten, geen ongelezen');
+
+    // Open the AI chat first, then Berichten: the chat keeps its state behind the tab.
+    await frame.getByRole('button', { name: 'Claude Code', exact: true }).click();
+    const aiPanel = frame.locator('#ai-panel');
+    await expect(aiPanel).toBeVisible();
+    await frame.locator('#ai-panel .ber-tab[data-tab="ber"]').click();
+    const berPanel = frame.locator('#ber-panel');
+    await expect(berPanel).toBeVisible();
+    await expect(aiPanel).toBeHidden();
+    await expect(railBtn).toHaveAttribute('aria-pressed', 'true');
+    // No own header in the column; @ and # observatie only.
+    await expect(berPanel.locator('.ber-head')).toHaveCount(0);
+    await expect(berPanel.locator('.ber-trigger')).toHaveText(['@ Collega', '# Observatie']);
+    await berPanel.locator('.ber-input').click();
+    await page.keyboard.type('Wie kijkt opgave 3 na?');
+    await page.keyboard.press('Enter');
+    await expect(berPanel.locator('.ber-msg--own .ber-text')).toHaveText('Wie kijkt opgave 3 na?');
+
+    // The AI tab brings the chat back; the rail button opens Berichten again.
+    await berPanel.locator('.ber-tab[data-tab="ai"]').click();
+    await expect(aiPanel).toBeVisible();
+    await expect(berPanel).toBeHidden();
+    await railBtn.click();
+    await expect(berPanel).toBeVisible();
+    await expect(berPanel.locator('.ber-msg--own')).toHaveCount(1);
+    // Escape in the empty composer closes Berichten and shows the chat again.
+    await berPanel.locator('.ber-input').click();
+    await page.keyboard.press('Escape');
+    await expect(berPanel).toBeHidden();
+    await expect(aiPanel).toBeVisible();
+
+    const stored = await withMock(page, async (m) => {
+      const ids = (await m.readOpdrachten()) as { id: string }[];
+      const rows = await m.berichtenThreads();
+      return rows.map((r) => r.thread).filter((t) => ids.some((o) => t === `opdracht_${o.id}`));
+    });
+    expect(stored).toHaveLength(1);
     expect(errors).toEqual([]);
   });
 });

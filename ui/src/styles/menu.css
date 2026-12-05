@@ -1,0 +1,53 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The ⋮ menu of cards and messages (components/card-menu.ts); also in the editor (Berichten). */
+
+.exam-menu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 230px;
+  padding: 4px 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-popover);
+}
+.exam-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 14px;
+  background: none;
+  border: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.exam-menu-item:hover {
+  background: var(--bg);
+}
+.exam-menu-item--danger {
+  color: var(--danger);
+}
+.exam-menu-item--danger:hover {
+  background: var(--danger-soft);
+}
+.exam-menu-item[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: none;
+}
+.exam-menu-icon {
+  display: inline-flex;
+  width: 16px;
+  flex-shrink: 0;
+}
+.exam-menu-sep {
+  height: 0;
+  margin: 4px 0;
+  border-top: 1px solid var(--border);
+}

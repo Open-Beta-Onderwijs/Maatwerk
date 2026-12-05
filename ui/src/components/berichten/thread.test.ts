@@ -10,8 +10,6 @@ import { TAG_MARK, type Suggestion } from '../../domain/berichten';
 import type { User } from '../../store/types';
 import { BerichtenThread, type ThreadApi, type ThreadContext } from './thread';
 
-vi.mock('../../sync', () => ({ on: () => () => {} }));
-
 const T = 'toets_2025-2026_t1';
 
 function fakeApi(messages: Message[], lastRead: string | null = null) {

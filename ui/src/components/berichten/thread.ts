@@ -20,7 +20,6 @@ import {
   type Trigger,
 } from '../../domain/berichten';
 import { fullName } from '../../domain/ids';
-import * as Sync from '../../sync';
 import { esc } from '../../utils/html';
 import { ICONS } from '../../utils/icons';
 import type { User } from '../../store/types';
@@ -67,8 +66,13 @@ export interface ThreadContext {
   header?: boolean;
   compact?: boolean;
   onClose?(): void;
-  /** After every load: the unread count before it was marked read (the button pills). */
+  /** After every load (the thread is read now: the button pills go). */
   onRead?(): void;
+  /**
+   * Calls `changed` when a message of this thread changes on disk (the watcher); returns the
+   * unsubscribe. The main window passes Sync; the editor iframe its own notice.
+   */
+  subscribe?(changed: () => void): () => void;
 }
 
 const MARKABLE = new Set(['vraag', 'observatie', 'categorie']);
@@ -117,9 +121,7 @@ export class BerichtenThread {
     this.el.append(this.composer.el);
     this.el.querySelector('.ber-close')?.addEventListener('click', () => ctx.onClose?.());
     this.list.addEventListener('click', (e) => this.onListClick(e));
-    this.offSync = Sync.on('bericht', (ev) => {
-      if (ev.id === ctx.thread) void this.load();
-    });
+    this.offSync = ctx.subscribe?.(() => void this.load()) ?? (() => {});
   }
 
   focus(): void {

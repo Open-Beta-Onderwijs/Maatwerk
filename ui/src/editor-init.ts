@@ -26,6 +26,7 @@ import { type AvatarUser, renderAvatar } from './components/avatar';
 import editorCmCss from './editor-cm.css?inline';
 import { liveExtensions } from './editor-live';
 import { initAi } from './editor/ai-host';
+import { initBerichten } from './editor/berichten';
 import { ask, callEditor } from './editor/bridge';
 import { wireContextMenu } from './editor/context-menu';
 import { mountDivider } from './editor/divider';
@@ -231,4 +232,4 @@ async function init(): Promise<void> {
   }
 }
 
-void init().then(initAi);
+void init().then(initAi).then(initBerichten);

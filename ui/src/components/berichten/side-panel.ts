@@ -7,6 +7,7 @@
 
 import { pillText, unreadAria } from '../../domain/berichten';
 import { onModalCleanup, onModalSync } from '../../shell/modals';
+import * as Sync from '../../sync';
 import { ICONS } from '../../utils/icons';
 import { BerichtenThread, type ThreadContext } from './thread';
 
@@ -69,7 +70,14 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
   const open = async (focus = true) => {
     const ctx = await o.context();
     const view = new BerichtenThread(
-      { ...ctx, thread: o.thread, compact: true, onClose: close, onRead: () => setUnread(0) },
+      {
+        ...ctx,
+        thread: o.thread,
+        compact: true,
+        onClose: close,
+        onRead: () => setUnread(0),
+        subscribe: (changed) => Sync.on('bericht', (ev) => ev.id === o.thread && changed()),
+      },
       api,
     );
     const aside = document.createElement('aside');

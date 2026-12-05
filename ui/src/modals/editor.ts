@@ -9,6 +9,7 @@
 // the opdracht methods of the live editor always use that opdracht; only messages from the
 // editor frame count.
 
+import { forwardBerichtenChanges, handleEditorBerichten } from './editor-berichten';
 import { errorCode, orFallback } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
 import { readPhoto } from '../components/avatar';
@@ -55,6 +56,8 @@ const EDITOR_METHODS = new Set([
 const OPDRACHT_METHODS = new Set(['editorOpen', 'projectFilesStatus', 'restoreProjectFile']);
 
 let messageHandler: ((evt: MessageEvent) => void) | null = null;
+/** Forwards the open opdracht's Berichten changes to the iframe (step 48). */
+let unsubscribeBerichten: (() => void) | null = null;
 let unsubscribeUpdates: (() => void) | null = null;
 let session: number | null = null;
 /** The AI conversation the next editor starts with (step 32c), taken by its first `info`. */
@@ -77,6 +80,8 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
   const handler = (evt: MessageEvent) => handleEditorMessage(evt, frame, opdracht, handler);
   messageHandler = handler;
   window.addEventListener('message', handler);
+  unsubscribeBerichten?.();
+  unsubscribeBerichten = forwardBerichtenChanges(frame, opdracht.id);
   unsubscribeUpdates?.();
   unsubscribeUpdates = window.maatwerk.onEditorUpdate((update) => {
     frame.contentWindow?.postMessage(
@@ -132,6 +137,8 @@ function closeEditor(): void {
   }
   unsubscribeUpdates?.();
   unsubscribeUpdates = null;
+  unsubscribeBerichten?.();
+  unsubscribeBerichten = null;
   if (session !== null) {
     window.maatwerk.editorClose(session).catch(() => {});
     session = null;
@@ -299,6 +306,8 @@ function handleEditorMessage(
       });
     case 'maatwerk-ai':
       return answer(() => handleAiRequest(msg.method, msg.args, aiContext(frame, opdracht)));
+    case 'maatwerk-berichten':
+      return answer(() => handleEditorBerichten(msg.method, msg.args, opdracht));
     default:
       return send({ error: `not allowed: ${String((msg as { type: string }).type)}` });
   }

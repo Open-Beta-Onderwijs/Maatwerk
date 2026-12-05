@@ -67,9 +67,21 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   closes. Shared `components/berichten/opdracht.ts` (context: vak teachers and admins linked,
   `#` = the opdracht's observaties). e2e (Chromium + WebKit).
 
-**Next action:** 48.3c part 2: the editor's right column (design 3.3): rail section "BERICHT"
-with a button and pill, tabs AI-assistent | Berichten, the thread without its own header; the
-AI chat keeps its state. Then the decision-122 width rule for the other data modals.
+- 3c part 2 (editor) done: the iframe has no bridge, so `maatwerk-berichten` requests
+  (`editor/protocol.ts`) are answered by `modals/editor-berichten.ts` for the open opdracht's
+  thread only (the iframe cannot name another); the context comes as data (trimmed users: no PIN
+  hash; suggestion lists; role lines; observatie ids); changes are forwarded as
+  `maatwerk-berichten-changed`. `editor/berichten.ts`: "BERICHT" section under the AI rail
+  (shared `#side-rail` column), `#ber-panel` column with tabs AI-assistent | Berichten (the
+  chat stays behind its tab), thread without its own header. `thread.ts` no longer imports
+  `sync` (a `subscribe` in the context). `.exam-menu` rules moved to `styles/menu.css` (the
+  editor needs them). Fix found by WebKit: the AI composer resized its input inside its own
+  ResizeObserver callback (a loop notice when the chat came back); now in the next frame.
+  e2e (5 in `berichten.spec.ts`; Chromium full suite 505 green; editor/AI specs on WebKit).
+
+**Next action:** decision-122 width rule for the other data modals (README 3.3: group, exam and
+PO overviews, profile grow with their content), then 3d (remaining e2e: removed tags, two
+writers), then the 48a checkpoint report (visual baselines for the user's look).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
