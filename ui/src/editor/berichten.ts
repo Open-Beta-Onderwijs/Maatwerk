@@ -181,6 +181,11 @@ export async function initBerichten(): Promise<void> {
     view.focus();
   };
   const hideBer = (showAi: boolean) => {
+    // Gone while hidden, as the drawer's (review 48 M3): a hidden view would mark every new
+    // message read on the watcher's reload.
+    view?.destroy();
+    view?.el.remove();
+    view = null;
     setPanels(() => {
       berPanel.hidden = true;
       if (showAi && aiHiddenByUs) aiPanel.hidden = false;
@@ -221,6 +226,9 @@ export async function initBerichten(): Promise<void> {
     if (selfChange) return;
     if (!aiPanel.hidden && !berPanel.hidden) {
       aiHiddenByUs = false;
+      view?.destroy();
+      view?.el.remove();
+      view = null;
       setPanels(() => (berPanel.hidden = true));
       void refreshUnread();
     }

@@ -37,9 +37,9 @@ import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
 import { fillMarkers } from '../components/berichten/card-markers';
-import { onRead, openThread } from '../components/berichten/signals';
+import { openThread } from '../components/berichten/signals';
+import { onThreadsChanged } from '../components/berichten/threads';
 import { examThreadId } from '../domain/berichten';
-import * as Sync from '../sync';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -149,8 +149,7 @@ function fillExamMarkers(): void {
     onOpen: openThread,
   });
 }
-Sync.on('bericht', fillExamMarkers);
-onRead(fillExamMarkers);
+onThreadsChanged(fillExamMarkers);
 
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {

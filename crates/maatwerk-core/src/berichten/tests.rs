@@ -636,3 +636,43 @@ fn a_colleague_who_leaves_the_sectie_stops_reading_unless_tagged() {
             .contains("gebr-b")
     );
 }
+
+/// Review 48 M2: one unreadable target (a corrupt opdracht.json) hides only its own thread.
+#[test]
+fn a_corrupt_target_hides_only_its_thread() {
+    let (tmp, s) = setup();
+    post(&s, "gebr-a", &t1(), &text("Toets"), 1);
+    post(&s, "gebr-b", &op1(), &text("Opdracht"), 2);
+    let path = tmp.path().join("data/opdrachten/opdracht_1/opdracht.json");
+    std::fs::write(&path, "{ kapot").unwrap();
+    let list = list_threads(&s, Some(&docent("gebr-a"))).unwrap();
+    let ids: Vec<&str> = list.iter().map(|t| t.thread.as_str()).collect();
+    assert_eq!(ids, [t1().to_string()]);
+}
+
+/// Review 48 m1: tagging yourself does not keep you in a thread after the tag that let you in is
+/// deleted.
+#[test]
+fn a_self_tag_does_not_keep_access() {
+    let (_t, s) = setup();
+    let b = docent("gebr-b");
+    let m = post(
+        &s,
+        "gebr-a",
+        &t1(),
+        &with_tags("\u{FFFC}?", vec![tag(TagKind::Collega, "gebr-b", "B")]),
+        1,
+    );
+    post(
+        &s,
+        "gebr-b",
+        &t1(),
+        &with_tags(
+            "\u{FFFC} blijft",
+            vec![tag(TagKind::Collega, "gebr-b", "B")],
+        ),
+        2,
+    );
+    delete_message(&s, Some(&docent("gebr-a")), &t1(), &m.id).unwrap();
+    assert_eq!(code(read_thread(&s, Some(&b), &t1())), "forbidden");
+}

@@ -10,11 +10,12 @@ import {
   isBerichtenMenuOpen,
   toggleBerichtenMenu,
 } from '../components/berichten/menu';
-import { onRead, setThreadOpener } from '../components/berichten/signals';
+import { setThreadOpener } from '../components/berichten/signals';
+import { invalidateThreads, onThreadsChanged, threadList } from '../components/berichten/threads';
 import { pillText, totalUnread, unreadAria } from '../domain/berichten';
 import { openThreadAt } from '../screens/berichten-nav';
 import { Store } from '../store';
-import * as Sync from '../sync';
+import { toast } from './toast';
 
 let offs: (() => void)[] = [];
 /** Bumped per login and per refresh: an older answer does not overwrite a newer one. */
@@ -34,7 +35,7 @@ export async function refreshBerichtenButton(): Promise<void> {
   const btn = button();
   if (!btn || btn.classList.contains('hidden')) return;
   const mine = ++seq;
-  const rows = await window.maatwerk.berichtenThreads().catch(() => null);
+  const rows = await threadList().catch(() => null);
   if (rows && mine === seq) setCount(btn, totalUnread(rows));
 }
 
@@ -45,10 +46,18 @@ async function toggleMenu(btn: HTMLButtonElement): Promise<void> {
   }
   const me = Store.getActiveUser()?.id;
   if (!me) return;
-  const [rows, users] = await Promise.all([
-    window.maatwerk.berichtenThreads(),
-    Store.getUsersSync() ?? Store.loadUsers(),
-  ]);
+  let rows, users;
+  try {
+    invalidateThreads(); // fresh previews (own posts do not invalidate the list)
+    [rows, users] = await Promise.all([threadList(), Store.getUsersSync() ?? Store.loadUsers()]);
+  } catch (e) {
+    // Review 48 M2: say so instead of a menu that silently does not open.
+    toast(
+      `Berichten konden niet worden gelezen: ${e instanceof Error ? e.message : String(e)}`,
+      'error',
+    );
+    return;
+  }
   setCount(btn, totalUnread(rows));
   toggleBerichtenMenu({
     anchor: btn,
@@ -74,12 +83,8 @@ export function showBerichtenButton(): void {
   if (Store.isGast()) return;
   btn.classList.remove('hidden');
   setCount(btn, 0);
-  offs = [
-    Sync.on('bericht', () => void refreshBerichtenButton()),
-    // The read state lives in the user's own file: another PC of this user read a thread.
-    Sync.on('gebruikers', () => void refreshBerichtenButton()),
-    onRead(() => void refreshBerichtenButton()),
-  ];
+  invalidateThreads(); // another user may have been logged in
+  offs = [onThreadsChanged(() => void refreshBerichtenButton())];
   void refreshBerichtenButton();
 }
 

@@ -185,9 +185,12 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
     }))
 }
 
-/// `user_id` is tagged (`@`) in a message of `messages` that is not deleted.
+/// `user_id` is tagged (`@`) in a message of `messages` that is not deleted, by someone else (a
+/// self-tag does not keep access; review 48 m1).
 pub(super) fn is_tagged(messages: &[Message], user_id: &str) -> bool {
-    messages.iter().any(|m| m.tags_user(user_id))
+    messages
+        .iter()
+        .any(|m| m.author != user_id && m.tags_user(user_id))
 }
 
 impl Message {

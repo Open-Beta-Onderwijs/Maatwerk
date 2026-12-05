@@ -7,7 +7,7 @@
 
 import type { MessageInput } from '../bridge/api';
 import { opdrachtThreadContext } from '../components/berichten/opdracht';
-import { onRead } from '../components/berichten/signals';
+import { onThreadsChanged, threadList } from '../components/berichten/threads';
 import { opdrachtThreadId, totalUnread } from '../domain/berichten';
 import type {
   BerichtenMethod,
@@ -70,11 +70,11 @@ export async function handleEditorBerichten(
       return out;
     }
     case 'unread': {
-      const rows = await api.berichtenThreads();
+      const rows = await threadList();
       return rows.find((r) => r.thread === thread)?.unread ?? 0;
     }
     case 'unreadAll':
-      return totalUnread(await api.berichtenThreads());
+      return totalUnread(await threadList());
     case 'thread':
       return api.berichtenThread(thread);
     case 'post':
@@ -99,10 +99,8 @@ export function forwardBerichtenChanges(frame: HTMLIFrameElement, opdrachtId: st
   const offs = [
     Sync.on('bericht', (ev) => {
       if (ev.id === thread) post('maatwerk-berichten-changed');
-      any();
     }),
-    Sync.on('gebruikers', any),
-    onRead(any),
+    onThreadsChanged(any),
   ];
   return () => offs.forEach((off) => off());
 }

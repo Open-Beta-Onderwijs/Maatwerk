@@ -8,6 +8,7 @@
 import { opdrachtThreadContext, type OpdrachtLike } from '../../components/berichten/opdracht';
 import { takeThreadOpen } from '../../components/berichten/signals';
 import { BerichtenThread } from '../../components/berichten/thread';
+import { threadList } from '../../components/berichten/threads';
 import { opdrachtThreadId, pillText, unreadAria } from '../../domain/berichten';
 import { Store } from '../../store';
 import * as Sync from '../../sync';
@@ -52,7 +53,7 @@ export function wirePreviewBerichten(p: HTMLElement, o: OpdrachtLike): void {
     btn.setAttribute('aria-label', unreadAria(n));
   };
   const refreshPill = async () => {
-    const rows = await window.maatwerk.berichtenThreads().catch(() => []);
+    const rows = await threadList().catch(() => []);
     if (!drawer && btn.isConnected) setUnread(rows.find((r) => r.thread === thread)?.unread ?? 0);
   };
   offSync = Sync.on('bericht', (ev) => {

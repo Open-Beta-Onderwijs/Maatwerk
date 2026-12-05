@@ -7,6 +7,7 @@
 
 import type { ThreadSummary } from '../../bridge/api';
 import { ICONS } from '../../utils/icons';
+import { threadList } from './threads';
 
 /** "@ 2" tagged, "2" else (board 68). */
 export function markerText(s: Pick<ThreadSummary, 'unread' | 'tagged'>): string {
@@ -53,6 +54,6 @@ export function drawMarkers(o: MarkerOptions, rows: readonly ThreadSummary[]): v
 
 /** Reads the user's threads and draws the markers (none for a Gast: the list is empty). */
 export async function fillMarkers(o: MarkerOptions): Promise<void> {
-  const rows = await window.maatwerk.berichtenThreads().catch(() => null);
+  const rows = await threadList().catch(() => null);
   if (rows && o.container.isConnected) drawMarkers(o, rows);
 }

@@ -413,6 +413,31 @@ test.describe('Thread markers on the cards (48b, design 5)', () => {
 });
 
 test.describe('The message button in the editor header (48b)', () => {
+  test('a message while Berichten is closed stays unread (review 48 M3)', async ({ page }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const id = await page
+      .locator('#opdracht-list [data-opd-card]')
+      .first()
+      .getAttribute('data-opd-card');
+    await openOpdrachtEditor(page);
+    const frame = page.frameLocator('#editor-frame');
+    const railBtn = frame.locator('#ber-rail .ber-rail-btn');
+    await railBtn.click();
+    await expect(frame.locator('#ber-panel')).toBeVisible();
+    await railBtn.click();
+    await expect(frame.locator('#ber-panel')).toBeHidden();
+    await colleagueWrites(page, `opdracht_${id}`);
+    await expect(railBtn.locator('.ber-pill')).toHaveText('1');
+    await expect(frame.locator('#editor-ber-btn .ber-pill')).toHaveText('1');
+    // Opening it reads it.
+    await railBtn.click();
+    await expect(frame.locator('#ber-panel .ber-msg')).toHaveCount(1);
+    await expect(railBtn.locator('.ber-pill')).toHaveText('');
+    expect(errors).toEqual([]);
+  });
+
   test('shows the count of every thread; a click closes the editor and opens the menu', async ({
     page,
   }) => {

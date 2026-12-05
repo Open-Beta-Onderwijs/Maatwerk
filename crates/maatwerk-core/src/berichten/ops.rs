@@ -416,8 +416,15 @@ pub fn list_threads(storage: &Storage, session: Option<&Session>) -> Result<Vec<
         let Ok(thread) = ThreadId::parse(&name) else {
             continue;
         };
-        let Some(target) = lookup.target(&thread)? else {
-            continue;
+        // An unreadable target (corrupt, changed outside Maatwerk) hides only its own thread
+        // (review 48 M2); `read_thread` still reports the error for that one.
+        let target = match lookup.target(&thread) {
+            Ok(Some(target)) => target,
+            Ok(None) => continue,
+            Err(e) => {
+                tracing::warn!("berichten: target of {thread} unreadable, skipped: {e}");
+                continue;
+            }
         };
         let messages = read_messages(storage, &thread)?;
         let Some(newest) = messages.last() else {

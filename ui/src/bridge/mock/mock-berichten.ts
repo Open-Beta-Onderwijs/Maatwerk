@@ -190,7 +190,11 @@ function mayRead(files: BerichtenFiles, t: ThreadId, target: Target, messages: M
   if (!session || session.role.startsWith('gast:')) return false;
   const u = user(files, session.userId);
   if (!u || u.actief === false) return false;
-  if (target.linked.has(session.userId) || messages.some((m) => tagsUser(m, session.userId)))
+  // A self-tag does not keep access (review 48 m1).
+  if (
+    target.linked.has(session.userId) ||
+    messages.some((m) => m.author !== session.userId && tagsUser(m, session.userId))
+  )
     return true;
   if (u.isAdmin === true) return true;
   if (t.kind === 'opdracht') return false;

@@ -10,6 +10,7 @@ import { onModalCleanup, onModalSync } from '../../shell/modals';
 import * as Sync from '../../sync';
 import { ICONS } from '../../utils/icons';
 import { takeThreadOpen } from './signals';
+import { threadList } from './threads';
 import { BerichtenThread, type ThreadContext } from './thread';
 
 /** The header button (secondary, speech bubble, the pill). */
@@ -51,7 +52,7 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     o.btn.setAttribute('aria-label', unreadAria(n));
   };
   const refreshPill = async () => {
-    const rows = await api.berichtenThreads().catch(() => []);
+    const rows = await threadList().catch(() => []);
     if (!panel) setUnread(rows.find((r) => r.thread === o.thread)?.unread ?? 0);
   };
 

@@ -6,9 +6,9 @@
 // half (opdrachten/preview.ts, step 34b).
 
 import { fillMarkers } from '../components/berichten/card-markers';
-import { onRead, openThread, requestThreadOpen } from '../components/berichten/signals';
+import { openThread, requestThreadOpen } from '../components/berichten/signals';
+import { onThreadsChanged } from '../components/berichten/threads';
 import { opdrachtThreadId } from '../domain/berichten';
-import * as Sync from '../sync';
 import { confirmDialog } from '../components/dialog';
 import {
   getAdminSubjectFilter,
@@ -229,8 +229,7 @@ function fillOpdrachtMarkers(): void {
     onOpen: openThread,
   });
 }
-Sync.on('bericht', fillOpdrachtMarkers);
-onRead(fillOpdrachtMarkers);
+onThreadsChanged(fillOpdrachtMarkers);
 
 /**
  * The cards' own wrapper in the list. The preview panel is its sibling, so a re-render (a colleague's
