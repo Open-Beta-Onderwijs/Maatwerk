@@ -259,3 +259,13 @@ html.dlg-open body {
     opacity: 0;
   }
 }
+
+/* Decision 122: a data modal grows with its content (components/dialog.ts `grow`). */
+.dlg--grow {
+  transition: width 300ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg--grow {
+    transition: none;
+  }
+}

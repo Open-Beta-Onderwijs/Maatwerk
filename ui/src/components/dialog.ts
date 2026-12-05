@@ -96,6 +96,12 @@ export interface DialogOptions {
   /** Extra classes on the body (e.g. `dlg-body--tinted`). */
   bodyClass?: string;
   /**
+   * A data modal (decision 122, README 3.3): the size class is the minimum and the dialog grows
+   * with its content, up to the window minus 32 px a side. It never shrinks while open (a
+   * wider tab widens it once); a window resize measures again.
+   */
+  grow?: boolean;
+  /**
    * Modals with the same key replace each other instead of stacking (a
    * refresh, a next step). Used by openModal (shell/modals.ts).
    */
@@ -357,6 +363,39 @@ export class Dialog {
     // marked autofocus gets it; otherwise the dialog itself.
     const auto = this.el.querySelector<HTMLElement>('[autofocus]');
     (auto ?? this.el).focus({ preventScroll: true });
+    if (this.opts.grow) this.growWithContent();
+  }
+
+  /** Decision 122: widen to the body's content (see `DialogOptions.grow`). */
+  private growWithContent(): void {
+    const el = this.el;
+    const body = this.body;
+    el.classList.add('dlg--grow');
+    let frame = 0;
+    const fit = () => {
+      frame = 0;
+      if (!el.isConnected) return;
+      const chrome = el.offsetWidth - body.clientWidth;
+      const want = body.scrollWidth + chrome;
+      const max = window.innerWidth - 64;
+      if (want > el.offsetWidth + 1) el.style.width = `${Math.min(want, max)}px`;
+    };
+    const later = () => {
+      if (!frame) frame = requestAnimationFrame(fit);
+    };
+    const mo = new MutationObserver(later);
+    mo.observe(body, { childList: true, subtree: true });
+    const onResize = () => {
+      el.style.width = '';
+      later();
+    };
+    window.addEventListener('resize', onResize);
+    this.onCleanup(() => {
+      mo.disconnect();
+      window.removeEventListener('resize', onResize);
+      if (frame) cancelAnimationFrame(frame);
+    });
+    later();
   }
 
   get key(): string | undefined {

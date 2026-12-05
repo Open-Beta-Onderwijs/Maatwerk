@@ -132,6 +132,7 @@ export async function openPoOverviewModal(
     subtitle: subtitle(model, year),
     size: 'xl',
     fixedHeight: true,
+    grow: true,
     className: 'modal-po-overview',
     tabs: TABS,
     activeTab: initialTab,

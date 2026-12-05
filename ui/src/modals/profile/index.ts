@@ -281,6 +281,7 @@ export async function openProfielModal(
     className: 'modal-profile',
     size: 'xl',
     fixedHeight: true,
+    grow: true,
     bodyClass: 'dlg-body--tinted',
     tabs: [
       { id: 'cijferverloop', label: 'Cijferverloop' },
