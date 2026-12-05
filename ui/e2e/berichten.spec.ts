@@ -5,7 +5,8 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import { EXAMS, openGrid } from './grid-driver';
-import { TEACHER, watchErrors, withMock, YEAR } from './helpers';
+import { examMenuPick, login, seedFiles, TEACHER, watchErrors, withMock, YEAR } from './helpers';
+import { PO_ID, poSeed } from './po-seed';
 
 const THREAD = `toets_${YEAR}_${EXAMS.h2}`;
 
@@ -102,5 +103,40 @@ test.describe('Berichten in Scores invoeren', () => {
     await btn.click();
     await expect(panel(page).locator('.ber-new')).toContainText('Nieuw · 1 bericht');
     await expect(btn.locator('.ber-pill')).toHaveText('');
+  });
+});
+
+test.describe('Berichten in the PO scores', () => {
+  test('# offers categorieën; a categorie chip marks its column', async ({ page }) => {
+    const errors = watchErrors(page);
+    await seedFiles(page, await poSeed(page, { scores: true }));
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    await examMenuPick(page, `[data-action="exam-menu"][data-id="${PO_ID}"]`, 'Scores invoeren');
+    const btn = page.locator('#po-sc-berichten');
+    await btn.click();
+    const side = page.locator('.po-ber-side');
+    await expect(side).toBeVisible();
+    await expect(side.locator('.ber-trigger')).toHaveText([
+      '@ Collega',
+      '# Categorie',
+      '& Leerling',
+    ]);
+    await side.locator('.ber-input').click();
+    await page.keyboard.type('#');
+    const list = side.locator('.ber-sugg');
+    await expect(list.locator('.ber-sugg-section').first()).toHaveText('Categorieën');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('klopt niet');
+    await page.keyboard.press('Enter');
+    const chip = side.locator('.ber-msg--own button.ber-chip--categorie');
+    await expect(chip).toHaveCount(1);
+    await chip.click();
+    // The first categorie is the fourth column (#, Naam, Klas before it).
+    await expect(page.locator('.po-sc-table thead th').nth(3)).toHaveClass(/sc-ber-mark/);
+    await expect(page.locator('.po-sc-table td.sc-ber-mark').first()).toBeVisible();
+    await chip.click();
+    await expect(page.locator('.po-sc-table .sc-ber-mark')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 });

@@ -163,7 +163,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         el.querySelector<HTMLButtonElement>('#sc-redo')!,
       );
       wireHelp(el);
-      void wireScoreBerichten(el, exam, year);
+      wireScoreBerichten(el, exam, year);
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);

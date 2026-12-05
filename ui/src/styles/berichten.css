@@ -541,16 +541,45 @@ button.ber-chip[aria-pressed='true'] {
   flex: 1 1 auto;
   min-width: 0;
 }
-.sc-ber-side {
+.ber-side {
   flex: none;
   display: flex;
   width: 380px;
   min-height: 0;
   border-left: 1px solid var(--border);
 }
-.sc-ber-side .ber-thread {
+.ber-side .ber-thread {
   flex: 1;
   height: auto;
+}
+/* PO scores: the body scrolls itself, so the dialog becomes a grid with the panel beside it. */
+.dlg.dlg--po-scores {
+  transition: width 300ms ease;
+}
+.dlg.dlg--po-scores.ber-side-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 1700px);
+}
+.dlg.dlg--po-scores.ber-side-open > * {
+  grid-column: 1 / -1;
+}
+.dlg.dlg--po-scores.ber-side-open > .dlg-body {
+  grid-column: 1;
+  grid-row: 2;
+}
+.dlg.dlg--po-scores.ber-side-open > .po-ber-side {
+  grid-column: 2;
+  grid-row: 2;
+}
+.po-sc-table th.sc-ber-mark {
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.po-sc-table td.sc-ber-mark {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset -2px 0 0 var(--accent);
 }
 .score-grid-table th.sc-ber-mark {
   background: var(--accent-soft);
@@ -581,7 +610,8 @@ button.ber-chip[aria-pressed='true'] {
   height: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dlg.modal-scores {
+  .dlg.modal-scores,
+  .dlg.dlg--po-scores {
     transition: none;
   }
 }

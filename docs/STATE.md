@@ -55,9 +55,16 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - Not done yet in 3b: the PO score modal (categorieën), the full decision-122 width rule for the
   other data modals (overviews, profile).
 
-**Next action:** 48.3b2: Berichten in the PO score modal (`modals/po-scores.ts`, `#` =
-categorieën and observaties), then 3c (opdracht drawer, editor tab), then the decision-122 width
-rule for the other data modals.
+- 3b2 (PO scores) done: shared `components/berichten/side-panel.ts` (button, pill, open/close,
+  sync, cleanup) and `people.ts` (linked teachers, roles, `@`/`&` suggestions, removed tags);
+  `modals/po-scores-berichten.ts`: `#` = categorieën and observaties, a categorie chip marks
+  its column; the dialog becomes a grid with the panel beside the scrolling body; a refresh
+  (prefetched data) keeps the panel open. e2e (3 in `berichten.spec.ts`, Chromium + WebKit).
+
+**Next action:** 48.3c: the opdracht thread: preview-panel drawer (design 3.2: button between
+"Openen in editor" and ✕, 400 px drawer over the pages) and the editor's right column (3.3:
+rail section "BERICHT", tabs AI-assistent | Berichten). `#` = observaties of the opdracht only.
+Then the decision-122 width rule for the other data modals.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
