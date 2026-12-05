@@ -5,6 +5,7 @@
 // Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 
+import { requestThreadOpen } from '../components/berichten/signals';
 import { confirmDialog } from '../components/dialog';
 import {
   getAdminSubjectFilter,
@@ -28,6 +29,7 @@ import { filterOpdrachten, matchesSchoolsoort } from './opdrachten/filter';
 import {
   closePreview,
   forgetPreviews,
+  previewOpen,
   restorePreview,
   togglePreview,
   type PreviewHost,
@@ -127,6 +129,26 @@ const host: PreviewHost = {
   copy: (id) => (Store.isGast() ? kopieerNaar(id) : void copyOpdracht(id)),
   openInEditor,
 };
+
+/**
+ * The message menu (step 48b): the preview of `id` with its Berichten drawer open. False when
+ * the list does not show the opdracht (the filters hide it); the caller then opens a dialog.
+ */
+export function showOpdrachtThread(id: string, thread: string): boolean {
+  const card = document.querySelector<HTMLElement>(
+    `#opdracht-list [data-opd-card="${CSS.escape(id)}"]`,
+  );
+  if (!card) return false;
+  card.scrollIntoView({ block: 'nearest' });
+  if (previewOpen() === id) {
+    const btn = document.querySelector<HTMLElement>('[data-preview="berichten"]');
+    if (btn?.getAttribute('aria-expanded') !== 'true') btn?.click();
+    return true;
+  }
+  requestThreadOpen(thread);
+  togglePreview(id, host);
+  return true;
+}
 
 /** One listener for the whole list (it is redrawn often). */
 function wireList(container: HTMLElement): void {

@@ -27,6 +27,7 @@ import { avatarHtml } from '../avatar';
 import { showCardMenu, type MenuItem } from '../card-menu';
 import { confirmDialog } from '../dialog';
 import { Composer } from './composer';
+import { announceRead } from './signals';
 
 export type ThreadApi = Pick<
   MaatwerkApi,
@@ -162,6 +163,7 @@ export class BerichtenThread {
     else if (atBottom) this.list.scrollTop = this.list.scrollHeight;
     if (this.view.unread > 0) {
       await this.api.berichtenMarkRead(this.ctx.thread).catch(() => null);
+      announceRead(this.ctx.thread);
     }
     this.ctx.onRead?.();
   }

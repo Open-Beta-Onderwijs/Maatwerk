@@ -9,6 +9,7 @@ import { pillText, unreadAria } from '../../domain/berichten';
 import { onModalCleanup, onModalSync } from '../../shell/modals';
 import * as Sync from '../../sync';
 import { ICONS } from '../../utils/icons';
+import { takeThreadOpen } from './signals';
 import { BerichtenThread, type ThreadContext } from './thread';
 
 /** The header button (secondary, speech bubble, the pill). */
@@ -100,7 +101,9 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     panel?.view.destroy();
     panel = null;
   });
-  if (o.startOpen) void open(false);
+  // The message menu asked for this thread (step 48b): open with the focus in the composer.
+  if (takeThreadOpen(o.thread)) void open();
+  else if (o.startOpen) void open(false);
   else void refreshPill();
   return {
     isOpen: () => panel !== null,

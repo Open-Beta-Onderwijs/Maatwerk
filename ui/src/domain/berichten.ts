@@ -266,3 +266,57 @@ export function tagOf(s: Suggestion): Tag {
   }
   return tag;
 }
+
+/** What the message menu needs of a thread (the bridge's `ThreadSummary`). */
+export interface MenuThread {
+  thread: string;
+  unread: number;
+  tagged: number;
+}
+
+/** The menu's filter chips (design 4, the filters of D). */
+export type MenuFilter = 'alles' | 'ongelezen' | 'getagd';
+
+/** The threads a filter shows, in their order (newest first). */
+export function filterThreads<T extends MenuThread>(rows: readonly T[], f: MenuFilter): T[] {
+  if (f === 'ongelezen') return rows.filter((r) => r.unread > 0);
+  if (f === 'getagd') return rows.filter((r) => r.tagged > 0);
+  return [...rows];
+}
+
+/** Unread messages over all threads: the button's pill. */
+export const totalUnread = (rows: readonly MenuThread[]): number =>
+  rows.reduce((n, r) => n + r.unread, 0);
+
+/** The menu header's count: "3 ongelezen"; none for 0. */
+export const unreadLine = (n: number): string => (n > 0 ? `${n} ongelezen` : '');
+
+/** The parts of a thread id: an exam family of a year, or an opdracht; null for another id. */
+export function parseThreadId(
+  thread: string,
+): { kind: 'toets'; year: string; exam: string } | { kind: 'opdracht'; id: string } | null {
+  const toets = /^toets_(\d{4}-\d{4})_([A-Za-z0-9_-]+)$/.exec(thread);
+  if (toets) return { kind: 'toets', year: toets[1]!, exam: toets[2]! };
+  const opd = /^opdracht_([A-Za-z0-9_-]+)$/.exec(thread);
+  return opd ? { kind: 'opdracht', id: opd[1]! } : null;
+}
+
+/**
+ * A menu row's label for a screen reader: "302 Toets H2, 2 ongelezen, je bent getagd, laatste
+ * bericht van A. Bakker, 10:42".
+ */
+export function menuRowAria(r: {
+  code: string | null;
+  title: string;
+  unread: number;
+  tagged: number;
+  by: string | null;
+  time: string;
+}): string {
+  const parts = [`${r.code ? `${r.code} ` : 'Opdracht '}${r.title}`];
+  if (r.unread > 0) parts.push(`${r.unread} ongelezen`);
+  if (r.tagged > 0) parts.push('je bent getagd');
+  if (r.by) parts.push(`laatste bericht van ${r.by}`);
+  parts.push(r.time);
+  return parts.join(', ');
+}

@@ -6,6 +6,7 @@
 // the panel or when the panel switches to another opdracht.
 
 import { opdrachtThreadContext, type OpdrachtLike } from '../../components/berichten/opdracht';
+import { takeThreadOpen } from '../../components/berichten/signals';
 import { BerichtenThread } from '../../components/berichten/thread';
 import { opdrachtThreadId, pillText, unreadAria } from '../../domain/berichten';
 import { Store } from '../../store';
@@ -101,4 +102,6 @@ export function wirePreviewBerichten(p: HTMLElement, o: OpdrachtLike): void {
     await view.load();
     view.focus();
   });
+  // The message menu asked for this opdracht's thread (step 48b).
+  if (takeThreadOpen(thread)) btn.click();
 }

@@ -251,3 +251,125 @@ test.describe('Berichten in the Opdrachten-editor', () => {
     expect(errors).toEqual([]);
   });
 });
+
+/** A colleague's message in `thread`, written from another machine (the watcher reports it). */
+async function colleagueWrites(page: Page, thread: string, opts: { tagMe?: boolean } = {}) {
+  return withMock(
+    page,
+    async (m, { t, me, tagMe }) => {
+      const users = (await m.readAllJson('gebruikers')) as { id: string; actief?: boolean }[];
+      const other = users.find((u) => u.id !== me && u.actief !== false)!.id;
+      const mark = String.fromCharCode(0xfffc);
+      const id = '20261205T090000000Z-0a0b0c0e';
+      m.externalWrite(`berichten/${t}/${id}.json`, {
+        id,
+        author: other,
+        createdAt: '2026-12-05T09:00:00.000Z',
+        text: tagMe ? `${mark}, zie ${mark} bij vraag 3` : 'Wie heeft vraag 3 al nagekeken?',
+        tags: tagMe
+          ? [
+              { kind: 'collega', id: me, label: 'Docent' },
+              { kind: 'leerling', id: '1', label: 'Anna Synthetisch' },
+            ]
+          : [],
+      });
+      return other;
+    },
+    { t: thread, me: TEACHER, tagMe: !!opts.tagMe },
+  );
+}
+
+test.describe('The message button and menu (48b)', () => {
+  test('the menu lists the thread; a click opens overview, scores and the panel', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    const btn = page.locator('#ber-btn');
+    await expect(btn).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-label', 'Berichten, geen ongelezen');
+    await colleagueWrites(page, THREAD, { tagMe: true });
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await expect(btn).toHaveAttribute('aria-label', 'Berichten, 1 ongelezen');
+
+    await btn.click();
+    const menu = page.locator('#ber-menu');
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('.ber-menu__count')).toHaveText('1 ongelezen');
+    await expect(menu.getByRole('tab')).toHaveText(['Alles', 'Ongelezen', 'Getagd (1)']);
+    const row = menu.locator('.ber-menu__row');
+    await expect(row).toHaveCount(1);
+    await expect(row).toHaveClass(/ber-menu__row--unread/);
+    await expect(row.locator('.test-badge')).toBeVisible();
+    await expect(row.locator('.ber-menu__tagged')).toHaveText('@ jij');
+    // Privacy (design 4): no student name in the preview, the footer says so.
+    await expect(row.locator('.ber-menu__line')).toContainText('&leerling');
+    await expect(row.locator('.ber-menu__line')).not.toContainText('Anna');
+    await expect(menu.locator('.ber-menu__foot')).toContainText('Leerlingnamen staan hier niet');
+    await expect(row).toBeFocused();
+    await shot(page, '5-menu');
+    await page.keyboard.press('Enter');
+
+    await expect(menu).toHaveCount(0);
+    await expect(page.locator('.nav-btn[data-screen="toetsen"]')).toHaveClass(/active/);
+    await expect(page.locator('.dlg.modal-scores')).toBeVisible();
+    await expect(page.locator('.sc-ber-side')).toBeVisible();
+    await expect(page.locator('.sc-ber-side .ber-msg')).toHaveCount(1);
+    // Opening the thread read it: the pills go.
+    await expect(page.locator('#sc-berichten .ber-pill')).toHaveText('');
+    await expect(btn.locator('.ber-pill')).toHaveText('');
+    // Closing the score modal shows the overview under it.
+    await page.keyboard.press('Escape'); // the composer is empty: the panel closes
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.dlg.modal-scores')).toHaveCount(0);
+    await expect(page.locator('.dlg').first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('an opdracht thread opens the preview with the drawer; Escape closes the menu', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const id = await page
+      .locator('#opdracht-list [data-opd-card]')
+      .first()
+      .getAttribute('data-opd-card');
+    await page.locator('.nav-btn[data-screen="groepen"]').click();
+    await colleagueWrites(page, `opdracht_${id}`);
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    const menu = page.locator('#ber-menu');
+    await expect(menu.locator('.ber-menu__opd')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(btn).toBeFocused();
+    await btn.click();
+    await menu.locator('.ber-menu__row').click();
+    await expect(page.locator('.nav-btn[data-screen="opdrachten"]')).toHaveClass(/active/);
+    const drawer = page.locator('#opd-preview .opd-ber-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.ber-msg')).toHaveCount(1);
+    await expect(btn.locator('.ber-pill')).toHaveText('');
+    expect(errors).toEqual([]);
+  });
+
+  test('empty: "Nog geen berichten"; the filters show what they hold', async ({ page }) => {
+    await login(page);
+    await page.locator('#ber-btn').click();
+    const menu = page.locator('#ber-menu');
+    await expect(menu.locator('.ber-menu__empty')).toContainText('Nog geen berichten');
+    await page.mouse.click(10, 300); // outside
+    await expect(menu).toHaveCount(0);
+    await colleagueWrites(page, THREAD);
+    await expect(page.locator('#ber-btn .ber-pill')).toHaveText('1');
+    await page.locator('#ber-btn').click();
+    await menu.getByRole('tab', { name: 'Getagd (0)' }).click();
+    await expect(menu.locator('.ber-menu__none')).toHaveText('Je bent nergens getagd.');
+    await menu.getByRole('tab', { name: 'Ongelezen' }).click();
+    await expect(menu.locator('.ber-menu__row')).toHaveCount(1);
+  });
+});

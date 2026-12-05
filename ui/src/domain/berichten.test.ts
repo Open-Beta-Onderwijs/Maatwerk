@@ -5,14 +5,19 @@ import {
   dayLabel,
   examThreadId,
   filterSuggestions,
+  filterThreads,
   firstLine,
+  menuRowAria,
   menuTimeLabel,
   messageParts,
   newDividerIndex,
   newDividerText,
+  parseThreadId,
   pillText,
   plainText,
   TAG_MARK,
+  totalUnread,
+  unreadLine,
   tagOf,
   timeLabel,
   triggerAt,
@@ -137,5 +142,63 @@ describe('berichten domain', () => {
       rtti: 'T1',
     });
     expect(tagOf(items[0]!)).toEqual({ kind: 'collega', id: 'v', label: 'J. de Vries (VRI)' });
+  });
+});
+
+describe('the message menu (design 4)', () => {
+  const rows = [
+    { thread: 'toets_2025-2026_t1', unread: 2, tagged: 1 },
+    { thread: 'opdracht_o1', unread: 1, tagged: 0 },
+    { thread: 'toets_2025-2026_t2', unread: 0, tagged: 0 },
+  ];
+
+  it('filters Alles, Ongelezen and Getagd, keeping the order', () => {
+    expect(filterThreads(rows, 'alles').map((r) => r.thread)).toEqual(rows.map((r) => r.thread));
+    expect(filterThreads(rows, 'ongelezen').map((r) => r.thread)).toEqual([
+      'toets_2025-2026_t1',
+      'opdracht_o1',
+    ]);
+    expect(filterThreads(rows, 'getagd').map((r) => r.thread)).toEqual(['toets_2025-2026_t1']);
+  });
+
+  it('counts the unread messages of every thread', () => {
+    expect(totalUnread(rows)).toBe(3);
+    expect(totalUnread([])).toBe(0);
+    expect(unreadLine(3)).toBe('3 ongelezen');
+    expect(unreadLine(0)).toBe('');
+  });
+
+  it('parses thread ids as the core writes them', () => {
+    expect(parseThreadId('toets_2025-2026_exam_1')).toEqual({
+      kind: 'toets',
+      year: '2025-2026',
+      exam: 'exam_1',
+    });
+    expect(parseThreadId('opdracht_opdracht_1')).toEqual({ kind: 'opdracht', id: 'opdracht_1' });
+    expect(parseThreadId('toets_2025_x')).toBeNull();
+    expect(parseThreadId('opdracht_../x')).toBeNull();
+  });
+
+  it('labels a row for a screen reader', () => {
+    expect(
+      menuRowAria({
+        code: '302',
+        title: 'Toets H2',
+        unread: 2,
+        tagged: 1,
+        by: 'A. Bakker',
+        time: '10:42',
+      }),
+    ).toBe('302 Toets H2, 2 ongelezen, je bent getagd, laatste bericht van A. Bakker, 10:42');
+    expect(
+      menuRowAria({
+        code: null,
+        title: 'Eenheden',
+        unread: 0,
+        tagged: 0,
+        by: null,
+        time: '3 dec.',
+      }),
+    ).toBe('Opdracht Eenheden, 3 dec.');
   });
 });
