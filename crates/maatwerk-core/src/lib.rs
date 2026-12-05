@@ -28,6 +28,7 @@ pub mod rights;
 pub mod rubrics;
 pub mod snapshots;
 pub mod storage;
+pub mod total_exam;
 pub mod typst_svc;
 pub mod validate;
 pub mod vault;

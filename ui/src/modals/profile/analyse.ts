@@ -8,6 +8,7 @@
 
 import { isPo } from '../../domain/po';
 import { RTTI_CATS } from '../../domain/rtti-names';
+import { isTotalExam } from '../../domain/total-exam';
 import { pooledRtti, rttiGemHistory, rttiPercents } from '../../domain/statistics';
 import type { Observatie } from '../../domain/types';
 import { examBadgeHtml, heatTint, NOTE_ICON } from '../../overview/common';
@@ -34,7 +35,9 @@ const pctsOf = (t: ProfileTest) =>
 export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: string) => string) {
   const tests = rttiTests(d, key);
   const pos = tests.filter((t) => isPo(t.exam));
-  const rtti = tests.filter((t) => !isPo(t.exam));
+  // "Alleen puntentotaal" exams have no RTTI either (decision 99): left out, with a note.
+  const totals = tests.filter((t) => !isPo(t.exam) && isTotalExam(t.exam));
+  const rtti = tests.filter((t) => !isPo(t.exam) && !isTotalExam(t.exam));
   const gem = rttiPercents(pooledRtti(rttiGemHistory(d.history, key)), [...RTTI_CATS]);
   const cards = rtti
     .map((t) =>
@@ -45,13 +48,25 @@ export function rttiCardsHtml(d: ProfileData, key: string, yearLabel: (yr: strin
   const avg = rtti.length
     ? rttiCardHtml({ title: avgTitle, pcts: gem, className: 'pf-rcard--avg' })
     : '';
-  const note = pos.length
-    ? `<div class="ov-note">${NOTE_ICON}<span>${esc(
-        pos.map((t) => `${attemptCode(t.exam)} ${t.exam.title ?? ''}`.trim()).join(', ') +
-          (pos.length === 1
-            ? ' is een praktische opdracht en heeft geen RTTI-verdeling; die staat niet in deze grafiek.'
-            : ' zijn praktische opdrachten en hebben geen RTTI-verdeling; die staan niet in deze grafiek.'),
-      )}</span></div>`
+  const names = (list: ProfileTest[]) =>
+    list.map((t) => `${attemptCode(t.exam)} ${t.exam.title ?? ''}`.trim()).join(', ');
+  const parts: string[] = [];
+  if (pos.length)
+    parts.push(
+      names(pos) +
+        (pos.length === 1
+          ? ' is een praktische opdracht en heeft geen RTTI-verdeling; die staat niet in deze grafiek.'
+          : ' zijn praktische opdrachten en hebben geen RTTI-verdeling; die staan niet in deze grafiek.'),
+    );
+  if (totals.length)
+    parts.push(
+      names(totals) +
+        (totals.length === 1
+          ? ' is een toets met alleen een puntentotaal en heeft geen RTTI-verdeling; die staat niet in deze grafiek.'
+          : ' zijn toetsen met alleen een puntentotaal en hebben geen RTTI-verdeling; die staan niet in deze grafiek.'),
+    );
+  const note = parts.length
+    ? `<div class="ov-note">${NOTE_ICON}<span>${esc(parts.join(' '))}</span></div>`
     : '';
   if (!rtti.length)
     return `<p class="hint ov-empty">Geen toetsen met RTTI-scores in deze selectie.</p>${note}`;

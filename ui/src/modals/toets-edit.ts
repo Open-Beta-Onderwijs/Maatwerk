@@ -51,6 +51,8 @@ import {
   wirePeriode,
 } from './exam-fields';
 import { examSteps, openNewExamModal } from './toets-nieuw';
+import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
+import { isTotalExam } from '../domain/total-exam';
 
 interface Observatie {
   id: string;
@@ -181,6 +183,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     newAttemptOf,
   } = opts;
   const mode = exam.structureMode ?? 'roman';
+  // "Alleen puntentotaal" (step 47): three steppers instead of the question table.
+  const total = isTotalExam(exam);
   const questions = exam.questions as NumberedQuestion[];
   // Ids the exam had when the editor opened: a colleague may enter scores for them meanwhile,
   // so a deleted id is never handed out again (review 10 m4).
@@ -267,7 +271,10 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
       ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
-    <div class="questions-scroll">
+    ${
+      total
+        ? totalPointsHtml(exam, highest)
+        : `<div class="questions-scroll">
       <table class="questions-table">
         <thead><tr>
           <th>Opgave</th>
@@ -280,7 +287,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         <tbody id="f-qbody"></tbody>
       </table>
       <button type="button" class="btn btn--secondary exam-add-q" id="f-addq">+ Vraag toevoegen</button>
-    </div>
+    </div>`
+    }
     ${obsSection}
     `,
     onShow: (el: HTMLElement) => {
@@ -304,10 +312,11 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         });
       }
 
-      const tbody = el.querySelector<HTMLElement>('#f-qbody')!;
       const summary = el.querySelector<HTMLElement>('#f-exam-summary')!;
       const refreshSummary = () => {
-        summary.textContent = questionSummary(questions);
+        summary.textContent = total
+          ? questionSummary(readTotalQuestions(el, questions), true)
+          : questionSummary(questions);
       };
 
       wireSpinners(el);
@@ -322,7 +331,17 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         wirePeriode(el);
       }
 
+      // A total exam: the steppers update the summary; no table to wire.
+      const tbody = el.querySelector<HTMLElement>('#f-qbody');
+      const totalRow = el.querySelector<HTMLElement>('#f-total-points');
+      for (const type of ['click', 'change', 'keyup'])
+        totalRow?.addEventListener(type, refreshSummary);
+
       function renderQRows() {
+        if (!tbody) {
+          refreshSummary();
+          return;
+        }
         cascadeStructure(questions, boundaries, mode);
         tbody.innerHTML = questions
           .map((q, i) => questionRow(q, i, mode, hasScores, highest))
@@ -345,7 +364,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         return changeOk;
       };
 
-      tbody.addEventListener('click', async (e) => {
+      tbody?.addEventListener('click', async (e) => {
         const target = e.target as HTMLElement;
         const btn = target.closest<HTMLElement>('.sec-btn, .pts-btn, .rtti-btn, .qi-del');
         if (!btn || (btn as HTMLButtonElement).disabled) return;
@@ -373,7 +392,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         }
       });
 
-      tbody.addEventListener('change', async (e) => {
+      tbody?.addEventListener('change', async (e) => {
         const target = e.target as HTMLSelectElement;
         const q = questions[Number(target.dataset.qi)];
         if (target.matches('.kind-sel') && q) {
@@ -414,7 +433,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         }),
       );
 
-      el.querySelector('#f-addq')!.addEventListener('click', async () => {
+      el.querySelector('#f-addq')?.addEventListener('click', async () => {
         if (
           hasScores &&
           !(await confirmDialog(
@@ -436,6 +455,13 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       });
 
       el.querySelector('#f-esave')!.addEventListener('click', async () => {
+        if (total) {
+          const next = readTotalQuestions(el, questions);
+          // Decision 11: a changed maximum after scores asks first.
+          if (hasScores && totalMaximaChanged(questions, next) && !(await mayChange(questions[0]!)))
+            return;
+          questions.splice(0, questions.length, ...next);
+        }
         cascadeStructure(questions, boundaries, mode);
         const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
         const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));

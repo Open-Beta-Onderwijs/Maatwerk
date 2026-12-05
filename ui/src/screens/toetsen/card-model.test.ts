@@ -49,6 +49,9 @@ describe('cardRtti', () => {
   it('is absent for a PO', () => {
     expect(cardRtti(exam({ kind: 'po' } as Partial<Exam>))).toBeNull();
   });
+  it('is absent for an "alleen puntentotaal" exam (decision 99)', () => {
+    expect(cardRtti(exam({ structureMode: 'total' } as Partial<Exam>))).toBeNull();
+  });
 });
 
 describe('miniHistogram', () => {

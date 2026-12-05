@@ -522,6 +522,20 @@ button.tcard-title:hover {
 .exam-edit-name input {
   width: 100%;
 }
+/* "Alleen puntentotaal" (step 47): the structure select shows Aantal vragen or Puntentotaal, and
+   the question table becomes one row of three steppers. */
+.exam-count-swap > .form-group[hidden] {
+  display: none;
+}
+.exam-total-row {
+  flex: none;
+  gap: 24px;
+  margin: 0;
+  padding: 16px var(--dlg-pad-x);
+}
+.exam-total-row .form-group.exam-stepper {
+  width: 120px;
+}
 .exam-edit-body .questions-scroll {
   flex: 1 1 auto;
   min-height: 160px;

@@ -491,3 +491,27 @@ fn a_rubric_keeps_the_jaarlagen_and_schoolsoorten_its_pos_have() {
     s.write_json(&rel("rubrics/r1.json"), &free, Expect::Any)
         .unwrap();
 }
+
+#[test]
+fn the_first_total_exam_raises_the_minimum_to_0_40_and_must_be_well_formed() {
+    // Step 47 (decision 99): an ordinary test raises nothing; a total exam raises to 0.40.0; a
+    // malformed one is refused before anything is written or raised.
+    let (_t, mut s) = setup();
+    s.set_app_version(crate::total_exam::TOTAL_EXAM_MIN_APP_VERSION);
+    let path = rel("2026-2027/exams/t1.json");
+    let mut exam = json!({"id": "t1", "kind": "toets", "structureMode": "total", "questions": [
+        {"id": "P", "max_points": 28, "rtti": "R"},
+        {"id": "B", "max_points": 4, "rtti": "", "kind": "bonus"},
+        {"id": "D", "max_points": 0, "rtti": "", "kind": "diag"}
+    ]});
+    let err = s.write_json(&path, &exam, Expect::Missing).unwrap_err();
+    assert!(matches!(err, Error::InvalidArgument { .. }), "{err:?}");
+    assert!(s.read_json(&path).unwrap().is_none());
+    assert_eq!(min_version(&s), "0.9.0");
+    exam["questions"][0]["rtti"] = json!("");
+    s.write_json(&path, &exam, Expect::Missing).unwrap();
+    assert_eq!(
+        min_version(&s),
+        crate::total_exam::TOTAL_EXAM_MIN_APP_VERSION
+    );
+}

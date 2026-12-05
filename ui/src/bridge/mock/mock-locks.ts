@@ -8,6 +8,7 @@
 // fail-closed paths of unreadable files.
 
 import { hasData } from '../../domain/has-data';
+import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
 import { WI_VARIANTS } from '../../domain/opdrachten';
 
@@ -136,6 +137,8 @@ function guardExam(
   const kept = new Set(qids(n));
   if (qids(o).some((q) => !kept.has(q)) && examHasData(files, year, vak, id))
     return 'Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer worden verwijderd.';
+  if (isTotalExam(n) !== isTotalExam(o) && examHasData(files, year, vak, id))
+    return 'Er zijn scores ingevoerd voor deze toets: "Alleen puntentotaal" ligt vast.';
   if (n.kind === 'po' || o.kind === 'po') {
     const changed = PO_SCOPE_FIELDS.filter(([k]) => !same(o[k], n[k])).map(([, l]) => l);
     const root = text(n.parent_id) || text(o.parent_id) || id;

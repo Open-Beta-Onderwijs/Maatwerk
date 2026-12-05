@@ -21,6 +21,7 @@ import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
 import type { Exam, VraagCard } from '../../domain/types';
 import { opdrachtenFilterOf } from '../../domain/opdrachten-filter';
+import { isTotalExam } from '../../domain/total-exam';
 import { Store } from '../../store';
 import { printOutput } from '../rapport';
 import { generate } from './generate';
@@ -46,7 +47,8 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
     busy: false,
   };
   state.savedJson = couplingJson(state);
-  const hasQuestions = !!exam.questions?.length;
+  // A total exam's P, B, D are no questions to link (decision 99).
+  const hasQuestions = !!exam.questions?.length && !isTotalExam(exam);
 
   openModal({
     key: 'opdrachten-genereren',

@@ -44,7 +44,8 @@
       "enum": ["pta", "regular"]
     },
     "structureMode": {
-      "enum": ["roman", "alpha", "alpha2", "seq"]
+      "enum": ["roman", "alpha", "alpha2", "seq", "total"],
+      "description": "total (step 47): exactly the questions P, B, D without RTTI"
     },
     "volgnummer": {
       "type": "integer",
@@ -134,7 +135,8 @@
           "minimum": 0
         },
         "rtti": {
-          "enum": ["R", "T1", "T2", "I"]
+          "enum": ["R", "T1", "T2", "I", ""],
+          "description": "'' only in a total exam"
         },
         "kind": {
           "enum": ["normal", "bonus", "diag"],

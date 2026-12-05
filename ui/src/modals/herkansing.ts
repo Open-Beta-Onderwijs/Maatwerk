@@ -26,6 +26,8 @@ import {
   wirePeriode,
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
+import { countFields, showCountField } from './toets-nieuw';
+import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 
@@ -48,6 +50,8 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
   const resits: Exam[] = Store.getResitsSync(parentId, year);
   const nextAttempt = resits.length + 2; // attempt 1 is the original
   const code = attemptCode(parent);
+  const parentTotal = isTotalExam(parent);
+  const parentMax = parentTotal ? totalMaxima(parent) : [0, 0, 0];
 
   const fromOriginal = [
     `Jaarlaag <b>${esc(String(parent.jaarlaag))}</b>`,
@@ -92,7 +96,7 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         <label>Opgave- &amp; Vraagstructuur</label>
         <div id="f-resit-struct-host" class="csel-host"></div>
       </div>
-      ${stepperField('Aantal vragen', 'f-resit-num', { value: parent.questions.length, step: 1, min: 1, max: 40 })}
+      ${countFields('f-resit-num', parentTotal ? 10 : parent.questions.length, 'f-resit-total', parentMax[0] || 30)}
       ${stepperField('N-term', 'f-resit-nterm', { value: parent.n_term ?? 1, shown: formatNTerm(parent.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
     ${lockedObsBlock(parent.obs_ids)}
@@ -127,9 +131,12 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
 
       const structSel = new CustomSelect(el.querySelector<HTMLElement>('#f-resit-struct-host')!, {
         placeholder: '— kies structuur —',
+        onChange: (mode) => showCountField(el, 'f-resit-num', 'f-resit-total', mode),
       });
       structSel.setOptions([...STRUCTURE_OPTIONS]);
+      // A resit follows its original's structure; the teacher may pick another (decision 99).
       structSel.setValue(parent.structureMode ?? 'roman');
+      showCountField(el, 'f-resit-num', 'f-resit-total', parent.structureMode ?? 'roman');
 
       el.querySelector('#f-resit-next')!.addEventListener('click', () => {
         const description = descInput.value.trim();
@@ -139,7 +146,9 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
         }
         const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-resit-nterm'));
         const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-resit-num')));
-        if (isNaN(nterm) || count < 1) {
+        const points = spinnerValue(el.querySelector<HTMLElement>('#f-resit-total'));
+        const mode = structSel.getValue() ?? parent.structureMode ?? 'roman';
+        if (isNaN(nterm) || count < 1 || !(points >= 1)) {
           toast('Vul alle velden in.', 'error');
           return;
         }
@@ -151,11 +160,15 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
           attempt: nextAttempt,
           parent_id: parent.id,
           n_term: nterm,
-          structureMode: structSel.getValue() ?? parent.structureMode ?? 'roman',
+          structureMode: mode,
           // F-12: the original's observaties, locked; changed through the original.
           obs_ids: [...(parent.obs_ids ?? [])],
           obs_from_parent: true,
-          questions: blankQuestions(count),
+          // A total resit starts with the original's bonus and diag. points when it has them.
+          questions:
+            mode === 'total'
+              ? totalQuestions(points, parentMax[1], parentMax[2])
+              : blankQuestions(count),
         };
         showExamEditor(resitExam, {
           year,

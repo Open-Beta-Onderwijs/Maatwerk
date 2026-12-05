@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::Storage;
+use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
 
 /// Whether a score record holds anything for `exam` (decision 14): an entry in `scores[exam]`
@@ -471,6 +472,14 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer \
                  worden verwijderd."
+                    .into(),
+            ));
+        }
+        // Decision 99: "alleen puntentotaal" is chosen or dropped only while the exam has no data.
+        if is_total_exam(old) != is_total_exam(new) && exam_has_data(storage, year, vak, id)? {
+            return Err(refuse(
+                rel,
+                "Er zijn scores ingevoerd voor deze toets: \"Alleen puntentotaal\" ligt vast."
                     .into(),
             ));
         }

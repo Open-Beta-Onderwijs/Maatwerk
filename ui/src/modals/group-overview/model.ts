@@ -10,6 +10,7 @@ import { isUpperSchool } from '../../domain/cards';
 import { groupName, isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import { RTTI_CATS } from '../../domain/rtti-names';
+import { isTotalExam } from '../../domain/total-exam';
 import { DEFAULT_FORMAT, type Formats, type Shown, type VakNumbers } from '../../domain/numbers';
 import {
   isFailShown,
@@ -32,6 +33,8 @@ export interface Column {
   attempts: Exam[];
   kind: TestKind;
   po: boolean;
+  /** An "alleen puntentotaal" original (decision 99): no RTTI. */
+  total: boolean;
   diagnostic: boolean;
   /** The observaties linked to any attempt (a PO: the rubric's and every category's too). */
   obsIds: string[];
@@ -122,6 +125,7 @@ export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
       attempts,
       kind: testKind(original),
       po,
+      total: !po && isTotalExam(original),
       diagnostic: !!original.diagnostic,
       obsIds,
       periode: periodeOf(original),
@@ -215,16 +219,27 @@ export function columnGrades(m: GroupModel, j: number): number[] {
   return m.rows.map((r) => r.cells[j]!.grade).filter((g): g is number => g !== null);
 }
 
-/** RTTI per test column (PO's left out, decision 32): pooled over the attempts that count. */
-export function rttiColumns(m: GroupModel): { col: Column; pcts: (number | null)[] }[] {
+/**
+ * RTTI per test column (PO's left out, decision 32): pooled over the attempts that count. An
+ * "alleen puntentotaal" attempt has no RTTI (decision 99) and is left out per student, also in a
+ * family that mixes both modes; `skipped` counts those students (review 47 m2, user 2026-12-04).
+ */
+export function rttiColumns(
+  m: GroupModel,
+): { col: Column; pcts: (number | null)[]; skipped: number }[] {
   return m.columns
     .map((col, j) => ({ col, j }))
     .filter(({ col }) => !col.po)
     .map(({ col, j }) => {
-      const entries = m.rows
+      const counted = m.rows
         .map((r) => r.cells[j]!.entry)
         .filter((e): e is HistoryEntry => e !== null);
-      return { col, pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]) };
+      const entries = counted.filter((e) => !isTotalExam(e.exam));
+      return {
+        col,
+        pcts: rttiPercents(pooledRtti(entries), [...RTTI_CATS]),
+        skipped: counted.length - entries.length,
+      };
     })
     .filter((x) => x.pcts.some((p) => p !== null));
 }

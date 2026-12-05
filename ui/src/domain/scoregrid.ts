@@ -19,6 +19,7 @@ import { round1 } from './core';
 import { formatFixed, formatGrade, formatNumber, parseDecimal, parseDecimalLoose } from './format';
 import { calcResults } from './grades';
 import { classQuestions, scorePoints, stats } from './statistics';
+import { entryState } from './total-exam';
 import type { Exam, Override, Question, QuestionScores } from './types';
 
 export type GridCell = string | boolean | number | null | undefined;
@@ -84,28 +85,32 @@ export function normalizeScore(
 
 /**
  * Status of a student row, shown on its # and Naam cells: 'invalid' (a score
- * that is not N or 0…max), 'partial' (some questions entered) or 'ok'.
+ * that is not N or 0…max), 'partial' (some entered, but not every required question: every
+ * question of an ordinary exam, only P of a total exam) or 'ok'.
  */
 export function computeRowStatus(
   row: GridCell[] | undefined,
-  exam: Pick<Exam, 'questions'>,
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
 ): 'ok' | 'partial' | 'invalid' {
   if (!row || row[0] === '__avg__' || row[0] === '__std__') return 'ok';
-  let filled = 0,
-    invalid = false;
   for (let qi = 0; qi < exam.questions.length; qi++) {
     const q = exam.questions[qi]!;
     const val = row[2 + qi];
-    if (val === '' || val === undefined || val === null) continue;
-    filled++;
+    if (!cellEntered(val)) continue;
     const upper = String(val).toUpperCase().trim();
     if (upper === 'N') continue;
     const num = parseScoreNum(val);
-    if (isNaN(num) || scorePoints(num, q.max_points) === null) invalid = true;
+    if (isNaN(num) || scorePoints(num, q.max_points) === null) return 'invalid';
   }
-  if (invalid) return 'invalid';
-  if (filled > 0 && filled < exam.questions.length) return 'partial';
-  return 'ok';
+  const { any, complete } = rowEntryState(row, exam);
+  return any && !complete ? 'partial' : 'ok';
+}
+
+const cellEntered = (v: GridCell | undefined) => v !== '' && v !== undefined && v !== null;
+
+/** `entryState` of a grid row (question cells start at column 2). */
+function rowEntryState(row: GridCell[], exam: Pick<Exam, 'questions' | 'structureMode'>) {
+  return entryState(exam, (_q, qi) => cellEntered(row[2 + qi]));
 }
 
 /** A row's question cells as the core reads them: empty left out, N null, a number, or the text. */
@@ -270,29 +275,28 @@ export interface GroupStatus {
 /**
  * "alle scores ingevuld", "nog geen scores" or "<k> nog niet compleet", with
  * "<k> met een ongeldige score" first when there are any. A student is complete when every
- * question has an entry (N counts) and none is invalid.
+ * required question has an entry (N counts; of a total exam only P) and none is invalid.
  */
-export function groupStatus(rows: GridCell[][], exam: Pick<Exam, 'questions'>): GroupStatus {
-  const N = exam.questions.length;
+export function groupStatus(
+  rows: GridCell[][],
+  exam: Pick<Exam, 'questions' | 'structureMode'>,
+): GroupStatus {
   let invalid = 0,
     incomplete = 0,
     anyEntry = false;
   for (const row of rows) {
     const status = computeRowStatus(row, exam);
-    let filled = 0;
-    for (let qi = 0; qi < N; qi++) {
-      const v = row[2 + qi];
-      if (v !== '' && v !== undefined && v !== null) filled++;
-    }
-    if (filled > 0) anyEntry = true;
+    const { any, complete } = rowEntryState(row, exam);
+    if (any) anyEntry = true;
     if (status === 'invalid') invalid++;
-    else if (filled < N) incomplete++;
+    else if (!complete) incomplete++;
   }
   if (invalid > 0) {
     const rest = incomplete > 0 ? `, ${incomplete} nog niet compleet` : '';
     return { text: `${invalid} met een ongeldige score${rest}`, level: 'bad' };
   }
-  if (!anyEntry && rows.length > 0 && N > 0) return { text: 'nog geen scores', level: 'todo' };
+  if (!anyEntry && rows.length > 0 && exam.questions.length > 0)
+    return { text: 'nog geen scores', level: 'todo' };
   if (incomplete > 0) return { text: `${incomplete} nog niet compleet`, level: 'todo' };
   return { text: 'alle scores ingevuld', level: 'ok' };
 }

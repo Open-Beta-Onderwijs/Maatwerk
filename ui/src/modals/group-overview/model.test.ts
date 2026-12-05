@@ -2,7 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
-import { buildGroupModel, columnsOf, obsFits, obsRows } from './model';
+import { rttiHtml } from './charts';
+import { buildGroupModel, columnsOf, obsFits, obsRows, rttiColumns } from './model';
 import { heatPct } from './observaties';
 
 const q = (id: string) => ({ id, max_points: 10, rtti: 'R' as const });
@@ -119,5 +120,92 @@ describe('observaties (decision 34)', () => {
     expect(heatPct(5, 10)).toBe(84);
     expect(heatPct(9, 10)).toBe(84);
     expect(heatPct(1, 10)).toBeLessThan(heatPct(3, 10));
+  });
+});
+
+describe('RTTI of an "alleen puntentotaal" test (decision 99)', () => {
+  it('leaves the column out of the RTTI tab, with a note', () => {
+    const exams = [
+      exam({ id: 'a', volgnummer: 301 }),
+      exam({
+        id: 't',
+        volgnummer: 302,
+        title: 'Puntentoets',
+        structureMode: 'total',
+        questions: [
+          { id: 'P', max_points: 10, rtti: '', kind: 'normal' },
+          { id: 'B', max_points: 0, rtti: '', kind: 'bonus' },
+          { id: 'D', max_points: 0, rtti: '', kind: 'diag' },
+        ],
+      }),
+    ];
+    const records = new Map<string, ScoreRecord>([
+      ['1', { scores: { a: { q1: 5 }, t: { P: 7 } } }],
+    ]);
+    const m = buildGroupModel({ group, students, yearExams: exams, records });
+    expect(m.columns.map((c) => c.total)).toEqual([false, true]);
+    expect(rttiColumns(m).map((c) => c.col.original.id)).toEqual(['a']);
+    expect(rttiHtml(m, 600)).toContain(
+      '302 Puntentoets is een toets met alleen een puntentotaal en heeft geen RTTI-verdeling.',
+    );
+  });
+
+  // Review 47 m2 (user, 2026-12-04): RTTI per counted attempt in a family that mixes both modes.
+  const totalQs = [
+    { id: 'P', max_points: 10, rtti: '' as const, kind: 'normal' as const },
+    { id: 'B', max_points: 0, rtti: '' as const, kind: 'bonus' as const },
+    { id: 'D', max_points: 0, rtti: '' as const, kind: 'diag' as const },
+  ];
+  const resit = { description: 'HERKANSING', attempt: 2 };
+
+  it('leaves out a student whose counted attempt is a total resit, and says so', () => {
+    const exams = [
+      exam({ id: 'a', volgnummer: 301, title: 'Krachten' }),
+      exam({
+        id: 'a-h',
+        volgnummer: 301,
+        parent_id: 'a',
+        ...resit,
+        structureMode: 'total',
+        questions: totalQs,
+      }),
+    ];
+    const records = new Map<string, ScoreRecord>([
+      ['1', { scores: { a: { q1: 2 }, 'a-h': { P: 9 } } }],
+      ['2', { scores: { a: { q1: 8 } } }],
+    ]);
+    const m = buildGroupModel({ group, students, yearExams: exams, records });
+    expect(m.rows.map((r) => r.cells[0]!.attempt?.id)).toEqual(['a-h', 'a']);
+    const [col] = rttiColumns(m);
+    expect(col?.skipped).toBe(1);
+    expect(col?.pcts[0]).toBe(80); // R: only student 2's 8 of 10
+    expect(rttiHtml(m, 600)).toContain(
+      'Bij 301 Krachten telt 1 leerling met een toets met alleen een puntentotaal niet mee.',
+    );
+  });
+
+  it('shows the RTTI of ordinary resits of a total original', () => {
+    const exams = [
+      exam({
+        id: 't',
+        volgnummer: 302,
+        title: 'Puntentoets',
+        structureMode: 'total',
+        questions: totalQs,
+      }),
+      exam({ id: 't-h', volgnummer: 302, parent_id: 't', ...resit }),
+    ];
+    const records = new Map<string, ScoreRecord>([
+      ['1', { scores: { t: { P: 2 }, 't-h': { q1: 9 } } }],
+      ['2', { scores: { t: { P: 8 } } }],
+    ]);
+    const m = buildGroupModel({ group, students, yearExams: exams, records });
+    const [col] = rttiColumns(m);
+    expect(col?.col.original.id).toBe('t');
+    expect(col?.pcts[0]).toBe(90);
+    expect(col?.skipped).toBe(1);
+    const html = rttiHtml(m, 600);
+    expect(html).not.toContain('heeft geen RTTI-verdeling');
+    expect(html).toContain('Bij 302 Puntentoets telt 1 leerling');
   });
 });

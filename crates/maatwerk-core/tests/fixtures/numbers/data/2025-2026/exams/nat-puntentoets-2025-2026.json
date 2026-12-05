@@ -1,0 +1,50 @@
+{
+  "id": "nat-puntentoets-2025-2026",
+  "title": "Puntentoets",
+  "jaarlaag": "3",
+  "schoolsoort": [
+    "Havo",
+    "Vwo"
+  ],
+  "n_term": 1,
+  "weging": 1,
+  "weging_se": 1,
+  "periode": "3",
+  "type": "pta",
+  "structureMode": "total",
+  "questions": [
+    {
+      "id": "P",
+      "max_points": 40,
+      "rtti": "",
+      "kind": "normal"
+    },
+    {
+      "id": "B",
+      "max_points": 4,
+      "rtti": "",
+      "kind": "bonus"
+    },
+    {
+      "id": "D",
+      "max_points": 6,
+      "rtti": "",
+      "kind": "diag"
+    }
+  ],
+  "obs_ids": [
+    "obs-1756713600100",
+    "obs-1756713600101"
+  ],
+  "subject": "nat",
+  "volgnummer": 352,
+  "_meta": {
+    "rev": 1,
+    "createdBy": "gebr-1756713600001",
+    "createdAt": "2025-10-11T08:00:00.000Z",
+    "updatedBy": "gebr-1756713600001",
+    "updatedAt": "2025-10-12T08:00:00.000Z"
+  },
+  "kind": "toets",
+  "diagnostic": false
+}

@@ -9,6 +9,7 @@
 import type { HistoryEntry } from '../../domain/attempts';
 import { isPo } from '../../domain/po';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
+import { isTotalExam } from '../../domain/total-exam';
 import {
   pooledRtti,
   rttiByGradeGroup,
@@ -124,7 +125,7 @@ export async function verloopPoints(
   scoresOf: (s: Student) => Promise<ScoreRecord | null>,
 ): Promise<RttiLinePoint[]> {
   const tests = exams
-    .filter((e) => String(e.jaarlaag) === jaarlaag && !e.parent_id && !isPo(e))
+    .filter((e) => String(e.jaarlaag) === jaarlaag && !e.parent_id && !isPo(e) && !isTotalExam(e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const recs: (ScoreRecord | null)[] = [];
   for (const s of students) recs.push(await scoresOf(s));

@@ -9,7 +9,8 @@ export type QuestionKind = 'normal' | 'bonus' | 'diag';
 export interface Question {
   id: string;
   max_points: number;
-  rtti: Rtti;
+  /** Empty for a question without RTTI: every question of a total exam (decision 99). */
+  rtti: Rtti | '';
   kind?: QuestionKind;
   [key: string]: unknown;
 }
@@ -30,7 +31,10 @@ export interface Exam {
   periode?: string | number | null;
   weging?: number;
   weging_se?: number;
-  /** `roman`, `alpha`, `alpha2` or `seq`: how the questions are numbered. */
+  /**
+   * `roman`, `alpha`, `alpha2` or `seq`: how the questions are numbered; `total` (step 47,
+   * decision 99): "alleen puntentotaal", exactly the questions P, B, D without RTTI.
+   */
   structureMode?: string;
   questions: Question[];
   parent_id?: string;

@@ -521,3 +521,52 @@ fn a_wiskunde_test_keeps_one_wiskunde_variant() {
     let msg = locked(write(obs(&["3"], &[], &["nat"], &["toets"])));
     assert!(msg.contains("vak wi"), "{msg}");
 }
+
+fn pbd(mode: &str) -> serde_json::Value {
+    let mut e = exam("e1", None);
+    e["structureMode"] = json!(mode);
+    e["questions"] = json!([
+        { "id": "P", "max_points": 28, "rtti": "" },
+        { "id": "B", "max_points": 4, "rtti": "", "kind": "bonus" },
+        { "id": "D", "max_points": 0, "rtti": "", "kind": "diag" }
+    ]);
+    e
+}
+
+/// Decision 99: "alleen puntentotaal" is chosen or dropped only while the exam has no data, even
+/// when the question ids stay the same.
+#[test]
+fn a_scored_exam_keeps_its_total_mode() {
+    let (_t, s) = setup();
+    put(&s, exam_rel("e1").as_str(), pbd("roman"));
+    // Without data: free both ways.
+    s.write_json(&exam_rel("e1"), &pbd("total"), Expect::Any)
+        .unwrap();
+    s.write_json(&exam_rel("e1"), &pbd("seq"), Expect::Any)
+        .unwrap();
+    put(
+        &s,
+        &format!("{Y}/scores/nat/101.json"),
+        json!({ "scores": { "e1": { "P": 20 } } }),
+    );
+    let msg = locked(s.write_json(&exam_rel("e1"), &pbd("total"), Expect::Any));
+    assert!(msg.contains("puntentotaal"), "{msg}");
+    // Another numbering of an ordinary exam stays free.
+    s.write_json(&exam_rel("e1"), &pbd("roman"), Expect::Any)
+        .unwrap();
+    // And a scored total exam stays one.
+    put(&s, exam_rel("e2").as_str(), {
+        let mut e = pbd("total");
+        e["id"] = json!("e2");
+        e
+    });
+    put(
+        &s,
+        &format!("{Y}/scores/nat/102.json"),
+        json!({ "scores": { "e2": { "B": 1 } } }),
+    );
+    let mut back = pbd("seq");
+    back["id"] = json!("e2");
+    let msg = locked(s.write_json(&exam_rel("e2"), &back, Expect::Any));
+    assert!(msg.contains("puntentotaal"), "{msg}");
+}

@@ -160,10 +160,13 @@ fn items(v: &Value) -> &[Value] {
     v.as_array().map_or(&[], Vec::as_slice)
 }
 
-/// The toets rapport's markup texts: the RTTI explanations, then each student's leeradvies rows.
+/// The toets rapport's markup texts: the RTTI explanations (not for an "alleen puntentotaal"
+/// exam, whose rapport does not show them), then each student's leeradvies rows.
 fn rapport_eval_fields(data: &RapportData) -> Vec<EvalField> {
-    let mut out: Vec<EvalField> = ["R", "T1", "T2", "I"]
-        .into_iter()
+    let total = data.exam_info["total"].as_bool() == Some(true);
+    let cats: &[&str] = if total { &[] } else { &["R", "T1", "T2", "I"] };
+    let mut out: Vec<EvalField> = cats
+        .iter()
         .map(|cat| EvalField {
             place: format!("de uitleg bij {cat}"),
             text: str_of(&data.exam_info["uitleg_rtti"], cat).to_owned(),

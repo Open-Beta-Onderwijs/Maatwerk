@@ -51,16 +51,31 @@ export function boxHtml(
   );
 }
 
-/** The note under the RTTI-verloop: PO's have no RTTI, diagnostic tests count for nothing. */
-function rttiNote(m: GroupModel): string {
+/**
+ * The note under the RTTI-verloop: PO's and "alleen puntentotaal" tests have no RTTI, students
+ * whose counted attempt is such a test are left out of a column, diagnostic tests count for
+ * nothing.
+ */
+function rttiNote(m: GroupModel, cols: ReturnType<typeof rttiColumns>): string {
   const code = (c: GroupModel['columns'][number]) =>
     `${c.original.volgnummer ?? ''} ${c.original.title ?? ''}`.trim();
   const po = m.columns.filter((c) => c.po);
+  const shown = new Set(cols.map((c) => c.col));
+  const total = m.columns.filter((c) => c.total && !shown.has(c));
+  const mixed = cols.filter((c) => c.skipped > 0);
   const diag = m.columns.filter((c) => c.diagnostic && !c.po);
   const parts: string[] = [];
   if (po.length)
     parts.push(
       `${po.map(code).join(', ')} ${po.length === 1 ? 'is een praktische opdracht en heeft' : 'zijn praktische opdrachten en hebben'} geen RTTI-verdeling.`,
+    );
+  if (total.length)
+    parts.push(
+      `${total.map(code).join(', ')} ${total.length === 1 ? 'is een toets met alleen een puntentotaal en heeft' : 'zijn toetsen met alleen een puntentotaal en hebben'} geen RTTI-verdeling.`,
+    );
+  for (const c of mixed)
+    parts.push(
+      `Bij ${code(c.col)} ${c.skipped === 1 ? 'telt 1 leerling' : `tellen ${c.skipped} leerlingen`} met een toets met alleen een puntentotaal niet mee.`,
     );
   if (diag.length)
     parts.push(
@@ -73,7 +88,8 @@ function rttiNote(m: GroupModel): string {
 /** The RTTI tab. `width`: the chart's width in px (measured from the pane). */
 export function rttiHtml(m: GroupModel, width: number): string {
   const cols = rttiColumns(m);
-  if (!cols.length) return `${emptyHtml('Nog geen RTTI-gegevens voor deze groep.')}${rttiNote(m)}`;
+  if (!cols.length)
+    return `${emptyHtml('Nog geen RTTI-gegevens voor deze groep.')}${rttiNote(m, cols)}`;
   const model = rttiLineModel(
     cols.map((c) => ({ exam: c.col.original, pcts: c.pcts })),
     Math.max(400, Math.round(width)),
@@ -82,7 +98,7 @@ export function rttiHtml(m: GroupModel, width: number): string {
   const line =
     `<div class="ov-card"><h3 class="ov-card__h3">RTTI-verloop over het jaar</h3>${rttiLegendHtml()}` +
     rttiLineHtml(model, 'RTTI-verloop over het schooljaar') +
-    rttiNote(m) +
+    rttiNote(m, cols) +
     `</div>`;
   const cards = cols
     .map((c) =>

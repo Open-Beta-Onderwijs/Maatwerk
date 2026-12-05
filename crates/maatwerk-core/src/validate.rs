@@ -17,6 +17,7 @@ use crate::migrate::{self, CURRENT_VERSION};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::{Codec, Entry, SUBJECTS, SUPPORTED_SCHEMA_VERSIONS};
+use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -1104,6 +1105,11 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             },
         }
     }
+    // Decision 99: a total exam has P, B and D without RTTI.
+    let total = is_total_exam(exam);
+    if let Some(problem) = total_exam_problem(exam) {
+        out.warn(IssueKind::Shape, rel, problem);
+    }
     for q in exam
         .get("questions")
         .and_then(Value::as_array)
@@ -1113,6 +1119,7 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         let id = q.get("id").and_then(Value::as_str).unwrap_or("?");
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
+            _ if total => {}
             other => out.warn(
                 IssueKind::Shape,
                 rel,

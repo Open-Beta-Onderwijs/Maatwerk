@@ -1,7 +1,106 @@
 # State
 
-Last updated: 2026-12-03 (step 46 done, waits for the user)
-Branch: `step/46-groepen-opdrachten`
+Last updated: 2026-12-04 (step 47 CI baselines committed, CI rerun)
+Branch: `step/47-puntentotaal`
+
+## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
+
+Plan: `PLAN-2.md` step 47 (F-37, decision 99). Baseline green (cargo, Vitest 1308, node 47).
+Tags `step-46` and `v0.39.0` are on the step 46 merge.
+
+- **Checklist** (subagent sweep of every question/RTTI reader): `docs/phase-2/step-47-checklist.md`,
+  ticked off there per sub-task. Settled by decision 99: `structureMode` is not a family field
+  (a herkansing picks freely); opdrachten genereren for a total exam = observaties only.
+- **Reading of decision 99:** "regular toetsen" = not a PO (PTA and diagnostic tests may be
+  total). Question ids `P`, `B`, `D` with kinds normal/bonus/diag and `rtti: ""`.
+- Sub-task 1 (model): core `total_exam` (shape check, `TOTAL_EXAM_MIN_APP_VERSION` 0.40.0);
+  `rubrics::guard_write` refuses a malformed total exam and raises `minAppVersion`;
+  `locks::guard_exam` keeps the mode once the exam has data (both ways, also with the same ids);
+  `validate-data`: no RTTI warning for a total exam, a shape warning. Test: a total exam grades
+  as the same three questions today (Rust and TS; no crate change). Mock mirror
+  (`domain/total-exam.ts`, `mock-api`, `mock-locks`; `MOCK_APP_VERSION` 0.33 -> 0.40 so the
+  mock is not read-only after the raise). `Question.rtti` may be `''`. Docs: data-files-v3,
+  exam schema. Version **0.40.0** now (as step 22 did), so this build is not locked out by its
+  own raise.
+
+- **User (2026-12-04):** a resit's structure select starts on the original's structure (a total
+  original: total, else its numbering); Toets bewerken gets no mode switch (chosen only at
+  creation).
+- Sub-task 2 (modals): "Alleen puntentotaal (geen losse opgaven en vragen)" is the last
+  structure option; Nieuwe toets and Nieuwe poging swap "Aantal vragen" for "Puntentotaal"
+  (whole points, 1-999). The editor shows Puntentotaal, Bonuspunten, Diag. punten steppers in
+  one row (`modals/toets-edit-total.ts`) instead of the table; a stepper stops at the highest
+  score entered (tooltip with the decision 11 text) and a changed maximum after scores asks
+  first. Footer: "28 punten (+4 bonus) · 5 diagnostisch". e2e `puntentotaal.spec.ts` (4);
+  screenshots for the user: scratchpad `puntentotaal-47/` (`PUNTENTOTAAL_SHOTS=<dir>`).
+
+- Sub-task 3 (score modal): headers "28p / P", "4p / B", "0p / D" (no RTTI line); no spacer or
+  R%…I% columns (the row data keeps them, NVT); error text names P/B/D. **User OK
+  (2026-12-04):** a total exam's row (and the card's "onvolledig") is complete once P
+  is entered; B and D may stay empty (an ordinary exam still wants every question). Vitest
+  (row/group status, recompute), e2e (headers, typing, arrows, paste, completeness).
+- **47a done** (sub-tasks 1-3). Screens for the user's design check: scratchpad
+  `puntentotaal-47/` (1 Nieuwe toets, 2 Vragen, 3 Nieuwe poging, 4 Scores).
+
+- **User (2026-12-04):** 47a visuals OK. Tag `v0.39.0` made on the step 46 merge (`ecafd10`)
+  and pushed. Backlog "From Step 47": sentences explaining P, B and D between the steppers of
+  "2 · Vragen". User OK on "complete once P is entered" (sub-task 3).
+- **Stopped at the 47a checkpoint (user).**
+
+- **CI (2026-12-04):** the v0.39.0 tag run failed on macOS: WebKit flake in `dialog.spec.ts`
+  (step 39 wheel test; the wheel right after closing a modal is latched to the removed dialog
+  body). Test fix on `fix/webkit-wheel-latch` (move + wheel again inside the poll; 10/10 WebKit
+  locally); failed job re-run.
+- Sub-task 4 (exam overview): Vraaganalyse and RTTI-analyse greyed with the reason as tooltip
+  (`overviewTabs`; for the verzameloverzicht of a total original too: the tab state follows the
+  original); Resultaten without RTTI columns; RTTI-verloop skips total exams. Vitest, e2e
+  `puntentotaal.spec.ts`.
+
+- Sub-task 5 (rest of the app), done so far: exam card without RTTI line; profile Analyse and
+  Groep RTTI-analyse leave total tests out with a note (as PO); Opdrachten genereren without
+  question cards ("Cijfer onder …" cards stay, the exam has a grade: my reading of
+  "observaties only", to confirm with the user). Rapport: `examInfo.total` (no RTTI column,
+  uitleg page or charts; rows P, B, D by id without a 0-point B/D; leeradvies only from
+  observaties, left out without rows); core skips the uitleg markup check for it. New Typst
+  golden `rapport-total` (blessed, **pending the user's look**; PDF in the session scratchpad
+  `puntentotaal-47/5-rapport-total.pdf`). Existing rapport goldens unchanged.
+- **User (2026-12-04):** fixture item: a scored total exam with its own PRNG. Done:
+  `nat-puntentoets-2025-2026` (P 40, B 4, D 6, volgnummer 352) in `tiny` and `school`, after the
+  resit chain, `prng(seed + 47)`; a regenerate differs only in that exam and its score entries.
+  Manifest updated; numbers golden regenerated, before/after table in
+  `docs/phase-2/step-47-numbers.md` (only the 8 takers and the three nat groups move; **for the
+  user's OK**). e2e: `cards.spec.ts` values follow the table; `shell.spec.ts` expected 0.33.0
+  (stale since 47a's mock version bump, now 0.40.0). Chromium e2e 500 green.
+- **Visual (not updated, for the user):** 12 views x 3 looks change: the fixture exam
+  (`screen-toetsen`, `screen-toetsen-po`, `exam-menu`, `screen-leerlingen`, `screen-groepen`,
+  `admin-groepen`, `screen-observaties`, `modal-groep-leerlingen`, `modal-profiel-*`,
+  `user-menu-teacher`) and `splash` (version 0.40.0 from 47a). Images: session scratchpad
+  `puntentotaal-47/visual/`.
+
+- **User (2026-12-04):** rapport, numbers table and visuals OK; "Cijfer onder …" cards stay and a
+  0-point B/D row is left out (both confirmed). Change asked: the Scoretabel header (both rapports,
+  shared `scale_track`) shows every point up to 10, then multiples of 2 (above 10), 5 (above 20),
+  10 (above 100), both ends always (23: 0, 5, 10, 15, 20, 23); rows unchanged. Done, only
+  `rapport-total` re-blessed (max 28: 0, 5, ..., 25, 28).
+
+- Local visual baselines updated (195 green); the CI baselines of the 12 views deleted on all
+  three platforms (`057c7c1`), CI writes them. Gate (local): fmt, clippy, cargo test, cargo deny,
+  lint, typecheck, Vitest 1331, node 48, licences, SPDX, e2e chromium 500 green.
+- Review `docs/reviews/step-47.md`: 0 blockers, 1 major, 3 minors, 7 nits. **User
+  (2026-12-04):** M1 drop the header multiple that would touch the max (41: ..., 35, 41); m2
+  RTTI per counted attempt in a mixed family, the note names the students left out (both in
+  decision 99). M1, m1-m3, n1-n6 fixed (resolution in the review); n7 = CI baselines below.
+  After the fixes: Vitest 1339, node 48, e2e chromium 500, local visual 195 green.
+- Branch pushed for CI.
+- CI run 47354492629 failed only on the visual steps (the 12 missing baselines x 3 platforms,
+  written as expected). Baselines from its artifacts committed after a look; pushed for a rerun.
+- Step 48 prep: Claude Design prompt in `docs/phase-2/design/step-48-prompt.md` (user runs the
+  round). **User (2026-12-04), decision 118:** an opdracht's thread is in the preview panel and
+  the editor; card markers are left to the design variants.
+
+**Next action:** CI rerun on the branch green; then the real-data check on a copy (a total exam:
+create, scores, Toets bewerken, rapport, overview), merge, tags `step-47`, `v0.40.0` (user's OK).
+Then step 48: the user's Claude Design round (prompt above) comes first.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

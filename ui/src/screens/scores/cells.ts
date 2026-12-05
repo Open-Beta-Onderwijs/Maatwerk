@@ -6,10 +6,11 @@
 
 import { esc } from '../../utils/html';
 import type { CellValue, Column } from '../../components/score-grid/score-grid';
-import { formatGrade, parseDecimalLoose } from '../../domain/format';
+import { formatGrade, formatNumber, parseDecimalLoose } from '../../domain/format';
 import { gradeCellColor } from '../../domain/grade-colors';
 import { qKind } from '../../domain/grades';
 import { parseScoreNum, type GridData } from '../../domain/scoregrid';
+import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
 
 export type RowStatus = 'ok' | 'partial' | 'invalid';
@@ -110,7 +111,9 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
     if (row === summaryIdx) td.classList.add('sc-sum-first');
   };
 
-  // Question heading: RTTI tag and points (small), then the section and number.
+  // Question heading: RTTI tag and points (small), then the section and number. A total exam
+  // (step 47): points, then P, B or D; no RTTI.
+  const total = isTotalExam(exam);
   const qHeader = (q: Question) => {
     const kind = qKind(q);
     const title =
@@ -121,10 +124,12 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
           : '';
     return (
       `<span class="sc-qh"${title}>` +
-      `<span class="hdr-rtti">${esc(q.rtti)}</span>` +
-      `<span class="hdr-pts">${esc(String(q.max_points))}p</span>` +
-      `<span class="hdr-opgave">${esc(String(q.section ?? ''))}</span>` +
-      `<span class="hdr-vraag">${esc(String(q.number ?? ''))}</span></span>`
+      (total ? '' : `<span class="hdr-rtti">${esc(q.rtti)}</span>`) +
+      `<span class="hdr-pts">${esc(formatNumber(q.max_points))}p</span>` +
+      (total
+        ? `<span class="hdr-vraag">${esc(q.id)}</span></span>`
+        : `<span class="hdr-opgave">${esc(String(q.section ?? ''))}</span>` +
+          `<span class="hdr-vraag">${esc(String(q.number ?? ''))}</span></span>`)
     );
   };
   const qHeaderClass = (q: Question) =>
@@ -282,11 +287,16 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
       : []),
     { width: 76, header: 'Totaal', render: totalRenderer },
     { width: 60, header: 'Cijfer', render: gradeRenderer },
-    spacer,
-    ...['R', 'T1', 'T2', 'I'].map((k) => ({
-      width: 52,
-      header: pctHeader(k),
-      render: pctRenderer,
-    })),
+    // A total exam has no RTTI: the row's R%…I% cells stay in the data, not shown.
+    ...(total
+      ? []
+      : [
+          spacer,
+          ...['R', 'T1', 'T2', 'I'].map((k) => ({
+            width: 52,
+            header: pctHeader(k),
+            render: pctRenderer,
+          })),
+        ]),
   ];
 }

@@ -844,3 +844,12 @@ minified: profile `npm run dev:mock` with `MAATWERK_FIXTURE=school` in Chromium 
 `Profiler`) instead. The synthetic fixture gives every student scores in every exam of the vak;
 real data (an exam per jaarlaag) has far fewer graded records per exam, so check on the user's
 real copy too (M-PERF-1).
+
+## From Step 47
+
+- **"2 · Vragen" of an "alleen puntentotaal" exam explains P, B and D (user, 2026-12-04).** In
+  Nieuwe toets (and Toets bewerken), the row of steppers becomes sentence, Puntentotaal,
+  sentence, Bonuspunten, sentence, Diag. punten: a few Dutch sentences on what each does and how
+  its scores count (P: the points the grade is computed from, with the N-term; B: bonus points
+  add to the score but not to the maximum, a grade stops at 10; D: diagnostic points are entered
+  but count in no grade). The space under the top row is free for it.

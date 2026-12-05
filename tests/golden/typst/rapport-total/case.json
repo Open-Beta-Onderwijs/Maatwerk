@@ -1,0 +1,305 @@
+{
+  "format": 1,
+  "id": "rapport-total",
+  "path": "A",
+  "rule": "Step 47b: rapport of an \"alleen puntentotaal\" exam (ui/tests/domain/rapport-total.test.ts): P, B, D rows, no RTTI",
+  "reference": {
+    "typst": "0.14.2",
+    "ppi": 50
+  },
+  "call": {
+    "channel": "renderRapportPdf",
+    "args": [
+      "pt",
+      [
+        {
+          "name": "Noa Bakker",
+          "student_nr": "900201",
+          "group": "3a nat",
+          "score": 30,
+          "max_score": 28,
+          "grade": "10,0",
+          "grade_num": 10,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 107,
+          "grade_bin": 11,
+          "vragen": [
+            {
+              "label": "P",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 27,
+              "max": 28,
+              "class_avg": 20.5,
+              "class_pct": 73,
+              "dot_color": "#71bd68"
+            },
+            {
+              "label": "B",
+              "rtti": "",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": 3,
+              "max": 4,
+              "class_avg": 3,
+              "class_pct": 75,
+              "dot_color": "#b3c85d"
+            }
+          ],
+          "observaties": [],
+          "leeradvies_rows": []
+        },
+        {
+          "name": "Lina Smit",
+          "student_nr": "900203",
+          "group": "3a nat",
+          "score": 0,
+          "max_score": 28,
+          "grade": "6,5",
+          "grade_num": 6.5,
+          "grade_overridden": true,
+          "grade_only": true,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 0,
+          "grade_bin": 5,
+          "vragen": [],
+          "observaties": [],
+          "leeradvies_rows": []
+        },
+        {
+          "name": "Jens Visser",
+          "student_nr": "900202",
+          "group": "3a nat",
+          "score": 14,
+          "max_score": 28,
+          "grade": "5,5",
+          "grade_num": 5.5,
+          "grade_overridden": false,
+          "grade_only": false,
+          "ranking": null,
+          "rtti_points": {
+            "R": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T1": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "T2": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            },
+            "I": {
+              "scored": 0,
+              "max": 0,
+              "pct": null,
+              "share": null
+            }
+          },
+          "score_pct": 50,
+          "grade_bin": 3,
+          "vragen": [
+            {
+              "label": "P",
+              "rtti": "",
+              "kind": "normal",
+              "rtti_color": "#888888",
+              "score": 14,
+              "max": 28,
+              "class_avg": 20.5,
+              "class_pct": 73,
+              "dot_color": "#ffd54f"
+            },
+            {
+              "label": "B",
+              "rtti": "",
+              "kind": "bonus",
+              "rtti_color": "#888888",
+              "score": null,
+              "max": 4,
+              "class_avg": 3,
+              "class_pct": 75,
+              "dot_color": "#b0b8c1"
+            }
+          ],
+          "observaties": [
+            {
+              "icon": "±",
+              "naam": "Rekenfouten",
+              "uitleg": "Controleer je berekening.",
+              "leeradvies": "Schat eerst de uitkomst."
+            }
+          ],
+          "leeradvies_rows": [
+            {
+              "cat": "±",
+              "score_str": "",
+              "advies": "Schat eerst de uitkomst."
+            }
+          ]
+        }
+      ],
+      {
+        "name": "Puntentoets H3",
+        "total": true,
+        "subject_display": "Natuurkunde",
+        "global_max_points": 28,
+        "n_term": 1,
+        "grade_bins": null,
+        "uitleg_rtti": {
+          "R": "Uitleg R",
+          "T1": "",
+          "T2": "",
+          "I": ""
+        }
+      }
+    ]
+  },
+  "result": {
+    "success": true
+  },
+  "port": {
+    "blessed": "step 47b: scoretabel header shows every 2nd/5th/10th point above 10/20/100, both ends always (user, 2026-12-04)"
+  },
+  "pdf": {
+    "pageCount": 6,
+    "pages": [
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Noa Bakker (900201)\nJe hebt 30 / 28 punten behaald en had dus 107% goed. De N-term is N=1. Je cijfer is een \n10,0\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n5\n10\n15\n20\n25\n28\nGemiddeld (\n◇\n)\nP\n27 / 28\n27\n20,5 / 28 (73%)\nB\nBonus\n3 / 4\n3\n3,0 / 4 (75%)\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\n1 / 2\nNatuurkunde Puntentoets H3 — Noa Bakker"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nNatuurkunde Puntentoets H3 — Noa Bakker"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Lina Smit (900203)\nJe cijfer is een \n6,5\n. Dit cijfer is met de hand overschreven door de docent.\nObservaties\nDe docent heeft bij jou geen observaties genoteerd voor deze toets.\n1 / 2\nNatuurkunde Puntentoets H3 — Lina Smit"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nNatuurkunde Puntentoets H3 — Lina Smit"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Toetsanalyse Natuurkunde Puntentoets H3\n3a nat — Jens Visser (900202)\nJe hebt 14 / 28 punten behaald en had dus 50% goed. De N-term is N=1. Je cijfer is een \n5,5\n.\nScoretabel\nVraag\nB / D\nJij (\n●\n)\n0\n5\n10\n15\n20\n25\n28\nGemiddeld (\n◇\n)\nP\n14 / 28\n14\n20,5 / 28 (73%)\nB\nBonus\nN / 4\n0\n3,0 / 4 (75%)\nObservaties\nAfk.\nObservatie\nKorte uitleg\n±\nRekenfouten\nControleer je berekening.\nLeeradvies\nCat.\nScore\nLeeradvies\n±\nSchat eerst de uitkomst.\n1 / 2\nNatuurkunde Puntentoets H3 — Jens Visser"
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "2 / 2\nNatuurkunde Puntentoets H3 — Jens Visser"
+      }
+    ]
+  },
+  "png": [
+    {
+      "file": "p1.png",
+      "sha256": "55435bc810f34e86178fcfeef19d7bb97ac3639d98b0007f139ab53651c95b69",
+      "bytes": 19183
+    },
+    {
+      "file": "p2.png",
+      "sha256": "bf576d1f54ba3314f0b145c062264e67bd7fb2e57444cfd29f5f39c598694fac",
+      "bytes": 4352
+    },
+    {
+      "file": "p3.png",
+      "sha256": "ae36349aace9468fe3cdbbaa001486ea813378d47968ceb2e56fd20b2e7b6cb6",
+      "bytes": 14126
+    },
+    {
+      "file": "p4.png",
+      "sha256": "082a233d3b8c0f685da4ed547a4e3e3b0e829ae8c9d42afe1a76dd1d8150ff2e",
+      "bytes": 4311
+    },
+    {
+      "file": "p5.png",
+      "sha256": "394a2fe3ff71173b4d1e7960d46446e0fd318a2c4d260a3c97f3a2a536656578",
+      "bytes": 21744
+    },
+    {
+      "file": "p6.png",
+      "sha256": "f1c80b3c2eaa7ce0729d173a9ef82f25727dc5aea034db734f728ce4ddb89e6e",
+      "bytes": 4323
+    }
+  ]
+}

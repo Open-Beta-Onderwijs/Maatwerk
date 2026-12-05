@@ -5,7 +5,8 @@
 // icon column per observatie and R/T1/T2/I; GEMIDDELDE and STANDAARDDEVIATIE under each group
 // with the score grid's rules (step 25, decision 29: totals and grades mean ± SD, the ticked
 // count per observatie, per RTTI the mean of the graded rows' percentages). Verzameloverzicht:
-// the resit dot right of the grade and an empty column before the icons.
+// the resit dot right of the grade and an empty column before the icons. A total exam (F-37) has
+// no RTTI columns.
 
 import { formatFixed, formatGrade, formatNumber } from '../../domain/format';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
@@ -14,6 +15,7 @@ import type { Student } from '../../domain/types';
 import { ovPillHtml } from '../../overview/common';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { sdText } from '../../overview/sections';
+import { isTotalExam } from '../../domain/total-exam';
 import { esc } from '../../utils/html';
 import type { ExamOverviewData, StudentData } from './data';
 
@@ -29,7 +31,7 @@ function totaalText(d: StudentData | undefined): string {
   return `${formatNumber(r.scored)} / ${formatNumber(r.normalMax)}${plus}`;
 }
 
-function rttiText(d: StudentData | undefined, cat: (typeof RTTI_CATS)[number]): string {
+function rttiText(d: StudentData | undefined, cat: RttiCat): string {
   if (!d?.results || !Object.keys(d.questionScores).length) return '';
   const v = d.results[cat];
   return v == null ? '' : v === 'NVT' ? 'NVT' : `${v}%`;
@@ -51,7 +53,21 @@ function gradeCell(d: StudentData | undefined, isSummary: boolean): string {
   return `<td class="${cls}"${title}>${gradeWithDotHtml(overridden ? pill.replace('class="ov-pill', 'class="ov-pill ov-pill--tip') : pill, dot)}</td>`;
 }
 
+type RttiCat = (typeof RTTI_CATS)[number];
+
+/**
+ * The RTTI columns: none when no attempt shown has RTTI, i.e. every one is a total exam
+ * (decision 99). In the verzameloverzicht the attempts that count decide, so a total original
+ * with ordinary resits still shows them; a total attempt's row reads NVT (review 47 m2).
+ */
+function rttiCats(data: ExamOverviewData): readonly RttiCat[] {
+  if (!isTotalExam(data.exam)) return RTTI_CATS;
+  if (!data.isSummary) return [];
+  return [...data.byStudent.values()].some((d) => !isTotalExam(d.exam)) ? RTTI_CATS : [];
+}
+
 function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolean): string {
+  const cats = rttiCats(data);
   const graded = list.filter((d) => d.grade !== null);
   const totals = list
     .filter((d) => d.results && Object.keys(d.questionScores).length)
@@ -64,23 +80,25 @@ function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolea
       return `<td class="xo-num${i === 0 ? ' xo-sep' : ''}">${n}</td>`;
     })
     .join('');
-  const rttiCells = RTTI_CATS.map((cat, i) => {
-    const pcts = graded
-      .map((d) => d.results?.[cat])
-      .filter((v): v is number => typeof v === 'number');
-    const m = pcts.length ? stats(pcts)!.mean : null;
-    const text = m !== null ? `${formatFixed(m, 0)}%` : graded.length ? 'NVT' : '';
-    return `<td class="xo-num${i === 0 ? ' xo-sep' : ''}">${text}</td>`;
-  }).join('');
+  const rttiCells = cats
+    .map((cat, i) => {
+      const pcts = graded
+        .map((d) => d.results?.[cat])
+        .filter((v): v is number => typeof v === 'number');
+      const m = pcts.length ? stats(pcts)!.mean : null;
+      const text = m !== null ? `${formatFixed(m, 0)}%` : graded.length ? 'NVT' : '';
+      return `<td class="xo-num${i === 0 ? ' xo-sep' : ''}">${text}</td>`;
+    })
+    .join('');
   const blank = isSummary ? '<td></td>' : '';
-  const rest = data.observaties.length + RTTI_CATS.length + (isSummary ? 1 : 0);
+  const rest = data.observaties.length + cats.length + (isSummary ? 1 : 0);
   return (
     `<tr class="ov-foot ov-foot--mean"><td class="ov-foot__label">GEMIDDELDE</td>` +
     `<td class="xo-num">${ts ? formatFixed(ts.mean) : ''}</td>` +
     `<td>${ovPillHtml(gs?.mean ?? null)}</td>${blank}${obsCells}${rttiCells}</tr>` +
     `<tr class="ov-foot ov-foot--sd"><td class="ov-foot__label">STANDAARDDEVIATIE</td>` +
     `<td>${ts ? esc(sdText(ts.sd)) : ''}</td><td>${gs ? esc(sdText(gs.sd)) : ''}</td>` +
-    `<td colspan="${rest}"></td></tr>`
+    `${rest ? `<td colspan="${rest}"></td>` : ''}</tr>`
   );
 }
 
@@ -90,7 +108,8 @@ export function resultatenHtml(
   nameOf: (s: Student) => string,
 ): string {
   const { observaties, isSummary } = data;
-  const nCols = 3 + (isSummary ? 1 : 0) + observaties.length + RTTI_CATS.length;
+  const cats = rttiCats(data);
+  const nCols = 3 + (isSummary ? 1 : 0) + observaties.length + cats.length;
   const head =
     `<tr><th class="ov-name-th">Naam</th><th class="xo-col-tot">Totaal</th><th class="xo-col-grade">Cijfer</th>` +
     (isSummary ? '<th class="xo-col-dot" title="Poging die telt"></th>' : '') +
@@ -100,10 +119,12 @@ export function resultatenHtml(
           `<th class="xo-col-obs${i === 0 ? ' xo-sep' : ''}" title="${esc(o.naam ?? '')}">${esc(o.icon ?? '')}</th>`,
       )
       .join('') +
-    RTTI_CATS.map(
-      (c, i) =>
-        `<th class="xo-col-rtti xo-rtti--${c.toLowerCase()}${i === 0 ? ' xo-sep' : ''}" title="${c} ${RTTI_NAMES[c]}">${c}</th>`,
-    ).join('') +
+    cats
+      .map(
+        (c, i) =>
+          `<th class="xo-col-rtti xo-rtti--${c.toLowerCase()}${i === 0 ? ' xo-sep' : ''}" title="${c} ${RTTI_NAMES[c]}">${c}</th>`,
+      )
+      .join('') +
     `</tr>`;
   const body = sections
     .filter((sec) => sec.students.length)
@@ -117,9 +138,9 @@ export function resultatenHtml(
               return `<td class="xo-obs${i === 0 ? ' xo-sep' : ''}"${marked ? ` title="${esc(o.naam ?? '')}"` : ''}>${marked ? esc(o.icon ?? '') : ''}</td>`;
             })
             .join('');
-          const rtti = RTTI_CATS.map(
-            (c, i) => `<td class="xo-num${i === 0 ? ' xo-sep' : ''}">${rttiText(d, c)}</td>`,
-          ).join('');
+          const rtti = cats
+            .map((c, i) => `<td class="xo-num${i === 0 ? ' xo-sep' : ''}">${rttiText(d, c)}</td>`)
+            .join('');
           return (
             `<tr class="ov-row"><td class="ov-name-td"><button type="button" class="ov-name__link" data-action="open-student-from-exam" data-id="${esc(s.id)}">${esc(nameOf(s))}</button></td>` +
             `<td class="xo-num xo-muted">${totaalText(d)}</td>${gradeCell(d, isSummary)}` +

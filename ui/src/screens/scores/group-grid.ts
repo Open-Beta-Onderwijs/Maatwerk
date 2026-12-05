@@ -4,6 +4,8 @@
 // typed, pasted or cut; undo; colleagues' changes and cursors; the numpad keys
 // (docs/specs/score-grid.md).
 
+import { questionLabel } from '../../domain/question-structure';
+import { formatNumber } from '../../domain/format';
 import { esc } from '../../utils/html';
 import { persistentError, toast } from '../../shell/toast';
 import {
@@ -261,7 +263,7 @@ export function createGroupGrid(
     // Anything that is not empty, N or a number 0…max is kept as typed.
     if (typeof next.value === 'string') {
       persistentError(
-        `Ongeldige score "${next.value}" voor vraag ${q.section ?? ''}${q.number ?? ''} (max ${q.max_points}). Controleer en herstel.`,
+        `Ongeldige score "${next.value}" voor vraag ${questionLabel(q, exam.structureMode ?? '')} (max ${formatNumber(q.max_points)}). Controleer en herstel.`,
       );
     }
   }

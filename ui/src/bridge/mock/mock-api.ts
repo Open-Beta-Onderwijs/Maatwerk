@@ -64,6 +64,7 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
+import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
   bestuurOf,
   forbiddenMessage,
@@ -83,7 +84,7 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.33.0';
+export const MOCK_APP_VERSION = '0.40.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -1090,9 +1091,11 @@ export class MockApi implements MaatwerkApi {
   /**
    * The `minAppVersion` this write raises to, as `rubrics::guard_write`: a rubric or a PO
    * observatie 0.12.0, a PO exam 0.13.0 (step 22), a score file with a PO's grading 0.14.0
-   * (step 23); null for anything else.
+   * (step 23), a total exam 0.40.0 (step 47); null for anything else.
    */
   private raisesPoVersion(relPath: string, data: Json): string | null {
+    const isExamPath = /^[^/]+\/exams\/[^/]+\.json$/i.test(relPath);
+    if (isExamPath && isTotalExam(data)) return TOTAL_EXAM_MIN_APP_VERSION;
     const isPoObs =
       /^observaties\//i.test(relPath) &&
       Array.isArray((data as { toetstypes?: unknown })?.toetstypes) &&
@@ -1112,6 +1115,7 @@ export class MockApi implements MaatwerkApi {
    * `minAppVersion` once the CAS has passed (review 21 m1).
    */
   private rubricGuard(relPath: string, data: Json): string | null {
+    if (/^[^/]+\/exams\/[^/]+\.json$/i.test(relPath)) return totalExamProblem(data);
     const id = /^rubrics\/([^/]+)\.json$/i.exec(relPath)?.[1];
     if (id) {
       const rubric = data as unknown as Rubric;

@@ -3,7 +3,9 @@
 // Entry point: rapport-main.typ reads data.json (written by the Typst service) and calls
 // #show: setup  then  #render(exam_info, student_data)
 // exam_info : (name: string, global_max_points: number (may have a fraction), n_term: float,
-//              uitleg_rtti: (R, T1, T2, I: string), grade_bins: 12 counts or none)
+//              uitleg_rtti: (R, T1, T2, I: string), grade_bins: 12 counts or none,
+//              total: bool, optional: an "alleen puntentotaal" exam (F-37): no RTTI column,
+//              uitleg or charts, and no leeradvies table without rows)
 // Every number is calculated in the core (crates/maatwerk-grades); this template only draws it.
 // student_data : array of (
 //   name, student_nr, group, score, max_score, grade, grade_num (float or none),
@@ -243,8 +245,17 @@
       stroke: (paint: gray.lighten(40%), thickness: 0.5pt),
     )
 
-    // Tick + label at every integer from 0 to global_max
-    for v in range(0, gm + 1) {
+    // Tick + label from 0 to global_max: every integer up to 10, then only the multiples of 2
+    // (above 10), 5 (above 20) or 10 (above 100), so the circles do not overlap (user,
+    // 2026-12-04). Both ends are always shown (23: 0, 5, 10, 15, 20, 23); a multiple whose circle
+    // would touch the maximum's is left out (41: ..., 35, 41; review 47 M1, user's OK). The rows
+    // below still show every score.
+    let step = if gm > 100 { 10 } else if gm > 20 { 5 } else if gm > 10 { 2 } else { 1 }
+    let x_of(v) = float(v) / float(gm) * TRACK_W
+    let ticks = range(0, gm + 1, step: step).filter(v =>
+      v == 0 or v == gm or x_of(gm) - x_of(v) >= 2 * dots.r + 0.05)
+    if calc.rem(gm, step) != 0 { ticks.push(gm) }
+    for v in ticks {
       let x = float(v) / float(gm) * TRACK_W
       line((x, BL - 0.1), (x, BL + 0.1), stroke: gray)
       circle((x, BL), radius: dots.r, fill: gray.darken(10%), stroke: none)
@@ -253,20 +264,24 @@
   })
 }
 
-#let lollipop_chart(vragen, global_max, dots) = {
+// `rtti: false` (an "alleen puntentotaal" exam) leaves the RTTI column out.
+#let lollipop_chart(vragen, global_max, dots, rtti: true) = {
   section_label[Scoretabel]
 
   set text(size: 9pt)
 
+  // Without the RTTI column its 1,4 cm goes to the first column ("Vraag").
+  let cols = if rtti { (1.4cm, 1.4cm, 1.4cm, 1.4cm, TRACK_W * 1cm + 1cm, 2.4cm) } else { (2.8cm, 1.4cm, 1.4cm, TRACK_W * 1cm + 1cm, 2.4cm) }
+  let keep(cells) = if rtti { cells } else { cells.slice(0, 1) + cells.slice(2) }
   table(
-    columns: (1.4cm, 1.4cm, 1.4cm, 1.4cm, TRACK_W * 1cm + 1cm, 2.4cm),
-    align:   (left + horizon, left + horizon, left + horizon, left + horizon, left + horizon, left + horizon),
+    columns: cols,
+    align:   left + horizon,
     stroke:  zebra_stroke,
     fill:    zebra_fill,
     inset:   (x: 4pt, y: 0pt),
 
     // ── Header ──
-    [*Vraag*], [*RTTI*], [*B / D*], [*Jij (●)*], scale_track(global_max, dots), [*Gemiddeld (◇)*],
+    ..keep(([*Vraag*], [*RTTI*], [*B / D*], [*Jij (●)*], scale_track(global_max, dots), [*Gemiddeld (◇)*])),
 
     // ── Data rows ──
     ..vragen.map(q => {
@@ -280,7 +295,7 @@
       let muted = rgb("#9aa0ab")
       let bd_label = if q.kind == "bonus" { "Bonus" } else if q.kind == "diag" { "Diag." } else { "" }
 
-      if is_special {
+      keep(if is_special {
         (
           text(fill: muted, style: "italic")[#q.label],
           text(fill: muted, style: "italic")[#q.rtti],
@@ -298,7 +313,7 @@
           lollipop_track(q, global_max, dots),
           [#avg_str],
         )
-      }
+      })
     }).flatten()
   )
 }
@@ -682,6 +697,7 @@
   let half = _has_fraction(exam_info.global_max_points) or student_data.any(s =>
     s.vragen.any(q => _has_fraction(q.score) or _has_fraction(q.max)))
   let dots = _dots(half)
+  let total = exam_info.at("total", default: false)
   for (i, student) in student_data.enumerate() {
     let vragen = student.vragen.map(_guard_vraag)
     student_start(i, exam_info.subject_display + " " + exam_info.name + " \u{2014} " + student.name)
@@ -696,13 +712,16 @@
     #v(4pt)
     ]
     if not student.at("grade_only", default: false) {
-      lollipop_chart(vragen, exam_info.global_max_points, dots)
+      lollipop_chart(vragen, exam_info.global_max_points, dots, rtti: not total)
       v(10pt)
     }
     obs_section(student.observaties)
     v(10pt)
-    leeradvies_section(student.leeradvies_rows)
-    if not student.at("grade_only", default: false) {
+    // A total exam has advice only from observaties: no empty table without them.
+    if not total or student.leeradvies_rows.len() > 0 {
+      leeradvies_section(student.leeradvies_rows)
+    }
+    if not total and not student.at("grade_only", default: false) {
       pagebreak()
       rtti_uitleg_section(exam_info.uitleg_rtti)
       v(18pt)
