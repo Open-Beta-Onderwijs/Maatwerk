@@ -90,7 +90,7 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - **48a done** (sub-tasks 1-3). 3d (removed tags, two writers, Kopieer naar e2e) moves into 48b
   sub-task 5 (edge cases, e2e per path).
 
-- **User (2026-12-05), 48a look:** Scores invoeren header order ". → N, ?, undo, redo | N-term,
+- **User (2026-12-05), 48a look:** Scores invoeren header order "?, undo, redo, . → N | N-term,
   Toets bewerken | Berichten"; PO scores: separators after "?" and after "PO bewerken";
   Verwijderen asks first (confirm, danger; in the editor through the main window). Hidden gone
   threads and the bestuur/admin reading exam threads in any role: OK. Done; visual images

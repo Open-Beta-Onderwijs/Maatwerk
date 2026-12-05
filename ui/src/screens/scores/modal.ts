@@ -100,10 +100,6 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     // scroll (#sc-grid-container), so the sticky group headings stick to its top.
     headerActionsHtml: `
       <div id="sc-presence" class="presence-badges"></div>
-      <label class="sc-dot-toggle"
-        title="Aangevinkt: de punt op het numpad vult N in (niet gemaakt). Halve punten typ je dan met een komma.">
-        <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
-      </label>
       <span class="sc-help-wrap">
         <button type="button" class="btn btn--icon" id="sc-help" aria-label="Sneltoetsen en uitleg"
           aria-describedby="sc-help-pop" aria-expanded="false">?</button>${HELP_HTML}
@@ -112,6 +108,10 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         title="Ongedaan maken (Ctrl+Z)">${UNDO_ICON}</button>
       <button type="button" class="btn btn--icon" id="sc-redo" aria-label="Opnieuw"
         title="Opnieuw (Ctrl+Y)">${REDO_ICON}</button>
+      <label class="sc-dot-toggle"
+        title="Aangevinkt: de punt op het numpad vult N in (niet gemaakt). Halve punten typ je dan met een komma.">
+        <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
+      </label>
       <span class="sc-head-sep" aria-hidden="true"></span>
       <span class="sc-nterm">N-term
         <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
