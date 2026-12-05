@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-05 (step 48a done, visuals OK, v0.40.0 tagged; 48b started)
+Last updated: 2026-12-05 (step 48b done; review fixed except M1, which waits for the user)
 Branch: `step/48-berichten`
 
 ## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
@@ -138,10 +138,24 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - **Visual (for the user, baselines not updated):** 72 diffs = 24 views x 3 looks (every view with
   the top bar or the editor header gets the message button). Images: session scratchpad
   `ber48b/visual/`; open panels and menu `ber48b/1-6*.png`.
-- Reviewer subagent running (`docs/reviews/step-48.md`).
+- Review `docs/reviews/step-48.md`: 0 blockers, 4 majors, 8 minors, 9 nits. Fixed (`5f033a4`):
+  M2 (a corrupt target hides only its thread), M3 (the editor's hidden thread view marked new
+  messages read), M4 (one shared thread list per change: `components/berichten/threads.ts`),
+  m1 (a self-tag kept access). m2-m8 and the nits are in `docs/backlog.md` "From Step 48".
+  After the fixes: cargo 851, Vitest 1394, node 48, e2e Chromium 515 (+1 M3), WebKit berichten
+  and gast 18 green.
+- **Waits for the user:**
+  - **M1** (data format): a `#vraag` tag does not record which attempt of the family it was
+    written for, so in another attempt's modal the chip can say "gewijzigd", mark the wrong
+    column or show as removed. Options: an additive `examId` on `vraag` tags, or offer `#vraag`
+    only in the original's Scores invoeren.
+  - The visual look (72 diffs), the choices made without the user (thread dialog with `@` only;
+    the editor button closes the editor and opens the main menu; the admin's modals over the
+    current screen; author names in the menu).
+  - The manual check on a copy of real data with two machines, merge, tag `step-48`, release
+    0.41.0.
 
-**Next action:** triage the review, fix blockers and majors, then stop and report (visual look,
-release 0.41 and the manual two-machine check wait for the user).
+**Next action:** the user's answers (M1, visuals, choices); then CI baselines, merge, tag, release.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
