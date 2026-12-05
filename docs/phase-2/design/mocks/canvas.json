@@ -2,13 +2,59 @@
   "v": 3,
   "attachments": {},
   "boards": {
+    "AIChat.dc.html": {
+      "h": 900,
+      "is_interactive": true,
+      "title": "59 · AI-assistent in de editor (final): leeg met starters en chips, bezig met statusregel en transcript, klaar met voors",
+      "w": 1440,
+      "x": 0,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
+    "AIContext.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "title": "60 · Context en bijlagen (final): chips, syllabuskeuze, andere opdrachten, afbeeldingenwaarschuwing, sleepzone, bijlagef",
+      "w": 1440,
+      "x": 1520,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
+    "AIDiff.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "title": "61 · Voorstel bekijken (final): wijzigingen kiezen, conflict, niet-toegepaste bestanden, PDF-voorbeeld",
+      "w": 1440,
+      "x": 3040,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
+    "AIInstellingen.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "title": "62 · AI-instellingen, eerste gebruik, geen AI-programma, uitgeschakeld door school, Beheer › Instellingen (final)",
+      "w": 1440,
+      "x": 4560,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
+    "AIStart.dc.html": {
+      "h": 960,
+      "is_interactive": true,
+      "title": "63 · Opdracht toevoegen met AI en Opdrachten genereren: Laat AI dit oplossen (final)",
+      "w": 1440,
+      "x": 6080,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
     "Beheer.dc.html": {
       "h": 960,
       "is_interactive": true,
       "title": "12 · Beheer: tabbalk met 7 iconen, Gebruikers (+ bewerken met fotouitsnede), School, Gegevenscontrole, Instellingen",
       "w": 1440,
       "x": 0,
-      "y": 6960
+      "y": 1300,
+      "page": "editor-toetsen"
     },
     "Editor.dc.html": {
       "h": 900,
@@ -16,7 +62,8 @@
       "title": "10 · Opdrachten-editor: header, terug-knop, sleepbare scheiding, AI-rail",
       "w": 1440,
       "x": 0,
-      "y": 5640
+      "y": -20,
+      "page": "editor-toetsen"
     },
     "Groepsoverzicht.dc.html": {
       "h": 960,
@@ -24,21 +71,34 @@
       "title": "3 · Groepsoverzicht: modal bovenaan, vaste header, placeholders, vijf tabs",
       "w": 1440,
       "x": 0,
-      "y": 2200
+      "y": 2200,
+      "page": "basis"
+    },
+    "Groepsoverzicht2.dc.html": {
+      "h": 864,
+      "is_interactive": true,
+      "radius": 14,
+      "title": "45 · Groepsoverzicht (nieuw): JAAR + SE, verschoven klassen, stippen in boxplot, tooltips, RTTI-verloop, observaties per",
+      "w": 1120,
+      "x": 0,
+      "y": 3560,
+      "page": "profiel"
     },
     "Kaartvarianten.dc.html": {
       "h": 620,
       "title": "2 · Leerlingkaart: drie varianten",
       "w": 1440,
       "x": 0,
-      "y": 1080
+      "y": 1080,
+      "page": "basis"
     },
     "Knoppen.dc.html": {
       "h": 880,
       "title": "4 · Knoppen, invoervelden en toetssoorten, licht en donker",
       "w": 1440,
       "x": 1520,
-      "y": 2200
+      "y": 2200,
+      "page": "basis"
     },
     "Login.dc.html": {
       "h": 960,
@@ -46,21 +106,24 @@
       "title": "5 · Inlogscherm: vak kiezen, gebruiker kiezen, pincode in hetzelfde scherm",
       "w": 1440,
       "x": 0,
-      "y": 3520
+      "y": 3520,
+      "page": "basis"
     },
     "Logo.dc.html": {
       "h": 900,
       "title": "7 · Logo: woordmerk (gekozen: A, kleinkapitalen, ERK 20°)",
       "w": 1440,
       "x": 3040,
-      "y": 3520
+      "y": 3520,
+      "page": "basis"
     },
     "LogoB.dc.html": {
       "h": 720,
       "title": "9 · Logo B: kleine letters in zes lettertypes",
       "w": 1440,
       "x": 3040,
-      "y": 4540
+      "y": 4540,
+      "page": "basis"
     },
     "Main.dc.html": {
       "h": 960,
@@ -68,7 +131,8 @@
       "title": "1 · Fundament: tabbalk, gebruikersmenu (21 accentkleuren), thema, leerling- en groepskaarten",
       "w": 1440,
       "x": 0,
-      "y": 0
+      "y": 0,
+      "page": "basis"
     },
     "ObsOpdModals.dc.html": {
       "h": 960,
@@ -76,7 +140,25 @@
       "title": "15 · Observatie bewerken (iconenkiezer) en opdracht bewerken",
       "w": 1440,
       "x": 4560,
-      "y": 6960
+      "y": 1300,
+      "page": "editor-toetsen"
+    },
+    "ObservatiesKaarten.dc.html": {
+      "h": 1180,
+      "title": "57 · Observaties als kaarten: icoon, toetstype, uitleg, schoolsoort, jaarlagen, gebruik in toetsen en opdrachten",
+      "w": 1440,
+      "x": 0,
+      "y": -20,
+      "page": "opdrachten-ai"
+    },
+    "OpdrachtenVoorbeeld.dc.html": {
+      "h": 1100,
+      "is_interactive": true,
+      "title": "58 · Opdrachten als kaarten met voorbeeld: klik een kaart, de kaarten schuiven naar links, rechts het PDF-voorbeeld",
+      "w": 1440,
+      "x": 1520,
+      "y": -20,
+      "page": "opdrachten-ai"
     },
     "PO.dc.html": {
       "h": 960,
@@ -84,49 +166,174 @@
       "title": "17 · PO in Toetsen: kaart, PO toevoegen (rubric) en projectgroepen",
       "w": 1440,
       "x": 1520,
-      "y": 8280
+      "y": -20,
+      "page": "po"
+    },
+    "POOvCatA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "31 · PO-overzicht · Categorieën A: kaart per categorie met niveaukaarten en aantallen",
+      "w": 1120,
+      "x": 0,
+      "y": 4888,
+      "page": "po"
+    },
+    "POOvCatB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "32 · PO-overzicht · Categorieën B: tabel met een gestapelde niveaubalk",
+      "w": 1120,
+      "x": 1200,
+      "y": 4888,
+      "page": "po"
+    },
+    "POOvCatC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "33 · PO-overzicht · Categorieën C: scorematrix met niveaubanden erboven",
+      "w": 1120,
+      "x": 2400,
+      "y": 4888,
+      "page": "po"
+    },
+    "POOvDistA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "28 · PO-overzicht · Cijferverdeling A: histogram per klas (Boxplot blijft een eigen tab)",
+      "w": 1120,
+      "x": 0,
+      "y": 3904,
+      "page": "po"
+    },
+    "POOvDistB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "29 · PO-overzicht · Verdeling B: histogram en boxplot samen in één tab, zelfde schaal",
+      "w": 1120,
+      "x": 1200,
+      "y": 3904,
+      "page": "po"
+    },
+    "POOvDistC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "30 · PO-overzicht · Boxplot C: projectgroepcijfer naast eindcijfer, leerlingen als stippen",
+      "w": 1120,
+      "x": 2400,
+      "y": 3904,
+      "page": "po"
+    },
+    "POOvObsA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "34 · PO-overzicht · Observaties A: tabel per categorie, n (p%) en projectgroepen",
+      "w": 1120,
+      "x": 0,
+      "y": 5872,
+      "page": "po"
+    },
+    "POOvObsB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "35 · PO-overzicht · Observaties B: balken per categorie",
+      "w": 1120,
+      "x": 1200,
+      "y": 5872,
+      "page": "po"
+    },
+    "POOvObsC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "36 · PO-overzicht · Observaties C: matrix observatie × projectgroep",
+      "w": 1120,
+      "x": 2400,
+      "y": 5872,
+      "page": "po"
+    },
+    "POOvResA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "25 · PO-overzicht · Resultaten A: tabel per projectgroep, groepsrij met rubricscores, leden eronder",
+      "w": 1120,
+      "x": 0,
+      "y": 2920,
+      "page": "po"
+    },
+    "POOvResB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "26 · PO-overzicht · Resultaten B: kaart per projectgroep met categoriebalkjes",
+      "w": 1120,
+      "x": 1200,
+      "y": 2920,
+      "page": "po"
+    },
+    "POOvResC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "27 · PO-overzicht · Resultaten C: één lijst op naam, projectgroep als label",
+      "w": 1120,
+      "x": 2400,
+      "y": 2920,
+      "page": "po"
+    },
+    "POOverzicht.dc.html": {
+      "h": 864,
+      "is_interactive": true,
+      "radius": 14,
+      "title": "43 · PO-overzicht (gekozen): Resultaten per klas (27), Cijferverdeling (28), Boxplot (30), Categorieën (32), Observaties",
+      "w": 1120,
+      "x": 0,
+      "y": 2300,
+      "page": "profiel"
     },
     "PORapport1.dc.html": {
       "h": 1123,
       "title": "19 · PO-rapport p.1: projectgroep, scoretabel (lollipop), bonus/malus, opmerking",
       "w": 794,
       "x": 0,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "PORapportA.dc.html": {
       "h": 1123,
       "title": "20 · Categorieën A (gekozen): niveaukaarten zoals in Beoordelen",
       "w": 794,
       "x": 874,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "PORapportB.dc.html": {
       "h": 1123,
       "title": "21 · Categorieën B: alleen het behaalde niveau (compact)",
       "w": 794,
       "x": 1748,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "PORapportC.dc.html": {
       "h": 1123,
       "title": "22 · Categorieën C: rubric als tabel, leeradvies in één tabel",
       "w": 794,
       "x": 2622,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "PORapportD.dc.html": {
       "h": 1123,
       "title": "23 · Categorieën D: getallenschaal met niveaubanden, zijkolom",
       "w": 794,
       "x": 3496,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "PORapportE.dc.html": {
       "h": 794,
       "title": "24 · Categorieën E: als A, liggend, opmerkingen en observaties ernaast",
       "w": 1123,
       "x": 4370,
-      "y": 9600
+      "y": 1300,
+      "page": "po"
     },
     "POScores.dc.html": {
       "h": 960,
@@ -134,7 +341,72 @@
       "title": "18 · PO scores invoeren en projectgroep beoordelen (schuifjes, bonus/malus)",
       "w": 1440,
       "x": 3040,
-      "y": 8280
+      "y": -20,
+      "page": "po"
+    },
+    "Profiel.dc.html": {
+      "h": 864,
+      "is_interactive": true,
+      "radius": 14,
+      "title": "44 · Leerlingprofiel (gekozen): Cijferverloop als staafdiagram (39), Analyse (41)",
+      "w": 1200,
+      "x": 1200,
+      "y": 2300,
+      "page": "profiel"
+    },
+    "ProfielAnA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "40 · Leerlingprofiel · Analyse A: de huidige grafieken in de nieuwe stijl (PO niet in RTTI)",
+      "w": 1200,
+      "x": 0,
+      "y": 964,
+      "page": "profiel"
+    },
+    "ProfielAnB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "41 · Leerlingprofiel · Analyse B: RTTI per toets als kaartjes, observaties als tabel",
+      "w": 1200,
+      "x": 1280,
+      "y": 964,
+      "page": "profiel"
+    },
+    "ProfielAnC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "42 · Leerlingprofiel · Analyse C: RTTI-verloop als lijnen, observaties als liggende balken",
+      "w": 1200,
+      "x": 2560,
+      "y": 964,
+      "page": "profiel"
+    },
+    "ProfielCvA.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "37 · Leerlingprofiel · Cijferverloop A: de huidige drie grafieken in de nieuwe stijl, PO-tooltip",
+      "w": 1200,
+      "x": 0,
+      "y": -20,
+      "page": "profiel"
+    },
+    "ProfielCvB.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "38 · Leerlingprofiel · Cijferverloop B: kerngetallen bovenaan, twee grafieken naast elkaar",
+      "w": 1200,
+      "x": 1280,
+      "y": -20,
+      "page": "profiel"
+    },
+    "ProfielCvC.dc.html": {
+      "h": 864,
+      "radius": 14,
+      "title": "39 · Leerlingprofiel · Cijferverloop C: toetscodes als badges op de as, halters in plaats van staven",
+      "w": 1200,
+      "x": 2560,
+      "y": -20,
+      "page": "profiel"
     },
     "Rubrics.dc.html": {
       "h": 960,
@@ -142,7 +414,8 @@
       "title": "16 · Rubrics: nieuwe tab en rubric bewerken (intervallen live gecontroleerd)",
       "w": 1440,
       "x": 0,
-      "y": 8280
+      "y": -20,
+      "page": "po"
     },
     "Scores.dc.html": {
       "h": 960,
@@ -150,21 +423,24 @@
       "title": "13 · Scores invoeren: vaste groepskop, kolomkoppen, nummer- en naamkolom",
       "w": 1440,
       "x": 1520,
-      "y": 6960
+      "y": 1300,
+      "page": "editor-toetsen"
     },
     "Splash.dc.html": {
       "h": 960,
       "title": "6 · Splash screen tijdens het laden",
       "w": 1440,
       "x": 1520,
-      "y": 3520
+      "y": 3520,
+      "page": "basis"
     },
     "Tabbalk.dc.html": {
       "h": 760,
       "title": "8 · Tabbalk: varianten van het woord Maatwerk (gekozen: 4)",
       "w": 1440,
       "x": 4560,
-      "y": 3520
+      "y": 3520,
+      "page": "basis"
     },
     "Toetsen.dc.html": {
       "h": 960,
@@ -172,7 +448,98 @@
       "title": "11 · Toetsen: toetssoorten en pogingen gestapeld",
       "w": 1440,
       "x": 1520,
-      "y": 5640
+      "y": -20,
+      "page": "editor-toetsen"
+    },
+    "ToetsenKaartA.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "47 · Toetsen als kaarten A: pogingen schuiven als kaarten in het raster; histogram naast de cijfers",
+      "w": 1440,
+      "x": 0,
+      "y": -20,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenKaartB.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "48 · Toetsen als kaarten B: pogingen in een brede rij onder de stapel; histogram als strook",
+      "w": 1440,
+      "x": 1520,
+      "y": -20,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenKaartC.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "49 · Toetsen als kaarten C: pogingen waaieren over het raster (niets verschuift); compacte kaart",
+      "w": 1440,
+      "x": 3040,
+      "y": -20,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenKaartD.dc.html": {
+      "h": 1500,
+      "is_interactive": true,
+      "title": "50 · Toetsen als kaarten D: de stapel wordt een brede kaart met de pogingen ernaast; voetband",
+      "w": 1440,
+      "x": 4560,
+      "y": -20,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelA.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "51 · Toetsen, stapel A (jouw voorstel): periodes lopen door met een grijze streep, open stapel als één omlijning met de",
+      "w": 1440,
+      "x": 0,
+      "y": 1960,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelA2.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "55 · Toetsen als kaarten (gekozen): stapel met twee pogingen, symmetrisch onder de Verzamelkaart",
+      "w": 1440,
+      "x": 0,
+      "y": 3740,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelA3.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "56 · Toetsen als kaarten (gekozen): cijfer ± SD rechtsonder, observaties linksonder, stapel met drie pogingen",
+      "w": 1440,
+      "x": 1520,
+      "y": 3740,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelB.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "52 · Toetsen, stapel B: als A, met compacte pogingkaarten (minder verschuiving)",
+      "w": 1440,
+      "x": 1520,
+      "y": 1960,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelC.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "53 · Toetsen, stapel C: periode als label op de kaart, pijlen tussen de pogingen",
+      "w": 1440,
+      "x": 3040,
+      "y": 1960,
+      "page": "toetsen-kaarten"
+    },
+    "ToetsenStapelD.dc.html": {
+      "h": 1660,
+      "is_interactive": true,
+      "title": "54 · Toetsen, stapel D: als A, met een tijdlijn met data boven de pogingen",
+      "w": 1440,
+      "x": 4560,
+      "y": 1960,
+      "page": "toetsen-kaarten"
     },
     "Toetsmodals.dc.html": {
       "h": 960,
@@ -180,290 +547,116 @@
       "title": "14 · Toetsmodals: nieuwe toets (PTA/Diag), toets bewerken, inhaal/herkansing",
       "w": 1440,
       "x": 3040,
-      "y": 6960
-    },
-    "POOvResA.dc.html": {
-      "x": 0,
-      "y": 11220,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "25 · PO-overzicht · Resultaten A: tabel per projectgroep, groepsrij met rubricscores, leden eronder"
-    },
-    "POOvResB.dc.html": {
-      "x": 1200,
-      "y": 11220,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "26 · PO-overzicht · Resultaten B: kaart per projectgroep met categoriebalkjes"
-    },
-    "POOvResC.dc.html": {
-      "x": 2400,
-      "y": 11220,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "27 · PO-overzicht · Resultaten C: één lijst op naam, projectgroep als label"
-    },
-    "POOvDistA.dc.html": {
-      "x": 0,
-      "y": 12204,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "28 · PO-overzicht · Cijferverdeling A: histogram per klas (Boxplot blijft een eigen tab)"
-    },
-    "POOvDistB.dc.html": {
-      "x": 1200,
-      "y": 12204,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "29 · PO-overzicht · Verdeling B: histogram en boxplot samen in één tab, zelfde schaal"
-    },
-    "POOvDistC.dc.html": {
-      "x": 2400,
-      "y": 12204,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "30 · PO-overzicht · Boxplot C: projectgroepcijfer naast eindcijfer, leerlingen als stippen"
-    },
-    "POOvCatA.dc.html": {
-      "x": 0,
-      "y": 13188,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "31 · PO-overzicht · Categorieën A: kaart per categorie met niveaukaarten en aantallen"
-    },
-    "POOvCatB.dc.html": {
-      "x": 1200,
-      "y": 13188,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "32 · PO-overzicht · Categorieën B: tabel met een gestapelde niveaubalk"
-    },
-    "POOvCatC.dc.html": {
-      "x": 2400,
-      "y": 13188,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "33 · PO-overzicht · Categorieën C: scorematrix met niveaubanden erboven"
-    },
-    "POOvObsA.dc.html": {
-      "x": 0,
-      "y": 14172,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "34 · PO-overzicht · Observaties A: tabel per categorie, n (p%) en projectgroepen"
-    },
-    "POOvObsB.dc.html": {
-      "x": 1200,
-      "y": 14172,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "35 · PO-overzicht · Observaties B: balken per categorie"
-    },
-    "POOvObsC.dc.html": {
-      "x": 2400,
-      "y": 14172,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "title": "36 · PO-overzicht · Observaties C: matrix observatie × projectgroep"
-    },
-    "ProfielCvA.dc.html": {
-      "x": 0,
-      "y": 15520,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "37 · Leerlingprofiel · Cijferverloop A: de huidige drie grafieken in de nieuwe stijl, PO-tooltip"
-    },
-    "ProfielCvB.dc.html": {
-      "x": 1280,
-      "y": 15520,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "38 · Leerlingprofiel · Cijferverloop B: kerngetallen bovenaan, twee grafieken naast elkaar"
-    },
-    "ProfielCvC.dc.html": {
-      "x": 2560,
-      "y": 15520,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "39 · Leerlingprofiel · Cijferverloop C: toetscodes als badges op de as, halters in plaats van staven"
-    },
-    "ProfielAnA.dc.html": {
-      "x": 0,
-      "y": 16504,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "40 · Leerlingprofiel · Analyse A: de huidige grafieken in de nieuwe stijl (PO niet in RTTI)"
-    },
-    "ProfielAnB.dc.html": {
-      "x": 1280,
-      "y": 16504,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "41 · Leerlingprofiel · Analyse B: RTTI per toets als kaartjes, observaties als tabel"
-    },
-    "ProfielAnC.dc.html": {
-      "x": 2560,
-      "y": 16504,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "title": "42 · Leerlingprofiel · Analyse C: RTTI-verloop als lijnen, observaties als liggende balken"
-    },
-    "POOverzicht.dc.html": {
-      "x": 0,
-      "y": 17840,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "is_interactive": true,
-      "title": "43 · PO-overzicht (gekozen): Resultaten per klas (27), Cijferverdeling (28), Boxplot (30), Categorieën (32), Observaties"
-    },
-    "Profiel.dc.html": {
-      "x": 1200,
-      "y": 17840,
-      "w": 1200,
-      "h": 864,
-      "radius": 14,
-      "is_interactive": true,
-      "title": "44 · Leerlingprofiel (gekozen): Cijferverloop als staafdiagram (39), Analyse (41)"
-    },
-    "Groepsoverzicht2.dc.html": {
-      "x": 0,
-      "y": 19100,
-      "w": 1120,
-      "h": 864,
-      "radius": 14,
-      "is_interactive": true,
-      "title": "45 · Groepsoverzicht (nieuw): JAAR + SE, verschoven klassen, stippen in boxplot, tooltips, RTTI-verloop, observaties per"
+      "y": 1300,
+      "page": "editor-toetsen"
     },
     "Toetsoverzicht.dc.html": {
-      "x": 1200,
-      "y": 19100,
-      "w": 1120,
       "h": 864,
+      "is_interactive": true,
       "radius": 14,
-      "is_interactive": true,
-      "title": "46 · Toetsoverzicht (nieuw): één tabel met groepen, stijl van het PO-overzicht, verzameloverzicht als schakelaar"
+      "title": "46 · Toetsoverzicht (nieuw): één tabel met groepen, stijl van het PO-overzicht, verzameloverzicht als schakelaar",
+      "w": 1120,
+      "x": 1200,
+      "y": 3560,
+      "page": "profiel"
     },
-    "ToetsenKaartA.dc.html": {
+    "BerItem1.dc.html": {
       "x": 0,
-      "y": 20440,
-      "w": 1440,
-      "h": 1500,
-      "is_interactive": true,
-      "title": "47 · Toetsen als kaarten A: pogingen schuiven als kaarten in het raster; histogram naast de cijfers"
+      "y": 0,
+      "w": 6036,
+      "h": 5160,
+      "title": "64 · Berichten in Scores invoeren en PO scores: zijpaneel, lade, popover, dock (A-D)",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ToetsenKaartB.dc.html": {
-      "x": 1520,
-      "y": 20440,
-      "w": 1440,
-      "h": 1500,
-      "is_interactive": true,
-      "title": "48 · Toetsen als kaarten B: pogingen in een brede rij onder de stapel; histogram als strook"
+    "BerItem2.dc.html": {
+      "x": 6116,
+      "y": 0,
+      "w": 6036,
+      "h": 5126,
+      "title": "65 · Berichten bij een opdracht: voorbeeldpaneel en editor naast de AI-assistent (A-D, hoort bij 64)",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ToetsenKaartC.dc.html": {
-      "x": 3040,
-      "y": 20440,
-      "w": 1440,
-      "h": 1500,
-      "is_interactive": true,
-      "title": "49 · Toetsen als kaarten C: pogingen waaieren over het raster (niets verschuift); compacte kaart"
-    },
-    "ToetsenKaartD.dc.html": {
-      "x": 4560,
-      "y": 20440,
-      "w": 1440,
-      "h": 1500,
-      "is_interactive": true,
-      "title": "50 · Toetsen als kaarten D: de stapel wordt een brede kaart met de pogingen ernaast; voetband"
-    },
-    "ToetsenStapelA.dc.html": {
+    "BerItem3.dc.html": {
       "x": 0,
-      "y": 22420,
-      "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "51 · Toetsen, stapel A (jouw voorstel): periodes lopen door met een grijze streep, open stapel als één omlijning met de Verzamelkaart"
+      "y": 5280,
+      "w": 4676,
+      "h": 2512,
+      "title": "66 · Berichtenknop en menu: 0, 3 en 12+, lange en lege lijst, editorkop, donker (A-D)",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ToetsenStapelB.dc.html": {
-      "x": 1520,
-      "y": 22420,
-      "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "52 · Toetsen, stapel B: als A, met compacte pogingkaarten (minder verschuiving)"
+    "BerItem4.dc.html": {
+      "x": 4756,
+      "y": 5280,
+      "w": 2536,
+      "h": 1920,
+      "title": "67 · Opsteller en berichtstatussen: tags, suggestielijsten, reageren, bewerken, verwijderd, & of $",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ToetsenStapelC.dc.html": {
-      "x": 3040,
-      "y": 22420,
-      "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "53 · Toetsen, stapel C: periode als label op de kaart, pijlen tussen de pogingen"
+    "BerKaarten.dc.html": {
+      "x": 7372,
+      "y": 5280,
+      "w": 1960,
+      "h": 1500,
+      "title": "68 · Berichten op toets- en opdrachtkaarten (A-D)",
+      "page": "berichten"
     },
-    "ToetsenStapelD.dc.html": {
-      "x": 4560,
-      "y": 22420,
-      "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "54 · Toetsen, stapel D: als A, met een tijdlijn met data boven de pogingen"
-    },
-    "ToetsenStapelA2.dc.html": {
+    "BerScores.dc.html": {
       "x": 0,
-      "y": 24200,
+      "y": 8160,
       "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "55 · Toetsen als kaarten (gekozen): stapel met twee pogingen, symmetrisch onder de Verzamelkaart"
+      "h": 960,
+      "title": "69 · Bouwsteen: scoremodal met berichten (Tweaks: variant, thema, PO, schermmaat)",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ToetsenStapelA3.dc.html": {
+    "BerThread.dc.html": {
       "x": 1520,
-      "y": 24200,
-      "w": 1440,
-      "h": 1660,
-      "is_interactive": true,
-      "title": "56 · Toetsen als kaarten (gekozen): cijfer ± SD rechtsonder, observaties linksonder, stapel met drie pogingen"
+      "y": 8160,
+      "w": 400,
+      "h": 760,
+      "title": "70 · Bouwsteen: berichtendraad met opsteller",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "ObservatiesKaarten.dc.html": {
-      "x": 0,
-      "y": 26340,
+    "BerOpdracht.dc.html": {
+      "x": 2000,
+      "y": 8160,
       "w": 1440,
-      "h": 1180,
-      "title": "57 · Observaties als kaarten: icoon, toetstype, uitleg, schoolsoort, jaarlagen, gebruik in toetsen en opdrachten"
+      "h": 960,
+      "title": "71 · Bouwsteen: opdracht met berichten (voorbeeld of editor)",
+      "page": "berichten",
+      "is_interactive": true
     },
-    "OpdrachtenVoorbeeld.dc.html": {
-      "x": 1520,
-      "y": 26340,
-      "w": 1440,
-      "h": 1100,
+    "BerMenu.dc.html": {
+      "x": 3520,
+      "y": 8160,
+      "w": 1100,
+      "h": 640,
+      "title": "72 · Bouwsteen: berichtenknop en menu",
+      "page": "berichten",
+      "is_interactive": true
+    },
+    "BerGekozen.dc.html": {
+      "x": 9412,
+      "y": 5280,
+      "w": 3036,
+      "h": 3000,
+      "page": "berichten",
       "is_interactive": true,
-      "title": "58 · Opdrachten als kaarten met voorbeeld: klik een kaart, de kaarten schuiven naar links, rechts het PDF-voorbeeld"
+      "title": "73 · Berichten (gekozen): scores A met meegroeiende modal, voorbeeld B, editor A, knop A met filters van D"
     },
     "Cijfergemiddelden.dc.html": {
       "h": 960,
       "is_interactive": true,
       "title": "64 · Cijfergemiddelden: Beheer › Instellingen (methode en decimalen voor r en SE, live voorbeelden) en de hovertekst",
       "w": 1440,
-      "x": 0,
-      "y": 27600
+      "x": 6080,
+      "y": 1300,
+      "page": "editor-toetsen"
     }
   },
   "createdOnFiles": {
@@ -472,7 +665,8 @@
   },
   "designSystems": [],
   "launch": {
-    "view": "canvas"
+    "view": "canvas",
+    "page": "berichten"
   },
   "noteOrder": [
     "r7",
@@ -495,94 +689,86 @@
     "r13",
     "k13",
     "r14",
-    "k14"
+    "k14",
+    "r15",
+    "k15",
+    "r16",
+    "r17",
+    "k16"
   ],
   "notes": {
+    "k10": {
+      "fill": "blue",
+      "text": "Beide borden zijn klikbaar (Play): tabs, Per klas / Per projectgroep, Stapgrootte, en tooltips bij het bewegen over scores en staven.",
+      "w": 340,
+      "x": 2480,
+      "y": 2300,
+      "page": "profiel"
+    },
+    "k11": {
+      "fill": "blue",
+      "text": "Board 45 vervangt board 3 (Groepsoverzicht). Board 46: rechtsboven de schakelaar Toets / Verzameloverzicht; in het verzameloverzicht zijn de laatste drie tabs uitgeschakeld.",
+      "w": 340,
+      "x": 2400,
+      "y": 3560,
+      "page": "profiel"
+    },
+    "k12": {
+      "fill": "blue",
+      "text": "Klik op \"3 pogingen\" bij 502 om de stapel te openen (Play). Tweak \"Stapel\" zet de begintoestand. Een klik op een kaart opent het overzicht; Overzicht openen staat nu in het ⋮-menu.",
+      "w": 360,
+      "x": 6080,
+      "y": -20,
+      "page": "toetsen-kaarten"
+    },
+    "k13": {
+      "fill": "blue",
+      "text": "Play: klik op \"Inklappen\" / \"3 pogingen\" bij 502. Openen: de pogingen zakken eerst onder de Verzamelkaart en schuiven dan uit naar links en rechts; alles eronder schuift mee omlaag. Tweak \"Stapel\" zet de begintoestand.",
+      "w": 360,
+      "x": 6080,
+      "y": 1960,
+      "page": "toetsen-kaarten"
+    },
+    "k14": {
+      "fill": "blue",
+      "text": "Board 58 (Play): klik een opdracht voor het voorbeeld, nog eens of ✕ om te sluiten. Tweak \"Voorbeeld\" zet de begintoestand.",
+      "w": 360,
+      "x": 3040,
+      "y": -20,
+      "page": "opdrachten-ai"
+    },
+    "k15": {
+      "fill": "blue",
+      "text": "Play op alle vijf. 59: de donkere balk kiest de toestand; starters vullen het invoerveld, Versturen start een run die vanzelf klaar is; chips, paperclip, transcript-stappen en de railknoppen werken. Bekijken gaat naar 61. 62 en 63: de balk onderaan kiest het scherm. Thema en accent via Tweaks.",
+      "w": 360,
+      "x": 7600,
+      "y": 1640,
+      "page": "opdrachten-ai"
+    },
+    "k8": {
+      "fill": "blue",
+      "text": "Elke rij is één tab, A / B / C naast elkaar. Voorbeeld: PO 503 Onderzoeksverslag Valbeweging, 5 projectgroepen, 1 leerling niet ingedeeld. Thema en accent via Tweaks.",
+      "w": 340,
+      "x": 3600,
+      "y": 2920,
+      "page": "po"
+    },
+    "k9": {
+      "fill": "blue",
+      "text": "Zelfde inhoud als het huidige profiel, nieuwe stijl. Sem Dijkstra zit in projectgroep Valtoren van ronde 8, dus de PO-tooltip klopt met die cijfers.",
+      "w": 340,
+      "x": 3840,
+      "y": -20,
+      "page": "profiel"
+    },
     "r1": {
       "kind": "title1",
       "maxW": 1440,
       "text": "Ronde 1: fundament en kaarten",
       "w": 240,
       "x": 0,
-      "y": -260
-    },
-    "r2": {
-      "kind": "title1",
-      "maxW": 2960,
-      "text": "Ronde 2: modals en knoppen",
-      "w": 240,
-      "x": 0,
-      "y": 1940
-    },
-    "r3": {
-      "kind": "title1",
-      "maxW": 6000,
-      "text": "Ronde 3: inloggen, splash en logo",
-      "w": 240,
-      "x": 0,
-      "y": 3260
-    },
-    "r4": {
-      "kind": "title1",
-      "maxW": 2960,
-      "text": "Ronde 4: editor en toetsen",
-      "w": 240,
-      "x": 0,
-      "y": 5400
-    },
-    "r5": {
-      "kind": "title1",
-      "maxW": 5960,
-      "text": "Ronde 5: beheer, scores invoeren, toets-, observatie- en opdrachtmodals",
-      "w": 240,
-      "x": 0,
-      "y": 6720
-    },
-    "r6": {
-      "kind": "title1",
-      "maxW": 4480,
-      "text": "Ronde 6: praktische opdrachten en rubrics",
-      "w": 240,
-      "x": 0,
-      "y": 8040
-    },
-    "r7": {
-      "kind": "title1",
-      "maxW": 5493,
-      "text": "Ronde 7: PO-rapport (A4): overzicht en categoriepagina (gekozen: A)",
-      "w": 240,
-      "x": 0,
-      "y": 9360
-    },
-    "r8": {
-      "kind": "title1",
-      "maxW": 3520,
-      "text": "Ronde 8: PO-overzicht, drie varianten per tab (kies per rij)",
-      "w": 240,
-      "x": 0,
-      "y": 10980
-    },
-    "r9": {
-      "kind": "title1",
-      "maxW": 3760,
-      "text": "Ronde 9: leerlingprofiel, drie varianten per tab (kies per rij)",
-      "w": 240,
-      "x": 0,
-      "y": 15280
-    },
-    "k8": {
-      "x": 3600,
-      "y": 11220,
-      "w": 340,
-      "fill": "blue",
-      "text": "Elke rij is één tab, A / B / C naast elkaar. Voorbeeld: PO 503 Onderzoeksverslag Valbeweging, 5 projectgroepen, 1 leerling niet ingedeeld. Thema en accent via Tweaks."
-    },
-    "k9": {
-      "x": 3840,
-      "y": 15520,
-      "w": 340,
-      "fill": "blue",
-      "text": "Zelfde inhoud als het huidige profiel, nieuwe stijl. Sem Dijkstra zit in projectgroep Valtoren van ronde 8, dus de PO-tooltip klopt met die cijfers."
+      "y": -260,
+      "page": "basis"
     },
     "r10": {
       "kind": "title1",
@@ -590,14 +776,8 @@
       "text": "Ronde 10: gekozen PO-overzicht en leerlingprofiel",
       "w": 240,
       "x": 0,
-      "y": 17600
-    },
-    "k10": {
-      "x": 2480,
-      "y": 17840,
-      "w": 340,
-      "fill": "blue",
-      "text": "Beide borden zijn klikbaar (Play): tabs, Per klas / Per projectgroep, Stapgrootte, en tooltips bij het bewegen over scores en staven."
+      "y": 2060,
+      "page": "profiel"
     },
     "r11": {
       "kind": "title1",
@@ -605,14 +785,8 @@
       "text": "Ronde 11: groepsoverzicht en toetsoverzicht",
       "w": 240,
       "x": 0,
-      "y": 18860
-    },
-    "k11": {
-      "x": 2400,
-      "y": 19100,
-      "w": 340,
-      "fill": "blue",
-      "text": "Board 45 vervangt board 3 (Groepsoverzicht). Board 46: rechtsboven de schakelaar Toets / Verzameloverzicht; in het verzameloverzicht zijn de laatste drie tabs uitgeschakeld."
+      "y": 3320,
+      "page": "profiel"
     },
     "r12": {
       "kind": "title1",
@@ -620,14 +794,8 @@
       "text": "Ronde 12: Toetsen als kaarten, vier varianten voor pogingen",
       "w": 240,
       "x": 0,
-      "y": 20200
-    },
-    "k12": {
-      "x": 6080,
-      "y": 20440,
-      "w": 360,
-      "fill": "blue",
-      "text": "Klik op \"3 pogingen\" bij 502 om de stapel te openen (Play). Tweak \"Stapel\" zet de begintoestand. Een klik op een kaart opent het overzicht; Overzicht openen staat nu in het ⋮-menu."
+      "y": -260,
+      "page": "toetsen-kaarten"
     },
     "r13": {
       "kind": "title1",
@@ -635,14 +803,8 @@
       "text": "Ronde 13: Toetsen als kaarten (stijl 49), stapel als omlijnde vorm",
       "w": 240,
       "x": 0,
-      "y": 22180
-    },
-    "k13": {
-      "x": 6080,
-      "y": 22420,
-      "w": 360,
-      "fill": "blue",
-      "text": "Play: klik op \"Inklappen\" / \"3 pogingen\" bij 502. Openen: de pogingen zakken eerst onder de Verzamelkaart en schuiven dan uit naar links en rechts; alles eronder schuift mee omlaag. Tweak \"Stapel\" zet de begintoestand."
+      "y": 1720,
+      "page": "toetsen-kaarten"
     },
     "r14": {
       "kind": "title1",
@@ -650,14 +812,115 @@
       "text": "Ronde 14: Observaties en Opdrachten als kaarten",
       "w": 240,
       "x": 0,
-      "y": 26100
+      "y": -260,
+      "page": "opdrachten-ai"
     },
-    "k14": {
-      "x": 3040,
-      "y": 26340,
-      "w": 360,
+    "r15": {
+      "kind": "title1",
+      "maxW": 7520,
+      "text": "Ronde 15: AI-assistent in de Opdrachten-editor (F-01, stap 32)",
+      "w": 240,
+      "x": 0,
+      "y": 1400,
+      "page": "opdrachten-ai"
+    },
+    "r2": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Ronde 2: modals en knoppen",
+      "w": 240,
+      "x": 0,
+      "y": 1940,
+      "page": "basis"
+    },
+    "r3": {
+      "kind": "title1",
+      "maxW": 6000,
+      "text": "Ronde 3: inloggen, splash en logo",
+      "w": 240,
+      "x": 0,
+      "y": 3260,
+      "page": "basis"
+    },
+    "r4": {
+      "kind": "title1",
+      "maxW": 2960,
+      "text": "Ronde 4: editor en toetsen",
+      "w": 240,
+      "x": 0,
+      "y": -260,
+      "page": "editor-toetsen"
+    },
+    "r5": {
+      "kind": "title1",
+      "maxW": 5960,
+      "text": "Ronde 5: beheer, scores invoeren, toets-, observatie- en opdrachtmodals",
+      "w": 240,
+      "x": 0,
+      "y": 1060,
+      "page": "editor-toetsen"
+    },
+    "r6": {
+      "kind": "title1",
+      "maxW": 4480,
+      "text": "Ronde 6: praktische opdrachten en rubrics",
+      "w": 240,
+      "x": 0,
+      "y": -260,
+      "page": "po"
+    },
+    "r7": {
+      "kind": "title1",
+      "maxW": 5493,
+      "text": "Ronde 7: PO-rapport (A4): overzicht en categoriepagina (gekozen: A)",
+      "w": 240,
+      "x": 0,
+      "y": 1060,
+      "page": "po"
+    },
+    "r8": {
+      "kind": "title1",
+      "maxW": 3520,
+      "text": "Ronde 8: PO-overzicht, drie varianten per tab (kies per rij)",
+      "w": 240,
+      "x": 0,
+      "y": 2680,
+      "page": "po"
+    },
+    "r9": {
+      "kind": "title1",
+      "maxW": 3760,
+      "text": "Ronde 9: leerlingprofiel, drie varianten per tab (kies per rij)",
+      "w": 240,
+      "x": 0,
+      "y": -260,
+      "page": "profiel"
+    },
+    "r16": {
+      "kind": "title1",
+      "maxW": 12152,
+      "text": "Ronde 16: Berichten tussen docenten",
+      "w": 240,
+      "x": 0,
+      "y": -260,
+      "page": "berichten"
+    },
+    "r17": {
+      "kind": "title1",
+      "maxW": 4620,
+      "text": "Bouwstenen (wijzig hier, alle varianten volgen)",
+      "w": 240,
+      "x": 0,
+      "y": 7900,
+      "page": "berichten"
+    },
+    "k16": {
       "fill": "blue",
-      "text": "Board 58 (Play): klik een opdracht voor het voorbeeld, nog eens of ✕ om te sluiten. Tweak \"Voorbeeld\" zet de begintoestand."
+      "w": 380,
+      "x": 12232,
+      "y": 0,
+      "page": "berichten",
+      "text": "Gekozen (beslissingen 119-123): board 73. Scores en PO-scores A, opdrachtvoorbeeld B, editor A, berichtenknop A met de filters van D, kaarten B, & voor leerlingen; opdrachtdraden alleen @ en #observatie. Datamodals groeien mee met de inhoud."
     }
   },
   "order": [
@@ -719,8 +982,52 @@
     "ToetsenStapelA3.dc.html",
     "ObservatiesKaarten.dc.html",
     "OpdrachtenVoorbeeld.dc.html",
-    "Cijfergemiddelden.dc.html"
+    "AIChat.dc.html",
+    "AIContext.dc.html",
+    "AIDiff.dc.html",
+    "AIInstellingen.dc.html",
+    "AIStart.dc.html",
+    "Cijfergemiddelden.dc.html",
+    "BerItem1.dc.html",
+    "BerItem2.dc.html",
+    "BerItem3.dc.html",
+    "BerItem4.dc.html",
+    "BerKaarten.dc.html",
+    "BerScores.dc.html",
+    "BerThread.dc.html",
+    "BerOpdracht.dc.html",
+    "BerMenu.dc.html",
+    "BerGekozen.dc.html"
   ],
-  "pages": [],
+  "pages": [
+    {
+      "id": "basis",
+      "name": "Basis: fundament, knoppen, inloggen, logo"
+    },
+    {
+      "id": "editor-toetsen",
+      "name": "Editor, toetsen, beheer en scores"
+    },
+    {
+      "id": "po",
+      "name": "Praktische opdrachten"
+    },
+    {
+      "id": "profiel",
+      "name": "Profiel, groeps- en toetsoverzicht"
+    },
+    {
+      "id": "toetsen-kaarten",
+      "name": "Toetsen als kaarten"
+    },
+    {
+      "id": "opdrachten-ai",
+      "name": "Observaties, opdrachten en AI"
+    },
+    {
+      "id": "berichten",
+      "name": "Berichten"
+    }
+  ],
   "title": "Maatwerk redesign"
 }

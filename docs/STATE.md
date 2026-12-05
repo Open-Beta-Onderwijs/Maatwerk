@@ -1,7 +1,21 @@
 # State
 
-Last updated: 2026-12-04 (step 47 CI baselines committed, CI rerun)
-Branch: `step/47-puntentotaal`
+Last updated: 2026-12-05 (step 47 merged; step 48 started, design round committed)
+Branch: `step/48-berichten`
+
+## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
+
+Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
+`docs/phase-2/design/step-48-berichten.md`, boards 64-73 (`mocks/Ber*.dc.html`, chosen 73).
+
+- Step 47 merged into `main` (`6c2bcb6`, CI run 47362706464 green), tag `step-47` pushed. Tag
+  `v0.40.0` not made yet (waits for the user).
+- Sub-task 1 (design round, user) done: spec, mocks, canvas, README 3.3/4.10/4.18, decisions
+  119-123 committed.
+
+**Next action:** 48.2 core `berichten` module. Open question for the user first (spec 2.2): does
+an exam question tag follow a renumbered question by id (label updates) or always show the
+stored label?
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
@@ -97,10 +111,12 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
 - Step 48 prep: Claude Design prompt in `docs/phase-2/design/step-48-prompt.md` (user runs the
   round). **User (2026-12-04), decision 118:** an opdracht's thread is in the preview panel and
   the editor; card markers are left to the design variants.
-
-**Next action:** CI rerun on the branch green; then the real-data check on a copy (a total exam:
-create, scores, Toets bewerken, rapport, overview), merge, tags `step-47`, `v0.40.0` (user's OK).
-Then step 48: the user's Claude Design round (prompt above) comes first.
+- Step 48 design round done (2026-12-05). **User, decisions 119-123:** score modals side panel
+  (A), opdracht preview drawer (B1), editor shares the AI column (A), message button A with the
+  filters of D, card marker B, `&` for students; opdracht threads only @ and #observatie; data
+  modals grow with their content (README 3.3). Spec `docs/phase-2/design/step-48-berichten.md`,
+  mocks `docs/phase-2/design/mocks/Ber*.dc.html`, chosen board 73. Committed on step 48's branch.
+- CI rerun green; merged into `main` with the user's OK (2026-12-05), tag `step-47`.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

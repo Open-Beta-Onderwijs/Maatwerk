@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: berichten bij een opdracht, vier varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 6036px; height: 5126px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Berichten bij een opdracht: voorbeeldpaneel (board 58) en editor (boards 10, 59-63)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1500px; line-height: 1.5">Hoort per variant bij board 64: variant A hier en daar is één ontwerp. Rij 2 toont de dichte toestand met het aantal ongelezen, rij 3 hoe draad en AI-assistent samengaan. In Play opent en sluit de knop Berichten (of de Bericht-knop in de rail) de draad. Bijgewerkt na de keuze: in een opdrachtdraad geen leerlingen en geen opgave- of vraagtags, alleen @collega en #observatie.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, 1440px); column-gap: 60px; align-items: start">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 168px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: {{c.bd}}; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant {{c.v}} · {{c.name}}</h2>
+            <sc-if value="{{c.rec}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></sc-if>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> {{c.plus}}</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> {{c.min}}</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 8px">{{c.v}}1 · OPDRACHTEN-TAB, VOORBEELD MET BERICHTEN OPEN (BOARD 58)</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerOpdracht" variant="{{c.v}}" lt="{{c.lt}}" place="voorbeeld" berOpen="{{ true }}" hint-size="1440px,960px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}2 · EDITOR, AI-ASSISTENT OPEN, BERICHTEN DICHT MET 1 ONGELEZEN</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerOpdracht" variant="{{c.v}}" lt="{{c.lt}}" place="editor" sh="{{ 900 }}" berOpen="{{ false }}" hint-size="1440px,900px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}3 · EDITOR, BERICHTEN OPEN NAAST DE AI-ASSISTENT</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerOpdracht" variant="{{c.v}}" lt="{{c.lt}}" place="editor" sh="{{ 900 }}" berOpen="{{ true }}" hint-size="1440px,900px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}4 · EDITOR, DONKER THEMA</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerOpdracht" variant="{{c.v}}" lt="{{c.lt}}" place="editor" sh="{{ 900 }}" theme="donker" berOpen="{{ true }}" hint-size="1440px,900px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}5 · EDITOR OP 1366 × 768</span>
+        <div style="width: 1366px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerOpdracht" variant="{{c.v}}" lt="{{c.lt}}" place="editor" sw="{{ 1366 }}" sh="{{ 768 }}" berOpen="{{ true }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":6036,"height":5126}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = [{"v": "A", "name": "Kolom naast de inhoud", "rec": true, "plus": "Voorbeeld: het paneel wordt breder en de draad staat naast de pagina's (kaarten naar één kolom). Editor: dezelfde kolom als de AI-assistent met tabbladen AI-assistent | Berichten, en een Bericht-knop in de rail.", "min": "AI-chat en draad zijn niet tegelijk zichtbaar; overtypen van een collega naar de AI kan via kopiëren."}, {"v": "B", "name": "Lade en eigen kolom", "rec": false, "plus": "Voorbeeld: lade over de pagina's. Editor: de draad krijgt een eigen kolom naast de AI-chat, dus beide zijn tegelijk zichtbaar.", "min": "In de editor blijven voor code en PDF samen maar ~660 px over; op 1366 px nauwelijks werkbaar."}, {"v": "C", "name": "Popover", "rec": false, "plus": "Een knop Berichten in de kop van het voorbeeld (paneel en editor) opent een compact venster. Layout van editor en AI verandert niet.", "min": "Bedekt een deel van de PDF; geen plek om een lange draad te lezen."}, {"v": "D", "name": "Dock onderaan", "rec": false, "plus": "Een inklapbare strook onder de pagina's of onder editor en voorbeeld. De AI-assistent blijft rechts staan.", "min": "Kost hoogte in het voorbeeld en de code; berichten in een lage strook lezen slecht."}];
+    return { cols: C.map((c) => Object.assign({}, c, { bd: c.rec ? '2px solid #2F6FD6' : '1px solid #E1E4EA', lt: c.v === 'B' || c.v === 'D' ? '$' : '&' })) };
+  }
+}
+</script>
+</body>
+</html>

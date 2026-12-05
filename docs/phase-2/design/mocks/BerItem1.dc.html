@@ -1,0 +1,56 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: berichten in Scores invoeren, vier varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 6036px; height: 5160px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Berichten in Scores invoeren (board 13) en PO scores (board 18)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1500px; line-height: 1.5">Elke kolom is één variant, van boven naar beneden: dicht met 2 ongelezen, open, open in donker thema, PO-scores op 1366 × 768 en de toets op 1920 × 1080 (verkleind tot 75%). Klik in Play op Berichten om te openen en te sluiten, en op een #-chip (#3, #II.2, #📏 Eenheden) om die kolom in het raster te markeren. De A-varianten van dit board horen bij de A-varianten van board 65.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, 1440px); column-gap: 60px; align-items: start">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 168px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: {{c.bd}}; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant {{c.v}} · {{c.name}}</h2>
+            <sc-if value="{{c.rec}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></sc-if>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> {{c.plus}}</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> {{c.min}}</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 8px">{{c.v}}1 · DICHT, 2 ONGELEZEN</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerScores" variant="{{c.v}}" open="{{ false }}" lt="{{c.lt}}" hint-size="1440px,960px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}2 · OPEN, VRAAG 3 GEMARKEERD</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerScores" variant="{{c.v}}" open="{{ true }}" hl="3" lt="{{c.lt}}" hint-size="1440px,960px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}3 · OPEN, DONKER THEMA, REAGEREN</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerScores" variant="{{c.v}}" open="{{ true }}" theme="donker" compose="reageer" lt="{{c.lt}}" hint-size="1440px,960px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}4 · PO SCORES (BOARD 18), OPEN, 1366 × 768</span>
+        <div style="width: 1366px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerScores" variant="{{c.v}}" open="{{ true }}" po="{{ true }}" sw="{{ 1366 }}" sh="{{ 768 }}" lt="{{c.lt}}" hint-size="1366px,768px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}5 · TOETS, OPEN, 1920 × 1080 (WEERGEGEVEN OP 75%)</span>
+        <div style="width: 1440px; height: 810px; border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(.75); transform-origin: 0 0"><dc-import name="BerScores" variant="{{c.v}}" open="{{ true }}" sw="{{ 1920 }}" sh="{{ 1080 }}" lt="{{c.lt}}" hint-size="1920px,1080px"></dc-import></div></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":6036,"height":5160}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = [{"v": "A", "name": "Zijpaneel in de modal", "rec": true, "plus": "Paneel van 380 px rechts; het raster wordt smaller en scrolt horizontaal met de vaste #- en naamkolom. Niets wordt bedekt, dus de score die je typt blijft altijd in beeld. Zelfde plek als de AI-chat in de editor.", "min": "Minder kolommen tegelijk zichtbaar; bij brede toetsen scrol je vaker."}, {"v": "B", "name": "Lade over het raster", "rec": false, "plus": "Lade van 420 px schuift over de rechterkolommen. Het raster houdt zijn volle breedte; valt de actieve cel onder de lade, dan scrolt het raster hem ernaast.", "min": "Observaties, cijfer en RTTI zijn bedekt zolang de lade open is."}, {"v": "C", "name": "Popover onder de knop", "rec": false, "plus": "Compact venster dat aan de knop hangt en sluit met Esc of een klik ernaast. Snel even lezen of één reactie geven.", "min": "Te klein voor een discussie van acht berichten; je moet steeds openen en sluiten."}, {"v": "D", "name": "Dock onderaan", "rec": false, "plus": "Inklapbare strook boven de voetbalk, met rechts de genoemde vragen als knoppen om te markeren. Alle kolommen blijven zichtbaar.", "min": "Het raster verliest ongeveer tien rijen; berichten lezen in een lage, brede strook leest slecht."}];
+    return { cols: C.map((c) => Object.assign({}, c, { bd: c.rec ? '2px solid #2F6FD6' : '1px solid #E1E4EA', lt: c.v === 'B' || c.v === 'D' ? '$' : '&' })) };
+  }
+}
+</script>
+</body>
+</html>

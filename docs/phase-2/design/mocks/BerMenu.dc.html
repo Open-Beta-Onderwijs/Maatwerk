@@ -1,0 +1,192 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: berichtenknop en menu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.bm-row{display:flex;gap:10px;width:100%;text-align:left;border:0;font:inherit;cursor:pointer;box-sizing:border-box}
+.bm-row:focus-visible{outline:none}
+.bm-sheet{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.bm-sheet{transition:none}}
+</style>
+</helmet>
+<div style="width: {{w}}px; height: {{h}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums">
+
+  <sc-if value="{{isTab}}" hint-placeholder-val="{{ true }}">
+    <header style="height: 56px; display: flex; align-items: stretch; gap: 2px; padding: 0 20px 0 24px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+      <span style="display: flex; align-items: center; margin-right: 22px; font-weight: 800; font-size: 18px; letter-spacing: .5px">M<span style="font-size: .72em">AATWERK</span></span>
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><span style="display: flex; align-items: center; padding: 0 12px; color: {{tb.fg}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.v}}</span></sc-for>
+      <span style="flex: 1"></span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{btnIcon}}" hint-placeholder-val="{{ true }}">
+          <button onClick="{{toggle}}" aria-haspopup="true" aria-expanded="{{open}}" aria-label="{{btnAria}}" title="Berichten" style="position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid {{btn.bd}}; background: {{btn.bg}}; color: {{btn.fg}}; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: {{btn.ring}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><sc-if value="{{hasCount}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; border: 2px solid {{t.surface}}; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{countTxt}}</span></sc-if></button>
+        </sc-if>
+        <sc-if value="{{btnText}}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{toggle}}" aria-haspopup="true" aria-expanded="{{open}}" aria-label="{{btnAria}}" style="height: 36px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid {{btn.bd}}; background: {{btn.bg}}; color: {{btn.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; box-shadow: {{btn.ring}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Berichten<sc-if value="{{hasCount}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{countTxt}}</span></sc-if></button>
+        </sc-if>
+        <span aria-label="Gebruikersmenu" role="img" style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{a.fill}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">NAT</span>
+      </div>
+    </header>
+  </sc-if>
+  <sc-if value="{{isEd}}" hint-placeholder-val="{{ false }}">
+    <header style="height: 52px; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 10px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+      <span style="display: inline-flex; align-items: center; gap: 6px; padding: 0 12px 0 8px; color: {{a.text}}; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Terug naar opdrachten</span>
+      <span style="width: 1px; height: 24px; background: {{t.border}}"></span>
+      <div style="display: flex; flex-direction: column"><span style="font-weight: 700; font-size: 16px">Opdracht nat 3 (grid)</span><span style="font-size: 12px; color: {{t.muted}}">Opdracht · Natuurkunde · gymnasium 3, 4</span></div>
+      <span style="flex: 1"></span>
+      <span style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: {{t.okBg}}; color: {{t.ok}}; font-size: 13px">✓ PDF bijgewerkt</span>
+      <sc-if value="{{btnIcon}}" hint-placeholder-val="{{ true }}">
+        <button aria-label="{{btnAria}}" style="position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><sc-if value="{{hasCount}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; top: -6px; right: -8px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 10px; border: 2px solid {{t.surface}}; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{countTxt}}</span></sc-if></button>
+      </sc-if>
+      <sc-if value="{{btnText}}" hint-placeholder-val="{{ false }}">
+        <button aria-label="{{btnAria}}" style="height: 34px; padding: 0 12px 0 10px; border-radius: 999px; border: 1px solid {{t.inBorder}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 7px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Berichten<sc-if value="{{hasCount}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{countTxt}}</span></sc-if></button>
+      </sc-if>
+      <span role="img" aria-label="Gebruikersmenu" style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{a.fill}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px">NAT</span>
+    </header>
+  </sc-if>
+
+  <sc-if value="{{showPage}}" hint-placeholder-val="{{ true }}">
+    <div aria-hidden="true" style="padding: 22px 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 36px">
+      <sc-for list="{{ghost}}" as="g" hint-placeholder-count="6"><div style="height: 150px; border-radius: 12px; border: 1px solid {{t.border}}; background: {{t.surface}}"></div></sc-for>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+    <div role="dialog" aria-label="Berichten" class="bm-sheet" style="position: absolute; z-index: 10; top: {{pop.top}}px; right: {{pop.right}}px; width: {{pop.w}}px; height: {{pop.h}}; max-height: {{pop.maxH}}px; display: flex; flex-direction: column; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: {{pop.radius}}; box-shadow: {{t.pop}}; overflow: hidden">
+      <div style="flex: none; display: flex; align-items: center; gap: 8px; padding: 12px 12px 10px 16px">
+        <h2 style="margin: 0; font-size: 16px; font-weight: 700; flex: 1">Berichten</h2>
+        <sc-if value="{{hasCount}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: {{t.muted}}">{{unreadLine}}</span></sc-if>
+        <sc-if value="{{isC}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggle}}" aria-label="Berichten sluiten" style="width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button></sc-if>
+      </div>
+      <sc-if value="{{showFilters}}" hint-placeholder-val="{{ false }}">
+        <div role="tablist" aria-label="Filter" style="flex: none; display: flex; gap: 4px; padding: 0 12px 8px">
+          <sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button role="tab" aria-selected="{{f.on}}" onClick="{{f.pick}}" style="height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid {{f.bd}}; background: {{f.bg}}; color: {{f.fg}}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">{{f.v}}</button></sc-for>
+        </div>
+      </sc-if>
+      <div style="height: 1px; flex: none; background: {{t.border}}"></div>
+      <sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+        <div style="padding: 32px 24px 36px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="{{t.muted}}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+          <b style="font-size: 15px">Nog geen berichten</b>
+          <span style="font-size: 13px; color: {{t.muted}}; line-height: 1.45; max-width: 280px">Berichten bij toetsen, PO's en opdrachten verschijnen hier. Open een toets of opdracht en kies Berichten om er een te plaatsen.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+        <div role="list" style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px">
+          <sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+            <sc-if value="{{r.isHead}}" hint-placeholder-val="{{ false }}"><div style="padding: 10px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: .6px; color: {{t.muted}}">{{r.v}}</div></sc-if>
+            <sc-if value="{{r.isRow}}" hint-placeholder-val="{{ true }}">
+              <div role="listitem">
+                <button class="bm-row" aria-label="{{r.aria}}" style="padding: {{rowPad}}; border-radius: 8px; background: {{r.bg}}; color: {{t.text}}; box-shadow: {{r.ring}}">
+                  <span aria-hidden="true" style="flex: none; width: 42px; display: flex; justify-content: center; padding-top: 1px">
+                    <sc-if value="{{r.isOpd}}" hint-placeholder-val="{{ false }}"><span style="width: 28px; height: 22px; border-radius: 6px; background: {{t.surface2}}; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3.5h3.5a2 2 0 1 1 4 0H20v5.5a2 2 0 1 0 0 4V20h-5.5a2 2 0 1 0-4 0H5v-5.5a2 2 0 1 1 0-4V3.5z"></path></svg></span></sc-if>
+                    <sc-if value="{{r.isEx}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; font-weight: 700; color: {{r.bFg}}; background: {{r.bBg}}; border: 1.5px solid {{r.bBd}}; padding: 0 5px; border-radius: 5px; line-height: 18px">{{r.code}}</span></sc-if>
+                  </span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+                    <span style="display: flex; align-items: baseline; gap: 8px; min-width: 0">
+                      <span style="flex: 1; min-width: 0; font-size: 14px; font-weight: {{r.fw}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.name}}</span>
+                      <span style="flex: none; font-size: 12px; color: {{r.timeFg}}; font-weight: {{r.timeFw}}">{{r.time}}</span>
+                    </span>
+                    <span style="display: flex; align-items: center; gap: 6px; min-width: 0">
+                      <span style="flex: 1; min-width: 0; font-size: 13px; color: {{r.lineFg}}; white-space: {{lineWs}}; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: {{lineClamp}}; -webkit-box-orient: vertical; line-height: 18px"><b style="font-weight: 600; color: {{t.text}}">{{r.by}}:</b> {{r.line}}</span>
+                      <sc-if value="{{r.tagged}}" hint-placeholder-val="{{ false }}"><span title="Je bent getagd" style="flex: none; display: inline-flex; align-items: center; gap: 2px; height: 18px; padding: 0 6px; border-radius: 6px; background: {{a.fill}}; color: #FFFFFF; font-size: 11px; font-weight: 700">@ jij</span></sc-if>
+                      <sc-if value="{{r.unread}}" hint-placeholder-val="{{ false }}"><span title="{{r.unreadTitle}}" style="flex: none; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{r.unread}}</span></sc-if>
+                    </span>
+                  </span>
+                </button>
+              </div>
+            </sc-if>
+          </sc-for>
+        </div>
+        <div style="flex: none; padding: 8px 16px; border-top: 1px solid {{t.border}}; font-size: 12px; color: {{t.muted}}; display: flex; align-items: center; gap: 6px"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>Leerlingnamen staan hier niet in de voorbeeldtekst.</div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"count":{"editor":"int","default":3},"open":{"editor":"boolean","default":true},"empty":{"editor":"boolean","default":false},"bar":{"editor":"enum","options":["tab","editor"],"default":"tab"},"page":{"editor":"boolean","default":true},"filters":{"editor":"boolean","default":false},"w":{"editor":"int","default":1100},"h":{"editor":"int","default":640},"$preview":{"width":1100,"height":640}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: p.open ?? true, filter: 'alles' }; }
+  renderVals() {
+    const p = this.props, st = this.state;
+    const v = p.variant ?? 'A';
+    const dark = (p.theme ?? 'licht') === 'donker';
+    const w = p.w ?? 1100, h = p.h ?? 640;
+    const count = p.empty ? 0 : (p.count ?? 3);
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', inBorder: '#434A56', text: '#E7EAF0', muted: '#A3ABB8', okBg: '#1F3527', ok: '#6CCB8A', hover: '#272C35', pop: '0 16px 40px rgba(0,0,0,.55)' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', inBorder: '#C9CED8', text: '#1B2230', muted: '#5D6675', okBg: '#E6F4EA', ok: '#1E7B3C', hover: '#F1F3F6', pop: '0 16px 40px rgba(16,24,40,.18)' };
+    const a = dark ? { fill: '#2F6FD6', text: '#8DB6FF', tint: '#24324A' } : { fill: '#2F6FD6', text: '#2560BF', tint: '#EAF1FC' };
+    const open = st.open;
+    const isTab = (p.bar ?? 'tab') === 'tab';
+    const SE = { bg: '#C2540F', fg: '#FFFFFF', bd: '#C2540F' }, SEPO = { bg: 'repeating-linear-gradient(135deg, #C2540F 0 4px, #A8480C 4px 8px)', fg: '#FFFFFF', bd: '#C2540F' }, TW = { bg: '#2F6FD6', fg: '#FFFFFF', bd: '#2F6FD6' }, DIAG = { bg: t.surface2, fg: t.muted, bd: '#9AA1AD' };
+    // name, kind, badge, by, line, time, unread, tagged
+    const ALL = [
+      ['Toets H2', '302', SE, 'A. Bakker', '@Docent van Natuur (NAT), de n-term staat nu op 0,5. Ik heb de verdeling naast die van vorig jaar gelegd…', '10:42', 2, true],
+      ['PO Onderzoek valbeweging', '503', SEPO, 'A. Bakker', '@Docent van Natuur (NAT), akkoord. Zet het wel in de opmerking bij het rapport.', '09:12', 1, true],
+      ['Opdracht nat 3 (grid)', null, null, 'M. Jansen', 'Bij vraag 2.3 ontbreekt het antwoord in de uitwerkingen. Leerlingen die de opdracht krijgen voor #Schaal lopen daar vast…', '09:05', 1, true],
+      ['Toets H5 Elektriciteit', '401', TW, 'T. Smit', 'Ik heb de herkansing ingepland op 14 januari, lokaal 2.14.', 'gisteren', 3, false],
+      ['Toets H3 Krachten', '305', SE, 'R. Öztürk', 'Vraag #4 telt nu mee voor T2 in plaats van T1.', 'gisteren', 2, false],
+      ['Eenheden omrekenen', null, null, 'J. de Vries', 'Werkt de nieuwe versie ook voor klas 2? Dan zet ik hem bij 2a.', 'gisteren', 1, false],
+      ['Toets H6 Licht', '402', TW, 'L. Haddou', 'Zie de antwoorden van &leerling en &leerling bij #II.1, die zijn allebei goed.', '3 dec.', 2, false],
+      ['Practicum Dichtheid TW1', '201', TW, 'J. de Vries', 'Zie het werk van &leerling: het volume is goed, de eenheid niet.', '2 dec.', 1, false],
+      ['GFBA bovenbouw (+ significantie)', null, null, 'Jij', 'Ik heb de significantie-opgave aangepast.', '2 dec.', 0, false],
+      ['Toets H2 Golven', '303', SE, 'T. Smit', 'Antwoordmodel staat in de sectiemap.', '1 dec.', 0, false],
+      ['Diagnostische toets rekenen', 'D1', DIAG, 'R. Öztürk', 'Kunnen we deze in periode 3 nog een keer afnemen?', '28 nov.', 0, false],
+      ['PO Verslag lenzen', '506', SEPO, 'L. Haddou', 'Rubric categorie Verslag aangepast, het interval loopt nu tot 12.', '26 nov.', 0, false],
+      ['Helling bepalen uit een grafiek', null, null, 'Jij', 'Nieuwe figuur bij opgave 1 toegevoegd.', '25 nov.', 0, false],
+    ];
+    const fl = v === 'D' || !!p.filters;
+    let list = ALL;
+    if (fl && st.filter === 'getagd') list = ALL.filter((x) => x[7]);
+    if (fl && st.filter === 'ongelezen') list = ALL.filter((x) => x[6]);
+    if (!(p.count >= 12) && !p.empty) list = list.map((x, i) => (i >= 2 && x[6] ? x.slice(0, 6).concat([0, x[7]]) : x));
+    const mkRow = (x, i) => {
+      const [name, code, b, by, line, time, unread, tagged] = x;
+      const hover = i === 1, focus = i === 3;
+      return {
+        isRow: true, name, isOpd: !code, isEx: !!code, code, bBg: b ? b.bg : '', bFg: b ? b.fg : '', bBd: b ? b.bd : '', by, line, time, tagged,
+        unread: unread || 0, unreadTitle: unread + ' ongelezen', fw: unread ? 700 : 400, timeFw: unread ? 700 : 400, timeFg: unread ? t.text : t.muted, lineFg: unread ? t.text : t.muted,
+        bg: hover ? t.hover : 'transparent', ring: focus ? 'inset 0 0 0 2px ' + a.fill : 'none',
+        aria: (code ? code + ' ' : 'Opdracht ') + name + ', ' + (unread ? unread + ' ongelezen, ' : '') + (tagged ? 'je bent getagd, ' : '') + 'laatste bericht van ' + by + ', ' + time,
+      };
+    };
+    let rows = [];
+    if (v === 'B') {
+      const un = list.filter((x) => x[6]), rd = list.filter((x) => !x[6]);
+      if (un.length) rows.push({ isHead: true, v: 'ONGELEZEN' });
+      rows = rows.concat(un.map(mkRow));
+      if (rd.length) rows.push({ isHead: true, v: 'EERDER' });
+      rows = rows.concat(rd.map((x, i) => mkRow(x, i + 10)));
+    } else rows = list.map(mkRow);
+    const countTxt = count >= 12 ? '12+' : String(count);
+    const nTag = ALL.filter((x) => x[7]).length;
+    const filters = [['alles', 'Alles'], ['ongelezen', 'Ongelezen'], ['getagd', 'Getagd (' + nTag + ')']].map(([k, lbl]) => { const on = st.filter === k; return { v: lbl, on, bg: on ? a.tint : t.surface, fg: on ? a.text : t.text, bd: on ? a.fill : t.inBorder, pick: () => this.setState({ filter: k }) }; });
+    const hdrH = isTab ? 56 : 52;
+    const pop = v === 'C'
+      ? { top: hdrH, right: 0, w: 400, h: (h - hdrH) + 'px', maxH: h - hdrH, radius: '0' }
+      : { top: hdrH + 4, right: 12, w: fl ? 440 : 420, h: 'auto', maxH: Math.min(p.empty ? 320 : 560, h - hdrH - 16), radius: '12px' };
+    const TABS = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten'];
+    return {
+      t, a, w, h, isTab, isEd: !isTab, tabs: TABS.map((x) => ({ v: x, fg: x === 'Toetsen' ? t.text : t.muted, fw: x === 'Toetsen' ? 600 : 400, bar: x === 'Toetsen' ? a.fill : 'transparent' })),
+      btnIcon: v !== 'B', btnText: v === 'B', hasCount: count > 0, countTxt,
+      btnAria: 'Berichten' + (count ? ', ' + (count >= 12 ? 'meer dan 12' : count) + ' ongelezen' : ', geen ongelezen'),
+      btn: open ? { bg: a.tint, fg: a.text, bd: a.fill, ring: '0 0 0 2px ' + a.fill + '55' } : { bg: t.surface, fg: t.text, bd: v === 'B' ? t.inBorder : t.border, ring: 'none' },
+      toggle: () => this.setState({ open: !open }), open: open && isTab, empty: !!p.empty, notEmpty: !p.empty,
+      showPage: (p.page ?? true) && h > 120, ghost: [1, 2, 3, 4, 5, 6],
+      pop, isC: v === 'C', isD: v === 'D', showFilters: fl, filters, rows,
+      unreadLine: count >= 12 ? '13 ongelezen in 8 draden' : count + ' ongelezen',
+      rowPad: v === 'C' ? '12px 10px' : '9px 8px', lineWs: v === 'C' ? 'normal' : 'nowrap', lineClamp: v === 'C' ? 2 : 1,
+    };
+  }
+}
+</script>
+</body>
+</html>
