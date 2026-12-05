@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-05 (step 47 merged; step 48 started, design round committed)
+Last updated: 2026-12-05 (step 48a done: core, commands, thread UI; waits for the design look)
 Branch: `step/48-berichten`
 
 ## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
@@ -79,9 +79,19 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   ResizeObserver callback (a loop notice when the chat came back); now in the next frame.
   e2e (5 in `berichten.spec.ts`; Chromium full suite 505 green; editor/AI specs on WebKit).
 
-**Next action:** decision-122 width rule for the other data modals (README 3.3: group, exam and
-PO overviews, profile grow with their content), then 3d (remaining e2e: removed tags, two
-writers), then the 48a checkpoint report (visual baselines for the user's look).
+- Decision 122 for the other data modals: `DialogOptions.grow` (`components/dialog.ts`): group,
+  exam and PO overviews and the profile treat xl as the minimum and grow to their content (never
+  shrink while open, measured again on a window resize; 300 ms). No visual diff at the test size.
+- Full Chromium e2e 505 green; Vitest 1380; Berichten e2e on WebKit green.
+- **Visual (not updated, for the user):** 4 views x 3 looks: `modal-scores`, `modal-po-scores`
+  (the Berichten button), `editor` (BERICHT rail), `splash` (version 0.41.0). Images: session
+  scratchpad `berichten-48/visual/`; the open panels: `berichten-48/1-4*.png`
+  (`BERICHTEN_SHOTS=<dir>` on `berichten.spec.ts`).
+- **48a done** (sub-tasks 1-3). 3d (removed tags, two writers, Kopieer naar e2e) moves into 48b
+  sub-task 5 (edge cases, e2e per path).
+
+**Next action:** user's design look at the 48a screens; then 48b sub-task 4 (message button and
+menu next to the user button, navigation to the thread, card markers B).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

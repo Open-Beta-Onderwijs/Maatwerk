@@ -19,6 +19,12 @@ import { PO_ID, poSeed } from './po-seed';
 
 const THREAD = `toets_${YEAR}_${EXAMS.h2}`;
 
+/** A folder for screenshots of the open panels (design check by hand): BERICHTEN_SHOTS=<dir>. */
+const SHOTS = process.env.BERICHTEN_SHOTS;
+const shot = async (page: Page, name: string) => {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+};
+
 const panel = (page: Page) => page.locator('.sc-ber-side');
 const input = (page: Page) => panel(page).locator('.ber-input');
 
@@ -64,6 +70,7 @@ test.describe('Berichten in Scores invoeren', () => {
     await expect(chip).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.score-grid-table th.sc-ber-mark').first()).toBeVisible();
     await expect(page.locator('.sc-ber-mark-note')).toContainText('Gemarkeerd: vraag');
+    await shot(page, '1-scores-panel');
     await page.locator('.sc-ber-mark-x').click();
     await expect(page.locator('.score-grid-table th.sc-ber-mark')).toHaveCount(0);
 
@@ -144,6 +151,7 @@ test.describe('Berichten in the PO scores', () => {
     // The first categorie is the fourth column (#, Naam, Klas before it).
     await expect(page.locator('.po-sc-table thead th').nth(3)).toHaveClass(/sc-ber-mark/);
     await expect(page.locator('.po-sc-table td.sc-ber-mark').first()).toBeVisible();
+    await shot(page, '2-po-panel');
     await chip.click();
     await expect(page.locator('.po-sc-table .sc-ber-mark')).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -174,6 +182,7 @@ test.describe('Berichten in the opdracht preview', () => {
     await page.keyboard.type('Opgave 2 klopt niet');
     await page.keyboard.press('Enter');
     await expect(drawer.locator('.ber-msg--own')).toHaveCount(1);
+    await shot(page, '3-opdracht-drawer');
     // Escape in the empty composer closes the drawer, not the preview.
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
@@ -218,6 +227,7 @@ test.describe('Berichten in the Opdrachten-editor', () => {
     await page.keyboard.type('Wie kijkt opgave 3 na?');
     await page.keyboard.press('Enter');
     await expect(berPanel.locator('.ber-msg--own .ber-text')).toHaveText('Wie kijkt opgave 3 na?');
+    await shot(page, '4-editor-column');
 
     // The AI tab brings the chat back; the rail button opens Berichten again.
     await berPanel.locator('.ber-tab[data-tab="ai"]').click();
