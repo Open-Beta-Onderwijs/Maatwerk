@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-05 (step 48a done: core, commands, thread UI; waits for the design look)
+Last updated: 2026-12-05 (step 48a done, visuals OK, v0.40.0 tagged; 48b started)
 Branch: `step/48-berichten`
 
 ## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
@@ -96,8 +96,12 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   threads and the bestuur/admin reading exam threads in any role: OK. Done; visual images
   refreshed in the scratchpad (same 12 views), baselines still not updated.
 
-**Next action:** wait for the user's OK on the changed headers; then 48b sub-task 4 (message button and
-menu next to the user button, navigation to the thread, card markers B).
+- **User (2026-12-05):** visuals OK; tag `v0.40.0` (annotated, on `6c2bcb6`) pushed. Local
+  baselines of the 12 views updated (visual 195 green); their CI baselines dropped on all three
+  platforms (`d965ee7`), CI writes them.
+
+**Next action:** 48b sub-task 4 (message button and menu next to the user button, navigation to
+the thread, card markers B).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
