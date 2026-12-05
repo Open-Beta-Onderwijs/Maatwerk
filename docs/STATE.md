@@ -117,7 +117,15 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - **Visual:** every view with the top bar gets the button: baselines change (user's look at the
   gate).
 
-**Next action:** 4c card markers (design 5), then 4d the editor header button.
+- 4c done (`99cc5d9`): `components/berichten/card-markers.ts` on the Toetsen and Opdrachten cards
+  (red pill left of ⋮, "@ 1" when tagged, only when unread; click opens the thread). Screens open
+  threads through `signals.setThreadOpener` (no import cycle).
+- 4d done (`359c60e`): `#editor-ber-btn` in the editor header (36 px, count of every thread via
+  `unreadAll` + `maatwerk-berichten-any`); a click saves, closes the editor and opens the main
+  menu (like the avatar; the board shows no menu in the editor). **Tell the user.**
+- e2e: Chromium full suite 511 green; `berichten.spec.ts` 13 (WebKit green up to 4c).
+
+**Next action:** 48b sub-task 5 (rights and edge cases, e2e per path).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
