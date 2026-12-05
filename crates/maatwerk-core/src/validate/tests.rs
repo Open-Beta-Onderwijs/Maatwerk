@@ -1073,6 +1073,8 @@ fn berichten_are_checked() {
     quote["quoteOf"] = "m9".into();
     put(&format!("{toets}/m2.json"), quote);
     put(&format!("{toets}/m3.json"), msg("m4", "admin"));
+    // A sync client's conflict copy of m1 (step 48b): reported, not shown by the app.
+    put(&format!("{toets}/m1-DESKTOP-PC2.json"), msg("m1", "admin"));
     put(
         &format!("{toets}/m5.json"),
         serde_json::json!({ "id": "m5" }),
@@ -1101,6 +1103,12 @@ fn berichten_are_checked() {
         IssueKind::Placement,
         &format!("{toets}/m3.json"),
         "id in het bestand"
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Stray,
+        &format!("{toets}/m1-DESKTOP-PC2.json"),
+        &format!("conflictkopie van {toets}/m1.json")
     ));
     assert!(has(
         &report,

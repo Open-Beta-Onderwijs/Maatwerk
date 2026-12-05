@@ -549,3 +549,90 @@ fn the_generic_file_commands_refuse_berichten() {
         &RelPath::parse("berichtenx/a.json").unwrap()
     ));
 }
+
+#[test]
+fn two_machines_writing_at_once_keep_both_messages() {
+    // One file per message (decision 125): two posts in the same millisecond from two PCs are
+    // two files with their own random suffix; nothing is overwritten.
+    let (_t, s) = setup();
+    let a = post(&s, "gebr-a", &t1(), &text("Van PC 1"), 7);
+    let v = post(&s, "gebr-v", &t1(), &text("Van PC 2"), 7);
+    assert_ne!(a.id, v.id);
+    assert_eq!(a.id[..19], v.id[..19], "same time stamp");
+    let view = read_thread(&s, Some(&docent("gebr-a")), &t1()).unwrap();
+    assert_eq!(view.messages.len(), 2);
+    assert_eq!(view.unread, 1, "the other PC's message");
+}
+
+#[test]
+fn a_conflict_copy_of_a_message_is_not_shown_or_counted() {
+    // A sync client's conflict copy (plain data: another file name, the same id inside) is
+    // skipped, so the message shows once and counts once.
+    let (_t, s) = setup();
+    let m = post(&s, "gebr-v", &t1(), &text("Origineel"), 3);
+    let copy = json!({ "id": m.id, "author": "gebr-v", "createdAt": m.created_at,
+                       "text": "Kopie", "tags": [] });
+    s.write_json(
+        &RelPath::parse(&format!("berichten/{}/{}-DESKTOP-PC2.json", t1(), m.id)).unwrap(),
+        &copy,
+        Expect::Missing,
+    )
+    .unwrap();
+    let view = read_thread(&s, Some(&docent("gebr-a")), &t1()).unwrap();
+    assert_eq!(view.messages.len(), 1);
+    assert_eq!(view.messages[0].text, "Origineel");
+    assert_eq!(view.unread, 1);
+    let list = list_threads(&s, Some(&docent("gebr-a"))).unwrap();
+    assert_eq!(list[0].unread, 1);
+}
+
+#[test]
+fn a_colleague_who_leaves_the_sectie_stops_reading_unless_tagged() {
+    let (_t, s) = setup();
+    post(&s, "gebr-v", &t1(), &text("Voor de docent van 3a"), 1);
+    let a = docent("gebr-a");
+    assert!(read_thread(&s, Some(&a), &t1()).is_ok());
+    // Taken off the group (left the sectie or the class): no longer linked.
+    s.write_json(
+        &RelPath::parse(&format!("{Y}/groups/3a.json")).unwrap(),
+        &json!({ "id": "3a", "subject": "nat", "jaarlaag": "3", "schoolsoort": ["Havo"],
+                 "docenten": [], "student_ids": ["1"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert_eq!(code(read_thread(&s, Some(&a), &t1())), "forbidden");
+    assert!(list_threads(&s, Some(&a)).unwrap().is_empty());
+    // Tagged, they read and reply again; a colleague of another vak too.
+    post(
+        &s,
+        "gebr-v",
+        &t1(),
+        &with_tags(
+            "\u{FFFC} en \u{FFFC}, kijken jullie mee?",
+            vec![
+                tag(TagKind::Collega, "gebr-a", "A"),
+                tag(TagKind::Collega, "gebr-c", "C"),
+            ],
+        ),
+        2,
+    );
+    assert!(read_thread(&s, Some(&a), &t1()).is_ok());
+    let c = docent("gebr-c");
+    let list = list_threads(&s, Some(&c)).unwrap();
+    assert_eq!((list.len(), list[0].tagged), (1, 1));
+    post(&s, "gebr-c", &t1(), &text("Ja"), 3);
+    // An opdracht thread: a deactivated teacher of the vak is no longer linked.
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-b.json").unwrap(),
+        &json!({ "id": "gebr-b", "isAdmin": false, "actief": false, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert!(
+        !target_of(&s, &op1())
+            .unwrap()
+            .unwrap()
+            .linked
+            .contains("gebr-b")
+    );
+}
