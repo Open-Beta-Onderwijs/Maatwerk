@@ -434,6 +434,36 @@ test.describe('Thread markers on the cards (48b, design 5)', () => {
     await expect(page.locator('.sc-ber-side')).toContainText('Wie heeft vraag 3 al nagekeken?');
   });
 
+  test('a resit row in the menu opens its stack under the modals (decision 126)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    const { original, resit } = await withMock(
+      page,
+      async (m, { year, h2 }) => {
+        const exams = (await m.readAllJson(`${year}/exams`)) as {
+          id: string;
+          parent_id?: string;
+          jaarlaag?: string;
+        }[];
+        const jl = exams.find((e) => e.id === h2)!.jaarlaag;
+        const r = exams.find((e) => e.parent_id && e.jaarlaag === jl)!;
+        return { original: r.parent_id!, resit: r.id };
+      },
+      { year: YEAR, h2: EXAMS.h2 },
+    );
+    await colleagueWrites(page, `toets_${YEAR}_${resit}`);
+    await page.locator('#ber-btn').click();
+    await page.locator('#ber-menu .ber-menu__row').click();
+    await expect(page.locator('.sc-ber-side')).toContainText('Wie heeft vraag 3 al nagekeken?');
+    await expect(page.locator('.nav-btn[data-screen="toetsen"]')).toHaveClass(/active/);
+    await expect(
+      page.locator(`[data-action="exam-attempts"][data-examid="${original}"]`),
+    ).toHaveAttribute('aria-expanded', 'true');
+  });
+
   test('an opdracht card shows the count without @; read, it shows nothing', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await login(page);

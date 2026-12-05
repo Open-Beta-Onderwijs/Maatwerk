@@ -151,11 +151,14 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   stack's Verzamelkaart sums its attempts' unread messages (tooltip: expand the attempts; a
   click opens the stack); open, the attempt cards show their own and the Verzamelkaart's pill is
   hidden. Core, mock, UI, e2e; review resolution updated.
-- The user asked for a local exe (`npm run build:exe`) for the manual check on real data with
-  two machines.
+- **User (2026-12-05):** a message menu row opens the Toetsen tab, opens a resit's stack and the
+  modals on top (`revealAttempt`, `openStack`; e2e). Visuals OK again: local baselines updated
+  (visual 195 green); the CI baselines of the 24 changed views dropped on all three platforms
+  (69 files) and pushed so CI writes them; commit what the run writes after looking at it.
+  Exe rebuilt for the manual check on real data with two machines.
 
-**Next action:** the user's manual check with the exe; then update the 72 local visual baselines
-(drop the CI ones), merge, tag `step-48`, release 0.41.0.
+**Next action:** commit the CI-written baselines (artifacts visual-windows/-macos/-linux), the
+user's manual check with the exe; then merge, tag `step-48`, release 0.41.0.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

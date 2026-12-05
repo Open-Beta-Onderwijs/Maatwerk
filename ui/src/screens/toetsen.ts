@@ -33,7 +33,7 @@ import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
-import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
+import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
 import { fillMarkers } from '../components/berichten/card-markers';
@@ -159,6 +159,26 @@ function fillExamMarkers(): void {
   });
 }
 onThreadsChanged(fillExamMarkers);
+
+/**
+ * Shows the card of attempt `examId` (a message menu row, decision 126): a resit's stack opens and
+ * scrolls into view. Nothing when the list does not show its stack (another year, a filter).
+ */
+export function revealAttempt(year: string, examId: string): void {
+  const container = document.getElementById('exam-list');
+  if (!container || year !== currentYear()) return;
+  const all = Store.getExamsSync(currentYear()) as Exam[];
+  const byId = new Map(all.map((e) => [e.id, e]));
+  let root = byId.get(examId);
+  for (let i = 0; root?.parent_id && i < 16; i++) root = byId.get(root.parent_id);
+  if (!root || root.id === examId) return;
+  const cell = container.querySelector<HTMLElement>(
+    `.tgrid-cell--stack[data-stack="${CSS.escape(root.id)}"]`,
+  );
+  if (!cell) return;
+  openStack(container, root.id);
+  cell.scrollIntoView({ block: 'nearest' });
+}
 
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {

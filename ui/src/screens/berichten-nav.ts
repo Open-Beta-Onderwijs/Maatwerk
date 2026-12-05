@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // From a row of the message menu to the thread at its place (step 48b, PLAN-2 48.4): an exam
-// thread opens the Toetsen tab, the exam (or PO) overview and its Scores invoeren on top with
-// the Berichten panel open; an opdracht thread opens the Opdrachten tab, the opdracht's preview
+// thread opens the Toetsen tab (a resit's stack opened, decision 126), the exam (or PO) overview
+// and its Scores invoeren on top with the Berichten panel open; an opdracht thread opens the Opdrachten tab, the opdracht's preview
 // and its Berichten drawer. Opening the thread marks it read (the panel does).
 //
 // When that place cannot show it, the thread opens in a dialog of its own: an exam of another
@@ -31,7 +31,7 @@ import * as Sync from '../sync';
 import { esc } from '../utils/html';
 import { showOpdrachtThread } from './opdrachten';
 import { openScoreModal } from './scores/modal';
-import { renderToetsenList } from './toetsen';
+import { renderToetsenList, revealAttempt } from './toetsen';
 
 /** A request that found no panel is dropped after this (the modal did not open). */
 const REQUEST_MS = 8000;
@@ -71,7 +71,10 @@ async function openExamThread(row: ThreadSummary, year: string, examId: string):
     openThreadDialog(row);
     return;
   }
-  if (tabVisible('toetsen') && !(await goTo('toetsen'))) return;
+  if (tabVisible('toetsen')) {
+    if (!(await goTo('toetsen'))) return;
+    revealAttempt(year, exam.id);
+  }
   requestThreadOpen(row.thread);
   setTimeout(clearThreadOpen, REQUEST_MS);
   if (exam.kind === 'po') {
