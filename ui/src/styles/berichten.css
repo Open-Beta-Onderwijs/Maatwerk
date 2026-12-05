@@ -514,3 +514,74 @@ button.ber-chip[aria-pressed='true'] {
     animation: none !important;
   }
 }
+
+/* ── Score modal (design 3.1): button, side panel, marked column ────────── */
+.ber-open-btn {
+  gap: 6px;
+}
+.ber-open-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ber-open-btn.is-pressed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.dlg.modal-scores {
+  transition: width 300ms ease;
+}
+/* Decision 122: the modal grows by the panel when the window allows; else the grids narrow. */
+.dlg.modal-scores.ber-side-open {
+  width: min(100%, 1700px);
+}
+.dlg.modal-scores.ber-side-open .dlg-body {
+  flex-direction: row;
+}
+.dlg.modal-scores.ber-side-open #sc-grid-container {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.sc-ber-side {
+  flex: none;
+  display: flex;
+  width: 380px;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+}
+.sc-ber-side .ber-thread {
+  flex: 1;
+  height: auto;
+}
+.score-grid-table th.sc-ber-mark {
+  background: var(--accent-soft);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.score-grid-table td.sc-ber-mark {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset -2px 0 0 var(--accent);
+}
+.sc-ber-mark-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 600;
+}
+.sc-ber-mark-x {
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sc-ber-mark-x svg {
+  width: 14px;
+  height: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg.modal-scores {
+    transition: none;
+  }
+}

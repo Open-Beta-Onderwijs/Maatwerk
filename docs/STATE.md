@@ -42,9 +42,22 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   quotes, ⋮ menu via card-menu, Bewerken, Verwijderen without a confirm as the design says,
   live reload on the `bericht` change), `styles/berichten.css`; jsdom tests.
 
-**Next action:** 48.3b: the thread in the score modal and PO score modal (design 3.1): header
-button with pill, 380 px side panel, modal grows (decision 122, README 3.3), column marking from
-`#` chips, suggestions (colleagues, questions, observaties, categorieën, students), audience line.
+- 3b (exam score modal) done: `screens/scores/berichten.ts`: header button "Berichten" with
+  the pill (after N-term), 380 px side panel beside the grids; the modal grows to at most
+  1700 px when the window has room (1920: yes, 1280: the grids narrow). Suggestions: colleagues
+  ("niet gekoppeld, leest mee na tag"), questions (label as the grid heading, points, RTTI),
+  observaties, students of the exam's groups. Removed/changed tags (decision 124). `#` chips
+  mark the column through the grid's `decorate` hook (`session.berMarkCol`), footer
+  "Gemarkeerd: vraag … ✕". Fix found by e2e: Shift+Enter uses `insertLineBreak` (a manual
+  text node lost the caret in Chromium). e2e `berichten.spec.ts` (2, Chromium and WebKit).
+- **Visual baselines:** the score modal header has a new button; the visual run (and the user's
+  look) is still to do at the gate.
+- Not done yet in 3b: the PO score modal (categorieën), the full decision-122 width rule for the
+  other data modals (overviews, profile).
+
+**Next action:** 48.3b2: Berichten in the PO score modal (`modals/po-scores.ts`, `#` =
+categorieën and observaties), then 3c (opdracht drawer, editor tab), then the decision-122 width
+rule for the other data modals.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

@@ -20,6 +20,7 @@ import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
 import { spinnerValue, wireSpinners } from '../../utils/spinners';
+import { BERICHTEN_BUTTON_HTML, wireScoreBerichten } from './berichten';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
 import { onlyNTermDiffers, rosterSignature } from './roster';
 import {
@@ -120,7 +121,8 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           <input class="spin-val" aria-label="N-term" value="${formatNumber(exam.n_term ?? 1)}" />
           <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>
         </span>
-      </span>`,
+      </span>
+      ${BERICHTEN_BUTTON_HTML}`,
     body: '<div id="sc-grid-container"></div>',
     footerHtml: `
       <span class="sc-legend"><i class="sc-full"></i>volle punten</span>
@@ -161,6 +163,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         el.querySelector<HTMLButtonElement>('#sc-redo')!,
       );
       wireHelp(el);
+      void wireScoreBerichten(el, exam, year);
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);

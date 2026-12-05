@@ -260,7 +260,12 @@ export class Composer {
     }
     if (e.key === 'Enter' && e.shiftKey) {
       e.preventDefault();
-      this.insertNodes([document.createTextNode('\n')], true);
+      // The browser's own line break keeps the caret right (a manual text node did not in
+      // Chromium); jsdom has no editing commands, so it takes the manual path.
+      const native =
+        typeof document.execCommand === 'function' && document.execCommand('insertLineBreak');
+      if (!native) this.insertNodes([document.createTextNode('\n')], true);
+      this.updateEmpty();
       return;
     }
     if (e.key === 'Enter') {
