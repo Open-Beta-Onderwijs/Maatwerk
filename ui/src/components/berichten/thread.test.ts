@@ -319,4 +319,30 @@ describe('BerichtenThread', () => {
     type(el, '&');
     expect(el.querySelector<HTMLElement>('.ber-sugg')!.hidden).toBe(true);
   });
+
+  it('Verwijderen asks first: Annuleren keeps the message, OK deletes it', async () => {
+    const confirm = vi.fn(async () => false);
+    const { el, api } = await mount([msg('b', 'me', '2026-12-05T10:00:00.000Z')], null, {
+      confirm,
+    });
+    const remove = async () => {
+      el.querySelector<HTMLButtonElement>('[data-id="b"] .ber-act')!.click();
+      await flush();
+      [...document.querySelectorAll<HTMLButtonElement>('.exam-menu [role="menuitem"]')]
+        .find((b) => b.textContent!.includes('Verwijderen'))!
+        .click();
+      await flush();
+      await flush();
+    };
+    await remove();
+    expect(confirm).toHaveBeenCalledWith(
+      expect.stringContaining('Dit bericht verwijderen?'),
+      'Verwijderen',
+    );
+    expect(api.berichtenDelete).not.toHaveBeenCalled();
+    confirm.mockResolvedValue(true);
+    await remove();
+    expect(api.berichtenDelete).toHaveBeenCalledWith(T, 'b');
+    expect(el.querySelector('.ber-msg--deleted')!.textContent).toContain('Bericht verwijderd');
+  });
 });

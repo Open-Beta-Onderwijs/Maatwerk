@@ -100,6 +100,10 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     // scroll (#sc-grid-container), so the sticky group headings stick to its top.
     headerActionsHtml: `
       <div id="sc-presence" class="presence-badges"></div>
+      <label class="sc-dot-toggle"
+        title="Aangevinkt: de punt op het numpad vult N in (niet gemaakt). Halve punten typ je dan met een komma.">
+        <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
+      </label>
       <span class="sc-help-wrap">
         <button type="button" class="btn btn--icon" id="sc-help" aria-label="Sneltoetsen en uitleg"
           aria-describedby="sc-help-pop" aria-expanded="false">?</button>${HELP_HTML}
@@ -109,11 +113,6 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
       <button type="button" class="btn btn--icon" id="sc-redo" aria-label="Opnieuw"
         title="Opnieuw (Ctrl+Y)">${REDO_ICON}</button>
       <span class="sc-head-sep" aria-hidden="true"></span>
-      <label class="sc-dot-toggle"
-        title="Aangevinkt: de punt op het numpad vult N in (niet gemaakt). Halve punten typ je dan met een komma.">
-        <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
-      </label>
-      <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
       <span class="sc-nterm">N-term
         <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
           data-val="${esc(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
@@ -122,6 +121,8 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>
         </span>
       </span>
+      <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
       ${BERICHTEN_BUTTON_HTML}`,
     body: '<div id="sc-grid-container"></div>',
     footerHtml: `

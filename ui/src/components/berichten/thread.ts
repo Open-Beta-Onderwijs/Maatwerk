@@ -25,6 +25,7 @@ import { ICONS } from '../../utils/icons';
 import type { User } from '../../store/types';
 import { avatarHtml } from '../avatar';
 import { showCardMenu, type MenuItem } from '../card-menu';
+import { confirmDialog } from '../dialog';
 import { Composer } from './composer';
 
 export type ThreadApi = Pick<
@@ -73,6 +74,8 @@ export interface ThreadContext {
    * unsubscribe. The main window passes Sync; the editor iframe its own notice.
    */
   subscribe?(changed: () => void): () => void;
+  /** Asks before Verwijderen; default: the app's confirm dialog (the editor iframe asks the main window). */
+  confirm?(message: string, okLabel: string): Promise<boolean>;
 }
 
 const MARKABLE = new Set(['vraag', 'observatie', 'categorie']);
@@ -328,6 +331,16 @@ export class BerichtenThread {
   }
 
   private async remove(m: Message): Promise<void> {
+    const message =
+      'Dit bericht verwijderen? Collega’s zien daarna “Bericht verwijderd” op zijn plaats. Dit kun je niet ongedaan maken.';
+    const ok = this.ctx.confirm
+      ? await this.ctx.confirm(message, 'Verwijderen')
+      : await confirmDialog(message, {
+          title: 'Bericht verwijderen',
+          okLabel: 'Verwijderen',
+          danger: true,
+        });
+    if (!ok) return;
     try {
       await this.api.berichtenDelete(this.ctx.thread, m.id);
     } catch (e) {

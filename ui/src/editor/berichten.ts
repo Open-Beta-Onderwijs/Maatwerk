@@ -10,7 +10,7 @@ import { BerichtenThread, type ThreadApi } from '../components/berichten/thread'
 import { pillText, unreadAria, type Tag } from '../domain/berichten';
 import type { User } from '../store/types';
 import { ICONS } from '../utils/icons';
-import { ask, onAppMessage } from './bridge';
+import { ask, askConfirm, onAppMessage } from './bridge';
 import type { BerichtenMethod, EditorBerichtenContext } from './protocol';
 
 const call = <T>(method: BerichtenMethod, ...args: unknown[]): Promise<T> =>
@@ -137,6 +137,7 @@ export async function initBerichten(): Promise<void> {
             return {};
           },
           onClose: () => hideBer(true),
+          confirm: (message, okLabel) => askConfirm(message, { okLabel, danger: true }),
           onRead: () => {
             unread = 0;
             render();

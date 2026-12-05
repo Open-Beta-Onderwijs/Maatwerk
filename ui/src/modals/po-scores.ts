@@ -247,8 +247,10 @@ export async function openPoScoresModal(
     bodyClass: 'po-sc-body',
     headerActionsHtml: `
       <button type="button" class="btn btn--icon" id="po-sc-help" aria-label="Uitleg" title="Uitleg">?</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
       <button type="button" class="btn btn--secondary btn--sm" id="po-sc-groups" data-write>Projectgroepen</button>
       <button type="button" class="btn btn--secondary btn--sm" id="po-sc-edit" data-write>PO bewerken</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
       ${PO_BERICHTEN_BUTTON_HTML}`,
     body: tableHtml(ctx),
     footerHtml: `
