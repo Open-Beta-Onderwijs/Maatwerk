@@ -3,8 +3,9 @@
 //! Who reads and writes a thread (decision 100). An exam or PO thread: the teachers of a linked
 //! group (a group of the year with the exam's vak and jaarlaag and a shared schoolsoort, as the
 //! score modal lists them, for every exam of the family), the sectievoorzitter and -secretaris of
-//! the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak. In both,
-//! a colleague tagged in a message that is not deleted reads and replies too. A Gast never.
+//! the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak and the
+//! admin (user, 2026-12-05). In both, a colleague tagged in a message that is not deleted reads
+//! and replies too. A Gast never.
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -203,11 +204,11 @@ pub fn may_read(
     if target.linked.contains(user) || is_tagged(messages, user) {
         return Ok(true);
     }
+    if is_admin(storage, user)? {
+        return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
+    }
     if let ThreadId::Opdracht { .. } = thread {
         return Ok(false);
-    }
-    if is_admin(storage, user)? {
-        return Ok(true);
     }
     let school = storage
         .read_json(&RelPath::parse("school.json")?)

@@ -23,9 +23,10 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   `berichten/`. Version **0.41.0** now (the first message raises `minAppVersion` to it, as step 47
   did). Format in `docs/reference/data-files-v3.md` "Berichten".
 - **Choices made without the user (tell them):** a thread whose exam or opdracht is gone is
-  hidden (files stay); the admin is not in opdracht threads (decision 100 names only the vak's
-  teachers); the voorzitter/secretaris and admin read exam threads whatever role they logged in
-  with.
+  hidden (files stay); the voorzitter/secretaris and admin read exam threads whatever role they
+  logged in with.
+- **User (2026-12-05):** the admin reads and writes every thread, opdracht threads too (decision
+  100 amended; core + test).
 
 **Next action:** 48.2b: Tauri commands (generic reads refuse `berichten/` too), bindings, mock
 mirror; then watcher, snapshots, Gegevenscontrole for `berichten/`.

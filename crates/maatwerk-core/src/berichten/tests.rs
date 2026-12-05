@@ -242,6 +242,40 @@ fn opdracht_threads_are_for_the_teachers_of_the_vak() {
         code(read_thread(&s, Some(&docent("gebr-c")), &op1())),
         "forbidden"
     );
+    assert!(
+        read_thread(&s, Some(&docent("gebr-v")), &op1()).is_ok(),
+        "the voorzitter teaches nat"
+    );
+}
+
+#[test]
+fn the_admin_reads_every_opdracht_thread() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("gebruikers/admin.json").unwrap(),
+        &json!({ "id": "admin", "isAdmin": true, "actief": true, "vakken": ["bio"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let target = target_of(&s, &op1()).unwrap().unwrap();
+    assert!(!target.linked.contains("admin"), "not a nat teacher");
+    post(&s, "gebr-b", &op1(), &text("Opgave 2 klopt niet"), 1);
+    let admin = docent("admin");
+    assert_eq!(
+        read_thread(&s, Some(&admin), &op1())
+            .unwrap()
+            .messages
+            .len(),
+        1
+    );
+    post(&s, "admin", &op1(), &text("Pas ik aan"), 2);
+    assert!(
+        list_threads(&s, Some(&admin))
+            .unwrap()
+            .iter()
+            .any(|t| t.thread == op1().to_string()),
+        "in the admin's list"
+    );
 }
 
 #[test]

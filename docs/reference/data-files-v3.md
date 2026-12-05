@@ -289,7 +289,7 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
   teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
-  teachers of its vak; in both by a colleague tagged in a message that is not deleted. Only the
+  teachers of its vak and the admin; in both by a colleague tagged in a message that is not deleted. Only the
   author edits or deletes. A Gast never reads or writes. The generic file commands refuse
   `berichten/`.
 - Guard: the first message raises `school.json` `minAppVersion` to **0.41.0**: an older app would
