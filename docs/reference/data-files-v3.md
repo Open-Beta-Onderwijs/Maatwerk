@@ -271,8 +271,9 @@ berichten/<thread-id>/<message-id>.json
 gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
 ```
 
-- **Thread id:** `toets_<year>_<original exam id>` (an exam or PO family: resits share the
-  original's thread) or `opdracht_<opdracht id>`. A thread whose exam or opdracht is gone stays
+- **Thread id:** `toets_<year>_<exam id>` (one per attempt: the original and every resit have
+  their own, so a `vraag` tag always names a question of its own attempt; user, 2026-12-05, review
+  48 M1) or `opdracht_<opdracht id>`. The audience of an attempt's thread is its family's. A thread whose exam or opdracht is gone stays
   on disk and is not shown.
 - **Message id:** UTC time and 8 random hex digits, `20261205T104200123Z-1a2b3c4d`; the file name
   is the id. `createdAt`, `editedAt` are UTC ISO times with milliseconds.

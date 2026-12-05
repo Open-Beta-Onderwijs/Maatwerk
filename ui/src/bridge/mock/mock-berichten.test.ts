@@ -170,12 +170,13 @@ describe('mock berichten', () => {
     });
   });
 
-  it('a resit shares the original thread; a gone exam hides it', async () => {
+  it('a resit has its own thread (review 48 M1); a gone exam hides it', async () => {
     const api = rig();
     await as(api, 'gebr-a');
-    await expect(api.berichtenThread(`toets_${Y}_t1h`)).rejects.toMatchObject({
-      code: 'invalid_argument',
-    });
+    await api.berichtenPost(`toets_${Y}_t1h`, text('Herkansing'));
+    expect((await api.berichtenThread(`toets_${Y}_t1h`)).messages).toHaveLength(1);
+    expect((await api.berichtenThread(T1)).messages).toHaveLength(0);
+    api.externalDelete(`${Y}/exams/t1h.json`);
     await api.berichtenPost(T1, text('Hoi'));
     api.externalDelete(`${Y}/exams/t1.json`); // another machine (the lock guard keeps it here)
     expect(await api.berichtenThreads()).toEqual([]);

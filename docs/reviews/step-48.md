@@ -358,9 +358,12 @@ Counts: 0 blocker, 4 major, 8 minor, 9 nit.
 
 ## Resolution (implementer, 2026-12-05)
 
-- **M1** open, **waits for the user**: the fix stores the exam id in a `vraag` tag (an additive
-  data-format field), so it needs the user's OK (CLAUDE.md: data-format changes). The
-  alternative is to offer `#vraag` only in the original's Scores invoeren.
+- **M1** fixed by the user's choice (decision 126): the data design was the cause, so a thread
+  belongs to one attempt (`toets_<year>_<exam id>`), not to the family; a `#vraag` tag then always
+  names a question of its own attempt. Not released, so no migration. Core test
+  `a_resit_has_its_own_thread` (mock mirrored); the Verzamelkaart sums its attempts' unread
+  messages while the stack is closed (tooltip: expand the attempts), the attempt cards show
+  their own. e2e "a closed stack sums its attempts; open, the resit card has the marker (M1)".
 - **M2** fixed: `list_threads` skips a thread whose target cannot be read, with a warning
   that names the path; `read_thread` still reports it. The message menu says so in a toast
   when the list fails. Core test `a_corrupt_target_hides_only_its_thread` (failing first).

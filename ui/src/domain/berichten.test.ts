@@ -30,11 +30,11 @@ const local = (y: number, mo: number, d: number, h = 10, mi = 0) =>
   new Date(y, mo - 1, d, h, mi).toISOString();
 
 describe('berichten domain', () => {
-  it('a resit family shares the original thread', () => {
+  it('every attempt has its own thread (review 48 M1)', () => {
     const exams = [{ id: 't1' }, { id: 't1h', parent_id: 't1' }, { id: 't1hh', parent_id: 't1h' }];
-    expect(examThreadId('2025-2026', exams, 't1hh')).toBe('toets_2025-2026_t1');
+    expect(examThreadId('2025-2026', exams, 't1hh')).toBe('toets_2025-2026_t1hh');
     expect(examThreadId('2025-2026', exams, 't1')).toBe('toets_2025-2026_t1');
-    expect(examThreadId('2025-2026', [{ id: 'x', parent_id: 'weg' }], 'x')).toBeNull();
+    expect(examThreadId('2025-2026', exams, 'weg')).toBeNull();
   });
 
   it('splits a message at its tag marks and writes the tags out', () => {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Thread and message ids (decision 125): `toets_<year>_<original exam id>`,
+//! Thread and message ids (decision 125): `toets_<year>_<exam id>` (one per attempt: a resit has
+//! its own thread; user, 2026-12-05, review 48 M1),
 //! `opdracht_<opdracht id>`; a message id is its UTC time plus a random suffix, so the files of a
 //! thread sort by time.
 
@@ -22,7 +23,7 @@ const MAX_CHAIN: usize = 16;
 /// What a thread belongs to.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ThreadId {
-    /// The family of an original exam (or PO) in a school year.
+    /// One attempt of an exam (or PO) in a school year: the original or a resit.
     Toets { year: String, exam: String },
     /// An opdracht.
     Opdracht { id: String },
@@ -87,7 +88,7 @@ impl fmt::Display for ThreadId {
     }
 }
 
-fn parent_of(exam: &Value) -> Option<&str> {
+pub(super) fn parent_of(exam: &Value) -> Option<&str> {
     exam.get("parent_id")
         .and_then(Value::as_str)
         .filter(|p| !p.is_empty())
@@ -119,17 +120,18 @@ pub(super) fn year_exams(storage: &Storage, year: &str) -> Result<HashMap<String
         .collect())
 }
 
-/// The thread of exam `exam_id` of `year`: its original's (a resit family shares one thread).
+/// The thread of exam `exam_id` of `year`: its own (every attempt has one; a resit does not share
+/// the original's, so a `#vraag` tag always means a question of that attempt).
 pub fn exam_thread_id(storage: &Storage, year: &str, exam_id: &str) -> Result<ThreadId> {
     if !is_year(year) || !is_segment(exam_id) {
         return Err(invalid(format!("Onbekende toets: {exam_id}")));
     }
-    let exams = year_exams(storage, year)?;
-    let root =
-        root_of(&exams, exam_id).ok_or_else(|| invalid(format!("Onbekende toets: {exam_id}")))?;
+    if !year_exams(storage, year)?.contains_key(exam_id) {
+        return Err(invalid(format!("Onbekende toets: {exam_id}")));
+    }
     Ok(ThreadId::Toets {
         year: year.to_owned(),
-        exam: root.to_owned(),
+        exam: exam_id.to_owned(),
     })
 }
 

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Who reads and writes a thread (decision 100). An exam or PO thread: the teachers of a linked
-//! group (a group of the year with the exam's vak and jaarlaag and a shared schoolsoort, as the
-//! score modal lists them, for every exam of the family), the sectievoorzitter and -secretaris of
+//! Who reads and writes a thread (decision 100). An exam or PO thread (one per attempt): the
+//! teachers of a linked group (a group of the year with the exam's vak and jaarlaag and a shared
+//! schoolsoort, as the score modal lists them, for every exam of the attempt's family), the sectievoorzitter and -secretaris of
 //! the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak and the
 //! admin (user, 2026-12-05). In both, a colleague tagged in a message that is not deleted reads
 //! and replies too. A Gast never.
@@ -26,13 +26,13 @@ pub struct ThreadTarget {
     pub vak: String,
     /// Every vak of an opdracht; the exam's vak for an exam.
     pub vakken: Vec<String>,
-    /// A PO family (`#` tags are categorieën).
+    /// A PO (`#` tags are categorieën).
     pub po: bool,
     /// The exam's title or the opdracht's name, for the menu.
     pub title: String,
     /// The teachers linked to the target (group docenten, or the teachers of the vak).
     pub linked: BTreeSet<String>,
-    /// The original exam's badge (design 4, README 2.5): `volgnummer`, `type`, `diagnostic`.
+    /// The attempt's badge (design 4, README 2.5): `volgnummer`, `type`, `diagnostic`.
     /// `None` for an opdracht.
     pub badge: Option<ExamBadge>,
 }
@@ -112,18 +112,20 @@ impl<'a> Lookup<'a> {
 fn exam_target(
     exams: &HashMap<String, Value>,
     groups: &[Value],
-    root: &str,
+    exam_id: &str,
 ) -> Option<ThreadTarget> {
-    let original = exams.get(root)?;
-    if root_of(exams, root) != Some(root) {
-        return None; // a resit id: its thread is the original's
-    }
-    let vak = text(original, "subject");
-    let family: Vec<&Value> = exams
-        .iter()
-        .filter(|(id, _)| root_of(exams, id) == Some(root))
-        .map(|(_, exam)| exam)
-        .collect();
+    let exam = exams.get(exam_id)?;
+    let vak = text(exam, "subject");
+    // The audience is the family's (an attempt's groups are its original's); a broken resit
+    // chain leaves the attempt on its own.
+    let family: Vec<&Value> = match root_of(exams, exam_id) {
+        Some(root) => exams
+            .iter()
+            .filter(|(id, _)| root_of(exams, id) == Some(root))
+            .map(|(_, e)| e)
+            .collect(),
+        None => vec![exam],
+    };
     let mut linked = BTreeSet::new();
     for group in groups {
         let subject = text(group, "subject");
@@ -132,9 +134,9 @@ fn exam_target(
         }
         let jaarlaag = text(group, "jaarlaag");
         let soorten = str_list(group.get("schoolsoort"));
-        let matches = family.iter().any(|exam| {
-            let exam_soorten = str_list(exam.get("schoolsoort"));
-            text(exam, "jaarlaag") == jaarlaag
+        let matches = family.iter().any(|e| {
+            let exam_soorten = str_list(e.get("schoolsoort"));
+            text(e, "jaarlaag") == jaarlaag
                 && (exam_soorten.is_empty() || soorten.iter().any(|s| exam_soorten.contains(s)))
         });
         if matches {
@@ -144,15 +146,30 @@ fn exam_target(
     Some(ThreadTarget {
         vakken: vec![vak.clone()],
         vak,
-        po: original.get("kind").and_then(Value::as_str) == Some("po"),
-        title: text(original, "title"),
+        po: exam.get("kind").and_then(Value::as_str) == Some("po"),
+        title: text(exam, "title"),
         linked,
         badge: Some(ExamBadge {
-            code: text(original, "volgnummer"),
-            exam_type: text(original, "type"),
-            diagnostic: original.get("diagnostic") == Some(&Value::Bool(true)),
+            code: attempt_code(exam),
+            exam_type: text(exam, "type"),
+            diagnostic: exam.get("diagnostic") == Some(&Value::Bool(true)),
         }),
     })
+}
+
+/// The attempt's code as the cards show it (`attemptCode` in the UI): `volgnummer`, and for a
+/// resit `-` and the first letter of its description (`3-H`, `3-I`).
+fn attempt_code(exam: &Value) -> String {
+    let nr = text(exam, "volgnummer");
+    if super::ids::parent_of(exam).is_none() {
+        return nr;
+    }
+    let letter = text(exam, "description")
+        .trim()
+        .chars()
+        .next()
+        .map_or('?', |c| c.to_uppercase().next().unwrap_or(c));
+    format!("{nr}-{letter}")
 }
 
 fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Option<ThreadTarget>> {

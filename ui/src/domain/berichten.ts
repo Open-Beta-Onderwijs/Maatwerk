@@ -44,23 +44,16 @@ export type Trigger = '@' | '#' | '&';
 export const opdrachtThreadId = (opdrachtId: string): string => `opdracht_${opdrachtId}`;
 
 /**
- * The thread of exam `examId` of `year`: its original's, so a resit family shares one (as
- * `maatwerk_core::berichten::exam_thread_id`). Null when the chain is broken.
+ * The thread of exam `examId` of `year`: its own, one per attempt (a resit does not share its
+ * original's; review 48 M1, as `maatwerk_core::berichten::exam_thread_id`). Null when the exam
+ * is not in `exams`.
  */
 export function examThreadId(
   year: string,
-  exams: readonly { id: string; parent_id?: string | null }[],
+  exams: readonly { id: string }[],
   examId: string,
 ): string | null {
-  const byId = new Map(exams.map((e) => [e.id, e]));
-  let id = examId;
-  for (let i = 0; i < 16; i++) {
-    const exam = byId.get(id);
-    if (!exam) return null;
-    if (!exam.parent_id) return `toets_${year}_${id}`;
-    id = exam.parent_id;
-  }
-  return null;
+  return exams.some((e) => e.id === examId) ? `toets_${year}_${examId}` : null;
 }
 
 export type Part = { kind: 'text'; text: string } | { kind: 'tag'; tag: Tag };

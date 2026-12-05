@@ -389,8 +389,8 @@ export interface MaatwerkApi {
 
   // ── Berichten (step 48, F-38) ─────────────────────────────────────────────
   // The backend decides who reads a thread (decision 100); the generic file
-  // methods refuse `berichten/`. Thread ids: `toets_<year>_<original exam id>`
-  // (a resit family shares the original's thread) or `opdracht_<opdracht id>`.
+  // methods refuse `berichten/`. Thread ids: `toets_<year>_<exam id>` (one per
+  // attempt: a resit has its own; review 48 M1) or `opdracht_<opdracht id>`.
   /** The threads the user may read that have a message, newest first (the message menu). */
   berichtenThreads(): Promise<ThreadSummary[]>;
   /** One thread; rejects `forbidden` when the user may not read it. */

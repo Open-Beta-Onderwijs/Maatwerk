@@ -111,29 +111,40 @@ function rootOf(exams: Map<string, Obj>, examId: string): string | null {
   return null;
 }
 
-/** The thread of exam `examId` of `year`: its original's (as `exam_thread_id`). */
+/** The thread of exam `examId` of `year`: its own, one per attempt (as `exam_thread_id`). */
 export function examThreadId(files: BerichtenFiles, year: string, examId: string): string {
   if (!isYear(year) || !isSegment(examId)) throw invalid(`Onbekende toets: ${examId}`);
-  const root = rootOf(yearExams(files, year), examId);
-  if (root === null) throw invalid(`Onbekende toets: ${examId}`);
-  return `toets_${year}_${root}`;
+  if (!yearExams(files, year).has(examId)) throw invalid(`Onbekende toets: ${examId}`);
+  return `toets_${year}_${examId}`;
+}
+
+/** The attempt's code as the cards show it (`attemptCode`): `302`, a resit `302-H`. */
+function attemptCodeOf(exam: Obj): string {
+  const nr = text(exam.volgnummer);
+  if (typeof exam.parent_id !== 'string' || exam.parent_id === '') return nr;
+  return `${nr}-${text(exam.description).trim().charAt(0).toUpperCase() || '?'}`;
 }
 
 function examTarget(files: BerichtenFiles, t: { year: string; exam: string }): Target | null {
   const exams = yearExams(files, t.year);
-  const original = exams.get(t.exam);
-  if (!original || rootOf(exams, t.exam) !== t.exam) return null;
-  const vak = text(original.subject);
-  const family = [...exams].filter(([id]) => rootOf(exams, id) === t.exam).map(([, e]) => e);
+  const exam = exams.get(t.exam);
+  if (!exam) return null;
+  const vak = text(exam.subject);
+  // The audience is the family's; a broken resit chain leaves the attempt on its own.
+  const root = rootOf(exams, t.exam);
+  const family =
+    root === null
+      ? [exam]
+      : [...exams].filter(([id]) => rootOf(exams, id) === root).map(([, e]) => e);
   const linked = new Set<string>();
   for (const { data } of files.dir(`${t.year}/groups`)) {
     const group = obj(data);
     if (text(group.subject).toLowerCase() !== vak.toLowerCase()) continue;
     const soorten = strList(group.schoolsoort);
-    const matches = family.some((exam) => {
-      const examSoorten = strList(exam.schoolsoort);
+    const matches = family.some((e) => {
+      const examSoorten = strList(e.schoolsoort);
       return (
-        text(exam.jaarlaag) === text(group.jaarlaag) &&
+        text(e.jaarlaag) === text(group.jaarlaag) &&
         (examSoorten.length === 0 || soorten.some((s) => examSoorten.includes(s)))
       );
     });
@@ -141,13 +152,13 @@ function examTarget(files: BerichtenFiles, t: { year: string; exam: string }): T
   }
   return {
     vak,
-    po: original.kind === 'po',
-    title: text(original.title),
+    po: exam.kind === 'po',
+    title: text(exam.title),
     linked,
     badge: {
-      code: text(original.volgnummer),
-      examType: text(original.type),
-      diagnostic: original.diagnostic === true,
+      code: attemptCodeOf(exam),
+      examType: text(exam.type),
+      diagnostic: exam.diagnostic === true,
     },
   };
 }

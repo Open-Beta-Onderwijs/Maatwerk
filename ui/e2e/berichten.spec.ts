@@ -397,6 +397,43 @@ test.describe('Thread markers on the cards (48b, design 5)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('a closed stack sums its attempts; open, the resit card has the marker (M1)', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    const { original, resit } = await withMock(
+      page,
+      async (m, { year, h2 }) => {
+        const exams = (await m.readAllJson(`${year}/exams`)) as {
+          id: string;
+          parent_id?: string;
+          jaarlaag?: string;
+        }[];
+        // A resit in h2's jaarlaag: the teacher's groups are linked to it.
+        const jl = exams.find((e) => e.id === h2)!.jaarlaag;
+        const r = exams.find((e) => e.parent_id && e.jaarlaag === jl)!;
+        return { original: r.parent_id!, resit: r.id };
+      },
+      { year: YEAR, h2: EXAMS.h2 },
+    );
+    await colleagueWrites(page, `toets_${YEAR}_${resit}`);
+    const cell = page.locator(`.tgrid-cell--stack[data-stack="${original}"]`);
+    const family = cell.locator('.ber-card-pill--family');
+    await expect(family).toHaveText('1');
+    await expect(family).toHaveAttribute('title', /klap de pogingen uit/);
+    const resitCard = page.locator(`.ttray-card .tcard[data-exam-card="${resit}"]`);
+    const originalCard = page.locator(`.ttray-card .tcard[data-exam-card="${original}"]`);
+    await family.click(); // opens the stack
+    await expect(family).toBeHidden();
+    await expect(resitCard.locator('.ber-card-pill')).toHaveText('1');
+    await expect(originalCard.locator('.ber-card-pill')).toHaveCount(0);
+    await resitCard.locator('.ber-card-pill').click();
+    await expect(page.locator('.sc-ber-side')).toBeVisible();
+    await expect(page.locator('.sc-ber-side')).toContainText('Wie heeft vraag 3 al nagekeken?');
+  });
+
   test('an opdracht card shows the count without @; read, it shows nothing', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await login(page);

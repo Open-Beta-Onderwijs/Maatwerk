@@ -67,9 +67,9 @@ pub struct ThreadSummary {
     pub unread: usize,
     /// Unread messages that tag the user.
     pub tagged: usize,
-    /// The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht.
+    /// The exam badge (design 4): the attempt's `volgnummer`; `None` for an opdracht.
     pub code: Option<String>,
-    /// The original's `type` (`pta`: SE); `None` for an opdracht.
+    /// The attempt's `type` (`pta`: SE); `None` for an opdracht.
     pub exam_type: Option<String>,
     pub diagnostic: bool,
 }

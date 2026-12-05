@@ -57,7 +57,8 @@ fn setup() -> (tempfile::TempDir, Storage) {
     put(
         &format!("{Y}/exams/t1h.json"),
         json!({ "id": "t1h", "title": "H1 herkansing", "kind": "toets", "subject": "nat",
-                "jaarlaag": "3", "schoolsoort": ["Havo"], "parent_id": "t1" }),
+                "jaarlaag": "3", "schoolsoort": ["Havo"], "parent_id": "t1",
+                "volgnummer": 302, "description": "HERKANSING" }),
     );
     put(
         &format!("{Y}/exams/p1.json"),
@@ -161,14 +162,19 @@ fn message_ids_sort_by_time() {
 }
 
 #[test]
-fn a_resit_shares_the_originals_thread() {
+fn a_resit_has_its_own_thread() {
+    // Review 48 M1 (user, 2026-12-05): a `#vraag` tag means a question of its own attempt.
     let (_t, s) = setup();
-    assert_eq!(exam_thread_id(&s, Y, "t1h").unwrap(), t1());
+    let resit = ThreadId::parse("toets_2025-2026_t1h").unwrap();
+    assert_eq!(exam_thread_id(&s, Y, "t1h").unwrap(), resit);
     assert_eq!(exam_thread_id(&s, Y, "t1").unwrap(), t1());
     assert!(exam_thread_id(&s, Y, "gone").is_err());
-    // A thread named after the resit itself has no target.
-    let resit = ThreadId::parse("toets_2025-2026_t1h").unwrap();
-    assert_eq!(target_of(&s, &resit).unwrap(), None);
+    // The resit's audience is the family's; its badge is the attempt's code.
+    let target = target_of(&s, &resit).unwrap().unwrap();
+    let original = target_of(&s, &t1()).unwrap().unwrap();
+    assert_eq!(target.linked, original.linked);
+    assert_eq!(target.badge.unwrap().code, "302-H");
+    assert_eq!(original.badge.unwrap().code, "302");
 }
 
 #[test]

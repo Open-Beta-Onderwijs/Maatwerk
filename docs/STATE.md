@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-05 (step 48b done; review fixed except M1, which waits for the user)
+Last updated: 2026-12-05 (step 48b done; review fixed, M1 by decision 126; exe for the user's check)
 Branch: `step/48-berichten`
 
 ## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
@@ -144,18 +144,18 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   m1 (a self-tag kept access). m2-m8 and the nits are in `docs/backlog.md` "From Step 48".
   After the fixes: cargo 851, Vitest 1394, node 48, e2e Chromium 515 (+1 M3), WebKit berichten
   and gast 18 green.
-- **Waits for the user:**
-  - **M1** (data format): a `#vraag` tag does not record which attempt of the family it was
-    written for, so in another attempt's modal the chip can say "gewijzigd", mark the wrong
-    column or show as removed. Options: an additive `examId` on `vraag` tags, or offer `#vraag`
-    only in the original's Scores invoeren.
-  - The visual look (72 diffs), the choices made without the user (thread dialog with `@` only;
-    the editor button closes the editor and opens the main menu; the admin's modals over the
-    current screen; author names in the menu).
-  - The manual check on a copy of real data with two machines, merge, tag `step-48`, release
-    0.41.0.
+- **User (2026-12-05):** visuals (72 diffs) OK; the choices made without asking OK (thread
+  dialog with `@` only, the editor button, the admin's modals over the current screen, "A.
+  Bakker"). **M1, decision 126:** a resit gets its own thread (`toets_<year>_<exam id>`, one
+  per attempt; audience still the family's; badge = the attempt's code, `302-H`). A closed
+  stack's Verzamelkaart sums its attempts' unread messages (tooltip: expand the attempts; a
+  click opens the stack); open, the attempt cards show their own and the Verzamelkaart's pill is
+  hidden. Core, mock, UI, e2e; review resolution updated.
+- The user asked for a local exe (`npm run build:exe`) for the manual check on real data with
+  two machines.
 
-**Next action:** the user's answers (M1, visuals, choices); then CI baselines, merge, tag, release.
+**Next action:** the user's manual check with the exe; then update the 72 local visual baselines
+(drop the CI ones), merge, tag `step-48`, release 0.41.0.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

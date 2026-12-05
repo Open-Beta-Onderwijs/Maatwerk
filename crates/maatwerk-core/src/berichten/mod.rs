@@ -3,7 +3,7 @@
 //! Berichten (F-38, step 48; PLAN-2 decisions 100-102, 119-125; design
 //! `docs/phase-2/design/step-48-berichten.md`).
 //!
-//! One thread per exam family (the original exam; its resits share it) or per opdracht. Every
+//! One thread per exam attempt (the original and each resit have their own) or per opdracht. Every
 //! message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
 //! write the same file (decision 102). Who reads and writes a thread is decided here (decision
 //! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).

@@ -146,6 +146,15 @@ function fillExamMarkers(): void {
     container,
     menuSelector: '[data-action="exam-menu"]',
     threadOf: (btn) => examThreadId(year, all, btn.dataset.id ?? ''),
+    // A closed stack's Verzamelkaart sums its attempts' threads (review 48 M1).
+    familyOf: (btn) => {
+      if (btn.dataset.kind !== 'summary') return null;
+      const id = btn.dataset.id ?? '';
+      const threads = [id, ...resitsOf(all, id).map((e) => e.id)]
+        .map((a) => examThreadId(year, all, a))
+        .filter((t): t is string => t !== null);
+      return { threads, open: () => toggleStack(container, id) };
+    },
     onOpen: openThread,
   });
 }
