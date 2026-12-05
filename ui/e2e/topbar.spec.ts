@@ -90,9 +90,11 @@ test('still too narrow: inactive tabs show only their icon, the active tab its n
   await expect(gebruikers).not.toHaveAttribute('title', /./);
 });
 
-test('a teacher at 900 px keeps every tab name', async ({ page }) => {
+// 900 px until step 48b: the Berichten button (38 px) left 26 px to spare locally, too little for
+// Linux WebKit's wider fallback font (CI run 47545612061). The bar still falls back to icons.
+test('a teacher at 960 px keeps every tab name', async ({ page }) => {
   await login(page);
-  await page.setViewportSize({ width: 900, height: 700 });
+  await page.setViewportSize({ width: 960, height: 700 });
   await expect(wordmark(page)).toHaveCount(0);
   expect(await navFits(page)).toBe(true);
   await expect(page.locator('#topbar.topbar--icons')).toHaveCount(0);
