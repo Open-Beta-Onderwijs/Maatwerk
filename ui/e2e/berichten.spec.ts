@@ -409,3 +409,28 @@ test.describe('Thread markers on the cards (48b, design 5)', () => {
     await expect(first.locator('.ber-card-pill')).toHaveCount(0);
   });
 });
+
+test.describe('The message button in the editor header (48b)', () => {
+  test('shows the count of every thread; a click closes the editor and opens the menu', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    await openOpdrachtEditor(page);
+    const frame = page.frameLocator('#editor-frame');
+    await expect(frame.locator('.cm-content')).toBeVisible();
+    const btn = frame.locator('#editor-ber-btn');
+    await expect(btn).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-label', 'Berichten, geen ongelezen');
+    // A message in an exam thread (not this opdracht's) counts too.
+    await colleagueWrites(page, THREAD);
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    await expect(page.locator('#editor-overlay')).toBeHidden();
+    const menu = page.locator('#ber-menu');
+    await expect(menu).toBeVisible();
+    await expect(menu.locator('.ber-menu__row')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
+});

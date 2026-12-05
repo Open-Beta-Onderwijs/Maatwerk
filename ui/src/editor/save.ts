@@ -141,7 +141,9 @@ export function saveMainNow(): Promise<boolean> {
  * Closes the editor once saved. If saving still fails, the teacher may close anyway after
  * confirming (review 3a M2: otherwise there was no way out of the editor).
  */
-export async function closeAfterSave(type: 'editor-close' | 'editor-logout'): Promise<void> {
+export async function closeAfterSave(
+  type: 'editor-close' | 'editor-logout' | 'editor-berichten',
+): Promise<void> {
   const saved = await flushSave();
   if (
     !saved &&

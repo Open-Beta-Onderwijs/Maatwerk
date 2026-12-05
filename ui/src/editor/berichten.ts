@@ -11,6 +11,7 @@ import { pillText, unreadAria, type Tag } from '../domain/berichten';
 import type { User } from '../store/types';
 import { ICONS } from '../utils/icons';
 import { ask, askConfirm, onAppMessage } from './bridge';
+import { closeAfterSave } from './save';
 import type { BerichtenMethod, EditorBerichtenContext } from './protocol';
 
 const call = <T>(method: BerichtenMethod, ...args: unknown[]): Promise<T> =>
@@ -25,10 +26,33 @@ const api: ThreadApi = {
 };
 
 const listeners = new Set<() => void>();
+const anyListeners = new Set<() => void>();
 onAppMessage((data) => {
-  if ((data as { type?: unknown } | null)?.type === 'maatwerk-berichten-changed')
-    listeners.forEach((l) => l());
+  const type = (data as { type?: unknown } | null)?.type;
+  if (type === 'maatwerk-berichten-changed') listeners.forEach((l) => l());
+  if (type === 'maatwerk-berichten-any') anyListeners.forEach((l) => l());
 });
+
+/**
+ * The message button in the header (step 48b, design 4: 36 px): the unread count of every
+ * thread; a click saves, closes the editor and opens the main window's message menu (as the
+ * avatar does for the user menu).
+ */
+function initHeaderButton(): () => void {
+  const btn = document.getElementById('editor-ber-btn');
+  if (!btn) return () => {};
+  btn.classList.remove('hidden');
+  const refresh = async () => {
+    const n = await call<number>('unreadAll').catch(() => 0);
+    btn.querySelector<HTMLElement>('.ber-pill')!.textContent = pillText(n);
+    btn.setAttribute('aria-label', unreadAria(n));
+  };
+  btn.addEventListener('click', () => void closeAfterSave('editor-berichten'));
+  anyListeners.add(() => void refresh());
+  listeners.add(() => void refresh());
+  void refresh();
+  return () => void refresh();
+}
 
 function tabsHtml(active: 'ai' | 'ber'): string {
   const tab = (key: 'ai' | 'ber', label: string, pill = '') =>
@@ -48,6 +72,7 @@ export async function initBerichten(): Promise<void> {
   if (!aiRail || !aiPanel) return;
   const ctx = await call<EditorBerichtenContext | null>('context').catch(() => null);
   if (!ctx) return;
+  const refreshHeader = initHeaderButton();
 
   // The AI rail and the BERICHT section share one column.
   const side = document.createElement('div');
@@ -141,6 +166,7 @@ export async function initBerichten(): Promise<void> {
           onRead: () => {
             unread = 0;
             render();
+            refreshHeader();
           },
           subscribe: (changed) => {
             listeners.add(changed);

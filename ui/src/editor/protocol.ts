@@ -50,13 +50,18 @@ export type EditorRequest =
 /**
  * Berichten in the editor (step 48, design 3.3): always the open opdracht's thread (the main
  * window adds it; the iframe cannot name another). The main window tells the iframe about a
- * change with `{ type: 'maatwerk-berichten-changed' }`.
+ * change with `{ type: 'maatwerk-berichten-changed' }`, and about a change of any thread (the
+ * header button's count, `unreadAll`) with `{ type: 'maatwerk-berichten-any' }`.
  */
 export type BerichtenMethod =
-  'context' | 'unread' | 'thread' | 'post' | 'edit' | 'delete' | 'markRead';
+  'context' | 'unread' | 'unreadAll' | 'thread' | 'post' | 'edit' | 'delete' | 'markRead';
 
-/** A notice from the iframe (no answer). */
-export type EditorNotice = { type: 'editor-close' } | { type: 'editor-logout' };
+/**
+ * A notice from the iframe (no answer). `editor-berichten`: the header's message button (step
+ * 48b): close (after saving) and open the main window's message menu.
+ */
+export type EditorNotice =
+  { type: 'editor-close' } | { type: 'editor-logout' } | { type: 'editor-berichten' };
 
 export type EditorMessage = (EditorRequest & { id: number }) | EditorNotice;
 

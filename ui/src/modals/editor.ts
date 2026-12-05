@@ -203,6 +203,12 @@ function handleEditorMessage(
     document.getElementById('user-badge-btn')?.click();
     return;
   }
+  // The header's message button (step 48b): the editor saved; the menu opens here.
+  if (msg.type === 'editor-berichten') {
+    closeEditor();
+    document.getElementById('ber-btn')?.click();
+    return;
+  }
   const { id } = msg;
   const send = (response: Omit<EditorResponse, 'type' | 'id'>) =>
     frame.contentWindow?.postMessage(

@@ -791,6 +791,12 @@ button.ber-chip[aria-pressed='true'] {
 .ber-btn.hidden {
   display: none;
 }
+/* The editor header (design 4: 36 px). */
+.ber-btn--editor {
+  width: 36px;
+  height: 36px;
+  margin-right: 0;
+}
 .ber-btn .ber-pill {
   position: absolute;
   top: -6px;

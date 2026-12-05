@@ -7,7 +7,8 @@
 
 import type { MessageInput } from '../bridge/api';
 import { opdrachtThreadContext } from '../components/berichten/opdracht';
-import { opdrachtThreadId } from '../domain/berichten';
+import { onRead } from '../components/berichten/signals';
+import { opdrachtThreadId, totalUnread } from '../domain/berichten';
 import type {
   BerichtenMethod,
   EditorBerichtenContext,
@@ -20,6 +21,7 @@ import * as Sync from '../sync';
 const METHODS: ReadonlySet<string> = new Set<BerichtenMethod>([
   'context',
   'unread',
+  'unreadAll',
   'thread',
   'post',
   'edit',
@@ -71,6 +73,8 @@ export async function handleEditorBerichten(
       const rows = await api.berichtenThreads();
       return rows.find((r) => r.thread === thread)?.unread ?? 0;
     }
+    case 'unreadAll':
+      return totalUnread(await api.berichtenThreads());
     case 'thread':
       return api.berichtenThread(thread);
     case 'post':
@@ -84,14 +88,21 @@ export async function handleEditorBerichten(
   }
 }
 
-/** Forwards changes of the opdracht's thread to the iframe; returns the unsubscribe. */
+/**
+ * Forwards changes of the opdracht's thread to the iframe, and of any thread or the read state
+ * (the header button's count); returns the unsubscribe.
+ */
 export function forwardBerichtenChanges(frame: HTMLIFrameElement, opdrachtId: string): () => void {
   const thread = opdrachtThreadId(opdrachtId);
-  return Sync.on('bericht', (ev) => {
-    if (ev.id !== thread) return;
-    frame.contentWindow?.postMessage(
-      { type: 'maatwerk-berichten-changed' },
-      window.location.origin,
-    );
-  });
+  const post = (type: string) => frame.contentWindow?.postMessage({ type }, window.location.origin);
+  const any = () => post('maatwerk-berichten-any');
+  const offs = [
+    Sync.on('bericht', (ev) => {
+      if (ev.id === thread) post('maatwerk-berichten-changed');
+      any();
+    }),
+    Sync.on('gebruikers', any),
+    onRead(any),
+  ];
+  return () => offs.forEach((off) => off());
 }
