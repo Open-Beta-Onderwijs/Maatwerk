@@ -1,0 +1,504 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use serde_json::{Value, json};
+
+use super::*;
+use crate::paths::RelPath;
+use crate::rights::{Role, Session};
+use crate::storage::{Expect, Storage};
+
+const Y: &str = "2025-2026";
+
+/// Teachers A (`gebr-a`, group 3a: jaarlaag 3 Havo) and B (`gebr-b`, group 4a: jaarlaag 4) of nat,
+/// voorzitter V (`gebr-v`, no group), C (`gebr-c`, bio), the admin. Exam `t1` (jaarlaag 3, Havo)
+/// with resit `t1h`, PO `p1` (jaarlaag 3), opdracht `opdracht_1` (nat).
+fn setup() -> (tempfile::TempDir, Storage) {
+    let tmp = tempfile::tempdir().unwrap();
+    let s =
+        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    for (id, admin, vak) in [
+        ("admin", true, "nat"),
+        ("gebr-a", false, "nat"),
+        ("gebr-b", false, "nat"),
+        ("gebr-v", false, "nat"),
+        ("gebr-c", false, "bio"),
+    ] {
+        put(
+            &format!("gebruikers/{id}.json"),
+            json!({ "id": id, "isAdmin": admin, "actief": true, "vakken": [vak] }),
+        );
+    }
+    put(
+        "school.json",
+        json!({ "naam": "S", "minAppVersion": "0.40.0",
+                "secties": { "nat": { "voorzitter": "gebr-v" } } }),
+    );
+    put(
+        &format!("{Y}/groups/3a.json"),
+        json!({ "id": "3a", "subject": "nat", "jaarlaag": "3", "schoolsoort": ["Havo"],
+                "docenten": ["gebr-a"], "student_ids": ["1"] }),
+    );
+    put(
+        &format!("{Y}/groups/4a.json"),
+        json!({ "id": "4a", "subject": "nat", "jaarlaag": "4", "schoolsoort": ["Havo"],
+                "docenten": ["gebr-b"], "student_ids": ["2"] }),
+    );
+    put(
+        &format!("{Y}/exams/t1.json"),
+        json!({ "id": "t1", "title": "H1", "kind": "toets", "subject": "nat", "jaarlaag": "3",
+                "schoolsoort": ["Havo"] }),
+    );
+    put(
+        &format!("{Y}/exams/t1h.json"),
+        json!({ "id": "t1h", "title": "H1 herkansing", "kind": "toets", "subject": "nat",
+                "jaarlaag": "3", "schoolsoort": ["Havo"], "parent_id": "t1" }),
+    );
+    put(
+        &format!("{Y}/exams/p1.json"),
+        json!({ "id": "p1", "title": "PO", "kind": "po", "subject": "nat", "jaarlaag": "3" }),
+    );
+    put(
+        "opdrachten/opdracht_1/opdracht.json",
+        json!({ "id": "opdracht_1", "naam": "Eenheden", "vakken": ["nat"] }),
+    );
+    (tmp, s)
+}
+
+fn docent(id: &str) -> Session {
+    Session {
+        user_id: id.to_owned(),
+        role: Role::Docent,
+    }
+}
+
+fn t1() -> ThreadId {
+    ThreadId::parse("toets_2025-2026_t1").unwrap()
+}
+
+fn op1() -> ThreadId {
+    ThreadId::parse("opdracht_opdracht_1").unwrap()
+}
+
+fn at(secs: u64) -> SystemTime {
+    UNIX_EPOCH + Duration::from_secs(1_764_930_000 + secs)
+}
+
+fn text(t: &str) -> MessageInput {
+    MessageInput {
+        text: t.to_owned(),
+        tags: vec![],
+        quote_of: None,
+    }
+}
+
+fn tag(kind: TagKind, id: &str, label: &str) -> Tag {
+    Tag {
+        kind,
+        id: id.to_owned(),
+        label: label.to_owned(),
+        max_points: None,
+        rtti: None,
+    }
+}
+
+fn with_tags(t: &str, tags: Vec<Tag>) -> MessageInput {
+    MessageInput {
+        text: t.to_owned(),
+        tags,
+        quote_of: None,
+    }
+}
+
+fn post(s: &Storage, who: &str, thread: &ThreadId, input: &MessageInput, secs: u64) -> Message {
+    post_message(s, Some(&docent(who)), thread, input, at(secs)).unwrap()
+}
+
+fn code(r: Result<impl std::fmt::Debug, crate::Error>) -> &'static str {
+    r.unwrap_err().code()
+}
+
+#[test]
+fn thread_ids_round_trip_and_reject_unsafe_names() {
+    assert_eq!(t1().to_string(), "toets_2025-2026_t1");
+    assert_eq!(
+        t1(),
+        ThreadId::Toets {
+            year: Y.into(),
+            exam: "t1".into()
+        }
+    );
+    assert_eq!(op1().to_string(), "opdracht_opdracht_1");
+    for bad in [
+        "toets_2025_t1",
+        "toets_2025-2026_",
+        "toets_2025-2026_../x",
+        "opdracht_",
+        "opdracht_a/b",
+        "rubric_x",
+        "",
+    ] {
+        assert!(ThreadId::parse(bad).is_err(), "{bad}");
+    }
+    assert!(t1().message_path("../x").is_err());
+    assert_eq!(
+        t1().message_path("m1").unwrap().as_str(),
+        "berichten/toets_2025-2026_t1/m1.json"
+    );
+}
+
+#[test]
+fn message_ids_sort_by_time() {
+    let a = new_message_id(at(1)).unwrap();
+    let b = new_message_id(at(2)).unwrap();
+    assert!(a < b, "{a} {b}");
+    assert_eq!(a.len(), "20251205T102001000Z-".len() + 8, "{a}");
+}
+
+#[test]
+fn a_resit_shares_the_originals_thread() {
+    let (_t, s) = setup();
+    assert_eq!(exam_thread_id(&s, Y, "t1h").unwrap(), t1());
+    assert_eq!(exam_thread_id(&s, Y, "t1").unwrap(), t1());
+    assert!(exam_thread_id(&s, Y, "gone").is_err());
+    // A thread named after the resit itself has no target.
+    let resit = ThreadId::parse("toets_2025-2026_t1h").unwrap();
+    assert_eq!(target_of(&s, &resit).unwrap(), None);
+}
+
+#[test]
+fn decision_100_who_reads_an_exam_thread() {
+    let (_t, s) = setup();
+    let target = target_of(&s, &t1()).unwrap().unwrap();
+    assert_eq!(target.linked.iter().collect::<Vec<_>>(), ["gebr-a"]);
+    let reads = |who: &str, role: Role| {
+        let sess = Session {
+            user_id: who.into(),
+            role,
+        };
+        may_read(&s, Some(&sess), &t1(), &target, &[]).unwrap()
+    };
+    assert!(reads("gebr-a", Role::Docent), "linked teacher");
+    assert!(
+        !reads("gebr-b", Role::Docent),
+        "teacher of another jaarlaag"
+    );
+    assert!(
+        reads("gebr-v", Role::Docent),
+        "voorzitter, also logged in as docent"
+    );
+    assert!(reads("admin", Role::Docent), "the admin");
+    assert!(!reads("gebr-c", Role::Docent), "teacher of another vak");
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &json!({ "naam": "S", "secties": { "nat": { "voorzitter": "gebr-v", "gast": true } } }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert!(!reads("gast-nat", Role::Gast("nat".into())), "a Gast never");
+    assert!(
+        !may_read(&s, None, &t1(), &target, &[]).unwrap(),
+        "no session"
+    );
+}
+
+#[test]
+fn a_tagged_colleague_reads_and_replies_until_the_tag_is_deleted() {
+    let (_t, s) = setup();
+    let b = docent("gebr-b");
+    assert_eq!(code(read_thread(&s, Some(&b), &t1())), "forbidden");
+    let m = post(
+        &s,
+        "gebr-a",
+        &t1(),
+        &with_tags(
+            "Kijk even \u{FFFC}",
+            vec![tag(TagKind::Collega, "gebr-b", "B")],
+        ),
+        1,
+    );
+    assert_eq!(read_thread(&s, Some(&b), &t1()).unwrap().messages.len(), 1);
+    post(&s, "gebr-b", &t1(), &text("Doe ik"), 2);
+    delete_message(&s, Some(&docent("gebr-a")), &t1(), &m.id).unwrap();
+    assert_eq!(code(read_thread(&s, Some(&b), &t1())), "forbidden");
+}
+
+#[test]
+fn opdracht_threads_are_for_the_teachers_of_the_vak() {
+    let (_t, s) = setup();
+    let target = target_of(&s, &op1()).unwrap().unwrap();
+    assert_eq!(
+        target.linked.iter().collect::<Vec<_>>(),
+        ["admin", "gebr-a", "gebr-b", "gebr-v"]
+    );
+    assert_eq!(target.title, "Eenheden");
+    post(&s, "gebr-b", &op1(), &text("Opgave 2 klopt niet"), 1);
+    assert_eq!(
+        code(read_thread(&s, Some(&docent("gebr-c")), &op1())),
+        "forbidden"
+    );
+}
+
+#[test]
+fn decision_121_tags_per_thread_kind() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    let p1 = ThreadId::parse("toets_2025-2026_p1").unwrap();
+    let one = |thread: &ThreadId, kind| {
+        post_message(
+            &s,
+            a.as_ref(),
+            thread,
+            &with_tags("x \u{FFFC}", vec![tag(kind, "1", "L")]),
+            at(1),
+        )
+        .map(|_| ())
+    };
+    assert!(one(&op1(), TagKind::Collega).is_ok());
+    assert!(one(&op1(), TagKind::Observatie).is_ok());
+    assert_eq!(code(one(&op1(), TagKind::Leerling)), "invalid_argument");
+    assert_eq!(code(one(&op1(), TagKind::Vraag)), "invalid_argument");
+    assert!(one(&t1(), TagKind::Vraag).is_ok());
+    assert!(one(&t1(), TagKind::Leerling).is_ok());
+    assert_eq!(code(one(&t1(), TagKind::Categorie)), "invalid_argument");
+    assert!(one(&p1, TagKind::Categorie).is_ok());
+    assert_eq!(code(one(&p1, TagKind::Vraag)), "invalid_argument");
+}
+
+#[test]
+fn the_text_must_match_its_tags_and_not_be_empty() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    let send = |input: MessageInput| post_message(&s, a.as_ref(), &t1(), &input, at(1));
+    assert_eq!(code(send(text("  \n "))), "invalid_argument");
+    assert_eq!(
+        code(send(with_tags(
+            "geen markering",
+            vec![tag(TagKind::Vraag, "3", "3")]
+        ))),
+        "invalid_argument"
+    );
+    assert_eq!(code(send(text("\u{FFFC}"))), "invalid_argument");
+    assert_eq!(
+        code(send(text(&"x".repeat(MAX_TEXT_CHARS + 1)))),
+        "invalid_argument"
+    );
+    assert_eq!(
+        code(send(with_tags(
+            "\u{FFFC}",
+            vec![tag(TagKind::Vraag, "3", " ")]
+        ))),
+        "invalid_argument"
+    );
+    // A tag alone is a message; Shift+Enter lines are kept, trailing space goes.
+    let mut vraag = tag(TagKind::Vraag, "3", "3");
+    vraag.max_points = Some(4.0);
+    vraag.rtti = Some("T1".into());
+    let m = send(with_tags("\u{FFFC}\nregel 2  ", vec![vraag.clone()])).unwrap();
+    assert_eq!(m.text, "\u{FFFC}\nregel 2");
+    assert_eq!(m.tags, [vraag]);
+    // Points and RTTI are kept only on a vraag tag.
+    let mut obs = tag(TagKind::Observatie, "o1", "Eenheden");
+    obs.max_points = Some(1.0);
+    let m = send(with_tags("\u{FFFC}", vec![obs])).unwrap();
+    assert_eq!(m.tags[0].max_points, None);
+}
+
+#[test]
+fn the_message_file_shape_of_decision_125() {
+    let (_t, s) = setup();
+    let first = post(&s, "gebr-a", &t1(), &text("Hallo"), 1);
+    let mut reply = text("Reactie");
+    reply.quote_of = Some(first.id.clone());
+    let m = post(&s, "gebr-v", &t1(), &reply, 2);
+    let rel = t1().message_path(&m.id).unwrap();
+    let mut on_disk = s.read_json(&rel).unwrap().unwrap();
+    on_disk.as_object_mut().unwrap().remove("_meta");
+    assert_eq!(
+        on_disk,
+        json!({ "id": m.id, "author": "gebr-v", "createdAt": "2025-12-05T10:20:02.000Z",
+                "text": "Reactie", "tags": [], "quoteOf": first.id })
+    );
+    let mut gone = text("x");
+    gone.quote_of = Some("nope".into());
+    assert_eq!(
+        code(post_message(
+            &s,
+            Some(&docent("gebr-a")),
+            &t1(),
+            &gone,
+            at(3)
+        )),
+        "invalid_argument"
+    );
+}
+
+#[test]
+fn the_first_message_raises_min_app_version() {
+    let (_t, s) = setup();
+    post(&s, "gebr-a", &t1(), &text("Hallo"), 1);
+    let school = s
+        .read_json(&RelPath::parse("school.json").unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(school["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
+}
+
+#[test]
+fn only_the_author_edits_or_deletes() {
+    let (_t, s) = setup();
+    let m = post(&s, "gebr-a", &t1(), &text("Eerst"), 1);
+    let v = Some(docent("gebr-v"));
+    assert_eq!(
+        code(edit_message(
+            &s,
+            v.as_ref(),
+            &t1(),
+            &m.id,
+            &text("Nee"),
+            at(2)
+        )),
+        "forbidden"
+    );
+    assert_eq!(
+        code(delete_message(&s, v.as_ref(), &t1(), &m.id)),
+        "forbidden"
+    );
+    let a = Some(docent("gebr-a"));
+    let edited = edit_message(&s, a.as_ref(), &t1(), &m.id, &text("Daarna"), at(5)).unwrap();
+    assert_eq!(edited.text, "Daarna");
+    assert_eq!(edited.created_at, m.created_at);
+    assert_eq!(
+        edited.edited_at.as_deref(),
+        Some("2025-12-05T10:20:05.000Z")
+    );
+    let deleted = delete_message(&s, a.as_ref(), &t1(), &m.id).unwrap();
+    assert!(deleted.deleted && deleted.text.is_empty() && deleted.tags.is_empty());
+    assert_eq!(
+        code(edit_message(
+            &s,
+            a.as_ref(),
+            &t1(),
+            &m.id,
+            &text("Terug"),
+            at(6)
+        )),
+        "invalid_argument"
+    );
+    let view = read_thread(&s, a.as_ref(), &t1()).unwrap();
+    assert_eq!(view.messages, [deleted]);
+}
+
+#[test]
+fn a_gast_never_writes_or_lists() {
+    let (_t, s) = setup();
+    post(&s, "gebr-a", &t1(), &text("Hallo"), 1);
+    s.set_guest(true);
+    let gast = Session {
+        user_id: "gast-nat".into(),
+        role: Role::Gast("nat".into()),
+    };
+    assert_eq!(
+        code(post_message(&s, Some(&gast), &t1(), &text("x"), at(2))),
+        "read_only"
+    );
+    assert!(list_threads(&s, Some(&gast)).unwrap().is_empty());
+    assert_eq!(mark_read(&s, Some(&gast), &t1(), at(3)).unwrap(), None);
+}
+
+#[test]
+fn unread_counts_messages_by_others_since_the_last_read() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    post(&s, "gebr-a", &t1(), &text("Eigen"), 1);
+    post(&s, "gebr-v", &t1(), &text("Een"), 2);
+    let gone = post(&s, "gebr-v", &t1(), &text("Weg"), 3);
+    delete_message(&s, Some(&docent("gebr-v")), &t1(), &gone.id).unwrap();
+    assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 1);
+    // The writer's clock was ahead: the read time is the newest message, not our now.
+    let stored = mark_read(&s, a.as_ref(), &t1(), at(0)).unwrap().unwrap();
+    assert_eq!(stored, "2025-12-05T10:20:03.000Z");
+    let view = read_thread(&s, a.as_ref(), &t1()).unwrap();
+    assert_eq!(
+        (view.unread, view.last_read.as_deref()),
+        (0, Some(stored.as_str()))
+    );
+    post(&s, "gebr-v", &t1(), &text("Nieuw"), 10);
+    assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 1);
+    // An older read time never replaces a newer one; the rest of the user file stays.
+    mark_read(&s, a.as_ref(), &t1(), at(20)).unwrap();
+    mark_read(&s, a.as_ref(), &t1(), at(15)).unwrap();
+    let user = s
+        .read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        user[READ_FIELD]["toets_2025-2026_t1"],
+        "2025-12-05T10:20:20.000Z"
+    );
+    assert_eq!(user["vakken"], json!(["nat"]));
+}
+
+#[test]
+fn the_menu_lists_readable_threads_newest_first_without_student_names() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    post(
+        &s,
+        "gebr-v",
+        &t1(),
+        &with_tags(
+            "\u{FFFC} en \u{FFFC}: zie \u{FFFC}",
+            vec![
+                tag(TagKind::Leerling, "1", "Sem de Vries"),
+                tag(TagKind::Collega, "gebr-a", "A. Jansen"),
+                tag(TagKind::Vraag, "3", "3"),
+            ],
+        ),
+        1,
+    );
+    post(&s, "gebr-b", &op1(), &text("Opdracht"), 2);
+    // A thread whose opdracht is gone is left out; one of another vak too.
+    s.write_json(
+        &RelPath::parse("berichten/opdracht_weg/20251205T102000000Z-00000000.json").unwrap(),
+        &json!({ "id": "20251205T102000000Z-00000000", "author": "gebr-b",
+                 "createdAt": "2025-12-05T10:20:09.000Z", "text": "x", "tags": [] }),
+        Expect::Missing,
+    )
+    .unwrap();
+    let list = list_threads(&s, a.as_ref()).unwrap();
+    let ids: Vec<&str> = list.iter().map(|t| t.thread.as_str()).collect();
+    assert_eq!(ids, ["opdracht_opdracht_1", "toets_2025-2026_t1"]);
+    let exam = &list[1];
+    assert_eq!(
+        exam.preview.as_deref(),
+        Some("&leerling en @A. Jansen: zie #3")
+    );
+    assert_eq!((exam.unread, exam.tagged), (1, 1));
+    assert_eq!(exam.title, "H1");
+    assert!(
+        list_threads(&s, Some(&docent("gebr-c")))
+            .unwrap()
+            .is_empty()
+    );
+}
+
+#[test]
+fn the_generic_file_commands_refuse_berichten() {
+    let (_t, s) = setup();
+    let a = docent("gebr-a");
+    for rel in ["berichten/toets_2025-2026_t1/x.json", "Berichten/x.json"] {
+        let rel = RelPath::parse(rel).unwrap();
+        assert!(is_berichten_path(&rel));
+        let r = crate::rights::check_json_write(&s, Some(&a), &rel, Some(&json!({})));
+        assert_eq!(code(r), "forbidden");
+    }
+    assert!(!is_berichten_path(
+        &RelPath::parse("berichtenx/a.json").unwrap()
+    ));
+}

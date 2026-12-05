@@ -18,7 +18,17 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   and RTTI, "gewijzigd" marker when the question at that id no longer matches; message file shape,
   thread ids, read state and the 0.41.0 `minAppVersion` raise as proposed.
 
-**Next action:** 48.2 core `berichten` module on the decision 125 shape.
+- Sub-task 2a (core): `maatwerk_core::berichten` (ids, access per decision 100, post / edit /
+  delete / mark_read / read_thread / list_threads, 15 tests); `rights::check_json_write` refuses
+  `berichten/`. Version **0.41.0** now (the first message raises `minAppVersion` to it, as step 47
+  did). Format in `docs/reference/data-files-v3.md` "Berichten".
+- **Choices made without the user (tell them):** a thread whose exam or opdracht is gone is
+  hidden (files stay); the admin is not in opdracht threads (decision 100 names only the vak's
+  teachers); the voorzitter/secretaris and admin read exam threads whatever role they logged in
+  with.
+
+**Next action:** 48.2b: Tauri commands (generic reads refuse `berichten/` too), bindings, mock
+mirror; then watcher, snapshots, Gegevenscontrole for `berichten/`.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

@@ -259,6 +259,42 @@ questions: [ { id: "P", max_points, rtti: "", kind: "normal" },
   `school.json` `minAppVersion` to **0.40.0**: an older app would show three bare questions with
   RTTI gaps and could save them as an ordinary test.
 
+## Berichten (0.41, step 48)
+
+Additive within v3 (PLAN-2 decisions 100-102, 121, 124, 125; F-38). One file per message, so
+two machines never write the same file:
+
+```
+berichten/<thread-id>/<message-id>.json
+  { id, author, createdAt, text, tags: [ { kind, id, label, maxPoints?, rtti? } ],
+    quoteOf?, editedAt?, deleted? }
+gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
+```
+
+- **Thread id:** `toets_<year>_<original exam id>` (an exam or PO family: resits share the
+  original's thread) or `opdracht_<opdracht id>`. A thread whose exam or opdracht is gone stays
+  on disk and is not shown.
+- **Message id:** UTC time and 8 random hex digits, `20261205T104200123Z-1a2b3c4d`; the file name
+  is the id. `createdAt`, `editedAt` are UTC ISO times with milliseconds.
+- **Text:** plain, Shift+Enter lines kept, at most 10.000 characters; one U+FFFC per tag, in the
+  order of `tags`. `kind`: `collega` (gebruiker id), `vraag`, `observatie`, `categorie` (PO),
+  `leerling`. `label` is what the chip showed when written (a removed target keeps it, struck
+  through). A `vraag` tag also stores the question's `maxPoints` and `rtti` (decision 124:
+  "gewijzigd" when the question with that id no longer matches). An opdracht thread takes only
+  `collega` and `observatie`.
+- **Edit:** new `text`/`tags`, `editedAt`; no history. **Delete:** `text` "", `tags` [],
+  `deleted: true`; the file stays (quotes show "Bericht verwijderd").
+- **Read state:** the time the user last opened the thread (the later of the clock and the
+  newest message). Unread = messages by others after it, deleted ones left out.
+- **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
+  teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
+  the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
+  teachers of its vak; in both by a colleague tagged in a message that is not deleted. Only the
+  author edits or deletes. A Gast never reads or writes. The generic file commands refuse
+  `berichten/`.
+- Guard: the first message raises `school.json` `minAppVersion` to **0.41.0**: an older app would
+  show no threads and no unread counts.
+
 ## `validate-data`
 
 Step 35 adds: `secties.<vak>.secretaris` naming no user (missing), the voorzitter (warning), or no
