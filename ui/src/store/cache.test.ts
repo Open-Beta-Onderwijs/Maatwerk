@@ -100,3 +100,16 @@ describe('Store: a colleague change during a read (backlog 7c)', () => {
     expect(fake.bridge.readJson).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('Store: a message change (step 48)', () => {
+  it('is a bericht change of its thread and reads nothing (the generic read refuses it)', async () => {
+    const { Store } = await import('./index');
+    const ev = await Store.applyExternalChange({
+      relPath: 'berichten/toets_2025-2026_t1/20261205T104200123Z-1a2b3c4d.json',
+      kind: 'added',
+      meta: null,
+    });
+    expect(ev).toMatchObject({ type: 'bericht', id: 'toets_2025-2026_t1', after: null });
+    expect(fake.bridge.readJson).not.toHaveBeenCalled();
+  });
+});

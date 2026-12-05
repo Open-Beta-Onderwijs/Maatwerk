@@ -28,8 +28,15 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - **User (2026-12-05):** the admin reads and writes every thread, opdracht threads too (decision
   100 amended; core + test).
 
-**Next action:** 48.2b: Tauri commands (generic reads refuse `berichten/` too), bindings, mock
-mirror; then watcher, snapshots, Gegevenscontrole for `berichten/`.
+- Sub-task 2b: Tauri commands `berichten_*` (six) and the generic reads refuse `berichten/`
+  (command test); bridge + bindings; mock mirror `mock-berichten.ts` (Vitest). Watcher already
+  reported `berichten/` (test added); UI change type `bericht` (no read). Snapshots include it
+  (test). Gegevenscontrole: `validate/messages.rs` (placement, shape, author, quote, tag marks,
+  gone thread).
+
+**Next action:** 48.3: thread UI in the score modal (side panel A) and the opdracht (preview
+drawer B1, editor AI column A), data-modal width rule (decision 122). Read the design spec
+`docs/phase-2/design/step-48-berichten.md` and board 73 first.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 

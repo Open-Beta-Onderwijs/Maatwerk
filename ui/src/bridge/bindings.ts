@@ -200,8 +200,8 @@ export const commands = {
 	/**  The threads the session may read, newest first (the message menu). */
 	berichtenThreads: () => typedError<ThreadSummary[], CommandError>(__TAURI_INVOKE("berichten_threads")),
 	/**
-	 *  One thread; error `forbidden` when the session may not read it, `not_found` when its exam
-	 *  or opdracht is gone.
+	 *  One thread; error `forbidden` when the session may not read it, `invalid_argument` when its
+	 *  exam or opdracht is gone.
 	 */
 	berichtenThread: (thread: string) => typedError<ThreadView, CommandError>(__TAURI_INVOKE("berichten_thread", { thread })),
 	/**  Posts a message; returns it. */
