@@ -13,9 +13,12 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
 - Sub-task 1 (design round, user) done: spec, mocks, canvas, README 3.3/4.10/4.18, decisions
   119-123 committed.
 
-**Next action:** 48.2 core `berichten` module. Open question for the user first (spec 2.2): does
-an exam question tag follow a renumbered question by id (label updates) or always show the
-stored label?
+- Baseline green (cargo 27 suites, Vitest, node 48).
+- **User (2026-12-05), decisions 124-125:** a #vraag tag keeps its stored label plus max points
+  and RTTI, "gewijzigd" marker when the question at that id no longer matches; message file shape,
+  thread ids, read state and the 0.41.0 `minAppVersion` raise as proposed.
+
+**Next action:** 48.2 core `berichten` module on the decision 125 shape.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
