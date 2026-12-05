@@ -10,7 +10,7 @@ import type { MessageInput, Tag, TagKind } from '../api';
 const Y = '2025-2026';
 const T1 = `toets_${Y}_t1`;
 const OP1 = 'opdracht_opdracht_1';
-const MARK = '￼';
+const MARK = '\uFFFC';
 
 /** As the core tests: A (3a), B (4a) and voorzitter V of nat, C of bio, the admin (`adminVak`). */
 function rig(adminVak = 'nat'): MockApi {
