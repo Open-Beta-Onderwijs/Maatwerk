@@ -103,6 +103,11 @@ pub struct ThreadSummary {
     pub preview: Option<String>,
     pub unread: u32,
     pub tagged: u32,
+    /// The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht.
+    pub code: Option<String>,
+    /// The original's `type` (`pta`: SE).
+    pub exam_type: Option<String>,
+    pub diagnostic: bool,
 }
 
 /// The core value as its mirror (same serde shape).

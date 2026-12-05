@@ -52,7 +52,7 @@ fn setup() -> (tempfile::TempDir, Storage) {
     put(
         &format!("{Y}/exams/t1.json"),
         json!({ "id": "t1", "title": "H1", "kind": "toets", "subject": "nat", "jaarlaag": "3",
-                "schoolsoort": ["Havo"] }),
+                "schoolsoort": ["Havo"], "volgnummer": 302 }),
     );
     put(
         &format!("{Y}/exams/t1h.json"),
@@ -515,6 +515,19 @@ fn the_menu_lists_readable_threads_newest_first_without_student_names() {
     );
     assert_eq!((exam.unread, exam.tagged), (1, 1));
     assert_eq!(exam.title, "H1");
+    // The badge of the menu row (design 4): the original's code and test type.
+    assert_eq!(exam.code.as_deref(), Some("302"));
+    assert_eq!(
+        exam.exam_type.as_deref(),
+        Some(""),
+        "no type: a plain toets"
+    );
+    assert!(!exam.diagnostic);
+    let opd = &list[0];
+    assert_eq!(
+        (opd.code.as_deref(), opd.exam_type.as_deref()),
+        (None, None)
+    );
     assert!(
         list_threads(&s, Some(&docent("gebr-c")))
             .unwrap()

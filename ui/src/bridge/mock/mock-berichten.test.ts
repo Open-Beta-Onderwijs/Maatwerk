@@ -51,6 +51,7 @@ function rig(adminVak = 'nat'): MockApi {
     subject: 'nat',
     jaarlaag: '3',
     schoolsoort: ['Havo'],
+    volgnummer: 302,
   });
   put(`${Y}/exams/t1h.json`, {
     id: 't1h',
@@ -106,7 +107,9 @@ describe('mock berichten', () => {
     await as(api, 'admin');
     expect((await api.berichtenThread(OP1)).messages).toHaveLength(1);
     await api.berichtenPost(OP1, text('Pas ik aan'));
-    expect((await api.berichtenThreads()).map((t) => t.thread)).toEqual([OP1]);
+    expect(await api.berichtenThreads()).toMatchObject([
+      { thread: OP1, code: null, examType: null, diagnostic: false },
+    ]);
     await as(api, 'gebr-c');
     await expect(api.berichtenThread(OP1)).rejects.toMatchObject({ code: 'forbidden' });
   });
@@ -189,7 +192,13 @@ describe('mock berichten', () => {
         tag('vraag', '3', '3'),
       ],
     });
-    expect((await api.berichtenThreads())[0]).toMatchObject({ unread: 0, tagged: 0 });
+    expect((await api.berichtenThreads())[0]).toMatchObject({
+      unread: 0,
+      tagged: 0,
+      code: '302',
+      examType: '',
+      diagnostic: false,
+    });
     await as(api, 'gebr-v');
     const [row] = await api.berichtenThreads();
     expect(row).toMatchObject({

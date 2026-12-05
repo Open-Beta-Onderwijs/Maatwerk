@@ -44,6 +44,8 @@ interface Target {
   po: boolean;
   title: string;
   linked: Set<string>;
+  /** The original exam's badge (design 4); null for an opdracht. */
+  badge: { code: string; examType: string; diagnostic: boolean } | null;
 }
 
 const obj = (v: unknown): Obj =>
@@ -137,7 +139,17 @@ function examTarget(files: BerichtenFiles, t: { year: string; exam: string }): T
     });
     if (matches) for (const d of strList(group.docenten)) linked.add(d);
   }
-  return { vak, po: original.kind === 'po', title: text(original.title), linked };
+  return {
+    vak,
+    po: original.kind === 'po',
+    title: text(original.title),
+    linked,
+    badge: {
+      code: text(original.volgnummer),
+      examType: text(original.type),
+      diagnostic: original.diagnostic === true,
+    },
+  };
 }
 
 function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
@@ -156,6 +168,7 @@ function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
     po: false,
     title: text(obj(opdracht).naam),
     linked,
+    badge: null,
   };
 }
 
@@ -418,6 +431,9 @@ export function listThreads(files: BerichtenFiles): ThreadSummary[] {
       preview: shown ? previewOf(shown) : null,
       unread: unread.length,
       tagged: unread.filter((m) => tagsUser(m, session.userId)).length,
+      code: target.badge?.code ?? null,
+      examType: target.badge?.examType ?? null,
+      diagnostic: target.badge?.diagnostic ?? false,
     });
   }
   return out.sort((a, b) => (a.newestAt < b.newestAt ? 1 : a.newestAt > b.newestAt ? -1 : 0));

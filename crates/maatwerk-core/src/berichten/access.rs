@@ -32,6 +32,18 @@ pub struct ThreadTarget {
     pub title: String,
     /// The teachers linked to the target (group docenten, or the teachers of the vak).
     pub linked: BTreeSet<String>,
+    /// The original exam's badge (design 4, README 2.5): `volgnummer`, `type`, `diagnostic`.
+    /// `None` for an opdracht.
+    pub badge: Option<ExamBadge>,
+}
+
+/// What an exam's badge shows: its code and its test type.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ExamBadge {
+    pub code: String,
+    /// The exam's `type` (`pta` is an SE test).
+    pub exam_type: String,
+    pub diagnostic: bool,
 }
 
 fn str_list(v: Option<&Value>) -> Vec<String> {
@@ -135,6 +147,11 @@ fn exam_target(
         po: original.get("kind").and_then(Value::as_str) == Some("po"),
         title: text(original, "title"),
         linked,
+        badge: Some(ExamBadge {
+            code: text(original, "volgnummer"),
+            exam_type: text(original, "type"),
+            diagnostic: original.get("diagnostic") == Some(&Value::Bool(true)),
+        }),
     })
 }
 
@@ -164,6 +181,7 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
         po: false,
         title: text(&opdracht, "naam"),
         linked,
+        badge: None,
     }))
 }
 

@@ -835,6 +835,11 @@ export type ThreadSummary = {
 	preview: string | null,
 	unread: number,
 	tagged: number,
+	/**  The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht. */
+	code: string | null,
+	/**  The original's `type` (`pta`: SE). */
+	examType: string | null,
+	diagnostic: boolean,
 };
 
 /**  A thread as the panel shows it. */
