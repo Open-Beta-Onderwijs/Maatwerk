@@ -131,8 +131,17 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   removed tags, two writers, Kopieer naar in `gast.spec.ts`). The thread dialog offers `@` only
   (`ThreadContext.onlyColleagues`). No core code change was needed.
 
-**Next action:** 48b sub-task 6: gate, reviewer subagent (rights and privacy focus), fixes, stop
-and report (release 0.41 and the visual look wait for the user).
+- Gate (local, 2026-12-05): fmt, clippy, cargo test 850 (one run had a timing flake in
+  `typst_svc::editor::tests::the_fresh_session_after_a_timeout_keeps_every_buffer` under load;
+  green alone and on the rerun), cargo deny, lint, typecheck, Vitest 1390, node 48, licences,
+  SPDX, e2e Chromium 514 green.
+- **Visual (for the user, baselines not updated):** 72 diffs = 24 views x 3 looks (every view with
+  the top bar or the editor header gets the message button). Images: session scratchpad
+  `ber48b/visual/`; open panels and menu `ber48b/1-6*.png`.
+- Reviewer subagent running (`docs/reviews/step-48.md`).
+
+**Next action:** triage the review, fix blockers and majors, then stop and report (visual look,
+release 0.41 and the manual two-machine check wait for the user).
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
