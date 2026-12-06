@@ -157,8 +157,12 @@ Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
   (69 files) and pushed so CI writes them; commit what the run writes after looking at it.
   Exe rebuilt for the manual check on real data with two machines.
 
-**Next action:** commit the CI-written baselines (artifacts visual-windows/-macos/-linux), the
-user's manual check with the exe; then merge, tag `step-48`, release 0.41.0.
+- **2026-12-06:** CI-written baselines committed: Windows/macOS from run 47545612061 (d6c28e2),
+  Linux from run 47548565157 (its only failures were the 27 missing Linux snapshots). Run
+  47632863672 should be all green.
+
+**Next action:** confirm run 47632863672 is green, the user's manual check with the exe; then
+merge, tag `step-48`, release 0.41.0.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
