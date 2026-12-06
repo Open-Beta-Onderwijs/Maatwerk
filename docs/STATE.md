@@ -13,10 +13,18 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   `photo.spec.ts` checks the first swatch lines up with the Kleur label (failed on the old build).
   **Visual:** `modal-gebruiker` x 3 looks differ (only those); images in the session scratchpad
   `v13/`; baselines wait for the user's look.
-- Sub-task 2 (questions, Claude Design prompt): survey of today's login page running.
+- **User (2026-12-06):** V-13 OK; local baselines updated, the 3 CI `modal-gebruiker` baselines
+  dropped (`f84e312`), CI writes them.
+- Sub-task 2: survey of today's login page done (groups DOCENTEN, SECTIEVOORZITTER,
+  SECTIESECRETARIS, GAST, BEHEER in `domain/login.ts` `loginGroups()`; file order, no sort; 45 ms
+  stagger per tile; two tiles for a teaching voorzitter; no narrow-window rules; app min window
+  900 x 600). **User's answers:** Docenten line first; two tiles kept; teachers sorted
+  alphabetically, stagger capped, afkorting under the name. Prompt written:
+  `docs/phase-2/design/step-49-prompt.md` (boards from 74, page "login"; attach the
+  `login-start` and `startup` baselines).
 
-**Next action:** the user's look at V-13; ask the login questions; write the Claude Design prompt
-(STOP for the user's pick).
+**Next action:** STOP: the user runs the Claude Design round and picks; then write
+`docs/phase-2/design/step-49-login.md` with the boards (decision 123) and build (sub-task 3).
 
 ## Plan change (2026-12-06)
 
