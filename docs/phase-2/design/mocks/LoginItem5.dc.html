@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: inloggen met het toetsenbord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3520px; height: 1060px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Toetsenbord en focus, variant B (board 78)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1700px; line-height: 1.5">Oranje getallen: de Tab-volgorde (alleen in dit ontwerp, niet in de app). De focusring is een dubbele ring om de avatar in de vorm van de avatar (3 px achtergrond, 3 px leikleur #2E3E50, in donker #E7EAF0) en de naam wordt onderstreept, zodat focus los van de ringkleur van de gebruiker te zien is. In Play werken Tab, de pijltoetsen, Home/End en letters typen.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">1 · NORMALE SECTIE: TAB-VOLGORDE, FOCUS OP JAN JANSEN</span>
+      <div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="normaal" tab-order="{{ true }}" focus="docent:JAN" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">2 · GROTE SECTIE: PIJLTOETSEN BINNEN DE LIJN, FOCUS OP JAN DE VRIES</span>
+      <div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="groot" focus="docent:VRI" keys="{{ true }}" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+    </div>
+    <div style="width: 560px; box-sizing: border-box; padding: 24px 26px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 12px; margin-top: 26px">
+      <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 700">Toetsen</h2>
+      <div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">Tab</span><span>Vaktegels (Wiskunde wordt overgeslagen: nog geen gebruikers), dan Docenten alfabetisch, Sectievoorzitter, Sectiesecretaris, Gast, Beheerder, Over Maatwerk. Shift+Tab terug. Elke tegel is een tabstop, zoals afgesproken.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">← →</span><span>Vorige of volgende tegel in dezelfde lijn (stopt aan het eind, springt niet naar de volgende lijn).</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">↑ ↓</span><span>Een rij omhoog of omlaag binnen de lijn Docenten (rechts: Jan de Vries, ↑ naar de rij erboven). Het scrollvak schuift mee.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">Home / End</span><span>Eerste of laatste tegel van de lijn.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">Letter</span><span>Typ J: focus naar de volgende docent met een voornaam op J (Jan, nog eens J: de andere Jan). Werkt ook in een lange lijst.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">Enter / spatie</span><span>Kiest de tegel: de avatar vliegt naar het pinblok (board 5) en de focus gaat naar het pinveld.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 128px; font-weight: 700">Esc</span><span>Voorstel voor het pinblok (dat verder ongewijzigd blijft): terug naar de tegels, focus op de tegel waar je vandaan kwam.</span></div>
+      <h2 style="margin: 12px 0 4px; font-size: 20px; font-weight: 700">Voorstel</h2>
+      <span style="line-height: 1.5">Pijltoetsen erbij, naast Tab: met 34 docenten zijn dat 34 tabstops tot Beheer. De pijlen en het typen van een letter maken de lange lijn snel. Alternatief om te beslissen: één tabstop per lijn (roving tabindex), dan Tab van Docenten direct naar de sectierij.</span>
+      <h2 style="margin: 12px 0 4px; font-size: 20px; font-weight: 700">Schermlezer</h2>
+      <span style="line-height: 1.5">Elke lijn is een sectie met de kop als naam. Elke tegel is een knop met de volledige naam: “Jan de Vries, docent, VRI”, “Anouk Bakker, sectievoorzitter”, “Gast, gastaccount”, “Beheerder, beheer”.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3520,"height":1060}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
