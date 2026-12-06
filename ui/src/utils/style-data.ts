@@ -11,6 +11,7 @@ const PROPS: Record<string, string> = {
   'data-color': 'color',
   'data-border-color': 'border-color',
   'data-badge-color': '--badge-color',
+  'data-badge-color-dark': '--badge-color-dark',
   'data-w': 'width',
   'data-h': 'height',
   'data-min-w': 'min-width',

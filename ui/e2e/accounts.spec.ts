@@ -173,8 +173,8 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
   await logout(page);
   await chooseVak(page, 'nat');
   const badge = page.locator(`.badge-voorzitter[data-voorzitter-id="${TEACHER}"]`);
-  await expect(page.locator('.login-group[data-role="voorzitter"] h2')).toHaveText(
-    'SECTIEVOORZITTER',
+  await expect(page.locator('.login-group[data-group="bestuur"] h2')).toHaveText(
+    'Sectievoorzitter & -secretaris',
   );
   await badge.click();
   await expect(page.locator('.login-pin-role')).toHaveText('Sectievoorzitter · Natuurkunde');

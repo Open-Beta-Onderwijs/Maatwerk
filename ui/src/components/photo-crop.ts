@@ -8,6 +8,7 @@
 //
 // Positions go through the CSSOM (el.style.x), not style attributes: strict CSP.
 
+import { ringForDark } from './avatar';
 import {
   fitScale,
   initialSquare,
@@ -109,6 +110,7 @@ export function mountPhotoCrop(host: HTMLElement, opts: PhotoCropOptions): Photo
 
   function setRing(color: string): void {
     preview.style.setProperty('--badge-color', color);
+    preview.style.setProperty('--badge-color-dark', ringForDark(color));
   }
   setRing(opts.ring);
 

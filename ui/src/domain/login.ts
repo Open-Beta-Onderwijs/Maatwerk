@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// What the login screen shows (V-04, design spec 4.2): the vak tiles and, for
-// the chosen vak, the users in groups (DOCENTEN, SECTIEVOORZITTER,
-// SECTIESECRETARIS (step 35), BEHEER). Pure: the screen (screens/login/) draws it.
+// What the login screen shows (V-04, design spec 4.2; step 49, `step-49-login.md`): the vak
+// tiles and, for the chosen vak, the users in groups: Docenten, "Sectievoorzitter &
+// -secretaris", Gast and Beheer. Pure: the screen (screens/login/) draws it.
 
 export interface LoginUser {
   id: string;
@@ -24,11 +24,19 @@ export interface LoginUser {
  */
 export type LoginRole = 'docent' | 'voorzitter' | 'secretaris' | 'beheer' | 'gast';
 
-export interface LoginGroup {
+/** One tile on the user panel: a user and the role they log in with. */
+export interface LoginTile {
+  user: LoginUser;
   role: LoginRole;
-  /** The heading, as on board 5. */
+}
+
+export type LoginGroupKey = 'docenten' | 'bestuur' | 'gast' | 'beheer';
+
+export interface LoginGroup {
+  key: LoginGroupKey;
+  /** The heading (step 49 design 2.2). */
   label: string;
-  users: LoginUser[];
+  tiles: LoginTile[];
 }
 
 export interface VakTile {
@@ -103,9 +111,11 @@ function teachersOf(users: readonly LoginUser[], vak: string): LoginUser[] {
   return users.filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak));
 }
 
+const collator = new Intl.Collator('nl', { sensitivity: 'base' });
+
 /**
- * The tiles in `display` order. A vak without teachers is disabled, unless no
- * vak has any: then the admin (who sets up the users) must still get in.
+ * The tiles, alphabetical by name (step 49 design 1). A vak without teachers is disabled, unless
+ * no vak has any: then the admin (who sets up the users) must still get in.
  */
 export function vakTiles(
   users: readonly LoginUser[],
@@ -114,18 +124,29 @@ export function vakTiles(
   const keys = Object.keys(display);
   const counts = new Map(keys.map((k) => [k, teachersOf(users, k).length]));
   const anyTeachers = [...counts.values()].some((n) => n > 0);
-  return keys.map((key) => ({
-    key,
-    name: display[key] ?? key,
-    emoji: VAK_EMOJI[key] ?? '',
-    disabled: anyTeachers && counts.get(key) === 0,
-  }));
+  return keys
+    .map((key) => ({
+      key,
+      name: display[key] ?? key,
+      emoji: VAK_EMOJI[key] ?? '',
+      disabled: anyTeachers && counts.get(key) === 0,
+    }))
+    .sort((a, b) => collator.compare(a.name, b.name));
+}
+
+/** Voornaam, then achternaam without the tussenvoegsel (`nl`): Jan Jansen before Jan de Vries. */
+function byName(a: LoginUser, b: LoginUser): number {
+  return (
+    collator.compare(a.voornaam, b.voornaam) ||
+    collator.compare(a.achternaam ?? '', b.achternaam ?? '') ||
+    a.id.localeCompare(b.id)
+  );
 }
 
 /**
- * The user groups of `vak`: its active teachers, its sectievoorzitter and
- * sectiesecretaris (active teachers of the vak, decisions 13 and 80) and the
- * active admin. Empty groups are left out.
+ * The user groups of `vak` (step 49 design 2.1): its active teachers by name; its
+ * sectievoorzitter and sectiesecretaris (active teachers of the vak, decisions 13 and 80) in one
+ * group; the gast when the admin switched it on; the active admin. Empty groups are left out.
  */
 export function loginGroups(
   users: readonly LoginUser[],
@@ -138,12 +159,58 @@ export function loginGroups(
   const voorzitter = teachers.find((u) => u.id === voorzitterId);
   const secretaris = teachers.find((u) => u.id === secretarisId && u.id !== voorzitterId);
   const admin = users.find((u) => u.isAdmin && u.actief);
+  const bestuur: LoginTile[] = [];
+  if (voorzitter) bestuur.push({ user: voorzitter, role: 'voorzitter' });
+  if (secretaris) bestuur.push({ user: secretaris, role: 'secretaris' });
   const groups: LoginGroup[] = [
-    { role: 'docent', label: 'DOCENTEN', users: teachers },
-    { role: 'voorzitter', label: 'SECTIEVOORZITTER', users: voorzitter ? [voorzitter] : [] },
-    { role: 'secretaris', label: 'SECTIESECRETARIS', users: secretaris ? [secretaris] : [] },
-    { role: 'gast', label: 'GAST', users: gast ? [gastUser(vak)] : [] },
-    { role: 'beheer', label: 'BEHEER', users: admin ? [admin] : [] },
+    {
+      key: 'docenten',
+      label: 'Docenten',
+      tiles: [...teachers].sort(byName).map((user) => ({ user, role: 'docent' })),
+    },
+    { key: 'bestuur', label: 'Sectievoorzitter & -secretaris', tiles: bestuur },
+    { key: 'gast', label: 'Gast', tiles: gast ? [{ user: gastUser(vak), role: 'gast' }] : [] },
+    { key: 'beheer', label: 'Beheer', tiles: admin ? [{ user: admin, role: 'beheer' }] : [] },
   ];
-  return groups.filter((g) => g.users.length > 0);
+  return groups.filter((g) => g.tiles.length > 0);
+}
+
+/** "Jan de Vries". */
+function fullName(u: LoginUser): string {
+  return [u.voornaam, u.tussenvoegsel, u.achternaam]
+    .map((p) => p?.trim())
+    .filter(Boolean)
+    .join(' ');
+}
+
+/**
+ * The caption under a tile's first name (design 2.3): a teacher's afkorting (empty without
+ * one, user 2026-12-06), "voorzitter" or "secretaris"; nothing for the gast and the admin.
+ */
+export function tileCaption(t: LoginTile): string {
+  if (t.role === 'docent') return t.user.afkorting?.trim() ?? '';
+  if (t.role === 'voorzitter' || t.role === 'secretaris') return t.role;
+  return '';
+}
+
+/** The accessible name and tooltip (design 5): "Jan de Vries, docent, VRI". */
+export function tileName(t: LoginTile): string {
+  if (t.role === 'gast') return 'Gast, gastaccount';
+  if (t.role === 'beheer') return `${fullName(t.user)}, beheer`;
+  if (t.role === 'docent') {
+    const afk = tileCaption(t);
+    return afk ? `${fullName(t.user)}, docent, ${afk}` : `${fullName(t.user)}, docent`;
+  }
+  return `${fullName(t.user)}, sectie${t.role}`;
+}
+
+/**
+ * The avatar text without a photo on the login (design 2.3): the first letters of voornaam and
+ * achternaam (the afkorting is the caption), "G" for the gast, the admin's afkorting.
+ */
+export function loginInitials(u: LoginUser, role: LoginRole): string {
+  if (role === 'gast') return 'G';
+  if (role === 'beheer' && u.afkorting?.trim()) return u.afkorting.trim().toUpperCase();
+  const letters = (u.voornaam.trim()[0] ?? '') + (u.achternaam?.trim()[0] ?? '');
+  return letters.toUpperCase() || '?';
 }

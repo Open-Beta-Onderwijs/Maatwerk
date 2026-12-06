@@ -154,11 +154,10 @@ test('the secretaris logs in through the SECTIESECRETARIS badge and changes ever
   await seed(page);
   await page.goto('/');
   await chooseVak(page, 'nat');
-  await expect(page.locator('.login-group-label')).toHaveText([
-    'DOCENTEN',
-    'SECTIEVOORZITTER',
-    'SECTIESECRETARIS',
-    'BEHEER',
+  await expect(page.locator('.login-group-label .login-group-title')).toHaveText([
+    'Docenten',
+    'Sectievoorzitter & -secretaris',
+    'Beheer',
   ]);
   await page.locator(`.badge-secretaris[data-secretaris-id="${S}"]`).click();
   await expect(page.locator('.login-pin-role')).toHaveText('Sectiesecretaris · Natuurkunde');

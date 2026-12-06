@@ -90,6 +90,9 @@
   font-weight: 700;
   font-size: 22px;
 }
+:root[data-theme='dark'] .photo-crop__preview {
+  border-color: var(--badge-color-dark, var(--badge-color, #888888));
+}
 .photo-crop__preview canvas {
   position: absolute;
   inset: 0;
