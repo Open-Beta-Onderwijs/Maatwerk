@@ -1,7 +1,18 @@
 # State
 
-Last updated: 2026-12-05 (step 48b done; review fixed, M1 by decision 126; exe for the user's check)
+Last updated: 2026-12-06 (plan: new steps 49-53 and 56, decisions 127-135; step 48 still waits
+for the user's check of the exe)
 Branch: `step/48-berichten`
+
+## Plan change (2026-12-06)
+
+The user added the last steps before 1.0 (`PLAN-2.md` decisions 127-135, ROADMAP F-41..F-44,
+V-13, X-13, X-14): 49 login categories and Gebruikers colours, 50 filters in a sidebar, 51 rubric
+cards with Afdrukken and preview panel, 52 opdracht versions, 53 backlog. The old 49 (normalise)
+is now 54, the old 50 (1.0) is 55; 56 closes phase 2 and sets up phase 3 (after `v1.0.0`). The
+README and the GitHub Pages demo are phase 3. Steps 49, 50 and 52 start with questions and a
+Claude Design prompt; 51, 53 and 56 start with questions. Older notes below that say "step 49" or
+"step 50" mean 54 and 55.
 
 ## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
 

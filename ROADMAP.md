@@ -118,6 +118,10 @@ from the inventory keep their old ID in "Source".
 | F-38 | Berichten: threads on exams, PO's and opdrachten with @colleague, #question/observatie and student tags, quoted replies, edit/delete, unread count on a message button next to the user button, click-through to the right tab and modals                                                                                                                                                                                                      | Shell, Toetsen, Opdrachten | P2  | L    | yes (design round)          | user 2026-11-29                    |
 | F-39 | CSV imports: example as a table plus the raw text in every import; Leerlingen: "Tussenvoegsel uit Achternaam halen", Geslacht Man/Vrouw, Stamklas uppercase (existing data migrated); Groepen: vak aliases, several docenten by name or afkorting, matches shown in the preview                                                                                                                                                                | Leerlingen and Groepen     | P2  | M    | no                          | user 2026-11-30                    |
 | F-40 | Gebruikers importeren, heractiveren en deactiveren (admin, start of the school year): match by afkorting, update and reactivate, list who was not imported again with an opt-in deactivate                                                                                                                                                                                                                                                     | Beheer                     | P2  | M    | no                          | user 2026-11-30                    |
+| F-41 | Filters in a sidebar on the left of every tab, always expanded (web-shop style); narrow windows get a drawer or today's chips                                                                                                                                                                                                                                                                                                                  | Shell                      | P2  | L    | yes (design round)          | user 2026-12-06                    |
+| F-42 | Rubric cards like the observatie and opdracht cards (buttons in ⋮), "Afdrukken" of an empty rubric for students, a preview panel with Bewerken, Afdrukken and Berichten (rubric thread)                                                                                                                                                                                                                                                        | Rubrics, PO                | P2  | M    | yes (visual)                | user 2026-12-06                    |
+| F-43 | Login page: one line per login category; "Sectievoorzitter & -secretaris" together; Gast and Admin on one line with their own labels                                                                                                                                                                                                                                                                                                           | Shell                      | P2  | S    | yes (design round)          | user 2026-12-06                    |
+| F-44 | Opdracht versions (Versie A, B, C…): "Versie toevoegen" in ⋮, grouped like exam attempts, Versie field required once there are two                                                                                                                                                                                                                                                                                                             | Observaties and opdrachten | P2  | L    | yes (design round)          | user 2026-12-06                    |
 
 ### 4.2 Bugs and quirks (B)
 
@@ -149,6 +153,7 @@ from the inventory keep their old ID in "Source".
 | V-10 | Sticky headers: the header of every modal and tab stays visible, only the content scrolls                                                                                                                                                                             | Foundation             | P2  | S    | yes          | user 2026-11-04        |
 | V-11 | Test-type colours on every test badge: toets = accent, praktische opdracht = accent striped, SE-toets = the accent's opposite colour, SE praktische opdracht = opposite striped, diagnostisch = grey outline (counts for neither rapport nor SE). Needs decision 7.11 | Foundation + Toetsen   | P2  | M    | yes (data)   | design pass 2026-11-04 |
 | V-12 | New wordmark and tab-bar logo (icon unchanged): `docs/phase-2/design/assets/`                                                                                                                                                                                         | Foundation + Shell     | P2  | S    |              | design pass 2026-11-04 |
+| V-13 | Gebruiker bewerken: colour choices left-aligned under their title                                                                                                                                                                                                     | Beheer                 | P2  | S    | yes (visual) | user 2026-12-06        |
 
 ### 4.4 Refactors (R)
 
@@ -177,6 +182,8 @@ from the inventory keep their old ID in "Source".
 | X-10 | Remove the v1 (Electron) paths: v1 import and migration, v1 helpers, v1-only goldens and parity checks (v2 -> v3 stays)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | P2  | M    |                            | user 2026-11-21 |
 | X-11 | Signing-ready release build for Windows and macOS (to-do list for the user, signing driven by CI secrets); 1.0 ships unsigned                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | P2  | S    | yes                        | user 2026-11-21 |
 | X-12 | 1.0 reads only the current data format: a final normalise migration in the last 0.x, then every migration (incl. plain -> encrypted) and read-side tolerance for old shapes is removed                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | P2  | M    | yes (runs it on real data) | user 2026-11-29 |
+| X-13 | Phase 2 close-out: phases 1-2 archived (traceable), CLAUDE.md updated, `PLAN-3.md` and a fresh STATE                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | P2  | M    | yes (decisions)            | user 2026-12-06 |
+| X-14 | Dutch README with screenshots (why Maatwerk, why not Excel, the Observatie / Opdrachten flow) and a mock demo on GitHub Pages from a subfolder                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | P2  | L    | yes (content, screenshots) | user 2026-12-06 |
 
 ### 4.6 Triage (step 12, 2026-11-04)
 
@@ -225,6 +232,10 @@ does it.
 | F-38 | P2   | 48           |
 | F-39 | P2   | 44c          |
 | F-40 | P2   | 44c          |
+| F-41 | P2   | 50           |
+| F-42 | P2   | 51           |
+| F-43 | P2   | 49           |
+| F-44 | P2   | 52           |
 | B-01 | Done | 10           |
 | B-02 | P1   | 19           |
 | B-03 | P1   | 19           |
@@ -245,6 +256,7 @@ does it.
 | V-10 | P2   | 14           |
 | V-11 | P2   | 13, 20       |
 | V-12 | P2   | 15           |
+| V-13 | P2   | 49           |
 | R-01 | P1   | 13           |
 | R-02 | P1   | 14           |
 | R-03 | P1   | 13, 14       |
@@ -260,8 +272,10 @@ does it.
 | X-08 | P2   | 19           |
 | X-09 | P2   | 38           |
 | X-10 | P2   | 39a          |
-| X-11 | P2   | 50a          |
-| X-12 | P2   | 49           |
+| X-11 | P2   | 55a          |
+| X-12 | P2   | 54           |
+| X-13 | P2   | 56           |
+| X-14 | P2   | phase 3      |
 
 **Old quirks** (`docs/phase-2/inventory.md` section 1):
 
@@ -318,13 +332,13 @@ Steps are cut along these areas. The files listed are the current main ones.
 
 ## 6. Steps
 
-The steps are in `PLAN-2.md` (steps 12-50, each one or two 5-hour sessions). This file keeps the
+The steps are in `PLAN-2.md` (steps 12-56, each one or two 5-hour sessions). This file keeps the
 item lists; `PLAN-2.md` decides the order and the scope per session.
 
 ## 7. Decisions
 
 All decided (2026-11-04); details in `PLAN-2.md` section 1 and
-`docs/adr/0010-phase-2-decisions.md`: 1 Rust core; 2 0.x per step, 1.0 at the end (step 50, was 45 before 2026-11-29); 3 real-data
+`docs/adr/0010-phase-2-decisions.md`: 1 Rust core; 2 0.x per step, 1.0 at the end (step 55; was 45 before 2026-11-29, 50 before 2026-12-06); 3 real-data
 test only for steps that touch data; 4 minimum app version in `school.json`; 5 old goldens
 replaced step by step; 6 AI assistant in step 32; 7 theme, accent, divider and active year per
 user in `gebruikers/<id>.json`; 8 data v3 renames `fotos/` and `users/`; 9 trend arrow = best
