@@ -1,7 +1,7 @@
 # State
 
-Last updated: 2026-12-06 (step 49 started; step 48 still waits for the user's check of the exe)
-Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`, step 48 not merged yet)
+Last updated: 2026-12-06 (step 49 sub-task 3 built; waits for the user's look at the login)
+Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`)
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
 
@@ -23,8 +23,28 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   `docs/phase-2/design/step-49-prompt.md` (boards from 74, page "login"; attach the
   `login-start` and `startup` baselines).
 
-**Next action:** STOP: the user runs the Claude Design round and picks; then write
-`docs/phase-2/design/step-49-login.md` with the boards (decision 123) and build (sub-task 3).
+- **Step 48 merged** into `main` (`1720cee`, CI run 47632904051 green), tag `step-48` pushed.
+- Backlog (user, 2026-12-06): "Preview top bar icons" for step 51 (`e343ee8`).
+- Design round done (`4b2f248`): Claude Design wrote `step-49-login.md` and boards 74-80 (SPDX
+  headers added to the mocks). **User's answers (2026-12-06):** one Tab stop per line (roving
+  tabindex); a teacher without an afkorting gets an empty caption; the dark ring lift applies to
+  every avatar. Esc in the PIN block already returned to the source tile.
+- Sub-task 3 built (`57ce059`): `domain/login.ts` (alphabetical vak tiles, `LoginGroup` with
+  `key`/`tiles`, `tileCaption`, `tileName`, `loginInitials`), `screens/login/` (`keys.ts` roving
+  tabindex, `scroll.ts` band and track), `login.css`, `avatar.ts` `ringForDark` (also
+  photo-crop). e2e: 4 new tests in `login.spec.ts` (categories, two-role teacher, keyboard, band,
+  dark ring); heading texts updated in accounts/gast/rights; U7 now checks the caption.
+  Chromium e2e green, WebKit green for the touched specs, Vitest 1398 green.
+- **Choice made without the user (tell them):** in the band mode the Docenten area keeps at least
+  one row; below the app's minimum window the whole panel scrolls (the 320 px tall e2e windows).
+  The avatar on the login shows the first letters of voornaam and achternaam (the spec), the
+  admin keeps its afkorting ("ADM").
+- **Visual:** only `login-start` and `startup` x 3 looks differ; images in the session scratchpad
+  `v49/`. Baselines wait for the user's look.
+
+**Next action:** the user looks at the login; on OK update local baselines, drop the CI
+`login-start`/`startup` baselines (CI writes them), then gate, review (`docs/reviews/step-49.md`),
+release 0.42.
 
 ## Plan change (2026-12-06)
 
