@@ -197,6 +197,7 @@ fn s31_relevance() {
     for rel in [
         "config.json",
         "2025-2026/exams/t1.json",
+        "berichten/opdracht_o1/20261205T104200123Z-1a2b3c4d.json", // step 48: live threads
         "opdrachten/o.typ",
         "opdrachten/O.TYP",
         "users/u.JSON",

@@ -2,6 +2,8 @@
 
 @import './styles/avatar.css';
 @import './styles/editor-ai.css';
+@import './styles/berichten.css';
+@import './styles/menu.css';
 
 *,
 *::before,

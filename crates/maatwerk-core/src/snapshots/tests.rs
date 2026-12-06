@@ -99,6 +99,7 @@ fn contents_are_json_typ_and_opdracht_images_only() {
         "config.json",
         "gebruikers/admin.json",
         "2025-2026/exams/t.json",
+        "berichten/opdracht_o1/m1.json",
         "opdrachten/o1/opdracht.json",
         "opdrachten/o1/opdracht.typ",
         "opdrachten/o1/images/a.png",
@@ -118,6 +119,7 @@ fn contents_are_json_typ_and_opdracht_images_only() {
         contents(s.data_dir().root(), s.codec()).unwrap(),
         [
             "2025-2026/exams/t.json",
+            "berichten/opdracht_o1/m1.json", // step 48: messages are in every snapshot
             "config.json",
             "gebruikers/admin.json",
             "opdrachten/o1/images/a.png",

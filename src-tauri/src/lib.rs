@@ -5,6 +5,7 @@
 
 mod ai;
 mod auth;
+mod berichten;
 #[cfg(test)]
 mod command_tests;
 mod commands;
@@ -128,6 +129,12 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             auth::rapporten_cleanup,
             auth::snapshot_for_file,
             auth::restore_from_snapshot,
+            berichten::berichten_threads,
+            berichten::berichten_thread,
+            berichten::berichten_post,
+            berichten::berichten_edit,
+            berichten::berichten_delete,
+            berichten::berichten_mark_read,
             render::render_rapport_pdf,
             render::render_po_rapport_pdf,
             render::render_assignment_svg,
@@ -454,6 +461,8 @@ mod tests {
             "ai_open_syllabus_folder",
             "ai_presets",
             "ai_pick_attachments",
+            "berichten_threads",
+            "berichten_thread",
         ];
         // Write the data folder through `Storage` (refused for a gast; presence excepted).
         const STORAGE_WRITE: &[&str] = &[
@@ -478,6 +487,9 @@ mod tests {
             "print_pdf",
             "save_exam_family",
             "rapporten_cleanup",
+            "berichten_post",
+            "berichten_edit",
+            "berichten_delete",
             // The user file (PIN commands), project file updates, folders (none for a gast).
             "set_first_pin",
             "change_pin",
@@ -489,8 +501,14 @@ mod tests {
         ];
         // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` is the gast's
         // one write, as the teacher who gave their PIN (decision 82); `restore_key_file` writes
-        // only while the folder's key file does not open, so before anyone can log in.
-        const OWN_CHECK: &[&str] = &["ai_send", "copy_opdracht_to_sectie", "restore_key_file"];
+        // only while the folder's key file does not open, so before anyone can log in;
+        // `berichten_mark_read` keeps no read state for a gast (step 48).
+        const OWN_CHECK: &[&str] = &[
+            "ai_send",
+            "copy_opdracht_to_sectie",
+            "restore_key_file",
+            "berichten_mark_read",
+        ];
 
         let source = include_str!("lib.rs");
         let start = source.find("collect_commands![").unwrap();

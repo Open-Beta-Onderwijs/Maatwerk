@@ -1,0 +1,338 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: scores invoeren met berichten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.bs-t{border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums;font-size:13px}
+.bs-t td,.bs-t th{height:30px;padding:0;text-align:center}
+.bs-ib{width:32px;height:32px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit}
+.bs-cb{width:16px;height:16px;accent-color:#2F6FD6;margin:0;cursor:pointer}
+.bs-panel{transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.bs-modal{transition:width .3s cubic-bezier(.2,.8,.2,1)}
+.bs-drawer{transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.bs-dock{transition:height .3s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.bs-panel,.bs-drawer,.bs-dock,.bs-modal{transition:none}}
+</style>
+</helmet>
+<div style="width: {{sw}}px; height: {{sh}}px; position: relative; overflow: hidden; background: {{t.page}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; color: {{t.text}}">
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: {{t.scrim}}"></div>
+  <section class="bs-modal" role="dialog" aria-modal="true" aria-labelledby="bs-title" style="position: absolute; top: {{mt}}px; left: 50%; transform: translateX(-50%); width: {{mw}}px; height: {{mh}}px; display: flex; flex-direction: column; background: {{t.surface}}; border-radius: 14px; box-shadow: 0 24px 64px rgba(16,24,40,.28); overflow: hidden">
+
+    <div style="flex: none; height: 66px; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 0 20px 0 26px; border-bottom: 1px solid {{t.border}}">
+      <h2 id="bs-title" style="margin: 0; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; flex: 1; min-width: 0">
+        <span style="color: {{t.muted}}; font-weight: 600">Scores invoeren</span>
+        <span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: {{ex.badgeBg}}; border: 1.5px solid #C2540F; padding: 1px 6px; border-radius: 5px; text-shadow: {{ex.badgeShadow}}">{{ex.code}}</span>
+        <span style="color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ex.title}}</span>
+      </h2>
+      <button class="bs-ib" aria-label="Help" style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font-weight: 700">?</button>
+      <sc-if value="{{isToets}}" hint-placeholder-val="{{ true }}">
+        <button class="bs-ib" aria-label="Ongedaan maken" style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+        <button class="bs-ib" aria-label="Opnieuw" disabled style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.faint}}; cursor: default"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button>
+        <span style="width: 1px; height: 24px; background: {{t.border}}; margin: 0 4px"></span>
+        <label style="display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; border: 1px solid {{t.inBorder}}; border-radius: 7px; font-size: 13px; cursor: pointer"><input type="checkbox" checked class="bs-cb">. → N</label>
+        <button style="height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid {{t.inBorder}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Toets bewerken</button>
+        <div style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}">N-term
+          <span style="display: inline-flex; height: 32px; border: 1px solid {{t.inBorder}}; border-radius: 7px; overflow: hidden">
+            <button aria-label="N-term lager" style="width: 30px; border: 0; background: {{t.foot}}; color: {{t.text}}; cursor: pointer; font: inherit">−</button>
+            <input value="0,5" aria-label="N-term" style="width: 46px; border: 0; border-left: 1px solid {{t.border}}; border-right: 1px solid {{t.border}}; text-align: center; font: inherit; color: {{t.text}}; background: {{t.surface}}">
+            <button aria-label="N-term hoger" style="width: 30px; border: 0; background: {{t.foot}}; color: {{t.text}}; cursor: pointer; font: inherit">+</button>
+          </span>
+        </div>
+      </sc-if>
+      <sc-if value="{{isPo}}" hint-placeholder-val="{{ false }}">
+        <button style="height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid {{t.inBorder}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600">Projectgroepen</button>
+        <button style="height: 32px; padding: 0 12px; border-radius: 7px; border: 1px solid {{t.inBorder}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600">PO bewerken</button>
+      </sc-if>
+      <span style="width: 1px; height: 24px; background: {{t.border}}; margin: 0 2px"></span>
+      <div style="position: relative">
+        <button onClick="{{toggle}}" aria-expanded="{{open}}" aria-label="{{btnAria}}" title="Berichten bij deze {{ex.kind}}" style="height: 32px; padding: 0 10px 0 9px; border-radius: 7px; border: 1px solid {{btn.bd}}; background: {{btn.bg}}; color: {{btn.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>
+          Berichten
+          <sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">{{unread}}</span></sc-if>
+          <sc-if value="{{isD}}" hint-placeholder-val="{{ false }}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chev}}deg)"><path d="m6 9 6 6 6-6"></path></svg></sc-if>
+        </button>
+      </div>
+      <button aria-label="Sluiten" style="width: 36px; height: 36px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+
+    <div style="flex: 1; min-height: 0; position: relative; display: flex; flex-direction: {{bodyDir}}">
+      <div style="flex: 1; min-width: 0; min-height: 0; overflow: auto; padding: 0 26px 24px">
+        <div style="width: max-content; margin: 0 auto">
+          <sc-if value="{{isToets}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="2">
+            <div style="position: sticky; left: 0; top: 0; z-index: 4; background: {{t.surface}}; padding: 16px 0 8px; display: flex; align-items: baseline; gap: 12px">
+              <h3 style="margin: 0; font-size: 18px; color: {{a.text}}">{{g.name}}</h3>
+              <span style="font-size: 13px; color: {{t.muted}}">{{g.count}} leerlingen · {{g.done}}</span>
+            </div>
+            <table class="bs-t" style="margin-bottom: 18px; border-left: 1px solid {{t.border}}; border-top: 1px solid {{t.border}}">
+              <thead>
+                <tr>
+                  <th style="position: sticky; top: 50px; left: 0; z-index: 3; background: {{t.th}}; width: 70px; text-align: left; padding: 0 10px; height: 52px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">#</th>
+                  <th style="position: sticky; top: 50px; left: 71px; z-index: 3; background: {{t.th}}; width: 190px; text-align: left; padding: 0 10px; vertical-align: bottom; padding-bottom: 6px; box-shadow: 2px 0 0 {{t.border}}; border-bottom: 1px solid {{t.line}}">Naam</th>
+                  <sc-for list="{{qs}}" as="q" hint-placeholder-count="8">
+                    <th title="{{q.title}}" style="position: sticky; top: 50px; z-index: 2; background: {{q.thBg}}; width: 38px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}; box-shadow: {{q.thRing}}">
+                      <div style="font-size: 10px; font-weight: 600; color: {{t.muted}}; line-height: 1.2">{{q.tag}}<br>{{q.max}}p</div>
+                      <div style="font-weight: 700; margin-top: 2px; color: {{q.nFg}}">{{q.n}}</div>
+                    </th>
+                  </sc-for>
+                  <th style="position: sticky; top: 50px; z-index: 2; background: {{t.surface}}; width: 10px"></th>
+                  <sc-for list="{{obs}}" as="o" hint-placeholder-count="5">
+                    <th title="{{o.name}}" style="position: sticky; top: 50px; z-index: 2; background: {{o.thBg}}; width: 30px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}; box-shadow: {{o.thRing}}"><span role="img" aria-label="{{o.name}}" style="font-size: 16px">{{o.ic}}</span></th>
+                  </sc-for>
+                  <th style="position: sticky; top: 50px; z-index: 2; background: {{t.surface}}; width: 10px"></th>
+                  <th style="position: sticky; top: 50px; z-index: 2; background: {{t.th}}; width: 72px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Totaal</th>
+                  <th style="position: sticky; top: 50px; z-index: 2; background: {{t.th}}; width: 60px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Cijfer</th>
+                  <th style="position: sticky; top: 50px; z-index: 2; background: {{t.surface}}; width: 10px"></th>
+                  <sc-for list="{{rtti}}" as="r" hint-placeholder-count="4">
+                    <th style="position: sticky; top: 50px; z-index: 2; background: {{t.th}}; width: 50px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}"><span style="display: inline-flex; align-items: center; gap: 4px"><span style="width: 8px; height: 8px; border-radius: 2px; background: {{r.c}}"></span>{{r.k}}%</span></th>
+                  </sc-for>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{g.rows}}" as="s" hint-placeholder-count="10">
+                  <tr>
+                    <td style="position: sticky; left: 0; z-index: 1; background: {{t.surface}}; text-align: left; padding: 0 10px; color: {{t.muted}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.nr}}</td>
+                    <td style="position: sticky; left: 71px; z-index: 1; background: {{t.surface}}; text-align: left; padding: 0 10px; white-space: nowrap; box-shadow: 2px 0 0 {{t.border}}; font-weight: 600; border-bottom: 1px solid {{t.line}}">{{s.name}}</td>
+                    <sc-for list="{{s.cells}}" as="c" hint-placeholder-count="8">
+                      <td style="background: {{c.bg}}; color: {{c.fg}}; font-weight: {{c.w}}; box-shadow: {{c.ring}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{c.v}}</td>
+                    </sc-for>
+                    <td></td>
+                    <sc-for list="{{s.obs}}" as="o" hint-placeholder-count="5">
+                      <td style="box-shadow: {{o.ring}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}"><input type="checkbox" class="bs-cb" checked="{{o.on}}" aria-label="Observatie"></td>
+                    </sc-for>
+                    <td></td>
+                    <td style="color: {{t.muted}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.total}}</td>
+                    <td style="background: {{s.gbg}}; font-weight: 700; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.gradeTxt}}</td>
+                    <td></td>
+                    <sc-for list="{{s.pcts}}" as="p" hint-placeholder-count="4">
+                      <td style="background: {{p.bg}}; color: {{p.fg}}; font-size: 12px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{p.v}}</td>
+                    </sc-for>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </sc-for>
+          </sc-if>
+
+          <sc-if value="{{isPo}}" hint-placeholder-val="{{ false }}">
+            <table class="bs-t" style="margin-top: 16px; border-left: 1px solid {{t.border}}; border-top: 1px solid {{t.border}}">
+              <thead>
+                <tr>
+                  <th style="position: sticky; top: 0; z-index: 3; background: {{t.th}}; width: 70px; text-align: left; padding: 0 10px 6px; height: 44px; vertical-align: bottom; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">#</th>
+                  <th style="position: sticky; top: 0; z-index: 3; background: {{t.th}}; width: 190px; text-align: left; padding: 0 10px 6px; vertical-align: bottom; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Naam</th>
+                  <th style="position: sticky; top: 0; z-index: 3; background: {{t.th}}; width: 48px; vertical-align: bottom; padding-bottom: 6px; font-size: 12px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Klas</th>
+                  <sc-for list="{{cats}}" as="c" hint-placeholder-count="4">
+                    <th style="position: sticky; top: 0; z-index: 2; background: {{c.thBg}}; width: 104px; vertical-align: bottom; padding: 0 6px 6px; font-size: 12px; font-weight: 600; color: {{c.nFg}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}; box-shadow: {{c.thRing}}">{{c.name}}</th>
+                  </sc-for>
+                  <th style="position: sticky; top: 0; z-index: 2; background: {{t.th}}; width: 64px; vertical-align: bottom; padding-bottom: 6px; font-size: 12px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Punten</th>
+                  <th style="position: sticky; top: 0; z-index: 2; background: {{t.th}}; width: 62px; vertical-align: bottom; padding-bottom: 6px; font-size: 12px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Eigen ±</th>
+                  <th style="position: sticky; top: 0; z-index: 2; background: {{t.th}}; width: 60px; vertical-align: bottom; padding-bottom: 6px; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">Cijfer</th>
+                </tr>
+              </thead>
+              <sc-for list="{{pgs}}" as="g" hint-placeholder-count="3">
+                <tbody>
+                  <tr><td colspan="9" style="text-align: left; height: 38px; padding: 0 10px; border-bottom: 1px solid {{t.line}}"><b style="color: {{a.text}}">{{g.name}}</b> <span style="font-size: 12px; color: {{t.muted}}">· {{g.info}}</span></td></tr>
+                  <sc-for list="{{g.rows}}" as="s" hint-placeholder-count="3">
+                    <tr>
+                      <td style="text-align: left; padding: 0 10px; color: {{t.muted}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.nr}}</td>
+                      <td style="text-align: left; padding: 0 10px; white-space: nowrap; font-weight: 600; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.name}}</td>
+                      <td style="font-size: 12px; color: {{t.muted}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.cls}}</td>
+                      <sc-for list="{{s.cells}}" as="c" hint-placeholder-count="4"><td style="background: {{c.bg}}; color: {{c.fg}}; box-shadow: {{c.ring}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{c.v}}</td></sc-for>
+                      <td style="color: {{t.muted}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.pts}}</td>
+                      <td style="color: {{s.ibFg}}; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.ib}}</td>
+                      <td style="background: {{s.gbg}}; font-weight: 700; border-bottom: 1px solid {{t.line}}; border-right: 1px solid {{t.line}}">{{s.grade}}</td>
+                    </tr>
+                  </sc-for>
+                </tbody>
+              </sc-for>
+            </table>
+          </sc-if>
+        </div>
+      </div>
+
+      <sc-if value="{{isA}}" hint-placeholder-val="{{ false }}">
+        <aside class="bs-panel" aria-label="Berichten" style="flex: none; width: {{panelW}}px; overflow: hidden; border-left: 1px solid {{panelBorder}}">
+          <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+            <dc-import name="BerThread" theme="{{theme}}" ctx="{{ctx}}" lt="{{lt}}" w="{{th.w}}" h="{{th.h}}" sluit="{{close}}" tag="{{tag}}" compose="{{compose}}" hint-size="380px,700px"></dc-import>
+          </sc-if>
+        </aside>
+      </sc-if>
+
+      <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+        <aside class="bs-drawer" aria-label="Berichten" aria-hidden="{{closedAria}}" style="position: absolute; top: 0; right: 0; bottom: 0; z-index: 8; width: {{th.w}}px; transform: translateX({{drawerX}}px); opacity: {{drawerOp}}; visibility: {{drawerVis}}; border-left: 1px solid {{t.border}}; box-shadow: -16px 0 32px rgba(16,24,40,.14)">
+          <dc-import name="BerThread" theme="{{theme}}" ctx="{{ctx}}" lt="{{lt}}" w="{{th.w}}" h="{{th.h}}" sluit="{{close}}" tag="{{tag}}" compose="{{compose}}" hint-size="420px,700px"></dc-import>
+        </aside>
+      </sc-if>
+
+      <sc-if value="{{showPop}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; top: 8px; right: {{popRight}}px; z-index: 9">
+          <div aria-hidden="true" style="position: absolute; top: -7px; right: 60px; width: 14px; height: 14px; transform: rotate(45deg); background: {{t.surface}}; border-left: 1px solid {{t.border}}; border-top: 1px solid {{t.border}}"></div>
+          <div role="dialog" aria-label="Berichten" style="border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px rgba(16,24,40,.22)">
+            <dc-import name="BerThread" theme="{{theme}}" ctx="{{ctx}}" lt="{{lt}}" w="{{th.w}}" h="{{th.h}}" sluit="{{close}}" tag="{{tag}}" compose="{{compose}}" dicht="{{ true }}" hint-size="400px,560px"></dc-import>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isD}}" hint-placeholder-val="{{ false }}">
+        <section class="bs-dock" aria-label="Berichten" style="flex: none; height: {{dockH}}px; overflow: hidden; display: flex; flex-direction: column; border-top: 1px solid {{t.border}}; background: {{t.foot}}">
+          <div style="flex: none; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 26px; border-bottom: 1px solid {{dockLine}}">
+            <button onClick="{{toggle}}" aria-expanded="{{open}}" style="display: inline-flex; align-items: center; gap: 8px; height: 28px; padding: 0 8px; margin-left: -8px; border-radius: 6px; border: 0; background: transparent; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chev}}deg)"><path d="m6 9 6 6 6-6"></path></svg>
+              Berichten
+              <sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 600; color: {{t.danger}}">{{unread}} nieuw</span></sc-if>
+            </button>
+            <span style="font-size: 12px; color: {{t.muted}}">{{dockSub}}</span>
+            <span style="flex: 1"></span>
+            <sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: {{t.muted}}">Sleep de rand om de hoogte te wijzigen</span></sc-if>
+          </div>
+          <sc-if value="{{open}}" hint-placeholder-val="{{ true }}">
+            <div style="flex: 1; min-height: 0; display: flex">
+              <div style="flex: none; border-right: 1px solid {{t.border}}">
+                <dc-import name="BerThread" theme="{{theme}}" ctx="{{ctx}}" lt="{{lt}}" w="{{th.w}}" h="{{th.h}}" tag="{{tag}}" kop="{{ false }}" dicht="{{ true }}" compose="{{compose}}" hint-size="720px,300px"></dc-import>
+              </div>
+              <div style="flex: 1; min-width: 0; padding: 14px 20px; display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+                <b style="font-size: 12px; letter-spacing: .6px; color: {{t.muted}}">GENOEMD IN DEZE DRAAD</b>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{mentioned}}" as="m" hint-placeholder-count="3">
+                    <button onClick="{{m.click}}" aria-pressed="{{m.on}}" style="height: 28px; padding: 0 10px; border-radius: 7px; border: 1px solid {{m.bd}}; background: {{m.bg}}; color: {{m.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{m.v}} <span style="font-weight: 400; color: {{t.muted}}">· {{m.n}}×</span></button>
+                  </sc-for>
+                </div>
+                <span style="color: {{t.muted}}; line-height: 1.45">Klik om de kolom in het raster te markeren. Nog een keer klikken haalt de markering weg.</span>
+              </div>
+            </div>
+          </sc-if>
+        </section>
+      </sc-if>
+    </div>
+
+    <div style="flex: none; height: 37px; box-sizing: border-box; display: flex; align-items: center; gap: 18px; padding: 0 26px; border-top: 1px solid {{t.border}}; background: {{t.foot}}; font-size: 12px; color: {{t.muted}}">
+      <sc-if value="{{isToets}}" hint-placeholder-val="{{ true }}">
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{t.full}}"></span>volle punten</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{t.part}}"></span>deels</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{t.zero}}"></span>0 punten</span>
+        <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 14px; height: 14px; border-radius: 3px; background: {{t.nn}}"></span>N = niet gemaakt</span>
+      </sc-if>
+      <sc-if value="{{isPo}}" hint-placeholder-val="{{ false }}"><span>Scores per categorie gelden voor de hele projectgroep.</span></sc-if>
+      <sc-if value="{{hlLabel}}" hint-placeholder-val="{{ false }}"><button onClick="{{clearHl}}" style="display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 8px; border-radius: 6px; border: 1px solid {{a.fill}}; background: {{a.tint}}; color: {{a.text}}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer">Gemarkeerd: {{hlLabel}} <span aria-hidden="true">✕</span></button></sc-if>
+      <div style="flex: 1"></div>
+      <span style="color: {{t.ok}}; font-weight: 600">● Alles opgeslagen</span>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"open":{"editor":"boolean","default":true},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"po":{"editor":"boolean","default":false},"lt":{"editor":"enum","options":["&amp;","$"],"default":"&amp;"},"hl":{"editor":"text","default":""},"compose":{"editor":"enum","options":["leeg","reageer","bewerken"],"default":"leeg"},"sw":{"editor":"int","default":1440},"sh":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: p.open ?? true, hl: p.hl || null, seen: !!(p.open ?? true) }; }
+  hx(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  lerp(a, b, t) { t = Math.max(0, Math.min(1, t)); const A = this.hx(a), B = this.hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+  fmt(g) { return g.toFixed(1).replace('.', ','); }
+  renderVals() {
+    const p = this.props, st = this.state;
+    const v = p.variant ?? 'A';
+    const dark = (p.theme ?? 'licht') === 'donker';
+    const po = !!p.po;
+    const sw = p.sw ?? 1440, sh = p.sh ?? 960;
+    const t = dark
+      ? { page: '#14171C', scrim: 'rgba(0,0,0,.55)', surface: '#1D2128', foot: '#22272F', th: '#22272F', border: '#30363F', line: '#2A3039', inBorder: '#434A56', text: '#E7EAF0', muted: '#A3ABB8', faint: '#6B7383', danger: '#FF8A80', ok: '#6CCB8A', full: '#1F4A2E', part: '#4A3F16', zero: '#552626', nn: '#30363F' }
+      : { page: '#F5F6F8', scrim: 'rgba(16,24,40,.42)', surface: '#FFFFFF', foot: '#FAFBFC', th: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', inBorder: '#C9CED8', text: '#1B2230', muted: '#5D6675', faint: '#9AA1AD', danger: '#B42318', ok: '#1E7B3C', full: '#DFF1E5', part: '#FCF1CF', zero: '#FBE1DE', nn: '#EEF0F3' };
+    const a = dark ? { fill: '#2F6FD6', text: '#8DB6FF', tint: '#24324A' } : { fill: '#2F6FD6', text: '#2560BF', tint: '#EAF1FC' };
+    // decision 122: standard width is the minimum, content (plus the open thread panel) can widen it up to the window minus 32 px each side
+    const contentW = po ? 52 + 70 + 190 + 48 + 4 * 104 + 64 + 62 + 60 + 9 : 52 + 70 + 190 + 8 * 38 + 10 + 5 * 30 + 10 + 72 + 60 + 10 + 4 * 50 + 22;
+    const panelAdd = (p.variant ?? 'A') === 'A' && this.state.open ? 381 : 0;
+    const mw = Math.min(sw - 64, Math.max(1320, contentW + panelAdd));
+    const mh = sh >= 1080 ? 864 : sh >= 960 ? 864 : sh - 64;
+    const mt = Math.round((sh - mh) / 2) + (sh === 960 ? 16 : 0);
+    const bodyH = mh - 66 - 37;
+    const open = st.open;
+    const unread = po ? 1 : 2;
+    const hl = st.hl;
+    const band = 'inset 2px 0 0 ' + a.fill + ', inset -2px 0 0 ' + a.fill;
+    const tag = (target) => this.setState({ hl: this.state.hl === target ? null : target });
+
+    const ex = po
+      ? { code: '503', title: 'PO Onderzoek valbeweging', kind: 'PO', badgeBg: 'repeating-linear-gradient(135deg, #C2540F 0 4px, #E1AA87 4px 8px)', badgeShadow: '0 0 2px #74320A, 0 0 3px #74320A' }
+      : { code: '302', title: 'Toets H2', kind: 'toets', badgeBg: '#C2540F', badgeShadow: 'none' };
+
+    // toets grid
+    const Q = [['1', 'T1', 4], ['2', 'T1', 2], ['3', 'T1', 9], ['4', 'T1', 1], ['5', 'T1', 2], ['II.1', 'T2', 2], ['II.2', 'T2', 2], ['II.3', 'T2', 2]];
+    const qs = Q.map(([n, tag2, max]) => { const on = hl === n; return { n, tag: tag2, max, title: 'Vraag ' + n, thBg: on ? a.tint : t.th, thRing: on ? 'inset 2px 0 0 ' + a.fill + ', inset -2px 0 0 ' + a.fill + ', inset 0 3px 0 ' + a.fill : 'none', nFg: on ? a.text : t.text }; });
+    const OB = [['📏', 'Eenheden', 'Eenheid vergeten'], ['📈', 'Aslabels', 'Grafiek: aslabels vergeten'], ['📉', 'Helling', 'Grafiek: helling niet goed bepaald'], ['📐', 'Schaal', 'Grafiek: verkeerde schaal'], ['🧪', 'Volume', 'Volume verkeerd berekend']];
+    const obs = OB.map(([ic, k, name]) => { const on = hl === k; return { ic, k, name, thBg: on ? a.tint : t.th, thRing: on ? 'inset 2px 0 0 ' + a.fill + ', inset -2px 0 0 ' + a.fill + ', inset 0 3px 0 ' + a.fill : 'none' }; });
+    const rtti = [['R', '#3A9A4A'], ['T1', '#2A9FC4'], ['T2', '#E0922F'], ['I', '#D24A45']].map(([k, c]) => ({ k, c }));
+    const gbg = (g) => dark ? (g < 5.5 ? '#5A2626' : this.lerp('#4A4220', '#1F4A2E', (g - 5.5) / 4)) : (g < 5.5 ? '#F7CFCA' : g < 7.5 ? this.lerp('#FBE7A6', '#E3EDB4', (g - 5.5) / 2) : this.lerp('#E3EDB4', '#C6E8CF', (g - 7.5) / 2));
+    let seed = 11;
+    const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const N1 = [['Noor Bakker', '106101'], ['Sem van den Dekker', '106102'], ['Saar Meijer', '106103'], ['Lars ’t Vos', '106104'], ['Mehmet Yilmaz', '106105'], ['Bram Smit', '106106'], ['Fenna Wouters', '106107'], ['Thijs Mulder', '106108'], ['Fleur de Boer', '106109'], ['Ravi Sharma', '106110'], ['Anouk Willems', '106111'], ['Jesse Bos', '106112'], ['Mila Hoekstra', '106113'], ['Sven Kuipers', '106114']];
+    const N2 = [['Alma Verbeek', '106201'], ['Ceylin Aydın', '106202'], ['Daan Visser', '106203'], ['Yara El Idrissi', '106204'], ['Hamid Nouri', '106205'], ['Juna Peeters', '106206']];
+    const maxTot = Q.reduce((s, q) => s + q[2], 0);
+    const mk = (name, list, gi) => {
+      const rows = list.map(([nm, nr], ri) => {
+        const sc = Q.map(([, , max]) => { if (rnd() < 0.04) return 'N'; return Math.min(max, Math.max(0, Math.round(max * (0.35 + rnd() * 0.75)))); });
+        const cells = sc.map((val, qi) => {
+          const max = Q[qi][2];
+          const focus = gi === 0 && ri === 3 && qi === 4;
+          const on = hl === Q[qi][0];
+          const ring = focus ? 'inset 0 0 0 2px ' + a.fill : on ? band : 'none';
+          const base = val === 'N' ? { v: 'N', bg: t.nn, fg: t.muted, w: 600 } : { v: val, bg: val === max ? t.full : val === 0 ? t.zero : t.part, fg: t.text, w: 500 };
+          if (focus) { base.v = ''; base.bg = t.surface; }
+          return Object.assign(base, { ring });
+        });
+        const tot = sc.reduce((s, x) => s + (x === 'N' ? 0 : x), 0);
+        const grade = Math.round((1 + 9 * tot / maxTot) * 10) / 10;
+        const pct = (k) => { const got = Q.reduce((s, q, i) => s + (q[1] === k && sc[i] !== 'N' ? sc[i] : 0), 0), mx = Q.reduce((s, q) => s + (q[1] === k ? q[2] : 0), 0); return Math.round(100 * got / mx); };
+        const pc = (x) => x == null ? { v: 'NVT', bg: t.surface, fg: t.muted } : { v: x + '%', bg: x >= 80 ? t.full : x >= 55 ? t.part : t.zero, fg: t.text };
+        return { nr, name: nm, cells, total: tot + ' / ' + maxTot, gradeTxt: this.fmt(grade), gbg: gbg(grade), obs: OB.map(([, k]) => ({ on: rnd() < 0.3, ring: hl === k ? band : 'none' })), pcts: [pc(null), pc(pct('T1')), pc(pct('T2')), pc(null)] };
+      });
+      return { name, count: rows.length, done: gi === 0 ? 'nog 1 score open' : 'alle scores ingevuld', rows };
+    };
+    const groups = [mk('3a nat', N1, 0), mk('3 nat cluster', N2, 1)];
+
+    // PO grid
+    const CATS = ['Onderzoeksvraag', 'Uitvoering', 'Verslag', 'Presentatie'];
+    const cats = CATS.map((name) => { const on = hl === name; return { name, thBg: on ? a.tint : t.th, thRing: on ? 'inset 2px 0 0 ' + a.fill + ', inset -2px 0 0 ' + a.fill + ', inset 0 3px 0 ' + a.fill : 'none', nFg: on ? a.text : t.text }; });
+    const PG = [['Valtoren', [['Yara El Idrissi', '5a'], ['Daan Visser', '5a'], ['Sem van den Dekker', '5b']], [3, 2, 3, 4]], ['Stopwatch', [['Noor Bakker', '5a'], ['Lars ’t Vos', '5b'], ['Fleur de Boer', '5b']], [4, 3, 3, 3]], ['Knikker', [['Ravi Sharma', '5a'], ['Mila Hoekstra', '5a'], ['Jesse Bos', '5b'], ['Saar Meijer', '5b']], [2, 3, 2, 3]], ['Parachute', [['Bram Smit', '5a'], ['Anouk Willems', '5b'], ['Thijs Mulder', '5b']], [4, 4, 3, 4]]];
+    let nr = 0;
+    const pgs = PG.map(([name, ls, lv]) => ({ name, info: ls.length + ' leerlingen · beoordeeld', rows: ls.map(([nm, cls], k) => {
+      nr += 1;
+      const ib = name === 'Valtoren' && k === 0 ? 0.5 : 0;
+      const pts = lv.reduce((s, x) => s + x, 0);
+      const grade = Math.min(10, 1 + 9 * pts / 16 + ib);
+      return { nr: 106300 + nr, name: nm, cls, pts: pts + ' / 16', ib: ib ? '+' + this.fmt(ib) : '—', ibFg: ib ? t.ok : t.muted, grade: this.fmt(grade), gbg: gbg(grade),
+        cells: lv.map((x, ci) => ({ v: 'niveau ' + x, bg: x >= 4 ? t.full : x >= 3 ? t.part : t.zero, fg: t.text, ring: hl === CATS[ci] ? band : 'none' })) };
+    }) }));
+
+    // thread placement
+    const isA = v === 'A', isB = v === 'B', isC = v === 'C', isD = v === 'D';
+    const th = isA ? { w: 380, h: bodyH } : isB ? { w: 420, h: bodyH } : isC ? { w: 400, h: Math.min(580, bodyH - 16) } : { w: 720, h: 300 };
+    const dockH = isD ? (open ? 337 : 37) : 0;
+    const mentionedSrc = po ? [['Uitvoering', 2]] : [['3', 2], ['II.2', 3], ['Eenheden', 2]];
+    const mentioned = mentionedSrc.map(([k, n]) => { const on = hl === k; return { v: /^[0-9I]/.test(k) ? '#' + k : k === 'Eenheden' ? '#📏 Eenheden' : '#' + k, n, on, bg: on ? a.tint : t.surface, fg: on ? a.text : t.text, bd: on ? a.fill : t.inBorder, click: () => tag(k) }; });
+    const btn = open ? { bg: a.tint, fg: a.text, bd: a.fill } : { bg: t.surface, fg: t.text, bd: t.inBorder };
+    const hlLabel = hl ? (OB.find((o) => o[1] === hl) ? 'observatie ' + hl : CATS.includes(hl) ? 'categorie ' + hl : 'vraag ' + hl) : '';
+
+    return {
+      t, a, sw, sh, mw, mh, mt, ex, theme: dark ? 'donker' : 'licht', ctx: po ? 'po' : 'toets', lt: p.lt ?? '&', compose: p.compose ?? 'leeg',
+      isToets: !po, isPo: po, qs, obs, rtti, groups, cats, pgs,
+      open, unread, showCount: !open && !st.seen, btn, btnAria: 'Berichten' + (!open && !st.seen ? ', ' + unread + ' ongelezen' : ''),
+      toggle: () => this.setState({ open: !open, seen: true }), close: () => this.setState({ open: false, seen: true }), tag, clearHl: () => this.setState({ hl: null }), hlLabel,
+      isA, isB, isC, isD, th, bodyDir: isD ? 'column' : 'row',
+      panelW: open ? 380 : 0, panelBorder: open ? t.border : 'transparent',
+      drawerX: open ? 0 : 440, drawerOp: open ? 1 : 0, drawerVis: open ? 'visible' : 'hidden', closedAria: open ? 'false' : 'true',
+      showPop: isC && open, popRight: po ? 56 : 54,
+      dockH, chev: open ? 0 : 180, dockLine: open ? t.border : 'transparent',
+      dockSub: po ? 'J. de Vries, A. Bakker en jij · laatste bericht vandaag 09:12' : 'J. de Vries, T. Smit, A. Bakker en jij · laatste bericht vandaag 10:42',
+      mentioned,
+    };
+  }
+}
+</script>
+</body>
+</html>

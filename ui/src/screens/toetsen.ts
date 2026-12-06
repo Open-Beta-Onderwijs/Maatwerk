@@ -33,9 +33,13 @@ import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
-import { initStacks, stackTabKey, toggleStack } from './toetsen/stack';
+import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
+import { fillMarkers } from '../components/berichten/card-markers';
+import { openThread } from '../components/berichten/signals';
+import { onThreadsChanged } from '../components/berichten/threads';
+import { examThreadId } from '../domain/berichten';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -131,6 +135,50 @@ async function fillExamPresence(): Promise<void> {
   });
 }
 Presence.onChange(fillExamPresence);
+
+/** The thread markers on the cards (step 48b, design 5). */
+function fillExamMarkers(): void {
+  const container = document.getElementById('exam-list');
+  if (!container) return;
+  const year = currentYear();
+  const all = Store.getExamsSync(year) as Exam[];
+  void fillMarkers({
+    container,
+    menuSelector: '[data-action="exam-menu"]',
+    threadOf: (btn) => examThreadId(year, all, btn.dataset.id ?? ''),
+    // A closed stack's Verzamelkaart sums its attempts' threads (review 48 M1).
+    familyOf: (btn) => {
+      if (btn.dataset.kind !== 'summary') return null;
+      const id = btn.dataset.id ?? '';
+      const threads = [id, ...resitsOf(all, id).map((e) => e.id)]
+        .map((a) => examThreadId(year, all, a))
+        .filter((t): t is string => t !== null);
+      return { threads, open: () => toggleStack(container, id) };
+    },
+    onOpen: openThread,
+  });
+}
+onThreadsChanged(fillExamMarkers);
+
+/**
+ * Shows the card of attempt `examId` (a message menu row, decision 126): a resit's stack opens and
+ * scrolls into view. Nothing when the list does not show its stack (another year, a filter).
+ */
+export function revealAttempt(year: string, examId: string): void {
+  const container = document.getElementById('exam-list');
+  if (!container || year !== currentYear()) return;
+  const all = Store.getExamsSync(currentYear()) as Exam[];
+  const byId = new Map(all.map((e) => [e.id, e]));
+  let root = byId.get(examId);
+  for (let i = 0; root?.parent_id && i < 16; i++) root = byId.get(root.parent_id);
+  if (!root || root.id === examId) return;
+  const cell = container.querySelector<HTMLElement>(
+    `.tgrid-cell--stack[data-stack="${CSS.escape(root.id)}"]`,
+  );
+  if (!cell) return;
+  openStack(container, root.id);
+  cell.scrollIntoView({ block: 'nearest' });
+}
 
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {
@@ -329,6 +377,7 @@ export async function renderToetsenList() {
   applyStyleData(container);
   initStacks(container);
   void fillExamPresence();
+  fillExamMarkers();
   // The cards with their placeholders paint first; the numbers follow in slices (perf hotfix
   // 0.24.1: computed at once they held the first paint back for seconds on a school laptop).
   void afterPaint()

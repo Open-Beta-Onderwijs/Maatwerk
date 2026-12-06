@@ -191,3 +191,41 @@ fn kopieer_naar_needs_a_gast_and_a_teacher_of_the_target_vak() {
         "not into the gast's own vak (review n5)"
     );
 }
+
+/// Step 48b: the opdracht's messages stay with the original; the copy starts without a thread.
+#[test]
+fn kopieer_naar_does_not_copy_the_thread() {
+    let (_t, s) = setup();
+    let thread = "berichten/opdracht_opd-1";
+    s.write_json(
+        &RelPath::parse(&format!("{thread}/20251205T100000000Z-0a0b0c0d.json")).unwrap(),
+        &json!({ "id": "20251205T100000000Z-0a0b0c0d", "author": "gebr-nat",
+                 "createdAt": "2025-12-05T10:00:00.000Z", "text": "Over Vallen", "tags": [] }),
+        Expect::Missing,
+    )
+    .unwrap();
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        "opd-1",
+        "bio",
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        at,
+    )
+    .unwrap();
+    let id = done.opdracht.unwrap()["id"].as_str().unwrap().to_owned();
+    let threads = s
+        .list_dir(&RelPath::parse("berichten").unwrap(), true)
+        .unwrap();
+    assert_eq!(threads, ["opdracht_opd-1"], "no thread for {id}");
+    assert_eq!(
+        s.read_all_json(&RelPath::parse(thread).unwrap())
+            .unwrap()
+            .len(),
+        1
+    );
+}

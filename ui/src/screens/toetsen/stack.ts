@@ -175,6 +175,11 @@ export function toggleStack(container: HTMLElement, id: string): void {
   later(id, OPEN_SPREAD_MS, () => setPhase(container, id, 2));
 }
 
+/** Opens the stack of `id` unless it is open already (a message menu row; decision 126). */
+export function openStack(container: HTMLElement, id: string): void {
+  if (!openStacks.has(id)) toggleStack(container, id);
+}
+
 let observer: ResizeObserver | null = null;
 
 /**

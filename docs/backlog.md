@@ -131,7 +131,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   and ~~m5~~ done in step 38.6 (`bae4004`: refresh loads first; preload, `examStats` from the Rust
   numbers); ~~m6~~ (done in step 43: `overview/histogram.ts` card and step click, `overview/common.ts` `NOTE_ICON`, `heatTint`, `signed`, `byObsName` everywhere)
   duplication (histogram card, heat tint, info icon, `signed`, obs sort); m7 test gaps; nits
-  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`. Step 43: ~~n1~~, ~~n2~~ done (81 unused `u-*` rules and 15 orphaned classes removed; dead exports gone), ~~n4~~, ~~n6~~ and ~~n7~~ (Vorige/Volgende in table order) done; n3 (split `overview.css`) moved to step 44, n5 (tooltips by keyboard) to step 50 (user 2026-11-30).
+  n1-n7 (`docs/reviews/step-29.md`), among them ~45 unused utility classes in `style.css`. Step 43: ~~n1~~, ~~n2~~ done (81 unused `u-*` rules and 15 orphaned classes removed; dead exports gone), ~~n4~~, ~~n6~~ and ~~n7~~ (Vorige/Volgende in table order) done; n3 (split `overview.css`) moved to step 44, n5 (tooltips by keyboard) to step 55 (was 50; user 2026-11-30).
 - ~~**Profile observaties**~~: done in step 37 (`7045331`, the user's OK on the numbers).
 
 ## From the Step 10 manual test (`docs/reviews/manual-test-step-10.md`, 2026-11-03)
@@ -853,3 +853,23 @@ real copy too (M-PERF-1).
   its scores count (P: the points the grade is computed from, with the N-term; B: bonus points
   add to the score but not to the maximum, a grade stops at 10; D: diagnostic points are entered
   but count in no grade). The space under the top row is free for it.
+
+## From Step 48
+
+Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
+
+- **m2** `mark_read` writes `gebruikers/<id>.json` without bumping `_meta.rev`, and the UI's user
+  cache keeps the old read state. An admin who later saves their own record can write old read
+  times back. Frequent writes to the file that holds the PIN hash make sync-conflict copies more
+  likely. Consider a separate read-state file per user (a data-format change: ask first).
+- **m3** Unread counts compare clock times from different PCs. Clock skew can hide messages or
+  keep them unread. Consider the newest message id seen instead of the time.
+- **m4** Double-click and stale-request races: two side panels or drawers on a double click, the
+  8 s `clearThreadOpen` timer clearing a newer request, and the menu button opening twice.
+- **m5** "Verwijderen" leaves the text in snapshots, and restoring a snapshot can bring it back.
+- **m6** "Getagd" and "@ jij" count only unread tags. Decide with the user whether a read
+  thread that tagged you stays under Getagd.
+- **m7** e2e still missing for conflict copies and a colleague leaving the sectie (both covered
+  in core).
+- **m8** The UI recomputes who is linked instead of using `ThreadView.linked`.
+- Nits n1-n9 of the review.

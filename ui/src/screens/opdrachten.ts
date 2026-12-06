@@ -5,6 +5,10 @@
 // Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 
+import { fillMarkers } from '../components/berichten/card-markers';
+import { openThread, requestThreadOpen } from '../components/berichten/signals';
+import { onThreadsChanged } from '../components/berichten/threads';
+import { opdrachtThreadId } from '../domain/berichten';
 import { confirmDialog } from '../components/dialog';
 import {
   getAdminSubjectFilter,
@@ -28,6 +32,7 @@ import { filterOpdrachten, matchesSchoolsoort } from './opdrachten/filter';
 import {
   closePreview,
   forgetPreviews,
+  previewOpen,
   restorePreview,
   togglePreview,
   type PreviewHost,
@@ -128,6 +133,26 @@ const host: PreviewHost = {
   openInEditor,
 };
 
+/**
+ * The message menu (step 48b): the preview of `id` with its Berichten drawer open. False when
+ * the list does not show the opdracht (the filters hide it); the caller then opens a dialog.
+ */
+export function showOpdrachtThread(id: string, thread: string): boolean {
+  const card = document.querySelector<HTMLElement>(
+    `#opdracht-list [data-opd-card="${CSS.escape(id)}"]`,
+  );
+  if (!card) return false;
+  card.scrollIntoView({ block: 'nearest' });
+  if (previewOpen() === id) {
+    const btn = document.querySelector<HTMLElement>('[data-preview="berichten"]');
+    if (btn?.getAttribute('aria-expanded') !== 'true') btn?.click();
+    return true;
+  }
+  requestThreadOpen(thread);
+  togglePreview(id, host);
+  return true;
+}
+
 /** One listener for the whole list (it is redrawn often). */
 function wireList(container: HTMLElement): void {
   if (container.dataset.wired) return;
@@ -190,7 +215,21 @@ export async function renderOpdrachten(): Promise<void> {
   cardsHost(container).innerHTML =
     `<div class="igrid">${opdrachten.map((o) => opdCardHtml(o, obsById)).join('')}</div>`;
   restorePreview(host);
+  fillOpdrachtMarkers();
 }
+
+/** The thread markers on the cards (step 48b, design 5). */
+function fillOpdrachtMarkers(): void {
+  const container = document.getElementById('opdracht-list');
+  if (!container) return;
+  void fillMarkers({
+    container,
+    menuSelector: '[data-action="opd-menu"]',
+    threadOf: (btn) => (btn.dataset.id ? opdrachtThreadId(btn.dataset.id) : null),
+    onOpen: openThread,
+  });
+}
+onThreadsChanged(fillOpdrachtMarkers);
 
 /**
  * The cards' own wrapper in the list. The preview panel is its sibling, so a re-render (a colleague's

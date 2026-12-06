@@ -19,6 +19,7 @@ import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
 import { forgetSettingsItems } from '../components/settings-menu';
 import { applyLook, baseLook, currentLook } from '../theme';
+import { hideBerichtenButton, showBerichtenButton, wireBerichtenButton } from './berichten-button';
 import { initFilterBar, resetFilterBar } from './filter-bar';
 import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
 import { checkDataInBackground, scheduleTamperedCheck } from './notices';
@@ -98,6 +99,7 @@ export async function showUserBadge(user: User, subject: string | null): Promise
 
   await initFilterBar(user, subject);
   applyRoleVisibility(user, role);
+  showBerichtenButton();
   void Presence.start(user.id);
   if (user.isAdmin) void checkDataInBackground();
   scheduleTamperedCheck();
@@ -105,6 +107,7 @@ export async function showUserBadge(user: User, subject: string | null): Promise
 
 function logOut(): void {
   closeUserMenu();
+  hideBerichtenButton();
   setGuest(false);
   setGastMode(false);
   Presence.stop();
@@ -173,4 +176,5 @@ function openUserMenu(): void {
 export function wireUserBadge(): void {
   document.getElementById('btn-about')?.addEventListener('click', showAbout);
   badgeButton().addEventListener('click', openUserMenu);
+  wireBerichtenButton();
 }

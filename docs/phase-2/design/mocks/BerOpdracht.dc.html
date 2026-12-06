@@ -1,0 +1,273 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: berichten bij een opdracht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.bo-tb{height:28px;padding:0 8px;border-radius:6px;border:1px solid transparent;background:transparent;font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.bo-rail{width:40px;height:40px;border-radius:12px;cursor:pointer;font:inherit;font-weight:750;font-size:13px;display:flex;align-items:center;justify-content:center;position:relative}
+.bo-anim{transition:width .3s cubic-bezier(.2,.8,.2,1),transform .3s cubic-bezier(.2,.8,.2,1),height .3s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion: reduce){.bo-anim{transition:none}}
+</style>
+</helmet>
+<div style="width: {{sw}}px; height: {{sh}}px; position: relative; overflow: hidden; display: flex; flex-direction: column; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; font-variant-numeric: tabular-nums">
+
+  <sc-if value="{{isVb}}" hint-placeholder-val="{{ true }}">
+    <header style="height: 56px; flex: none; display: flex; align-items: stretch; gap: 4px; padding: 0 20px 0 24px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+      <span style="display: flex; align-items: center; margin-right: 24px; font-family: 'Archivo Black', 'Segoe UI', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: .5px">M<span style="font-size: .72em">AATWERK</span></span>
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="6"><span style="display: flex; align-items: center; padding: 0 12px; color: {{tb.fg}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.v}}</span></sc-for>
+      <span style="flex: 1"></span>
+      <div style="display: flex; align-items: center; gap: 10px">
+        <button aria-label="Berichten, 3 ongelezen" style="position: relative; width: 38px; height: 38px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; border: 2px solid {{t.surface}}; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></button>
+        <button aria-label="Gebruikersmenu" style="width: 38px; height: 38px; border-radius: 50%; border: 2px solid {{a.fill}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-weight: 700; font-size: 13px; padding: 0">NAT</button>
+      </div>
+    </header>
+    <div style="flex: 1; min-height: 0; padding: 20px 40px 0; display: flex; flex-direction: column">
+      <div style="display: flex; align-items: center; gap: 10px">
+        <h1 style="margin: 0; font-size: 24px; font-weight: 650; color: {{a.text}}">Opdrachten</h1><span style="flex: 1"></span>
+        <button style="height: 36px; padding: 0 14px; border-radius: 8px; border: 0; background: {{a.fill}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">+ Opdracht toevoegen</button>
+      </div>
+      <div style="flex: 1; min-height: 0; display: flex; gap: 24px; margin-top: 18px; padding-bottom: 20px">
+        <div style="flex: none; width: {{cardsW}}px; display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 16px 20px; align-content: start; overflow: hidden" class="bo-anim">
+          <sc-for list="{{cards}}" as="c" hint-placeholder-count="6">
+            <div style="background: {{t.surface}}; border: {{c.ring}}; border-radius: 12px; padding: 12px 14px; height: 150px; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px">
+              <span style="font-size: 15px; font-weight: 650; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.naam}}</span>
+              <span style="flex: 1; font-size: 13px; line-height: 1.45; color: {{t.muted}}; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{c.beschr}}</span>
+              <div style="display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid {{t.line}}">
+                <span style="font-size: 12px; color: {{t.muted}}">Gymnasium · Natuurkunde</span><span style="flex: 1"></span><span style="font-size: 15px">{{c.obs}}</span>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+        <section aria-label="Voorbeeld" class="bo-anim" style="flex: 1; min-width: 0; position: relative; display: flex; flex-direction: column; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(16,24,40,.12); overflow: hidden">
+          <div style="flex: none; height: 64px; box-sizing: border-box; padding: 0 12px 0 16px; border-bottom: 1px solid {{t.border}}; display: flex; align-items: center; gap: 8px">
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 17px; font-weight: 700; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Opdracht nat 3 (grid)</span>
+              <span style="font-size: 12px; color: {{t.muted}}; white-space: nowrap">Gymnasium · Natuurkunde · jaarlagen 3, 4 · 2 pagina's</span>
+            </div>
+            <button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600">Kopiëren</button>
+            <button style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: {{a.fill}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600">Openen in editor</button>
+            <div style="position: relative">
+              <button onClick="{{toggleBer}}" aria-expanded="{{berOpen}}" aria-label="{{berAria}}" style="height: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid {{bBtn.bd}}; background: {{bBtn.bg}}; color: {{bBtn.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Berichten<sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">1</span></sc-if></button>
+            </div>
+            <button aria-label="Voorbeeld sluiten" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+          </div>
+          <div style="flex: 1; min-height: 0; display: flex; flex-direction: {{vbDir}}">
+            <div style="flex: 1; min-width: 0; min-height: 0; overflow: hidden; background: {{t.surface2}}; display: flex; justify-content: center; padding: 20px 0">
+              <div role="img" aria-label="Voorbeeld van de opdracht (pagina 1)" style="width: 460px; height: 650px; flex: none; background: #FFFFFF; color: #1B2230; box-shadow: 0 2px 10px rgba(16,24,40,.18); padding: 38px 42px; box-sizing: border-box; font-family: Georgia, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 10px">
+                <div style="display: flex; justify-content: space-between; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675; border-bottom: 1px solid #E1E4EA; padding-bottom: 6px"><span>Maatwerk · natuurkunde</span><span>Naam: ____________________</span></div>
+                <div style="font-size: 19px; font-weight: 700">Opdracht nat 3 (grid)</div>
+                <div style="font-size: 12px; line-height: 1.5; color: #333B48">Twee opgaven naast elkaar in een raster: links de meetwaarden, rechts de vragen.</div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+                  <div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">Opgave 1</b><span style="font-size: 12px; line-height: 1.5">Zet de meetwaarden uit de tabel in een grafiek.</span></div>
+                  <div style="display: flex; flex-direction: column; gap: 4px; background: {{hlOpg}}; border-radius: 4px; padding: 0 4px"><b style="font-size: 13px">Opgave 2</b><span style="font-size: 12px; line-height: 1.5">Bereken de snelhied van de kar tussen t = 2 s en t = 6 s.</span></div>
+                </div>
+                <sc-for list="{{lines}}" as="w" hint-placeholder-count="5"><div style="height: 7px; border-radius: 4px; background: #D9DDE3; width: {{w}}%"></div></sc-for>
+                <span style="flex: 1"></span>
+                <div style="display: flex; justify-content: center; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675">1</div>
+              </div>
+            </div>
+            <sc-if value="{{vbA}}" hint-placeholder-val="{{ false }}"><div style="flex: none; border-left: 1px solid {{t.border}}"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" sluit="{{closeBer}}" tag="{{tag}}" hint-size="380px,700px"></dc-import></div></sc-if>
+            <sc-if value="{{vbD}}" hint-placeholder-val="{{ false }}">
+              <div class="bo-anim" style="flex: none; height: {{dockH}}px; overflow: hidden; border-top: 1px solid {{t.border}}; background: {{t.foot}}; display: flex; flex-direction: column">
+                <button onClick="{{toggleBer}}" aria-expanded="{{berOpen}}" style="flex: none; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-bottom: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chev}}deg)"><path d="m6 9 6 6 6-6"></path></svg>Berichten<sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 600; color: {{t.danger}}">1 nieuw</span></sc-if><span style="font-weight: 400; color: {{t.muted}}">· 3 berichten</span></button>
+                <sc-if value="{{berOpen}}" hint-placeholder-val="{{ true }}"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" tag="{{tag}}" kop="{{ false }}" dicht="{{ true }}" hint-size="660px,270px"></dc-import></sc-if>
+              </div>
+            </sc-if>
+          </div>
+          <sc-if value="{{vbB}}" hint-placeholder-val="{{ false }}">
+            <aside class="bo-anim" aria-label="Berichten" style="position: absolute; top: 64px; right: 0; bottom: 0; z-index: 4; width: {{thw}}px; transform: translateX({{drawerX}}px); visibility: {{drawerVis}}; border-left: 1px solid {{t.border}}; box-shadow: -16px 0 32px rgba(16,24,40,.16)"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" sluit="{{closeBer}}" tag="{{tag}}" hint-size="400px,700px"></dc-import></aside>
+          </sc-if>
+          <sc-if value="{{vbC}}" hint-placeholder-val="{{ false }}">
+            <div style="position: absolute; top: 70px; right: 52px; z-index: 5; border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px rgba(16,24,40,.22)"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" sluit="{{closeBer}}" tag="{{tag}}" dicht="{{ true }}" hint-size="380px,520px"></dc-import></div>
+          </sc-if>
+        </section>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{isEd}}" hint-placeholder-val="{{ false }}">
+    <header style="height: 52px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 16px 0 10px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+      <span style="display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px 0 8px; color: {{a.text}}; font-weight: 600"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>Terug naar opdrachten</span>
+      <span style="width: 1px; height: 24px; background: {{t.border}}"></span>
+      <div style="display: flex; flex-direction: column; min-width: 0">
+        <span style="font-weight: 700; font-size: 16px; white-space: nowrap">Opdracht nat 3 (grid)</span>
+        <span style="font-size: 12px; color: {{t.muted}}">Opdracht · Natuurkunde · gymnasium 3, 4</span>
+      </div>
+      <div style="flex: 1"></div>
+      <span role="status" style="display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; background: {{t.okBg}}; color: {{t.ok}}; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>PDF bijgewerkt</span>
+      <button aria-label="Berichten, 3 ongelezen" style="position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><span aria-hidden="true" style="position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; border: 2px solid {{t.surface}}; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span></button>
+      <button aria-label="Gebruikersmenu" style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid {{a.fill}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-weight: 700; font-size: 11px; padding: 0">NAT</button>
+    </header>
+    <div style="flex: 1; min-height: 0; display: flex">
+      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column">
+        <div style="flex: 1; min-height: 0; display: flex">
+          <section aria-label="Editor" style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; background: {{t.surface}}">
+            <div role="toolbar" aria-label="Opmaak" style="display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px 8px; border-bottom: 1px solid {{t.border}}; overflow: hidden; height: 41px; box-sizing: border-box">
+              <button class="bo-tb" style="color: {{t.text}}; font-weight: 800">B</button><button class="bo-tb" style="color: {{t.text}}; font-style: italic">I</button><button class="bo-tb" style="color: {{t.text}}">$x$</button><span style="width: 1px; height: 20px; background: {{t.border}}; margin: 0 4px"></span><button class="bo-tb" style="color: {{a.text}}; font-weight: 600">+ Opgave</button><button class="bo-tb" style="color: {{a.text}}; font-weight: 600">+ Vraag</button><span style="width: 1px; height: 20px; background: {{t.border}}; margin: 0 4px"></span><button class="bo-tb" style="color: {{t.text}}">Figuur</button><button class="bo-tb" style="color: {{t.text}}">Tabel</button><button class="bo-tb" style="color: {{t.text}}">Grid</button>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow: hidden; display: flex; font-family: Consolas, 'Cascadia Mono', monospace; font-size: 13px; line-height: 22px">
+              <div aria-hidden="true" style="flex: none; padding: 10px 8px 10px 12px; text-align: right; color: {{t.muted}}; background: {{t.foot}}; border-right: 1px solid {{t.line}}"><sc-for list="{{code}}" as="l" hint-placeholder-count="20"><div>{{l.n}}</div></sc-for></div>
+              <div style="flex: 1; min-width: 0; padding: 10px 12px; white-space: pre; overflow: hidden"><sc-for list="{{code}}" as="l" hint-placeholder-count="20"><div style="color: {{l.c}}; background: {{l.bg}}">{{l.t}}</div></sc-for></div>
+            </div>
+          </section>
+          <div aria-hidden="true" style="flex: none; width: 10px; display: flex; align-items: center; justify-content: center; background: {{t.foot}}; border-left: 1px solid {{t.border}}; border-right: 1px solid {{t.border}}"><div style="width: 4px; height: 44px; border-radius: 4px; background: {{t.grip}}"></div></div>
+          <section aria-label="Voorbeeld" style="flex: 1 1 0; min-width: 0; position: relative; display: flex; flex-direction: column; background: {{t.pdfBg}}">
+            <div style="height: 41px; box-sizing: border-box; flex: none; display: flex; align-items: center; gap: 6px; padding: 0 10px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+              <button class="bo-tb" aria-label="Uitzoomen" style="border-color: {{t.border}}; color: {{t.text}}">−</button><span style="min-width: 40px; text-align: center; font-size: 13px">{{zoom}}</span><button class="bo-tb" aria-label="Inzoomen" style="border-color: {{t.border}}; color: {{t.text}}">+</button>
+              <span style="flex: 1"></span>
+              <sc-if value="{{edC}}" hint-placeholder-val="{{ false }}"><button onClick="{{toggleBer}}" aria-expanded="{{berOpen}}" aria-label="{{berAria}}" style="height: 28px; padding: 0 9px; border-radius: 7px; border: 1px solid {{bBtn.bd}}; background: {{bBtn.bg}}; color: {{bBtn.fg}}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg>Berichten<sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">1</span></sc-if></button></sc-if>
+            </div>
+            <div style="flex: 1; min-height: 0; overflow: hidden; padding: 18px; display: flex; justify-content: center">
+              <div style="width: 100%; max-width: 520px; height: 640px; background: #FFFFFF; color: #1B2230; box-shadow: 0 2px 10px rgba(16,24,40,.12); padding: 34px 36px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; font-family: Georgia, serif; overflow: hidden">
+                <div style="font-size: 18px; font-weight: 700">Opdracht nat 3 (grid)</div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+                  <div style="background: #DCE7F7; border-radius: 6px; padding: 10px; font-size: 12px"><b>Opgave 1</b><br>Zet de meetwaarden in een grafiek.</div>
+                  <div style="background: {{hlOpgEd}}; border-radius: 6px; padding: 10px; font-size: 12px"><b>Opgave 2</b><br>Bereken de snelhied van de kar.</div>
+                </div>
+                <sc-for list="{{lines}}" as="w" hint-placeholder-count="5"><div style="height: 7px; border-radius: 4px; background: #D9DDE3; width: {{w}}%"></div></sc-for>
+              </div>
+            </div>
+            <sc-if value="{{edCOpen}}" hint-placeholder-val="{{ false }}">
+              <div style="position: absolute; top: 46px; right: 8px; z-index: 6; border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden; box-shadow: 0 16px 40px rgba(16,24,40,.24)"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" sluit="{{closeBer}}" tag="{{tag}}" dicht="{{ true }}" hint-size="380px,520px"></dc-import></div>
+            </sc-if>
+          </section>
+        </div>
+        <sc-if value="{{edD}}" hint-placeholder-val="{{ false }}">
+          <div class="bo-anim" style="flex: none; height: {{dockH}}px; overflow: hidden; border-top: 1px solid {{t.border}}; background: {{t.foot}}; display: flex; flex-direction: column">
+            <button onClick="{{toggleBer}}" aria-expanded="{{berOpen}}" style="flex: none; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 16px; border: 0; border-bottom: 1px solid {{t.border}}; background: transparent; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-align: left"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{chev}}deg)"><path d="m6 9 6 6 6-6"></path></svg>Berichten bij deze opdracht<sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 600; color: {{t.danger}}">1 nieuw</span></sc-if><span style="flex: 1"></span><span style="font-weight: 400; font-size: 12px; color: {{t.muted}}">De AI-assistent blijft rechts open</span></button>
+            <sc-if value="{{berOpen}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex: 1; min-height: 0"><div style="flex: none; border-right: 1px solid {{t.border}}"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" tag="{{tag}}" kop="{{ false }}" dicht="{{ true }}" hint-size="640px,260px"></dc-import></div><div style="flex: 1; min-width: 0; padding: 14px 18px; font-size: 13px; color: {{t.muted}}; line-height: 1.5"><b style="display: block; font-size: 12px; letter-spacing: .6px; margin-bottom: 6px">GENOEMD</b>Klik op een #observatie in een bericht om te zien welke leerlingen deze opdracht daardoor krijgen.</div></div></sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{edB}}" hint-placeholder-val="{{ false }}">
+        <div class="bo-anim" style="flex: none; width: {{bColW}}px; overflow: hidden; border-left: 1px solid {{t.border}}"><sc-if value="{{berOpen}}" hint-placeholder-val="{{ true }}"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{thw}}" h="{{thh}}" sluit="{{closeBer}}" tag="{{tag}}" hint-size="340px,840px"></dc-import></sc-if></div>
+      </sc-if>
+
+      <sc-if value="{{showCol}}" hint-placeholder-val="{{ true }}">
+        <section aria-label="{{colLabel}}" style="flex: none; width: 380px; display: flex; flex-direction: column; background: {{t.surface}}; border-left: 1px solid {{t.border}}">
+          <sc-if value="{{edA}}" hint-placeholder-val="{{ false }}">
+            <div role="tablist" aria-label="Rechterkolom" style="flex: none; display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid {{t.border}}">
+              <button role="tab" aria-selected="{{aiTab}}" onClick="{{showAi}}" style="height: 34px; padding: 0 12px; border: 0; background: transparent; color: {{tabAi.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: inset 0 -3px 0 {{tabAi.bar}}">AI-assistent</button>
+              <button role="tab" aria-selected="{{berTab}}" onClick="{{showBer}}" style="height: 34px; padding: 0 12px; border: 0; background: transparent; color: {{tabBer.fg}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; box-shadow: inset 0 -3px 0 {{tabBer.bar}}; display: inline-flex; align-items: center; gap: 6px">Berichten<sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: #B42318; color: #FFFFFF; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center">1</span></sc-if></button>
+              <span style="flex: 1"></span>
+              <button aria-label="Kolom sluiten" style="width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: {{t.muted}}; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showAiBody}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{notA}}" hint-placeholder-val="{{ true }}">
+              <div style="height: 52px; flex: none; display: flex; align-items: center; gap: 10px; padding: 0 12px 0 16px; border-bottom: 1px solid {{t.border}}">
+                <span style="width: 28px; height: 28px; border-radius: 8px; background: #C2540F; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 750; font-size: 12px">Cl</span>
+                <div style="flex: 1; display: flex; flex-direction: column"><b>Claude</b><span style="font-size: 12px; color: {{t.muted}}">via de command line op deze computer</span></div>
+              </div>
+            </sc-if>
+            <div style="flex: 1; min-height: 0; overflow: hidden; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+              <div style="align-self: flex-end; max-width: 85%; background: {{t.aiMe}}; border-radius: 12px 12px 4px 12px; padding: 10px 12px; line-height: 1.45">Voeg bij vraag 2.3 een uitwerking toe in de antwoordenbijlage.</div>
+              <div style="align-self: flex-start; max-width: 90%; background: {{t.surface2}}; border-radius: 12px 12px 12px 4px; padding: 10px 12px; line-height: 1.45">Ik heb de uitwerking van vraag 2.3 toegevoegd aan uitwerkingen.typ (5 regels).</div>
+            </div>
+            <div style="flex: none; padding: 12px; border-top: 1px solid {{t.border}}; display: flex; gap: 8px; align-items: flex-end">
+              <textarea rows="2" placeholder="Vraag iets over deze opdracht…" aria-label="Vraag aan de AI-assistent" style="flex: 1; resize: none; border: 1px solid {{t.inBorder}}; border-radius: 10px; padding: 9px 11px; font: inherit; line-height: 1.4; background: {{t.surface}}; color: {{t.text}}"></textarea>
+              <button aria-label="Versturen" style="width: 40px; height: 40px; border-radius: 10px; border: 0; background: {{a.fill}}; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
+            </div>
+          </sc-if>
+          <sc-if value="{{showBerInCol}}" hint-placeholder-val="{{ false }}"><dc-import name="BerThread" theme="{{theme}}" ctx="opdracht" lt="{{lt}}" w="{{ 379 }}" h="{{thh}}" tag="{{tag}}" hint-size="379px,800px"></dc-import></sc-if>
+        </section>
+      </sc-if>
+
+      <nav aria-label="Zijbalk" style="flex: none; width: 60px; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 14px; background: {{t.foot}}; border-left: 1px solid {{t.border}}">
+        <span style="font-size: 10px; font-weight: 700; letter-spacing: .8px; color: {{t.muted}}">AI</span>
+        <button class="bo-rail" onClick="{{showAi}}" aria-label="Claude" aria-pressed="{{aiTab}}" style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: #C2540F; box-shadow: {{railAiRing}}">Cl</button>
+        <button class="bo-rail" aria-label="ChatGPT" style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.gpt}}">GP</button>
+        <sc-if value="{{railBer}}" hint-placeholder-val="{{ true }}">
+          <span style="width: 32px; height: 1px; background: {{t.border}}; margin: 6px 0 2px"></span>
+          <span style="font-size: 10px; font-weight: 700; letter-spacing: .4px; color: {{t.muted}}">BERICHT</span>
+          <button class="bo-rail" onClick="{{railBerClick}}" aria-label="{{berAria}}" aria-pressed="{{berRailOn}}" title="Berichten bij deze opdracht" style="border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; box-shadow: {{railBerRing}}"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><sc-if value="{{showCount}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="position: absolute; top: -5px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; border: 2px solid {{t.foot}}; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span></sc-if></button>
+        </sc-if>
+      </nav>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"place":{"editor":"enum","options":["voorbeeld","editor"],"default":"voorbeeld"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"berOpen":{"editor":"boolean","default":true},"lt":{"editor":"enum","options":["&amp;","$"],"default":"&amp;"},"sw":{"editor":"int","default":1440},"sh":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); const o = p.berOpen ?? true; this.state = { ber: o, seen: o, hl: null }; }
+  renderVals() {
+    const p = this.props, st = this.state;
+    const v = p.variant ?? 'A';
+    const place = p.place ?? 'voorbeeld';
+    const dark = (p.theme ?? 'licht') === 'donker';
+    const sw = p.sw ?? 1440, sh = p.sh ?? (place === 'editor' ? 900 : 960);
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', foot: '#22272F', border: '#30363F', line: '#2A3039', inBorder: '#434A56', text: '#E7EAF0', muted: '#A3ABB8', danger: '#FF8A80', ok: '#6CCB8A', okBg: '#1F3527', pdfBg: '#15181D', grip: '#4A5260', aiMe: '#24324A', gpt: '#6CCB8A', code: ['#E7EAF0', '#8DB6FF', '#F4C595', '#A3ABB8'], hlLine: '#3A3220' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', foot: '#FAFBFC', border: '#E1E4EA', line: '#EEF0F3', inBorder: '#C9CED8', text: '#1B2230', muted: '#5D6675', danger: '#B42318', ok: '#1E7B3C', okBg: '#E6F4EA', pdfBg: '#E9ECF0', grip: '#B8BFCA', aiMe: '#EAF1FC', gpt: '#1F7045', code: ['#1B2230', '#2560BF', '#8A4510', '#5D6675'], hlLine: '#FFF3C4' };
+    const a = dark ? { fill: '#2F6FD6', text: '#8DB6FF', tint: '#24324A' } : { fill: '#2F6FD6', text: '#2560BF', tint: '#EAF1FC' };
+    const open = st.ber;
+    const showCount = !st.seen && !open;
+    const isVb = place === 'voorbeeld', isEd = place === 'editor';
+    const tag = (x) => this.setState({ hl: this.state.hl === x ? null : x });
+    const hl = st.hl;
+    const toggleBer = () => this.setState({ ber: !open, seen: true });
+    const closeBer = () => this.setState({ ber: false, seen: true });
+
+    // voorbeeld
+    const contentH = sh - 56 - 20 - 36 - 18 - 20;
+    const panelBodyH = contentH - 64 - 2;
+    const vbA = isVb && v === 'A' && open, vbB = isVb && v === 'B', vbC = isVb && v === 'C' && open, vbD = isVb && v === 'D';
+    const fullW = sw - 80;
+    const cardsW = isVb && v === 'A' && open ? 300 : Math.round(fullW / 2 - 12 - 18);
+    const cols = isVb && v === 'A' && open ? 1 : 2;
+    const OPD = [['Opdracht nat 3 (grid)', 'Twee opgaven naast elkaar in een raster: links de meetwaarden, rechts de vragen.', '📈 📐'], ['Grafiek tekenen & dichtheid bepalen', 'Een grafiek tekenen van massa tegen volume en uit de helling de dichtheid bepalen.', '📈 📉'], ['GFBA bovenbouw (+ significantie)', 'Gegevens, formule, berekening en antwoord noteren, met significantie en eenheid.', '📏 🎯'], ['Eenheden omrekenen', 'Omrekenen tussen eenheden met voorvoegsels en samengestelde eenheden.', '🔄 📏'], ['Formules omschrijven', 'Stap voor stap een formule omschrijven naar de gevraagde grootheid.', '➗'], ['Helling bepalen uit een grafiek', 'De helling van een rechte lijn en een raaklijn bepalen, inclusief eenheid.', '📉'], ['Rekenen met machten van tien', 'Rekenen met de wetenschappelijke notatie.', '🧮'], ['Schaal kiezen bij grafieken', 'Een handige schaal kiezen voor het grafiekpapier.', '📐']];
+    const cards = OPD.slice(0, cols === 1 ? 4 : 8).map(([naam, beschr, obs], i) => ({ naam, beschr, obs, ring: i === 0 ? '2px solid ' + a.fill : '1px solid ' + t.border }));
+    const TABS = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten'];
+    const tabs = TABS.map((x) => ({ v: x, fg: x === 'Opdrachten' ? t.text : t.muted, fw: x === 'Opdrachten' ? 600 : 400, bar: x === 'Opdrachten' ? a.fill : 'transparent' }));
+    let thw = 380, thh = panelBodyH, dockH = 0;
+    if (isVb) {
+      if (v === 'A') { thw = 380; thh = panelBodyH; }
+      if (v === 'B') { thw = 400; thh = panelBodyH; }
+      if (v === 'C') { thw = 380; thh = Math.min(540, panelBodyH - 20); }
+      if (v === 'D') { const pw = fullW - cardsW - 24 - 2; thw = pw; thh = 264; dockH = open ? 300 : 37; }
+    }
+
+    // editor
+    const bodyH = sh - 52;
+    const edA = isEd && v === 'A', edB = isEd && v === 'B', edC = isEd && v === 'C', edD = isEd && v === 'D';
+    let showCol = true, showAiBody = true, showBerInCol = false;
+    if (edA) { showAiBody = !open; showBerInCol = open; }
+    if (isEd) {
+      if (v === 'A') { thw = 379; thh = bodyH - 43; }
+      if (v === 'B') { thw = 340; thh = bodyH; }
+      if (v === 'C') { thw = 380; thh = Math.min(560, bodyH - 70); }
+      if (v === 'D') { thw = Math.min(680, sw - 60 - 380 - 280); thh = 262; dockH = open ? 300 : 37; }
+    }
+    const CODE = ['#import "maatwerk.typ": *', '#show: opdracht.with(', '  titel: "Opdracht nat 3 (grid)",', '  vak: "nat", jaarlagen: (3, 4),', ')', '', '#grid(columns: 2, gutter: 12pt,', '  opgave[Zet de meetwaarden uit de', '    tabel in een grafiek.],', '  opgave[Bereken de snelhied van de', '    kar tussen $t = 2$ s en $t = 6$ s.', '    #vraag(punten: 2)[Geef de eenheid.]', '    #vraag(punten: 1)[Rond goed af.]', '    #vraag(punten: 2)[Vergelijk met 2.1.]],', ')', '', '#uitwerkingen[', '  + $v = Delta x / Delta t$', '  + 2,4 m/s', ']'];
+    const code = CODE.map((x, i) => ({ n: i + 1, t: x || ' ', c: x.startsWith('#') ? t.code[1] : x.includes('"') ? t.code[2] : x.trim().startsWith('+') ? t.code[3] : t.code[0], bg: hl === 'Opgave 2' && i >= 9 && i <= 13 ? t.hlLine : (i === 9 ? t.hlLine : 'transparent') }));
+    const aiTab = edA ? !open : true;
+    const bBtn = open ? { bg: a.tint, fg: a.text, bd: a.fill } : { bg: t.surface, fg: t.text, bd: t.inBorder };
+
+    return {
+      t, a, sw, sh, theme: dark ? 'donker' : 'licht', lt: p.lt ?? '&', tag, isVb, isEd, tabs, cards, cardsW, cols,
+      berOpen: open, showCount, berAria: 'Berichten bij deze opdracht' + (showCount ? ', 1 ongelezen' : ''), bBtn, toggleBer, closeBer,
+      vbA, vbB, vbC, vbD, vbDir: vbD ? 'column' : 'row', thw, thh, dockH, chev: open ? 0 : 180,
+      drawerX: open ? 0 : thw + 20, drawerVis: open ? 'visible' : 'hidden',
+      lines: [96, 88, 92, 60, 84],
+      hlOpg: hl === 'Opgave 2' ? '#FFF3C4' : 'transparent', hlOpgEd: hl === 'Opgave 2' ? '#FFE58A' : '#CFE6C8',
+      edA, edB, edC, edD, edCOpen: edC && open, notA: !edA, code, zoom: edB && open ? '58%' : '84%',
+      bColW: open ? 340 : 0, showCol, showAiBody, showBerInCol, colLabel: edA && open ? 'Berichten' : 'AI-assistent',
+      aiTab, berTab: edA && open, tabAi: aiTab ? { fg: t.text, bar: a.fill } : { fg: t.muted, bar: 'transparent' }, tabBer: edA && open ? { fg: t.text, bar: a.fill } : { fg: t.muted, bar: 'transparent' },
+      showAi: () => { if (edA) this.setState({ ber: false }); }, showBer: () => this.setState({ ber: true, seen: true }),
+      railBer: edA || edB, berRailOn: open, railAiRing: aiTab ? '0 0 0 2px ' + a.fill : 'none', railBerRing: open && (edA || edB) ? '0 0 0 2px ' + a.fill : 'none',
+      railBerClick: edA ? () => this.setState({ ber: true, seen: true }) : toggleBer,
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@
 // U10: typed, and no paths: the iframe names one of its opdracht's three files and the main
 // window builds the path for the opdracht it opened; the image calls always use that opdracht.
 
+import type { Suggestion } from '../domain/berichten';
 import type { AiRequestMessage } from './ai-protocol';
 
 /** The files of an opdracht folder the editor may read and write (C14, ADR-0002 5a). */
@@ -43,10 +44,24 @@ export type EditorRequest =
   | { type: 'maatwerk-editor-info' }
   | { type: 'maatwerk-set-split'; split: number }
   | { type: 'maatwerk-set-ai-width'; width: number }
+  | { type: 'maatwerk-berichten'; method: BerichtenMethod; args: unknown[] }
   | AiRequestMessage;
 
-/** A notice from the iframe (no answer). */
-export type EditorNotice = { type: 'editor-close' } | { type: 'editor-logout' };
+/**
+ * Berichten in the editor (step 48, design 3.3): always the open opdracht's thread (the main
+ * window adds it; the iframe cannot name another). The main window tells the iframe about a
+ * change with `{ type: 'maatwerk-berichten-changed' }`, and about a change of any thread (the
+ * header button's count, `unreadAll`) with `{ type: 'maatwerk-berichten-any' }`.
+ */
+export type BerichtenMethod =
+  'context' | 'unread' | 'unreadAll' | 'thread' | 'post' | 'edit' | 'delete' | 'markRead';
+
+/**
+ * A notice from the iframe (no answer). `editor-berichten`: the header's message button (step
+ * 48b): close (after saving) and open the main window's message menu.
+ */
+export type EditorNotice =
+  { type: 'editor-close' } | { type: 'editor-logout' } | { type: 'editor-berichten' };
 
 export type EditorMessage = (EditorRequest & { id: number }) | EditorNotice;
 
@@ -58,4 +73,29 @@ export interface EditorResponse {
   error?: string;
   /** The backend error's code (`conflict`, ...) when the call failed with one. */
   code?: string;
+}
+
+/** A colleague as the iframe needs it: names, afkorting, colour; no PIN or other fields. */
+export interface EditorBerichtenUser {
+  id: string;
+  voornaam?: string;
+  tussenvoegsel?: string;
+  achternaam?: string;
+  afkorting?: string | null;
+  kleur?: string | null;
+  isAdmin?: boolean;
+  actief?: boolean;
+}
+
+export interface EditorBerichtenContext {
+  me: string;
+  title: string;
+  audience: string;
+  users: EditorBerichtenUser[];
+  colleagues: Suggestion[];
+  observaties: Suggestion[];
+  /** The role line per user ("sectievoorzitter", "getagd" when not linked). */
+  roles: Record<string, string>;
+  /** Observatie ids still linked to the opdracht (a tag to another one is struck through). */
+  obsIds: string[];
 }

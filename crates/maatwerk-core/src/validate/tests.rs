@@ -1052,3 +1052,87 @@ fn a_total_exam_has_no_rtti_warning_and_its_shape_is_checked() {
         report.issues
     );
 }
+
+/// Step 48: message files are placed by id, parse as messages, name existing authors and quotes;
+/// a thread whose exam or opdracht is gone is reported once.
+#[test]
+fn berichten_are_checked() {
+    let (_tmp, data) = copy();
+    let put = |rel: &str, v: serde_json::Value| {
+        let path = data.join(rel);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, v.to_string()).unwrap();
+    };
+    let msg = |id: &str, author: &str| {
+        serde_json::json!({ "id": id, "author": author, "createdAt": "2026-12-05T10:00:00.000Z",
+                            "text": "Hoi", "tags": [] })
+    };
+    let toets = "berichten/toets_2025-2026_nat-toets-1-2025-2026";
+    put(&format!("{toets}/m1.json"), msg("m1", "admin"));
+    let mut quote = msg("m2", "weg");
+    quote["quoteOf"] = "m9".into();
+    put(&format!("{toets}/m2.json"), quote);
+    put(&format!("{toets}/m3.json"), msg("m4", "admin"));
+    // A sync client's conflict copy of m1 (step 48b): reported, not shown by the app.
+    put(&format!("{toets}/m1-DESKTOP-PC2.json"), msg("m1", "admin"));
+    put(
+        &format!("{toets}/m5.json"),
+        serde_json::json!({ "id": "m5" }),
+    );
+    let opdracht = "berichten/opdracht_opdracht_1756713600200";
+    put(&format!("{opdracht}/m1.json"), msg("m1", "admin"));
+    put("berichten/opdracht_weg/m1.json", msg("m1", "admin"));
+    put("berichten/onzin/m1.json", msg("m1", "admin"));
+
+    let report = validate(&data).unwrap();
+    assert!(
+        issues_for(&report, &format!("{toets}/m1.json"))
+            .iter()
+            .all(|i| i.kind == IssueKind::Stamp)
+    );
+    let m2 = format!("{toets}/m2.json");
+    assert!(has(
+        &report,
+        IssueKind::Reference,
+        &m2,
+        "Schrijver weg bestaat niet"
+    ));
+    assert!(has(&report, IssueKind::Reference, &m2, "(m9) ontbreekt"));
+    assert!(has(
+        &report,
+        IssueKind::Placement,
+        &format!("{toets}/m3.json"),
+        "id in het bestand"
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Stray,
+        &format!("{toets}/m1-DESKTOP-PC2.json"),
+        &format!("conflictkopie van {toets}/m1.json")
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Shape,
+        &format!("{toets}/m5.json"),
+        "Geen geldig bericht"
+    ));
+    assert!(
+        issues_for(&report, &format!("{opdracht}/m1.json"))
+            .iter()
+            .all(|i| i.kind == IssueKind::Stamp)
+    );
+    assert!(issues_for(&report, opdracht).is_empty());
+    assert!(issues_for(&report, toets).is_empty());
+    assert!(has(
+        &report,
+        IssueKind::Reference,
+        "berichten/opdracht_weg",
+        "bestaat niet meer"
+    ));
+    assert!(has(
+        &report,
+        IssueKind::Stray,
+        "berichten/onzin/m1.json",
+        "niet gebruikt"
+    ));
+}

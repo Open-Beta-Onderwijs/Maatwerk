@@ -15,6 +15,12 @@ import { Store } from '../../store';
 import { esc } from '../../components/dialog';
 import { skelRegion } from '../../components/skeleton';
 import { cardSlots, gridHeight, pageInView } from './preview-layout';
+import {
+  closePreviewBerichten,
+  escapePreviewBerichten,
+  previewBerichtenButtonHtml,
+  wirePreviewBerichten,
+} from './preview-berichten';
 import { opdMetaLine, type OpdFields } from './card';
 
 /** What the panel needs from the screen. */
@@ -210,6 +216,7 @@ function panelHtml(o: OpdFields): string {
         </div>
         <button type="button" class="btn btn--secondary" data-preview="copy">${Store.isGast() ? 'Kopieer naar…' : 'Kopiëren'}</button>
         <button type="button" class="btn btn--primary" data-preview="editor" data-write>Openen in editor</button>
+        ${previewBerichtenButtonHtml()}
         <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="opd-preview-body">${skelRegion('<span class="skel opd-page opd-page--skel"></span>', 'Voorbeeld laden…')}</div>
@@ -266,7 +273,9 @@ function show(o: OpdFields): void {
     wirePanel(p);
   }
   p.dataset.for = o.id;
+  closePreviewBerichten();
   p.innerHTML = panelHtml(o);
+  wirePreviewBerichten(p, o);
   p.querySelector('.opd-preview-body')!.addEventListener('scroll', () => updatePageLabel(p), {
     passive: true,
   });
@@ -301,6 +310,7 @@ function onKey(e: KeyboardEvent): void {
   if (modalOpen() || document.querySelector('.exam-menu')) return;
   if (!document.getElementById('screen-opdrachten')?.classList.contains('active')) return;
   e.preventDefault();
+  if (escapePreviewBerichten()) return;
   const id = selected;
   closePreview();
   focusTitle(id);
@@ -361,6 +371,7 @@ export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): v
 export function closePreview(): void {
   if (!selected) return;
   selected = null;
+  closePreviewBerichten();
   detach();
   const v = view();
   if (!v) return;

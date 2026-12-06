@@ -49,6 +49,8 @@ export const session = {
   buildToken: 0,
   /** Outline of cells changed by a colleague: the colour of the most recent editor here. */
   remoteFlashColor: REMOTE_FLASH_COLOR,
+  /** The column a `#` chip in Berichten marks (step 48), or -1. */
+  berMarkCol: -1,
   /** Numpad '.' writes N (toggle in the header; kept for the rest of the app session). */
   numpadDotIsN: true,
   /** Called after a save starts or ends (the footer's save status). */

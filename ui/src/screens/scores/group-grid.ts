@@ -194,6 +194,7 @@ export function createGroupGrid(
     const onRow = row === selectedCell.row;
     const onCol = col === selectedCell.col;
     td.classList.toggle('sc-locked', locked(row));
+    td.classList.toggle('sc-ber-mark', col === session.berMarkCol);
     if (onRow && onCol) td.classList.add('sc-cross', 'sc-cross--both');
     else if (onRow || onCol) td.classList.add('sc-cross');
   }

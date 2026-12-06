@@ -153,6 +153,7 @@ export async function openGroupStudentsModal(
     subtitle: subtitle('…'),
     size: 'xl',
     fixedHeight: true,
+    grow: true,
     className: 'modal-group-overview',
     tabs: TABS,
     activeTab: initialTab,

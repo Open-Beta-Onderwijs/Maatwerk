@@ -6,6 +6,7 @@
 // "Beoordelen" and its status. Grading itself is the projectgroep's modal (po-beoordelen.ts),
 // also opened by a double-click on a row. Unplaced students are listed last, without a grade.
 
+import { PO_BERICHTEN_BUTTON_HTML, wirePoBerichten } from './po-scores-berichten';
 import { alertDialog } from '../components/dialog';
 import {
   closeModal,
@@ -246,8 +247,11 @@ export async function openPoScoresModal(
     bodyClass: 'po-sc-body',
     headerActionsHtml: `
       <button type="button" class="btn btn--icon" id="po-sc-help" aria-label="Uitleg" title="Uitleg">?</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
       <button type="button" class="btn btn--secondary btn--sm" id="po-sc-groups" data-write>Projectgroepen</button>
-      <button type="button" class="btn btn--secondary btn--sm" id="po-sc-edit" data-write>PO bewerken</button>`,
+      <button type="button" class="btn btn--secondary btn--sm" id="po-sc-edit" data-write>PO bewerken</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
+      ${PO_BERICHTEN_BUTTON_HTML}`,
     body: tableHtml(ctx),
     footerHtml: `
       <span class="po-sc-hint">Scores per categorie wijzig je via <b>Beoordelen</b> of door dubbel te klikken op een rij; ze gelden voor de hele projectgroep.</span>
@@ -303,6 +307,8 @@ export async function openPoScoresModal(
         else showReloadNotice('Deze PO is verwijderd door een collega.', closeModal);
       });
       onModalSync('rubric', () => refresh());
+      // A refresh (prefetched data) keeps the Berichten panel open.
+      wirePoBerichten(el, exam, year, ctx.rubric, !!prefetched);
     },
   });
 }

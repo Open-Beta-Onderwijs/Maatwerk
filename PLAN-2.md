@@ -1,4 +1,4 @@
-# Maatwerk: phase 2 plan (steps 12-50)
+# Maatwerk: phase 2 plan (steps 12-56)
 
 Phase 2 turns the intake in `ROADMAP.md` section 4 and the design in `docs/phase-2/design/` into
 steps that each fit one Claude Code session of at most 5 hours (**M**), or two sessions with a
@@ -167,7 +167,7 @@ Road to 1.0 (user, 2026-11-21; new steps 35-45, ROADMAP F-29..F-32, X-09..X-11):
 | 97  | Groepen cards (F-35): only groups whose students carry an SE average fade Rapport <-> SE; the interval is 1.5x the student cards' interval, on the shared card clock, one constant                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | user   |
 | 98  | Opdrachten genereren (F-36): "Negeer jaarlaag & schoolsoort" and "Negeer observatie", both off by default, saved once per exam with its opdrachten selection                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user   |
 | 99  | "Alleen puntentotaal" (F-37) is a regular exam with `structureMode: 'total'` and exactly three questions P (normal), B (bonus), D (diagnostic), no RTTI: the grades crate does not change (same input, same grade). Only regular toetsen (not PO, not the observatie toetstype). The mode can change only while the exam has no scores. A resit chooses freely, starting on the original's structure (user, 2026-12-04; was "default points-only"). The mode is chosen only at creation: Toets bewerken has no mode switch. A row is complete once P is entered; B and D may stay empty. In a family that mixes both modes, RTTI follows each counted attempt: a student whose counted attempt is points-only is left out and the note says how many (user, 2026-12-04). Skipped by: Vraaganalyse/RTTI-analyse tabs (greyed), student Analyse, Groep RTTI-analyse, the rapport PDF's RTTI part; opdrachten genereren uses observaties only | user   |
-| 100 | Berichten (F-38), who: an exam or PO thread is read and written by the teachers of a linked group, the sectievoorzitter/-secretaris of the vak and the admin; a tagged colleague who is not linked can read and reply. An opdracht thread: the teachers of the opdracht's vak. Gast never                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | user   |
+| 100 | Berichten (F-38), who: an exam or PO thread is read and written by the teachers of a linked group, the sectievoorzitter/-secretaris of the vak and the admin; a tagged colleague who is not linked can read and reply. An opdracht thread: the teachers of the opdracht's vak and the admin (user, 2026-12-05: the admin reads every thread). Gast never                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | user   |
 | 101 | Berichten, shape: one flat list per thread; "Reageer" adds a message with a small quote. Edit shows "(bewerkt)" with the time, no history kept; delete removes the text and shows "Bericht verwijderd" (in quotes too). Tags: @colleague, #question or observatie, and students with their own trigger (`&` or `$`, settled in the design round); buttons under the input insert the trigger                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user   |
 | 102 | Berichten, data: one file per message, `berichten/<thread-id>/<message-id>.json` (encrypted like the rest). Read state per user in `gebruikers/<id>.json` (last-read time per thread). The red number = unread messages by others; messages that tag you count even when you are not linked. Placement in the modals (side panel or popover) is decided in a Claude Design round at the start of step 48                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | user   |
 | 103 | 1.0 reads only the current data format (X-12, replaces "v2 -> v3 migration stays" in 88): the last 0.x (step 49a) gets a one-time normalise migration that writes every file with all fields; the user runs it on the real data and confirms no older copies are in use. Then every migration (plain -> encrypted included), the migration screen, the CLI migrate commands and the read-side tolerances for old shapes go; an older folder gets a clear "niet ondersteund" message. The minimum-version guard and `maatwerk-cli decrypt`/`encrypt` stay                                                                                                                                                                                                                                                                                                                                                                                   | user   |
@@ -189,13 +189,43 @@ CSV imports (user, 2026-11-30; new step 44c, ROADMAP F-39, F-40):
 
 Instellingen menu (user, 2026-12-02; step 45):
 
-| #   | Decision                                                                                                                                                                                                                                                                                          | Source |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 114 | (amends 95) The admin's Instellingen menu also takes the Gebruikers tab's Sectiebestuur block (voorzitter, secretaris, Gastaccount per sectie; Gebruikers keeps the list and the import) and Gegevenscontrole (the Gegevens tab goes). Snapshots (settings) and Aanwezige snapshots are two items | user   |
-| 115 | A teacher's own settings (Thema, Accentkleur, Foto, Pincode, Herstelcodes, AI-instellingen) stay in the user menu; ordinary teachers get no Instellingen tab                                                                                                                                      | user   |
-| 116 | The sectie Instellingen tab (voorzitter, secretaris) has RTTI uitleg / leeradvies plus a read-only "Sectie" item: voorzitter, secretaris, Gastaccount on/off, the teachers of the vak. No rights change                                                                                           | user   |
-| 117 | AI-editor hotfix in step 45 (ships with 0.38): the diff panel scrolls when its content is taller than the window, the separator between diff and preview can be dragged, and the preview can be zoomed in and out                                                                                 | user   |
-| 118 | (2026-12-04, step 48 design round) An opdracht's thread is in both the preview panel and the editor. Whether cards (exam/PO, opdracht) show a thread marker is left to the Claude Design variants; the user picks from them                                                                       | user   |
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Source |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 114 | (amends 95) The admin's Instellingen menu also takes the Gebruikers tab's Sectiebestuur block (voorzitter, secretaris, Gastaccount per sectie; Gebruikers keeps the list and the import) and Gegevenscontrole (the Gegevens tab goes). Snapshots (settings) and Aanwezige snapshots are two items                                                                                                                                                                                            | user   |
+| 115 | A teacher's own settings (Thema, Accentkleur, Foto, Pincode, Herstelcodes, AI-instellingen) stay in the user menu; ordinary teachers get no Instellingen tab                                                                                                                                                                                                                                                                                                                                 | user   |
+| 116 | The sectie Instellingen tab (voorzitter, secretaris) has RTTI uitleg / leeradvies plus a read-only "Sectie" item: voorzitter, secretaris, Gastaccount on/off, the teachers of the vak. No rights change                                                                                                                                                                                                                                                                                      | user   |
+| 117 | AI-editor hotfix in step 45 (ships with 0.38): the diff panel scrolls when its content is taller than the window, the separator between diff and preview can be dragged, and the preview can be zoomed in and out                                                                                                                                                                                                                                                                            | user   |
+| 118 | (2026-12-04, step 48 design round) An opdracht's thread is in both the preview panel and the editor. Whether cards (exam/PO, opdracht) show a thread marker is left to the Claude Design variants; the user picks from them                                                                                                                                                                                                                                                                  | user   |
+| 119 | (2026-12-05, step 48 design round, board 73) Berichten placement: the score modal and the PO score modal get a 380 px side panel inside the modal (variant A), opened from a "Berichten" header button with the unread count; the opdracht preview panel gets a 400 px drawer over the pages (B1); the Opdrachten-editor shares its right column with the AI assistant (tabs AI-assistent / Berichten, a "Bericht" button in the rail; A)                                                    | user   |
+| 120 | Message button: an icon button left of the avatar (tab bar and editor header) with a red pill and the number ("12+" above 12); its menu lists the threads newest first with the filters Alles / Ongelezen / Getagd (variant A with the filters of D). Previews show students as "&leerling". Cards (exam/PO, opdracht) show a red count next to ⋮ only when there are unread messages, "@" when you are tagged (B)                                                                           | user   |
+| 121 | Student trigger `&`, in exam and PO threads only. An opdracht thread has no student tags and no opgave/vraag tags (they move when the Typst source changes): only @colleague and #observatie (the opdracht's linked observaties). A tag whose target is removed shows its stored label struck through with an icon                                                                                                                                                                           | user   |
+| 122 | Modal widths: data modals (Scores invoeren, PO scores, group/exam/PO overview, profile) use their current width as the minimum and grow with their content up to the window minus 32 px each side; measured when the modal opens (tabs: the widest tab), then fixed until a resize, the Berichten panel or a column change (Toets bewerken). The Berichten panel widens the modal when there is room. Form and small modals keep fixed widths. Lands in step 48a with the panel              | user   |
+| 123 | The Berichten design is `docs/phase-2/design/step-48-berichten.md` with the canvas boards 64-73 (`mocks/Ber*.dc.html`); the canvas is split into pages per design round                                                                                                                                                                                                                                                                                                                      | user   |
+| 124 | A #vraag tag keeps its stored label (no rewrite on renumbering) and also stores the question's max points and RTTI; when the question with that id no longer matches, the chip shows a "gewijzigd" marker (tooltip "De vraag is sinds dit bericht gewijzigd"); a missing id is struck through (decision 121)                                                                                                                                                                                 | user   |
+| 125 | Message file `berichten/<thread-id>/<message-id>.json`: thread id `toets_<year>_<original exam id>` (a resit family shares the original's thread) or `opdracht_<id>`; message id UTC time + random suffix; fields id, author, createdAt, text (tag placeholders), tags `{kind, id, label}`, quoteOf, editedAt, deleted. Read state `berichtenGelezen {threadId: time}` in `gebruikers/<id>.json`. Writes only through berichten commands; the first message raises `minAppVersion` to 0.41.0 | user   |
+| 126 | Amends 125 (review 48 M1): one thread per attempt, `toets_<year>_<exam id>`; a resit has its own thread (its audience is the family's). A closed stack's Verzamelkaart shows the sum of its attempts' unread messages with the tooltip to expand the attempts; open, each attempt card shows its own marker and the Verzamelkaart's is hidden                                                                                                                                                | user   |
+
+Last steps before 1.0 (user, 2026-12-06; new steps 49-53 and 56, ROADMAP F-41..F-44, V-13, X-13, X-14):
+
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Source |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 127 | New steps 49-53 after step 48; the old steps 49 and 50 become 54 and 55 (earlier decisions that say "step 49/49b" or "step 50" mean 54/54b and 55), and step 56 closes phase 2. Releases: 0.42-0.46 for steps 49-53, 0.47 for the normalise step, 1.0 unchanged. Grouping and order are Claude's, at the user's request (see the choices below)                                                                                                                                                                                                | user   |
+| 128 | Filters (F-41): the filter chips at the top of every tab move to a sidebar on the left, always expanded (as in a web shop), using the empty band on wide windows; narrow windows get another solution or today's chips. Starts with questions and a Claude Design round                                                                                                                                                                                                                                                                        | user   |
+| 129 | Rubric cards (F-42): the layout of the observatie and opdracht cards, the buttons in the ⋮ menu, plus "Afdrukken": the rubric without scores (the last part of the student rapport, categories and boxes with text) to hand to students at the start of a PO. Clicking a card opens the opdrachten preview panel, reused, with Bewerken, Afdrukken and Berichten (the rubric's own thread)                                                                                                                                                     | user   |
+| 130 | Login page (F-43): every login category on its own line; Sectievoorzitter and Sectiesecretaris together under "Sectievoorzitter & -secretaris"; Gast and Admin side by side on one line with their own labels. Starts with questions and a Claude Design round                                                                                                                                                                                                                                                                                 | user   |
+| 131 | Gebruiker bewerken (V-13): the colour choices are left-aligned under their title, not centred                                                                                                                                                                                                                                                                                                                                                                                                                                                  | user   |
+| 132 | Opdracht versions (F-44): ⋮ "Versie toevoegen"; the first one makes the original Versie A and the new one Versie B, the next C, and so on; deleting a version never re-letters the others. Versions are grouped like an exam's attempts and expand into their cards. Versie is a field in Opdracht bewerken: optional for a lone opdracht, required once there are two or more (defaulting to A, B, C… for the existing ones). Starts with questions and a Claude Design round (with the preview panel open only one or two card rows may fit) | user   |
+| 133 | A backlog step (53) after the new feature steps, before the normalise step                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | user   |
+| 134 | 1.0.0 ends phase 2 and starts phase 3. Step 56 tidies the repo: phases 1-2 archived but traceable, CLAUDE.md updated with what was learnt, a new `PLAN-3.md` and a clean STATE (with a short summary). Claude proposes the plan and asks the questions at the start of the step; other optimisations are raised there                                                                                                                                                                                                                          | user   |
+| 135 | Phase 3 starts with a README in Dutch on GitHub (what Maatwerk is and why it exists; the first paragraph makes clear why it beats Excel and why the Observatie / Opdrachten flow is such a win; screenshots of the mock app) and a mock version of the app on GitHub Pages from a subfolder of this repo, so new users can explore with mock data. Its own step or steps; questions to the user first (content, what Claude needs from the user)                                                                                               | user   |
+
+Choices made without the user (2026-12-06, plan; tell the user if they bite): the order 49 login
+and colours (small, warms up the design-round routine), 50 filters (it changes the room every tab
+has, so the rubric preview panel and the versions design are drawn on the new layout), 51 rubrics,
+52 versions (a data addition, so before the normalise step), 53 backlog; the old steps renumbered
+as when steps 45-49 were added (the old 45 became 50); step 56 comes after the `v1.0.0` tag, so 1.0 is the code release
+and the repo tidy-up is not part of it; the step 55 README is reduced to install facts, the full
+README waits for phase 3; a rubric thread is a new Berichten thread kind (additive data).
 
 Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
 uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
@@ -285,10 +315,16 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | review done, waits for OK  |
 | 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | review done, waits for OK  |
 | 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | review done, waits for OK  |
-| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | in progress                |
-| 48   | Berichten                                                        | L (48a, 48b) | 0.41    | todo                       |
-| 49   | Normalise data, migration code removed                           | L (49a, 49b) | 0.42    | todo                       |
-| 50   | Signing-ready, dependencies, reviews, 1.0                        | L (50a, 50b) | 1.0     | todo                       |
+| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | done                       |
+| 48   | Berichten                                                        | L (48a, 48b) | 0.41    | in progress                |
+| 49   | Login categories, Gebruikers colours                             | M            | 0.42    | todo                       |
+| 50   | Filters in a sidebar                                             | L (50a, 50b) | 0.43    | todo                       |
+| 51   | Rubric cards, Afdrukken, preview panel                           | L (51a, 51b) | 0.44    | todo                       |
+| 52   | Opdracht versions                                                | L (52a, 52b) | 0.45    | todo                       |
+| 53   | Backlog                                                          | M            | 0.46    | todo                       |
+| 54   | Normalise data, migration code removed                           | L (54a, 54b) | 0.47    | todo                       |
+| 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b) | 1.0     | todo                       |
+| 56   | Phase 2 close-out, phase 3 set-up                                | M            | -       | todo                       |
 
 ## 4. Steps
 
@@ -1096,6 +1132,8 @@ snapshots, watcher and Gegevenscontrole; manual check on a copy of real data wit
 3. **Thread UI** in the score modal and the opdracht: list, input with @/#/student triggers and
    the buttons that insert them, quote reply, edit "(bewerkt)", delete "Bericht verwijderd";
    clicking a #question/observatie tag highlights that column. Live updates through the watcher.
+   Design and placement: `docs/phase-2/design/step-48-berichten.md` (decisions 119-121). The
+   data-modal width rule (decision 122) lands here too, with the side panel.
 
 **48b: message button, navigation**
 
@@ -1108,24 +1146,145 @@ snapshots, watcher and Gegevenscontrole; manual check on a copy of real data wit
    (threads are not copied). e2e per path.
 6. Gate, review (rights and privacy focus: student names in messages), release 0.41.
 
-### Step 49: Normalise data, migration code removed (L, two sessions)
+### Step 49: Login categories, Gebruikers colours (M)
 
-Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3.
+Items: F-43, V-13. Decisions 130, 131. Visible change: show the diff, baselines after the user's
+OK. A small step first on purpose: it warms up the design-round routine for steps 50 and 52.
 
-**49a: normalise (last 0.x)**
+1. **V-13:** in Gebruiker bewerken the colour swatches are left-aligned under their title, like
+   every other field. Own commit, diff shown.
+2. **Questions, then a Claude Design prompt (user, STOP):** first a subagent lists today's login
+   page (the groups, what a tile shows, how it behaves with 30+ teachers, inactive users, users
+   with two roles, the narrow window). Then ask the user, for example: the order of the lines;
+   whether a line has a heading, a divider or both; tile size per line (teachers many, roles few);
+   what a voorzitter who also teaches sees (two tiles or one); several Gastaccounts (one per
+   sectie) on the shared Gast/Admin line; wrapping or scrolling for a long Docenten line; the
+   narrow window. Then write the prompt for Claude Design (the current page as a screenshot or a
+   description, the fixed rules of decision 130, the open questions as variants). The user's pick
+   goes to `docs/phase-2/design/step-49-login.md` with the boards (decision 123).
+3. **Build it** in `screens/login/`: one line per category, "Sectievoorzitter & -secretaris"
+   together, Gast and Admin side by side with their own labels. e2e: every category present, a
+   two-role user, keyboard order; visual baselines after the user's OK.
+4. Gate, review, release 0.42.
+
+### Step 50: Filters in a sidebar (L, two sessions)
+
+Items: F-41. Decision 128. Every tab is touched: the e2e tests that use filter chips follow.
+
+**50a: design and component**
+
+1. **Inventory (subagent):** every tab's filters (`shell/filter-bar.ts` and the screens): which
+   filters, single or multiple choice, defaults, what is remembered per session, how they interact
+   with the opdrachten preview panel and sticky headers, the widths at which the chips wrap today.
+2. **Insight, questions, Claude Design prompt (user, STOP):** a short written note on common
+   practice for faceted filters (a left sidebar on wide windows, always open, groups with
+   headings and optional counts, "Wis filters", the active filters repeated as removable chips
+   above the results; on narrow windows a "Filters (n)" button with a drawer, or today's chips as
+   the fallback; the breakpoint; what happens when the right-hand preview panel also takes room;
+   a collapsible sidebar). Then ask the user (examples: which breakpoint, drawer or chips when
+   narrow, counts per option, collapse per group, search inside long lists such as groups or
+   observaties, does the sidebar scroll on its own). Then the prompt for Claude Design with two
+   real tabs (Toetsen and Opdrachten with the panel open) at 1280 and 1920 px and a narrow window.
+   The pick goes to `docs/phase-2/design/step-50-filters.md`.
+3. **Component:** a `filter-sidebar` in `components/` on the same filter state as the chips
+   (no change in what a filter does), `fieldset`/`legend` groups, keyboard, the narrow fallback.
+   jsdom tests. One tab converted as the pilot, shown to the user.
+
+**50b: roll-out**
+
+4. The other tabs, the preview-panel layout (three columns where there is room), the narrow
+   fallback everywhere. The chip code goes if the design does not keep it.
+5. e2e per tab (filter, clear, remembered state, narrow window), visual baselines after the
+   user's OK. Gate, review, release 0.43.
+
+### Step 51: Rubric cards, Afdrukken, preview panel (L, two sessions)
+
+Items: F-42. Decision 129. A rapport-adjacent Typst output (a golden and the user's visual check)
+and a new Berichten thread kind (additive data: the step 48 rules apply).
+
+**Ask the user at the start:** who reads and writes a rubric's thread (the sectie's teachers, as
+an opdracht?); what the printout carries besides the rubric (PO name, a blank Naam line, school
+logo, vak and jaarlaag); which of today's rubric buttons go into ⋮ and whether any stays on the
+card.
+
+**51a: cards and printout**
+
+1. **Cards:** the rubric cards get the layout of the observatie and opdracht cards
+   (`screens/cards/`), their buttons move into the ⋮ menu with "Afdrukken" added. Visual diff.
+2. **Empty rubric (Typst):** the last part of the student rapport (step 24: categories and their
+   boxes with text) rendered without scores and student data, from the same Typst code as the
+   rapport (no copy). Golden test; the user checks the PDF. "Afdrukken" works as everywhere
+   (`domain/print.ts`: a named copy in `rapporten/<schooljaar>/`).
+
+**51b: preview panel and thread**
+
+3. **Preview panel:** clicking a rubric card opens the opdrachten preview panel, reused (move
+   it to a shared component if it is opdracht-specific), with Bewerken, Afdrukken and Berichten;
+   Escape and switching behave as in Opdrachten.
+4. **Thread:** thread id `rubric_<id>` in `maatwerk_core::berichten` (access as decided at the
+   start, Gast read-only or refused as for opdrachten), Gegevenscontrole, the message menu's
+   click-through, `#` = the rubric's categorieën. Format doc; whether `minAppVersion` rises is
+   decided here (a 0.41 app does not know the thread kind).
+5. e2e (card menu, preview, print, thread), visual baselines after the user's OK. Gate, review,
+   release 0.44.
+
+### Step 52: Opdracht versions (L, two sessions)
+
+Items: F-44. Decision 132. A data-format addition (STOP before the first run on real data): it
+lands before step 54, so the normalise inventory includes it.
+
+**52a: design and model**
+
+1. **Questions, then a Claude Design prompt (user, STOP).** Ask at least: what "Versie
+   toevoegen" copies (the Typst source and observaties, or an empty opdracht with the same
+   metadata); what Opdrachten genereren does with versions (every version, a chosen one, or the
+   versions spread over the students); whether Kopieer naar copies one version or the group; one
+   thread per version or per group; how the preview panel shows a group (switch A/B/C in the
+   panel?); what the stack looks like when the panel is open and only one or two card rows fit;
+   how filters and search treat a group. Then the prompt for Claude Design (the exam attempt
+   stack as the model, a narrow card area as the hard case). The pick goes to
+   `docs/phase-2/design/step-52-versies.md`.
+2. **Model:** an additive version field plus the link between versions (shape agreed with the
+   user), validated in core: letters unique within a group, required once a group has two or
+   more, never re-lettered on delete. Fixture test, `minAppVersion` as the data rule decides,
+   Gegevenscontrole.
+
+**52b: UI and downstream**
+
+3. ⋮ "Versie toevoegen" (the first one makes the original Versie A and the new one B), the
+   group as a stack that expands into its cards, the Versie field in Opdracht bewerken (optional
+   when alone, required in a group, defaults A, B, C…).
+4. Downstream as decided in 1: Opdrachten genereren, Kopieer naar, Berichten, filters, the
+   editor's title. e2e per path, visual baselines after the user's OK.
+5. Gate, review, manual check on a copy of real data, release 0.45.
+
+### Step 53: Backlog (M)
+
+Items: everything open in `docs/backlog.md` outside "After 1.0" and outside what steps 54 and 55
+name, plus the minors and nits of the reviews of steps 48-52. **Ask the user at the start:** the
+list, grouped by area with a size per item, and which to do, move to "After 1.0" or drop. The
+picked list goes to STATE and is ticked off there. Visible changes: diff shown, baselines after
+the user's OK. Gate, review, release 0.46.
+
+### Step 54: Normalise data, migration code removed (L, two sessions)
+
+Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3. The data additions of
+steps 49-53 (rubric threads, opdracht versions) are part of the inventory.
+
+**54a: normalise (last 0.x)**
 
 1. **Inventory (user, STOP):** every migration (v2 -> v3, v3 -> v4, plain -> encrypted, legacy
    ids, devtools) and every read-side tolerance for an older shape (examples: `guessStructureMode`
    for exams without `structureMode`, optional fields with defaults, the v3 reads in the CLI),
-   written to `docs/phase-2/step-49-normalise.md` with what the normalise migration writes for each.
+   written to `docs/phase-2/step-54-normalise.md` with what the normalise migration writes for each.
    The user approves.
 2. **Normalise migration:** one run that writes every file in the current format with all fields
    filled, raises the format marker and `minAppVersion`; resumable, claim file, backup as the
-   other migrations. Fixture tests per tolerance. Release 0.42.
+   other migrations. Fixture tests per tolerance. Release 0.47.
 3. **The user runs it (STOP):** on an offline copy first, then the real folder; confirms that no
    older Maatwerk copies are in use.
 
-**49b: removal**
+**54b: removal**
 
 4. Remove `maatwerk-core::migrate` (all of it, the plain -> encrypted path included), the
    migration screen, the CLI migrate commands, the plain-v3-only Rust tests, the tolerances of the
@@ -1135,14 +1294,15 @@ Items: X-12. Decision 103. A data-format change: STOP gates at 1 and 3.
    current data: e2e and visual baselines unchanged. Gate, review; no separate release (ships in
    1.0).
 
-### Step 50: Signing-ready, dependencies, reviews, 1.0 (L, two sessions)
+### Step 55: Signing-ready, dependencies, reviews, 1.0 (L, two sessions)
 
 Items: X-02, X-11; the rest of the backlog (fixed or moved to "After 1.0" with a reason), with
 29 n5 (overview tooltips by keyboard: one approach for all modals) in the accessibility part;
 `/security-review` and a whole-codebase review; Step 6 manual M-SYNC-1..4; the Step 6 and 10
-manual re-checks; README and screenshots. Decisions 87-89.
+manual re-checks; the README's facts (install, requirements; the full Dutch README and the demo
+are phase 3, decision 135). Decisions 87-89.
 
-- **50a, preparation and reviews:**
+- **55a, preparation and reviews:**
   1. **First, the user's signing to-do list** (decision 87; Apple enrolment takes days, so it
      comes first): what to buy or apply for and what to hand over, for Windows (certificate
      options such as Azure Trusted Signing or an OV certificate, `signtool`, Tauri's
@@ -1162,16 +1322,48 @@ manual re-checks; README and screenshots. Decisions 87-89.
      never depends on `tauri`, dead code, files over ~500 lines, duplication, docs drift, test
      coverage per area). `docs/reviews/review-1.0.md`; blockers and majors fixed; the backlog
      triaged to zero open items outside "After 1.0".
-- **50b, release:**
-  1. Remaining fixes from 50a.
-  2. Docs: README (what Maatwerk is, install, screenshots from the fixtures, never real data),
+- **55b, release:**
+  1. Remaining fixes from 55a.
+  2. Docs: README install and requirements correct (no screenshots yet: phase 3),
      `docs/manual-test.md` pass, `docs/release.md` 1.0 checklist, ROADMAP and this plan closed,
      the "After 1.0" list (X-03 Tauri 3, disk grade cache if not built, installer and updater,
      signing itself, 4b overflow, 26-28 m7).
   3. The user's full manual test on a copy of real data: every M-\* check, M-SYNC-1..4 on two
      machines, M-PERF-1, the re-checks of manual tests 6 and 10, each AI CLI the user has.
   4. Version 1.0.0, release notes (changes since 0.1, known limits: unsigned, bèta CLIs),
-     checksums, tag `v1.0.0`. Stop and report.
+     checksums, tag `v1.0.0`. Stop and report; step 56 follows.
+
+### Step 56: Phase 2 close-out, phase 3 set-up (M, no release)
+
+Items: X-13. Decision 134. Docs and repo only, after the `v1.0.0` tag: no code change, the gate
+is lint, `check-spdx` and a link check over the moved files.
+
+1. **Proposal and questions (user, STOP).** Claude proposes, the user decides. A starting
+   proposal to put to the user:
+   - **Archive in the repo:** `git mv` the phase documents into `docs/archive/phase-1/` and
+     `docs/archive/phase-2/` (`PLAN.md`, `PLAN-2.md`, `ROADMAP.md`, the full `STATE.md`,
+     `docs/phase-2/` except what stays live, the step reviews, the manual-test reports). `git mv`
+     keeps `git log --follow`; the `step-NN` and `v1.0.0` tags are the fixed points. Alternatives
+     to offer: keep everything in place and only start new files; or delete from `main` and rely
+     on the tags (smallest tree, harder to browse).
+   - **What stays live:** ADRs, `docs/reference/` (quirks, naming map, data formats), the design
+     spec and boards that the app still follows, `docs/release.md`, `docs/manual-test.md`, the
+     open part of `docs/backlog.md` (renamed for phase 3), `THIRD_PARTY_*`.
+   - **CLAUDE.md:** rewritten with what phases 1-2 taught (the memory files: PowerShell UTF-8,
+     Python CRLF, backslash escapes, Prettier and `bindings.ts`, Prettier on docs; the recurring
+     review findings; the grade-numbers rule; design rounds with Claude Design; e2e and visual
+     baseline routine), phase-2 specifics out, shorter where it can be.
+   - **Phase 3 files:** `PLAN-3.md` (same shape: decisions, working rules, status, steps,
+     prompts), a fresh `docs/STATE.md` with a one-screen summary of phases 1-2 and pointers into
+     the archive; `_reference/` (the Electron clone) retired from the rules if nothing needs it.
+   - **Questions to ask (at least):** the archive option; step numbering in phase 3 (restart at
+     1 or continue at 57); version scheme after 1.0 (a minor per feature step, a patch for fixes?);
+     keep the "release per step" rule; delete merged `step/*` branches on GitHub; a STATE length
+     cap (today's STATE is ~3.300 lines and every session reads it: move a finished step's notes
+     to the archive at merge?); what else the user wants in phase 3 (intake, as `ROADMAP.md` did).
+2. **Do it** on `step/56-phase-3`: the moves, links fixed (`git grep` for old paths, `.prettierignore`,
+   `tools/`, CI paths), CLAUDE.md, `PLAN-3.md` with its first step(s) "README and demo"
+   (decision 135) and the intake, the new STATE. Merge, tag `phase-3`. Stop and report.
 
 ## 5. Prompts for the user to paste
 

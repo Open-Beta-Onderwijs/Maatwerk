@@ -40,6 +40,8 @@ const renderers = new Map<ScreenName, ScreenRender>();
 const renderedAs = new Map<ScreenName, string>(); // screen -> view key of its last render
 const navigateListeners = new Set<(name: ScreenName) => void>();
 let viewGeneration = 0;
+/** The render the last navigation started (resolved when it needed none). */
+let lastRender: Promise<unknown> = Promise.resolve();
 
 /** Called once at start with every screen's render function. */
 export function registerScreens(map: Record<ScreenName, ScreenRender>): void {
@@ -108,13 +110,23 @@ export function navigateTo(name: ScreenName): void {
   const end = perfSpan(`tab:${name}`);
   if (needsRender(name)) {
     // Render content (may be async; the screen shows at once).
-    void Promise.resolve(renderScreen(name)).finally(() => afterPaint().then(end));
+    lastRender = Promise.resolve(renderScreen(name));
+    void lastRender.finally(() => afterPaint().then(end));
   } else {
+    lastRender = Promise.resolve();
     void afterPaint().then(end);
   }
   screen.classList.add('active');
   window.scrollTo(0, 0);
   for (const listener of navigateListeners) listener(name);
+}
+
+/** Resolves when the screen of the last navigation has rendered (the message menu waits). */
+export function screenReady(): Promise<void> {
+  return lastRender.then(
+    () => {},
+    () => {},
+  );
 }
 
 let leaveGuard: (() => boolean) | null = null;

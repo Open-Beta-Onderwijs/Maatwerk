@@ -153,6 +153,10 @@ fn place(rel: &str) -> Place<'_> {
         // The encrypted folder's key file (step 41b): wrapped keys, not checked here.
         [crate::vault::KEY_FILE] => Place::Other,
         ["snapshots", ..] => Place::Ignored,
+        // Step 48: `berichten/<thread>/<message id>.json`.
+        [crate::berichten::DIR, thread, f] if crate::berichten::ThreadId::parse(thread).is_ok() => {
+            named("id", f)
+        }
         // Any case: a Windows-made folder is in use (T32, review 18 m6).
         [dir, ..] if dir.eq_ignore_ascii_case(crate::storage::IMAGES_DIR) => Place::Ignored,
         ["gebruikers", f] | ["observaties", f] | ["rubrics", f] => named("id", f),
@@ -419,6 +423,7 @@ fn check_references(
     let years = year_ids(json, out);
     let empty = YearIds::default();
     let exam_by = exams_by_id(json);
+    messages::check(json, &users, &opdrachten, &exam_by, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -1386,6 +1391,8 @@ impl Found {
         }
     }
 }
+
+mod messages;
 
 #[cfg(test)]
 mod tests;

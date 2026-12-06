@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Berichten (F-38, step 48; PLAN-2 decisions 100-102, 119-125; design
+//! `docs/phase-2/design/step-48-berichten.md`).
+//!
+//! One thread per exam attempt (the original and each resit have their own) or per opdracht. Every
+//! message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
+//! write the same file (decision 102). Who reads and writes a thread is decided here (decision
+//! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).
+//! The read state is `berichtenGelezen { <thread-id>: <time> }` in the user's own
+//! `gebruikers/<id>.json` (decision 125).
+
+mod access;
+mod ids;
+mod ops;
+
+#[cfg(test)]
+mod tests;
+
+pub use access::{ThreadTarget, may_read, target_of};
+pub use ids::{ThreadId, exam_thread_id, new_message_id};
+pub use ops::{
+    MessageInput, ThreadSummary, ThreadView, delete_message, edit_message, list_threads, mark_read,
+    post_message, read_thread,
+};
+
+use serde::{Deserialize, Serialize};
+
+use crate::paths::RelPath;
+
+/// The folder of every thread.
+pub const DIR: &str = "berichten";
+
+/// The first message raises `school.json` `minAppVersion` to this (decision 125): an older app
+/// would show no threads and could not keep the read state, so it opens read-only.
+pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
+
+/// The read-state field in `gebruikers/<id>.json`.
+pub const READ_FIELD: &str = "berichtenGelezen";
+
+/// Where a tag sits in a message's text: one per tag, in the order of `tags` (U+FFFC, the
+/// object replacement character; typed text never holds it, the input strips it).
+pub const TAG_MARK: char = '\u{FFFC}';
+
+/// The longest message text, in characters.
+pub const MAX_TEXT_CHARS: usize = 10_000;
+
+/// One message file.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Message {
+    pub id: String,
+    /// The gebruiker id of the author.
+    pub author: String,
+    /// UTC, `2026-12-05T10:42:00.123Z`.
+    pub created_at: String,
+    /// Plain text; a [`TAG_MARK`] for every tag. Empty when deleted.
+    pub text: String,
+    #[serde(default)]
+    pub tags: Vec<Tag>,
+    /// The message this one replies to (Reageer).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub quote_of: Option<String>,
+    /// Set by Bewerken: "(bewerkt <time>)". No history is kept (decision 101).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub edited_at: Option<String>,
+    /// Verwijderen empties text and tags and sets this ("Bericht verwijderd").
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub deleted: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !*b
+}
+
+/// A tag in a message: what it points at and the label shown when it was written (decision 121:
+/// a removed target keeps this label, struck through).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Tag {
+    pub kind: TagKind,
+    pub id: String,
+    pub label: String,
+    /// A `vraag` tag: the question's max points when written (decision 124: "gewijzigd" when the
+    /// question with this id no longer matches).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_points: Option<f64>,
+    /// A `vraag` tag: the question's RTTI category when written (decision 124).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub rtti: Option<String>,
+}
+
+/// The kinds of tag (`@`, `#`, `&`; decisions 101, 121).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TagKind {
+    /// `@` a colleague (gebruiker id).
+    Collega,
+    /// `#` a question of the exam.
+    Vraag,
+    /// `#` an observatie.
+    Observatie,
+    /// `#` a rubric category of a PO.
+    Categorie,
+    /// `&` a student (exam and PO threads only).
+    Leerling,
+}
+
+/// A path below `berichten/` (any ASCII case): the generic file commands refuse it, only the
+/// berichten commands read and write there.
+pub fn is_berichten_path(rel: &RelPath) -> bool {
+    let first = rel.as_str().split('/').next().unwrap_or_default();
+    first.eq_ignore_ascii_case(DIR)
+}

@@ -1,7 +1,179 @@
 # State
 
-Last updated: 2026-12-04 (step 47 CI baselines committed, CI rerun)
-Branch: `step/47-puntentotaal`
+Last updated: 2026-12-06 (plan: new steps 49-53 and 56, decisions 127-135; step 48 still waits
+for the user's check of the exe)
+Branch: `step/48-berichten`
+
+## Plan change (2026-12-06)
+
+The user added the last steps before 1.0 (`PLAN-2.md` decisions 127-135, ROADMAP F-41..F-44,
+V-13, X-13, X-14): 49 login categories and Gebruikers colours, 50 filters in a sidebar, 51 rubric
+cards with Afdrukken and preview panel, 52 opdracht versions, 53 backlog. The old 49 (normalise)
+is now 54, the old 50 (1.0) is 55; 56 closes phase 2 and sets up phase 3 (after `v1.0.0`). The
+README and the GitHub Pages demo are phase 3. Steps 49, 50 and 52 start with questions and a
+Claude Design prompt; 51, 53 and 56 start with questions. Older notes below that say "step 49" or
+"step 50" mean 54 and 55.
+
+## Step 48 (2026-12-05, on `step/48-berichten`): Berichten
+
+Plan: `PLAN-2.md` step 48 (F-38, decisions 100-102, 118-123). Design:
+`docs/phase-2/design/step-48-berichten.md`, boards 64-73 (`mocks/Ber*.dc.html`, chosen 73).
+
+- Step 47 merged into `main` (`6c2bcb6`, CI run 47362706464 green), tag `step-47` pushed. Tag
+  `v0.40.0` not made yet (waits for the user).
+- Sub-task 1 (design round, user) done: spec, mocks, canvas, README 3.3/4.10/4.18, decisions
+  119-123 committed.
+
+- Baseline green (cargo 27 suites, Vitest, node 48).
+- **User (2026-12-05), decisions 124-125:** a #vraag tag keeps its stored label plus max points
+  and RTTI, "gewijzigd" marker when the question at that id no longer matches; message file shape,
+  thread ids, read state and the 0.41.0 `minAppVersion` raise as proposed.
+
+- Sub-task 2a (core): `maatwerk_core::berichten` (ids, access per decision 100, post / edit /
+  delete / mark_read / read_thread / list_threads, 15 tests); `rights::check_json_write` refuses
+  `berichten/`. Version **0.41.0** now (the first message raises `minAppVersion` to it, as step 47
+  did). Format in `docs/reference/data-files-v3.md` "Berichten".
+- **Choices made without the user (tell them):** a thread whose exam or opdracht is gone is
+  hidden (files stay); the voorzitter/secretaris and admin read exam threads whatever role they
+  logged in with.
+- **User (2026-12-05):** the admin reads and writes every thread, opdracht threads too (decision
+  100 amended; core + test).
+
+- Sub-task 2b: Tauri commands `berichten_*` (six) and the generic reads refuse `berichten/`
+  (command test); bridge + bindings; mock mirror `mock-berichten.ts` (Vitest). Watcher already
+  reported `berichten/` (test added); UI change type `bericht` (no read). Snapshots include it
+  (test). Gegevenscontrole: `validate/messages.rs` (placement, shape, author, quote, tag marks,
+  gone thread).
+
+- Sub-task 3 split: **3a** thread component, **3b** score modal (side panel, column marking,
+  decision 122 width), **3c** opdracht drawer and editor tab, **3d** e2e.
+- 3a done: `domain/berichten.ts` (ids, parts, labels, triggers, suggestions; Vitest),
+  `components/berichten/composer.ts` (contenteditable with inline chips: the stored text keeps
+  tag positions, so not the mock's chip-box + textarea) and `thread.ts` (list, Nieuw divider,
+  quotes, ⋮ menu via card-menu, Bewerken, Verwijderen without a confirm as the design says,
+  live reload on the `bericht` change), `styles/berichten.css`; jsdom tests.
+
+- 3b (exam score modal) done: `screens/scores/berichten.ts`: header button "Berichten" with
+  the pill (after N-term), 380 px side panel beside the grids; the modal grows to at most
+  1700 px when the window has room (1920: yes, 1280: the grids narrow). Suggestions: colleagues
+  ("niet gekoppeld, leest mee na tag"), questions (label as the grid heading, points, RTTI),
+  observaties, students of the exam's groups. Removed/changed tags (decision 124). `#` chips
+  mark the column through the grid's `decorate` hook (`session.berMarkCol`), footer
+  "Gemarkeerd: vraag … ✕". Fix found by e2e: Shift+Enter uses `insertLineBreak` (a manual
+  text node lost the caret in Chromium). e2e `berichten.spec.ts` (2, Chromium and WebKit).
+- **Visual baselines:** the score modal header has a new button; the visual run (and the user's
+  look) is still to do at the gate.
+- Not done yet in 3b: the PO score modal (categorieën), the full decision-122 width rule for the
+  other data modals (overviews, profile).
+
+- 3b2 (PO scores) done: shared `components/berichten/side-panel.ts` (button, pill, open/close,
+  sync, cleanup) and `people.ts` (linked teachers, roles, `@`/`&` suggestions, removed tags);
+  `modals/po-scores-berichten.ts`: `#` = categorieën and observaties, a categorie chip marks
+  its column; the dialog becomes a grid with the panel beside the scrolling body; a refresh
+  (prefetched data) keeps the panel open. e2e (3 in `berichten.spec.ts`, Chromium + WebKit).
+
+- 3c part 1 (preview drawer) done: `screens/opdrachten/preview-berichten.ts`: button with the
+  pill between "Openen in editor" and ✕ (none for a Gast), 400 px drawer over the pages under
+  the header; Escape closes the drawer before the preview; closes when the panel switches or
+  closes. Shared `components/berichten/opdracht.ts` (context: vak teachers and admins linked,
+  `#` = the opdracht's observaties). e2e (Chromium + WebKit).
+
+- 3c part 2 (editor) done: the iframe has no bridge, so `maatwerk-berichten` requests
+  (`editor/protocol.ts`) are answered by `modals/editor-berichten.ts` for the open opdracht's
+  thread only (the iframe cannot name another); the context comes as data (trimmed users: no PIN
+  hash; suggestion lists; role lines; observatie ids); changes are forwarded as
+  `maatwerk-berichten-changed`. `editor/berichten.ts`: "BERICHT" section under the AI rail
+  (shared `#side-rail` column), `#ber-panel` column with tabs AI-assistent | Berichten (the
+  chat stays behind its tab), thread without its own header. `thread.ts` no longer imports
+  `sync` (a `subscribe` in the context). `.exam-menu` rules moved to `styles/menu.css` (the
+  editor needs them). Fix found by WebKit: the AI composer resized its input inside its own
+  ResizeObserver callback (a loop notice when the chat came back); now in the next frame.
+  e2e (5 in `berichten.spec.ts`; Chromium full suite 505 green; editor/AI specs on WebKit).
+
+- Decision 122 for the other data modals: `DialogOptions.grow` (`components/dialog.ts`): group,
+  exam and PO overviews and the profile treat xl as the minimum and grow to their content (never
+  shrink while open, measured again on a window resize; 300 ms). No visual diff at the test size.
+- Full Chromium e2e 505 green; Vitest 1380; Berichten e2e on WebKit green.
+- **Visual (not updated, for the user):** 4 views x 3 looks: `modal-scores`, `modal-po-scores`
+  (the Berichten button), `editor` (BERICHT rail), `splash` (version 0.41.0). Images: session
+  scratchpad `berichten-48/visual/`; the open panels: `berichten-48/1-4*.png`
+  (`BERICHTEN_SHOTS=<dir>` on `berichten.spec.ts`).
+- **48a done** (sub-tasks 1-3). 3d (removed tags, two writers, Kopieer naar e2e) moves into 48b
+  sub-task 5 (edge cases, e2e per path).
+
+- **User (2026-12-05), 48a look:** Scores invoeren header order "?, undo, redo, . → N | N-term,
+  Toets bewerken | Berichten"; PO scores: separators after "?" and after "PO bewerken";
+  Verwijderen asks first (confirm, danger; in the editor through the main window). Hidden gone
+  threads and the bestuur/admin reading exam threads in any role: OK. Done; visual images
+  refreshed in the scratchpad (same 12 views), baselines still not updated.
+
+- **User (2026-12-05):** visuals OK; tag `v0.40.0` (annotated, on `6c2bcb6`) pushed. Local
+  baselines of the 12 views updated (visual 195 green); their CI baselines dropped on all three
+  platforms (`d965ee7`), CI writes them.
+
+- 48b sub-task 4 split: **4a** core badge fields (`e31ec18`: `ThreadSummary.code`, `examType`,
+  `diagnostic`), **4b** button + menu + navigation (`8bfea8e`), **4c** card markers B, **4d** the
+  button in the editor header (iframe: protocol messages).
+- 4b done: `shell/berichten-button.ts` (pill over all threads; refresh on Sync `bericht`,
+  `gebruikers` and reads here via `components/berichten/signals.ts`), `components/berichten/menu.ts`
+  (design 4), `screens/berichten-nav.ts` (row -> Toetsen, overview, Scores invoeren with the
+  panel open through `requestThreadOpen`; opdracht -> preview + drawer), `nav.screenReady()`.
+  e2e 3 new (Chromium + WebKit green).
+- **Choices made without the user (tell them):** a thread the screens cannot show opens in a
+  dialog of its own: an exam of another vak than the login's (a tagged colleague; the screens
+  list one vak), or an opdracht the filters hide. In that dialog an exam thread offers `@` only
+  (no `#`/`&`: the questions and groups are not at hand). The admin (no Toetsen tab) gets the
+  overview and Scores invoeren over the current screen. Menu author: "A. Bakker" (initial +
+  achternaam), the full name when there is no achternaam.
+- **Visual:** every view with the top bar gets the button: baselines change (user's look at the
+  gate).
+
+- 4c done (`99cc5d9`): `components/berichten/card-markers.ts` on the Toetsen and Opdrachten cards
+  (red pill left of ⋮, "@ 1" when tagged, only when unread; click opens the thread). Screens open
+  threads through `signals.setThreadOpener` (no import cycle).
+- 4d done (`359c60e`): `#editor-ber-btn` in the editor header (36 px, count of every thread via
+  `unreadAll` + `maatwerk-berichten-any`); a click saves, closes the editor and opens the main
+  menu (like the avatar; the board shows no menu in the editor). **Tell the user.**
+- e2e: Chromium full suite 511 green; `berichten.spec.ts` 13 (WebKit green up to 4c).
+
+- Sub-task 5 done: core `de82179` (two PCs at once, conflict copy skipped and reported as
+  conflictkopie, colleague off the group / tagged of another vak / deactivated, Kopieer naar
+  leaves the thread); e2e `bb9799d` (Gast, tagged colleague of another vak in the thread dialog,
+  removed tags, two writers, Kopieer naar in `gast.spec.ts`). The thread dialog offers `@` only
+  (`ThreadContext.onlyColleagues`). No core code change was needed.
+
+- Gate (local, 2026-12-05): fmt, clippy, cargo test 850 (one run had a timing flake in
+  `typst_svc::editor::tests::the_fresh_session_after_a_timeout_keeps_every_buffer` under load;
+  green alone and on the rerun), cargo deny, lint, typecheck, Vitest 1390, node 48, licences,
+  SPDX, e2e Chromium 514 green.
+- **Visual (for the user, baselines not updated):** 72 diffs = 24 views x 3 looks (every view with
+  the top bar or the editor header gets the message button). Images: session scratchpad
+  `ber48b/visual/`; open panels and menu `ber48b/1-6*.png`.
+- Review `docs/reviews/step-48.md`: 0 blockers, 4 majors, 8 minors, 9 nits. Fixed (`5f033a4`):
+  M2 (a corrupt target hides only its thread), M3 (the editor's hidden thread view marked new
+  messages read), M4 (one shared thread list per change: `components/berichten/threads.ts`),
+  m1 (a self-tag kept access). m2-m8 and the nits are in `docs/backlog.md` "From Step 48".
+  After the fixes: cargo 851, Vitest 1394, node 48, e2e Chromium 515 (+1 M3), WebKit berichten
+  and gast 18 green.
+- **User (2026-12-05):** visuals (72 diffs) OK; the choices made without asking OK (thread
+  dialog with `@` only, the editor button, the admin's modals over the current screen, "A.
+  Bakker"). **M1, decision 126:** a resit gets its own thread (`toets_<year>_<exam id>`, one
+  per attempt; audience still the family's; badge = the attempt's code, `302-H`). A closed
+  stack's Verzamelkaart sums its attempts' unread messages (tooltip: expand the attempts; a
+  click opens the stack); open, the attempt cards show their own and the Verzamelkaart's pill is
+  hidden. Core, mock, UI, e2e; review resolution updated.
+- **User (2026-12-05):** a message menu row opens the Toetsen tab, opens a resit's stack and the
+  modals on top (`revealAttempt`, `openStack`; e2e). Visuals OK again: local baselines updated
+  (visual 195 green); the CI baselines of the 24 changed views dropped on all three platforms
+  (69 files) and pushed so CI writes them; commit what the run writes after looking at it.
+  Exe rebuilt for the manual check on real data with two machines.
+
+- **2026-12-06:** CI-written baselines committed: Windows/macOS from run 47545612061 (d6c28e2),
+  Linux from run 47548565157 (its only failures were the 27 missing Linux snapshots). Run
+  47632863672 should be all green.
+
+**Next action:** confirm run 47632863672 is green, the user's manual check with the exe; then
+merge, tag `step-48`, release 0.41.0.
 
 ## Step 47 (2026-12-04, on `step/47-puntentotaal`): "Alleen puntentotaal" exams
 
@@ -97,10 +269,12 @@ Tags `step-46` and `v0.39.0` are on the step 46 merge.
 - Step 48 prep: Claude Design prompt in `docs/phase-2/design/step-48-prompt.md` (user runs the
   round). **User (2026-12-04), decision 118:** an opdracht's thread is in the preview panel and
   the editor; card markers are left to the design variants.
-
-**Next action:** CI rerun on the branch green; then the real-data check on a copy (a total exam:
-create, scores, Toets bewerken, rapport, overview), merge, tags `step-47`, `v0.40.0` (user's OK).
-Then step 48: the user's Claude Design round (prompt above) comes first.
+- Step 48 design round done (2026-12-05). **User, decisions 119-123:** score modals side panel
+  (A), opdracht preview drawer (B1), editor shares the AI column (A), message button A with the
+  filters of D, card marker B, `&` for students; opdracht threads only @ and #observatie; data
+  modals grow with their content (README 3.3). Spec `docs/phase-2/design/step-48-berichten.md`,
+  mocks `docs/phase-2/design/mocks/Ber*.dc.html`, chosen board 73. Committed on step 48's branch.
+- CI rerun green; merged into `main` with the user's OK (2026-12-05), tag `step-47`.
 
 ## Step 46 (2026-12-03, on `step/46-groepen-opdrachten`): Groepen cards, opdrachten toggles
 

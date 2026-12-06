@@ -49,7 +49,11 @@ import type {
   EditorOpened,
   EditorRange,
   EditorUpdateEvent,
+  Message,
+  MessageInput,
   ProjectFileInfo,
+  ThreadSummary,
+  ThreadView,
   Value,
 } from '../bindings';
 import { MockAi } from './mock-ai';
@@ -64,6 +68,7 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
+import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
   bestuurOf,
@@ -84,7 +89,7 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.40.0';
+export const MOCK_APP_VERSION = '0.41.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -378,6 +383,12 @@ export class MockApi implements MaatwerkApi {
     return this.readText(relPath);
   }
 
+  /** As the shell's `readable`: the generic methods refuse `berichten/` (step 48). */
+  private refuseBerichten(relPath: string): void {
+    if (berichten.isBerichtenPath(relPath))
+      throw backendError('forbidden', 'Berichten worden alleen via het berichtenpaneel gelezen.');
+  }
+
   private emit(changes: DataChange[]): void {
     for (const cb of this.dataListeners) cb(changes);
   }
@@ -386,6 +397,7 @@ export class MockApi implements MaatwerkApi {
 
   async readJson(relPath: string): Promise<Json | null> {
     this.record('readJson', [relPath]);
+    this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     if (!bytes) return null;
     return (await this.parsed(relPath, bytes)).data;
@@ -403,6 +415,7 @@ export class MockApi implements MaatwerkApi {
 
   async readJsonVersioned(relPath: string): Promise<{ data: Json; hash: string | null }> {
     this.record('readJsonVersioned', [relPath]);
+    this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     if (!bytes) return { data: null, hash: null };
     return this.parsed(relPath, bytes);
@@ -481,11 +494,13 @@ export class MockApi implements MaatwerkApi {
 
   async readAllJson(dirRelPath: string): Promise<Json[]> {
     this.record('readAllJson', [dirRelPath]);
+    this.refuseBerichten(dirRelPath);
     return this.jsonFilesIn(dirRelPath).map((f) => f.data);
   }
 
   async readJsonDir(dirRelPath: string): Promise<{ name: string; data: Json }[]> {
     this.record('readJsonDir', [dirRelPath]);
+    this.refuseBerichten(dirRelPath);
     return this.jsonFilesIn(dirRelPath);
   }
 
@@ -552,6 +567,7 @@ export class MockApi implements MaatwerkApi {
 
   async ensureDir(relPath: string): Promise<void> {
     this.record('ensureDir', [relPath]);
+    this.refuseBerichten(relPath);
     this.mkdir(relPath);
   }
 
@@ -564,11 +580,13 @@ export class MockApi implements MaatwerkApi {
 
   async readTextFile(relPath: string): Promise<string | null> {
     this.record('readTextFile', [relPath]);
+    this.refuseBerichten(relPath);
     return this.readText(relPath);
   }
 
   async readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null> {
     this.record('readTextFileVersioned', [relPath]);
+    this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     return bytes ? { text: decoder.decode(bytes), hash: await sha1(bytes) } : null;
   }
@@ -748,6 +766,7 @@ export class MockApi implements MaatwerkApi {
 
   async readPhotoAsDataUrl(relPath: string): Promise<string | null> {
     this.record('readPhotoAsDataUrl', [relPath]);
+    this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     if (!bytes) return null;
     return `data:${MIME[extOf(relPath)] ?? 'image/jpeg'};base64,${toBase64(bytes)}`;
@@ -1149,6 +1168,8 @@ export class MockApi implements MaatwerkApi {
    * without logging in).
    */
   private rightsGuard(relPath: string, data: Json): string | null {
+    if (berichten.isBerichtenPath(relPath))
+      return 'Berichten worden alleen via het berichtenpaneel geschreven.';
     if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);
@@ -1651,6 +1672,72 @@ export class MockApi implements MaatwerkApi {
     return [...years.values()]
       .sort((a, b) => a.schooljaar.localeCompare(b.schooljaar))
       .map((y) => ({ schooljaar: y.schooljaar, files: y.files, kb: Math.ceil(y.bytes / 1024) }));
+  }
+
+  // ── Berichten (step 48; `mock-berichten.ts` mirrors the core) ─────────────
+
+  /** What the berichten code reads and writes. */
+  private berichtenFiles(): berichten.BerichtenFiles {
+    const json = (rel: string): unknown => {
+      const t = this.readText(rel);
+      if (t === null) return null;
+      try {
+        return JSON.parse(t) as unknown;
+      } catch {
+        return null;
+      }
+    };
+    return {
+      json,
+      dir: (d) => this.jsonFilesIn(d),
+      folders: (d) => this.list(d).filter((n) => this.dirs.has(`${d}/${n}`)),
+      put: (rel, data) => this.putFile(rel, encoder.encode(JSON.stringify(data, null, 2) + '\n')),
+      session: () =>
+        this.authSession
+          ? {
+              userId: this.authSession,
+              role:
+                this.authRole ??
+                ((json(`gebruikers/${this.authSession}.json`) as { isAdmin?: unknown } | null)
+                  ?.isAdmin === true
+                  ? 'beheer'
+                  : 'docent'),
+            }
+          : null,
+      refuseReadOnly: () => this.refuseIfReadOnly(),
+      raiseMinAppVersion: (min) => this.raiseMinAppVersion(min),
+      now: () => new Date(),
+    };
+  }
+
+  async berichtenThreads(): Promise<ThreadSummary[]> {
+    this.record('berichtenThreads', []);
+    return berichten.listThreads(this.berichtenFiles());
+  }
+
+  async berichtenThread(thread: string): Promise<ThreadView> {
+    this.record('berichtenThread', [thread]);
+    return berichten.readThread(this.berichtenFiles(), thread);
+  }
+
+  async berichtenPost(thread: string, input: MessageInput): Promise<Message> {
+    this.record('berichtenPost', [thread, input]);
+    return berichten.postMessage(this.berichtenFiles(), thread, input);
+  }
+
+  async berichtenEdit(thread: string, messageId: string, input: MessageInput): Promise<Message> {
+    this.record('berichtenEdit', [thread, messageId, input]);
+    return berichten.editMessage(this.berichtenFiles(), thread, messageId, input);
+  }
+
+  async berichtenDelete(thread: string, messageId: string): Promise<Message> {
+    this.record('berichtenDelete', [thread, messageId]);
+    return berichten.deleteMessage(this.berichtenFiles(), thread, messageId);
+  }
+
+  async berichtenMarkRead(thread: string): Promise<string | null> {
+    this.record('berichtenMarkRead', [thread]);
+    return berichten.markRead(this.berichtenFiles(), thread);
   }
 
   async rapportenCleanup(before: string): Promise<RapportenCleanup> {

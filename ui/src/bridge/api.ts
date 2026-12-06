@@ -33,11 +33,16 @@ import type {
   EditorRange,
   EditorUpdateEvent,
   ImageStored,
+  Message,
+  MessageInput,
   ProjectFileInfo,
   RenderedBatch,
   RenderedPdf,
   RenderedSvg,
+  ThreadSummary,
+  ThreadView,
 } from './bindings';
+export type { Message, MessageInput, Tag, TagKind, ThreadSummary, ThreadView } from './bindings';
 
 /** Results of the opdracht image methods; `rejected` carries Dutch text for the teacher. */
 export type { ImageStored, RenderedBatch, RenderedPdf, RenderedSvg } from './bindings';
@@ -381,6 +386,23 @@ export interface MaatwerkApi {
   rapportenUsage(): Promise<RapportenYear[]>;
   /** Admin only: "Opruimen", deletes the copies of the school years before `before`. */
   rapportenCleanup(before: string): Promise<RapportenCleanup>;
+
+  // ── Berichten (step 48, F-38) ─────────────────────────────────────────────
+  // The backend decides who reads a thread (decision 100); the generic file
+  // methods refuse `berichten/`. Thread ids: `toets_<year>_<exam id>` (one per
+  // attempt: a resit has its own; review 48 M1) or `opdracht_<opdracht id>`.
+  /** The threads the user may read that have a message, newest first (the message menu). */
+  berichtenThreads(): Promise<ThreadSummary[]>;
+  /** One thread; rejects `forbidden` when the user may not read it. */
+  berichtenThread(thread: string): Promise<ThreadView>;
+  /** Posts a message (one U+FFFC per tag in `text`); resolves to it. */
+  berichtenPost(thread: string, input: MessageInput): Promise<Message>;
+  /** Bewerken, only the author: "(bewerkt)". */
+  berichtenEdit(thread: string, messageId: string, input: MessageInput): Promise<Message>;
+  /** Verwijderen, only the author: "Bericht verwijderd". */
+  berichtenDelete(thread: string, messageId: string): Promise<Message>;
+  /** Marks the thread read; resolves to the stored time (null for a Gast). */
+  berichtenMarkRead(thread: string): Promise<string | null>;
 
   // ── Live editor (Step 8b, ADR-0002 section 12) ────────────────────────────
   // One session per open opdracht; compile results arrive through

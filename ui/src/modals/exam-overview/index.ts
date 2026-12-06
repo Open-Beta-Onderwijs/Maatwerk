@@ -177,6 +177,7 @@ export async function openExamOverviewModal(
     subtitle: `Jaarlaag ${exam.jaarlaag ?? ''} · ${year}`,
     size: 'xl',
     fixedHeight: true,
+    grow: true,
     className: 'modal-exam-overview',
     tabs,
     activeTab: start,

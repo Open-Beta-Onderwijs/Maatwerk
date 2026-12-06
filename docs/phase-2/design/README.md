@@ -56,6 +56,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 61 AIDiff                    | Voorstel bekijken (final, interactive): hunk choice, conflict, skipped files, PDF preview                                                                | F-01                               |
 | 62 AIInstellingen            | AI-instellingen, first-use notice, install help, assistant off by the school, Beheer › Instellingen switch (final)                                       | F-01                               |
 | 63 AIStart                   | Opdracht toevoegen with AI, Opdrachten genereren: Laat AI dit oplossen (final)                                                                           | F-01                               |
+| 64-73 Ber*                   | Berichten (step 48): four variants per part, building blocks, the chosen combination (board 73); spec in [`step-48-berichten.md`](step-48-berichten.md)  | F-38                               |
 
 ## 2. Design tokens
 
@@ -238,6 +239,14 @@ One component, replacing every existing button style (including the PIN buttons)
   button (icon, 36 px), and tabs (underline 3 px `--accent-text`, active 600). Only the body
   scrolls. Tables inside keep their `thead` sticky at the top and summary rows (`tfoot`) sticky
   at the bottom.
+- **Width (decision 122).** Form and small modals keep their fixed widths (`sm` 440, `form` 760,
+  `lg` 960). Data modals (Scores invoeren, PO scores, the group, exam and PO overviews, the
+  student profile) treat their size class as the **minimum** and grow with their content up to
+  the window minus 32 px on each side. The width is measured once when the modal opens (with
+  tabs: the widest tab) and then stays put; it is measured again only when the window is resized,
+  the Berichten panel opens or closes (the panel adds its 380 px when there is room, otherwise
+  the content narrows), or the column set changes (Toets bewerken). Content narrower than the
+  modal stays centred. Width changes animate 300 ms (none with `prefers-reduced-motion`).
 - Backdrop `--scrim`. Escape and the close button close it (with the existing close guard).
 - Screens: the title row and the filter bar of every tab are sticky too (board 1).
 
@@ -649,8 +658,8 @@ Decisions 48-61 and 62-75 in `PLAN-2.md`. The boards use the mock's own colour v
 
 ### 4.10 Scores invoeren (modal)
 
-- Fixed-height modal (1320 px wide), content **centred** horizontally (tests with few questions
-  look natural).
+- Fixed-height modal, 1320 px standard width that grows with wide tests and the Berichten panel
+  (3.3), content **centred** horizontally (tests with few questions look natural).
 - Header row: title "Scores invoeren" + test badge + name; then **?** (help: shortcuts and
   explanation, on click or hover), undo, redo, ". → N" toggle, "Toets bewerken", N-term stepper,
   close.
@@ -856,6 +865,12 @@ body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, st
   - rendering happens on demand (`spawn_blocking`), cached per opdracht until it changes, with a
     page-sized placeholder (3.4) meanwhile; a render error shows the message in the panel.
   - with `prefers-reduced-motion` the layout switches without transitions.
+
+### 4.18 Berichten (F-38, boards 64-73)
+
+Spec in [`step-48-berichten.md`](step-48-berichten.md): the thread and composer, the side panel
+in the score modals, the drawer in the opdracht preview, the editor's shared right column, the
+message button and menu next to the avatar, and the card marker.
 
 ## 5. Logo (V-12)
 

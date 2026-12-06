@@ -198,6 +198,11 @@ pub fn check_json_write(
     rel: &RelPath,
     new: Option<&Value>,
 ) -> Result<()> {
+    if crate::berichten::is_berichten_path(rel) {
+        return Err(forbidden(
+            "Berichten worden alleen via het berichtenpaneel geschreven.",
+        ));
+    }
     if rel
         .as_str()
         .eq_ignore_ascii_case(crate::snapshots::SETTINGS_FILE)

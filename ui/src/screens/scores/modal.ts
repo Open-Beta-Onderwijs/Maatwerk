@@ -20,6 +20,7 @@ import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
 import { spinnerValue, wireSpinners } from '../../utils/spinners';
+import { BERICHTEN_BUTTON_HTML, wireScoreBerichten } from './berichten';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
 import { onlyNTermDiffers, rosterSignature } from './roster';
 import {
@@ -107,12 +108,11 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         title="Ongedaan maken (Ctrl+Z)">${UNDO_ICON}</button>
       <button type="button" class="btn btn--icon" id="sc-redo" aria-label="Opnieuw"
         title="Opnieuw (Ctrl+Y)">${REDO_ICON}</button>
-      <span class="sc-head-sep" aria-hidden="true"></span>
       <label class="sc-dot-toggle"
         title="Aangevinkt: de punt op het numpad vult N in (niet gemaakt). Halve punten typ je dan met een komma.">
         <input type="checkbox" id="sc-dot-n" ${session.numpadDotIsN ? 'checked' : ''} /> . → N
       </label>
-      <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
       <span class="sc-nterm">N-term
         <span class="num-spinner spinner-wrap-sm" id="sc-nterm"
           data-val="${esc(String(exam.n_term ?? 1))}" data-step="0.1" data-min="0" data-max="3">
@@ -120,7 +120,10 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           <input class="spin-val" aria-label="N-term" value="${formatNumber(exam.n_term ?? 1)}" />
           <button type="button" class="spin-btn spin-plus" aria-label="N-term hoger">+</button>
         </span>
-      </span>`,
+      </span>
+      <button type="button" class="btn btn--secondary btn--sm" id="sc-edit-exam" data-write>Toets bewerken</button>
+      <span class="sc-head-sep" aria-hidden="true"></span>
+      ${BERICHTEN_BUTTON_HTML}`,
     body: '<div id="sc-grid-container"></div>',
     footerHtml: `
       <span class="sc-legend"><i class="sc-full"></i>volle punten</span>
@@ -161,6 +164,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         el.querySelector<HTMLButtonElement>('#sc-redo')!,
       );
       wireHelp(el);
+      wireScoreBerichten(el, exam, year);
       const savedEl = el.querySelector<HTMLElement>('#sc-saved')!;
       session.onSaveState = () => showSaveState(savedEl);
       onModalCleanup(resetScoreModal);

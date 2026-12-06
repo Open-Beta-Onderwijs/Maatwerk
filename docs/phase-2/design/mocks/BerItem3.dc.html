@@ -1,0 +1,60 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: berichtenknop en menu, vier varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 4676px; height: 2512px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Berichtenknop en menu (tabbalk, board 1; kop van de editor, board 10)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1500px; line-height: 1.5">De knop staat links van de avatar; het gebruikersmenu zelf verandert niet. Het getal staat altijd in de rode pil, vanaf 13 als “12+”. Een klik op een draad opent hem op zijn plek in de app (navigatie volgt later). In de voorbeeldtekst worden leerlingnamen vervangen door “&amp;leerling”, omdat het scherm op het digibord kan staan. In Play opent en sluit de knop het menu; bij D werken de filters.</p>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(4, 1100px); column-gap: 60px; align-items: start">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <div style="height: 168px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: {{c.bd}}; display: flex; flex-direction: column; gap: 8px">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant {{c.v}} · {{c.name}}</h2>
+            <sc-if value="{{c.rec}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></sc-if>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> {{c.plus}}</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> {{c.min}}</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 8px">{{c.v}}1 · TABBALK MET 0, 3 EN 12+ ONGELEZEN</span>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 0 }}" open="{{ false }}" page="{{ false }}" w="{{ 1100 }}" h="{{ 56 }}" hint-size="1100px,56px"></dc-import></div>
+          <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 3 }}" open="{{ false }}" page="{{ false }}" w="{{ 1100 }}" h="{{ 56 }}" hint-size="1100px,56px"></dc-import></div>
+          <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 14 }}" open="{{ false }}" page="{{ false }}" w="{{ 1100 }}" h="{{ 56 }}" hint-size="1100px,56px"></dc-import></div>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}2 · KOP VAN DE EDITOR, 3 ONGELEZEN</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" bar="editor" count="{{ 3 }}" open="{{ false }}" page="{{ false }}" w="{{ 1100 }}" h="{{ 52 }}" hint-size="1100px,52px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}3 · MENU OPEN, LANGE LIJST (SCROLT), RIJ 2 HOVER, RIJ 4 FOCUS</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 14 }}" open="{{ true }}" w="{{ 1100 }}" h="{{ 640 }}" hint-size="1100px,640px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}4 · LEEG MENU</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 0 }}" empty="{{ true }}" open="{{ true }}" w="{{ 1100 }}" h="{{ 400 }}" hint-size="1100px,400px"></dc-import></div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">{{c.v}}5 · DONKER THEMA, 3 ONGELEZEN</span>
+        <div style="border-radius: 10px; overflow: hidden; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="BerMenu" variant="{{c.v}}" count="{{ 3 }}" theme="donker" open="{{ true }}" w="{{ 1100 }}" h="{{ 640 }}" hint-size="1100px,640px"></dc-import></div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4676,"height":2512}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const C = [{"v": "A", "name": "Pictogram naast de avatar", "rec": true, "plus": "Knop van 38 px, even groot als de avatar, met rode pil en getal. Menu van 420 px: nieuwste eerst, ongelezen vet met aantal, “@ jij” als je getagd bent. Neemt in tabbalk en editorkop bijna geen ruimte.", "min": "Een pictogram zonder tekst vraagt een tooltip voor wie het nog niet kent."}, {"v": "B", "name": "Tekstknop met aantal", "rec": false, "plus": "“Berichten 3” leest direct, ook voor wie geen pictogrammen herkent. Het menu splitst in Ongelezen en Eerder.", "min": "Kost ongeveer 130 px in de tabbalk; op 1366 px krap naast zes tabs en de avatar."}, {"v": "C", "name": "Zijblad", "rec": false, "plus": "Een blad over de volle hoogte rechts, met twee regels tekst per draad. Lange lijsten blijven overzichtelijk.", "min": "Bedekt een flink deel van de pagina en voelt zwaarder dan een menu voor een snelle blik."}, {"v": "D", "name": "Menu met filters", "rec": false, "plus": "Filters Alles, Ongelezen en Getagd brengen je snel bij wat jou aangaat, ook bij veel draden.", "min": "Een extra keuze bovenin; bij een handvol draden zijn de filters overbodig."}];
+    return { cols: C.map((c) => Object.assign({}, c, { bd: c.rec ? '2px solid #2F6FD6' : '1px solid #E1E4EA' })) };
+  }
+}
+</script>
+</body>
+</html>
