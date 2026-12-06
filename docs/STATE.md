@@ -1,8 +1,22 @@
 # State
 
-Last updated: 2026-12-06 (plan: new steps 49-53 and 56, decisions 127-135; step 48 still waits
-for the user's check of the exe)
-Branch: `step/48-berichten`
+Last updated: 2026-12-06 (step 49 started; step 48 still waits for the user's check of the exe)
+Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`, step 48 not merged yet)
+
+## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
+
+Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
+
+- Baseline: cargo 27 suites green. CI run 47632904051 (step 48 head `da297f4`) was still running
+  at the start; the earlier 47632863672 was cancelled by that push.
+- Sub-task 1 (V-13) done (`3251554`): `.ring-swatches` `justify-content: flex-start`; e2e in
+  `photo.spec.ts` checks the first swatch lines up with the Kleur label (failed on the old build).
+  **Visual:** `modal-gebruiker` x 3 looks differ (only those); images in the session scratchpad
+  `v13/`; baselines wait for the user's look.
+- Sub-task 2 (questions, Claude Design prompt): survey of today's login page running.
+
+**Next action:** the user's look at V-13; ask the login questions; write the Claude Design prompt
+(STOP for the user's pick).
 
 ## Plan change (2026-12-06)
 
