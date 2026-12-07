@@ -36,7 +36,7 @@ function firstName(tile: HTMLElement): string {
 
 function nextByLetter(tiles: HTMLElement[], from: HTMLElement, letter: string): HTMLElement {
   const start = tiles.indexOf(from);
-  const want = letter.toLocaleLowerCase('nl');
+  const want = letter.normalize('NFD').charAt(0).toLocaleLowerCase('nl'); // é finds Émile
   for (let k = 1; k <= tiles.length; k++) {
     const t = tiles[(start + k) % tiles.length]!;
     const first = firstName(t).normalize('NFD').charAt(0).toLocaleLowerCase('nl');

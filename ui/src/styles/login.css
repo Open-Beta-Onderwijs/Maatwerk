@@ -379,6 +379,14 @@
 .login-user .avatar.avatar--80[data-len='3'] {
   font-size: calc(var(--av) * 0.25);
 }
+/* A 4- or 5-letter afkorting still fits the tile (review 49 m2). */
+.login-user .avatar.avatar--80[data-len='4'] {
+  font-size: calc(var(--av) * 0.21);
+}
+.login-user .avatar.avatar--80[data-len='5'] {
+  font-size: calc(var(--av) * 0.18);
+  letter-spacing: -0.02em;
+}
 .login-user .avatar {
   transition:
     transform 0.15s ease,

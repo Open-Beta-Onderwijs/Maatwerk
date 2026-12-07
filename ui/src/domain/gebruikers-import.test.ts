@@ -139,6 +139,15 @@ describe('planUserImport (decisions 111-113)', () => {
     expect(plan.nietOpnieuw.map((u) => u.id)).toEqual(['gebr-3', 'gebr-4', 'gebr-6']);
   });
 
+  it('never matches the admin: its afkorting may belong to a teacher too (user 2026-12-07)', () => {
+    const teacher: ImportUser = { id: 'gebr-9', voornaam: 'Ada', afkorting: 'ADM', actief: false };
+    const plan = planUserImport(rowsOf('Ada;;Mol;adm;Havo;nat'), [admin, teacher]);
+    expect(plan.skipped).toEqual([]);
+    expect(plan.heractiveerd.map((c) => c.user.id)).toEqual(['gebr-9']);
+    const fresh = planUserImport(rowsOf('Ada;;Mol;adm;Havo;nat'), [admin]);
+    expect(fresh.nieuw.map((c) => c.user.afkorting)).toEqual(['ADM']);
+  });
+
   it('skips rows it cannot place, and says why', () => {
     const plan = planUserImport(
       rowsOf(
@@ -146,7 +155,6 @@ describe('planUserImport (decisions 111-113)', () => {
         'Dubbel;;Een;DU;Havo;nat',
         'Dubbel;;Twee;du;Havo;nat',
         'Gedeeld;;Bos;Bo;Havo;nat',
-        'Beheer;;;adm;;',
         ';;Zonder voornaam;ZV;Havo;nat',
         'Onbekend;;Ss;OS;Mavo;nat',
         'Onbekend;;Vak;OV;Havo;nat, Engels',
@@ -158,10 +166,9 @@ describe('planUserImport (decisions 111-113)', () => {
       { row: 3, label: 'DU', reason: 'Afkorting staat meer dan eens in het bestand' },
       { row: 4, label: 'du', reason: 'Afkorting staat meer dan eens in het bestand' },
       { row: 5, label: 'Bo', reason: 'Afkorting hoort bij meer dan één gebruiker' },
-      { row: 6, label: 'adm', reason: 'Afkorting van de beheerder' },
-      { row: 7, label: 'ZV', reason: 'Voornaam ontbreekt' },
-      { row: 8, label: 'OS', reason: 'Onbekende schoolsoort "Mavo"' },
-      { row: 9, label: 'OV', reason: 'Onbekend vak "Engels"' },
+      { row: 6, label: 'ZV', reason: 'Voornaam ontbreekt' },
+      { row: 7, label: 'OS', reason: 'Onbekende schoolsoort "Mavo"' },
+      { row: 8, label: 'OV', reason: 'Onbekend vak "Engels"' },
     ]);
     expect([...plan.nieuw, ...plan.bijgewerkt, ...plan.heractiveerd]).toEqual([]);
     // A skipped row still names its afkorting: Ad (BO) is not "niet opnieuw geïmporteerd".

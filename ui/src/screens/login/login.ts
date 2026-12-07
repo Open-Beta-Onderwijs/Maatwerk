@@ -85,6 +85,9 @@ function userHtml(t: LoginTile): string {
     </button>`;
 }
 
+/** A line is one Tab stop with arrow keys inside: a toolbar says so (review 49 m5). */
+const LINE_ROLE = 'role="toolbar"';
+
 function groupHtml(g: LoginGroup): string {
   const id = `login-group-${g.key}`;
   const count =
@@ -107,14 +110,16 @@ function usersHtml(groups: LoginGroup[]): string {
   const bestuur = of('bestuur');
   const ga = [of('gast'), of('beheer')].filter((g): g is LoginGroup => !!g);
   const second = [
-    bestuur ? `<div class="login-cell" data-line="bestuur">${groupHtml(bestuur)}</div>` : '',
+    bestuur
+      ? `<div class="login-cell" data-line="bestuur" ${LINE_ROLE} aria-label="Sectievoorzitter en -secretaris">${groupHtml(bestuur)}</div>`
+      : '',
     ga.length
-      ? `<div class="login-cell login-cell--ga" data-line="ga">${ga.map(groupHtml).join('')}</div>`
+      ? `<div class="login-cell login-cell--ga" data-line="ga" ${LINE_ROLE} aria-label="${esc(ga.map((g) => g.label).join(' en '))}">${ga.map(groupHtml).join('')}</div>`
       : '',
   ].join('');
   return `
     <div class="login-scroll">
-      ${docenten ? `<div class="login-row" data-line="docenten">${groupHtml(docenten)}</div>` : ''}
+      ${docenten ? `<div class="login-row" data-line="docenten" ${LINE_ROLE} aria-label="Docenten">${groupHtml(docenten)}</div>` : ''}
     </div>
     <div class="login-track" aria-hidden="true"><span class="login-thumb"></span></div>
     ${second ? `<div class="login-row login-row--second">${second}</div>` : ''}`;

@@ -63,10 +63,13 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
 - **User (2026-12-07):** login and Gebruikers OK. Local baselines updated (visual 195 green),
   CI `login-start`/`startup`/`admin-gebruikers` baselines dropped (`7625d5a`).
 - Gate (local): fmt, clippy, cargo test (31 suites), lint, typecheck, Vitest 1401, node 48,
-  licences, SPDX, cargo deny all green. Reviewer subagent running (`docs/reviews/step-49.md`).
+  licences, SPDX, cargo deny all green.
+- Review (`docs/reviews/step-49.md`): 0 blockers, 2 majors, 5 minors, 6 nits. **User
+  (2026-12-07), M2:** the Gebruikers CSV import never matches the admin. Fixed M1, M2, m1-m3,
+  m5, n1, n4-n6; m4, n2, n3 and the rest of M1 to the backlog. Chromium e2e 522, visual 195,
+  WebKit touched specs, Vitest 1402 green.
 
-**Next action:** triage the review, fix blockers/majors, rerun the gate, then merge, CI, tag
-`step-49`, release 0.42.
+**Next action:** commit, rerun the gate, merge into `main`, CI, tag `step-49`, release 0.42.
 
 ## Plan change (2026-12-06)
 

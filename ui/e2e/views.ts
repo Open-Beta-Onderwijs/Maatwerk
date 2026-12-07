@@ -169,7 +169,7 @@ export const VIEWS: View[] = [
     name: 'modal-gebruiker',
     user: 'admin',
     target: 'modal',
-    open: click('gebruikers', '[data-action="edit-user"]', 2),
+    open: click('gebruikers', '[data-action="edit-user"][data-id="gebr-1756713600002"]'),
   },
   ...(
     [

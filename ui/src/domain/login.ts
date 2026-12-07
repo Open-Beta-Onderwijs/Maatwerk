@@ -207,6 +207,6 @@ export function tileName(t: LoginTile): string {
 export function loginInitials(u: LoginUser, role: LoginRole): string {
   if (role === 'gast') return 'G';
   if (u.afkorting?.trim()) return u.afkorting.trim().toUpperCase();
-  const letters = (u.voornaam.trim()[0] ?? '') + (u.achternaam?.trim()[0] ?? '');
+  const letters = (u.voornaam?.trim()[0] ?? '') + (u.achternaam?.trim()[0] ?? '');
   return letters.toUpperCase() || '?';
 }

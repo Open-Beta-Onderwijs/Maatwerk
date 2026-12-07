@@ -16,6 +16,7 @@ import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
 import { openUserCSVImport } from '../modals/gebruiker-import';
 import { changePinFlow } from './pin';
+import { refreshUserBadge } from '../shell/user-badge';
 import { Store, type User } from '../store';
 
 const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
@@ -59,9 +60,10 @@ function userCard(user: EditableUser): string {
   // changes their own PIN and edits their own name, afkorting, kleur and foto (user
   // 2026-12-07); never deactivated.
   const edit = `<button class="btn btn--icon" data-action="edit-user" data-id="${id}" title="Gebruiker bewerken" aria-label="Gebruiker bewerken">${ICONS.pen}</button>`;
+  const own = Store.getActiveUser()?.id === user.id; // changePin changes the session's PIN
   const actions = user.isAdmin
     ? `
-        <button class="btn btn--secondary btn--sm" data-action="change-pin" data-id="${id}" title="Kies een nieuwe pincode voor het beheerdersaccount">Pincode wijzigen</button>
+        ${own ? `<button class="btn btn--secondary btn--sm" data-action="change-pin" data-id="${id}" title="Kies een nieuwe pincode voor het beheerdersaccount">Pincode wijzigen</button>` : ''}
         ${edit}`
     : `
         ${user.pinHash ? `<button class="btn btn--secondary btn--sm" data-action="reset-pin" data-id="${id}" title="De gebruiker kiest bij de volgende aanmelding een nieuwe pincode">Pincode resetten</button>` : ''}
@@ -110,7 +112,10 @@ async function renderUserList(): Promise<void> {
     const user = (await loadUsers()).find((u) => u.id === btn.dataset.id);
     if (!user) return;
     if (btn.dataset.action === 'edit-user') {
-      void openUserModal(user, renderUserList);
+      void openUserModal(user, async () => {
+        refreshUserBadge(); // the admin's own record (review 49 M1)
+        await renderUserList();
+      });
     } else if (btn.dataset.action === 'change-pin') {
       // The session's own PIN: Gebruikers is admin-only, so this is the admin's account.
       await changePinFlow(window.maatwerk, (saved) => Store.cacheUser(saved));

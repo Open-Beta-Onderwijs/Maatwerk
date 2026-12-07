@@ -155,6 +155,9 @@ test('the admin names their own account and changes its PIN in Gebruikers', asyn
   );
   expect([admin.voornaam, admin.isAdmin, admin.actief]).toEqual(['Mila', true, true]);
   expect(admin.pinHash).toBe('mock$7654321');
+  // The own session shows the new name at once (review 49 M1).
+  await expect(page.locator('#user-badge-btn .avatar-initials')).toHaveText('MKR');
+  await expect(page.locator('#user-badge-btn')).toHaveAttribute('title', /^Mila Kramer/);
 
   await logout(page);
   await chooseVak(page, 'nat');

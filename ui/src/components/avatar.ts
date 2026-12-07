@@ -63,6 +63,7 @@ export function avatarInitials(user: AvatarUser): string {
 const DARK_RING_LIFT: Readonly<Record<string, string>> = {
   '#1B2230': '#C9CED8',
   '#4A5568': '#8A94A6',
+  '#6B7280': '#8A94A6', // the gast ring (spec 6, review 49 n5)
 };
 
 /** The ring colour on the dark theme: `color` itself, or its lifted colour. */

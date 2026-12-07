@@ -883,3 +883,15 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
 - **Afkorting required (user 2026-12-07).** A teacher must always have an afkorting: the user
   form, the Gebruikers CSV import (already refuses a row without one) and the data checks should
   rule out an empty afkorting. Until then the login avatar falls back to the initials.
+
+### From Step 49 (review `docs/reviews/step-49.md`)
+
+- **M1 rest** Open Berichten views keep their `users` map after the admin renames itself; the
+  new name shows after reopening.
+- **m4** e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
+  "Andere gebruiker" restoring the line's Tab stop; Vitest for `screens/login/keys.ts` and
+  `scroll.ts`.
+- **n2** `loginInitials` duplicates `avatarInitials` and upper-cases the afkorting where other
+  avatars do not.
+- **n3** `LINE_GAP = 24` in `screens/login/scroll.ts` repeats the CSS margin of
+  `.login-row--second`.

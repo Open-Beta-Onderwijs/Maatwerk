@@ -68,17 +68,18 @@ is a `<section aria-labelledby>` with the heading as `<h2>`.
 ### 2.3 Tiles
 
 - Same size in every group: 96 px wide (84 below 1100 px), avatar 80 px (64), 3 px ring in the
-  user's own colour, `--surface` fill, photo or initials (two letters, voornaam + achternaam;
-  Gast "G", Beheerder "ADM"; 30% of the avatar size, 25% for three letters, weight 750).
+  user's own colour, `--surface` fill, photo or the **afkorting** (user, 2026-12-07; the first
+  letters of voornaam + achternaam when there is none; Gast "G"; 30% of the avatar size, 25%
+  for three letters, 21% and 18% for four and five, weight 750).
 - Teachers round; voorzitter, secretaris, Gast and Beheerder rounded squares, radius 18 at 80 px
   (scaled with the avatar).
 - Under the avatar (6 px): first name 14/600, one line, ellipsis if needed (the full name is in
   the accessible name and the tooltip). Under it a caption 12/16 `--muted`:
-  - teacher: the **afkorting** (letter-spacing .6 px), e.g. "JAN" and "VRI" for the two Jans;
-    a teacher without an afkorting has an empty caption, the tile keeps its height (user,
-    2026-12-06);
-  - voorzitter / secretaris: "voorzitter" / "secretaris";
-  - **Gast and Beheerder: no caption** (they have no afkorting).
+  the **title** (user, 2026-12-07): "Docent", "Voorzitter", "Secretaris", "Gast",
+  "Beheerder". The PIN block uses the same words ("Voorzitter · Natuurkunde").
+- The Beheerder tile shows the admin account's own name and afkorting: the admin edits them
+  (and kleur, foto, own PIN) on its card in Beheer › Gebruikers. A new data folder starts as
+  "Administrator" / "ADM".
 - Row gaps: 24 px between tiles (16 below 1100 px), 18 px between rows (14). Eight teachers fit
   on one row at 1366 px.
 - Hover: avatar lifts 2 px (150 ms).
@@ -129,9 +130,10 @@ tile on all tiles start together at 520 ms, so 40 teachers do not take 2 s.
 ## 5. Accessibility
 
 - Every tile is a `<button>` with the full name as accessible name: "Jan de Vries, docent, VRI",
-  "Anouk Bakker, sectievoorzitter", "Gast, gastaccount", "Beheerder, beheer"; the same text as
+  "Anouk Bakker, sectievoorzitter", "Gast, gastaccount", "Mila Kramer, beheer"; the same text as
   `title`. Visible name and caption are `aria-hidden` to avoid double reading.
 - Roles are named in text (heading and caption), never by ring colour or shape alone.
+- Each line is a `role="toolbar"` with a label (one Tab stop, arrows inside; review 49 m5).
 - Contrast ≥ 4.5:1 for all text in both themes (`--muted` on `--bg` is above 5:1 in light).
 
 ## 6. Dark theme
