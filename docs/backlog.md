@@ -895,3 +895,33 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   avatars do not.
 - **n3** `LINE_GAP = 24` in `screens/login/scroll.ts` repeats the CSS margin of
   `.login-row--second`.
+
+### From Step 50 (review `docs/reviews/step-50.md`)
+
+- **m1** The core's rubric copy and observatie share do not check that the item belongs to the
+  gast's own sectie (only the UI limits the list); refuse unless the source's vakken fit the
+  gast's vak, with a Rust test.
+- **m2** The rubric copy is not atomic: validate the copy before sharing any observatie; drop
+  (and count) links to missing observaties; make the id unique within a millisecond (counter or
+  suffix, as `makeId`); document that a failure after a share leaves the vak added.
+- **m3** Focus falls to `<body>` after "Wis filters" in the chip row, when Opdrachten redraws
+  the chips after a removal, and when the drawer closes into sidebar mode (`#btn-filters`
+  hidden).
+- **m4** Spec details not built: the counts "10 opdrachten van 24" / "16 leerlingen van 24";
+  the empty state with a "Wis filters" link; the sidebar's 250 ms slide-out when the preview
+  opens; the narrow Leerlingen search at 240 px after "Filters (n)".
+- **m5** The rubric copy does not reload the gast's observatie cache when it shared observaties.
+- **m6** `ui/src/shell/filter-bar.ts` is over 600 lines (move the drawer/shell part to
+  `shell/filter-drawer.ts`); `crates/maatwerk-core/src/rights.rs` is 750 lines.
+- **m7** Tests: traversal ids (`..`, `/`) for the new commands, a missing linked observatie,
+  `add_vak`'s own compare-and-swap, a rubric copy to wiskunde in the e2e. (The `filter-bar.ts`
+  state test was added with the B1 fix.)
+- **n1** `grid-row: 2 / span 40` in `filter-sidebar.css` is a magic number.
+- **n2** The core's rubric copy keeps the category ids; `duplicateRubric` makes new ones.
+- **n3** `screens/observaties/filter.ts` `matchesWiskunde(o.subjects, …)` ignores the older
+  single `subject`.
+- **n4** `setObservatieFilterOptions` compares ids only: a renamed observatie or new icon keeps
+  its old label until another redraw.
+- **n6** `Store.savePreferences({ compact })` can reject unhandled (the theme too); add a
+  `.catch` with a toast.
+- (n5 is covered by the B1 fix; n7 needs nothing.)

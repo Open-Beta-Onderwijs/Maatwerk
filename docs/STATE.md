@@ -98,8 +98,12 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   changed specs: 119 passed. Visual: 48 baselines differ (every tab with the sidebar, the user
   menu's new row, modals over a tab); not updated.
 
-**Next action:** user: look at the pilot/sidebar and the visual diffs, triage the review's
-minors, the manual check of 50c on a copy of real data; then baselines, merge, release 0.43.
+- **User (2026-12-07):** visual diffs OK (local baselines updated; the 51 CI baselines of the
+  17 changed views dropped, CI writes them); the review's minors and nits go to
+  `docs/backlog.md` ("From Step 50"); pushed for CI.
+
+**Next action:** CI run on `step/50-filter-sidebar` (CI baselines from that run); the user's
+test of the exe and the manual check of 50c on a copy of real data; then merge, release 0.43.
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
