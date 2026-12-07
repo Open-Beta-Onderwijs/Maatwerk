@@ -127,6 +127,44 @@ test('the admin resets a teacher PIN; the teacher chooses a new one', async ({ p
   await expect(page.locator('#pin-new')).toBeVisible();
 });
 
+test('the admin names their own account and changes its PIN in Gebruikers', async ({ page }) => {
+  // User 2026-12-07: the admin edits name, afkorting, kleur and foto (not vakken, schoolsoort
+  // or actief); the login tile shows that name, the afkorting and the title "Beheerder".
+  await page.goto('/');
+  await pickUser(page, 'admin');
+  await enterPin(page);
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await expect(page.locator('[data-action="toggle-user"][data-id="admin"]')).toHaveCount(0);
+  await page.locator('[data-action="change-pin"][data-id="admin"]').click();
+  await page.locator('#pin-current').fill(PIN);
+  await page.locator('#pin-new').fill('7654321');
+  await page.locator('#pin-repeat').fill('7654321');
+  await page.locator('#pin-ok').click();
+  await expect(page.locator('.toast').last()).toHaveText('Pincode gewijzigd.');
+
+  await page.locator('[data-action="edit-user"][data-id="admin"]').click();
+  await expect(page.locator('.ss-toggle, .vak-toggle')).toHaveCount(0);
+  await page.locator('#f-uvoornaam').fill('Mila');
+  await page.locator('#f-uachter').fill('Kramer');
+  await page.locator('#f-uafkorting').fill('mkr');
+  await page.locator('#f-u-save').click();
+  await expect(page.locator('.toast').last()).toContainText('opgeslagen');
+  const admin = await readMockJson<User & { voornaam: string; isAdmin: boolean; actief: boolean }>(
+    page,
+    'gebruikers/admin.json',
+  );
+  expect([admin.voornaam, admin.isAdmin, admin.actief]).toEqual(['Mila', true, true]);
+  expect(admin.pinHash).toBe('mock$7654321');
+
+  await logout(page);
+  await chooseVak(page, 'nat');
+  const tile = page.locator('.login-user[data-role="beheer"]');
+  await expect(tile.locator('.badge-name')).toHaveText('Mila');
+  await expect(tile.locator('.badge-caption')).toHaveText('Beheerder');
+  await expect(tile.locator('.avatar-initials')).toHaveText('MKR');
+  await expect(tile).toHaveAttribute('aria-label', 'Mila Kramer, beheer');
+});
+
 test('the user form keeps the PIN fields it does not show', async ({ page }) => {
   await login(page);
   await logout(page);
@@ -177,7 +215,7 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
     'Sectievoorzitter & -secretaris',
   );
   await badge.click();
-  await expect(page.locator('.login-pin-role')).toHaveText('Sectievoorzitter · Natuurkunde');
+  await expect(page.locator('.login-pin-role')).toHaveText('Voorzitter · Natuurkunde');
   await enterPin(page);
   await page.locator('.nav-btn[data-screen="groepen"]').click();
   const group = `3a-nat-${YEAR}`;

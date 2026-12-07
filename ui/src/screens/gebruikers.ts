@@ -15,6 +15,7 @@ import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
 import { openUserCSVImport } from '../modals/gebruiker-import';
+import { changePinFlow } from './pin';
 import { Store, type User } from '../store';
 
 const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
@@ -54,12 +55,17 @@ function userCard(user: EditableUser): string {
   const pill = user.pinHash
     ? ''
     : `<span class="pill pill--amber" title="Stelt die in bij de volgende aanmelding">Nog geen pincode</span>`;
-  // Order (spec 4.9): Pincode resetten (only with a PIN), edit, deactivate.
+  // Order (spec 4.9): Pincode resetten (only with a PIN), edit, deactivate. The admin
+  // changes their own PIN and edits their own name, afkorting, kleur and foto (user
+  // 2026-12-07); never deactivated.
+  const edit = `<button class="btn btn--icon" data-action="edit-user" data-id="${id}" title="Gebruiker bewerken" aria-label="Gebruiker bewerken">${ICONS.pen}</button>`;
   const actions = user.isAdmin
-    ? ''
+    ? `
+        <button class="btn btn--secondary btn--sm" data-action="change-pin" data-id="${id}" title="Kies een nieuwe pincode voor het beheerdersaccount">Pincode wijzigen</button>
+        ${edit}`
     : `
         ${user.pinHash ? `<button class="btn btn--secondary btn--sm" data-action="reset-pin" data-id="${id}" title="De gebruiker kiest bij de volgende aanmelding een nieuwe pincode">Pincode resetten</button>` : ''}
-        <button class="btn btn--icon" data-action="edit-user" data-id="${id}" title="Gebruiker bewerken" aria-label="Gebruiker bewerken">${ICONS.pen}</button>
+        ${edit}
         <button class="btn btn--icon${user.actief ? ' btn--icon-danger' : ''}" data-action="toggle-user" data-id="${id}"
                 title="${user.actief ? 'Gebruiker deactiveren' : 'Gebruiker activeren'}"
                 aria-label="${user.actief ? 'Gebruiker deactiveren' : 'Gebruiker activeren'}">
@@ -105,6 +111,10 @@ async function renderUserList(): Promise<void> {
     if (!user) return;
     if (btn.dataset.action === 'edit-user') {
       void openUserModal(user, renderUserList);
+    } else if (btn.dataset.action === 'change-pin') {
+      // The session's own PIN: Gebruikers is admin-only, so this is the admin's account.
+      await changePinFlow(window.maatwerk, (saved) => Store.cacheUser(saved));
+      await renderUserList();
     } else if (btn.dataset.action === 'reset-pin') {
       const ok = await confirmDialog(
         `${user.voornaam} kiest bij de volgende aanmelding een nieuwe pincode.`,

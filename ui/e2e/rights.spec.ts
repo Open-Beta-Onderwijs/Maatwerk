@@ -160,7 +160,7 @@ test('the secretaris logs in through the SECTIESECRETARIS badge and changes ever
     'Beheer',
   ]);
   await page.locator(`.badge-secretaris[data-secretaris-id="${S}"]`).click();
-  await expect(page.locator('.login-pin-role')).toHaveText('Sectiesecretaris · Natuurkunde');
+  await expect(page.locator('.login-pin-role')).toHaveText('Secretaris · Natuurkunde');
   await enterPin(page);
   await expect(page.locator('#user-badge-btn')).toHaveAttribute('title', /Sectiesecretaris/);
   await openH2(page);

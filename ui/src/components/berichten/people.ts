@@ -38,6 +38,16 @@ export function colleagueLabel(u: User): string {
   return afk ? `${name || afk} (${afk})` : name || fullName(u);
 }
 
+/**
+ * A message author: the name, and " (Beheerder)" for the admin account, so a message from it
+ * reads as written by the Beheerder account (user 2026-12-07). `name` picks the long or short
+ * form.
+ */
+export function authorName(u: User, name: (u: User) => string = fullName): string {
+  const n = name(u);
+  return u.isAdmin ? `${n} (Beheerder)` : n;
+}
+
 /** "Docenten van 3a en 3b, sectie nat en wie getagd is". */
 export function audienceLine(p: People): string {
   const groups = p.groups.map((g) => g.name);

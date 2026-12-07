@@ -410,9 +410,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.login-user .badge-caption--afk {
-  letter-spacing: 0.6px;
-}
 /* Focus: a double ring around the avatar in its own shape, the name underlined (design 4). */
 .login .login-user:focus-visible {
   outline: none;

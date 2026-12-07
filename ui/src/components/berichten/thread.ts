@@ -19,7 +19,6 @@ import {
   type Suggestion,
   type Trigger,
 } from '../../domain/berichten';
-import { fullName } from '../../domain/ids';
 import { esc } from '../../utils/html';
 import { ICONS } from '../../utils/icons';
 import type { User } from '../../store/types';
@@ -27,6 +26,7 @@ import { avatarHtml } from '../avatar';
 import { showCardMenu, type MenuItem } from '../card-menu';
 import { confirmDialog } from '../dialog';
 import { Composer } from './composer';
+import { authorName } from './people';
 import { announceRead } from './signals';
 
 export type ThreadApi = Pick<
@@ -205,7 +205,7 @@ export class BerichtenThread {
 
   private nameOf(id: string): string {
     const u = this.ctx.users.get(id);
-    return u ? fullName(u) : 'Onbekende collega';
+    return u ? authorName(u) : 'Onbekende collega';
   }
 
   private scrollToStart(): void {

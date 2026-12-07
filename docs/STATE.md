@@ -51,8 +51,17 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   - The admin's name shows everywhere its name shows today; as a Bericht author it reads
     "Matthias Kortleven (Beheerder)".
 
-**Next action:** build the 2026-12-07 answers (sub-task 4), then the user looks at the login; on OK update local baselines, drop the CI
-`login-start`/`startup` baselines (CI writes them), then gate, review (`docs/reviews/step-49.md`),
+- Sub-task 4 built: `loginInitials` = afkorting (else initials), `tileCaption` = `roleLabel`
+  (also the PIN block), admin card in Gebruikers gets "Pincode wijzigen" (the session's own
+  `changePinFlow`) and the edit button (form without Schoolsoort/Vakken), `authorName` in
+  Berichten (thread and menu). `views.ts` `modal-gebruiker` now opens edit button 2 (the admin
+  card has one now; same teacher as before). e2e: new admin test in `accounts.spec.ts`; Chromium
+  522 green, WebKit green for the touched specs, Vitest 1401 green. **Visual:** `login-start`,
+  `startup` (sub-task 3) and now `admin-gebruikers` x 3 looks differ. Login panel images in the
+  session scratchpad `v49b/`.
+
+**Next action:** the user looks at the login and Gebruikers; on OK update local baselines, drop the CI
+`login-start`/`startup`/`admin-gebruikers` baselines (CI writes them), then gate, review (`docs/reviews/step-49.md`),
 release 0.42.
 
 ## Plan change (2026-12-06)

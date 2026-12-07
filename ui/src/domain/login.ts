@@ -54,10 +54,11 @@ export const VAK_EMOJI: Readonly<Record<string, string>> = {
   wi: '📐',
 };
 
+/** The title under the name on a tile and in the PIN block (user 2026-12-07). */
 const ROLE_LABEL: Record<LoginRole, string> = {
   docent: 'Docent',
-  voorzitter: 'Sectievoorzitter',
-  secretaris: 'Sectiesecretaris',
+  voorzitter: 'Voorzitter',
+  secretaris: 'Secretaris',
   beheer: 'Beheerder',
   gast: 'Gast',
 };
@@ -102,7 +103,7 @@ export function rememberedTile(
   return tiles.find((t) => t.key === remembered && !t.disabled)?.key ?? null;
 }
 
-/** "Docent", "Sectievoorzitter", "Sectiesecretaris" or "Beheerder" (under the name in the PIN block). */
+/** "Docent", "Voorzitter", "Secretaris", "Gast" or "Beheerder" (under the name on a tile and in the PIN block). */
 export function roleLabel(role: LoginRole): string {
   return ROLE_LABEL[role];
 }
@@ -183,14 +184,9 @@ function fullName(u: LoginUser): string {
     .join(' ');
 }
 
-/**
- * The caption under a tile's first name (design 2.3): a teacher's afkorting (empty without
- * one, user 2026-12-06), "voorzitter" or "secretaris"; nothing for the gast and the admin.
- */
+/** The caption under a tile's first name: the title of the role (user 2026-12-07). */
 export function tileCaption(t: LoginTile): string {
-  if (t.role === 'docent') return t.user.afkorting?.trim() ?? '';
-  if (t.role === 'voorzitter' || t.role === 'secretaris') return t.role;
-  return '';
+  return roleLabel(t.role);
 }
 
 /** The accessible name and tooltip (design 5): "Jan de Vries, docent, VRI". */
@@ -198,19 +194,19 @@ export function tileName(t: LoginTile): string {
   if (t.role === 'gast') return 'Gast, gastaccount';
   if (t.role === 'beheer') return `${fullName(t.user)}, beheer`;
   if (t.role === 'docent') {
-    const afk = tileCaption(t);
+    const afk = t.user.afkorting?.trim();
     return afk ? `${fullName(t.user)}, docent, ${afk}` : `${fullName(t.user)}, docent`;
   }
   return `${fullName(t.user)}, sectie${t.role}`;
 }
 
 /**
- * The avatar text without a photo on the login (design 2.3): the first letters of voornaam and
- * achternaam (the afkorting is the caption), "G" for the gast, the admin's afkorting.
+ * The avatar text without a photo on the login (user 2026-12-07): the afkorting, else the first
+ * letters of voornaam and achternaam (backlog: make the afkorting required); "G" for the gast.
  */
 export function loginInitials(u: LoginUser, role: LoginRole): string {
   if (role === 'gast') return 'G';
-  if (role === 'beheer' && u.afkorting?.trim()) return u.afkorting.trim().toUpperCase();
+  if (u.afkorting?.trim()) return u.afkorting.trim().toUpperCase();
   const letters = (u.voornaam.trim()[0] ?? '') + (u.achternaam?.trim()[0] ?? '');
   return letters.toUpperCase() || '?';
 }

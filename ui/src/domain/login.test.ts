@@ -95,12 +95,13 @@ describe('login screen model (V-04)', () => {
       achternaam: 'Vries',
       afkorting: 'VRI',
     };
-    expect(tileCaption({ user: jan, role: 'docent' })).toBe('VRI');
-    expect(tileCaption({ user: { ...jan, afkorting: null }, role: 'docent' })).toBe('');
-    expect(tileCaption({ user: jan, role: 'voorzitter' })).toBe('voorzitter');
-    expect(tileCaption({ user: jan, role: 'secretaris' })).toBe('secretaris');
-    expect(tileCaption({ user: gastUser('nat'), role: 'gast' })).toBe('');
-    expect(tileCaption({ user: users[3]!, role: 'beheer' })).toBe('');
+    // The title, not the afkorting (user 2026-12-07).
+    expect(tileCaption({ user: jan, role: 'docent' })).toBe('Docent');
+    expect(tileCaption({ user: { ...jan, afkorting: null }, role: 'docent' })).toBe('Docent');
+    expect(tileCaption({ user: jan, role: 'voorzitter' })).toBe('Voorzitter');
+    expect(tileCaption({ user: jan, role: 'secretaris' })).toBe('Secretaris');
+    expect(tileCaption({ user: gastUser('nat'), role: 'gast' })).toBe('Gast');
+    expect(tileCaption({ user: users[3]!, role: 'beheer' })).toBe('Beheerder');
     expect(tileName({ user: jan, role: 'docent' })).toBe('Jan de Vries, docent, VRI');
     expect(tileName({ user: { ...jan, afkorting: '' }, role: 'docent' })).toBe(
       'Jan de Vries, docent',
@@ -111,8 +112,11 @@ describe('login screen model (V-04)', () => {
     expect(tileName({ user: users[3]!, role: 'beheer' })).toBe('Beheerder, beheer');
   });
 
-  it('gives people two initials, the gast G and the admin its afkorting', () => {
+  it('shows the afkorting, else two initials; the gast G (user 2026-12-07)', () => {
     const jan: LoginUser = { id: 'v', voornaam: 'jan', tussenvoegsel: 'de', achternaam: 'vries' };
+    expect(loginInitials({ ...jan, afkorting: 'vri ' }, 'docent')).toBe('VRI');
+    expect(loginInitials({ ...jan, afkorting: 'VRI' }, 'voorzitter')).toBe('VRI');
+    expect(loginInitials({ ...jan, afkorting: '  ' }, 'docent')).toBe('JV');
     expect(loginInitials(jan, 'docent')).toBe('JV');
     expect(loginInitials({ id: 'x', voornaam: 'Sem' }, 'voorzitter')).toBe('S');
     expect(loginInitials(gastUser('nat'), 'gast')).toBe('G');
@@ -122,10 +126,11 @@ describe('login screen model (V-04)', () => {
   it('names the roles', () => {
     expect([roleLabel('docent'), roleLabel('voorzitter'), roleLabel('beheer')]).toEqual([
       'Docent',
-      'Sectievoorzitter',
+      'Voorzitter',
       'Beheerder',
     ]);
-    expect(roleLabel('secretaris')).toBe('Sectiesecretaris');
+    expect(roleLabel('secretaris')).toBe('Secretaris');
+    expect(roleLabel('gast')).toBe('Gast');
   });
 
   it('maps the login role to the backend role', () => {

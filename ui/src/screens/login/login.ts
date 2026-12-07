@@ -75,14 +75,13 @@ function userHtml(t: LoginTile): string {
       : `class="user-badge login-user" data-user-id="${esc(u.id)}"`;
   const name = tileName(t);
   const caption = tileCaption(t);
-  const capClass = role === 'docent' ? 'badge-caption badge-caption--afk' : 'badge-caption';
   // The visible name and caption are aria-hidden: the button's name says it all (design 5).
   return `
     <button type="button" ${idAttr} data-role="${role}" tabindex="-1"
             aria-label="${esc(name)}" title="${esc(name)}">
       ${avatarHtml(u, { size: 80, square: role !== 'docent', initials: loginInitials(u, role) })}
       <span class="badge-name" aria-hidden="true">${esc(u.voornaam)}</span>
-      <span class="${capClass}" aria-hidden="true">${esc(caption)}</span>
+      <span class="badge-caption" aria-hidden="true">${esc(caption)}</span>
     </button>`;
 }
 

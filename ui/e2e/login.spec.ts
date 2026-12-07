@@ -241,19 +241,20 @@ test('step 49: every category on its line, a two-role teacher twice, captions', 
     'Jan Jansen, docent, JAN',
     'Jan de Vries, docent, VRI',
   ]);
-  // A teacher without an afkorting: an empty caption.
-  await expect(page.locator('.login-user[data-user-id="gebr-e2e-02"] .badge-caption')).toHaveText(
-    '',
-  );
+  // The caption is the title; the avatar the afkorting, else the initials (user 2026-12-07).
+  await expect(badge(page).locator('.badge-caption')).toHaveText('Docent');
+  const noAfk = page.locator('.login-user[data-user-id="gebr-e2e-02"]');
+  await expect(noAfk.locator('.badge-caption')).toHaveText('Docent');
+  await expect(noAfk.locator('.avatar-initials')).toHaveText(/^[A-Z]{1,2}$/);
   // The voorzitter who teaches: round on Docenten, square on the role line.
   await expect(badge(page).locator('.avatar')).toHaveClass(/avatar--round/);
   const vz = page.locator(`.badge-voorzitter[data-voorzitter-id="${TEACHER}"]`);
   await expect(vz.locator('.avatar')).toHaveClass(/avatar--square/);
-  await expect(vz.locator('.badge-caption')).toHaveText('voorzitter');
+  await expect(vz.locator('.badge-caption')).toHaveText('Voorzitter');
   await expect(vz).toHaveAttribute('aria-label', /, sectievoorzitter$/);
-  // Gast and Beheer share the second row, without a caption.
+  // Gast and Beheer share the second row.
   await expect(page.locator('[data-line="ga"] .login-group')).toHaveCount(2);
-  await expect(page.locator('[data-line="ga"] .badge-caption')).toHaveText(['', '']);
+  await expect(page.locator('[data-line="ga"] .badge-caption')).toHaveText(['Gast', 'Beheerder']);
   await expect(page.locator('.badge-gast')).toHaveAttribute('aria-label', 'Gast, gastaccount');
   // Everything fits: no band, nothing scrolls.
   await expect(page.locator('.login-users')).not.toHaveClass(/login-users--band/);

@@ -18,6 +18,7 @@ import {
   type MenuFilter,
 } from '../../domain/berichten';
 import { fullName } from '../../domain/ids';
+import { authorName } from './people';
 import { testBadgeClass } from '../../domain/test-type';
 import type { User } from '../../store/types';
 import { esc } from '../../utils/html';
@@ -76,7 +77,7 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
     if (!id) return null;
     if (id === o.me) return 'Jij';
     const u = users.get(id);
-    return u ? shortName(u) || 'Onbekende collega' : 'Onbekende collega';
+    return u ? authorName(u, shortName) || 'Onbekende collega' : 'Onbekende collega';
   };
   const nTagged = o.rows.filter((r) => r.tagged > 0).length;
   const total = totalUnread(o.rows);
