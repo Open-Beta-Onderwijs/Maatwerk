@@ -8,6 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import {
   YEAR,
   examMenuItem,
+  filterOption,
   login,
   readMockJson,
   seedFiles,
@@ -58,8 +59,8 @@ test('a screen keeps its DOM until its data or the filters change', async ({ pag
   // A filter change on another tab also renders it again.
   await markFirstCard(page);
   await screen(page, 'toetsen');
-  await page.locator('#btn-filter-eigen').click();
-  await page.locator('#btn-filter-eigen').click();
+  await filterOption(page, 'eigen', 'Eigen toetsen').check();
+  await filterOption(page, 'eigen', 'Alle toetsen').check();
   await screen(page, 'leerlingen');
   await expect(marked(page)).toHaveCount(0);
   expect(errors).toEqual([]);

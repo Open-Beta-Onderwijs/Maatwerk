@@ -16,7 +16,7 @@ import {
   type Accent,
   type Look,
 } from './domain/look';
-import { savedLook } from './domain/preferences';
+import { savedCompact, savedLook } from './domain/preferences';
 
 const DEV_KEY = 'maatwerk.dev.look';
 
@@ -123,7 +123,17 @@ export function baseLook(): Look {
 export function applyUserLook(user: unknown): Look {
   const look = savedLook(user) ?? baseLook();
   applyLook(look);
+  applyCompact(savedCompact(user));
   return look;
+}
+
+/** "Compacte weergave" (decision 145): one class on the app root drives the spacing tokens. */
+export function applyCompact(on: boolean): void {
+  document.documentElement.classList.toggle('compact', on);
+}
+
+export function isCompact(): boolean {
+  return document.documentElement.classList.contains('compact');
 }
 
 /** Sets the initial look; in dev and mock builds also installs the menu. */

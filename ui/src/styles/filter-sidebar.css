@@ -1,0 +1,331 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Filters in a sidebar (step 50, spec docs/phase-2/design/step-50-filters.md, board 87):
+   shell/filter-bar.ts sets data-filters="sidebar|drawer" on the active screen and moves the
+   sidebar, the "Filters (n)" button and the chips there; components/filter-sidebar.ts draws them. */
+
+:root {
+  --fs-w: 240px;
+  --fs-gap: 32px;
+  --fs-row: 30px;
+  --fs-opt-gap: 2px;
+  --fs-group-gap: 24px;
+  --fs-legend-gap: 8px;
+}
+/* "Compacte weergave" (decision 145, spec 2.6): for now only the sidebar spacing. */
+.compact {
+  --fs-row: 24px;
+  --fs-opt-gap: 0px;
+  --fs-group-gap: 14px;
+  --fs-legend-gap: 4px;
+}
+
+/* ── Layout: sidebar and results one centred container (spec 2.1) ── */
+#app.app--filters {
+  max-width: calc(1400px + var(--fs-w) + var(--fs-gap) + 48px);
+}
+.screen.active[data-filters='sidebar'] {
+  display: grid;
+  grid-template-columns: var(--fs-w) minmax(0, 1fr);
+  column-gap: var(--fs-gap);
+  align-items: start;
+}
+.screen[data-filters='sidebar'] > .screen-head {
+  grid-column: 1 / -1;
+}
+.screen[data-filters='sidebar'] > .filter-sidebar {
+  grid-column: 1;
+  grid-row: 2 / span 40;
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--fs-top, 120px));
+  max-height: calc(100vh - var(--topbar-h) - var(--fs-top, 120px) - 16px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding: 2px 4px 16px 2px; /* room for the focus rings */
+}
+.screen[data-filters='sidebar'] > :not(.screen-head, .filter-sidebar) {
+  grid-column: 2;
+}
+
+/* ── The chip row under the title row (spec 2.4) ── */
+.filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-height: 30px;
+  margin: 0 0 16px;
+}
+.screen[data-filters='sidebar'] .filter-row {
+  margin-left: calc(var(--fs-w) + var(--fs-gap));
+}
+.filter-row:not(:has(> :not([hidden]))) {
+  display: none;
+}
+.filter-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.filter-chips[hidden] {
+  display: none;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  max-width: 280px;
+  padding: 0 10px 0 12px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r-pill);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.filter-chip-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.filter-chip svg {
+  flex: none;
+}
+.filter-clear {
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.filter-clear:hover,
+.fs-link:hover {
+  text-decoration: underline;
+}
+
+/* ── "Filters (n)" next to the title (drawer mode only) ── */
+.filters-btn {
+  margin-right: auto;
+  gap: 6px;
+}
+.screen-header h2 + .filters-btn {
+  margin-left: 8px;
+}
+.screen:not([data-filters='drawer']) .filters-btn {
+  display: none;
+}
+.filters-btn--active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+/* ── Groups (spec 2.2) ── */
+.fs-group {
+  position: relative;
+  min-width: 0;
+  margin: 0 0 var(--fs-group-gap);
+  padding: 0;
+  border: 0;
+}
+/* Floated: the legend sits in the flow, so "Alles · Niets" can line up with it. */
+.fs-legend {
+  float: left;
+  width: 100%;
+  padding: 0 0 var(--fs-legend-gap);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+.fs-legend ~ :not(.fs-bulk) {
+  clear: both;
+}
+.fs-bulk {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  display: flex;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fs-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.fs-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--fs-row);
+  margin-bottom: var(--fs-opt-gap);
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+}
+.fs-opt[hidden] {
+  display: none;
+}
+.fs-opt input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.fs-opt-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.fs-opt-icon {
+  flex: none;
+  width: 18px;
+  text-align: center;
+}
+.fs-group--slot .csel-host,
+.fs-group--slot .search-input,
+.fs-search {
+  width: 100%;
+  box-sizing: border-box;
+}
+.fs-search {
+  height: 36px;
+  padding-left: 34px;
+  background: var(--surface) var(--icon-search) no-repeat 11px center / 16px 16px;
+}
+.fs-search-count {
+  margin: 4px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.fs-list {
+  max-height: 264px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.fs-empty {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fs-empty[hidden] {
+  display: none;
+}
+
+/* Focus rings only from the keyboard (spec 4). */
+.fs-opt input:focus-visible,
+.fs-link:focus-visible,
+.filter-chip:focus-visible,
+.filter-clear:focus-visible,
+.fs-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Drawer (spec 3): the same element, fixed under the top bar ── */
+.fs-drawer-head,
+.fs-drawer-foot {
+  display: none;
+}
+.screen[data-filters='drawer'] > .filter-sidebar:not(.fs--open) {
+  display: none;
+}
+.filter-sidebar.fs--open {
+  position: fixed;
+  top: var(--topbar-h);
+  bottom: 0;
+  left: 0;
+  z-index: 95;
+  display: flex;
+  flex-direction: column;
+  width: 320px;
+  max-width: 100vw;
+  background: var(--surface);
+  box-shadow: 0 0 40px rgba(16, 24, 40, 0.28);
+  animation: fs-slide 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fs--open .fs-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px 8px;
+}
+.fs--open .fs-drawer-head h2 {
+  font-size: 18px;
+  font-weight: 700;
+}
+.fs-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  font-size: 16px;
+  cursor: pointer;
+}
+.fs-close:hover {
+  background: var(--surface-2);
+}
+.fs--open .fs-groups {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 20px;
+}
+.fs--open .fs-drawer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+}
+.filter-scrim {
+  position: fixed;
+  inset: var(--topbar-h) 0 0 0;
+  z-index: 90;
+  background: rgba(16, 24, 40, 0.42);
+  animation: fs-fade 0.25s ease;
+}
+.filter-scrim[hidden] {
+  display: none;
+}
+@keyframes fs-slide {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes fs-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .filter-sidebar.fs--open {
+    animation: fs-fade 0.15s ease;
+  }
+}
+
+/* ── Card grids: 3 columns from 1000 px of results width, else 2 (spec 2.1). A media query,
+   not a container query: containment would trap the cards' fixed-position menus. Results width
+   with the sidebar = window - 48 (padding) - 240 - 32, so 1000 px at a 1320 px window. ── */
+@media (max-width: 1319.98px) {
+  .screen[data-filters='sidebar'] .igrid,
+  .screen[data-filters='sidebar'] .tgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -10,6 +10,7 @@
 // Rendering is on demand, cached per opdracht until it changes (its `_meta.rev`, or the editor
 // closing), with a page-sized placeholder meanwhile.
 
+import { setFiltersFolded } from '../../shell/filter-bar';
 import { modalOpen } from '../../shell/modals';
 import { Store } from '../../store';
 import { esc } from '../../components/dialog';
@@ -151,9 +152,14 @@ function place(open: boolean): void {
   // Not laid out (the screen is hidden): no slots of width 0; the next render places them (34 n3).
   if (!g || !g.clientWidth) return;
   const list = cards();
-  const slots = cardSlots(list.length, g.clientWidth, open);
+  // Closed: as many columns as the CSS grid has without the pinning (filter-sidebar.css).
+  const narrow =
+    document.getElementById('screen-opdrachten')?.dataset.filters === 'sidebar' &&
+    window.matchMedia?.('(max-width: 1319.98px)').matches;
+  const closedCols = narrow ? 2 : 3;
+  const slots = cardSlots(list.length, g.clientWidth, open, closedCols);
   if (open) fitPanel();
-  g.style.height = `${gridHeight(list.length, open)}px`;
+  g.style.height = `${gridHeight(list.length, open, closedCols)}px`;
   list.forEach((c, i) => {
     const s = slots[i]!;
     c.style.left = `${s.x}px`;
@@ -357,6 +363,8 @@ export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): v
   const wasOpen = selected !== null;
   selected = id;
   if (!wasOpen) {
+    // The sidebar folds into "Filters (n)" first, so the cards move from where they now stand.
+    setFiltersFolded(true);
     pin();
     show(o); // the panel is in place, hidden, before the class slides it in
     void v.offsetHeight;
@@ -385,6 +393,7 @@ export function closePreview(): void {
   if (!v) return;
   markSelected();
   v.classList.remove('opd-view--open');
+  setFiltersFolded(false);
   place(false);
   const done = () => {
     if (selected) return; // reopened meanwhile
@@ -411,6 +420,7 @@ export function restorePreview(h: PreviewHost): void {
     selected = null;
     detach();
     v?.classList.remove('opd-view--open');
+    setFiltersFolded(false);
     p?.remove();
     return;
   }

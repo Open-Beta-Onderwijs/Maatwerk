@@ -272,202 +272,10 @@
                 + Leerling toevoegen
               </button>
               <input id="student-search" type="search" placeholder="Zoeken…" class="search-input" />
-              <label class="toolbar-inline-label">Schooljaar:</label>
               <div id="student-year-select" class="csel-host"></div>
             </div>
           </div>
-          <div class="filter-row" id="filter-row-leerlingen">
-            <!-- #filter-bar lives here initially and is moved between screens on navigation -->
-            <div id="filter-bar" class="filter-bar">
-              <!-- Admin-only: vakken selector -->
-              <div class="filter-popover-wrap hidden" id="admin-vak-wrap">
-                <button id="btn-filter-vak" class="filter-btn">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                    />
-                  </svg>
-                  <span class="filter-btn-label" id="lbl-filter-vak">Alle vakken</span>
-                </button>
-                <div id="pop-vak" class="filter-popover hidden">
-                  <div id="pop-vak-toggles"></div>
-                  <hr />
-                  <div class="filter-popover-actions">
-                    <button class="filter-pop-alles" id="pop-vak-alles">Alles</button>
-                  </div>
-                </div>
-              </div>
-              <!-- Teacher, Opdrachten only: Mijn vak / Alle vakken (step 50, decision 136) -->
-              <button
-                id="btn-filter-vakscope"
-                type="button"
-                class="filter-btn hidden filter-screen-hidden"
-                aria-pressed="false"
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                  />
-                </svg>
-                <span class="filter-btn-label" id="lbl-filter-vakscope">Mijn vak</span>
-              </button>
-              <!-- Schoolsoort filter -->
-              <div class="filter-popover-wrap">
-                <button id="btn-filter-ss" class="filter-btn">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                    />
-                  </svg>
-                  <span class="filter-btn-label" id="lbl-filter-ss">Alle schoolsoorten</span>
-                </button>
-                <div id="pop-ss" class="filter-popover hidden">
-                  <div id="pop-ss-toggles"></div>
-                  <hr />
-                  <div class="filter-popover-actions">
-                    <button class="filter-pop-alles" id="pop-ss-alles">Alles</button>
-                    <button class="filter-pop-niets" id="pop-ss-niets">Niets</button>
-                  </div>
-                </div>
-              </div>
-              <!-- Jaarlaag klas filter (wiskunde only) -->
-              <div class="filter-popover-wrap hidden" id="jl-klas-wrap">
-                <button id="btn-filter-jl-klas" class="filter-btn">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                    />
-                  </svg>
-                  <span class="filter-btn-label" id="lbl-filter-jl-klas">Alle jaarlagen</span>
-                </button>
-                <div id="pop-jl-klas" class="filter-popover hidden">
-                  <div id="pop-jl-klas-toggles"></div>
-                  <hr />
-                  <div class="filter-popover-actions">
-                    <button class="filter-pop-alles" id="pop-jl-klas-alles">Alles</button>
-                    <button class="filter-pop-niets" id="pop-jl-klas-niets">Niets</button>
-                  </div>
-                </div>
-              </div>
-              <!-- Jaarlaag filter -->
-              <div class="filter-popover-wrap">
-                <button id="btn-filter-jl" class="filter-btn">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                    />
-                  </svg>
-                  <span class="filter-btn-label" id="lbl-filter-jl">Alle jaarlagen</span>
-                </button>
-                <div id="pop-jl" class="filter-popover hidden">
-                  <div id="pop-jl-toggles"></div>
-                  <hr />
-                  <div class="filter-popover-actions">
-                    <button class="filter-pop-alles" id="pop-jl-alles">Alles</button>
-                    <button class="filter-pop-niets" id="pop-jl-niets">Niets</button>
-                  </div>
-                </div>
-              </div>
-              <!-- Observatie filter (opdrachten only) -->
-              <div class="filter-popover-wrap filter-screen-hidden" id="obs-filter-wrap">
-                <button id="btn-filter-obs" class="filter-btn">
-                  <svg
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path
-                      d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                    />
-                  </svg>
-                  <span class="filter-btn-label" id="lbl-filter-obs">Alle observaties</span>
-                </button>
-                <div id="pop-obs" class="filter-popover hidden">
-                  <div id="pop-obs-toggles"></div>
-                  <hr />
-                  <div class="filter-popover-actions">
-                    <button class="filter-pop-alles" id="pop-obs-alles">Alles</button>
-                    <button class="filter-pop-niets" id="pop-obs-niets">Niets</button>
-                  </div>
-                </div>
-              </div>
-              <!-- Eigen/Alle toggle (teacher only) -->
-              <button id="btn-filter-eigen" class="filter-btn hidden">
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"
-                  />
-                </svg>
-                <span class="filter-btn-label" id="lbl-filter-eigen">Alle leerlingen</span>
-              </button>
-            </div>
-          </div>
+          <div class="filter-row" id="filter-row-leerlingen"></div>
         </div>
         <div id="student-list" class="card-list"></div>
       </section>
@@ -487,7 +295,6 @@
               <button class="btn btn--primary" id="btn-add-group" data-write>
                 + Groep toevoegen
               </button>
-              <label class="toolbar-inline-label">Schooljaar:</label>
               <div id="groups-year-select" class="csel-host"></div>
             </div>
           </div>
@@ -506,7 +313,6 @@
               <button class="btn btn--primary" id="btn-add-exam" data-write>
                 + Toets toevoegen
               </button>
-              <label class="toolbar-inline-label">Schooljaar:</label>
               <div id="toetsen-year-select" class="csel-host"></div>
             </div>
           </div>

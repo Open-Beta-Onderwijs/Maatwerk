@@ -7,6 +7,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import {
   examMenuPick,
+  filterOption,
   login,
   readMockJson,
   seedFiles,
@@ -331,13 +332,11 @@ test.describe('observatie toetstype (F-23)', () => {
     await page.locator('.nav-btn[data-screen="observaties"]').click();
     const cards = page.locator('#obs-list .icard');
     const all = await cards.count();
-    await page.locator('#btn-filter-toetstype').click();
-    await page.getByRole('radio', { name: 'PO', exact: true }).click();
-    await expect(page.locator('#btn-filter-toetstype')).toHaveText('PO');
+    await filterOption(page, 'toetstype', 'PO').check();
+    await expect(page.locator('.filter-chip')).toHaveText('Alleen PO');
     await expect(cards).toHaveCount(4);
     await expect(cards.locator('.icard-pills')).toHaveText(['PO', 'PO', 'ToetsPO', 'PO']);
-    await page.locator('#btn-filter-toetstype').click();
-    await page.getByRole('radio', { name: 'Toets', exact: true }).click();
+    await filterOption(page, 'toetstype', 'Toets').check();
     await expect(cards).toHaveCount(all - 3);
   });
 

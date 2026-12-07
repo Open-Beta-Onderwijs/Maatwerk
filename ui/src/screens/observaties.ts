@@ -7,6 +7,7 @@
 import { confirmDialog } from '../components/dialog';
 import {
   getEigenOnly,
+  getToetstypeFilter,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getSchoolsoortFilter,
@@ -18,7 +19,7 @@ import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
-import { obsUsedInRubric, toetstypeFilterChip } from './observatie-toetstype';
+import { obsUsedInRubric } from './observatie-toetstype';
 import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';
 import { filterObservaties, type ObsFilters } from './observaties/filter';
 
@@ -98,10 +99,6 @@ function wireList(container: HTMLElement): void {
 export async function renderObservaties(): Promise<void> {
   const container = document.getElementById('obs-list')!;
   document.getElementById('btn-add-obs')!.onclick = () => openObsModal(null);
-  // Toetstype filter (F-23): Alle toetstypes / Toets / PO.
-  const chip = toetstypeFilterChip(() => void renderObservaties());
-  const row = document.getElementById('filter-row-observaties');
-  if (row && !row.contains(chip.element)) row.prepend(chip.element);
   wireList(container);
 
   // The use counts read this year's tests and the opdrachten.
@@ -113,7 +110,7 @@ export async function renderObservaties(): Promise<void> {
     Store.loadObsUsage(),
   ])) as [Exam[], Opdracht[], void];
   const obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
-    toetstype: chip.value(),
+    toetstype: getToetstypeFilter(),
     subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),

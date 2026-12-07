@@ -9,7 +9,8 @@
 // Gebruikers form spreads the loaded record; the PIN commands edit the JSON
 // object), and ignores it. Unknown or invalid values read as "not set".
 // The editor divider position (`editorSplit`: the editor's share of the width, 0,25-0,75) joined
-// in step 31 (F-16); the AI panel's width in pixels (`aiPanelWidth`, 380 or more) after step 32.
+// in step 31 (F-16); the AI panel's width in pixels (`aiPanelWidth`, 380 or more) after step 32;
+// "Compacte weergave" (`compact`, boolean) in step 50 (decision 145).
 
 import { isAccent, isTheme, type Look } from './look';
 
@@ -19,6 +20,7 @@ export interface Preferences {
   activeYear?: string;
   editorSplit?: number;
   aiPanelWidth?: number;
+  compact?: boolean;
 }
 
 /** The editor divider's range and default (spec 4.8). */
@@ -72,6 +74,11 @@ export function savedLook(user: unknown): Look | null {
     theme: isTheme(p.theme) ? p.theme : 'light',
     accent: isAccent(p.accent) ? p.accent : 'blauw',
   };
+}
+
+/** "Compacte weergave" is on (decision 145); anything but `true` reads as off. */
+export function savedCompact(user: unknown): boolean {
+  return prefsOf(user).compact === true;
 }
 
 /** The user's active school year, or null (then the current school year applies). */

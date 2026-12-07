@@ -5,7 +5,15 @@
 // the backend refuses changing another vak's opdracht.
 
 import { expect, test } from '@playwright/test';
-import { login, logout, seedFiles, watchErrors, withMock } from './helpers';
+import {
+  filterGroup,
+  filterOption,
+  login,
+  logout,
+  seedFiles,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 // The fixture's wiskunde teacher is deactivated: the tests switch them on.
 const WI_TEACHER = 'gebr-1756713600003';
@@ -44,16 +52,18 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   await login(page, 'wi', WI_TEACHER);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   const bio = page.locator(`#opdracht-list [data-opd-card="${BIO_ID}"]`);
-  const scope = page.locator('#btn-filter-vakscope');
-  await expect(scope).toBeVisible();
-  await expect(scope).toHaveText('Mijn vak');
+  await expect(filterOption(page, 'vakscope', 'Mijn vak')).toBeChecked();
   await expect(page.locator('#opdracht-list .opd-cards')).toBeVisible();
   await expect(bio).toHaveCount(0);
 
-  await scope.click();
-  await expect(scope).toHaveText('Alle vakken');
-  await expect(scope).toHaveAttribute('aria-pressed', 'true');
+  await filterOption(page, 'vakscope', 'Alle vakken').check();
+  await expect(page.locator('.filter-chip')).toHaveText('Alle vakken');
   await expect(bio).toBeVisible();
+  // "Wis filters" goes back to "Mijn vak" (spec 2.4).
+  await page.getByRole('button', { name: 'Wis filters' }).click();
+  await expect(filterOption(page, 'vakscope', 'Mijn vak')).toBeChecked();
+  await expect(bio).toHaveCount(0);
+  await filterOption(page, 'vakscope', 'Alle vakken').check();
 
   // Read-only: no Bewerken, Openen in de editor or Verwijderen in its menu.
   await bio.getByRole('button', { name: 'Meer acties' }).click();
@@ -101,8 +111,7 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   expect(copy?.vakken).toEqual(['wisob', 'wisc']);
 
   // Back to the own vak: the copy is there, the original is not.
-  await scope.click();
-  await expect(scope).toHaveText('Mijn vak');
+  await filterOption(page, 'vakscope', 'Mijn vak').check();
   await expect(bio).toHaveCount(0);
   await expect(
     page.locator('#opdracht-list .icard', { hasText: 'Fotosynthese oefenen (kopie)' }),
@@ -114,20 +123,19 @@ test('"Alle vakken" goes back to "Mijn vak" at the next login', async ({ page })
   await seedFiles(page, { ...SEED, [`opdrachten/${BIO_ID}/opdracht.json`]: BIO });
   await login(page, 'wi', WI_TEACHER);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
-  const scope = page.locator('#btn-filter-vakscope');
-  await scope.click();
-  await expect(scope).toHaveText('Alle vakken');
+  await filterOption(page, 'vakscope', 'Alle vakken').check();
   await logout(page);
   await login(page, 'wi', WI_TEACHER);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
-  await expect(scope).toHaveText('Mijn vak');
+  await expect(filterOption(page, 'vakscope', 'Mijn vak')).toBeChecked();
   await expect(page.locator(`#opdracht-list [data-opd-card="${BIO_ID}"]`)).toHaveCount(0);
 });
 
-test('the admin has no vak scope button and sees every vak', async ({ page }) => {
+test('the admin has no vak scope group and sees every vak', async ({ page }) => {
   await seedFiles(page, { ...SEED, [`opdrachten/${BIO_ID}/opdracht.json`]: BIO });
   await login(page, 'nat', 'admin');
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   await expect(page.locator(`#opdracht-list [data-opd-card="${BIO_ID}"]`)).toBeVisible();
-  await expect(page.locator('#btn-filter-vakscope')).toBeHidden();
+  await expect(filterGroup(page, 'vakscope')).toHaveCount(0);
+  await expect(filterGroup(page, 'vak')).toBeVisible();
 });

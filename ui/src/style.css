@@ -29,6 +29,7 @@
 @import './styles/overview-profile.css';
 @import './styles/obs-opd.css';
 @import './styles/item-cards.css';
+@import './styles/filter-sidebar.css';
 @import './styles/berichten.css';
 @import './styles/menu.css';
 @import './styles/ai-install.css';
@@ -221,16 +222,6 @@ body::after {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-/* Inline label (year selects) */
-.toolbar-inline-label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
 }
 
 /* Toolbar */
@@ -1465,35 +1456,7 @@ code {
   flex-wrap: nowrap;
 }
 
-/* ── Admin filter disabled state (e.g. vakken on leerlingen screen) ──────── */
-.admin-filter-disabled {
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-/* ── Filter row (strip below screen title) ──────────────────────────────── */
-.filter-row {
-  margin: 0 -24px 16px;
-  padding: 8px 24px;
-  background: var(--surface-2);
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-}
-.filter-row:empty {
-  display: none;
-}
-
-/* ── Filter bar (schoolsoort + jaarlaag + eigen buttons) ─────────────────── */
-.filter-bar {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.filter-popover-wrap {
-  position: relative;
-}
-
+/* Popover list (the rubric editor's observatie picker). */
 .filter-popover {
   position: absolute;
   top: calc(100% + 6px);
@@ -1514,11 +1477,6 @@ code {
   border-top: 1px solid var(--border);
   margin: 5px 0;
 }
-.filter-popover-actions {
-  display: flex;
-  gap: 4px;
-}
-
 .filter-pop-toggle {
   display: block;
   width: 100%;
@@ -1536,78 +1494,16 @@ code {
 .filter-pop-toggle:hover {
   background: var(--surface-hover);
 }
-#pop-ss-toggles,
-#pop-jl-toggles,
-#pop-jl-klas-toggles {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
 .filter-pop-toggle.selected {
   background: var(--accent);
   color: var(--on-accent);
   border-color: var(--accent);
 }
 
-/* Filter-bar items that only apply to some screens (toggled in navigateTo) */
-.filter-screen-hidden {
-  display: none !important;
-}
-
-/* Observatie filter can hold many options — keep it scrollable */
-#pop-obs {
-  min-width: 220px;
-}
-#pop-obs-toggles {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  max-height: 320px;
-  overflow-y: auto;
-}
-#pop-obs-toggles .filter-pop-toggle {
-  flex-shrink: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  max-width: 280px;
-}
 .filter-pop-empty {
   font-size: 12px;
   color: var(--muted);
   padding: 4px;
-}
-
-.filter-pop-alles {
-  flex: 1;
-  height: 26px;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--accent);
-  color: var(--on-accent);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.1s;
-}
-.filter-pop-alles:hover {
-  opacity: 0.85;
-}
-
-.filter-pop-niets {
-  flex: 1;
-  height: 26px;
-  border: 1px solid var(--muted);
-  border-radius: 4px;
-  background: var(--muted);
-  color: var(--surface);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.1s;
-}
-.filter-pop-niets:hover {
-  opacity: 0.85;
 }
 
 /* ── RTTI uitleg / leeradvies modal ──────────────────────────────────────── */

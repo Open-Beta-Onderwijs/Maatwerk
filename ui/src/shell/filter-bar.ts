@@ -1,12 +1,20 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The filter bar under the screen titles (split from app.js in step 15, TS in step 44b): the
-// admin's vak filter, schoolsoort, jaarlaag, jaarlaag-klas (wi), the observatie filter
-// (Opdrachten) and the "eigen" toggle. One bar element moves to the active screen's filter row
-// on navigation. The selection is kept per user on this PC (Store.saveFilterState); the admin's
-// vak filter and the observatie filter are not saved. Labels and the jaarlaag match live in
-// filter-labels.ts.
+// The filters of the teacher tabs (split from app.js in step 15, TS in step 44b, a sidebar since
+// step 50: spec `step-50-filters.md`). The state: the admin's vak, schoolsoort, jaarlaag, klas
+// (wi), the observatie filter (Opdrachten), the teacher's vak scope (Opdrachten), the toetstype
+// (Observaties) and the "eigen" choice. One sidebar element moves to the active screen on
+// navigation; below 1200 px, and on Opdrachten while the preview is open, it is a drawer behind a
+// "Filters (n)" button. The chips of the active filters stand in the screen's filter row.
+// Schoolsoort, jaarlaag, klas and eigen are kept per user on this PC (Store.saveFilterState); the
+// admin's vak, the observaties and the vak scope reset at login, the toetstype at logout. The
+// rules (groups per tab, chips) are in filter-model.ts, the DOM in components/filter-sidebar.ts.
 
+import {
+  clearFilterSearches,
+  renderChipRow,
+  renderFilterGroups,
+} from '../components/filter-sidebar';
 import { Store, type User } from '../store';
 import {
   EIGEN_LABELS,
@@ -16,30 +24,35 @@ import {
   VAKKEN_OPTIONS,
   WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
-  jaarlaagLabel,
   jaarlaagOptions,
   matchesJaarlaag,
   matchesWiskunde,
-  observatieLabel,
-  schoolsoortLabel,
 } from './filter-labels';
+import {
+  type Chip,
+  type FilterGroup,
+  type MultiGroup,
+  type MultiGroupId,
+  type SingleGroupId,
+  type SlotGroupId,
+  afterChipRemoved,
+  chipsFor,
+  groupIdsFor,
+} from './filter-model';
 import {
   type ScreenName,
   activeScreenName,
   invalidateViews,
   onNavigate,
   renderScreen,
+  screenElement,
 } from './nav';
 
 export type { ObservatieOption } from './filter-labels';
+export type ToetstypeFilter = 'alle' | 'toets' | 'po';
 
-const POPOVER_IDS = ['pop-vak', 'pop-ss', 'pop-jl-klas', 'pop-jl', 'pop-obs'] as const;
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
+/** From this window width the filters are a sidebar; below it a drawer (spec 3). */
+export const SIDEBAR_MIN_WIDTH = 1200;
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const state = {
@@ -54,11 +67,14 @@ const state = {
   observaties: null as Set<string> | null,
   /** A teacher's Opdrachten show every vak, not only their own (decision 136; reset at login). */
   alleVakken: false,
+  /** Observaties: Alle toetstypes / Toets / PO (F-23; reset at logout). */
+  toetstype: 'alle' as ToetstypeFilter,
 };
 let schoolsoortOptions: string[] = [];
 let jaarlaagOpts: readonly FilterOption[] = KLAS_OPTIONS;
 let observatieOptions: ObservatieOption[] = [];
 let activeUserId: string | null = null;
+let role = { isAdmin: false, gast: false };
 
 export function getAdminSubjectFilter(): string | null {
   return state.adminSubject;
@@ -78,6 +94,9 @@ export function getEigenOnly(): boolean {
 /** A teacher chose "Alle vakken" on Opdrachten (decision 136). */
 export function getAlleVakken(): boolean {
   return state.alleVakken;
+}
+export function getToetstypeFilter(): ToetstypeFilter {
+  return state.toetstype;
 }
 
 /**
@@ -101,9 +120,11 @@ export function matchesJaarlaagFilter(
   });
 }
 
+const ZONDER: ObservatieOption = { id: ZONDER_OBSERVATIE, naam: 'Zonder observatie' };
+
 /** The Observatie options with "Zonder observatie" first (decision 137, on by default). */
 function allObservatieOptions(): ObservatieOption[] {
-  return [{ id: ZONDER_OBSERVATIE, naam: 'Zonder observatie' }, ...observatieOptions];
+  return [ZONDER, ...observatieOptions];
 }
 
 /** Effective observatie filter: null (no filtering) or the selected ids among the options. */
@@ -117,7 +138,124 @@ export function getObservatieFilter(): Set<string> | null {
   );
 }
 
-// ── Saving and redrawing ──────────────────────────────────────────────────────
+// ── Groups (filter-model.ts) ──────────────────────────────────────────────────
+const VAK_OPTIONS = [{ key: '', label: 'Alle vakken' }, ...VAKKEN_OPTIONS];
+const VAK_CHIPS = Object.fromEntries(VAKKEN_OPTIONS.map((o) => [o.key, o.label]));
+
+function multi(
+  id: MultiGroupId,
+  legend: string,
+  options: readonly FilterOption[],
+  selected: ReadonlySet<string>,
+  noneLabel: string,
+): MultiGroup {
+  return { kind: 'multi', id, legend, options, selected, noneLabel };
+}
+
+function groupFor(id: string, screen: ScreenName): FilterGroup | null {
+  switch (id) {
+    case 'search':
+      return { kind: 'slot', id: 'search', legend: 'Zoek leerling' };
+    case 'schooljaar':
+      return { kind: 'slot', id: 'schooljaar', legend: 'Schooljaar' };
+    case 'vak':
+      return {
+        kind: 'single',
+        id: 'vak',
+        legend: 'Vak',
+        options: VAK_OPTIONS,
+        value: state.adminSubject ?? '',
+        defaultValue: '',
+        chipLabels: VAK_CHIPS,
+      };
+    case 'vakscope':
+      return {
+        kind: 'single',
+        id: 'vakscope',
+        legend: 'Vak',
+        options: [
+          { key: 'mijn', label: 'Mijn vak' },
+          { key: 'alle', label: 'Alle vakken' },
+        ],
+        value: state.alleVakken ? 'alle' : 'mijn',
+        defaultValue: 'mijn',
+        chipLabels: { alle: 'Alle vakken' },
+      };
+    case 'toetstype':
+      return {
+        kind: 'single',
+        id: 'toetstype',
+        legend: 'Toetstype',
+        options: [
+          { key: 'alle', label: 'Alle toetstypes' },
+          { key: 'toets', label: 'Toets' },
+          { key: 'po', label: 'PO' },
+        ],
+        value: state.toetstype,
+        defaultValue: 'alle',
+        chipLabels: { toets: 'Alleen toetsen', po: 'Alleen PO' },
+      };
+    case 'eigen': {
+      const labels = EIGEN_LABELS[screen];
+      if (!labels) return null;
+      return {
+        kind: 'single',
+        id: 'eigen',
+        legend: 'Eigen',
+        options: [
+          { key: 'alle', label: labels[0] },
+          { key: 'eigen', label: labels[1] },
+        ],
+        value: state.eigenOnly ? 'eigen' : 'alle',
+        defaultValue: 'alle',
+        chipLabels: {},
+      };
+    }
+    case 'schoolsoort':
+      return multi(
+        'schoolsoort',
+        'Schoolsoort',
+        schoolsoortOptions.map((s) => ({ key: s, label: s })),
+        state.schoolsoorten,
+        'Geen schoolsoort',
+      );
+    case 'jaarlaag':
+      return multi('jaarlaag', 'Jaarlaag', jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
+    case 'klas':
+      return multi('klas', 'Klas', KLAS_OPTIONS, state.klassen, 'Geen klas');
+    case 'observatie': {
+      const keys = allObservatieOptions().map((o) => o.id);
+      return {
+        kind: 'multi',
+        id: 'observatie',
+        legend: 'Observatie',
+        options: observatieOptions.map((o) => ({
+          key: o.id,
+          label: o.naam ?? '',
+          ...(o.icon ? { icon: o.icon } : {}),
+        })),
+        pinned: { key: ZONDER.id, label: ZONDER.naam! },
+        selected: state.observaties ?? new Set(keys),
+        noneLabel: 'Observatie: geen',
+        search: true,
+      };
+    }
+    default:
+      return null;
+  }
+}
+
+/** The groups of a tab for the logged-in user; the student search only in the sidebar. */
+export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
+  if (!activeUserId) return [];
+  const ids = groupIdsFor(screen, { ...role, wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS });
+  return ids
+    .filter((id) => wide || id !== 'search')
+    .map((id) => groupFor(id, screen))
+    .filter((g): g is FilterGroup => g !== null);
+}
+
+// ── Changes ───────────────────────────────────────────────────────────────────
 function persist(): void {
   if (!activeUserId) return;
   void Store.saveFilterState(activeUserId, {
@@ -128,280 +266,359 @@ function persist(): void {
   });
 }
 
-/** The filters changed: the active screen draws again, the kept ones on their next visit. */
-function rerenderActive(): void {
+/** The filters changed: the sidebar and chips redraw, the active screen too, the kept ones on their next visit. */
+function changed(focusChip?: number): void {
+  persist();
+  refresh(focusChip);
   invalidateViews();
   const name = activeScreenName();
   if (name && name !== 'startup') void renderScreen(name);
 }
 
-// ── Popovers ──────────────────────────────────────────────────────────────────
-function closeAllPopovers(except?: string): void {
-  for (const id of POPOVER_IDS) {
-    if (id !== except) byId(id).classList.add('hidden');
+function setAdminSubject(subject: string | null, saved: Set<string> | null = null): void {
+  state.adminSubject = subject;
+  jaarlaagOpts = jaarlaagOptions(subject);
+  state.jaarlagen = saved ?? new Set(jaarlaagOpts.map((o) => o.key));
+  // The Klas 1-6 group is only there for wiskunde.
+  if (subject !== 'wi') state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
+}
+
+function selectionOf(id: MultiGroupId): Set<string> {
+  switch (id) {
+    case 'schoolsoort':
+      return state.schoolsoorten;
+    case 'jaarlaag':
+      return state.jaarlagen;
+    case 'klas':
+      return state.klassen;
+    case 'observatie':
+      return new Set(state.observaties ?? allObservatieOptions().map((o) => o.id));
   }
 }
 
-function toggleButton(label: string, selected: boolean): HTMLButtonElement {
-  const btn = document.createElement('button');
-  btn.className = 'filter-pop-toggle' + (selected ? ' selected' : '');
-  btn.textContent = label;
-  return btn;
+function storeSelection(id: MultiGroupId, sel: Set<string>): void {
+  if (id === 'schoolsoort') state.schoolsoorten = sel;
+  else if (id === 'jaarlaag') state.jaarlagen = sel;
+  else if (id === 'klas') state.klassen = sel;
+  else {
+    // Everything selected again: back to "no filtering".
+    const all = allObservatieOptions().map((o) => o.id);
+    state.observaties = all.every((k) => sel.has(k)) ? null : sel;
+  }
 }
 
-/**
- * A multi-select popover (`#<pop>-toggles` with "Alles" and "Niets"): every change updates
- * `selection` in place, the label, the saved filters and the screen.
- */
-function buildMultiPopover(
-  pop: 'pop-ss' | 'pop-jl' | 'pop-jl-klas',
-  options: readonly FilterOption[],
-  selection: Set<string>,
-  updateLabel: () => void,
-): void {
-  const container = byId(`${pop}-toggles`);
-  const changed = () => {
-    updateLabel();
-    persist();
-    rerenderActive();
-  };
-  const buttons = options.map(({ key, label }) => {
-    const btn = toggleButton(label, selection.has(key));
-    btn.addEventListener('click', () => {
-      const on = !selection.has(key);
-      if (on) selection.add(key);
-      else selection.delete(key);
-      btn.classList.toggle('selected', on);
-      changed();
-    });
-    return btn;
-  });
-  container.replaceChildren(...buttons);
-  // One handler per button, replaced on every build (U11: listeners piled up per login).
-  const setAll = (on: boolean) => {
-    selection.clear();
-    if (on) options.forEach((o) => selection.add(o.key));
-    buttons.forEach((b) => b.classList.toggle('selected', on));
-    changed();
-  };
-  byId(`${pop}-alles`).onclick = () => setAll(true);
-  byId(`${pop}-niets`).onclick = () => setAll(false);
-  updateLabel();
+function setOptions(id: MultiGroupId, keys: readonly string[], on: boolean): void {
+  const sel = selectionOf(id);
+  for (const k of keys) {
+    if (on) sel.add(k);
+    else sel.delete(k);
+  }
+  storeSelection(id, sel);
+  changed();
 }
 
-// ── Admin vakken (single-select) ──────────────────────────────────────────────
-function updateVakLabel(): void {
-  const found = VAKKEN_OPTIONS.find((v) => v.key === state.adminSubject);
-  byId('lbl-filter-vak').textContent = found ? found.label : 'Alle vakken';
-  byId('btn-filter-vak').classList.toggle('filter-btn-active', !!found);
+function choose(id: SingleGroupId, value: string): void {
+  if (id === 'vak') setAdminSubject(value || null);
+  else if (id === 'vakscope') {
+    state.alleVakken = value === 'alle';
+    // The observatie options follow the vak scope: the old selection may not fit.
+    state.observaties = null;
+  } else if (id === 'toetstype') state.toetstype = value as ToetstypeFilter;
+  else state.eigenOnly = value === 'eigen';
+  changed();
 }
 
-function chooseAdminSubject(subject: string | null): void {
-  state.adminSubject = subject;
-  byId('pop-vak-toggles')
-    .querySelectorAll<HTMLElement>('.filter-pop-toggle')
-    .forEach((b) => b.classList.toggle('selected', b.dataset.vakCode === subject));
-  updateVakLabel();
-  buildJaarlaagPopover(subject);
-  rerenderActive();
+function removeChip(chip: Chip, index: number): void {
+  const screen = activeScreenName();
+  const g = screen ? groupsFor(screen, true).find((x) => x.id === chip.group) : undefined;
+  if (g?.kind === 'multi') storeSelection(g.id, afterChipRemoved(g, chip));
+  else if (chip.group === 'vak') setAdminSubject(null);
+  else if (chip.group === 'vakscope') {
+    state.alleVakken = false;
+    state.observaties = null;
+  } else if (chip.group === 'toetstype') state.toetstype = 'alle';
+  changed(index);
 }
 
-function buildVakkenPopover(): void {
-  const buttons = VAKKEN_OPTIONS.map(({ key, label }) => {
-    const btn = toggleButton(label, state.adminSubject === key);
-    btn.dataset.vakCode = key;
-    btn.addEventListener('click', () =>
-      chooseAdminSubject(state.adminSubject === key ? null : key),
-    );
-    return btn;
-  });
-  byId('pop-vak-toggles').replaceChildren(...buttons);
-  byId('pop-vak-alles').onclick = () => chooseAdminSubject(null);
-  updateVakLabel();
+/** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
+export function clearFilters(): void {
+  state.schoolsoorten = new Set(schoolsoortOptions);
+  setAdminSubject(null);
+  state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
+  state.observaties = null;
+  state.alleVakken = false;
+  state.toetstype = 'alle';
+  changed();
 }
 
-// ── Schoolsoort, jaarlaag, klas (wi) ──────────────────────────────────────────
-function buildSchoolsoortPopover(options: string[], saved: Set<string> | null): void {
-  schoolsoortOptions = options;
-  state.schoolsoorten = saved ?? new Set(options);
-  buildMultiPopover(
-    'pop-ss',
-    options.map((ss) => ({ key: ss, label: ss })),
-    state.schoolsoorten,
-    () => {
-      byId('lbl-filter-ss').textContent = schoolsoortLabel(state.schoolsoorten, schoolsoortOptions);
-    },
-  );
-}
-
-function buildJaarlaagPopover(subject: string | null, saved: Set<string> | null = null): void {
-  jaarlaagOpts = jaarlaagOptions(subject);
-  state.jaarlagen = saved ?? new Set(jaarlaagOpts.map((o) => o.key));
-  buildMultiPopover('pop-jl', jaarlaagOpts, state.jaarlagen, () => {
-    byId('lbl-filter-jl').textContent = jaarlaagLabel(state.jaarlagen, jaarlaagOpts);
-  });
-  // The Klas 1-6 popover is only there for wiskunde.
-  const isWi = subject === 'wi';
-  byId('jl-klas-wrap').classList.toggle('hidden', !isWi);
-  if (isWi) buildKlasPopover();
-  else state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
-}
-
-function buildKlasPopover(saved: Set<string> | null = null): void {
-  state.klassen = saved ?? new Set(KLAS_OPTIONS.map((o) => o.key));
-  buildMultiPopover('pop-jl-klas', KLAS_OPTIONS, state.klassen, () => {
-    byId('lbl-filter-jl-klas').textContent = jaarlaagLabel(state.klassen, KLAS_OPTIONS);
-  });
-}
-
-// ── Observaties (Opdrachten only) ─────────────────────────────────────────────
-// The options come from the Opdrachten screen (observaties matching the other filters). The
-// selection is kept across option changes, so narrowing and widening the other filters does
-// not lose it.
+// The Observatie options come from the Opdrachten screen (observaties matching the other
+// filters). The selection is kept across option changes, so narrowing and widening the other
+// filters does not lose it.
 export function setObservatieFilterOptions(options: ObservatieOption[]): void {
-  const sameOptions =
+  const same =
     options.length === observatieOptions.length &&
     options.every((o, i) => o.id === observatieOptions[i]?.id);
   observatieOptions = options;
-  if (!sameOptions) buildObservatiePopover();
-  updateObservatieLabel();
+  if (!same) refresh();
 }
 
-function updateObservatieLabel(): void {
-  const selected = getObservatieFilter();
-  byId('lbl-filter-obs').textContent = observatieLabel(selected, allObservatieOptions());
-  byId('btn-filter-obs').classList.toggle('filter-btn-active', !!selected);
+// ── The sidebar, drawer, button and chips ─────────────────────────────────────
+let aside: HTMLElement | null = null;
+let groupsHost: HTMLElement | null = null;
+let filtersBtn: HTMLButtonElement | null = null;
+let scrim: HTMLElement | null = null;
+let currentScreen: ScreenName | null = null;
+let previewFolded = false;
+let drawerOpen = false;
+let wideQuery: MediaQueryList | null = null;
+/**
+ * The screens' own controls that move into the sidebar, and where they live otherwise (their
+ * screen's title row): the screens look them up by id, also while rendering before the sidebar
+ * follows them, so they never leave the document.
+ */
+const slots = new Map<string, HTMLElement>();
+const homes = new Map<HTMLElement, HTMLElement>();
+const YEAR_HOSTS: Partial<Record<ScreenName, string>> = {
+  leerlingen: 'student-year-select',
+  groepen: 'groups-year-select',
+  toetsen: 'toetsen-year-select',
+};
+
+function isWide(): boolean {
+  return wideQuery ? wideQuery.matches : true;
 }
 
-function buildObservatiePopover(): void {
-  const container = byId('pop-obs-toggles');
-  const options = allObservatieOptions();
-  const isSelected = (id: string) => !state.observaties || state.observaties.has(id);
-  container.replaceChildren(
-    ...options.map((obs) => {
-      const btn = toggleButton(`${obs.icon ?? ''} ${obs.naam ?? ''}`.trim(), isSelected(obs.id));
-      btn.title = obs.naam ?? '';
-      btn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const selected = state.observaties ?? new Set(options.map((o) => o.id));
-        if (selected.has(obs.id)) selected.delete(obs.id);
-        else selected.add(obs.id);
-        // Everything selected again: back to "no filtering".
-        state.observaties = options.every((o) => selected.has(o.id)) ? null : selected;
-        btn.classList.toggle('selected', isSelected(obs.id));
-        updateObservatieLabel();
-        rerenderActive();
-      });
-      return btn;
-    }),
-  );
-  if (observatieOptions.length === 0) {
-    const empty = document.createElement('div');
-    empty.className = 'filter-pop-empty';
-    empty.textContent = 'Geen observaties voor deze schoolsoort en jaarlagen.';
-    container.append(empty);
+/** The control a slot group holds on the current screen. */
+function slotControl(id: SlotGroupId): HTMLElement | null {
+  if (id === 'search') return slots.get('search') ?? null;
+  const host = currentScreen ? YEAR_HOSTS[currentScreen] : undefined;
+  return host ? (slots.get(host) ?? null) : null;
+}
+
+const FUNNEL =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"/></svg>';
+
+function buildShell(): void {
+  aside = document.createElement('aside');
+  aside.id = 'filter-sidebar';
+  aside.className = 'filter-sidebar';
+  aside.setAttribute('aria-label', 'Filters');
+  aside.innerHTML =
+    '<div class="fs-drawer-head"><h2 id="fs-drawer-title">Filters</h2>' +
+    '<button type="button" class="fs-close" aria-label="Filters sluiten" data-fs="close">✕</button></div>' +
+    '<div class="fs-groups"></div>' +
+    '<div class="fs-drawer-foot"><button type="button" class="filter-clear" data-fs="clear">Wis filters</button>' +
+    '<button type="button" class="btn btn--primary" data-fs="done">Klaar</button></div>';
+  groupsHost = aside.querySelector<HTMLElement>('.fs-groups');
+  aside.addEventListener('click', (e) => {
+    const act = (e.target as Element).closest<HTMLElement>('[data-fs]')?.dataset.fs;
+    if (act === 'clear') clearFilters();
+    else if (act === 'close' || act === 'done') closeDrawer();
+  });
+  aside.addEventListener('keydown', onDrawerKey);
+  filtersBtn = document.createElement('button');
+  filtersBtn.type = 'button';
+  filtersBtn.id = 'btn-filters';
+  filtersBtn.className = 'btn btn--secondary filters-btn';
+  filtersBtn.setAttribute('aria-controls', 'filter-sidebar');
+  filtersBtn.setAttribute('aria-expanded', 'false');
+  filtersBtn.addEventListener('click', () => (drawerOpen ? closeDrawer() : openDrawer()));
+  scrim = document.createElement('div');
+  scrim.className = 'filter-scrim';
+  scrim.hidden = true;
+  scrim.addEventListener('click', () => closeDrawer());
+  document.body.append(scrim);
+}
+
+function openDrawer(): void {
+  if (!aside || drawerOpen) return;
+  drawerOpen = true;
+  aside.classList.add('fs--open');
+  aside.setAttribute('role', 'dialog');
+  aside.setAttribute('aria-modal', 'true');
+  aside.setAttribute('aria-labelledby', 'fs-drawer-title');
+  scrim!.hidden = false;
+  filtersBtn?.setAttribute('aria-expanded', 'true');
+  aside.querySelector<HTMLElement>('.fs-close')?.focus();
+}
+
+export function closeDrawer(): void {
+  if (!aside || !drawerOpen) return;
+  drawerOpen = false;
+  aside.classList.remove('fs--open');
+  aside.removeAttribute('role');
+  aside.removeAttribute('aria-modal');
+  aside.removeAttribute('aria-labelledby');
+  scrim!.hidden = true;
+  filtersBtn?.setAttribute('aria-expanded', 'false');
+  if (filtersBtn?.isConnected) filtersBtn.focus();
+}
+
+/** Esc closes the drawer; Tab stays inside it (spec 3). */
+function onDrawerKey(e: KeyboardEvent): void {
+  if (!drawerOpen || !aside) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeDrawer();
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const focusable = [
+    ...aside.querySelectorAll<HTMLElement>('button, input, select, [tabindex="0"]'),
+  ].filter((x) => !x.hidden && !x.closest('[hidden]') && x.offsetParent !== null);
+  if (!focusable.length) return;
+  const first = focusable[0]!;
+  const last = focusable[focusable.length - 1]!;
+  if (e.shiftKey && document.activeElement === first) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && document.activeElement === last) {
+    e.preventDefault();
+    first.focus();
   }
 }
 
-function setAllObservaties(on: boolean): void {
-  state.observaties = on ? null : new Set();
-  buildObservatiePopover();
-  updateObservatieLabel();
-  rerenderActive();
+/** Opdrachten: the preview takes the room, so the sidebar folds into "Filters (n)" (spec 2.5). */
+export function setFiltersFolded(folded: boolean): void {
+  if (previewFolded === folded) return;
+  previewFolded = folded;
+  applyMode();
 }
 
-// ── Eigen toggle ──────────────────────────────────────────────────────────────
-function updateEigenLabel(screen: ScreenName): void {
-  const labels = EIGEN_LABELS[screen];
-  if (!labels) return;
-  byId('lbl-filter-eigen').textContent = labels[state.eigenOnly ? 1 : 0];
-  byId('btn-filter-eigen').classList.toggle('filter-btn-active', state.eigenOnly);
+/** Sidebar or drawer for the current screen and window; moves the student search to match. */
+function applyMode(): void {
+  const screen = currentScreen ? screenElement(currentScreen) : null;
+  const has = !!currentScreen && groupsFor(currentScreen, true).length > 0;
+  const wide = isWide();
+  const mode = !has
+    ? ''
+    : wide && !(previewFolded && currentScreen === 'opdrachten')
+      ? 'sidebar'
+      : 'drawer';
+  document.getElementById('app')?.classList.toggle('app--filters', has && wide);
+  if (screen) {
+    if (mode) screen.dataset.filters = mode;
+    else delete screen.dataset.filters;
+  }
+  if (mode !== 'drawer') closeDrawer();
+  refresh();
 }
 
-// ── Teacher's vak scope (Opdrachten) ──────────────────────────────────────────
-function updateVakScopeLabel(): void {
-  const btn = byId('btn-filter-vakscope');
-  byId('lbl-filter-vakscope').textContent = state.alleVakken ? 'Alle vakken' : 'Mijn vak';
-  btn.classList.toggle('filter-btn-active', state.alleVakken);
-  btn.setAttribute('aria-pressed', String(state.alleVakken));
+/** Draws the sidebar groups, the chips and the button for the current screen. */
+function refresh(focusChip?: number): void {
+  if (!aside || !groupsHost || !filtersBtn || !currentScreen) return;
+  const wide = isWide();
+  const groups = groupsFor(currentScreen, wide);
+  const screen = screenElement(currentScreen);
+  // Controls of other screens go home (also when the sidebar goes: the screens look them up);
+  // below 1200 px the Leerlingen search stays in the title row (spec 3), not being a group there.
+  for (const [control, home] of homes) {
+    if (aside.contains(control)) home.append(control);
+  }
+  if (!groups.length || !screen) {
+    aside.remove();
+    filtersBtn.remove();
+    return;
+  }
+  const head = screen.querySelector('.screen-head');
+  if (aside.parentElement !== screen) head?.after(aside);
+  const h2 = screen.querySelector('.screen-header h2');
+  if (h2 && filtersBtn.previousElementSibling !== h2) h2.after(filtersBtn);
+  renderFilterGroups(groupsHost, groups, { setOptions, choose, slot: slotControl });
+  const chips = chipsFor(groups);
+  const row = document.getElementById(`filter-row-${currentScreen}`);
+  if (row) {
+    renderChipRow(
+      row,
+      chips,
+      { remove: (c) => removeChip(c, chips.indexOf(c)), clear: clearFilters },
+      focusChip,
+    );
+  }
+  filtersBtn.innerHTML = `${FUNNEL}<span>${chips.length ? `Filters (${chips.length})` : 'Filters'}</span>`;
+  filtersBtn.classList.toggle('filters-btn--active', chips.length > 0);
+  if (head instanceof HTMLElement) watchHead(screen, head);
 }
 
-// ── Navigation: the bar follows the active screen ─────────────────────────────
+/** The sidebar sticks under the sticky screen head, whose height changes with the chips. */
+let headObs: ResizeObserver | null = null;
+let watchedHead: HTMLElement | null = null;
+function watchHead(screen: HTMLElement, head: HTMLElement): void {
+  const set = () => screen.style.setProperty('--fs-top', `${head.offsetHeight}px`);
+  set();
+  if (watchedHead === head || typeof ResizeObserver === 'undefined') return;
+  headObs ??= new ResizeObserver(() => {
+    if (watchedHead) {
+      watchedHead.parentElement?.style.setProperty('--fs-top', `${watchedHead.offsetHeight}px`);
+    }
+  });
+  if (watchedHead) headObs.unobserve(watchedHead);
+  watchedHead = head;
+  headObs.observe(head);
+}
+
+/** A screen drew its own head (Gebruikers): put the sidebar and button back. */
+export function refreshFilters(): void {
+  applyMode();
+}
+
 function followScreen(name: ScreenName): void {
-  // The admin's vak filter does not apply to Leerlingen.
-  byId('admin-vak-wrap').classList.toggle(
-    'admin-filter-disabled',
-    Store.isAdminActive() && name === 'leerlingen',
-  );
-  updateEigenLabel(name);
-  // Opdrachten: the observatie filter instead of the eigen toggle. Rubrics: shared per vak, not
-  // per group, so no eigen toggle either.
-  byId('obs-filter-wrap').classList.toggle('filter-screen-hidden', name !== 'opdrachten');
-  byId('btn-filter-vakscope').classList.toggle('filter-screen-hidden', name !== 'opdrachten');
-  byId('btn-filter-eigen').classList.toggle(
-    'filter-screen-hidden',
-    name === 'opdrachten' || name === 'rubrics',
-  );
-  document.getElementById(`filter-row-${name}`)?.appendChild(byId('filter-bar'));
+  closeDrawer();
+  currentScreen = name;
+  applyMode();
 }
 
-/** The bar's own buttons; called once at start. */
+/** Builds the sidebar; called once at start. */
 export function wireFilterBar(): void {
+  buildShell();
+  const keep = (key: string, control: HTMLElement | null) => {
+    if (!control?.parentElement) return;
+    slots.set(key, control);
+    homes.set(control, control.parentElement);
+  };
+  for (const id of Object.values(YEAR_HOSTS)) keep(id, document.getElementById(id));
+  const search = document.getElementById('student-search');
+  search?.setAttribute('aria-label', 'Zoek leerling');
+  keep('search', search);
+  wideQuery = window.matchMedia?.(`(min-width: ${SIDEBAR_MIN_WIDTH}px)`) ?? null;
+  wideQuery?.addEventListener?.('change', applyMode);
   onNavigate(followScreen);
-  document.addEventListener('click', (e) => {
-    if (!(e.target as Element | null)?.closest('.filter-popover-wrap')) closeAllPopovers();
-  });
-  for (const pop of POPOVER_IDS) {
-    const btnId = pop.replace('pop-', 'btn-filter-');
-    byId(btnId).addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeAllPopovers(pop);
-      byId(pop).classList.toggle('hidden');
-    });
-  }
-  byId('pop-obs-alles').addEventListener('click', () => setAllObservaties(true));
-  byId('pop-obs-niets').addEventListener('click', () => setAllObservaties(false));
-  byId('btn-filter-vakscope').addEventListener('click', () => {
-    state.alleVakken = !state.alleVakken;
-    // The observatie options follow the vak scope: the old selection may not fit.
-    state.observaties = null;
-    updateVakScopeLabel();
-    rerenderActive();
-  });
-  byId('btn-filter-eigen').addEventListener('click', () => {
-    state.eigenOnly = !state.eigenOnly;
-    updateEigenLabel(activeScreenName() ?? 'leerlingen');
-    persist();
-    rerenderActive();
-  });
 }
 
 // ── Login and logout ──────────────────────────────────────────────────────────
 export async function initFilterBar(user: User, subject: string | null): Promise<void> {
   activeUserId = user.id;
+  role = { isAdmin: !!user.isAdmin, gast: Store.isGast() };
   const saved = await Store.loadFilterState(user.id);
-  // The admin's vak filter is not saved: it always starts at every vak.
-  if (user.isAdmin) {
-    state.adminSubject = null;
-    buildVakkenPopover();
-  }
   const savedSet = (list: string[] | undefined) => (list ? new Set(list) : null);
-  buildSchoolsoortPopover(Store.getSchoolSync().schoolsoort ?? [], savedSet(saved?.schoolsoorten));
-  // The admin has no vak until the vak filter picks one.
-  buildJaarlaagPopover(user.isAdmin ? null : subject, savedSet(saved?.jaarlagen));
-  if (!user.isAdmin && subject === 'wi' && saved?.jaarlagenKlas) {
-    buildKlasPopover(new Set(saved.jaarlagenKlas));
-  }
+  schoolsoortOptions = Store.getSchoolSync().schoolsoort ?? [];
+  state.schoolsoorten = savedSet(saved?.schoolsoorten) ?? new Set(schoolsoortOptions);
+  // The admin's vak filter is not saved: it always starts at every vak. The admin has no vak
+  // until the vak filter picks one.
+  state.adminSubject = null;
+  jaarlaagOpts = jaarlaagOptions(user.isAdmin ? null : subject);
+  state.jaarlagen = savedSet(saved?.jaarlagen) ?? new Set(jaarlaagOpts.map((o) => o.key));
+  state.klassen =
+    !user.isAdmin && subject === 'wi' && saved?.jaarlagenKlas
+      ? new Set(saved.jaarlagenKlas)
+      : new Set(KLAS_OPTIONS.map((o) => o.key));
   state.eigenOnly = saved?.eigenOnly ?? false;
   // Decision 136: every login starts at the own vak.
   state.alleVakken = false;
-  updateVakScopeLabel();
+  state.observaties = null;
+  applyMode();
 }
 
-/** After logout: the next user starts with their own filters. */
+/** After logout: the next user starts with their own filters (the toetstype too). */
 export function resetFilterBar(): void {
   state.adminSubject = null;
   state.observaties = null;
   state.alleVakken = false;
+  state.toetstype = 'alle';
+  observatieOptions = [];
+  clearFilterSearches();
+  closeDrawer();
   activeUserId = null;
+  applyMode();
 }

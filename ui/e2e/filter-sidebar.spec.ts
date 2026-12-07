@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Step 50 (F-41, decisions 128, 143-145; spec docs/phase-2/design/step-50-filters.md): the filters
+// in a sidebar, the chips, "Wis filters", the drawer below 1200 px, "Compacte weergave".
+
+import { expect, test, type Page } from '@playwright/test';
+import {
+  filterAll,
+  filterGroup,
+  filterOption,
+  login,
+  logout,
+  readMockJson,
+  TEACHER,
+  watchErrors,
+} from './helpers';
+
+const screenTab = (page: Page, name: string) =>
+  page.locator(`.nav-btn[data-screen="${name}"]`).click();
+const chips = (page: Page) => page.locator('.screen.active .filter-chip');
+
+test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tabs', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await screenTab(page, 'toetsen');
+  const aside = page.getByRole('complementary', { name: 'Filters' });
+  await expect(aside).toBeVisible();
+  await expect(aside.locator('legend')).toHaveText([
+    'Schooljaar',
+    'Eigen',
+    'Schoolsoort',
+    'Jaarlaag',
+  ]);
+  await expect(chips(page)).toHaveCount(0);
+  await expect(page.locator('#btn-filters')).toBeHidden(); // wide window: no drawer button
+
+  // 1-3 options on: one chip per option; more than 3: one group chip; none: "Geen jaarlaag".
+  await filterAll(page, 'jaarlaag', 'Niets').click();
+  await expect(chips(page)).toHaveText(['Geen jaarlaag']);
+  await expect(page.locator('#exam-list')).toContainText('Geen toetsen');
+  await filterOption(page, 'jaarlaag', 'Klas 3').check();
+  await filterOption(page, 'jaarlaag', 'Klas 4').check();
+  await expect(chips(page)).toHaveText(['Klas 3', 'Klas 4']);
+  await filterAll(page, 'jaarlaag', 'Alles').click();
+  await filterOption(page, 'jaarlaag', 'Klas 1').uncheck();
+  await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
+
+  // × on a group chip turns the group back on; the focus goes to the next chip or Wis filters.
+  await filterOption(page, 'schoolsoort', 'Havo').uncheck();
+  await expect(chips(page)).toHaveText(['Vwo', 'Jaarlaag: 5 van 6']);
+  await page.getByRole('button', { name: 'Filter Vwo verwijderen' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
+  await expect(
+    page.getByRole('button', { name: 'Filter Jaarlaag: 5 van 6 verwijderen' }),
+  ).toBeFocused();
+  await expect(filterOption(page, 'schoolsoort', 'Havo')).toBeChecked();
+
+  // Kept on another tab; Eigen is not a chip.
+  await filterOption(page, 'eigen', 'Eigen toetsen').check();
+  await screenTab(page, 'leerlingen');
+  await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
+  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+
+  // Wis filters: every option on, Eigen and the year stay.
+  await page.locator('.screen.active .filter-row .filter-clear').click();
+  await expect(chips(page)).toHaveCount(0);
+  await expect(filterOption(page, 'jaarlaag', 'Klas 1')).toBeChecked();
+  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
+test('Observaties: the toetstype is a group and a chip, reset at logout', async ({ page }) => {
+  await login(page);
+  await screenTab(page, 'observaties');
+  await filterOption(page, 'toetstype', 'Toets').check();
+  await expect(chips(page)).toHaveText(['Alleen toetsen']);
+  await logout(page);
+  await login(page);
+  await screenTab(page, 'observaties');
+  await expect(filterOption(page, 'toetstype', 'Alle toetstypes')).toBeChecked();
+  await expect(chips(page)).toHaveCount(0);
+});
+
+test('Opdrachten: the Observatie list has a search box; Zonder observatie stays', async ({
+  page,
+}) => {
+  await login(page);
+  await screenTab(page, 'opdrachten');
+  const group = filterGroup(page, 'observatie');
+  const search = group.getByRole('searchbox', { name: 'Zoek observatie' });
+  const total = await group.locator('.fs-list .fs-opt').count();
+  expect(total).toBeGreaterThan(1);
+  await expect(group.locator('.fs-search-count')).toHaveText(`${total} van ${total} observaties`);
+  await search.fill('zzz-geen');
+  await expect(group.getByText('Geen observatie gevonden')).toBeVisible();
+  await expect(filterOption(page, 'observatie', 'Zonder observatie')).toBeVisible();
+  await search.fill('');
+  await filterAll(page, 'observatie', 'Niets').click();
+  await expect(chips(page)).toHaveText(['Observatie: geen']);
+  await filterOption(page, 'observatie', 'Zonder observatie').check();
+  await expect(chips(page)).toHaveText(['Zonder observatie']);
+});
+
+test('narrow window: Filters (n) opens a drawer; Esc closes it and focus returns', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await login(page);
+  await screenTab(page, 'toetsen');
+  const btn = page.locator('#btn-filters');
+  await expect(page.getByRole('complementary', { name: 'Filters' })).toBeHidden();
+  await expect(btn).toHaveText('Filters');
+  await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  await btn.click();
+  const drawer = page.getByRole('dialog', { name: 'Filters' });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByRole('button', { name: 'Filters sluiten' })).toBeFocused();
+  // Changes apply at once: the chip and the count on the button follow behind the scrim.
+  await filterOption(page, 'schoolsoort', 'Havo').uncheck();
+  await expect(chips(page)).toHaveText(['Vwo']);
+  await expect(btn).toHaveText('Filters (1)');
+  // Tab stays inside the drawer.
+  await drawer.getByRole('button', { name: 'Klaar' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(drawer.getByRole('button', { name: 'Filters sluiten' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
+  await expect(btn).toBeFocused();
+  // Leerlingen: the search sits in the title row.
+  await screenTab(page, 'leerlingen');
+  await expect(page.locator('#screen-leerlingen .screen-header #student-search')).toBeVisible();
+  // Wider again: the sidebar is back with the same choice.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(page.getByRole('complementary', { name: 'Filters' })).toBeVisible();
+  await expect(filterGroup(page, 'search').locator('#student-search')).toBeVisible();
+  await expect(filterOption(page, 'schoolsoort', 'Havo')).not.toBeChecked();
+});
+
+test('Compacte weergave: a switch in the user menu, saved in the user file', async ({ page }) => {
+  await login(page);
+  await page.locator('#user-badge-btn').click();
+  const sw = page.getByRole('switch', { name: 'Compacte weergave' });
+  await expect(sw).toHaveAttribute('aria-checked', 'false');
+  await sw.click();
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('html')).toHaveClass(/\bcompact\b/);
+  await expect(async () => {
+    const u = await readMockJson<{ preferences?: { compact?: boolean } }>(
+      page,
+      `gebruikers/${TEACHER}.json`,
+    );
+    expect(u.preferences?.compact).toBe(true);
+  }).toPass();
+  await page.keyboard.press('Escape');
+  const row = filterGroup(page, 'schoolsoort').locator('label.fs-opt').first();
+  expect((await row.boundingBox())!.height).toBe(24);
+  await logout(page);
+  await expect(page.locator('html')).not.toHaveClass(/\bcompact\b/);
+});
+
+test('Gebruikers: the admin gets a sidebar with only the Vak group', async ({ page }) => {
+  await login(page, 'nat', 'admin');
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  const aside = page.getByRole('complementary', { name: 'Filters' });
+  await expect(aside.locator('legend')).toHaveText(['Vak']);
+  const cards = page.locator('#user-list .gebruiker-card');
+  const all = await cards.count();
+  await filterOption(page, 'vak', 'Biologie').check();
+  await expect(chips(page)).toHaveText(['Biologie']);
+  await expect.poll(() => cards.count()).toBeLessThan(all);
+  await page.getByRole('button', { name: 'Filter Biologie verwijderen' }).click();
+  await expect(cards).toHaveCount(all);
+  await expect(filterOption(page, 'vak', 'Alle vakken')).toBeChecked();
+});

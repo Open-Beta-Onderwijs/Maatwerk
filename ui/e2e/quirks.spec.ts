@@ -9,6 +9,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  filterAll,
   flushTasks,
   login,
   logout,
@@ -481,7 +482,7 @@ test('a migrated config.json without activeYear opens every tab on the current s
   }
 });
 
-test('U11: Alles/Niets in a filter popover act once, however often someone logged in', async ({
+test('U11: Alles/Niets in a filter group act once, however often someone logged in', async ({
   page,
 }) => {
   await login(page);
@@ -494,14 +495,13 @@ test('U11: Alles/Niets in a filter popover act once, however often someone logge
   }
   const writes = () =>
     withMock(page, (m) => m.calls.filter((c) => c[0] === 'writeLocalSession').length);
-  for (const [open, popover, button] of [
-    ['#btn-filter-ss', '#pop-ss', '#pop-ss-niets'],
-    ['#btn-filter-ss', '#pop-ss', '#pop-ss-alles'],
-    ['#btn-filter-jl', '#pop-jl', '#pop-jl-niets'],
+  for (const [group, which] of [
+    ['schoolsoort', 'Niets'],
+    ['schoolsoort', 'Alles'],
+    ['jaarlaag', 'Niets'],
   ] as const) {
-    if (await page.locator(popover).isHidden()) await page.locator(open).click();
     const before = await writes();
-    await page.locator(button).click();
+    await filterAll(page, group, which).click();
     await flushTasks(page); // every handler's write has landed (review 15 m6)
     expect(await writes()).toBe(before + 1);
   }

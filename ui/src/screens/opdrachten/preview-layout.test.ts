@@ -21,6 +21,14 @@ describe('cardSlots', () => {
   });
 });
 
+describe('cardSlots with the filter sidebar', () => {
+  it('two columns when the sidebar leaves less than 1000 px', () => {
+    const s = cardSlots(3, 960, false, 2);
+    expect(s.map((x) => x.x)).toEqual([0, 498, 0]);
+    expect(gridHeight(3, false, 2)).toBe(408);
+  });
+});
+
 describe('gridHeight', () => {
   it('rows of 196 with 16 between', () => {
     expect(gridHeight(0, false)).toBe(0);

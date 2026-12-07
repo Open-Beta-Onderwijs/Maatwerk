@@ -18,7 +18,7 @@ import { logoutAfterSaves } from '../screens/scores/session';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
 import { forgetSettingsItems } from '../components/settings-menu';
-import { applyLook, baseLook, currentLook } from '../theme';
+import { applyCompact, applyLook, baseLook, currentLook, isCompact } from '../theme';
 import { hideBerichtenButton, showBerichtenButton, wireBerichtenButton } from './berichten-button';
 import { initFilterBar, resetFilterBar } from './filter-bar';
 import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
@@ -103,14 +103,6 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   btn.setAttribute('aria-label', 'Gebruikersmenu');
   btn.classList.remove('hidden');
 
-  // The admin filters on vak; a teacher toggles "eigen".
-  document.getElementById('admin-vak-wrap')?.classList.toggle('hidden', !user.isAdmin);
-  document.getElementById('btn-filter-eigen')?.classList.toggle('hidden', !!user.isAdmin || gast);
-  // A teacher widens Opdrachten to every vak (decision 136); the gast stays in its sectie.
-  document
-    .getElementById('btn-filter-vakscope')
-    ?.classList.toggle('hidden', !!user.isAdmin || gast);
-
   await initFilterBar(user, subject);
   applyRoleVisibility(user, role);
   showBerichtenButton();
@@ -134,6 +126,7 @@ function logOut(): void {
   forgetSettingsItems(); // the next user's Instellingen start at the top
   setLeaveGuard(null); // nothing of this user's screens may ask the next one
   applyLook(baseLook());
+  applyCompact(false);
   resetFilterBar();
   navigateTo('startup');
 }
@@ -157,6 +150,11 @@ function openUserMenu(): void {
     onLook: (look) => {
       applyLook(look);
       void Store.savePreferences({ theme: look.theme, accent: look.accent });
+    },
+    compact: isCompact(),
+    onCompact: (on) => {
+      applyCompact(on);
+      void Store.savePreferences({ compact: on });
     },
     onChangePin: () => void changePinFlow(api, onUserChanged),
     onChangePhoto: () =>
