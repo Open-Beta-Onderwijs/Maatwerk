@@ -935,3 +935,7 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   read-only session; the store refuses the write. Hide or disable them there.
 - **n6** `components/preview-panel/panel.ts` is near 500 lines and still uses `opd-*` class and
   CSS variable names now that it is shared; rename to `pv-*` when it is next touched.
+- **Flaky e2e (found at the step 51 gate, also on step 50's code: 6 of 30).** In
+  `vak-scope.spec.ts` the Opdrachten list is drawn again after a Vak filter change, after the
+  card is visible, so a ⋮ menu opened on the old card closes at once. The test now reopens the
+  menu until it stays; find the second render (a teacher could see the menu vanish).

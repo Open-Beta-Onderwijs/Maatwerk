@@ -68,6 +68,9 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   `docs/backlog.md` ("From Step 51").
 - **Release order (review m3):** step 50 must be merged and released as 0.43.0 first, then step
   51 as 0.44.0. The version is already 0.44.0 on this branch (the rubric thread's minAppVersion).
+- After the fixes: cargo (28 suites) green; Chromium e2e 543 passed, 1 failed:
+  `vak-scope.spec.ts:47`, flaky before this step too (6 of 30 on step 50's code). The test now
+  reopens the menu until it stays (30 of 30); the second render is in the backlog.
 - Visual: only `screen-rubrics` (the approved cards) and `splash` (version 0.44.0) differ; the
   preview panels have no visual view, screenshots for the user in the scratchpad. Baselines not
   updated yet.
