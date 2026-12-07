@@ -240,6 +240,8 @@ export const commands = {
 	 *  data `ui/src/domain/rubric-print.ts` builds. "Afdrukken" saves it with `print_pdf`.
 	 */
 	renderRubricPdf: (rubricInfo: Value) => typedError<RenderedPdf, CommandError>(__TAURI_INVOKE("render_rubric_pdf", { rubricInfo })),
+	/**  The rubric preview panel (step 51b): the empty rubric as one SVG per page. */
+	renderRubricSvg: (rubricInfo: Value) => typedError<RenderedSvg, CommandError>(__TAURI_INVOKE("render_rubric_svg", { rubricInfo })),
 	/**
 	 *  The editor preview: the buffer (`previewContent`) compiled as the opdracht, with the
 	 *  placeholder header, one SVG per page. Without a buffer the saved `opdracht.typ` is compiled

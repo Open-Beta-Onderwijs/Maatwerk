@@ -423,7 +423,7 @@ fn check_references(
     let years = year_ids(json, out);
     let empty = YearIds::default();
     let exam_by = exams_by_id(json);
-    messages::check(json, &users, &opdrachten, &exam_by, out);
+    messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));

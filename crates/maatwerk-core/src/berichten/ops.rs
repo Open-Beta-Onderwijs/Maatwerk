@@ -108,13 +108,13 @@ struct Loaded {
 
 /// The thread's target and messages, if the session may read it.
 fn load(storage: &Storage, session: Option<&Session>, thread: &ThreadId) -> Result<Loaded> {
-    let target = Lookup::new(storage)
-        .target(thread)?
-        .ok_or_else(|| invalid("De toets of opdracht van deze berichten bestaat niet meer."))?;
+    let target = Lookup::new(storage).target(thread)?.ok_or_else(|| {
+        invalid("De toets, opdracht of rubric van deze berichten bestaat niet meer.")
+    })?;
     let messages = read_messages(storage, thread)?;
     if !may_read(storage, session, thread, &target, &messages)? {
         return Err(forbidden(
-            "Je kunt de berichten van deze toets of opdracht niet lezen.",
+            "Je kunt de berichten van deze toets, opdracht of rubric niet lezen.",
         ));
     }
     Ok(Loaded { target, messages })
@@ -168,10 +168,13 @@ pub fn read_thread(
     })
 }
 
-/// The tag kinds a thread takes (decision 121): no students and no questions in an opdracht.
+/// The tag kinds a thread takes (decision 121): no students and no questions in an opdracht; a
+/// rubric thread takes colleagues and the rubric's categorieën only (step 51).
 fn allowed(thread: &ThreadId, po: bool, kind: TagKind) -> bool {
     match (thread, kind) {
-        (_, TagKind::Collega | TagKind::Observatie) => true,
+        (_, TagKind::Collega) => true,
+        (ThreadId::Rubric { .. }, kind) => kind == TagKind::Categorie,
+        (_, TagKind::Observatie) => true,
         (ThreadId::Opdracht { .. }, _) => false,
         (_, TagKind::Leerling) => true,
         (_, TagKind::Vraag) => !po,
@@ -239,6 +242,9 @@ pub fn post_message(
         return Err(invalid("Het bericht waarop je reageert bestaat niet meer."));
     }
     crate::rubrics::ensure_min_app_version(storage, super::BERICHTEN_MIN_APP_VERSION)?;
+    if let ThreadId::Rubric { .. } = thread {
+        crate::rubrics::ensure_min_app_version(storage, super::RUBRIC_BERICHTEN_MIN_APP_VERSION)?;
+    }
     let message = Message {
         id: new_message_id(now)?,
         author: user,

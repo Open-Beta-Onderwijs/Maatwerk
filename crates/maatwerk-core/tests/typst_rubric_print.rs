@@ -8,7 +8,8 @@ mod support;
 
 use maatwerk_core::paths::DataDir;
 use maatwerk_core::typst_svc::{
-    RubricPrintData, compile_document, render_rubric_pdf, rubric_print_world,
+    RubricPrintData, compile_document, render_rubric_pdf, render_rubric_svg_pages,
+    rubric_print_world,
 };
 use support::{WATERMARK_SVG, assert_matches_golden, decode, fonts, frame_text, load_case};
 use time::OffsetDateTime;
@@ -114,6 +115,14 @@ fn writes_the_pdf_on_request() {
     let (_tmp, dir) = data_dir();
     let pdf = render_rubric_pdf(fonts(), &case_data(), &dir, fixed_now()).unwrap();
     std::fs::write(out, pdf.output).unwrap();
+}
+
+#[test]
+fn the_preview_has_one_svg_per_page() {
+    let (_tmp, dir) = data_dir();
+    let svg = render_rubric_svg_pages(fonts(), &case_data(), &dir, fixed_now()).unwrap();
+    assert_eq!(svg.output.len(), doc(&case_data()).pages().len());
+    assert!(svg.output.iter().all(|p| p.starts_with("<svg")));
 }
 
 #[test]

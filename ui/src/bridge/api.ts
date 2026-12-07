@@ -242,6 +242,8 @@ export interface MaatwerkApi {
   ): Promise<RenderedPdf>;
   /** The empty rubric (step 51): `rubricInfo` from `domain/rubric-print.ts`. */
   renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf>;
+  /** The rubric preview panel (step 51b): the same rubric as one SVG per page. */
+  renderRubricSvg(rubricInfo: Record<string, unknown>): Promise<RenderedSvg>;
   renderAssignmentSvg(
     opdrachtId: string,
     title: string,

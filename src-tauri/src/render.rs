@@ -216,6 +216,27 @@ pub async fn render_rubric_pdf(state: State<'_, Shared>, rubric_info: Value) -> 
     .await
 }
 
+/// The rubric preview panel (step 51b): the empty rubric as one SVG per page.
+#[tauri::command]
+#[specta::specta]
+pub async fn render_rubric_svg(state: State<'_, Shared>, rubric_info: Value) -> Res<RenderedSvg> {
+    blocking(state, move |c| {
+        let data = RubricPrintData { rubric_info };
+        let compiled = typst_svc::render_rubric_svg_pages(
+            c.fonts(),
+            &data,
+            c.storage()?.data_dir(),
+            local_now(),
+        )
+        .map_err(|e| CommandError::typst(e.to_text()))?;
+        Ok(RenderedSvg {
+            pages: compiled.output,
+            warnings: warning_texts(&compiled.warnings),
+        })
+    })
+    .await
+}
+
 /// The editor preview: the buffer (`previewContent`) compiled as the opdracht, with the
 /// placeholder header, one SVG per page. Without a buffer the saved `opdracht.typ` is compiled
 /// (the Opdrachten tab's preview, step 34b). (The old cursor marker is gone since

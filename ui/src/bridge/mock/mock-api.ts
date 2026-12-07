@@ -93,7 +93,7 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.42.0';
+export const MOCK_APP_VERSION = '0.44.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -846,6 +846,19 @@ export class MockApi implements MaatwerkApi {
       ]),
       warnings: [...this.renderWarnings],
     };
+  }
+
+  async renderRubricSvg(rubricInfo: Record<string, unknown>): Promise<RenderedSvg> {
+    this.record('renderRubricSvg', [rubricInfo]);
+    const name = String(rubricInfo?.name ?? '').replace(
+      /[&<>"]/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+    );
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="595pt" height="842pt" viewBox="0 0 595 842">' +
+      '<rect width="595" height="842" fill="#fff"/>' +
+      `<text x="72" y="96" font-size="20">Rubric ${name} (mock)</text></svg>`;
+    return { pages: [svg], warnings: [...this.renderWarnings] };
   }
 
   async renderAssignmentSvg(

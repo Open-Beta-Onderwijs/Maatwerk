@@ -16,7 +16,7 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use typst::foundations::Bytes;
 
-use super::compile::{CompileError, Compiled, compile_document, compile_pdf};
+use super::compile::{CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages};
 use super::fonts::FontStore;
 use super::world::{INTERNAL_DIR, MaatwerkWorld, Mount, WorldSpec};
 use crate::assets;
@@ -177,6 +177,16 @@ pub fn render_rubric_pdf(
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
     compile_pdf(&rubric_print_world(fonts, data, data_dir, now))
+}
+
+/// The empty rubric as one SVG per page: the rubric preview panel (step 51b).
+pub fn render_rubric_svg_pages(
+    fonts: Arc<FontStore>,
+    data: &RubricPrintData,
+    data_dir: &DataDir,
+    now: OffsetDateTime,
+) -> Result<Compiled<Vec<String>>, CompileError> {
+    compile_svg_pages(&rubric_print_world(fonts, data, data_dir, now))
 }
 
 /// A teacher text the template evaluates as markup (`eval` in `rapport.typ`), and where the

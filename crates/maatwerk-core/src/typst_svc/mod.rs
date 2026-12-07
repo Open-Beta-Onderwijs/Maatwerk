@@ -43,7 +43,8 @@ pub use project::{
 };
 pub use rapport::{
     PoRapportData, RapportData, RubricPrintData, po_rapport_world, rapport_world,
-    render_po_rapport_pdf, render_rapport_pdf, render_rubric_pdf, rubric_print_world,
+    render_po_rapport_pdf, render_rapport_pdf, render_rubric_pdf, render_rubric_svg_pages,
+    rubric_print_world,
 };
 pub use vragen::{Vraag, Vragen, vragen};
 pub use world::MaatwerkWorld;

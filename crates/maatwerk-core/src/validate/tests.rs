@@ -1082,6 +1082,8 @@ fn berichten_are_checked() {
     let opdracht = "berichten/opdracht_opdracht_1756713600200";
     put(&format!("{opdracht}/m1.json"), msg("m1", "admin"));
     put("berichten/opdracht_weg/m1.json", msg("m1", "admin"));
+    // Step 51: a rubric thread is placed; one whose rubric is gone is reported.
+    put("berichten/rubric_weg/m1.json", msg("m1", "admin"));
     put("berichten/onzin/m1.json", msg("m1", "admin"));
 
     let report = validate(&data).unwrap();
@@ -1129,6 +1131,18 @@ fn berichten_are_checked() {
         "berichten/opdracht_weg",
         "bestaat niet meer"
     ));
+    assert!(has(
+        &report,
+        IssueKind::Reference,
+        "berichten/rubric_weg",
+        "opdracht of rubric van deze berichten bestaat niet meer"
+    ));
+    assert!(
+        issues_for(&report, "berichten/rubric_weg/m1.json")
+            .iter()
+            .all(|i| i.kind == IssueKind::Stamp),
+        "not a stray"
+    );
     assert!(has(
         &report,
         IssueKind::Stray,

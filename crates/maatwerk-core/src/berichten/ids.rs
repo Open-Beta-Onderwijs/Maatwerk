@@ -2,7 +2,7 @@
 
 //! Thread and message ids (decision 125): `toets_<year>_<exam id>` (one per attempt: a resit has
 //! its own thread; user, 2026-12-05, review 48 M1),
-//! `opdracht_<opdracht id>`; a message id is its UTC time plus a random suffix, so the files of a
+//! `opdracht_<opdracht id>`, `rubric_<rubric id>` (step 51); a message id is its UTC time plus a random suffix, so the files of a
 //! thread sort by time.
 
 use std::collections::HashMap;
@@ -17,6 +17,7 @@ use crate::storage::{Storage, iso_utc};
 
 const TOETS: &str = "toets_";
 const OPDRACHT: &str = "opdracht_";
+const RUBRIC: &str = "rubric_";
 /// Resit chains deeper than this are treated as broken (a `parent_id` loop).
 const MAX_CHAIN: usize = 16;
 
@@ -27,6 +28,8 @@ pub enum ThreadId {
     Toets { year: String, exam: String },
     /// An opdracht.
     Opdracht { id: String },
+    /// A rubric (step 51, decision 129).
+    Rubric { id: String },
 }
 
 fn invalid(message: impl Into<String>) -> Error {
@@ -62,6 +65,11 @@ impl ThreadId {
         {
             return Ok(ThreadId::Opdracht { id: id.to_owned() });
         }
+        if let Some(id) = raw.strip_prefix(RUBRIC)
+            && is_segment(id)
+        {
+            return Ok(ThreadId::Rubric { id: id.to_owned() });
+        }
         Err(bad())
     }
 
@@ -84,6 +92,7 @@ impl fmt::Display for ThreadId {
         match self {
             ThreadId::Toets { year, exam } => write!(f, "{TOETS}{year}_{exam}"),
             ThreadId::Opdracht { id } => write!(f, "{OPDRACHT}{id}"),
+            ThreadId::Rubric { id } => write!(f, "{RUBRIC}{id}"),
         }
     }
 }
