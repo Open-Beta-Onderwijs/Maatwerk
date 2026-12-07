@@ -12,6 +12,7 @@ import { opdrachtThreadId } from '../domain/berichten';
 import { confirmDialog } from '../components/dialog';
 import {
   getAdminSubjectFilter,
+  getAlleVakken,
   getObservatieFilter,
   getSchoolsoortFilter,
   matchesJaarlaagFilter,
@@ -21,6 +22,7 @@ import { openEditor } from '../modals/editor';
 import { toast } from '../shell/toast';
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
 import type { Observatie, Opdracht } from '../domain/types';
+import { ownVakCopy, vakkenFit } from '../domain/vakken';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
@@ -56,15 +58,52 @@ function openInEditor(id: string): void {
   openEditor(o);
 }
 
+/**
+ * Decision 136: a teacher changes only opdrachten of the vak they logged in with (the core
+ * refuses the rest too); the admin every one. The gast has its own menu.
+ */
+function owns(id: string): boolean {
+  if (Store.isAdminActive()) return true;
+  const vak = Store.getActiveSubject();
+  return !!vak && !Store.isGast() && vakkenFit(opdracht(id)?.vakken, vak);
+}
+
+/** An observatie's vakken: `subjects`, or the older single `subject`. */
+function obsVakken(o: Observatie): string[] {
+  return o.subjects ?? (typeof o.subject === 'string' ? [o.subject] : []);
+}
+
+/** The observaties read by the last render (for "Kopiëren naar mijn vak"). */
+let lastObservaties: Observatie[] = [];
+
 /** Opdrachten being copied: a second click (menu or panel) waits for the first (review 34 m3). */
 const copying = new Set<string>();
 
+/**
+ * Kopiëren; for another vak's opdracht "Kopiëren naar mijn vak" (decision 136): the copy gets
+ * the own vak and keeps only the links to the own vak's observaties.
+ */
 async function copyOpdracht(id: string): Promise<void> {
   if (copying.has(id)) return;
   copying.add(id);
   try {
-    const copy = await Store.copyOpdracht(id);
-    toast(`Opdracht gekopieerd als "${copy.naam}".`, 'success');
+    const vak = Store.getActiveSubject();
+    const original = opdracht(id);
+    let dropped = 0;
+    let fields: Partial<Opdracht> = {};
+    if (!owns(id) && vak && original) {
+      const ownObs = new Set(
+        lastObservaties.filter((o) => vakkenFit(obsVakken(o), vak)).map((o) => o.id),
+      );
+      const copy = ownVakCopy(original, vak, (obsId) => ownObs.has(obsId));
+      fields = copy.fields;
+      dropped = copy.dropped;
+    }
+    const copy = await Store.copyOpdracht(id, fields);
+    const note = dropped
+      ? ` ${dropped === 1 ? 'Eén koppeling' : `${dropped} koppelingen`} met observaties van een ander vak ${dropped === 1 ? 'is' : 'zijn'} weggelaten.`
+      : '';
+    toast(`Opdracht gekopieerd als "${copy.naam}".${note}`, 'success');
     void renderOpdrachten();
   } catch (e) {
     toast(`Kopiëren mislukt: ${(e as Error).message}`, 'error');
@@ -104,6 +143,21 @@ function toggleMenu(btn: HTMLElement): void {
     ]);
     return;
   }
+  if (!owns(id)) {
+    // Another vak's opdracht: look, print, copy into the own vak (decision 136).
+    void showCardMenu(btn, [
+      { icon: ICONS.copy, label: 'Kopiëren naar mijn vak', run: () => copyOpdracht(id) },
+      {
+        icon: ICONS.print,
+        label: 'Afdrukken',
+        run: () => {
+          const o = opdracht(id);
+          if (o) openOpdrachtPrintModal(o);
+        },
+      },
+    ]);
+    return;
+  }
   void showCardMenu(btn, [
     { icon: ICONS.editor, label: 'Openen in de editor', run: () => openInEditor(id) },
     { icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) },
@@ -131,6 +185,7 @@ const host: PreviewHost = {
   opdracht,
   copy: (id) => (Store.isGast() ? kopieerNaar(id) : void copyOpdracht(id)),
   openInEditor,
+  owns,
 };
 
 /**
@@ -183,14 +238,26 @@ export async function renderOpdrachten(): Promise<void> {
   ])) as [unknown, (Observatie & { schoolsoort?: string[]; jaarlagen?: unknown[] })[] | null];
   const allOpdrachten = Store.getOpdrachtenSync() as OpdFields[];
   const allObs = (allObsRaw ?? []).filter((o) => o && o.id);
+  lastObservaties = allObs;
 
   // ── Filters (opdrachten/filter.ts) ─────────────────────────────────────────
   const schoolsoortFilter: Set<string> = getSchoolsoortFilter();
+  // The vak scope (decisions 136-137): the admin's choice; the gast's sectie; a teacher's own
+  // vak unless "Alle vakken".
+  const admin = Store.isAdminActive();
+  const subject = admin
+    ? getAdminSubjectFilter()
+    : !Store.isGast() && getAlleVakken()
+      ? null
+      : Store.getActiveSubject();
 
-  // Observatie filter options: observaties matching the current schoolsoort + jaarlagen
+  // Observatie filter options: observaties of the vak scope matching schoolsoort + jaarlagen
   const obsOptions = allObs
     .filter(
-      (obs) => matchesSchoolsoort(obs, schoolsoortFilter) && matchesJaarlaagFilter(obs.jaarlagen),
+      (obs) =>
+        (!subject || vakkenFit(obsVakken(obs), subject)) &&
+        matchesSchoolsoort(obs, schoolsoortFilter) &&
+        matchesJaarlaagFilter(obs.jaarlagen, obsVakken(obs)),
     )
     .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
   setObservatieFilterOptions(obsOptions);
@@ -198,7 +265,8 @@ export async function renderOpdrachten(): Promise<void> {
 
   const opdrachten = filterOpdrachten(allOpdrachten, {
     schoolsoort: schoolsoortFilter,
-    subject: getAdminSubjectFilter(),
+    subject,
+    admin,
     jaarlaag: matchesJaarlaagFilter,
     observaties: obsFilter,
   }).sort(compareOpdrachten);

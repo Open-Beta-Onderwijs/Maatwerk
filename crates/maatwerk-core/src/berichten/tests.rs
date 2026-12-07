@@ -74,7 +74,7 @@ fn setup() -> (tempfile::TempDir, Storage) {
 fn docent(id: &str) -> Session {
     Session {
         user_id: id.to_owned(),
-        role: Role::Docent,
+        role: Role::Docent(None),
     }
 }
 
@@ -189,17 +189,20 @@ fn decision_100_who_reads_an_exam_thread() {
         };
         may_read(&s, Some(&sess), &t1(), &target, &[]).unwrap()
     };
-    assert!(reads("gebr-a", Role::Docent), "linked teacher");
+    assert!(reads("gebr-a", Role::Docent(None)), "linked teacher");
     assert!(
-        !reads("gebr-b", Role::Docent),
+        !reads("gebr-b", Role::Docent(None)),
         "teacher of another jaarlaag"
     );
     assert!(
-        reads("gebr-v", Role::Docent),
+        reads("gebr-v", Role::Docent(None)),
         "voorzitter, also logged in as docent"
     );
-    assert!(reads("admin", Role::Docent), "the admin");
-    assert!(!reads("gebr-c", Role::Docent), "teacher of another vak");
+    assert!(reads("admin", Role::Docent(None)), "the admin");
+    assert!(
+        !reads("gebr-c", Role::Docent(None)),
+        "teacher of another vak"
+    );
     s.write_json(
         &RelPath::parse("school.json").unwrap(),
         &json!({ "naam": "S", "secties": { "nat": { "voorzitter": "gebr-v", "gast": true } } }),

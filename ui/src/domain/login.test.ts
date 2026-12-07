@@ -134,7 +134,7 @@ describe('login screen model (V-04)', () => {
   });
 
   it('maps the login role to the backend role', () => {
-    expect(backendRole('docent', 'nat')).toBe('docent');
+    expect(backendRole('docent', 'nat')).toBe('docent:nat');
     expect(backendRole('voorzitter', 'nat')).toBe('bestuur:nat');
     expect(backendRole('secretaris', 'bio')).toBe('bestuur:bio');
     expect(backendRole('beheer', 'nat')).toBe('beheer');

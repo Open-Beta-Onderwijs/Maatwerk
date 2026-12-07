@@ -106,6 +106,10 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   // The admin filters on vak; a teacher toggles "eigen".
   document.getElementById('admin-vak-wrap')?.classList.toggle('hidden', !user.isAdmin);
   document.getElementById('btn-filter-eigen')?.classList.toggle('hidden', !!user.isAdmin || gast);
+  // A teacher widens Opdrachten to every vak (decision 136); the gast stays in its sectie.
+  document
+    .getElementById('btn-filter-vakscope')
+    ?.classList.toggle('hidden', !!user.isAdmin || gast);
 
   await initFilterBar(user, subject);
   applyRoleVisibility(user, role);

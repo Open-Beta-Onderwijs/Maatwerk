@@ -5,6 +5,7 @@
 //! plugin permissions.
 
 use maatwerk_core::opdracht_images::{self, Stored};
+use maatwerk_core::rights;
 use maatwerk_core::storage::decode_base64_lenient;
 use maatwerk_core::typst_svc::create_opdracht_folder as create_folder;
 use serde::Serialize;
@@ -106,6 +107,7 @@ pub async fn save_opdracht_image(
     overwrite: bool,
 ) -> Res<ImageStored> {
     blocking(state, move |c| {
+        rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), &opdracht_id)?;
         let bytes = decode_base64_lenient(&base64)?;
         let stored =
             opdracht_images::store(c.storage()?, &opdracht_id, &name, &ext, &bytes, overwrite)?;
@@ -158,6 +160,7 @@ pub async fn import_opdracht_image(
     overwrite: bool,
 ) -> Res<ImageStored> {
     blocking(state, move |c| {
+        rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), &opdracht_id)?;
         let Some(path) = c.picked().get(&token) else {
             return Ok(ImageStored::Rejected {
                 message: "Kies de afbeelding opnieuw.".into(),
@@ -195,6 +198,7 @@ pub async fn copy_opdracht_folder(
     to_id: String,
 ) -> Res<()> {
     blocking(state, move |c| {
+        rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), &to_id)?;
         Ok(opdracht_images::copy(c.storage()?, &from_id, &to_id)?)
     })
     .await
@@ -206,6 +210,7 @@ pub async fn copy_opdracht_folder(
 pub async fn delete_opdracht_folder(state: State<'_, Shared>, opdracht_id: String) -> Res<()> {
     let slot = Shared::clone(state.inner());
     blocking(state, move |c| {
+        rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), &opdracht_id)?;
         if let Some(dir) = opdracht_images::delete_all(c.storage()?, &opdracht_id)? {
             std::thread::spawn(move || {
                 let core = slot.wait();

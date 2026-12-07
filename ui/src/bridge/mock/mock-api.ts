@@ -68,6 +68,7 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
+import { vakkenFit } from '../../domain/vakken';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
@@ -600,6 +601,7 @@ export class MockApi implements MaatwerkApi {
     this.refuseIfReadOnly();
     if (!/^opdrachten\/[\w-]+\/[^/]+\.typ$/i.test(relPath))
       throw backendError('invalid_path', `invalid path ${JSON.stringify(relPath)}`);
+    this.refuseOpdrachtFolder(relPath.split('/')[1]!);
     const conflict = () => backendError('conflict', `conflict on ${relPath}`, { path: relPath });
     if (expectedHash === '') {
       if (this.files.has(relPath)) throw conflict();
@@ -687,6 +689,7 @@ export class MockApi implements MaatwerkApi {
   ): Promise<ImageStored> {
     this.record('saveOpdrachtImage', [opdrachtId, name, ext, '<base64>', overwrite]);
     this.refuseIfReadOnly();
+    this.refuseOpdrachtFolder(opdrachtId);
     return this.storeImage(opdrachtId, name, ext, fromBase64(base64), overwrite);
   }
 
@@ -714,6 +717,7 @@ export class MockApi implements MaatwerkApi {
     this.record('copyOpdrachtFolder', [fromId, toId]);
     checkOpdrachtId(fromId);
     checkOpdrachtId(toId);
+    this.refuseOpdrachtFolder(toId);
     const from = `opdrachten/${fromId}/`;
     for (const [path, bytes] of [...this.files]) {
       if (!path.startsWith(from) || path === `${from}opdracht.json`) continue;
@@ -726,6 +730,7 @@ export class MockApi implements MaatwerkApi {
   async deleteOpdrachtFolder(opdrachtId: string): Promise<void> {
     this.record('deleteOpdrachtFolder', [opdrachtId]);
     checkOpdrachtId(opdrachtId);
+    this.refuseOpdrachtFolder(opdrachtId);
     const dir = `opdrachten/${opdrachtId}`;
     for (const path of [...this.files.keys()])
       if (path.startsWith(`${dir}/`)) this.files.delete(path);
@@ -1174,6 +1179,8 @@ export class MockApi implements MaatwerkApi {
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);
     if (rttiVak) return this.rttiGuard(rttiVak);
+    const opd = /^opdrachten\/([^/]+)\/(.+)$/i.exec(relPath);
+    if (opd) return this.opdrachtGuard(opd[1]!, /^opdracht\.json$/i.test(opd[2]!) ? data : null);
     const parts = scoreFile(relPath);
     const userId = this.authSession;
     if (!parts || !userId) return null;
@@ -1218,6 +1225,53 @@ export class MockApi implements MaatwerkApi {
       },
     );
     return ok ? null : forbiddenMessage(student);
+  }
+
+  /**
+   * `rights::check_opdracht_folder` and the `vakken` check of `check_json_write` (step 50,
+   * decision 136): a docent or bestuur changes only opdrachten of the login vak; the admin every
+   * one. `next`: the new `opdracht.json` (null for a delete or another file of the folder). As
+   * the score lock, the mock lets a write without a login through.
+   */
+  private opdrachtGuard(id: string, next: Json | null): string | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    let user: UserRecord;
+    try {
+      user = this.readUser(userId);
+    } catch {
+      return 'Niet ingelogd.';
+    }
+    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
+    const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
+    if (role === 'beheer' && user.isAdmin === true) return null;
+    const vak = /^(?:docent|bestuur):(.+)$/.exec(role)?.[1];
+    if (!vak) return 'Log opnieuw in om opdrachten te wijzigen (de inlog kent je vak niet).';
+    const vakken = (v: unknown) =>
+      Array.isArray((v as { vakken?: unknown } | null)?.vakken)
+        ? ((v as { vakken: unknown[] }).vakken.map(String) as string[])
+        : [];
+    const text = this.readText(`opdrachten/${id}/opdracht.json`);
+    if (text !== null) {
+      const old = (() => {
+        try {
+          return JSON.parse(text) as unknown;
+        } catch {
+          return null;
+        }
+      })();
+      if (!vakkenFit(vakken(old), vak))
+        return 'Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te wijzigen.';
+    }
+    if (next !== null && !vakkenFit(vakken(next), vak))
+      return 'Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.';
+    return null;
+  }
+
+  /** The folder guard of the opdracht commands (writes into `opdrachten/<id>/`). */
+  private refuseOpdrachtFolder(id: string): void {
+    const forbidden = this.opdrachtGuard(id, null);
+    if (forbidden) throw backendError('forbidden', forbidden);
   }
 
   /**
@@ -1323,6 +1377,11 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return false;
     if (role === 'docent') return true;
     if (role === 'beheer') return user.isAdmin === true;
+    const docentVak = /^docent:([\w-]+)$/.exec(role)?.[1]?.toLowerCase();
+    if (docentVak)
+      return (Array.isArray(user.vakken) ? user.vakken : []).some(
+        (v) => String(v).toLowerCase() === docentVak,
+      );
     const vak = /^bestuur:([\w-]+)$/.exec(role)?.[1];
     return !!vak && bestuurOf(this.schoolJson(), vak).includes(userId);
   }

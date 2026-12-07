@@ -28,6 +28,8 @@ export interface PreviewHost {
   opdracht(id: string): OpdFields | undefined;
   copy(id: string): void;
   openInEditor(id: string): void;
+  /** The session may change this opdracht (its vak, decision 136); else the panel is read-only. */
+  owns(id: string): boolean;
 }
 
 interface Rendered {
@@ -206,7 +208,13 @@ function headMeta(o: OpdFields, n: number | null): string {
     .concat(pagesLabel(n));
 }
 
-function panelHtml(o: OpdFields): string {
+/** The copy button: the gast's "Kopieer naar…", else a copy into the own vak (decision 136). */
+function copyLabel(own: boolean): string {
+  if (Store.isGast()) return 'Kopieer naar…';
+  return own ? 'Kopiëren' : 'Kopiëren naar mijn vak';
+}
+
+function panelHtml(o: OpdFields, own: boolean): string {
   return `
     <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van de opdracht: ${esc(o.naam ?? '')}">
       <div class="opd-preview-head">
@@ -214,9 +222,9 @@ function panelHtml(o: OpdFields): string {
           <span class="opd-preview-name">${esc(o.naam ?? '')}</span>
           <span class="opd-preview-meta">${esc(headMeta(o, null))}</span>
         </div>
-        <button type="button" class="btn btn--secondary" data-preview="copy">${Store.isGast() ? 'Kopieer naar…' : 'Kopiëren'}</button>
-        <button type="button" class="btn btn--primary" data-preview="editor" data-write>Openen in editor</button>
-        ${previewBerichtenButtonHtml()}
+        <button type="button" class="btn btn--secondary" data-preview="copy">${copyLabel(own)}</button>
+        ${own ? '<button type="button" class="btn btn--primary" data-preview="editor" data-write>Openen in editor</button>' : ''}
+        ${own ? previewBerichtenButtonHtml() : ''}
         <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
       <div class="opd-preview-body">${skelRegion('<span class="skel opd-page opd-page--skel"></span>', 'Voorbeeld laden…')}</div>
@@ -274,7 +282,7 @@ function show(o: OpdFields): void {
   }
   p.dataset.for = o.id;
   closePreviewBerichten();
-  p.innerHTML = panelHtml(o);
+  p.innerHTML = panelHtml(o, host?.owns(o.id) ?? true);
   wirePreviewBerichten(p, o);
   p.querySelector('.opd-preview-body')!.addEventListener('scroll', () => updatePageLabel(p), {
     passive: true,

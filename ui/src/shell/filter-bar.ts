@@ -15,9 +15,11 @@ import {
   type ObservatieOption,
   VAKKEN_OPTIONS,
   WI_JAARLAAG_OPTIONS,
+  ZONDER_OBSERVATIE,
   jaarlaagLabel,
   jaarlaagOptions,
   matchesJaarlaag,
+  matchesWiskunde,
   observatieLabel,
   schoolsoortLabel,
 } from './filter-labels';
@@ -48,8 +50,10 @@ const state = {
   /** Wiskunde's Klas 1-6 filter; every klas for the other vakken. */
   klassen: new Set<string>(KLAS_OPTIONS.map((o) => o.key)),
   eigenOnly: false,
-  /** null: every observatie (no filtering), else the selected ids. */
+  /** null: every observatie (no filtering), else the selected ids (and `ZONDER_OBSERVATIE`). */
   observaties: null as Set<string> | null,
+  /** A teacher's Opdrachten show every vak, not only their own (decision 136; reset at login). */
+  alleVakken: false,
 };
 let schoolsoortOptions: string[] = [];
 let jaarlaagOpts: readonly FilterOption[] = KLAS_OPTIONS;
@@ -71,9 +75,25 @@ export function getJaarlagKlasFilter(): Set<string> {
 export function getEigenOnly(): boolean {
   return state.eigenOnly;
 }
+/** A teacher chose "Alle vakken" on Opdrachten (decision 136). */
+export function getAlleVakken(): boolean {
+  return state.alleVakken;
+}
 
-/** True when an item with these jaarlagen passes the jaarlaag filter(s). */
-export function matchesJaarlaagFilter(jaarlagen: readonly unknown[] | null | undefined): boolean {
+/**
+ * True when an item with these jaarlagen passes the jaarlaag filter(s). With `vakken` (Opdrachten,
+ * Observaties) wiskunde's Onderbouw / Wiskunde A-D match the item's vak codes (decision 138).
+ */
+export function matchesJaarlaagFilter(
+  jaarlagen: readonly unknown[] | null | undefined,
+  vakken?: readonly string[],
+): boolean {
+  if (vakken && jaarlaagOpts === WI_JAARLAAG_OPTIONS) {
+    return matchesWiskunde(vakken, jaarlagen, {
+      jaarlagen: state.jaarlagen,
+      klassen: state.klassen,
+    });
+  }
   return matchesJaarlaag(jaarlagen, {
     wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS,
     jaarlagen: state.jaarlagen,
@@ -81,11 +101,20 @@ export function matchesJaarlaagFilter(jaarlagen: readonly unknown[] | null | und
   });
 }
 
+/** The Observatie options with "Zonder observatie" first (decision 137, on by default). */
+function allObservatieOptions(): ObservatieOption[] {
+  return [{ id: ZONDER_OBSERVATIE, naam: 'Zonder observatie' }, ...observatieOptions];
+}
+
 /** Effective observatie filter: null (no filtering) or the selected ids among the options. */
 export function getObservatieFilter(): Set<string> | null {
   const selected = state.observaties;
   if (!selected) return null;
-  return new Set(observatieOptions.map((o) => o.id).filter((id) => selected.has(id)));
+  return new Set(
+    allObservatieOptions()
+      .map((o) => o.id)
+      .filter((id) => selected.has(id)),
+  );
 }
 
 // ── Saving and redrawing ──────────────────────────────────────────────────────
@@ -240,29 +269,25 @@ export function setObservatieFilterOptions(options: ObservatieOption[]): void {
 
 function updateObservatieLabel(): void {
   const selected = getObservatieFilter();
-  byId('lbl-filter-obs').textContent = observatieLabel(selected, observatieOptions);
+  byId('lbl-filter-obs').textContent = observatieLabel(selected, allObservatieOptions());
   byId('btn-filter-obs').classList.toggle('filter-btn-active', !!selected);
 }
 
 function buildObservatiePopover(): void {
   const container = byId('pop-obs-toggles');
-  if (observatieOptions.length === 0) {
-    container.innerHTML =
-      '<div class="filter-pop-empty">Geen observaties voor deze schoolsoort en jaarlagen.</div>';
-    return;
-  }
+  const options = allObservatieOptions();
   const isSelected = (id: string) => !state.observaties || state.observaties.has(id);
   container.replaceChildren(
-    ...observatieOptions.map((obs) => {
+    ...options.map((obs) => {
       const btn = toggleButton(`${obs.icon ?? ''} ${obs.naam ?? ''}`.trim(), isSelected(obs.id));
       btn.title = obs.naam ?? '';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const selected = state.observaties ?? new Set(observatieOptions.map((o) => o.id));
+        const selected = state.observaties ?? new Set(options.map((o) => o.id));
         if (selected.has(obs.id)) selected.delete(obs.id);
         else selected.add(obs.id);
         // Everything selected again: back to "no filtering".
-        state.observaties = observatieOptions.every((o) => selected.has(o.id)) ? null : selected;
+        state.observaties = options.every((o) => selected.has(o.id)) ? null : selected;
         btn.classList.toggle('selected', isSelected(obs.id));
         updateObservatieLabel();
         rerenderActive();
@@ -270,6 +295,12 @@ function buildObservatiePopover(): void {
       return btn;
     }),
   );
+  if (observatieOptions.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'filter-pop-empty';
+    empty.textContent = 'Geen observaties voor deze schoolsoort en jaarlagen.';
+    container.append(empty);
+  }
 }
 
 function setAllObservaties(on: boolean): void {
@@ -287,6 +318,14 @@ function updateEigenLabel(screen: ScreenName): void {
   byId('btn-filter-eigen').classList.toggle('filter-btn-active', state.eigenOnly);
 }
 
+// ── Teacher's vak scope (Opdrachten) ──────────────────────────────────────────
+function updateVakScopeLabel(): void {
+  const btn = byId('btn-filter-vakscope');
+  byId('lbl-filter-vakscope').textContent = state.alleVakken ? 'Alle vakken' : 'Mijn vak';
+  btn.classList.toggle('filter-btn-active', state.alleVakken);
+  btn.setAttribute('aria-pressed', String(state.alleVakken));
+}
+
 // ── Navigation: the bar follows the active screen ─────────────────────────────
 function followScreen(name: ScreenName): void {
   // The admin's vak filter does not apply to Leerlingen.
@@ -298,6 +337,7 @@ function followScreen(name: ScreenName): void {
   // Opdrachten: the observatie filter instead of the eigen toggle. Rubrics: shared per vak, not
   // per group, so no eigen toggle either.
   byId('obs-filter-wrap').classList.toggle('filter-screen-hidden', name !== 'opdrachten');
+  byId('btn-filter-vakscope').classList.toggle('filter-screen-hidden', name !== 'opdrachten');
   byId('btn-filter-eigen').classList.toggle(
     'filter-screen-hidden',
     name === 'opdrachten' || name === 'rubrics',
@@ -321,6 +361,13 @@ export function wireFilterBar(): void {
   }
   byId('pop-obs-alles').addEventListener('click', () => setAllObservaties(true));
   byId('pop-obs-niets').addEventListener('click', () => setAllObservaties(false));
+  byId('btn-filter-vakscope').addEventListener('click', () => {
+    state.alleVakken = !state.alleVakken;
+    // The observatie options follow the vak scope: the old selection may not fit.
+    state.observaties = null;
+    updateVakScopeLabel();
+    rerenderActive();
+  });
   byId('btn-filter-eigen').addEventListener('click', () => {
     state.eigenOnly = !state.eigenOnly;
     updateEigenLabel(activeScreenName() ?? 'leerlingen');
@@ -346,11 +393,15 @@ export async function initFilterBar(user: User, subject: string | null): Promise
     buildKlasPopover(new Set(saved.jaarlagenKlas));
   }
   state.eigenOnly = saved?.eigenOnly ?? false;
+  // Decision 136: every login starts at the own vak.
+  state.alleVakken = false;
+  updateVakScopeLabel();
 }
 
 /** After logout: the next user starts with their own filters. */
 export function resetFilterBar(): void {
   state.adminSubject = null;
   state.observaties = null;
+  state.alleVakken = false;
   activeUserId = null;
 }

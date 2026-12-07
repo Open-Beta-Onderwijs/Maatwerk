@@ -471,5 +471,5 @@ fn the_default_login_role_is_beheer_for_the_admin() {
     assert_eq!(auth.current().unwrap().role, Role::Beheer);
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
-    assert_eq!(auth.current().unwrap().role, Role::Docent);
+    assert_eq!(auth.current().unwrap().role, Role::Docent(None));
 }
