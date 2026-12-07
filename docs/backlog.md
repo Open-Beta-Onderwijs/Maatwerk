@@ -880,3 +880,6 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   out to the top right for "Openen in editor", and the plain message icon with its unread pill
   but without the "Berichten" text. The rubric preview panel (step 51b) uses the same bar without
   "Openen in editor". Done in step 51 because it touches the preview panel anyway.
+- **Afkorting required (user 2026-12-07).** A teacher must always have an afkorting: the user
+  form, the Gebruikers CSV import (already refuses a row without one) and the data checks should
+  rule out an empty afkorting. Until then the login avatar falls back to the initials.

@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-06 (step 49 sub-task 3 built; waits for the user's look at the login)
+Last updated: 2026-12-07 (step 49: user answers on login titles and the admin name)
 Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`)
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
@@ -37,12 +37,21 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   Chromium e2e green, WebKit green for the touched specs, Vitest 1398 green.
 - **Choice made without the user (tell them):** in the band mode the Docenten area keeps at least
   one row; below the app's minimum window the whole panel scrolls (the 320 px tall e2e windows).
-  The avatar on the login shows the first letters of voornaam and achternaam (the spec), the
-  admin keeps its afkorting ("ADM").
 - **Visual:** only `login-start` and `startup` x 3 looks differ; images in the session scratchpad
   `v49/`. Baselines wait for the user's look.
 
-**Next action:** the user looks at the login; on OK update local baselines, drop the CI
+- **User (2026-12-07), login tiles and admin name (replaces the initials choice):**
+  - The login avatar shows the afkorting (initials only when there is none; backlog: make the
+    afkorting required). The caption under the name is the title: Docent, Voorzitter,
+    Secretaris, Gast, Beheerder (also in the PIN block).
+  - The admin account gets an edit button in Gebruikers: voornaam, tussenvoegsel, achternaam,
+    afkorting, kleur, foto and its own PIN change. Vakken stay all, never deactivated. Same
+    afkorting as a teacher allowed. No link to a teacher account. No data-format change (the
+    fields exist). Existing and new folders keep "Administrator"/"ADM" until edited.
+  - The admin's name shows everywhere its name shows today; as a Bericht author it reads
+    "Matthias Kortleven (Beheerder)".
+
+**Next action:** build the 2026-12-07 answers (sub-task 4), then the user looks at the login; on OK update local baselines, drop the CI
 `login-start`/`startup` baselines (CI writes them), then gate, review (`docs/reviews/step-49.md`),
 release 0.42.
 
