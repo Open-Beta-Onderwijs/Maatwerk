@@ -71,17 +71,17 @@ Every group is a `fieldset` with a `legend`; groups cannot fold, no counts per o
 
 Top to bottom, only the groups a tab has:
 
-| #   | Group         | Kind                                                                                                                                                                                                           | Tabs                                    |
-| --- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 1   | Zoek leerling | search field (36 px, magnifier inside)                                                                                                                                                                         | Leerlingen                              |
-| 2   | Schooljaar    | select                                                                                                                                                                                                         | Leerlingen, Groepen, Toetsen            |
-| 3   | Vak           | radio: Alle vakken, Biologie, Natuurkunde, Scheikunde, Wiskunde                                                                                                                                                | admin (Groepen, Opdrachten, Gebruikers) |
-| 4   | Toetstype     | radio: Alle toetstypes, Toets, PO                                                                                                                                                                              | Observaties                             |
-| 5   | Eigen         | radio: "Alle toetsen" / "Eigen toetsen" (word per tab)                                                                                                                                                         | teacher tabs that have it today         |
-| 6   | Schoolsoort   | checkboxes, from `school.json`                                                                                                                                                                                 | all but Gebruikers                      |
-| 7   | Jaarlaag      | checkboxes: Klas 1-6; wi: Onderbouw, Wiskunde A-D                                                                                                                                                              | all but Gebruikers                      |
-| 8   | Klas          | checkboxes Klas 1-6                                                                                                                                                                                            | wi only                                 |
-| 9   | Observatie    | checkboxes with icon + name, own search box "Zoek observatie" and a list of max **264 px** high that scrolls; under the search box "4 van 30 observaties" (`aria-live`); "Geen observatie gevonden" when empty | Opdrachten                              |
+| #   | Group         | Kind                                                                                                                                                                                                           | Tabs                                                                                                            |
+| --- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| 1   | Zoek leerling | search field (36 px, magnifier inside)                                                                                                                                                                         | Leerlingen                                                                                                      |
+| 2   | Schooljaar    | select                                                                                                                                                                                                         | Leerlingen, Groepen, Toetsen                                                                                    |
+| 3   | Vak           | radio: Alle vakken, Biologie, Natuurkunde, Scheikunde, Wiskunde                                                                                                                                                | admin (Groepen, Opdrachten, Gebruikers); teacher on Opdrachten: radio "Mijn vak" / "Alle vakken" (decision 136) |
+| 4   | Toetstype     | radio: Alle toetstypes, Toets, PO                                                                                                                                                                              | Observaties                                                                                                     |
+| 5   | Eigen         | radio: "Alle toetsen" / "Eigen toetsen" (word per tab)                                                                                                                                                         | teacher tabs that have it today                                                                                 |
+| 6   | Schoolsoort   | checkboxes, from `school.json`                                                                                                                                                                                 | all but Gebruikers                                                                                              |
+| 7   | Jaarlaag      | checkboxes: Klas 1-6; wi: Onderbouw, Wiskunde A-D                                                                                                                                                              | all but Gebruikers                                                                                              |
+| 8   | Klas          | checkboxes Klas 1-6                                                                                                                                                                                            | wi only                                                                                                         |
+| 9   | Observatie    | checkboxes with icon + name, own search box "Zoek observatie" and a list of max **264 px** high that scrolls; under the search box "4 van 30 observaties" (`aria-live`); "Geen observatie gevonden" when empty | Opdrachten                                                                                                      |
 
 **Gebruikers (admin):** a sidebar with only the Vak group (board 84 C), same place as the Vak
 filter on the other admin tabs. Today's hidden `getAdminSubjectFilter()` becomes this visible
@@ -102,6 +102,19 @@ group.
   - none on: one chip "Geen klas".
     × on an option chip turns that option off; when it was the only one on, or on a group chip,
     the group goes back to everything on.
+- **Amended (user, 2026-12-07, after the design round):**
+  - The Observatie group's all-off chip reads **"Observatie: geen"** (not "Geen observatie",
+    which reads like the "Zonder observatie" option); the other groups keep "Geen klas" etc.
+  - **"Zonder observatie"** (decision 137) is the Observatie group's first option, on by default,
+    pinned above the list: the search never hides it, and "Alles · Niets" include it only when
+    the search box is empty.
+  - The teacher's **Vak** group on Opdrachten ("Mijn vak" / "Alle vakken", decision 136): "Alle
+    vakken" is a chip; "Wis filters" sets it back to **"Mijn vak"** (the admin's Vak goes to
+    "Alle vakken", its default).
+  - Single-choice chips (choice made without the user): admin Vak "Wiskunde"; Toetstype
+    "Alleen toetsen" / "Alleen PO"; × sets the group back to its default.
+  - "Niets" keeps today's filter logic: items without schoolsoort or jaarlagen still pass, so the
+    empty message shows only when nothing is left.
 - After the chips: **"Wis filters"** (text button, 13/600 `--accent-text`) when any filter is
   active; right-aligned the count where the tab has one ("10 opdrachten van 24",
   "16 leerlingen van 24", "N observaties"; `aria-live="polite"`). With no active filter only the
@@ -122,7 +135,8 @@ again) brings the sidebar back with the same choices. The chips stay. Reduced mo
 
 A new row in the user menu (README 3.6), **under Accentkleur and above "Foto wijzigen"**:
 "Compacte weergave" with a switch (34 × 20 px, `role="switch"`, `aria-checked`), saved per user
-like Thema. For now it only changes the sidebar (and drawer) spacing:
+like Thema: `preferences.compact` (boolean, additive) in the user's own `gebruikers/<id>.json`
+(user, 2026-12-07), so it follows the teacher to every PC. For now it only changes the sidebar (and drawer) spacing:
 
 | Value                  | Normal | Compact |
 | ---------------------- | ------ | ------- |

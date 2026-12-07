@@ -28,9 +28,17 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   ("Wis filters" = everything on) and 145 ("Compacte weergave", in scope for 50.3). Code prompt:
   `docs/phase-2/design/step-50-code-prompt.md`.
 
-**Next action:** list the spec's conflicts with the inventory and earlier decisions plus the
-open points for the user (code prompt step 2) and wait; then 50.0 (vak scoping), then 50.3
-(component + Toetsen pilot).
+- Spec vs today checked (code prompt step 2). **User (2026-12-07):** "Wis filters" sets a
+  teacher's Vak back to "Mijn vak"; "Compacte weergave" saved as `preferences.compact` in the
+  user file (additive, like `editorSplit`); "Zonder observatie" pinned above the search, in
+  Alles/Niets only with an empty search; the Observatie all-off chip is "Observatie: geen".
+  Recorded in `step-50-filters.md` 2.3/2.4/2.6. Choices made without the user (tell them):
+  Toetstype chips "Alleen toetsen" / "Alleen PO"; "Niets" keeps today's logic (items without
+  schoolsoort/jaarlagen still pass); the admin's disabled Vak chip on Leerlingen goes; the
+  admin Vak stays shared by Groepen, Opdrachten and Gebruikers (decision 141).
+
+**Next action:** 50.0 (vak scoping, decisions 136-138), stop to report; then 50.3 (component +
+Toetsen pilot).
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
