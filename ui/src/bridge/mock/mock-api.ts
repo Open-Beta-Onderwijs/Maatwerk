@@ -42,6 +42,8 @@ function faultError(message: string, args: unknown[]) {
 }
 import type {
   CopiedTo,
+  ObsSharedWith,
+  RubricCopiedTo,
   EditorClickJump,
   EditorCompletions,
   EditorCursorJump,
@@ -69,6 +71,7 @@ import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
 import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
+import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
@@ -1613,21 +1616,13 @@ export class MockApi implements MaatwerkApi {
     pin: string,
   ): Promise<CopiedTo> {
     this.record('copyOpdrachtToSectie', [fromId, vak, variants, teacherId]);
-    if (!this.guest)
-      throw backendError(
-        'forbidden',
-        'Alleen een gast kopieert een opdracht naar een andere sectie.',
-      );
-    const teacher = this.readUser(teacherId);
-    if (
-      teacher.actief === false ||
-      teacher.isAdmin === true ||
-      !(teacher.vakken as string[] | undefined)?.includes(vak)
-    )
-      throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
-    const vakken = sectieCopyVakken(vak, variants);
-    if (typeof vakken === 'string') throw backendError('invalid_argument', vakken);
-    const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
+    const { check, vakken } = this.gastTarget(
+      vak,
+      variants,
+      teacherId,
+      pin,
+      'kopieert een opdracht',
+    );
     if (check.outcome !== 'ok')
       return {
         outcome: check.outcome,
@@ -1658,6 +1653,100 @@ export class MockApi implements MaatwerkApi {
       encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
     );
     return { outcome: 'ok', retryAfterMs: 0, opdracht: copy, droppedObservaties: dropped };
+  }
+
+  /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */
+  private gastTarget(
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    what: string,
+  ): { check: PinCheck; vakken: string[] } {
+    if (!this.guest)
+      throw backendError('forbidden', `Alleen een gast ${what} naar een andere sectie.`);
+    if (this.authRole === `gast:${vak}`)
+      throw backendError('invalid_argument', 'Kies een andere sectie dan die van de gast.');
+    const vakken = sectieCopyVakken(vak, variants);
+    if (typeof vakken === 'string') throw backendError('invalid_argument', vakken);
+    const teacher = this.readUser(teacherId);
+    if (
+      teacher.actief === false ||
+      teacher.isAdmin === true ||
+      !(teacher.vakken as string[] | undefined)?.includes(vak)
+    )
+      throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
+    const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
+    return { check, vakken };
+  }
+
+  private putJson(relPath: string, value: unknown): void {
+    this.putFile(relPath, encoder.encode(JSON.stringify(value, null, 2) + '\n'));
+  }
+
+  /** As `copy_to_sectie::copy_rubric_to_sectie` (step 50c). */
+  async copyRubricToSectie(
+    fromId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    share: boolean,
+  ): Promise<RubricCopiedTo> {
+    this.record('copyRubricToSectie', [fromId, vak, variants, teacherId, share]);
+    const { check, vakken } = this.gastTarget(vak, variants, teacherId, pin, 'kopieert een rubric');
+    const none = { rubric: null, sharedObservaties: 0, droppedObservaties: 0 };
+    if (check.outcome !== 'ok')
+      return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, ...none };
+    const text = this.readText(`rubrics/${fromId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
+    const { copy, linked } = rubricCopy(JSON.parse(text) as Record<string, unknown>, vak, share);
+    let shared = 0;
+    if (share) {
+      for (const id of linked) {
+        const obs = this.readText(`observaties/${id}.json`);
+        if (obs === null) continue;
+        this.putJson(
+          `observaties/${id}.json`,
+          withVak(JSON.parse(obs) as Record<string, unknown>, vakken, teacherId),
+        );
+        shared++;
+      }
+    }
+    const saved = stampMeta(copy, null as never, teacherId);
+    this.putJson(`rubrics/${String(copy.id)}.json`, saved);
+    return {
+      outcome: 'ok',
+      retryAfterMs: 0,
+      rubric: saved as unknown as Value,
+      sharedObservaties: shared,
+      droppedObservaties: share ? 0 : linked.length,
+    };
+  }
+
+  /** As `copy_to_sectie::share_observatie_with_sectie` (step 50c). */
+  async shareObservatieWithSectie(
+    obsId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+  ): Promise<ObsSharedWith> {
+    this.record('shareObservatieWithSectie', [obsId, vak, variants, teacherId]);
+    const { check, vakken } = this.gastTarget(
+      vak,
+      variants,
+      teacherId,
+      pin,
+      'deelt een observatie',
+    );
+    if (check.outcome !== 'ok')
+      return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, observatie: null };
+    const text = this.readText(`observaties/${obsId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
+    const obs = withVak(JSON.parse(text) as Record<string, unknown>, vakken, teacherId);
+    this.putJson(`observaties/${obsId}.json`, obs);
+    return { outcome: 'ok', retryAfterMs: 0, observatie: obs as unknown as Value };
   }
 
   async logout(): Promise<void> {

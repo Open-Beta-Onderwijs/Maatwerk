@@ -18,6 +18,13 @@ import {
 } from '../domain/rubric';
 import { openRubricEditor } from '../modals/rubric-editor';
 import { Store } from '../store';
+import {
+  cardMenuButton,
+  closeCardMenu,
+  isCardMenuOpen,
+  showCardMenu,
+} from '../components/card-menu';
+import { openRubricKopieerNaar } from '../modals/kopieer-naar';
 import { ICONS } from '../utils/icons';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 
@@ -62,6 +69,7 @@ function card(r: Rubric): string {
       <button class="btn btn--icon" data-action="edit-rubric" data-write data-id="${esc(r.id)}" title="Bewerken" aria-label="Bewerken">${ICONS.pen}</button>
       <button class="btn btn--icon" data-action="dup-rubric" data-write data-id="${esc(r.id)}" title="Dupliceren" aria-label="Dupliceren">${ICONS.copy}</button>
       ${del}
+      ${Store.isGast() ? cardMenuButton({ action: 'rubric-menu', id: r.id }) : ''}
     </div>
     <div class="rubric-chips">${r.categories.map(rubricChip).join('')}</div>
     <div class="rubric-card-foot">
@@ -100,9 +108,19 @@ export async function renderRubrics(): Promise<void> {
   container.innerHTML = list.map(card).join('');
   container.onclick = (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-action]');
-    if (!btn || (btn as HTMLButtonElement).disabled || Store.isGast()) return;
-    e.preventDefault();
+    if (!btn || (btn as HTMLButtonElement).disabled) return;
     const r = all.find((x) => x.id === btn.dataset.id);
+    if (r && btn.dataset.action === 'rubric-menu') {
+      // Step 50c: the gast copies a rubric to another sectie (that teacher's PIN).
+      if (isCardMenuOpen(btn)) closeCardMenu();
+      else
+        void showCardMenu(btn, [
+          { icon: ICONS.copy, label: 'Kopieer naar…', run: () => void openRubricKopieerNaar(r) },
+        ]);
+      return;
+    }
+    if (Store.isGast()) return;
+    e.preventDefault();
     if (!r) return;
     if (btn.dataset.action === 'edit-rubric') {
       openRubricEditor(r, { usage: usesOf(r.id), onSaved: renderRubrics });

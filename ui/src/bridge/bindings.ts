@@ -178,6 +178,17 @@ export const commands = {
 	 */
 	copyOpdrachtToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, variants, teacherId, pin })),
 	/**
+	 *  "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
+	 *  sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
+	 *  vak (wiskunde: `variants`), else the copy drops the links.
+	 */
+	copyRubricToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string, share: boolean) => typedError<RubricCopiedTo, CommandError>(__TAURI_INVOKE("copy_rubric_to_sectie", { fromId, vak, variants, teacherId, pin, share })),
+	/**
+	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (wiskunde: `variants`) use
+	 *  observatie `obsId`, written as teacher `teacherId` after their PIN.
+	 */
+	shareObservatieWithSectie: (obsId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<ObsSharedWith, CommandError>(__TAURI_INVOKE("share_observatie_with_sectie", { obsId, vak, variants, teacherId, pin })),
+	/**
 	 *  "Opslaan als" for the recovery codes: a save dialog, then the text as a UTF-8 file. Returns
 	 *  the path, `null` when cancelled.
 	 */
@@ -685,6 +696,14 @@ export type NamedJson = {
 	data: Value,
 };
 
+/**  What sharing an observatie did (step 50c). */
+export type ObsSharedWith = {
+	outcome: PinOutcome,
+	retryAfterMs: number,
+	/**  The observatie as written, when shared. */
+	observatie: Value | null,
+};
+
 /**  A file chosen in the dialog: a token for the import, the cleaned name and the extension. */
 export type PickedImage = {
 	token: string,
@@ -779,6 +798,16 @@ export type RenderedSvg = {
 	/**  One SVG document per page. */
 	pages: string[],
 	warnings: string[],
+};
+
+/**  What a gast's rubric copy did (step 50c). */
+export type RubricCopiedTo = {
+	outcome: PinOutcome,
+	retryAfterMs: number,
+	/**  The new rubric, when copied. */
+	rubric: Value | null,
+	sharedObservaties: number,
+	droppedObservaties: number,
 };
 
 /**

@@ -24,6 +24,8 @@ export type Json = unknown;
 export type { PrintName } from '../domain/print';
 import type {
   CopiedTo,
+  ObsSharedWith,
+  RubricCopiedTo,
   DataFolderStatus,
   EditorClickJump,
   EditorCompletions,
@@ -376,6 +378,26 @@ export interface MaatwerkApi {
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo>;
+  /**
+   * Step 50c: a gast copies a rubric to sectie `vak` as teacher `teacherId` (their PIN). `share`:
+   * the linked observaties also get the vak (wiskunde: `variants`), else the copy drops them.
+   */
+  copyRubricToSectie(
+    fromId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    share: boolean,
+  ): Promise<RubricCopiedTo>;
+  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`variants`). */
+  shareObservatieWithSectie(
+    obsId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+  ): Promise<ObsSharedWith>;
   /** "Opslaan als" dialog for a text file; the path, or null when cancelled. */
   saveTextAs(defaultName: string, content: string): Promise<string | null>;
   /** `snapshots/*.zip`, newest first, with the kind that keeps each (review 26-28 m6). */

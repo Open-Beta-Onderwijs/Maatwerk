@@ -294,6 +294,10 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     },
     copyOpdrachtToSectie: (fromId, vak, variants, teacherId, pin) =>
       orThrow(c.copyOpdrachtToSectie(fromId, vak, variants, teacherId, pin)),
+    copyRubricToSectie: (fromId, vak, variants, teacherId, pin, share) =>
+      orThrow(c.copyRubricToSectie(fromId, vak, variants, teacherId, pin, share)),
+    shareObservatieWithSectie: (obsId, vak, variants, teacherId, pin) =>
+      orThrow(c.shareObservatieWithSectie(obsId, vak, variants, teacherId, pin)),
     saveTextAs: (defaultName, content) => orThrow(c.saveTextAs(defaultName, content)),
     listSnapshots: () => orThrow(c.listSnapshots()),
     rapportenUsage: () => orThrow(c.rapportenUsage()),
