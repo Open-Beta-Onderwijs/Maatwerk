@@ -91,6 +91,18 @@ fn one_point_is_singular_and_a_missing_max_is_left_out() {
     assert!(!text.contains("max. 1 punten"), "{text}");
 }
 
+/// `MAATWERK_RUBRIC_PDF=<file> cargo test -p maatwerk-core --test typst_rubric_print` writes the
+/// golden's PDF (with the watermark) for a visual check.
+#[test]
+fn writes_the_pdf_on_request() {
+    let Ok(out) = std::env::var("MAATWERK_RUBRIC_PDF") else {
+        return;
+    };
+    let (_tmp, dir) = data_dir();
+    let pdf = render_rubric_pdf(fonts(), &case_data(), &dir, fixed_now()).unwrap();
+    std::fs::write(out, pdf.output).unwrap();
+}
+
 #[test]
 fn the_pdf_compiles_without_a_watermark() {
     let tmp = tempfile::tempdir().unwrap();

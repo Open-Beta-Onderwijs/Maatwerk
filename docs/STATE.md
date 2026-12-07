@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-07 (step 51 started)
+Last updated: 2026-12-07 (step 51: 51a done, checkpoint)
 Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 waits for CI
 and merge)
 
@@ -16,7 +16,28 @@ Plan: `PLAN-2.md` step 51 (F-42, decision 129, backlog "Preview top bar icons").
   Dupliceren, Afdrukken, Kopieer naar… for a Gast, Verwijderen disabled while in use), clicking
   the card opens the preview (51b).
 
-**Next action:** 51a.1, the rubric cards in the observatie/opdracht card layout.
+- 51a.1 done (`a28982c`): `screens/rubrics/card.ts` (the shared `.icard` layout: name and ⋮,
+  category chips, "schoolsoort · vak · punten", jaarlagen boxes, "n PO's" with the lock tooltip
+  or "nog niet gebruikt"); Bewerken, Dupliceren, Verwijderen (disabled with a tooltip while in
+  use) in the ⋮ menu; a count "n rubrics" in the filter row; the old card CSS removed.
+- 51a.2 done (`a7ff38f`): the empty rubric. `rapport-po.typ`: `_category(c, blank: true)` (the
+  maximum "max. 8 punten" on the right, no score, comment or observaties) and `render_rubric`
+  (the PO rapport's heading "Beoordeling <vak> <naam>", "<schoolsoort> · jaarlaag …", then the
+  categories part); entry `rapport-rubric-main.typ`; core `rubric_print_world` /
+  `render_rubric_pdf`; Tauri `render_rubric_pdf`; bridge/mock `renderRubricPdf`;
+  `domain/rubric-print.ts`; `modals/rubric-print.ts` (PDF viewer; its Afdrukken saves
+  `rapporten/<jaar>/<stamp> Rubric <vak> <naam>.pdf`, a gast only opens it). New golden
+  `rubric-blank` (data = `buildRubricPrintData` on the PO rapport fixture's rubric), blessed for
+  the user's check; `rapport-po` golden unchanged. Tests: cargo `typst_rubric_print` (5), Vitest
+  1470, Chromium e2e `rubrics.spec.ts` 16. Choices made without the user (tell them): the
+  "school logo" is the rapport's watermark (the rapport has no logo header); no footer or page
+  numbers; the categories' linked observaties are not printed; a gast's ⋮ also has Afdrukken
+  (opens the PDF, no copy, as for opdrachten); a click on the card opens Bewerken until 51b.
+- Checkpoint 51a reported to the user: the PDF (`MAATWERK_RUBRIC_PDF=<file> cargo test -p
+maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. Visual
+  baselines not updated.
+
+**Next action:** the user's check of the PDF and the cards; then 51b.3 (preview panel).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
