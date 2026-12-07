@@ -1145,3 +1145,18 @@ They concern saving, not numbers: nothing is lost, the teacher sees a conflict o
   naar…" to the wiskunde sectie) asks for the variants (Wis OB, WisA-D, at least one) and
   never writes the bare `wi` (`copy_to_sectie::copy_vakken`, `sectieCopyVakken`). Older
   `['wi']` opdrachten stay as they are until a teacher sets a variant.
+
+### T36. The filter bar: hidden filters, a toetstype that survives logout
+
+- Where: reference `app.js` (filter bar) and today's port until step 50. The admin's Gebruikers
+  list was filtered on the vak chosen on another tab, with nothing on screen saying so; the
+  admin's Vak chip on Leerlingen was shown but disabled; the Observaties toetstype chip kept
+  its choice for the next user after a logout; the popovers had no `aria-expanded`,
+  `aria-pressed` or Escape.
+- **Port (step 50, decisions 128, 143-145, spec `step-50-filters.md`):** one filter sidebar per
+  tab (a drawer below 1200 px and on Opdrachten with the preview open) with native
+  checkboxes and radios. Gebruikers shows its Vak group; Leerlingen has no Vak group; the
+  Toetstype group resets at logout. "Wis filters" turns every option back on and sets Vak and
+  Toetstype to their default (a teacher's Opdrachten Vak to "Mijn vak"); Schooljaar, Eigen and
+  the search stay. What each filter matches did not change ("Niets" still lets items without
+  schoolsoort or jaarlagen through).

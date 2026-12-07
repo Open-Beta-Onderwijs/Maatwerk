@@ -194,7 +194,22 @@ The top bar, the cards, the stacks, the preview panel itself and what each filte
 filter logic stays as in the inventory; only the "Wis filters" target is new). The old popover
 chips (`shell/filter-bar.ts` popovers, `.filter-btn`) go.
 
-## 7. Checked sizes
+## 7. Built (step 50, 2026-12-07)
+
+Choices made while building, without the user (to confirm):
+
+- The sidebar starts under the chip row: the title row and the chip row together are the
+  sticky head, and the sidebar sticks under it (`--fs-top`, measured).
+- Toetsen keeps its test-type legend at the right end of the chip row.
+- The Eigen group's legend is "Eigen"; the radio labels are today's ("Alle toetsen" /
+  "Eigen toetsen" etc.).
+- 2 card columns below 1000 px of results: with the sidebar that is a window under 1320 px
+  (so 1280 × 800 shows 2 columns); the Opdrachten card slots follow.
+- After the last chip is removed the focus goes to the screen title (`tabindex=-1`).
+- Step 50c: copying a rubric to wiskunde asks for the variants also with "Koppelingen
+  weglaten" (the core checks them the same way for every copy).
+
+## 8. Checked sizes
 
 1920 × 1080 and 1280 × 800 (light, dark, compact), 1024 × 700 and 900 × 600 (drawer), Opdrachten
 with the preview at 1920 and 1280 (board 87).

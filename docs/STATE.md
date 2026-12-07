@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-07 (step 50: 50.0 follow-ups decided)
+Last updated: 2026-12-07 (step 50: 50.3, 50b, 50c built; gate)
 Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 merged into
 `main` as `8f8cf60`)
 
@@ -73,7 +73,26 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   commands need a session of the opdracht's vak; only core tests were run then); the rig now
   logs in a nat teacher. Gate: fmt, clippy, cargo test (all), lint, typecheck, Vitest green.
 
-**Next action:** 50.3 (component + Toetsen pilot).
+- 50.3 + 50b done together (`8ed325a`; the user asked to run step 50 to the end in one go, so
+  the pilot was not shown separately): sidebar on every tab (`shell/filter-model.ts`,
+  `components/filter-sidebar.ts`, `shell/filter-bar.ts`), chips + "Wis filters", drawer below
+  1200 px and on Opdrachten with the preview open, Toetstype group (resets at logout), Gebruikers
+  Vak group, "Compacte weergave" (`preferences.compact`). Choices made without the user (tell
+  them): the sidebar starts under the chip row (both are in the sticky head); the Toetsen type
+  legend stays right in the chip row; Eigen's legend is "Eigen"; three e2e Toetsen tests run at
+  1920 px (2 columns at 1280 per spec 2.1). Tests: Vitest 1446, Chromium e2e 532. Visual
+  baselines not updated.
+
+- 50c done (`ad3a7e4`): core `copy_to_sectie::share` (`copy_rubric_to_sectie`,
+  `share_observatie_with_sectie`, shared checks in `authorize`), Tauri commands, bindings,
+  mock (`mock-share.ts`), the generalised "Kopieer naar…" dialog, the gast's ⋮ on Rubrics and
+  Observaties cards. Tests: cargo share tests (8), Vitest 1451, e2e `sharing.spec.ts` (3).
+  Not done (needs the user): the manual check on a copy of real data (several vakken writing
+  one observatie file), the visual baselines, release 0.43.
+- Gate (2026-12-07): fmt, clippy, cargo test (all), lint, typecheck, Vitest, Chromium e2e
+  green; quirk T36; spec 7 lists the choices made while building.
+
+**Next action:** reviewer subagent (`docs/reviews/step-50.md`), fix blockers/majors, report.
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
