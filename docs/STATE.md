@@ -25,8 +25,14 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
 `docs/phase-2/design/step-50-filters.md` and sub-task 3 (the `filter-sidebar` component, one
 pilot tab) starts.
 
-Step 49 **next action** (unchanged): with the user's OK, merge `step/49-login-colours` into
-`main`, push, wait for CI, tag `step-49`.
+Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
+serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
+buttons there). Fixed on `step/49-login-colours`: serde_json 1.0.157 (`71613cd`), Option+Tab on
+macOS WebKit (`29004e0`), Windows and Linux baselines from that run (`e901cd0`); step 50 rebased
+on top. Rerun 47799899088 started; it writes the macOS baselines (commit them after).
+
+Step 49 **next action**: macOS baselines from run 47799899088, then with the user's OK merge
+`step/49-login-colours` into `main`, push, wait for CI, tag `step-49`.
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
 
