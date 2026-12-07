@@ -873,7 +873,7 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   in core).
 - **m8** The UI recomputes who is linked instead of using `ThreadView.linked`.
 - Nits n1-n9 of the review.
-- **Preview top bar icons (step 51, user 2026-12-06).** The opdracht preview panel's top bar is
+- ~~**Preview top bar icons (step 51, user 2026-12-06).**~~ Done in step 51b (`dc48aa3`). The opdracht preview panel's top bar is
   squeezed when the window is narrow. Replace the written-out buttons with icon buttons (with a
   tooltip and `aria-label` carrying today's text): a copy icon for Kopiëren (Kopieer naar… for a
   Gast), a print icon for Afdrukken right after it (new in the bar), a box with an arrow pointing

@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-07 (step 51: 51a done, checkpoint)
+Last updated: 2026-12-07 (step 51: 51b built, gate next)
 Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 waits for CI
 and merge)
 
@@ -42,7 +42,26 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   rapport goldens unchanged, `rubric-blank` re-blessed. Card screenshots for the user in the
   scratchpad (`test-results/` is cleared by every Playwright run).
 
-**Next action:** the user's check of the cards; then 51b.3 (preview panel).
+- **User (2026-12-07):** the card visuals are OK; continue with 51b, then gate and review.
+- 51b.4 core (`b5ba31c`): `ThreadId::Rubric` (`rubric_<id>`), access as an opdracht thread,
+  tags `collega` and `categorie` only, Gegevenscontrole places and checks rubric threads,
+  `render_rubric_svg`. **minAppVersion decided:** the first rubric message raises it to 0.44.0
+  (a 0.41-0.43 app skips the folder and calls it a stray), so the version moved to 0.44.0 now
+  (as step 48 did): an exe built before this commit becomes read-only on data with a rubric
+  message.
+- 51b.3-4 UI (`dc48aa3`): `components/preview-panel/` (`PreviewPanel` with a per-screen config;
+  layout and Berichten drawer moved from `screens/opdrachten/`); icon top bar on both panels
+  (backlog item done); rubric preview (`screens/rubrics/preview.ts`): Dupliceren / Kopieer
+  naar…, Afdrukken, Bewerken, Berichten; card click opens it; markers next to ⋮; the message
+  menu's rubric rows (icon, "Rubric …") and click-through; mock rules; `rubric` thread kind in
+  the thread view. Folding the filter sidebar is per screen now. Format doc updated (`9f9aa54`).
+  Choices made without the user (tell them): Bewerken leaves the card click (the card opens the
+  preview, Bewerken is in ⋮ and the panel); the panel's copy button is Dupliceren for a teacher;
+  Afdrukken is new in the opdracht panel too (backlog item); the rubric thread's audience line
+  is "Docenten <vak> en wie getagd is".
+
+**Next action:** gate, reviewer subagent (`docs/reviews/step-51.md`), fix blockers/majors; the
+visual diffs of the preview panels to the user before the baselines are updated.
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
