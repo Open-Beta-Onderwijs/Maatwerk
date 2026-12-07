@@ -1,7 +1,24 @@
 # State
 
-Last updated: 2026-12-07 (step 49: user answers on login titles and the admin name)
-Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`)
+Last updated: 2026-12-07 (step 50a: inventory done, questions to the user)
+Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 not merged
+yet)
+
+## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
+
+Plan: `PLAN-2.md` step 50 (F-41, decision 128).
+
+- Baseline green: cargo (all suites), Vitest 1402, node 48.
+- Sub-task 1 (inventory) done: `docs/phase-2/design/step-50-inventory.md`. Found on the way:
+  Gebruikers is filtered by the admin's vak with nothing on screen; the toetstype chip is not
+  reset at logout; the popovers lack `aria-expanded`/`aria-pressed`/Escape.
+- Sub-task 2: note on common practice and questions sent to the user (STOP).
+
+**Next action:** the user's answers, then write `docs/phase-2/design/step-50-prompt.md` (Claude
+Design: Toetsen and Opdrachten with the panel open, 1280 and 1920 px, a narrow window).
+
+Step 49 **next action** (unchanged): with the user's OK, merge `step/49-login-colours` into
+`main`, push, wait for CI, tag `step-49`.
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
 
