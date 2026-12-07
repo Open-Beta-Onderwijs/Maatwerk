@@ -125,6 +125,42 @@ fn the_preview_has_one_svg_per_page() {
     assert!(svg.output.iter().all(|p| p.starts_with("<svg")));
 }
 
+/// Review 51 m4: a rubric without categories, a category without levels, a level without bounds.
+#[test]
+fn edge_cases_compile() {
+    let mut data = case_data();
+    data.rubric_info["categories"] = serde_json::json!([]);
+    assert!(all_text(&doc(&data)).contains("Beoordeling per categorie"));
+
+    let mut data = case_data();
+    let cats = data.rubric_info["categories"].as_array_mut().unwrap();
+    cats[0]["levels"] = serde_json::json!([]);
+    cats[1]["levels"] = serde_json::json!([
+        { "min": null, "max": null, "title": "", "text": "Zonder grenzen" }
+    ]);
+    let text = all_text(&doc(&data));
+    assert!(text.contains("Zonder grenzen"), "{text}");
+}
+
+/// Review 51 m4: names and level texts are plain strings, never Typst markup.
+#[test]
+fn typst_characters_come_out_literally() {
+    let mut data = case_data();
+    data.rubric_info["name"] = "Verslag #1 $x$ *vet*".into();
+    let cats = data.rubric_info["categories"].as_array_mut().unwrap();
+    cats[0]["name"] = "Intro [a] _b_".into();
+    cats[0]["levels"][0]["text"] = r#"#panic("x") \ `code` <tag> @ref"#.into();
+    let text = all_text(&doc(&data));
+    for want in [
+        "Verslag #1 $x$ *vet*",
+        "Intro [a] _b_",
+        r#"#panic("x")"#,
+        "<tag> @ref",
+    ] {
+        assert!(text.contains(want), "{want:?} missing: {text}");
+    }
+}
+
 #[test]
 fn the_pdf_compiles_without_a_watermark() {
     let tmp = tempfile::tempdir().unwrap();

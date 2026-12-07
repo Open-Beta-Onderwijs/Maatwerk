@@ -14,6 +14,8 @@ import * as Presence from '../presence';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
 import { aiSchoolEnabled } from '../screens/instellingen/form';
+import { closePreview } from '../screens/opdrachten/preview';
+import { closeRubricPreview } from '../screens/rubrics/preview';
 import { logoutAfterSaves } from '../screens/scores/session';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
@@ -113,6 +115,9 @@ export async function showUserBadge(user: User, subject: string | null): Promise
 
 function logOut(): void {
   closeUserMenu();
+  // The previews belong to this user (their buttons, rights and Berichten; review 51 m2).
+  closePreview();
+  closeRubricPreview();
   hideBerichtenButton();
   setGuest(false);
   setGastMode(false);

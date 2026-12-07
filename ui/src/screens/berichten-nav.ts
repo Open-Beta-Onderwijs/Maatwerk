@@ -126,7 +126,8 @@ export function openThreadDialog(row: ThreadSummary): void {
       };
       ctx = await opdrachtThreadContext(o, me);
     } else if (id.kind === 'rubric') {
-      const all = Store.getRubricsSync() as Rubric[];
+      // The rubric's own vak: the admin or a tagged colleague of another vak (review 51 m1).
+      const all: Rubric[] = row.vak ? await Store.getRubrics(row.vak).catch(() => []) : [];
       const r = all.find((x) => x.id === id.id) ?? {
         id: id.id,
         naam: row.title,

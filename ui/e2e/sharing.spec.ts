@@ -174,3 +174,24 @@ test('Ook gebruiken in mijn vak…: the right PIN shares the observatie with tha
   await expect(page.locator(`[data-obs-card="${OBS}"]`)).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('a Gast on Rubrics (step 51): ⋮ and the preview offer Kopieer naar… and Afdrukken only', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await seed(page);
+  await loginGast(page);
+  await page.locator('.nav-btn[data-screen="rubrics"]').click();
+  await page.locator(`[data-action="rubric-menu"][data-id="${RUBRIC}"]`).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Kopieer naar…', 'Afdrukken']);
+  await page.keyboard.press('Escape');
+  await page.locator(`[data-rubric-id="${RUBRIC}"] .icard-title`).click();
+  const bar = page.locator('#rubric-preview .pv-actions button');
+  await expect(bar).toHaveCount(3);
+  await expect(bar.nth(0)).toHaveAttribute('title', 'Kopieer naar…');
+  await expect(bar.nth(1)).toHaveAttribute('title', 'Afdrukken');
+  await expect(bar.nth(2)).toHaveAttribute('title', 'Voorbeeld sluiten');
+  await expect(page.locator('#rubric-preview [data-preview="berichten"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

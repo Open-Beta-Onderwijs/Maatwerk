@@ -144,7 +144,7 @@ export async function renderRubrics(): Promise<void> {
   } catch (e) {
     console.warn('[rubrics] usage', e);
   }
-  all = Store.getRubricsSync() as Rubric[];
+  all = Store.getRubricsSync();
   const list = visible(all);
   setFilterCount('filter-row-rubrics', countText(list.length, 'rubric', 'rubrics'));
   if (!list.length) {
@@ -190,8 +190,8 @@ async function deleteRubric(r: Rubric): Promise<void> {
   });
   if (!ok) return;
   try {
-    if (rubricPreviewOpen() === r.id) closeRubricPreview();
     await Store.deleteRubric(r.id);
+    if (rubricPreviewOpen() === r.id) closeRubricPreview(); // only once it is gone (review 51 n4)
     toast('Rubric verwijderd.', 'info');
   } catch (e) {
     if ((e as { code?: string }).code !== 'refused') throw e;

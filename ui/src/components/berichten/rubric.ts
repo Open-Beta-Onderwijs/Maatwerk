@@ -23,7 +23,7 @@ export function categorieSuggestions(r: RubricLike): Suggestion[] {
     kind: 'categorie',
     id: c.id,
     label: c.naam,
-    sub: `${formatNumber(c.max ?? 0)} pt`,
+    ...(c.max == null ? {} : { sub: `${formatNumber(c.max)} pt` }),
     section: 'Categorieën van deze rubric',
   }));
 }

@@ -17,13 +17,7 @@ import { modalOpen } from '../../shell/modals';
 import { esc } from '../dialog';
 import { skelRegion } from '../skeleton';
 import { cardSlots, gridHeight, pageInView } from './layout';
-import {
-  closePreviewBerichten,
-  escapePreviewBerichten,
-  previewBerichtenButtonHtml,
-  wirePreviewBerichten,
-  type PreviewThread,
-} from './berichten';
+import { PreviewDrawer, previewBerichtenButtonHtml, type PreviewThread } from './berichten';
 
 export interface PreviewItem {
   id: string;
@@ -105,6 +99,8 @@ export class PreviewPanel<T extends PreviewItem> {
   private selected: string | null = null;
   private resizeObs: ResizeObserver | null = null;
   private closeTimer: ReturnType<typeof setTimeout> | undefined;
+  /** This panel's own Berichten drawer (review 51 M1). */
+  private readonly drawer = new PreviewDrawer();
   private readonly onKey = (e: KeyboardEvent) => this.key(e);
   private readonly fit = () => this.fitPanel();
 
@@ -338,9 +334,9 @@ export class PreviewPanel<T extends PreviewItem> {
       this.wirePanel(p);
     }
     p.dataset.for = o.id;
-    closePreviewBerichten();
+    this.drawer.close();
     p.innerHTML = this.panelHtml(o);
-    wirePreviewBerichten(p, this.cfg.thread(o));
+    this.drawer.wire(p, this.cfg.thread(o));
     const panel = p;
     p.querySelector('.opd-preview-body')!.addEventListener(
       'scroll',
@@ -382,7 +378,7 @@ export class PreviewPanel<T extends PreviewItem> {
     if (modalOpen() || document.querySelector('.exam-menu')) return;
     if (!this.screenEl()?.classList.contains('active')) return;
     e.preventDefault();
-    if (escapePreviewBerichten()) return;
+    if (this.drawer.escape()) return;
     const id = this.selected;
     this.close();
     this.focusTitle(id);
@@ -446,7 +442,7 @@ export class PreviewPanel<T extends PreviewItem> {
   close(): void {
     if (!this.selected) return;
     this.selected = null;
-    closePreviewBerichten();
+    this.drawer.close();
     this.detach();
     const v = this.view();
     if (!v) return;

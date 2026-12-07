@@ -660,6 +660,7 @@ test.describe('Rubric threads (step 51)', () => {
     await card.locator('.icard-chips').click();
     const preview = page.locator('#rubric-preview');
     await expect(preview.locator('.opd-page').first()).toBeVisible();
+    await shot(page, '5-rubric-preview');
     await preview.locator('[data-preview="berichten"]').click();
     const drawer = preview.locator('.opd-ber-drawer');
     await expect(drawer).toBeVisible();
@@ -676,6 +677,7 @@ test.describe('Rubric threads (step 51)', () => {
     await page.keyboard.type('is te streng');
     await page.keyboard.press('Enter');
     await expect(drawer.locator('.ber-msg--own .ber-chip--categorie')).toHaveCount(1);
+    await shot(page, '6-rubric-drawer');
     // The message file (the generic read methods refuse berichten/: the store itself).
     const files = await withMock(
       page,
@@ -727,4 +729,34 @@ test.describe('Rubric threads (step 51)', () => {
     await expect(page.locator('#rubric-preview .opd-ber-drawer')).toBeVisible();
     await expect(card.locator('.ber-card-pill')).toHaveCount(0);
   });
+});
+
+test('review 51 M1: each preview screen keeps its own Berichten drawer', async ({ page }) => {
+  const errors = watchErrors(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('#opdracht-list .icard').first().locator('.icard-desc').click();
+  const opdBtn = page.locator('#opd-preview [data-preview="berichten"]');
+  await opdBtn.click();
+  await expect(page.locator('#opd-preview .opd-ber-drawer')).toBeVisible();
+
+  await page.locator('.nav-btn[data-screen="rubrics"]').click();
+  await page.locator('#rubric-list [data-rubric-id]').first().locator('.icard-chips').click();
+  const rubBtn = page.locator('#rubric-preview [data-preview="berichten"]');
+  await rubBtn.click();
+  await expect(page.locator('#rubric-preview .opd-ber-drawer')).toBeVisible();
+  // Escape closes this screen's drawer, not the hidden one.
+  await page.locator('#rubric-preview .ber-input').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#rubric-preview .opd-ber-drawer')).toHaveCount(0);
+  await expect(page.locator('#rubric-preview')).toBeVisible();
+
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await expect(page.locator('#opd-preview .opd-ber-drawer')).toBeVisible();
+  await expect(opdBtn).toHaveAttribute('aria-expanded', 'true');
+  await opdBtn.click();
+  await expect(page.locator('#opd-preview .opd-ber-drawer')).toHaveCount(0);
+  await expect(opdBtn).toHaveAttribute('aria-expanded', 'false');
+  expect(errors).toEqual([]);
 });

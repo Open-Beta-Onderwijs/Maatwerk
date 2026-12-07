@@ -925,3 +925,13 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
 - **n6** `Store.savePreferences({ compact })` can reject unhandled (the theme too); add a
   `.catch` with a toast.
 - (n5 is covered by the B1 fix; n7 needs nothing.)
+
+## From Step 51 (review, 2026-12-07)
+
+- **n2** `ui/index.html`: the class `rubric-list` on `#rubric-list` has no CSS any more.
+- **n3** "Openen in de editor" has the code-brackets icon in the opdracht ⋮ menu and the
+  box-with-arrow icon in the preview bar; pick one.
+- **n5** The rubric (and opdracht) ⋮ menu shows Bewerken, Dupliceren and Verwijderen in a
+  read-only session; the store refuses the write. Hide or disable them there.
+- **n6** `components/preview-panel/panel.ts` is near 500 lines and still uses `opd-*` class and
+  CSS variable names now that it is shared; rename to `pv-*` when it is next touched.

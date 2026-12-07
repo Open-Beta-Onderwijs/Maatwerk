@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-07 (step 51: 51b built, gate next)
+Last updated: 2026-12-07 (step 51: gate and review done)
 Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 waits for CI
 and merge)
 
@@ -60,8 +60,21 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   Afdrukken is new in the opdracht panel too (backlog item); the rubric thread's audience line
   is "Docenten <vak> en wie getagd is".
 
-**Next action:** gate, reviewer subagent (`docs/reviews/step-51.md`), fix blockers/majors; the
-visual diffs of the preview panels to the user before the baselines are updated.
+- Gate (2026-12-07): fmt, clippy, cargo test (28 suites), lint, typecheck, Vitest 1477, node
+  49, cargo deny, SPDX, Chromium e2e 542: all green.
+- Review done (`docs/reviews/step-51.md`): 0 blockers, 1 major, 4 minors, 7 nits. M1 (one
+  Berichten drawer shared by both preview screens) fixed with a failing e2e first; m1, m2, m4
+  (core edge-case and Typst-character tests, Gast e2e), n1, n4, n7 fixed; n2, n3, n5, n6 to
+  `docs/backlog.md` ("From Step 51").
+- **Release order (review m3):** step 50 must be merged and released as 0.43.0 first, then step
+  51 as 0.44.0. The version is already 0.44.0 on this branch (the rubric thread's minAppVersion).
+- Visual: only `screen-rubrics` (the approved cards) and `splash` (version 0.44.0) differ; the
+  preview panels have no visual view, screenshots for the user in the scratchpad. Baselines not
+  updated yet.
+
+**Next action:** the user's OK on the preview panel screenshots, then the visual baselines
+(`screen-rubrics`, `splash`); CI, the user's exe test and the manual check of rubric threads on
+a copy of real data; merge after step 50, release 0.44.
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
