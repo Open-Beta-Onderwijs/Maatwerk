@@ -4,7 +4,13 @@
 // their opdrachten, and the students who get something.
 
 import { esc } from '../../utils/html';
-import { cijferCardReason, examObsIds, puntenText, vraagLabel } from '../../domain/opdrachten';
+import {
+  cijferCardReason,
+  examObsIds,
+  opdrachtFitsVak,
+  puntenText,
+  vraagLabel,
+} from '../../domain/opdrachten';
 import { offeredOpdrachten } from '../../domain/opdrachten-filter';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
@@ -27,6 +33,7 @@ function opdrachtItems(state: OgState, selected: string[], data: string, obsId?:
     filter: state.filter,
     selected,
     fits: (o) => Store.opdrachtMatchesExam(o, exam),
+    vakOk: (o) => opdrachtFitsVak(o, exam.subject ?? Store.getActiveSubject()),
     obsId,
   }).sort(
     (a, b) =>

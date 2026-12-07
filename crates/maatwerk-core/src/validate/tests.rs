@@ -1136,3 +1136,26 @@ fn berichten_are_checked() {
         "niet gebruikt"
     ));
 }
+
+#[test]
+fn step_50_an_opdracht_without_a_vak_is_listed() {
+    // Decision 137: only the admin sees it on the Opdrachten tab, so Gegevenscontrole names it.
+    let (_tmp, data) = copy();
+    let rel = "opdrachten/opdracht_1756713600200/opdracht.json";
+    edit_exam(&data, rel, |o| {
+        o.insert("vakken".into(), serde_json::json!([]));
+    });
+    let other = "opdrachten/opdracht_1756713600201/opdracht.json";
+    edit_exam(&data, other, |o| {
+        o.remove("vakken");
+    });
+    let report = validate(&data).unwrap();
+    for path in [rel, other] {
+        assert!(
+            has(&report, IssueKind::Shape, path, "Opdracht zonder vak"),
+            "{:#?}",
+            issues_for(&report, path)
+        );
+    }
+    assert_eq!(report.errors(), 0, "a warning, not an error");
+}

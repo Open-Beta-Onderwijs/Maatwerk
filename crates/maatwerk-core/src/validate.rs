@@ -511,6 +511,15 @@ fn check_references(
                     out.missing(rel, format!("Observatie {obs} bestaat niet"));
                 }
             }
+            // Decision 137: only the admin sees an opdracht without a vak.
+            if list("vakken").is_empty() {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    "Opdracht zonder vak: alleen de beheerder ziet hem; kies een vak bij Bewerken"
+                        .into(),
+                );
+            }
             for name in ["main.typ", "opdracht.typ", "lib.typ"] {
                 if !files.contains(format!("opdrachten/{id}/{name}").as_str()) {
                     out.error(IssueKind::Reference, rel, format!("{name} ontbreekt"));

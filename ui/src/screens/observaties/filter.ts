@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Observaties tab's filters (unchanged from the JS screen): toetstype, schoolsoort, jaarlaag
-// (wiskunde: klas 1-6 and the subcategory chips), and "eigen groepen". An observatie without
+// (wiskunde: klas 1-6 and the subcategory chips, which match the vak codes since step 50), and "eigen groepen". An observatie without
 // schoolsoort or jaarlagen passes that filter.
 
 import { obsToetstypes, type Toetstype } from '../../domain/rubric';
+import { matchesWiskunde } from '../../shell/filter-labels';
 import type { ObsFields } from './card';
 
 export interface ObsFilters {
@@ -22,15 +23,6 @@ export interface ObsFilters {
 const some = (list: readonly unknown[] | undefined, ok: (s: string) => boolean): boolean =>
   !(list ?? []).length || (list ?? []).some((v) => ok(String(v)));
 
-/** The jaarlagen the wiskunde subcategory chips stand for: OB is 1-3, any WisX is 4-6. */
-function wiskundeJaarlagen(chips: ReadonlySet<string>): Set<string> {
-  const out = new Set<string>();
-  if (chips.has('OB')) ['1', '2', '3'].forEach((j) => out.add(j));
-  if (['WisA', 'WisB', 'WisC', 'WisD'].some((c) => chips.has(c)))
-    ['4', '5', '6'].forEach((j) => out.add(j));
-  return out;
-}
-
 export function filterObservaties<T extends ObsFields>(list: readonly T[], f: ObsFilters): T[] {
   let obs = list.filter(
     (o) =>
@@ -38,12 +30,9 @@ export function filterObservaties<T extends ObsFields>(list: readonly T[], f: Ob
       some(o.schoolsoort, (ss) => f.schoolsoort.has(ss)),
   );
   if (f.subject === 'wi') {
-    const allowed = wiskundeJaarlagen(f.jaarlagen);
-    obs = obs.filter(
-      (o) =>
-        some(o.jaarlagen, (jl) => f.jaarlagenKlas.has(jl)) &&
-        some(o.jaarlagen, (jl) => allowed.has(jl)),
-    );
+    // Decision 138: Onderbouw / Wiskunde A-D match the observatie's vak codes.
+    const filter = { jaarlagen: f.jaarlagen, klassen: f.jaarlagenKlas };
+    obs = obs.filter((o) => matchesWiskunde(o.subjects, o.jaarlagen, filter));
   } else {
     obs = obs.filter((o) => some(o.jaarlagen, (jl) => f.jaarlagen.has(jl)));
   }

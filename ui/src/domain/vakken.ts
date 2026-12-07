@@ -41,3 +41,12 @@ export function ownVakCopy(
   const observaties = all.filter(keep);
   return { fields: { vakken: [vak], observaties }, dropped: all.length - observaties.length };
 }
+
+/** The secties a gast may copy an opdracht to: not its own, not one the opdracht is in yet. */
+export function copyTargets(
+  secties: readonly string[],
+  own: string,
+  vakken: readonly string[] | undefined,
+): string[] {
+  return secties.filter((v) => v !== own && !vakkenFit(vakken, v));
+}

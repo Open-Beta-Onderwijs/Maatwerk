@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { ownVakCopy, vakkenFit } from './vakken';
+import { copyTargets, ownVakCopy, vakkenFit } from './vakken';
 
 describe('vakkenFit (rights::vakken_fit, decision 136)', () => {
   it('wi owns the wiskunde variants and itself, in any case', () => {
@@ -30,5 +30,15 @@ describe('ownVakCopy (decision 136)', () => {
       fields: { vakken: ['wi'], observaties: [] },
       dropped: 0,
     });
+  });
+});
+
+describe('copyTargets (Kopieer naar…, decision 136)', () => {
+  it('only secties the opdracht is not in yet, never the own', () => {
+    const all = ['nat', 'bio', 'schk', 'wi'];
+    expect(copyTargets(all, 'bio', ['bio'])).toEqual(['nat', 'schk', 'wi']);
+    expect(copyTargets(all, 'bio', ['bio', 'nat'])).toEqual(['schk', 'wi']);
+    expect(copyTargets(all, 'nat', ['nat', 'wisb'])).toEqual(['bio', 'schk']);
+    expect(copyTargets(all, 'nat', [])).toEqual(['bio', 'schk', 'wi']);
   });
 });

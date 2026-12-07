@@ -13,7 +13,8 @@ import type { Opdracht } from '../domain/types';
 import { errorMessage, holdOff } from '../screens/pin';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { SUBJECT_DISPLAY, subjectDisplayName } from '../domain/rapport';
+import { copyTargets } from '../domain/vakken';
 
 interface TeacherLike {
   id: string;
@@ -34,10 +35,15 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
   const users = (await Store.loadUsers()) as TeacherLike[];
   const display = SUBJECT_DISPLAY;
   const own = Store.getActiveSubject() as string;
-  const secties = Object.keys(display).filter((v) => v !== own && teachersOf(users, v).length > 0);
+  // Only secties the opdracht is not in yet (step 50), with a teacher to write it.
+  const secties = copyTargets(Object.keys(display), own, opdracht.vakken).filter(
+    (v) => teachersOf(users, v).length > 0,
+  );
   const linked = (opdracht.observaties ?? []).length;
+  // The observaties belong to the opdracht's vak (Wiskunde B, not the gast's "Wiskunde").
+  const from = [...new Set((opdracht.vakken ?? [own]).map((v) => subjectDisplayName(v)))];
   const note = linked
-    ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die horen bij ${esc(display[own] ?? own)}.</p>`
+    ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die ${linked === 1 ? 'hoort' : 'horen'} bij ${esc(from.join(', ') || own)}.</p>`
     : '';
   openModal({
     title: 'Kopieer naar…',

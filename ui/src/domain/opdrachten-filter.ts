@@ -38,7 +38,7 @@ export interface OfferedOpdracht {
  * The opdrachten offered in one list. A ticked one is always shown (nothing disappears that is
  * still selected); otherwise it must fit the exam unless "Negeer jaarlaag & schoolsoort" is on,
  * and under an observatie (`obsId`) it must list that observatie unless "Negeer observatie" is
- * on. Grade and question cards have no observatie: only the first switch applies.
+ * on. Another vak never comes through (`vakOk`, decision 137). Grade and question cards have no observatie: only the first switch applies.
  */
 export function offeredOpdrachten(
   opdrachten: readonly Opdracht[],
@@ -46,10 +46,15 @@ export function offeredOpdrachten(
     filter: OpdrachtenFilter;
     selected: readonly string[];
     fits: (o: Opdracht) => boolean;
+    /**
+     * The opdracht belongs to the exam's vak: no switch lets another vak through (decision 137).
+     * Left out: every vak.
+     */
+    vakOk?: (o: Opdracht) => boolean;
     obsId?: string;
   },
 ): OfferedOpdracht[] {
-  const { filter, selected, fits, obsId } = opts;
+  const { filter, selected, fits, vakOk = () => true, obsId } = opts;
   return opdrachten.flatMap((opdracht) => {
     const item = {
       opdracht,
@@ -58,7 +63,9 @@ export function offeredOpdrachten(
     };
     const shown =
       selected.includes(opdracht.id) ||
-      ((filter.negeerJaarlaag || item.fits) && (filter.negeerObservatie || item.linked));
+      (vakOk(opdracht) &&
+        (filter.negeerJaarlaag || item.fits) &&
+        (filter.negeerObservatie || item.linked));
     return shown ? [item] : [];
   });
 }
