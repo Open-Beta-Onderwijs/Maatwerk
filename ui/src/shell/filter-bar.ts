@@ -370,7 +370,8 @@ let groupsHost: HTMLElement | null = null;
 let filtersBtn: HTMLButtonElement | null = null;
 let scrim: HTMLElement | null = null;
 let currentScreen: ScreenName | null = null;
-let previewFolded = false;
+/** The screens whose preview panel is open: their sidebar folds into the drawer (step 51: per screen). */
+const previewFolded = new Set<string>();
 let drawerOpen = false;
 let wideQuery: MediaQueryList | null = null;
 /**
@@ -481,10 +482,11 @@ function onDrawerKey(e: KeyboardEvent): void {
   }
 }
 
-/** Opdrachten: the preview takes the room, so the sidebar folds into "Filters (n)" (spec 2.5). */
-export function setFiltersFolded(folded: boolean): void {
-  if (previewFolded === folded) return;
-  previewFolded = folded;
+/** A preview panel (Opdrachten, Rubrics) takes the room: the sidebar folds into "Filters (n)" (spec 2.5). */
+export function setFiltersFolded(screen: string, folded: boolean): void {
+  if (previewFolded.has(screen) === folded) return;
+  if (folded) previewFolded.add(screen);
+  else previewFolded.delete(screen);
   applyMode();
 }
 
@@ -493,11 +495,7 @@ function applyMode(): void {
   const screen = currentScreen ? screenElement(currentScreen) : null;
   const has = !!currentScreen && groupsFor(currentScreen, true).length > 0;
   const wide = isWide();
-  const mode = !has
-    ? ''
-    : wide && !(previewFolded && currentScreen === 'opdrachten')
-      ? 'sidebar'
-      : 'drawer';
+  const mode = !has ? '' : wide && !previewFolded.has(currentScreen!) ? 'sidebar' : 'drawer';
   document.getElementById('app')?.classList.toggle('app--filters', has && wide);
   if (screen) {
     if (mode) screen.dataset.filters = mode;

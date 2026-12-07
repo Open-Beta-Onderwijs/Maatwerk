@@ -3,7 +3,8 @@
 // The Rubric card (step 51, decision 129): the layout of the observatie and opdracht cards
 // (screens/cards/, spec 4.16, 4.17): name and ⋮, the categories as chips, "<schoolsoort> · <vak>
 // · <punten>", and a bottom row with the jaarlagen and where the rubric is used. Every action is
-// in the ⋮ menu (user, 2026-12-07). Pure: the screen (rubrics.ts) gathers the use and wires clicks.
+// in the ⋮ menu (user, 2026-12-07); a click opens the preview (51b). Pure: the screen (rubrics.ts)
+// gathers the use and wires clicks.
 
 import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
@@ -41,12 +42,12 @@ function useHtml(uses: number): string {
 
 export function rubricCardHtml(r: Rubric, uses: number): string {
   return `
-    <article class="icard icard--rubric rubric-card" data-rubric-id="${esc(r.id)}" title="Klik om te bewerken">
+    <article class="icard icard--rubric rubric-card" data-rubric-id="${esc(r.id)}" title="Klik voor een voorbeeld">
       <div class="icard-head">
-        <button type="button" class="icard-title icard-title--wrap" data-action="open-rubric" data-id="${esc(r.id)}">${esc(r.naam || 'Naamloze rubric')}</button>
+        <button type="button" class="icard-title icard-title--wrap" data-action="preview" data-id="${esc(r.id)}" aria-controls="rubric-preview" aria-expanded="false">${esc(r.naam || 'Naamloze rubric')}</button>
         ${cardMenuButton({ action: 'rubric-menu', id: r.id })}
       </div>
-      <div class="icard-chips" role="list" aria-label="Categorieën">${r.categories.map(rubricChip).join('')}</div>
+      <div class="icard-chips" role="group" aria-label="Categorieën">${r.categories.map(rubricChip).join('')}</div>
       <div class="icard-meta">${esc(rubricMetaLine(r))}</div>
       <div class="icard-foot">
         ${jaarlagenBoxes(r.jaarlagen)}

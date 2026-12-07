@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Rubrics tab (step 21, design spec 4.13; cards since step 51, decision 129): the vak's
-// rubrics as cards (rubrics/card.ts), every action in the ⋮ menu. Teachers and sectievoorzitters
+// rubrics as cards (rubrics/card.ts), every action in the ⋮ menu; a click on a card opens its
+// preview on the right half (rubrics/preview.ts) with Berichten. Teachers and sectievoorzitters
 // (decision 25); a Gast reads and copies them to another sectie (step 50c). Rubrics are shared per
 // vak, like observaties.
 
+import { fillMarkers } from '../components/berichten/card-markers';
+import { openThread, requestThreadOpen } from '../components/berichten/signals';
+import { onThreadsChanged } from '../components/berichten/threads';
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
+import { rubricThreadId } from '../domain/berichten';
 import { confirmDialog } from '../components/dialog';
 import { duplicateRubric, type Rubric, type RubricUse } from '../domain/rubric';
 import { openRubricKopieerNaar } from '../modals/kopieer-naar';
@@ -17,6 +22,13 @@ import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import { rubricCardHtml, rubricDeleteBlock } from './rubrics/card';
+import {
+  closeRubricPreview,
+  restoreRubricPreview,
+  rubricPreviewOpen,
+  toggleRubricPreview,
+  type RubricPreviewHost,
+} from './rubrics/preview';
 
 /** The rubric's use, kept between renders; refreshed on every render. */
 let usage: Partial<Record<string, RubricUse[]>> = {};
@@ -39,6 +51,37 @@ function edit(r: Rubric): void {
   openRubricEditor(r, { usage: usesOf(r.id), onSaved: renderRubrics });
 }
 
+function duplicate(r: Rubric): void {
+  openRubricEditor(duplicateRubric(r), { usage: [], isNew: true, onSaved: renderRubrics });
+}
+
+const host: RubricPreviewHost = {
+  rubric: (id) => all.find((x) => x.id === id),
+  copy: (r) => (Store.isGast() ? void openRubricKopieerNaar(r) : duplicate(r)),
+  print: openRubricPrintModal,
+  edit,
+};
+
+/**
+ * The message menu (step 51): the preview of `id` with its Berichten drawer open. False when the
+ * list does not show the rubric (the filters hide it); the caller then opens a dialog.
+ */
+export function showRubricThread(id: string, thread: string): boolean {
+  const card = document.querySelector<HTMLElement>(
+    `#rubric-list [data-rubric-id="${CSS.escape(id)}"]`,
+  );
+  if (!card) return false;
+  card.scrollIntoView({ block: 'nearest' });
+  if (rubricPreviewOpen() === id) {
+    const btn = document.querySelector<HTMLElement>('#rubric-preview [data-preview="berichten"]');
+    if (btn?.getAttribute('aria-expanded') !== 'true') btn?.click();
+    return true;
+  }
+  requestThreadOpen(thread);
+  toggleRubricPreview(id, host);
+  return true;
+}
+
 function toggleMenu(btn: HTMLElement): void {
   if (isCardMenuOpen(btn)) {
     closeCardMenu();
@@ -57,12 +100,7 @@ function toggleMenu(btn: HTMLElement): void {
   const block = rubricDeleteBlock(usesOf(r.id).length);
   void showCardMenu(btn, [
     { icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) },
-    {
-      icon: ICONS.copy,
-      label: 'Dupliceren',
-      run: () =>
-        openRubricEditor(duplicateRubric(r), { usage: [], isNew: true, onSaved: renderRubrics }),
-    },
+    { icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) },
     { icon: ICONS.print, label: 'Afdrukken', run: () => openRubricPrintModal(r) },
     'sep',
     {
@@ -84,18 +122,14 @@ function wireList(container: HTMLElement): void {
     const action = target.closest<HTMLElement>('[data-action]');
     if (action && container.contains(action)) {
       if (action.dataset.action === 'rubric-menu') toggleMenu(action);
-      else if (action.dataset.action === 'open-rubric' && !Store.isGast()) {
-        const r = all.find((x) => x.id === action.dataset.id);
-        if (r) edit(r);
-      }
+      else if (action.dataset.action === 'preview')
+        toggleRubricPreview(action.dataset.id ?? '', host, (ev as MouseEvent).detail === 0);
       return;
     }
-    // A click anywhere else on a card opens it, not on a text selection.
+    // A click anywhere else on a card opens its preview, not on a text selection.
     const card = target.closest<HTMLElement>('[data-rubric-id]');
     if (!card || target.closest('a, button, input') || window.getSelection()?.toString()) return;
-    if (Store.isGast()) return; // a gast reads the card only
-    const r = all.find((x) => x.id === card.dataset.rubricId);
-    if (r) edit(r);
+    toggleRubricPreview(card.dataset.rubricId ?? '', host);
   });
 }
 
@@ -114,12 +148,39 @@ export async function renderRubrics(): Promise<void> {
   const list = visible(all);
   setFilterCount('filter-row-rubrics', countText(list.length, 'rubric', 'rubrics'));
   if (!list.length) {
-    container.innerHTML = all.length
+    cardsHost(container).innerHTML = all.length
       ? '<p class="hint">Geen rubrics voor deze schoolsoort en jaarlagen.</p>'
       : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
+    restoreRubricPreview(host);
     return;
   }
-  container.innerHTML = `<div class="igrid">${list.map((r) => rubricCardHtml(r, usesOf(r.id).length)).join('')}</div>`;
+  cardsHost(container).innerHTML =
+    `<div class="igrid">${list.map((r) => rubricCardHtml(r, usesOf(r.id).length)).join('')}</div>`;
+  restoreRubricPreview(host);
+  fillRubricMarkers();
+}
+
+/** The thread markers next to ⋮ (decision 120, as the opdracht cards). */
+function fillRubricMarkers(): void {
+  const container = document.getElementById('rubric-list');
+  if (!container) return;
+  void fillMarkers({
+    container,
+    menuSelector: '[data-action="rubric-menu"]',
+    threadOf: (btn) => (btn.dataset.id ? rubricThreadId(btn.dataset.id) : null),
+    onOpen: openThread,
+  });
+}
+onThreadsChanged(fillRubricMarkers);
+
+/** The cards' own wrapper: the preview panel is its sibling, so a re-render keeps the panel. */
+function cardsHost(container: HTMLElement): HTMLElement {
+  let el = container.querySelector<HTMLElement>(':scope > .opd-cards');
+  if (!el) {
+    container.innerHTML = '<div class="opd-cards"></div>';
+    el = container.firstElementChild as HTMLElement;
+  }
+  return el;
 }
 
 async function deleteRubric(r: Rubric): Promise<void> {
@@ -129,6 +190,7 @@ async function deleteRubric(r: Rubric): Promise<void> {
   });
   if (!ok) return;
   try {
+    if (rubricPreviewOpen() === r.id) closeRubricPreview();
     await Store.deleteRubric(r.id);
     toast('Rubric verwijderd.', 'info');
   } catch (e) {

@@ -235,8 +235,9 @@
   cursor: default;
 }
 
-/* ── Opdracht preview (spec 4.17, board 58; screens/opdrachten/preview.ts) ── */
-#opdracht-list {
+/* ── Preview panel (spec 4.17, board 58; components/preview-panel, Opdrachten and Rubrics) ── */
+#opdracht-list,
+#rubric-list {
   position: relative;
 }
 /* Pinned: the cards stand where preview.ts puts them, and move there. */
@@ -278,8 +279,9 @@
 .opd-view--open {
   min-height: var(--opd-preview-h);
 }
-#opdracht-list {
-  --opd-preview-h: calc(100vh - 200px); /* preview.ts sets both from the screen head */
+#opdracht-list,
+#rubric-list {
+  --opd-preview-h: calc(100vh - 200px); /* panel.ts sets both from the screen head */
   --opd-sticky-top: 180px;
 }
 .opd-preview-panel {
@@ -338,6 +340,28 @@
 .opd-preview-meta {
   font-size: 12px;
   color: var(--muted);
+}
+/* The top bar's icon buttons (backlog "Preview top bar icons", step 51): the name keeps the room. */
+.pv-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.pv-btn {
+  position: relative;
+  color: var(--text);
+}
+.pv-btn svg {
+  width: 18px;
+  height: 18px;
+}
+.pv-btn .ber-pill {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  border: 2px solid var(--surface);
+  box-sizing: border-box;
 }
 .opd-preview-close {
   border-color: transparent;

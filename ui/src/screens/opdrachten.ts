@@ -190,6 +190,10 @@ function kopieerNaar(id: string): void {
 const host: PreviewHost = {
   opdracht,
   copy: (id) => (Store.isGast() ? kopieerNaar(id) : void copyOpdracht(id)),
+  print: (id) => {
+    const o = opdracht(id);
+    if (o) openOpdrachtPrintModal(o);
+  },
   openInEditor,
   owns,
 };

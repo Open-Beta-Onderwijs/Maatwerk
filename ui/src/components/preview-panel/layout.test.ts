@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { cardSlots, gridHeight, halfWidth, pageInView } from './preview-layout';
+import { cardSlots, gridHeight, halfWidth, pageInView } from './layout';
 
 describe('cardSlots', () => {
   it('closed: three columns over 1360 px as board 58', () => {

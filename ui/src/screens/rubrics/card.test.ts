@@ -43,7 +43,7 @@ describe('rubricCardHtml', () => {
   it('has no buttons besides the title and ⋮ (user, 2026-12-07)', () => {
     const el = dom(rubricCardHtml(rubric(), 2));
     expect([...el.querySelectorAll('button')].map((b) => b.dataset.action)).toEqual([
-      'open-rubric',
+      'preview',
       'rubric-menu',
     ]);
   });

@@ -46,8 +46,8 @@ export interface TagState {
 
 export interface ThreadContext {
   thread: string;
-  /** `toets`, `po` or `opdracht`: which triggers and buttons the composer has. */
-  kind: 'toets' | 'po' | 'opdracht';
+  /** `toets`, `po`, `opdracht` or `rubric` (step 51): which triggers and buttons the composer has. */
+  kind: 'toets' | 'po' | 'opdracht' | 'rubric';
   /** Only `@` (the thread dialog of screens/berichten-nav.ts: no questions or groups at hand). */
   onlyColleagues?: boolean;
   /** Header: the exam badge ("SE", "PO", ...) and the exam or opdracht name. */
@@ -102,13 +102,16 @@ export class BerichtenThread {
     this.el = document.createElement('section');
     this.el.className = `ber-thread${ctx.compact ? ' ber-thread--compact' : ''}`;
     this.el.setAttribute('aria-label', 'Berichten');
+    // An opdracht or rubric thread has no students (decision 121; step 51).
     const opdracht = ctx.kind === 'opdracht';
+    const rubric = ctx.kind === 'rubric';
+    const noStudents = opdracht || rubric;
     this.el.innerHTML = `${ctx.header === false ? '' : this.headerHtml()}
       <div class="ber-list" role="log" aria-live="polite" aria-label="Berichten"></div>`;
     this.list = this.el.querySelector('.ber-list')!;
     const only = !!ctx.onlyColleagues;
     this.composer = new Composer({
-      triggers: only ? ['@'] : opdracht ? ['@', '#'] : ['@', '#', '&'],
+      triggers: only ? ['@'] : noStudents ? ['@', '#'] : ['@', '#', '&'],
       buttons: [
         ['@', '@ Collega'],
         ...(only
@@ -118,18 +121,20 @@ export class BerichtenThread {
                 '#',
                 opdracht
                   ? '# Observatie'
-                  : ctx.kind === 'po'
+                  : ctx.kind === 'po' || rubric
                     ? '# Categorie'
                     : '# Vraag of observatie',
               ],
             ] as const)),
-        ...(opdracht || only ? [] : ([['&', '& Leerling']] as const)),
+        ...(noStudents || only ? [] : ([['&', '& Leerling']] as const)),
       ],
       placeholder: only
         ? 'Schrijf een bericht… (@ collega)'
         : opdracht
           ? 'Schrijf een bericht… (@ collega, # observatie)'
-          : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
+          : rubric
+            ? 'Schrijf een bericht… (@ collega, # categorie)'
+            : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
       suggestions: (t) => ctx.suggestions(t),
       submit: (text, tags) => this.submit(text, tags),
       onEscape: () => ctx.onClose?.(),

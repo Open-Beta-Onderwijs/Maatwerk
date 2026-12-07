@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Where the Opdracht cards stand (design spec 4.17, board 58): closed, three columns over the
-// full width (column gap 36, row gap 16); with the preview open, two narrower columns in the left
-// half (gap 24) while the panel takes the right half, 36 px apart. Cards keep their height.
+// Where the cards of a preview screen stand (Opdrachten, Rubrics; design spec 4.17, board 58):
+// closed, three columns over the full width (column gap 36, row gap 16); with the preview open,
+// two narrower columns in the left half (gap 24) while the panel takes the right half, 36 px
+// apart. Cards keep their height (both card kinds are 196 px).
 
 export const CARD_H = 196;
 export const ROW_GAP = 16;

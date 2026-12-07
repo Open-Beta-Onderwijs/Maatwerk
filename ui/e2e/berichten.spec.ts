@@ -642,3 +642,89 @@ test.describe('Rights and edge cases (48b sub-task 5)', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Rubric threads (step 51)', () => {
+  const firstRubric = async (page: Page) => {
+    await page.locator('.nav-btn[data-screen="rubrics"]').click();
+    const card = page.locator('#rubric-list [data-rubric-id]').first();
+    return { card, id: (await card.getAttribute('data-rubric-id'))! };
+  };
+
+  test('the preview drawer: @ and # categorie only; a message raises minAppVersion to 0.44', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    const { card, id } = await firstRubric(page);
+    await card.locator('.icard-chips').click();
+    const preview = page.locator('#rubric-preview');
+    await expect(preview.locator('.opd-page').first()).toBeVisible();
+    await preview.locator('[data-preview="berichten"]').click();
+    const drawer = preview.locator('.opd-ber-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.ber-trigger')).toHaveText(['@ Collega', '# Categorie']);
+    await expect(drawer.locator('.ber-audience')).toHaveText(
+      'Docenten natuurkunde en wie getagd is',
+    );
+    await drawer.locator('.ber-input').click();
+    await page.keyboard.type('#');
+    await expect(drawer.locator('.ber-sugg-section').first()).toHaveText(
+      'Categorieën van deze rubric',
+    );
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('is te streng');
+    await page.keyboard.press('Enter');
+    await expect(drawer.locator('.ber-msg--own .ber-chip--categorie')).toHaveCount(1);
+    // The message file (the generic read methods refuse berichten/: the store itself).
+    const files = await withMock(
+      page,
+      (m, t) =>
+        [...(m as unknown as { files: Map<string, unknown> }).files.keys()].filter((k) =>
+          k.includes(`berichten/rubric_${t}/`),
+        ),
+      id,
+    );
+    expect(files).toHaveLength(1);
+    expect(
+      ((await readMockJson(page, 'school.json')) as { minAppVersion: string }).minAppVersion,
+    ).toBe('0.44.0');
+    await page.keyboard.press('Escape');
+    await expect(drawer).toHaveCount(0);
+    await expect(preview).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('a menu row opens the Rubrics tab, the preview and the drawer', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    const { id } = await firstRubric(page);
+    await page.locator('.nav-btn[data-screen="groepen"]').click();
+    await colleagueWrites(page, `rubric_${id}`);
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    const row = page.locator('#ber-menu .ber-menu__row');
+    await expect(row).toHaveAttribute('aria-label', /^Rubric /);
+    await row.click();
+    await expect(page.locator('.nav-btn[data-screen="rubrics"]')).toHaveClass(/active/);
+    const drawer = page.locator('#rubric-preview .opd-ber-drawer');
+    await expect(drawer).toBeVisible();
+    await expect(drawer.locator('.ber-msg')).toHaveCount(1);
+    await expect(btn.locator('.ber-pill')).toHaveText('');
+    expect(errors).toEqual([]);
+  });
+
+  test('a rubric card shows the unread count next to ⋮; it opens the thread', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    const { card, id } = await firstRubric(page);
+    await colleagueWrites(page, `rubric_${id}`);
+    const pill = card.locator('.ber-card-pill');
+    await expect(pill).toHaveText('1');
+    await pill.click();
+    await expect(page.locator('#rubric-preview .opd-ber-drawer')).toBeVisible();
+    await expect(card.locator('.ber-card-pill')).toHaveCount(0);
+  });
+});
