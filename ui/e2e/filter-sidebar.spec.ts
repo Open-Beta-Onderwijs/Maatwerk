@@ -175,3 +175,33 @@ test('Gebruikers: the admin gets a sidebar with only the Vak group', async ({ pa
   await expect(cards).toHaveCount(all);
   await expect(filterOption(page, 'vak', 'Alle vakken')).toBeChecked();
 });
+
+// Review 50 M1: at 1280 px the results beside the sidebar are under 1000 px: two columns, and the
+// rows and trays of the stacks are built for two.
+test('Toetsen at 1280 px: two columns, a stack opens its tray inside the grid', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await screenTab(page, 'toetsen');
+  const grid = page.locator('#exam-list .tgrid').first();
+  const cols = await grid.evaluate(
+    (g) => getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length,
+  );
+  expect(cols).toBe(2);
+  const colsUsed = await page
+    .locator('#exam-list .tgrid-cell')
+    .evaluateAll((cs) => [...new Set(cs.map((c) => (c as HTMLElement).dataset.col))].sort());
+  expect(colsUsed).toEqual(['0', '1']);
+  const toggle = page.locator('.tstack-toggle').first();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.ttray .tcard').first()).toBeVisible();
+  const box = (await grid.boundingBox())!;
+  for (const card of await page.locator('.ttray .tcard').all()) {
+    const b = (await card.boundingBox())!;
+    expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
+    expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
+  }
+  expect(errors).toEqual([]);
+});

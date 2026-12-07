@@ -167,6 +167,7 @@ export interface Stack {
 export function gridHtml(
   originals: readonly Exam[],
   resitsOf: (e: Exam) => readonly Exam[],
+  columns = COLUMNS,
 ): string {
   let html = '';
   let row: Stack[] = [];
@@ -190,7 +191,7 @@ export function gridHtml(
     row = [];
   };
   originals.forEach((e, i) => {
-    const col = i % COLUMNS;
+    const col = i % columns;
     const prev = originals[i - 1];
     const newPer = !prev || periodeNr(prev) !== periodeNr(e);
     const resits = resitsOf(e);
@@ -214,7 +215,7 @@ export function gridHtml(
     } else {
       html += `<div class="tgrid-cell" data-col="${col}">${head}${examCardHtml(e, 'solo')}</div>`;
     }
-    if (col === COLUMNS - 1 || i === originals.length - 1) flushTray();
+    if (col === columns - 1 || i === originals.length - 1) flushTray();
   });
   return `<div class="tgrid">${html}</div>`;
 }

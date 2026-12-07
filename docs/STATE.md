@@ -92,7 +92,14 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
 - Gate (2026-12-07): fmt, clippy, cargo test (all), lint, typecheck, Vitest, Chromium e2e
   green; quirk T36; spec 7 lists the choices made while building.
 
-**Next action:** reviewer subagent (`docs/reviews/step-50.md`), fix blockers/majors, report.
+- Review done (`docs/reviews/step-50.md`): 1 blocker, 1 major, 7 minors, 7 nits. B1 ("Wis
+  filters" switched a wiskunde teacher to Klas 1-6 and saved it) and M1 (Toetsen stacks built
+  for 3 columns while the grid had 2 at 1200-1319 px) fixed with tests. WebKit e2e on the
+  changed specs: 119 passed. Visual: 48 baselines differ (every tab with the sidebar, the user
+  menu's new row, modals over a tab); not updated.
+
+**Next action:** user: look at the pilot/sidebar and the visual diffs, triage the review's
+minors, the manual check of 50c on a copy of real data; then baselines, merge, release 0.43.
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain

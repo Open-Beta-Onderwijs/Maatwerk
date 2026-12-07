@@ -343,7 +343,9 @@ function removeChip(chip: Chip, index: number): void {
 /** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
 export function clearFilters(): void {
   state.schoolsoorten = new Set(schoolsoortOptions);
-  setAdminSubject(null);
+  // Only the admin's Vak resets: a teacher's jaarlaag options follow their own vak (review 50 B1).
+  if (role.isAdmin) setAdminSubject(null);
+  state.jaarlagen = new Set(jaarlaagOpts.map((o) => o.key));
   state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
   state.observaties = null;
   state.alleVakken = false;
@@ -591,14 +593,23 @@ export async function initFilterBar(user: User, subject: string | null): Promise
   activeUserId = user.id;
   role = { isAdmin: !!user.isAdmin, gast: Store.isGast() };
   const saved = await Store.loadFilterState(user.id);
-  const savedSet = (list: string[] | undefined) => (list ? new Set(list) : null);
+  // Only keys that are options now. A saved "Niets" (empty) stays; a list of which no key fits
+  // any more reads as "not saved" (review 50 B1: a wiskunde teacher's saved Klas 1-6 meant
+  // nothing ticked).
+  const savedSet = (list: string[] | undefined, keys: readonly string[]) => {
+    if (!list) return null;
+    const kept = list.filter((k) => keys.includes(k));
+    return kept.length || !list.length ? new Set(kept) : null;
+  };
   schoolsoortOptions = Store.getSchoolSync().schoolsoort ?? [];
-  state.schoolsoorten = savedSet(saved?.schoolsoorten) ?? new Set(schoolsoortOptions);
+  state.schoolsoorten =
+    savedSet(saved?.schoolsoorten, schoolsoortOptions) ?? new Set(schoolsoortOptions);
   // The admin's vak filter is not saved: it always starts at every vak. The admin has no vak
   // until the vak filter picks one.
   state.adminSubject = null;
   jaarlaagOpts = jaarlaagOptions(user.isAdmin ? null : subject);
-  state.jaarlagen = savedSet(saved?.jaarlagen) ?? new Set(jaarlaagOpts.map((o) => o.key));
+  const jlKeys = jaarlaagOpts.map((o) => o.key);
+  state.jaarlagen = savedSet(saved?.jaarlagen, jlKeys) ?? new Set(jlKeys);
   state.klassen =
     !user.isAdmin && subject === 'wi' && saved?.jaarlagenKlas
       ? new Set(saved.jaarlagenKlas)
