@@ -68,7 +68,7 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
-import { vakkenFit } from '../../domain/vakken';
+import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
@@ -1608,10 +1608,11 @@ export class MockApi implements MaatwerkApi {
   async copyOpdrachtToSectie(
     fromId: string,
     vak: string,
+    variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo> {
-    this.record('copyOpdrachtToSectie', [fromId, vak, teacherId]);
+    this.record('copyOpdrachtToSectie', [fromId, vak, variants, teacherId]);
     if (!this.guest)
       throw backendError(
         'forbidden',
@@ -1624,6 +1625,8 @@ export class MockApi implements MaatwerkApi {
       !(teacher.vakken as string[] | undefined)?.includes(vak)
     )
       throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
+    const vakken = sectieCopyVakken(vak, variants);
+    if (typeof vakken === 'string') throw backendError('invalid_argument', vakken);
     const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
     if (check.outcome !== 'ok')
       return {
@@ -1646,7 +1649,7 @@ export class MockApi implements MaatwerkApi {
     delete rest._meta;
     delete rest.typFile;
     const copy = stampMeta(
-      { ...rest, id: newId, vakken: [vak], observaties: [] },
+      { ...rest, id: newId, vakken, observaties: [] },
       null as never,
       teacherId,
     ) as unknown as Value;

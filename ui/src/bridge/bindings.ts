@@ -173,9 +173,10 @@ export const commands = {
 	loginGast: (vak: string) => typedError<null, CommandError>(__TAURI_INVOKE("login_gast", { vak })),
 	/**
 	 *  "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-	 *  `teacherId`, who confirms with their PIN.
+	 *  `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
+	 *  of the copy (step 50.0b); empty for any other sectie.
 	 */
-	copyOpdrachtToSectie: (fromId: string, vak: string, teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, teacherId, pin })),
+	copyOpdrachtToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, variants, teacherId, pin })),
 	/**
 	 *  "Opslaan als" for the recovery codes: a save dialog, then the text as a UTF-8 file. Returns
 	 *  the path, `null` when cancelled.

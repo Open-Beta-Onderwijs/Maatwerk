@@ -220,13 +220,15 @@ pub struct CopiedTo {
 }
 
 /// "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-/// `teacherId`, who confirms with their PIN.
+/// `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
+/// of the copy (step 50.0b); empty for any other sectie.
 #[tauri::command]
 #[specta::specta]
 pub async fn copy_opdracht_to_sectie(
     state: State<'_, Shared>,
     from_id: String,
     vak: String,
+    variants: Vec<String>,
     teacher_id: String,
     pin: String,
 ) -> Res<CopiedTo> {
@@ -236,6 +238,7 @@ pub async fn copy_opdracht_to_sectie(
             &c.auth,
             &from_id,
             &vak,
+            &variants,
             &teacher_id,
             &pin,
             Instant::now(),

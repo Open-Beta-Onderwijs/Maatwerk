@@ -75,8 +75,21 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   );
   expect(refused).toBe('forbidden');
 
+  // Wiskunde names the variants (step 50.0b): Kopiëren waits for one; Annuleren copies nothing.
+  const copyItem = page.getByRole('menuitem', { name: 'Kopiëren naar mijn vak', exact: true });
   await bio.getByRole('button', { name: 'Meer acties' }).click();
-  await page.getByRole('menuitem', { name: 'Kopiëren naar mijn vak', exact: true }).click();
+  await copyItem.click();
+  const dlg = page.locator('.dlg--wi-varianten');
+  const ok = dlg.locator('[data-action="ok"]');
+  await expect(ok).toBeDisabled();
+  await dlg.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(dlg).toHaveCount(0);
+  await bio.getByRole('button', { name: 'Meer acties' }).click();
+  await copyItem.click();
+  await dlg.getByRole('button', { name: 'WisC', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Wis OB', exact: true }).click();
+  await expect(ok).toBeEnabled();
+  await ok.click();
   await expect(
     page.getByText('Opdracht gekopieerd als "Fotosynthese oefenen (kopie)".'),
   ).toBeVisible();
@@ -85,7 +98,7 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
       (o) => o.naam === 'Fotosynthese oefenen (kopie)',
     ),
   );
-  expect(copy?.vakken).toEqual(['wi']);
+  expect(copy?.vakken).toEqual(['wisob', 'wisc']);
 
   // Back to the own vak: the copy is there, the original is not.
   await scope.click();

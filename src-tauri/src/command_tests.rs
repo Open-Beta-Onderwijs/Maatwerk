@@ -95,6 +95,29 @@ impl Rig {
         .map(|body| body.deserialize::<Value>().unwrap())
     }
 
+    /// Logs in a teacher of `vak` (step 50: opdracht files need a session of their vak).
+    fn login_teacher(&self, vak: &str) {
+        let storage = self.core.storage().unwrap();
+        let id = format!("gebr-{vak}");
+        storage
+            .write_json(
+                &RelPath::parse(&format!("gebruikers/{id}.json")).unwrap(),
+                &json!({ "id": id, "actief": true, "vakken": [vak] }),
+                Expect::Any,
+            )
+            .unwrap();
+        self.core
+            .auth
+            .set_first_pin_as(
+                storage,
+                &id,
+                maatwerk_core::rights::Role::Docent(Some(vak.to_owned())),
+                "1234",
+                std::time::SystemTime::now(),
+            )
+            .unwrap();
+    }
+
     fn error_code(&self, cmd: &str, args: Value) -> String {
         let err = self.invoke(cmd, args).expect_err("refused");
         err["code"].as_str().unwrap_or_default().to_owned()
@@ -206,6 +229,7 @@ fn a_gast_reads_but_writes_nothing() {
 #[test]
 fn an_image_is_stored_under_a_clean_name_and_other_types_are_refused() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     rig.invoke("create_opdracht_folder", json!({ "opdrachtId": OPDRACHT }))
         .unwrap();
     let stored = rig

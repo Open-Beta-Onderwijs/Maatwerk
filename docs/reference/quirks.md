@@ -1136,5 +1136,12 @@ They concern saving, not numbers: nothing is lost, the teacher sees a conflict o
   without such a code keeps the jaarlaag meaning. Opdrachten genereren never offers another vak,
   whatever the switches say. The gast's "Kopieer naar…" offers only secties the opdracht is not
   in yet.
-- Not changed: an opdracht whose vakken name only `wi` (the gast's "Kopieer naar…" writes that)
-  does not fit a wiskunde exam in Opdrachten genereren, which matches the `wis*` codes only.
+- **Step 50.0b (user, 2026-12-07):** the reference let an opdracht without a vak fit every exam
+  in Opdrachten genereren (also its default coupling); the port never offers it there (the
+  golden `opdrachtMatchesExam-matrix` rows without a vak are checked as an opdracht of the
+  exam's vak, and the opdracht itself must not fit). Genereren still matches wiskunde on the
+  `wis*` codes only, so an opdracht whose vakken name only `wi` does not fit a wiskunde exam.
+  A copy to wiskunde ("Kopiëren naar mijn vak" of a wiskunde teacher, the gast's "Kopieer
+  naar…" to the wiskunde sectie) asks for the variants (Wis OB, WisA-D, at least one) and
+  never writes the bare `wi` (`copy_to_sectie::copy_vakken`, `sectieCopyVakken`). Older
+  `['wi']` opdrachten stay as they are until a teacher sets a variant.

@@ -21,15 +21,19 @@ import {
 const BIO = 'gebr-1756713600002'; // Docent Leven, bio
 const BIO_PIN = '24680';
 
-async function seed(page: Page, gast = true): Promise<void> {
+/** `pins`: more teachers to switch on with a PIN (seedFiles keeps only its last call). */
+async function seed(page: Page, gast = true, pins: Record<string, string> = {}): Promise<void> {
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-  const bio = await readMockJson<Record<string, unknown>>(page, `gebruikers/${BIO}.json`);
-  await seedFiles(page, {
+  const files: Record<string, unknown> = {
     'school.json': { ...school, secties: gast ? { nat: { gast: true } } : {} },
-    [`gebruikers/${BIO}.json`]: { ...bio, pinHash: `mock$${BIO_PIN}` },
-  });
+  };
+  for (const [id, pin] of Object.entries({ [BIO]: BIO_PIN, ...pins })) {
+    const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${id}.json`);
+    files[`gebruikers/${id}.json`] = { ...user, actief: true, pinHash: `mock$${pin}` };
+  }
+  await seedFiles(page, files);
 }
 
 async function loginGast(page: Page): Promise<void> {
@@ -197,4 +201,39 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   const peek = (rel: string) => withMock(page, (m, p) => m.peek(p), rel);
   expect(await peek(`berichten/opdracht_opdracht_1756713600200/${MSG}.json`)).not.toBeNull();
   expect(await peek(`berichten/opdracht_${copy!.id}/${MSG}.json`)).toBeNull();
+});
+
+test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ page }) => {
+  const errors = watchErrors(page);
+  // The fixture's wiskunde teacher is inactive: seed switches them on with a PIN.
+  const WI = 'gebr-1756713600003';
+  await seed(page, true, { [WI]: '13579' });
+  await loginGast(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('[data-action="opd-menu"][data-id="opdracht_1756713600200"]').click();
+  await page.getByRole('menuitem', { name: 'Kopieer naar…' }).click();
+  const d = page.locator('.dlg').last();
+  const chips = d.locator('.kn-varianten');
+  await expect(chips).toBeHidden();
+  await d.locator('#kn-vak').selectOption('wi');
+  await expect(chips).toBeVisible();
+  await d.locator('#kn-docent').selectOption(WI);
+  await d.locator('#kn-pin').fill('13579');
+  await expect(d.locator('#kn-ok')).toBeDisabled();
+  await chips.getByRole('button', { name: 'WisB', exact: true }).click();
+  await expect(d.locator('#kn-ok')).toBeEnabled();
+  // Another sectie hides the chips again.
+  await d.locator('#kn-vak').selectOption('bio');
+  await expect(chips).toBeHidden();
+  await d.locator('#kn-vak').selectOption('wi');
+  await d.locator('#kn-docent').selectOption(WI);
+  await d.locator('#kn-pin').fill('13579');
+  await d.locator('#kn-ok').click();
+  await expect(page.locator('.toast').last()).toContainText('Gekopieerd naar Wiskunde');
+  const all = (await withMock(page, (m) => m.readOpdrachten())) as {
+    vakken?: string[];
+    _meta?: { createdBy?: string };
+  }[];
+  expect(all.find((c) => c._meta?.createdBy === WI)?.vakken).toEqual(['wisb']);
+  expect(errors).toEqual([]);
 });

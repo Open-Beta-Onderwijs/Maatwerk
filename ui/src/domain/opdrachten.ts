@@ -36,19 +36,19 @@ import {
 export const WI_VARIANTS = new Set(['wisob', 'wisa', 'wisb', 'wisc', 'wisd']);
 
 /**
- * The opdracht belongs to `subject` (`wi`: any wiskunde variant); an opdracht without vakken
- * fits every vak, as it always did here (decision 137 hides it on the Opdrachten tab only).
+ * The opdracht belongs to `subject` (`wi`: any wiskunde variant, not the bare `wi`). An opdracht
+ * without vakken fits no vak (user, step 50.0b; the reference let it fit every exam, T35): only
+ * the admin sees it on the Opdrachten tab, and Gegevenscontrole lists it.
  */
 export function opdrachtFitsVak(opdracht: Opdracht, subject: string | null | undefined): boolean {
-  const vakken = opdracht.vakken ?? [];
-  return (
-    !vakken.length || vakken.some((v) => (subject === 'wi' ? WI_VARIANTS.has(v) : v === subject))
+  return (opdracht.vakken ?? []).some((v) =>
+    subject === 'wi' ? WI_VARIANTS.has(v) : v === subject,
   );
 }
 
 /**
- * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty lists
- * always fit). `activeSubject` stands in for an exam without `subject`.
+ * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty jaarlagen
+ * and schoolsoort lists always fit; empty vakken never do). `activeSubject` stands in for an exam without `subject`.
  */
 export function opdrachtMatchesExam(
   opdracht: Opdracht,

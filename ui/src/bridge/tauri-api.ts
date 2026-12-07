@@ -292,8 +292,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     async loginGast(vak) {
       await orThrow(c.loginGast(vak));
     },
-    copyOpdrachtToSectie: (fromId, vak, teacherId, pin) =>
-      orThrow(c.copyOpdrachtToSectie(fromId, vak, teacherId, pin)),
+    copyOpdrachtToSectie: (fromId, vak, variants, teacherId, pin) =>
+      orThrow(c.copyOpdrachtToSectie(fromId, vak, variants, teacherId, pin)),
     saveTextAs: (defaultName, content) => orThrow(c.saveTextAs(defaultName, content)),
     listSnapshots: () => orThrow(c.listSnapshots()),
     rapportenUsage: () => orThrow(c.rapportenUsage()),

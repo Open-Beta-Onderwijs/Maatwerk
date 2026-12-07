@@ -55,7 +55,16 @@ describe('opdrachten golden (domain)', () => {
       boolean,
     ][];
     for (const [o, e, fits] of rows) {
-      expect(opdrachtMatchesExam(o, e, 'nat'), JSON.stringify([o, e])).toBe(fits);
+      if (o.vakken?.length) {
+        expect(opdrachtMatchesExam(o, e, 'nat'), JSON.stringify([o, e])).toBe(fits);
+        continue;
+      }
+      // T35 (step 50.0b): the reference let an opdracht without a vak fit every exam; the port
+      // never offers it. Its jaarlaag/schoolsoort rows are checked as an opdracht of the vak.
+      expect(opdrachtMatchesExam(o, e, 'nat'), JSON.stringify([o, e])).toBe(false);
+      const vak = e.subject ?? 'nat';
+      const ofVak = { ...o, vakken: [vak === 'wi' ? 'wisb' : vak] };
+      expect(opdrachtMatchesExam(ofVak, e, 'nat'), JSON.stringify([ofVak, e])).toBe(fits);
     }
   });
 

@@ -3,7 +3,8 @@
 // "Kopieer naar…" (step 36, PLAN-2 decision 82): a gast copies an opdracht to another sectie.
 // Pick the sectie, then yourself as a teacher there, then your PIN; the backend checks the PIN
 // (throttled like a login) and writes the copy under that teacher's name. The copy's vak is the
-// target; the linked observaties (of this vak) stay behind, and the dialog says so.
+// target (wiskunde: the variants picked here, step 50.0b); the linked observaties (of this vak)
+// stay behind, and the dialog says so.
 
 import { closeModal, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
@@ -15,6 +16,7 @@ import { Store } from '../store';
 import { fullName } from '../domain/ids';
 import { SUBJECT_DISPLAY, subjectDisplayName } from '../domain/rapport';
 import { copyTargets } from '../domain/vakken';
+import { readVarianten, variantenField, wireVarianten } from './wiskunde-varianten';
 
 interface TeacherLike {
   id: string;
@@ -58,6 +60,7 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
             ${secties.map((v) => `<option value="${esc(v)}">${esc(display[v] ?? v)}</option>`).join('')}
           </select>
         </div>
+        <div class="kn-varianten" hidden>${variantenField()}</div>
         <div class="form-group">
           <label class="form-label" for="kn-docent">Docent (jij)</label>
           <select id="kn-docent" class="input" disabled><option value="">Kies eerst een sectie</option></select>
@@ -79,11 +82,17 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
       const pin = root.querySelector<HTMLInputElement>('#kn-pin');
       const ok = root.querySelector<HTMLButtonElement>('#kn-ok')!;
       const box = root.querySelector<HTMLElement>('.pin-error');
-      if (!vak || !docent || !pin || !box) return;
+      const varianten = root.querySelector<HTMLElement>('.kn-varianten');
+      if (!vak || !docent || !pin || !box || !varianten) return;
+      // Wiskunde: at least one variant (step 50.0b).
+      const variantsOk = () => vak.value !== 'wi' || readVarianten(varianten).length > 0;
       const ready = () => {
-        if (!ok.dataset.holding) ok.disabled = !(vak.value && docent.value && pin.value.trim());
+        if (!ok.dataset.holding)
+          ok.disabled = !(vak.value && variantsOk() && docent.value && pin.value.trim());
       };
+      wireVarianten(varianten, ready);
       vak.addEventListener('change', () => {
+        varianten.hidden = vak.value !== 'wi';
         const list = vak.value ? teachersOf(users, vak.value) : [];
         docent.innerHTML = list.length
           ? `<option value="">Kies jezelf</option>${list
@@ -111,6 +120,7 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
           const done = await window.maatwerk.copyOpdrachtToSectie(
             opdracht.id,
             vak.value,
+            vak.value === 'wi' ? readVarianten(varianten) : [],
             docent.value,
             pin.value.trim(),
           );

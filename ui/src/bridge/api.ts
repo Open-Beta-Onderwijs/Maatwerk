@@ -366,11 +366,13 @@ export interface MaatwerkApi {
   loginGast(vak: string): Promise<void>;
   /**
    * "Kopieer naar…" (step 36): a gast copies an opdracht to sectie `vak` as teacher `teacherId`,
-   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`.
+   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`. For wiskunde
+   * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
     fromId: string,
     vak: string,
+    variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo>;

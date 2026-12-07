@@ -15,6 +15,22 @@ export const VAK_CHIPS: readonly [code: string, label: string][] = [
 
 const WI_VARIANT_CODES = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
 
+/** The wiskunde variant chips (code, label), for a copy to wiskunde (step 50.0b). */
+export const WI_VARIANT_CHIPS = VAK_CHIPS.filter(([code]) => WI_VARIANT_CODES.includes(code));
+
+/**
+ * The `vakken` of a copy to sectie `vak` (step 50.0b, as `maatwerk_core::copy_to_sectie`):
+ * wiskunde takes the picked variants (at least one, in chip order, once each), never the bare
+ * `wi`; another vak takes no variants. A string is the error message.
+ */
+export function sectieCopyVakken(vak: string, variants: readonly string[]): string[] | string {
+  if (vak !== 'wi') return variants.length ? 'Alleen wiskunde heeft varianten.' : [vak];
+  const picked = variants.map((v) => v.toLowerCase());
+  if (!picked.length || !picked.every((v) => WI_VARIANT_CODES.includes(v)))
+    return 'Kies voor wiskunde minstens één variant: Wis OB, WisA, WisB, WisC of WisD.';
+  return WI_VARIANT_CODES.filter((w) => picked.includes(w));
+}
+
 /**
  * Whether an item with these vakken belongs to `vak` (as `maatwerk_core::rights::vakken_fit`,
  * decision 136): `wi` also owns the wiskunde variants; any case. No vakken: no vak.
@@ -28,18 +44,18 @@ export function vakkenFit(vakken: readonly string[] | undefined, vak: string): b
 }
 
 /**
- * "Kopiëren naar mijn vak" (decision 136): the copy belongs to `vak` only (`wi` as the gast's
- * "Kopieer naar…" writes it), and keeps only the observatie links `keep` allows (the own vak's);
- * `dropped` counts the others, for the note.
+ * "Kopiëren naar mijn vak" (decision 136): the copy gets `vakken` (the own vak; for wiskunde the
+ * picked variants, `sectieCopyVakken`), and keeps only the observatie links `keep` allows (the
+ * own vak's); `dropped` counts the others, for the note.
  */
 export function ownVakCopy(
   o: { observaties?: string[] },
-  vak: string,
+  vakken: string[],
   keep: (observatieId: string) => boolean,
 ): { fields: { vakken: string[]; observaties: string[] }; dropped: number } {
   const all = o.observaties ?? [];
   const observaties = all.filter(keep);
-  return { fields: { vakken: [vak], observaties }, dropped: all.length - observaties.length };
+  return { fields: { vakken, observaties }, dropped: all.length - observaties.length };
 }
 
 /** The secties a gast may copy an opdracht to: not its own, not one the opdracht is in yet. */

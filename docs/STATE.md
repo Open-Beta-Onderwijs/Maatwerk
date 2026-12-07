@@ -62,7 +62,18 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
     `opdrachtFitsVak` in `domain/opdrachten.ts`); same as the tab, Gegevenscontrole lists it.
   - The inactive fixture wi teacher stays; `vak-scope.spec.ts` keeps seeding an active one.
 
-**Next action:** 50.0b (the two rules above), then 50.3 (component + Toetsen pilot).
+- 50.0b done: `opdrachtFitsVak` gives no vak to an opdracht without vakken (genereren and its
+  default coupling; golden matrix test adapted, T35); core `copy_opdracht_to_sectie` takes
+  `variants` (`copy_vakken`: wiskunde at least one `wis*` code, other vakken none; checked before
+  the PIN), mirrored in the mock (`sectieCopyVakken`); UI `modals/wiskunde-varianten.ts` (chips
+  in "Kopieer naar…" when the sectie is wiskunde; dialog for a wi teacher's "Kopiëren naar mijn
+  vak"). Tests: cargo `kopieer_naar_wiskunde_names_the_variants`, Vitest 1422, e2e
+  `vak-scope.spec.ts` (variants) and `gast.spec.ts` (wiskunde copy; `seed()` takes extra PINs),
+  also WebKit. Found on the way: the app test `an_image_is_stored_…` failed since 50.0 (image
+  commands need a session of the opdracht's vak; only core tests were run then); the rig now
+  logs in a nat teacher. Gate: fmt, clippy, cargo test (all), lint, typecheck, Vitest green.
+
+**Next action:** 50.3 (component + Toetsen pilot).
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain

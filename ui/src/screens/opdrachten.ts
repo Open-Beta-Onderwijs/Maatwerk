@@ -22,7 +22,8 @@ import { openEditor } from '../modals/editor';
 import { toast } from '../shell/toast';
 import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
 import type { Observatie, Opdracht } from '../domain/types';
-import { ownVakCopy, vakkenFit } from '../domain/vakken';
+import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
+import { pickWiskundeVarianten } from '../modals/wiskunde-varianten';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
@@ -81,7 +82,8 @@ const copying = new Set<string>();
 
 /**
  * Kopiëren; for another vak's opdracht "Kopiëren naar mijn vak" (decision 136): the copy gets
- * the own vak and keeps only the links to the own vak's observaties.
+ * the own vak (wiskunde: the variants the teacher picks, step 50.0b) and keeps only the links
+ * to the own vak's observaties.
  */
 async function copyOpdracht(id: string): Promise<void> {
   if (copying.has(id)) return;
@@ -95,7 +97,11 @@ async function copyOpdracht(id: string): Promise<void> {
       const ownObs = new Set(
         lastObservaties.filter((o) => vakkenFit(obsVakken(o), vak)).map((o) => o.id),
       );
-      const copy = ownVakCopy(original, vak, (obsId) => ownObs.has(obsId));
+      const variants = vak === 'wi' ? await pickWiskundeVarianten(original.naam ?? '') : [];
+      if (!variants) return;
+      const vakken = sectieCopyVakken(vak, variants);
+      if (typeof vakken === 'string') throw new Error(vakken);
+      const copy = ownVakCopy(original, vakken, (obsId) => ownObs.has(obsId));
       fields = copy.fields;
       dropped = copy.dropped;
     }
