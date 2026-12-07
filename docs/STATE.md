@@ -69,7 +69,11 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   m5, n1, n4-n6; m4, n2, n3 and the rest of M1 to the backlog. Chromium e2e 522, visual 195,
   WebKit touched specs, Vitest 1402 green.
 
-**Next action:** commit, rerun the gate, merge into `main`, CI, tag `step-49`, release 0.42.
+- Review fixes committed (`460d4f6`); version 0.42.0 (`a4fa9e7`, `minAppVersion` stays
+  0.41.0). Gate rerun green.
+
+**Next action:** with the user's OK: merge `step/49-login-colours` into `main` (merge commit),
+push, wait for CI (it writes the 9 dropped baselines), tag `step-49`.
 
 ## Plan change (2026-12-06)
 
