@@ -60,9 +60,13 @@ Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
   `startup` (sub-task 3) and now `admin-gebruikers` x 3 looks differ. Login panel images in the
   session scratchpad `v49b/`.
 
-**Next action:** the user looks at the login and Gebruikers; on OK update local baselines, drop the CI
-`login-start`/`startup`/`admin-gebruikers` baselines (CI writes them), then gate, review (`docs/reviews/step-49.md`),
-release 0.42.
+- **User (2026-12-07):** login and Gebruikers OK. Local baselines updated (visual 195 green),
+  CI `login-start`/`startup`/`admin-gebruikers` baselines dropped (`7625d5a`).
+- Gate (local): fmt, clippy, cargo test (31 suites), lint, typecheck, Vitest 1401, node 48,
+  licences, SPDX, cargo deny all green. Reviewer subagent running (`docs/reviews/step-49.md`).
+
+**Next action:** triage the review, fix blockers/majors, rerun the gate, then merge, CI, tag
+`step-49`, release 0.42.
 
 ## Plan change (2026-12-06)
 
