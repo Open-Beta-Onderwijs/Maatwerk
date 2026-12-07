@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-07 (step 50: design round result committed)
-Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 not merged
-yet)
+Last updated: 2026-12-07 (step 50: 50.0 follow-ups decided)
+Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 merged into
+`main` as `8f8cf60`)
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
@@ -53,7 +53,16 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   `wi` still does not fit a wiskunde exam (unchanged, noted in T35); the mock fixture's wi
   teacher is inactive, so the e2e seeds an active one.
 
-**Next action:** report 50.0 to the user and wait; then 50.3 (component + Toetsen pilot).
+- 50.0 reported. **User (2026-12-07), follow-ups (50.0b, failing tests first):**
+  - Wiskunde copies: "Kopiëren naar mijn vak" and the gast's "Kopieer naar…" to a wiskunde
+    sectie ask for the variant(s) (Wis OB / WisA-D chips, at least one), so `['wi']` is never
+    written. Genereren keeps matching `wis*` codes only (an existing `['wi']` opdracht stays
+    out; T35 to be amended).
+  - Genereren never offers an opdracht without a vak (today: empty `vakken` fits every exam,
+    `opdrachtFitsVak` in `domain/opdrachten.ts`); same as the tab, Gegevenscontrole lists it.
+  - The inactive fixture wi teacher stays; `vak-scope.spec.ts` keeps seeding an active one.
+
+**Next action:** 50.0b (the two rules above), then 50.3 (component + Toetsen pilot).
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
@@ -64,8 +73,9 @@ on top. Rerun 47799899088: Windows and Linux green; macOS failed only on its 4 m
 serde_json 1.0.154). Fixed in `b8dc167` (macOS baselines from that run, notices regenerated);
 step 50 rebased on top, pushed for a new run.
 
-Step 49 **next action**: wait for that run to go green, then with the user's OK merge
-`step/49-login-colours` into `main`, push, wait for CI, tag `step-49`.
+**Step 49 merged** into `main` (`8f8cf60`), tag `step-49` pushed; tag `v0.42.0` (annotated, on
+`8f8cf60`) pushed 2026-12-07 on the user's request. `v0.41.0` (step 48) is not tagged; the user
+chose to leave it.
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
 
