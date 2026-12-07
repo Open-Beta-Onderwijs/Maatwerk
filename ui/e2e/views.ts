@@ -188,7 +188,7 @@ export const VIEWS: View[] = [
         (p: Page) => examMenu(p, 'Verzamelkaart bewerken', '[data-kind="summary"]'),
       ],
       // Step 21: the rubric editor (fixture rubric with bonus and diagnostic categories).
-      ['rubric-edit', click('rubrics', '.rubric-card-name')],
+      ['rubric-edit', click('rubrics', '.rubric-card .icard-title')],
       ['rubric-new', click('rubrics', '#btn-add-rubric')],
       ['observatie-edit', click('observaties', '[data-action="edit-obs"]')],
       ['observatie-new', click('observaties', '#btn-add-obs')],

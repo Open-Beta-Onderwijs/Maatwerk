@@ -41,6 +41,9 @@ async function rubrics(page: Page) {
 }
 
 const card = (page: Page, id: string) => page.locator(`.rubric-card[data-rubric-id="${id}"]`);
+/** Opens a card's ⋮ menu (step 51: every action is there). */
+const menu = (page: Page, id: string) =>
+  card(page, id).locator('[data-action="rubric-menu"]').click();
 const editor = (page: Page) => page.locator('.dlg--rubric');
 const cat = (page: Page, i: number) => editor(page).locator(`.rubric-cat[data-cat="${i}"]`);
 const level = (page: Page, c: number, l: number) =>
@@ -79,8 +82,11 @@ test.describe('Rubrics tab (spec 4.13)', () => {
     await expect(tabs).toContainText(['Toetsen', 'Rubrics', 'Observaties']);
     await rubrics(page);
     const c = card(page, ONDERZOEK);
-    await expect(c.locator('.rubric-card-name')).toHaveText('Onderzoeksverslag');
-    await expect(c).toContainText('Havo, Vwo · Natuurkunde · jaarlaag 3, 4');
+    await expect(c.locator('.icard-title')).toHaveText('Onderzoeksverslag');
+    await expect(c.locator('.icard-meta')).toHaveText(
+      'Havo, Vwo · Natuurkunde · 17 punten + 4 bonus',
+    );
+    await expect(c.locator('.icard-jl--on')).toHaveText(['3', '4']);
     await expect(c.locator('.rubric-chip')).toHaveText([
       'Theorie 8',
       'Uitvoering 9',
@@ -88,8 +94,8 @@ test.describe('Rubrics tab (spec 4.13)', () => {
       'Samenwerken 3 · diag',
     ]);
     await expect(c.locator('.rubric-chip--bonus')).toHaveCount(1);
-    await expect(c.locator('.rubric-summary')).toHaveText('4 categorieën · 17 punten · bonus 4');
-    await expect(c.locator('.rubric-lock-pill')).toHaveCount(0);
+    await expect(c.locator('.icard-use')).toHaveText('nog niet gebruikt');
+    await expect(c.locator('.rubric-lock')).toHaveCount(0);
     await expect(page.locator('.rubric-card')).toHaveCount(3);
     expect(errors).toEqual([]);
   });
@@ -104,17 +110,25 @@ test.describe('Rubrics tab (spec 4.13)', () => {
     await login(page);
     await rubrics(page);
     const c = card(page, ONDERZOEK);
-    await expect(c.locator('.rubric-lock-pill')).toHaveText("In gebruik bij 2 PO's");
-    await expect(c.locator('[data-action="del-rubric"]')).toBeDisabled();
-    await expect(
-      card(page, 'rubric-practicum').locator('[data-action="del-rubric"]'),
-    ).toBeEnabled();
+    await expect(c.locator('.rubric-lock')).toHaveText("2 PO's");
+    await menu(page, ONDERZOEK);
+    await expect(page.getByRole('menuitem', { name: 'Verwijderen' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    await page.keyboard.press('Escape');
+    await menu(page, 'rubric-practicum');
+    await expect(page.getByRole('menuitem', { name: 'Verwijderen' })).not.toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 
   test('an unused rubric is deleted after a confirm', async ({ page }) => {
     await login(page);
     await rubrics(page);
-    await card(page, 'rubric-practicum').locator('[data-action="del-rubric"]').click();
+    await menu(page, 'rubric-practicum');
+    await page.getByRole('menuitem', { name: 'Verwijderen' }).click();
     await page.locator('.dlg--confirm .btn--danger').click();
     await expect(card(page, 'rubric-practicum')).toHaveCount(0);
     expect(await readMockJson(page, 'rubrics/rubric-practicum.json')).toBeNull();
@@ -172,7 +186,7 @@ test.describe('rubric editor', () => {
   test('levels are checked live: shared bounds, gaps in red, Opslaan blocked', async ({ page }) => {
     await login(page);
     await rubrics(page);
-    await card(page, ONDERZOEK).locator('[data-action="edit-rubric"]').first().click();
+    await card(page, ONDERZOEK).locator('.icard-title').click();
     await expect(editor(page).locator('.dlg-title')).toHaveText('Rubric bewerken');
     await expect(page.locator('#rubric-total')).toHaveText('17 punten + 4 bonus');
     // Theorie 0-2, 3-5, 6-8: the bars span exactly their boxes.
@@ -209,7 +223,7 @@ test.describe('rubric editor', () => {
   test('levels: add up to five, remove down to two; soort changes the totals', async ({ page }) => {
     await login(page);
     await rubrics(page);
-    await card(page, 'rubric-practicum').locator('.rubric-card-name').click();
+    await card(page, 'rubric-practicum').locator('.icard-title').click();
     const add = cat(page, 0).locator('[data-action="add-level"]');
     await expect(add).toHaveText('+ Niveau (2 van 5)');
     await expect(cat(page, 0).locator('[data-action="del-level"]').first()).toBeDisabled();
@@ -229,7 +243,7 @@ test.describe('rubric editor', () => {
     await seedFiles(page, poExam('po-a', ONDERZOEK));
     await login(page);
     await rubrics(page);
-    await card(page, ONDERZOEK).locator('.rubric-card-name').click();
+    await card(page, ONDERZOEK).locator('.icard-title').click();
     await expect(editor(page).locator('.rubric-lock-banner')).toHaveText(
       'In gebruik bij 1 PO: categorieën, maxima en soort liggen vast',
     );
@@ -261,7 +275,7 @@ test.describe('rubric editor', () => {
     });
     await login(page);
     await rubrics(page);
-    await card(page, ONDERZOEK).locator('.rubric-card-name').click();
+    await card(page, ONDERZOEK).locator('.icard-title').click();
     await expect(editor(page).locator('#rubric-jl [data-jl="3"]')).toBeDisabled();
     await expect(editor(page).locator('#rubric-ss [data-ss="Havo"]')).toBeDisabled();
     await expect(editor(page).locator('#rubric-jl [data-jl="4"]')).toBeEnabled();
@@ -278,7 +292,8 @@ test.describe('rubric editor', () => {
     await seedFiles(page, poExam('po-a', ONDERZOEK));
     await login(page);
     await rubrics(page);
-    await card(page, ONDERZOEK).locator('[data-action="dup-rubric"]').click();
+    await menu(page, ONDERZOEK);
+    await page.getByRole('menuitem', { name: 'Dupliceren' }).click();
     await expect(editor(page).locator('.dlg-title')).toHaveText('Nieuwe rubric');
     await expect(page.locator('#rubric-naam')).toHaveValue('Onderzoeksverslag (kopie)');
     await expect(editor(page).locator('.rubric-lock-banner')).toHaveCount(0);
@@ -301,7 +316,7 @@ test.describe('rubric editor', () => {
   test('category and general observaties are PO observaties', async ({ page }) => {
     await login(page);
     await rubrics(page);
-    await card(page, 'rubric-practicum').locator('.rubric-card-name').click();
+    await card(page, 'rubric-practicum').locator('.icard-title').click();
     await cat(page, 1).locator('[data-action="add-obs"]').click();
     const pop = editor(page).locator('.rubric-obs-pop');
     // Three PO-only observaties and one of both toetstypes; no test observaties.
@@ -319,7 +334,7 @@ test.describe('rubric editor', () => {
   test('closing with changes asks first', async ({ page }) => {
     await login(page);
     await rubrics(page);
-    await card(page, 'rubric-practicum').locator('.rubric-card-name').click();
+    await card(page, 'rubric-practicum').locator('.icard-title').click();
     await page.locator('#rubric-naam').fill('Anders');
     await page.keyboard.press('Escape');
     await expect(page.locator('.dlg--confirm')).toBeVisible();

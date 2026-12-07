@@ -1,46 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
-/* Rubrics (step 21, design spec 4.13, board 16): the tab's cards, the rubric editor with its
- * level display, and the toetstype chip of the Observaties tab. */
+/* Rubrics (step 21, design spec 4.13, board 16): the cards' extras (the card itself is the
+ * shared .icard of item-cards.css since step 51), the rubric editor with its level display, and
+ * the toetstype chip of the Observaties tab. */
 
 /* ── Cards ───────────────────────────────────────────────────────────────── */
-.rubric-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-  gap: 12px;
-  align-items: start;
-}
-.card.rubric-card {
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  gap: 8px;
-  padding: 16px 18px;
-  border-radius: var(--r-card-lg);
-}
-.card.rubric-card:hover {
-  box-shadow: var(--shadow-card-hover);
-}
-.rubric-card-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-}
-.rubric-card-title {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.rubric-card-name {
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--accent-text);
-  text-decoration: none;
-}
-.rubric-card-name:hover {
-  text-decoration: underline;
-}
 .rubric-chips {
   display: flex;
   flex-wrap: wrap;
@@ -61,25 +24,23 @@
   color: var(--muted);
   font-style: italic;
 }
-.rubric-card-foot {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--muted);
-  font-size: var(--fs-secondary);
+.icard--rubric {
+  height: 196px;
 }
-.rubric-summary {
+/* The categories as chips, where the other cards have their description. */
+.icard-chips {
   flex: 1;
-  font-variant-numeric: tabular-nums;
+  min-height: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  overflow: hidden;
 }
-.rubric-lock-pill {
+.rubric-lock {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 1px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
+  gap: 4px;
 }
 
 /* ── Editor ──────────────────────────────────────────────────────────────── */
