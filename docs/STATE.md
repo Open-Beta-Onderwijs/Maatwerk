@@ -37,7 +37,12 @@ Plan: `PLAN-2.md` step 51 (F-42, decision 129, backlog "Preview top bar icons").
 maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. Visual
   baselines not updated.
 
-**Next action:** the user's check of the PDF and the cards; then 51b.3 (preview panel).
+- **User (2026-12-07):** the PDF is OK, with page numbers. Done (`909ab05`): the rapport footer
+  ("n / m", vak and name) with the real page count (`student_start(..., even: false)`); the
+  rapport goldens unchanged, `rubric-blank` re-blessed. Card screenshots for the user in the
+  scratchpad (`test-results/` is cleared by every Playwright run).
+
+**Next action:** the user's check of the cards; then 51b.3 (preview panel).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
