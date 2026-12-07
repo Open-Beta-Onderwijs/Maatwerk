@@ -12,10 +12,18 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
 - Sub-task 1 (inventory) done: `docs/phase-2/design/step-50-inventory.md`. Found on the way:
   Gebruikers is filtered by the admin's vak with nothing on screen; the toetstype chip is not
   reset at logout; the popovers lack `aria-expanded`/`aria-pressed`/Escape.
-- Sub-task 2: note on common practice and questions sent to the user (STOP).
+- Sub-task 2: note on common practice and questions sent to the user. **User (2026-12-07):**
+  drawer "Filters (n)" + active chips below ~1200 px; the sidebar uses the empty band (content
+  need not stay centred; advised: sidebar + results one centred container, max 1400 + sidebar);
+  with the preview panel open the sidebar folds into the drawer; no counts; groups always open
+  (Observatie list gets a search box); the Leerlingen search, Schooljaar, Toetstype and Eigen go
+  into the sidebar; Gebruikers gets the sidebar with Vak only; remembered as today, toetstype
+  resets at logout. Prompt written: `docs/phase-2/design/step-50-prompt.md` (boards from 81, page
+  "filters").
 
-**Next action:** the user's answers, then write `docs/phase-2/design/step-50-prompt.md` (Claude
-Design: Toetsen and Opdrachten with the panel open, 1280 and 1920 px, a narrow window).
+**Next action:** the user runs the Claude Design round; then the chosen design goes to
+`docs/phase-2/design/step-50-filters.md` and sub-task 3 (the `filter-sidebar` component, one
+pilot tab) starts.
 
 Step 49 **next action** (unchanged): with the user's OK, merge `step/49-login-colours` into
 `main`, push, wait for CI, tag `step-49`.
