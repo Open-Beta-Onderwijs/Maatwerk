@@ -29,9 +29,12 @@ Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expect
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
 buttons there). Fixed on `step/49-login-colours`: serde_json 1.0.157 (`71613cd`), Option+Tab on
 macOS WebKit (`29004e0`), Windows and Linux baselines from that run (`e901cd0`); step 50 rebased
-on top. Rerun 47799899088 started; it writes the macOS baselines (commit them after).
+on top. Rerun 47799899088: Windows and Linux green; macOS failed only on its 4 missing baselines
+(written as expected), and the notices check failed (`THIRD_PARTY_NOTICES.txt` still listed
+serde_json 1.0.154). Fixed in `b8dc167` (macOS baselines from that run, notices regenerated);
+step 50 rebased on top, pushed for a new run.
 
-Step 49 **next action**: macOS baselines from run 47799899088, then with the user's OK merge
+Step 49 **next action**: wait for that run to go green, then with the user's OK merge
 `step/49-login-colours` into `main`, push, wait for CI, tag `step-49`.
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
