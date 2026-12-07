@@ -260,7 +260,15 @@ test('step 49: every category on its line, a two-role teacher twice, captions', 
   await expect(page.locator('.login-users')).not.toHaveClass(/login-users--band/);
 });
 
-test('step 49: one Tab stop per line, arrows and a letter move within it', async ({ page }) => {
+test('step 49: one Tab stop per line, arrows and a letter move within it', async ({
+  page,
+  browserName,
+}) => {
+  // WebKit on macOS follows Safari: Tab skips plain buttons ("Over Maatwerk") unless the
+  // user turned on full keyboard access; Option+Tab reaches every control.
+  const mac = browserName === 'webkit' && process.platform === 'darwin';
+  const tab = mac ? 'Alt+Tab' : 'Tab';
+  const backTab = mac ? 'Alt+Shift+Tab' : 'Shift+Tab';
   await seedSectie(page, 3);
   await tile(page, 'nat').focus();
   await page.keyboard.press('Enter');
@@ -281,19 +289,19 @@ test('step 49: one Tab stop per line, arrows and a letter move within it', async
   await page.keyboard.press('j');
   await expect(docenten.nth(2)).toBeFocused();
   // Tab: the role line, then Gast/Beheer, then "Over Maatwerk".
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(userTiles(page, 'bestuur').first()).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.locator('.badge-gast')).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(badge(page, 'admin')).toBeFocused();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.locator('.login-about')).toBeFocused();
   // Back into the Docenten line: the tile that had the focus last.
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(backTab);
   await expect(badge(page, 'admin')).toBeFocused();
-  await page.keyboard.press('Shift+Tab');
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press(backTab);
+  await page.keyboard.press(backTab);
   await expect(docenten.nth(2)).toBeFocused();
 });
 
