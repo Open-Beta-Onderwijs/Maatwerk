@@ -251,4 +251,3 @@ already did this before).
   "Toetsen at 1280 px" in `filter-sidebar.spec.ts`. The three stack tests stay at 1920 px: they
   check the three-column layout.
 - Minors and nits: left for the user to triage.
-
