@@ -81,7 +81,8 @@
       // even because a student with three pages gets an empty fourth (F-13, duplex).
       let ends = query(<rapport-student-end>).filter(m => m.value == f.idx)
       let last = if ends.len() > 0 { counter(page).at(ends.first().location()).first() } else { pg }
-      let total = calc.max(pg, calc.ceil(last / 2) * 2)
+      // The empty rubric (step 51) counts its real pages: it is not padded for duplex.
+      let total = if f.at("even", default: true) { calc.max(pg, calc.ceil(last / 2) * 2) } else { last }
       set text(style: "italic", fill: gray.darken(20%), size: 8pt)
       place(left, [#pg / #total])
       align(center, f.text)
@@ -122,9 +123,9 @@
 #let zebra_fill = (x, y) => if y == 0 or calc.even(y) { white } else { rgb("#EDEEF0") }
 
 // The start of a student's pages: page 1 and the footer text.
-#let student_start(i, footer_text) = {
+#let student_start(i, footer_text, even: true) = {
   counter(page).update(1)
-  _footer.update((text: footer_text, idx: i))
+  _footer.update((text: footer_text, idx: i, even: even))
 }
 
 // The end of a student's pages (`n` students in all).

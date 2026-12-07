@@ -261,8 +261,10 @@
 }
 
 // The empty rubric (step 51): the PO rapport's heading and its categories part, from the same
-// code, without scores or student data. One page per rubric as long as it fits; no footer.
+// code, without scores or student data. The footer has "n / m" (the real page count, user
+// 2026-12-07) and the vak and name.
 #let render_rubric(info) = {
+  student_start(0, info.subject_display + " " + info.name, even: false)
   [= Beoordeling #info.subject_display #info.name
   ]
   if info.meta != "" [== #info.meta
@@ -271,4 +273,5 @@
   section_label[Beoordeling per categorie]
   v(2pt)
   for c in info.categories { _category(c, blank: true) }
+  [#metadata(0) <rapport-student-end>]
 }

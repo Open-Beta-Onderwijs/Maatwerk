@@ -254,7 +254,7 @@
     "success": true
   },
   "port": {
-    "blessed": "Typst 0.15.1 (step 51): new golden, the user checks the PDF"
+    "blessed": "Typst 0.15.1 (step 51): the empty rubric, page numbers added, PDF checked by the user 2026-12-07"
   },
   "pdf": {
     "pageCount": 2,
@@ -264,27 +264,27 @@
           595.28,
           841.89
         ],
-        "text": "Beoordeling Natuurkunde Onderzoek valbeweging\nvwo · jaarlaag 5\nBeoordeling per categorie\nIntroductie\nmax. 3 punten\n0–1\n \nMatig\nAchtergrondinformatie ontbreekt, de \nonderzoeksvraag is vaag.\n2\n \nRedelijk\nOnderzoeksvraag duidelijk, \nachtergrond beperkt.\n3\n \nGoed\nHeldere onderzoeksvraag met \nrelevante achtergrond.\nOnderzoeksvraag en hypothese\nmax. 4 punten\n0\n \nOntbreekt\nGeen \nonderzoeksvraag.\n1\n \nZwak\nVraag aanwezig, niet \nonderzoekbaar.\n2\n \nMatig\nOnderzoekbare vraag \nzonder hypothese.\n3\n \nGoed\nVraag met hypothese, \nniet onderbouwd.\n4\n \nUitstekend\nVraag met een \nonderbouwde, \ntoetsbare hypothese.\nTheorie\nmax. 8 punten\n0–3\n \nMatig\nTheorie ontbreekt \ngrotendeels of bevat fouten.\n2–5\n \nVoldoende\nDe belangrijkste formules \nworden genoemd, maar niet \ntoegepast.\n4–7\n \nGoed\nDe formules worden \ntoegepast op de eigen proef.\n6–8\n \nUitstekend\nDe theorie wordt verbonden \nmet de resultaten.\nMeetopstelling\nmax. 6 punten\n0–2\nOpstelling niet beschreven of niet na \nte bouwen.\n3–4\nOpstelling beschreven, enkele details \nontbreken.\n5–6\nOpstelling volledig beschreven met \neen schets en de meetinstrumenten.\nFiguren\nmax. 6 punten\n0–2\nFiguren ontbreken of zijn onleesbaar.\n3–4\nFiguren aanwezig, de assen zijn niet \nvolledig.\n5–6\nFiguren volledig, met grootheden, \neenheden en een bijschrift.\nConclusie\nmax. 5 punten\n0–1\n \nMatig\nGeen conclusie, of een conclusie die \nniet uit de metingen volgt.\n2–3\n \nVoldoende\nConclusie volgt uit de metingen, de \nonderzoeksvraag wordt half \nbeantwoord.\n4–5\n \nGoed\nConclusie beantwoordt de \nonderzoeksvraag met de metingen als \nonderbouwing.\nDiscussie\nmax. 4 punten\n0–1\n \nMatig\nGeen discussie van de meetfouten.\n2–3\n \nVoldoende\nMeetfouten genoemd, zonder hun \ninvloed op het resultaat.\n4\n \nGoed\nMeetfouten en hun invloed besproken, \nmet een verbetering van de proef.\nOriginaliteit\nbonus\nmax. 4 punten\n0–1\n \nStandaard\nVoert de proef uit zoals beschreven.\n2–4\n \nEigen inbreng\nEen eigen variant van de proef of een extra meting."
+        "text": "Beoordeling Natuurkunde Onderzoek valbeweging\nvwo · jaarlaag 5\nBeoordeling per categorie\nIntroductie\nmax. 3 punten\n0–1\n \nMatig\nAchtergrondinformatie ontbreekt, de \nonderzoeksvraag is vaag.\n2\n \nRedelijk\nOnderzoeksvraag duidelijk, \nachtergrond beperkt.\n3\n \nGoed\nHeldere onderzoeksvraag met \nrelevante achtergrond.\nOnderzoeksvraag en hypothese\nmax. 4 punten\n0\n \nOntbreekt\nGeen \nonderzoeksvraag.\n1\n \nZwak\nVraag aanwezig, niet \nonderzoekbaar.\n2\n \nMatig\nOnderzoekbare vraag \nzonder hypothese.\n3\n \nGoed\nVraag met hypothese, \nniet onderbouwd.\n4\n \nUitstekend\nVraag met een \nonderbouwde, \ntoetsbare hypothese.\nTheorie\nmax. 8 punten\n0–3\n \nMatig\nTheorie ontbreekt \ngrotendeels of bevat fouten.\n2–5\n \nVoldoende\nDe belangrijkste formules \nworden genoemd, maar niet \ntoegepast.\n4–7\n \nGoed\nDe formules worden \ntoegepast op de eigen proef.\n6–8\n \nUitstekend\nDe theorie wordt verbonden \nmet de resultaten.\nMeetopstelling\nmax. 6 punten\n0–2\nOpstelling niet beschreven of niet na \nte bouwen.\n3–4\nOpstelling beschreven, enkele details \nontbreken.\n5–6\nOpstelling volledig beschreven met \neen schets en de meetinstrumenten.\nFiguren\nmax. 6 punten\n0–2\nFiguren ontbreken of zijn onleesbaar.\n3–4\nFiguren aanwezig, de assen zijn niet \nvolledig.\n5–6\nFiguren volledig, met grootheden, \neenheden en een bijschrift.\nConclusie\nmax. 5 punten\n0–1\n \nMatig\nGeen conclusie, of een conclusie die \nniet uit de metingen volgt.\n2–3\n \nVoldoende\nConclusie volgt uit de metingen, de \nonderzoeksvraag wordt half \nbeantwoord.\n4–5\n \nGoed\nConclusie beantwoordt de \nonderzoeksvraag met de metingen als \nonderbouwing.\nDiscussie\nmax. 4 punten\n0–1\n \nMatig\nGeen discussie van de meetfouten.\n2–3\n \nVoldoende\nMeetfouten genoemd, zonder hun \ninvloed op het resultaat.\n4\n \nGoed\nMeetfouten en hun invloed besproken, \nmet een verbetering van de proef.\nOriginaliteit\nbonus\nmax. 4 punten\n0–1\n \nStandaard\nVoert de proef uit zoals beschreven.\n2–4\n \nEigen inbreng\nEen eigen variant van de proef of een extra meting.\n1 / 2\nNatuurkunde Onderzoek valbeweging"
       },
       {
         "size": [
           595.28,
           841.89
         ],
-        "text": "Samenwerking\ndiagnostisch\nmax. 3 punten\n0–1\n \nMatig\nDe taken zijn niet verdeeld.\n2–3\n \nGoed\nIedereen had een eigen taak en hield zich eraan."
+        "text": "Samenwerking\ndiagnostisch\nmax. 3 punten\n0–1\n \nMatig\nDe taken zijn niet verdeeld.\n2–3\n \nGoed\nIedereen had een eigen taak en hield zich eraan.\n2 / 2\nNatuurkunde Onderzoek valbeweging"
       }
     ]
   },
   "png": [
     {
       "file": "p1.png",
-      "sha256": "bb2152fe66de59da82e5cbb3f34efa146e8e7965bb5c6a31628d73b0c4d5aece",
-      "bytes": 54067
+      "sha256": "6d0bb133d5830e1b0e6660de2fcbfb594634081a4436434a10175a49270debc5",
+      "bytes": 54845
     },
     {
       "file": "p2.png",
-      "sha256": "909bd1b64436f2b6d99e79567eee41e63495c692bfa5b208c3960dc84aed3def",
-      "bytes": 8045
+      "sha256": "892f379898e5918f13150b4c032b3fca47027b8413b33e38a9f4c01a6121d5f4",
+      "bytes": 8974
     }
   ]
 }

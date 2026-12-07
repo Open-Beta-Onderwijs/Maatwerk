@@ -75,9 +75,22 @@ fn the_empty_rubric_has_the_heading_categories_and_maxima_without_scores() {
     ] {
         assert!(text.contains(want), "{want:?} missing: {text}");
     }
-    // No score ("— / 3"), no student, no footer.
-    assert!(!text.contains(" / "), "{text}");
+    // No score ("— / 3") and no student.
+    assert!(!text.contains("— /"), "{text}");
     assert!(!text.contains("Opmerking"), "{text}");
+}
+
+#[test]
+fn the_footer_counts_the_real_pages_with_vak_and_name() {
+    let d = doc(&case_data());
+    let n = d.pages().len();
+    for (i, p) in d.pages().iter().enumerate() {
+        let mut text = String::new();
+        frame_text(&p.frame, &mut text);
+        let want = format!("{} / {n}", i + 1);
+        assert!(text.contains(&want), "p{}: {want:?} missing: {text}", i + 1);
+        assert!(text.contains("Natuurkunde Onderzoek valbeweging"), "{text}");
+    }
 }
 
 #[test]
