@@ -1118,3 +1118,23 @@ They concern saving, not numbers: nothing is lost, the teacher sees a conflict o
 - **Port (step 20):** those ids stay. They would otherwise also leave every attempt, now that
   attempts follow their original (F-12). No number changes: the rules do not read `obs_ids`.
   Test: "an observatie the form does not offer stays on the exam (T33)".
+
+### T35. The Opdrachten tab shows every vak's opdrachten
+
+- Where: reference `opdrachten.js` filtered the list on schoolsoort, jaarlaag and observatie, but
+  only the admin's vak filter looked at `vakken`. A teacher of wiskunde saw, changed and deleted
+  the biologie opdrachten as if they were their own; nothing in the backend stopped it. The
+  Observatie filter listed every vak's observaties too.
+- **Port (step 50, PLAN-2 decisions 136-138):** a teacher logs in as `docent:<vak>` and sees the
+  opdrachten of that vak (`wi`: any `wis*` code). "Alle vakken" (reset at every login) shows the
+  rest read-only: preview, Afdrukken and "Kopiëren naar mijn vak" (vakken = own vak, links to
+  other vakken's observaties dropped with a note). The core refuses writing, deleting or adding
+  files to another vak's opdracht (`rights::check_opdracht_folder`; admin excepted). An opdracht
+  without a vak is shown to the admin only and listed by Gegevenscontrole. The Observatie filter
+  follows the vak choice and gains "Zonder observatie". Wiskunde's Onderbouw / Wiskunde A-D
+  filter matches the vak codes (`wisob`, `wisa`..`wisd`) on Opdrachten and Observaties; an item
+  without such a code keeps the jaarlaag meaning. Opdrachten genereren never offers another vak,
+  whatever the switches say. The gast's "Kopieer naar…" offers only secties the opdracht is not
+  in yet.
+- Not changed: an opdracht whose vakken name only `wi` (the gast's "Kopieer naar…" writes that)
+  does not fit a wiskunde exam in Opdrachten genereren, which matches the `wis*` codes only.

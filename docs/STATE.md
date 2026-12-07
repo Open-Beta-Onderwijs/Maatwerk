@@ -37,8 +37,23 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   schoolsoort/jaarlagen still pass); the admin's disabled Vak chip on Leerlingen goes; the
   admin Vak stays shared by Groepen, Opdrachten and Gebruikers (decision 141).
 
-**Next action:** 50.0 (vak scoping, decisions 136-138), stop to report; then 50.3 (component +
-Toetsen pilot).
+- 50.0 (vak scoping) done (`7dd9402`, `786c1de`, this commit): the login sends `docent:<vak>`
+  (`Role::Docent(Option<vak>)`, `Session::vak()`); `rights::check_opdracht_folder` refuses
+  writing/deleting/adding files to another vak's opdracht or one without a vak (admin excepted)
+  in `check_json_write`, `write_text_file`, the image, copy-folder and delete-folder commands,
+  mirrored in the mock. UI: teacher toggle "Mijn vak / Alle vakken" on today's filter bar
+  (Opdrachten only, reset at login), another vak's card/preview read-only with "Kopiëren naar
+  mijn vak" (`ownVakCopy`), no-vak opdrachten admin only, observatie options follow the scope,
+  "Zonder observatie" option, wiskunde variants match the vak codes on Opdrachten and
+  Observaties (`matchesWiskunde`), genereren keeps the vak check (`vakOk`), Gegevenscontrole
+  warns about an opdracht without a vak, the gast's "Kopieer naar…" offers only secties the
+  opdracht is not in. Quirk T35. Tests: cargo core 552, Vitest 1416, Chromium e2e 522 + new
+  `vak-scope.spec.ts` (3, also WebKit). Choices made without the user (tell them): the copy's
+  vakken for a wi teacher is `['wi']` (as the gast's copy); in genereren an opdracht with only
+  `wi` still does not fit a wiskunde exam (unchanged, noted in T35); the mock fixture's wi
+  teacher is inactive, so the e2e seeds an active one.
+
+**Next action:** report 50.0 to the user and wait; then 50.3 (component + Toetsen pilot).
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
