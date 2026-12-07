@@ -873,3 +873,25 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   in core).
 - **m8** The UI recomputes who is linked instead of using `ThreadView.linked`.
 - Nits n1-n9 of the review.
+- **Preview top bar icons (step 51, user 2026-12-06).** The opdracht preview panel's top bar is
+  squeezed when the window is narrow. Replace the written-out buttons with icon buttons (with a
+  tooltip and `aria-label` carrying today's text): a copy icon for Kopiëren (Kopieer naar… for a
+  Gast), a print icon for Afdrukken right after it (new in the bar), a box with an arrow pointing
+  out to the top right for "Openen in editor", and the plain message icon with its unread pill
+  but without the "Berichten" text. The rubric preview panel (step 51b) uses the same bar without
+  "Openen in editor". Done in step 51 because it touches the preview panel anyway.
+- **Afkorting required (user 2026-12-07).** A teacher must always have an afkorting: the user
+  form, the Gebruikers CSV import (already refuses a row without one) and the data checks should
+  rule out an empty afkorting. Until then the login avatar falls back to the initials.
+
+### From Step 49 (review `docs/reviews/step-49.md`)
+
+- **M1 rest** Open Berichten views keep their `users` map after the admin renames itself; the
+  new name shows after reopening.
+- **m4** e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
+  "Andere gebruiker" restoring the line's Tab stop; Vitest for `screens/login/keys.ts` and
+  `scroll.ts`.
+- **n2** `loginInitials` duplicates `avatarInitials` and upper-cases the afkorting where other
+  avatars do not.
+- **n3** `LINE_GAP = 24` in `screens/login/scroll.ts` repeats the CSS margin of
+  `.login-row--second`.

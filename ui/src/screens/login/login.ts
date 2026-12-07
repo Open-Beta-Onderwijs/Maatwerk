@@ -3,7 +3,10 @@
 // The login screen (V-04, design spec 4.2, board 5). Three stages on one
 // screen, no overlay:
 //   start: the wordmark, "Kies je vak" and four large vak tiles;
-//   vak:   the tiles move up and shrink, the vak's users fade in per group;
+//   vak:   the tiles move up and shrink, the vak's users fade in: Docenten on the first line,
+//          "Sectievoorzitter & -secretaris", Gast and Beheer on the second (step 49,
+//          `docs/phase-2/design/step-49-login.md`). When they do not fit, the second line is a
+//          band pinned at the bottom and the Docenten scroll above it;
 //   user:  the chosen avatar flies to the left of the PIN block (FLIP), the
 //          rest fades out. "Andere gebruiker" plays it in reverse.
 // Under prefers-reduced-motion the movement becomes a fade.
@@ -17,13 +20,19 @@ import { avatarHtml, loadAvatarPhotos, readPhoto } from '../../components/avatar
 import {
   gastUser,
   loginGroups,
+  loginInitials,
   rememberedTile,
+  tileCaption,
+  tileName,
   vakTiles,
   type LoginGroup,
   type LoginRole,
+  type LoginTile,
   type LoginUser,
   type VakTile,
 } from '../../domain/login';
+import { wireLoginKeys } from './keys';
+import { wireLoginScroll } from './scroll';
 import { hideSplash } from '../../shell/splash';
 import { Store } from '../../store';
 import { applyUserLook } from '../../theme';
@@ -36,6 +45,8 @@ type Stage = 'start' | 'vak' | 'user';
 
 const EASE = 'cubic-bezier(.2,.8,.2,1)';
 const FLIGHT_MS = 600;
+/** Entry stagger: from the 11th tile on, all start together (design 3). */
+const STAGGER_CAP = 10;
 
 const asset = (name: string) => new URL(`../../assets/brand/${name}`, import.meta.url).href;
 
@@ -54,26 +65,64 @@ function tileHtml(t: VakTile): string {
     </button>`;
 }
 
-function userHtml(u: LoginUser, role: LoginRole): string {
+function userHtml(t: LoginTile): string {
+  const { user: u, role } = t;
   // `data-voorzitter-id` / `data-secretaris-id` (not data-user-id) keep the
   // teacher's own badge the only one with their id.
   const idAttr =
     role === 'voorzitter' || role === 'secretaris' || role === 'gast'
       ? `class="user-badge badge-${role} login-user" data-${role}-id="${esc(u.id)}"`
       : `class="user-badge login-user" data-user-id="${esc(u.id)}"`;
+  const name = tileName(t);
+  const caption = tileCaption(t);
+  // The visible name and caption are aria-hidden: the button's name says it all (design 5).
   return `
-    <button type="button" ${idAttr} data-role="${role}">
-      ${avatarHtml(u, { size: 80, square: role !== 'docent' })}
-      <span class="badge-name">${esc(u.voornaam)}</span>
+    <button type="button" ${idAttr} data-role="${role}" tabindex="-1"
+            aria-label="${esc(name)}" title="${esc(name)}">
+      ${avatarHtml(u, { size: 80, square: role !== 'docent', initials: loginInitials(u, role) })}
+      <span class="badge-name" aria-hidden="true">${esc(u.voornaam)}</span>
+      <span class="badge-caption" aria-hidden="true">${esc(caption)}</span>
     </button>`;
 }
 
+/** A line is one Tab stop with arrow keys inside: a toolbar says so (review 49 m5). */
+const LINE_ROLE = 'role="toolbar"';
+
 function groupHtml(g: LoginGroup): string {
+  const id = `login-group-${g.key}`;
+  const count =
+    g.key === 'docenten' ? ` <span class="login-group-count">${g.tiles.length}</span>` : '';
   return `
-    <section class="login-group" data-role="${g.role}">
-      <h2 class="login-group-label">${g.label}</h2>
-      <div class="login-group-users">${g.users.map((u) => userHtml(u, g.role)).join('')}</div>
+    <section class="login-group" data-group="${g.key}" aria-labelledby="${id}">
+      <h2 class="login-group-label" id="${id}"><span class="login-group-title">${esc(g.label)}</span>${count}</h2>
+      <div class="login-group-users">${g.tiles.map(userHtml).join('')}</div>
     </section>`;
+}
+
+/**
+ * Line 1: Docenten. Line 2: the role group, then Gast and Beheer (design 2.1). The arrow keys
+ * move within a `[data-line]` and Tab stops once per line (user 2026-12-06): the role group is
+ * one line, Gast and Beheer together another.
+ */
+function usersHtml(groups: LoginGroup[]): string {
+  const of = (k: LoginGroup['key']) => groups.find((g) => g.key === k);
+  const docenten = of('docenten');
+  const bestuur = of('bestuur');
+  const ga = [of('gast'), of('beheer')].filter((g): g is LoginGroup => !!g);
+  const second = [
+    bestuur
+      ? `<div class="login-cell" data-line="bestuur" ${LINE_ROLE} aria-label="Sectievoorzitter en -secretaris">${groupHtml(bestuur)}</div>`
+      : '',
+    ga.length
+      ? `<div class="login-cell login-cell--ga" data-line="ga" ${LINE_ROLE} aria-label="${esc(ga.map((g) => g.label).join(' en '))}">${ga.map(groupHtml).join('')}</div>`
+      : '',
+  ].join('');
+  return `
+    <div class="login-scroll">
+      ${docenten ? `<div class="login-row" data-line="docenten" ${LINE_ROLE} aria-label="Docenten">${groupHtml(docenten)}</div>` : ''}
+    </div>
+    <div class="login-track" aria-hidden="true"><span class="login-thumb"></span></div>
+    ${second ? `<div class="login-row login-row--second">${second}</div>` : ''}`;
 }
 
 function shellHtml(tiles: VakTile[]): string {
@@ -142,6 +191,8 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   let busy = false;
 
   const setStage = (s: Stage) => (root.dataset.stage = s);
+  const scroll = wireLoginScroll(panel);
+  wireLoginKeys(panel);
 
   function selectVak(key: string | null, focusUsers = false): void {
     vak = key;
@@ -159,15 +210,22 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       Store.secretarisOf(key) as string | null,
       Store.gastEnabled(key) as boolean,
     );
-    // The new users start hidden, then fade in group by group (stagger).
+    // The new users start hidden, then fade in in reading order (stagger, capped).
     panel.classList.add('login-users--enter');
-    panel.innerHTML = groups.map(groupHtml).join('');
+    panel.innerHTML = usersHtml(groups);
     panel.querySelectorAll<HTMLElement>('.login-user').forEach((b, i) => {
-      b.style.setProperty('--i', String(i));
+      b.style.setProperty('--i', String(Math.min(i, STAGGER_CAP)));
       b.addEventListener('click', () => void pickUser(b as HTMLButtonElement));
     });
+    // One Tab stop per line: its first tile until another one had the focus.
+    panel
+      .querySelectorAll<HTMLElement>('[data-line]')
+      .forEach((line) =>
+        line.querySelector<HTMLElement>('.login-user')?.setAttribute('tabindex', '0'),
+      );
     void loadAvatarPhotos(panel, readPhoto);
     setStage('vak');
+    scroll.update();
     void nextFrames().then(() => panel.classList.remove('login-users--enter'));
     if (focusUsers) panel.querySelector<HTMLElement>('.login-user')?.focus({ preventScroll: true });
   }
@@ -208,6 +266,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       size: 152,
       square: picked.role !== 'docent',
       className: 'login-hero',
+      initials: loginInitials(picked.user, picked.role),
     });
     void loadAvatarPhotos(slot, readPhoto);
     const panelApi = mountPinPanel(form, {

@@ -1199,7 +1199,7 @@ Items: F-41. Decision 128. Every tab is touched: the e2e tests that use filter c
 
 ### Step 51: Rubric cards, Afdrukken, preview panel (L, two sessions)
 
-Items: F-42. Decision 129. A rapport-adjacent Typst output (a golden and the user's visual check)
+Items: F-42, backlog "Preview top bar icons" (from step 48). Decision 129. A rapport-adjacent Typst output (a golden and the user's visual check)
 and a new Berichten thread kind (additive data: the step 48 rules apply).
 
 **Ask the user at the start:** who reads and writes a rubric's thread (the sectie's teachers, as
@@ -1220,7 +1220,8 @@ card.
 
 3. **Preview panel:** clicking a rubric card opens the opdrachten preview panel, reused (move
    it to a shared component if it is opdracht-specific), with Bewerken, Afdrukken and Berichten;
-   Escape and switching behave as in Opdrachten.
+   Escape and switching behave as in Opdrachten. The panel's top bar gets icon buttons (backlog
+   "Preview top bar icons", user 2026-12-06): it is squeezed in a narrow window today.
 4. **Thread:** thread id `rubric_<id>` in `maatwerk_core::berichten` (access as decided at the
    start, Gast read-only or refused as for opdrachten), Gegevenscontrole, the message menu's
    click-through, `#` = the rubric's categorieën. Format doc; whether `minAppVersion` rises is

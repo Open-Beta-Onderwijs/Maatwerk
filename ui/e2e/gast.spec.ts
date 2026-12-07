@@ -35,7 +35,7 @@ async function seed(page: Page, gast = true): Promise<void> {
 async function loginGast(page: Page): Promise<void> {
   await page.goto('/');
   await chooseVak(page, 'nat');
-  await expect(page.locator('.login-group[data-role="gast"] h2')).toHaveText('GAST');
+  await expect(page.locator('.login-group[data-group="gast"] h2')).toHaveText('Gast');
   await page.locator('.badge-gast[data-gast-id="gast-nat"]').click();
   await expect(page.locator('#topbar')).toBeVisible();
 }

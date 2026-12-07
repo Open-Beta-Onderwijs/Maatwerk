@@ -128,6 +128,10 @@ test.describe('Gebruiker bewerken (step 28, spec 4.9)', () => {
     await openEdit(page, TEACHER);
     // The 12 of board 12, and the fixture teacher's own colour (none of them) first, chosen.
     await expect(page.locator('.ring-swatch')).toHaveCount(13);
+    // V-13: the swatches start under their title, not centred.
+    const title = await page.locator('#f-ukleur-label').boundingBox();
+    const first = await page.locator('#f-ukleur .ring-swatch').first().boundingBox();
+    expect(Math.abs(first!.x - title!.x)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('radio', { name: 'Huidige kleur' })).toHaveAttribute(
       'aria-checked',
       'true',

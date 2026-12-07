@@ -15,6 +15,8 @@
   --accent-soft: color-mix(in srgb, var(--login-ink) 8%, transparent);
   --accent-ring: color-mix(in srgb, var(--login-ink) 20%, transparent);
   --on-accent: #ffffff;
+  /* The chosen-state vak tile size (step 49 design 1): 112, below 1100 px it shrinks. */
+  --vak: 112px;
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -100,7 +102,7 @@
 }
 .login:not([data-stage='start']) .login-tiles {
   top: 84px;
-  gap: 14px;
+  gap: calc(var(--vak) / 8);
 }
 .login[data-stage='user'] .login-tiles {
   opacity: 0;
@@ -141,9 +143,9 @@
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.1);
 }
 .login-tile:focus-visible,
-.login-user:focus-visible {
+.login-about:focus-visible {
   outline: 2px solid var(--login-ink);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .login-tile .subject-emoji {
   font-size: 64px;
@@ -180,13 +182,13 @@
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
 }
 .login:not([data-stage='start']) .login-tile {
-  width: 112px;
-  height: 112px;
-  border-radius: 14px;
+  width: var(--vak);
+  height: var(--vak);
+  border-radius: calc(var(--vak) * 0.125);
   gap: 6px;
 }
 .login:not([data-stage='start']) .login-tile .subject-emoji {
-  font-size: 32px;
+  font-size: calc(var(--vak) * 0.29);
 }
 .login:not([data-stage='start']) .login-tile .subject-label {
   font-size: 13px;
@@ -198,15 +200,22 @@
   opacity: 0.7;
 }
 
-/* ── Users of the chosen vak ──────────────────────────────────────────────── */
+/* ── Users of the chosen vak (step 49, docs/phase-2/design/step-49-login.md) ── */
 .login-users {
+  --tile-w: 96px;
+  --tile-gap: 24px;
+  --tile-row-gap: 18px;
+  --av-login: 80px;
+  --ga-gap: 48px;
+  --second-gap: 96px;
   position: absolute;
   top: 236px;
-  bottom: 56px;
+  bottom: 48px;
   left: 50%;
-  width: min(960px, calc(100% - 64px));
+  width: min(960px, calc(100% - 96px));
   transform: translateX(-50%);
-  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
   opacity: 0;
   visibility: hidden;
   transition:
@@ -218,35 +227,123 @@
   visibility: visible;
   transition: opacity 0.3s ease;
 }
-.login-group {
-  display: flex;
-  gap: 32px;
-  padding: 26px 0;
-  border-top: 1px solid var(--border);
+/* Fits: no scrolling at all. Too many teachers: the Docenten scroll above the pinned band. */
+.login-scroll {
+  position: relative;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: visible;
 }
-.login-group:first-child {
-  border-top-color: transparent;
+.login-users--band {
+  /* Only below the app's minimum window (900 x 600): the whole panel scrolls. */
+  overflow-y: auto;
+}
+.login-users--band .login-scroll {
+  flex: 1 1 auto;
+  /* At least one row of teachers stays visible above the band. */
+  min-height: calc(var(--av-login) + 52px);
+  padding-right: 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.login-users--band .login-scroll::-webkit-scrollbar {
+  display: none;
+}
+.login-scroll.is-more::after {
+  content: '';
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 44px;
+  margin-top: -44px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+}
+.login-track {
+  position: absolute;
+  right: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--border);
+}
+.login-track[hidden] {
+  display: none;
+}
+.login-thumb {
+  display: block;
+  width: 4px;
+  border-radius: 2px;
+  background: #9aa1ad;
+}
+.login-row--second {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: var(--second-gap);
+  row-gap: 24px;
+  margin-top: 24px;
+}
+.login-users--band .login-row--second {
+  margin-top: 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  box-shadow: 0 -10px 18px -14px rgba(16, 24, 40, 0.35);
+  position: relative;
+}
+.login-cell--ga {
+  display: flex;
+  align-items: flex-start;
+}
+.login-cell--ga .login-group + .login-group {
+  margin-left: var(--ga-gap);
+  padding-left: var(--ga-gap);
+  border-left: 1px solid var(--border);
+}
+
+/* Heading: label, the count after Docenten, a rule to the group's right edge (design 2.2). */
+.login-group {
+  min-width: 0;
+}
+.login-cell .login-group {
+  width: max-content;
 }
 .login-group-label {
-  margin: 12px 0 0;
-  width: 150px;
-  flex: none;
-  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 1px;
+  line-height: 20px;
+  color: var(--text);
+}
+.login-group-label::after {
+  content: '';
+  flex: 1 1 auto;
+  min-width: 16px;
+  height: 1px;
+  background: var(--border);
+}
+.login-group-count {
+  margin-left: -4px;
+  font-weight: 400;
   color: var(--muted);
 }
 .login-group-users {
   display: flex;
   flex-wrap: wrap;
-  gap: 28px;
+  column-gap: var(--tile-gap);
+  row-gap: var(--tile-row-gap);
 }
+
+/* Tiles: the same size in every group (design 2.3). */
 .login-user {
-  width: 96px;
+  width: var(--tile-w);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -255,11 +352,11 @@
   font: inherit;
   cursor: pointer;
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
-    opacity 0.35s ease,
-    transform 0.45s var(--login-ease);
-  transition-delay: calc(120ms + var(--i, 0) * 45ms);
+    opacity 0.42s var(--login-ease),
+    transform 0.42s var(--login-ease);
+  transition-delay: calc(120ms + var(--i, 0) * 40ms);
 }
 .login[data-stage='vak'] .login-user {
   opacity: 1;
@@ -271,11 +368,29 @@
 }
 .login-users--enter .login-user {
   opacity: 0 !important;
-  transform: translateY(18px) !important;
+  transform: translateY(14px) !important;
   transition: none !important;
 }
+.login-user .avatar.avatar--80 {
+  --av: var(--av-login);
+  font-size: calc(var(--av) * 0.3);
+  font-weight: 750;
+}
+.login-user .avatar.avatar--80[data-len='3'] {
+  font-size: calc(var(--av) * 0.25);
+}
+/* A 4- or 5-letter afkorting still fits the tile (review 49 m2). */
+.login-user .avatar.avatar--80[data-len='4'] {
+  font-size: calc(var(--av) * 0.21);
+}
+.login-user .avatar.avatar--80[data-len='5'] {
+  font-size: calc(var(--av) * 0.18);
+  letter-spacing: -0.02em;
+}
 .login-user .avatar {
-  transition: transform 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
 }
 .login-user:hover .avatar {
   transform: translateY(-2px);
@@ -284,11 +399,37 @@
   visibility: hidden;
 }
 .login-user .badge-name {
-  max-width: 96px;
+  max-width: 100%;
+  margin-top: 6px;
   overflow: hidden;
+  font-size: 14px;
   font-weight: 600;
+  line-height: 18px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.login-user .badge-caption {
+  min-height: 16px;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Focus: a double ring around the avatar in its own shape, the name underlined (design 4). */
+.login .login-user:focus-visible {
+  outline: none;
+}
+.login-user:focus-visible .avatar {
+  box-shadow:
+    0 0 0 3px var(--bg),
+    0 0 0 6px var(--login-ink);
+}
+.login-user:focus-visible .badge-name {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
 }
 
 /* ── The chosen user and the PIN block ────────────────────────────────────── */
@@ -413,19 +554,66 @@
   text-decoration: underline;
 }
 
-/* ── Reduced motion: fades only (spec 4.2, section 6) ─────────────────────── */
+/* ── Narrow window (design 1, 2): square vak tiles that shrink, smaller user tiles ── */
+@media (max-width: 1099px) {
+  .login {
+    --vak: clamp(80px, 9.37vw, 112px);
+  }
+  .login:not([data-stage='start']) .login-tile {
+    gap: 4px;
+    padding: 4px;
+  }
+  .login:not([data-stage='start']) .login-tile .subject-label {
+    font-size: 12px;
+  }
+  .login-users {
+    --tile-w: 84px;
+    --tile-gap: 16px;
+    --tile-row-gap: 14px;
+    --av-login: 64px;
+    --ga-gap: 32px;
+    --second-gap: 64px;
+    top: calc(84px + var(--vak) + 28px);
+    width: min(960px, calc(100% - 80px));
+  }
+}
+@media (max-width: 981px) {
+  .login:not([data-stage='start']) .login-tile .subject-label {
+    font-size: 11px;
+  }
+}
+
+/* ── Dark theme: the selected vak and the band (design 6) ─────────────────── */
+:root[data-theme='dark'] .login-tile[aria-pressed='true'] {
+  border-color: #c9ced8;
+}
+:root[data-theme='dark'] .login-thumb {
+  background: #6b7380;
+}
+:root[data-theme='dark'] .login-track {
+  background: #272c35;
+}
+:root[data-theme='dark'] .login-users--band .login-row--second {
+  box-shadow: 0 -10px 18px -14px rgba(0, 0, 0, 0.8);
+}
+
+/* ── Reduced motion: fades only (spec 4.2, section 6; step 49 design 3) ───── */
 @media (prefers-reduced-motion: reduce) {
   .login-mark,
   .login-tiles,
   .login-tile,
   .login-tile *,
-  .login-user,
   .login-user .avatar {
     transition-property: opacity, visibility, border-color, box-shadow;
     transition-delay: 0s;
   }
+  .login-user {
+    transition: opacity 0.15s ease;
+    transition-delay: 0s;
+  }
   .login-user,
   .login-users--enter .login-user,
+  .login-user:hover .avatar,
   .login:not([data-stage='start']) .login-mark {
     transform: none !important;
   }

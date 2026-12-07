@@ -7,7 +7,8 @@
 // top bar and the user menu, spec 3.6), or a presence state.
 //
 // The markup is static HTML (no style attribute: strict CSP); the ring colour
-// goes through `data-badge-color` (utils/style-data.ts). Photos are loaded
+// goes through `data-badge-color` (utils/style-data.ts), with `data-badge-color-dark` for the
+// two ring colours that vanish on the dark theme (step 49, `ringForDark`). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
 import { orFallback } from '../bridge/errors';
@@ -27,7 +28,7 @@ export interface AvatarUser {
  * Sizes in px used by the design: presence 24, notices 30, top bar 38, menu 40,
  * lists 56, Gebruikers 52 (spec 4.9), login 80 and the chosen user at login 152 (spec 4.2).
  */
-export type AvatarSize = 24 | 30 | 38 | 40 | 52 | 56 | 80 | 152;
+export type AvatarSize = 24 | 30 | 38 | 40 | 52 | 56 | 64 | 80 | 152;
 
 export interface AvatarOptions {
   size: AvatarSize;
@@ -41,6 +42,8 @@ export interface AvatarOptions {
   title?: string;
   /** Load the photo (default true); false shows only the initials. */
   photo?: boolean;
+  /** The text without a photo instead of `avatarInitials` (the login, step 49). */
+  initials?: string;
 }
 
 export const FALLBACK_RING = '#888888';
@@ -53,9 +56,24 @@ export function avatarInitials(user: AvatarUser): string {
   return letters || '?';
 }
 
+/**
+ * Ring colours of the palette (`domain/gebruikers.ts`) that vanish on the dark background, and
+ * the lighter ring they get there (step 49 design 6; user 2026-12-06: on every avatar).
+ */
+const DARK_RING_LIFT: Readonly<Record<string, string>> = {
+  '#1B2230': '#C9CED8',
+  '#4A5568': '#8A94A6',
+  '#6B7280': '#8A94A6', // the gast ring (spec 6, review 49 n5)
+};
+
+/** The ring colour on the dark theme: `color` itself, or its lifted colour. */
+export function ringForDark(color: string): string {
+  return DARK_RING_LIFT[color.trim().toUpperCase()] ?? color;
+}
+
 /** Classes and data attributes shared by `avatarHtml` and `renderAvatar`. */
 function parts(user: AvatarUser, opts: AvatarOptions) {
-  const initials = avatarInitials(user);
+  const initials = opts.initials ?? avatarInitials(user);
   const square = opts.square ?? !!user.isAdmin;
   const ring = opts.ring ?? 'user';
   const cls = [
@@ -68,16 +86,17 @@ function parts(user: AvatarUser, opts: AvatarOptions) {
     .filter(Boolean)
     .join(' ');
   const len = Math.min(initials.length, 5);
-  return { initials, cls, len, color: user.kleur || FALLBACK_RING };
+  const color = user.kleur || FALLBACK_RING;
+  return { initials, cls, len, color, colorDark: ringForDark(color) };
 }
 
 /** The avatar as HTML; call `loadAvatarPhotos` on its container afterwards for the photo. */
 export function avatarHtml(user: AvatarUser, opts: AvatarOptions): string {
-  const { initials, cls, len, color } = parts(user, opts);
+  const { initials, cls, len, color, colorDark } = parts(user, opts);
   const photo = opts.photo !== false && user.foto ? ` data-avatar-foto="${esc(user.foto)}"` : '';
   const title = opts.title ? ` title="${esc(opts.title)}"` : '';
   return (
-    `<span class="${cls}" data-len="${len}" data-badge-color="${esc(color)}"${photo}${title}>` +
+    `<span class="${cls}" data-len="${len}" data-badge-color="${esc(color)}" data-badge-color-dark="${esc(colorDark)}"${photo}${title}>` +
     `<span class="avatar-initials">${esc(initials)}</span></span>`
   );
 }
@@ -92,12 +111,13 @@ export function renderAvatar(
   opts: AvatarOptions,
   readPhoto: (relPath: string) => Promise<string | null>,
 ): Promise<void> {
-  const { initials, cls, len, color } = parts(user, opts);
+  const { initials, cls, len, color, colorDark } = parts(user, opts);
   // Keep classes that are not the avatar's own (`hidden`, the element's role).
   const keep = [...el.classList].filter((c) => !c.startsWith('avatar'));
   el.className = [...keep, ...cls.split(' ')].join(' ');
   el.dataset.len = String(len);
   el.style.setProperty('--badge-color', color);
+  el.style.setProperty('--badge-color-dark', colorDark);
   el.replaceChildren();
   const text = document.createElement('span');
   text.className = 'avatar-initials';

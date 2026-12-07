@@ -58,6 +58,14 @@
 .avatar--square {
   border-radius: calc(var(--av) * 0.22);
 }
+.avatar--64 {
+  --av: 64px;
+  border-width: 3px;
+}
+/* Two palette colours vanish on the dark background: their lifted ring (step 49, ringForDark). */
+:root[data-theme='dark'] .avatar--ring-user {
+  border-color: var(--badge-color-dark, var(--badge-color, #888));
+}
 .avatar--ring-accent {
   border-color: var(--accent, #2f6fd6);
 }

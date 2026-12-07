@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: inloggen, smal venster</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 4372px; height: 1820px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Smal venster: 1024 × 700 en 900 × 600 (board 77)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1700px; line-height: 1.5">Normale sectie. Vanaf 1100 px breed gelden de maten van board 74; daaronder past elke variant de vaktegels en de gebruikerstegels aan. De vaktegels worden nergens afgekapt. Het startscherm (200 px tegels) valt buiten deze ronde.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1024px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Labels boven de tegels</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Onder 1100 px schuiven de labels boven de tegels; vaktegels krimpen naar 88 px, gebruikerstegels naar 64 px.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Het paneel scrolt al bij de normale sectie; op 900 × 600 staat Beheer onder de vouw.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · 1024 × 700</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="normaal" w="{{ 1024 }}" h="{{ 700 }}" animate="{{ false }}" hint-size="1024px,700px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A2 · 900 × 600 (KLEINSTE VENSTER)</span><div style="width: 900px; height: 600px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="normaal" w="{{ 900 }}" h="{{ 600 }}" animate="{{ false }}" hint-size="900px,600px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1024px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Vierkante vaktegels die meekrimpen</h2>
+            <span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Vaktegels blijven vierkant met het pictogram boven de naam en krimpen mee met het venster (112 px vanaf 1100 px breed, daaronder meekrimpend: 96 px bij 1024, 84 px bij 900). Gebruikerstegels 64 px, 8 docenten op één rij: past op 900 × 600 zonder scrollen.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Bij 84 px is de vaknaam 11 px.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · 1024 × 700</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="normaal" w="{{ 1024 }}" h="{{ 700 }}" animate="{{ false }}" hint-size="1024px,700px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B2 · 900 × 600 (KLEINSTE VENSTER)</span><div style="width: 900px; height: 600px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="normaal" w="{{ 900 }}" h="{{ 600 }}" animate="{{ false }}" hint-size="900px,600px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1024px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Alles krimpt mee</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Vaktegels 80 px; Sectie en Gast/Beheer naast elkaar; docenten 72 px bij 1024, 64 px bij 900. Past zonder scrollen.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Weer andere tegelmaten per venster; de tekst onder de vaktegels is 11 px.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · 1024 × 700</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="normaal" w="{{ 1024 }}" h="{{ 700 }}" animate="{{ false }}" hint-size="1024px,700px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C2 · 900 × 600 (KLEINSTE VENSTER)</span><div style="width: 900px; height: 600px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="normaal" w="{{ 900 }}" h="{{ 600 }}" animate="{{ false }}" hint-size="900px,600px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1024px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant D · Vakken in de bovenbalk</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Vakken als kleine knoppen naast het logo: het paneel begint op 84 px, de meeste ruimte van de vier.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> De vakkeuze oogt als navigatie in plaats van als hoofdkeuze, en de sprong vanaf de 200 px tegels van het startscherm is groot.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D1 · 1024 × 700</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="normaal" w="{{ 1024 }}" h="{{ 700 }}" animate="{{ false }}" hint-size="1024px,700px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D2 · 900 × 600 (KLEINSTE VENSTER)</span><div style="width: 900px; height: 600px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="normaal" w="{{ 900 }}" h="{{ 600 }}" animate="{{ false }}" hint-size="900px,600px"></dc-import></div>
+      </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4372,"height":1820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

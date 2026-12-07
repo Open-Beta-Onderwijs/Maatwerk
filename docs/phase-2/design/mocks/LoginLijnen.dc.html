@@ -1,0 +1,523 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: inloggen, gebruikers per lijn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2E3E50}a:hover{color:#1B2230}
+.mw-vak{transition:box-shadow .2s,border-color .2s}
+.mw-vak:hover{box-shadow:0 6px 18px rgba(16,24,40,.10)}
+.mw-vak:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.mw-t:focus{outline:none}
+.mw-t .mw-av{transition:transform .15s,box-shadow .15s}
+.mw-t:hover .mw-av{transform:translateY(-2px)}
+.mw-t:focus-visible .mw-av,.mw-t.is-focus .mw-av{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--focus)}
+.mw-t:focus-visible .mw-nm,.mw-t.is-focus .mw-nm{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.mw-over:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+.mw-sc{scrollbar-width:none}
+.mw-sc::-webkit-scrollbar{display:none}
+.mw-in{animation:mwin .42s cubic-bezier(.2,.8,.2,1) both}
+.mw-in2{animation:mwin2 .42s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mwin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mwin2{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes mwfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+.mw-in,.mw-in2{animation:mwfade .15s linear both;animation-delay:0ms !important}
+.mw-t .mw-av,.mw-vak{transition:none}
+.mw-t:hover .mw-av{transform:none}
+}
+</style>
+</helmet>
+<div data-mw-root="1" style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; --bg: {{t.bg}}; --focus: {{t.focus}}">
+
+  <div style="position: absolute; top: 22px; left: 28px; display: flex; align-items: center; gap: 10px">
+    <svg width="30" height="30" viewBox="0 0 1024 1024" aria-hidden="true">
+      <rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect>
+      <polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon>
+      <polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon>
+    </svg>
+    <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 19px; letter-spacing: .5px; color: {{t.ink}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+  </div>
+
+  <div role="group" aria-label="Vak" style="position: absolute; top: {{vk.top}}px; left: {{vk.left}}px; right: 0; display: flex; justify-content: {{vk.justify}}; gap: {{vk.gap}}px">
+    <sc-for list="{{vakken}}" as="v" hint-placeholder-count="4">
+      <button class="mw-vak" onClick="{{v.pick}}" aria-pressed="{{v.pressed}}" disabled="{{v.disabled}}" title="{{v.title}}" style="position: relative; width: {{vk.w}}px; height: {{vk.h}}px; box-sizing: border-box; border-radius: {{vk.radius}}px; border: 2px solid {{v.border}}; background: {{t.surface}}; opacity: {{v.opacity}}; cursor: {{v.cursor}}; font: inherit; color: {{t.text}}; display: flex; flex-direction: {{vk.dir}}; align-items: center; justify-content: center; gap: {{vk.inner}}px; padding: 0 {{vk.pad}}px; box-shadow: {{v.shadow}}">
+        <span aria-hidden="true" style="font-size: {{vk.emo}}px; line-height: 1">{{v.emo}}</span>
+        <span style="font-size: {{vk.label}}px; font-weight: 600; white-space: nowrap">{{v.name}}</span>
+        <sc-if value="{{v.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -9px; left: -9px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center">{{v.tab}}</span></sc-if>
+      </button>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; top: {{panel.top}}px; left: {{panel.left}}px; width: {{panel.w}}px; height: {{panel.h}}px; display: flex; flex-direction: column">
+    <div style="position: relative; flex: 1; min-height: 0">
+      <div class="mw-sc" onScroll="{{main.onScroll}}" style="height: 100%; box-sizing: border-box; overflow-y: {{main.ov}}; overflow-x: hidden; padding-right: {{main.pr}}px">
+        <div style="transform: translateY(-{{main.ty}}px); padding: 6px 6px 12px">
+          <sc-for list="{{main.rows}}" as="r" hint-placeholder-count="3">
+            <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: {{r.justify}}; gap: {{r.gapY}}px {{r.gap}}px; padding: {{r.padY}}px 0; margin-top: {{r.mt}}px; border-top: 1px solid {{r.bt}}">
+              <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+                <div role="{{c.role}}" aria-label="{{c.aria}}" data-line="{{c.line}}" style="display: flex; flex-direction: {{c.dir}}; flex-wrap: {{c.wrap}}; align-items: {{c.align}}; justify-content: {{c.justify}}; gap: {{c.gapY}}px {{c.gapX}}px; flex: {{c.flex}}; width: {{c.width}}; min-width: 0; box-sizing: border-box; border-left: 1px solid {{c.bl}}; padding-left: {{c.pl}}px; align-self: stretch">
+                  <sc-for list="{{c.groups}}" as="g" hint-placeholder-count="1">
+                    <section aria-labelledby="{{g.hid}}" style="display: flex; flex-direction: {{g.dir}}; gap: {{g.lgap}}px; flex: {{g.flex}}; width: {{g.width}}; min-width: 0; box-sizing: border-box; border-left: 1px solid {{g.bl}}; padding-left: {{g.pl}}px; margin-left: {{g.ml}}px; align-items: {{g.align}}">
+                      <sc-if value="{{g.lCaps}}" hint-placeholder-val="{{ false }}">
+                        <h2 id="{{g.hid}}" style="margin: {{g.lMargin}}; width: {{g.lw}}; flex: none; font-size: 12px; line-height: 18px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: {{t.muted}}">{{g.label}}<sc-if value="{{g.showCount}}" hint-placeholder-val="{{ false }}"><span style="font-weight: 600; letter-spacing: 0"> · {{g.count}}</span></sc-if></h2>
+                      </sc-if>
+                      <sc-if value="{{g.lRule}}" hint-placeholder-val="{{ true }}">
+                        <div style="display: flex; align-items: center; gap: 10px; height: 20px; width: 100%">
+                          <h2 id="{{g.hid}}" style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 700; color: {{t.text}}; white-space: nowrap">{{g.label}}</h2>
+                          <sc-if value="{{g.showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.muted}}">{{g.count}}</span></sc-if>
+                          <span aria-hidden="true" style="flex: 1; min-width: 12px; height: 1px; background: {{t.border}}"></span>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{g.lLegend}}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; align-items: center; gap: 12px; height: 20px; width: 100%">
+                          <span aria-hidden="true" style="flex: 1; min-width: 12px; height: 1px; background: {{t.border}}"></span>
+                          <h2 id="{{g.hid}}" style="margin: 0; font-size: 12px; line-height: 20px; font-weight: 700; letter-spacing: .4px; color: {{t.muted}}; white-space: nowrap">{{g.label}}</h2>
+                          <span aria-hidden="true" style="flex: 1; min-width: 12px; height: 1px; background: {{t.border}}"></span>
+                        </div>
+                      </sc-if>
+                      <sc-if value="{{g.lPlain}}" hint-placeholder-val="{{ false }}">
+                        <div style="display: flex; align-items: baseline; gap: 8px; height: 20px">
+                          <h2 id="{{g.hid}}" style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 700; color: {{t.text}}; white-space: nowrap">{{g.label}}</h2>
+                          <sc-if value="{{g.showCount}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.muted}}">{{g.count}}</span></sc-if>
+                        </div>
+                      </sc-if>
+                      <div style="position: relative; flex: {{g.tflex}}; min-width: 0; width: {{g.twidth}}">
+                        <div class="mw-sc" data-line="{{g.line}}" onScroll="{{g.onScroll}}" style="height: {{g.viewH}}; box-sizing: border-box; overflow-y: {{g.ov}}; overflow-x: {{g.ovx}}; padding-right: {{g.pr}}px">
+                          <div style="display: flex; flex-wrap: wrap; justify-content: {{g.justify}}; gap: {{g.vgap}}px {{g.hgap}}px; transform: translateY(-{{g.ty}}px); padding: {{g.tpad}}">
+                            <sc-for list="{{g.tiles}}" as="u" hint-placeholder-count="4">
+                              <button class="mw-t {{u.cls}}" data-tile="1" data-first="{{u.name}}" aria-label="{{u.aria}}" title="{{u.aria}}" onKeyDown="{{u.onKey}}" style="position: relative; width: {{u.tw}}px; height: {{u.tileH}}px; flex: none; border: 0; background: transparent; padding: 0; font: inherit; color: {{t.text}}; cursor: pointer; display: flex; flex-direction: column; align-items: center; animation-delay: {{u.delay}}ms">
+                                <span class="mw-av" style="position: relative; flex: none; width: {{u.av}}px; height: {{u.av}}px; box-sizing: border-box; border-radius: {{u.rad}}; border: 3px solid {{u.ring}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center; font-weight: 750; font-size: {{u.iniFs}}px; letter-spacing: .5px">
+                                  <sc-if value="{{u.isPhoto}}" hint-placeholder-val="{{ false }}">
+                                    <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{u.innerRad}}; overflow: hidden; background: linear-gradient(135deg, {{u.ph1}}, {{u.ph2}})">
+                                      <svg viewBox="0 0 80 80" style="display: block; width: 100%; height: 100%"><circle cx="40" cy="32" r="14" fill="#FFFFFF" fill-opacity=".62"></circle><path d="M13 82c2-17 13-25 27-25s25 8 27 25z" fill="#FFFFFF" fill-opacity=".62"></path></svg>
+                                    </span>
+                                  </sc-if>
+                                  <sc-if value="{{u.isIni}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{u.ini}}</span></sc-if>
+                                  <sc-if value="{{u.capBadge}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); height: 18px; padding: 0 6px; box-sizing: border-box; border-radius: 9px; background: {{t.surface}}; border: 1px solid {{t.borderStrong}}; color: {{t.text}}; font-size: 11px; font-weight: 700; line-height: 16px; letter-spacing: .6px; white-space: nowrap">{{u.cap}}</span></sc-if>
+                                </span>
+                                <sc-if value="{{u.capInline}}" hint-placeholder-val="{{ false }}">
+                                  <span aria-hidden="true" style="margin-top: 8px; display: flex; justify-content: center; gap: 4px; max-width: {{u.tw}}px; font-size: 14px; line-height: 18px; white-space: nowrap">
+                                    <span class="mw-nm" style="font-weight: 600; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{u.name}}</span>
+                                    <span style="flex: none; color: {{t.muted}}; font-size: 12px; letter-spacing: .6px">· {{u.cap}}</span>
+                                  </span>
+                                </sc-if>
+                                <sc-if value="{{u.nameOnly}}" hint-placeholder-val="{{ true }}">
+                                  <span class="mw-nm" aria-hidden="true" style="margin-top: {{u.nameMt}}px; max-width: {{u.tw}}px; font-size: {{u.nameFs}}px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span>
+                                </sc-if>
+                                <sc-if value="{{u.capLine}}" hint-placeholder-val="{{ true }}">
+                                  <span aria-hidden="true" style="font-size: 12px; line-height: 16px; letter-spacing: {{u.capLs}}; color: {{t.muted}}; white-space: nowrap">{{u.cap}}</span>
+                                </sc-if>
+                                <sc-if value="{{u.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: {{u.tabX}}px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center">{{u.tab}}</span></sc-if>
+                                <sc-if value="{{u.keys}}" hint-placeholder-val="{{ false }}">
+                                  <span aria-hidden="true" style="position: absolute; left: -16px; top: {{u.keyMid}}px; width: 18px; height: 18px; border-radius: 4px; background: {{t.surface}}; border: 1px solid {{t.borderStrong}}; box-shadow: 0 1px 0 {{t.borderStrong}}; font-size: 11px; line-height: 17px; text-align: center; color: {{t.text}}">←</span>
+                                  <span aria-hidden="true" style="position: absolute; right: -16px; top: {{u.keyMid}}px; width: 18px; height: 18px; border-radius: 4px; background: {{t.surface}}; border: 1px solid {{t.borderStrong}}; box-shadow: 0 1px 0 {{t.borderStrong}}; font-size: 11px; line-height: 17px; text-align: center; color: {{t.text}}">→</span>
+                                  <span aria-hidden="true" style="position: absolute; left: 50%; top: -22px; margin-left: -9px; width: 18px; height: 18px; border-radius: 4px; background: {{t.surface}}; border: 1px solid {{t.borderStrong}}; box-shadow: 0 1px 0 {{t.borderStrong}}; font-size: 11px; line-height: 17px; text-align: center; color: {{t.text}}">↑</span>
+                                  <span aria-hidden="true" style="position: absolute; left: 50%; bottom: -20px; margin-left: -9px; width: 18px; height: 18px; border-radius: 4px; background: {{t.surface}}; border: 1px solid {{t.borderStrong}}; box-shadow: 0 1px 0 {{t.borderStrong}}; font-size: 11px; line-height: 17px; text-align: center; color: {{t.text}}">↓</span>
+                                </sc-if>
+                              </button>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <sc-if value="{{g.hasThumb}}" hint-placeholder-val="{{ false }}">
+                          <div aria-hidden="true" style="position: absolute; left: 0; right: 12px; bottom: 0; height: 40px; background: linear-gradient(to bottom, {{t.bg0}}, {{t.bg}}); opacity: {{g.fade}}; pointer-events: none"></div>
+                          <div aria-hidden="true" style="position: absolute; top: 0; right: 0; width: 4px; height: {{g.viewPx}}px; border-radius: 2px; background: {{t.track}}">
+                            <div style="position: absolute; left: 0; right: 0; top: {{g.thumbTop}}px; height: {{g.thumbH}}px; border-radius: 2px; background: {{t.thumb}}"></div>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </section>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+      <sc-if value="{{main.hasThumb}}" hint-placeholder-val="{{ false }}">
+        <div aria-hidden="true" style="position: absolute; left: 0; right: 14px; bottom: 0; height: 48px; background: linear-gradient(to bottom, {{t.bg0}}, {{t.bg}}); opacity: {{main.fade}}; pointer-events: none"></div>
+        <div aria-hidden="true" style="position: absolute; top: 6px; right: 0; width: 4px; height: {{main.viewPx}}px; border-radius: 2px; background: {{t.track}}">
+          <div style="position: absolute; left: 0; right: 0; top: {{main.thumbTop}}px; height: {{main.thumbH}}px; border-radius: 2px; background: {{t.thumb}}"></div>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{band.on}}" hint-placeholder-val="{{ false }}">
+      <div style="flex: none; border-top: 1px solid {{t.border}}; padding: 14px 6px 4px; background: {{t.bg}}; box-shadow: {{band.shadow}}; position: relative">
+        <sc-for list="{{band.rows}}" as="r" hint-placeholder-count="1">
+          <div style="display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: {{r.justify}}; gap: {{r.gapY}}px {{r.gap}}px">
+            <sc-for list="{{r.cells}}" as="c" hint-placeholder-count="2">
+              <div role="{{c.role}}" aria-label="{{c.aria}}" data-line="{{c.line}}" style="display: flex; flex-direction: {{c.dir}}; flex-wrap: {{c.wrap}}; align-items: {{c.align}}; gap: {{c.gapY}}px {{c.gapX}}px; flex: {{c.flex}}; min-width: 0; box-sizing: border-box">
+                <sc-for list="{{c.groups}}" as="g" hint-placeholder-count="1">
+                  <section aria-labelledby="{{g.hid}}" style="display: flex; flex-direction: column; gap: {{g.lgap}}px; flex: none; box-sizing: border-box; border-left: 1px solid {{g.bl}}; padding-left: {{g.pl}}px; margin-left: {{g.ml}}px">
+                    <div style="display: flex; align-items: center; gap: 10px; height: 20px; width: 100%">
+                      <h2 id="{{g.hid}}" style="margin: 0; font-size: 13px; line-height: 20px; font-weight: 700; color: {{t.text}}; white-space: nowrap">{{g.label}}</h2>
+                      <span aria-hidden="true" style="flex: 1; min-width: 12px; height: 1px; background: {{t.border}}"></span>
+                    </div>
+                    <div data-line="{{g.line}}" style="display: flex; gap: {{g.vgap}}px {{g.hgap}}px">
+                      <sc-for list="{{g.tiles}}" as="u" hint-placeholder-count="2">
+                        <button class="mw-t {{u.cls}}" data-tile="1" data-first="{{u.name}}" aria-label="{{u.aria}}" title="{{u.aria}}" onKeyDown="{{u.onKey}}" style="position: relative; width: {{u.tw}}px; height: {{u.tileH}}px; flex: none; border: 0; background: transparent; padding: 0; font: inherit; color: {{t.text}}; cursor: pointer; display: flex; flex-direction: column; align-items: center; animation-delay: {{u.delay}}ms">
+                          <span class="mw-av" style="position: relative; flex: none; width: {{u.av}}px; height: {{u.av}}px; box-sizing: border-box; border-radius: {{u.rad}}; border: 3px solid {{u.ring}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center; font-weight: 750; font-size: {{u.iniFs}}px; letter-spacing: .5px">
+                            <sc-if value="{{u.isPhoto}}" hint-placeholder-val="{{ false }}">
+                              <span aria-hidden="true" style="position: absolute; inset: 0; border-radius: {{u.innerRad}}; overflow: hidden; background: linear-gradient(135deg, {{u.ph1}}, {{u.ph2}})">
+                                <svg viewBox="0 0 80 80" style="display: block; width: 100%; height: 100%"><circle cx="40" cy="32" r="14" fill="#FFFFFF" fill-opacity=".62"></circle><path d="M13 82c2-17 13-25 27-25s25 8 27 25z" fill="#FFFFFF" fill-opacity=".62"></path></svg>
+                              </span>
+                            </sc-if>
+                            <sc-if value="{{u.isIni}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true">{{u.ini}}</span></sc-if>
+                          </span>
+                          <span class="mw-nm" aria-hidden="true" style="margin-top: 6px; max-width: {{u.tw}}px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{u.name}}</span>
+                          <sc-if value="{{u.capLine}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="font-size: 12px; line-height: 16px; color: {{t.muted}}; white-space: nowrap">{{u.cap}}</span></sc-if>
+                          <sc-if value="{{u.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: {{u.tabX}}px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center">{{u.tab}}</span></sc-if>
+                        </button>
+                      </sc-for>
+                    </div>
+                  </section>
+                </sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+  </div>
+
+  <button class="mw-over" style="position: absolute; left: 28px; bottom: {{overBottom}}px; border: 0; background: transparent; font: inherit; font-size: 13px; color: {{t.muted}}; cursor: pointer; padding: 6px 0">Over Maatwerk<sc-if value="{{overTab.on}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -12px; right: -24px; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center">{{overTab.n}}</span></sc-if></button>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"B"},"sectie":{"editor":"enum","options":["normaal","groot","klein","rand"],"default":"normaal"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","min":900,"max":1920,"default":1366},"h":{"editor":"int","min":600,"max":1080,"default":768},"scroll":{"editor":"int","min":0,"max":2000,"default":0},"focus":{"editor":"text","default":""},"tabOrder":{"editor":"boolean","default":false},"keys":{"editor":"boolean","default":false},"animate":{"editor":"boolean","default":true},"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { st: 0, vak: 'nat', play: 0 }; }
+
+  onKey(e, perRow) {
+    const k = e.key, btn = e.currentTarget;
+    const line = btn.closest('[data-line]');
+    if (!line) return;
+    const list = Array.prototype.slice.call(line.querySelectorAll('button[data-tile]'));
+    const i = list.indexOf(btn);
+    let j = -1;
+    if (k === 'ArrowRight') j = i + 1;
+    else if (k === 'ArrowLeft') j = i - 1;
+    else if (k === 'ArrowDown') j = Math.min(list.length - 1, i + perRow);
+    else if (k === 'ArrowUp') j = i - perRow;
+    else if (k === 'Home') j = 0;
+    else if (k === 'End') j = list.length - 1;
+    else if (k.length === 1 && /[a-zA-Z]/.test(k)) {
+      const L = k.toLowerCase();
+      const order = list.slice(i + 1).concat(list.slice(0, i + 1));
+      const hit = order.find((b) => (b.getAttribute('data-first') || '').toLowerCase().indexOf(L) === 0);
+      if (hit) { e.preventDefault(); hit.focus(); hit.scrollIntoView({ block: 'nearest' }); }
+      return;
+    } else return;
+    if (j < 0 || j >= list.length || j === i) return;
+    e.preventDefault();
+    list[j].focus();
+    list[j].scrollIntoView({ block: 'nearest' });
+  }
+
+  renderVals() {
+    const P = this.props;
+    const V = P.variant ?? 'B';
+    const W = P.w ?? 1366, H = P.h ?? 768;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const sectie = P.sectie ?? 'normaal';
+    const staticScroll = P.scroll ?? 0;
+    const focusKey = P.focus ?? '';
+    const showTab = !!P.tabOrder;
+    const showKeys = !!P.keys;
+    const animate = (P.animate ?? true) || this.state.play > 0;
+    const animClass = !animate ? '' : (this.state.play % 2 ? 'mw-in2' : 'mw-in');
+    const narrow = W < 1100;
+
+    const t = dark
+      ? { bg: '#14171C', bg0: '#14171C00', surface: '#1D2128', border: '#30363F', borderStrong: '#434A57', text: '#E7EAF0', muted: '#A3ABB8', ink: '#E7EAF0', focus: '#E7EAF0', track: '#272C35', thumb: '#6B7380', logoStroke: '#5B6B80', selBorder: '#C9CED8', vakBorder: '#30363F' }
+      : { bg: '#F5F6F8', bg0: '#F5F6F800', surface: '#FFFFFF', border: '#E1E4EA', borderStrong: '#C9CED8', text: '#1B2230', muted: '#5D6675', ink: '#2E3E50', focus: '#2E3E50', track: '#E1E4EA', thumb: '#9AA1AD', logoStroke: 'none', selBorder: '#2E3E50', vakBorder: '#E1E4EA' };
+    const ringOf = (c) => (dark && c === '#1B2230' ? '#C9CED8' : dark && c === '#4A5568' ? '#8A94A6' : c);
+
+    /* ---------- people (all made up) ---------- */
+    const RC = ['#2F6FD6', '#3DBE4A', '#E2C410', '#E07A1F', '#C93636', '#C2387A', '#8A3FC2', '#4F46C8', '#0F7F86', '#8B5A2B', '#4A5568', '#1B2230'];
+    const PH = [null, ['#B8B39A', '#A7AF95'], ['#9DB4C9', '#C9B79C'], ['#C9A98F', '#8E7A6B'], ['#A9B7C9', '#7E8E6B'], ['#D4B8A0', '#A88F7C']];
+    const BASE = [
+      ['Anouk', '', 'Bakker', 'BAK', '#2F6FD6', 1],
+      ['Bram', 'de', 'Wit', 'WIT', '#3DBE4A', 0],
+      ['Fatima', '', 'El Amrani', 'AMR', '#E2C410', 2],
+      ['Jan', 'de', 'Vries', 'VRI', '#8A3FC2', 0],
+      ['Jan', '', 'Jansen', 'JAN', '#E07A1F', 3],
+      ['Lotte', 'van', 'Dam', 'DAM', '#C2387A', 4],
+      ['Maximiliaan', '', 'Verhoeven-Smit', 'VER', '#0F7F86', 0],
+      ['Sanne', '', 'Kok', 'KOK', '#4F46C8', 0],
+    ];
+    const MORE = [['Bas', '', 'Mulder', 'MUL'], ['Chantal', '', 'Visser', 'VIS'], ['Daan', '', 'Smit', 'SMI'], ['Daphne', '', 'Meijer', 'MEI'], ['Emre', '', 'Yilmaz', 'YIL'], ['Eva', 'de', 'Boer', 'BOE'], ['Floor', '', 'Mulders', 'MLD'], ['Gijs', '', 'Bos', 'BOS'], ['Hanna', '', 'Vos', 'VOS'], ['Iris', '', 'Peters', 'PET'], ['Joost', '', 'Hendriks', 'HEN'], ['Karim', '', 'Benali', 'BEN'], ['Koen', 'van', 'Leeuwen', 'LEE'], ['Lars', '', 'Dekker', 'DEK'], ['Lieke', 'de', 'Groot', 'GRO'], ['Mark', '', 'Brouwer', 'BRO'], ['Mila', '', 'Janssens', 'JNS'], ['Nina', '', 'Koster', 'KOS'], ['Noor', '', 'Haddou', 'HAD'], ['Olivier', '', 'Wouters', 'WOU'], ['Priya', '', 'Ramdin', 'RAM'], ['Ruben', '', 'Postma', 'POS'], ['Sophie', 'van den', 'Berg', 'BER'], ['Thomas', '', 'Willems', 'WIL'], ['Vera', '', 'Prins', 'PRI'], ['Youssef', '', 'Tahiri', 'TAH']]
+      .map((p, i) => p.concat([RC.filter((c) => c !== '#C93636')[i % 11], i % 3 === 1 ? (i % 5) + 1 : 0]));
+    const person = (p) => ({ first: p[0], tv: p[1], last: p[2], afk: p[3], ring: p[4], photo: p[5], full: [p[0], p[1], p[2]].filter(Boolean).join(' '), ini: (p[0][0] + p[2][0]).toUpperCase() });
+    const byAfk = {};
+    BASE.concat(MORE).forEach((p) => { byAfk[p[3]] = person(p); });
+    const SECTIES = {
+      normaal: { docs: BASE.map((p) => p[3]), vz: 'BAK', sec: 'WIT', gast: true },
+      groot: { docs: BASE.concat(MORE).map((p) => p[3]), vz: 'BAK', sec: 'WIT', gast: true },
+      klein: { docs: ['DAM', 'KOK'], vz: 'DAM', sec: null, gast: false },
+      rand: { docs: ['AMR'], vz: 'AMR', sec: null, gast: true },
+    };
+    const S = SECTIES[sectie] ?? SECTIES.normaal;
+    const coll = (a, b) => a.localeCompare(b, 'nl', { sensitivity: 'base' });
+    const docs = S.docs.map((a) => byAfk[a]).sort((a, b) => coll(a.first, b.first) || coll(a.last, b.last));
+
+    /* ---------- tiles ---------- */
+    const mk = (kind, p) => {
+      if (kind === 'gast') return { key: 'gast', kind, round: false, name: 'Gast', cap: '', aria: 'Gast, gastaccount', ring: dark ? '#8A94A6' : '#6B7380', photo: 0, ini: 'G' };
+      if (kind === 'admin') return { key: 'admin', kind, round: false, name: 'Beheerder', cap: '', aria: 'Beheerder, beheer', ring: '#C93636', photo: 0, ini: 'ADM' };
+      const cap = kind === 'docent' ? p.afk : kind;
+      const aria = p.full + (kind === 'docent' ? ', docent, ' + p.afk : ', sectie' + kind);
+      return { key: kind + ':' + p.afk, kind, round: kind === 'docent', name: p.first, cap, aria, ring: p.ring, photo: p.photo, ini: p.ini };
+    };
+    const docTiles = docs.map((p) => mk('docent', p));
+    const roleTiles = [S.vz ? mk('voorzitter', byAfk[S.vz]) : null, S.sec ? mk('secretaris', byAfk[S.sec]) : null].filter(Boolean);
+    const gastTiles = S.gast ? [mk('gast')] : [];
+    const admTiles = [mk('admin')];
+
+    /* ---------- vak tiles (start state of board 5 untouched; this is the chosen state) ---------- */
+    let vk, panelTop;
+    if (!narrow) { vk = { top: 84, left: 0, justify: 'center', gap: 14, w: 112, h: 112, radius: 14, dir: 'column', inner: 6, emo: 32, label: 13 }; panelTop = 236; }
+    else if (V === 'A') { vk = { top: 76, left: 0, justify: 'center', gap: 12, w: 88, h: 88, radius: 12, dir: 'column', inner: 4, emo: 26, label: 12 }; panelTop = 192; }
+    else if (V === 'B') { const z = Math.max(80, Math.min(112, Math.round(W * 0.0937))); vk = { top: 84, left: 0, justify: 'center', gap: Math.round(z / 8), w: z, h: z, radius: Math.round(14 * z / 112), dir: 'column', inner: z >= 96 ? 5 : 4, emo: Math.round(z * 0.29), label: z >= 104 ? 13 : z >= 92 ? 12 : 11, pad: 4 }; panelTop = 84 + z + 28; }
+    else if (V === 'C') { vk = { top: 76, left: 0, justify: 'center', gap: 10, w: 80, h: 80, radius: 12, dir: 'column', inner: 4, emo: 24, label: 11 }; panelTop = 180; }
+    else { vk = { top: 15, left: 232, justify: 'flex-start', gap: 8, w: 128, h: 44, radius: 10, dir: 'row', inner: 8, emo: 18, label: 13 }; panelTop = 84; }
+
+    if (vk.pad === undefined) vk.pad = 10;
+    const PW = Math.min(960, W - 2 * (narrow ? 40 : 48));
+    const R = H - panelTop - 48;
+
+    /* ---------- layout ---------- */
+    const LH = { rule: 32, legend: 34, plain: 32, caps: 28 };
+    const group = (o) => {
+      const g = Object.assign({ hgap: 28, vgap: 20, labelMode: 'top', labelStyle: 'rule', lw: 150, justify: 'flex-start', scrollPad: 0 }, o);
+      g.perRow = Math.max(1, Math.floor((g.availW - g.scrollPad + g.hgap) / (g.tw + g.hgap)));
+      g.rows = Math.ceil(g.tiles.length / g.perRow);
+      g.contentH = g.rows * g.tileH + (g.rows - 1) * g.vgap;
+      g.labelH = g.labelMode === 'top' ? LH[g.labelStyle] : 0;
+      g.h = g.labelMode === 'left' ? Math.max(36, g.contentH) : g.labelH + g.contentH;
+      g.tilesW = Math.min(g.tiles.length, g.perRow) * g.tw + (Math.min(g.tiles.length, g.perRow) - 1) * g.hgap;
+      return g;
+    };
+    let rows = [], bandRows = [], mainScroll = false, scrollGroup = null, bandOn = false;
+    const CW0 = PW - 12;
+    const sumRows = (rs) => rs.reduce((s, r) => s + r.h + (r.mt || 0), 0) + 18;
+
+    if (V === 'A') {
+      const av = narrow ? 64 : 80, tw = av + 16, hg = narrow ? 16 : 28, vg = narrow ? 14 : 16, padY = narrow ? 12 : 16;
+      const lm = narrow ? 'top' : 'left';
+      const docAvail = narrow ? CW0 : CW0 - 150 - 32;
+      const gDoc = group({ id: 'doc', label: 'Docenten', tiles: docTiles, av, tw, tileH: av + 26, hgap: hg, vgap: vg, labelMode: lm, labelStyle: 'caps', availW: docAvail, cap: 'inline', count: docTiles.length });
+      const r1 = { cells: [{ groups: [gDoc] }], padY, bt: false };
+      r1.h = padY * 2 + gDoc.h;
+      rows.push(r1);
+      if (roleTiles.length) {
+        const gR = group({ id: 'role', label: 'Sectievoorzitter & -secretaris', tiles: roleTiles, av, tw, tileH: av + 42, hgap: hg, vgap: vg, labelMode: lm, labelStyle: 'caps', availW: docAvail, cap: 'line' });
+        rows.push({ cells: [{ groups: [gR] }], padY, bt: true, h: padY * 2 + gR.h + 1 });
+      }
+      const cells = [];
+      if (gastTiles.length) cells.push({ groups: [group({ id: 'gast', label: 'Gast', tiles: gastTiles, av, tw, tileH: av + 26, hgap: hg, labelMode: lm, labelStyle: 'caps', availW: 400, cap: 'none' })], flex: 'none' });
+      const gA = group({ id: 'adm', label: 'Beheer', tiles: admTiles, av, tw, tileH: av + 26, hgap: hg, labelMode: lm, labelStyle: 'caps', lw: gastTiles.length ? 72 : 150, availW: 400, cap: 'none' });
+      cells.push({ groups: [gA], flex: 'none', bl: gastTiles.length, pl: gastTiles.length ? 28 : 0 });
+      const ga = { cells, padY, bt: true, gap: 28, line: 'ga' };
+      ga.h = padY * 2 + Math.max.apply(null, cells.map((c) => c.groups[0].h)) + 1;
+      rows.push(ga);
+      if (sumRows(rows) > R) {
+        const others = sumRows(rows) - r1.h;
+        const view = R - others - padY * 2 - gDoc.labelH;
+        if (gDoc.rows >= 4 && view >= gDoc.tileH + 20) { scrollGroup = gDoc; gDoc.viewH = view; gDoc.scrollPad = 26; Object.assign(gDoc, group(Object.assign({}, gDoc))); gDoc.viewH = view; gDoc.showCount = true; r1.h = padY * 2 + gDoc.labelH + view; }
+        else mainScroll = true;
+      }
+    } else if (V === 'B') {
+      const av = narrow ? 64 : 80, tw = narrow ? 84 : 96, hg = narrow ? 16 : 24, vg = narrow ? 14 : 18, tileH = av + 40;
+      const gDoc = group({ id: 'doc', label: 'Docenten', tiles: docTiles, av, tw, tileH, hgap: hg, vgap: vg, availW: CW0, cap: 'line', count: docTiles.length, showCount: true, nameMt: 6 });
+      rows.push({ cells: [{ groups: [gDoc] }], h: gDoc.h });
+      const cells = [];
+      if (roleTiles.length) cells.push({ groups: [group({ id: 'role', label: 'Sectievoorzitter & -secretaris', tiles: roleTiles, av, tw, tileH, hgap: hg, availW: CW0, cap: 'line', nameMt: 6 })], flex: 'none', line: 'role' });
+      const ga = [];
+      if (gastTiles.length) ga.push(group({ id: 'gast', label: 'Gast', tiles: gastTiles, av, tw, tileH, hgap: hg, availW: CW0, cap: 'line', nameMt: 6 }));
+      const gA = group({ id: 'adm', label: 'Beheer', tiles: admTiles, av, tw, tileH, hgap: hg, availW: CW0, cap: 'line', nameMt: 6 });
+      if (gastTiles.length) { gA.bl = true; gA.pl = narrow ? 32 : 48; gA.ml = narrow ? 32 : 48; }
+      ga.push(gA);
+      cells.push({ groups: ga, flex: 'none', dir: 'row', line: 'ga' });
+      const r2 = { cells, gap: narrow ? 64 : 96, mt: 24, h: 32 + tileH };
+      rows.push(r2);
+      if (sumRows(rows) > R) {
+        rows.pop(); r2.mt = 0;
+        bandRows = [r2]; bandOn = true;
+        mainScroll = true;
+      }
+    } else if (V === 'C') {
+      const roleWide = narrow ? 80 : 96;
+      const opts = [[72, roleWide, 'stacked'], [72, roleWide, 'merged'], [64, 80, 'merged'], [56, 80, 'merged'], [48, 64, 'merged']];
+      let chosen = null;
+      const build = (dav, rav, mode) => {
+        const rs = [];
+        const tw = dav + 20, vg = dav <= 56 ? 12 : 16;
+        const gDoc = group({ id: 'doc', label: 'Docenten', tiles: docTiles, av: dav, tw, tileH: dav + 32, hgap: 12, vgap: vg, labelStyle: 'legend', availW: CW0, cap: 'badge', justify: 'center', width: '100%' });
+        rs.push({ cells: [{ groups: [gDoc], flex: '1 1 100%' }], h: gDoc.h, justify: 'center' });
+        const rtw = rav + 24, rH = rav + 42;
+        const gR = roleTiles.length ? group({ id: 'role', label: 'Sectievoorzitter & -secretaris', tiles: roleTiles, av: rav, tw: rtw, tileH: rH, hgap: 16, labelStyle: 'legend', availW: CW0, cap: 'line', justify: 'center' }) : null;
+        const gG = gastTiles.length ? group({ id: 'gast', label: 'Gast', tiles: gastTiles, av: rav, tw: rtw, tileH: rH, hgap: 16, labelStyle: 'legend', availW: CW0, cap: 'line', justify: 'center' }) : null;
+        const gA = group({ id: 'adm', label: 'Beheer', tiles: admTiles, av: rav, tw: rtw, tileH: rH, hgap: 16, labelStyle: 'legend', availW: CW0, cap: 'line', justify: 'center' });
+        const wOf = (g) => Math.max(g.tilesW + 80, 200) + 'px';
+        if (gR) gR.width = mode === 'stacked' ? '100%' : wOf(gR);
+        if (gG) gG.width = wOf(gG);
+        gA.width = wOf(gA);
+        const gaCell = { groups: [gG, gA].filter(Boolean), flex: 'none', dir: 'row', gapX: 32, line: 'ga', justify: 'center' };
+        const rowH = 34 + rH;
+        if (mode === 'stacked') {
+          if (gR) rs.push({ cells: [{ groups: [gR], flex: '1 1 100%', line: 'role' }], h: rowH, mt: 24, justify: 'center' });
+          rs.push({ cells: [gaCell], h: rowH, mt: 24, justify: 'center' });
+        } else {
+          const cs = [];
+          if (gR) cs.push({ groups: [gR], flex: 'none', line: 'role' });
+          cs.push(gaCell);
+          rs.push({ cells: cs, h: rowH, mt: 24, gap: 48, justify: 'center' });
+        }
+        return rs;
+      };
+      for (let k = 0; k < opts.length; k++) {
+        const rs = build(opts[k][0], opts[k][1], opts[k][2]);
+        if (sumRows(rs) <= R) { chosen = rs; break; }
+      }
+      if (!chosen) { chosen = build(48, 64, 'merged'); mainScroll = true; }
+      rows = chosen;
+    } else {
+      const dav = narrow ? 64 : 80, dtw = narrow ? 84 : 96, hg = narrow ? 16 : 28, vg = narrow ? 14 : 22, dH = dav + 42;
+      const rav = narrow ? 52 : 56, rtw = 76, rH = rav + 42;
+      const oneRowW = docTiles.length * dtw + (docTiles.length - 1) * hg + (roleTiles.length ? 29 + roleTiles.length * rtw + (roleTiles.length - 1) * 12 : 0) + (gastTiles.length ? 29 + rtw : 0) + 29 + rtw;
+      const roleLabelW = 210;
+      if (docTiles.length <= 4 && oneRowW + (roleTiles.length ? Math.max(0, roleLabelW - (roleTiles.length * rtw + 12)) : 0) <= CW0) {
+        const cells = [{ groups: [group({ id: 'doc', label: 'Docenten', tiles: docTiles, av: dav, tw: dtw, tileH: dH, hgap: hg, labelStyle: 'plain', availW: CW0, cap: 'line', count: docTiles.length, showCount: true })], flex: 'none' }];
+        if (roleTiles.length) cells.push({ groups: [group({ id: 'role', label: 'Sectievoorzitter & -secretaris', tiles: roleTiles, av: rav, tw: rtw, tileH: rH, hgap: 12, labelStyle: 'plain', availW: 400, cap: 'line' })], flex: 'none', bl: true, pl: 28, line: 'role' });
+        if (gastTiles.length) cells.push({ groups: [group({ id: 'gast', label: 'Gast', tiles: gastTiles, av: rav, tw: rtw, tileH: rH, labelStyle: 'plain', availW: 200, cap: 'line' })], flex: 'none', bl: true, pl: 28, line: 'ga' });
+        cells.push({ groups: [group({ id: 'adm', label: 'Beheer', tiles: admTiles, av: rav, tw: rtw, tileH: rH, labelStyle: 'plain', availW: 200, cap: 'line' })], flex: 'none', bl: true, pl: 28, line: 'ga' });
+        rows.push({ cells, h: 32 + Math.max(dH, rH), gap: 28 });
+      } else {
+        const rightW = narrow ? 212 : 236;
+        const docW = CW0 - rightW - 29 - 28;
+        const gDoc = group({ id: 'doc', label: 'Docenten', tiles: docTiles, av: dav, tw: dtw, tileH: dH, hgap: hg, vgap: vg, labelStyle: 'plain', availW: docW, cap: 'line', count: docTiles.length, showCount: true });
+        const right = [];
+        if (roleTiles.length) right.push(Object.assign(group({ id: 'role', label: 'Sectievoorzitter & -secretaris', tiles: roleTiles, av: rav, tw: rtw, tileH: rH, hgap: 12, labelStyle: 'plain', availW: rightW, cap: 'line' }), { width: '100%', line: 'role' }));
+        if (gastTiles.length) right.push(group({ id: 'gast', label: 'Gast', tiles: gastTiles, av: rav, tw: rtw, tileH: rH, labelStyle: 'plain', availW: 120, cap: 'line' }));
+        const gA = group({ id: 'adm', label: 'Beheer', tiles: admTiles, av: rav, tw: rtw, tileH: rH, labelStyle: 'plain', availW: 120, cap: 'line' });
+        if (gastTiles.length) { gA.bl = true; gA.pl = 16; gA.ml = 16; }
+        right.push(gA);
+        const rightH = (roleTiles.length ? 32 + rH + 24 : 0) + 32 + rH;
+        const avail = R - 18;
+        if (gDoc.h > avail) { scrollGroup = gDoc; gDoc.scrollPad = 26; Object.assign(gDoc, group(Object.assign({}, gDoc))); gDoc.viewH = avail - gDoc.labelH; }
+        const docH = scrollGroup ? avail : gDoc.h;
+        rows.push({ cells: [{ groups: [gDoc], flex: '1 1 0', width: docW + 'px' }, { groups: right, flex: 'none', width: (rightW + 29) + 'px', dir: 'row', wrap: 'wrap', bl: true, pl: 28, gapY: 24, gapX: 0, line: 'ga-right' }], h: Math.max(docH, rightH), gap: 28 });
+      }
+    }
+
+    /* ---------- scroll metrics ---------- */
+    const st = this.state.st;
+    const thumb = (viewH, contentH, pos) => {
+      const max = Math.max(0, contentH - viewH);
+      const p = Math.min(Math.max(0, pos), max);
+      const th = Math.max(28, Math.round(viewH * viewH / Math.max(contentH, 1)));
+      return { ty: p, thumbH: th, thumbTop: max ? Math.round((viewH - th) * p / max) : 0, fade: p < max - 1 ? 1 : 0 };
+    };
+    let main = { ov: 'hidden', pr: 0, ty: 0, hasThumb: false, rows: [] };
+    let bandH = 0;
+    if (bandOn) bandH = 1 + 14 + 4 + bandRows[0].h;
+    if (mainScroll) {
+      const viewH = R - bandH;
+      const contentH = sumRows(rows);
+      const m = thumb(viewH - 6, contentH, staticScroll || st);
+      main = { ov: staticScroll ? 'hidden' : 'auto', pr: 14, ty: staticScroll ? m.ty : 0, hasThumb: true, thumbH: m.thumbH, thumbTop: m.thumbTop, fade: m.fade, viewPx: viewH - 12, onScroll: (e) => this.setState({ st: e.currentTarget.scrollTop }) };
+    }
+
+    /* ---------- tab order and decoration ---------- */
+    let tabN = 0, ti = 0;
+    const vakDefs = [['bio', 'Biologie', '🌱', false], ['nat', 'Natuurkunde', '⚡', false], ['schk', 'Scheikunde', '⚗️', false], ['wi', 'Wiskunde', '📐', true]].sort((a, b) => a[1].localeCompare(b[1], 'nl'));
+    const vakken = vakDefs.map(([key, name, emo, empty]) => {
+      const sel = this.state.vak === key;
+      const tab = empty ? 0 : ++tabN;
+      return {
+        name, emo, pressed: sel ? 'true' : 'false', disabled: empty ? true : undefined, title: empty ? 'Nog geen gebruikers voor dit vak' : name,
+        border: sel ? t.selBorder : t.vakBorder, opacity: empty ? 0.45 : sel ? 1 : 0.7, cursor: empty ? 'not-allowed' : 'pointer',
+        shadow: sel ? '0 6px 18px rgba(16,24,40,.12)' : '0 1px 2px rgba(16,24,40,.04)',
+        hasTab: showTab && !empty, tab,
+        pick: () => { if (!empty) this.setState({ vak: key, play: this.state.play + 1, st: 0 }); },
+      };
+    });
+
+    const uid = ['mwh', V, W, H, dark ? 'd' : 'l', sectie, staticScroll, showTab ? 't' : '', focusKey.replace(/[^a-zA-Z0-9]/g, '')].join('-');
+    const decorate = (g, inBand) => {
+      const isScroll = g === scrollGroup;
+      const tiles = g.tiles.map((x) => {
+        const av = g.av, round = x.round;
+        const r = round ? '50%' : Math.round(18 * av / 80) + 'px';
+        const ir = round ? '50%' : Math.max(0, Math.round(18 * av / 80) - 3) + 'px';
+        const ph = PH[x.photo] || null;
+        const cap = g.cap;
+        const tab = ++tabN;
+        const i = ti++;
+        const isFocus = focusKey && (x.key === focusKey || x.key.split(':')[1] === focusKey);
+        return {
+          key: x.key, aria: x.aria, name: x.name, cap: x.cap, tw: g.tw, tileH: g.tileH, av, rad: r, innerRad: ir, ring: ringOf(x.ring),
+          isPhoto: !!ph, isIni: !ph, ph1: ph ? ph[0] : '', ph2: ph ? ph[1] : '', ini: x.ini,
+          iniFs: Math.round(av * (x.ini.length > 2 ? 0.25 : 0.3)),
+          capInline: cap === 'inline' && !!x.cap, capBadge: cap === 'badge' && !!x.cap,
+          nameOnly: !(cap === 'inline' && x.cap), nameMt: cap === 'badge' && x.cap ? 14 : (g.nameMt || 8), nameFs: av < 56 ? 13 : 14,
+          capLine: cap === 'line' && !!x.cap, capLs: x.kind === 'docent' ? '.6px' : '0',
+          cls: (isFocus ? 'is-focus ' : '') + animClass, delay: animate ? 120 + Math.min(i, 10) * 40 : 0,
+          hasTab: showTab, tab, tabX: Math.round((g.tw - av) / 2) - 8,
+          keys: showKeys && isFocus, keyMid: Math.round(av / 2) - 9,
+          onKey: (e) => this.onKey(e, g.perRow),
+        };
+      });
+      const out = {
+        hid: uid + '-' + g.id + (inBand ? '-b' : ''), label: g.label, count: g.count, showCount: !!g.showCount,
+        lCaps: g.labelStyle === 'caps', lRule: g.labelStyle === 'rule', lLegend: g.labelStyle === 'legend', lPlain: g.labelStyle === 'plain',
+        dir: g.labelMode === 'left' ? 'row' : 'column', lgap: g.labelMode === 'left' ? 32 : (g.labelStyle === 'legend' ? 14 : g.labelStyle === 'caps' ? 10 : 12),
+        lw: g.labelMode === 'left' ? g.lw + 'px' : 'auto', lMargin: g.labelMode === 'left' ? '10px 0 0' : '0',
+        flex: g.width === '100%' ? '1 1 100%' : 'none', width: g.width || 'auto', align: g.justify === 'center' ? 'center' : 'stretch',
+        bl: g.bl ? t.border : 'transparent', pl: g.pl || 0, ml: g.ml || 0,
+        tflex: g.labelMode === 'left' ? '1 1 0' : 'none', twidth: g.justify === 'center' ? '100%' : 'auto',
+        line: g.id === 'doc' || g.id === 'role' ? g.id : undefined,
+        justify: g.justify, hgap: g.hgap, vgap: g.vgap, tiles,
+        viewH: isScroll ? g.viewH + 'px' : 'auto', ov: isScroll ? (staticScroll ? 'hidden' : 'auto') : 'visible', ovx: isScroll ? 'hidden' : 'visible',
+        pr: isScroll ? 14 : 0, tpad: isScroll ? '6px 6px 6px 6px' : '0', ty: 0, hasThumb: false,
+      };
+      if (isScroll) {
+        const m = thumb(g.viewH, g.contentH + 12, staticScroll || st);
+        Object.assign(out, { ty: staticScroll ? m.ty : 0, hasThumb: true, thumbH: m.thumbH, thumbTop: m.thumbTop, fade: m.fade, viewPx: g.viewH, onScroll: (e) => this.setState({ st: e.currentTarget.scrollTop }) });
+      }
+      return out;
+    };
+    const outRows = (rs, inBand) => rs.map((r) => ({
+      justify: r.justify || 'flex-start', gap: r.gap || 0, gapY: 16, padY: r.padY || 0, mt: r.mt || 0, bt: r.bt ? t.border : 'transparent',
+      cells: r.cells.map((c) => ({
+        role: c.line === 'ga' ? 'group' : undefined, aria: c.line === 'ga' ? 'Gast en beheer' : undefined,
+        line: c.line === 'ga' || c.line === 'ga-right' ? 'ga' : undefined,
+        dir: c.dir || 'column', wrap: c.wrap || 'nowrap', align: c.dir === 'row' ? 'flex-start' : (c.justify === 'center' ? 'center' : 'stretch'), justify: c.justify || 'flex-start',
+        gapY: c.gapY ?? 0, gapX: c.gapX ?? 0, flex: c.flex || '1 1 auto', width: c.width || 'auto', bl: c.bl ? t.border : 'transparent', pl: c.pl || 0,
+        groups: c.groups.map((g) => decorate(g, inBand)),
+      })),
+    }));
+    main.rows = outRows(rows, false);
+    const band = { on: bandOn, rows: bandOn ? outRows(bandRows, true) : [], shadow: bandOn ? (dark ? '0 -10px 18px -14px rgba(0,0,0,.8)' : '0 -10px 18px -14px rgba(16,24,40,.35)') : 'none' };
+    const overTab = { on: showTab, n: ++tabN };
+
+    return {
+      W, H, t, vk, vakken, main, band, overTab,
+      panel: { top: panelTop, left: Math.round((W - PW) / 2), w: PW, h: R },
+      overBottom: narrow ? 12 : 22,
+    };
+  }
+}
+</script>
+</body>
+</html>

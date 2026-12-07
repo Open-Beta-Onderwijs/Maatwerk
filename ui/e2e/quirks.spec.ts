@@ -49,7 +49,9 @@ test('U7: the login screen shows teacher names as text', async ({ page }) => {
   await chooseVak(page, 'nat');
   const badge = page.locator(`.user-badge[data-user-id="${TEACHER}"]`);
   await expect(badge.locator('.badge-name')).toHaveText(NASTY);
-  await expect(badge.locator('.avatar-initials')).toHaveText('<i>');
+  // The avatar shows the afkorting, the caption the title (user 2026-12-07).
+  await expect(badge.locator('.badge-caption')).toHaveText('Docent');
+  await expect(badge.locator('.avatar-initials')).toHaveText('<I>');
   await expect(badge.locator('b, i')).toHaveCount(0);
 });
 

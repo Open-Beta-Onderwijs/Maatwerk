@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: inloggen, normale sectie, vier varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 5740px; height: 2900px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Inloggen na de vakkeuze: normale sectie (board 74)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1700px; line-height: 1.5">Natuurkunde gekozen. 8 docenten alfabetisch op voornaam en dan achternaam (tussenvoegsel telt niet mee, dus Jan Jansen vóór Jan de Vries), Anouk is ook sectievoorzitter (twee tegels), Bram secretaris, Gast aan, Beheerder. Startscherm, vaktegels, vlucht van de avatar en pinblok van board 5 blijven ongewijzigd. Varianten A–D horen bij A–D op board 75.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Labelkolom, zoals nu</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Herkenbaar: dezelfde labelkolom links als nu, met lijnen ertussen. Alle tegels even groot; de afkorting staat achter de naam op dezelfde regel (“Jan · VRI”), dus geen extra hoogte. Rollen en Gast | Beheer elk op een eigen lijn.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Kost 182 px breedte aan labels: 6 docenten per rij. Op 1366 × 768 past zelfs de normale sectie niet; het paneel scrolt en Beheer valt half onder de rand. Lange namen worden afgekapt (“Maximil… · VER”).</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · 1366 × 768, LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="normaal" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A2 · 1920 × 1080 (VERKLEIND TOT 71%), LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="LoginLijnen" variant="A" sectie="normaal" w="{{ 1920 }}" h="{{ 1080 }}" animate="{{ false }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A3 · 1366 × 768, DONKER</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="normaal" theme="donker" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Kop met lijn</h2>
+            <span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Kop boven elke lijn met het aantal en een dunne lijn naar rechts: geen labelkolom, dus 8 docenten op één rij. Sectievoorzitter &amp; -secretaris en Gast | Beheer delen één rij. Afkorting op een eigen kleine regel; namen tot ~11 letters passen. Alle tegels even groot.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Elke tegel is 16 px hoger door de afkortingsregel. Het paneel blijft links uitgelijnd, dus rechts van de tweede rij is het leeg.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · 1366 × 768, LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="normaal" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B2 · 1920 × 1080 (VERKLEIND TOT 71%), LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="LoginLijnen" variant="B" sectie="normaal" w="{{ 1920 }}" h="{{ 1080 }}" animate="{{ false }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B3 · 1366 × 768, DONKER</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="normaal" theme="donker" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Legenda, gecentreerd</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Het label staat midden in de scheidingslijn (“—— Docenten ——”) en de tegels zijn gecentreerd. Sectie-, gast- en beheertegels zijn groter (96 px) dan docenten (72 px). Afkorting als plaatje op de rand van de avatar: geen extra regel. Bij weinig hoogte schuiven Sectie en Gast/Beheer naast elkaar.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> De tegelmaat en de opstelling hangen af van de vensterhoogte (1366: naast elkaar, 1920: onder elkaar). Het plaatje over de rand oogt druk bij foto’s.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · 1366 × 768, LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="normaal" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C2 · 1920 × 1080 (VERKLEIND TOT 71%), LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="LoginLijnen" variant="C" sectie="normaal" w="{{ 1920 }}" h="{{ 1080 }}" animate="{{ false }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C3 · 1366 × 768, DONKER</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="normaal" theme="donker" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant D · Kolommen</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Docenten links; rechts een smalle kolom met Sectie, Gast en Beheer (kleinere tegels, 56 px). Die staan altijd op dezelfde plek, hoe groot de sectie ook is.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> De docentenkolom is ~290 px smaller: 5 per rij, dus al twee rijen bij 8 docenten. Kleinere roltegels zijn een kleiner doel en vallen minder op.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D1 · 1366 × 768, LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="normaal" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D2 · 1920 × 1080 (VERKLEIND TOT 71%), LICHT</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="LoginLijnen" variant="D" sectie="normaal" w="{{ 1920 }}" h="{{ 1080 }}" animate="{{ false }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D3 · 1366 × 768, DONKER</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="normaal" theme="donker" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":5740,"height":2900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -5,7 +5,7 @@
 // the reduced-motion fallback. Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { PIN, TEACHER, enterPin, logout } from './helpers';
+import { PIN, TEACHER, enterPin, logout, readMockJson, seedFiles } from './helpers';
 
 const stage = (page: Page) => page.locator('.login');
 const tile = (page: Page, vak: string) => page.locator(`.login-tile[data-subject="${vak}"]`);
@@ -53,7 +53,7 @@ test('choosing a vak moves the tiles up and shows its users per group', async ({
   await expect(stage(page)).toHaveAttribute('data-stage', 'vak');
   await expect(tile(page, 'nat')).toHaveAttribute('aria-pressed', 'true');
   await expect(tile(page, 'nat')).toHaveCSS('width', '112px');
-  await expect(page.locator('.login-group-label')).toContainText(['DOCENTEN', 'BEHEER']);
+  await expect(page.locator('.login-group-label')).toContainText(['Docenten', 'Beheer']);
   await expect(badge(page).locator('.avatar')).toHaveClass(/avatar--round/);
   await expect(badge(page, 'admin').locator('.avatar')).toHaveClass(/avatar--square/);
 
@@ -176,6 +176,163 @@ test('the last vak is highlighted on the start screen; a known PIN is one field'
   await page.locator('#pin-input').fill(PIN);
   await page.locator('#pin-input').press('Enter');
   await expect(page.locator('#topbar')).toBeVisible();
+});
+
+// Step 49 (docs/phase-2/design/step-49-login.md): lines, headings, captions, keyboard, band.
+
+/** `n` extra nat teachers, the default teacher as voorzitter and the gast switched on. */
+async function seedSectie(page: Page, n: number): Promise<void> {
+  await page.goto('/');
+  await expect(tile(page, 'nat')).toBeVisible();
+  const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  const files: Record<string, unknown> = {
+    'school.json': { ...school, secties: { nat: { gast: true, voorzitter: TEACHER } } },
+  };
+  for (let i = 0; i < n; i++) {
+    const id = `gebr-e2e-${String(i).padStart(2, '0')}`;
+    files[`gebruikers/${id}.json`] = {
+      id,
+      voornaam: i === 0 ? 'Jan' : i === 1 ? 'Jan' : `Leraar${String(i).padStart(2, '0')}`,
+      tussenvoegsel: i === 0 ? 'de' : undefined,
+      achternaam: i === 0 ? 'Vries' : i === 1 ? 'Jansen' : 'Test',
+      afkorting: i === 0 ? 'VRI' : i === 1 ? 'JAN' : i === 2 ? null : `T${i}`,
+      kleur: '#1B2230',
+      actief: true,
+      isAdmin: false,
+      vakken: ['nat'],
+      pinHash: null,
+      _meta: { rev: 1 },
+    };
+  }
+  await seedFiles(page, files);
+  await page.goto('/');
+}
+
+const userTiles = (page: Page, line: string) =>
+  page.locator(`.login-users [data-line="${line}"] .login-user`);
+
+test('step 49: every category on its line, a two-role teacher twice, captions', async ({
+  page,
+}) => {
+  await seedSectie(page, 3);
+  // The vak tiles are alphabetical.
+  await expect(page.locator('.login-tile .subject-label')).toHaveText([
+    'Biologie',
+    'Natuurkunde',
+    'Scheikunde',
+    'Wiskunde',
+  ]);
+  await tile(page, 'nat').click();
+  await expect(page.locator('.login-group-title')).toHaveText([
+    'Docenten',
+    'Sectievoorzitter & -secretaris',
+    'Gast',
+    'Beheer',
+  ]);
+  await expect(page.locator('.login-group[data-group="docenten"] .login-group-count')).toHaveText(
+    '4',
+  );
+  // Voornaam, then achternaam without the tussenvoegsel: Jan Jansen before Jan de Vries.
+  const names = await userTiles(page, 'docenten').evaluateAll((els) =>
+    els.map((e) => e.getAttribute('aria-label')),
+  );
+  expect(names.slice(0, 3)).toEqual([
+    'Docent van Natuur, docent, DVN',
+    'Jan Jansen, docent, JAN',
+    'Jan de Vries, docent, VRI',
+  ]);
+  // The caption is the title; the avatar the afkorting, else the initials (user 2026-12-07).
+  await expect(badge(page).locator('.badge-caption')).toHaveText('Docent');
+  const noAfk = page.locator('.login-user[data-user-id="gebr-e2e-02"]');
+  await expect(noAfk.locator('.badge-caption')).toHaveText('Docent');
+  await expect(noAfk.locator('.avatar-initials')).toHaveText(/^[A-Z]{1,2}$/);
+  // The voorzitter who teaches: round on Docenten, square on the role line.
+  await expect(badge(page).locator('.avatar')).toHaveClass(/avatar--round/);
+  const vz = page.locator(`.badge-voorzitter[data-voorzitter-id="${TEACHER}"]`);
+  await expect(vz.locator('.avatar')).toHaveClass(/avatar--square/);
+  await expect(vz.locator('.badge-caption')).toHaveText('Voorzitter');
+  await expect(vz).toHaveAttribute('aria-label', /, sectievoorzitter$/);
+  // Gast and Beheer share the second row.
+  await expect(page.locator('[data-line="ga"] .login-group')).toHaveCount(2);
+  await expect(page.locator('[data-line="ga"] .badge-caption')).toHaveText(['Gast', 'Beheerder']);
+  await expect(page.locator('.badge-gast')).toHaveAttribute('aria-label', 'Gast, gastaccount');
+  // Everything fits: no band, nothing scrolls.
+  await expect(page.locator('.login-users')).not.toHaveClass(/login-users--band/);
+});
+
+test('step 49: one Tab stop per line, arrows and a letter move within it', async ({
+  page,
+  browserName,
+}) => {
+  // WebKit on macOS follows Safari: Tab skips plain buttons ("Over Maatwerk") unless the
+  // user turned on full keyboard access; Option+Tab reaches every control.
+  const mac = browserName === 'webkit' && process.platform === 'darwin';
+  const tab = mac ? 'Alt+Tab' : 'Tab';
+  const backTab = mac ? 'Alt+Shift+Tab' : 'Shift+Tab';
+  await seedSectie(page, 3);
+  await tile(page, 'nat').focus();
+  await page.keyboard.press('Enter');
+  const docenten = userTiles(page, 'docenten');
+  await expect(docenten.first()).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(docenten.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(docenten.last()).toBeFocused();
+  // No wrap into the next line.
+  await page.keyboard.press('ArrowRight');
+  await expect(docenten.last()).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(docenten.first()).toBeFocused();
+  // J, J again: the other Jan.
+  await page.keyboard.press('j');
+  await expect(docenten.nth(1)).toBeFocused();
+  await page.keyboard.press('j');
+  await expect(docenten.nth(2)).toBeFocused();
+  // Tab: the role line, then Gast/Beheer, then "Over Maatwerk".
+  await page.keyboard.press(tab);
+  await expect(userTiles(page, 'bestuur').first()).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.locator('.badge-gast')).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(badge(page, 'admin')).toBeFocused();
+  await page.keyboard.press(tab);
+  await expect(page.locator('.login-about')).toBeFocused();
+  // Back into the Docenten line: the tile that had the focus last.
+  await page.keyboard.press(backTab);
+  await expect(badge(page, 'admin')).toBeFocused();
+  await page.keyboard.press(backTab);
+  await page.keyboard.press(backTab);
+  await expect(docenten.nth(2)).toBeFocused();
+});
+
+test('step 49: many teachers scroll above a pinned band', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await seedSectie(page, 33);
+  await tile(page, 'nat').click();
+  const panel = page.locator('.login-users');
+  await expect(panel).toHaveClass(/login-users--band/);
+  await expect(page.locator('.login-track')).toBeVisible();
+  // The role, Gast and Beheer tiles stay in view; the last teacher is below the fold.
+  await expect(page.locator('.badge-gast')).toBeInViewport();
+  await expect(badge(page, 'admin')).toBeInViewport();
+  const last = userTiles(page, 'docenten').last();
+  await expect(last).not.toBeInViewport({ ratio: 1 });
+  // The keyboard brings it into view.
+  await userTiles(page, 'docenten').first().focus();
+  await page.keyboard.press('End');
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('.login-scroll')).not.toHaveClass(/is-more/);
+});
+
+test('step 49: a dark ring colour is lifted on the dark theme', async ({ page }) => {
+  await seedSectie(page, 1);
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));
+  await tile(page, 'nat').click();
+  const avatar = page.locator('.login-user[data-user-id="gebr-e2e-00"] .avatar');
+  await expect(avatar).toHaveCSS('border-top-color', 'rgb(201, 206, 216)');
+  await page.evaluate(() => (document.documentElement.dataset.theme = 'light'));
+  await expect(avatar).toHaveCSS('border-top-color', 'rgb(27, 34, 48)');
 });
 
 test.describe('reduced motion', () => {

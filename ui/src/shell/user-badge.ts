@@ -81,6 +81,16 @@ function setGastMode(on: boolean): void {
   document.getElementById('gast-pill')?.classList.toggle('hidden', !on);
 }
 
+/** Redraws the top bar avatar and its tooltip from the active user (after an own-record edit). */
+export function refreshUserBadge(): void {
+  const user = Store.getActiveUser() as User | null;
+  if (!user) return;
+  const role = Store.getActiveRole();
+  const btn = badgeButton();
+  drawAvatar(btn, user, role);
+  btn.title = `${fullName(user)}${role ? ` (${roleLabel(role)})` : ''}: gebruikersmenu`;
+}
+
 /** After a login: the avatar, the tabs and filters of this user, presence, the checks. */
 export async function showUserBadge(user: User, subject: string | null): Promise<void> {
   const role = Store.getActiveRole();

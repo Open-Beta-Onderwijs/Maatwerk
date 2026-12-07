@@ -87,6 +87,8 @@ export async function saveOwnPhoto(foto: string | null): Promise<User | null> {
 export async function upsertUser(user: User, baseRev = user._meta?.rev): Promise<User> {
   const saved = await saveEntity(`gebruikers/${user.id}.json`, user, baseRev);
   putUser(await loadUsers(), saved);
+  // The admin editing their own record: the session shows the new name at once (review 49 M1).
+  if (getActiveUser()?.id === saved.id) replaceActiveUser(saved);
   return saved;
 }
 

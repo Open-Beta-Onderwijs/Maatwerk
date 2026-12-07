@@ -1,8 +1,79 @@
 # State
 
-Last updated: 2026-12-06 (plan: new steps 49-53 and 56, decisions 127-135; step 48 still waits
-for the user's check of the exe)
-Branch: `step/48-berichten`
+Last updated: 2026-12-07 (step 49: user answers on login titles and the admin name)
+Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`)
+
+## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
+
+Plan: `PLAN-2.md` step 49 (F-43, V-13, decisions 130-131).
+
+- Baseline: cargo 27 suites green. CI run 47632904051 (step 48 head `da297f4`) was still running
+  at the start; the earlier 47632863672 was cancelled by that push.
+- Sub-task 1 (V-13) done (`3251554`): `.ring-swatches` `justify-content: flex-start`; e2e in
+  `photo.spec.ts` checks the first swatch lines up with the Kleur label (failed on the old build).
+  **Visual:** `modal-gebruiker` x 3 looks differ (only those); images in the session scratchpad
+  `v13/`; baselines wait for the user's look.
+- **User (2026-12-06):** V-13 OK; local baselines updated, the 3 CI `modal-gebruiker` baselines
+  dropped (`f84e312`), CI writes them.
+- Sub-task 2: survey of today's login page done (groups DOCENTEN, SECTIEVOORZITTER,
+  SECTIESECRETARIS, GAST, BEHEER in `domain/login.ts` `loginGroups()`; file order, no sort; 45 ms
+  stagger per tile; two tiles for a teaching voorzitter; no narrow-window rules; app min window
+  900 x 600). **User's answers:** Docenten line first; two tiles kept; teachers sorted
+  alphabetically, stagger capped, afkorting under the name. Prompt written:
+  `docs/phase-2/design/step-49-prompt.md` (boards from 74, page "login"; attach the
+  `login-start` and `startup` baselines).
+
+- **Step 48 merged** into `main` (`1720cee`, CI run 47632904051 green), tag `step-48` pushed.
+- Backlog (user, 2026-12-06): "Preview top bar icons" for step 51 (`e343ee8`).
+- Design round done (`4b2f248`): Claude Design wrote `step-49-login.md` and boards 74-80 (SPDX
+  headers added to the mocks). **User's answers (2026-12-06):** one Tab stop per line (roving
+  tabindex); a teacher without an afkorting gets an empty caption; the dark ring lift applies to
+  every avatar. Esc in the PIN block already returned to the source tile.
+- Sub-task 3 built (`57ce059`): `domain/login.ts` (alphabetical vak tiles, `LoginGroup` with
+  `key`/`tiles`, `tileCaption`, `tileName`, `loginInitials`), `screens/login/` (`keys.ts` roving
+  tabindex, `scroll.ts` band and track), `login.css`, `avatar.ts` `ringForDark` (also
+  photo-crop). e2e: 4 new tests in `login.spec.ts` (categories, two-role teacher, keyboard, band,
+  dark ring); heading texts updated in accounts/gast/rights; U7 now checks the caption.
+  Chromium e2e green, WebKit green for the touched specs, Vitest 1398 green.
+- **Choice made without the user (tell them):** in the band mode the Docenten area keeps at least
+  one row; below the app's minimum window the whole panel scrolls (the 320 px tall e2e windows).
+- **Visual:** only `login-start` and `startup` x 3 looks differ; images in the session scratchpad
+  `v49/`. Baselines wait for the user's look.
+
+- **User (2026-12-07), login tiles and admin name (replaces the initials choice):**
+  - The login avatar shows the afkorting (initials only when there is none; backlog: make the
+    afkorting required). The caption under the name is the title: Docent, Voorzitter,
+    Secretaris, Gast, Beheerder (also in the PIN block).
+  - The admin account gets an edit button in Gebruikers: voornaam, tussenvoegsel, achternaam,
+    afkorting, kleur, foto and its own PIN change. Vakken stay all, never deactivated. Same
+    afkorting as a teacher allowed. No link to a teacher account. No data-format change (the
+    fields exist). Existing and new folders keep "Administrator"/"ADM" until edited.
+  - The admin's name shows everywhere its name shows today; as a Bericht author it reads
+    "Matthias Kortleven (Beheerder)".
+
+- Sub-task 4 built: `loginInitials` = afkorting (else initials), `tileCaption` = `roleLabel`
+  (also the PIN block), admin card in Gebruikers gets "Pincode wijzigen" (the session's own
+  `changePinFlow`) and the edit button (form without Schoolsoort/Vakken), `authorName` in
+  Berichten (thread and menu). `views.ts` `modal-gebruiker` now opens edit button 2 (the admin
+  card has one now; same teacher as before). e2e: new admin test in `accounts.spec.ts`; Chromium
+  522 green, WebKit green for the touched specs, Vitest 1401 green. **Visual:** `login-start`,
+  `startup` (sub-task 3) and now `admin-gebruikers` x 3 looks differ. Login panel images in the
+  session scratchpad `v49b/`.
+
+- **User (2026-12-07):** login and Gebruikers OK. Local baselines updated (visual 195 green),
+  CI `login-start`/`startup`/`admin-gebruikers` baselines dropped (`7625d5a`).
+- Gate (local): fmt, clippy, cargo test (31 suites), lint, typecheck, Vitest 1401, node 48,
+  licences, SPDX, cargo deny all green.
+- Review (`docs/reviews/step-49.md`): 0 blockers, 2 majors, 5 minors, 6 nits. **User
+  (2026-12-07), M2:** the Gebruikers CSV import never matches the admin. Fixed M1, M2, m1-m3,
+  m5, n1, n4-n6; m4, n2, n3 and the rest of M1 to the backlog. Chromium e2e 522, visual 195,
+  WebKit touched specs, Vitest 1402 green.
+
+- Review fixes committed (`460d4f6`); version 0.42.0 (`a4fa9e7`, `minAppVersion` stays
+  0.41.0). Gate rerun green.
+
+**Next action:** with the user's OK: merge `step/49-login-colours` into `main` (merge commit),
+push, wait for CI (it writes the 9 dropped baselines), tag `step-49`.
 
 ## Plan change (2026-12-06)
 

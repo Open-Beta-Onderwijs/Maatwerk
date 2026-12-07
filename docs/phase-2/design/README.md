@@ -57,6 +57,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 62 AIInstellingen            | AI-instellingen, first-use notice, install help, assistant off by the school, Beheer › Instellingen switch (final)                                       | F-01                               |
 | 63 AIStart                   | Opdracht toevoegen with AI, Opdrachten genereren: Laat AI dit oplossen (final)                                                                           | F-01                               |
 | 64-73 Ber*                   | Berichten (step 48): four variants per part, building blocks, the chosen combination (board 73); spec in [`step-48-berichten.md`](step-48-berichten.md)  | F-38                               |
+| 74-80 Login*                 | Login categories (step 49): four variants A-D, building block (79), the chosen design B (board 80); spec in [`step-49-login.md`](step-49-login.md)       | F-43                               |
 
 ## 2. Design tokens
 
@@ -382,6 +383,10 @@ No accent yet, so `--brand` is the accent. Board 5 is clickable; follow it.
 
 Durations: 0.5–0.6 s, `cubic-bezier(.2,.8,.2,1)`. Under `prefers-reduced-motion`, replace the
 movement with a fade.
+
+**Step 49 (boards 74-80):** the user screen after the vak is chosen (step 2: lines, headings,
+tiles, afkorting, pinned band, alphabetical vak tiles, narrow window, keyboard) is specified in
+[`step-49-login.md`](step-49-login.md), which overrides step 2 above where they differ.
 
 ### 4.3 Leerlingen (F-07)
 

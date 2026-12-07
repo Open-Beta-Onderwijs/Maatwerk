@@ -111,7 +111,11 @@ export async function openUserModal(
         </div>
       </div>
     </div>
-    <div class="form-group">
+    ${
+      // The admin edits only name, afkorting, kleur and foto (user 2026-12-07).
+      isAdmin
+        ? ''
+        : `<div class="form-group">
       <span class="form-label">Schoolsoort</span>
       <div class="vak-toggle-group">${chips(
         'ss',
@@ -120,10 +124,7 @@ export async function openUserModal(
         offSS,
       )}</div>
     </div>
-    ${
-      isAdmin
-        ? ''
-        : `<div class="form-group">
+    <div class="form-group">
       <span class="form-label">Vakken</span>
       <div class="vak-toggle-group">${chips(
         'vak',
@@ -229,7 +230,7 @@ export async function openUserModal(
           tussenvoegsel: val('#f-utussen'),
           achternaam: val('#f-uachter'),
           afkorting: val('#f-uafkorting').toUpperCase() || voornaam.slice(0, 3).toUpperCase(),
-          schoolsoort: selected('.ss-toggle', 'ss'),
+          schoolsoort: isAdmin ? (user?.schoolsoort ?? []) : selected('.ss-toggle', 'ss'),
           vakken: isAdmin ? (user?.vakken ?? SUBJECTS) : selected('.vak-toggle', 'vak'),
           kleur,
           foto,

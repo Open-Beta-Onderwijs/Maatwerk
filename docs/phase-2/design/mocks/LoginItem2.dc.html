@@ -1,0 +1,75 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: inloggen, grote sectie, vier varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 5740px; height: 2040px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Grote sectie: 34 docenten op 1366 × 768 (board 75)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1700px; line-height: 1.5">Twee docenten heten Jan (Jan Jansen, JAN en Jan de Vries, VRI); Maximiliaan Verhoeven-Smit heeft de langste naam. Links het paneel bovenaan, rechts helemaal gescrold. De afkorting onderscheidt de twee Jannen: als eigen regel (B, D), achter de naam (A) of als plaatje op de avatar (C). In Play scrolt het vak echt.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start">
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Eigen scrollvak voor Docenten</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Docenten krijgt een eigen scrollvak; het label toont “Docenten · 34”. Sectie, Gast en Beheer staan eronder vast en blijven in beeld.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Op 768 px hoog is het vak maar 140 px: ruim één rij zichtbaar. Zoeken naar een naam betekent veel scrollen in een klein vak.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · BOVENAAN</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="groot" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A2 · HELEMAAL GESCROLD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="A" sectie="groot" scroll="{{ 9999 }}" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Vaste band onderaan</h2>
+            <span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span>
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Docenten scrolt in het paneel; Sectievoorzitter &amp; -secretaris en Gast | Beheer staan in een vaste band onderaan, met een zachte schaduw als er tegels onder schuiven. Twee keer Jan: “JAN” en “VRI” eronder lost het op.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> De band kost ~195 px hoogte: er blijven ongeveer twee rijen docenten zichtbaar. De band verschijnt pas als de lijst niet past.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · BOVENAAN</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="groot" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B2 · HELEMAAL GESCROLD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="B" sectie="groot" scroll="{{ 9999 }}" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Krimpen in plaats van scrollen</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Geen scrollen: de docententegels krimpen naar 48 px, 12 per rij in drie rijen; Sectie en Gast/Beheer naast elkaar. Alles in één blik.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Kleine avatars en “Maximiliaan” wordt afgekapt. Vanaf ongeveer 37 docenten moet het paneel alsnog scrollen.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · BOVENAAN</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="groot" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C2 · HELEMAAL GESCROLD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="C" sectie="groot" scroll="{{ 9999 }}" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 1366px">
+        <div style="height: 236px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px">
+            <h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant D · Docentenkolom scrolt</h2>
+            
+          </div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> De docentenkolom scrolt op zichzelf; de rechterkolom staat stil. Er zijn ruim drie rijen zichtbaar.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> 5 per rij geeft 7 rijen; de scrollbalk staat midden in het scherm, tussen de twee kolommen.</span>
+        </div>
+        <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D1 · BOVENAAN</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="groot" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D2 · HELEMAAL GESCROLD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="LoginLijnen" variant="D" sectie="groot" scroll="{{ 9999 }}" w="{{ 1366 }}" h="{{ 768 }}" animate="{{ false }}" hint-size="1366px,768px"></dc-import></div>
+      </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":5740,"height":2040}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

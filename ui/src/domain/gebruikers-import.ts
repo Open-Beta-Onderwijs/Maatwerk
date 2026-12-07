@@ -149,7 +149,9 @@ export function planUserImport(
     if (k) csvCount.set(k, (csvCount.get(k) ?? 0) + 1);
   }
   const byAfkorting = new Map<string, ImportUser[]>();
+  // The admin is never matched: it may share a teacher's afkorting (user 2026-12-07).
   for (const u of users) {
+    if (u.isAdmin) continue;
     const k = key(u.afkorting);
     if (k) byAfkorting.set(k, [...(byAfkorting.get(k) ?? []), u]);
   }
@@ -167,7 +169,6 @@ export function planUserImport(
     const k = key(afkorting);
     if ((csvCount.get(k) ?? 0) > 1) return skip('Afkorting staat meer dan eens in het bestand');
     const matches = byAfkorting.get(k) ?? [];
-    if (matches.some((u) => u.isAdmin)) return skip('Afkorting van de beheerder');
     if (matches.length > 1) return skip('Afkorting hoort bij meer dan één gebruiker');
     if (!voornaam) return skip('Voornaam ontbreekt');
 

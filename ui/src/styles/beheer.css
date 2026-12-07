@@ -102,12 +102,13 @@
 .user-form-afk {
   width: 120px;
 }
-/* The swatches are centred on the field's height (spec 3.7). */
+/* The swatches are centred on the field's height (spec 3.7) and start under
+   their title, like every other field (V-13). */
 .ring-swatches {
   height: var(--h-control, 36px);
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 8px;
 }
