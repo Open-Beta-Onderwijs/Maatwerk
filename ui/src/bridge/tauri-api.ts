@@ -228,6 +228,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
           normaliseForTypst(poInfo) as Value,
         ),
       ),
+    renderRubricPdf: (rubricInfo) =>
+      rendered(c.renderRubricPdf(normaliseForTypst(rubricInfo) as Value)),
     renderAssignmentSvg: (opdrachtId, title, previewContent) =>
       rendered(c.renderAssignmentSvg(opdrachtId, title, previewContent ?? null)),
     async renderAssignmentBatch(jobs, opts) {

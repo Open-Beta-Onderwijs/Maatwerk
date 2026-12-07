@@ -9,8 +9,8 @@ use maatwerk_core::outputs::{self, PrintName};
 use maatwerk_core::paths::RelPath;
 use maatwerk_core::typst_svc::{
     self, BatchError, BatchJob, BatchOptions, BatchProgress, Diagnostic, JobWarning, Mode,
-    OpdrachtHeader, OpdrachtInputs, PoRapportData, ProjectFileStatus, RapportData, TypstProject,
-    local_now,
+    OpdrachtHeader, OpdrachtInputs, PoRapportData, ProjectFileStatus, RapportData, RubricPrintData,
+    TypstProject, local_now,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -189,6 +189,25 @@ pub async fn render_po_rapport_pdf(
         )
         .map_err(|e| CommandError::typst(e.to_text()))?;
         let pdf_path = c.outputs()?.put("rapport_preview.pdf", &compiled.output)?;
+        Ok(RenderedPdf {
+            pdf_path,
+            warnings: warning_texts(&compiled.warnings),
+        })
+    })
+    .await
+}
+
+/// The empty rubric (step 51): the rubric's categories and level boxes without scores, from the
+/// data `ui/src/domain/rubric-print.ts` builds. "Afdrukken" saves it with `print_pdf`.
+#[tauri::command]
+#[specta::specta]
+pub async fn render_rubric_pdf(state: State<'_, Shared>, rubric_info: Value) -> Res<RenderedPdf> {
+    blocking(state, move |c| {
+        let data = RubricPrintData { rubric_info };
+        let compiled =
+            typst_svc::render_rubric_pdf(c.fonts(), &data, c.storage()?.data_dir(), local_now())
+                .map_err(|e| CommandError::typst(e.to_text()))?;
+        let pdf_path = c.outputs()?.put("rubric_preview.pdf", &compiled.output)?;
         Ok(RenderedPdf {
             pdf_path,
             warnings: warning_texts(&compiled.warnings),

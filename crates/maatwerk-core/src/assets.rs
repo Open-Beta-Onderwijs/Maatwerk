@@ -15,6 +15,10 @@ pub const RAPPORT_PO_TYP: &str = include_str!("../assets/templates/rapport-po.ty
 /// Entry point of the PO rapport World: imports `rapport-po.typ` and reads `data.json`.
 pub const RAPPORT_PO_MAIN_TYP: &str = include_str!("../assets/templates/rapport-po-main.typ");
 
+/// Entry point of the empty rubric World (step 51): `render_rubric` of `rapport-po.typ`.
+pub const RAPPORT_RUBRIC_MAIN_TYP: &str =
+    include_str!("../assets/templates/rapport-rubric-main.typ");
+
 /// Entry point of an opdracht (`main.typ`): the old generated wrapper, driven by `sys.inputs`.
 pub const OPDRACHT_MAIN_TYP: &str = include_str!("../assets/templates/opdracht-main.typ");
 
@@ -290,6 +294,7 @@ mod tests {
         assert!(LIB_TYP.contains("<__maatwerk_vraag>"));
         assert!(RAPPORT_MAIN_TYP.contains("\"rapport.typ\""));
         assert!(RAPPORT_PO_MAIN_TYP.contains("\"rapport-po.typ\""));
+        assert!(RAPPORT_RUBRIC_MAIN_TYP.contains("\"rapport-po.typ\""));
         assert!(RAPPORT_PO_TYP.contains("\"rapport.typ\""));
     }
 }

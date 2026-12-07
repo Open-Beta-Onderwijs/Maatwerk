@@ -220,7 +220,7 @@ fn output_name(name: &str) -> Result<String> {
 pub struct PrintName {
     /// `2025-2026`; the folder under `rapporten/`.
     pub schooljaar: String,
-    /// `Rapport`, `Opdrachten`, `Antwoordsleutel`.
+    /// `Rapport`, `Opdrachten`, `Antwoordsleutel`, `Rubric` (step 51).
     pub soort: String,
     pub vak: String,
     pub groep: String,

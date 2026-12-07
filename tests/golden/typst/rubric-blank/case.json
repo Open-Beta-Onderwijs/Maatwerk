@@ -1,0 +1,290 @@
+{
+  "format": 1,
+  "id": "rubric-blank",
+  "path": "A",
+  "rule": "Step 51: the empty rubric (ui/tests/domain/po-rapport.fixture.ts RUBRIC), the categories part of the PO rapport without scores",
+  "reference": {
+    "typst": "0.15.1",
+    "ppi": 50
+  },
+  "call": {
+    "channel": "renderRubricPdf",
+    "args": [
+      {
+        "name": "Onderzoek valbeweging",
+        "subject_display": "Natuurkunde",
+        "meta": "vwo · jaarlaag 5",
+        "categories": [
+          {
+            "name": "Introductie",
+            "soort": "normaal",
+            "max": 3,
+            "levels": [
+              {
+                "min": 0,
+                "max": 1,
+                "title": "Matig",
+                "text": "Achtergrondinformatie ontbreekt, de onderzoeksvraag is vaag."
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "title": "Redelijk",
+                "text": "Onderzoeksvraag duidelijk, achtergrond beperkt."
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "title": "Goed",
+                "text": "Heldere onderzoeksvraag met relevante achtergrond."
+              }
+            ]
+          },
+          {
+            "name": "Onderzoeksvraag en hypothese",
+            "soort": "normaal",
+            "max": 4,
+            "levels": [
+              {
+                "min": 0,
+                "max": 0,
+                "title": "Ontbreekt",
+                "text": "Geen onderzoeksvraag."
+              },
+              {
+                "min": 1,
+                "max": 1,
+                "title": "Zwak",
+                "text": "Vraag aanwezig, niet onderzoekbaar."
+              },
+              {
+                "min": 2,
+                "max": 2,
+                "title": "Matig",
+                "text": "Onderzoekbare vraag zonder hypothese."
+              },
+              {
+                "min": 3,
+                "max": 3,
+                "title": "Goed",
+                "text": "Vraag met hypothese, niet onderbouwd."
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "title": "Uitstekend",
+                "text": "Vraag met een onderbouwde, toetsbare hypothese."
+              }
+            ]
+          },
+          {
+            "name": "Theorie",
+            "soort": "normaal",
+            "max": 8,
+            "levels": [
+              {
+                "min": 0,
+                "max": 3,
+                "title": "Matig",
+                "text": "Theorie ontbreekt grotendeels of bevat fouten."
+              },
+              {
+                "min": 2,
+                "max": 5,
+                "title": "Voldoende",
+                "text": "De belangrijkste formules worden genoemd, maar niet toegepast."
+              },
+              {
+                "min": 4,
+                "max": 7,
+                "title": "Goed",
+                "text": "De formules worden toegepast op de eigen proef."
+              },
+              {
+                "min": 6,
+                "max": 8,
+                "title": "Uitstekend",
+                "text": "De theorie wordt verbonden met de resultaten."
+              }
+            ]
+          },
+          {
+            "name": "Meetopstelling",
+            "soort": "normaal",
+            "max": 6,
+            "levels": [
+              {
+                "min": 0,
+                "max": 2,
+                "title": "",
+                "text": "Opstelling niet beschreven of niet na te bouwen."
+              },
+              {
+                "min": 3,
+                "max": 4,
+                "title": "",
+                "text": "Opstelling beschreven, enkele details ontbreken."
+              },
+              {
+                "min": 5,
+                "max": 6,
+                "title": "",
+                "text": "Opstelling volledig beschreven met een schets en de meetinstrumenten."
+              }
+            ]
+          },
+          {
+            "name": "Figuren",
+            "soort": "normaal",
+            "max": 6,
+            "levels": [
+              {
+                "min": 0,
+                "max": 2,
+                "title": "",
+                "text": "Figuren ontbreken of zijn onleesbaar."
+              },
+              {
+                "min": 3,
+                "max": 4,
+                "title": "",
+                "text": "Figuren aanwezig, de assen zijn niet volledig."
+              },
+              {
+                "min": 5,
+                "max": 6,
+                "title": "",
+                "text": "Figuren volledig, met grootheden, eenheden en een bijschrift."
+              }
+            ]
+          },
+          {
+            "name": "Conclusie",
+            "soort": "normaal",
+            "max": 5,
+            "levels": [
+              {
+                "min": 0,
+                "max": 1,
+                "title": "Matig",
+                "text": "Geen conclusie, of een conclusie die niet uit de metingen volgt."
+              },
+              {
+                "min": 2,
+                "max": 3,
+                "title": "Voldoende",
+                "text": "Conclusie volgt uit de metingen, de onderzoeksvraag wordt half beantwoord."
+              },
+              {
+                "min": 4,
+                "max": 5,
+                "title": "Goed",
+                "text": "Conclusie beantwoordt de onderzoeksvraag met de metingen als onderbouwing."
+              }
+            ]
+          },
+          {
+            "name": "Discussie",
+            "soort": "normaal",
+            "max": 4,
+            "levels": [
+              {
+                "min": 0,
+                "max": 1,
+                "title": "Matig",
+                "text": "Geen discussie van de meetfouten."
+              },
+              {
+                "min": 2,
+                "max": 3,
+                "title": "Voldoende",
+                "text": "Meetfouten genoemd, zonder hun invloed op het resultaat."
+              },
+              {
+                "min": 4,
+                "max": 4,
+                "title": "Goed",
+                "text": "Meetfouten en hun invloed besproken, met een verbetering van de proef."
+              }
+            ]
+          },
+          {
+            "name": "Originaliteit",
+            "soort": "bonus",
+            "max": 4,
+            "levels": [
+              {
+                "min": 0,
+                "max": 1,
+                "title": "Standaard",
+                "text": "Voert de proef uit zoals beschreven."
+              },
+              {
+                "min": 2,
+                "max": 4,
+                "title": "Eigen inbreng",
+                "text": "Een eigen variant van de proef of een extra meting."
+              }
+            ]
+          },
+          {
+            "name": "Samenwerking",
+            "soort": "diagnostisch",
+            "max": 3,
+            "levels": [
+              {
+                "min": 0,
+                "max": 1,
+                "title": "Matig",
+                "text": "De taken zijn niet verdeeld."
+              },
+              {
+                "min": 2,
+                "max": 3,
+                "title": "Goed",
+                "text": "Iedereen had een eigen taak en hield zich eraan."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "result": {
+    "success": true
+  },
+  "port": {
+    "blessed": "Typst 0.15.1 (step 51): new golden, the user checks the PDF"
+  },
+  "pdf": {
+    "pageCount": 2,
+    "pages": [
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Beoordeling Natuurkunde Onderzoek valbeweging\nvwo · jaarlaag 5\nBeoordeling per categorie\nIntroductie\nmax. 3 punten\n0–1\n \nMatig\nAchtergrondinformatie ontbreekt, de \nonderzoeksvraag is vaag.\n2\n \nRedelijk\nOnderzoeksvraag duidelijk, \nachtergrond beperkt.\n3\n \nGoed\nHeldere onderzoeksvraag met \nrelevante achtergrond.\nOnderzoeksvraag en hypothese\nmax. 4 punten\n0\n \nOntbreekt\nGeen \nonderzoeksvraag.\n1\n \nZwak\nVraag aanwezig, niet \nonderzoekbaar.\n2\n \nMatig\nOnderzoekbare vraag \nzonder hypothese.\n3\n \nGoed\nVraag met hypothese, \nniet onderbouwd.\n4\n \nUitstekend\nVraag met een \nonderbouwde, \ntoetsbare hypothese.\nTheorie\nmax. 8 punten\n0–3\n \nMatig\nTheorie ontbreekt \ngrotendeels of bevat fouten.\n2–5\n \nVoldoende\nDe belangrijkste formules \nworden genoemd, maar niet \ntoegepast.\n4–7\n \nGoed\nDe formules worden \ntoegepast op de eigen proef.\n6–8\n \nUitstekend\nDe theorie wordt verbonden \nmet de resultaten.\nMeetopstelling\nmax. 6 punten\n0–2\nOpstelling niet beschreven of niet na \nte bouwen.\n3–4\nOpstelling beschreven, enkele details \nontbreken.\n5–6\nOpstelling volledig beschreven met \neen schets en de meetinstrumenten.\nFiguren\nmax. 6 punten\n0–2\nFiguren ontbreken of zijn onleesbaar.\n3–4\nFiguren aanwezig, de assen zijn niet \nvolledig.\n5–6\nFiguren volledig, met grootheden, \neenheden en een bijschrift.\nConclusie\nmax. 5 punten\n0–1\n \nMatig\nGeen conclusie, of een conclusie die \nniet uit de metingen volgt.\n2–3\n \nVoldoende\nConclusie volgt uit de metingen, de \nonderzoeksvraag wordt half \nbeantwoord.\n4–5\n \nGoed\nConclusie beantwoordt de \nonderzoeksvraag met de metingen als \nonderbouwing.\nDiscussie\nmax. 4 punten\n0–1\n \nMatig\nGeen discussie van de meetfouten.\n2–3\n \nVoldoende\nMeetfouten genoemd, zonder hun \ninvloed op het resultaat.\n4\n \nGoed\nMeetfouten en hun invloed besproken, \nmet een verbetering van de proef.\nOriginaliteit\nbonus\nmax. 4 punten\n0–1\n \nStandaard\nVoert de proef uit zoals beschreven.\n2–4\n \nEigen inbreng\nEen eigen variant van de proef of een extra meting."
+      },
+      {
+        "size": [
+          595.28,
+          841.89
+        ],
+        "text": "Samenwerking\ndiagnostisch\nmax. 3 punten\n0–1\n \nMatig\nDe taken zijn niet verdeeld.\n2–3\n \nGoed\nIedereen had een eigen taak en hield zich eraan."
+      }
+    ]
+  },
+  "png": [
+    {
+      "file": "p1.png",
+      "sha256": "bb2152fe66de59da82e5cbb3f34efa146e8e7965bb5c6a31628d73b0c4d5aece",
+      "bytes": 54067
+    },
+    {
+      "file": "p2.png",
+      "sha256": "909bd1b64436f2b6d99e79567eee41e63495c692bfa5b208c3960dc84aed3def",
+      "bytes": 8045
+    }
+  ]
+}

@@ -236,6 +236,11 @@ export const commands = {
 	 */
 	renderPoRapportPdf: (examId: string, students: Value, poInfo: Value) => typedError<RenderedPdf, CommandError>(__TAURI_INVOKE("render_po_rapport_pdf", { examId, students, poInfo })),
 	/**
+	 *  The empty rubric (step 51): the rubric's categories and level boxes without scores, from the
+	 *  data `ui/src/domain/rubric-print.ts` builds. "Afdrukken" saves it with `print_pdf`.
+	 */
+	renderRubricPdf: (rubricInfo: Value) => typedError<RenderedPdf, CommandError>(__TAURI_INVOKE("render_rubric_pdf", { rubricInfo })),
+	/**
 	 *  The editor preview: the buffer (`previewContent`) compiled as the opdracht, with the
 	 *  placeholder header, one SVG per page. Without a buffer the saved `opdracht.typ` is compiled
 	 *  (the Opdrachten tab's preview, step 34b). (The old cursor marker is gone since

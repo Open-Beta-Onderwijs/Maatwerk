@@ -19,6 +19,12 @@
 //   comment, observaties (general),
 // )
 // An observatie: (icon, naam, uitleg, leeradvies (markup, guarded by the UI)).
+//
+// The empty rubric (step 51, decision 129): the categories part without scores or student data,
+// to hand out at the start of a PO. Entry point: rapport-rubric-main.typ calls
+// #render_rubric(rubric_info)
+// rubric_info: (name, subject_display, meta ("Havo, Vwo · jaarlaag 3, 4" or ""),
+//   categories: array of (name, soort, max (or none), levels: array of (min, max, title, text)))
 // Every number is calculated in the core (crates/maatwerk-grades); this template only draws it.
 
 #import "rapport.typ": (
@@ -34,6 +40,8 @@
 #let _soort_tag(soort) = if soort == "bonus" { "bonus" } else if soort == "diagnostisch" { "diagnostisch" } else { none }
 #let _bd(soort) = if soort == "bonus" { "B" } else if soort == "diagnostisch" { "D" } else { "" }
 #let _score_str(c) = (if c.score == none { "—" } else { _num(c.score) }) + " / " + _num(c.max)
+// The empty rubric's right-hand side: the category's maximum, no score.
+#let _max_str(c) = if c.max == none { "" } else { "max. " + _num(c.max) + if c.max == 1 { " punt" } else { " punten" } }
 
 // ── Page 1: the overview ───────────────────────────────────────────────────────
 
@@ -187,7 +195,8 @@
 }
 
 // 24pt between categories (user, 2026-11-12: 14pt was tight); inside a block unchanged.
-#let _category(c) = _keep(below: 24pt, {
+// `blank`: the empty rubric (no score, no comment, no observaties; the maximum on the right).
+#let _category(c, blank: false) = _keep(below: 24pt, {
   set text(size: 9.5pt)
   let tag = _soort_tag(c.soort)
   _block_heading(
@@ -195,21 +204,23 @@
       text(size: 11pt, weight: "bold", c.name)
       if tag != none { h(6pt); text(style: "italic", fill: BLUE, tag) }
     },
-    text(size: 11pt, weight: "bold", _score_str(c)),
+    text(size: 11pt, weight: "bold", if blank { _max_str(c) } else { _score_str(c) }),
   )
   if c.levels.len() > 0 {
     grid(
       columns: (1fr,) * c.levels.len(),
       column-gutter: 4pt,
-      ..c.levels.map(l => _level(l, c.score)),
+      ..c.levels.map(l => _level(l, if blank { none } else { c.score })),
     )
   }
-  if c.comment != "" {
-    v(4pt)
-    section_label[Opmerking:]
-    [ #c.comment]
+  if not blank {
+    if c.comment != "" {
+      v(4pt)
+      section_label[Opmerking:]
+      [ #c.comment]
+    }
+    _obs_list(c.observaties)
   }
-  _obs_list(c.observaties)
 })
 
 #let _categories(s) = {
@@ -247,4 +258,17 @@
     }
     student_end(i, n)
   }
+}
+
+// The empty rubric (step 51): the PO rapport's heading and its categories part, from the same
+// code, without scores or student data. One page per rubric as long as it fits; no footer.
+#let render_rubric(info) = {
+  [= Beoordeling #info.subject_display #info.name
+  ]
+  if info.meta != "" [== #info.meta
+  ]
+  v(8pt)
+  section_label[Beoordeling per categorie]
+  v(2pt)
+  for c in info.categories { _category(c, blank: true) }
 }

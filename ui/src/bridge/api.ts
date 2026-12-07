@@ -240,6 +240,8 @@ export interface MaatwerkApi {
     students: unknown[],
     poInfo: Record<string, unknown>,
   ): Promise<RenderedPdf>;
+  /** The empty rubric (step 51): `rubricInfo` from `domain/rubric-print.ts`. */
+  renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf>;
   renderAssignmentSvg(
     opdrachtId: string,
     title: string,

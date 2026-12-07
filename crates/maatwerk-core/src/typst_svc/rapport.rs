@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The rapport (path A of `typst-contract.md`): all students of one toets in one PDF, and the
-//! PO rapport (step 24): all graded students of one PO.
+//! The rapport (path A of `typst-contract.md`): all students of one toets in one PDF, the
+//! PO rapport (step 24): all graded students of one PO, and the empty rubric (step 51).
 //!
 //! The World holds `/__maatwerk/main.typ` (entry), `/__maatwerk/rapport.typ` (template; the PO
 //! rapport also `rapport-po.typ`, which imports the shared parts of `rapport.typ`) and
@@ -39,6 +39,13 @@ pub struct PoRapportData {
     pub students: serde_json::Value,
 }
 
+/// The data the UI builds for the empty rubric (step 51, `ui/src/domain/rubric-print.ts`; the
+/// field contract is at the top of `rapport-po.typ`). Passed to the template unchanged as JSON.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RubricPrintData {
+    pub rubric_info: serde_json::Value,
+}
+
 /// The school's watermark, relative to the data folder (`/data/afbeeldingen/...` in the
 /// template; `fotos/` before format v3).
 const WATERMARK: &str = "afbeeldingen/school-watermerk.svg";
@@ -74,6 +81,23 @@ pub fn po_rapport_world(
     world(
         fonts,
         assets::RAPPORT_PO_MAIN_TYP,
+        &[("rapport-po.typ", assets::RAPPORT_PO_TYP)],
+        data,
+        data_dir,
+        now,
+    )
+}
+
+/// The sandboxed World for one empty rubric (step 51).
+pub fn rubric_print_world(
+    fonts: Arc<FontStore>,
+    data: &RubricPrintData,
+    data_dir: &DataDir,
+    now: OffsetDateTime,
+) -> MaatwerkWorld {
+    world(
+        fonts,
+        assets::RAPPORT_RUBRIC_MAIN_TYP,
         &[("rapport-po.typ", assets::RAPPORT_PO_TYP)],
         data,
         data_dir,
@@ -143,6 +167,16 @@ pub fn render_po_rapport_pdf(
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
     compile_pdf(&po_rapport_world(fonts.clone(), data, data_dir, now))
         .map_err(|e| name_eval_field(e, &fonts, data_dir, now, &po_eval_fields(data)))
+}
+
+/// Compiles the empty rubric to PDF. It evaluates no teacher markup (the levels are plain text).
+pub fn render_rubric_pdf(
+    fonts: Arc<FontStore>,
+    data: &RubricPrintData,
+    data_dir: &DataDir,
+    now: OffsetDateTime,
+) -> Result<Compiled<Vec<u8>>, CompileError> {
+    compile_pdf(&rubric_print_world(fonts, data, data_dir, now))
 }
 
 /// A teacher text the template evaluates as markup (`eval` in `rapport.typ`), and where the

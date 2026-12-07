@@ -135,6 +135,49 @@ test.describe('Rubrics tab (spec 4.13)', () => {
   });
 });
 
+test.describe('Afdrukken (step 51)', () => {
+  type Call = [string, ...unknown[]];
+  const calls = (page: Page, name: string) =>
+    withMock(page, (m, n) => (m.calls as Call[]).filter((c) => c[0] === n), name);
+
+  test('⋮ Afdrukken shows the empty rubric; the viewer saves a named copy', async ({ page }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await rubrics(page);
+    await menu(page, ONDERZOEK);
+    await expect(page.getByRole('menuitem')).toHaveText([
+      'Bewerken',
+      'Dupliceren',
+      'Afdrukken',
+      'Verwijderen',
+    ]);
+    await page.getByRole('menuitem', { name: 'Afdrukken' }).click();
+    const dlg = page.locator('.dlg.modal-pdf');
+    await expect(dlg.locator('.dlg-title')).toHaveText('Rubric afdrukken: Onderzoeksverslag');
+    await expect(dlg.locator('.rapport-pdf-frame')).toBeVisible();
+    const [render] = await calls(page, 'renderRubricPdf');
+    const info = render![1] as { name: string; categories: { name: string; max: number }[] };
+    expect(info.name).toBe('Onderzoeksverslag');
+    expect(info.categories.map((c) => c.name)).toEqual([
+      'Theorie',
+      'Uitvoering',
+      'Extra onderzoek',
+      'Samenwerken',
+    ]);
+
+    await page.evaluate(() => window.postMessage({ type: 'print-pdf' }, '*'));
+    await expect.poll(async () => (await calls(page, 'printPdf')).length).toBe(1);
+    const [print] = await calls(page, 'printPdf');
+    expect(print![2]).toMatchObject({
+      soort: 'Rubric',
+      vak: 'nat',
+      groep: '',
+      toets: 'Onderzoeksverslag',
+    });
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('rubric editor', () => {
   test('a new rubric saves only when valid, then raises minAppVersion', async ({ page }) => {
     const errors = watchErrors(page);

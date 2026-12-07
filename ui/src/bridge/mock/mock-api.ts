@@ -838,6 +838,16 @@ export class MockApi implements MaatwerkApi {
     };
   }
 
+  async renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf> {
+    this.record('renderRubricPdf', [rubricInfo]);
+    return {
+      pdfPath: this.storePdf('rubric_preview.pdf', [
+        ['Rubric (mock)', String(rubricInfo?.name ?? '')],
+      ]),
+      warnings: [...this.renderWarnings],
+    };
+  }
+
   async renderAssignmentSvg(
     opdrachtId: string,
     title: string,

@@ -10,6 +10,7 @@ import { confirmDialog } from '../components/dialog';
 import { duplicateRubric, type Rubric, type RubricUse } from '../domain/rubric';
 import { openRubricKopieerNaar } from '../modals/kopieer-naar';
 import { openRubricEditor } from '../modals/rubric-editor';
+import { openRubricPrintModal } from '../modals/rubric-print';
 import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar';
 import { toast } from '../shell/toast';
 import { Store } from '../store';
@@ -49,6 +50,7 @@ function toggleMenu(btn: HTMLElement): void {
     // Step 50c: the gast copies a rubric to another sectie (that teacher's PIN).
     void showCardMenu(btn, [
       { icon: ICONS.copy, label: 'Kopieer naar…', run: () => void openRubricKopieerNaar(r) },
+      { icon: ICONS.print, label: 'Afdrukken', run: () => openRubricPrintModal(r) },
     ]);
     return;
   }
@@ -61,6 +63,7 @@ function toggleMenu(btn: HTMLElement): void {
       run: () =>
         openRubricEditor(duplicateRubric(r), { usage: [], isNew: true, onSaved: renderRubrics }),
     },
+    { icon: ICONS.print, label: 'Afdrukken', run: () => openRubricPrintModal(r) },
     'sep',
     {
       icon: ICONS.trash,
