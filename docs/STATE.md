@@ -1,8 +1,22 @@
 # State
 
-Last updated: 2026-12-07 (step 50: 50.3, 50b, 50c built; gate)
-Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 merged into
-`main` as `8f8cf60`)
+Last updated: 2026-12-07 (step 51 started)
+Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 waits for CI
+and merge)
+
+## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
+
+Plan: `PLAN-2.md` step 51 (F-42, decision 129, backlog "Preview top bar icons").
+
+- Baseline green: cargo (all suites), Vitest, node 48.
+- **User (2026-12-07), start-of-step answers:** the rubric thread `rubric_<id>` has the access of
+  an opdracht thread (teachers of the rubric's vak + admin read and write; a Gast is refused);
+  the printout carries the rubric name, the school logo with vak/jaarlaag (rapport header) and
+  each category's max points, no Naam line; every card button goes into the ⋮ menu (Bewerken,
+  Dupliceren, Afdrukken, Kopieer naar… for a Gast, Verwijderen disabled while in use), clicking
+  the card opens the preview (51b).
+
+**Next action:** 51a.1, the rubric cards in the observatie/opdracht card layout.
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
