@@ -1,0 +1,47 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: filters, Opdrachten met voorbeeld</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 5740px; height: 2160px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Opdrachten op 1920 × 1080 (board 82)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2000px; line-height: 1.5; white-space: pre-line">Actief: Havo en Wiskunde B, 10 van 24 opdrachten. 30 observaties, elk met een pictogram.
+Overgang (a) → (b): een klik op een kaart opent het voorbeeld. De zijbalk schuift in 250 ms naar links weg en wordt de knop “Filters (2)” naast de titel; de kaarten gaan naar twee kolommen in de linkerhelft (zoals board 58) en het voorbeeld schuift van rechts in. De chips blijven staan. ✕ of nog eens klikken doet het omgekeerde; de zijbalk komt terug met dezelfde keuzes. Reduced motion: geen schuiven, alleen vervagen. In Play: klik een kaart.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Observatie met eigen zoekveld</h2><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Observatie staat onderaan met een zoekveld en een lijst van 264 px hoog die zelf scrolt; “verb” laat 4 van 30 zien met de teller eronder. “Alles · Niets” werkt op de zichtbare observaties.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Met het voorbeeld open is er geen zijbalk: een filter wijzigen kan dan alleen via de lade.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · (a) GEEN KAART GEKOZEN, “VERB” IN HET ZOEKVELD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="opdrachten" obsQuery="verb" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A2 · (b) VOORBEELD OPEN: ZIJBALK WORDT “FILTERS (2)”</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="opdrachten" panel="{{ true }}" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Alle observaties bovenaan</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Dezelfde lijst in het witte paneel, met “Alle observaties” als eerste vinkje. Bij het voorbeeld klapt het paneel in tot “Filters (2)”.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Het ‘Alle’-vinkje staat ook in de gefilterde lijst, wat verwarrend is als er maar 4 te zien zijn.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · (a) GEEN KAART GEKOZEN, “VERB” IN HET ZOEKVELD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="B" tab="opdrachten" obsQuery="verb" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B2 · (b) VOORBEELD OPEN: ZIJBALK WORDT “FILTERS (2)”</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="B" tab="opdrachten" panel="{{ true }}" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Ruime lijst</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Lijst met ruimere regels en het aantal gekozen observaties naast de kop.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> De zijbalk van 280 px laat bij 1920 px nog steeds 3 kolommen toe, maar bij 1440 px zou het 2 worden.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · (a) GEEN KAART GEKOZEN, “VERB” IN HET ZOEKVELD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="C" tab="opdrachten" obsQuery="verb" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C2 · (b) VOORBEELD OPEN: ZIJBALK WORDT “FILTERS (2)”</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="C" tab="opdrachten" panel="{{ true }}" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant D · Compact</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Kleine regels: de lijst toont 10 observaties tegelijk in hetzelfde vak.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Tekst van 13 px met pictogrammen wordt druk; klikdoelen van 26 px.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D1 · (a) GEEN KAART GEKOZEN, “VERB” IN HET ZOEKVELD</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="D" tab="opdrachten" obsQuery="verb" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D2 · (b) VOORBEELD OPEN: ZIJBALK WORDT “FILTERS (2)”</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="D" tab="opdrachten" panel="{{ true }}" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":5740,"height":2160}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

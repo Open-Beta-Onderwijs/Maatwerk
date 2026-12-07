@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-07 (step 50a: inventory done, questions to the user)
+Last updated: 2026-12-07 (step 50: design round result committed)
 Branch: `step/50-filter-sidebar` (from `step/49-login-colours` at `f3e2110`; step 49 not merged
 yet)
 
@@ -21,9 +21,16 @@ Plan: `PLAN-2.md` step 50 (F-41, decision 128).
   resets at logout. Prompt written: `docs/phase-2/design/step-50-prompt.md` (boards from 81, page
   "filters").
 
-**Next action:** the user runs the Claude Design round; then the chosen design goes to
-`docs/phase-2/design/step-50-filters.md` and sub-task 3 (the `filter-sidebar` component, one
-pilot tab) starts.
+- Design round done (user, 2026-12-07): spec `docs/phase-2/design/step-50-filters.md`, boards
+  81-87 (`mocks/Filter*.dc.html`, chosen 87), README rows and pointers. Plan amended the same
+  day with the vak scoping and sharing (decisions 136-142, sub-tasks 50.0 and 50c). The user's
+  choices recorded as decisions 143 (sidebar design A, drawer, Gebruikers Vak only), 144
+  ("Wis filters" = everything on) and 145 ("Compacte weergave", in scope for 50.3). Code prompt:
+  `docs/phase-2/design/step-50-code-prompt.md`.
+
+**Next action:** list the spec's conflicts with the inventory and earlier decisions plus the
+open points for the user (code prompt step 2) and wait; then 50.0 (vak scoping), then 50.3
+(component + Toetsen pilot).
 
 Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
 serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
