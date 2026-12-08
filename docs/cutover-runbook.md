@@ -199,7 +199,21 @@ the school's AVG position does not change. OneDrive permissions remain the real 
      `maatwerk-cli rename-ids <copy> <copy-renamed>` writes a renamed copy and checks it (same
      Gegevenscontrole findings, same numbers for every year and vak); keep its output (old ->
      new per line) with the backup, and go on with the renamed copy. Then start 0.33 on the copy
-     (`MAATWERK_DATA_DIR` or "Andere map kiezen…") and run Gegevenscontrole.
+     **with `MAATWERK_DATA_DIR`**, and run Gegevenscontrole. Never double-click the new exe for
+     this: the app takes `MAATWERK_DATA_DIR` first, then the folder chosen on this PC (the older
+     app stored the shared folder there), then `data\` beside the exe, so a plain start converts
+     the **online** folder at once, before "Andere map kiezen…" can be reached. Put the new exe in
+     its own folder, away from the copy, and start it from PowerShell:
+
+     ```powershell
+     $env:MAATWERK_DATA_DIR = 'C:\Maatwerk-omzetten\data'
+     & 'C:\Maatwerk-omzetten\app\maatwerk.exe'
+     ```
+
+     Interrupted, start it the same way again: it continues. The same applies to every later
+     version started for the first time on a v3 folder (0.44.0 for a school coming from 0.29.0;
+     `docs/release-notes/0.44.0.md` has the steps in Dutch for the admin).
+
   3. Replace the online `data\` by the converted copy in one go; colleagues start 0.33. Apps
      0.9-0.32 stop at the start screen ("nieuwere versie").
   4. Empty the OneDrive recycle bin of the old plain files if wanted (they stay in the version

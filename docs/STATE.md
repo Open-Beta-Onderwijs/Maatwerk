@@ -98,13 +98,19 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
 - **User (2026-12-08):** merge into `main` now, tag `v0.44.0` with it (CI runs on `main` and on
   the tag). Merged with tags `step-50` (`e4a4d6d`), `step-51` and `v0.44.0` on the merge commit.
 
-**Next action:** CI on `main` and on `v0.44.0` (the tag run builds the release files); the
-user's exe test and the manual check of rubric threads on a copy of real data; then publish
-0.44.0 (`docs/release.md` section 4, notes in `docs/release-notes/0.44.0.md`, checksums from the
-tag build) after the cutover procedure of the notes. Then step 52. Release notes (Dutch, everything
-since 0.29.0, the last release teachers got) drafted in `docs/release-notes/0.44.0.md`; the
-admin's conversion starts 0.44 with `MAATWERK_DATA_DIR` on an offline copy (a folder chosen on
-the PC wins over `data` beside the exe, so a plain start would convert the shared folder).
+- CI green on `main` (48020956755) and `v0.44.0` (48020956013); the tag build's checksums
+  verified (exe, dmg/zip, AppImage/deb). Release notes (Dutch, everything since 0.29.0, the last
+  release teachers got) in `docs/release-notes/0.44.0.md` with the exe checksum. The admin's
+  conversion starts 0.44 with `MAATWERK_DATA_DIR` on an offline copy (a folder chosen on the PC
+  wins over `data` beside the exe, so a plain start would convert the shared folder); runbook
+  section 10 step 2 says so too.
+- **User (2026-12-08):** the 0.44.0 exe tested on a copy of the data, works. **Draft GitHub
+  release** `v0.44.0` created (not published) with the notes and the ten files of 0.29.0's set
+  (`SHA256SUMS.txt` renamed `-macos`/`-linux`).
+
+**Next action:** the user publishes the draft release (after the rubric-thread check on a copy
+of real data, if not covered by the exe test), then the cutover following the notes. Then step
+52 (`PLAN-2.md`).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
