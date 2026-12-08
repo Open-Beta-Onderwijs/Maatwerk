@@ -17,21 +17,19 @@ import {
 } from '../components/filter-sidebar';
 import { Store, type User } from '../store';
 import {
-  EIGEN_LABELS,
   type FilterOption,
   KLAS_OPTIONS,
   type ObservatieOption,
-  VAKKEN_OPTIONS,
   WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
   jaarlaagOptions,
   matchesJaarlaag,
   matchesWiskunde,
 } from './filter-labels';
+import { groupFor } from './filter-groups';
 import {
   type Chip,
   type FilterGroup,
-  type MultiGroup,
   type MultiGroupId,
   type SingleGroupId,
   type SlotGroupId,
@@ -138,120 +136,22 @@ export function getObservatieFilter(): Set<string> | null {
   );
 }
 
-// ── Groups (filter-model.ts) ──────────────────────────────────────────────────
-const VAK_OPTIONS = [{ key: '', label: 'Alle vakken' }, ...VAKKEN_OPTIONS];
-const VAK_CHIPS = Object.fromEntries(VAKKEN_OPTIONS.map((o) => [o.key, o.label]));
-
-function multi(
-  id: MultiGroupId,
-  legend: string,
-  options: readonly FilterOption[],
-  selected: ReadonlySet<string>,
-  noneLabel: string,
-): MultiGroup {
-  return { kind: 'multi', id, legend, options, selected, noneLabel };
-}
-
-function groupFor(id: string, screen: ScreenName): FilterGroup | null {
-  switch (id) {
-    case 'search':
-      return { kind: 'slot', id: 'search', legend: 'Zoek leerling' };
-    case 'schooljaar':
-      return { kind: 'slot', id: 'schooljaar', legend: 'Schooljaar' };
-    case 'vak':
-      return {
-        kind: 'single',
-        id: 'vak',
-        legend: 'Vak',
-        options: VAK_OPTIONS,
-        value: state.adminSubject ?? '',
-        defaultValue: '',
-        chipLabels: VAK_CHIPS,
-      };
-    case 'vakscope':
-      return {
-        kind: 'single',
-        id: 'vakscope',
-        legend: 'Vak',
-        options: [
-          { key: 'mijn', label: 'Mijn vak' },
-          { key: 'alle', label: 'Alle vakken' },
-        ],
-        value: state.alleVakken ? 'alle' : 'mijn',
-        defaultValue: 'mijn',
-        chipLabels: { alle: 'Alle vakken' },
-      };
-    case 'toetstype':
-      return {
-        kind: 'single',
-        id: 'toetstype',
-        legend: 'Toetstype',
-        options: [
-          { key: 'alle', label: 'Alle toetstypes' },
-          { key: 'toets', label: 'Toets' },
-          { key: 'po', label: 'PO' },
-        ],
-        value: state.toetstype,
-        defaultValue: 'alle',
-        chipLabels: { toets: 'Alleen toetsen', po: 'Alleen PO' },
-      };
-    case 'eigen': {
-      const labels = EIGEN_LABELS[screen];
-      if (!labels) return null;
-      return {
-        kind: 'single',
-        id: 'eigen',
-        legend: 'Eigen',
-        options: [
-          { key: 'alle', label: labels[0] },
-          { key: 'eigen', label: labels[1] },
-        ],
-        value: state.eigenOnly ? 'eigen' : 'alle',
-        defaultValue: 'alle',
-        chipLabels: {},
-      };
-    }
-    case 'schoolsoort':
-      return multi(
-        'schoolsoort',
-        'Schoolsoort',
-        schoolsoortOptions.map((s) => ({ key: s, label: s })),
-        state.schoolsoorten,
-        'Geen schoolsoort',
-      );
-    case 'jaarlaag':
-      return multi('jaarlaag', 'Jaarlaag', jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
-    case 'klas':
-      return multi('klas', 'Klas', KLAS_OPTIONS, state.klassen, 'Geen klas');
-    case 'observatie': {
-      const keys = allObservatieOptions().map((o) => o.id);
-      return {
-        kind: 'multi',
-        id: 'observatie',
-        legend: 'Observatie',
-        options: observatieOptions.map((o) => ({
-          key: o.id,
-          label: o.naam ?? '',
-          ...(o.icon ? { icon: o.icon } : {}),
-        })),
-        pinned: { key: ZONDER.id, label: ZONDER.naam! },
-        selected: state.observaties ?? new Set(keys),
-        noneLabel: 'Observatie: geen',
-        search: true,
-      };
-    }
-    default:
-      return null;
-  }
-}
-
+// ── Groups (filter-groups.ts) ─────────────────────────────────────────────────
 /** The groups of a tab for the logged-in user; the student search only in the sidebar. */
 export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
   if (!activeUserId) return [];
   const ids = groupIdsFor(screen, { ...role, wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS });
   return ids
     .filter((id) => wide || id !== 'search')
-    .map((id) => groupFor(id, screen))
+    .map((id) =>
+      groupFor(id, screen, {
+        state,
+        schoolsoortOptions,
+        jaarlaagOpts,
+        observatieOptions,
+        allObservatieKeys: allObservatieOptions().map((o) => o.id),
+      }),
+    )
     .filter((g): g is FilterGroup => g !== null);
 }
 

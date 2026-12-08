@@ -26,13 +26,7 @@ import {
 } from '../shell/filter-bar';
 import { openEditor } from '../modals/editor';
 import { toast } from '../shell/toast';
-import {
-  closeCardMenu,
-  isCardMenuOpen,
-  showCardMenu,
-  writeAction,
-  type MenuAction,
-} from '../components/card-menu';
+import { toggleOpdrachtMenu } from './opdrachten/menu';
 import type { Observatie, Opdracht } from '../domain/types';
 import {
   addLetter,
@@ -49,7 +43,6 @@ import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
 import { Store } from '../store';
-import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import {
   compareOpdrachten,
@@ -193,81 +186,16 @@ async function deleteOpdracht(id: string): Promise<void> {
 }
 
 function toggleMenu(btn: HTMLElement): void {
-  if (isCardMenuOpen(btn)) {
-    closeCardMenu();
-    return;
-  }
-  const id = btn.dataset.id ?? '';
-  if (Store.isGast()) {
-    void showCardMenu(btn, [
-      { icon: ICONS.copy, label: 'Kopieer naar…', run: () => kopieerNaar(id) },
-      {
-        icon: ICONS.print,
-        label: 'Afdrukken',
-        run: () => {
-          const o = opdracht(id);
-          if (o) openOpdrachtPrintModal(o);
-        },
-      },
-    ]);
-    return;
-  }
-  if (!owns(id)) {
-    // Another vak's opdracht: look, print, copy into the own vak (decision 136).
-    void showCardMenu(btn, [
-      { icon: ICONS.copy, label: 'Kopiëren naar mijn vak', run: () => copyOpdracht(id) },
-      {
-        icon: ICONS.print,
-        label: 'Afdrukken',
-        run: () => {
-          const o = opdracht(id);
-          if (o) openOpdrachtPrintModal(o);
-        },
-      },
-    ]);
-    return;
-  }
-  void showCardMenu(btn, [
-    { icon: ICONS.editor, label: 'Openen in de editor', run: () => openInEditor(id) },
-    writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) }),
-    writeAction({ icon: ICONS.copy, label: 'Kopiëren', run: () => copyOpdracht(id) }),
-    {
-      icon: ICONS.print,
-      label: 'Afdrukken',
-      run: () => {
-        const o = opdracht(id);
-        if (o) openOpdrachtPrintModal(o);
-      },
-    },
-    writeAction(versionMenuItem(id)),
-    'sep',
-    writeAction({
-      icon: ICONS.trash,
-      label: 'Verwijderen',
-      danger: true,
-      run: () => deleteOpdracht(id),
-    }),
-  ]);
-}
-
-/**
- * ⋮ "Versie toevoegen" (spec 7, decisions 152-153): "Versie D toevoegen" in a group; on a lone
- * opdracht with the hint which letters both get; disabled after Z.
- */
-function versionMenuItem(id: string): MenuAction {
-  const o = opdracht(id);
-  const letter = o ? addLetter(Store.getOpdrachtenSync(), o) : null;
-  const inGroup = !!o && !!groupOf(o);
-  return {
-    icon: ICONS.plus,
-    label: inGroup && letter ? `Versie ${letter} toevoegen` : 'Versie toevoegen',
-    hint:
-      !inGroup && letter
-        ? `Deze opdracht wordt Versie ${(o && letterOf(o)) ?? 'A'}; de kopie wordt Versie ${letter}.`
-        : undefined,
-    disabled: letter ? null : 'Er kan geen versie meer bij: Versie Z bestaat al.',
-    run: () => addVersion(id),
-  };
+  toggleOpdrachtMenu(btn, {
+    opdracht,
+    owns,
+    kopieerNaar,
+    copy: (id) => void copyOpdracht(id),
+    openInEditor,
+    edit: (id) => openOpdrachtenModal(id),
+    addVersion: (id) => void addVersion(id),
+    remove: (id) => void deleteOpdracht(id),
+  });
 }
 
 /** Versions being added: a second click waits for the first. */

@@ -2,6 +2,9 @@
 
 @import './styles/avatar.css';
 @import './styles/editor-ai.css';
+@import './styles/editor-ai-run.css';
+@import './styles/editor-ai-composer.css';
+@import './styles/editor-ai-review.css';
 @import './styles/berichten.css';
 @import './styles/berichten-composer.css';
 @import './styles/berichten-placement.css';

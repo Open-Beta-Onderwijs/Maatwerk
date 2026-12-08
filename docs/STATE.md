@@ -98,9 +98,15 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       too briefly to test without a race). Closed: 33 n8 (an outline fade between stacks:
       cosmetic, no design asks for it). Visible: menus by keyboard, disabled items when
       read-only, the version hint text, "+ Versie" after Z (tell the user).
-- [ ] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),
+- [x] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),
       `shell/filter-bar.ts` (50 m6), `toets-edit.ts`, `groep-edit.ts`, AI `panel.ts`/`composer.ts`/
-      `editor-ai.css`, `berichten.css` (48 n2).
+      `editor-ai.css`, `berichten.css` (48 n2). Done: `opdrachten/menu.ts` (opdrachten.ts 573 ->
+      501), `shell/filter-groups.ts` (filter-bar.ts 640 -> 540), `toets-edit-row.ts` (555 ->
+      501), `editor-ai.css` in four files in the old order (1701 -> 558 + 373 + 330 + 450),
+      `berichten.css` in 53.3. Moved to step 55's whole-codebase review (its checklist has "files
+      over ~500 lines"): AI `panel.ts` (819, the run state machine) and `composer.ts` (657), the
+      `pv-*` rename of the shared preview panel (51 n6; touches CSS, e2e and baselines),
+      `groep-edit.ts` (505, at the limit), `rights.rs` done in 53.2.
 - [ ] 53.8 AI: 40 m7/m9 rest/n1/n4/n5.
 - [ ] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
       required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes.

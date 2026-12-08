@@ -1,0 +1,373 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The AI chat: status card, transcript, end-state and diff cards (split from editor-ai.css in
+   step 53; imported right after it). */
+
+/* ── Status card, transcript, summary (decision 66) ──────────────────────── */
+.ai-status-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.ai-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 10px;
+}
+.ai-spinner {
+  display: inline-flex;
+  color: var(--accent);
+  animation: ai-spin 0.9s linear infinite;
+}
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.ai-status-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.ai-status-time {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ai-chevron {
+  width: 28px;
+  height: 28px;
+}
+.ai-chevron .ai-icon {
+  transition: transform 0.15s;
+}
+.ai-status-card.is-open .ai-chevron .ai-icon {
+  transform: rotate(180deg);
+}
+.ai-stop {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-stop-square {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--danger);
+}
+.ai-progress {
+  height: 3px;
+  background: var(--line);
+}
+.ai-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 1s linear;
+}
+.ai-status-transcript {
+  display: none;
+  padding: 8px;
+}
+.ai-status-card.is-open .ai-status-transcript {
+  display: block;
+}
+
+.ai-transcript {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--foot);
+  font-size: 12.5px;
+}
+.ai-transcript-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ai-transcript-head > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-step {
+  border-top: 1px solid var(--line);
+}
+.ai-step-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  cursor: pointer;
+  list-style: none;
+}
+.ai-step-row::-webkit-details-marker {
+  display: none;
+}
+.ai-step-row .ai-icon {
+  color: var(--muted);
+  transition: transform 0.15s;
+}
+.ai-step[open] > .ai-step-row .ai-icon {
+  transform: rotate(90deg);
+}
+.ai-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--disabled);
+}
+.ai-dot.is-running,
+.ai-dot.is-chosen {
+  background: var(--accent);
+}
+.ai-dot.is-done {
+  background: var(--ok);
+}
+.ai-dot.is-error {
+  background: var(--danger);
+}
+.ai-dot.is-conflict {
+  background: var(--warn);
+}
+.ai-step-title {
+  flex: 1;
+  min-width: 0;
+  /* A long command or path is cut off, not scrolled sideways (the full text is its tooltip). */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-step-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ai-step-body {
+  margin: 0;
+  padding: 0 10px 8px 38px;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-step-body .is-command {
+  color: var(--muted);
+}
+.ai-step-body .is-error {
+  color: var(--danger);
+}
+.ai-step-body .is-add {
+  color: var(--ok);
+}
+.ai-transcript-end {
+  padding: 6px 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.ai-summary-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.ai-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.ai-summary-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-summary.is-success > .ai-icon:first-child {
+  color: var(--ok);
+}
+.ai-summary.is-warning > .ai-icon:first-child {
+  color: var(--warn);
+}
+.ai-summary.is-danger > .ai-icon:first-child {
+  color: var(--danger);
+}
+.ai-summary[aria-expanded='true'] > .ai-icon:last-child {
+  transform: rotate(180deg);
+}
+
+/* ── End-state cards (decision 67) ───────────────────────────────────────── */
+.ai-end {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.ai-end.is-danger {
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: var(--danger-soft);
+}
+.ai-end.is-warning {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--warn-soft);
+}
+.ai-end-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.ai-end.is-danger .ai-end-title {
+  color: var(--danger);
+}
+.ai-end.is-warning .ai-end-title {
+  color: var(--warn);
+}
+.ai-end-body,
+.ai-end-help {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ai-end-code {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--foot);
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-end-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ── Diff card (decision 68) ─────────────────────────────────────────────── */
+.ai-diff-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ai-diff-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.ai-diff-head span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ai-diff-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+.ai-diff-file > .ai-mono {
+  flex: 1;
+}
+.ai-diff-file.is-skipped > .ai-mono {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.ai-diff-note {
+  padding: 2px 10px 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.ai-diff-left {
+  display: flex;
+  gap: 6px;
+  margin: 0 10px 8px;
+  padding: 7px 9px;
+  border-radius: 7px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+}
+.ai-diff-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+.ai-diff-foot.is-applied {
+  justify-content: flex-start;
+  background: var(--ok-soft);
+  color: var(--ok);
+  font-size: 12.5px;
+  border-radius: 0 0 10px 10px;
+}
+.ai-diff-foot.is-applied > span {
+  flex: 1;
+}
+/* An older proposal's one-line status (Toegepast, Vervangen, Niet toegepast). */
+.ai-proposal-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.ai-proposal-status.is-applied {
+  border-color: transparent;
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+.ai-diff-conflicts {
+  flex: 1;
+  font-size: 12px;
+  color: var(--warn);
+}
+.ai-diff-error {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--danger);
+}
