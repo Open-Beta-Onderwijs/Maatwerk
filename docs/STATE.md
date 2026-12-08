@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52b.0 shared preview panel in progress)
+Last updated: 2026-12-08 (step 52b.0 done; waits for the user's visual OK)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -55,7 +55,7 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
 
 - **User (2026-12-08): the data format is OK**; continue with 52b.
 
-- 52b.0 (in progress): `components/preview-panel` header in two rows (`.pv-actions` top bar:
+- 52b.0 done (`0a86049`): `components/preview-panel` header in two rows (`.pv-actions` top bar:
   buttons, Berichten, optional version part, spacer, ✕; `.opd-preview-titles` name row under
   it), the loading state (3 px bar under the top bar, page shape with "Voorbeeld wordt
   gemaakt…" / "Versie B wordt gemaakt…", both only after 150 ms via a CSS animation delay, body
@@ -64,8 +64,14 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   screen passes it yet. Split: `header.ts` (pure HTML, unit tests), `cache.ts` (render cache).
   e2e `preview-panel.spec.ts` on both screens.
 
-**Next action:** finish 52b.0 (full e2e, commit, screenshots of the panel to the user for the
-visual OK), then 52b step 3 (⋮ "Versie toevoegen", the stack, the Versie field).
+  Gate for the sub-task: lint, typecheck, Vitest 1485, Chromium e2e 549 + the new 6 (the one
+  failure, `shell.spec.ts:34`, was the mock still reporting 0.44.0: fixed in `f7a8bd3`). No
+  visual baseline shows the panel; screenshots (both screens, light/dark, loaded/loading) in the
+  scratchpad `shots-52b0/` for the user.
+
+**Next action:** the user's visual OK on the 52b.0 screenshots, then 52b step 3 (⋮ "Versie
+toevoegen", the stack, the Versie field; the mock also needs the `versie` rules and the
+0.45.0 minAppVersion raise).
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
