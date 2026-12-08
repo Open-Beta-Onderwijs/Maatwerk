@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-07 (step 51: gate and review done)
-Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 waits for CI
-and merge)
+Last updated: 2026-12-08 (step 51: visuals approved, CI fixes)
+Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
+separately: it reaches `main` with step 51, user 2026-12-08)
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
@@ -84,9 +84,17 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   waiting for the start screen, as `po-seed.ts`. The macOS and Windows actuals of that run are in
   the scratchpad (`ci-47923889420/review/`) for the user's OK; Linux has none yet.
 
-**Next action:** the user's OK on the preview panel screenshots, then the visual baselines
-(`screen-rubrics`, `splash`); CI, the user's exe test and the manual check of rubric threads on
-a copy of real data; merge after step 50, release 0.44.
+- **User (2026-12-08): all visuals OK** (the preview panel screenshots, the local baselines, the
+  CI actuals). Local baselines were already current (the 17 views, 2026-12-07); the macOS and
+  Windows CI baselines of the 17 views committed from run 47923889420. Linux gets them from the
+  next run (missing, so written): commit them from its `visual-linux` artifact.
+- **User (2026-12-08): step 50 is not merged on its own.** Step 51 contains all of it (branched
+  from `e4a4d6d`), so `step/51-rubric-cards` goes to `main` alone; there is no 0.43.0 release
+  (this replaces the release order of review m3 above). Tag `step-50` on `e4a4d6d` when merging.
+
+**Next action:** CI green on step 51 (commit the Linux baselines from the run's artifact), the
+user's exe test and the manual check of rubric threads on a copy of real data; merge step 51
+into `main` (tags `step-50` and `step-51`), release 0.44.0.
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
