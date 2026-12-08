@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 51 merged, v0.44.0 tagged)
+Last updated: 2026-12-08 (step 51 merged, 0.44.0 published)
 Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
 separately: it reaches `main` with step 51, user 2026-12-08)
 
@@ -111,8 +111,10 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
 - **User (2026-12-08):** Berichten on rubrics checked on a copy of real data, works. Step 51's
   manual checks are done.
 
-**Next action:** the user publishes the draft release and runs the cutover following the
-notes. Start step 52 (`PLAN-2.md`) and push `main` with it (the docs commits after `5610822`
+- **0.44.0 published** by the user (2026-12-08, GitHub release "Latest").
+
+**Next action:** the user runs the cutover following the notes (log it in the runbook's Log
+table). Start step 52 (`PLAN-2.md`) and push `main` with it (the docs commits after `5610822`
 are not pushed yet, on purpose: no extra CI run).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar

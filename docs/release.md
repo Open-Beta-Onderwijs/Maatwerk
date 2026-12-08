@@ -56,7 +56,8 @@ manual checks the release notes promise (`docs/manual-test.md`).
 2. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
    (version tags are pushed only when the user says so).
 3. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`) and uploads the artifact
-   `maatwerk-windows-x64`: `maatwerk.exe`, `maatwerk.exe.sha256`, `LICENSE`,
+   `maatwerk-windows-x64`: `maatwerk.exe` and `maatwerk.exe.sha256` (under `target/release/`
+   in the artifact), `LICENSE`,
    `THIRD_PARTY_NOTICES.txt`. The exe's build string is `git describe` (`vX.Y.Z` on the tag).
    The macOS job uploads `maatwerk-macos-universal`: `Maatwerk-macos-universal.dmg` and `.zip`
    (the `.app`), `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`. The app is universal
@@ -76,7 +77,9 @@ manual checks the release notes promise (`docs/manual-test.md`).
    On a Mac: open the `.dmg`, drag the app to Applications, allow it once (README "macOS"),
    check "Over Maatwerk" the same way. On Linux: `sha256sum -c SHA256SUMS.txt`, install the
    `.deb` or start the AppImage (README "Linux"), the same check.
-3. Create the GitHub release for the tag with the Windows, macOS and Linux files and short Dutch notes for teachers
+3. Create the GitHub release for the tag with the Windows, macOS and Linux files (rename the two
+   `SHA256SUMS.txt` to `SHA256SUMS-macos.txt` and `SHA256SUMS-linux.txt`; notes kept in
+   `docs/release-notes/<version>.md`) and short Dutch notes for teachers
    (what changed, anything they must do). AGPL: the source link in the app must point at a
    public commit, so never publish an exe built from unpushed code.
 4. Distribute as in `docs/cutover-runbook.md` section 4: the exe in the shared folder next to
