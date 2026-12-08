@@ -158,3 +158,39 @@ mijn vak".
   today and returns focus to the card of the shown version.
 - Focus ring `2px solid --accent`, offset 2, on the card (around the card when its name has
   focus), pill, ⋮, switch and tiles.
+
+## 11. Decisions after the design round (user, 2026-12-08; PLAN-2 decisions 151-156)
+
+These override the sections above where they differ.
+
+- **Page title (151):** "Krachten ontbinden · Versie B" everywhere a version is named on a page:
+  the preview, Afdrukken, the student PDFs and the answer key of Opdrachten genereren. The screens
+  pass this title to Typst; the template does not change, so the goldens stay. A lone opdracht
+  without a letter keeps its plain name.
+- **Next letter (152):** "Versie toevoegen" gives the letter after the highest in the group
+  (letters of versions outside the user's vak count). Deleting the highest lets that letter come
+  back; a letter is never moved. The delete dialog works out the real next letter ("Een nieuwe
+  versie wordt Versie C" after deleting C from A, B, C). After Z the action is disabled with a
+  tooltip.
+- **Lone opdracht with a letter (153):** keeps its letter on the first "Versie toevoegen" (C stays
+  C, the copy is D). Only an opdracht without a letter becomes A.
+- **Kopiëren (154):** a plain copy is a lone opdracht without `versie` and `versieGroep`.
+  "Versie toevoegen" is the only way into a group. A new version keeps the name as it is (no
+  " (kopie)").
+- **Versions in another vak (155):** versions outside the user's vak scope are not shown or
+  counted (a group with one version left in scope looks like a lone card); their letters stay
+  taken (the "In deze groep:" chips show them, the core checks against them). "Versie toevoegen"
+  copies the clicked version. "+ Versie" and ⋮ "Versie toevoegen" appear only where the user may
+  edit (own vak, not a Gast); the switch shows for everyone.
+- **Delete (156):** deleting a version leaves its Berichten thread on disk as today
+  (Gegevenscontrole lists it); the dialog drops "met de Berichten erbij".
+- **Model:** `versie` is one letter A-Z, upper case; a lone opdracht may have one without
+  `versieGroep`. `versieGroep` is the id of the opdracht that started the group. The core refuses
+  a duplicate letter in a group or a bad value; Gegevenscontrole reports both. The first
+  opdracht saved with a `versie` raises `minAppVersion` to 0.45.0 (the write guard rubrics and
+  total exams use), because the 0.44 edit modal rebuilds `opdracht.json` from its form and would
+  drop the fields.
+- **Kopieer naar… / Kopiëren naar mijn vak (52b):** the core copy takes a list of ids, checks the
+  PIN once and gives the copies one new group; new ids are unique within one call (today's ids
+  are the time in milliseconds).
+- The preview cache (keyed per opdracht id and revision) needs no change.

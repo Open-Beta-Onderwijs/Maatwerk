@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52a.1 done: design round result committed; 52a.2 questions next)
+Last updated: 2026-12-08 (step 52a.2: pre-code questions answered, decisions 151-156; model next)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -29,9 +29,19 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   and a loading state. Recorded as decisions 146-150; the preview header and loading state are
   sub-task 52b.0 (before the version UI).
 
-**Next action:** 52a.2 pre-code check: list conflicts between the spec, the answers in
-`step-52-prompt.md`, earlier decisions and today's code, and open points; STOP for the user's
-answers if anything needs deciding. Then 52a.2 (model) up to its STOP gate.
+- 52a.2 pre-code check done. **User (2026-12-08):** every recommendation taken, recorded as
+  decisions 151-156 and spec section 11: page title "<naam> · Versie B" everywhere (Typst title,
+  goldens unchanged); next letter = highest + 1 (other vakken's letters count, the delete dialog
+  computes it, disabled after Z); a lone opdracht keeps an existing letter; plain Kopiëren drops
+  `versie`/`versieGroep`, a new version keeps its name; out-of-scope versions hidden but their
+  letters taken; "+ Versie" only where the user may edit; delete keeps the thread on disk (dialog
+  text without "met de Berichten erbij"); `versie` A-Z, `versieGroep` = first opdracht's id, core
+  refuses duplicates/bad values, Gegevenscontrole reports them, first saved `versie` raises
+  `minAppVersion` to 0.45.0; 52b's copy to another sectie takes a list of ids, one PIN check, one
+  new group and ids unique within a call.
+
+**Next action:** 52a.2 model in `maatwerk-core` (fields, validation, add-version, minAppVersion
+guard, Gegevenscontrole, fixture test), then STOP for the data-format check.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
