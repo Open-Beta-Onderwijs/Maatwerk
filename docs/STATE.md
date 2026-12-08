@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52b.0 done; waits for the user's visual OK)
+Last updated: 2026-12-08 (step 52b.3 done; visual check by the user)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -69,9 +69,33 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   visual baseline shows the panel; screenshots (both screens, light/dark, loaded/loading) in the
   scratchpad `shots-52b0/` for the user.
 
-**Next action:** the user's visual OK on the 52b.0 screenshots, then 52b step 3 (⋮ "Versie
-toevoegen", the stack, the Versie field; the mock also needs the `versie` rules and the
-0.45.0 minAppVersion raise).
+- **User (2026-12-08): the 52b.0 screenshots look good**; continue.
+- 52b.3a (`64934ef`): Tauri `add_opdracht_version` (core `versies::add_version`; a write in the
+  gast-guard list), bridge/store `addOpdrachtVersion`; `domain/versies.ts` mirrors the core rules
+  (letter, group, next letter, duplicate, delete-dialog texts, `groupVersions`); the mock's write
+  guard refuses a bad/taken letter and raises minAppVersion to 0.45.0. A plain Kopiëren drops
+  `versie`/`versieGroep` (decision 154).
+- 52b.3 UI (`f2886e0`): badge, group stack (box-shadow layers, pill), tray after the stack
+  (`grid-auto-flow: row dense`, exam stack geometry from `toetsen/stack-layout.ts` and the
+  `.ttray*` classes; `screens/opdrachten/versions.ts`, one tray open at a time), ⋮ "Versie
+  toevoegen" (menu items got a `hint` line), the preview's switch and "+ Versie" (the face
+  follows the switch, `data-versions` lets Escape focus the group's card; `PreviewConfig.closed`
+  restores the lowest letter), page title "<naam> · Versie B" in the preview, the version delete
+  dialog, the Versie field in Opdracht bewerken (its save now keeps `versie`/`versieGroep`;
+  before, the modal rebuilt `opdracht.json` and would have dropped them). Groups count once;
+  out-of-scope versions hidden. `#opdracht-list` got 10 px top padding (the sticky head hid the
+  tray outline's top edge). Tests: Vitest 1504, Chromium e2e 554 (all green; new
+  `versies.spec.ts` 4), item-cards and preview-panel specs updated. Choices made without the user (tell them): the tray stays open
+  after a delete or an add (remembered for the session, like exam stacks); a delete
+  dialog's suggestion counts the version's own letter as free.
+- Visual: `splash` (0.45.0), `screen-opdrachten` (10 px), `modal-opdracht-edit` (Versie field)
+  differ in all three themes; actuals and diffs in the scratchpad `visual-52b3/`, feature
+  screenshots in `shots-52b3/`. Baselines not updated.
+
+**Next action:** the user's visual OK on step 3, then 52b step 4 (downstream: Opdrachten
+genereren pickers and PDFs "· Versie B", Afdrukken title, Kopieer naar… with a checkbox per
+version and the core copy of a list of ids, Berichten names, filters: tray marks and chips, the
+editor's title), e2e per path, then the gate.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
