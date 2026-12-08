@@ -5,7 +5,7 @@
 // dialog of a version.
 
 import { expect, test, type Page } from '@playwright/test';
-import { login, watchErrors, withMock } from './helpers';
+import { examMenuPick, login, seedFiles, watchErrors, withMock } from './helpers';
 
 const LIST = '#opdracht-list';
 
@@ -271,6 +271,80 @@ test.describe('opdracht versions (step 52b)', () => {
     );
     expect(saved).toMatchObject({ versie: 'D', versieGroep: id });
     await expect(page.locator(`${LIST} .vtray .icard .vbadge`)).toHaveText('Versie D');
+    expect(errors).toEqual([]);
+  });
+
+  test('a version is named "<naam> · Versie B" in Afdrukken, the editor, Opdrachten genereren and Berichten', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    // Every fixture opdracht becomes a lone Versie B (decision 153 allows a letter without a group).
+    await page.goto('/');
+    const all = (await withMock(page, (m) => m.readOpdrachten())) as {
+      id: string;
+      naam: string;
+    }[];
+    await seedFiles(
+      page,
+      Object.fromEntries(
+        all.map((o) => [
+          `opdrachten/${o.id}/opdracht.json`,
+          { ...o, _meta: undefined, versie: 'B' },
+        ]),
+      ),
+    );
+    await login(page);
+    await opdrachten(page);
+    const { naam, id } = await firstLone(page);
+    const name = `${naam} · Versie B`;
+
+    // Afdrukken.
+    await page.locator(`${LIST} [data-action="opd-menu"][data-id="${id}"]`).click();
+    await page.getByRole('menuitem', { name: 'Afdrukken', exact: true }).click();
+    await expect(page.locator('.dlg-title').last()).toHaveText(`Opdracht afdrukken: ${name}`);
+    await page.keyboard.press('Escape');
+
+    // The editor's title.
+    await page.locator(`${LIST} [data-action="opd-menu"][data-id="${id}"]`).click();
+    await page.getByRole('menuitem', { name: 'Openen in de editor', exact: true }).click();
+    const frame = page.frameLocator('#editor-frame');
+    await expect(frame.locator('#editor-title-naam')).toHaveText(name);
+    await frame.locator('#btn-app-title').click();
+    await expect(page.locator('#editor-overlay')).toBeHidden();
+
+    // The Berichten menu names the thread.
+    const MSG = '20261205T090000000Z-0a0b0c0f';
+    await withMock(
+      page,
+      async (m, { t, msg }) => {
+        const users = (await m.readAllJson('gebruikers')) as { id: string; actief?: boolean }[];
+        const other = users.find((u) => u.id !== 'gebr-1756713600001' && u.actief !== false)!.id;
+        m.externalWrite(`berichten/${t}/${msg}.json`, {
+          id: msg,
+          author: other,
+          createdAt: '2026-12-05T09:00:00.000Z',
+          text: 'Over versie B',
+          tags: [],
+        });
+      },
+      { t: `opdracht_${id}`, msg: MSG },
+    );
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    await expect(page.locator('#ber-menu .ber-menu__name')).toHaveText(name);
+    await page.keyboard.press('Escape');
+
+    // Opdrachten genereren: every picker row names the version.
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    await examMenuPick(
+      page,
+      '[data-action="exam-menu"]:not([data-kind="summary"])',
+      'Opdrachten genereren',
+    );
+    const names = page.locator('.og-op-name');
+    await expect(names.first()).toBeVisible();
+    for (const t of await names.allTextContents()) expect(t).toMatch(/ · Versie B$/);
     expect(errors).toEqual([]);
   });
 });

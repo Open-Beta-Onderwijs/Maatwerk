@@ -7,6 +7,7 @@
 
 import { bestuurOf } from '../../domain/rights';
 import { backendError } from '../errors';
+import { versionName } from '../../domain/versies';
 import type { Message, MessageInput, Tag, TagKind, ThreadSummary, ThreadView } from '../bindings';
 
 type Obj = Record<string, unknown>;
@@ -191,7 +192,8 @@ function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
   return {
     vak: vakken[0] ?? '',
     po: false,
-    title: text(obj(opdracht).naam),
+    // "Vallen · Versie B" for a version (step 52, decision 151), as the core.
+    title: versionName({ id, naam: text(obj(opdracht).naam), versie: obj(opdracht).versie }),
     linked: teachersOf(files, vakken),
     badge: null,
   };

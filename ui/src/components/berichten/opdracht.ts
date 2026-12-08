@@ -10,10 +10,12 @@ import { VAK_CHIPS } from '../../domain/vakken';
 import { Store } from '../../store';
 import { colleagueSuggestions, joinNl, observatieSuggestions, roleOf, type People } from './people';
 import type { TagState, ThreadContext } from './thread';
+import { versionName } from '../../domain/versies';
 
 export interface OpdrachtLike {
   id: string;
   naam?: string;
+  versie?: string;
   vakken?: string[];
   observaties?: string[];
 }
@@ -78,7 +80,7 @@ export async function opdrachtThreadContext(
   };
   return {
     kind: 'opdracht',
-    title: o.naam ?? '',
+    title: versionName(o),
     audience: opdrachtAudience(vakken),
     me,
     users: new Map(users.map((u) => [u.id, u])),

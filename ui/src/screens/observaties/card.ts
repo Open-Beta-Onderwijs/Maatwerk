@@ -8,6 +8,7 @@ import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
 import { obsToetstypes } from '../../domain/rubric';
 import type { Exam, Observatie, Opdracht } from '../../domain/types';
+import { versionName } from '../../domain/versies';
 import { countText, jaarlagenBoxes, metaLine } from '../cards/item-card';
 
 /** Fields of an observatie the card and the filters read. */
@@ -41,7 +42,7 @@ export function obsUse(
   for (const o of opdrachten) {
     for (const id of new Set(o.observaties ?? [])) {
       if (!opd.has(id)) opd.set(id, []);
-      opd.get(id)!.push(o.naam ?? '');
+      opd.get(id)!.push(versionName(o));
     }
   }
   for (const names of opd.values()) names.sort((a, b) => a.localeCompare(b, 'nl'));

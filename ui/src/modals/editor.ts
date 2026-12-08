@@ -35,6 +35,7 @@ import type { AiStart } from '../editor/ai-protocol';
 import { handleAiRequest } from './editor-ai';
 import { forgetPreviews } from '../screens/opdrachten/preview';
 import { fullName } from '../domain/ids';
+import { versionName } from '../domain/versies';
 
 /** Live editor methods the iframe may call (ADR-0002 section 6: method allowlist). */
 const EDITOR_METHODS = new Set([
@@ -72,7 +73,9 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
   pendingStart = aiStart;
   openOpdrachtId = opdracht.id;
   const frame = frameEl();
-  const params = new URLSearchParams({ id: opdracht.id, naam: opdracht.naam ?? '' });
+  // The title names the version ("Vallen · Versie B", decision 151): the editor's header, the
+  // window title and the page title of its preview.
+  const params = new URLSearchParams({ id: opdracht.id, naam: versionName(opdracht) });
   frame.src = `editor.html?${params}`;
   overlay().classList.remove('hidden');
 
@@ -161,7 +164,7 @@ function aiContext(frame: HTMLIFrameElement, opdracht: Opdracht) {
     observaties,
     async preview(text: string) {
       try {
-        const r = await window.maatwerk.renderAssignmentSvg(latest.id, latest.naam ?? '', text);
+        const r = await window.maatwerk.renderAssignmentSvg(latest.id, versionName(latest), text);
         return { pages: r.pages };
       } catch (e) {
         return { error: String((e as Error)?.message ?? e) };

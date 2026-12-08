@@ -269,6 +269,21 @@ fn opdracht_threads_are_for_the_teachers_of_the_vak() {
     );
 }
 
+/// Step 52 (decision 151): a version's thread is named "<naam> · Versie B".
+#[test]
+fn a_version_thread_names_its_letter() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("opdrachten/opdracht_1/opdracht.json").unwrap(),
+        &json!({ "id": "opdracht_1", "naam": "Eenheden", "vakken": ["nat"], "versie": "B",
+                 "versieGroep": "opdracht_0" }),
+        Expect::Any,
+    )
+    .unwrap();
+    let target = target_of(&s, &op1()).unwrap().unwrap();
+    assert_eq!(target.title, "Eenheden · Versie B");
+}
+
 #[test]
 fn the_admin_reads_every_opdracht_thread() {
     let (_t, s) = setup();
