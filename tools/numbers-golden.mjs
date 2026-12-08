@@ -21,6 +21,9 @@ const GOLDEN = path.join(ROOT, 'crates', 'maatwerk-core', 'tests', 'fixtures', '
 export const CASES = [
   ['a1', 'a1'],
   ['k0', 'a2'],
+  // Review 38 n7: r at a2 and k2, SE at a0 and k1 as well.
+  ['a2', 'k1'],
+  ['k2', 'a0'],
 ];
 const fmt = (f) => ({ methode: f[0] === 'a' ? 'afronden' : 'afkappen', decimalen: Number(f[1]) });
 

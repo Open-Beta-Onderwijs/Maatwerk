@@ -21,6 +21,7 @@ import type {
 import { Store } from '../../store';
 import { gradeGroupIdx } from '../../utils/grades';
 import { byObsName } from '../../overview/obs-bars';
+import { summaryObservaties } from '../../domain/summary-obs';
 
 /** The attempt that counts per student in the verzameloverzicht (computeBestGradeMap). */
 export interface BestEntry {
@@ -123,9 +124,11 @@ export async function loadExamOverview(
     const override = best ? best.override : rec?.overrides?.[exam.id];
     // In the summary: the observaties of the attempt that counts, like the grade (B-05); without
     // a grade no attempt counts, so those of all of them.
-    const studentObs = best?.exam
-      ? (rec?.observations?.[best.exam.id] ?? [])
-      : [...new Set(allAttempts.flatMap((e) => rec?.observations?.[e.id] ?? []))];
+    const studentObs = summaryObservaties(
+      (id) => rec?.observations?.[id] ?? [],
+      best?.exam ? best.exam.id : null,
+      allAttempts.map((e) => e.id),
+    );
     const grp = groupOf(s);
     const countObs = (grade: number | null) => {
       for (const id of studentObs) {

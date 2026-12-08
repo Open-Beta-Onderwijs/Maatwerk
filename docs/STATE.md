@@ -57,7 +57,16 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       text: tell the user). Closed: n5 (raise before the write, as every guard), n9 (obsolete
       since decision 126: every attempt has its own thread), 49 M1 rest (a rename shows after
       reopening; rare). Step 54 inventory: a separate `berichten-gelezen/<id>.json` (user).
-- [ ] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
+- [x] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
+      Done: 38 m2 `decimalen: 2.0` is 2 in core (`whole_decimalen`, not the crate), mock settings
+      guard compares as `Value` (key order, missing vs null), mock vak limit in bytes; 38 n7
+      golden cases a2/k1 and k2/a0 (additions only, no existing number changed); 38 m5 the group
+      overview reads cells and r/SE of `group.subject`; 38 n3 an older generation keeps the
+      cache; 38 n4 Toetsen cards use the core's stats and histogram; 33 m4 one TS helper
+      `domain/summary-obs.ts` for the exam overview and the mock (the golden holds the mock to
+      Rust); 19 m9 / 29c m7 Vitest for `yearComparisons` (B16 peers) and `cellTip`. Moved to
+      step 55 (M-PERF-1 on the release exe): 38 m4 and 35-36 m5 measurements. Left as noted: 29c
+      m7 rest (rttiTests, stale render) covered by the overview e2e.
 - [ ] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
       (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.
 - [ ] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,

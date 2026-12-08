@@ -275,7 +275,7 @@ function fillCard(card: HTMLElement, numbers: CardNumbers, best: boolean, diagno
   fail.textContent = sum.failText;
   avg.replaceChildren(mean, fail);
   const hist = card.querySelector<HTMLElement>('[data-hist]')!;
-  const model = miniHistogram(numbers.grades);
+  const model = miniHistogram(numbers.grades, numbers.histogram);
   hist.innerHTML = miniHistHtml(model.bars, model.passPct);
   applyStyleData(hist);
 }
@@ -433,8 +433,10 @@ async function fillNumbers(
     console.warn('[toetsen] cijfers', err);
   }
   if (!current()) return;
+  // The core's numbers as they are: no statistics computed again here (review 38 n4).
   const cardNumbers = (n: ExamNumbers | undefined): CardNumbers => ({
     grades: n?.grades ?? [],
+    ...(n ? { stats: n.stats, histogram: n.histogram } : {}),
     obs: new Map(Object.entries(n?.obs ?? {})),
   });
   for (const e of exams.filter((x) => !x.parent_id)) {

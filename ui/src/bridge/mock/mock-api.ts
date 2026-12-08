@@ -1099,7 +1099,9 @@ export class MockApi implements MaatwerkApi {
 
   async vakNumbers(year: string, vak: string): Promise<VakNumbers> {
     this.record('vakNumbers', [year, vak]);
-    if (!/^\d{4}-\d{4}$/.test(year) || !/^[\p{L}\p{N}_-]{1,64}$/u.test(vak))
+    // As the core: at most 64 bytes of UTF-8, not 64 characters (review 38 m2).
+    const plain = /^[\p{L}\p{N}_-]+$/u.test(vak) && new TextEncoder().encode(vak).length <= 64;
+    if (!/^\d{4}-\d{4}$/.test(year) || !plain)
       throw backendError('invalid_argument', `Geen geldig schooljaar of vak: ${year}, ${vak}.`);
     const read = (rel: string): unknown => {
       const text = this.readText(rel);
@@ -1392,8 +1394,21 @@ export class MockApi implements MaatwerkApi {
   private settingsGuard(data: Json): string | null {
     const userId = this.authSession;
     if (!userId) return null;
-    const field = (v: unknown) =>
-      JSON.stringify((v as { gemiddelden?: unknown } | null)?.gemiddelden ?? null);
+    // As the core's `Value` compare (review 38 m2): key order does not matter, and a missing
+    // field differs from `null`.
+    const canon = (x: unknown): string =>
+      Array.isArray(x)
+        ? `[${x.map(canon).join(',')}]`
+        : x && typeof x === 'object'
+          ? `{${Object.keys(x)
+              .sort()
+              .map((k) => `${JSON.stringify(k)}:${canon((x as Record<string, unknown>)[k])}`)
+              .join(',')}}`
+          : (JSON.stringify(x) ?? 'null');
+    const field = (v: unknown) => {
+      const g = (v as { gemiddelden?: unknown } | null)?.gemiddelden;
+      return g === undefined ? '(geen)' : canon(g);
+    };
     const old = (() => {
       try {
         return JSON.parse(this.readText('instellingen.json') ?? 'null') as unknown;

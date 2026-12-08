@@ -22,6 +22,7 @@ import {
   type VakNumbers,
 } from '../../domain/numbers';
 import { forGrading } from '../../domain/po';
+import { summaryObservaties } from '../../domain/summary-obs';
 import {
   histogram,
   histogramOfAverages,
@@ -224,10 +225,16 @@ export function vakNumbers(
       if (o.attempts.length > 1) {
         let c = sums.get(o.head.id);
         if (!c) sums.set(o.head.id, (c = { grades: [], obs: new Map() }));
-        if (best) {
-          c.grades.push(best.grade);
-          count(c.obs, obsOf(raw, best.exam));
-        } else count(c.obs, [...new Set(o.attempts.flatMap((a) => obsOf(raw, a)))]);
+        if (best) c.grades.push(best.grade);
+        const byId = new Map(o.attempts.map((a) => [a.id, a]));
+        count(
+          c.obs,
+          summaryObservaties(
+            (id) => obsOf(raw, byId.get(id)!),
+            best ? best.exam.id : null,
+            o.attempts.map((a) => a.id),
+          ),
+        );
       }
     });
     const rec = recs[k] ?? ({} as ScoreRecord);

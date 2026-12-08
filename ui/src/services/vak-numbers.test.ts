@@ -29,4 +29,12 @@ describe('vakNumbers cache', () => {
     fail = false;
     await expect(vakNumbers('2024-2025', 'nat', 200, api)).resolves.toEqual(result('2024-2025'));
   });
+
+  it('an older generation does not throw the newer cache away (review 38 n3)', async () => {
+    const api = { vakNumbers: vi.fn(async (y: string) => result(y)) };
+    await vakNumbers('2025-2026', 'nat', 300, api);
+    await vakNumbers('2025-2026', 'nat', 299, api); // a late caller: asked, not cached
+    await vakNumbers('2025-2026', 'nat', 300, api); // still cached
+    expect(api.vakNumbers).toHaveBeenCalledTimes(2);
+  });
 });

@@ -19,6 +19,9 @@ export function vakNumbers(
   generation: number,
   api: Pick<MaatwerkApi, 'vakNumbers'> = window.maatwerk,
 ): Promise<VakNumbers> {
+  // A caller still on an older generation gets a fresh answer without throwing away the newer
+  // cache (review 38 n3).
+  if (generation < cache.generation) return api.vakNumbers(year, vak);
   if (cache.generation !== generation) {
     cache.generation = generation;
     cache.results = new Map();

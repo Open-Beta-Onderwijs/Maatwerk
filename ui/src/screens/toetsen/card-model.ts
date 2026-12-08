@@ -10,7 +10,7 @@ import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
 import { isTotalExam } from '../../domain/total-exam';
-import { histogram, stats } from '../../domain/statistics';
+import { histogram, stats, type Histogram, type Stats } from '../../domain/statistics';
 import { miniBars, type MiniBar } from '../cards/mini-hist';
 
 export { MINI_HIST_H, miniBars, type MiniBar } from '../cards/mini-hist';
@@ -68,8 +68,11 @@ export function cardRtti(e: Exam): { parts: RttiPart[]; title: string } | null {
 }
 
 /** The mini histogram: the bins of spec 3.10 with step 1 and grade colours. */
-export function miniHistogram(grades: number[]): { bars: MiniBar[]; passPct: number } {
-  return miniBars(histogram(grades, 1));
+export function miniHistogram(
+  grades: number[],
+  given?: Histogram,
+): { bars: MiniBar[]; passPct: number } {
+  return miniBars(given ?? histogram(grades, 1));
 }
 
 export interface TopObs {
@@ -104,6 +107,9 @@ export function topObservaties(
 export interface CardNumbers {
   /** The grades that count (a Verzamelkaart: the best attempt per student). */
   grades: number[];
+  /** The core's statistics and mini histogram of those grades, when it sent them (review 38 n4). */
+  stats?: Stats | null;
+  histogram?: Histogram;
   /** Observatie id -> number of students. */
   obs: Map<string, number>;
 }
@@ -120,7 +126,7 @@ export interface CardSummary {
 
 /** The bottom of a card: the student count and the average block. */
 export function cardSummary(numbers: CardNumbers, best: boolean): CardSummary {
-  const st = stats(numbers.grades);
+  const st = numbers.stats !== undefined ? numbers.stats : stats(numbers.grades);
   const n = st?.n ?? 0;
   const count = `${n} ${n === 1 ? 'leerling' : 'leerlingen'}`;
   return {
