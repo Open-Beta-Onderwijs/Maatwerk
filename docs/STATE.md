@@ -1,7 +1,46 @@
 # State
 
-Last updated: 2026-12-08 (step 52b.3 done; visual check by the user)
-Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
+Last updated: 2026-12-08 (step 53 started)
+Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
+waits for the user's real-data check before its merge)
+
+## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
+
+Plan: `PLAN-2.md` step 53. **User (2026-12-08):** "work out a logical order for the backlog, then
+work it until every item is handled, then gate and review"; at the session limit save STATE and
+stop (no automatic continue). Baseline green (cargo, node). Triage of `docs/backlog.md` against
+the code by two read-only subagents (about 120 open items; done/obsolete ones are struck in 53.0).
+
+**User (2026-12-08), decisions:** (48 m2) `mark_read` bumps `_meta.rev` and updates the user
+cache now; a separate `berichten-gelezen/<id>.json` goes on the step 54 inventory. (48 m5)
+"Herstellen uit snapshot" refuses `berichten/` files, the delete confirm says snapshots keep the
+text until they expire, `data-files-v3.md` notes it. (48 m6) "Getagd" and "@ jij" in the menu are
+a thread property (ever tagged by someone else); the card's "@" stays unread-only. (48 m3) grace
+window: messages by others up to 10 minutes before the last-read time that this PC has not seen
+count as unread; the limit goes to `quirks.md`.
+
+Order (one commit per sub-task; ✓ = done). Not in 53: X-02/deps, quick-xml, emoji font, 29c n5,
+M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
+
+- [x] 53.0 Backlog bookkeeping: strike done/obsolete/by-design items, move the deferred ones.
+- [ ] 53.1 Core writes and rights: 35-36 m4/m6/n2, 37 m4, 50 m1/m2/n2 + 52 n4, 52 m4/m5/m6/n6/m8,
+      41b m4.
+- [ ] 53.2 Core small: 39 n1-n3, 37 n3/n5, 38 n1/n5, 19 n6/n7, 41 m7/n4/n7/n8/n11, 48 n1/n3/n5/n9,
+      9 n6, 7a m2; splits `rights.rs`, `ai/workspace.rs` (40 n6).
+- [ ] 53.3 Berichten: 48 m2-m8, n2/n4/n6/n7/n8, 49 M1 rest.
+- [ ] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
+- [ ] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
+      (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.
+- [ ] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,
+      51 n2/n3/n5, 52 n2/n3, 49 n2/n3, 37 n1, 14 m3.
+- [ ] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),
+      `shell/filter-bar.ts` (50 m6), `toets-edit.ts`, `groep-edit.ts`, AI `panel.ts`/`composer.ts`/
+      `editor-ai.css`, `berichten.css` (48 n2).
+- [ ] 53.8 AI: 40 m7/m9 rest/n1/n4/n5.
+- [ ] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
+      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes.
+- [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
+- [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

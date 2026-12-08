@@ -2,6 +2,26 @@
 
 Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 
+## Step 53 triage (2026-12-08)
+
+Every item below that is not struck through was checked against the code at `2d52c19`. The
+work list and its order are in `docs/STATE.md` step 53. Closed by the check (no code change):
+
+- **Done earlier:** 38 n2 (no callers left); 35-36 n4 (`59de076`); 29c n3 (`overview-*.css`);
+  M-OPD-8, M-OPD-11, M-ADM-1, M-LEER-3/M-GRP-3, M-TOE-6, C14 (steps 7a-43); 5b m2
+  (`TypstProject::opdracht`); 5a n8; Typst upgrade (0.15.1); 3a U18; "Other" `rapporten/`
+  retention and 26-28 X-06 (X-06, step 41); Step 10 m6 (`guard_exam_delete`) and the other
+  step 10 nits; 13 m3/m4 (44b), m7 and 15 R-05 and 20/21/26-28 R-05 (no JS left), 13 n5 (token,
+  `.grade-pill` gone), 13 n9, 13 RTTI chart colours; 14 n8 rest; 15 m2, n6; 19 n3; 26-28 n1, n6;
+  33 n1, n2.
+- **Obsolete:** 35-36 n6 (0.27.0 released); 33 n4 (numbers are native); 41b m2/m3 (the cutover
+  left no plain v3 folders; m2 gets a one-off look at the real data in step 55's manual test).
+- **By design / accepted:** 4a n8, 4a n13, 7b n5, 8a n3, 20 (quirks B32-B34), 21 n8 rest, 23 and
+  38 local WebKit `dragTo`, 15 m5 (field-level merge only if it bites).
+- **Moved:** 8b / 39 "jumps after an error" to After 1.0 (L, needs a last-good-source map);
+  quick-xml advisories and the emoji font update to step 55 (dependencies); 29c n5 stays in
+  step 55 (accessibility).
+
 ## From Step 44 (review `docs/reviews/step-44.md`)
 
 - **44 m4 (step 44c):** tests for the user decisions of 44b: "Leerling toevoegen" refuses an
@@ -122,6 +142,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **Installer and updater**, and the signing itself once the user has the certificates (X-11).
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12.
+- **8b "Jumps after an error"** (moved in step 53): preview clicks and cursor sync while the last
+  compile failed; needs the last good source kept and its offsets mapped onto the edited text.
 
 ## From step 29c (overviews, 2026-11-15)
 
