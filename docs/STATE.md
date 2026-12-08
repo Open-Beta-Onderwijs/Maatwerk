@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 53 started)
+Last updated: 2026-12-08 (step 53, 53.0-53.8 done, 53.9 in progress; stopped at the usage limit)
 Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
 waits for the user's real-data check before its merge)
 
@@ -114,9 +114,22 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       the run folder too (and says what the PDF search proves), a `detached` fake-CLI child and a
       Windows test that the job ends it, Vitest for two providers' pending images.
 - [ ] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
-      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes.
+      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes. **In progress (session
+      stopped at the usage limit, 2026-12-08):** done and committed: 33 n6/n7/n9 written into the
+      design README (current behaviour); afkorting: Gegevenscontrole warns about an active user
+      without one (the form already fills one in, the import refuses empty; core test); 47 the
+      three sentences beside Puntentotaal / Bonuspunten / Diag. punten in Toets bewerken
+      (`TOTAL_EXPLAINED`, `.exam-total-item`; not yet run through `puntentotaal.spec.ts`, no
+      screenshot yet). Left: 50 m4 ("10 opdrachten van 24" / "16 leerlingen van 24" via
+      `countText` + `setFilterCount` in opdrachten.ts:429 and Leerlingen; the empty state with a
+      "Wis filters" link; the 250 ms sidebar slide-out; the 240 px Leerlingen search), then the
+      planned move of the `u-*` cleanup to After 1.0 (pixel-identical refactor, no user gain).
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
+
+**Next action:** run `npx playwright test puntentotaal --project=chromium` (the 47 row changed), screenshot
+the 47 sentences for the user, finish 50 m4, then 53.10 tests, 53.11 gate and review. Do not
+continue automatically (user): wait for the user to start the next session.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

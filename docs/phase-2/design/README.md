@@ -329,7 +329,8 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
 
 - **Histogram:** the bins of `maatwerk-grades::histogram`, as the current program: step 1 starts
   at 0,5 (0,5-1,5 ... 9,5-10), step 0,5 at 1,0 (18 bins); labels "<1,5" ... "≤10,0". Bar colour =
-  the grade colour of the bin centre; an empty bin is a 2 px line. The **count above every bar**
+  the grade colour of the bin centre; an empty bin is a 2 px line (the Toetsen cards' mini
+  histogram draws it 1 px, its bars being smaller; step 53, review 33 n6). The **count above every bar**
   (0 in `--muted`). A 2 px dashed `#E5736B` line at the 5,5 bin boundary. The "Stapgrootte:
   0,5 punten / 1 punt" toggle (default 0,5) only on an "Alle leerlingen" histogram; smaller
   cards use 1 point. Header: "gem. X ± SD · p% onvoldoende".
@@ -491,7 +492,8 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
   - middle left: kind pill ("Toets", "Praktische opdracht", "SE-toets", "SE praktische opdracht",
     "Diagnostisch"; an attempt adds its label pill and the lock pill); line 1 "48 punten · weging
     rapport 2 · SE 10" (no SE part without SE weging; diagnostic: "30 punten · telt niet mee");
-    line 2 the points per RTTI category "R 12p · T1 14p · T2 13p · I 9p", the letters in the RTTI
+    line 2 the points per RTTI category "R 12p · T1 14p · T2 13p · I 9p" (a category without
+    points shows "0p" too, so the four always line up; step 53, review 33 n7), the letters in the RTTI
     colours (2.6), the names in the tooltip. A PO has no line 2 (rubrics can have many
     categories).
   - middle right: a mini histogram (104 × 46) against the right edge, centred vertically between
@@ -505,7 +507,7 @@ Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
   over the best attempt per student).
   - Closed (default; open or closed remembered per session): the attempt cards, the same size as
     the Verzamelkaart, lie behind it, each 5 px further right and down, at 85%, 60% and 40%
-    opacity. A pill "<N> pogingen ▾" sits on the bottom edge, right ("Inklappen ▴" when open).
+    opacity (a fourth and later attempt at 25%; step 53, review 33 n9). A pill "<N> pogingen ▾" sits on the bottom edge, right ("Inklappen ▴" when open).
   - Open: a tray row is inserted under the row of the stack. The attempts slide down out from
     under the Verzamelkaart while the tray grows and everything below moves down (400 ms); 200 ms
     after the start they spread to their columns (380 ms). Closing is the reverse (gather, then

@@ -529,9 +529,23 @@ button.tcard-title:hover {
 }
 .exam-total-row {
   flex: none;
-  gap: 24px;
+  display: grid;
+  gap: 14px;
   margin: 0;
   padding: 16px var(--dlg-pad-x);
+}
+/* Each number with a sentence on what it does (backlog 47, user 2026-12-04). */
+.exam-total-item {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 52ch);
+  column-gap: 20px;
+  align-items: end;
+}
+.exam-total-text {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 .exam-total-row .form-group.exam-stepper {
   width: 120px;

@@ -1241,3 +1241,22 @@ fn step_52_versie_values_and_duplicate_letters_are_errors() {
     );
     assert_eq!(shape(&report, a), 0);
 }
+
+/// User 2026-12-07: every active teacher has an afkorting; older data without one is reported.
+#[test]
+fn an_active_user_without_afkorting_is_reported() {
+    let (_tmp, data) = copy();
+    let rel = "gebruikers/gebr-1756713600000.json";
+    let mut user: serde_json::Value =
+        serde_json::from_slice(&fs::read(data.join(rel)).unwrap()).unwrap();
+    user["afkorting"] = serde_json::json!("  ");
+    user["actief"] = serde_json::json!(true);
+    fs::write(data.join(rel), user.to_string()).unwrap();
+    let report = validate(&data).unwrap();
+    assert!(has(&report, IssueKind::Shape, rel, "Geen afkorting"));
+    // Deactivated: not reported.
+    user["actief"] = serde_json::json!(false);
+    fs::write(data.join(rel), user.to_string()).unwrap();
+    let report = validate(&data).unwrap();
+    assert!(!has(&report, IssueKind::Shape, rel, "Geen afkorting"));
+}

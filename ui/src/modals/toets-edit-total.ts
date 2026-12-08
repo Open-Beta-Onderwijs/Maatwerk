@@ -17,6 +17,13 @@ const LABELS: Record<string, string> = {
   D: 'Diag. punten',
 };
 
+/** What each number does and how its scores count (user 2026-12-04, backlog 47). */
+export const TOTAL_EXPLAINED: Record<string, string> = {
+  P: 'De punten waaruit het cijfer berekend wordt, met de N-term. Per leerling voer je het behaalde aantal in.',
+  B: 'Bonuspunten tellen op bij de behaalde punten, maar niet bij het maximum. Een cijfer komt nooit boven de 10.',
+  D: 'Diagnostische punten voer je wel in, maar ze tellen in geen enkel cijfer mee.',
+};
+
 const spinnerId = (id: string) => `f-etot-${id}`;
 
 /** The lowest maximum a question may get: 1 for P (a grade needs points), else 0, and never
@@ -44,9 +51,10 @@ export function totalPointsHtml(
       min,
       max: 999,
     });
-    return why ? `<div title="${esc(why)}">${field}</div>` : field;
+    const stepper = why ? `<div title="${esc(why)}">${field}</div>` : field;
+    return `<div class="exam-total-item">${stepper}<p class="exam-total-text">${esc(TOTAL_EXPLAINED[id] ?? '')}</p></div>`;
   }).join('');
-  return `<div class="form-row exam-total-row" id="f-total-points">${steppers}</div>`;
+  return `<div class="exam-total-row" id="f-total-points">${steppers}</div>`;
 }
 
 /** The questions P, B, D from the steppers, keeping any other field the questions had. */

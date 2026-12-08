@@ -446,6 +446,20 @@ fn check_references(
             if let Some(f) = absent_file("foto") {
                 out.missing(rel, format!("Foto {f} ontbreekt"));
             }
+            // Every teacher has an afkorting (user 2026-12-07): the form fills one in, the
+            // Gebruikers import refuses a row without; older data is reported here.
+            let active = value.get("actief").and_then(Value::as_bool) != Some(false);
+            let afkorting = value
+                .get("afkorting")
+                .and_then(Value::as_str)
+                .map(str::trim);
+            if active && afkorting.is_none_or(str::is_empty) {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    "Geen afkorting: vul er een in via Beheer › Gebruikers".into(),
+                );
+            }
         } else if rel.starts_with("observaties/") {
             check_toetstypes(rel, value, out);
         } else if rel.starts_with("rubrics/") {
