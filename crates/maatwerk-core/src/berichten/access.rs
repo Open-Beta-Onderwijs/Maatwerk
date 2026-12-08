@@ -66,8 +66,9 @@ fn text(v: &Value, key: &str) -> String {
     }
 }
 
-/// The target of `thread` and who is linked to it.
-pub fn target_of(storage: &Storage, thread: &ThreadId) -> Result<Option<ThreadTarget>> {
+/// The target of `thread` and who is linked to it (tests; the app goes through `Lookup`).
+#[cfg(test)]
+pub(crate) fn target_of(storage: &Storage, thread: &ThreadId) -> Result<Option<ThreadTarget>> {
     Lookup::new(storage).target(thread)
 }
 

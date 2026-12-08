@@ -11,6 +11,7 @@ import {
   peopleOf,
   peopleTagState,
   roleOf,
+  useThreadLinked,
   studentSuggestions,
   type People,
 } from '../../components/berichten/people';
@@ -144,6 +145,7 @@ export function wireScoreBerichten(el: HTMLElement, exam: Exam, year: string): v
         me,
         users: new Map(p.users.map((u) => [u.id, u])),
         roleOf: (id, linked) => roleOf(p, id, linked),
+        onLinked: (linked) => useThreadLinked(p, linked),
         suggestions: (t) => suggestions(p, exam, t),
         tagState: (tag) => tagState(p, exam, tag),
         onTagClick: (tag) => mark(tag),

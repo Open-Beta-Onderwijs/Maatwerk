@@ -85,6 +85,8 @@ pub struct ThreadView {
     pub messages: Vec<Message>,
     pub last_read: Option<String>,
     pub unread: u32,
+    /// Ids of the unread messages (the "Nieuw" divider; review 48 m3).
+    pub unread_ids: Vec<String>,
     /// The linked teachers (the eye line, the `@` list).
     pub linked: Vec<String>,
 }
@@ -103,6 +105,8 @@ pub struct ThreadSummary {
     pub preview: Option<String>,
     pub unread: u32,
     pub tagged: u32,
+    /// Ever tagged by someone else ("Getagd", "@ jij"; review 48 m6).
+    pub tagged_ever: bool,
     /// The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht.
     pub code: Option<String>,
     /// The original's `type` (`pta`: SE).
@@ -126,7 +130,15 @@ fn thread_id(raw: &str) -> Res<ThreadId> {
 #[specta::specta]
 pub async fn berichten_threads(state: State<'_, Shared>) -> Res<Vec<ThreadSummary>> {
     blocking(state, |c| {
-        mirror(core::list_threads(c.storage()?, c.auth.current().as_ref())?)
+        let seen = c
+            .seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        mirror(core::list_threads(
+            c.storage()?,
+            c.auth.current().as_ref(),
+            &seen,
+        )?)
     })
     .await
 }
@@ -138,10 +150,15 @@ pub async fn berichten_threads(state: State<'_, Shared>) -> Res<Vec<ThreadSummar
 pub async fn berichten_thread(state: State<'_, Shared>, thread: String) -> Res<ThreadView> {
     blocking(state, move |c| {
         let id = thread_id(&thread)?;
+        let seen = c
+            .seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         mirror(core::read_thread(
             c.storage()?,
             c.auth.current().as_ref(),
             &id,
+            &seen,
         )?)
     })
     .await
@@ -217,11 +234,16 @@ pub async fn berichten_delete(
 pub async fn berichten_mark_read(state: State<'_, Shared>, thread: String) -> Res<Option<String>> {
     blocking(state, move |c| {
         let id = thread_id(&thread)?;
+        let mut seen = c
+            .seen
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         Ok(core::mark_read(
             c.storage()?,
             c.auth.current().as_ref(),
             &id,
             SystemTime::now(),
+            &mut seen,
         )?)
     })
     .await

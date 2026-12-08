@@ -69,8 +69,21 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     o.btn.focus();
   };
 
+  // Set while an open awaits its context: a double click, or a click right after the menu's
+  // auto-open, must not make a second panel (review 48 m4).
+  let opening = false;
+  let cleaned = false;
   const open = async (focus = true) => {
-    const ctx = await o.context();
+    if (panel || opening) return;
+    opening = true;
+    let ctx: Awaited<ReturnType<typeof o.context>>;
+    try {
+      ctx = await o.context();
+    } finally {
+      opening = false;
+    }
+    // The modal closed meanwhile, or another open won: nothing to show.
+    if (cleaned || panel || !o.dlg.isConnected) return;
     const view = new BerichtenThread(
       {
         ...ctx,
@@ -94,11 +107,12 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     if (focus) view.focus();
   };
 
-  o.btn.addEventListener('click', () => (panel ? close() : void open()));
+  o.btn.addEventListener('click', () => (panel ? close() : opening ? undefined : void open()));
   onModalSync('bericht', (ev) => {
     if (ev.id === o.thread && !panel) void refreshPill();
   });
   onModalCleanup(() => {
+    cleaned = true;
     panel?.view.destroy();
     panel = null;
   });

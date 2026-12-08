@@ -530,6 +530,20 @@ Paths in this section are relative to `_reference/renderer/`.
   and the hash afresh; the new file's `rev` may continue from the copied one, which is harmless
   (a new file has no conflict to check). Leaving `_meta` out of the copy would be cleaner.
 
+### B35. Berichten unread state and clock differences between PCs
+
+- **Where:** port `crates/maatwerk-core/src/berichten/ops.rs` (`is_unread`, `mark_read`),
+  `berichten/seen.rs`. Not in the reference (Berichten is new in step 48).
+- **Evidence:** unread is `createdAt > lastRead`, two times from different PCs' clocks (review 48
+  m3). A writer whose clock runs slow stamps a message before a reader's `lastRead`; a reader's
+  `lastRead` is the later of its clock and the newest message, so a writer whose clock runs
+  fast pushes it forward.
+- **Port (step 53, user 2026-12-08):** a grace window: a message by someone else up to 10
+  minutes before `lastRead` that this PC has not shown the user yet still counts as unread (the
+  shown ids are kept per user in the app's local data). Limit: a clock more than 10 minutes off
+  can still hide a message from the unread count (the message itself is always shown), and a
+  thread read on another PC can show a message from that window as unread once more here.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

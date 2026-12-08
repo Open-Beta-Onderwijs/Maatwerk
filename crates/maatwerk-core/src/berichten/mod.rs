@@ -13,16 +13,26 @@
 mod access;
 mod ids;
 mod ops;
+mod seen;
 
 #[cfg(test)]
 mod tests;
 
-pub use access::{ThreadTarget, may_read, target_of};
-pub use ids::{ThreadId, exam_thread_id, new_message_id};
+// Used inside the module and its tests only (review 48 n3).
+#[cfg(test)]
+pub(crate) use access::target_of;
+#[allow(unused_imports)]
+pub(crate) use access::{ThreadTarget, may_read};
+pub use ids::ThreadId;
+#[cfg(test)]
+pub(crate) use ids::exam_thread_id;
+#[allow(unused_imports)]
+pub(crate) use ids::new_message_id;
 pub use ops::{
     MessageInput, ThreadSummary, ThreadView, delete_message, edit_message, list_threads, mark_read,
     post_message, read_thread,
 };
+pub use seen::Seen;
 
 use serde::{Deserialize, Serialize};
 

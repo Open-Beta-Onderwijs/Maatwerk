@@ -870,6 +870,8 @@ export type ThreadSummary = {
 	preview: string | null,
 	unread: number,
 	tagged: number,
+	/**  Ever tagged by someone else ("Getagd", "@ jij"; review 48 m6). */
+	taggedEver: boolean,
 	/**  The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht. */
 	code: string | null,
 	/**  The original's `type` (`pta`: SE). */
@@ -887,6 +889,8 @@ export type ThreadView = {
 	messages: Message[],
 	lastRead: string | null,
 	unread: number,
+	/**  Ids of the unread messages (the "Nieuw" divider; review 48 m3). */
+	unreadIds: string[],
 	/**  The linked teachers (the eye line, the `@` list). */
 	linked: string[],
 };

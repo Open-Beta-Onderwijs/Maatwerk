@@ -43,7 +43,20 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       Closed: 39 n3 (the next edit's update clears it; a status-only update is not worth a new
       event), 38 n5 (core has no specta; the UI types `VakNumbers`), 41 n11 second half (one
       extra read). 48 n1/n3/n5/n9 moved to 53.3.
-- [ ] 53.3 Berichten: 48 m2-m8, n1-n9, 49 M1 rest.
+- [x] 53.3 Berichten: 48 m2-m8, n1-n9, 49 M1 rest. Done: m2 `mark_read` stamps `_meta` (new rev)
+      and the main window reads the own user file again after a read (`Store.refreshOwnUser`);
+      m3 grace window (`berichten/seen.rs`, per-PC `berichten-gezien.json` next to the session
+      file, `ThreadView.unreadIds` for the divider; quirk B35); m4 open guards in the side panel,
+      preview drawer and menu button, the 8 s timer clears only its own request; m5 restore
+      refuses `berichten/` (core + mock), confirm text and `data-files-v3.md`; m6
+      `ThreadSummary.taggedEver` for Getagd and "@ jij"; m7 e2e conflict copy and teacher taken
+      off the groups; m8 the loaded thread's `linked` drives the `@` list (`onLinked`); n1 serde
+      errors without the value, warned once per path; n2 `berichten.css` split in four (same
+      order); n3 `pub(crate)`/`cfg(test)`; n4 tabpanel + listitems; n6 mock checks a full
+      message; n7 doc line; n8 footer "Getagde leerlingen staan hier als &leerling." (visible
+      text: tell the user). Closed: n5 (raise before the write, as every guard), n9 (obsolete
+      since decision 126: every attempt has its own thread), 49 M1 rest (a rename shows after
+      reopening; rare). Step 54 inventory: a separate `berichten-gelezen/<id>.json` (user).
 - [ ] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
 - [ ] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
       (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.

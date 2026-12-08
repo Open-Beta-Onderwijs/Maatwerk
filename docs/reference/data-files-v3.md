@@ -288,7 +288,12 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
 - **Edit:** new `text`/`tags`, `editedAt`; no history. **Delete:** `text` "", `tags` [],
   `deleted: true`; the file stays (quotes show "Bericht verwijderd").
 - **Read state:** the time the user last opened the thread (the later of the clock and the
-  newest message). Unread = messages by others after it, deleted ones left out.
+  newest message); marking a thread read gives the user file a new `_meta.rev` (step 53, review
+  48 m2). Unread = messages by others after it, deleted ones left out, plus messages up to 10
+  minutes before it that this PC has not shown the user yet (a writer's slow clock; the shown
+  ids are kept per user in `berichten-gezien.json` in the app's local data, never the shared
+  folder; step 53, review 48 m3, quirk B35). Every colleague's `berichtenGelezen` (thread ids and
+  times) comes along when the app reads the user files, as the other user fields (review 48 n7).
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
   teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
@@ -297,7 +302,9 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   not deleted. Only the author edits or deletes. A Gast never reads or writes. The generic file commands (reads and
   writes) refuse `berichten/`; only the `berichten_*` commands touch it.
 - **Watcher, snapshots, Gegevenscontrole:** message files are watched (the UI change type
-  `bericht`, id = thread) and in every snapshot. `validate-data`: the file name is the `id`; a
+  `bericht`, id = thread) and in every snapshot, so a deleted message's text stays in the
+  snapshots until they expire; "Herstellen uit snapshot" never restores a message (step 53,
+  review 48 m5). `validate-data`: the file name is the `id`; a
   file that is no message (error), an author or quoted message that does not exist, tag marks
   that do not match the tags (warnings); a thread whose exam, opdracht or rubric is gone (one
   warning on `berichten/<thread>`).

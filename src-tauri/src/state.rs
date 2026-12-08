@@ -41,6 +41,9 @@ pub struct Core {
     picked: Picked,
     /// Set at quit: background work waiting on it gives up (the snapshot claim, 10 m3).
     stopping: Stop,
+    /// The Berichten messages shown on this PC, per user (the grace window, review 48 m3); kept
+    /// next to the local session file.
+    pub seen: Mutex<maatwerk_core::berichten::Seen>,
 }
 
 /// A quit signal that background threads can wait on.
@@ -298,11 +301,19 @@ impl Core {
         outputs: Result<OutputStore, CommandError>,
         watcher: Option<Watcher>,
     ) -> Core {
+        let seen = if session_file.as_os_str().is_empty() {
+            maatwerk_core::berichten::Seen::in_memory()
+        } else {
+            maatwerk_core::berichten::Seen::load(
+                session_file.with_file_name("berichten-gezien.json"),
+            )
+        };
         Core {
             data_dir,
             source: None,
             storage,
             presence: Presence::new(),
+            seen: Mutex::new(seen),
             session: LocalSession::new(session_file),
             auth: Auth::new(),
             watcher: Mutex::new(watcher),

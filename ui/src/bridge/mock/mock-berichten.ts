@@ -38,6 +38,8 @@ export interface BerichtenFiles {
   refuseReadOnly(): void;
   raiseMinAppVersion(min: string): void;
   now(): Date;
+  /** Per user, the message ids shown on this PC (the core's `Seen`, review 48 m3). */
+  seen: Map<string, Set<string>>;
 }
 
 type ThreadId =
@@ -248,7 +250,13 @@ function readMessages(files: BerichtenFiles, t: ThreadId): Message[] {
   const out: Message[] = [];
   for (const { name, data } of files.dir(`${BERICHTEN_DIR}/${threadName(t)}`)) {
     const m = obj(data) as unknown as Message;
-    if (typeof m.id === 'string' && name.replace(/\.json$/, '') === m.id) out.push(m);
+    // As the core: a full message only (author, time and text), review 48 n6.
+    const full =
+      typeof m.id === 'string' &&
+      typeof m.author === 'string' &&
+      typeof m.createdAt === 'string' &&
+      typeof m.text === 'string';
+    if (full && name.replace(/\.json$/, '') === m.id) out.push(m);
   }
   return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
@@ -272,8 +280,20 @@ function readState(files: BerichtenFiles, userId: string): Obj {
   return obj(user(files, userId)?.[READ_FIELD]);
 }
 
-const isUnread = (m: Message, userId: string, lastRead: string | null): boolean =>
-  !m.deleted && m.author !== userId && (lastRead === null || m.createdAt > lastRead);
+/** The core's grace window (review 48 m3): ten minutes before the read time, unseen here. */
+const GRACE_MS = 10 * 60 * 1000;
+
+function isUnread(
+  files: BerichtenFiles,
+  m: Message,
+  userId: string,
+  lastRead: string | null,
+): boolean {
+  if (m.deleted || m.author === userId) return false;
+  if (lastRead === null || m.createdAt > lastRead) return true;
+  const gap = Date.parse(lastRead) - Date.parse(m.createdAt);
+  return gap <= GRACE_MS && !files.seen.get(userId)?.has(m.id);
+}
 
 function lastReadOf(state: Obj, name: string): string | null {
   const v = state[name];
@@ -285,6 +305,7 @@ export function readThread(files: BerichtenFiles, thread: string): ThreadView {
   const t = parseThread(thread);
   const { target, messages } = load(files, t);
   const lastRead = lastReadOf(readState(files, userId), threadName(t));
+  const unreadIds = messages.filter((m) => isUnread(files, m, userId, lastRead)).map((m) => m.id);
   return {
     thread: threadName(t),
     title: target.title,
@@ -292,7 +313,8 @@ export function readThread(files: BerichtenFiles, thread: string): ThreadView {
     po: target.po,
     messages,
     lastRead,
-    unread: messages.filter((m) => isUnread(m, userId, lastRead)).length,
+    unread: unreadIds.length,
+    unreadIds,
     linked: [...target.linked].sort(),
   };
 }
@@ -432,8 +454,19 @@ export function markRead(files: BerichtenFiles, thread: string): string | null {
   if (!u) throw invalid('Deze gebruiker bestaat niet meer.');
   const state = { ...obj(u[READ_FIELD]) };
   const old = state[threadName(t)];
-  if (typeof old !== 'string' || old < at) state[threadName(t)] = at;
-  files.put(rel, { ...u, [READ_FIELD]: state });
+  const seen = files.seen.get(userId) ?? new Set<string>();
+  for (const m of messages) seen.add(m.id);
+  files.seen.set(userId, seen);
+  if (typeof old === 'string' && old >= at) return at;
+  state[threadName(t)] = at;
+  // A new rev, as the core (review 48 m2).
+  const meta = obj(u._meta);
+  const rev = typeof meta.rev === 'number' ? meta.rev : 0;
+  files.put(rel, {
+    ...u,
+    [READ_FIELD]: state,
+    _meta: { ...meta, rev: rev + 1, updatedBy: userId, updatedAt: files.now().toISOString() },
+  });
   return at;
 }
 
@@ -468,7 +501,7 @@ export function listThreads(files: BerichtenFiles): ThreadSummary[] {
     const newest = messages.at(-1);
     if (!newest || !mayRead(files, t, target, messages)) continue;
     const lastRead = lastReadOf(state, name);
-    const unread = messages.filter((m) => isUnread(m, session.userId, lastRead));
+    const unread = messages.filter((m) => isUnread(files, m, session.userId, lastRead));
     const shown = [...messages].reverse().find((m) => !m.deleted);
     out.push({
       thread: name,
@@ -480,6 +513,7 @@ export function listThreads(files: BerichtenFiles): ThreadSummary[] {
       preview: shown ? previewOf(shown) : null,
       unread: unread.length,
       tagged: unread.filter((m) => tagsUser(m, session.userId)).length,
+      taggedEver: messages.some((m) => m.author !== session.userId && tagsUser(m, session.userId)),
       code: target.badge?.code ?? null,
       examType: target.badge?.examType ?? null,
       diagnostic: target.badge?.diagnostic ?? false,

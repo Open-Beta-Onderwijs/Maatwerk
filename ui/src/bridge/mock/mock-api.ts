@@ -1909,6 +1909,11 @@ export class MockApi implements MaatwerkApi {
   async restoreFromSnapshot(relPath: string, snapshot: string): Promise<void> {
     this.record('restoreFromSnapshot', [relPath, snapshot]);
     this.requireAdmin();
+    if (berichten.isBerichtenPath(relPath))
+      throw backendError(
+        'invalid_argument',
+        'Berichten worden niet uit een snapshot teruggezet: een verwijderd bericht zou dan terugkomen.',
+      );
     const copy = this.snapshots.find((s) => s.name === snapshot)?.files[relPath];
     if (copy === undefined) throw backendError('not_found', `not found: ${relPath}`);
     this.putFile(relPath, encoder.encode(JSON.stringify(copy, null, 2) + '\n'));
@@ -1986,8 +1991,12 @@ export class MockApi implements MaatwerkApi {
       refuseReadOnly: () => this.refuseIfReadOnly(),
       raiseMinAppVersion: (min) => this.raiseMinAppVersion(min),
       now: () => new Date(),
+      seen: this.berichtenSeen,
     };
   }
+
+  /** The core's `Seen`: per user, the message ids shown on this PC (review 48 m3). */
+  private readonly berichtenSeen = new Map<string, Set<string>>();
 
   async berichtenThreads(): Promise<ThreadSummary[]> {
     this.record('berichtenThreads', []);

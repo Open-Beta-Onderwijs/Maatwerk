@@ -39,13 +39,17 @@ export async function refreshBerichtenButton(): Promise<void> {
   if (rows && mine === seq) setCount(btn, totalUnread(rows));
 }
 
+/** Set while the menu loads: a second click does not open it twice (review 48 m4). */
+let loading = false;
+
 async function toggleMenu(btn: HTMLButtonElement): Promise<void> {
   if (isBerichtenMenuOpen()) {
     closeBerichtenMenu(true);
     return;
   }
   const me = Store.getActiveUser()?.id;
-  if (!me) return;
+  if (!me || loading) return;
+  loading = true;
   let rows, users;
   try {
     invalidateThreads(); // fresh previews (own posts do not invalidate the list)
@@ -57,7 +61,11 @@ async function toggleMenu(btn: HTMLButtonElement): Promise<void> {
       'error',
     );
     return;
+  } finally {
+    loading = false;
   }
+  // A logout (or another login) during the load: not this user's menu any more.
+  if (Store.getActiveUser()?.id !== me || !btn.isConnected) return;
   setCount(btn, totalUnread(rows));
   toggleBerichtenMenu({
     anchor: btn,

@@ -3,6 +3,9 @@
 @import './styles/avatar.css';
 @import './styles/editor-ai.css';
 @import './styles/berichten.css';
+@import './styles/berichten-composer.css';
+@import './styles/berichten-placement.css';
+@import './styles/berichten-menu.css';
 @import './styles/menu.css';
 
 *,

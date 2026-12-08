@@ -345,7 +345,9 @@ test.describe('The message button and menu (48b)', () => {
     // Privacy (design 4): no student name in the preview, the footer says so.
     await expect(row.locator('.ber-menu__line')).toContainText('&leerling');
     await expect(row.locator('.ber-menu__line')).not.toContainText('Anna');
-    await expect(menu.locator('.ber-menu__foot')).toContainText('Leerlingnamen staan hier niet');
+    await expect(menu.locator('.ber-menu__foot')).toContainText(
+      'Getagde leerlingen staan hier als &leerling',
+    );
     await expect(row).toBeFocused();
     await shot(page, '5-menu');
     await page.keyboard.press('Enter');
@@ -797,4 +799,59 @@ test('review 51 M1: each preview screen keeps its own Berichten drawer', async (
   await expect(page.locator('#opd-preview .opd-ber-drawer')).toHaveCount(0);
   await expect(opdBtn).toHaveAttribute('aria-expanded', 'false');
   expect(errors).toEqual([]);
+});
+
+test.describe('Review 48 m7: sync copies and leaving the sectie', () => {
+  test("a sync client's conflict copy is not a second message", async ({ page }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    const other = await colleagueWrites(page, THREAD);
+    // OneDrive's copy of the same message: another file name, the same id inside.
+    await withMock(
+      page,
+      (m, { t, author }) =>
+        m.externalWrite(`berichten/${t}/20261205T090000000Z-0a0b0c0e-DESKTOP-PC2.json`, {
+          id: '20261205T090000000Z-0a0b0c0e',
+          author,
+          createdAt: '2026-12-05T09:00:00.000Z',
+          text: 'Wie heeft vraag 3 al nagekeken?',
+          tags: [],
+        }),
+      { t: THREAD, author: other },
+    );
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    await expect(page.locator('#ber-menu .ber-menu__row')).toHaveCount(1);
+    await expect(page.locator('#ber-menu .ber-menu__count')).toHaveText('1 ongelezen');
+    expect(errors).toEqual([]);
+  });
+
+  test('a teacher taken off the groups stops reading the thread', async ({ page }) => {
+    const errors = watchErrors(page);
+    await login(page);
+    await colleagueWrites(page, THREAD);
+    const btn = page.locator('#ber-btn');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    // Another PC takes this teacher off every group of the year (left the sectie).
+    await withMock(
+      page,
+      async (m, { year, me }) => {
+        const groups = (await m.readAllJson(`${year}/groups`)) as {
+          id: string;
+          docenten?: string[];
+        }[];
+        for (const g of groups)
+          if (g.docenten?.includes(me))
+            m.externalWrite(`${year}/groups/${g.id}.json`, {
+              ...g,
+              docenten: g.docenten.filter((d) => d !== me),
+            });
+      },
+      { year: YEAR, me: TEACHER },
+    );
+    await btn.click();
+    await expect(page.locator('#ber-menu .ber-menu__empty')).toContainText('Nog geen berichten');
+    expect(errors).toEqual([]);
+  });
 });

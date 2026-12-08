@@ -177,12 +177,17 @@ export function unreadAria(n: number): string {
   return n > 12 ? 'Berichten, meer dan 12 ongelezen' : `Berichten, ${n} ongelezen`;
 }
 
-/** Index of the first unread message (by others, not deleted, after `lastRead`), or -1. */
+/**
+ * Index of the first unread message, or -1: one of `unreadIds` when the core sent them (they
+ * include the grace window, review 48 m3), else by others, not deleted, after `lastRead`.
+ */
 export function newDividerIndex(
   messages: readonly Message[],
   userId: string,
   lastRead: string | null,
+  unreadIds?: readonly string[],
 ): number {
+  if (unreadIds) return messages.findIndex((m) => m.id !== undefined && unreadIds.includes(m.id));
   return messages.findIndex(
     (m) => !m.deleted && m.author !== userId && (lastRead === null || m.createdAt > lastRead),
   );
@@ -276,6 +281,8 @@ export interface MenuThread {
   thread: string;
   unread: number;
   tagged: number;
+  /** Someone else tagged the user here, read or not (user 2026-12-08, review 48 m6). */
+  taggedEver: boolean;
 }
 
 /** The menu's filter chips (design 4, the filters of D). */
@@ -284,7 +291,7 @@ export type MenuFilter = 'alles' | 'ongelezen' | 'getagd';
 /** The threads a filter shows, in their order (newest first). */
 export function filterThreads<T extends MenuThread>(rows: readonly T[], f: MenuFilter): T[] {
   if (f === 'ongelezen') return rows.filter((r) => r.unread > 0);
-  if (f === 'getagd') return rows.filter((r) => r.tagged > 0);
+  if (f === 'getagd') return rows.filter((r) => r.taggedEver);
   return [...rows];
 }
 

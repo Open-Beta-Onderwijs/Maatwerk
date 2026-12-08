@@ -63,6 +63,18 @@ export function linkedIds(p: People): Set<string> {
   return ids;
 }
 
+/**
+ * Uses the thread's own linked teachers once it is loaded (the core links the groups of every
+ * attempt of the family; review 48 m8), plus the voorzitter, secretaris and admins, who read
+ * every exam thread of the vak.
+ */
+export function useThreadLinked(p: People, linked: readonly string[]): void {
+  const ids = new Set(linked);
+  for (const id of [Store.voorzitterOf(p.vak), Store.secretarisOf(p.vak)]) if (id) ids.add(id);
+  for (const u of p.users) if (u.isAdmin) ids.add(u.id);
+  p.linked = ids;
+}
+
 /** The role line under a name: the sectie role, "beheerder", or "getagd" (not linked). */
 export function roleOf(p: People, id: string, linked: readonly string[]): string {
   if (id === Store.voorzitterOf(p.vak)) return 'sectievoorzitter';

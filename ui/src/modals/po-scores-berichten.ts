@@ -11,6 +11,7 @@ import {
   peopleOf,
   peopleTagState,
   roleOf,
+  useThreadLinked,
   studentSuggestions,
   type People,
 } from '../components/berichten/people';
@@ -118,6 +119,7 @@ export function wirePoBerichten(
         me,
         users: new Map(p.users.map((u) => [u.id, u])),
         roleOf: (id, linked) => roleOf(p, id, linked),
+        onLinked: (linked) => useThreadLinked(p, linked),
         suggestions: (t) => suggestions(p, rubric, t),
         tagState: (tag) => tagState(p, rubric, tag),
         onTagClick: (tag) => mark(tag),

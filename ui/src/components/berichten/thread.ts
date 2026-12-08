@@ -72,6 +72,8 @@ export interface ThreadContext {
   onClose?(): void;
   /** After every load (the thread is read now: the button pills go). */
   onRead?(): void;
+  /** After every load: who the core links to this thread (the `@` list, review 48 m8). */
+  onLinked?(linked: readonly string[]): void;
   /**
    * Calls `changed` when a message of this thread changes on disk (the watcher); returns the
    * unsubscribe. The main window passes Sync; the editor iframe its own notice.
@@ -171,9 +173,15 @@ export class BerichtenThread {
       return;
     }
     if (this.destroyed) return;
+    this.ctx.onLinked?.(this.view.linked);
     const first = this.dividerId === undefined;
     if (first) {
-      const i = newDividerIndex(this.view.messages, this.ctx.me, this.view.lastRead ?? null);
+      const i = newDividerIndex(
+        this.view.messages,
+        this.ctx.me,
+        this.view.lastRead ?? null,
+        this.view.unreadIds,
+      );
       this.dividerId = i < 0 ? null : this.view.messages[i]!.id;
     }
     this.renderList();
@@ -352,7 +360,7 @@ export class BerichtenThread {
 
   private async remove(m: Message): Promise<void> {
     const message =
-      'Dit bericht verwijderen? Collega’s zien daarna “Bericht verwijderd” op zijn plaats. Dit kun je niet ongedaan maken.';
+      'Dit bericht verwijderen? Collega’s zien daarna “Bericht verwijderd” op zijn plaats. Dit kun je niet ongedaan maken. De tekst blijft nog in de snapshots tot die verlopen, maar wordt daaruit nooit teruggezet.';
     const ok = this.ctx.confirm
       ? await this.ctx.confirm(message, 'Verwijderen')
       : await confirmDialog(message, {
