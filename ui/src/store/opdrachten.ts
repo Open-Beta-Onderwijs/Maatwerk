@@ -69,9 +69,23 @@ export async function copyOpdracht(id: string, fields: Partial<Opdracht> = {}): 
   changed();
   const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
   delete copy._meta;
+  // A plain copy is a lone opdracht (decision 154): "Versie toevoegen" is the way into a group.
+  delete copy.versie;
+  delete copy.versieGroep;
   Object.assign(copy, fields, { id: newId, naam: `${original.naam} (kopie)` });
   await upsertOpdracht(copy);
   return copy;
+}
+
+/**
+ * "Versie toevoegen" (step 52, decisions 150-155): the core copies the folder and gives the new
+ * version the next letter; a lone opdracht first joins the group as A (or keeps its letter).
+ */
+export async function addOpdrachtVersion(id: string): Promise<Opdracht> {
+  const added = (await window.maatwerk.addOpdrachtVersion(id)) as Opdracht;
+  changed();
+  await reloadOpdrachten();
+  return added;
 }
 
 /**

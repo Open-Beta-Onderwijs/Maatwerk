@@ -191,6 +191,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       orThrow(c.importOpdrachtImage(opdrachtId, token, name, Boolean(overwrite))),
     readClipboardImage: () => orThrow(c.readClipboardImage()),
     copyOpdrachtFolder: (fromId, toId) => done(c.copyOpdrachtFolder(fromId, toId)),
+    addOpdrachtVersion: (id) => orThrow(c.addOpdrachtVersion(id)) as Promise<Json>,
     deleteOpdrachtFolder: (opdrachtId) => done(c.deleteOpdrachtFolder(opdrachtId)),
 
     // ── Presence, session, photos ───────────────────────────────────────────

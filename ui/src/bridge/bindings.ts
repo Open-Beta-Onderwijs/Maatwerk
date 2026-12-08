@@ -104,6 +104,12 @@ export const commands = {
 	readClipboardImage: () => typedError<string | null, CommandError>(__TAURI_INVOKE("read_clipboard_image")),
 	/**  Copies an opdracht folder (Typst files and images, not `opdracht.json`). */
 	copyOpdrachtFolder: (fromId: string, toId: string) => typedError<null, CommandError>(__TAURI_INVOKE("copy_opdracht_folder", { fromId, toId })),
+	/**
+	 *  "Versie toevoegen" (step 52, decisions 150-155): a full copy of opdracht `id` as the next
+	 *  version of its group; a lone opdracht first joins a new group. Returns the new version's
+	 *  `opdracht.json`.
+	 */
+	addOpdrachtVersion: (id: string) => typedError<Value, CommandError>(__TAURI_INVOKE("add_opdracht_version", { id })),
 	/**  Deletes an opdracht folder; a folder OneDrive keeps locked is retried in the background. */
 	deleteOpdrachtFolder: (opdrachtId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_opdracht_folder", { opdrachtId })),
 	/**

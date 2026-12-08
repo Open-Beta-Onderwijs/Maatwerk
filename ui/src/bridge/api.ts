@@ -215,6 +215,11 @@ export interface MaatwerkApi {
   readClipboardImage(): Promise<string | null>;
   /** Copies the Typst files and images of an opdracht folder (not `opdracht.json`). */
   copyOpdrachtFolder(fromId: string, toId: string): Promise<void>;
+  /**
+   * "Versie toevoegen" (step 52): a full copy of opdracht `id` as the next version of its group
+   * (a lone opdracht first joins a new group). Resolves to the new version's `opdracht.json`.
+   */
+  addOpdrachtVersion(id: string): Promise<Json>;
   deleteOpdrachtFolder(opdrachtId: string): Promise<void>;
 
   // ── Presence, session, photos ─────────────────────────────────────────────

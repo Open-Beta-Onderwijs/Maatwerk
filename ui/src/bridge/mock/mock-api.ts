@@ -75,6 +75,15 @@ import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
+  addLetter,
+  duplicateProblem,
+  groupOf,
+  letterOf,
+  versieProblem,
+  VERSIES_MIN_APP_VERSION,
+  type Versioned,
+} from '../../domain/versies';
+import {
   bestuurOf,
   forbiddenMessage,
   ownStudentIds,
@@ -549,6 +558,11 @@ export class MockApi implements MaatwerkApi {
 
   async readOpdrachten(): Promise<Json[]> {
     this.record('readOpdrachten', []);
+    return this.opdrachtenNow();
+  }
+
+  /** Every parsed `opdracht.json` (no call recorded). */
+  private opdrachtenNow(): Json[] {
     const out: Json[] = [];
     for (const id of this.list('opdrachten')) {
       const text = this.readText(`opdrachten/${id}/opdracht.json`);
@@ -728,6 +742,58 @@ export class MockApi implements MaatwerkApi {
     }
     // Like the app: whatever the source lacked comes from the templates.
     this.fillOpdrachtFolder(toId);
+  }
+
+  /** As `versies::add_version` (step 52): a full copy as the next version of the group. */
+  async addOpdrachtVersion(id: string): Promise<Json> {
+    this.record('addOpdrachtVersion', [id]);
+    checkOpdrachtId(id);
+    this.refuseOpdrachtFolder(id);
+    const rel = `opdrachten/${id}/opdracht.json`;
+    const text = this.readText(rel);
+    if (text === null) throw backendError('invalid_argument', 'Opdracht niet gevonden.');
+    const source = JSON.parse(text) as Versioned & Record<string, unknown>;
+    const problem = versieProblem(source);
+    if (problem) throw backendError('invalid_argument', problem);
+    const all = this.opdrachtenNow() as unknown as Versioned[];
+    const letter = addLetter(all, source);
+    if (!letter)
+      throw backendError(
+        'invalid_argument',
+        'Deze groep heeft al een Versie Z; er kan geen versie meer bij.',
+      );
+    let group = groupOf(source);
+    if (!group) {
+      group = id;
+      const joined = { ...source, versie: letterOf(source) ?? 'A', versieGroep: id };
+      this.refuseWrite(rel, joined as unknown as Json);
+      this.putStamped(rel, joined, source);
+    }
+    let n = Date.now();
+    while (this.readText(`opdrachten/opdracht_${n}/opdracht.json`) !== null) n += 1;
+    const newId = `opdracht_${n}`;
+    const copy: Record<string, unknown> = {
+      ...source,
+      id: newId,
+      versie: letter,
+      versieGroep: group,
+    };
+    delete copy._meta;
+    delete copy.typFile;
+    const newRel = `opdrachten/${newId}/opdracht.json`;
+    this.refuseWrite(newRel, copy as Json);
+    const saved = this.putStamped(newRel, copy, null);
+    await this.copyOpdrachtFolder(id, newId);
+    return saved;
+  }
+
+  /** Writes `data` with its `_meta` stamped, as the core's own writes (raises minAppVersion). */
+  private putStamped(rel: string, data: Record<string, unknown>, onDisk: unknown): Json {
+    const saved = stampMeta({ ...data }, onDisk as { _meta?: never }, this.authSession);
+    const raise = this.raisesPoVersion(rel, saved as unknown as Json);
+    if (raise) this.raiseMinAppVersion(raise);
+    this.putFile(rel, encoder.encode(JSON.stringify(saved, null, 2) + '\n'));
+    return saved as unknown as Json;
   }
 
   async deleteOpdrachtFolder(opdrachtId: string): Promise<void> {
@@ -1144,6 +1210,13 @@ export class MockApi implements MaatwerkApi {
    * (step 23), a total exam 0.40.0 (step 47); null for anything else.
    */
   private raisesPoVersion(relPath: string, data: Json): string | null {
+    const versie = (data as { versie?: unknown } | null)?.versie;
+    if (
+      /^opdrachten\/[^/]+\/opdracht\.json$/i.test(relPath) &&
+      versie !== undefined &&
+      versie !== null
+    )
+      return VERSIES_MIN_APP_VERSION;
     const isExamPath = /^[^/]+\/exams\/[^/]+\.json$/i.test(relPath);
     if (isExamPath && isTotalExam(data)) return TOTAL_EXAM_MIN_APP_VERSION;
     const isPoObs =
@@ -1166,6 +1239,14 @@ export class MockApi implements MaatwerkApi {
    */
   private rubricGuard(relPath: string, data: Json): string | null {
     if (/^[^/]+\/exams\/[^/]+\.json$/i.test(relPath)) return totalExamProblem(data);
+    // `versies::guard_opdracht_write` (step 52): a bad value or a letter taken in the group.
+    const opdId = /^opdrachten\/([^/]+)\/opdracht\.json$/i.exec(relPath)?.[1];
+    if (opdId && data && typeof data === 'object' && !Array.isArray(data)) {
+      const o = { ...(data as object), id: opdId } as Versioned;
+      return (
+        versieProblem(o) ?? duplicateProblem(this.opdrachtenNow() as unknown as Versioned[], o)
+      );
+    }
     const id = /^rubrics\/([^/]+)\.json$/i.exec(relPath)?.[1];
     if (id) {
       const rubric = data as unknown as Rubric;
