@@ -108,9 +108,12 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   release** `v0.44.0` created (not published) with the notes and the ten files of 0.29.0's set
   (`SHA256SUMS.txt` renamed `-macos`/`-linux`).
 
-**Next action:** the user publishes the draft release (after the rubric-thread check on a copy
-of real data, if not covered by the exe test), then the cutover following the notes. Then step
-52 (`PLAN-2.md`).
+- **User (2026-12-08):** Berichten on rubrics checked on a copy of real data, works. Step 51's
+  manual checks are done.
+
+**Next action:** the user publishes the draft release and runs the cutover following the
+notes. Start step 52 (`PLAN-2.md`) and push `main` with it (the docs commits after `5610822`
+are not pushed yet, on purpose: no extra CI run).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
