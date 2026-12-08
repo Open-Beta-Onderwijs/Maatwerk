@@ -5,9 +5,23 @@
 // dialog of a version.
 
 import { expect, test, type Page } from '@playwright/test';
-import { examMenuPick, login, seedFiles, watchErrors, withMock } from './helpers';
+import {
+  examMenuPick,
+  filterAll,
+  filterOption,
+  login,
+  seedFiles,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 const LIST = '#opdracht-list';
+/** MAATWERK_SHOTS=<dir>: screenshots for the user's visual check. */
+const SHOTS = process.env.MAATWERK_SHOTS;
+
+async function shot(page: Page, name: string) {
+  if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
+}
 
 async function opdrachten(page: Page): Promise<void> {
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
@@ -345,6 +359,51 @@ test.describe('opdracht versions (step 52b)', () => {
     const names = page.locator('.og-op-name');
     await expect(names.first()).toBeVisible();
     for (const t of await names.allTextContents()) expect(t).toMatch(/ · Versie B$/);
+    expect(errors).toEqual([]);
+  });
+
+  test('filters: a group counts once; open, the matching version is marked (spec 8)', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    const [first] = (await withMock(page, (m) => m.readOpdrachten())) as Record<string, unknown>[];
+    const A = first!.id as string;
+    const B = `${A}9`;
+    const base = { ...first, _meta: undefined, versieGroep: A };
+    await seedFiles(page, {
+      [`opdrachten/${A}/opdracht.json`]: { ...base, versie: 'A', jaarlagen: ['3'] },
+      [`opdrachten/${B}/opdracht.json`]: { ...base, id: B, versie: 'B', jaarlagen: ['5'] },
+    });
+    await login(page);
+    await opdrachten(page);
+    await filterAll(page, 'jaarlaag', 'Niets').click();
+    await filterOption(page, 'jaarlaag', 'Klas 5').check();
+
+    // Closed: the lowest letter on top, the pill counts the matching versions.
+    const stack = face(page, A);
+    await expect(stack).toHaveAttribute('data-opd-card', A);
+    const pill = stack.locator('.vstack-pill');
+    await expect(pill).toHaveText('1 van 2 versies voldoet aan filters ▾');
+    await expect(stack.locator('.vfit-chip')).toBeHidden();
+
+    // Open: A dimmed with "Past niet bij de filters", B with "✓ Past bij de filters".
+    await pill.click();
+    await expect(stack.locator('.vfit-chip')).toHaveText('Past niet bij de filters');
+    await expect(stack.locator('.vfit-chip')).toBeVisible();
+    const naam = (await stack.locator('.icard-title').textContent())!.trim();
+    const tray = page.getByRole('group', {
+      name: `Versies van ${naam} · 1 van 2 versies voldoet aan filters`,
+    });
+    await expect(tray.locator('.icard .vfit-chip')).toHaveText('✓ Past bij de filters');
+    await expect(tray.locator('.icard')).toHaveClass(/vfit--yes/);
+    await expect(tray.locator('.ttray-title')).toHaveText(
+      `Versies van ${naam} · 1 van 2 versies voldoet aan filters`,
+    );
+    await shot(page, 'filters-open');
+    // The pill keeps full contrast on a dimmed face.
+    expect(await pill.evaluate((el) => getComputedStyle(el).opacity)).toBe('1');
     expect(errors).toEqual([]);
   });
 });

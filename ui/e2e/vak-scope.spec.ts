@@ -162,11 +162,12 @@ test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its let
   const stack = page.locator(`#opdracht-list .icard--stack[data-group="${BIO_ID}"]`);
   await expect(stack).toBeVisible();
   const copyItem = page.getByRole('menuitem', { name: 'Kopiëren naar mijn vak', exact: true });
+  // The list may be drawn again after the filter change, closing or replacing the menu: retry
+  // opening and clicking together.
   await expect(async () => {
     if (!(await copyItem.count())) await stack.getByRole('button', { name: 'Meer acties' }).click();
-    await expect(copyItem).toBeVisible({ timeout: 1000 });
+    await copyItem.click({ timeout: 1000 });
   }).toPass();
-  await copyItem.click();
   const dlg = page.locator('.dlg--wi-varianten');
   await expect(dlg).toContainText('Fotosynthese oefenen · Versie A');
   const rows = dlg.locator('.vpick-row');
@@ -180,6 +181,8 @@ test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its let
   await expect(ok).toBeDisabled();
   await dlg.getByRole('button', { name: 'WisB', exact: true }).click();
   await expect(ok).toBeEnabled();
+  if (process.env.MAATWERK_SHOTS)
+    await page.screenshot({ path: `${process.env.MAATWERK_SHOTS}/mijn-vak-versies.png` });
   await ok.click();
   await expect(
     page.getByText('Opdracht gekopieerd als "Fotosynthese oefenen (kopie)".'),

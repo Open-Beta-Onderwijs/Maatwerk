@@ -52,6 +52,7 @@ import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
 import {
   compareOpdrachten,
+  fitOf,
   opdCardHtml,
   versionTrayHtml,
   type OpdFields,
@@ -483,6 +484,7 @@ export async function renderOpdrachten(): Promise<void> {
       matching: list.filter((o) => matching.has(o.id)).length,
       trayId: `vtray-${group}`,
       ids: list.map((o) => o.id),
+      matchingIds: matching,
     };
     lastStacks.set(group, info);
     const add =
@@ -490,7 +492,7 @@ export async function renderOpdrachten(): Promise<void> {
         ? { letter: addLetter(Store.getOpdrachtenSync(), face) }
         : null;
     return (
-      opdCardHtml(face, obsById, info) +
+      opdCardHtml(face, obsById, info, fitOf(info, face.id)) +
       versionTrayHtml(
         list.filter((o) => o !== face),
         obsById,

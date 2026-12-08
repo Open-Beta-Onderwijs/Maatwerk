@@ -196,6 +196,14 @@ html[data-theme='dark'] .icard--stack {
   margin: 0 0 12px;
   padding: 0;
 }
+/* Not the uppercase field label of `.form-group label`: these rows are choices. */
+.form-group .vpick-row {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
 .vpick-row {
   display: flex;
   align-items: center;
@@ -225,4 +233,44 @@ html[data-theme='dark'] .icard--stack {
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--surface-2);
+}
+
+/* Filters in an open group (spec 8, board 92 B): a matching version gets a 2 px accent edge
+   (border plus a 1 px inner outline, so nothing moves) and "✓ Past bij de filters"; the others
+   50 % with a dashed edge and "Past niet bij de filters". Closed, the cards look as always. */
+.vfit-chip {
+  display: none;
+  align-self: flex-start;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.vfit-chip--yes {
+  background: var(--tray-tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.vfit-chip--no {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.icard--stack-open.vfit .vfit-chip,
+.ttray--open .vfit .vfit-chip {
+  display: inline-block;
+}
+.icard--stack-open.vfit--yes,
+.ttray--open .vfit--yes {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.icard--stack-open.vfit--no,
+.ttray--open .vfit--no {
+  border: 1px dashed var(--border-strong);
+}
+/* Dimmed inside, so the face's pill ("Inklappen ▴") keeps full contrast. */
+.icard--stack-open.vfit--no > :not(.vstack-pill),
+.ttray--open .vfit--no > * {
+  opacity: 0.5;
 }

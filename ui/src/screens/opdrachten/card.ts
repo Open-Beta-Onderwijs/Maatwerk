@@ -53,6 +53,30 @@ export interface StackInfo {
   trayId: string;
   /** Every version's id in the group (in scope). */
   ids: string[];
+  /** The versions that match the filters (spec 8). */
+  matchingIds?: ReadonlySet<string>;
+}
+
+/** Whether `id` matches the filters, when that differs within the group (spec 8); else null. */
+export function fitOf(info: StackInfo, id: string): boolean | null {
+  if (!info.matchingIds || info.matching >= info.n) return null;
+  return info.matchingIds.has(id);
+}
+
+/** The chip under the name of a version in an open group (spec 8); never colour alone. */
+function fitChip(fit: boolean | null | undefined): string {
+  if (fit === true)
+    return '<span class="vfit-chip vfit-chip--yes"><span aria-hidden="true">✓ </span>Past bij de filters</span>';
+  if (fit === false) return '<span class="vfit-chip vfit-chip--no">Past niet bij de filters</span>';
+  return '';
+}
+
+/** The tray's title: "Versies van X", with the filter count when not all match (spec 8). */
+export function trayTitle(naam: string, info: Pick<StackInfo, 'n' | 'matching'>): string {
+  const base = `Versies van ${naam}`;
+  return info.matching < info.n
+    ? `${base} · ${info.matching} van ${info.n} versies voldoet aan filters`
+    : base;
 }
 
 /** The pill's text (spec 3, 8): closed "3 versies ▾" or the filter count, open "Inklappen ▴". */
@@ -65,6 +89,7 @@ export function opdCardHtml(
   o: OpdFields,
   obsById: ReadonlyMap<string, Observatie>,
   stack?: StackInfo,
+  fit: boolean | null = null,
 ): string {
   const linked = (o.observaties ?? []).map((id) => obsById.get(id)).filter(Boolean) as Observatie[];
   const icons = linked.length
@@ -74,11 +99,12 @@ export function opdCardHtml(
     : '';
   const meta = opdMetaLine(o);
   return `
-    <article class="icard icard--opd${stack ? ` icard--stack${stack.n > 2 ? ' icard--stack3' : ''}` : ''}" data-opd-card="${esc(o.id)}"${stack ? ` data-group="${esc(stack.group)}" data-versions="${esc(stack.ids.join(' '))}"` : ''} title="Klik voor een voorbeeld">
+    <article class="icard icard--opd${stack ? ` icard--stack${stack.n > 2 ? ' icard--stack3' : ''}` : ''}${fit === null ? '' : ` vfit vfit--${fit ? 'yes' : 'no'}`}" data-opd-card="${esc(o.id)}"${stack ? ` data-group="${esc(stack.group)}" data-versions="${esc(stack.ids.join(' '))}"` : ''} title="Klik voor een voorbeeld">
       <div class="icard-head">
         ${versionBadge(o)}<button type="button" class="icard-title" data-action="preview" data-id="${esc(o.id)}" title="${esc(o.naam ?? '')}" aria-controls="opd-preview" aria-expanded="false">${esc(o.naam ?? '')}</button>
         ${cardMenuButton({ action: 'opd-menu', id: o.id })}
       </div>
+      ${fitChip(fit)}
       <div class="icard-desc">${esc(o.beschrijving ?? '')}</div>
       <div class="icard-meta">${meta ? esc(meta) : '—'}</div>
       <div class="icard-foot">
@@ -106,9 +132,10 @@ export function versionTrayHtml(
   info: StackInfo,
   add: { letter: string | null } | null,
 ): string {
-  const title = `Versies van ${face.naam ?? ''}`;
+  const title = trayTitle(face.naam ?? '', info);
   const cards = others.map(
-    (o, k) => `<div class="ttray-card" data-k="${k}" inert>${opdCardHtml(o, obsById)}</div>`,
+    (o, k) =>
+      `<div class="ttray-card" data-k="${k}" inert>${opdCardHtml(o, obsById, undefined, fitOf(info, o.id))}</div>`,
   );
   if (add)
     cards.push(

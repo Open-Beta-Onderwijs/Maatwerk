@@ -277,6 +277,8 @@ test('Kopieer naar… versions: a checkbox per version; two copy as a new group 
   await expect(d.locator('#kn-ok')).toBeDisabled();
   await rows.nth(1).locator('input').check();
   await rows.nth(0).locator('input').check();
+  if (process.env.MAATWERK_SHOTS)
+    await page.screenshot({ path: `${process.env.MAATWERK_SHOTS}/kopieer-naar-versies.png` });
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('2 versies gekopieerd naar Biologie');
   const copies = (

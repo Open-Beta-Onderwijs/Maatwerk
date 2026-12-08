@@ -111,8 +111,22 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   a checkbox per version; (3) "· Versie B" in Opdrachten genereren pickers and PDFs, Afdrukken,
   Berichten names, the editor's title; (4) filters: tray marks, chips, pill text; e2e per path.
 
-**Next action:** 52b.4 (see the plan above), then the Berichten hotfix, then the gate and
-review.
+- 52b.4 done: (1+2) `02e981c` core `copy_opdracht_to_sectie(from_ids)` (list checked before the
+  PIN, lowest letter first, all or nothing, ids via `versies::free_id`), Tauri/bridge/mock
+  (`CopiedTo.opdrachten`), `modals/version-pick.ts` (the "Versies" fieldset) in Kopieer naar…
+  and in Kopiëren naar mijn vak (`pickOwnVakCopy` replaces `pickWiskundeVarianten`; it now
+  also opens for a group; store `copyOpdrachtVersions`: one version keeps its letter, two or
+  more a new group, names get " (kopie)" as before); (3) `f9227d0` `versionName` in Afdrukken,
+  Opdrachten genereren (pickers, chips, PDF headers, answer keys), the editor (title, preview
+  render), the Berichten thread title (core `access.rs` and mock), linked opdrachten on an
+  observatie card; (4) filter marks: `fitOf`/`trayTitle` in `opdrachten/card.ts`, chips and
+  2 px accent / dashed 50 % (children only, so the face's pill keeps contrast) while the group
+  is open. e2e: gast/vak-scope copies, versies names and filters (`MAATWERK_SHOTS=<dir>`
+  writes screenshots, in the scratchpad `shots-52b4/`). Vitest 1511, Chromium e2e 558, cargo
+  green. Choice made without the user (tell them): "Kopiëren naar mijn vak" names stay
+  "<naam> (kopie)" as before, also for versions; Kopieer naar… (gast) keeps the name.
+
+**Next action:** the Berichten hotfix (colleague tag list), then the gate and review.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
