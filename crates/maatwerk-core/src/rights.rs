@@ -239,6 +239,17 @@ pub fn check_json_write(
             "Berichten worden alleen via het berichtenpaneel geschreven.",
         ));
     }
+    // Presence goes through `update_presence` only, which keeps a gast to its own file (the
+    // storage lets a gast write presence; review 35-36 n2).
+    if rel
+        .as_str()
+        .split_once('/')
+        .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(crate::storage::PRESENCE_DIR))
+    {
+        return Err(forbidden(
+            "Aanwezigheid wordt alleen door Maatwerk zelf geschreven.",
+        ));
+    }
     if rel
         .as_str()
         .eq_ignore_ascii_case(crate::snapshots::SETTINGS_FILE)
@@ -280,7 +291,10 @@ pub fn check_json_write(
         Role::Gast(_) => return Err(Error::GuestReadOnly),
         _ => {}
     }
-    let old = storage.read_json(rel).ok().flatten().unwrap_or(Value::Null);
+    // Fail closed: an unreadable file is not "empty" (review 35-36 m6). A colleague's change
+    // between this read and the write is caught by the write's own compare-and-swap: the UI
+    // writes with the hash it read, so a file that changed since then is refused.
+    let old = storage.read_json(rel)?.unwrap_or(Value::Null);
     let empty = Value::Null;
     let new = new.unwrap_or(&empty);
     let changed = changed_entries(&old, new);

@@ -17,7 +17,7 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value};
 
-use super::{Target, authorize, invalid};
+use super::{Target, authorize, check_own_sectie, invalid, vak_codes};
 use crate::auth::{Auth, Check};
 use crate::error::Result;
 use crate::paths::RelPath;
@@ -92,8 +92,28 @@ fn drop_links(rubric: &mut Map<String, Value>) {
     }
 }
 
-/// A rubric id as the UI makes them (`domain/rubric.ts` `makeId`): `rubric-<ms in base 36>`.
-fn new_rubric_id(at: SystemTime) -> String {
+/// Removes the links to `missing` observaties, at the top and in every category.
+fn drop_missing(rubric: &mut Map<String, Value>, missing: &[String]) {
+    if missing.is_empty() {
+        return;
+    }
+    let strip = |m: &mut Map<String, Value>| {
+        if let Some(Value::Array(list)) = m.get_mut("obs_ids") {
+            list.retain(|x| x.as_str().is_none_or(|id| !missing.iter().any(|g| g == id)));
+        }
+    };
+    strip(rubric);
+    if let Some(Value::Array(cats)) = rubric.get_mut("categories") {
+        for c in cats.iter_mut().filter_map(Value::as_object_mut) {
+            strip(c);
+        }
+    }
+}
+
+/// A rubric id as the UI makes them (`domain/rubric.ts` `makeId`): `rubric-<ms in base 36>`
+/// and two more base-36 digits, here the attempt `n` (`00`, `01`, …) so that copies within one
+/// millisecond differ.
+fn new_rubric_id(at: SystemTime, n: u32) -> String {
     let mut ms = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
     let mut digits = Vec::new();
     loop {
@@ -105,7 +125,11 @@ fn new_rubric_id(at: SystemTime) -> String {
         }
     }
     let base36: String = digits.into_iter().rev().collect();
-    format!("rubric-{base36}00")
+    let suffix: String = [n / 36 % 36, n % 36]
+        .iter()
+        .map(|d| char::from_digit(*d, 36).unwrap_or('0'))
+        .collect();
+    format!("rubric-{base36}{suffix}")
 }
 
 /// Adds `codes` to observatie `id`'s `subjects` (the older single `subject` becomes the list),
@@ -157,6 +181,11 @@ pub fn copy_rubric_to_sectie(
     now: Instant,
     at: SystemTime,
 ) -> Result<RubricCopied> {
+    // Read and check the source before the PIN: a bad source costs no PIN attempt.
+    let Some(Value::Object(source)) = storage.read_json(&rubric_json(from_id)?)? else {
+        return Err(invalid("Rubric niet gevonden."));
+    };
+    check_own_sectie(auth, &vak_codes(&Value::Object(source.clone())), "rubrics")?;
     let codes = match authorize(storage, auth, target, "kopieert een rubric", now)? {
         Ok(codes) => codes,
         Err(check) => {
@@ -168,34 +197,51 @@ pub fn copy_rubric_to_sectie(
             });
         }
     };
-    let Some(Value::Object(source)) = storage.read_json(&rubric_json(from_id)?)? else {
-        return Err(invalid("Rubric niet gevonden."));
-    };
     let linked = rubric_obs_ids(&Value::Object(source.clone()));
-    let new_id = new_rubric_id(at);
     let mut copy = source;
     copy.remove("_meta");
-    copy.insert("id".into(), Value::String(new_id.clone()));
     copy.insert("subject".into(), Value::String(target.vak.to_owned()));
     let (mut shared, mut dropped) = (0, 0);
     if !share {
         dropped = linked.len();
         drop_links(&mut copy);
     }
-    let copy = stamp_meta(copy, None, Some(target.teacher_id), at);
     let teacher = target.teacher_id;
-    storage.as_teacher(|| {
-        // The observaties first: the copy's links must fit its vak when the rubric is written.
+    // Order (review 50 m2): the observaties first, since the copy's links must fit its vak when
+    // the rubric is written; a link to a missing observatie is dropped and counted. A failure
+    // after a share leaves that vak on the observatie (harmless: the target teacher may use it,
+    // and it is what the gast asked for); the rubric itself is written last, all at once.
+    let written = storage.as_teacher(|| {
         if share {
+            let mut missing = Vec::new();
             for id in &linked {
                 if add_vak(storage, id, &codes, teacher, at)?.is_some() {
                     shared += 1;
+                } else {
+                    missing.push(id.clone());
                 }
             }
+            dropped = missing.len();
+            drop_missing(&mut copy, &missing);
         }
-        storage.write_json(&rubric_json(&new_id)?, &copy, Expect::Missing)?;
-        Ok(())
+        // A fresh id, unique even within one millisecond: claimed with `Expect::Missing`.
+        for n in 0..100u32 {
+            let new_id = new_rubric_id(at, n);
+            let mut c = copy.clone();
+            c.insert("id".into(), Value::String(new_id.clone()));
+            let c = stamp_meta(c, None, Some(teacher), at);
+            match storage.write_json(&rubric_json(&new_id)?, &c, Expect::Missing) {
+                Ok(_) => return Ok(c),
+                Err(crate::error::Error::Conflict { .. }) => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Err(invalid(
+            "Geen vrij rubric-id gevonden; probeer het opnieuw.",
+        ))
     })?;
+    let copy = written;
+    let new_id = copy.get("id").and_then(Value::as_str).unwrap_or_default();
     tracing::info!(
         "rubric {from_id} copied to {} as {new_id} by {teacher} (gast; {shared} observaties shared)",
         target.vak
@@ -218,6 +264,10 @@ pub fn share_observatie_with_sectie(
     now: Instant,
     at: SystemTime,
 ) -> Result<ObsShared> {
+    let Some(source) = storage.read_json(&obs_json(obs_id)?)? else {
+        return Err(invalid("Observatie niet gevonden."));
+    };
+    check_own_sectie(auth, &vak_codes(&source), "observaties")?;
     let codes = match authorize(storage, auth, target, "deelt een observatie", now)? {
         Ok(codes) => codes,
         Err(check) => {

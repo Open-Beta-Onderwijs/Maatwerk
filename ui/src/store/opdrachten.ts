@@ -64,15 +64,17 @@ function freshId(taken: Set<string>): string {
   return `opdracht_${n}`;
 }
 
-/** One copy of `original` under `newId`: its folder, then a fresh opdracht.json. */
+/**
+ * One copy of `original` under `newId`: a fresh opdracht.json first, which claims the id (the
+ * write refuses a file that exists meanwhile), then the folder (review 52 m6). A failed folder
+ * copy removes the claimed copy again.
+ */
 async function copyOne(
   original: Opdracht,
   newId: string,
   fields: Partial<Opdracht>,
   version: Pick<Opdracht, 'versie' | 'versieGroep'>,
 ): Promise<Opdracht> {
-  await window.maatwerk.copyOpdrachtFolder(original.id, newId);
-  changed();
   const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
   delete copy._meta;
   delete copy.versie;
@@ -81,7 +83,25 @@ async function copyOne(
   if (!copy.versie) delete copy.versie;
   if (!copy.versieGroep) delete copy.versieGroep;
   await upsertOpdracht(copy);
+  try {
+    await window.maatwerk.copyOpdrachtFolder(original.id, newId);
+  } catch (e) {
+    await removeCopies([newId]);
+    throw e;
+  }
+  changed();
   return copy;
+}
+
+/** Removes copies this PC just made (a rollback); a failure is only logged. */
+async function removeCopies(ids: string[]): Promise<void> {
+  for (const id of ids) {
+    try {
+      await deleteOpdracht(id);
+    } catch (e) {
+      console.warn(`Kopie ${id} niet verwijderd na een mislukte kopie:`, e);
+    }
+  }
 }
 
 /**
@@ -115,11 +135,17 @@ export async function copyOpdrachtVersions(
   const taken = new Set<string>();
   let group: string | undefined;
   const out: Opdracht[] = [];
-  for (const o of originals) {
-    const newId = freshId(taken);
-    taken.add(newId);
-    if (originals.length > 1) group ??= newId;
-    out.push(await copyOne(o, newId, fields(o), { versie: o.versie, versieGroep: group }));
+  // All or nothing (review 52 m6): a failure removes the copies made so far.
+  try {
+    for (const o of originals) {
+      const newId = freshId(taken);
+      taken.add(newId);
+      if (originals.length > 1) group ??= newId;
+      out.push(await copyOne(o, newId, fields(o), { versie: o.versie, versieGroep: group }));
+    }
+  } catch (e) {
+    await removeCopies(out.map((c) => c.id));
+    throw e;
   }
   return out;
 }

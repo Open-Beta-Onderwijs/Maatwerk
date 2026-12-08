@@ -549,3 +549,28 @@ fn kopieer_naar_refuses_a_bad_list_before_the_pin() {
     assert_eq!(done.check, Check::Ok);
     assert_eq!(done.opdrachten.len(), 2);
 }
+
+/// Review 52 n4: a gast copies only opdrachten of its own sectie, checked before the PIN.
+#[test]
+fn kopieer_naar_refuses_another_sectie_s_opdracht() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("opdrachten/opd-bio/opdracht.json").unwrap(),
+        &json!({ "id": "opd-bio", "naam": "Cel", "vakken": ["bio"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let auth = gast(&s);
+    let r = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &ids("opd-bio"),
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        SystemTime::now(),
+    );
+    assert!(matches!(r, Err(Error::InvalidArgument { .. })));
+}

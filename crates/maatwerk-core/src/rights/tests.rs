@@ -231,6 +231,23 @@ fn a_deactivated_user_and_no_session_write_no_scores() {
 }
 
 #[test]
+fn presence_files_are_not_written_through_the_json_commands() {
+    let (_t, s) = setup();
+    let rel = RelPath::parse("aanwezigheid/gebr-b.json").unwrap();
+    let gast = session("gast-nat", Role::Gast("nat".into()));
+    let admin = session("admin", Role::Beheer);
+    for who in [&gast, &admin] {
+        assert!(is_forbidden(check_json_write(
+            &s,
+            Some(who),
+            &rel,
+            Some(&json!({}))
+        )));
+        assert!(is_forbidden(check_json_write(&s, Some(who), &rel, None)));
+    }
+}
+
+#[test]
 fn other_files_are_not_guarded() {
     let (_t, s) = setup();
     let rel = RelPath::parse(&format!("{Y}/exams/t1.json")).unwrap();
@@ -250,6 +267,21 @@ fn deleting_a_score_file_needs_the_right() {
     )));
     let b = session("gebr-b", Role::Docent(None));
     assert!(check_json_write(&s, Some(&b), &score_rel("3"), None).is_ok());
+}
+
+/// Review 35-36 m6: an unreadable score file must not count as empty (a delete by a teacher who
+/// does not teach the student would then pass): the check fails closed.
+#[test]
+fn an_unreadable_score_file_fails_closed() {
+    let (_t, s) = setup();
+    s.write_text(&score_rel("3"), "{ niet geldig", Expect::Any)
+        .unwrap();
+    let a = session("gebr-a", Role::Docent(None));
+    assert!(check_json_write(&s, Some(&a), &score_rel("3"), None).is_err());
+    assert!(check(&s, &a, "3", json!({})).is_err());
+    // Missing is not unreadable: a new file is checked against nothing.
+    let b = session("gebr-b", Role::Docent(None));
+    assert!(check(&s, &b, "4", json!({ "scores": { "t1": { "q1": 1 } } })).is_ok());
 }
 
 #[test]

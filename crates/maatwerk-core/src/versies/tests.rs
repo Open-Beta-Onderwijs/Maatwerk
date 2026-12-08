@@ -265,3 +265,56 @@ fn opdracht_json_paths() {
     );
     assert_eq!(opdracht_json_id("opdrachten/op-1/opdracht.typ"), None);
 }
+
+/// Review 52 m4: two "Versie toevoegen" calls at once on one PC (two cards of one group) get
+/// different letters.
+#[test]
+fn concurrent_adds_on_one_group_get_different_letters() {
+    let (_t, s) = setup();
+    opdracht(&s, "op-1", json!({ "versie": "A", "versieGroep": "op-1" }));
+    opdracht(&s, "op-2", json!({ "versie": "B", "versieGroep": "op-1" }));
+    let letters: Vec<String> = std::thread::scope(|scope| {
+        let runs: Vec<_> = ["op-1", "op-2"]
+            .into_iter()
+            .enumerate()
+            .map(|(n, id)| {
+                let s = &s;
+                scope.spawn(move || {
+                    add_version(s, Some(&nat()), id, at(10 * n as u64))
+                        .unwrap()
+                        .opdracht["versie"]
+                        .as_str()
+                        .unwrap()
+                        .to_owned()
+                })
+            })
+            .collect();
+        runs.into_iter().map(|r| r.join().unwrap()).collect()
+    });
+    let mut sorted = letters.clone();
+    sorted.sort();
+    assert_eq!(sorted, ["C", "D"], "{letters:?}");
+}
+
+/// Review 52 m5: the source joins the group only after the copy is complete; a source that a
+/// colleague changed meanwhile is refused and the copy is removed again.
+#[test]
+fn a_changed_source_removes_the_copy_and_stays_lone() {
+    let (_t, s) = setup();
+    opdracht(&s, "op-1", json!({}));
+    // A colleague saves the source between the read and the join (the hook).
+    let before = opdracht_images::read_all(&s).unwrap().len();
+    let r = add_version_with(&s, Some(&nat()), "op-1", at(0), |storage| {
+        put(
+            storage,
+            "opdrachten/op-1/opdracht.json",
+            json!({ "id": "op-1", "naam": "Ander",
+            "vakken": ["nat"] }),
+        );
+    });
+    assert!(matches!(r, Err(Error::Conflict { .. })), "{r:?}");
+    assert_eq!(opdracht_images::read_all(&s).unwrap().len(), before);
+    let source = read(&s, "op-1");
+    assert!(source.get("versieGroep").is_none());
+    assert_eq!(source["naam"], "Ander");
+}

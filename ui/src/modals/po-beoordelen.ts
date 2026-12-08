@@ -507,65 +507,69 @@ export function openPoGrading(
     if (stopped) return false;
     const want = snapshot();
     if (want === saved) return true;
-    {
-      setStatus('Opslaan…', 'busy');
-      const g = toSave();
-      // A member file that is neither as read nor already as wanted: a colleague's change.
-      const check = (m: string, r: ScoreRecord | null) => {
-        const now = memberKey(r, exam.id);
-        if (now === base.get(m)) return;
-        const mine = structuredClone(r ?? {});
-        writeGrading(mine, exam.id, groupId, g, ownToSave(m));
-        if (now !== memberKey(mine, exam.id))
-          throw new ConflictError(
-            `${ctx.name(m)} is intussen door een collega beoordeeld. Jouw laatste wijzigingen zijn niet opgeslagen; de beoordeling wordt opnieuw geladen.`,
-          );
-      };
-      try {
-        const onDisk = (await Store.loadVersioned(`${year}/exams/${exam.id}.json`))
-          .data as Exam | null;
-        if (!onDisk) throw new ConflictError('Deze PO is verwijderd door een collega.');
-        const now = onDisk.projectgroepen?.find((x) => x.id === groupId);
-        if (!now || !sameMembers(now.student_ids.map(String), members))
-          throw new ConflictError(
-            'De leerlingen van deze projectgroep zijn intussen gewijzigd door een collega. Jouw laatste wijzigingen zijn niet opgeslagen; de beoordeling wordt opnieuw geladen.',
-          );
-        for (const m of members) {
-          const { data } = await Store.loadVersioned(`${year}/scores/${subject}/${m}.json`);
-          check(m, data as ScoreRecord | null);
-        }
-        for (const m of members) {
-          let conflicted = false;
-          const rec = (await Store.updateStudentScores(m, year, subject, (r: ScoreRecord) => {
-            try {
-              check(m, r);
-            } catch (e) {
-              conflicted = true;
-              throw e;
-            }
-            writeGrading(r, exam.id, groupId, g, ownToSave(m));
-          }).catch((e: unknown) => {
-            if (conflicted) (e as ConflictError & { member?: string }).member = m;
-            throw e;
-          })) as ScoreRecord;
-          base.set(m, memberKey(rec, exam.id));
-          ctx.records.set(m, rec);
-        }
-        saved = want;
-        setStatus(`● Automatisch opgeslagen · ${time()}`, 'ok');
-        return true;
-      } catch (err) {
-        if (err instanceof ConflictError) {
-          const member = (err as ConflictError & { member?: string }).member;
-          const gone = err.text.startsWith('Deze PO is verwijderd');
-          conflict(err.text, () => (gone ? closeModal() : reopenFresh(member)));
-        } else {
-          const msg = (err as { message?: string })?.message ?? String(err);
-          setStatus(`Niet opgeslagen: ${msg}`, 'error');
-          if (closed) persistentError(`Beoordeling niet opgeslagen: ${msg}`);
-        }
-        return false;
+    setStatus('Opslaan…', 'busy');
+    const g = toSave();
+    // A member file that is neither as read nor already as wanted: a colleague's change.
+    const check = (m: string, r: ScoreRecord | null) => {
+      const now = memberKey(r, exam.id);
+      if (now === base.get(m)) return;
+      const mine = structuredClone(r ?? {});
+      writeGrading(mine, exam.id, groupId, g, ownToSave(m));
+      if (now !== memberKey(mine, exam.id))
+        throw new ConflictError(
+          `${ctx.name(m)} is intussen door een collega beoordeeld. Jouw laatste wijzigingen zijn niet opgeslagen; de beoordeling wordt opnieuw geladen.`,
+        );
+    };
+    try {
+      // Every member is checked before the first write, so a refusal never leaves part of
+      // the projectgroep written (review 35-36 m4): own lines only for the teacher's own
+      // students (the group's grading is this session's since `readOnly` is false).
+      for (const m of members)
+        if (ownToSave(m) !== undefined && ownLocked(m))
+          throw new Error(`je mag de eigen regels van ${ctx.name(m)} niet wijzigen.`);
+      const onDisk = (await Store.loadVersioned(`${year}/exams/${exam.id}.json`))
+        .data as Exam | null;
+      if (!onDisk) throw new ConflictError('Deze PO is verwijderd door een collega.');
+      const now = onDisk.projectgroepen?.find((x) => x.id === groupId);
+      if (!now || !sameMembers(now.student_ids.map(String), members))
+        throw new ConflictError(
+          'De leerlingen van deze projectgroep zijn intussen gewijzigd door een collega. Jouw laatste wijzigingen zijn niet opgeslagen; de beoordeling wordt opnieuw geladen.',
+        );
+      for (const m of members) {
+        const { data } = await Store.loadVersioned(`${year}/scores/${subject}/${m}.json`);
+        check(m, data as ScoreRecord | null);
       }
+      for (const m of members) {
+        let conflicted = false;
+        const rec = (await Store.updateStudentScores(m, year, subject, (r: ScoreRecord) => {
+          try {
+            check(m, r);
+          } catch (e) {
+            conflicted = true;
+            throw e;
+          }
+          writeGrading(r, exam.id, groupId, g, ownToSave(m));
+        }).catch((e: unknown) => {
+          if (conflicted) (e as ConflictError & { member?: string }).member = m;
+          throw e;
+        })) as ScoreRecord;
+        base.set(m, memberKey(rec, exam.id));
+        ctx.records.set(m, rec);
+      }
+      saved = want;
+      setStatus(`● Automatisch opgeslagen · ${time()}`, 'ok');
+      return true;
+    } catch (err) {
+      if (err instanceof ConflictError) {
+        const member = (err as ConflictError & { member?: string }).member;
+        const gone = err.text.startsWith('Deze PO is verwijderd');
+        conflict(err.text, () => (gone ? closeModal() : reopenFresh(member)));
+      } else {
+        const msg = (err as { message?: string })?.message ?? String(err);
+        setStatus(`Niet opgeslagen: ${msg}`, 'error');
+        if (closed) persistentError(`Beoordeling niet opgeslagen: ${msg}`);
+      }
+      return false;
     }
   });
 }

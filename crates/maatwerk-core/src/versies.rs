@@ -188,8 +188,26 @@ pub fn add_version(
     id: &str,
     at: SystemTime,
 ) -> Result<VersionAdded> {
+    add_version_with(storage, session, id, at, |_| {})
+}
+
+/// [`add_version`] with a hook that runs right before the source joins the group (tests).
+fn add_version_with(
+    storage: &Storage,
+    session: Option<&Session>,
+    id: &str,
+    at: SystemTime,
+    before_join: impl FnOnce(&Storage),
+) -> Result<VersionAdded> {
     check_opdracht_id(id)?;
     rights::check_opdracht_folder(storage, session, id)?;
+    // One "Versie toevoegen" at a time on this PC: the letter is picked from a read of every
+    // opdracht, so two calls on the same group could both pick it (review 52 m4). Across PCs
+    // Gegevenscontrole reports a duplicate letter.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _one = ONE_AT_A_TIME
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let user = session.map(|s| s.user_id.as_str());
     let source_rel = opdracht_json(id)?;
     let Some(read) = storage.read_json_versioned(&source_rel)? else {
@@ -224,11 +242,10 @@ pub fn add_version(
         ));
     };
 
-    let source_out = match saved_source {
+    let joined = match saved_source {
         Some(joined) => {
             let joined = stamp_meta(joined, Some(&read.data), user, at);
             rights::check_json_write(storage, session, &source_rel, Some(&joined))?;
-            storage.write_json(&source_rel, &joined, Expect::Hash(&read.hash))?;
             Some(joined)
         }
         None => None,
@@ -255,10 +272,24 @@ pub fn add_version(
             Err(e) => return Err(e),
         }
     };
-    if let Err(e) = opdracht_images::copy(storage, id, &new_id) {
-        let _ = opdracht_images::delete_all(storage, &new_id);
-        return Err(e);
-    }
+    // The source joins the group last (review 52 m5): a failure before it leaves the source as
+    // it was, a failure of it removes the copy again.
+    let source_out = opdracht_images::copy(storage, id, &new_id).map(|()| before_join(storage));
+    let source_out = source_out.and_then(|()| match joined {
+        Some(joined) => storage
+            .write_json(&source_rel, &joined, Expect::Hash(&read.hash))
+            .map(|_| Some(joined)),
+        None => Ok(None),
+    });
+    let source_out = match source_out {
+        Ok(out) => out,
+        Err(e) => {
+            if let Err(undo) = opdracht_images::delete_all(storage, &new_id) {
+                tracing::warn!("version {new_id} not removed after a failed add: {undo}");
+            }
+            return Err(e);
+        }
+    };
     tracing::info!("opdracht {id}: version {letter} added as {new_id}");
     Ok(VersionAdded {
         source: source_out,

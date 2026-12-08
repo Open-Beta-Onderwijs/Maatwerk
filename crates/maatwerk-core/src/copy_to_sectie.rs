@@ -124,6 +124,39 @@ fn authorize(
     })
 }
 
+/// The source must be of the gast's own sectie (reviews 50 m1, 52 n4): `vakken` are the
+/// source's vak codes (`wi` fits any `wis*`). Not a gast: `authorize` refuses later.
+fn check_own_sectie(auth: &Auth, vakken: &[String], what: &str) -> Result<()> {
+    if let Some(Role::Gast(own)) = auth.current().map(|s| s.role)
+        && !crate::rights::vakken_fit(vakken, &own)
+    {
+        return Err(invalid(&format!(
+            "Een gast kopieert of deelt alleen {what} van de eigen sectie."
+        )));
+    }
+    Ok(())
+}
+
+/// The vak codes in `v[key]`, or the older single `subject` (strings only).
+pub(crate) fn vak_codes(v: &Value) -> Vec<String> {
+    let list = |key: &str| -> Vec<String> {
+        v.get(key)
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|x| x.as_str().map(str::to_owned))
+            .collect()
+    };
+    let mut out = list("vakken");
+    out.extend(list("subjects"));
+    if out.is_empty()
+        && let Some(s) = v.get("subject").and_then(Value::as_str)
+    {
+        out.push(s.to_owned());
+    }
+    out
+}
+
 /// Copies opdrachten `from_ids` to sectie `vak` (`variants`: see `copy_vakken`) as
 /// `teacher_id`, after that teacher's PIN (checked once, throttled like a login). Only a gast
 /// session may do this; teachers use Kopiëren.
@@ -145,6 +178,13 @@ pub fn copy_opdracht_to_sectie(
     at: SystemTime,
 ) -> Result<Copied> {
     let sources = read_sources(storage, from_ids)?;
+    for (_, source) in &sources {
+        check_own_sectie(
+            auth,
+            &vak_codes(&Value::Object(source.clone())),
+            "opdrachten",
+        )?;
+    }
     let target = Target {
         vak,
         variants,

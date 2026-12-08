@@ -814,6 +814,9 @@ export class MockApi implements MaatwerkApi {
 
   async updatePresence(userId: string | null, state?: Record<string, unknown>): Promise<void> {
     this.record('updatePresence', [userId, state]);
+    // As the shell: a gast writes only its own presence file (review 35-36 n2).
+    if (this.guest && userId && userId !== this.authSession)
+      throw backendError('read_only', 'Een gast kan niets wijzigen.', { found: 'gast' });
     if (this.presence && this.presence.userId !== userId) {
       this.writePresence(this.presence.userId, {
         ...this.presence.state,
@@ -1282,6 +1285,8 @@ export class MockApi implements MaatwerkApi {
   private rightsGuard(relPath: string, data: Json): string | null {
     if (berichten.isBerichtenPath(relPath))
       return 'Berichten worden alleen via het berichtenpaneel geschreven.';
+    if (/^aanwezigheid\//i.test(relPath))
+      return 'Aanwezigheid wordt alleen door Maatwerk zelf geschreven.';
     if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);

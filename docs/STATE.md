@@ -23,8 +23,16 @@ Order (one commit per sub-task; ✓ = done). Not in 53: X-02/deps, quick-xml, em
 M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
 
 - [x] 53.0 Backlog bookkeeping: strike done/obsolete/by-design items, move the deferred ones.
-- [ ] 53.1 Core writes and rights: 35-36 m4/m6/n2, 37 m4, 50 m1/m2/n2 + 52 n4, 52 m4/m5/m6/n6/m8,
-      41b m4.
+- [x] 53.1 Core writes and rights: 35-36 m4/m6/n2, 37 m4, 50 m1/m2/n2 + 52 n4, 52 m4/m5/m6/n6/m8,
+      41b m4. Done: score-write check fails closed on an unreadable file (m6); PO grading checks
+      own lines of every member before the first write (m4; the core already normalises); presence
+      only through `update_presence`, a gast only its own file (n2, core + mock); gast copies and
+      shares only its own sectie's items, before the PIN (50 m1, 52 n4); rubric copy drops and
+      counts missing links, unique id per ms (50 m2); "Versie toevoegen" one at a time per PC
+      (m4), source joins last with rollback (m5), tests (m8); Kopiëren naar mijn vak claims the
+      id first and rolls back (m6, in the store, not a new command). Closed: 37 m4 (the scan runs
+      only for a locked-field or scope change: rare), 50 n2 (category ids are per rubric), 52 n6
+      (the guard's reads, accepted), 41b m4 to step 54 (goes with the migration code).
 - [ ] 53.2 Core small: 39 n1-n3, 37 n3/n5, 38 n1/n5, 19 n6/n7, 41 m7/n4/n7/n8/n11, 48 n1/n3/n5/n9,
       9 n6, 7a m2; splits `rights.rs`, `ai/workspace.rs` (40 n6).
 - [ ] 53.3 Berichten: 48 m2-m8, n2/n4/n6/n7/n8, 49 M1 rest.
