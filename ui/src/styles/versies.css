@@ -189,3 +189,40 @@ html[data-theme='dark'] .icard--stack {
 .vfield-err:empty {
   display: none;
 }
+
+/* Kopieer naar… / Kopiëren naar mijn vak: one row per version (spec 9, board 93 A). */
+.vpick {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.vpick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.vpick-row input {
+  flex: none;
+  margin: 0;
+}
+.vpick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vpick-obs,
+.vpick-clicked {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.vpick-clicked {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}

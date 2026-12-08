@@ -7,7 +7,7 @@
 //! its linked observaties (of the source vak) are dropped. Step 50c adds a rubric copy and
 //! sharing an observatie with another vak (`share.rs`, decisions 139-140), under the same checks.
 
-use std::time::{Instant, SystemTime, UNIX_EPOCH};
+use std::time::{Instant, SystemTime};
 
 use serde_json::{Map, Value};
 
@@ -17,14 +17,15 @@ use crate::opdracht_images;
 use crate::paths::RelPath;
 use crate::rights::{Role, WI_VARIANTS};
 use crate::storage::{Expect, Storage, stamp_meta};
+use crate::versies;
 
 /// What "Kopieer naar…" did.
 #[derive(Debug, Clone)]
 pub struct Copied {
     /// The target teacher's PIN check; anything but `Ok` copied nothing.
     pub check: Check,
-    /// The new `opdracht.json`, when copied.
-    pub opdracht: Option<Value>,
+    /// The new `opdracht.json` files, in the order written (empty when the PIN failed).
+    pub opdrachten: Vec<Value>,
     /// How many linked observaties the copy left out.
     pub dropped_observaties: usize,
 }
@@ -123,14 +124,19 @@ fn authorize(
     })
 }
 
-/// Copies opdracht `from_id` to sectie `vak` (`variants`: see `copy_vakken`) as `teacher_id`,
-/// after that teacher's PIN (throttled like a login). Only a gast session may do this; teachers
-/// use Kopiëren.
+/// Copies opdrachten `from_ids` to sectie `vak` (`variants`: see `copy_vakken`) as
+/// `teacher_id`, after that teacher's PIN (checked once, throttled like a login). Only a gast
+/// session may do this; teachers use Kopiëren.
+///
+/// Versions (step 52, decisions 150 and 156): one opdracht becomes a lone opdracht that keeps its
+/// letter; two or more must be versions of one group and become a new group with the same
+/// letters, named after the first copy (lowest letter). Each copy gets a fresh id, unique within
+/// the call.
 #[allow(clippy::too_many_arguments)]
 pub fn copy_opdracht_to_sectie(
     storage: &Storage,
     auth: &Auth,
-    from_id: &str,
+    from_ids: &[String],
     vak: &str,
     variants: &[String],
     teacher_id: &str,
@@ -138,6 +144,7 @@ pub fn copy_opdracht_to_sectie(
     now: Instant,
     at: SystemTime,
 ) -> Result<Copied> {
+    let sources = read_sources(storage, from_ids)?;
     let target = Target {
         vak,
         variants,
@@ -149,45 +156,128 @@ pub fn copy_opdracht_to_sectie(
         Err(check) => {
             return Ok(Copied {
                 check,
-                opdracht: None,
+                opdrachten: vec![],
                 dropped_observaties: 0,
             });
         }
     };
-    let check = Check::Ok;
-    let Some(Value::Object(source)) = storage.read_json(&opdracht_json(from_id)?)? else {
-        return Err(invalid("Opdracht niet gevonden."));
-    };
-    let ms = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
-    let new_id = format!("opdracht_{ms}");
-    let dropped = source
-        .get("observaties")
-        .and_then(Value::as_array)
-        .map_or(0, Vec::len);
-    let mut copy: Map<String, Value> = source;
-    copy.remove("_meta");
-    copy.remove("typFile");
-    copy.insert("id".into(), Value::String(new_id.clone()));
-    copy.insert("vakken".into(), Value::from(vakken));
-    copy.insert("observaties".into(), Value::Array(vec![]));
-    // One version copied alone is a lone opdracht that keeps its letter (decision 150; 52b
-    // copies a whole group into a new one).
-    copy.remove(crate::versies::VERSIE_GROEP_FIELD);
-    let copy = stamp_meta(copy, None, Some(teacher_id), at);
-    // `opdracht.json` first claims the id (review m7); a failure after it removes the folder.
+    let mut copies: Vec<Value> = Vec::with_capacity(sources.len());
+    let mut dropped = 0;
+    let mut group: Option<String> = None;
+    for (from_id, source) in sources {
+        dropped += source
+            .get("observaties")
+            .and_then(Value::as_array)
+            .map_or(0, Vec::len);
+        let mut copy: Map<String, Value> = source;
+        copy.remove("_meta");
+        copy.remove("typFile");
+        copy.insert("vakken".into(), Value::from(vakken.clone()));
+        copy.insert("observaties".into(), Value::Array(vec![]));
+        copy.remove(versies::VERSIE_GROEP_FIELD);
+        let in_group = from_ids.len() > 1;
+        let copy = match write_copy(
+            storage, &from_id, copy, in_group, &mut group, teacher_id, at,
+        ) {
+            Ok(copy) => copy,
+            Err(e) => {
+                // All or nothing: remove the copies this call already wrote.
+                for done in &copies {
+                    if let Some(id) = done.get("id").and_then(Value::as_str) {
+                        let _ = storage.as_teacher(|| opdracht_images::delete_all(storage, id));
+                    }
+                }
+                return Err(e);
+            }
+        };
+        let new_id = copy.get("id").and_then(Value::as_str).unwrap_or_default();
+        tracing::info!("opdracht {from_id} copied to {vak} as {new_id} by {teacher_id} (gast)");
+        copies.push(copy);
+    }
+    Ok(Copied {
+        check: Check::Ok,
+        opdrachten: copies,
+        dropped_observaties: dropped,
+    })
+}
+
+/// The sources of a copy, lowest letter first: at least one, no id twice, two or more only as
+/// versions of one group (so their letters differ).
+fn read_sources(
+    storage: &Storage,
+    from_ids: &[String],
+) -> Result<Vec<(String, Map<String, Value>)>> {
+    if from_ids.is_empty() {
+        return Err(invalid("Kies minstens één versie."));
+    }
+    let mut out = Vec::with_capacity(from_ids.len());
+    for id in from_ids {
+        if out.iter().any(|(seen, _)| seen == id) {
+            return Err(invalid("Dezelfde opdracht staat twee keer in de lijst."));
+        }
+        let Some(Value::Object(source)) = storage.read_json(&opdracht_json(id)?)? else {
+            return Err(invalid("Opdracht niet gevonden."));
+        };
+        out.push((id.clone(), source));
+    }
+    if out.len() > 1 {
+        let value = |m: &Map<String, Value>| Value::Object(m.clone());
+        let first = versies::group_of(&value(&out[0].1)).map(str::to_owned);
+        let same = first.is_some()
+            && out.iter().all(|(_, m)| {
+                let v = value(m);
+                versies::group_of(&v) == first.as_deref() && versies::letter_of(&v).is_some()
+            });
+        if !same {
+            return Err(invalid(
+                "Kopieer meerdere opdrachten alleen als versies van één groep.",
+            ));
+        }
+        out.sort_by_key(|(_, m)| versies::letter_of(&value(m)));
+    }
+    Ok(out)
+}
+
+/// Writes one copy as `teacher_id` under a fresh id. `in_group`: the copy joins `group`, which
+/// the first copy names after its own id. `opdracht.json` first claims the id (review m7); a
+/// failure after it removes the folder.
+fn write_copy(
+    storage: &Storage,
+    from_id: &str,
+    copy: Map<String, Value>,
+    in_group: bool,
+    group: &mut Option<String>,
+    teacher_id: &str,
+    at: SystemTime,
+) -> Result<Value> {
     storage.as_teacher(|| {
-        storage.write_json(&opdracht_json(&new_id)?, &copy, Expect::Missing)?;
+        let mut skip = 0;
+        let (new_id, written) = loop {
+            let new_id = versies::free_id(storage, at, skip)?;
+            let mut c = copy.clone();
+            c.insert("id".into(), Value::String(new_id.clone()));
+            if in_group {
+                let g = group.get_or_insert_with(|| new_id.clone()).clone();
+                c.insert(versies::VERSIE_GROEP_FIELD.into(), Value::String(g));
+            }
+            let c = stamp_meta(c, None, Some(teacher_id), at);
+            match storage.write_json(&opdracht_json(&new_id)?, &c, Expect::Missing) {
+                Ok(_) => break (new_id, c),
+                Err(Error::Conflict { .. }) if skip < 20 => {
+                    // The group took this id's name: another PC claimed it first.
+                    if group.as_deref() == Some(new_id.as_str()) {
+                        *group = None;
+                    }
+                    skip += 1;
+                }
+                Err(e) => return Err(e),
+            }
+        };
         if let Err(e) = opdracht_images::copy(storage, from_id, &new_id) {
             let _ = opdracht_images::delete_all(storage, &new_id);
             return Err(e);
         }
-        Ok(())
-    })?;
-    tracing::info!("opdracht {from_id} copied to {vak} as {new_id} by {teacher_id} (gast)");
-    Ok(Copied {
-        check,
-        opdracht: Some(copy),
-        dropped_observaties: dropped,
+        Ok(written)
     })
 }
 

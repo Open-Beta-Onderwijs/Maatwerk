@@ -20,7 +20,9 @@ import { Store } from '../store';
 import { fullName } from '../domain/ids';
 import { SUBJECT_DISPLAY, subjectDisplayName } from '../domain/rapport';
 import { copyTargets } from '../domain/vakken';
+import { versionName } from '../domain/versies';
 import { readVarianten, variantenField, wireVarianten } from './wiskunde-varianten';
+import { readVersionPick, versionPickHtml, wireVersionPick } from './version-pick';
 
 interface TeacherLike {
   id: string;
@@ -50,6 +52,8 @@ interface SectieDialog {
   okLabel: string;
   /** The secties offered (each with an active teacher). */
   secties: string[];
+  /** Form html before the Sectie (the versions, step 52). */
+  head?: string;
   /** Extra form html after the PIN (a choice), and a note. */
   extra?: (vak: string) => string;
   note?: string;
@@ -72,7 +76,7 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
     size: 'md',
     subtitle: spec.subtitle,
     body: spec.secties.length
-      ? `<div class="form-group">
+      ? `${spec.head ?? ''}<div class="form-group">
           <label class="form-label" for="kn-vak">Sectie</label>
           <select id="kn-vak" class="input">
             <option value="">Kies een sectie</option>
@@ -107,11 +111,19 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
       if (!vak || !docent || !pin || !box || !varianten || !extra) return;
       // Wiskunde: at least one variant (step 50.0b).
       const variantsOk = () => vak.value !== 'wi' || readVarianten(varianten).length > 0;
+      const versionsOk = () => readVersionPick(root, '-').length > 0;
       const ready = () => {
         if (!ok.dataset.holding)
-          ok.disabled = !(vak.value && variantsOk() && docent.value && pin.value.trim());
+          ok.disabled = !(
+            vak.value &&
+            variantsOk() &&
+            versionsOk() &&
+            docent.value &&
+            pin.value.trim()
+          );
       };
       wireVarianten(varianten, ready);
+      wireVersionPick(root, ready);
       vak.addEventListener('change', () => {
         varianten.hidden = vak.value !== 'wi';
         extra.innerHTML = vak.value && spec.extra ? spec.extra(vak.value) : '';
@@ -178,7 +190,7 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
           void submit();
         }
       });
-      vak.focus();
+      (root.querySelector<HTMLInputElement>('input[name="vpick"]') ?? vak).focus();
     },
   });
 }
@@ -188,16 +200,28 @@ function withTeachers(users: TeacherLike[], targets: string[]): string[] {
   return targets.filter((v) => teachersOf(users, v).length > 0);
 }
 
-export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
+/**
+ * "Kopieer naar…" for opdracht `opdracht`; `versions` are the versions of its group the gast
+ * sees (step 52): two or more get a checkbox each.
+ */
+export async function openKopieerNaar(
+  opdracht: Opdracht,
+  versions: readonly Opdracht[] = [],
+): Promise<void> {
   const users = (await Store.loadUsers()) as TeacherLike[];
   const own = Store.getActiveSubject() as string;
-  const linked = (opdracht.observaties ?? []).length;
+  const head = versionPickHtml(versions, opdracht.id);
+  const linked = Math.max(
+    ...(head ? versions : [opdracht]).map((o) => (o.observaties ?? []).length),
+  );
   // The observaties belong to the opdracht's vak (Wiskunde B, not the gast's "Wiskunde").
   const from = [...new Set((opdracht.vakken ?? [own]).map((v) => subjectDisplayName(v)))];
+  let copied = 0;
   openSectieDialog(users, {
     title: 'Kopieer naar…',
-    subtitle: opdracht.naam ?? '',
+    subtitle: versionName(opdracht),
     okLabel: 'Kopiëren',
+    head,
     // Only secties the opdracht is not in yet (step 50), with a teacher to write it.
     secties: withTeachers(users, copyTargets(Object.keys(SUBJECT_DISPLAY), own, opdracht.vakken)),
     note: linked
@@ -205,16 +229,21 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
       : '',
     empty: 'Er is geen andere sectie met docenten.',
     submit: async (a) => {
+      const ids = readVersionPick(a.root, opdracht.id);
       const done = await window.maatwerk.copyOpdrachtToSectie(
-        opdracht.id,
+        ids,
         a.vak,
         a.variants,
         a.teacherId,
         a.pin,
       );
-      return { ...done, done: !!done.opdracht };
+      copied = done.opdrachten.length;
+      return { ...done, done: copied > 0 };
     },
-    success: (vak, teacher) => `Gekopieerd naar ${vak}, op naam van ${teacher}.`,
+    success: (vak, teacher) =>
+      copied > 1
+        ? `${copied} versies gekopieerd naar ${vak}, op naam van ${teacher}.`
+        : `Gekopieerd naar ${vak}, op naam van ${teacher}.`,
   });
 }
 

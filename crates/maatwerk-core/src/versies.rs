@@ -154,7 +154,7 @@ fn opdracht_json(id: &str) -> Result<RelPath> {
 
 /// A new opdracht id (`opdracht_<ms>`, as the UI makes them) whose folder does not exist yet, at
 /// or after `at`. The `opdracht.json` write with `Expect::Missing` is what claims it.
-fn free_id(storage: &Storage, at: SystemTime, skip: u128) -> Result<String> {
+pub(crate) fn free_id(storage: &Storage, at: SystemTime, skip: u128) -> Result<String> {
     let ms = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis());
     for n in ms + skip..ms + skip + 1000 {
         let id = format!("opdracht_{n}");

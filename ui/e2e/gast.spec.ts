@@ -22,7 +22,12 @@ const BIO = 'gebr-1756713600002'; // Docent Leven, bio
 const BIO_PIN = '24680';
 
 /** `pins`: more teachers to switch on with a PIN (seedFiles keeps only its last call). */
-async function seed(page: Page, gast = true, pins: Record<string, string> = {}): Promise<void> {
+async function seed(
+  page: Page,
+  gast = true,
+  pins: Record<string, string> = {},
+  extra: (files: Record<string, unknown>) => Promise<void> = async () => {},
+): Promise<void> {
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
@@ -33,6 +38,7 @@ async function seed(page: Page, gast = true, pins: Record<string, string> = {}):
     const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${id}.json`);
     files[`gebruikers/${id}.json`] = { ...user, actief: true, pinHash: `mock$${pin}` };
   }
+  await extra(files);
   await seedFiles(page, files);
 }
 
@@ -235,5 +241,56 @@ test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ pag
     _meta?: { createdBy?: string };
   }[];
   expect(all.find((c) => c._meta?.createdBy === WI)?.vakken).toEqual(['wisb']);
+  expect(errors).toEqual([]);
+});
+
+test('Kopieer naar… versions: a checkbox per version; two copy as a new group (step 52)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const A = 'opdracht_1756713600200';
+  const B = 'opdracht_1756713600299';
+  await seed(page, true, {}, async (files) => {
+    const o = await readMockJson<Record<string, unknown>>(page, `opdrachten/${A}/opdracht.json`);
+    files[`opdrachten/${A}/opdracht.json`] = { ...o, versie: 'A', versieGroep: A };
+    files[`opdrachten/${B}/opdracht.json`] = { ...o, id: B, versie: 'B', versieGroep: A };
+  });
+  await loginGast(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator(`[data-action="opd-menu"][data-id="${A}"]`).click();
+  await page.getByRole('menuitem', { name: 'Kopieer naar…' }).click();
+  const d = page.locator('.dlg').last();
+  const rows = d.locator('.vpick-row');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.locator('.vbadge')).toHaveText(['A', 'B']);
+  await expect(rows.nth(0)).toContainText('aangeklikt');
+  await expect(rows.nth(0).locator('input')).toBeChecked();
+  await expect(rows.nth(1).locator('input')).not.toBeChecked();
+  await expect(rows.nth(0).locator('input')).toBeFocused();
+
+  await d.locator('#kn-vak').selectOption('bio');
+  await d.locator('#kn-docent').selectOption(BIO);
+  await d.locator('#kn-pin').fill(BIO_PIN);
+  await expect(d.locator('#kn-ok')).toBeEnabled();
+  // No version: nothing to copy.
+  await rows.nth(0).locator('input').uncheck();
+  await expect(d.locator('#kn-ok')).toBeDisabled();
+  await rows.nth(1).locator('input').check();
+  await rows.nth(0).locator('input').check();
+  await d.locator('#kn-ok').click();
+  await expect(page.locator('.toast').last()).toContainText('2 versies gekopieerd naar Biologie');
+  const copies = (
+    (await withMock(page, (m) => m.readOpdrachten())) as {
+      id: string;
+      vakken?: string[];
+      versie?: string;
+      versieGroep?: string;
+    }[]
+  )
+    .filter((c) => c.vakken?.[0] === 'bio')
+    .sort((x, y) => x.versie!.localeCompare(y.versie!));
+  expect(copies.map((c) => c.versie)).toEqual(['A', 'B']);
+  expect(new Set(copies.map((c) => c.id)).size).toBe(2);
+  expect(copies.every((c) => c.versieGroep === copies[0]!.id)).toBe(true);
   expect(errors).toEqual([]);
 });

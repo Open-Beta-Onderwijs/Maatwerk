@@ -376,12 +376,13 @@ export interface MaatwerkApi {
    */
   loginGast(vak: string): Promise<void>;
   /**
-   * "Kopieer naar…" (step 36): a gast copies an opdracht to sectie `vak` as teacher `teacherId`,
-   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`. For wiskunde
+   * "Kopieer naar…" (step 36): a gast copies opdrachten to sectie `vak` as teacher `teacherId`,
+   * who confirms with their PIN once. `opdrachten` are the copies when `outcome` is `ok`. Two or
+   * more ids must be versions of one group; they become a new group (step 52). For wiskunde
    * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
-    fromId: string,
+    fromIds: string[],
     vak: string,
     variants: string[],
     teacherId: string,

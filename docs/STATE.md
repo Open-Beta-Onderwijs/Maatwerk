@@ -98,10 +98,21 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   Bewerken, Dupliceren, Afdrukken; in both bars Berichten on the right next to ✕. Done; Vitest
   1504, Chromium e2e 554 green. Screenshots in the scratchpad `shots-order/`.
 
-**Next action:** the user's visual OK on step 3, then 52b step 4 (downstream: Opdrachten
-genereren pickers and PDFs "· Versie B", Afdrukken title, Kopieer naar… with a checkbox per
-version and the core copy of a list of ids, Berichten names, filters: tray marks and chips, the
-editor's title), e2e per path, then the gate.
+- **User (2026-12-08): visuals of 52b.3 OK.** Local `visual` baselines updated (not
+  committed). CI baselines to replace at the gate: `splash`, `screen-opdrachten`,
+  `modal-opdracht-edit`.
+- **User (2026-12-08): after 52b step 4 continue without stopping through the gate and review.**
+  Right before the gate, a hotfix (so the review sees it): in a Bericht, the colleague tag list
+  shows the full name ("Jan de Vries", not "J. de Vries"), typing the first name matches, and
+  colleagues that are "niet gekoppeld" show in a lighter grey.
+- 52b.4 plan: (1) core `copy_opdracht_to_sectie` takes a list of ids (one PIN check, 2+ must
+  be versions of one group and become a new group named after the first copy, lowest letter
+  first, all or nothing), Tauri/bridge/mock; (2) Kopieer naar… and Kopiëren naar mijn vak with
+  a checkbox per version; (3) "· Versie B" in Opdrachten genereren pickers and PDFs, Afdrukken,
+  Berichten names, the editor's title; (4) filters: tray marks, chips, pill text; e2e per path.
+
+**Next action:** 52b.4 (see the plan above), then the Berichten hotfix, then the gate and
+review.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

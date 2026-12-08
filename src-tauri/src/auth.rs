@@ -214,19 +214,20 @@ pub async fn login_gast(state: State<'_, Shared>, vak: String) -> Res<()> {
 pub struct CopiedTo {
     pub outcome: PinOutcome,
     pub retry_after_ms: u32,
-    /// The new `opdracht.json`, when copied.
-    pub opdracht: Option<Value>,
+    /// The new `opdracht.json` files (empty when the PIN failed).
+    pub opdrachten: Vec<Value>,
     pub dropped_observaties: u32,
 }
 
-/// "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-/// `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
-/// of the copy (step 50.0b); empty for any other sectie.
+/// "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
+/// `teacherId`, who confirms with their PIN once. Two or more must be versions of one group and
+/// become a new group (step 52). For wiskunde `variants` names the wiskunde codes of the copy
+/// (step 50.0b); empty for any other sectie.
 #[tauri::command]
 #[specta::specta]
 pub async fn copy_opdracht_to_sectie(
     state: State<'_, Shared>,
-    from_id: String,
+    from_ids: Vec<String>,
     vak: String,
     variants: Vec<String>,
     teacher_id: String,
@@ -236,7 +237,7 @@ pub async fn copy_opdracht_to_sectie(
         let done = maatwerk_core::copy_to_sectie::copy_opdracht_to_sectie(
             c.storage()?,
             &c.auth,
-            &from_id,
+            &from_ids,
             &vak,
             &variants,
             &teacher_id,
@@ -248,7 +249,7 @@ pub async fn copy_opdracht_to_sectie(
         Ok(CopiedTo {
             outcome: check.outcome,
             retry_after_ms: check.retry_after_ms,
-            opdracht: done.opdracht,
+            opdrachten: done.opdrachten,
             dropped_observaties: u32::try_from(done.dropped_observaties).unwrap_or(u32::MAX),
         })
     })

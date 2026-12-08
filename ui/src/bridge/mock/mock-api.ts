@@ -1713,13 +1713,31 @@ export class MockApi implements MaatwerkApi {
   }
 
   async copyOpdrachtToSectie(
-    fromId: string,
+    fromIds: string[],
     vak: string,
     variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo> {
-    this.record('copyOpdrachtToSectie', [fromId, vak, variants, teacherId]);
+    this.record('copyOpdrachtToSectie', [fromIds, vak, variants, teacherId]);
+    // As the core: the list is checked before the PIN (lowest letter first).
+    if (!fromIds.length) throw backendError('invalid_argument', 'Kies minstens één versie.');
+    if (new Set(fromIds).size !== fromIds.length)
+      throw backendError('invalid_argument', 'Dezelfde opdracht staat twee keer in de lijst.');
+    const sources = fromIds.map((id) => {
+      const text = this.readText(`opdrachten/${id}/opdracht.json`);
+      if (text === null) throw backendError('not_found', 'Opdracht niet gevonden.');
+      return { id, source: JSON.parse(text) as Versioned & Record<string, unknown> };
+    });
+    if (sources.length > 1) {
+      const g = groupOf(sources[0]!.source);
+      if (!g || sources.some((x) => groupOf(x.source) !== g || !letterOf(x.source)))
+        throw backendError(
+          'invalid_argument',
+          'Kopieer meerdere opdrachten alleen als versies van één groep.',
+        );
+      sources.sort((a, b) => letterOf(a.source)!.localeCompare(letterOf(b.source)!));
+    }
     const { check, vakken } = this.gastTarget(
       vak,
       variants,
@@ -1731,32 +1749,39 @@ export class MockApi implements MaatwerkApi {
       return {
         outcome: check.outcome,
         retryAfterMs: check.retryAfterMs,
-        opdracht: null,
+        opdrachten: [],
         droppedObservaties: 0,
       };
-    const text = this.readText(`opdrachten/${fromId}/opdracht.json`);
-    if (text === null) throw backendError('not_found', 'Opdracht niet gevonden.');
-    const source = JSON.parse(text) as Record<string, unknown>;
-    const newId = `opdracht_${Date.now()}`;
-    for (const [rel, bytes] of [...this.files]) {
-      const prefix = `opdrachten/${fromId}/`;
-      if (rel.startsWith(prefix) && !rel.endsWith('/opdracht.json'))
-        this.putFile(`opdrachten/${newId}/${rel.slice(prefix.length)}`, bytes);
+    let dropped = 0;
+    let group: string | null = null;
+    const copies: Value[] = [];
+    let n = Date.now();
+    for (const { id: fromId, source } of sources) {
+      while (this.readText(`opdrachten/opdracht_${n}/opdracht.json`) !== null) n += 1;
+      const newId = `opdracht_${n}`;
+      for (const [rel, bytes] of [...this.files]) {
+        const prefix = `opdrachten/${fromId}/`;
+        if (rel.startsWith(prefix) && !rel.endsWith('/opdracht.json'))
+          this.putFile(`opdrachten/${newId}/${rel.slice(prefix.length)}`, bytes);
+      }
+      dropped += Array.isArray(source.observaties) ? source.observaties.length : 0;
+      const rest: Record<string, unknown> = { ...source };
+      delete rest._meta;
+      delete rest.typFile;
+      delete rest.versieGroep;
+      if (sources.length > 1) rest.versieGroep = group ??= newId;
+      const copy = stampMeta(
+        { ...rest, id: newId, vakken, observaties: [] },
+        null as never,
+        teacherId,
+      ) as unknown as Value;
+      this.putFile(
+        `opdrachten/${newId}/opdracht.json`,
+        encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
+      );
+      copies.push(copy);
     }
-    const dropped = Array.isArray(source.observaties) ? source.observaties.length : 0;
-    const rest = { ...source };
-    delete rest._meta;
-    delete rest.typFile;
-    const copy = stampMeta(
-      { ...rest, id: newId, vakken, observaties: [] },
-      null as never,
-      teacherId,
-    ) as unknown as Value;
-    this.putFile(
-      `opdrachten/${newId}/opdracht.json`,
-      encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
-    );
-    return { outcome: 'ok', retryAfterMs: 0, opdracht: copy, droppedObservaties: dropped };
+    return { outcome: 'ok', retryAfterMs: 0, opdrachten: copies, droppedObservaties: dropped };
   }
 
   /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */

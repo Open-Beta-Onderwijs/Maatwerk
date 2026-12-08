@@ -56,25 +56,72 @@ export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
   await reloadOpdrachten();
 }
 
+/** A fresh opdracht id (`opdracht_<ms>`), not used yet and not in `taken`. */
+function freshId(taken: Set<string>): string {
+  const used = new Set(getOpdrachtenSync().map((o) => o.id));
+  let n = Date.now();
+  while (used.has(`opdracht_${n}`) || taken.has(`opdracht_${n}`)) n += 1;
+  return `opdracht_${n}`;
+}
+
+/** One copy of `original` under `newId`: its folder, then a fresh opdracht.json. */
+async function copyOne(
+  original: Opdracht,
+  newId: string,
+  fields: Partial<Opdracht>,
+  version: Pick<Opdracht, 'versie' | 'versieGroep'>,
+): Promise<Opdracht> {
+  await window.maatwerk.copyOpdrachtFolder(original.id, newId);
+  changed();
+  const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
+  delete copy._meta;
+  delete copy.versie;
+  delete copy.versieGroep;
+  Object.assign(copy, fields, version, { id: newId, naam: `${original.naam} (kopie)` });
+  if (!copy.versie) delete copy.versie;
+  if (!copy.versieGroep) delete copy.versieGroep;
+  await upsertOpdracht(copy);
+  return copy;
+}
+
 /**
  * Copies an opdracht: its folder (Typst files and images; the images are relative to the folder,
  * so no paths change) and a fresh opdracht.json. Returns the new opdracht. `fields` overrides
  * fields of the copy ("Kopiëren naar mijn vak": the vakken and observaties, decision 136).
+ * A plain copy is a lone opdracht (decision 154): "Versie toevoegen" is the way into a group.
  */
 export async function copyOpdracht(id: string, fields: Partial<Opdracht> = {}): Promise<Opdracht> {
   const original = getOpdrachtenSync().find((o) => o.id === id);
   if (!original) throw new Error('Opdracht niet gevonden.');
-  const newId = `opdracht_${Date.now()}`;
-  await window.maatwerk.copyOpdrachtFolder(id, newId);
-  changed();
-  const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
-  delete copy._meta;
-  // A plain copy is a lone opdracht (decision 154): "Versie toevoegen" is the way into a group.
-  delete copy.versie;
-  delete copy.versieGroep;
-  Object.assign(copy, fields, { id: newId, naam: `${original.naam} (kopie)` });
-  await upsertOpdracht(copy);
-  return copy;
+  return copyOne(original, freshId(new Set()), fields, {});
+}
+
+/**
+ * "Kopiëren naar mijn vak" of versions (step 52, spec 9): one keeps its letter as a lone
+ * opdracht; two or more become a new group with the same letters, named after the first copy
+ * (lowest letter). `fields(original)` gives each copy's overrides. Returns the copies.
+ */
+export async function copyOpdrachtVersions(
+  ids: string[],
+  fields: (original: Opdracht) => Partial<Opdracht>,
+): Promise<Opdracht[]> {
+  const all = getOpdrachtenSync();
+  const originals = ids.map((id) => {
+    const o = all.find((x) => x.id === id);
+    if (!o) throw new Error('Opdracht niet gevonden.');
+    return o;
+  });
+  originals.sort((a, b) => (a.versie ?? '').localeCompare(b.versie ?? ''));
+  const taken = new Set<string>();
+  let group: string | undefined;
+  const out: Opdracht[] = [];
+  for (const o of originals) {
+    const newId = freshId(taken);
+    taken.add(newId);
+    if (originals.length > 1) group ??= newId;
+    out.push(await copyOne(o, newId, fields(o), { versie: o.versie, versieGroep: group }));
+  }
+  return out;
 }
 
 /**

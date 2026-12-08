@@ -42,7 +42,8 @@ import {
   versionName,
 } from '../domain/versies';
 import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
-import { pickWiskundeVarianten } from '../modals/wiskunde-varianten';
+import { pickOwnVakCopy } from '../modals/wiskunde-varianten';
+import { versionPickHtml } from '../modals/version-pick';
 import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
@@ -118,24 +119,34 @@ async function copyOpdracht(id: string): Promise<void> {
     const vak = Store.getActiveSubject();
     const original = opdracht(id);
     let dropped = 0;
-    let fields: Partial<Opdracht> = {};
+    let copies: Opdracht[];
     if (!owns(id) && vak && original) {
       const ownObs = new Set(
         lastObservaties.filter((o) => vakkenFit(obsVakken(o), vak)).map((o) => o.id),
       );
-      const variants = vak === 'wi' ? await pickWiskundeVarianten(original.naam ?? '') : [];
-      if (!variants) return;
-      const vakken = sectieCopyVakken(vak, variants);
+      const g = groupOf(original);
+      const pick = await pickOwnVakCopy(versionName(original), {
+        wiskunde: vak === 'wi',
+        versionsHtml: versionPickHtml((g && lastGroups.get(g)) || [], id),
+        fallbackId: id,
+      });
+      if (!pick) return;
+      const vakken = sectieCopyVakken(vak, pick.variants);
       if (typeof vakken === 'string') throw new Error(vakken);
-      const copy = ownVakCopy(original, vakken, (obsId) => ownObs.has(obsId));
-      fields = copy.fields;
-      dropped = copy.dropped;
+      copies = await Store.copyOpdrachtVersions(pick.ids, (o) => {
+        const copy = ownVakCopy(o, vakken, (obsId) => ownObs.has(obsId));
+        dropped += copy.dropped;
+        return copy.fields;
+      });
+    } else {
+      copies = [await Store.copyOpdracht(id)];
     }
-    const copy = await Store.copyOpdracht(id, fields);
+    const copy = copies[0]!;
     const note = dropped
       ? ` ${dropped === 1 ? 'Eén koppeling' : `${dropped} koppelingen`} met observaties van een ander vak ${dropped === 1 ? 'is' : 'zijn'} weggelaten.`
       : '';
-    toast(`Opdracht gekopieerd als "${copy.naam}".${note}`, 'success');
+    const what = copies.length > 1 ? `${copies.length} versies` : 'Opdracht';
+    toast(`${what} gekopieerd als "${copy.naam}".${note}`, 'success');
     void renderOpdrachten();
   } catch (e) {
     toast(`Kopiëren mislukt: ${(e as Error).message}`, 'error');
@@ -275,7 +286,8 @@ async function addVersion(id: string): Promise<void> {
 /** "Kopieer naar…" (step 36): the gast copies an opdracht to another sectie. */
 function kopieerNaar(id: string): void {
   const o = opdracht(id);
-  if (o) openKopieerNaar(o as Opdracht);
+  const g = o && groupOf(o);
+  if (o) void openKopieerNaar(o as Opdracht, ((g && lastGroups.get(g)) || []) as Opdracht[]);
 }
 
 const host: PreviewHost = {

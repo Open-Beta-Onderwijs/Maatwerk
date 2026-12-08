@@ -178,11 +178,12 @@ export const commands = {
 	 */
 	loginGast: (vak: string) => typedError<null, CommandError>(__TAURI_INVOKE("login_gast", { vak })),
 	/**
-	 *  "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-	 *  `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
-	 *  of the copy (step 50.0b); empty for any other sectie.
+	 *  "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
+	 *  `teacherId`, who confirms with their PIN once. Two or more must be versions of one group and
+	 *  become a new group (step 52). For wiskunde `variants` names the wiskunde codes of the copy
+	 *  (step 50.0b); empty for any other sectie.
 	 */
-	copyOpdrachtToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, variants, teacherId, pin })),
+	copyOpdrachtToSectie: (fromIds: string[], vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromIds, vak, variants, teacherId, pin })),
 	/**
 	 *  "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
 	 *  sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
@@ -439,8 +440,8 @@ export type CommandError = {
 export type CopiedTo = {
 	outcome: PinOutcome,
 	retryAfterMs: number,
-	/**  The new `opdracht.json`, when copied. */
-	opdracht: Value | null,
+	/**  The new `opdracht.json` files (empty when the PIN failed). */
+	opdrachten: Value[],
 	droppedObservaties: number,
 };
 
