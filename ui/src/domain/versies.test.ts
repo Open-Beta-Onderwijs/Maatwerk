@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLetter,
+  deleteVersionText,
   duplicateProblem,
   groupLetters,
   groupVersions,
@@ -69,5 +70,33 @@ describe('versies (mirrors maatwerk-core::versies)', () => {
       ['lone'],
       ['x'],
     ]);
+  });
+});
+
+describe('deleteVersionText (spec 7, decisions 152, 156)', () => {
+  it('B from A, B, C: A and C stay, a new version becomes D', () => {
+    const all = [g('a', 'A', 'a'), g('b', 'B', 'a'), g('c', 'C', 'a')];
+    const t = deleteVersionText(all, all[1]!)!;
+    expect(t.title).toBe('Versie B verwijderen?');
+    expect(t.message).toBe('N b · Versie B wordt verwijderd, met het bijbehorende Typst-bestand.');
+    expect(t.letters).toEqual([
+      { letter: 'A', deleted: false },
+      { letter: 'B', deleted: true },
+      { letter: 'C', deleted: false },
+    ]);
+    expect(t.left).toBe('A en C blijven');
+    expect(t.explain).toBe(
+      'Versie A en Versie C blijven zoals ze zijn: de letters schuiven niet op. Een nieuwe versie wordt Versie D. Toetsen die Versie B gebruiken, houden hun cijfers.',
+    );
+  });
+
+  it('the highest: its letter comes back; one left keeps its letter', () => {
+    const all = [g('a', 'A', 'a'), g('c', 'C', 'a')];
+    const t = deleteVersionText(all, all[1]!)!;
+    expect(t.left).toBe('A blijft');
+    expect(t.explain).toMatch(
+      /^Versie A blijft zoals hij is: .* Een nieuwe versie wordt Versie B\./,
+    );
+    expect(deleteVersionText(all, g('x'))).toBeNull();
   });
 });

@@ -4,12 +4,17 @@
 // row, sorted by lowest jaarlaag, then name. ⋮ has Openen in de editor, Bewerken, Kopiëren,
 // Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
+//
+// Versions (step 52, spec docs/phase-2/design/step-52-versies.md): a group is one card with the
+// others behind it and a pill that opens its tray (opdrachten/versions.ts); ⋮ "Versie toevoegen";
+// the preview switches between the versions. Only versions in the vak scope count (decision 155);
+// a group shows when any of its versions matches the filters and counts once (section 8).
 
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
 import { opdrachtThreadId } from '../domain/berichten';
-import { confirmDialog } from '../components/dialog';
+import { confirmDialog, esc } from '../components/dialog';
 import {
   getAdminSubjectFilter,
   getAlleVakken,
@@ -20,8 +25,21 @@ import {
 } from '../shell/filter-bar';
 import { openEditor } from '../modals/editor';
 import { toast } from '../shell/toast';
-import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
+import {
+  closeCardMenu,
+  isCardMenuOpen,
+  showCardMenu,
+  type MenuAction,
+} from '../components/card-menu';
 import type { Observatie, Opdracht } from '../domain/types';
+import {
+  addLetter,
+  deleteVersionText,
+  groupOf,
+  groupVersions,
+  letterOf,
+  versionName,
+} from '../domain/versies';
 import { ownVakCopy, sectieCopyVakken, vakkenFit } from '../domain/vakken';
 import { pickWiskundeVarianten } from '../modals/wiskunde-varianten';
 import { openKopieerNaar } from '../modals/kopieer-naar';
@@ -30,8 +48,15 @@ import { openOpdrachtPrintModal } from '../modals/opdracht-print';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
-import { compareOpdrachten, opdCardHtml, type OpdFields } from './opdrachten/card';
-import { filterOpdrachten, matchesSchoolsoort } from './opdrachten/filter';
+import {
+  compareOpdrachten,
+  opdCardHtml,
+  versionTrayHtml,
+  type OpdFields,
+  type StackInfo,
+} from './opdrachten/card';
+import { filterOpdrachten, matchesSchoolsoort, matchesVak } from './opdrachten/filter';
+import { closeVersions, initVersions, toggleVersions } from './opdrachten/versions';
 import {
   closePreview,
   forgetPreviews,
@@ -118,11 +143,35 @@ async function copyOpdracht(id: string): Promise<void> {
   }
 }
 
+/** The delete dialog: a version shows which letters stay and the next letter (spec 7). */
+function confirmDelete(id: string): Promise<boolean> {
+  const o = opdracht(id);
+  const t = o ? deleteVersionText(Store.getOpdrachtenSync(), o) : null;
+  if (!t)
+    return confirmDialog(
+      'Opdracht verwijderen? Dit verwijdert ook het bijbehorende Typst-bestand.',
+      {
+        okLabel: 'Verwijderen',
+        danger: true,
+      },
+    );
+  const letters = t.letters
+    .map((l) =>
+      l.deleted
+        ? `<s class="vbadge vbadge--deleted" aria-label="Versie ${esc(l.letter)}, wordt verwijderd">${esc(l.letter)}</s>`
+        : `<span class="vbadge">${esc(l.letter)}</span>`,
+    )
+    .join('');
+  return confirmDialog(t.message, {
+    title: t.title,
+    okLabel: 'Verwijderen',
+    danger: true,
+    detailsHtml: `<p class="vdelete-letters">${letters}<span class="vdelete-left">→ ${esc(t.left)}</span></p><p class="vdelete-explain">${esc(t.explain)}</p>`,
+  });
+}
+
 async function deleteOpdracht(id: string): Promise<void> {
-  const ok = await confirmDialog(
-    'Opdracht verwijderen? Dit verwijdert ook het bijbehorende Typst-bestand.',
-    { okLabel: 'Verwijderen', danger: true },
-  );
+  const ok = await confirmDelete(id);
   if (!ok) return;
   await Store.deleteOpdracht(id);
   toast('Opdracht verwijderd.', 'info');
@@ -168,6 +217,7 @@ function toggleMenu(btn: HTMLElement): void {
     { icon: ICONS.editor, label: 'Openen in de editor', run: () => openInEditor(id) },
     { icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) },
     { icon: ICONS.copy, label: 'Kopiëren', run: () => copyOpdracht(id) },
+    versionMenuItem(id),
     {
       icon: ICONS.print,
       label: 'Afdrukken',
@@ -179,6 +229,46 @@ function toggleMenu(btn: HTMLElement): void {
     'sep',
     { icon: ICONS.trash, label: 'Verwijderen', danger: true, run: () => deleteOpdracht(id) },
   ]);
+}
+
+/**
+ * ⋮ "Versie toevoegen" (spec 7, decisions 152-153): "Versie D toevoegen" in a group; on a lone
+ * opdracht with the hint which letters both get; disabled after Z.
+ */
+function versionMenuItem(id: string): MenuAction {
+  const o = opdracht(id);
+  const letter = o ? addLetter(Store.getOpdrachtenSync(), o) : null;
+  const inGroup = !!o && !!groupOf(o);
+  return {
+    icon: ICONS.plus,
+    label: inGroup && letter ? `Versie ${letter} toevoegen` : 'Versie toevoegen',
+    hint:
+      !inGroup && letter
+        ? `Deze opdracht wordt Versie ${(o && letterOf(o)) ?? 'A'}; de kopie wordt Versie ${letter}.`
+        : undefined,
+    disabled: letter ? null : 'Er kan geen versie meer bij: Versie Z bestaat al.',
+    run: () => addVersion(id),
+  };
+}
+
+/** Versions being added: a second click waits for the first. */
+const adding = new Set<string>();
+
+/** "Versie toevoegen" on `id`: the core copies it; the preview (if open) shows the new version. */
+async function addVersion(id: string): Promise<void> {
+  if (adding.has(id)) return;
+  adding.add(id);
+  try {
+    const added = await Store.addOpdrachtVersion(id);
+    toast(`${versionName(added)} toegevoegd.`, 'success');
+    const wasOpen = previewOpen();
+    await renderOpdrachten();
+    if (wasOpen && wasOpen !== added.id) openPreview(added.id);
+  } catch (e) {
+    toast(`Versie toevoegen mislukt: ${(e as Error).message}`, 'error');
+  } finally {
+    adding.delete(id);
+  }
 }
 
 /** "Kopieer naar…" (step 36): the gast copies an opdracht to another sectie. */
@@ -196,7 +286,61 @@ const host: PreviewHost = {
   },
   openInEditor,
   owns,
+  versions: (id) => {
+    const o = opdracht(id);
+    const group = o && groupOf(o);
+    const list = group
+      ? (lastGroups.get(group) ?? []).map((v) => ({ id: v.id, letter: letterOf(v) ?? '' }))
+      : [];
+    if (!o) return null;
+    const add = owns(id) && !Store.isGast() && !!addLetter(Store.getOpdrachtenSync(), o);
+    if (list.length < 2 && !add) return null;
+    return { list, add };
+  },
+  addVersion: (id) => void addVersion(id),
+  versionShown: (id) => swapFace(id),
+  closed: (id) => {
+    const group = groupOf(opdracht(id));
+    const lowest = group ? lastGroups.get(group)?.[0] : undefined;
+    if (lowest) swapFace(lowest.id);
+  },
 };
+
+/** The groups of the last render (in scope, letter order), by group id. */
+let lastGroups = new Map<string, OpdFields[]>();
+let lastObsById = new Map<string, Observatie>();
+let lastStacks = new Map<string, StackInfo>();
+
+/** The face of `id`'s group shows `id` (the version in the preview, spec 4). */
+function swapFace(id: string): void {
+  const o = opdracht(id);
+  const group = groupOf(o);
+  const info = group ? lastStacks.get(group) : undefined;
+  const face = group
+    ? document.querySelector<HTMLElement>(
+        `#opdracht-list .igrid > .icard--stack[data-group="${CSS.escape(group)}"]`,
+      )
+    : null;
+  if (!o || !info || !face || face.dataset.opdCard === id) return;
+  const tmp = document.createElement('div');
+  tmp.innerHTML = opdCardHtml(o, lastObsById, info);
+  const fresh = tmp.firstElementChild as HTMLElement;
+  face.innerHTML = fresh.innerHTML;
+  face.dataset.opdCard = id;
+  const selected = face.classList.contains('icard--selected');
+  face.querySelector('.icard-title')?.setAttribute('aria-expanded', String(selected));
+}
+
+/**
+ * Opens the preview of `id` (a card's name, a tray card or the pill): the trays close first and
+ * the group's card shows `id` (spec 4).
+ */
+function openPreview(id: string, byKeyboard = false): void {
+  const container = document.getElementById('opdracht-list');
+  if (container) closeVersions(container, true);
+  swapFace(id);
+  togglePreview(id, host, byKeyboard);
+}
 
 /**
  * The message menu (step 48b): the preview of `id` with its Berichten drawer open. False when
@@ -214,7 +358,7 @@ export function showOpdrachtThread(id: string, thread: string): boolean {
     return true;
   }
   requestThreadOpen(thread);
-  togglePreview(id, host);
+  openPreview(id);
   return true;
 }
 
@@ -226,14 +370,22 @@ function wireList(container: HTMLElement): void {
     const target = ev.target as Element;
     const action = target.closest<HTMLElement>('[data-action]');
     if (action && container.contains(action)) {
+      const byKeyboard = (ev as MouseEvent).detail === 0;
       if (action.dataset.action === 'opd-menu') toggleMenu(action);
       else if (action.dataset.action === 'preview')
-        togglePreview(action.dataset.id ?? '', host, (ev as MouseEvent).detail === 0);
+        openPreview(action.dataset.id ?? '', byKeyboard);
+      else if (action.dataset.action === 'add-version') void addVersion(action.dataset.id ?? '');
+      else if (action.dataset.action === 'versions') {
+        // Preview open: groups do not open; the pill shows the group's card (spec 4).
+        const face = action.closest<HTMLElement>('[data-opd-card]');
+        if (previewOpen() && face) openPreview(face.dataset.opdCard ?? '', byKeyboard);
+        else toggleVersions(container, action.dataset.group ?? '');
+      }
       return;
     }
     const card = target.closest<HTMLElement>('[data-opd-card]');
     if (!card || target.closest('a, button, input') || window.getSelection()?.toString()) return;
-    togglePreview(card.dataset.opdCard ?? '', host);
+    openPreview(card.dataset.opdCard ?? '');
   });
 }
 
@@ -280,9 +432,22 @@ export async function renderOpdrachten(): Promise<void> {
     jaarlaag: matchesJaarlaagFilter,
     observaties: obsFilter,
   }).sort(compareOpdrachten);
-  setFilterCount('filter-row-opdrachten', countText(opdrachten.length, 'opdracht', 'opdrachten'));
+  // Groups (step 52): the versions in the vak scope, shown when any matches the filters.
+  const inScope = allOpdrachten.filter((o) => matchesVak(o, subject, admin));
+  const matching = new Set(opdrachten.map((o) => o.id));
+  const scopedGroups = new Map<string, OpdFields[]>();
+  for (const list of groupVersions(inScope.sort(compareOpdrachten))) {
+    const g = groupOf(list[0]);
+    if (g) scopedGroups.set(g, list);
+  }
+  lastGroups = scopedGroups;
+  const items = groupVersions(opdrachten).map((list) => {
+    const g = groupOf(list[0]);
+    return (g && scopedGroups.get(g)) || list;
+  });
+  setFilterCount('filter-row-opdrachten', countText(items.length, 'opdracht', 'opdrachten'));
 
-  if (opdrachten.length === 0) {
+  if (items.length === 0) {
     cardsHost(container).innerHTML = allOpdrachten.length
       ? '<p class="hint">Geen opdrachten gevonden voor de huidige filters.</p>'
       : '<p class="hint">Nog geen opdrachten. Klik "+ Opdracht toevoegen" om te beginnen.</p>';
@@ -290,8 +455,39 @@ export async function renderOpdrachten(): Promise<void> {
     return;
   }
   const obsById = new Map(allObs.map((o) => [o.id, o]));
-  cardsHost(container).innerHTML =
-    `<div class="igrid">${opdrachten.map((o) => opdCardHtml(o, obsById)).join('')}</div>`;
+  lastObsById = obsById;
+  lastStacks = new Map();
+  const shown = previewOpen();
+  const html = items.map((list) => {
+    const group = groupOf(list[0]);
+    if (!group || list.length < 2) return opdCardHtml(list[0]!, obsById);
+    // The face: the version in the preview, else the lowest letter (spec 3-4).
+    const face = list.find((o) => o.id === shown) ?? list[0]!;
+    const info: StackInfo = {
+      group,
+      n: list.length,
+      matching: list.filter((o) => matching.has(o.id)).length,
+      trayId: `vtray-${group}`,
+      ids: list.map((o) => o.id),
+    };
+    lastStacks.set(group, info);
+    const add =
+      owns(face.id) && !Store.isGast()
+        ? { letter: addLetter(Store.getOpdrachtenSync(), face) }
+        : null;
+    return (
+      opdCardHtml(face, obsById, info) +
+      versionTrayHtml(
+        list.filter((o) => o !== face),
+        obsById,
+        face,
+        info,
+        add,
+      )
+    );
+  });
+  cardsHost(container).innerHTML = `<div class="igrid igrid--versions">${html.join('')}</div>`;
+  initVersions(container);
   restorePreview(host);
   fillOpdrachtMarkers();
 }

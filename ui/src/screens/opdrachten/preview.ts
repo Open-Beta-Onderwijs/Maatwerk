@@ -4,10 +4,17 @@
 // (components/preview-panel, step 51) with the opdracht's rendered pages. Top bar (backlog
 // "Preview top bar icons"): Kopiëren (Kopieer naar… for a Gast, Kopiëren naar mijn vak for
 // another vak's), Afdrukken, Openen in editor (own vak only) and Berichten (own vak, not a Gast).
+// Step 52: a version group's switch A | B | C and "+ Versie" (where the session may edit) follow
+// Berichten; the pages carry "<naam> · Versie B" as their title (decision 151).
 
 import { opdrachtThreadContext } from '../../components/berichten/opdracht';
-import { PreviewPanel, type PreviewButton } from '../../components/preview-panel/panel';
+import {
+  PreviewPanel,
+  type PreviewButton,
+  type PreviewVersions,
+} from '../../components/preview-panel/panel';
 import { opdrachtThreadId } from '../../domain/berichten';
+import { versionName } from '../../domain/versies';
 import { Store } from '../../store';
 import { ICONS } from '../../utils/icons';
 import { opdMetaLine, type OpdFields } from './card';
@@ -20,6 +27,13 @@ export interface PreviewHost {
   openInEditor(id: string): void;
   /** The session may change this opdracht (its vak, decision 136); else the panel is read-only. */
   owns(id: string): boolean;
+  /** The version part of `id` (its group in scope), or null for a lone opdracht. */
+  versions(id: string): PreviewVersions | null;
+  addVersion(id: string): void;
+  /** The switch showed `id`: its group's card shows it. */
+  versionShown(id: string): void;
+  /** The panel closed on `id`. */
+  closed(id: string): void;
 }
 
 let host: PreviewHost | null = null;
@@ -48,7 +62,7 @@ const panel = new PreviewPanel<OpdFields>({
   foot: 'Voorbeeld · gegenereerd uit de opdracht (Typst)',
   item: (id) => host?.opdracht(id),
   meta: headMeta,
-  render: async (o) => (await window.maatwerk.renderAssignmentSvg(o.id, o.naam ?? '')).pages,
+  render: async (o) => (await window.maatwerk.renderAssignmentSvg(o.id, versionName(o))).pages,
   buttons: (o): PreviewButton[] => [
     { action: 'copy', icon: ICONS.copy, label: copyLabel(owns(o)) },
     { action: 'print', icon: ICONS.print, label: 'Afdrukken' },
@@ -60,7 +74,11 @@ const panel = new PreviewPanel<OpdFields>({
     if (action === 'copy') host?.copy(o.id);
     else if (action === 'print') host?.print(o.id);
     else if (action === 'editor') host?.openInEditor(o.id);
+    else if (action === 'add-version') host?.addVersion(o.id);
   },
+  versions: (o) => host?.versions(o.id) ?? null,
+  versionShown: (id) => host?.versionShown(id),
+  closed: (id) => host?.closed(id),
   thread: (o) =>
     owns(o) && !Store.isGast()
       ? { id: opdrachtThreadId(o.id), context: (me) => opdrachtThreadContext(o, me) }

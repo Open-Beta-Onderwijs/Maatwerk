@@ -68,6 +68,8 @@ export interface PreviewConfig<T extends PreviewItem> {
   versions?(item: T): PreviewVersions | null;
   /** The switch showed another version: the screen's card follows it. */
   versionShown?(id: string): void;
+  /** The panel closed on `id` (step 52: a group's card shows its lowest letter again). */
+  closed?(id: string): void;
 }
 
 const MOVE_MS = 350;
@@ -129,7 +131,10 @@ export class PreviewPanel<T extends PreviewItem> {
   }
 
   private cards(): HTMLElement[] {
-    return [...(this.grid()?.querySelectorAll<HTMLElement>(`[${this.cfg.cardAttr}]`) ?? [])];
+    // The grid's own cards: not those inside a closed version tray (step 52).
+    return [
+      ...(this.grid()?.querySelectorAll<HTMLElement>(`:scope > [${this.cfg.cardAttr}]`) ?? []),
+    ];
   }
 
   private cardId(c: HTMLElement): string | null {
@@ -379,12 +384,15 @@ export class PreviewPanel<T extends PreviewItem> {
     this.focusTitle(id);
   }
 
-  /** Gives the card's title the focus back (after ✕ or Escape). */
+  /**
+   * Gives the card's title the focus back (after ✕ or Escape); a version group's card lists its
+   * versions in `data-versions` (step 52) and takes the focus for any of them.
+   */
   private focusTitle(id: string): void {
-    this.cards()
-      .find((c) => this.cardId(c) === id)
-      ?.querySelector<HTMLElement>('.icard-title')
-      ?.focus({ preventScroll: true });
+    const card =
+      this.cards().find((c) => this.cardId(c) === id) ??
+      this.cards().find((c) => (c.dataset.versions ?? '').split(' ').includes(id));
+    card?.querySelector<HTMLElement>('.icard-title')?.focus({ preventScroll: true });
   }
 
   /** Stops following keys and size while the preview is closed. */
@@ -436,12 +444,14 @@ export class PreviewPanel<T extends PreviewItem> {
 
   close(): void {
     if (!this.selected) return;
+    const was = this.selected;
     this.selected = null;
     this.drawer.close();
     this.detach();
     const v = this.view();
     if (!v) return;
     this.markSelected();
+    this.cfg.closed?.(was);
     v.classList.remove('opd-view--open');
     setFiltersFolded(this.cfg.screen, false);
     this.place(false);

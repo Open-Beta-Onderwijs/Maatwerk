@@ -103,6 +103,7 @@ test('Opdrachten: cards with the ⋮ actions; Kopiëren adds a card', async ({ p
     'Openen in de editor',
     'Bewerken',
     'Kopiëren',
+    /^Versie toevoegen/, // step 52
     'Afdrukken',
     'Verwijderen',
   ]);

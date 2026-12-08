@@ -70,9 +70,11 @@ for (const s of SCREENS) {
       // ✕ sits at the right end of the top bar.
       expect(bar.x + bar.width - (close.x + close.width)).toBeLessThan(16);
       expect(close.y).toBeLessThan(titles.y);
-      // No version part yet (opdrachten get it in 52b; rubrics have none).
-      await expect(panel.locator('.pv-sep, .pv-switch, [data-preview="add-version"]')).toHaveCount(
-        0,
+      // The version part (step 52): a lone opdracht has only "+ Versie" after a separator, no
+      // switch; rubrics have none.
+      await expect(panel.locator('.pv-switch')).toHaveCount(0);
+      await expect(panel.locator('.pv-sep, [data-preview="add-version"]')).toHaveCount(
+        s.screen === 'opdrachten' ? 2 : 0,
       );
       await expect(panel.locator('.opd-preview-body')).not.toHaveAttribute('aria-busy');
       await expect(panel.locator('.pv-loading')).toHaveCount(0);

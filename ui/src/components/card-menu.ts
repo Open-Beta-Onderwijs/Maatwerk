@@ -13,6 +13,8 @@ export interface MenuAction {
   danger?: boolean;
   /** Why it cannot be used now; shown as its tooltip. */
   disabled?: string | null;
+  /** A second, smaller line under the label (step 52: "Deze opdracht wordt Versie A; …"). */
+  hint?: string;
   run?: () => unknown;
 }
 export type MenuItem = MenuAction | 'sep';
@@ -50,7 +52,7 @@ export async function showCardMenu(
     .map((it, i) =>
       it === 'sep'
         ? '<div class="exam-menu-sep" role="separator"></div>'
-        : `<button class="exam-menu-item${it.danger ? ' exam-menu-item--danger' : ''}" role="menuitem" data-idx="${i}"${it.disabled ? ` aria-disabled="true" title="${esc(it.disabled)}"` : ''}><span class="exam-menu-icon">${it.icon}</span><span>${esc(it.label)}</span></button>`,
+        : `<button class="exam-menu-item${it.danger ? ' exam-menu-item--danger' : ''}" role="menuitem" data-idx="${i}"${it.disabled ? ` aria-disabled="true" title="${esc(it.disabled)}"` : ''}><span class="exam-menu-icon">${it.icon}</span>${it.hint ? `<span class="exam-menu-text"><span>${esc(it.label)}</span><span class="exam-menu-hint">${esc(it.hint)}</span></span>` : `<span>${esc(it.label)}</span>`}</button>`,
     )
     .join('');
   document.body.appendChild(menu);

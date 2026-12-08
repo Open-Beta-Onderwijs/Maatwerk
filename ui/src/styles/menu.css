@@ -30,6 +30,17 @@
 .exam-menu-item:hover {
   background: var(--bg);
 }
+.exam-menu-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exam-menu-hint {
+  max-width: 240px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: normal;
+}
 .exam-menu-item--danger {
   color: var(--danger);
 }

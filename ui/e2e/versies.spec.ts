@@ -1,0 +1,243 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Step 52b (spec docs/phase-2/design/step-52-versies.md sections 3, 4, 7, 10): ⋮ "Versie
+// toevoegen", the group as a stack with its tray, the preview's version switch and the delete
+// dialog of a version.
+
+import { expect, test, type Page } from '@playwright/test';
+import { login, watchErrors, withMock } from './helpers';
+
+const LIST = '#opdracht-list';
+
+async function opdrachten(page: Page): Promise<void> {
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await expect(page.locator(`${LIST} .igrid > .icard`).first()).toBeVisible();
+}
+
+/** The first lone card (no badge) and its name. */
+async function firstLone(page: Page) {
+  const card = page.locator(`${LIST} .igrid > .icard:not(.icard--stack)`).first();
+  const naam = (await card.locator('.icard-title').textContent())!.trim();
+  const id = (await card.getAttribute('data-opd-card'))!;
+  return { card, naam, id };
+}
+
+async function addVersionByMenu(page: Page, id: string): Promise<void> {
+  await page.locator(`${LIST} [data-action="opd-menu"][data-id="${id}"]`).click();
+  await page.getByRole('menuitem', { name: /Versie .*toevoegen/ }).click();
+}
+
+const face = (page: Page, group: string) =>
+  page.locator(`${LIST} .igrid > .icard--stack[data-group="${group}"]`);
+
+test.describe('opdracht versions (step 52b)', () => {
+  test('⋮ Versie toevoegen makes a group; the pill opens its tray; Escape closes it', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await opdrachten(page);
+    const count = page.locator('#filter-row-opdrachten .filter-count');
+    const before = (await count.textContent())!;
+    const { naam, id } = await firstLone(page);
+
+    await page.locator(`${LIST} [data-action="opd-menu"][data-id="${id}"]`).click();
+    const item = page.getByRole('menuitem', { name: /Versie toevoegen/ });
+    await expect(item).toContainText('Deze opdracht wordt Versie A; de kopie wordt Versie B.');
+    await item.click();
+    await expect(page.locator('.toast').last()).toContainText(`${naam} · Versie B toegevoegd.`);
+
+    // One card for the group (counted once), Versie A on top, the pill on its edge.
+    const stack = face(page, id);
+    await expect(stack).toHaveAttribute('data-opd-card', id);
+    await expect(stack.locator('.vbadge')).toHaveText('Versie A');
+    const pill = stack.locator('.vstack-pill');
+    await expect(pill).toHaveText('2 versies ▾');
+    await expect(pill).toHaveAttribute('aria-label', `2 versies van ${naam} tonen`);
+    await expect(count).toHaveText(before);
+
+    // Open: the tray with Versie B and the tile for C; the focus goes to B.
+    await pill.click();
+    await expect(pill).toHaveAttribute('aria-expanded', 'true');
+    await expect(pill).toHaveText('Inklappen ▴');
+    const tray = page.getByRole('group', { name: `Versies van ${naam}` });
+    await expect(tray.locator('.icard .vbadge')).toHaveText('Versie B');
+    await expect(tray.locator('.icard .icard-title')).toBeFocused();
+    await expect(tray.locator('.vtray-add')).toHaveText('+ Versie C toevoegen');
+
+    // The tile adds C; the tray stays open with B and C.
+    await tray.locator('.vtray-add').click();
+    await expect(pill).toHaveText('Inklappen ▴');
+    await expect(tray.locator('.icard .vbadge')).toHaveText(['Versie B', 'Versie C']);
+    await expect(tray.locator('.vtray-add')).toHaveText('+ Versie D toevoegen');
+
+    await tray.locator('.icard .icard-title').first().focus();
+    await page.keyboard.press('Escape');
+    await expect(pill).toHaveAttribute('aria-expanded', 'false');
+    await expect(pill).toHaveText('3 versies ▾');
+    await expect(pill).toBeFocused();
+
+    // The core rule in the mock: the first version raised minAppVersion.
+    const min = await withMock(
+      page,
+      (m) => JSON.parse(m.peek('school.json') ?? '{}').minAppVersion,
+    );
+    expect(min).toBe('0.45.0');
+    expect(errors).toEqual([]);
+  });
+
+  test('the preview switches versions; the card follows; Escape returns to the card', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await opdrachten(page);
+    const { naam, id } = await firstLone(page);
+    await addVersionByMenu(page, id);
+    const stack = face(page, id);
+    await expect(stack.locator('.vstack-pill')).toHaveText('2 versies ▾');
+
+    await stack.locator('.icard-title').click();
+    const panel = page.getByRole('region', {
+      name: `Voorbeeld van de opdracht: ${naam} · Versie A`,
+    });
+    await expect(panel).toBeVisible();
+    const sw = panel.getByRole('radiogroup', { name: 'Versie' });
+    await expect(sw.getByRole('radio')).toHaveText(['A', 'B']);
+    await expect(sw.getByRole('radio', { name: 'Versie A' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
+    await expect(panel.locator('[data-preview="add-version"]')).toHaveAttribute(
+      'aria-label',
+      `Versie toevoegen aan ${naam} · Versie A`,
+    );
+    // The pages carry the version in their title (decision 151).
+    const titles = await withMock(page, (m) =>
+      (m.calls as [string, ...unknown[]][])
+        .filter((c) => c[0] === 'renderAssignmentSvg')
+        .map((c) => c[2]),
+    );
+    expect(titles).toContain(`${naam} · Versie A`);
+
+    // Arrow keys switch and load; the card on the left shows the version.
+    await sw.getByRole('radio', { name: 'Versie A' }).focus();
+    await page.keyboard.press('ArrowRight');
+    const panelB = page.getByRole('region', {
+      name: `Voorbeeld van de opdracht: ${naam} · Versie B`,
+    });
+    await expect(panelB).toBeVisible();
+    await expect(panelB.getByRole('radio', { name: 'Versie B' })).toBeFocused();
+    await expect(stack.locator('.vbadge')).toHaveText('Versie B');
+    await expect(stack).toHaveClass(/icard--selected/);
+    await expect(panelB.locator('img.opd-page').first()).toBeVisible();
+
+    // Escape: the preview closes, the group's card gets the focus and shows A again.
+    await page.keyboard.press('Escape');
+    await expect(panelB).toHaveCount(0);
+    await expect(stack.locator('.icard-title')).toBeFocused();
+    await expect(stack.locator('.vbadge')).toHaveText('Versie A');
+    expect(errors).toEqual([]);
+  });
+
+  test('"+ Versie" in the preview adds one and shows it; delete names the letters that stay', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await opdrachten(page);
+    const { naam, id } = await firstLone(page);
+    await page.locator(`${LIST} [data-opd-card="${id}"] .icard-title`).click();
+    const add = page.locator('#opd-preview [data-preview="add-version"]');
+    // A lone opdracht: no switch, only "+ Versie".
+    await expect(page.locator('#opd-preview .pv-switch')).toHaveCount(0);
+    await add.click();
+    await expect(
+      page.getByRole('region', { name: `Voorbeeld van de opdracht: ${naam} · Versie B` }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const stack = face(page, id);
+    await stack.locator('.vstack-pill').click();
+    const tray = page.getByRole('group', { name: `Versies van ${naam}` });
+    const bId = (await tray.locator('.icard').getAttribute('data-opd-card'))!;
+    await tray.locator('.vtray-add').click(); // C
+    await expect(tray.locator('.icard')).toHaveCount(2);
+    await tray.locator(`[data-action="opd-menu"][data-id="${bId}"]`).click();
+    await page.getByRole('menuitem', { name: 'Verwijderen' }).click();
+    const dlg = page.getByRole('alertdialog');
+    await expect(dlg.locator('.dlg-confirm-title')).toHaveText('Versie B verwijderen?');
+    await expect(dlg.locator('.dlg-confirm-msg')).toHaveText(
+      `${naam} · Versie B wordt verwijderd, met het bijbehorende Typst-bestand.`,
+    );
+    await expect(dlg.locator('.vdelete-left')).toHaveText('→ A en C blijven');
+    await expect(dlg.locator('.vdelete-explain')).toContainText(
+      'Een nieuwe versie wordt Versie D.',
+    );
+    await dlg.getByRole('button', { name: 'Verwijderen' }).click();
+    // The tray stays open with C; A and C keep their letters, the next one is D.
+    await expect(tray.locator('.icard .vbadge')).toHaveText(['Versie C']);
+    await expect(tray.locator('.vtray-add')).toHaveText('+ Versie D toevoegen');
+    await stack.locator('.vstack-pill').click();
+    await expect(stack.locator('.vstack-pill')).toHaveText('2 versies ▾');
+    expect(errors).toEqual([]);
+  });
+
+  test('Opdracht bewerken: the Versie field refuses a taken letter and keeps the group', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await opdrachten(page);
+    const { id } = await firstLone(page);
+
+    // Lone: optional, with the help text.
+    await page.locator(`${LIST} [data-action="opd-menu"][data-id="${id}"]`).click();
+    await page.getByRole('menuitem', { name: 'Bewerken' }).click();
+    const field = page.locator('#f-opver');
+    await expect(field).toHaveValue('');
+    await expect(page.locator('label[for="f-opver"]')).toContainText('· optioneel');
+    await expect(page.locator('#f-opver-help')).toContainText(
+      'Leeg laten voor een losse opdracht.',
+    );
+    await page.getByRole('button', { name: 'Annuleren' }).click();
+
+    await addVersionByMenu(page, id);
+    const stack = face(page, id);
+    await stack.locator('.vstack-pill').click();
+    const bId = (await page.locator(`${LIST} .vtray .icard`).getAttribute('data-opd-card'))!;
+    await page.locator(`${LIST} [data-action="opd-menu"][data-id="${bId}"]`).click();
+    await page.getByRole('menuitem', { name: 'Bewerken' }).click();
+    await expect(field).toHaveValue('B');
+    await expect(page.locator('#f-opver-help')).toContainText('In deze groep:A');
+
+    // A taken letter: refused on blur, with a suggestion; typed lower case becomes upper case.
+    await field.fill('a');
+    await expect(field).toHaveValue('A');
+    await page.locator('#f-opnam').focus();
+    await expect(field).toHaveAttribute('aria-invalid', 'true');
+    // Its own letter is free for it, so B is the suggestion.
+    await expect(page.locator('#f-opver-err')).toHaveText(
+      'Versie A bestaat al in deze groep. Kies een andere letter, bijvoorbeeld B.',
+    );
+    await page.locator('#f-opsave').click();
+    await expect(field).toBeFocused();
+
+    // A free letter saves; the group stays (the old modal dropped both fields).
+    await field.fill('D');
+    await page.locator('#f-opsave').click();
+    await expect(page.locator('.toast').last()).toContainText('Opdracht bijgewerkt.');
+    const saved = await withMock(
+      page,
+      (m, path) => JSON.parse(m.peek(path) ?? '{}'),
+      `opdrachten/${bId}/opdracht.json`,
+    );
+    expect(saved).toMatchObject({ versie: 'D', versieGroep: id });
+    await expect(page.locator(`${LIST} .vtray .icard .vbadge`)).toHaveText('Versie D');
+    expect(errors).toEqual([]);
+  });
+});

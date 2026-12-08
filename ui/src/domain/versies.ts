@@ -121,3 +121,44 @@ export function groupVersions<T extends Versioned>(shown: T[]): T[][] {
     list.sort((a, b) => (letterOf(a) ?? '').localeCompare(letterOf(b) ?? ''));
   return out;
 }
+
+/** "A, B en C". */
+function joinNl(parts: string[]): string {
+  return parts.length <= 1
+    ? (parts[0] ?? '')
+    : `${parts.slice(0, -1).join(', ')} en ${parts.at(-1)}`;
+}
+
+/** The texts of the delete dialog of version `o` (spec 7, decisions 152 and 156). */
+export interface DeleteVersionText {
+  title: string;
+  message: string;
+  /** The group's letters in order, the deleted one marked. */
+  letters: { letter: string; deleted: boolean }[];
+  /** "A en C blijven". */
+  left: string;
+  explain: string;
+}
+
+export function deleteVersionText(all: Versioned[], o: Versioned): DeleteVersionText | null {
+  const letter = letterOf(o);
+  const group = groupOf(o);
+  if (!letter || !group) return null;
+  const rest = groupLetters(all, group, o.id);
+  const next = nextLetter(rest);
+  const restNames = joinNl(rest.map((l) => `Versie ${l}`));
+  const stays = rest.length === 1 ? 'blijft zoals hij is' : 'blijven zoals ze zijn';
+  return {
+    title: `Versie ${letter} verwijderen?`,
+    message: `${versionName(o)} wordt verwijderd, met het bijbehorende Typst-bestand.`,
+    letters: [...rest, letter].sort().map((l) => ({ letter: l, deleted: l === letter })),
+    left: `${joinNl(rest)} ${rest.length === 1 ? 'blijft' : 'blijven'}`,
+    explain: [
+      rest.length ? `${restNames} ${stays}: de letters schuiven niet op.` : '',
+      next ? `Een nieuwe versie wordt Versie ${next}.` : '',
+      `Toetsen die Versie ${letter} gebruiken, houden hun cijfers.`,
+    ]
+      .filter(Boolean)
+      .join(' '),
+  };
+}
