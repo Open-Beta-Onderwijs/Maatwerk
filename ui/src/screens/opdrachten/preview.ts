@@ -4,8 +4,9 @@
 // (components/preview-panel, step 51) with the opdracht's rendered pages. Top bar (backlog
 // "Preview top bar icons"): Kopiëren (Kopieer naar… for a Gast, Kopiëren naar mijn vak for
 // another vak's), Afdrukken, Openen in editor (own vak only) and Berichten (own vak, not a Gast).
-// Step 52: a version group's switch A | B | C and "+ Versie" (where the session may edit) follow
-// Berichten; the pages carry "<naam> · Versie B" as their title (decision 151).
+// User, 2026-12-08: the buttons follow the ⋮ menu (Openen in editor, Bewerken, Kopiëren,
+// Afdrukken), then the version part (switch A | B | C and "+ Versie" where the session may edit);
+// Berichten sits on the right next to ✕; the pages carry "<naam> · Versie B" as their title (decision 151).
 
 import { opdrachtThreadContext } from '../../components/berichten/opdracht';
 import {
@@ -25,6 +26,8 @@ export interface PreviewHost {
   copy(id: string): void;
   print(id: string): void;
   openInEditor(id: string): void;
+  /** Opdracht bewerken. */
+  edit(id: string): void;
   /** The session may change this opdracht (its vak, decision 136); else the panel is read-only. */
   owns(id: string): boolean;
   /** The version part of `id` (its group in scope), or null for a lone opdracht. */
@@ -64,16 +67,20 @@ const panel = new PreviewPanel<OpdFields>({
   meta: headMeta,
   render: async (o) => (await window.maatwerk.renderAssignmentSvg(o.id, versionName(o))).pages,
   buttons: (o): PreviewButton[] => [
+    ...(owns(o)
+      ? [
+          { action: 'editor', icon: ICONS.editor, label: 'Openen in editor', write: true },
+          { action: 'edit', icon: ICONS.pen, label: 'Bewerken', write: true },
+        ]
+      : []),
     { action: 'copy', icon: ICONS.copy, label: copyLabel(owns(o)) },
     { action: 'print', icon: ICONS.print, label: 'Afdrukken' },
-    ...(owns(o)
-      ? [{ action: 'editor', icon: ICONS.external, label: 'Openen in editor', write: true }]
-      : []),
   ],
   run: (action, o) => {
     if (action === 'copy') host?.copy(o.id);
     else if (action === 'print') host?.print(o.id);
     else if (action === 'editor') host?.openInEditor(o.id);
+    else if (action === 'edit') host?.edit(o.id);
     else if (action === 'add-version') host?.addVersion(o.id);
   },
   versions: (o) => host?.versions(o.id) ?? null,

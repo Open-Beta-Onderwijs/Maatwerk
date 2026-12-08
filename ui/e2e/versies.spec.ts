@@ -114,6 +114,39 @@ test.describe('opdracht versions (step 52b)', () => {
       'aria-label',
       `Versie toevoegen aan ${naam} · Versie A`,
     );
+    // The ⋮ menu's order, then the version part; Berichten on the right next to ✕ (user,
+    // 2026-12-08).
+    const order = await panel
+      .locator('.pv-actions')
+      .evaluate((bar) =>
+        [...bar.children]
+          .filter((c) => !c.matches('.pv-progress'))
+          .map((c) =>
+            c.matches('.pv-sep')
+              ? '|'
+              : c.matches('.pv-spacer')
+                ? '…'
+                : c.matches('.pv-switch')
+                  ? 'A B'
+                  : (c.getAttribute('title') ?? ''),
+          ),
+      );
+    expect(order).toEqual([
+      'Openen in editor',
+      'Bewerken',
+      'Kopiëren',
+      'Afdrukken',
+      '|',
+      'A B',
+      'Versie toevoegen',
+      '…',
+      'Berichten',
+      'Voorbeeld sluiten',
+    ]);
+    // Bewerken (new in the bar) opens Opdracht bewerken for the shown version.
+    await panel.getByRole('button', { name: 'Bewerken' }).click();
+    await expect(page.locator('#f-opver')).toHaveValue('A');
+    await page.getByRole('button', { name: 'Annuleren' }).click();
     // The pages carry the version in their title (decision 151).
     const titles = await withMock(page, (m) =>
       (m.calls as [string, ...unknown[]][])

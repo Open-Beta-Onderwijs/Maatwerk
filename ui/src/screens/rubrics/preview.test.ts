@@ -23,9 +23,9 @@ describe('rubric preview', () => {
 
   it('top bar: Dupliceren, Afdrukken, Bewerken for a teacher; Kopieer naar…, Afdrukken for a Gast', () => {
     expect(rubricPreviewButtons(false).map((b) => [b.label, !!b.write])).toEqual([
+      ['Bewerken', true],
       ['Dupliceren', true],
       ['Afdrukken', false],
-      ['Bewerken', true],
     ]);
     expect(rubricPreviewButtons(true).map((b) => b.label)).toEqual(['Kopieer naar…', 'Afdrukken']);
   });

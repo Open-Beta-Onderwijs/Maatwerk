@@ -92,6 +92,12 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   differ in all three themes; actuals and diffs in the scratchpad `visual-52b3/`, feature
   screenshots in `shots-52b3/`. Baselines not updated.
 
+- **User (2026-12-08): button order** (spec section 12): opdracht ⋮ Openen in de editor,
+  Bewerken, Kopiëren, Afdrukken, Versie toevoegen, Verwijderen; the opdracht top bar Openen in
+  editor (`</>` icon), Bewerken (new), Kopiëren, Afdrukken, | A B C, + Versie; rubric top bar
+  Bewerken, Dupliceren, Afdrukken; in both bars Berichten on the right next to ✕. Done; Vitest
+  1504, Chromium e2e 554 green. Screenshots in the scratchpad `shots-order/`.
+
 **Next action:** the user's visual OK on step 3, then 52b step 4 (downstream: Opdrachten
 genereren pickers and PDFs "· Versie B", Afdrukken title, Kopieer naar… with a checkbox per
 version and the core copy of a list of ids, Berichten names, filters: tray marks and chips, the

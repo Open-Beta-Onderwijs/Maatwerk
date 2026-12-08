@@ -2,7 +2,8 @@
 
 // The Opdrachten tab as cards (design spec 4.17, board 58, F-28, PLAN-2 decision 47): three per
 // row, sorted by lowest jaarlaag, then name. ⋮ has Openen in de editor, Bewerken, Kopiëren,
-// Afdrukken (the 0.23.1 print) and Verwijderen. A click on a card opens its preview on the right
+// Afdrukken (the 0.23.1 print), Versie toevoegen (step 52) and Verwijderen; the preview's top bar
+// has the same order (user, 2026-12-08). A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 //
 // Versions (step 52, spec docs/phase-2/design/step-52-versies.md): a group is one card with the
@@ -217,7 +218,6 @@ function toggleMenu(btn: HTMLElement): void {
     { icon: ICONS.editor, label: 'Openen in de editor', run: () => openInEditor(id) },
     { icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) },
     { icon: ICONS.copy, label: 'Kopiëren', run: () => copyOpdracht(id) },
-    versionMenuItem(id),
     {
       icon: ICONS.print,
       label: 'Afdrukken',
@@ -226,6 +226,7 @@ function toggleMenu(btn: HTMLElement): void {
         if (o) openOpdrachtPrintModal(o);
       },
     },
+    versionMenuItem(id),
     'sep',
     { icon: ICONS.trash, label: 'Verwijderen', danger: true, run: () => deleteOpdracht(id) },
   ]);
@@ -285,6 +286,7 @@ const host: PreviewHost = {
     if (o) openOpdrachtPrintModal(o);
   },
   openInEditor,
+  edit: (id) => openOpdrachtenModal(id),
   owns,
   versions: (id) => {
     const o = opdracht(id);

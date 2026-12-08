@@ -194,3 +194,16 @@ These override the sections above where they differ.
   PIN once and gives the copies one new group; new ids are unique within one call (today's ids
   are the time in milliseconds).
 - The preview cache (keyed per opdracht id and revision) needs no change.
+
+## 12. Button order (user, 2026-12-08)
+
+Overrides sections 5 and 7 where they differ. The ⋮ menu and the preview's top bar list the
+item's actions in the same order:
+
+- **Opdracht ⋮:** Openen in de editor, Bewerken, Kopiëren, Afdrukken, Versie (D) toevoegen,
+  separator, Verwijderen.
+- **Opdracht top bar:** Openen in editor (the `</>` icon of the menu), Bewerken (new: opens
+  Opdracht bewerken), Kopiëren, Afdrukken, separator, A | B | C, "+ Versie"; a spacer;
+  Berichten; ✕. Berichten sits on the right next to ✕, where its drawer slides in.
+- **Rubric top bar:** Bewerken, Dupliceren, Afdrukken (the ⋮ menu's order); a spacer;
+  Berichten; ✕. A Gast keeps Kopieer naar…, Afdrukken.

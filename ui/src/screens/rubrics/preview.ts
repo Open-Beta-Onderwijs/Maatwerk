@@ -33,7 +33,7 @@ export function rubricPreviewMeta(r: Rubric): string {
     .join(' · ');
 }
 
-/** The top bar's buttons before Berichten. */
+/** The top bar's buttons: the ⋮ menu's order (user, 2026-12-08); Berichten is on the right. */
 export function rubricPreviewButtons(gast: boolean): PreviewButton[] {
   if (gast)
     return [
@@ -41,9 +41,9 @@ export function rubricPreviewButtons(gast: boolean): PreviewButton[] {
       { action: 'print', icon: ICONS.print, label: 'Afdrukken' },
     ];
   return [
+    { action: 'edit', icon: ICONS.pen, label: 'Bewerken', write: true },
     { action: 'copy', icon: ICONS.copy, label: 'Dupliceren', write: true },
     { action: 'print', icon: ICONS.print, label: 'Afdrukken' },
-    { action: 'edit', icon: ICONS.pen, label: 'Bewerken', write: true },
   ];
 }
 

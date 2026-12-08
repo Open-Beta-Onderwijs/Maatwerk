@@ -59,7 +59,10 @@ export interface PreviewConfig<T extends PreviewItem> {
   meta(item: T): string;
   /** The pages as SVG documents. */
   render(item: T): Promise<string[]>;
-  /** The top bar's buttons before Berichten and ✕. */
+  /**
+   * The top bar's buttons, in the order of the item's ⋮ menu (user, 2026-12-08); Berichten sits
+   * on the right next to ✕, where its drawer slides in.
+   */
   buttons(item: T): PreviewButton[];
   run(action: string, item: T): void;
   /** The item's thread; null: no Berichten button. */
@@ -222,9 +225,9 @@ export class PreviewPanel<T extends PreviewItem> {
       <div class="opd-preview-head">
         <div class="pv-actions">
           ${this.cfg.buttons(o).map(previewButtonHtml).join('')}
-          ${this.cfg.thread(o) ? previewBerichtenButtonHtml() : ''}
           ${versions ? previewVersionsHtml(versions, o.id, naam) : ''}
           <span class="pv-spacer"></span>
+          ${this.cfg.thread(o) ? previewBerichtenButtonHtml() : ''}
           <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten">${CLOSE_ICON}</button>
           <span class="pv-progress" aria-hidden="true"></span>
         </div>
