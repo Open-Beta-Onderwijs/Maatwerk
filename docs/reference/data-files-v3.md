@@ -323,6 +323,10 @@ Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; 
 - "Versie toevoegen" (core `versies::add_version`) copies the whole folder and `opdracht.json`
   (name as it is, observaties, metadata) to a new id; a lone source first joins a new group
   named after its own id. A plain "Kopiëren" makes a lone opdracht without both fields.
+- "Kopieer naar…" (gast, core `copy_to_sectie::copy_opdracht_to_sectie`) and "Kopiëren naar mijn
+  vak" copy a list of versions: one becomes a lone opdracht that keeps its letter (no
+  `versieGroep`); two or more must be versions of one group and become a new group with the same
+  letters, named after the first copy (lowest letter). The gast copy writes all or nothing.
 - Exams keep linking one specific version by opdracht id; Berichten has one thread per version.
 - Guard: the write of an `opdracht.json` with a bad value or a taken letter is refused; the
   first one with a `versie` raises `school.json` `minAppVersion` to **0.45.0**: the 0.44 edit

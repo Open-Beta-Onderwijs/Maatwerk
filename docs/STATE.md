@@ -126,7 +126,17 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   green. Choice made without the user (tell them): "Kopiëren naar mijn vak" names stay
   "<naam> (kopie)" as before, also for versions; Kopieer naar… (gast) keeps the name.
 
-**Next action:** the Berichten hotfix (colleague tag list), then the gate and review.
+- Hotfix done (`a43a162`): the @ list shows the full name ("Jan de Vries"), the afkorting in
+  the sub line ("VRI · docent"), matches the first name (`Suggestion.name`), and a colleague
+  "niet gekoppeld" is lighter (`Suggestion.dim`, name in `--muted`). The chip keeps the short
+  label "J. de Vries (VRI)" (saved messages unchanged). Choice made without the user (tell
+  them). Screenshot `shots-52b4/6-collega-list.png`.
+- Gate (local): fmt, clippy, cargo test, lint, typecheck, Vitest 1514, node 49, Chromium e2e
+  559, licences, cargo deny, SPDX all green. `data-files-v3.md` names the copy of a list.
+
+**Next action:** the reviewer subagent (`docs/reviews/step-52.md`), triage, then stop and
+report (merge, release 0.45 and the CI baselines wait for the user's manual check on a copy of
+real data).
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
