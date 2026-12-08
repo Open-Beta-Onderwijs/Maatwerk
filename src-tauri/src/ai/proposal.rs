@@ -109,7 +109,8 @@ pub async fn ai_commit_images(
 
 /// "Ongedaan maken": removes the images [`ai_apply`] added and puts back the ones it replaced
 /// (none: only the history), and marks the proposal as not applied again. (The text goes back
-/// through the editor's undo.)
+/// through the editor's undo.) `keep_history`: a failed save's rollback of its images only; the
+/// hunks stay applied in the buffer, so the history stays "applied" (review 40 n1).
 #[tauri::command]
 #[specta::specta]
 pub async fn ai_undo_images(
@@ -119,12 +120,16 @@ pub async fn ai_undo_images(
     opdracht_id: String,
     provider: String,
     images: Vec<String>,
+    keep_history: Option<bool>,
 ) -> Res<()> {
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     blocking(state, move |c| {
         let undo = layout.run_dir(&opdracht_id, &key)?.join("undo");
         apply::undo_images(c.storage()?, &opdracht_id, &images, &undo)?;
+        if keep_history.unwrap_or(false) {
+            return Ok(());
+        }
         let history = layout.history_file(&opdracht_id, &key)?;
         let mut conv = Conversation::load(&history, &key);
         conv.set_applied(false);

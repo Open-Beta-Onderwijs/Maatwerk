@@ -101,8 +101,8 @@ function createAiApi(c: Commands): Ai.AiApi {
       asJson(c.aiApply(gebruiker, opdrachtId, provider, current, hunks, images)),
     commitImages: (gebruiker, opdrachtId, provider, images) =>
       asJson(c.aiCommitImages(gebruiker, opdrachtId, provider, images)),
-    async undoImages(gebruiker, opdrachtId, provider, images) {
-      await orThrow(c.aiUndoImages(gebruiker, opdrachtId, provider, images));
+    async undoImages(gebruiker, opdrachtId, provider, images, keepHistory = false) {
+      await orThrow(c.aiUndoImages(gebruiker, opdrachtId, provider, images, keepHistory));
     },
     proposalImage: (gebruiker, opdrachtId, provider, path) =>
       orThrow(c.aiProposalImage(gebruiker, opdrachtId, provider, path)),

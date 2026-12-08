@@ -12,7 +12,8 @@
 //! - `{"write": "path", "content": "text"}`: write a file (relative to the working folder).
 //! - `{"sleepMs": 100}`: wait.
 //! - `{"child": 60000}`: start a copy of itself that sleeps that long (for the tree kill), and
-//!   print its pid as `child <pid>`.
+//!   print its pid as `child <pid>`. `{"detached": 60000}`: the same, but the child gets no
+//!   stdout or stderr, so it does not hold the run's pipes (review 40 m9).
 //! - `{"exit": 3}`: exit with that code (the default at the end is 0).
 
 use std::path::PathBuf;
@@ -79,6 +80,19 @@ fn main() -> ExitCode {
             match Command::new(me)
                 .args(["--fake-sleep", &ms.to_string()])
                 .stdin(Stdio::null())
+                .spawn()
+            {
+                Ok(child) => println!("child {}", child.id()),
+                Err(e) => eprintln!("fake-ai: child: {e}"),
+            }
+        }
+        if let Some(ms) = step.get("detached").and_then(Value::as_u64) {
+            let me = std::env::current_exe().unwrap_or_default();
+            match Command::new(me)
+                .args(["--fake-sleep", &ms.to_string()])
+                .stdin(Stdio::null())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
                 .spawn()
             {
                 Ok(child) => println!("child {}", child.id()),

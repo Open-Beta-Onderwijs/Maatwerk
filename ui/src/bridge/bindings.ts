@@ -362,9 +362,10 @@ export const commands = {
 	/**
 	 *  "Ongedaan maken": removes the images [`ai_apply`] added and puts back the ones it replaced
 	 *  (none: only the history), and marks the proposal as not applied again. (The text goes back
-	 *  through the editor's undo.)
+	 *  through the editor's undo.) `keep_history`: a failed save's rollback of its images only; the
+	 *  hunks stay applied in the buffer, so the history stays "applied" (review 40 n1).
 	 */
-	aiUndoImages: (gebruiker: string, opdrachtId: string, provider: string, images: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("ai_undo_images", { gebruiker, opdrachtId, provider, images })),
+	aiUndoImages: (gebruiker: string, opdrachtId: string, provider: string, images: string[], keepHistory: boolean | null) => typedError<null, CommandError>(__TAURI_INVOKE("ai_undo_images", { gebruiker, opdrachtId, provider, images, keepHistory })),
 	/**  An image of the proposal as a data URL (Voorstel bekijken). */
 	aiProposalImage: (gebruiker: string, opdrachtId: string, provider: string, path: string) => typedError<string, CommandError>(__TAURI_INVOKE("ai_proposal_image", { gebruiker, opdrachtId, provider, path })),
 	/**

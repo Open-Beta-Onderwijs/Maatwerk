@@ -107,7 +107,12 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       over ~500 lines"): AI `panel.ts` (819, the run state machine) and `composer.ts` (657), the
       `pv-*` rename of the shared preview panel (51 n6; touches CSS, e2e and baselines),
       `groep-edit.ts` (505, at the limit), `rights.rs` done in 53.2.
-- [ ] 53.8 AI: 40 m7/m9 rest/n1/n4/n5.
+- [x] 53.8 AI: 40 m7/m9 rest/n1/n4/n5. Done: n5 `DISABLE_AUTOUPDATER=1` for every CLI run; m7
+      the Unix limit documented in ADR-0009 "Consequences"; n1 a failed save's rollback keeps the
+      history "applied" (`keepHistory` through command, bridge, editor protocol; bindings); n4
+      one helper `assignment::with_time_limit_or` behind `Guard::wait`; m9 the privacy test walks
+      the run folder too (and says what the PDF search proves), a `detached` fake-CLI child and a
+      Windows test that the job ends it, Vitest for two providers' pending images.
 - [ ] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
       required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes.
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.

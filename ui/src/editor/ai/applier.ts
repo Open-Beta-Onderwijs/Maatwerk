@@ -150,7 +150,8 @@ export class Applier {
       }
     }
     const rollBack = () =>
-      Promise.all(commits.map((c) => this.ai.undoImages(c.key, c.stored).catch(() => {})));
+      // Only the images: the hunks stay applied in the buffer (review 40 n1).
+      Promise.all(commits.map((c) => this.ai.undoImages(c.key, c.stored, true).catch(() => {})));
     let result: T;
     try {
       result = await write();

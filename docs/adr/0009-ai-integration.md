@@ -151,6 +151,12 @@ passes the CLI's sandbox/permission flags where they exist and documents the res
   cancel), the temp-copy workspace, the diff/accept panel and Dutch error texts (CLI missing, not
   logged in, time-out, no change). Options A (API) and B (external only) are not pursued; B stays
   possible for anyone with `export-lib` and the CLI.
+- Process lifetime (step 53, review 40 m7): on Windows the run is a job object, so everything
+  the CLI started ends with it. On macOS and Linux the CLI gets its own process group, which is
+  killed when the CLI exits while a child still holds its output pipes; a child that let go of
+  the pipes and keeps running in the background survives a normal exit (signalling the group
+  after the CLI was reaped could hit a reused process id). The CLIs in the launch set do not do
+  that, apart from Claude Code's self-updater, which `DISABLE_AUTOUPDATER=1` switches off.
 
 ## Amendment (step 32, user 2026-11-18)
 

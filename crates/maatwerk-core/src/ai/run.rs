@@ -126,6 +126,9 @@ fn command(spec: &RunSpec) -> Command {
     cmd.args(&spec.args)
         .current_dir(&spec.cwd)
         .env("PATH", &spec.env_path)
+        // Claude Code updates itself in the background after a run; the end of the job would
+        // cut that off halfway (review 40 n5). Other CLIs ignore the variable.
+        .env("DISABLE_AUTOUPDATER", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

@@ -343,18 +343,38 @@ fn a_workspace_holds_no_school_data() {
     for key in ["claude", "vibe", "gemini"] {
         let (work, run) = (ws.path().join(key), ws.path().join(format!("{key}.run")));
         prep(&work, &run, &provider(key), false, &i).unwrap();
-        let mut files = Vec::new();
-        let mut stack = vec![work.clone()];
-        while let Some(dir) = stack.pop() {
-            for e in fs::read_dir(&dir).unwrap().flatten() {
-                let path = e.path();
-                if path.is_dir() {
-                    stack.push(path);
-                } else {
-                    files.push(path);
+        let walk = |root: &std::path::Path| {
+            let mut files = Vec::new();
+            let mut stack = vec![root.to_path_buf()];
+            while let Some(dir) = stack.pop() {
+                for e in fs::read_dir(&dir).into_iter().flatten().flatten() {
+                    let path = e.path();
+                    if path.is_dir() {
+                        stack.push(path);
+                    } else {
+                        files.push(path);
+                    }
                 }
             }
+            files
+        };
+        // The run folder is handed to some CLIs too (gemini-policy.toml, baseline.json, Vibe's
+        // output; review 40 m9): no school data there either. (The PDF chip is compressed, so
+        // the name search in it proves little; the fixture opdracht holds no student data.)
+        for f in walk(&run) {
+            let text = String::from_utf8_lossy(&fs::read(&f).unwrap()).into_owned();
+            assert!(
+                !text.contains(NAME),
+                "{key}: student name in {}",
+                f.display()
+            );
+            assert!(
+                !text.contains("Toets geheim"),
+                "{key}: exam in {}",
+                f.display()
+            );
         }
+        let files = walk(&work);
         for f in &files {
             let rel = f
                 .strip_prefix(&work)

@@ -353,8 +353,10 @@ export class MockAi implements AiApi {
     opdrachtId: string,
     provider: ProviderKey,
     images: string[] = [],
+    keepHistory = false,
   ): Promise<void> {
     this.record('undoImages', [gebruiker, opdrachtId, provider, images]);
+    if (keepHistory) return;
     const conv = this.conv(gebruiker, opdrachtId, provider);
     const last = [...conv.messages].reverse().find((m) => m.run?.proposal);
     if (last?.run) last.run.applied = false;
