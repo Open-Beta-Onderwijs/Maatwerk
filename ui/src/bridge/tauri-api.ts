@@ -282,7 +282,6 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     // The command returns JSON; its shape is `VakNumbers` (maatwerk_core::numbers).
     vakNumbers: async (year, vak) =>
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
-    stampIssues: () => orThrow(c.stampIssues()),
     tamperedFiles: () => orThrow(c.tamperedFiles()),
     acceptStamp: (relPath) => done(c.acceptStamp(relPath)),
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),

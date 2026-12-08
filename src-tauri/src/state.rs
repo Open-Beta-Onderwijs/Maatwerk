@@ -51,9 +51,11 @@ pub struct Stop {
 }
 
 impl Stop {
-    pub fn stop(&self) {
-        *lock(&self.stopped) = true;
+    /// Stops; `true` for the first call only.
+    pub fn stop(&self) -> bool {
+        let first = !std::mem::replace(&mut *lock(&self.stopped), true);
         self.changed.notify_all();
+        first
     }
 
     /// Waits up to `d`; `false` when the app is quitting (at once if it already is).
@@ -404,7 +406,11 @@ impl Core {
     /// On quit: stops background work (a snapshot still settling releases its claim, 10 m3),
     /// marks the teacher offline and stops the watcher.
     pub fn shutdown(&self) {
-        self.stopping.stop();
+        // Once: the opener thread and the `Exit` handler can both get here when the quit and
+        // the open meet (review 41 n8).
+        if !self.stopping.stop() {
+            return;
+        }
         self.mark_offline();
         let watcher = lock(&self.watcher).take();
         if let Some(watcher) = watcher {

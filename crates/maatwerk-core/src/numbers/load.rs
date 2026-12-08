@@ -2,7 +2,8 @@
 
 //! Reading what the list screens' numbers need, as the UI's `Store` reads it: a year's exams of
 //! one vak (a PO with its rubric attached, as `forGrading`), the score files, the students and
-//! the groups. Damaged files are skipped, as the UI does; the numbers never fail on one file.
+//! the groups. A damaged exam, score or group file is skipped, as the UI does; an unreadable
+//! students file (one per year, which every number needs) fails the call (review 38 n1).
 
 use std::collections::{HashMap, HashSet};
 

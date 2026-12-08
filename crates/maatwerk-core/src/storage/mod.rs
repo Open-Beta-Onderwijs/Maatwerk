@@ -564,7 +564,8 @@ impl Storage {
     /// [`Self::list_years`], but an unreadable data folder is an error: for checks that must
     /// fail closed (the rubric guard, review 21 m2).
     pub fn try_list_years(&self) -> Result<Vec<String>> {
-        let entries = fs::read_dir(self.dir.root()).map_err(|e| Error::io("", e))?;
+        let entries =
+            fs::read_dir(self.dir.root()).map_err(|e| Error::io("(de gegevensmap)", e))?;
         let mut years: Vec<String> = entries
             .filter_map(|e| e.ok())
             .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))

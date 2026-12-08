@@ -33,9 +33,17 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       id first and rolls back (m6, in the store, not a new command). Closed: 37 m4 (the scan runs
       only for a locked-field or scope change: rare), 50 n2 (category ids are per rubric), 52 n6
       (the guard's reads, accepted), 41b m4 to step 54 (goes with the migration code).
-- [ ] 53.2 Core small: 39 n1-n3, 37 n3/n5, 38 n1/n5, 19 n6/n7, 41 m7/n4/n7/n8/n11, 48 n1/n3/n5/n9,
-      9 n6, 7a m2; splits `rights.rs`, `ai/workspace.rs` (40 n6).
-- [ ] 53.3 Berichten: 48 m2-m8, n2/n4/n6/n7/n8, 49 M1 rest.
+- [x] 53.2 Core small: 39 n1-n3, 37 n3/n5, 38 n1/n5, 19 n6/n7, 41 m7/n4/n7/n8/n11, 9 n6, 7a m2;
+      splits `rights.rs` (+ `rights/scores.rs`), `ai/workspace.rs` (+ `workspace/context.rs`, 40
+      n6). Done: 39 n1 documented, n2 merger reads before changing state; 37 n3 names the data
+      folder, n5 Reference kind; 38 n1 doc; 19 n6 non-finite weging, numeric ids, diag wording;
+      19 n7 CSP comment + ADR-0011 line; 41 m7 injectable wall clock in the watcher, n4 wrapped,
+      n7 refusals name the student (core + mock), n8 `shutdown` once, n11 normalised vakken; 9 n6
+      unreadable = clash, temp + rename; 7a m2 `stamp_issues` command removed (bindings).
+      Closed: 39 n3 (the next edit's update clears it; a status-only update is not worth a new
+      event), 38 n5 (core has no specta; the UI types `VakNumbers`), 41 n11 second half (one
+      extra read). 48 n1/n3/n5/n9 moved to 53.3.
+- [ ] 53.3 Berichten: 48 m2-m8, n1-n9, 49 M1 rest.
 - [ ] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
 - [ ] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
       (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.

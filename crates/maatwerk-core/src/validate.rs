@@ -744,7 +744,7 @@ fn check_exam_rubric_refs(
     );
     if crate::rubrics::is_po_exam(exam) && mine != theirs {
         out.warn(
-            IssueKind::Shape,
+            IssueKind::Reference,
             rel,
             format!(
                 "Andere rubric ({}) dan het origineel {parent} ({})",
@@ -769,7 +769,7 @@ fn check_po_scores(
         for id in po.keys() {
             if exam(id).is_some_and(|e| !crate::rubrics::is_po_exam(e)) {
                 out.warn(
-                    IssueKind::Shape,
+                    IssueKind::Reference,
                     rel,
                     format!("PO-beoordeling bij toets {id}: die telt niet mee"),
                 );
@@ -799,7 +799,7 @@ fn check_po_scores(
             .any(|m| m.as_str() == Some(student));
         if !placed {
             out.warn(
-                IssueKind::Shape,
+                IssueKind::Reference,
                 rel,
                 format!(
                     "Scores voor PO {id}, maar de leerling zit in geen projectgroep: ze tellen \
@@ -1140,6 +1140,12 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
                 .as_f64()
                 .or_else(|| value.as_str().and_then(|s| s.trim().parse().ok()))
             {
+                // "inf" and "NaN" parse as numbers in Rust (review 19 n6).
+                Some(w) if !w.is_finite() => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!("{key} {} is geen eindig getal", brief(value)),
+                ),
                 Some(w) if w < 0.0 => out.warn(
                     IssueKind::Shape,
                     rel,
@@ -1165,7 +1171,13 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         .into_iter()
         .flatten()
     {
-        let id = q.get("id").and_then(Value::as_str).unwrap_or("?");
+        // A numeric id (older files) is named too (review 19 n6).
+        let id = match q.get("id") {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Number(n)) => n.to_string(),
+            _ => "?".to_owned(),
+        };
+        let diag = q.get("kind").and_then(Value::as_str) == Some("diag");
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
             _ if total => {}
@@ -1173,8 +1185,13 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
                 IssueKind::Shape,
                 rel,
                 format!(
-                    "Vraag {id}: onbekende RTTI-categorie {}: telt wel mee voor het cijfer, niet voor RTTI",
-                    other.unwrap_or("(leeg)")
+                    "Vraag {id}: onbekende RTTI-categorie {}: {}",
+                    other.unwrap_or("(leeg)"),
+                    if diag {
+                        "telt niet mee voor RTTI"
+                    } else {
+                        "telt wel mee voor het cijfer, niet voor RTTI"
+                    }
                 ),
             ),
         }

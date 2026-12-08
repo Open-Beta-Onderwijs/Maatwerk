@@ -802,8 +802,14 @@ fn po_leftovers_and_odd_references_are_warned_about() {
             "PO-beoordeling bij toets nat-toets-1-2025-2026",
         ),
     ] {
+        // A reference to another file is a Reference issue (review 37 n5); a stray field a Shape.
+        let kind = if message.starts_with("Bevat een veld") {
+            IssueKind::Shape
+        } else {
+            IssueKind::Reference
+        };
         assert!(
-            has(&report, IssueKind::Shape, path, message),
+            has(&report, kind, path, message),
             "{message}: {:#?}",
             report.issues
         );

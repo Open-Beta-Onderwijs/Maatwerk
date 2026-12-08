@@ -121,7 +121,6 @@ export type {
   MigrationResult,
   DataCheck,
   DataIssue,
-  StampIssue,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
@@ -130,7 +129,6 @@ export type {
 import type {
   MigrationResult,
   DataCheck,
-  StampIssue,
   PinCheck,
   RubricUse,
   RapportenYear,
@@ -345,7 +343,6 @@ export interface MaatwerkApi {
    */
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
-  stampIssues(): Promise<StampIssue[]>;
   /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
   tamperedFiles(): Promise<string[]>;
   /** "Accepteren": re-stamps the file as it is. */

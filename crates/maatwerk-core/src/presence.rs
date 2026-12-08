@@ -119,8 +119,8 @@ fn presence_path(user_id: &str) -> Result<RelPath> {
 const STALE_AFTER: std::time::Duration = std::time::Duration::from_secs(30 * 24 * 3600);
 
 /// D20: removes the presence files whose `heartbeatAt` is more than 30 days before `now`, or that
-/// have none. Only files not changed in those 30 days are read (review 18 n5). Every app does this at start; a file another app removed first is fine. Returns how
-/// many it removed.
+/// have none. Only files not changed in those 30 days are read (review 18 n5). Every app does
+/// this at start; a file another app removed first is fine. Returns how many it removed.
 pub fn prune_stale(storage: &Storage, now: SystemTime) -> usize {
     if storage.read_only().is_some() {
         return 0;

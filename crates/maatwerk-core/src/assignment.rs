@@ -350,9 +350,10 @@ pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
     if !overwrite {
         let clashes: Vec<&str> = files
             .iter()
+            // A file that exists but cannot be read counts as a clash too (review 9 n6).
             .filter(|(rel, bytes)| match fs::read(dir.join(rel)) {
                 Ok(existing) => existing != *bytes,
-                Err(_) => false,
+                Err(e) => e.kind() != io::ErrorKind::NotFound,
             })
             .map(|(rel, _)| rel.as_str())
             .collect();
@@ -374,7 +375,16 @@ pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(io_err)?;
         }
-        fs::write(&path, bytes).map_err(io_err)?;
+        // Through a temp file and a rename: a failed write never leaves half a file.
+        let tmp = path.with_extension(format!(
+            "{}.maatwerk-tmp",
+            path.extension().and_then(|e| e.to_str()).unwrap_or("")
+        ));
+        fs::write(&tmp, bytes).map_err(io_err)?;
+        if let Err(e) = fs::rename(&tmp, &path) {
+            let _ = fs::remove_file(&tmp);
+            return Err(io_err(e));
+        }
         written.push(rel.clone());
     }
     Ok(written)

@@ -67,21 +67,33 @@ function attemptsOf(files: LockFiles, year: string, root: string): string[] {
     .map((e) => text(e.id));
 }
 
+/** As the core's `student_label`: "Jan de Vries (123)", else "Leerling 123" (review 41 n7). */
+function studentLabel(file: unknown, id: string): string {
+  const rec = obj(list(obj(file).students).find((s) => String(obj(s).id) === id));
+  const name = ['voornaam', 'tussenvoegsel', 'achternaam']
+    .map((k) => rec[k])
+    .filter((p): p is string => typeof p === 'string' && p.trim() !== '')
+    .map((p) => p.trim())
+    .join(' ');
+  return name ? `${name} (${id})` : `Leerling ${id}`;
+}
+
 function guardStudents(files: LockFiles, rel: string, year: string, next: unknown): string | null {
   const idsIn = (f: unknown) => list(obj(f).students).map((s) => String(obj(s).id));
   const kept = new Set(idsIn(next));
-  const removed = idsIn(files.json(rel)).filter((id) => !kept.has(id));
+  const old = files.json(rel);
+  const removed = idsIn(old).filter((id) => !kept.has(id));
   if (!removed.length) return null;
   const withData = studentsWithData(files, year);
   const scored = removed.find((id) => withData.has(id));
   if (scored)
-    return `Leerling ${scored} niet verwijderd: er zijn scores ingevoerd voor deze leerling in ${year}.`;
+    return `${studentLabel(old, scored)} niet verwijderd: er zijn scores ingevoerd voor deze leerling in ${year}.`;
   const inGroup = new Set(
     files.dir(`${year}/groups`).flatMap(({ data }) => ids(obj(data).student_ids)),
   );
   const grouped = removed.find((id) => inGroup.has(id));
   return grouped
-    ? `Leerling ${grouped} niet verwijderd: de leerling zit in een groep van ${year}.`
+    ? `${studentLabel(old, grouped)} niet verwijderd: de leerling zit in een groep van ${year}.`
     : null;
 }
 

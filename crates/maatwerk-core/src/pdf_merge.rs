@@ -82,6 +82,13 @@ impl PdfMerger {
     /// Appends the pages of `pdf`, which belongs to `key`.
     pub fn push(&mut self, key: &str, pdf: &[u8]) -> Result<(), MergeError> {
         let index = self.index;
+        // Read and check the part before any state changes (review 39 n2): a part that cannot
+        // be read leaves the merger as it was.
+        let mut doc =
+            Document::load_mem(pdf).map_err(|source| MergeError::Read { index, source })?;
+        if doc.get_pages().is_empty() {
+            return Err(MergeError::NoPages { index });
+        }
         self.index += 1;
         let new_key = self.last_key.as_deref().is_some_and(|last| last != key);
         if self.last_key.as_deref() != Some(key) {
@@ -100,13 +107,8 @@ impl PdfMerger {
             self.kids.push(self.out.add_object(blank).into());
         }
 
-        let mut doc =
-            Document::load_mem(pdf).map_err(|source| MergeError::Read { index, source })?;
         doc.renumber_objects_with(self.out.max_id + 1);
         let pages: Vec<ObjectId> = doc.get_pages().into_values().collect();
-        if pages.is_empty() {
-            return Err(MergeError::NoPages { index });
-        }
         for page_id in pages {
             let mut page = doc
                 .get_dictionary(page_id)

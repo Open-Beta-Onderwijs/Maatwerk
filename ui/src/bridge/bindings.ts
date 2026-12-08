@@ -145,8 +145,6 @@ export const commands = {
 	 *  school's Cijfergemiddelden. Typed in the UI as `VakNumbers` (`ui/src/domain/numbers.ts`).
 	 */
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
-	/**  Files read with a missing or wrong stamp since start ("Buiten Maatwerk gewijzigd"). */
-	stampIssues: () => typedError<StampIssue[], CommandError>(__TAURI_INVOKE("stamp_issues")),
 	/**
 	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 	 *  listings skip them and writes to them are refused until the admin restores them.
@@ -844,13 +842,6 @@ export type RubricUse = {
 export type SnapshotEntry = {
 	name: string,
 	kind: string | null,
-};
-
-/**  A JSON file read with a missing or wrong stamp since start (C19). */
-export type StampIssue = {
-	path: string,
-	/**  `missing` or `mismatch`. */
-	state: string,
 };
 
 /**  A tag in a message and the label it showed when written. */

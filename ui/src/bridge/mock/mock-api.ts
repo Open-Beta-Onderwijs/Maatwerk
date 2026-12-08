@@ -19,7 +19,6 @@ import type {
   ProblemInfo,
   MigrationResult,
   PinCheck,
-  StampIssue,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
@@ -229,7 +228,7 @@ export class MockApi implements MaatwerkApi {
   pickedFolder: string | null | { refused: string } = null;
   /** What `validateDataFolder` and `stampIssues` report; tests fill them. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
-  stamps: StampIssue[] = [];
+  stamps: { path: string; state: string }[] = [];
   /** What `tamperedFiles` reports; tests fill it. */
   tampered: string[] = [];
   /** What `migrateDataFolder` returns; tests may replace it. */
@@ -1526,11 +1525,6 @@ export class MockApi implements MaatwerkApi {
   async validateDataFolder(): Promise<DataCheck> {
     this.record('validateDataFolder', []);
     return structuredClone(this.dataCheck);
-  }
-
-  async stampIssues(): Promise<StampIssue[]> {
-    this.record('stampIssues', []);
-    return structuredClone(this.stamps);
   }
 
   async tamperedFiles(): Promise<string[]> {
