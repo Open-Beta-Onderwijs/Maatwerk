@@ -1173,3 +1173,55 @@ fn step_50_an_opdracht_without_a_vak_is_listed() {
     }
     assert_eq!(report.errors(), 0, "a warning, not an error");
 }
+
+#[test]
+fn step_52_versie_values_and_duplicate_letters_are_errors() {
+    let (_tmp, data) = copy();
+    let a = "opdrachten/opdracht_1756713600200/opdracht.json";
+    let b = "opdrachten/opdracht_1756713600201/opdracht.json";
+    let group = |letter: &'static str| {
+        move |o: &mut serde_json::Map<String, Value>| {
+            o.insert("versie".into(), serde_json::json!(letter));
+            o.insert(
+                "versieGroep".into(),
+                serde_json::json!("opdracht_1756713600200"),
+            );
+        }
+    };
+    edit_exam(&data, a, group("A"));
+    edit_exam(&data, b, group("B"));
+    let shape = |report: &ValidationReport, path: &str| {
+        issues_for(report, path)
+            .into_iter()
+            .filter(|i| i.kind == IssueKind::Shape)
+            .count()
+    };
+    let report = validate(&data).unwrap();
+    assert_eq!(
+        shape(&report, a) + shape(&report, b),
+        0,
+        "{:#?}",
+        report.issues
+    );
+
+    edit_exam(&data, b, group("A"));
+    let report = validate(&data).unwrap();
+    for path in [a, b] {
+        assert!(
+            has(&report, IssueKind::Shape, path, "Versie A staat 2 keer"),
+            "{:#?}",
+            issues_for(&report, path)
+        );
+    }
+
+    edit_exam(&data, b, |o| {
+        o.insert("versie".into(), serde_json::json!("b"));
+    });
+    let report = validate(&data).unwrap();
+    assert!(
+        has(&report, IssueKind::Shape, b, "één hoofdletter"),
+        "{:#?}",
+        issues_for(&report, b)
+    );
+    assert_eq!(shape(&report, a), 0);
+}

@@ -3343,7 +3343,7 @@ dependencies = [
 
 [[package]]
 name = "maatwerk-app"
-version = "0.44.0"
+version = "0.45.0"
 dependencies = [
  "maatwerk-core",
  "rfd",
@@ -3367,7 +3367,7 @@ dependencies = [
 
 [[package]]
 name = "maatwerk-cli"
-version = "0.44.0"
+version = "0.45.0"
 dependencies = [
  "maatwerk-core",
  "serde",
@@ -3378,7 +3378,7 @@ dependencies = [
 
 [[package]]
 name = "maatwerk-core"
-version = "0.44.0"
+version = "0.45.0"
 dependencies = [
  "aes-siv",
  "argon2",
@@ -3420,7 +3420,7 @@ dependencies = [
 
 [[package]]
 name = "maatwerk-grades"
-version = "0.44.0"
+version = "0.45.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3428,7 +3428,7 @@ dependencies = [
 
 [[package]]
 name = "maatwerk-grades-wasm"
-version = "0.44.0"
+version = "0.45.0"
 dependencies = [
  "maatwerk-grades",
  "serde",

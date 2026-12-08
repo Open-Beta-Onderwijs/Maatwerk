@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52a.2: pre-code questions answered, decisions 151-156; model next)
+Last updated: 2026-12-08 (step 52a.2 model done; STOP for the data-format check before 52b)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -40,8 +40,22 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   `minAppVersion` to 0.45.0; 52b's copy to another sectie takes a list of ids, one PIN check, one
   new group and ids unique within a call.
 
-**Next action:** 52a.2 model in `maatwerk-core` (fields, validation, add-version, minAppVersion
-guard, Gegevenscontrole, fixture test), then STOP for the data-format check.
+- 52a.2 model done: `maatwerk-core::versies` (`versie` A-Z, `versieGroep`; `versie_problem`,
+  `next_letter`, `group_letters`, `add_version`); the write guard (`rubrics::guard_write`)
+  refuses a bad value or a taken letter (other vakken's versions included) and raises
+  `minAppVersion` to 0.45.0 on the first `versie`, so the app version moved to 0.45.0 now (an exe
+  built before this commit becomes read-only on data with a version). `add_version`: rights as
+  the session's own write, a lone source joins a group named after its id (keeps its letter or
+  becomes A), full folder copy, name unchanged, refused after Z, a fresh `opdracht_<ms>` id
+  claimed with `Expect::Missing` (next ms on a clash). Kopieer naar… of one opdracht drops
+  `versieGroep` and keeps the letter until 52b copies groups. Gegevenscontrole: a bad value and
+  a duplicate letter are errors (test on the migrated fixture). Documented in
+  `docs/reference/data-files-v3.md`. No Tauri command yet (52b). Tests: cargo `versies` 9,
+  validate 1, copy_to_sectie 1; clippy and the workspace green.
+
+**Next action:** STOP: report 52a to the user (data-format addition: they check it on a copy of
+real data before the release, per step 52's STOP). Then 52b.0 (shared preview panel header and
+loading state).
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

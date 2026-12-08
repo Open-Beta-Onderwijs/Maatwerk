@@ -170,6 +170,9 @@ pub fn copy_opdracht_to_sectie(
     copy.insert("id".into(), Value::String(new_id.clone()));
     copy.insert("vakken".into(), Value::from(vakken));
     copy.insert("observaties".into(), Value::Array(vec![]));
+    // One version copied alone is a lone opdracht that keeps its letter (decision 150; 52b
+    // copies a whole group into a new one).
+    copy.remove(crate::versies::VERSIE_GROEP_FIELD);
     let copy = stamp_meta(copy, None, Some(teacher_id), at);
     // `opdracht.json` first claims the id (review m7); a failure after it removes the folder.
     storage.as_teacher(|| {

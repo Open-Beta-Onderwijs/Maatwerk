@@ -306,6 +306,29 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   **0.44.0** (step 51): a 0.41-0.43 app skips the `rubric_*` folder in its message menu and calls
   it a stray in Gegevenscontrole.
 
+## Opdracht versions (0.45, step 52)
+
+Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; design
+`docs/phase-2/design/step-52-versies.md`):
+
+| Field         | Type     | Default | Meaning                                                                   |
+| ------------- | -------- | ------- | ------------------------------------------------------------------------- |
+| `versie`      | `string` | absent  | one upper-case letter `A`-`Z`; a lone opdracht may have one without group |
+| `versieGroep` | `string` | absent  | the id of the opdracht that started the group; every version carries it   |
+
+- A version in a group has a `versie`; letters are unique within a group, versions in other vakken
+  included. Letters never move: deleting a version leaves the others as they are, and "Versie
+  toevoegen" gives the letter after the highest in the group (a deleted highest letter can come
+  back). A lone opdracht keeps a letter it already has; one without becomes `A`.
+- "Versie toevoegen" (core `versies::add_version`) copies the whole folder and `opdracht.json`
+  (name as it is, observaties, metadata) to a new id; a lone source first joins a new group
+  named after its own id. A plain "Kopiëren" makes a lone opdracht without both fields.
+- Exams keep linking one specific version by opdracht id; Berichten has one thread per version.
+- Guard: the write of an `opdracht.json` with a bad value or a taken letter is refused; the
+  first one with a `versie` raises `school.json` `minAppVersion` to **0.45.0**: the 0.44 edit
+  modal rebuilds `opdracht.json` from its form and would drop both fields, splitting the group.
+- `validate-data`: a bad `versie`/`versieGroep` and a letter taken twice in a group are errors.
+
 ## `validate-data`
 
 Step 35 adds: `secties.<vak>.secretaris` naming no user (missing), the voorzitter (warning), or no

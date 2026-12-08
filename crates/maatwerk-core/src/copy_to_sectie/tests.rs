@@ -327,3 +327,31 @@ fn kopieer_naar_wiskunde_names_the_variants() {
     );
     assert_eq!(done.opdracht.unwrap()["vakken"], json!(["wisob", "wisc"]));
 }
+
+#[test]
+fn kopieer_naar_one_version_makes_a_lone_opdracht_that_keeps_its_letter() {
+    // Decision 150 (step 52): the copy leaves the group; 52b copies a whole group.
+    let (_t, s) = setup();
+    let rel = RelPath::parse("opdrachten/opd-1/opdracht.json").unwrap();
+    let mut o = s.read_json(&rel).unwrap().unwrap();
+    o["versie"] = json!("B");
+    o["versieGroep"] = json!("opd-0");
+    s.write_json(&rel, &o, Expect::Any).unwrap();
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        "opd-1",
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        at,
+    )
+    .unwrap();
+    let copy = done.opdracht.unwrap();
+    assert_eq!(copy["versie"], "B");
+    assert!(copy.get("versieGroep").is_none());
+}

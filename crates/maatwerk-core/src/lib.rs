@@ -33,6 +33,7 @@ pub mod total_exam;
 pub mod typst_svc;
 pub mod validate;
 pub mod vault;
+pub mod versies;
 pub mod watcher;
 
 pub use error::{Error, Result};

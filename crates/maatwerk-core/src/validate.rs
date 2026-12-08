@@ -424,6 +424,7 @@ fn check_references(
     let empty = YearIds::default();
     let exam_by = exams_by_id(json);
     messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
+    check_versie_groups(json, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -506,6 +507,9 @@ fn check_references(
             .strip_prefix("opdrachten/")
             .and_then(|r| r.strip_suffix("/opdracht.json"))
         {
+            if let Some(problem) = crate::versies::versie_problem(value) {
+                out.error(IssueKind::Shape, rel, problem);
+            }
             for obs in list("observaties") {
                 if !observaties.contains(obs) {
                     out.missing(rel, format!("Observatie {obs} bestaat niet"));
@@ -919,6 +923,36 @@ const BRIEF_CHARS: usize = 60;
 
 /// Observatie `toetstypes` (step 21): absent means `toets`; present it lists `toets`, `po` or
 /// both, never none.
+/// Step 52: a letter taken twice in one versie group (the core refuses it; two PCs can still
+/// race). Every opdracht with the letter is reported.
+fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
+    use crate::versies::{group_of, letter_of};
+    let mut seen: BTreeMap<(&str, char), Vec<&str>> = BTreeMap::new();
+    for (&rel, value) in json {
+        if !rel.starts_with("opdrachten/") || !rel.ends_with("/opdracht.json") {
+            continue;
+        }
+        if let (Some(group), Some(letter)) = (group_of(value), letter_of(value)) {
+            seen.entry((group, letter)).or_default().push(rel);
+        }
+    }
+    for ((group, letter), rels) in seen {
+        if rels.len() < 2 {
+            continue;
+        }
+        for rel in &rels {
+            out.error(
+                IssueKind::Shape,
+                rel,
+                format!(
+                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een                      eigen letter bij Bewerken",
+                    rels.len()
+                ),
+            );
+        }
+    }
+}
+
 fn check_toetstypes(rel: &str, obs: &Value, out: &mut Found) {
     let Some(v) = obs.get(crate::rubrics::TOETSTYPES_FIELD) else {
         return;
