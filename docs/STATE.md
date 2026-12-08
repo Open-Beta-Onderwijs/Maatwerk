@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 51: visuals approved, CI fixes)
+Last updated: 2026-12-08 (step 51 merged, v0.44.0 tagged)
 Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
 separately: it reaches `main` with step 51, user 2026-12-08)
 
@@ -92,9 +92,19 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   from `e4a4d6d`), so `step/51-rubric-cards` goes to `main` alone; there is no 0.43.0 release
   (this replaces the release order of review m3 above). Tag `step-50` on `e4a4d6d` when merging.
 
-**Next action:** CI green on step 51 (commit the Linux baselines from the run's artifact), the
-user's exe test and the manual check of rubric threads on a copy of real data; merge step 51
-into `main` (tags `step-50` and `step-51`), release 0.44.0.
+- CI 48013643963 (`efb7962`) green on all jobs; the Linux run wrote the 17 views (its other 48
+  identical), committed from `visual-linux`. Backlog: watch `school.json` for a raised
+  `minAppVersion` (user, 2026-12-08).
+- **User (2026-12-08):** merge into `main` now, tag `v0.44.0` with it (CI runs on `main` and on
+  the tag). Merged with tags `step-50` (`e4a4d6d`), `step-51` and `v0.44.0` on the merge commit.
+
+**Next action:** CI on `main` and on `v0.44.0` (the tag run builds the release files); the
+user's exe test and the manual check of rubric threads on a copy of real data; then publish
+0.44.0 (`docs/release.md` section 4, notes in `docs/release-notes/0.44.0.md`, checksums from the
+tag build) after the cutover procedure of the notes. Then step 52. Release notes (Dutch, everything
+since 0.29.0, the last release teachers got) drafted in `docs/release-notes/0.44.0.md`; the
+admin's conversion starts 0.44 with `MAATWERK_DATA_DIR` on an offline copy (a folder chosen on
+the PC wins over `data` beside the exe, so a plain start would convert the shared folder).
 
 ## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
 
