@@ -921,15 +921,14 @@ fn brief(value: &Value) -> String {
 
 const BRIEF_CHARS: usize = 60;
 
-/// Observatie `toetstypes` (step 21): absent means `toets`; present it lists `toets`, `po` or
-/// both, never none.
 /// Step 52: a letter taken twice in one versie group (the core refuses it; two PCs can still
 /// race). Every opdracht with the letter is reported.
 fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
     use crate::versies::{group_of, letter_of};
     let mut seen: BTreeMap<(&str, char), Vec<&str>> = BTreeMap::new();
     for (&rel, value) in json {
-        if !rel.starts_with("opdrachten/") || !rel.ends_with("/opdracht.json") {
+        // Any ASCII case, as the write guard (review 52 n5).
+        if crate::versies::opdracht_json_id(rel).is_none() {
             continue;
         }
         if let (Some(group), Some(letter)) = (group_of(value), letter_of(value)) {
@@ -945,7 +944,7 @@ fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
                 IssueKind::Shape,
                 rel,
                 format!(
-                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een                      eigen letter bij Bewerken",
+                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een eigen letter bij Bewerken",
                     rels.len()
                 ),
             );
@@ -953,6 +952,8 @@ fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
     }
 }
 
+/// Observatie `toetstypes` (step 21): absent means `toets`; present it lists `toets`, `po` or
+/// both, never none.
 fn check_toetstypes(rel: &str, obs: &Value, out: &mut Found) {
     let Some(v) = obs.get(crate::rubrics::TOETSTYPES_FIELD) else {
         return;

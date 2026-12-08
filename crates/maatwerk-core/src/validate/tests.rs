@@ -1208,7 +1208,17 @@ fn step_52_versie_values_and_duplicate_letters_are_errors() {
     let report = validate(&data).unwrap();
     for path in [a, b] {
         assert!(
-            has(&report, IssueKind::Shape, path, "Versie A staat 2 keer"),
+            has(
+                &report,
+                IssueKind::Shape,
+                path,
+                "Versie A staat 2 keer in versiegroep",
+            ) && has(
+                &report,
+                IssueKind::Shape,
+                path,
+                "; geef elke versie een eigen letter bij Bewerken"
+            ),
             "{:#?}",
             issues_for(&report, path)
         );

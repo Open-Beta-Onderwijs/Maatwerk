@@ -946,3 +946,26 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   banner at once, so a colleague who left an old app open stops before typing. Helps only from
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
+
+## From Step 52 (review, 2026-12-08)
+
+- **m4** Two "Versie toevoegen" calls on one PC (two cards of one group) can give the same
+  letter: the duplicate check in the guard runs outside the commit lock and the UI guard covers
+  one id. Gegevenscontrole reports the result. Lock per group, or check again under the lock.
+- **m5** `versies::add_version`: when the copy fails after a lone source joined the group, the
+  source stays "Versie A" without a copy. Write the source last, or undo it on failure.
+- **m6** Kopiëren naar mijn vak of several versions (`store/opdrachten.ts`
+  `copyOpdrachtVersions`) has no rollback, copies the folder before claiming the id, and writes
+  the json without `Expect::Missing`. Move it to a core command like the gast copy.
+- **m7** The mock's gast copy skips the write guard (no `minAppVersion` raise) and has no
+  rollback, unlike the core.
+- **m8** Test gaps: the gast-copy rollback (its delete errors are dropped without a log), m4, m5.
+- **n2** The Versies hint "De kopieën komen in de andere sectie…" also shows in Kopiëren naar
+  mijn vak; that path adds " (kopie)" to names, the gast path does not. Pick one wording/rule.
+- **n3** After Z, "+ Versie" in the preview is hidden instead of disabled with a tooltip
+  (decision 152).
+- **n4** The core gast copy does not check that the sources are in the gast's own sectie (as
+  before step 52).
+- **n6** One `add_version` reads every `opdracht.json` three times.
+- **n7** `screens/opdrachten.ts` (~550 lines) and `preview-panel/panel.ts` (498) are past or at
+  the ~500-line limit; split them.

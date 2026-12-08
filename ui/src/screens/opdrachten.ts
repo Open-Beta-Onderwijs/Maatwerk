@@ -303,13 +303,17 @@ const host: PreviewHost = {
   owns,
   versions: (id) => {
     const o = opdracht(id);
-    const group = o && groupOf(o);
-    const list = group
+    if (!o) return null;
+    const group = groupOf(o);
+    const inGroup = group
       ? (lastGroups.get(group) ?? []).map((v) => ({ id: v.id, letter: letterOf(v) ?? '' }))
       : [];
-    if (!o) return null;
+    // A lettered opdracht alone (no group, or one version in scope) still names its letter in
+    // the panel's labels (review 52 m3); the switch needs two.
+    const own = letterOf(o);
+    const list = inGroup.length >= 2 ? inGroup : own ? [{ id, letter: own }] : [];
     const add = owns(id) && !Store.isGast() && !!addLetter(Store.getOpdrachtenSync(), o);
-    if (list.length < 2 && !add) return null;
+    if (!list.length && !add) return null;
     return { list, add };
   },
   addVersion: (id) => void addVersion(id),
@@ -326,24 +330,44 @@ let lastGroups = new Map<string, OpdFields[]>();
 let lastObsById = new Map<string, Observatie>();
 let lastStacks = new Map<string, StackInfo>();
 
-/** The face of `id`'s group shows `id` (the version in the preview, spec 4). */
+/**
+ * The face of `id`'s group shows `id` (the version in the preview, spec 4), and its tray holds
+ * the other versions (review 52 M1: a tray drawn while another version was the face would show
+ * that face twice). The trays are closed whenever this runs (opening or switching the preview).
+ */
 function swapFace(id: string): void {
   const o = opdracht(id);
   const group = groupOf(o);
   const info = group ? lastStacks.get(group) : undefined;
+  const list = group ? lastGroups.get(group) : undefined;
   const face = group
     ? document.querySelector<HTMLElement>(
         `#opdracht-list .igrid > .icard--stack[data-group="${CSS.escape(group)}"]`,
       )
     : null;
-  if (!o || !info || !face || face.dataset.opdCard === id) return;
+  if (!o || !info || !list || !face || face.dataset.opdCard === id) return;
   const tmp = document.createElement('div');
-  tmp.innerHTML = opdCardHtml(o, lastObsById, info);
+  tmp.innerHTML = opdCardHtml(o, lastObsById, info, fitOf(info, id));
   const fresh = tmp.firstElementChild as HTMLElement;
-  face.innerHTML = fresh.innerHTML;
-  face.dataset.opdCard = id;
   const selected = face.classList.contains('icard--selected');
+  face.innerHTML = fresh.innerHTML;
+  face.className = fresh.className;
+  face.classList.toggle('icard--selected', selected);
+  face.dataset.opdCard = id;
   face.querySelector('.icard-title')?.setAttribute('aria-expanded', String(selected));
+  const tray = document.getElementById(info.trayId);
+  if (tray) {
+    const add =
+      owns(id) && !Store.isGast() ? { letter: addLetter(Store.getOpdrachtenSync(), o) } : null;
+    tmp.innerHTML = versionTrayHtml(
+      list.filter((v) => v.id !== id),
+      lastObsById,
+      o as OpdFields,
+      info,
+      add,
+    );
+    tray.replaceWith(tmp.firstElementChild as HTMLElement);
+  }
 }
 
 /**

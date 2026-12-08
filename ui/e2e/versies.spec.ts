@@ -233,6 +233,34 @@ test.describe('opdracht versions (step 52b)', () => {
     expect(errors).toEqual([]);
   });
 
+  test('closing the preview on a later version restores the face and its tray (review 52 M1)', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await opdrachten(page);
+    const { naam, id } = await firstLone(page);
+    await page.locator(`${LIST} [data-opd-card="${id}"] .icard-title`).click();
+    const add = page.locator('#opd-preview [data-preview="add-version"]');
+    await add.click(); // B, shown: the list is drawn again with B as the face
+    await expect(
+      page.getByRole('region', { name: `Voorbeeld van de opdracht: ${naam} · Versie B` }),
+    ).toBeVisible();
+    await add.click(); // C
+    await expect(
+      page.getByRole('region', { name: `Voorbeeld van de opdracht: ${naam} · Versie C` }),
+    ).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const stack = face(page, id);
+    await expect(stack.locator('.vbadge')).toHaveText('Versie A');
+    await stack.locator('.vstack-pill').click();
+    const tray = page.getByRole('group', { name: `Versies van ${naam}` });
+    await expect(tray.locator('.icard .vbadge')).toHaveText(['Versie B', 'Versie C']);
+    expect(errors).toEqual([]);
+  });
+
   test('Opdracht bewerken: the Versie field refuses a taken letter and keeps the group', async ({
     page,
   }) => {

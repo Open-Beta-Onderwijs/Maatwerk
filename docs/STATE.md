@@ -134,9 +134,17 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
 - Gate (local): fmt, clippy, cargo test, lint, typecheck, Vitest 1514, node 49, Chromium e2e
   559, licences, cargo deny, SPDX all green. `data-files-v3.md` names the copy of a list.
 
-**Next action:** the reviewer subagent (`docs/reviews/step-52.md`), triage, then stop and
-report (merge, release 0.45 and the CI baselines wait for the user's manual check on a copy of
-real data).
+- Review done (`docs/reviews/step-52.md`): no blockers, 2 majors (M1 stale tray after the
+  preview closed on a later version; M2 contrast of the dimmed @ sub line), 8 minors, 7 nits.
+  Fixed: M1 (failing e2e first), M2, m1, m2, m3, n1, n5; the rest in `docs/backlog.md` ("From
+  Step 52"). Gate rerun green: fmt, clippy, cargo (28 suites), lint, typecheck, Vitest 1515,
+  Chromium e2e 560, SPDX.
+
+**Next action:** report to the user and stop. Waiting for: the user's look at the screenshots
+(scratchpad `shots-52b4/`), the manual check on a copy of real data (versions are a data-format
+addition; minAppVersion 0.45.0), then merge into `main`, tag `step-52`, the CI visual baselines
+(`splash`, `screen-opdrachten`, `modal-opdracht-edit` and the new filter/dialog looks if a view
+shows them), release 0.45.0.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

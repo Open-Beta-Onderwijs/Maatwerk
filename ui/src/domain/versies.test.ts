@@ -99,4 +99,9 @@ describe('deleteVersionText (spec 7, decisions 152, 156)', () => {
     );
     expect(deleteVersionText(all, g('x'))).toBeNull();
   });
+
+  it('the last version of a group gets the plain dialog (review 52 m2)', () => {
+    const all = [g('a', 'A', 'a')];
+    expect(deleteVersionText(all, all[0]!)).toBeNull();
+  });
 });

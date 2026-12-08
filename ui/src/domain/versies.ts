@@ -145,6 +145,8 @@ export function deleteVersionText(all: Versioned[], o: Versioned): DeleteVersion
   const group = groupOf(o);
   if (!letter || !group) return null;
   const rest = groupLetters(all, group, o.id);
+  // The last version of its group: nothing stays, so the plain dialog (review 52 m2).
+  if (!rest.length) return null;
   const next = nextLetter(rest);
   const restNames = joinNl(rest.map((l) => `Versie ${l}`));
   const stays = rest.length === 1 ? 'blijft zoals hij is' : 'blijven zoals ze zijn';
@@ -154,7 +156,7 @@ export function deleteVersionText(all: Versioned[], o: Versioned): DeleteVersion
     letters: [...rest, letter].sort().map((l) => ({ letter: l, deleted: l === letter })),
     left: `${joinNl(rest)} ${rest.length === 1 ? 'blijft' : 'blijven'}`,
     explain: [
-      rest.length ? `${restNames} ${stays}: de letters schuiven niet op.` : '',
+      `${restNames} ${stays}: de letters schuiven niet op.`,
       next ? `Een nieuwe versie wordt Versie ${next}.` : '',
       `Toetsen die Versie ${letter} gebruiken, houden hun cijfers.`,
     ]

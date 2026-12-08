@@ -472,13 +472,11 @@ button.ber-chip[aria-pressed='true'] {
   font-size: 12px;
   color: var(--muted);
 }
-/* A colleague not linked to the thread (rarely tagged): lighter, still readable (--muted). */
+/* A colleague not linked to the thread (rarely tagged): the name in --muted at normal weight,
+   so the row reads lighter; the sub line stays --muted (AA, review 52 M2). */
 .ber-sugg-row--dim .ber-sugg-name {
   font-weight: 400;
   color: var(--muted);
-}
-.ber-sugg-row--dim .ber-sugg-sub {
-  color: color-mix(in srgb, var(--muted) 80%, var(--surface));
 }
 .ber-sugg-enter {
   font: inherit;
