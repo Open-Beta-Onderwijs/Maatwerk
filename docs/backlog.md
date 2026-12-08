@@ -939,3 +939,10 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   `vak-scope.spec.ts` the Opdrachten list is drawn again after a Vak filter change, after the
   card is visible, so a ⋮ menu opened on the old card closes at once. The test now reopens the
   menu until it stays; find the second render (a teacher could see the menu vanish).
+- **Watch `school.json` for a raised `minAppVersion` (user, 2026-12-08).** `Storage::read_only()`
+  refuses every write as soon as a newer app raises the minimum, but the UI only learns it from
+  the first refused save: that change is lost, then the banner appears. Let the watcher (or the
+  sync notices) react to a `school.json` change: call `dataFolderStatus` and show the read-only
+  banner at once, so a colleague who left an old app open stops before typing. Helps only from
+  the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
+  without a save.
