@@ -35,6 +35,8 @@
 }
 .screen[data-filters='sidebar'] > .filter-sidebar {
   grid-column: 1;
+  /* Every row of the screen under its head: an implicit grid has no "-1" end, and no screen has
+     40 rows (review 50 n1). */
   grid-row: 2 / span 40;
   position: sticky;
   top: calc(var(--topbar-h) + var(--fs-top, 120px));

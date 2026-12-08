@@ -84,8 +84,20 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       when it leaves the view (60/60 under load, the e2e workaround removed), plus a stale-render
       guard in `renderOpdrachten`; 26-28 m2 a removed photo's file is deleted, n4 one cache
       write, n5 a removed watermark leaves the screen. Vitest 1535, Chromium e2e 563.
-- [ ] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,
-      51 n2/n3/n5, 52 n2/n3, 49 n2/n3, 37 n1, 14 m3.
+- [x] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,
+      51 n2/n3/n5, 52 n2/n3, 49 n2/n3, 37 n1, 14 m3. Done: 34 n7 card menus by keyboard (first
+      item focused, arrows/Home/End, e2e); 13/14 n6 `setBusy` keeps the button's nodes, used in
+      Instellingen and Gegevenscontrole (migration screen goes in step 54); 26-28 n2 first vak
+      tile focused, n3 sideways scroll does not zoom, group role; 33 n3 resits grouped once, n5
+      stack label falls back to the title; 50 m3 focus stays in the chip row / goes to the title
+      / into the sidebar, n1 commented; 51 n2 class removed, n3 settled in 52 (unused icon
+      removed), n5 write actions disabled in a read-only session (`writeAction`); 52 n2 hint per
+      path, n3 "+ Versie" disabled after Z; 49 n2 one initials rule (`domain/initials.ts`; the
+      login keeps its capitals, user 2026-12-07), n3 the gap read from CSS; 37 n1 done in 53.1;
+      14 m3 unused `.dlg-sticky` rules removed (the skeleton itself is not asserted: it shows
+      too briefly to test without a race). Closed: 33 n8 (an outline fade between stacks:
+      cosmetic, no design asks for it). Visible: menus by keyboard, disabled items when
+      read-only, the version hint text, "+ Versie" after Z (tell the user).
 - [ ] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),
       `shell/filter-bar.ts` (50 m6), `toets-edit.ts`, `groep-edit.ts`, AI `panel.ts`/`composer.ts`/
       `editor-ai.css`, `berichten.css` (48 n2).

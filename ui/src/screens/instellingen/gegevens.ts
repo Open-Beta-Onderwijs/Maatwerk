@@ -5,6 +5,7 @@
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 
+import { setBusy } from '../../components/button';
 import type { DataCheck, DataIssue, MaatwerkApi } from '../../bridge/api';
 import { snapshotLabel } from './form';
 import { el } from '../../utils/dom';
@@ -253,7 +254,7 @@ export async function renderGegevens(
   container.replaceChildren(box);
 
   const check = async () => {
-    run.disabled = true;
+    setBusy(run, true);
     result.replaceChildren(el('p', 'hint', 'Bezig met controleren…'));
     try {
       const data = await api.validateDataFolder();
@@ -280,7 +281,7 @@ export async function renderGegevens(
         el('p', 'hint', `Controleren mislukt: ${(e as Error)?.message ?? String(e)}`),
       );
     } finally {
-      run.disabled = false;
+      setBusy(run, false);
     }
   };
   const openFolder = async (path: string) => {

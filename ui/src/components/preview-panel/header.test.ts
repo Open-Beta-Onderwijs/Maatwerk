@@ -43,6 +43,13 @@ describe('previewVersionsHtml (step 52 spec 4-5)', () => {
     expect(lone).toContain('aria-label="Versie toevoegen aan Los"');
   });
 
+  it('after Versie Z: "+ Versie" disabled with the reason (review 52 n3)', () => {
+    const html = previewVersionsHtml({ list: ABC, add: true, full: true }, 'o1', 'K');
+    expect(html).toContain('disabled');
+    expect(html).toContain('Versie Z bestaat al');
+    expect(html).not.toContain('data-preview="add-version"');
+  });
+
   it('a read-only session with one version: nothing, not even the separator', () => {
     expect(previewVersionsHtml({ list: [ABC[0]!], add: false }, 'o1', 'K')).toBe('');
     const html = previewVersionsHtml({ list: ABC, add: false }, 'o1', 'K');

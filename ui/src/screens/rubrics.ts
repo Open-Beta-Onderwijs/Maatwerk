@@ -9,7 +9,7 @@
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
-import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
+import { closeCardMenu, isCardMenuOpen, showCardMenu, writeAction } from '../components/card-menu';
 import { rubricThreadId } from '../domain/berichten';
 import { confirmDialog } from '../components/dialog';
 import { duplicateRubric, type Rubric, type RubricUse } from '../domain/rubric';
@@ -99,17 +99,17 @@ function toggleMenu(btn: HTMLElement): void {
   }
   const block = rubricDeleteBlock(usesOf(r.id).length);
   void showCardMenu(btn, [
-    { icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) },
-    { icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) },
+    writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) }),
+    writeAction({ icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) }),
     { icon: ICONS.print, label: 'Afdrukken', run: () => openRubricPrintModal(r) },
     'sep',
-    {
+    writeAction({
       icon: ICONS.trash,
       label: 'Verwijderen',
       danger: true,
       disabled: block,
       run: () => void deleteRubric(r),
-    },
+    }),
   ]);
 }
 

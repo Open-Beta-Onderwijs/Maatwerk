@@ -30,6 +30,7 @@ import {
   closeCardMenu,
   isCardMenuOpen,
   showCardMenu,
+  writeAction,
   type MenuAction,
 } from '../components/card-menu';
 import type { Observatie, Opdracht } from '../domain/types';
@@ -128,7 +129,7 @@ async function copyOpdracht(id: string): Promise<void> {
       const g = groupOf(original);
       const pick = await pickOwnVakCopy(versionName(original), {
         wiskunde: vak === 'wi',
-        versionsHtml: versionPickHtml((g && lastGroups.get(g)) || [], id),
+        versionsHtml: versionPickHtml((g && lastGroups.get(g)) || [], id, 'eigen-vak'),
         fallbackId: id,
       });
       if (!pick) return;
@@ -228,8 +229,8 @@ function toggleMenu(btn: HTMLElement): void {
   }
   void showCardMenu(btn, [
     { icon: ICONS.editor, label: 'Openen in de editor', run: () => openInEditor(id) },
-    { icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) },
-    { icon: ICONS.copy, label: 'Kopiëren', run: () => copyOpdracht(id) },
+    writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => openOpdrachtenModal(id) }),
+    writeAction({ icon: ICONS.copy, label: 'Kopiëren', run: () => copyOpdracht(id) }),
     {
       icon: ICONS.print,
       label: 'Afdrukken',
@@ -238,9 +239,14 @@ function toggleMenu(btn: HTMLElement): void {
         if (o) openOpdrachtPrintModal(o);
       },
     },
-    versionMenuItem(id),
+    writeAction(versionMenuItem(id)),
     'sep',
-    { icon: ICONS.trash, label: 'Verwijderen', danger: true, run: () => deleteOpdracht(id) },
+    writeAction({
+      icon: ICONS.trash,
+      label: 'Verwijderen',
+      danger: true,
+      run: () => deleteOpdracht(id),
+    }),
   ]);
 }
 
@@ -312,9 +318,10 @@ const host: PreviewHost = {
     // the panel's labels (review 52 m3); the switch needs two.
     const own = letterOf(o);
     const list = inGroup.length >= 2 ? inGroup : own ? [{ id, letter: own }] : [];
-    const add = owns(id) && !Store.isGast() && !!addLetter(Store.getOpdrachtenSync(), o);
+    const add = owns(id) && !Store.isGast();
+    const full = !addLetter(Store.getOpdrachtenSync(), o);
     if (!list.length && !add) return null;
-    return { list, add };
+    return { list, add, full };
   },
   addVersion: (id) => void addVersion(id),
   versionShown: (id) => swapFace(id),

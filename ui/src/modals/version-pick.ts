@@ -21,8 +21,15 @@ function obsText(o: Opdracht): string {
   return n === 1 ? '1 observatie' : `${n} observaties`;
 }
 
-/** The fieldset html, or '' for a lone opdracht. */
-export function versionPickHtml(versions: readonly Opdracht[], clickedId: string): string {
+/**
+ * The fieldset html, or '' for a lone opdracht. `target`: where the copies go, for the hint
+ * (review 52 n2: the own-vak copy adds " (kopie)" to the names, the gast's copy does not).
+ */
+export function versionPickHtml(
+  versions: readonly Opdracht[],
+  clickedId: string,
+  target: 'sectie' | 'eigen-vak' = 'sectie',
+): string {
   const list = pickable(versions);
   if (!list.length) return '';
   const rows = list
@@ -41,7 +48,11 @@ export function versionPickHtml(versions: readonly Opdracht[], clickedId: string
   return `<fieldset class="form-group vpick">
     <legend class="form-label">Versies</legend>
     ${rows}
-    <p class="hint">De kopieën komen in de andere sectie als nieuwe groep met dezelfde letters. Kies je één versie, dan wordt het een losse opdracht die zijn letter houdt.</p>
+    <p class="hint">${
+      target === 'sectie'
+        ? 'De kopieën komen in de andere sectie als nieuwe groep met dezelfde letters.'
+        : 'De kopieën komen in je eigen vak als nieuwe groep met dezelfde letters, met “(kopie)” achter de naam.'
+    } Kies je één versie, dan wordt het een losse opdracht die zijn letter houdt.</p>
   </fieldset>`;
 }
 

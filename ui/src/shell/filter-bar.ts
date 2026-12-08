@@ -341,7 +341,7 @@ function removeChip(chip: Chip, index: number): void {
 }
 
 /** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
-export function clearFilters(): void {
+export function clearFilters(focusChip?: number): void {
   state.schoolsoorten = new Set(schoolsoortOptions);
   // Only the admin's Vak resets: a teacher's jaarlaag options follow their own vak (review 50 B1).
   if (role.isAdmin) setAdminSubject(null);
@@ -350,7 +350,7 @@ export function clearFilters(): void {
   state.observaties = null;
   state.alleVakken = false;
   state.toetstype = 'alle';
-  changed();
+  changed(focusChip);
 }
 
 // The Observatie options come from the Opdrachten screen (observaties matching the other
@@ -458,7 +458,10 @@ export function closeDrawer(): void {
   aside.removeAttribute('aria-labelledby');
   scrim!.hidden = true;
   filtersBtn?.setAttribute('aria-expanded', 'false');
-  if (filtersBtn?.isConnected) filtersBtn.focus();
+  // In sidebar mode (a wider window) the button is hidden: the sidebar takes the focus
+  // (review 50 m3).
+  if (filtersBtn?.isConnected && filtersBtn.offsetParent !== null) filtersBtn.focus();
+  else aside.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus();
 }
 
 /** Esc closes the drawer; Tab stays inside it (spec 3). */

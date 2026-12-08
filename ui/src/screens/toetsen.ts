@@ -386,7 +386,11 @@ export async function renderToetsenList() {
   const current = () => gen === generation;
   // A stack holds every resit of the year, as the verzameloverzicht it opens (review 33 m5).
   const all: Exam[] = Store.getExamsSync(year);
-  const attemptsOf = (e: Exam) => resitsOf(all, e.id);
+  // Grouped once per draw (review 33 n3: was one filter over every exam per original).
+  const byParent = new Map<string, Exam[]>();
+  for (const e of all)
+    if (e.parent_id) byParent.set(e.parent_id, [...(byParent.get(e.parent_id) ?? []), e]);
+  const attemptsOf = (e: Exam) => resitsOf(byParent.get(e.id) ?? [], e.id);
   container.classList.add('tlist');
   wireList(container);
 

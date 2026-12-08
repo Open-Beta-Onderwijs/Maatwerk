@@ -28,7 +28,12 @@ export interface PreviewVersions {
   list: PreviewVersion[];
   /** "+ Versie" is shown (the session may edit the item). */
   add: boolean;
+  /** The group has a Versie Z: "+ Versie" is disabled with a tooltip (decision 152, review 52 n3). */
+  full?: boolean;
 }
+
+/** The tooltip of "+ Versie" after Z (as the ⋮ menu and the tray tile say). */
+export const VERSIONS_FULL = 'Er kan geen versie meer bij: Versie Z bestaat al.';
 
 const PLUS_ICON =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -63,9 +68,11 @@ export function previewVersionsHtml(v: PreviewVersions, shownId: string, naam: s
           })
           .join('')}</div>`
       : '';
-  const add = v.add
-    ? `<button type="button" class="pv-add-version" data-preview="add-version" data-write title="Versie toevoegen" aria-label="Versie toevoegen aan ${esc(versionedName(naam, shown))}">${PLUS_ICON}<span>Versie</span></button>`
-    : '';
+  const add = !v.add
+    ? ''
+    : v.full
+      ? `<button type="button" class="pv-add-version" disabled title="${esc(VERSIONS_FULL)}" aria-label="Versie toevoegen: ${esc(VERSIONS_FULL)}">${PLUS_ICON}<span>Versie</span></button>`
+      : `<button type="button" class="pv-add-version" data-preview="add-version" data-write title="Versie toevoegen" aria-label="Versie toevoegen aan ${esc(versionedName(naam, shown))}">${PLUS_ICON}<span>Versie</span></button>`;
   if (!sw && !add) return '';
   return `<span class="pv-sep" aria-hidden="true"></span>${sw}${add}`;
 }

@@ -192,7 +192,8 @@ const X_ICON =
 
 export interface ChipHandlers {
   remove(chip: Chip): void;
-  clear(): void;
+  /** `focusChip`: where the focus goes after the redraw (the chip row's own button). */
+  clear(focusChip?: number): void;
 }
 
 /**
@@ -211,6 +212,12 @@ export function renderChipRow(
     wrap = el('div', 'filter-chips');
     row.prepend(wrap);
   }
+  // A redraw while a chip or "Wis filters" has the focus keeps it in the row (review 50 m3: a
+  // screen that draws the chips again after a removal dropped it to <body>).
+  const active = document.activeElement;
+  const hadFocus = active instanceof HTMLElement && wrap.contains(active);
+  const was = hadFocus && active.dataset.chip !== undefined ? Number(active.dataset.chip) : 0;
+  if (focusIndex === undefined && hadFocus) focusIndex = was;
   const buttons = chips.map((c, i) => {
     const b = el('button', 'filter-chip');
     b.type = 'button';
@@ -231,7 +238,8 @@ export function renderChipRow(
   if (chips.length) {
     clear = el('button', 'filter-clear', 'Wis filters');
     clear.type = 'button';
-    clear.addEventListener('click', () => h.clear());
+    // Focus to the row's place: the screen title once the chips are gone (review 50 m3).
+    clear.addEventListener('click', () => h.clear(0));
     wrap.append(clear);
   }
   wrap.hidden = chips.length === 0;

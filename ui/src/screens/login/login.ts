@@ -404,5 +404,10 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     lastTile.classList.add('login-tile--last');
     lastTile.insertAdjacentHTML('beforeend', '<span class="login-tile-last">Laatst gekozen</span>');
     lastTile.focus({ preventScroll: true });
+  } else {
+    // Without a remembered vak the first enabled tile has the focus (review 26-28 n2).
+    root
+      .querySelector<HTMLButtonElement>('.login-tile:not(:disabled)')
+      ?.focus({ preventScroll: true });
   }
 }

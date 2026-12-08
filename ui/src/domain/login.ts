@@ -4,6 +4,8 @@
 // tiles and, for the chosen vak, the users in groups: Docenten, "Sectievoorzitter &
 // -secretaris", Gast and Beheer. Pure: the screen (screens/login/) draws it.
 
+import { initialsOf } from './initials';
+
 export interface LoginUser {
   id: string;
   voornaam: string;
@@ -207,8 +209,7 @@ export function tileName(t: LoginTile): string {
  * letters of voornaam and achternaam (backlog: make the afkorting required); "G" for the gast.
  */
 export function loginInitials(u: LoginUser, role: LoginRole): string {
-  if (role === 'gast') return 'G';
-  if (u.afkorting?.trim()) return u.afkorting.trim().toUpperCase();
-  const letters = (u.voornaam?.trim()[0] ?? '') + (u.achternaam?.trim()[0] ?? '');
-  return letters.toUpperCase() || '?';
+  // The rule of every other avatar (review 49 n2), in capitals here as the user asked
+  // (2026-12-07); the gast's "G" aside.
+  return role === 'gast' ? 'G' : initialsOf(u).toUpperCase();
 }

@@ -68,7 +68,7 @@ function readFile(file: File): Promise<string> {
 export function mountPhotoCrop(host: HTMLElement, opts: PhotoCropOptions): PhotoCrop {
   host.classList.add('photo-crop');
   host.innerHTML = `
-    <div class="photo-crop__area" aria-label="Uitsnede kiezen">
+    <div class="photo-crop__area" role="group" aria-label="Uitsnede kiezen">
       <img class="photo-crop__img" alt="" draggable="false" />
       <div class="photo-crop__frame" tabindex="0" role="group"
            aria-label="Uitsnede: sleep of gebruik de pijltjestoetsen; + en - zoomen"></div>
@@ -178,7 +178,8 @@ export function mountPhotoCrop(host: HTMLElement, opts: PhotoCropOptions): Photo
   area.addEventListener(
     'wheel',
     (e) => {
-      if (!image) return;
+      // A sideways scroll (deltaY 0) does not zoom out (review 26-28 n3).
+      if (!image || e.deltaY === 0) return;
       e.preventDefault();
       change(zoomSquare(sq, e.deltaY < 0 ? 0.92 : 1 / 0.92, size));
     },
