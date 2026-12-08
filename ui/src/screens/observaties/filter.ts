@@ -32,7 +32,14 @@ export function filterObservaties<T extends ObsFields>(list: readonly T[], f: Ob
   if (f.subject === 'wi') {
     // Decision 138: Onderbouw / Wiskunde A-D match the observatie's vak codes.
     const filter = { jaarlagen: f.jaarlagen, klassen: f.jaarlagenKlas };
-    obs = obs.filter((o) => matchesWiskunde(o.subjects, o.jaarlagen, filter));
+    // The older single `subject` counts as the list (review 50 n3).
+    obs = obs.filter((o) =>
+      matchesWiskunde(
+        o.subjects?.length ? o.subjects : o.subject ? [o.subject] : [],
+        o.jaarlagen,
+        filter,
+      ),
+    );
   } else {
     obs = obs.filter((o) => some(o.jaarlagen, (jl) => f.jaarlagen.has(jl)));
   }

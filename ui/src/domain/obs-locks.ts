@@ -73,3 +73,37 @@ export function obsLockedValues(
 
 /** The tooltip of a locked chip. */
 export const OBS_LOCK_TITLE = 'Een gekoppelde toets of rubric gebruikt dit; het blijft erin.';
+
+/**
+ * Review 41 m1: an observatie saved without jaarlagen or schoolsoorten ("all", older data) locks
+ * no chip, yet the form needs at least one, so picking one would leave out a value a linked test
+ * or rubric uses (the core refuses that). Such an empty list starts with the used values
+ * selected, which then lock as usual.
+ */
+export function withUsedValues(links: ObsLinkScopes, initial: ObsScope): ObsScope {
+  const jl = new Set<string>();
+  for (const t of links.tests) if (t.jaarlaag != null) jl.add(String(t.jaarlaag));
+  for (const r of links.rubrics) for (const j of r.jaarlagen ?? []) jl.add(String(j));
+  const ss = new Set([...links.tests, ...links.rubrics].flatMap((l) => l.schoolsoort ?? []));
+  const byNumber = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
+  return {
+    ...initial,
+    jaarlagen: initial.jaarlagen.length ? initial.jaarlagen : [...jl].sort(byNumber),
+    schoolsoort: initial.schoolsoort.length ? initial.schoolsoort : [...ss].sort(),
+  };
+}
+
+/**
+ * Review 37 m2: when not every school year could be read, any value may be in use; the form
+ * then locks everything saved (fail closed), as if every test used the whole scope.
+ */
+export function lockAll(initial: ObsScope): ObsLinkScopes {
+  return {
+    tests: [],
+    rubrics: initial.subjects.map((subject) => ({
+      jaarlagen: initial.jaarlagen,
+      schoolsoort: initial.schoolsoort,
+      subject,
+    })),
+  };
+}

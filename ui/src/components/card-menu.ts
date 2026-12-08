@@ -57,12 +57,19 @@ export async function showCardMenu(
     .join('');
   document.body.appendChild(menu);
 
-  // Position below the button, right-aligned; flip up if there's no room below
-  const r = btn.getBoundingClientRect();
-  const mh = menu.offsetHeight;
-  const top = r.bottom + 4 + mh > window.innerHeight - 8 ? r.top - 4 - mh : r.bottom + 4;
-  menu.style.top = `${Math.max(8, top)}px`;
-  menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`;
+  // Position below the button, right-aligned; flip up if there's no room below. False when the
+  // button is gone or out of view.
+  const place = (): boolean => {
+    if (!btn.isConnected) return false;
+    const r = btn.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight || (!r.width && !r.height)) return false;
+    const mh = menu.offsetHeight;
+    const top = r.bottom + 4 + mh > window.innerHeight - 8 ? r.top - 4 - mh : r.bottom + 4;
+    menu.style.top = `${Math.max(8, top)}px`;
+    menu.style.left = `${Math.max(8, r.right - menu.offsetWidth)}px`;
+    return true;
+  };
+  place();
 
   menu.addEventListener('click', (e) => {
     const el = (e.target as Element).closest<HTMLElement>('.exam-menu-item');
@@ -83,7 +90,12 @@ export async function showCardMenu(
       btn.focus();
     }
   };
-  const onScrollResize = () => closeCardMenu();
+  // The menu follows its button (a chip row appearing above the list makes the browser adjust
+  // the scroll position right after a click; closing then made the menu vanish, step 51 flaky
+  // e2e); it closes once the button is gone or out of view.
+  const onScrollResize = () => {
+    if (!place()) closeCardMenu();
+  };
   document.addEventListener('mousedown', onDocDown, true);
   document.addEventListener('keydown', onKey, true);
   window.addEventListener('resize', onScrollResize);

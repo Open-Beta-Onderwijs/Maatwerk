@@ -13,6 +13,7 @@ import type { Exam } from '../domain/types';
 import { needsAttention } from '../screens/instellingen/gegevens';
 import {
   READ_ONLY_SAVE_TEXT,
+  isReadOnly,
   isReadOnlyError,
   noteReadOnly,
   onReadOnly,
@@ -172,6 +173,18 @@ export function installNotices(): void {
     } catch (e) {
       console.warn('[read-only]', e);
     }
+  });
+
+  // A colleague's newer app raised `minAppVersion` (user 2026-12-08): show the banner at once,
+  // before this teacher types something that the next save would lose.
+  Sync.on('school', () => {
+    if (isReadOnly()) return;
+    window.maatwerk.dataFolderStatus().then(
+      (status) => {
+        if (status.readOnly) noteReadOnly();
+      },
+      (e: unknown) => console.warn('[read-only]', e),
+    );
   });
 
   Sync.on('*', () => scheduleTamperedCheck());

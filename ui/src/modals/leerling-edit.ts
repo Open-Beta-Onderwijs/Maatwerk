@@ -184,10 +184,14 @@ export function openStudentModal(id: string | null): void {
           toast('Vul leerlingnummer en achternaam in.', 'error');
           return;
         }
+        // Busy from here: the duplicate check awaits, and a double click must not pass twice
+        // (review 44 n6).
+        saving = true;
         // A new student never replaces an existing one (user 2026-12-01; was a silent overwrite).
         if (!id) {
           const existing = (await Store.getStudents(year)).find((x) => x.id === sid);
           if (existing) {
+            saving = false;
             toast(`Leerlingnummer ${sid} bestaat al (${fullName(existing)}).`, 'error');
             return;
           }
@@ -204,7 +208,6 @@ export function openStudentModal(id: string | null): void {
             .filter((b) => b.classList.contains('selected'))
             .map((b) => b.dataset.ss ?? ''),
         };
-        saving = true;
         try {
           await Store.upsertStudent(student, year);
         } finally {

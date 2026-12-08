@@ -67,8 +67,23 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       Rust); 19 m9 / 29c m7 Vitest for `yearComparisons` (B16 peers) and `cellTip`. Moved to
       step 55 (M-PERF-1 on the release exe): 38 m4 and 35-36 m5 measurements. Left as noted: 29c
       m7 rest (rttiTests, stale render) covered by the overview e2e.
-- [ ] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
+- [x] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
       (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.
+      Done: 37 m2 `loadObsUsage` per year, `obsUsageIncomplete` makes the delete guard and the
+      Observatie bewerken locks fail closed (`lockAll`); n6 rubrics read once; 41 m1 an empty
+      jaarlagen/schoolsoort list starts with the used values (`withUsedValues`; both are
+      required on save anyway); m2 mock mirrors the toetstype rule (family rule accepted,
+      header says why); n5 `changedAt` bounded; n9 + 44 n6 the core's `details.updatedBy` reaches
+      the conflict text; n10 the question lock reads the whole score folder; 44 n6 `saving` before
+      the duplicate check; 52 m7 + 53.1 mirror: the mock's gast copy raises minAppVersion, checks
+      the own sectie, drops missing rubric links; 50 m5 shared observaties reload, n3 older
+      `subject`, n4 renamed options redraw, n6 look saves report failures; 34 a colleague's
+      `.typ` change re-renders the preview; 51 a `school.json` change checks the read-only status
+      at once (e2e); 51 flaky vak-scope: the cause was the card menu closing on any scroll (the
+      chip row shifts the page right after the click): the menu now follows its button and closes
+      when it leaves the view (60/60 under load, the e2e workaround removed), plus a stale-render
+      guard in `renderOpdrachten`; 26-28 m2 a removed photo's file is deleted, n4 one cache
+      write, n5 a removed watermark leaves the screen. Vitest 1535, Chromium e2e 563.
 - [ ] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,
       51 n2/n3/n5, 52 n2/n3, 49 n2/n3, 37 n1, 14 m3.
 - [ ] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),

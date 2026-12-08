@@ -428,15 +428,22 @@ function wireList(container: HTMLElement): void {
   });
 }
 
+/** Bumped per render: an older render that is still loading must not draw over a newer one. */
+let renderGen = 0;
+
 export async function renderOpdrachten(): Promise<void> {
   const container = document.getElementById('opdracht-list')!;
   document.getElementById('btn-add-opdracht')!.onclick = () => openOpdrachtenModal(null);
   wireList(container);
+  const gen = ++renderGen;
 
   const [, allObsRaw] = (await Promise.all([
     Store.getOpdrachten(),
     window.maatwerk.readAllJson('observaties'),
   ])) as [unknown, (Observatie & { schoolsoort?: string[]; jaarlagen?: unknown[] })[] | null];
+  // A filter change during the tab's first load starts a second render; the first one, landing
+  // later, drew the old list again and closed a menu opened on the new one (step 51 flaky e2e).
+  if (gen !== renderGen) return;
   const allOpdrachten = Store.getOpdrachtenSync() as OpdFields[];
   const allObs = (allObsRaw ?? []).filter((o) => o && o.id);
   lastObservaties = allObs;

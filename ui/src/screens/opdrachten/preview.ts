@@ -8,6 +8,7 @@
 // Afdrukken), then the version part (switch A | B | C and "+ Versie" where the session may edit);
 // Berichten sits on the right next to ✕; the pages carry "<naam> · Versie B" as their title (decision 151).
 
+import * as Sync from '../../sync';
 import { opdrachtThreadContext } from '../../components/berichten/opdracht';
 import {
   PreviewPanel,
@@ -96,6 +97,12 @@ const panel = new PreviewPanel<OpdFields>({
 export function forgetPreviews(id?: string): void {
   panel.forget(id);
 }
+
+// A colleague who changes only the Typst source leaves `opdracht.json` (and its rev) alone: the
+// pages are stale all the same, and an open preview renders them again (review 34).
+Sync.on('opdrachtTyp', (ev) => {
+  if (ev.id) forgetPreviews(ev.id);
+});
 
 /** Opens the preview of `id`, switches to it, or (the same card again) closes it. */
 export function togglePreview(id: string, h: PreviewHost, byKeyboard = false): void {

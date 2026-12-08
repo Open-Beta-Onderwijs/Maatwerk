@@ -327,6 +327,14 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
     });
   }
 
+  test('a raised minimum shows the banner at once, before any save (step 53)', async ({ page }) => {
+    await openGrid(page, EXAMS.empty); // logs in, a modal open
+    await expect(page.locator('#read-only-banner')).toHaveCount(0);
+    await raiseMinimum(page);
+    await expect(page.locator('#read-only-banner')).toBeVisible();
+    await expect(page.locator('.toast-persistent')).toHaveCount(0);
+  });
+
   test('a refused score save shows the read-only text and the banner', async ({ page }) => {
     await openGrid(page, EXAMS.empty); // logs in
     await raiseMinimum(page);

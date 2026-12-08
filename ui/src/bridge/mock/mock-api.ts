@@ -101,6 +101,27 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
+/** The vak codes of an opdracht (`vakken`), observatie (`subjects`) or rubric (`subject`). */
+function vakCodes(v: unknown): string[] {
+  const o = (v ?? {}) as Record<string, unknown>;
+  const list = (x: unknown) =>
+    Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : [];
+  const out = [...list(o.vakken), ...list(o.subjects)];
+  if (!out.length && typeof o.subject === 'string') out.push(o.subject);
+  return out;
+}
+
+/** Removes observatie `id` from a rubric's links, at the top and in every category. */
+function dropObsLink(rubric: Record<string, unknown>, id: string): void {
+  const strip = (m: Record<string, unknown>) => {
+    if (Array.isArray(m.obs_ids)) m.obs_ids = m.obs_ids.filter((x) => x !== id);
+  };
+  strip(rubric);
+  if (Array.isArray(rubric.categories))
+    for (const c of rubric.categories)
+      if (c && typeof c === 'object') strip(c as Record<string, unknown>);
+}
+
 export const MOCK_APP_VERSION = '0.45.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
@@ -1752,6 +1773,7 @@ export class MockApi implements MaatwerkApi {
         );
       sources.sort((a, b) => letterOf(a.source)!.localeCompare(letterOf(b.source)!));
     }
+    for (const { source } of sources) this.refuseOtherSectie(vakCodes(source), 'opdrachten');
     const { check, vakken } = this.gastTarget(
       vak,
       variants,
@@ -1795,7 +1817,21 @@ export class MockApi implements MaatwerkApi {
       );
       copies.push(copy);
     }
+    // As the core's write guard: the first saved `versie` raises minAppVersion (review 52 m7).
+    // The mock's writes cannot fail halfway, so it needs no rollback.
+    if (copies.some((c) => letterOf(c as unknown as Versioned)))
+      this.raiseMinAppVersion(VERSIES_MIN_APP_VERSION);
     return { outcome: 'ok', retryAfterMs: 0, opdrachten: copies, droppedObservaties: dropped };
+  }
+
+  /** As the core's `check_own_sectie` (reviews 50 m1, 52 n4): before the PIN. */
+  private refuseOtherSectie(vakken: string[], what: string): void {
+    const own = this.authRole?.startsWith('gast:') ? this.authRole.slice('gast:'.length) : null;
+    if (own && !vakkenFit(vakken, own))
+      throw backendError(
+        'invalid_argument',
+        `Een gast kopieert of deelt alleen ${what} van de eigen sectie.`,
+      );
   }
 
   /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */
@@ -1837,18 +1873,27 @@ export class MockApi implements MaatwerkApi {
     share: boolean,
   ): Promise<RubricCopiedTo> {
     this.record('copyRubricToSectie', [fromId, vak, variants, teacherId, share]);
+    // As the core: the source is read and checked before the PIN.
+    const text = this.readText(`rubrics/${fromId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
+    const source = JSON.parse(text) as Record<string, unknown>;
+    this.refuseOtherSectie(vakCodes(source), 'rubrics');
     const { check, vakken } = this.gastTarget(vak, variants, teacherId, pin, 'kopieert een rubric');
     const none = { rubric: null, sharedObservaties: 0, droppedObservaties: 0 };
     if (check.outcome !== 'ok')
       return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, ...none };
-    const text = this.readText(`rubrics/${fromId}.json`);
-    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
-    const { copy, linked } = rubricCopy(JSON.parse(text) as Record<string, unknown>, vak, share);
+    const { copy, linked } = rubricCopy(source, vak, share);
     let shared = 0;
+    let missing = 0;
     if (share) {
       for (const id of linked) {
         const obs = this.readText(`observaties/${id}.json`);
-        if (obs === null) continue;
+        if (obs === null) {
+          // A link to a missing observatie is dropped and counted (review 50 m2).
+          dropObsLink(copy, id);
+          missing++;
+          continue;
+        }
         this.putJson(
           `observaties/${id}.json`,
           withVak(JSON.parse(obs) as Record<string, unknown>, vakken, teacherId),
@@ -1863,7 +1908,7 @@ export class MockApi implements MaatwerkApi {
       retryAfterMs: 0,
       rubric: saved as unknown as Value,
       sharedObservaties: shared,
-      droppedObservaties: share ? 0 : linked.length,
+      droppedObservaties: share ? missing : linked.length,
     };
   }
 
@@ -1876,6 +1921,9 @@ export class MockApi implements MaatwerkApi {
     pin: string,
   ): Promise<ObsSharedWith> {
     this.record('shareObservatieWithSectie', [obsId, vak, variants, teacherId]);
+    const sourceText = this.readText(`observaties/${obsId}.json`);
+    if (sourceText === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
+    this.refuseOtherSectie(vakCodes(JSON.parse(sourceText)), 'observaties');
     const { check, vakken } = this.gastTarget(
       vak,
       variants,

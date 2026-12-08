@@ -235,9 +235,13 @@ export async function highestEnteredScores(
   year: string,
   subject = getActiveSubject()!,
 ): Promise<Record<string, number>> {
-  await preloadScores(year, subject);
-  const records = getStudentsSync(year).map((s) => cachedRecord(year, subject, s.id));
-  return highestEntered(records, String(examId));
+  // Every score file of the vak, also of a student no longer on the year's list (review 41 n10):
+  // the core's question lock reads the folder the same way.
+  const files = await window.maatwerk.readJsonDir(`${year}/scores/${subject}`);
+  return highestEntered(
+    files.map((f) => f.data as Parameters<typeof highestEntered>[0][number]),
+    String(examId),
+  );
 }
 
 /** Whether the student's score file holds anything for the exam (scores, grade, observaties, PO). */

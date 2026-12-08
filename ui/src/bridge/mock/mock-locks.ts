@@ -2,10 +2,10 @@
 
 // The mock's copy of the core's edit locks (`maatwerk_core::locks`, step 41, edit-locks.md
 // section 6): students, groups, exams (questions, PO scope, delete) and observaties (delete,
-// scope). Same rules and Dutch texts; the core is the source and its tests are the spec. Not
-// mirrored (backlog "From Step 41"): the herkansing family rule (single writes and
-// `saveExamFamily`), the observatie toetstype rule, the empty-scope case of review 41 m1, and the
-// fail-closed paths of unreadable files.
+// scope, toetstype). Same rules and Dutch texts; the core is the source and its tests are the
+// spec. Not mirrored (accepted in step 53, review 41 m2): the herkansing family rule (single
+// writes and `saveExamFamily`; the UI saves a family through `saveExamFamily`, whose core rules
+// have their own tests) and the fail-closed paths of unreadable files.
 
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
@@ -233,6 +233,17 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
   const wiUsed = [...scopes.tests, ...scopes.rubrics].some((l) => l.subject === 'wi');
   if (wiUsed && scope(old).subjects.some(isWi) && !now.subjects.some(isWi))
     gone.push('vak wiskunde');
+  // The toetstype rule (decision 23, edit-locks 2.6): a linked test keeps Toets, a linked
+  // rubric keeps PO; absent means `toets` (review 41 m2, as the core's `misfits`).
+  const tt = (v: unknown) => {
+    const t = obj(v).toetstypes;
+    return Array.isArray(t) ? t.map(String) : ['toets'];
+  };
+  const had = tt(old);
+  const has = tt(next);
+  if (links.tests.length && had.includes('toets') && !has.includes('toets'))
+    gone.push('toetstype Toets');
+  if (links.rubrics.length && had.includes('po') && !has.includes('po')) gone.push('toetstype PO');
   return gone.length
     ? `Deze observatie is gekoppeld, dus dit blijft erin: ${gone.join('; ')}.`
     : null;

@@ -15,7 +15,15 @@ import {
 import { decode } from '../domain/v2';
 import { isReadOnlyError, noteReadOnly, readOnlyError } from '../services/read-only';
 import { cache, changed, listKey, readOrNull } from './cache';
-import { conflictError, deleteFile, saveEntity, saveFailed, stampMeta, update } from './io';
+import {
+  conflictDetails,
+  conflictError,
+  deleteFile,
+  saveEntity,
+  saveFailed,
+  stampMeta,
+  update,
+} from './io';
 import { getActiveSubject, ypExam } from './session';
 import type { StoreError } from './types';
 
@@ -97,7 +105,7 @@ export async function saveExamFamily(exams: Partial<Exam>[], year: string): Prom
     // revision, so the cache takes the family from disk again (review 41 M2).
     await refreshExams(year, merged);
     const err = e as StoreError & { details?: { path?: string } };
-    if (err?.code === 'conflict') throw conflictError(null);
+    if (err?.code === 'conflict') throw conflictError(conflictDetails(e));
     if (isReadOnlyError(e)) {
       noteReadOnly();
       throw readOnlyError();

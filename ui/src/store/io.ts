@@ -81,6 +81,12 @@ export function conflictError(meta: { updatedBy?: string | null } | null | undef
   });
 }
 
+/** The `updatedBy` the core's conflict error carries, if any. */
+export function conflictDetails(e: unknown): { updatedBy: string | null } {
+  const by = (e as { details?: { updatedBy?: unknown } } | null)?.details?.updatedBy;
+  return { updatedBy: typeof by === 'string' ? by : null };
+}
+
 /** A write or delete the core refused: the read-only error, or SAVE_FAILED with the core's reason. */
 function refusedWrite(relPath: string, error: unknown): StoreError {
   const reason = refusalReason(error);
@@ -143,7 +149,8 @@ export async function saveVersioned(
       expectedHash: hash ?? null,
     });
   } catch (e) {
-    if (errorCode(e) === 'conflict') throw conflictError(null);
+    // The core names the colleague from the file's `_meta.updatedBy` (reviews 41 n9, 44 n6).
+    if (errorCode(e) === 'conflict') throw conflictError(conflictDetails(e));
     throw refusedWrite(relPath, e);
   }
   changed();

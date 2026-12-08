@@ -64,16 +64,10 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   await expect(filterOption(page, 'vakscope', 'Mijn vak')).toBeChecked();
   await expect(bio).toHaveCount(0);
   await filterOption(page, 'vakscope', 'Alle vakken').check();
-  // Read-only: no Bewerken, Openen in de editor or Verwijderen in its menu. The list may be
-  // drawn again after the filter change, closing a menu opened on the old card (flaky 6 of 30
-  // before step 51; backlog): open it until it stays.
-  await expect(async () => {
-    if (!(await page.getByRole('menuitem').count()))
-      await bio.getByRole('button', { name: 'Meer acties' }).click();
-    await expect(page.getByRole('menuitem')).toHaveText(['Kopiëren naar mijn vak', 'Afdrukken'], {
-      timeout: 1000,
-    });
-  }).toPass();
+  // Read-only: no Bewerken, Openen in de editor or Verwijderen in its menu. (Step 53: an older
+  // render no longer draws over the new list, which used to close this menu; flaky 6 of 30.)
+  await bio.getByRole('button', { name: 'Meer acties' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Kopiëren naar mijn vak', 'Afdrukken']);
   await page.keyboard.press('Escape');
 
   // The backend refuses a change too (decision 136).

@@ -291,6 +291,9 @@ export async function openRubricKopieerNaar(rubric: Rubric): Promise<void> {
         a.pin,
         linked > 0 && share,
       );
+      // Shared observaties got another vak: the cached lists are stale (review 50 m5).
+      if (done.sharedObservaties > 0)
+        await (Store.reloadObservaties(Store.getActiveSubject()) as Promise<void>).catch(() => {});
       return { ...done, done: !!done.rubric };
     },
     success: (vak, teacher) => `Rubric gekopieerd naar ${vak}, op naam van ${teacher}.`,

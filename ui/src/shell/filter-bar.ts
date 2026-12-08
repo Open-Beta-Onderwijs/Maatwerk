@@ -357,9 +357,13 @@ export function clearFilters(): void {
 // filters). The selection is kept across option changes, so narrowing and widening the other
 // filters does not lose it.
 export function setObservatieFilterOptions(options: ObservatieOption[]): void {
+  // A renamed observatie or a new icon changes the label too (review 50 n4).
   const same =
     options.length === observatieOptions.length &&
-    options.every((o, i) => o.id === observatieOptions[i]?.id);
+    options.every((o, i) => {
+      const was = observatieOptions[i];
+      return o.id === was?.id && o.naam === was.naam && o.icon === was.icon;
+    });
   observatieOptions = options;
   if (!same) refresh();
 }

@@ -130,6 +130,7 @@ export const Store = {
   deleteObservation: catalog.deleteObservation,
   reloadObservaties: catalog.reloadObservaties,
   loadObsUsage: catalog.loadObsUsage,
+  obsUsageIncomplete: catalog.obsUsageIncomplete,
   obsIsUsedInAnyExam: catalog.obsIsUsedInAnyExam,
   obsIsUsedInAnyRubric: catalog.obsIsUsedInAnyRubric,
   obsLinkScopes: catalog.obsLinkScopes,

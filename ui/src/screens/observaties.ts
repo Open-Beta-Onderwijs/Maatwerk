@@ -44,6 +44,9 @@ function ownGroups(): OwnGroup[] | null {
 }
 
 function deleteReason(id: string): string | null {
+  // Fail closed when a year could not be read (review 37 m2).
+  if (Store.obsUsageIncomplete())
+    return 'Niet elk schooljaar kon gelezen worden, dus het is niet zeker dat deze observatie nergens gebruikt wordt. Herstel het bestand via Gegevenscontrole (beheerder) en probeer het opnieuw.';
   // The list's render loaded the opdrachten.
   const opdrachten = obsUse([], Store.getOpdrachtenSync() as Opdracht[])(id).opdrachten;
   return obsDeleteBlock(Store.obsIsUsedInAnyExam(id), obsUsedInRubric(id), opdrachten);

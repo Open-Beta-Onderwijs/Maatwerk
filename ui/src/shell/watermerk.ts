@@ -11,5 +11,7 @@ export async function applyWatermerk(): Promise<void> {
   const watermerk = Store.getSchoolSync()?.watermerk;
   const rel = typeof watermerk === 'string' && watermerk ? watermerk : DEFAULT_WATERMERK;
   const dataUrl = await readPhoto(rel);
+  // A removed watermark goes from the screen too (review 26-28 n5).
   if (dataUrl) document.documentElement.style.setProperty('--watermerk-url', `url("${dataUrl}")`);
+  else document.documentElement.style.removeProperty('--watermerk-url');
 }
