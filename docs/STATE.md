@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52a.1: design prompt written, waiting for the Claude Design round)
+Last updated: 2026-12-08 (step 52a.1 done: design round result committed; 52a.2 questions next)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -20,10 +20,18 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   page "versies"; attach `screen-opdrachten` and `screen-toetsen` from
   `ui/e2e/visual-baselines/visual-ci-chromium-win32/`).
 
-**Next action:** STOP: the user runs the Claude Design round and picks a variant. Then write the
-pick to `docs/phase-2/design/step-52-versies.md` (and the mocks to `docs/phase-2/design/mocks/`,
-README board list), then 52a.2 (model: `versie`/`versieGroep` in core, validation, fixture test,
-`minAppVersion` as the data rule decides, Gegevenscontrole).
+- 52a.1 done: the design round result (spec `docs/phase-2/design/step-52-versies.md`, boards
+  88-99 in `docs/phase-2/design/mocks/Versie*`/`Voorbeeld*`, README board row and 4.17 pointer).
+  **User (2026-12-08):** group as the exam stack with a letter badge (B); preview open: groups
+  do not open, the switch A | B | C and "+ Versie" in the preview's top bar; ⋮ "Versie toevoegen"
+  after Kopiëren; filters pill "1 van 3 versies voldoet aan filters"; Kopieer naar… with a
+  checkbox per version; the shared preview panel (Opdrachten and Rubrics) gets the two-row header
+  and a loading state. Recorded as decisions 146-150; the preview header and loading state are
+  sub-task 52b.0 (before the version UI).
+
+**Next action:** 52a.2 pre-code check: list conflicts between the spec, the answers in
+`step-52-prompt.md`, earlier decisions and today's code, and open points; STOP for the user's
+answers if anything needs deciding. Then 52a.2 (model) up to its STOP gate.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

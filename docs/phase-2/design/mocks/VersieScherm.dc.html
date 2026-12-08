@@ -1,0 +1,523 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: versies van een opdracht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2560BF}a:hover{color:#1F55AD}
+.vs-name::after{content:"";position:absolute;inset:0;border-radius:12px}
+.vs-name:focus{outline:none}
+.vs-card:has(.vs-name:focus-visible),.vs-card:has(.vs-name.is-focus){outline:2px solid var(--focus);outline-offset:2px}
+.vs-btn:focus-visible,.vs-btn.is-focus{outline:2px solid var(--focus);outline-offset:2px}
+.vs-card:hover{box-shadow:0 4px 14px rgba(16,24,40,.10) !important}
+.vs-tray{transition:height .2s cubic-bezier(.2,.8,.2,1),margin-top .2s,left .25s cubic-bezier(.2,.8,.2,1),top .25s cubic-bezier(.2,.8,.2,1),opacity .2s}
+@media (prefers-reduced-motion: reduce){.vs-tray,.vs-card{transition:none !important}}
+</style>
+</helmet>
+<div data-vs-root="1" ref="{{rootRef}}" style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; --focus: {{a.fill}}">
+  <header style="position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: stretch; gap: 2px; padding: 0 20px 0 24px; box-sizing: border-box; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}; z-index: 8">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 26px">
+      <svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 19px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <nav aria-label="Hoofdmenu" style="display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow: hidden">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="6">
+        <span style="display: flex; align-items: center; gap: 7px; padding: 0 14px; font-weight: {{tb.w}}; color: {{tb.color}}; box-shadow: inset 0 -3px 0 {{tb.bar}}; white-space: nowrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{tb.ic}}">
+            <sc-if value="{{tb.iL}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></sc-if>
+            <sc-if value="{{tb.iG}}" hint-placeholder-val="{{ false }}"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20.5a7 7 0 0 1 14 0"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"></path><path d="M18.5 14a7 7 0 0 1 3.5 6.5"></path></sc-if>
+            <sc-if value="{{tb.iT}}" hint-placeholder-val="{{ false }}"><path d="M14 2.5H6.5A1.5 1.5 0 0 0 5 4v16a1.5 1.5 0 0 0 1.5 1.5h6"></path><path d="M14 2.5 19 7.5V11"></path><path d="M14 2.5v5h5"></path><circle cx="17.5" cy="17.5" r="4.2"></circle></sc-if>
+            <sc-if value="{{tb.iR}}" hint-placeholder-val="{{ false }}"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 9.5h18M3 14.5h18M9 4v16"></path></sc-if>
+            <sc-if value="{{tb.iO}}" hint-placeholder-val="{{ false }}"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></sc-if>
+            <sc-if value="{{tb.iP}}" hint-placeholder-val="{{ false }}"><path d="M9 3.5h3.5a2 2 0 1 1 4 0H20v5.5a2 2 0 1 0 0 4V20h-5.5a2 2 0 1 0-4 0H5v-5.5a2 2 0 1 1 0-4V3.5z"></path></sc-if>
+          </svg>
+          {{tb.label}}
+        </span>
+      </sc-for>
+    </nav>
+    <div style="flex: 1"></div>
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 9px; border: 1px solid {{t.border}}; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></span>
+      <span style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; border: 2.5px solid #2F6FD6; background: linear-gradient(135deg, #9DB4C9, #C9B79C)"></span>
+    </div>
+  </header>
+  <main style="position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow-y: auto">
+    <div style="max-width: {{L.cmax}}px; margin: 0 auto; padding: 0 {{L.pad}}px 48px">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 24px 0 18px">
+        <h1 style="margin: 0; font-size: 21px; font-weight: 600">Opdrachten</h1>
+        <sc-if value="{{filtersBtn}}" hint-placeholder-val="{{ false }}"><span style="height: 36px; padding: 0 14px; box-sizing: border-box; border-radius: 8px; border: 1px solid {{t.borderStrong}}; background: {{t.surface}}; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>{{filtersLbl}}</span></sc-if>
+        <span style="flex: 1"></span>
+        <span style="height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; background: #2F6FD6; color: #FFFFFF; font-size: 14px; font-weight: 600; display: inline-flex; align-items: center">+ Opdracht toevoegen</span>
+      </div>
+      <div style="display: flex; gap: {{L.gap}}px; align-items: flex-start">
+        <sc-if value="{{L.sbOn}}" hint-placeholder-val="{{ true }}">
+          <aside aria-label="Filters" style="flex: none; width: 240px; position: sticky; top: 0; padding-top: 4px; display: flex; flex-direction: column; gap: 22px">
+            <sc-for list="{{sb.groups}}" as="g" hint-placeholder-count="3">
+              <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+                <legend style="float: left; width: 100%; padding: 0; margin: 0 0 8px; display: flex; align-items: center"><span style="font-size: 13px; font-weight: 700; flex: 1">{{g.legend}}</span><sc-if value="{{g.links}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{a.text}}">Alles · Niets</span></sc-if></legend>
+                <div style="clear: both; display: flex; flex-direction: column">
+                  <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+                    <label style="display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 14px"><sc-if value="{{g.radio}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 50%; border: {{o.rb}}; background: {{t.surface}}"></span></sc-if><sc-if value="{{o.bd}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span></sc-if>{{o.label}}</label>
+                  </sc-for>
+                </div>
+              </fieldset>
+            </sc-for>
+            <fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+              <legend style="float: left; width: 100%; padding: 0; margin: 0 0 8px; display: flex; align-items: center"><span style="font-size: 13px; font-weight: 700; flex: 1">Observatie</span><span style="font-size: 12px; color: {{a.text}}">Alles · Niets</span></legend>
+              <div style="clear: both; display: flex; flex-direction: column; gap: 6px">
+                <span style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.muted}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>Zoek observatie</span>
+                <span style="font-size: 12px; color: {{t.muted}}">{{sb.obsInfo}}</span>
+                <div style="display: flex; flex-direction: column">
+                  <sc-for list="{{sb.obs}}" as="o" hint-placeholder-count="6">
+                    <span style="display: flex; align-items: center; gap: 10px; min-height: 30px; font-size: 14px"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid {{o.bd}}; background: {{o.bg}}; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span style="width: 18px; text-align: center">{{o.ic}}</span>{{o.label}}</span>
+                  </sc-for>
+                </div>
+              </div>
+            </fieldset>
+          </aside>
+        </sc-if>
+        <div style="flex: 1; min-width: 0">
+          <div style="display: flex; align-items: center; gap: 8px; min-height: 30px; margin-bottom: 10px">
+            <sc-for list="{{chips}}" as="ch" hint-placeholder-count="1"><span style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid {{a.fill}}; background: {{a.soft}}; color: {{a.text}}; font-size: 13px; font-weight: 600">{{ch.label}} ×</span></sc-for>
+            <sc-if value="{{hasChips}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 600; color: {{a.text}}; padding: 0 6px">Wis filters</span></sc-if>
+            <span style="flex: 1"></span><span aria-live="polite" style="font-size: 13px; color: {{t.muted}}">{{count}}</span>
+          </div>
+          <div style="display: flex; gap: 36px; align-items: flex-start">
+            <div style="flex: none; width: {{grid.w}}px; display: grid; grid-auto-flow: row dense; grid-template-columns: repeat({{grid.cols}}, minmax(0, 1fr)); gap: {{grid.gy}}px {{grid.gx}}px; align-items: start; padding-bottom: 24px">
+              <sc-for list="{{items}}" as="it" hint-placeholder-count="6">
+            <sc-if value="{{it.isCell}}" hint-placeholder-val="{{ true }}">
+              <div style="position: relative; z-index: {{it.z}}; padding-top: {{it.pt}}px">
+                <sc-if value="{{it.hasTabs}}" hint-placeholder-val="{{ false }}">
+                  <div role="tablist" aria-label="{{it.tabsAria}}" style="position: absolute; top: 0; left: 14px; height: 27px; display: flex; gap: 2px; z-index: 2">
+                    <sc-for list="{{it.tabs}}" as="tb" hint-placeholder-count="3">
+                      <button type="button" role="tab" class="vs-btn" aria-selected="{{tb.on}}" aria-label="{{tb.aria}}" onClick="{{tb.pick}}" style="min-width: 28px; height: 27px; padding: 0 8px; box-sizing: border-box; border: 1px solid {{tb.bd}}; border-bottom: 0; border-radius: 8px 8px 0 0; background: {{tb.bg}}; color: {{tb.color}}; font: inherit; font-size: 13px; font-weight: {{tb.fw}}; opacity: {{tb.dim}}; text-decoration: {{tb.deco}}; text-underline-offset: 3px; cursor: pointer">{{tb.l}}</button>
+                    </sc-for>
+                  </div>
+                </sc-if>
+                <div style="position: relative">
+                  <sc-if value="{{it.ghosts}}" hint-placeholder-val="{{ false }}">
+                    <div aria-hidden="true" style="position: absolute; left: 10px; right: -10px; top: 10px; height: {{cardH}}px; box-sizing: border-box; border-radius: 12px; background: {{t.ghost}}; border: 1px solid {{t.border}}; opacity: {{it.g2op}}"></div>
+                    <div aria-hidden="true" style="position: absolute; left: 5px; right: -5px; top: 5px; height: {{cardH}}px; box-sizing: border-box; border-radius: 12px; background: {{t.ghost}}; border: 1px solid {{t.border}}; opacity: {{it.g1op}}"></div>
+                  </sc-if>
+                  <div class="vs-card" style="position: relative; z-index: 1; height: {{cardH}}px; box-sizing: border-box; padding: 14px 16px; background: {{t.surface}}; border: {{it.c.ring}}; border-radius: 12px; box-shadow: {{t.shadow}}; opacity: {{it.c.op}}; display: flex; flex-direction: column; gap: 8px; transition: opacity .2s">
+  <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+    <sc-if value="{{it.c.badge}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 5px; border-radius: 6px; background: {{a.fill}}; color: #FFFFFF; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center">{{it.c.letter}}</span></sc-if>
+    <button type="button" class="vs-name {{it.c.cls}}" onClick="{{it.c.pick}}" aria-label="{{it.c.aria}}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 15px; font-weight: 650; color: {{a.text}}; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.c.name}}</button>
+    <sc-if value="{{it.c.pillL}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{a.tint}}; color: {{a.text}}; font-weight: 600; white-space: nowrap">{{it.c.letterFull}}</span></sc-if>
+    <span style="position: relative; z-index: 2; flex: none; display: inline-flex"><button type="button" class="vs-btn {{it.c.kebabCls}}" aria-label="Meer acties voor {{it.c.aria}}" aria-haspopup="menu" style="width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button><sc-if value="{{it.c.kT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -6px; right: -6px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{it.c.kT.tab}}</span></sc-if></span>
+  </div>
+  <sc-if value="{{it.c.mYes}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{a.tint}}; color: {{a.text}}; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Past bij de filters</span></sc-if>
+  <sc-if value="{{it.c.mNo}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}">Past niet bij de filters</span></sc-if>
+  <div style="flex: 1; min-height: 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}; display: -webkit-box; -webkit-line-clamp: {{it.c.clamp}}; -webkit-box-orient: vertical; overflow: hidden">{{it.c.desc}}</div>
+  <div style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{it.c.meta}}</div>
+  <div style="display: flex; align-items: center; gap: 4px; padding-top: 8px; border-top: 1px solid {{t.line}}">
+    <sc-for list="{{it.c.jl}}" as="j" hint-placeholder-count="6"><span style="width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; background: {{j.bg}}; color: {{j.fg}}">{{j.n}}</span></sc-for>
+    <span style="flex: 1"></span><span title="{{it.c.icT}}" style="font-size: 16px">{{it.c.ic}}</span>
+  </div>
+  <sc-if value="{{it.c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -9px; left: -9px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{it.c.tab}}</span></sc-if>
+</div>
+                  <sc-if value="{{it.pill}}" hint-placeholder-val="{{ false }}">
+                    <span style="position: absolute; right: 14px; bottom: -11px; z-index: 4; display: inline-flex">
+                      <button type="button" class="vs-btn {{it.pillCls}}" data-pill="{{it.pillId}}" aria-expanded="{{it.pillExp}}" aria-label="{{it.pillAria}}" onClick="{{it.pillToggle}}" style="height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{a.text}}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(16,24,40,.12); white-space: nowrap">{{it.pillLabel}}</button>
+                      <sc-if value="{{it.pT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; right: -10px; top: -14px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{it.pT.tab}}</span></sc-if>
+                    </span>
+                  </sc-if>
+                </div>
+                <sc-if value="{{it.hasList}}" hint-placeholder-val="{{ false }}">
+                  <div data-vlist="1" role="list" style="margin-top: 18px; border: 2px solid {{a.fill}}; border-radius: 12px; background: {{t.surface}}; padding: 6px; display: flex; flex-direction: column; gap: 2px">
+                    <sc-for list="{{it.list}}" as="li" hint-placeholder-count="3">
+                      <span role="listitem" style="position: relative; display: block">
+                        <button type="button" class="vs-btn" onClick="{{li.pick}}" aria-label="{{li.aria}}" aria-current="{{li.on}}" style="width: 100%; display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; box-sizing: border-box; border: 0; border-radius: 8px; background: {{li.bg}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: {{li.fw}}; cursor: pointer; opacity: {{li.op}}; text-align: left">
+                          <span aria-hidden="true" style="min-width: 22px; height: 22px; border-radius: 6px; background: {{a.tint}}; color: {{a.text}}; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center">{{li.l}}</span>
+                          <span style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{li.naam}}</span>
+                          <sc-if value="{{li.mYes}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{a.text}}; font-weight: 600">✓ past</span></sc-if>
+                          <span aria-hidden="true">{{li.ic}}</span>
+                        </button>
+                        <sc-if value="{{li.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -6px; left: -8px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{li.tab}}</span></sc-if>
+                      </span>
+                    </sc-for>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{it.isTray}}" hint-placeholder-val="{{ false }}">
+              <div data-tray="1" role="group" aria-label="{{it.title}}" onKeyDown="{{it.onKey}}" class="vs-tray" style="grid-column: 1 / -1; position: relative; z-index: 2; height: {{it.h}}px; margin-top: {{it.mt}}px">
+                <svg aria-hidden="true" class="vs-tray" width="{{it.svgW}}" height="{{it.svgH}}" style="position: absolute; left: -10px; top: {{it.svgTop}}px; overflow: visible; pointer-events: none; opacity: {{it.svgOp}}; z-index: 0"><path d="{{it.path}}" fill="{{a.soft}}" stroke="{{a.fill}}" stroke-width="2"></path></svg>
+                <div class="vs-tray" style="position: absolute; top: 6px; left: {{it.titleX}}px; font-size: 12px; font-weight: 700; letter-spacing: .4px; color: {{a.text}}; opacity: {{it.titleOp}}; white-space: nowrap">{{it.title}}</div>
+                <sc-for list="{{it.cards}}" as="tc" hint-placeholder-count="2">
+                  <div class="vs-tray" style="position: absolute; left: {{tc.x}}px; top: {{tc.y}}px; width: {{tc.w}}px; z-index: {{tc.z}}; opacity: {{tc.op}}">
+                    <sc-if value="{{tc.isCard}}" hint-placeholder-val="{{ true }}"><div class="vs-card" style="position: relative; z-index: 1; height: {{cardH}}px; box-sizing: border-box; padding: 14px 16px; background: {{t.surface}}; border: {{tc.c.ring}}; border-radius: 12px; box-shadow: {{t.shadow}}; opacity: {{tc.c.op}}; display: flex; flex-direction: column; gap: 8px; transition: opacity .2s">
+  <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+    <sc-if value="{{tc.c.badge}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; min-width: 22px; height: 22px; box-sizing: border-box; padding: 0 5px; border-radius: 6px; background: {{a.fill}}; color: #FFFFFF; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center">{{tc.c.letter}}</span></sc-if>
+    <button type="button" class="vs-name {{tc.c.cls}}" onClick="{{tc.c.pick}}" aria-label="{{tc.c.aria}}" style="flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; font: inherit; font-size: 15px; font-weight: 650; color: {{a.text}}; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tc.c.name}}</button>
+    <sc-if value="{{tc.c.pillL}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="flex: none; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{a.tint}}; color: {{a.text}}; font-weight: 600; white-space: nowrap">{{tc.c.letterFull}}</span></sc-if>
+    <span style="position: relative; z-index: 2; flex: none; display: inline-flex"><button type="button" class="vs-btn {{tc.c.kebabCls}}" aria-label="Meer acties voor {{tc.c.aria}}" aria-haspopup="menu" style="width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button><sc-if value="{{tc.c.kT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -6px; right: -6px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{tc.c.kT.tab}}</span></sc-if></span>
+  </div>
+  <sc-if value="{{tc.c.mYes}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{a.tint}}; color: {{a.text}}; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 5 5 9-10"></path></svg>Past bij de filters</span></sc-if>
+  <sc-if value="{{tc.c.mNo}}" hint-placeholder-val="{{ false }}"><span style="align-self: flex-start; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}">Past niet bij de filters</span></sc-if>
+  <div style="flex: 1; min-height: 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}; display: -webkit-box; -webkit-line-clamp: {{tc.c.clamp}}; -webkit-box-orient: vertical; overflow: hidden">{{tc.c.desc}}</div>
+  <div style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{tc.c.meta}}</div>
+  <div style="display: flex; align-items: center; gap: 4px; padding-top: 8px; border-top: 1px solid {{t.line}}">
+    <sc-for list="{{tc.c.jl}}" as="j" hint-placeholder-count="6"><span style="width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; background: {{j.bg}}; color: {{j.fg}}">{{j.n}}</span></sc-for>
+    <span style="flex: 1"></span><span title="{{tc.c.icT}}" style="font-size: 16px">{{tc.c.ic}}</span>
+  </div>
+  <sc-if value="{{tc.c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -9px; left: -9px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{tc.c.tab}}</span></sc-if>
+</div></sc-if>
+                    <sc-if value="{{tc.isAdd}}" hint-placeholder-val="{{ false }}">
+                      <button type="button" data-add="1" class="vs-btn {{tc.addCls}}" aria-label="{{tc.addAria}}" style="position: relative; width: 100%; height: {{cardH}}px; box-sizing: border-box; border: 1.5px dashed {{t.borderStrong}}; border-radius: 12px; background: transparent; color: {{a.text}}; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer">{{tc.addLbl}}<sc-if value="{{tc.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -9px; left: -9px; z-index: 6; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; letter-spacing: 0">{{tc.tab}}</span></sc-if></button>
+                    </sc-if>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+              </sc-for>
+            </div>
+            <sc-if value="{{pnl.on}}" hint-placeholder-val="{{ false }}">
+            <div role="region" aria-label="Voorbeeld" style="flex: none; width: {{pnl.w}}px; height: {{pnl.h}}px; position: sticky; top: 8px; display: flex; flex-direction: column; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(16,24,40,.12); overflow: hidden">
+              <div style="flex: none; display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid {{t.border}}">
+                <span title="Kopiëren" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></span>
+                <span title="Afdrukken" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></span>
+                <span title="Openen in editor" style="width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></span>
+                <span title="{{pnl.msgAria}}" style="position: relative; width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: {{t.text}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><sc-if value="{{pnl.hasMsg}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">{{pnl.msg}}</span></sc-if></span>
+                <sc-if value="{{pnl.segTop}}" hint-placeholder-val="{{ false }}">
+                  <span aria-hidden="true" style="width: 1px; height: 22px; background: {{t.borderStrong}}; margin: 0 8px"></span>
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <sc-if value="{{pnl.hasMulti}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="{{pnl.segLabel}}" onKeyDown="{{pnl.segKey}}" style="display: inline-flex; background: {{t.surface2}}; border-radius: 8px; padding: 3px; gap: 2px">
+                      <sc-for list="{{pnl.seg}}" as="sg" hint-placeholder-count="3">
+                        <button type="button" role="radio" class="vs-btn {{sg.cls}}" aria-checked="{{sg.on}}" tabindex="{{sg.ti}}" onClick="{{sg.pick}}" style="min-width: 30px; border: 0; border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 13px; font-weight: {{sg.fw}}; cursor: pointer; background: {{sg.bg}}; color: {{sg.color}}; box-shadow: {{sg.sh}}">{{sg.l}}</button>
+                      </sc-for>
+                    </div></sc-if>
+                    <button type="button" class="vs-btn" aria-label="{{pnl.addAria}}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 1px dashed {{t.borderStrong}}; background: transparent; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{pnl.addLbl}}</button>
+                  </div>
+                </sc-if>
+                <span style="flex: 1"></span>
+                <button type="button" class="vs-btn" onClick="{{pnl.close}}" aria-label="Voorbeeld sluiten" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+              </div>
+              <div style="flex: none; padding: 12px 16px 12px; border-bottom: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 8px; position: relative">
+                <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+                  <span style="font-size: 17px; font-weight: 700; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0">{{pnl.name}}</span>
+                  <sc-if value="{{pnl.hasLetterPill}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{a.tint}}; color: {{a.text}}; font-weight: 600">{{pnl.letterPill}}</span></sc-if>
+                  <sc-if value="{{pnl.hasDrop}}" hint-placeholder-val="{{ false }}"><button type="button" class="vs-btn" aria-haspopup="menu" aria-expanded="{{pnl.dropOpen}}" style="flex: none; height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.borderStrong}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{pnl.dropLbl}} ▾</button></sc-if>
+                </div>
+                <span style="font-size: 12px; color: {{t.muted}}">{{pnl.meta}}</span>
+                <sc-if value="{{pnl.hasSeg}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; align-items: center; gap: 10px">
+                    <sc-if value="{{pnl.hasMulti}}" hint-placeholder-val="{{ true }}"><div role="radiogroup" aria-label="{{pnl.segLabel}}" onKeyDown="{{pnl.segKey}}" style="display: inline-flex; background: {{t.surface2}}; border-radius: 8px; padding: 3px; gap: 2px">
+                      <sc-for list="{{pnl.seg}}" as="sg" hint-placeholder-count="3">
+                        <button type="button" role="radio" class="vs-btn {{sg.cls}}" aria-checked="{{sg.on}}" tabindex="{{sg.ti}}" onClick="{{sg.pick}}" style="min-width: 30px; border: 0; border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 13px; font-weight: {{sg.fw}}; cursor: pointer; background: {{sg.bg}}; color: {{sg.color}}; box-shadow: {{sg.sh}}">{{sg.l}}</button>
+                      </sc-for>
+                    </div></sc-if>
+                    <button type="button" class="vs-btn" aria-label="{{pnl.addAria}}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 1px dashed {{t.borderStrong}}; background: transparent; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{pnl.addLbl}}</button>
+                  </div>
+                </sc-if>
+                <sc-if value="{{pnl.dropOpen}}" hint-placeholder-val="{{ false }}">
+                  <div role="menu" style="position: absolute; left: 16px; top: 46px; z-index: 5; width: 300px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 6px; display: flex; flex-direction: column">
+                    <sc-for list="{{pnl.dropItems}}" as="di" hint-placeholder-count="3"><button type="button" role="menuitemradio" aria-checked="{{di.on}}" onClick="{{di.pick}}" style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border: 0; border-radius: 6px; background: transparent; color: {{t.text}}; font: inherit; font-size: 13px; cursor: pointer; text-align: left"><span style="width: 14px; color: {{a.text}}">{{di.mark}}</span><b>Versie {{di.l}}</b><span style="color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{di.naam}}</span></button></sc-for>
+                    <div style="height: 1px; background: {{t.border}}; margin: 4px"></div>
+                    <button type="button" role="menuitem" style="height: 34px; padding: 0 10px 0 34px; border: 0; border-radius: 6px; background: transparent; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left">{{pnl.dropAdd}}</button>
+                  </div>
+                </sc-if>
+              </div>
+              <div style="flex: 1; min-height: 0; overflow: hidden; background: {{t.surface2}}; display: flex; justify-content: center; padding: 18px 0">
+                <div role="img" aria-label="Voorbeeld van de opdracht (pagina 1)" style="width: 500px; max-width: calc(100% - 40px); height: 700px; flex: none; background: #FFFFFF; color: #1B2230; box-shadow: 0 2px 10px rgba(16,24,40,.18); padding: 40px 44px; box-sizing: border-box; font-family: Georgia, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 12px">
+                  <div style="display: flex; justify-content: space-between; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675; border-bottom: 1px solid #E1E4EA; padding-bottom: 6px"><span>Maatwerk · natuurkunde</span><span>Naam: ____________________</span></div>
+                  <div style="font-size: 19px; font-weight: 700">{{pnl.pageTitle}}</div>
+                  <div style="font-size: 12px; line-height: 1.5; color: #333B48">{{pnl.pageDesc}}</div>
+                  <sc-for list="{{pnl.opg}}" as="o" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">{{o.n}}</b><span style="font-size: 12px; line-height: 1.5">{{o.tx}}</span></div></sc-for>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"B"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","min":900,"max":1920,"default":1920},"h":{"editor":"int","min":600,"max":1080,"default":1080},"open":{"editor":"enum","options":["","krachten","eenparig","breking"],"default":""},"panel":{"editor":"text","default":""},"filter":{"editor":"enum","options":["","ve","k5"],"default":""},"curKey":{"editor":"text","default":""},"hint":{"editor":"enum","options":["geen","pil","boven"],"default":"geen"},"segPos":{"editor":"enum","options":["naam","kop"],"default":"kop"},"dropdown":{"editor":"boolean","default":false},"focus":{"editor":"text","default":""},"tabOrder":{"editor":"boolean","default":false},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    const cur = {};
+    if (p.curKey) cur[p.curKey.split(':')[0]] = p.curKey.split(':')[1];
+    this.state = { open: p.open || null, phase: p.open ? 2 : 0, sel: p.panel || null, cur };
+  }
+  componentDidUpdate(prev) {
+    const P = this.props;
+    if (prev.open !== P.open) this.setState({ open: P.open || null, phase: P.open ? 2 : 0 });
+    if (prev.panel !== P.panel) this.setState({ sel: P.panel || null });
+  }
+  componentWillUnmount() { clearTimeout(this.tm); clearTimeout(this.tm2); clearTimeout(this.tm3); }
+
+  renderVals() {
+    const P = this.props, st = this.state;
+    const V = P.variant ?? 'B';
+    const W = P.w ?? 1920, H = P.h ?? 1080;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const filter = P.filter ?? '';
+    const hint = P.hint ?? 'geen';
+    const focus = P.focus ?? '';
+    const showTab = !!P.tabOrder;
+    const D3 = P.dropdown ?? false;
+
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', borderStrong: '#434A57', line: '#262B33', text: '#E7EAF0', muted: '#A3ABB8', faint: '#6B7380', logoInk: '#E7EAF0', logoStroke: '#5B6B80', shadow: 'none', ghost: '#1D2128' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', borderStrong: '#C9CED8', line: '#EEF0F3', text: '#1B2230', muted: '#5D6675', faint: '#9AA1AD', logoInk: '#2E3E50', logoStroke: 'none', shadow: '0 1px 2px rgba(16,24,40,.04)', ghost: '#FFFFFF' };
+    const a = { fill: '#2F6FD6', text: dark ? '#8DB6FF' : '#2560BF', tint: dark ? '#2F6FD633' : '#2F6FD61F', soft: dark ? '#2F6FD62E' : '#2F6FD614', ring: dark ? '#2F6FD655' : '#2F6FD633' };
+
+    /* ---------- data (made up) ---------- */
+    const OBS = { kr: ['📐', 'Krachten ontbinden'], ve: ['➡️', 'Vectoren tekenen'], ee: ['📏', 'Eenheden omrekenen'], gr: ['📈', 'Grafiek aflezen'], si: ['⚠️', 'Significantie'], fo: ['✏️', 'Formule niet genoteerd'], re: ['🧮', 'Rekenfout'], ne: ['✨', 'Netjes gewerkt'] };
+    const G = [
+      { id: 'breking', jl: [4], ss: 'Havo', vers: [
+        ['A', 'Breking van licht', 'Brekingsindex bepalen uit een hoek van inval van 40° in water.', 'si', 0],
+        ['B', 'Breking van licht', 'Dezelfde opgave met glas en een hoek van 55°.', 'si', 1],
+        ['C', 'Breking van licht', 'Grenshoek berekenen voor perspex.', 'si', 0],
+        ['D', 'Breking van licht', 'Lichtstraal door een prisma tekenen en meten.', 'ne', 0],
+        ['E', 'Breking van licht – lenzen', 'Beeldconstructie bij een bolle lens met f = 8 cm.', 'gr', 0]] },
+      { id: 'druk', vers: [[null, 'Druk en dichtheid', 'Druk onder water op verschillende diepten berekenen.', 'ee', 0]], jl: [4], ss: 'Havo' },
+      { id: 'eenparig', jl: [4, 5], ss: 'Havo', vers: [
+        ['A', 'Eenparig versnelde beweging', 'Uit een (v,t)-diagram de versnelling en de afgelegde weg bepalen.', 'gr', 0],
+        ['C', 'Eenparig versnelde beweging', 'Remweg van een auto bij 50 en 80 km/h vergelijken.', 'gr', 2]] },
+      { id: 'vermogen', vers: [[null, 'Elektrisch vermogen', 'Vermogen en energieverbruik van apparaten in huis.', 'ee', 0]], jl: [4], ss: 'Havo' },
+      { id: 'energie', vers: [['A', 'Energiebehoud', 'Hoogte en snelheid van een skateboarder in een halfpipe.', 'fo', 0]], jl: [4, 5], ss: 'Havo' },
+      { id: 'gravitatie', vers: [[null, 'Gravitatie', 'Gravitatiekracht tussen aarde en maan berekenen.', 'si', 0]], jl: [5], ss: 'Havo' },
+      { id: 'hefbomen', vers: [[null, 'Hefbomen', 'Momentenwet bij een wip en een breekijzer, met krachtpijlen.', 've', 0]], jl: [4], ss: 'Havo' },
+      { id: 'krachten', jl: [4, 5], ss: 'Havo', vers: [
+        ['A', 'Krachten ontbinden', 'Een kracht van 40 N onder 30° ontbinden in een horizontale en een verticale component.', 'kr', 0],
+        ['B', 'Krachten ontbinden', 'Een kracht van 60 N onder 45° ontbinden, met een vectortekening op schaal.', 've', 2],
+        ['C', 'Krachten ontbinden – hellend vlak', 'Een blok van 5 kg op een helling van 20°: de zwaartekracht ontbinden.', 'kr', 1]] },
+      { id: 'magnetisme', vers: [[null, 'Magnetisme', 'Veldlijnen rond een spoel en een staafmagneet tekenen.', 'ne', 0]], jl: [5], ss: 'Havo' },
+      { id: 'radio', vers: [[null, 'Radioactief verval', 'Halveringstijd aflezen uit een vervalkromme.', 'gr', 0]], jl: [5], ss: 'Havo' },
+      { id: 'warmte', vers: [[null, 'Soortelijke warmte', 'Opwarmen van water met een dompelaar: soortelijke warmte bepalen.', 're', 0]], jl: [4], ss: 'Havo' },
+      { id: 'weerstand', vers: [[null, 'Weerstand en stroom', 'Wet van Ohm: (U,I)-diagram tekenen en de weerstand bepalen.', 'gr', 0]], jl: [4], ss: 'Havo' },
+    ];
+    G.forEach((g) => { g.multi = g.vers.length > 1; g.vers = g.vers.map(([l, naam, desc, ob, msg]) => ({ l, naam, desc, ob, msg, jl: g.jl, key: g.id + ':' + (l || '-') })); });
+    const fOK = (v) => !filter || (filter === 'k5' ? v.jl.indexOf(5) >= 0 : v.ob === filter);
+    const groups = G.filter((g) => g.vers.some(fOK));
+    const total = G.length;
+
+    /* ---------- layout ---------- */
+    const panelOn = !!st.sel;
+    const SB = 240, GAPS = 32, PAD = 24;
+    const narrow = W < 1200 || panelOn;
+    const cmax = W >= 1200 ? 1400 + SB + GAPS : 1400;
+    const CW = Math.min(W, cmax) - 2 * PAD;
+    const RW = CW - (narrow ? 0 : SB + GAPS);
+    const pvW = panelOn ? Math.floor((RW - 36) / 2) : 0;
+    const gridW = panelOn ? RW - pvW - 36 : RW;
+    const cols = panelOn ? 2 : (gridW >= 1000 ? 3 : 2);
+    const GX = panelOn ? 24 : 36, GY = 16;
+    const cardW = (gridW - (cols - 1) * GX) / cols, SX = cardW + GX;
+    const CH = 196;
+    const tabsH = V === 'C' ? 26 : 0;
+
+    /* ---------- helpers ---------- */
+    let n = 0;
+    const T = (on) => (showTab && on ? { hasTab: true, tab: ++n } : { hasTab: false, tab: 0 });
+    const fc = (id) => (focus === id ? 'is-focus' : '');
+    const selKey = st.sel;
+    const verOf = (key) => { for (const g of G) for (const v of g.vers) if (v.key === key) return { g, v }; return null; };
+    const curLetter = (g) => {
+      if (st.cur[g.id]) return st.cur[g.id];
+      if ((V === 'B' || V === 'C') && selKey && selKey.indexOf(g.id + ':') === 0) return selKey.split(':')[1];
+      if (hint === 'boven' && filter && filter !== 'k5') { const m = g.vers.find(fOK); if (m) return m.l; }
+      return g.vers[0].l;
+    };
+    const faceOf = (g) => g.vers.find((v) => v.l === curLetter(g)) || g.vers[0];
+    const openPanel = (key) => this.setState({ sel: key });
+    const setCur = (g, l) => this.setState({ cur: Object.assign({}, this.state.cur, { [g.id]: l }) });
+    const go = (open, ph, next, ms) => { clearTimeout(this.tm); this.setState({ open, phase: ph }); if (next != null) this.tm = setTimeout(() => this.setState({ phase: next }), ms); };
+    const toggle = (g) => () => {
+      if (this.state.open === g.id) { go(g.id, 1, 0, 220); clearTimeout(this.tm2); this.tm2 = setTimeout(() => this.setState({ open: null }), 230); }
+      else { go(g.id, 1, 2, 200); clearTimeout(this.tm3); this.tm3 = setTimeout(() => { const root = this.rootEl; const f = root && root.querySelector('[data-tray] .vs-name, [data-tray] [data-add], [data-vlist] button'); if (f) f.focus(); }, 260); }
+    };
+    const jl = (arr) => [1, 2, 3, 4, 5, 6].map((k) => ({ n: k, bg: arr.indexOf(k) >= 0 ? a.tint : 'transparent', fg: arr.indexOf(k) >= 0 ? a.text : t.faint }));
+    const msgLbl = (v) => (v.msg ? v.msg + ' berichten' : 'geen berichten');
+
+    const card = (g, v, opts) => {
+      const o = opts || {};
+      const sel = selKey === v.key;
+      const matchMode = !!filter && filter !== 'k5' && g.multi && o.inOpen;
+      const match = fOK(v);
+      const letter = v.l ? 'Versie ' + v.l : '';
+      const name = v.naam;
+      return Object.assign({
+        key: v.key, name, desc: v.desc, clamp: panelOn ? 2 : 3,
+        meta: (V === 'D' && v.l ? letter + ' · ' : '') + g.ss + ' · Natuurkunde',
+        jl: jl(g.jl), ic: OBS[v.ob][0], icT: 'Observatie: ' + OBS[v.ob][1],
+        pillL: V === 'A' && !!v.l, badge: V === 'B' && !!v.l, letter: v.l || '', letterFull: letter,
+        aria: name + (v.l ? ', ' + letter : '') + (matchMode ? (match ? ', past bij de filters' : ', past niet bij de filters') : ''),
+        ring: sel ? '2px solid ' + a.fill : (matchMode && match ? '2px solid ' + a.fill : (matchMode && !match ? '1px dashed ' + t.borderStrong : '1px solid ' + t.border)),
+        op: matchMode && !match ? 0.5 : 1,
+        mYes: matchMode && match, mNo: matchMode && !match,
+        cls: fc('card:' + v.key), pick: () => { if (o.onPick) o.onPick(); else openPanel(v.key); },
+        kebabCls: fc('menu:' + v.key),
+      }, { hasTab: showTab, tab: 0 }, { kT: { hasTab: showTab, tab: 0 } });
+    };
+
+    /* ---------- items ---------- */
+    const items = [];
+    let tray = null;
+    const open = st.open, phase = st.phase;
+    groups.forEach((g, i) => {
+      const col = i % cols;
+      const face = g.multi ? faceOf(g) : g.vers[0];
+      const isOpen = open === g.id && g.multi;
+      const stackV = V === 'A' || V === 'B' || V === 'D';
+      const canOpen = g.multi && stackV && !(V === 'B' && panelOn);
+      const onPick = g.multi && V === 'B' && panelOn ? () => openPanel(g.id + ':' + curLetter(g)) : null;
+      const c = card(g, face, { inOpen: isOpen, onPick });
+      if (g.multi && V === 'B' && panelOn && selKey && selKey.indexOf(g.id + ':') === 0) c.ring = '2px solid ' + a.fill;
+      const cell = { isCell: true, c, z: isOpen ? 3 : 1, pt: tabsH,
+        ghosts: g.multi && stackV && !isOpen && V !== 'D' ? true : (g.multi && V === 'D' && !isOpen), g1op: dark ? 0.7 : 0.85, g2op: dark ? 0.45 : 0.6,
+        pill: g.multi && stackV, tabs: [], hasTabs: false, list: [], hasList: false };
+      if (cell.pill) {
+        const nMatch = g.vers.filter(fOK).length;
+        let label = isOpen ? 'Inklappen ▴' : g.vers.length + ' versies ▾';
+        if (!isOpen && filter && filter !== 'k5' && hint === 'pil') label = nMatch + ' van ' + g.vers.length + ' versies voldoet aan filters ▾';
+        if (V === 'B' && panelOn) label = g.vers.length + ' versies';
+        Object.assign(cell, { pillLabel: label, pillExp: isOpen ? 'true' : 'false', pillToggle: canOpen ? toggle(g) : () => openPanel(g.id + ':' + curLetter(g)), pillCls: fc('pill:' + g.id), pillAria: (isOpen ? 'Versies van ' + g.vers[0].naam + ' inklappen' : g.vers.length + ' versies van ' + g.vers[0].naam + ' tonen'), pillId: g.id });
+        cell.pT = { hasTab: showTab, tab: 0 };
+      }
+      if (V === 'C' && g.vers.some((v) => v.l)) {
+        cell.hasTabs = true;
+        const cur = g.multi ? curLetter(g) : g.vers[0].l;
+        cell.tabs = g.vers.map((v) => ({ l: v.l, on: v.l === cur ? 'true' : 'false', bg: v.l === cur ? t.surface : 'transparent', bd: v.l === cur ? t.border : 'transparent', color: v.l === cur ? a.text : t.muted, fw: v.l === cur ? 700 : 500,
+          dim: filter && filter !== 'k5' && !fOK(v) ? 0.5 : 1, deco: filter && filter !== 'k5' && fOK(v) && g.multi ? 'underline' : 'none',
+          pick: () => { setCur(g, v.l); if (this.state.sel) openPanel(v.key); }, aria: 'Versie ' + v.l + (filter && g.multi ? (fOK(v) ? ', past bij de filters' : ', past niet') : '') }));
+        cell.tabsAria = 'Versies van ' + g.vers[0].naam;
+      }
+      if (V === 'D' && isOpen) {
+        cell.hasList = true;
+        cell.list = g.vers.map((v) => Object.assign({ l: v.l, naam: v.naam, ic: OBS[v.ob][0], on: selKey === v.key, bg: selKey === v.key ? a.soft : 'transparent', fw: selKey === v.key ? 700 : 500,
+          op: filter && filter !== 'k5' && !fOK(v) ? 0.5 : 1, mYes: !!filter && filter !== 'k5' && fOK(v), pick: () => openPanel(v.key), aria: v.naam + ', Versie ' + v.l }, { hasTab: showTab, tab: 0 }));
+      }
+      items.push(cell);
+      if (isOpen && (V === 'A' || V === 'B') && (V !== 'B' || !panelOn)) tray = { g, col, i, face };
+    });
+    // tray (A, B): the other versions; B ends with a "Versie toevoegen" tile
+    if (tray) {
+      const { g, col, i, face } = tray;
+      const others = g.vers.filter((v) => v !== face);
+      const tiles = others.map((v) => ({ v }));
+      if (V === 'B') tiles.push({ add: true });
+      const m = tiles.length, perRow = cols, rowsN = Math.ceil(m / perRow);
+      const TITLE = 34, PADB = 18;
+      const trayH = TITLE + rowsN * CH + (rowsN - 1) * GY + PADB;
+      const first = Math.min(m, perRow);
+      const start = Math.max(0, Math.min(col - (first - 1) / 2, cols - first));
+      const hidden = -(GY + CH);
+      const off = (k) => (k + 1) * 5;
+      const fade = (k) => [0.85, 0.6, 0.4, 0.25][Math.min(k, 3)];
+      const trayCards = tiles.map((tl, k) => {
+        const r = Math.floor(k / perRow), kk = k % perRow;
+        const st0 = r === 0 ? start : 0;
+        const x = phase >= 2 ? (st0 + kk) * SX : col * SX + off(k) - (phase === 1 ? 5 : 0);
+        const y = phase >= 2 ? TITLE + r * (CH + GY) : (phase === 0 ? hidden + off(k) : off(k) - 5 + hidden + 4);
+        const base = { x: +x.toFixed(1), y: +y.toFixed(1), w: +cardW.toFixed(1), z: 10 - k, op: phase >= 2 ? 1 : fade(k) };
+        if (tl.add) return Object.assign(base, { isAdd: true, isCard: false, addCls: fc('add'), addAria: 'Versie toevoegen aan ' + g.vers[0].naam, addLbl: '+ Versie ' + String.fromCharCode(Math.max.apply(null, g.vers.map((v) => v.l.charCodeAt(0))) + 1) + ' toevoegen' }, { hasTab: showTab, tab: 0 });
+        return Object.assign(base, { isCard: true, isAdd: false, c: card(g, tl.v, { inOpen: true }) });
+      });
+      // outline: the top card (8 px around it) joined to the tray, as on the exam stack
+      const R = 16, M = 8, J = M + CH + GY / 2, B = M + CH + GY + trayH - 2;
+      const sL = col * SX - M + 10, sR = col * SX + cardW + M + 10;
+      const xs = trayCards.map((c) => c.x);
+      const Ls = Math.min.apply(null, xs.concat([col * SX])) - M + 10, Rs = Math.max.apply(null, trayCards.map((c) => c.x + cardW).concat([col * SX + cardW])) + M + 10;
+      const top = 1;
+      let d = 'M ' + sL + ' ' + (top + R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + (sL + R) + ' ' + top + ' H ' + (sR - R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + sR + ' ' + (top + R);
+      if (sR < Rs - 0.5) d += ' V ' + (J - R) + ' A ' + R + ' ' + R + ' 0 0 0 ' + (sR + R) + ' ' + J + ' H ' + (Rs - R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + Rs + ' ' + (J + R);
+      d += ' V ' + (B - R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + (Rs - R) + ' ' + B + ' H ' + (Ls + R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + Ls + ' ' + (B - R);
+      if (sL > Ls + 0.5) d += ' V ' + (J + R) + ' A ' + R + ' ' + R + ' 0 0 1 ' + (Ls + R) + ' ' + J + ' H ' + (sL - R) + ' A ' + R + ' ' + R + ' 0 0 0 ' + sL + ' ' + (J - R);
+      d += ' Z';
+      const nM = g.vers.filter(fOK).length;
+      const trayItem = { isTray: true, h: phase >= 1 ? trayH : 0, mt: phase >= 1 ? 0 : -GY, cards: trayCards, path: d,
+        svgTop: -(M + CH + GY), svgH: M + CH + GY + trayH + 4, svgW: gridW + 20, svgOp: phase >= 1 ? 1 : 0, titleOp: phase >= 2 ? 1 : 0,
+        title: 'Versies van ' + g.vers[0].naam + (filter && filter !== 'k5' ? ' · ' + nM + ' van ' + g.vers.length + ' versies voldoet aan filters' : ''), titleX: +(Math.max(0, Math.min.apply(null, xs)) + 8).toFixed(1),
+        onKey: (e) => { if (e.key === 'Escape') { e.preventDefault(); const root = e.currentTarget.closest('[data-vs-root]'); toggle(g)(); setTimeout(() => { const b = root && root.querySelector('[data-pill="' + g.id + '"]'); if (b) b.focus(); }, 260); } } };
+      // right after the stack in the DOM (Tab order: pill, then the tray); grid-auto-flow: dense keeps the row-mates in the row above
+      const at = items.findIndex((x) => x.isCell && x.c.key === face.key) + 1;
+      items.splice(at, 0, trayItem);
+    }
+
+    if (showTab) {
+      items.forEach((x) => {
+        if (x.isCell) { x.c.tab = ++n; x.c.kT.tab = ++n; if (x.pill) x.pT.tab = ++n; x.list.forEach((li) => { li.tab = ++n; }); }
+        if (x.isTray) x.cards.forEach((tc) => { if (tc.isAdd) tc.tab = ++n; else { tc.c.tab = ++n; tc.c.kT.tab = ++n; } });
+      });
+    }
+
+    /* ---------- panel ---------- */
+    const pvSel = selKey ? verOf(selKey) : null;
+    const pg = pvSel ? pvSel.g : null, pv = pvSel ? pvSel.v : null;
+    const segVers = pg && pg.multi ? pg.vers : [];
+    const seg = segVers.map((v, k) => ({ l: v.l, on: v.key === selKey ? 'true' : 'false', ti: v.key === selKey ? 0 : -1,
+      bg: v.key === selKey ? t.surface : 'transparent', color: v.key === selKey ? t.text : t.muted, fw: v.key === selKey ? 700 : 500, sh: v.key === selKey ? '0 1px 2px rgba(0,0,0,.15)' : 'none',
+      cls: fc('seg:' + v.l), pick: () => { openPanel(v.key); if (pg.multi) setCur(pg, v.l); } }));
+    const segKey = (e) => {
+      if (!pg || !pg.multi) return;
+      const k = pg.vers.findIndex((v) => v.key === this.state.sel);
+      let j = -1;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (k + 1) % pg.vers.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (k - 1 + pg.vers.length) % pg.vers.length;
+      else if (e.key === 'Home') j = 0; else if (e.key === 'End') j = pg.vers.length - 1;
+      if (j < 0) return;
+      e.preventDefault();
+      const grp = e.currentTarget;
+      openPanel(pg.vers[j].key); setCur(pg, pg.vers[j].l);
+      setTimeout(() => { const b = grp.querySelectorAll('[role="radio"]')[j]; if (b) b.focus(); }, 30);
+    };
+    const nums = { A: ['40 N', '30°'], B: ['60 N', '45°'], C: ['5 kg', '20°'], D: ['', ''], E: ['', ''] };
+    const pnl = {
+      on: panelOn && !!pv, w: pvW, h: H - 56 - 120 - 24, top: 120,
+      name: pv ? pv.naam : '', meta: pv ? ((V === 'A' || V === 'C') && pv.l ? 'Versie ' + pv.l + ' · ' : '') + pg.ss + ' · Natuurkunde · jaarlagen ' + pg.jl.join(', ') : '',
+      hasLetterPill: V === 'C' && pv && !!pv.l, letterPill: pv && pv.l ? 'Versie ' + pv.l : '',
+      hasSeg: V === 'B' && !!pg && (P.segPos ?? 'kop') !== 'kop', segTop: V === 'B' && !!pg && (P.segPos ?? 'kop') === 'kop', hasMulti: !!pg && pg.multi, seg, segKey, segLabel: pg ? 'Versie van ' + pg.vers[0].naam : '',
+      addLbl: '+ Versie', addAria: pg ? 'Versie toevoegen aan ' + pg.vers[0].naam : '',
+      hasDrop: V === 'D' && pv && !!pv.l, dropLbl: pv && pv.l ? 'Versie ' + pv.l : '', dropOpen: !!D3,
+      dropItems: pg ? pg.vers.map((v) => ({ l: v.l, naam: v.naam, on: v.key === selKey, mark: v.key === selKey ? '✓' : '', pick: () => openPanel(v.key) })) : [],
+      dropAdd: pg && pg.vers.length ? '+ Versie ' + String.fromCharCode(Math.max.apply(null, pg.vers.map((v) => (v.l || 'A').charCodeAt(0))) + 1) + ' toevoegen' : '',
+      msg: pv ? pv.msg : 0, hasMsg: pv ? pv.msg > 0 : false, msgAria: pv ? 'Berichten bij ' + pv.naam + (pv.l ? ' · Versie ' + pv.l : '') + ' (' + msgLbl(pv) + ')' : '',
+      pageTitle: pv ? pv.naam + (pv.l ? ' — Versie ' + pv.l : '') : '',
+      pageDesc: pv ? pv.desc : '',
+      opg: pv ? [['1', 'Teken de kracht op schaal (1 cm ≙ 10 N).'], ['2', 'Ontbind de kracht in een horizontale en een verticale component.'], ['3', 'Bereken beide componenten en controleer met je tekening.']].map(([nn, tx]) => ({ n: 'Opgave ' + nn, tx })) : [],
+      segCls: fc('seg'), close: () => this.setState({ sel: null }),
+    };
+    if (pv && pv.l && nums[pv.l] && nums[pv.l][0]) pnl.pageDesc = pv.desc;
+
+    /* ---------- header + sidebar ---------- */
+    const TABS = [['Leerlingen', 'iL'], ['Groepen', 'iG'], ['Toetsen', 'iT'], ['Rubrics', 'iR'], ['Observaties', 'iO'], ['Opdrachten', 'iP']];
+    const tabs = TABS.map(([label, ik]) => { const on = label === 'Opdrachten'; const r = { label, w: on ? 600 : 400, color: on ? t.text : t.muted, ic: on ? a.text : 'currentColor', bar: on ? a.text : 'transparent' }; ['iL', 'iG', 'iT', 'iR', 'iO', 'iP'].forEach((k) => { r[k] = k === ik; }); return r; });
+    const box = (label, on, ic) => ({ label, on: on ? 'true' : 'false', ic: ic || '', hasIc: !!ic, bg: on ? a.fill : t.surface, bd: on ? a.fill : t.borderStrong });
+    const obsList = [['Zonder observatie', '']].concat(Object.keys(OBS).map((k) => [OBS[k][1], OBS[k][0], k])).map(([l, ic, k]) => box(l, !filter || filter === 'k5' || k === filter, ic));
+    const sb = { on: !narrow, groups: [
+      { legend: 'Vak', radio: true, opts: [{ label: 'Mijn vak', rb: '5px solid ' + a.fill }, { label: 'Alle vakken', rb: '1.5px solid ' + t.borderStrong }], links: false },
+      { legend: 'Schoolsoort', radio: false, links: true, opts: [box('Havo', true), box('Vwo', true)] },
+      { legend: 'Jaarlaag', radio: false, links: true, opts: [1, 2, 3, 4, 5, 6].map((k) => box('Klas ' + k, filter !== 'k5' || k === 5)) },
+    ], obs: obsList, obsInfo: obsList.length + ' van ' + obsList.length + ' observaties' };
+    const nShown = groups.length;
+    const chips = filter === 'k5' ? [{ label: 'Klas 5' }] : filter ? [{ label: OBS[filter][0] + ' ' + OBS[filter][1] }] : [];
+
+    return {
+      rootRef: (el) => { this.rootEl = el; },
+      W, H, t, a, tabs, sb, chips, hasChips: chips.length > 0,
+      L: { cmax, pad: PAD, sbOn: !narrow, gap: narrow ? 0 : GAPS },
+      filtersBtn: narrow, filtersLbl: 'Filters' + (chips.length ? ' (' + chips.length + ')' : ''),
+      count: nShown + (nShown === 1 ? ' opdracht' : ' opdrachten') + (filter ? ' van ' + total : ''),
+      grid: { cols, gx: GX, gy: GY, w: gridW }, items, pnl, cardH: CH,
+    };
+  }
+}
+
+</script>
+</body>
+</html>

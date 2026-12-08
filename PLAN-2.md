@@ -257,6 +257,17 @@ Filter sidebar design (user, 2026-12-07, step 50 design round; spec
 | 144 | "Wis filters" turns every option of every group back **on** (show everything) and sets Vak and Toetstype to "Alle"; Schooljaar, Eigen and the search text stay                                                                                                                                                                                                                                                                                                                                                                                                                    | user   |
 | 145 | A new switch "Compacte weergave" in the user menu (under Accentkleur), saved per user like Thema. For now it only tightens the sidebar and drawer spacing; one `.compact` class on the app root driving CSS custom properties, so later compact rules can hang on it                                                                                                                                                                                                                                                                                                              | user   |
 
+Opdracht versions design (user, 2026-12-08, step 52 design round; spec
+`docs/phase-2/design/step-52-versies.md`, chosen board 97, preview panel board 98):
+
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Source |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 146 | A version group on the grid is a stack like the exam attempts (B): the lowest letter on top, the others behind it, a pill "3 versies ▾" on its bottom edge; opened, a tray row under the stack's row with the other versions and a dashed "+ Versie D toevoegen" tile, one accent outline around the top card and the tray. No aggregate card. Every card with a letter (a lone "Versie A" too) shows a letter badge before its name                                                                                                                        | user   |
+| 147 | With the preview panel open, groups do not open: a click on a group's card or pill shows its top version, and the card shows the version in the preview. The version switch A \| B \| C (a radio group, arrow keys) and "+ Versie" sit in the preview's top bar after a separator; with one version only "+ Versie". Outside its card a version is named "<naam> · Versie B" (region label, editor title, pickers, Berichten)                                                                                                                               | user   |
+| 148 | The shared preview panel (`components/preview-panel`, Opdrachten **and** Rubrics) gets a two-row header: a top bar (the item's icon buttons, Berichten, for opdrachten the version part, a spacer, ✕) and a name row (name and meta line, full width). Rubrics pass no version part                                                                                                                                                                                                                                                                         | user   |
+| 149 | Preview loading state (C): after 150 ms a 3 px accent bar runs under the top bar and the page shape shows "Voorbeeld wordt gemaakt…" ("Versie B wordt gemaakt…" when switching); a cached preview appears at once; `aria-busy` and a `role="status"`; with reduced motion the bar stands still. Opdrachten and Rubrics                                                                                                                                                                                                                                      | user   |
+| 150 | ⋮ "Versie toevoegen" after Kopiëren (a hint on a lone opdracht); Opdracht bewerken gets a short Versie field right of Naam (optional alone, required in a group, the taken letters as chips, the error "Versie B bestaat al in deze groep. Kies een andere letter, bijvoorbeeld D."); the delete confirm says the letters stay. Filters: a closed group's pill says "1 van 3 versies voldoet aan filters"; opened, matches are marked and the others dimmed (not by colour alone). Kopieer naar… and Kopiëren naar mijn vak list a checkbox per version (A) | user   |
+
 Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
 uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
 that vak is linked with an amber note in the preview; an afkorting shared by two existing
@@ -1323,6 +1334,14 @@ lands before step 54, so the normalise inventory includes it.
    Gegevenscontrole.
 
 **52b: UI and downstream**
+
+The design is `docs/phase-2/design/step-52-versies.md` (decisions 146-150, board 97; the shared
+preview panel board 98).
+
+**52b.0, shared preview panel (decisions 148-149):** the two-row header (top bar, name row) and
+the loading state in `components/preview-panel`, for Opdrachten and Rubrics, before the versions
+use it; `PreviewConfig` gets an optional version part. Its own commit, e2e on both screens, visual
+diff to the user.
 
 3. ⋮ "Versie toevoegen" (the first one makes the original Versie A and the new one B), the
    group as a stack that expands into its cards, the Versie field in Opdracht bewerken (optional

@@ -1,0 +1,42 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: Kopieer naar met versies</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2496px; height: 1320px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Kopieer naar… met versies (board 93)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2000px; line-height: 1.5; white-space: pre-line">Gast: Kopieer naar… (en de docent van een ander vak: Kopiëren naar mijn vak, met dezelfde lijst). De kopieën komen als nieuwe groep met dezelfde letters; met één vinkje wordt het een losse opdracht die zijn letter houdt.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px; width: 760px"><div style="height: 230px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Lijst met vinkjes</h2><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Bovenaan “Versies”: een regel per versie met vinkje, letter, naam en observatie; de aangeklikte versie staat aan. Daaronder Sectie, Docent (jij) en pincode zoals nu.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Bij vijf versies wordt het dialoogvenster hoger.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · KOPIEER NAAR… VANUIT VERSIE B</span><div style="width: 760px; height: 820px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="VersieDialoog" kind="kopieer" variant="A" w="{{ 760 }}" h="{{ 820 }}" hint-size="760px,820px"></dc-import></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 760px"><div style="height: 230px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Letterknoppen</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> De versies als aan/uit-knoppen “Versie A”, “Versie B”, … op één regel: compact.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Je ziet alleen letters, niet de namen; bij “hellend vlak” weet je niet meer welke welke is.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · KOPIEER NAAR… VANUIT VERSIE B</span><div style="width: 760px; height: 820px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="VersieDialoog" kind="kopieer" variant="B" w="{{ 760 }}" h="{{ 820 }}" hint-size="760px,820px"></dc-import></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 760px"><div style="height: 230px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Lijst met “Alle versies”</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Als A, met bovenaan “Alle versies” (half aangevinkt als een deel gekozen is, “1 van 3”).</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Een vinkje meer; bij twee versies overbodig.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · KOPIEER NAAR… VANUIT VERSIE B</span><div style="width: 760px; height: 820px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="VersieDialoog" kind="kopieer" variant="C" w="{{ 760 }}" h="{{ 820 }}" hint-size="760px,820px"></dc-import></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2496,"height":1320}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

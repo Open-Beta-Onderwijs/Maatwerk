@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: het gedeelde voorbeeldpaneel</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.pv-b:focus-visible{outline:2px solid #2F6FD6;outline-offset:2px}
+.pv-b:hover{background:var(--hover) !important}
+.pv-spin{animation:pvspin .8s linear infinite}
+.pv-shim{background-size:200% 100% !important;animation:pvshim 1.4s ease-in-out infinite}
+.pv-bar{animation:pvbar 1.3s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes pvspin{to{transform:rotate(360deg)}}
+@keyframes pvshim{from{background-position:100% 0}to{background-position:-100% 0}}
+@keyframes pvbar{from{left:-35%}to{left:100%}}
+@media (prefers-reduced-motion: reduce){.pv-spin{animation:none;border-top-color:var(--sp) !important}.pv-shim{animation:none}.pv-bar{animation:none;left:0 !important;width:100% !important;opacity:.35}}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; display: flex; flex-direction: column; background: {{t.surface}}; color: {{t.text}}; border: 1px solid {{t.border}}; border-radius: 14px; overflow: hidden; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; --hover: {{t.surface2}}; --sp: {{a.fill}}" role="region" aria-label="{{regionLbl}}">
+  <div style="flex: none; position: relative; display: flex; align-items: center; gap: 4px; padding: 8px 10px; border-bottom: 1px solid {{t.border}}">
+    <sc-if value="{{isOpd}}" hint-placeholder-val="{{ true }}"><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="{{copyLbl}}" title="{{copyLbl}}" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></span><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="Afdrukken" title="Afdrukken" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></button></span><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="Openen in editor" title="Openen in editor" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></span></sc-if>
+    <sc-if value="{{isRub}}" hint-placeholder-val="{{ false }}"><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="Dupliceren" title="Dupliceren" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"></path></svg></button></span><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="Afdrukken" title="Afdrukken" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6"></path><rect x="3" y="9" width="18" height="8" rx="2"></rect><path d="M7 14h10v7H7z"></path></svg></button></span><span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="Bewerken" title="Bewerken" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button></span></sc-if>
+    <span style="position: relative; display: inline-flex"><button type="button" class="pv-b" aria-label="{{msgLbl}}" title="{{msgLbl}}" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.text}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg></button><sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 1px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: #B42318; color: #FFFFFF; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center">{{msg}}</span></sc-if></span>
+    <sc-if value="{{isOpd}}" hint-placeholder-val="{{ true }}">
+      <span aria-hidden="true" style="width: 1px; height: 22px; background: {{t.borderStrong}}; margin: 0 8px"></span>
+      <sc-if value="{{multi}}" hint-placeholder-val="{{ true }}">
+        <div role="radiogroup" aria-label="{{segLabel}}" style="display: inline-flex; background: {{t.surface2}}; border-radius: 8px; padding: 3px; gap: 2px; margin-right: 8px">
+          <sc-for list="{{seg}}" as="sg" hint-placeholder-count="3"><button type="button" role="radio" class="pv-b" aria-checked="{{sg.on}}" tabindex="{{sg.ti}}" onClick="{{sg.pick}}" style="min-width: 30px; border: 0; border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 13px; font-weight: {{sg.fw}}; cursor: pointer; background: {{sg.bg}}; color: {{sg.color}}; box-shadow: {{sg.sh}}">{{sg.l}}</button></sc-for>
+        </div>
+      </sc-if>
+      <button type="button" class="pv-b" aria-label="{{addAria}}" style="height: 28px; padding: 0 10px; border-radius: 8px; border: 1px dashed {{t.borderStrong}}; background: transparent; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">+ Versie</button>
+    </sc-if>
+    <span style="flex: 1"></span>
+    <button type="button" class="pv-b" aria-label="Voorbeeld sluiten" title="Voorbeeld sluiten" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    <sc-if value="{{ld.bar}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; overflow: hidden"><span class="pv-bar" style="position: absolute; top: 0; left: 0; width: 35%; height: 3px; border-radius: 2px; background: {{a.fill}}"></span></span></sc-if>
+  </div>
+  <div style="flex: none; padding: 12px 16px; border-bottom: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 4px">
+    <span style="font-size: 17px; font-weight: 700; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{name}}</span>
+    <span style="font-size: 12px; color: {{t.muted}}">{{meta}}</span>
+  </div>
+  <div style="flex: 1; min-height: 0; position: relative; overflow: hidden; background: {{t.surface2}}; display: flex; justify-content: center; padding: 18px 0" aria-busy="{{ld.busy}}">
+    <sc-if value="{{ld.page}}" hint-placeholder-val="{{ true }}">
+      <div role="img" aria-label="{{pageAlt}}" style="width: 500px; max-width: calc(100% - 40px); height: 700px; flex: none; background: #FFFFFF; color: #1B2230; box-shadow: 0 2px 10px rgba(16,24,40,.18); padding: 40px 44px; box-sizing: border-box; font-family: Georgia, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 12px; opacity: {{ld.pageOp}}; transition: opacity .2s">
+        <sc-if value="{{isOpd}}" hint-placeholder-val="{{ true }}"><div style="display: flex; justify-content: space-between; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675; border-bottom: 1px solid #E1E4EA; padding-bottom: 6px"><span>Maatwerk · natuurkunde</span><span>Naam: ____________________</span></div>
+                <div style="font-size: 19px; font-weight: 700">{{pg.title}}</div>
+                <div style="font-size: 12px; line-height: 1.5; color: #333B48">{{pg.desc}}</div>
+                <sc-for list="{{pg.opg}}" as="o" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">{{o.n}}</b><span style="font-size: 12px; line-height: 1.5">{{o.tx}}</span></div></sc-for></sc-if>
+        <sc-if value="{{isRub}}" hint-placeholder-val="{{ false }}"><div style="display: flex; justify-content: space-between; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675; border-bottom: 1px solid #E1E4EA; padding-bottom: 6px"><span>Maatwerk · rubric</span><span>Naam: ____________________</span></div>
+                <div style="font-size: 19px; font-weight: 700">{{pg.title}}</div>
+                <div style="display: grid; grid-template-columns: 1.2fr repeat(4, 1fr); border: 1px solid #C9CED8; font-family: 'Segoe UI', sans-serif; font-size: 10px; line-height: 1.35">
+                  <sc-for list="{{pg.cells}}" as="c" hint-placeholder-count="10"><span style="padding: 6px; border: 0.5px solid #E1E4EA; background: {{c.bg}}; font-weight: {{c.fw}}">{{c.tx}}</span></sc-for>
+                </div></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ld.skel}}" hint-placeholder-val="{{ false }}">
+      <div aria-hidden="true" class="{{ld.shimCls}}" style="width: 500px; max-width: calc(100% - 40px); height: 700px; flex: none; box-sizing: border-box; padding: 40px 44px; display: flex; flex-direction: column; gap: 14px; background: {{ld.skelBg}}; box-shadow: 0 2px 10px rgba(16,24,40,.10)">
+        <span style="height: 8px; width: 100%; border-radius: 4px; background: {{ld.line}}"></span>
+        <span style="height: 18px; width: 60%; border-radius: 4px; background: {{ld.line}}; margin-top: 6px"></span>
+        <span style="height: 10px; width: 92%; border-radius: 4px; background: {{ld.line}}"></span>
+        <span style="height: 10px; width: 80%; border-radius: 4px; background: {{ld.line}}"></span>
+        <span style="height: 14px; width: 30%; border-radius: 4px; background: {{ld.line}}; margin-top: 10px"></span>
+        <span style="height: 10px; width: 88%; border-radius: 4px; background: {{ld.line}}"></span>
+        <span style="height: 10px; width: 70%; border-radius: 4px; background: {{ld.line}}"></span>
+      </div>
+    </sc-if>
+    <sc-if value="{{ld.center}}" hint-placeholder-val="{{ false }}">
+      <div role="status" style="position: absolute; left: 0; right: 0; top: {{ld.centerTop}}px; display: flex; flex-direction: column; align-items: center; gap: 10px; pointer-events: none">
+        <span style="display: inline-flex; align-items: center; gap: 10px; padding: {{ld.pillPad}}; border-radius: 999px; background: {{ld.pillBg}}; box-shadow: {{ld.pillSh}}; font-size: {{ld.fs}}px; font-weight: 600; color: {{t.text}}">
+          <span aria-hidden="true" class="pv-spin" style="width: {{ld.sp}}px; height: {{ld.sp}}px; box-sizing: border-box; border-radius: 50%; border: {{ld.spW}}px solid {{ld.spTrack}}; border-top-color: {{a.fill}}"></span>
+          {{ld.text}}
+        </span>
+        <sc-if value="{{ld.sub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{t.muted}}">{{ld.subText}}</span></sc-if>
+      </div>
+    </sc-if>
+    <sc-if value="{{ld.caption}}" hint-placeholder-val="{{ false }}"><span role="status" style="position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-size: 13px; font-weight: 600; color: {{t.muted}}">{{ld.text}}</span></sc-if>
+  </div>
+  <div style="flex: none; padding: 8px 16px; border-top: 1px solid {{t.border}}; display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}">
+    <sc-if value="{{ld.foot}}" hint-placeholder-val="{{ false }}"><span role="status" style="display: inline-flex; align-items: center; gap: 8px; color: {{t.text}}"><span aria-hidden="true" class="pv-spin" style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: 2px solid {{t.border}}; border-top-color: {{a.fill}}"></span>{{ld.text}}</span></sc-if>
+    <sc-if value="{{ld.pageLbl}}" hint-placeholder-val="{{ true }}"><span>Pagina 1 van 2</span></sc-if>
+    <span style="flex: 1"></span><span>{{foot}}</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["opdracht","rubric"],"default":"opdracht"},"item":{"editor":"enum","options":["groep","los"],"default":"groep"},"loader":{"editor":"enum","options":["A","B","C","D"],"default":"C"},"state":{"editor":"enum","options":["klaar","laden","wisselen"],"default":"klaar"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":640},"h":{"editor":"int","default":900},"$preview":{"width":640,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { v: 'B' }; }
+  renderVals() {
+    const P = this.props;
+    const kind = P.kind ?? 'opdracht', item = P.item ?? 'groep', L = P.loader ?? 'C', S = P.state ?? 'klaar';
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 640, H = P.h ?? 900;
+    const t = dark ? { surface: '#1D2128', surface2: '#272C35', border: '#30363F', borderStrong: '#434A57', text: '#E7EAF0', muted: '#A3ABB8' } : { surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', borderStrong: '#C9CED8', text: '#1B2230', muted: '#5D6675' };
+    const a = { fill: '#2F6FD6', text: dark ? '#8DB6FF' : '#2560BF' };
+    const isOpd = kind === 'opdracht', multi = isOpd && item === 'groep';
+    const v = this.state.v;
+    const VERS = { A: ['Krachten ontbinden', 'Een kracht van 40 N onder 30° ontbinden in een horizontale en een verticale component.', 0], B: ['Krachten ontbinden', 'Een kracht van 60 N onder 45° ontbinden, met een vectortekening op schaal.', 2], C: ['Krachten ontbinden – hellend vlak', 'Een blok van 5 kg op een helling van 20°: de zwaartekracht ontbinden.', 1] };
+    let name, meta, msg, title, desc;
+    if (!isOpd) { name = 'Practicumverslag slinger'; meta = 'Havo · Natuurkunde · 4 criteria · 2 pagina’s'; msg = 1; title = 'Rubric: practicumverslag slinger'; desc = ''; }
+    else if (multi) { const x = VERS[v]; name = x[0]; meta = 'Havo · Natuurkunde · jaarlagen 4, 5 · 2 pagina’s'; msg = x[2]; title = x[0] + ' — Versie ' + v; desc = x[1]; }
+    else { name = 'Gravitatie'; meta = 'Havo · Natuurkunde · jaarlagen 5 · 1 pagina'; msg = 0; title = 'Gravitatie'; desc = 'Gravitatiekracht tussen aarde en maan berekenen.'; }
+    const seg = multi ? ['A', 'B', 'C'].map((l) => ({ l, on: l === v ? 'true' : 'false', ti: l === v ? 0 : -1, fw: l === v ? 700 : 500, bg: l === v ? t.surface : 'transparent', color: l === v ? t.text : t.muted, sh: l === v ? '0 1px 2px rgba(0,0,0,.15)' : 'none', pick: () => this.setState({ v: l }) })) : [];
+    const cells = [];
+    const LV = ['', 'Onvoldoende (0)', 'Voldoende (1)', 'Goed (2)', 'Uitstekend (3)'];
+    LV.forEach((x) => cells.push({ tx: x, bg: '#EEF0F3', fw: 700 }));
+    [['Onderzoeksvraag', 'Ontbreekt', 'Vraag staat er', 'Vraag is meetbaar', 'Meetbaar en afgebakend'], ['Meetplan', 'Geen plan', 'Stappen genoemd', 'Stappen met variabelen', 'Ook herhalingen en fout'], ['Resultaten', 'Losse getallen', 'Tabel', 'Tabel en grafiek', 'Met eenheden en fout'], ['Conclusie', 'Ontbreekt', 'Antwoord gegeven', 'Onderbouwd', 'Onderbouwd met fout']].forEach((r) => r.forEach((x, i) => cells.push({ tx: x, bg: i ? '#FFFFFF' : '#F5F6F8', fw: i ? 400 : 700 })));
+
+    /* loading: A shimmer page + status in the footer; B spinner in the middle; C bar under the top bar + skeleton page with a caption; D keep the old pages dimmed with a pill */
+    const loading = S !== 'klaar';
+    const sw = S === 'wisselen';
+    const ld = { busy: loading ? 'true' : 'false', page: !loading, pageOp: 1, skel: false, shimCls: '', skelBg: '#FFFFFF', line: dark ? '#E1E4EA' : '#EEF0F3', center: false, caption: false, foot: false, pageLbl: !loading, bar: false, sub: false,
+      text: sw && multi ? 'Versie ' + v + ' wordt gemaakt…' : 'Voorbeeld wordt gemaakt…', subText: 'Een lange opdracht kan een paar seconden duren.', centerTop: 300, pillPad: '0', pillBg: 'transparent', pillSh: 'none', fs: 14, sp: 28, spW: 3, spTrack: t.border };
+    if (loading) {
+      if (L === 'A') Object.assign(ld, { skel: true, shimCls: 'pv-shim', skelBg: 'linear-gradient(90deg, #FFFFFF 30%, #F1F3F6 50%, #FFFFFF 70%)', foot: true });
+      if (L === 'B') Object.assign(ld, { center: true, sub: true, centerTop: 260 });
+      if (L === 'C') Object.assign(ld, { bar: true, skel: true, caption: true });
+      if (L === 'D') {
+        if (sw) Object.assign(ld, { page: true, pageOp: 0.35, center: true, centerTop: 280, pillPad: '8px 16px', pillBg: t.surface, pillSh: '0 4px 14px rgba(16,24,40,.18)', fs: 13, sp: 16, spW: 2 });
+        else Object.assign(ld, { skel: true, shimCls: 'pv-shim', skelBg: 'linear-gradient(90deg, #FFFFFF 30%, #F1F3F6 50%, #FFFFFF 70%)', center: true, centerTop: 300, pillPad: '8px 16px', pillBg: t.surface, pillSh: '0 4px 14px rgba(16,24,40,.18)', fs: 13, sp: 16, spW: 2 });
+      }
+    }
+    return {
+      W, H, t, a, isOpd, isRub: !isOpd, multi, seg, segLabel: 'Versie van Krachten ontbinden', addAria: 'Versie toevoegen aan ' + name,
+      copyLbl: 'Kopiëren', msgLbl: 'Berichten' + (multi ? ' bij Versie ' + v : '') + (msg ? ' (' + msg + ')' : ''), hasMsg: msg > 0, msg,
+      name, meta, foot: isOpd ? 'PDF · gegenereerd uit de opdracht (Typst)' : 'PDF · gegenereerd uit de rubric (Typst)',
+      regionLbl: 'Voorbeeld van ' + (isOpd ? 'de opdracht: ' : 'de rubric: ') + name + (multi ? ' · Versie ' + v : ''),
+      pageAlt: 'Pagina 1 van ' + (isOpd && !multi ? 1 : 2),
+      pg: { title, desc, opg: [['1', 'Teken de kracht op schaal (1 cm ≙ 10 N).'], ['2', 'Ontbind de kracht in twee componenten.'], ['3', 'Bereken beide componenten en controleer met je tekening.']].map(([n, tx]) => ({ n: 'Opgave ' + n, tx })), cells },
+      ld,
+    };
+  }
+}
+</script>
+</body>
+</html>
