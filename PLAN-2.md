@@ -350,7 +350,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 49   | Login categories, Gebruikers colours                             | M                | 0.42    | todo                       |
 | 50   | Filters in a sidebar, vak scoping, sharing across vakken         | L+ (50.0, 50a-c) | 0.43    | in progress                |
 | 51   | Rubric cards, Afdrukken, preview panel                           | L (51a, 51b)     | 0.44    | todo                       |
-| 52   | Opdracht versions                                                | L (52a, 52b)     | 0.45    | todo                       |
+| 52   | Opdracht versions                                                | L (52a, 52b)     | 0.45    | in progress                |
 | 53   | Backlog                                                          | M                | 0.46    | todo                       |
 | 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | todo                       |
 | 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b)     | 1.0     | todo                       |

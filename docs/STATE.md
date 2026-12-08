@@ -1,8 +1,29 @@
 # State
 
-Last updated: 2026-12-08 (0.44.0 published, cutover done; next: step 52)
-Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
-separately: it reaches `main` with step 51, user 2026-12-08)
+Last updated: 2026-12-08 (step 52a.1: design prompt written, waiting for the Claude Design round)
+Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
+
+## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
+
+Plan: `PLAN-2.md` step 52 (F-44, decision 132).
+
+- Baseline green: cargo (28 suites), node 49.
+- **User (2026-12-08), answers to 52a.1:** "Versie toevoegen" makes a full copy (Typst source,
+  images, observaties, metadata); exams keep linking one specific version (by opdracht id, as
+  today; the group is only how cards are shown, pickers list each version); Kopieer naar… offers
+  a checkbox per version; one Berichten thread per version (`opdracht_<id>`); filters and search
+  show a group when any version matches (counts once, opened: matches marked, others dimmed);
+  model: `versie` plus a shared `versieGroep` id on every version (deleting any version, A too,
+  leaves the others; never re-lettered). The preview panel's version switch and the narrow card
+  area (panel open) are left to Claude Design.
+- 52a.1: the Claude Design prompt is `docs/phase-2/design/step-52-prompt.md` (boards from 88,
+  page "versies"; attach `screen-opdrachten` and `screen-toetsen` from
+  `ui/e2e/visual-baselines/visual-ci-chromium-win32/`).
+
+**Next action:** STOP: the user runs the Claude Design round and picks a variant. Then write the
+pick to `docs/phase-2/design/step-52-versies.md` (and the mocks to `docs/phase-2/design/mocks/`,
+README board list), then 52a.2 (model: `versie`/`versieGroep` in core, validation, fixture test,
+`minAppVersion` as the data rule decides, Gegevenscontrole).
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 
