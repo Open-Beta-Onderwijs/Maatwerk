@@ -71,19 +71,30 @@ export function roleOf(p: People, id: string, linked: readonly string[]): string
   return linked.includes(id) || linkedIds(p).has(id) ? '' : 'getagd';
 }
 
-/** `@`: every active colleague but yourself. */
+/**
+ * `@`: every active colleague but yourself. The list shows the full name ("Jan de Vries", user
+ * 2026-12-08) with the afkorting in the sub line; the chip keeps the short label. A colleague
+ * not linked to the thread is drawn lighter (rarely tagged).
+ */
 export function colleagueSuggestions(p: People): Suggestion[] {
   const linked = linkedIds(p);
   return p.users
     .filter((u) => u.id !== p.me && u.actief !== false)
-    .map((u) => ({
-      kind: 'collega' as const,
-      id: u.id,
-      label: colleagueLabel(u),
-      sub: linked.has(u.id) ? roleOf(p, u.id, []) || 'docent' : 'niet gekoppeld, leest mee na tag',
-      section: 'Collega’s',
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'nl'));
+    .map((u) => {
+      const on = linked.has(u.id);
+      const role = on ? roleOf(p, u.id, []) || 'docent' : 'niet gekoppeld, leest mee na tag';
+      const afk = u.afkorting?.trim();
+      return {
+        kind: 'collega' as const,
+        id: u.id,
+        label: colleagueLabel(u),
+        name: fullName(u),
+        sub: afk ? `${afk} · ${role}` : role,
+        section: 'Collega’s',
+        ...(on ? {} : { dim: true }),
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
 }
 
 /** `&`: the students of the exam's groups, with their group. */

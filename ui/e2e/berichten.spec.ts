@@ -194,6 +194,44 @@ test.describe('Berichten in the opdracht preview', () => {
   });
 });
 
+test.describe('the @ colleague list (hotfix, user 2026-12-08)', () => {
+  test('full names; the first name matches; a colleague not linked is lighter', async ({
+    page,
+  }) => {
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+    await page.locator('#opdracht-list .icard').first().locator('.icard-desc').click();
+    const preview = page.locator('#opd-preview');
+    await preview.locator('[data-preview="berichten"]').click();
+    const drawer = preview.locator('.opd-ber-drawer');
+    await drawer.locator('.ber-input').click();
+    await page.keyboard.type('@');
+    const rows = drawer.locator('.ber-sugg-row');
+    // The nat opdracht's thread: the admin is linked, the bio teacher is not.
+    await expect(rows.locator('.ber-sugg-name')).toHaveText(['Administrator', 'Docent Leven']);
+    await expect(rows.nth(0)).not.toHaveClass(/ber-sugg-row--dim/);
+    await expect(rows.nth(1)).toHaveClass(/ber-sugg-row--dim/);
+    await expect(rows.nth(1).locator('.ber-sugg-sub')).toHaveText(
+      'DLE · niet gekoppeld, leest mee na tag',
+    );
+    const color = (i: number) =>
+      rows
+        .nth(i)
+        .locator('.ber-sugg-name')
+        .evaluate((el) => getComputedStyle(el).color);
+    expect(await color(1)).not.toBe(await color(0));
+    await shot(page, '6-collega-list');
+    // The first name matches; the chip keeps the short label.
+    await page.keyboard.type('Docent');
+    await expect(rows.locator('.ber-sugg-name')).toHaveText(['Docent Leven']);
+    await page.keyboard.press('Enter');
+    await expect(drawer.locator('.ber-input .ber-chip--collega')).toContainText('D. Leven (DLE)');
+    expect(errors).toEqual([]);
+  });
+});
+
 test.describe('Berichten in the Opdrachten-editor', () => {
   test('BERICHT rail button and the AI-assistent | Berichten tabs share the column', async ({
     page,

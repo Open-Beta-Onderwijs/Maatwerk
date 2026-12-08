@@ -226,6 +226,10 @@ export interface Suggestion {
   id: string;
   /** What the chip shows (without the trigger). */
   label: string;
+  /** What the list row shows when it differs from the chip ("Jan de Vries"; hotfix 52). */
+  name?: string;
+  /** A row the user rarely picks (a colleague "niet gekoppeld"): drawn in a lighter grey. */
+  dim?: boolean;
   /** The row's sub line ("sectievoorzitter", "4 pt · T1", "3a"). */
   sub?: string;
   /** Section title ("Vragen", "Observaties", ...). */
@@ -241,15 +245,19 @@ const fold = (s: string): string =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase();
 
-/** The suggestions matching `query` (any word of the label or sub starts with it), in order. */
+/**
+ * The suggestions matching `query` (any word of the label, the shown name or the sub starts with
+ * it), in order. The name makes a colleague's first name match ("jan" finds "Jan de Vries").
+ */
 export function filterSuggestions(items: readonly Suggestion[], query: string): Suggestion[] {
   const q = fold(query.trim());
   if (!q) return [...items];
   return items.filter((s) => {
     const label = fold(s.label);
-    if (label.startsWith(q)) return true;
-    const words = `${label} ${fold(s.sub ?? '')}`.split(/[\s.()·-]+/);
-    return words.some((w) => w.startsWith(q)) || label.includes(q);
+    const name = fold(s.name ?? '');
+    if (label.startsWith(q) || name.startsWith(q)) return true;
+    const words = `${label} ${name} ${fold(s.sub ?? '')}`.split(/[\s.()·-]+/);
+    return words.some((w) => w.startsWith(q)) || label.includes(q) || name.includes(q);
   });
 }
 
