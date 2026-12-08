@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { filterOpdrachten, matchesSchoolsoort, matchesVak, type OpdFilters } from './filter';
+import {
+  ZONDER_OBSERVATIE,
+  filterOpdrachten,
+  matchesSchoolsoort,
+  matchesVak,
+  type OpdFilters,
+} from './filter';
 
 describe('Opdrachten filters (review 34 m6)', () => {
   it('schoolsoort: one ticked is enough; none set always passes', () => {
@@ -12,13 +18,20 @@ describe('Opdrachten filters (review 34 m6)', () => {
     expect(matchesSchoolsoort({}, new Set())).toBe(true);
   });
 
-  it('vak: wi takes every wis* vak; no filter or no vakken passes', () => {
-    expect(matchesVak({ vakken: ['wisb'] }, 'wi')).toBe(true);
-    expect(matchesVak({ vakken: ['nat'] }, 'wi')).toBe(false);
-    expect(matchesVak({ vakken: ['nat', 'bio'] }, 'bio')).toBe(true);
-    expect(matchesVak({ vakken: ['wisa'] }, 'nat')).toBe(false);
-    expect(matchesVak({ vakken: [] }, 'nat')).toBe(true);
-    expect(matchesVak({ vakken: ['nat'] }, null)).toBe(true);
+  it('vak: wi takes every wis* vak and wi itself; no filter passes', () => {
+    expect(matchesVak({ vakken: ['wisb'] }, 'wi', false)).toBe(true);
+    expect(matchesVak({ vakken: ['wi'] }, 'wi', false)).toBe(true);
+    expect(matchesVak({ vakken: ['nat'] }, 'wi', false)).toBe(false);
+    expect(matchesVak({ vakken: ['nat', 'bio'] }, 'bio', false)).toBe(true);
+    expect(matchesVak({ vakken: ['wisa'] }, 'nat', false)).toBe(false);
+    expect(matchesVak({ vakken: ['nat'] }, null, false)).toBe(true);
+  });
+
+  it("decision 137: an opdracht without a vak is the admin's only", () => {
+    expect(matchesVak({ vakken: [] }, 'nat', false)).toBe(false);
+    expect(matchesVak({}, null, false)).toBe(false);
+    expect(matchesVak({ vakken: [] }, null, true)).toBe(true);
+    expect(matchesVak({ vakken: [] }, 'nat', true)).toBe(true);
   });
 
   it('all filters together, with the observatie filter', () => {
@@ -32,6 +45,7 @@ describe('Opdrachten filters (review 34 m6)', () => {
     const f: OpdFilters = {
       schoolsoort: new Set(['Havo']),
       subject: 'nat',
+      admin: true,
       jaarlaag: (jl) => !jl?.length || jl.includes(3),
       observaties: null,
     };
@@ -41,5 +55,42 @@ describe('Opdrachten filters (review 34 m6)', () => {
     expect(ids({ observaties: new Set(['o1']) })).toEqual(['1']);
     expect(ids({ observaties: new Set(['o9']) })).toEqual([]);
     expect(ids({ subject: null })).toEqual(['1', '4', '5']);
+  });
+
+  it('decision 137: "Zonder observatie" lets unlinked opdrachten through', () => {
+    const list = [
+      { id: 'a', vakken: ['nat'], observaties: ['o1'] },
+      { id: 'b', vakken: ['nat'], observaties: [] },
+      { id: 'c', vakken: ['nat'] },
+    ];
+    const f: OpdFilters = {
+      schoolsoort: new Set(),
+      subject: 'nat',
+      admin: false,
+      jaarlaag: () => true,
+      observaties: null,
+    };
+    const ids = (obs: string[] | null) =>
+      filterOpdrachten(list, { ...f, observaties: obs && new Set(obs) }).map((x) => x.id);
+    expect(ids(null)).toEqual(['a', 'b', 'c']);
+    expect(ids([ZONDER_OBSERVATIE])).toEqual(['b', 'c']);
+    expect(ids(['o1'])).toEqual(['a']);
+    expect(ids(['o1', ZONDER_OBSERVATIE])).toEqual(['a', 'b', 'c']);
+    expect(ids([])).toEqual([]);
+  });
+
+  it('the jaarlaag filter gets the vakken too (decision 138)', () => {
+    const seen: unknown[] = [];
+    filterOpdrachten([{ id: 'x', jaarlagen: [4], vakken: ['wisb'] }], {
+      schoolsoort: new Set(),
+      subject: null,
+      admin: true,
+      jaarlaag: (jl, vakken) => {
+        seen.push([jl, vakken]);
+        return true;
+      },
+      observaties: null,
+    });
+    expect(seen).toEqual([[[4], ['wisb']]]);
   });
 });

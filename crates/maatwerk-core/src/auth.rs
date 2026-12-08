@@ -264,7 +264,7 @@ impl Auth {
         Ok(if is_admin(&read_user(storage, user_id)?) {
             Role::Beheer
         } else {
-            Role::Docent
+            Role::Docent(None)
         })
     }
 
@@ -278,7 +278,10 @@ impl Auth {
                     "Je bent geen sectievoorzitter of sectiesecretaris (meer) van dit vak."
                 }
                 Role::Beheer => "Alleen de beheerder mag dit.",
-                Role::Docent => "Deze gebruiker is gedeactiveerd.",
+                Role::Docent(None) => "Deze gebruiker is gedeactiveerd.",
+                Role::Docent(Some(_)) => {
+                    "Deze gebruiker is gedeactiveerd of geeft dit vak niet (meer)."
+                }
                 Role::Gast(_) => "Een gast logt in zonder pincode.",
             }))
         }

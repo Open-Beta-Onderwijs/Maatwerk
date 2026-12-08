@@ -1082,6 +1082,8 @@ fn berichten_are_checked() {
     let opdracht = "berichten/opdracht_opdracht_1756713600200";
     put(&format!("{opdracht}/m1.json"), msg("m1", "admin"));
     put("berichten/opdracht_weg/m1.json", msg("m1", "admin"));
+    // Step 51: a rubric thread is placed; one whose rubric is gone is reported.
+    put("berichten/rubric_weg/m1.json", msg("m1", "admin"));
     put("berichten/onzin/m1.json", msg("m1", "admin"));
 
     let report = validate(&data).unwrap();
@@ -1131,8 +1133,43 @@ fn berichten_are_checked() {
     ));
     assert!(has(
         &report,
+        IssueKind::Reference,
+        "berichten/rubric_weg",
+        "opdracht of rubric van deze berichten bestaat niet meer"
+    ));
+    assert!(
+        issues_for(&report, "berichten/rubric_weg/m1.json")
+            .iter()
+            .all(|i| i.kind == IssueKind::Stamp),
+        "not a stray"
+    );
+    assert!(has(
+        &report,
         IssueKind::Stray,
         "berichten/onzin/m1.json",
         "niet gebruikt"
     ));
+}
+
+#[test]
+fn step_50_an_opdracht_without_a_vak_is_listed() {
+    // Decision 137: only the admin sees it on the Opdrachten tab, so Gegevenscontrole names it.
+    let (_tmp, data) = copy();
+    let rel = "opdrachten/opdracht_1756713600200/opdracht.json";
+    edit_exam(&data, rel, |o| {
+        o.insert("vakken".into(), serde_json::json!([]));
+    });
+    let other = "opdrachten/opdracht_1756713600201/opdracht.json";
+    edit_exam(&data, other, |o| {
+        o.remove("vakken");
+    });
+    let report = validate(&data).unwrap();
+    for path in [rel, other] {
+        assert!(
+            has(&report, IssueKind::Shape, path, "Opdracht zonder vak"),
+            "{:#?}",
+            issues_for(&report, path)
+        );
+    }
+    assert_eq!(report.errors(), 0, "a warning, not an error");
 }

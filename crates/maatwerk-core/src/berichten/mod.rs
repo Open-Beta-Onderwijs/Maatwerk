@@ -3,8 +3,8 @@
 //! Berichten (F-38, step 48; PLAN-2 decisions 100-102, 119-125; design
 //! `docs/phase-2/design/step-48-berichten.md`).
 //!
-//! One thread per exam attempt (the original and each resit have their own) or per opdracht. Every
-//! message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
+//! One thread per exam attempt (the original and each resit have their own), per opdracht or
+//! per rubric (step 51). Every message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
 //! write the same file (decision 102). Who reads and writes a thread is decided here (decision
 //! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).
 //! The read state is `berichtenGelezen { <thread-id>: <time> }` in the user's own
@@ -34,6 +34,11 @@ pub const DIR: &str = "berichten";
 /// The first message raises `school.json` `minAppVersion` to this (decision 125): an older app
 /// would show no threads and could not keep the read state, so it opens read-only.
 pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
+
+/// The first message in a rubric thread raises `minAppVersion` to this (step 51): a 0.41-0.43 app
+/// does not know the thread kind (its message menu skips the folder, its Gegevenscontrole calls
+/// it a stray).
+pub const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
 
 /// The read-state field in `gebruikers/<id>.json`.
 pub const READ_FIELD: &str = "berichtenGelezen";

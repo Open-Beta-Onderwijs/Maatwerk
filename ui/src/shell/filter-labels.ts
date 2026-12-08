@@ -96,6 +96,33 @@ export function matchesJaarlaag(
   return jls.some((jl) => allowed.has(jl) && filter.klassen.has(jl));
 }
 
+/** The wiskunde vak codes and the jaarlaag filter keys they stand for (decision 138). */
+const WI_VARIANT_KEYS: Readonly<Record<string, string>> = {
+  wisob: 'OB',
+  wisa: 'WisA',
+  wisb: 'WisB',
+  wisc: 'WisC',
+  wisd: 'WisD',
+};
+
+/**
+ * Wiskunde's jaarlaag filter for an item with vakken (Opdrachten, Observaties; decision 138): an
+ * item that names wiskunde variants matches Onderbouw / Wiskunde A-D on those codes, as Toetsen
+ * matches the subcategory, and the Klas 1-6 filter on its jaarlagen. An item without a variant
+ * keeps the jaarlaag meaning (Onderbouw = klas 1-3, A-D = klas 4-6).
+ */
+export function matchesWiskunde(
+  vakken: readonly string[] | undefined,
+  jaarlagen: readonly unknown[] | null | undefined,
+  filter: { jaarlagen: ReadonlySet<string>; klassen: ReadonlySet<string> },
+): boolean {
+  const keys = (vakken ?? []).flatMap((v) => WI_VARIANT_KEYS[v.toLowerCase()] ?? []);
+  if (!keys.length) return matchesJaarlaag(jaarlagen, { wi: true, ...filter });
+  const jls = (jaarlagen ?? []).map(String);
+  const klasOk = !jls.length || jls.some((jl) => filter.klassen.has(jl));
+  return klasOk && keys.some((k) => filter.jaarlagen.has(k));
+}
+
 /** The "eigen" toggle's label per screen: [off, on]. */
 export const EIGEN_LABELS: Partial<Record<string, readonly [string, string]>> = {
   leerlingen: ['Alle leerlingen', 'Eigen leerlingen'],
@@ -103,6 +130,9 @@ export const EIGEN_LABELS: Partial<Record<string, readonly [string, string]>> = 
   toetsen: ['Alle toetsen', 'Eigen toetsen'],
   observaties: ['Alle observaties', 'Observaties eigen groepen'],
 };
+
+/** The Observatie filter's "Zonder observatie" option (decision 137): opdrachten without one. */
+export const ZONDER_OBSERVATIE = '__zonder__';
 
 export interface ObservatieOption {
   id: string;

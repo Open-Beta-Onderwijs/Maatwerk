@@ -8,6 +8,7 @@ import {
   jaarlaagOptions,
   listLabel,
   matchesJaarlaag,
+  matchesWiskunde,
   observatieLabel,
   schoolsoortLabel,
 } from './filter-labels';
@@ -87,5 +88,29 @@ describe('matchesJaarlaag', () => {
     expect(matchesJaarlaag(['5'], wi(set('OB'), allKlassen))).toBe(false);
     expect(matchesJaarlaag(['5'], wi(set('WisB'), allKlassen))).toBe(true);
     expect(matchesJaarlaag(['5'], wi(set('WisB'), set('4')))).toBe(false);
+  });
+});
+
+describe('matchesWiskunde (decision 138)', () => {
+  const all = new Set(['1', '2', '3', '4', '5', '6']);
+  const f = (keys: string[], klassen = all) => ({ jaarlagen: new Set(keys), klassen });
+  it('an item that names wiskunde variants matches on those codes', () => {
+    expect(matchesWiskunde(['wisb'], [4], f(['WisB']))).toBe(true);
+    expect(matchesWiskunde(['wisb'], [4], f(['WisA']))).toBe(false);
+    expect(matchesWiskunde(['wisa', 'wisb'], [5], f(['WisA']))).toBe(true);
+    expect(matchesWiskunde(['WISOB'], [2], f(['OB']))).toBe(true);
+    // Onderbouw used to mean jaarlaag 1-3 only: a wisob item of klas 4 now matches OB.
+    expect(matchesWiskunde(['wisob'], [4], f(['OB']))).toBe(true);
+    expect(matchesWiskunde(['wisob'], [2], f(['WisA']))).toBe(false);
+  });
+  it('the Klas 1-6 filter still applies to its jaarlagen', () => {
+    expect(matchesWiskunde(['wisb'], [4], f(['WisB'], new Set(['5'])))).toBe(false);
+    expect(matchesWiskunde(['wisb'], [], f(['WisB'], new Set(['5'])))).toBe(true);
+  });
+  it('an item without a wiskunde variant keeps the jaarlaag meaning', () => {
+    expect(matchesWiskunde(['wi'], [2], f(['OB']))).toBe(true);
+    expect(matchesWiskunde(['bio'], [5], f(['OB']))).toBe(false);
+    expect(matchesWiskunde(undefined, [5], f(['WisC']))).toBe(true);
+    expect(matchesWiskunde([], [], f([]))).toBe(true);
   });
 });

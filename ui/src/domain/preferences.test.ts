@@ -7,12 +7,25 @@ import {
   isSchoolYear,
   savedActiveYear,
   savedAiPanelWidth,
+  savedCompact,
   savedEditorSplit,
   savedLook,
   withPreferences,
 } from './preferences';
 
 describe('preferences (F-18, F-21)', () => {
+  it('reads "Compacte weergave"; only true is on (decision 145)', () => {
+    expect(savedCompact({})).toBe(false);
+    expect(savedCompact({ preferences: { compact: true } })).toBe(true);
+    expect(savedCompact({ preferences: { compact: 'ja' } })).toBe(false);
+    expect(withPreferences({ id: 'u', preferences: { theme: 'dark' } }, { compact: true })).toEqual(
+      {
+        id: 'u',
+        preferences: { theme: 'dark', compact: true },
+      },
+    );
+  });
+
   it('reads a saved look; none saved is null', () => {
     expect(savedLook({})).toBeNull();
     expect(savedLook({ preferences: null })).toBeNull();

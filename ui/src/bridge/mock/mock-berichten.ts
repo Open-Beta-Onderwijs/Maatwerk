@@ -13,6 +13,8 @@ type Obj = Record<string, unknown>;
 
 export const BERICHTEN_DIR = 'berichten';
 export const BERICHTEN_MIN_APP_VERSION = '0.41.0';
+/** The first rubric message raises it further (step 51, as core `RUBRIC_BERICHTEN_MIN_APP_VERSION`). */
+export const RUBRIC_BERICHTEN_MIN_APP_VERSION = '0.44.0';
 export const READ_FIELD = 'berichtenGelezen';
 export const TAG_MARK = '\uFFFC';
 const MAX_TEXT_CHARS = 10_000;
@@ -37,7 +39,10 @@ export interface BerichtenFiles {
   now(): Date;
 }
 
-type ThreadId = { kind: 'toets'; year: string; exam: string } | { kind: 'opdracht'; id: string };
+type ThreadId =
+  | { kind: 'toets'; year: string; exam: string }
+  | { kind: 'opdracht'; id: string }
+  | { kind: 'rubric'; id: string };
 
 interface Target {
   vak: string;
@@ -79,11 +84,14 @@ function parseThread(raw: string): ThreadId {
   if (raw.startsWith('opdracht_') && isSegment(raw.slice('opdracht_'.length))) {
     return { kind: 'opdracht', id: raw.slice('opdracht_'.length) };
   }
+  if (raw.startsWith('rubric_') && isSegment(raw.slice('rubric_'.length))) {
+    return { kind: 'rubric', id: raw.slice('rubric_'.length) };
+  }
   throw bad();
 }
 
 const threadName = (t: ThreadId): string =>
-  t.kind === 'toets' ? `toets_${t.year}_${t.exam}` : `opdracht_${t.id}`;
+  t.kind === 'toets' ? `toets_${t.year}_${t.exam}` : `${t.kind}_${t.id}`;
 
 function messagePath(t: ThreadId, messageId: string): string {
   if (!isSegment(messageId)) throw invalid(`Onbekend bericht: ${messageId}`);
@@ -163,28 +171,49 @@ function examTarget(files: BerichtenFiles, t: { year: string; exam: string }): T
   };
 }
 
-function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
-  const opdracht = files.json(`opdrachten/${id}/opdracht.json`);
-  if (opdracht === null || opdracht === undefined) return null;
-  const vakken = strList(obj(opdracht).vakken).map((v) => v.toLowerCase());
+/** The active teachers of any of `vakken`. */
+function teachersOf(files: BerichtenFiles, vakken: readonly string[]): Set<string> {
+  const lower = vakken.map((v) => v.toLowerCase());
   const linked = new Set<string>();
   for (const { data } of files.dir('gebruikers')) {
     const user = obj(data);
     if (user.actief === false) continue;
-    const teaches = strList(user.vakken).some((v) => vakken.includes(v.toLowerCase()));
+    const teaches = strList(user.vakken).some((v) => lower.includes(v.toLowerCase()));
     if (teaches && typeof user.id === 'string') linked.add(user.id);
   }
+  return linked;
+}
+
+function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
+  const opdracht = files.json(`opdrachten/${id}/opdracht.json`);
+  if (opdracht === null || opdracht === undefined) return null;
+  const vakken = strList(obj(opdracht).vakken);
   return {
-    vak: strList(obj(opdracht).vakken)[0] ?? '',
+    vak: vakken[0] ?? '',
     po: false,
     title: text(obj(opdracht).naam),
-    linked,
+    linked: teachersOf(files, vakken),
+    badge: null,
+  };
+}
+
+/** A rubric's thread (step 51): the active teachers of the rubric's vak. */
+function rubricTarget(files: BerichtenFiles, id: string): Target | null {
+  const rubric = files.json(`rubrics/${id}.json`);
+  if (rubric === null || rubric === undefined) return null;
+  const vak = text(obj(rubric).subject);
+  return {
+    vak,
+    po: false,
+    title: text(obj(rubric).naam),
+    linked: teachersOf(files, [vak]),
     badge: null,
   };
 }
 
 function targetOf(files: BerichtenFiles, t: ThreadId): Target | null {
-  return t.kind === 'toets' ? examTarget(files, t) : opdrachtTarget(files, t.id);
+  if (t.kind === 'toets') return examTarget(files, t);
+  return t.kind === 'opdracht' ? opdrachtTarget(files, t.id) : rubricTarget(files, t.id);
 }
 
 const tagsUser = (m: Message, userId: string): boolean =>
@@ -208,7 +237,7 @@ function mayRead(files: BerichtenFiles, t: ThreadId, target: Target, messages: M
   )
     return true;
   if (u.isAdmin === true) return true;
-  if (t.kind === 'opdracht') return false;
+  if (t.kind !== 'toets') return false;
   const school = obj(files.json('school.json'));
   return bestuurOf(school, target.vak).includes(session.userId);
 }
@@ -224,10 +253,10 @@ function readMessages(files: BerichtenFiles, t: ThreadId): Message[] {
 
 function load(files: BerichtenFiles, t: ThreadId): { target: Target; messages: Message[] } {
   const target = targetOf(files, t);
-  if (!target) throw invalid('De toets of opdracht van deze berichten bestaat niet meer.');
+  if (!target) throw invalid('De toets, opdracht of rubric van deze berichten bestaat niet meer.');
   const messages = readMessages(files, t);
   if (!mayRead(files, t, target, messages))
-    throw forbidden('Je kunt de berichten van deze toets of opdracht niet lezen.');
+    throw forbidden('Je kunt de berichten van deze toets, opdracht of rubric niet lezen.');
   return { target, messages };
 }
 
@@ -267,7 +296,9 @@ export function readThread(files: BerichtenFiles, thread: string): ThreadView {
 }
 
 function allowed(t: ThreadId, po: boolean, kind: TagKind): boolean {
-  if (kind === 'collega' || kind === 'observatie') return true;
+  if (kind === 'collega') return true;
+  if (t.kind === 'rubric') return kind === 'categorie';
+  if (kind === 'observatie') return true;
   if (t.kind === 'opdracht') return false;
   if (kind === 'leerling') return true;
   return kind === 'vraag' ? !po : po;
@@ -328,6 +359,7 @@ export function postMessage(files: BerichtenFiles, thread: string, input: Messag
   if (quoteOf !== null && !messages.some((m) => m.id === quoteOf))
     throw invalid('Het bericht waarop je reageert bestaat niet meer.');
   files.raiseMinAppVersion(BERICHTEN_MIN_APP_VERSION);
+  if (t.kind === 'rubric') files.raiseMinAppVersion(RUBRIC_BERICHTEN_MIN_APP_VERSION);
   const now = files.now();
   const message = stored({
     id: newMessageId(now),

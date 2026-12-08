@@ -68,13 +68,21 @@ fn setup() -> (tempfile::TempDir, Storage) {
         "opdrachten/opdracht_1/opdracht.json",
         json!({ "id": "opdracht_1", "naam": "Eenheden", "vakken": ["nat"] }),
     );
+    put(
+        "rubrics/rubric_1.json",
+        json!({ "id": "rubric_1", "naam": "Verslag", "subject": "nat",
+                "schoolsoort": ["Havo"], "jaarlagen": ["4"], "obs_ids": [],
+                "categories": [{ "id": "a", "naam": "Theorie", "max": 4, "soort": "normaal",
+                    "obs_ids": [], "niveaus": [{ "min": 0, "max": 2, "uitleg": "x" },
+                                               { "min": 3, "max": 4, "uitleg": "y" }] }] }),
+    );
     (tmp, s)
 }
 
 fn docent(id: &str) -> Session {
     Session {
         user_id: id.to_owned(),
-        role: Role::Docent,
+        role: Role::Docent(None),
     }
 }
 
@@ -84,6 +92,10 @@ fn t1() -> ThreadId {
 
 fn op1() -> ThreadId {
     ThreadId::parse("opdracht_opdracht_1").unwrap()
+}
+
+fn rb1() -> ThreadId {
+    ThreadId::parse("rubric_rubric_1").unwrap()
 }
 
 fn at(secs: u64) -> SystemTime {
@@ -141,7 +153,7 @@ fn thread_ids_round_trip_and_reject_unsafe_names() {
         "toets_2025-2026_../x",
         "opdracht_",
         "opdracht_a/b",
-        "rubric_x",
+        "leerling_x",
         "",
     ] {
         assert!(ThreadId::parse(bad).is_err(), "{bad}");
@@ -189,17 +201,20 @@ fn decision_100_who_reads_an_exam_thread() {
         };
         may_read(&s, Some(&sess), &t1(), &target, &[]).unwrap()
     };
-    assert!(reads("gebr-a", Role::Docent), "linked teacher");
+    assert!(reads("gebr-a", Role::Docent(None)), "linked teacher");
     assert!(
-        !reads("gebr-b", Role::Docent),
+        !reads("gebr-b", Role::Docent(None)),
         "teacher of another jaarlaag"
     );
     assert!(
-        reads("gebr-v", Role::Docent),
+        reads("gebr-v", Role::Docent(None)),
         "voorzitter, also logged in as docent"
     );
-    assert!(reads("admin", Role::Docent), "the admin");
-    assert!(!reads("gebr-c", Role::Docent), "teacher of another vak");
+    assert!(reads("admin", Role::Docent(None)), "the admin");
+    assert!(
+        !reads("gebr-c", Role::Docent(None)),
+        "teacher of another vak"
+    );
     s.write_json(
         &RelPath::parse("school.json").unwrap(),
         &json!({ "naam": "S", "secties": { "nat": { "voorzitter": "gebr-v", "gast": true } } }),
@@ -681,4 +696,115 @@ fn a_self_tag_does_not_keep_access() {
     );
     delete_message(&s, Some(&docent("gebr-a")), &t1(), &m.id).unwrap();
     assert_eq!(code(read_thread(&s, Some(&b), &t1())), "forbidden");
+}
+
+// ── Rubric threads (step 51) ─────────────────────────────────────────────────
+
+#[test]
+fn rubric_thread_ids_round_trip() {
+    assert_eq!(
+        rb1(),
+        ThreadId::Rubric {
+            id: "rubric_1".into()
+        }
+    );
+    assert_eq!(rb1().to_string(), "rubric_rubric_1");
+    for bad in ["rubric_", "rubric_a/b", "rubric_.."] {
+        assert_eq!(code(ThreadId::parse(bad)), "invalid_argument", "{bad}");
+    }
+}
+
+#[test]
+fn rubric_threads_are_for_the_teachers_of_the_vak_and_the_admin() {
+    let (_t, s) = setup();
+    let target = target_of(&s, &rb1()).unwrap().unwrap();
+    assert_eq!(target.title, "Verslag");
+    assert_eq!(target.vak, "nat");
+    assert_eq!(
+        target.linked.iter().collect::<Vec<_>>(),
+        ["admin", "gebr-a", "gebr-b", "gebr-v"]
+    );
+    post(&s, "gebr-b", &rb1(), &text("Niveau 2 is vaag"), 1);
+    assert_eq!(
+        code(read_thread(&s, Some(&docent("gebr-c")), &rb1())),
+        "forbidden",
+        "a bio teacher"
+    );
+    let rows = list_threads(&s, Some(&docent("gebr-a"))).unwrap();
+    assert!(rows.iter().any(|r| r.thread == "rubric_rubric_1"));
+}
+
+#[test]
+fn a_rubric_thread_has_no_sectiebestuur_rule_and_no_gast() {
+    let (_t, s) = setup();
+    // The voorzitter of nat, teaching bio only, does not read it: as an opdracht thread.
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-v.json").unwrap(),
+        &json!({ "id": "gebr-v", "isAdmin": false, "actief": true, "vakken": ["bio"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    post(&s, "gebr-a", &rb1(), &text("Hallo"), 1);
+    assert_eq!(
+        code(read_thread(&s, Some(&docent("gebr-v")), &rb1())),
+        "forbidden"
+    );
+    s.set_guest(true);
+    let gast = Session {
+        user_id: "gast-nat".into(),
+        role: Role::Gast("nat".into()),
+    };
+    assert_eq!(
+        code(post_message(&s, Some(&gast), &rb1(), &text("x"), at(2))),
+        "read_only"
+    );
+    assert!(list_threads(&s, Some(&gast)).unwrap().is_empty());
+}
+
+#[test]
+fn a_rubric_thread_takes_colleagues_and_categorieen_only() {
+    let (_t, s) = setup();
+    let one = |kind| {
+        post_message(
+            &s,
+            Some(&docent("gebr-a")),
+            &rb1(),
+            &with_tags("x \u{FFFC}", vec![tag(kind, "1", "L")]),
+            at(1),
+        )
+        .map(|_| ())
+    };
+    assert!(one(TagKind::Collega).is_ok());
+    assert!(one(TagKind::Categorie).is_ok());
+    for kind in [TagKind::Observatie, TagKind::Leerling, TagKind::Vraag] {
+        assert_eq!(code(one(kind)), "invalid_argument", "{kind:?}");
+    }
+}
+
+#[test]
+fn the_first_rubric_message_raises_min_app_version_to_0_44() {
+    let (_t, s) = setup();
+    let school = || {
+        s.read_json(&RelPath::parse("school.json").unwrap())
+            .unwrap()
+            .unwrap()
+    };
+    post(&s, "gebr-a", &op1(), &text("Hallo"), 1);
+    assert_eq!(school()["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
+    post(&s, "gebr-a", &rb1(), &text("Hallo"), 2);
+    assert_eq!(school()["minAppVersion"], RUBRIC_BERICHTEN_MIN_APP_VERSION);
+}
+
+#[test]
+fn a_deleted_rubric_hides_its_thread() {
+    let (_t, s) = setup();
+    post(&s, "gebr-a", &rb1(), &text("Hallo"), 1);
+    s.delete(&RelPath::parse("rubrics/rubric_1.json").unwrap())
+        .unwrap();
+    assert!(target_of(&s, &rb1()).unwrap().is_none());
+    assert!(
+        list_threads(&s, Some(&docent("gebr-a")))
+            .unwrap()
+            .is_empty()
+    );
 }

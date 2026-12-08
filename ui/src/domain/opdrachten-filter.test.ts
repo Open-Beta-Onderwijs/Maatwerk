@@ -69,6 +69,27 @@ describe('the opdrachten offered under a grade or question card', () => {
   });
 });
 
+describe('decision 137: another vak never comes through', () => {
+  const vakOk = (o: Opdracht) => !o.id.endsWith('-other');
+  const offered = (
+    filter: Parameters<typeof offeredOpdrachten>[1]['filter'],
+    selected: string[] = [],
+  ) =>
+    offeredOpdrachten(ops, { filter, selected, fits, vakOk, obsId: 'o1' }).map(
+      (x) => x.opdracht.id,
+    );
+  it('"Negeer jaarlaag & schoolsoort" and "Negeer observatie" keep the vak check', () => {
+    expect(offered({ negeerJaarlaag: true, negeerObservatie: true })).toEqual([
+      'fit-linked',
+      'fit-none',
+      'misfit-linked',
+    ]);
+  });
+  it('a ticked opdracht of another vak still shows (nothing selected disappears)', () => {
+    expect(offered({}, ['misfit-other'])).toEqual(['fit-linked', 'misfit-other']);
+  });
+});
+
 describe('the saved switches (exam.opdrachtenFilter, additive)', () => {
   it('an exam without the key (every exam before 0.39) has both off', () => {
     expect(opdrachtenFilterOf({} as Exam)).toEqual({

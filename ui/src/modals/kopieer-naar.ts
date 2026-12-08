@@ -2,18 +2,25 @@
 
 // "Kopieer naar…" (step 36, PLAN-2 decision 82): a gast copies an opdracht to another sectie.
 // Pick the sectie, then yourself as a teacher there, then your PIN; the backend checks the PIN
-// (throttled like a login) and writes the copy under that teacher's name. The copy's vak is the
-// target; the linked observaties (of this vak) stay behind, and the dialog says so.
+// (throttled like a login) and writes under that teacher's name. The copy's vak is the target
+// (wiskunde: the variants picked here, step 50.0b); the linked observaties (of this vak) stay
+// behind, and the dialog says so. Step 50c (decisions 139-140) uses the same dialog for a rubric
+// copy (with "Observaties delen met <vak>" / "Koppelingen weglaten") and for "Ook gebruiken in
+// mijn vak…" on an observatie.
 
 import { closeModal, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
+import type { PinOutcome } from '../bridge/bindings';
 import type { Opdracht } from '../domain/types';
+import type { Rubric } from '../domain/rubric';
 import { errorMessage, holdOff } from '../screens/pin';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { SUBJECT_DISPLAY, subjectDisplayName } from '../domain/rapport';
+import { copyTargets } from '../domain/vakken';
+import { readVarianten, variantenField, wireVarianten } from './wiskunde-varianten';
 
 interface TeacherLike {
   id: string;
@@ -30,28 +37,49 @@ export function teachersOf(users: readonly TeacherLike[], vak: string): TeacherL
     .sort((a, b) => (fullName(a) as string).localeCompare(fullName(b) as string, 'nl'));
 }
 
-export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
-  const users = (await Store.loadUsers()) as TeacherLike[];
+/** What the backend answered: a PIN outcome, and on success the toast. */
+interface Outcome {
+  outcome: PinOutcome;
+  retryAfterMs: number;
+  done: boolean;
+}
+
+interface SectieDialog {
+  title: string;
+  subtitle: string;
+  okLabel: string;
+  /** The secties offered (each with an active teacher). */
+  secties: string[];
+  /** Extra form html after the PIN (a choice), and a note. */
+  extra?: (vak: string) => string;
+  note?: string;
+  empty: string;
+  submit: (a: {
+    vak: string;
+    variants: string[];
+    teacherId: string;
+    pin: string;
+    root: Element;
+  }) => Promise<Outcome>;
+  success: (vak: string, teacher: string) => string;
+}
+
+function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
   const display = SUBJECT_DISPLAY;
-  const own = Store.getActiveSubject() as string;
-  const secties = Object.keys(display).filter((v) => v !== own && teachersOf(users, v).length > 0);
-  const linked = (opdracht.observaties ?? []).length;
-  const note = linked
-    ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die horen bij ${esc(display[own] ?? own)}.</p>`
-    : '';
   openModal({
-    title: 'Kopieer naar…',
+    title: spec.title,
     key: 'kopieer-naar',
     size: 'md',
-    subtitle: opdracht.naam ?? '',
-    body: secties.length
+    subtitle: spec.subtitle,
+    body: spec.secties.length
       ? `<div class="form-group">
           <label class="form-label" for="kn-vak">Sectie</label>
           <select id="kn-vak" class="input">
             <option value="">Kies een sectie</option>
-            ${secties.map((v) => `<option value="${esc(v)}">${esc(display[v] ?? v)}</option>`).join('')}
+            ${spec.secties.map((v) => `<option value="${esc(v)}">${esc(display[v] ?? v)}</option>`).join('')}
           </select>
         </div>
+        <div class="kn-varianten" hidden>${variantenField()}</div>
         <div class="form-group">
           <label class="form-label" for="kn-docent">Docent (jij)</label>
           <select id="kn-docent" class="input" disabled><option value="">Kies eerst een sectie</option></select>
@@ -60,11 +88,12 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
           <label class="form-label" for="kn-pin">Je pincode</label>
           <input id="kn-pin" class="input pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="current-password" disabled />
         </div>
-        ${note}
+        <div class="kn-extra"></div>
+        ${spec.note ?? ''}
         <p class="pin-error" role="alert"></p>`
-      : '<p class="hint">Er is geen andere sectie met docenten.</p>',
+      : `<p class="hint">${esc(spec.empty)}</p>`,
     footerHtml: `
-      <button class="btn btn--primary" id="kn-ok" disabled>Kopiëren</button>
+      <button class="btn btn--primary" id="kn-ok" disabled>${esc(spec.okLabel)}</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>`,
     onShow: (content: HTMLElement) => {
       const root = content.closest('.dlg') ?? content;
@@ -73,11 +102,19 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
       const pin = root.querySelector<HTMLInputElement>('#kn-pin');
       const ok = root.querySelector<HTMLButtonElement>('#kn-ok')!;
       const box = root.querySelector<HTMLElement>('.pin-error');
-      if (!vak || !docent || !pin || !box) return;
+      const varianten = root.querySelector<HTMLElement>('.kn-varianten');
+      const extra = root.querySelector<HTMLElement>('.kn-extra');
+      if (!vak || !docent || !pin || !box || !varianten || !extra) return;
+      // Wiskunde: at least one variant (step 50.0b).
+      const variantsOk = () => vak.value !== 'wi' || readVarianten(varianten).length > 0;
       const ready = () => {
-        if (!ok.dataset.holding) ok.disabled = !(vak.value && docent.value && pin.value.trim());
+        if (!ok.dataset.holding)
+          ok.disabled = !(vak.value && variantsOk() && docent.value && pin.value.trim());
       };
+      wireVarianten(varianten, ready);
       vak.addEventListener('change', () => {
+        varianten.hidden = vak.value !== 'wi';
+        extra.innerHTML = vak.value && spec.extra ? spec.extra(vak.value) : '';
         const list = vak.value ? teachersOf(users, vak.value) : [];
         docent.innerHTML = list.length
           ? `<option value="">Kies jezelf</option>${list
@@ -102,13 +139,14 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
         box.textContent = '';
         setBusy(ok, true);
         try {
-          const done = await window.maatwerk.copyOpdrachtToSectie(
-            opdracht.id,
-            vak.value,
-            docent.value,
-            pin.value.trim(),
-          );
-          if (done.outcome !== 'ok' || !done.opdracht) {
+          const done = await spec.submit({
+            vak: vak.value,
+            variants: vak.value === 'wi' ? readVarianten(varianten) : [],
+            teacherId: docent.value,
+            pin: pin.value.trim(),
+            root,
+          });
+          if (done.outcome !== 'ok' || !done.done) {
             pin.value = '';
             pin.focus();
             holdOff(ok, box, { ...done, user: null, recoveryCodes: null }, 'pincode');
@@ -117,7 +155,10 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
           closeModal();
           const teacher = users.find((u) => u.id === docent.value);
           toast(
-            `Gekopieerd naar ${display[vak.value] ?? vak.value}, op naam van ${teacher ? (fullName(teacher) as string) : docent.value}.`,
+            spec.success(
+              display[vak.value] ?? vak.value,
+              teacher ? (fullName(teacher) as string) : docent.value,
+            ),
             'success',
           );
         } catch (e) {
@@ -139,5 +180,125 @@ export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
       });
       vak.focus();
     },
+  });
+}
+
+/** The secties of `targets` that have an active teacher. */
+function withTeachers(users: TeacherLike[], targets: string[]): string[] {
+  return targets.filter((v) => teachersOf(users, v).length > 0);
+}
+
+export async function openKopieerNaar(opdracht: Opdracht): Promise<void> {
+  const users = (await Store.loadUsers()) as TeacherLike[];
+  const own = Store.getActiveSubject() as string;
+  const linked = (opdracht.observaties ?? []).length;
+  // The observaties belong to the opdracht's vak (Wiskunde B, not the gast's "Wiskunde").
+  const from = [...new Set((opdracht.vakken ?? [own]).map((v) => subjectDisplayName(v)))];
+  openSectieDialog(users, {
+    title: 'Kopieer naar…',
+    subtitle: opdracht.naam ?? '',
+    okLabel: 'Kopiëren',
+    // Only secties the opdracht is not in yet (step 50), with a teacher to write it.
+    secties: withTeachers(users, copyTargets(Object.keys(SUBJECT_DISPLAY), own, opdracht.vakken)),
+    note: linked
+      ? `<p class="hint">De ${linked === 1 ? 'gekoppelde observatie gaat' : `${linked} gekoppelde observaties gaan`} niet mee: die ${linked === 1 ? 'hoort' : 'horen'} bij ${esc(from.join(', ') || own)}.</p>`
+      : '',
+    empty: 'Er is geen andere sectie met docenten.',
+    submit: async (a) => {
+      const done = await window.maatwerk.copyOpdrachtToSectie(
+        opdracht.id,
+        a.vak,
+        a.variants,
+        a.teacherId,
+        a.pin,
+      );
+      return { ...done, done: !!done.opdracht };
+    },
+    success: (vak, teacher) => `Gekopieerd naar ${vak}, op naam van ${teacher}.`,
+  });
+}
+
+/** The observaties a rubric links (at the top and per category), once each. */
+export function rubricObsIds(r: Pick<Rubric, 'obs_ids' | 'categories'>): string[] {
+  const ids = [...(r.obs_ids ?? []), ...r.categories.flatMap((c) => c.obs_ids ?? [])];
+  return [...new Set(ids)];
+}
+
+/** "Kopieer naar…" for a rubric (step 50c): the copy, and its observaties shared or left out. */
+export async function openRubricKopieerNaar(rubric: Rubric): Promise<void> {
+  const users = (await Store.loadUsers()) as TeacherLike[];
+  const own = Store.getActiveSubject() as string;
+  const linked = rubricObsIds(rubric).length;
+  const secties = withTeachers(
+    users,
+    Object.keys(SUBJECT_DISPLAY).filter((v) => v !== own),
+  );
+  openSectieDialog(users, {
+    title: 'Kopieer naar…',
+    subtitle: rubric.naam,
+    okLabel: 'Kopiëren',
+    secties,
+    extra: linked
+      ? (vak) => {
+          const name = esc(SUBJECT_DISPLAY[vak] ?? vak);
+          const n =
+            linked === 1 ? 'De gekoppelde observatie' : `De ${linked} gekoppelde observaties`;
+          return `<fieldset class="form-group kn-share">
+            <legend class="form-label">${n}</legend>
+            <label class="radio-row"><input type="radio" name="kn-share" value="share" checked /> Observaties delen met ${name}</label>
+            <label class="radio-row"><input type="radio" name="kn-share" value="drop" /> Koppelingen weglaten</label>
+          </fieldset>`;
+        }
+      : undefined,
+    empty: 'Er is geen andere sectie met docenten.',
+    submit: async (a) => {
+      const share =
+        a.root.querySelector<HTMLInputElement>('input[name="kn-share"]:checked')?.value !== 'drop';
+      const done = await window.maatwerk.copyRubricToSectie(
+        rubric.id,
+        a.vak,
+        a.variants,
+        a.teacherId,
+        a.pin,
+        linked > 0 && share,
+      );
+      return { ...done, done: !!done.rubric };
+    },
+    success: (vak, teacher) => `Rubric gekopieerd naar ${vak}, op naam van ${teacher}.`,
+  });
+}
+
+interface ObsLike {
+  id: string;
+  naam?: string;
+  subjects?: string[];
+  subject?: string;
+}
+
+/** "Ook gebruiken in mijn vak…" (step 50c): another vak may use this observatie too. */
+export async function openObsDelen(obs: ObsLike, onDone: () => void): Promise<void> {
+  const users = (await Store.loadUsers()) as TeacherLike[];
+  const own = Store.getActiveSubject() as string;
+  const vakken = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [];
+  openSectieDialog(users, {
+    title: 'Ook gebruiken in mijn vak…',
+    subtitle: obs.naam ?? '',
+    okLabel: 'Delen',
+    // Not the gast's own sectie, nor one that has the observatie already.
+    secties: withTeachers(users, copyTargets(Object.keys(SUBJECT_DISPLAY), own, vakken)),
+    note: '<p class="hint">De observatie blijft één bestand: een wijziging geldt voor elk vak dat haar gebruikt.</p>',
+    empty: 'Elke andere sectie met docenten gebruikt deze observatie al.',
+    submit: async (a) => {
+      const done = await window.maatwerk.shareObservatieWithSectie(
+        obs.id,
+        a.vak,
+        a.variants,
+        a.teacherId,
+        a.pin,
+      );
+      if (done.observatie) onDone();
+      return { ...done, done: !!done.observatie };
+    },
+    success: (vak, teacher) => `Gedeeld met ${vak}, op naam van ${teacher}.`,
   });
 }

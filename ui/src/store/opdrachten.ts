@@ -58,9 +58,10 @@ export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
 
 /**
  * Copies an opdracht: its folder (Typst files and images; the images are relative to the folder,
- * so no paths change) and a fresh opdracht.json. Returns the new opdracht.
+ * so no paths change) and a fresh opdracht.json. Returns the new opdracht. `fields` overrides
+ * fields of the copy ("Kopiëren naar mijn vak": the vakken and observaties, decision 136).
  */
-export async function copyOpdracht(id: string): Promise<Opdracht> {
+export async function copyOpdracht(id: string, fields: Partial<Opdracht> = {}): Promise<Opdracht> {
   const original = getOpdrachtenSync().find((o) => o.id === id);
   if (!original) throw new Error('Opdracht niet gevonden.');
   const newId = `opdracht_${Date.now()}`;
@@ -68,7 +69,7 @@ export async function copyOpdracht(id: string): Promise<Opdracht> {
   changed();
   const copy = JSON.parse(JSON.stringify(original)) as Opdracht;
   delete copy._meta;
-  Object.assign(copy, { id: newId, naam: `${original.naam} (kopie)` });
+  Object.assign(copy, fields, { id: newId, naam: `${original.naam} (kopie)` });
   await upsertOpdracht(copy);
   return copy;
 }

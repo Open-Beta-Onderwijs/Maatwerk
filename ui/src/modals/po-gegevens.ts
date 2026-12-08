@@ -19,7 +19,7 @@ import {
 } from '../domain/po';
 import { checkRubric, type Rubric } from '../domain/rubric';
 import type { Exam } from '../domain/types';
-import { rubricChip } from '../screens/rubrics';
+import { rubricChip } from '../screens/rubrics/card';
 import { renderToetsen } from '../screens/toetsen';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';

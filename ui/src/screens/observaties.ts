@@ -7,6 +7,7 @@
 import { confirmDialog } from '../components/dialog';
 import {
   getEigenOnly,
+  getToetstypeFilter,
   getJaarlagFilter,
   getJaarlagKlasFilter,
   getSchoolsoortFilter,
@@ -18,7 +19,8 @@ import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { countText, setFilterCount } from './cards/item-card';
-import { obsUsedInRubric, toetstypeFilterChip } from './observatie-toetstype';
+import { obsUsedInRubric } from './observatie-toetstype';
+import { openObsDelen } from '../modals/kopieer-naar';
 import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';
 import { filterObservaties, type ObsFilters } from './observaties/filter';
 
@@ -61,6 +63,22 @@ function toggleMenu(btn: HTMLElement): void {
     return;
   }
   const id = btn.dataset.id ?? '';
+  if (Store.isGast()) {
+    // Step 50c: the gast lets another vak use the observatie (that teacher's PIN).
+    const obs = (Store.getObservatiesSync() as ObsFields[]).find((o) => o.id === id);
+    if (!obs) return;
+    void showCardMenu(btn, [
+      {
+        icon: ICONS.copy,
+        label: 'Ook gebruiken in mijn vak…',
+        run: () =>
+          void openObsDelen(obs, () => {
+            void Store.reloadObservaties(Store.getActiveSubject()).then(() => renderObservaties());
+          }),
+      },
+    ]);
+    return;
+  }
   void showCardMenu(btn, [
     { icon: ICONS.pen, label: 'Bewerken', run: () => openObsModal(id) },
     'sep',
@@ -98,10 +116,6 @@ function wireList(container: HTMLElement): void {
 export async function renderObservaties(): Promise<void> {
   const container = document.getElementById('obs-list')!;
   document.getElementById('btn-add-obs')!.onclick = () => openObsModal(null);
-  // Toetstype filter (F-23): Alle toetstypes / Toets / PO.
-  const chip = toetstypeFilterChip(() => void renderObservaties());
-  const row = document.getElementById('filter-row-observaties');
-  if (row && !row.contains(chip.element)) row.prepend(chip.element);
   wireList(container);
 
   // The use counts read this year's tests and the opdrachten.
@@ -113,7 +127,7 @@ export async function renderObservaties(): Promise<void> {
     Store.loadObsUsage(),
   ])) as [Exam[], Opdracht[], void];
   const obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
-    toetstype: chip.value(),
+    toetstype: getToetstypeFilter(),
     subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
@@ -129,5 +143,6 @@ export async function renderObservaties(): Promise<void> {
     return;
   }
   const useOf = obsUse(exams ?? [], opdrachten ?? []);
-  container.innerHTML = `<div class="igrid">${obs.map((o) => obsCardHtml(o, useOf(o.id))).join('')}</div>`;
+  const gast = Store.isGast();
+  container.innerHTML = `<div class="igrid">${obs.map((o) => obsCardHtml(o, useOf(o.id), gast)).join('')}</div>`;
 }

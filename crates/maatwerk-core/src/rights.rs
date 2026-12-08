@@ -41,8 +41,10 @@ pub fn after_login(storage: &Storage) {
 /// How a user logged in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Role {
-    /// A teacher: their own groups' scores.
-    Docent,
+    /// A teacher: their own groups' scores. The vak they logged in with (`docent:<vak>`, step
+    /// 50, decision 136) scopes the opdrachten they may change; `None` (an older login without
+    /// a vak) changes none.
+    Docent(Option<String>),
     /// Sectievoorzitter or sectiesecretaris of the vak (decision 80: the same rights).
     Bestuur(String),
     /// The admin.
@@ -52,10 +54,11 @@ pub enum Role {
 }
 
 impl Role {
-    /// `docent`, `bestuur:<vak>` or `beheer` (what the UI sends at login).
+    /// `docent`, `docent:<vak>`, `bestuur:<vak>` or `beheer` (what the UI sends at login).
     pub fn parse(raw: &str) -> Result<Role> {
         match raw.split_once(':') {
-            None if raw == "docent" => Ok(Role::Docent),
+            None if raw == "docent" => Ok(Role::Docent(None)),
+            Some(("docent", vak)) if is_vak_key(vak) => Ok(Role::Docent(Some(vak.to_owned()))),
             None if raw == "beheer" => Ok(Role::Beheer),
             Some(("bestuur", vak)) if is_vak_key(vak) => Ok(Role::Bestuur(vak.to_owned())),
             Some(("gast", vak)) if is_vak_key(vak) => Ok(Role::Gast(vak.to_owned())),
@@ -76,6 +79,32 @@ fn is_vak_key(vak: &str) -> bool {
 pub struct Session {
     pub user_id: String,
     pub role: Role,
+}
+
+impl Session {
+    /// The vak this session works in: the login vak of a docent, bestuur or gast; `None` for the
+    /// admin (every vak) and a docent without one.
+    pub fn vak(&self) -> Option<&str> {
+        match &self.role {
+            Role::Docent(vak) => vak.as_deref(),
+            Role::Bestuur(vak) | Role::Gast(vak) => Some(vak),
+            Role::Beheer => None,
+        }
+    }
+}
+
+/// The wiskunde variants an opdracht or observatie can name (`domain/opdrachten.ts`
+/// `WI_VARIANTS`); a session of vak `wi` owns them all.
+pub const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
+
+/// Whether an item with these `vakken` belongs to `vak` (decision 136): `wi` also owns the
+/// wiskunde variants. An item without vakken belongs to no vak (the admin's, decision 137).
+pub fn vakken_fit(vakken: &[String], vak: &str) -> bool {
+    vakken.iter().any(|v| {
+        v.eq_ignore_ascii_case(vak)
+            || (vak.eq_ignore_ascii_case("wi")
+                && WI_VARIANTS.iter().any(|w| v.eq_ignore_ascii_case(w)))
+    })
 }
 
 fn invalid(message: &str) -> Error {
@@ -136,7 +165,10 @@ pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<boo
         return Ok(false);
     }
     Ok(match role {
-        Role::Docent => true,
+        Role::Docent(None) => true,
+        Role::Docent(Some(vak)) => str_list(user.get("vakken"))
+            .iter()
+            .any(|v| v.eq_ignore_ascii_case(vak)),
         Role::Beheer => user.get("isAdmin") == Some(&Value::Bool(true)),
         Role::Bestuur(vak) => read_school(storage)?
             .is_some_and(|school| bestuur_of(&school, vak).iter().any(|id| id == user_id)),
@@ -162,8 +194,12 @@ pub fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Rol
     if role_allowed(storage, &session.user_id, &session.role)? {
         return Ok(Some(session.role.clone()));
     }
-    if role_allowed(storage, &session.user_id, &Role::Docent)? {
-        return Ok(Some(Role::Docent));
+    // A voorzitter or secretaris keeps the vak as a docent of it; else a docent without one.
+    let vak = session.vak().map(str::to_owned);
+    for fallback in [Role::Docent(vak), Role::Docent(None)] {
+        if role_allowed(storage, &session.user_id, &fallback)? {
+            return Ok(Some(fallback));
+        }
     }
     Ok(None)
 }
@@ -215,6 +251,23 @@ pub fn check_json_write(
     if let Some(vak) = rtti_template_vak(rel.as_str()) {
         return check_rtti_write(storage, session, &vak);
     }
+    if let Some(id) = opdracht_of(rel.as_str()) {
+        check_opdracht_folder(storage, session, id)?;
+        let is_json = rel
+            .as_str()
+            .rsplit('/')
+            .next()
+            .is_some_and(|f| f.eq_ignore_ascii_case("opdracht.json"));
+        if is_json
+            && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
+            && !vakken_fit(&str_list(new.get("vakken")), vak)
+        {
+            return Err(forbidden(
+                "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
+            ));
+        }
+        return Ok(());
+    }
     let Some((year, vak, student)) = score_file(rel.as_str()) else {
         return Ok(());
     };
@@ -254,6 +307,50 @@ pub fn check_json_write(
         }
     }
     Ok(())
+}
+
+/// The opdracht id of a file in its folder (`opdrachten/<id>/<file…>`), else `None`.
+pub fn opdracht_of(rel: &str) -> Option<&str> {
+    let mut parts = rel.splitn(3, '/');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some(dir), Some(id), Some(rest))
+            if dir.eq_ignore_ascii_case("opdrachten") && !id.is_empty() && !rest.is_empty() =>
+        {
+            Some(id)
+        }
+        _ => None,
+    }
+}
+
+/// Decision 136: a session changes (writes, deletes, adds images to) opdracht `id` only when it
+/// belongs to the session's vak; a folder without `opdracht.json` yet is a new one and free. The
+/// admin changes every opdracht, also one without a vak (decision 137); a gast none.
+pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &str) -> Result<()> {
+    let session = session.ok_or_else(|| forbidden("Niet ingelogd."))?;
+    let role = effective_role(storage, session)?
+        .ok_or_else(|| forbidden("Deze gebruiker is gedeactiveerd."))?;
+    let vak = match &role {
+        Role::Beheer => return Ok(()),
+        Role::Gast(_) => return Err(Error::GuestReadOnly),
+        Role::Docent(None) => {
+            return Err(forbidden(
+                "Log opnieuw in om opdrachten te wijzigen (de inlog kent je vak niet).",
+            ));
+        }
+        Role::Docent(Some(vak)) | Role::Bestuur(vak) => vak,
+    };
+    let json = crate::opdracht_images::folder(id)?.join("opdracht.json")?;
+    let Some(old) = storage.read_json(&json)? else {
+        return Ok(());
+    };
+    if vakken_fit(&str_list(old.get("vakken")), vak) {
+        Ok(())
+    } else {
+        Err(forbidden(
+            "Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te \
+             wijzigen.",
+        ))
+    }
 }
 
 /// Only the admin changes the school's Cijfergemiddelden (decision 91): a write that leaves

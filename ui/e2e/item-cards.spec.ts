@@ -4,7 +4,15 @@
 // filters, the ⋮ actions, and a click on an Observatie card opens Observatie bewerken.
 
 import { expect, test } from '@playwright/test';
-import { cardMenu, login, readMockJson, seedFiles, watchErrors, withMock } from './helpers';
+import {
+  cardMenu,
+  filterOption,
+  login,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withMock,
+} from './helpers';
 
 const count = (page: import('@playwright/test').Page, row: string) =>
   page.locator(`#filter-row-${row} .filter-count`);
@@ -20,12 +28,11 @@ test('Observaties: cards, the count follows the filter, a click opens the edit m
   expect(all).toBeGreaterThan(4);
   await expect(count(page, 'observaties')).toHaveText(`${all} observaties`);
 
-  await page.locator('#btn-filter-toetstype').click();
-  await page.getByRole('radio', { name: 'PO', exact: true }).click();
+  await filterOption(page, 'toetstype', 'PO').check();
   await expect(cards).toHaveCount(4);
   await expect(count(page, 'observaties')).toHaveText('4 observaties');
-  await page.locator('#btn-filter-toetstype').click();
-  await page.getByRole('radio', { name: 'Alle toetstypes' }).click();
+  await expect(page.getByRole('button', { name: 'Filter Alleen PO verwijderen' })).toBeVisible();
+  await filterOption(page, 'toetstype', 'Alle toetstypes').check();
   await expect(cards).toHaveCount(all);
 
   // Every card has six jaarlaag boxes and says where it is used.
@@ -61,6 +68,12 @@ test('Observaties: an unused observatie is deleted from its ⋮ menu after a con
   const n = await unused.count();
   let deleted = false;
   for (let i = 0; i < n && !deleted; i++) {
+    // Scrolled first: the menu closes on a scroll, and a card below the fold (two columns beside
+    // the filter sidebar) would scroll in the same click.
+    await unused.nth(i).scrollIntoViewIfNeeded();
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+    );
     await unused.nth(i).getByRole('button', { name: 'Meer acties' }).click();
     const item = page.getByRole('menuitem', { name: 'Verwijderen' });
     if ((await item.getAttribute('aria-disabled')) === 'true') {
@@ -127,28 +140,28 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   const all = opdrachten.length;
   await expect(cards).toHaveCount(all);
   await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
-  const toggle = (ss: string) =>
-    page.locator('#pop-ss-toggles .filter-pop-toggle', { hasText: new RegExp(`^${ss}$`) });
-
-  await page.locator('#btn-filter-ss').click();
-  await toggle('Havo').click();
+  await filterOption(page, 'schoolsoort', 'Havo').uncheck();
   await expect(cards).toHaveCount(1);
   await expect(count(page, 'opdrachten')).toHaveText('1 opdracht');
   await expect(cards.first()).toHaveAttribute('data-opd-card', opdrachten[0]!.id);
 
-  // A preview open, then no opdracht matches: the empty state, and the preview closes.
-  await page.keyboard.press('Escape');
+  // A preview open (the sidebar folds into "Filters (n)"), then no opdracht matches: the empty
+  // state, and the preview closes.
   await cards.first().locator('.icard-desc').click();
   const panel = page.getByRole('region', { name: 'Voorbeeld van de opdracht' });
   await expect(panel).toBeVisible();
-  await page.locator('#btn-filter-ss').click();
-  await toggle('Vwo').click();
+  await expect(page.locator('#filter-sidebar')).toBeHidden();
+  await page.locator('#btn-filters').click();
+  await filterOption(page, 'schoolsoort', 'Vwo').uncheck();
   await expect(page.locator('#opdracht-list')).toContainText(
     'Geen opdrachten gevonden voor de huidige filters.',
   );
   await expect(count(page, 'opdrachten')).toHaveText('0 opdrachten');
   await expect(panel).toHaveCount(0);
-  await page.locator('#pop-ss-alles').click();
+  // The preview closed: the sidebar is back, the drawer gone.
+  await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveCount(0);
+  await expect(page.locator('#filter-sidebar')).toBeVisible();
+  await page.locator('.filter-row .filter-clear').click();
   await expect(cards).toHaveCount(all);
 });
 

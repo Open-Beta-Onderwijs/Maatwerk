@@ -8,7 +8,7 @@
 
 import { toast } from '../shell/toast';
 import { esc } from '../utils/html';
-import { getAdminSubjectFilter } from '../shell/filter-bar';
+import { getAdminSubjectFilter, refreshFilters } from '../shell/filter-bar';
 import { confirmDialog } from '../components/dialog';
 import { ICONS } from '../utils/icons';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
@@ -30,15 +30,21 @@ async function loadUsers(): Promise<EditableUser[]> {
 
 export async function renderGebruikers(): Promise<void> {
   const container = document.getElementById('screen-gebruikers') as HTMLElement;
+  // Drawn once: the filter sidebar (shell/filter-bar.ts) lives in this section (step 50).
+  if (container.querySelector('#user-list')) return renderUserList();
   container.innerHTML = `
-    <div class="screen-header">
-      <h2>Gebruikers</h2>
-      <div class="header-actions">
-        <button class="btn btn--secondary" id="btn-import-users">↑ Gebruikers importeren, heractiveren en deactiveren</button>
-        <button class="btn btn--primary" id="btn-add-user">+ Gebruiker toevoegen</button>
+    <div class="screen-head">
+      <div class="screen-header screen-header--h32">
+        <h2>Gebruikers</h2>
+        <div class="header-actions">
+          <button class="btn btn--secondary" id="btn-import-users">↑ Gebruikers importeren, heractiveren en deactiveren</button>
+          <button class="btn btn--primary" id="btn-add-user">+ Gebruiker toevoegen</button>
+        </div>
       </div>
+      <div class="filter-row" id="filter-row-gebruikers"></div>
     </div>
     <div id="user-list" class="card-list users"></div>`;
+  refreshFilters();
 
   await renderUserList();
 

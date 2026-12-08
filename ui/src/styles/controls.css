@@ -541,3 +541,16 @@ html[data-gast] [data-write] {
   font-size: var(--fs-caption);
   color: var(--muted);
 }
+/* The user menu's "Compacte weergave" switch (spec step-50 2.6): 34 × 20 px. */
+.switch--sm {
+  width: 34px;
+  height: 20px;
+  margin-top: 0;
+}
+.switch--sm .switch__knob {
+  width: 16px;
+  height: 16px;
+}
+.switch--sm[aria-checked='true'] .switch__knob {
+  transform: translateX(14px);
+}

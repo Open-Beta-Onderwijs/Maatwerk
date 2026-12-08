@@ -129,6 +129,25 @@ describe('filterObservaties', () => {
     ]);
   });
 
+  it('decision 138: a wiskunde variant matches on its vak code', () => {
+    const wiList: ObsFields[] = [
+      { id: 'a', naam: 'a', subjects: ['wisb'], jaarlagen: [4] },
+      { id: 'b', naam: 'b', subjects: ['wisa', 'wisob'], jaarlagen: [3, 4] },
+      { id: 'c', naam: 'c', subjects: ['wi'], jaarlagen: [5] },
+    ];
+    const f = (keys: string[]) => ({
+      ...base,
+      subject: 'wi',
+      jaarlagen: new Set(keys),
+      jaarlagenKlas: new Set(['1', '2', '3', '4', '5', '6']),
+    });
+    const wiIds = (keys: string[]) => filterObservaties(wiList, f(keys)).map((o) => o.id);
+    expect(wiIds(['WisB'])).toEqual(['a', 'c']);
+    expect(wiIds(['WisA'])).toEqual(['b', 'c']);
+    expect(wiIds(['OB'])).toEqual(['b']);
+    expect(wiIds([])).toEqual([]);
+  });
+
   it('eigen groepen: vak, schoolsoort and jaarlaag of one of the groups', () => {
     const own = [{ subject: 'nat', schoolsoort: ['Havo'], jaarlaag: 4 }];
     const withSubject = list.map((o) => ({ ...o, subjects: ['nat'] }));

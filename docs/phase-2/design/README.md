@@ -17,47 +17,48 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 
 ## 1. Boards and roadmap items
 
-| Board (mock file)            | Covers                                                                                                                                                   | Roadmap                            |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
-| 1 Fundament (`Main.dc.html`) | tab bar, user menu, theme + accent, student and group cards                                                                                              | V-05, F-17, F-18, F-07, F-08, F-09 |
-| 2 Kaartvarianten             | history: card variants A/B/C (C chosen)                                                                                                                  | F-07                               |
-| 3 Groepsoverzicht            | modal position, sticky header, placeholders (content superseded by board 45)                                                                             | V-08..V-10                         |
-| 4 Knoppen                    | buttons, inputs, chips, dialog buttons, test-type badges                                                                                                 | V-06, V-11                         |
-| 5 Login                      | login flow with inline PIN                                                                                                                               | V-04                               |
-| 6 Splash                     | splash screen                                                                                                                                            | F-06                               |
-| 7 Logo, 9 Logo B             | wordmark (7 = final; 9 is history)                                                                                                                       | V-12                               |
-| 8 Tabbalk                    | tab-bar wordmark variants (4 chosen)                                                                                                                     | V-12                               |
-| 10 Editor                    | editor header, toolbar, divider, status, AI rail                                                                                                         | V-07, F-16, F-05, B-08, F-01       |
-| 11 Toetsen                   | test-type badges, attempts as a tree, "+ PO toevoegen"                                                                                                   | V-11, F-12                         |
-| 12 Beheer                    | admin tab bar, Gebruikers (+ edit, photo crop), School, Gegevenscontrole, Instellingen                                                                   | V-05, F-19, B-04                   |
-| 13 Scores                    | score-entry modal: sticky parts, centred                                                                                                                 | V-06, V-10                         |
-| 14 Toetsmodals               | new test (PTA/D), edit test, inhaal/herkansing                                                                                                           | V-11, F-12                         |
-| 15 ObsOpdModals              | observatie edit with icon picker, opdracht edit                                                                                                          | F-15                               |
-| 16 Rubrics                   | Rubrics tab, rubric editor with level display and validation                                                                                             | F-22                               |
-| 17 PO                        | PO card, PO toevoegen (rubric), projectgroepen                                                                                                           | F-20, F-22                         |
-| 18 POScores                  | PO score table, projectgroep grading modal                                                                                                               | F-22                               |
-| 19 PORapport1                | PO rapport page 1: grade sentence, projectgroep, lollipop score table, bonus/malus, comment                                                              | F-22                               |
-| 20 PORapportA                | PO rapport category pages (chosen): level cards, comment, observaties with leeradvies                                                                    | F-22                               |
-| 21-24 PORapportB-E           | history: category page variants B-E (not chosen)                                                                                                         | F-22                               |
-| 25-36 POOv*                  | history: PO overview, three alternatives per tab (chosen: Res C, Dist A and C, Cat B, Obs B)                                                             | F-24                               |
-| 37-42 Profiel*               | history: profile, three alternatives per tab (chosen: Cijferverloop C, Analyse B)                                                                        | F-25                               |
-| 43 POOverzicht               | PO overview (final, interactive): Per klas / Per projectgroep, tooltips, five tabs                                                                       | F-24                               |
-| 44 Profiel                   | student profile (final, interactive): bar chart, SD bands, RTTI cards                                                                                    | F-25                               |
-| 45 Groepsoverzicht2          | group overview (final, interactive; replaces board 3's content)                                                                                          | F-10, F-26                         |
-| 46 Toetsoverzicht            | exam overview (final, interactive) with the verzameloverzicht toggle                                                                                     | F-11, F-26                         |
-| 47-50 ToetsenKaartA-D        | history: Toetsen as cards, four ways to open attempts (chosen: card C, tray idea of B)                                                                   | F-27                               |
-| 51-54 ToetsenStapelA-D       | history: the stack as one outlined shape, four variants (chosen: A)                                                                                      | F-27                               |
-| 55 ToetsenStapelA2           | Toetsen as cards (final): a stack with two attempts, tray centred under the stack                                                                        | F-27                               |
-| 56 ToetsenStapelA3           | Toetsen as cards (final): card layout and a stack with three attempts                                                                                    | F-27                               |
-| 57 ObservatiesKaarten        | Observaties as cards (final)                                                                                                                             | F-28                               |
-| 58 OpdrachtenVoorbeeld       | Opdrachten as cards with the preview panel (final, interactive)                                                                                          | F-28                               |
-| 59 AIChat                    | AI in the editor (final, interactive): empty chat with starters and chips, running status line and transcript, finished with the diff card, error states | F-01                               |
-| 60 AIContext                 | context chips, syllabus choice, Andere opdrachten picker, image warning, drop zone, attachment errors (final)                                            | F-01                               |
-| 61 AIDiff                    | Voorstel bekijken (final, interactive): hunk choice, conflict, skipped files, PDF preview                                                                | F-01                               |
-| 62 AIInstellingen            | AI-instellingen, first-use notice, install help, assistant off by the school, Beheer › Instellingen switch (final)                                       | F-01                               |
-| 63 AIStart                   | Opdracht toevoegen with AI, Opdrachten genereren: Laat AI dit oplossen (final)                                                                           | F-01                               |
-| 64-73 Ber*                   | Berichten (step 48): four variants per part, building blocks, the chosen combination (board 73); spec in [`step-48-berichten.md`](step-48-berichten.md)  | F-38                               |
-| 74-80 Login*                 | Login categories (step 49): four variants A-D, building block (79), the chosen design B (board 80); spec in [`step-49-login.md`](step-49-login.md)       | F-43                               |
+| Board (mock file)            | Covers                                                                                                                                                     | Roadmap                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| 1 Fundament (`Main.dc.html`) | tab bar, user menu, theme + accent, student and group cards                                                                                                | V-05, F-17, F-18, F-07, F-08, F-09 |
+| 2 Kaartvarianten             | history: card variants A/B/C (C chosen)                                                                                                                    | F-07                               |
+| 3 Groepsoverzicht            | modal position, sticky header, placeholders (content superseded by board 45)                                                                               | V-08..V-10                         |
+| 4 Knoppen                    | buttons, inputs, chips, dialog buttons, test-type badges                                                                                                   | V-06, V-11                         |
+| 5 Login                      | login flow with inline PIN                                                                                                                                 | V-04                               |
+| 6 Splash                     | splash screen                                                                                                                                              | F-06                               |
+| 7 Logo, 9 Logo B             | wordmark (7 = final; 9 is history)                                                                                                                         | V-12                               |
+| 8 Tabbalk                    | tab-bar wordmark variants (4 chosen)                                                                                                                       | V-12                               |
+| 10 Editor                    | editor header, toolbar, divider, status, AI rail                                                                                                           | V-07, F-16, F-05, B-08, F-01       |
+| 11 Toetsen                   | test-type badges, attempts as a tree, "+ PO toevoegen"                                                                                                     | V-11, F-12                         |
+| 12 Beheer                    | admin tab bar, Gebruikers (+ edit, photo crop), School, Gegevenscontrole, Instellingen                                                                     | V-05, F-19, B-04                   |
+| 13 Scores                    | score-entry modal: sticky parts, centred                                                                                                                   | V-06, V-10                         |
+| 14 Toetsmodals               | new test (PTA/D), edit test, inhaal/herkansing                                                                                                             | V-11, F-12                         |
+| 15 ObsOpdModals              | observatie edit with icon picker, opdracht edit                                                                                                            | F-15                               |
+| 16 Rubrics                   | Rubrics tab, rubric editor with level display and validation                                                                                               | F-22                               |
+| 17 PO                        | PO card, PO toevoegen (rubric), projectgroepen                                                                                                             | F-20, F-22                         |
+| 18 POScores                  | PO score table, projectgroep grading modal                                                                                                                 | F-22                               |
+| 19 PORapport1                | PO rapport page 1: grade sentence, projectgroep, lollipop score table, bonus/malus, comment                                                                | F-22                               |
+| 20 PORapportA                | PO rapport category pages (chosen): level cards, comment, observaties with leeradvies                                                                      | F-22                               |
+| 21-24 PORapportB-E           | history: category page variants B-E (not chosen)                                                                                                           | F-22                               |
+| 25-36 POOv*                  | history: PO overview, three alternatives per tab (chosen: Res C, Dist A and C, Cat B, Obs B)                                                               | F-24                               |
+| 37-42 Profiel*               | history: profile, three alternatives per tab (chosen: Cijferverloop C, Analyse B)                                                                          | F-25                               |
+| 43 POOverzicht               | PO overview (final, interactive): Per klas / Per projectgroep, tooltips, five tabs                                                                         | F-24                               |
+| 44 Profiel                   | student profile (final, interactive): bar chart, SD bands, RTTI cards                                                                                      | F-25                               |
+| 45 Groepsoverzicht2          | group overview (final, interactive; replaces board 3's content)                                                                                            | F-10, F-26                         |
+| 46 Toetsoverzicht            | exam overview (final, interactive) with the verzameloverzicht toggle                                                                                       | F-11, F-26                         |
+| 47-50 ToetsenKaartA-D        | history: Toetsen as cards, four ways to open attempts (chosen: card C, tray idea of B)                                                                     | F-27                               |
+| 51-54 ToetsenStapelA-D       | history: the stack as one outlined shape, four variants (chosen: A)                                                                                        | F-27                               |
+| 55 ToetsenStapelA2           | Toetsen as cards (final): a stack with two attempts, tray centred under the stack                                                                          | F-27                               |
+| 56 ToetsenStapelA3           | Toetsen as cards (final): card layout and a stack with three attempts                                                                                      | F-27                               |
+| 57 ObservatiesKaarten        | Observaties as cards (final)                                                                                                                               | F-28                               |
+| 58 OpdrachtenVoorbeeld       | Opdrachten as cards with the preview panel (final, interactive)                                                                                            | F-28                               |
+| 59 AIChat                    | AI in the editor (final, interactive): empty chat with starters and chips, running status line and transcript, finished with the diff card, error states   | F-01                               |
+| 60 AIContext                 | context chips, syllabus choice, Andere opdrachten picker, image warning, drop zone, attachment errors (final)                                              | F-01                               |
+| 61 AIDiff                    | Voorstel bekijken (final, interactive): hunk choice, conflict, skipped files, PDF preview                                                                  | F-01                               |
+| 62 AIInstellingen            | AI-instellingen, first-use notice, install help, assistant off by the school, Beheer › Instellingen switch (final)                                         | F-01                               |
+| 63 AIStart                   | Opdracht toevoegen with AI, Opdrachten genereren: Laat AI dit oplossen (final)                                                                             | F-01                               |
+| 64-73 Ber*                   | Berichten (step 48): four variants per part, building blocks, the chosen combination (board 73); spec in [`step-48-berichten.md`](step-48-berichten.md)    | F-38                               |
+| 74-80 Login*                 | Login categories (step 49): four variants A-D, building block (79), the chosen design B (board 80); spec in [`step-49-login.md`](step-49-login.md)         | F-43                               |
+| 81-87 Filter*                | Filters in a sidebar (step 50): four variants A-D, building block (86), the chosen design A (board 87); spec in [`step-50-filters.md`](step-50-filters.md) | F-41                               |
 
 ## 2. Design tokens
 
@@ -230,6 +231,10 @@ One component, replacing every existing button style (including the PIN buttons)
 - Filter chips: 32 px pills with the funnel icon. Active filter: `--accent` border, soft accent
   fill, `--accent-text`, weight 600 (e.g. "Jaarlaag 4, 5").
 - Search field in the screen header: 220 px, magnifier icon inside.
+- **Step 50 (boards 81-87):** the filter chips with popovers become a filter sidebar (wide
+  windows) and a drawer (narrow); active filters are repeated as removable chips above the
+  results. Spec in [`step-50-filters.md`](step-50-filters.md), which overrides the filter-chip
+  lines above.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 
@@ -289,7 +294,9 @@ popover shadow) anchored top right, not an overlay:
 2. **Thema:** segmented control Licht / Donker.
 3. **Accentkleur:** 10 swatches (26 px), rainbow row of 7, second row of 3; selected one has a
    double ring.
-4. Foto wijzigen (F-19) · Pincode wijzigen · Uitloggen (in `--danger`).
+4. **Compacte weergave** (step 50): a switch under Accentkleur; for now it only tightens the
+   filter sidebar ([`step-50-filters.md`](step-50-filters.md) 2.6).
+5. Foto wijzigen (F-19) · Pincode wijzigen · Uitloggen (in `--danger`).
 
 Changes apply immediately and are saved for the user.
 

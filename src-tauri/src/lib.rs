@@ -123,6 +123,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             auth::logout,
             auth::login_gast,
             auth::copy_opdracht_to_sectie,
+            auth::copy_rubric_to_sectie,
+            auth::share_observatie_with_sectie,
             auth::save_text_as,
             auth::list_snapshots,
             auth::rapporten_usage,
@@ -137,6 +139,8 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             berichten::berichten_mark_read,
             render::render_rapport_pdf,
             render::render_po_rapport_pdf,
+            render::render_rubric_pdf,
+            render::render_rubric_svg,
             render::render_assignment_svg,
             render::render_assignment_batch,
             render::open_path,
@@ -428,6 +432,8 @@ mod tests {
             "snapshot_for_file",
             "render_rapport_pdf",
             "render_po_rapport_pdf",
+            "render_rubric_pdf",
+            "render_rubric_svg",
             "render_assignment_svg",
             "render_assignment_batch",
             "open_path",
@@ -499,13 +505,16 @@ mod tests {
             "ensure_year",
             "ensure_dir",
         ];
-        // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` is the gast's
-        // one write, as the teacher who gave their PIN (decision 82); `restore_key_file` writes
-        // only while the folder's key file does not open, so before anyone can log in;
+        // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` and the rubric
+        // copy and observatie share of step 50c are the gast's writes, as the teacher who gave
+        // their PIN (decision 82); `restore_key_file` writes only while the folder's key file
+        // does not open, so before anyone can log in;
         // `berichten_mark_read` keeps no read state for a gast (step 48).
         const OWN_CHECK: &[&str] = &[
             "ai_send",
             "copy_opdracht_to_sectie",
+            "copy_rubric_to_sectie",
+            "share_observatie_with_sectie",
             "restore_key_file",
             "berichten_mark_read",
         ];

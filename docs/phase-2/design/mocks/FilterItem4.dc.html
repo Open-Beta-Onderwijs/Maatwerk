@@ -1,0 +1,46 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: filters, Leerlingen en Gebruikers</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 5740px; height: 2080px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Leerlingen en Gebruikers (board 84)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2000px; line-height: 1.5; white-space: pre-line">In de stijl van variant A. Leerlingen: Havo en Klas 4 actief, 16 van 24 leerlingen. Gebruikers (beheerder): Vak Wiskunde, 5 van 10. Twee vragen, dus twee aanbevelingen: A voor het zoekveld, C voor Gebruikers.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start"><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant A · Leerlingen: zoekveld naar de titelrij</h2><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Op 1920 px staat “Zoek leerling” bovenaan de zijbalk. Onder 1200 px gaat het zoekveld naar de titelrij naast “Filters (2)”: zoeken blijft één klik, de lade is alleen voor filters.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Op 900 px wordt de titelrij vol (titel, zoekveld, knop).</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A1 · LEERLINGEN 1920 × 1080 (71%)</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="leerlingen" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">A2 · 1024 × 700: ZOEKVELD IN DE TITELRIJ</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="FilterScherm" variant="A" tab="leerlingen" searchMode="titel" w="{{ 1024 }}" h="{{ 700 }}" hint-size="1024px,700px"></dc-import></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant B · Leerlingen: zoekveld in de lade</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Ook onder 1200 px staat het zoekveld bovenaan de lade, net als in de zijbalk: één plek voor alles.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Zoeken kost dan steeds een extra klik op “Filters”, en het resultaat zit achter de scrim.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B1 · LEERLINGEN 1920 × 1080 (71%)</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="leerlingen" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">B2 · 1024 × 700: ZOEKVELD IN DE LADE</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="FilterScherm" variant="A" tab="leerlingen" searchMode="lade" drawer="{{ true }}" w="{{ 1024 }}" h="{{ 700 }}" hint-size="1024px,700px"></dc-import></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 2px solid #2F6FD6; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant C · Gebruikers: zijbalk met alleen Vak</h2><span style="font-size: 13px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 3px 10px; border-radius: 999px">★ Aanbevolen</span></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Een zijbalk met één groep Vak (keuzerondjes). Zelfde plek als het Vak-filter voor de beheerder op andere tabs; ruimte voor latere groepen (Rol, Actief).</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Een smalle kolom met vijf regels naast een lange lijst oogt leeg.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">C1 · GEBRUIKERS 1920 × 1080 (71%), VAK WISKUNDE</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="gebruikers" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div><div style="display: flex; flex-direction: column; gap: 8px; width: 1366px"><div style="height: 250px; box-sizing: border-box; padding: 18px 22px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 8px; overflow: hidden">
+          <div style="display: flex; align-items: center; gap: 12px"><h2 style="margin: 0; font-size: 24px; font-weight: 700">Variant D · Gebruikers: Vak in de titelrij</h2></div>
+          <span style="line-height: 1.5"><b style="color: #1E7B3C">+</b> Een select “Vak” naast de titel; geen zijbalk, de lijst krijgt de volle breedte (1400 px container). Geen chip nodig: de select toont de keuze.</span>
+          <span style="line-height: 1.5; color: #5D6675"><b style="color: #B42318">−</b> Wijkt af van de andere tabs; bij een tweede filter moet het alsnog een zijbalk worden.</span>
+        </div><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">D1 · GEBRUIKERS 1920 × 1080 (71%), VAK IN DE TITELRIJ</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="gebruikers" vakMode="titel" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":5740,"height":2080}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

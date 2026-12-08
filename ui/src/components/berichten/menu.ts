@@ -47,7 +47,8 @@ export function shortName(u: User): string {
 }
 
 function badgeHtml(r: ThreadSummary): string {
-  if (r.code === null) return `<span class="ber-menu__opd">${ICONS.opdrachten}</span>`;
+  if (r.code === null)
+    return `<span class="ber-menu__opd">${r.thread.startsWith('rubric_') ? ICONS.rubric : ICONS.opdrachten}</span>`;
   const cls = testBadgeClass({
     type: r.examType,
     kind: r.po ? 'po' : 'toets',
@@ -95,6 +96,7 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
     const unread = r.unread > 0 ? ' ber-menu__row--unread' : '';
     const aria = menuRowAria({
       code: r.code,
+      thread: r.thread,
       title: r.title,
       unread: r.unread,
       tagged: r.tagged,

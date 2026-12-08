@@ -26,6 +26,13 @@ function parts(html: string): string[] {
 describe('gridHtml', () => {
   it('has three columns', () => expect(COLUMNS).toBe(3));
 
+  it('two columns beside the filter sidebar: rows and trays of two (review 50 M1)', () => {
+    const exams = [exam('a', 1), exam('b', 1), exam('c', 1)];
+    const html = gridHtml(exams, () => [], 2);
+    const cells = html.split('<div class="tgrid-cell').slice(1);
+    expect(cells.map((c) => /data-col="(\d)"/.exec(c)?.[1])).toEqual(['0', '1', '0']);
+  });
+
   it('labels the first card of each periode, with a divider only off column 0', () => {
     const exams = [exam('a', 1), exam('b', 1), exam('c', 2), exam('d', 2), exam('e')];
     const html = gridHtml(exams, () => []);

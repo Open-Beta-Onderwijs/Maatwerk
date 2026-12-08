@@ -91,6 +91,8 @@ test.describe('exam list (spec 4.7)', () => {
   test('cards: three per row per jaarlaag, periode labels, the two lines and the numbers', async ({
     page,
   }) => {
+    // Three columns need 1000 px of results beside the filter sidebar (step 50, spec 2.1).
+    await page.setViewportSize({ width: 1920, height: 1080 });
     await login(page);
     await toetsen(page);
     const grid = page.locator('.tgrid').first();
@@ -312,6 +314,8 @@ test.describe('exam list (spec 4.7)', () => {
   test('cards below a stack move down while it is open; cards beside it do not', async ({
     page,
   }) => {
+    // Three columns need 1000 px of results beside the filter sidebar (step 50, spec 2.1).
+    await page.setViewportSize({ width: 1920, height: 1080 });
     const { original } = await testWithResit(page);
     await login(page);
     await toetsen(page);
@@ -337,6 +341,8 @@ test.describe('exam list (spec 4.7)', () => {
 
   // Review 33 m4: one open stack per row; more attempts than columns wrap to a second tray row.
   test('one open stack per row; five attempts take two tray rows', async ({ page }) => {
+    // Three columns need 1000 px of results beside the filter sidebar (step 50, spec 2.1).
+    await page.setViewportSize({ width: 1920, height: 1080 });
     const { original } = await testWithResit(page);
     const make = (id: string, volgnummer: number, parent?: string): Exam => ({
       ...original,

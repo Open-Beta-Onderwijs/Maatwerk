@@ -423,7 +423,7 @@ fn check_references(
     let years = year_ids(json, out);
     let empty = YearIds::default();
     let exam_by = exams_by_id(json);
-    messages::check(json, &users, &opdrachten, &exam_by, out);
+    messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -510,6 +510,15 @@ fn check_references(
                 if !observaties.contains(obs) {
                     out.missing(rel, format!("Observatie {obs} bestaat niet"));
                 }
+            }
+            // Decision 137: only the admin sees an opdracht without a vak.
+            if list("vakken").is_empty() {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    "Opdracht zonder vak: alleen de beheerder ziet hem; kies een vak bij Bewerken"
+                        .into(),
+                );
             }
             for name in ["main.typ", "opdracht.typ", "lib.typ"] {
                 if !files.contains(format!("opdrachten/{id}/{name}").as_str()) {

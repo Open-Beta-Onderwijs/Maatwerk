@@ -24,6 +24,9 @@ export interface UserMenuOptions {
   square: boolean;
   look: Look;
   onLook: (look: Look) => void;
+  /** "Compacte weergave" (decision 145, spec 2.6). */
+  compact: boolean;
+  onCompact: (on: boolean) => void;
   onChangePin: () => void;
   /** "Foto wijzigen" (F-19). */
   onChangePhoto: () => void;
@@ -93,6 +96,10 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
             `<button type="button" class="accent-swatch" data-accent-choice="${a}" aria-label="${ACCENT_LABEL(a)}" title="${ACCENT_LABEL(a)}"></button>`,
         ).join('')}
       </div>
+    </div>
+    <div class="user-menu__row">
+      <span id="user-menu-compact">Compacte weergave</span>
+      <button type="button" class="switch switch--sm" id="acc-compact" role="switch" aria-labelledby="user-menu-compact" aria-checked="${opts.compact}"><span class="switch__knob"></span></button>
     </div>
     <div class="user-menu__sep"></div>
     ${
@@ -169,6 +176,12 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
     look = next;
     sync();
     opts.onLook({ ...look });
+  });
+  const compact = el.querySelector<HTMLButtonElement>('#acc-compact')!;
+  compact.addEventListener('click', () => {
+    const on = compact.getAttribute('aria-checked') !== 'true';
+    compact.setAttribute('aria-checked', String(on));
+    opts.onCompact(on);
   });
   el.querySelector('#acc-photo')?.addEventListener('click', act(opts.onChangePhoto));
   el.querySelector('#acc-pin')?.addEventListener('click', act(opts.onChangePin));

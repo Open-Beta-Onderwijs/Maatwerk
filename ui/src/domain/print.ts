@@ -7,7 +7,7 @@
 /** What a printed copy is called; the backend's `print_pdf` argument. */
 export interface PrintName {
   schooljaar: string;
-  soort: 'Rapport' | 'Opdrachten' | 'Antwoordsleutel';
+  soort: 'Rapport' | 'Opdrachten' | 'Antwoordsleutel' | 'Rubric';
   vak: string;
   groep: string;
   toets: string;

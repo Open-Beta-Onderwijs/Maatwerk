@@ -13,6 +13,7 @@ import {
   newDividerIndex,
   newDividerText,
   parseThreadId,
+  rubricThreadId,
   pillText,
   plainText,
   TAG_MARK,
@@ -177,6 +178,10 @@ describe('the message menu (design 4)', () => {
     expect(parseThreadId('opdracht_opdracht_1')).toEqual({ kind: 'opdracht', id: 'opdracht_1' });
     expect(parseThreadId('toets_2025_x')).toBeNull();
     expect(parseThreadId('opdracht_../x')).toBeNull();
+    // Step 51: a rubric's thread.
+    expect(parseThreadId('rubric_rubric-1')).toEqual({ kind: 'rubric', id: 'rubric-1' });
+    expect(parseThreadId(rubricThreadId('r1'))).toEqual({ kind: 'rubric', id: 'r1' });
+    expect(parseThreadId('rubric_')).toBeNull();
   });
 
   it('labels a row for a screen reader', () => {
@@ -200,5 +205,16 @@ describe('the message menu (design 4)', () => {
         time: '3 dec.',
       }),
     ).toBe('Opdracht Eenheden, 3 dec.');
+    expect(
+      menuRowAria({
+        code: null,
+        thread: 'rubric_r1',
+        title: 'Verslag',
+        unread: 1,
+        tagged: 0,
+        by: null,
+        time: '3 dec.',
+      }),
+    ).toBe('Rubric Verslag, 1 ongelezen, 3 dec.');
   });
 });

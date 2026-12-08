@@ -213,3 +213,21 @@ export async function settingsItem(page: Page, item: string): Promise<void> {
   await page.locator(`.settings-menu__item[data-item="${item}"]`).click();
   await expect(page.locator(`.settings-menu__pane[data-item="${item}"]`)).toBeVisible();
 }
+
+/** A group of the filter sidebar (step 50): `schoolsoort`, `jaarlaag`, `eigen`, `toetstype`, … */
+export function filterGroup(page: Page, group: string): Locator {
+  return page.locator(`#filter-sidebar .fs-group[data-group="${group}"]`);
+}
+
+/** An option (checkbox or radio) of a sidebar group, by its label. */
+export function filterOption(page: Page, group: string, label: string): Locator {
+  return filterGroup(page, group)
+    .locator('label.fs-opt')
+    .filter({ has: page.locator('.fs-opt-label', { hasText: new RegExp(`^${label}$`) }) })
+    .locator('input');
+}
+
+/** "Alles" or "Niets" of a sidebar group. */
+export function filterAll(page: Page, group: string, which: 'Alles' | 'Niets'): Locator {
+  return filterGroup(page, group).locator('.fs-link', { hasText: which });
+}

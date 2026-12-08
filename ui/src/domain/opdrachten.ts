@@ -36,18 +36,26 @@ import {
 export const WI_VARIANTS = new Set(['wisob', 'wisa', 'wisb', 'wisc', 'wisd']);
 
 /**
- * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty lists
- * always fit). `activeSubject` stands in for an exam without `subject`.
+ * The opdracht belongs to `subject` (`wi`: any wiskunde variant, not the bare `wi`). An opdracht
+ * without vakken fits no vak (user, step 50.0b; the reference let it fit every exam, T35): only
+ * the admin sees it on the Opdrachten tab, and Gegevenscontrole lists it.
+ */
+export function opdrachtFitsVak(opdracht: Opdracht, subject: string | null | undefined): boolean {
+  return (opdracht.vakken ?? []).some((v) =>
+    subject === 'wi' ? WI_VARIANTS.has(v) : v === subject,
+  );
+}
+
+/**
+ * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty jaarlagen
+ * and schoolsoort lists always fit; empty vakken never do). `activeSubject` stands in for an exam without `subject`.
  */
 export function opdrachtMatchesExam(
   opdracht: Opdracht,
   exam: Pick<Exam, 'subject' | 'jaarlaag' | 'schoolsoort'>,
   activeSubject?: string | null,
 ): boolean {
-  const subject = exam.subject ?? activeSubject;
-  const vakken = opdracht.vakken ?? [];
-  const vakOk =
-    !vakken.length || vakken.some((v) => (subject === 'wi' ? WI_VARIANTS.has(v) : v === subject));
+  const vakOk = opdrachtFitsVak(opdracht, exam.subject ?? activeSubject);
   const jl = opdracht.jaarlagen ?? [];
   const jlOk = !jl.length || !exam.jaarlaag || jl.map(String).includes(String(exam.jaarlaag));
   const ss = opdracht.schoolsoort ?? [];

@@ -43,6 +43,9 @@ export type Trigger = '@' | '#' | '&';
 /** The thread of an opdracht. */
 export const opdrachtThreadId = (opdrachtId: string): string => `opdracht_${opdrachtId}`;
 
+/** The thread of a rubric (step 51). */
+export const rubricThreadId = (rubricId: string): string => `rubric_${rubricId}`;
+
 /**
  * The thread of exam `examId` of `year`: its own, one per attempt (a resit does not share its
  * original's; review 48 M1, as `maatwerk_core::berichten::exam_thread_id`). Null when the exam
@@ -284,14 +287,17 @@ export const totalUnread = (rows: readonly MenuThread[]): number =>
 /** The menu header's count: "3 ongelezen"; none for 0. */
 export const unreadLine = (n: number): string => (n > 0 ? `${n} ongelezen` : '');
 
-/** The parts of a thread id: an exam family of a year, or an opdracht; null for another id. */
+/** The parts of a thread id: an exam attempt of a year, an opdracht or a rubric; else null. */
 export function parseThreadId(
   thread: string,
-): { kind: 'toets'; year: string; exam: string } | { kind: 'opdracht'; id: string } | null {
+):
+  | { kind: 'toets'; year: string; exam: string }
+  | { kind: 'opdracht' | 'rubric'; id: string }
+  | null {
   const toets = /^toets_(\d{4}-\d{4})_([A-Za-z0-9_-]+)$/.exec(thread);
   if (toets) return { kind: 'toets', year: toets[1]!, exam: toets[2]! };
-  const opd = /^opdracht_([A-Za-z0-9_-]+)$/.exec(thread);
-  return opd ? { kind: 'opdracht', id: opd[1]! } : null;
+  const other = /^(opdracht|rubric)_([A-Za-z0-9_-]+)$/.exec(thread);
+  return other ? { kind: other[1] as 'opdracht' | 'rubric', id: other[2]! } : null;
 }
 
 /**
@@ -300,13 +306,16 @@ export function parseThreadId(
  */
 export function menuRowAria(r: {
   code: string | null;
+  /** The thread id: a rubric's row says "Rubric" (step 51), an opdracht's "Opdracht". */
+  thread?: string;
   title: string;
   unread: number;
   tagged: number;
   by: string | null;
   time: string;
 }): string {
-  const parts = [`${r.code ? `${r.code} ` : 'Opdracht '}${r.title}`];
+  const kind = r.thread?.startsWith('rubric_') ? 'Rubric ' : 'Opdracht ';
+  const parts = [`${r.code ? `${r.code} ` : kind}${r.title}`];
   if (r.unread > 0) parts.push(`${r.unread} ongelezen`);
   if (r.tagged > 0) parts.push('je bent getagd');
   if (r.by) parts.push(`laatste bericht van ${r.by}`);

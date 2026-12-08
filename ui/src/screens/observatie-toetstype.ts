@@ -1,33 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Observatie toetstype (step 21, F-23, decision 23, spec 4.12): the form field "Toetstype" with
-// the chips Toets and PO (one or both, never none; new observaties default to Toets) and the
-// Observaties tab's filter chip. Used by the screen (observaties.ts) and the form.
+// the chips Toets and PO (one or both, never none; new observaties default to Toets). The tab's
+// filter is the sidebar's Toetstype group (shell/filter-bar.ts, step 50).
 
-import { choiceChip, type ChoiceChip } from '../components/choice-chip';
 import { esc } from '../components/dialog';
 import type { Toetstype } from '../domain/rubric';
 import { Store } from '../store';
-
-export type ToetstypeFilter = 'alle' | Toetstype;
-
-let chip: ChoiceChip<ToetstypeFilter> | null = null;
-
-/** The filter chip, made once and kept between renders (a re-render keeps the choice). */
-export function toetstypeFilterChip(onChange: () => void): ChoiceChip<ToetstypeFilter> {
-  chip ??= choiceChip<ToetstypeFilter>({
-    id: 'btn-filter-toetstype',
-    label: 'Toetstype',
-    options: [
-      { value: 'alle', label: 'Alle toetstypes' },
-      { value: 'toets', label: 'Toets' },
-      { value: 'po', label: 'PO' },
-    ],
-    value: 'alle',
-    onChange,
-  });
-  return chip;
-}
 
 /** Whether a rubric (rubric or category observaties) names the observatie. */
 /** A rubric of any vak uses it (after `Store.loadObsUsage`, review 21 m6). */

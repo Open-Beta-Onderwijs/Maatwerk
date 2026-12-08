@@ -4,7 +4,8 @@
 //! teachers of a linked group (a group of the year with the exam's vak and jaarlaag and a shared
 //! schoolsoort, as the score modal lists them, for every exam of the attempt's family), the sectievoorzitter and -secretaris of
 //! the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak and the
-//! admin (user, 2026-12-05). In both, a colleague tagged in a message that is not deleted reads
+//! admin (user, 2026-12-05). A rubric thread (step 51): as an opdracht's, for the rubric's vak
+//! (user, 2026-12-07). In both, a colleague tagged in a message that is not deleted reads
 //! and replies too. A Gast never.
 
 use std::collections::{BTreeSet, HashMap};
@@ -105,6 +106,12 @@ impl<'a> Lookup<'a> {
                 }
                 opdracht_target(self.storage, self.users.as_deref().unwrap_or_default(), id)
             }
+            ThreadId::Rubric { id } => {
+                if self.users.is_none() {
+                    self.users = Some(self.storage.read_all_json(&RelPath::parse("gebruikers")?)?);
+                }
+                rubric_target(self.storage, self.users.as_deref().unwrap_or_default(), id)
+            }
         }
     }
 }
@@ -180,6 +187,18 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
         return Ok(None);
     };
     let vakken = str_list(opdracht.get("vakken"));
+    Ok(Some(ThreadTarget {
+        vak: vakken.first().cloned().unwrap_or_default(),
+        linked: teachers_of(users, &vakken),
+        vakken,
+        po: false,
+        title: text(&opdracht, "naam"),
+        badge: None,
+    }))
+}
+
+/// The active teachers of any of `vakken`.
+fn teachers_of(users: &[Value], vakken: &[String]) -> BTreeSet<String> {
     let mut linked = BTreeSet::new();
     for user in users {
         if user.get("actief") == Some(&Value::Bool(false)) {
@@ -192,12 +211,22 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
             linked.insert(uid.to_owned());
         }
     }
+    linked
+}
+
+/// A rubric's thread (step 51): the active teachers of the rubric's vak (`subject`).
+fn rubric_target(storage: &Storage, users: &[Value], id: &str) -> Result<Option<ThreadTarget>> {
+    let Some(rubric) = storage.read_json(&RelPath::parse(&format!("rubrics/{id}.json"))?)? else {
+        return Ok(None);
+    };
+    let vak = text(&rubric, "subject");
+    let vakken = vec![vak.clone()];
     Ok(Some(ThreadTarget {
-        vak: vakken.first().cloned().unwrap_or_default(),
+        linked: teachers_of(users, &vakken),
+        vak,
         vakken,
         po: false,
-        title: text(&opdracht, "naam"),
-        linked,
+        title: text(&rubric, "naam"),
         badge: None,
     }))
 }
@@ -245,7 +274,7 @@ pub fn may_read(
     if is_admin(storage, user)? {
         return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
     }
-    if let ThreadId::Opdracht { .. } = thread {
+    if let ThreadId::Opdracht { .. } | ThreadId::Rubric { .. } = thread {
         return Ok(false);
     }
     let school = storage

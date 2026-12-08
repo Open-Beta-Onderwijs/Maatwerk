@@ -1,0 +1,863 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: filters in een zijbalk</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2560BF}a:hover{color:#1F55AD}
+.fs-ck:focus{outline:none}
+.fs-ck:focus-visible,.fs-ck.is-focus{outline:2px solid var(--focus);outline-offset:2px;border-radius:3px}
+.fs-chip:focus{outline:none}
+.fs-chip:focus-visible,.fs-chip.is-focus{outline:2px solid var(--focus);outline-offset:2px}
+.fs-btn:focus-visible,.fs-btn.is-focus,.fs-link:focus-visible,.fs-link.is-focus,.fs-sw:focus-visible,.fs-sw.is-focus,.fs-card:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:8px}
+.fs-in:focus,.fs-in.is-focus{outline:3px solid var(--ring);border-color:var(--focus) !important}
+.fs-link:hover{text-decoration:underline}
+.fs-chip:hover{background:var(--chipHover) !important}
+.fs-sc{scrollbar-width:thin;scrollbar-color:var(--thumb) transparent}
+.fs-drawer{animation:fsdr .25s cubic-bezier(.2,.8,.2,1) both}
+.fs-scrim{animation:fssc .25s ease both}
+@keyframes fsdr{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes fssc{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.fs-drawer{animation:fssc .15s linear both}.fs-sw span{transition:none !important}}
+</style>
+</helmet>
+<div data-fs-root="1" style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; --focus: {{a.fill}}; --ring: {{a.ring}}; --thumb: {{t.thumb}}; --chipHover: {{a.tint}}">
+  <header style="position: absolute; top: 0; left: 0; right: 0; height: 56px; display: flex; align-items: stretch; gap: 2px; padding: 0 20px 0 24px; box-sizing: border-box; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}; z-index: 6">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 22px">
+      <svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 19px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <nav aria-label="Hoofdmenu" style="display: flex; align-items: stretch; gap: 2px; min-width: 0; overflow: hidden">
+      <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5">
+        <span style="display: flex; align-items: center; gap: 7px; padding: 0 {{tabPad}}px; font-weight: {{tb.w}}; color: {{tb.color}}; box-shadow: inset 0 -3px 0 {{tb.bar}}; white-space: nowrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="color: {{tb.ic}}">
+            <sc-if value="{{tb.iL}}" hint-placeholder-val="{{ false }}"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></sc-if>
+            <sc-if value="{{tb.iG}}" hint-placeholder-val="{{ false }}"><circle cx="9" cy="8" r="3.5"></circle><path d="M2 20.5a7 7 0 0 1 14 0"></path><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"></path><path d="M18.5 14a7 7 0 0 1 3.5 6.5"></path></sc-if>
+            <sc-if value="{{tb.iT}}" hint-placeholder-val="{{ false }}"><path d="M14 2.5H6.5A1.5 1.5 0 0 0 5 4v16a1.5 1.5 0 0 0 1.5 1.5h6"></path><path d="M14 2.5 19 7.5V11"></path><path d="M14 2.5v5h5"></path><path d="M8.5 11h5M8.5 14.5h3"></path><circle cx="17.5" cy="17.5" r="4.2"></circle><path d="M16.4 16.2h2.2l-1.5 3"></path></sc-if>
+            <sc-if value="{{tb.iO}}" hint-placeholder-val="{{ false }}"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></sc-if>
+            <sc-if value="{{tb.iP}}" hint-placeholder-val="{{ false }}"><path d="M9 3.5h3.5a2 2 0 1 1 4 0H20v5.5a2 2 0 1 0 0 4V20h-5.5a2 2 0 1 0-4 0H5v-5.5a2 2 0 1 1 0-4V3.5z"></path></sc-if>
+            <sc-if value="{{tb.iU}}" hint-placeholder-val="{{ false }}"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="11" r="2.5"></circle><path d="M5.5 16.5a3.5 3.5 0 0 1 7 0M15 10h3M15 13.5h3"></path></sc-if>
+            <sc-if value="{{tb.iS}}" hint-placeholder-val="{{ false }}"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"></path><path d="M6.5 11v5c0 1.6 2.5 3 5.5 3s5.5-1.4 5.5-3v-5"></path><path d="M21.5 9v5"></path></sc-if>
+            <sc-if value="{{tb.iC}}" hint-placeholder-val="{{ false }}"><path d="M12 3 4.5 6v6c0 4.4 3.2 7.9 7.5 9 4.3-1.1 7.5-4.6 7.5-9V6z"></path><path d="m8.5 12 2.5 2.5 4.5-5"></path></sc-if>
+            <sc-if value="{{tb.iI}}" hint-placeholder-val="{{ false }}"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"></path><circle cx="15" cy="6" r="2"></circle><circle cx="9" cy="12" r="2"></circle><circle cx="17" cy="18" r="2"></circle></sc-if>
+          </svg>
+          <sc-if value="{{tb.showLabel}}" hint-placeholder-val="{{ true }}">{{tb.label}}</sc-if>
+        </span>
+      </sc-for>
+    </nav>
+    <div style="flex: 1"></div>
+    <div style="display: flex; align-items: center"><button type="button" class="fs-btn" onClick="{{toggleMenu}}" aria-label="Gebruikersmenu" aria-expanded="{{menuOpen}}" style="width: 38px; height: 38px; box-sizing: border-box; border-radius: {{me.rad}}; border: 2.5px solid {{me.ring}}; background: {{t.surface}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center; font: inherit; font-weight: 750; font-size: {{me.fs}}px; padding: 0; cursor: pointer">{{me.ini}}</button></div>
+  </header>
+  <sc-if value="{{menu.on}}" hint-placeholder-val="{{ false }}">
+    <div role="menu" aria-label="Gebruikersmenu" style="position: absolute; top: 60px; right: 16px; width: 280px; z-index: 9; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 8px; display: flex; flex-direction: column; gap: 2px">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 8px 8px 12px">
+        <div style="width: 40px; height: 40px; box-sizing: border-box; border-radius: {{me.rad}}; border: 2px solid {{me.ring}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 12px">{{me.ini}}</div>
+        <div style="display: flex; flex-direction: column"><span style="font-weight: 600">{{menu.name}}</span><span style="font-size: 12px; color: {{t.muted}}">{{menu.role}}</span></div>
+      </div>
+      <div style="height: 1px; background: {{t.border}}; margin: 0 4px 6px"></div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 8px">
+        <span>Thema</span>
+        <div role="group" aria-label="Thema" style="display: flex; background: {{t.surface2}}; border-radius: 8px; padding: 3px; gap: 2px">
+          <button type="button" onClick="{{menu.setLight}}" aria-pressed="{{menu.light.pressed}}" style="border: 0; border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; background: {{menu.light.bg}}; color: {{menu.light.fg}}; box-shadow: {{menu.light.sh}}">Licht</button>
+          <button type="button" onClick="{{menu.setDark}}" aria-pressed="{{menu.dark.pressed}}" style="border: 0; border-radius: 6px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; background: {{menu.dark.bg}}; color: {{menu.dark.fg}}; box-shadow: {{menu.dark.sh}}">Donker</button>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; padding: 6px 8px 10px">
+        <span>Accentkleur</span>
+        <div aria-hidden="true" style="display: grid; grid-template-columns: repeat(7, 26px); gap: 8px">
+          <sc-for list="{{menu.swatches}}" as="sw" hint-placeholder-count="7"><span style="width: 26px; height: 26px; border-radius: 50%; background: {{sw.fill}}; box-shadow: {{sw.ring}}"></span></sc-for>
+        </div>
+        <span style="font-size: 12px; color: {{t.muted}}">(en de andere accentkleuren van board 1)</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px 10px">
+        <span id="fs-compact-lbl">Compacte weergave</span>
+        <button type="button" role="switch" class="fs-sw {{menu.cCls}}" aria-checked="{{menu.compact}}" aria-labelledby="fs-compact-lbl" onClick="{{menu.toggleCompact}}" style="position: relative; width: 34px; height: 20px; flex: none; padding: 0; border-radius: 10px; background: {{menu.cBg}}; border: 1px solid {{menu.cBd}}; box-sizing: border-box; cursor: pointer; transition: background .15s">
+          <span style="position: absolute; top: 2px; left: {{menu.cX}}px; width: 14px; height: 14px; border-radius: 50%; background: {{menu.cKnob}}; transition: left .15s"></span>
+        </button>
+      </div>
+      <div style="height: 1px; background: {{t.border}}; margin: 2px 4px"></div>
+      <button type="button" role="menuitem" style="text-align: left; border: 0; background: transparent; color: {{t.text}}; font: inherit; padding: 9px 8px; border-radius: 6px; cursor: pointer">Foto wijzigen</button>
+      <button type="button" role="menuitem" style="text-align: left; border: 0; background: transparent; color: {{t.text}}; font: inherit; padding: 9px 8px; border-radius: 6px; cursor: pointer">Pincode wijzigen</button>
+      <div style="height: 1px; background: {{t.border}}; margin: 2px 4px"></div>
+      <button type="button" role="menuitem" style="text-align: left; border: 0; background: transparent; color: {{menu.danger}}; font: inherit; padding: 9px 8px; border-radius: 6px; cursor: pointer">Uitloggen</button>
+    </div>
+  </sc-if>
+  <main class="fs-sc" style="position: absolute; top: 56px; left: 0; right: 0; bottom: 0; overflow-y: auto">
+    <div style="max-width: {{L.cmax}}px; margin: 0 auto; padding: 0 {{L.pad}}px 48px">
+      <sc-if value="{{L.titleFull}}" hint-placeholder-val="{{ true }}">
+        <div style="position: sticky; top: 0; z-index: 3; background: {{t.bg}}; border-bottom: 1px solid {{L.headLine}}">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 22px 0 {{hd.pb}}px">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 650; color: {{a.text}}">{{hd.title}}</h1>
+            <sc-if value="{{hd.filtersBtn}}" hint-placeholder-val="{{ false }}">
+              <span style="position: relative; display: inline-flex; margin-left: 8px">
+                <button type="button" data-filters-btn="1" class="fs-btn {{hd.fbCls}}" onClick="{{openDrawer}}" aria-expanded="{{drawerOpen}}" aria-controls="fs-lade" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{hd.fbBorder}}; background: {{hd.fbBg}}; color: {{hd.fbColor}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>{{hd.fbLabel}}</button>
+                <sc-if value="{{hd.fbT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{hd.fbT.tab}}</span></sc-if>
+              </span>
+            </sc-if>
+            <sc-if value="{{hd.titleSearch}}" hint-placeholder-val="{{ false }}">
+              <span style="position: relative; display: inline-flex; width: 240px; margin-left: 8px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                <input class="fs-in" type="search" aria-label="Zoek leerling" placeholder="Zoek leerling" value="{{stQ}}" onChange="{{onStQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+              </span>
+            </sc-if>
+            <sc-if value="{{hd.titleVak}}" hint-placeholder-val="{{ false }}">
+              <label style="display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; font-size: 13px; color: {{t.muted}}">Vak
+                <select class="fs-in" value="{{selVak}}" onChange="{{onVakSelect}}" style="height: 36px; padding: 0 10px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-for list="{{vakOpts}}" as="so" hint-placeholder-count="5"><option value="{{so.v}}">{{so.l}}</option></sc-for>
+                </select>
+              </label>
+            </sc-if>
+            <span style="flex: 1"></span>
+            <sc-for list="{{hd.btns}}" as="b" hint-placeholder-count="2">
+              <span style="position: relative; display: inline-flex">
+                <button type="button" class="fs-btn" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: {{b.color}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{b.label}}</button>
+                <sc-if value="{{b.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{b.tab}}</span></sc-if>
+              </span>
+            </sc-for>
+          </div>
+          <sc-if value="{{L.chipsInFullHead}}" hint-placeholder-val="{{ true }}"><div style="margin-left: {{L.chipIndent}}px"><sc-if value="{{ch.show}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: {{ch.pad}}">
+              <sc-for list="{{ch.chips}}" as="c" hint-placeholder-count="2">
+                <span style="position: relative; display: inline-flex">
+                  <button type="button" class="fs-chip {{c.cls}}" onClick="{{c.remove}}" aria-label="{{c.aria}}" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; border-radius: 999px; border: 1px solid {{a.fill}}; background: {{a.soft}}; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap"><sc-if value="{{c.hasIc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">{{c.ic}}</span></sc-if>{{c.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+                  <sc-if value="{{c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{c.tab}}</span></sc-if>
+                </span>
+              </sc-for>
+              <sc-if value="{{ch.active}}" hint-placeholder-val="{{ true }}">
+                <span style="position: relative; display: inline-flex"><button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 6px; font: inherit; font-size: 13px; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button><sc-if value="{{ch.wisT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{ch.wisT.tab}}</span></sc-if></span>
+              </sc-if>
+              <span style="flex: 1"></span>
+              <sc-if value="{{ch.hasCount}}" hint-placeholder-val="{{ false }}"><span aria-live="polite" style="font-size: 13px; color: {{t.muted}}">{{ch.count}}</span></sc-if>
+            </div>
+          </sc-if></div></sc-if>
+        </div>
+      </sc-if>
+      <div style="display: flex; gap: {{L.gap}}px; align-items: flex-start">
+        <sc-if value="{{sb.on}}" hint-placeholder-val="{{ true }}">
+          <aside aria-label="Filters" class="fs-sc" style="flex: none; width: {{sb.w}}px; box-sizing: border-box; position: sticky; top: {{sb.top}}px; max-height: {{sb.maxH}}px; overflow-y: auto; margin-top: {{sb.mt}}px; padding: {{sb.pad}}; background: {{sb.bg}}; border: {{sb.border}}; border-right: {{sb.br}}; border-radius: {{sb.rad}}px">
+            <sc-for list="{{sb.groups}}" as="g" hint-placeholder-count="5">
+          <fieldset style="margin: {{g.mt}}px 0 0; padding: {{g.pt}}px 0 0; border: 0; border-top: 1px solid {{g.divider}}; min-width: 0">
+            <sc-if value="{{g.hasLegend}}" hint-placeholder-val="{{ true }}">
+              <legend style="float: left; width: 100%; box-sizing: border-box; padding: 0; margin: 0 0 {{v.legendGap}}px; display: flex; align-items: center; gap: 8px; min-height: 20px">
+                <span style="font-size: {{v.lgFs}}px; font-weight: {{v.lgFw}}; letter-spacing: {{v.lgLs}}; text-transform: {{v.lgTt}}; color: {{v.lgColor}}">{{g.legend}}</span>
+                <sc-if value="{{g.showN}}" hint-placeholder-val="{{ false }}"><span aria-label="{{g.nLabel}}" style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: {{a.tint}}; color: {{a.text}}; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center">{{g.n}}</span></sc-if>
+                <span style="flex: 1"></span>
+                <sc-if value="{{g.links}}" hint-placeholder-val="{{ false }}">
+                  <span style="position: relative; display: inline-flex"><button type="button" class="fs-link {{g.allCls}}" onClick="{{g.all}}" aria-label="{{g.allAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Alles</button><sc-if value="{{g.allT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -14px; left: -6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.allT.tab}}</span></sc-if></span>
+                  <span aria-hidden="true" style="color: {{t.muted}}; font-size: 12px">·</span>
+                  <span style="position: relative; display: inline-flex"><button type="button" class="fs-link" onClick="{{g.none}}" aria-label="{{g.noneAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Niets</button><sc-if value="{{g.noneT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -14px; left: -6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.noneT.tab}}</span></sc-if></span>
+                </sc-if>
+                <sc-if value="{{g.wis}}" hint-placeholder-val="{{ false }}"><button type="button" class="fs-link" onClick="{{g.none}}" aria-label="{{g.noneAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Wis</button></sc-if>
+              </legend>
+            </sc-if>
+            <div style="clear: both; display: flex; flex-direction: column; gap: {{v.optGap}}px">
+              <sc-if value="{{g.isSelect}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <select class="fs-in {{g.cls}}" aria-label="{{g.aria}}" value="{{g.value}}" onChange="{{g.onSelect}}" style="width: 100%; height: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                    <sc-for list="{{g.sopts}}" as="so" hint-placeholder-count="2"><option value="{{so.v}}">{{so.l}}</option></sc-for>
+                  </select>
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 30px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.isSearch}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                  <input class="fs-in {{g.cls}}" type="search" aria-label="{{g.aria}}" placeholder="{{g.ph}}" value="{{g.q}}" onChange="{{g.onQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.isSwitch}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <button type="button" role="switch" class="fs-sw {{g.cls}}" aria-checked="{{g.sw}}" onClick="{{g.toggle}}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 4px 0; font: inherit; font-size: {{v.optFs}}px; color: {{t.text}}; cursor: pointer; text-align: left">
+                    <span aria-hidden="true" style="position: relative; width: 34px; height: 20px; flex: none; border-radius: 10px; background: {{g.swBg}}; border: 1px solid {{g.swBd}}; box-sizing: border-box; transition: background .15s">
+                      <span style="position: absolute; top: 2px; left: {{g.swX}}px; width: 14px; height: 14px; border-radius: 50%; background: {{g.knob}}; transition: left .15s"></span>
+                    </span>
+                    {{g.swLabel}}
+                  </button>
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.hasQ}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                  <input class="fs-in {{g.qCls}}" type="search" aria-label="{{g.qAria}}" placeholder="Zoek observatie" value="{{g.q}}" onChange="{{g.onQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-if value="{{g.qT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.qT.tab}}</span></sc-if>
+                </span>
+                <span aria-live="polite" style="font-size: 12px; color: {{t.muted}}">{{g.qInfo}}</span>
+              </sc-if>
+              <div class="fs-sc" style="max-height: {{g.maxH}}; overflow-y: {{g.ov}}; display: flex; flex-direction: column; gap: {{v.optGap}}px; padding: {{g.boxPad}}; border: 1px solid {{g.boxBd}}; border-radius: 8px; background: {{g.boxBg}}">
+                <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+                  <label style="position: relative; display: flex; align-items: center; gap: 10px; min-height: {{v.row}}px; font-size: {{v.optFs}}px; cursor: pointer; color: {{t.text}}">
+                    <input class="fs-ck {{o.cls}}" type="{{g.itype}}" name="{{g.name}}" checked="{{o.on}}" onChange="{{o.toggle}}" style="width: 16px; height: 16px; margin: 0; flex: none; accent-color: {{a.fill}}; cursor: pointer">
+                    <sc-if value="{{o.hasIc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 18px; text-align: center; flex: none">{{o.ic}}</span></sc-if>
+                    <span style="font-weight: {{o.fw}}; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.label}}</span>
+                    <sc-if value="{{o.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 50%; margin-top: -10px; right: 2px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{o.tab}}</span></sc-if>
+                  </label>
+                </sc-for>
+                <sc-if value="{{g.empty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.muted}}; padding: 4px 0">Geen observatie gevonden</span></sc-if>
+              </div>
+            </div>
+          </fieldset>
+        </sc-for>
+          </aside>
+        </sc-if>
+        <div style="flex: 1; min-width: 0">
+          <sc-if value="{{L.titleInResults}}" hint-placeholder-val="{{ false }}">
+            <div style="position: sticky; top: 0; z-index: 3; background: {{t.bg}}">
+              <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 22px 0 {{hd.pb}}px">
+            <h1 style="margin: 0; font-size: 24px; font-weight: 650; color: {{a.text}}">{{hd.title}}</h1>
+            <sc-if value="{{hd.filtersBtn}}" hint-placeholder-val="{{ false }}">
+              <span style="position: relative; display: inline-flex; margin-left: 8px">
+                <button type="button" data-filters-btn="1" class="fs-btn {{hd.fbCls}}" onClick="{{openDrawer}}" aria-expanded="{{drawerOpen}}" aria-controls="fs-lade" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{hd.fbBorder}}; background: {{hd.fbBg}}; color: {{hd.fbColor}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z"></path></svg>{{hd.fbLabel}}</button>
+                <sc-if value="{{hd.fbT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{hd.fbT.tab}}</span></sc-if>
+              </span>
+            </sc-if>
+            <sc-if value="{{hd.titleSearch}}" hint-placeholder-val="{{ false }}">
+              <span style="position: relative; display: inline-flex; width: 240px; margin-left: 8px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                <input class="fs-in" type="search" aria-label="Zoek leerling" placeholder="Zoek leerling" value="{{stQ}}" onChange="{{onStQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+              </span>
+            </sc-if>
+            <sc-if value="{{hd.titleVak}}" hint-placeholder-val="{{ false }}">
+              <label style="display: inline-flex; align-items: center; gap: 8px; margin-left: 8px; font-size: 13px; color: {{t.muted}}">Vak
+                <select class="fs-in" value="{{selVak}}" onChange="{{onVakSelect}}" style="height: 36px; padding: 0 10px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-for list="{{vakOpts}}" as="so" hint-placeholder-count="5"><option value="{{so.v}}">{{so.l}}</option></sc-for>
+                </select>
+              </label>
+            </sc-if>
+            <span style="flex: 1"></span>
+            <sc-for list="{{hd.btns}}" as="b" hint-placeholder-count="2">
+              <span style="position: relative; display: inline-flex">
+                <button type="button" class="fs-btn" style="height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid {{b.border}}; background: {{b.bg}}; color: {{b.color}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{b.label}}</button>
+                <sc-if value="{{b.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{b.tab}}</span></sc-if>
+              </span>
+            </sc-for>
+          </div>
+              <sc-if value="{{L.chipsInResHead}}" hint-placeholder-val="{{ false }}"><sc-if value="{{ch.show}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: {{ch.pad}}">
+              <sc-for list="{{ch.chips}}" as="c" hint-placeholder-count="2">
+                <span style="position: relative; display: inline-flex">
+                  <button type="button" class="fs-chip {{c.cls}}" onClick="{{c.remove}}" aria-label="{{c.aria}}" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; border-radius: 999px; border: 1px solid {{a.fill}}; background: {{a.soft}}; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap"><sc-if value="{{c.hasIc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">{{c.ic}}</span></sc-if>{{c.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+                  <sc-if value="{{c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{c.tab}}</span></sc-if>
+                </span>
+              </sc-for>
+              <sc-if value="{{ch.active}}" hint-placeholder-val="{{ true }}">
+                <span style="position: relative; display: inline-flex"><button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 6px; font: inherit; font-size: 13px; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button><sc-if value="{{ch.wisT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{ch.wisT.tab}}</span></sc-if></span>
+              </sc-if>
+              <span style="flex: 1"></span>
+              <sc-if value="{{ch.hasCount}}" hint-placeholder-val="{{ false }}"><span aria-live="polite" style="font-size: 13px; color: {{t.muted}}">{{ch.count}}</span></sc-if>
+            </div>
+          </sc-if></sc-if>
+            </div>
+          </sc-if>
+          <sc-if value="{{L.chipsInBody}}" hint-placeholder-val="{{ false }}"><sc-if value="{{ch.show}}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 32px; padding: {{ch.pad}}">
+              <sc-for list="{{ch.chips}}" as="c" hint-placeholder-count="2">
+                <span style="position: relative; display: inline-flex">
+                  <button type="button" class="fs-chip {{c.cls}}" onClick="{{c.remove}}" aria-label="{{c.aria}}" style="display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px 0 12px; border-radius: 999px; border: 1px solid {{a.fill}}; background: {{a.soft}}; color: {{a.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap"><sc-if value="{{c.hasIc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true">{{c.ic}}</span></sc-if>{{c.label}}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7 7 17"></path></svg></button>
+                  <sc-if value="{{c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{c.tab}}</span></sc-if>
+                </span>
+              </sc-for>
+              <sc-if value="{{ch.active}}" hint-placeholder-val="{{ true }}">
+                <span style="position: relative; display: inline-flex"><button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 6px; font: inherit; font-size: 13px; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button><sc-if value="{{ch.wisT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{ch.wisT.tab}}</span></sc-if></span>
+              </sc-if>
+              <span style="flex: 1"></span>
+              <sc-if value="{{ch.hasCount}}" hint-placeholder-val="{{ false }}"><span aria-live="polite" style="font-size: 13px; color: {{t.muted}}">{{ch.count}}</span></sc-if>
+            </div>
+          </sc-if></sc-if>
+          <div style="padding-top: 4px">
+            <sc-if value="{{r.emptyT}}" hint-placeholder-val="{{ false }}"><div style="margin: 32px 0; display: flex; align-items: center; gap: 12px; color: {{t.muted}}">Geen toetsen bij deze filters.<button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 0; font: inherit; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button></div></sc-if>
+            <sc-if value="{{r.emptyO}}" hint-placeholder-val="{{ false }}"><div style="margin: 32px 0; display: flex; align-items: center; gap: 12px; color: {{t.muted}}">Geen opdrachten bij deze filters.<button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 0; font: inherit; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button></div></sc-if>
+            <sc-if value="{{r.isToetsen}}" hint-placeholder-val="{{ true }}">
+              <sc-for list="{{r.sections}}" as="sec" hint-placeholder-count="2">
+                <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{a.text}}; margin: {{sec.mt}}px 0 6px">{{sec.label}}</div>
+                <div style="display: grid; grid-template-columns: repeat({{r.cols}}, minmax(0, 1fr)); gap: 16px 36px; align-items: start">
+                  <sc-for list="{{sec.cards}}" as="c" hint-placeholder-count="3">
+                  <div style="position: relative">
+                    <sc-if value="{{c.isStack}}" hint-placeholder-val="{{ false }}"><div aria-hidden="true" style="position: absolute; left: 10px; right: 10px; top: 30px; height: 214px; border-radius: 12px; background: {{t.surface}}; border: 1px solid {{t.border}}; opacity: .55"></div><div aria-hidden="true" style="position: absolute; left: 5px; right: 5px; top: 25px; height: 214px; border-radius: 12px; background: {{t.surface}}; border: 1px solid {{t.border}}; opacity: .8"></div></sc-if>
+                    <div style="height: 20px; font-size: 12px; font-weight: 600; color: {{t.muted}}; white-space: nowrap">{{c.perLabel}}</div>
+                    <div class="fs-card" tabindex="0" title="Klik om het overzicht te openen" style="position: relative; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.04); padding: 14px 16px; box-sizing: border-box; cursor: pointer; height: 214px; overflow: hidden; display: flex; flex-direction: column">
+                      <div style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="font-size: 12px; font-weight: 700; color: {{c.on}}; background: {{c.badgeBg}}; border: 1.5px solid {{c.badgeBorder}}; padding: 1px 6px; border-radius: 5px; text-shadow: {{c.shadow}}; white-space: nowrap">{{c.code}}</span><span style="font-size: 15px; font-weight: 650; color: {{c.titleColor}}; font-style: {{c.titleStyle}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0">{{c.title}}</span><button aria-label="Meer acties" style="width: 32px; height: 32px; flex: none; border: 0; border-radius: 8px; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button></div>
+                      <div style="flex: 1; display: flex; gap: 14px; align-items: center; margin-top: 6px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px"><div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center"><span style="font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}">{{c.kind}}</span><span style="font-size: 12px; line-height: 20px; padding: 0 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}">{{c.meta}}</span></div><div style="height: 2px"></div><div style="font-size: 13px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.line1}}</div><sc-if value="{{c.hasParts}}" hint-placeholder-val="{{ true }}"><div style="font-size: 13px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><sc-for list="{{c.parts}}" as="r" hint-placeholder-count="4"><span style="padding: 0 4px; color: {{t.border}}">{{r.sep}}</span><b style="color: {{r.c}}; font-weight: 700">{{r.k}}</b> {{r.v}}</sc-for></div></sc-if></div><div role="img" aria-label="Cijferverdeling" style="position: relative; width: 104px; height: 46px; flex: none; display: flex; gap: 2px; align-items: flex-end; border-bottom: 1px solid {{t.border}}"><sc-for list="{{c.bins}}" as="b" hint-placeholder-count="10"><div style="flex: 1; height: {{b.h}}px; background: {{b.c}}; border-radius: 2px 2px 0 0"></div></sc-for><div style="position: absolute; top: -3px; bottom: 0; left: 50%; border-left: 1.5px dashed #E5736B"></div></div></div>
+                      <div style="display: flex; align-items: flex-end; gap: 10px; margin-top: 6px"><div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.statsLabel}}</span><div style="display: flex; align-items: center; gap: 10px"><sc-for list="{{c.obs}}" as="o" hint-placeholder-count="3"><span title="{{o.t}}" style="display: inline-flex; align-items: center; gap: 3px; font-size: 13px"><span aria-hidden="true">{{o.ic}}</span><b style="font-variant-numeric: tabular-nums">{{o.k}}</b></span></sc-for></div></div><div style="flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 1px; text-align: right"><span style="font-size: 13px; color: {{t.muted}}; white-space: nowrap"><b style="color: {{c.meanColor}}; font-size: 20px; font-variant-numeric: tabular-nums">{{c.mean}}</b> ± {{c.sd}}</span><span style="font-size: 12px; color: {{t.muted}}; white-space: nowrap">{{c.fail}} onvoldoende</span></div></div>
+                      <sc-if value="{{c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{c.tab}}</span></sc-if>
+                    </div>
+                    <sc-if value="{{c.isStack}}" hint-placeholder-val="{{ false }}"><button type="button" aria-expanded="false" style="position: absolute; right: 14px; bottom: -11px; z-index: 4; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{a.text}}; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; box-shadow: 0 1px 3px rgba(16,24,40,.12)">{{c.stackLabel}}</button></sc-if>
+                  </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{r.isOpd}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 36px; align-items: flex-start; margin-top: 10px">
+                <div style="flex: 1; min-width: 0; display: grid; grid-template-columns: repeat({{r.cols}}, minmax(0, 1fr)); gap: 16px {{r.colGap}}px; align-content: start">
+                  <sc-for list="{{r.cards}}" as="c" hint-placeholder-count="6">
+                  <div class="fs-card" tabindex="0" onClick="{{c.pick}}" title="Klik voor een voorbeeld" style="position: relative; background: {{t.surface}}; border-radius: 12px; box-shadow: 0 1px 2px rgba(16,24,40,.04); box-sizing: border-box; cursor: pointer; border: {{c.ring}}; padding: 14px 16px; height: 196px; display: flex; flex-direction: column; gap: 8px">
+                  <div style="display: flex; align-items: center; gap: 10px; min-width: 0"><span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 650; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.naam}}</span><button aria-label="Meer acties" style="width: 32px; height: 32px; flex: none; border: 0; border-radius: 8px; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></button></div>
+                  <div style="flex: 1; min-height: 0; font-size: 13px; line-height: 1.45; color: {{t.muted}}; display: -webkit-box; -webkit-line-clamp: {{c.clamp}}; -webkit-box-orient: vertical; overflow: hidden">{{c.beschr}}</div>
+                  <div style="font-size: 12px; color: {{t.muted}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.meta}}</div>
+                  <div style="display: flex; align-items: center; gap: 10px; padding-top: 8px; border-top: 1px solid {{t.line}}"><div title="Klassen" style="display: flex; gap: 3px"><sc-for list="{{c.jl}}" as="j" hint-placeholder-count="6"><span style="width: 20px; height: 20px; border-radius: 5px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: {{j.bg}}; color: {{j.fg}}">{{j.n}}</span></sc-for></div><span style="flex: 1"></span><span title="{{c.obsName}}" style="font-size: 16px">{{c.obsIc}}</span></div>
+                  <sc-if value="{{c.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{c.tab}}</span></sc-if>
+                </div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{pv.on}}" hint-placeholder-val="{{ false }}">
+                  <div role="region" aria-label="Voorbeeld" style="flex: none; width: {{pv.w}}px; height: {{pv.h}}px; position: sticky; top: {{pv.top}}px; display: flex; flex-direction: column; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(16,24,40,.12); overflow: hidden">
+                    <div style="flex: none; padding: 14px 16px; border-bottom: 1px solid {{t.border}}; display: flex; align-items: center; gap: 10px">
+                      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700; color: {{a.text}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{pv.naam}}</span><span style="font-size: 12px; color: {{t.muted}}">{{pv.meta}}</span></div>
+                      <button type="button" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Kopiëren</button>
+                      <button type="button" style="height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: {{a.fill}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Openen in editor</button>
+                      <button type="button" onClick="{{closePanel}}" aria-label="Voorbeeld sluiten" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+                    </div>
+                    <div style="flex: 1; min-height: 0; overflow: hidden; background: {{t.surface2}}; display: flex; justify-content: center; padding: 20px 0">
+                      <div role="img" aria-label="Voorbeeld van de opdracht (pagina 1)" style="width: {{pv.pageW}}px; height: 735px; flex: none; background: #FFFFFF; color: #1B2230; box-shadow: 0 2px 10px rgba(16,24,40,.18); padding: 44px 48px; box-sizing: border-box; font-family: Georgia, 'Times New Roman', serif; display: flex; flex-direction: column; gap: 12px">
+                        <div style="display: flex; justify-content: space-between; font-family: 'Segoe UI', sans-serif; font-size: 10px; color: #5D6675; border-bottom: 1px solid #E1E4EA; padding-bottom: 6px"><span>Maatwerk · wiskunde</span><span>Naam: ______________________</span></div>
+                        <div style="font-size: 20px; font-weight: 700">{{pv.naam}}</div>
+                        <div style="font-size: 12px; line-height: 1.5; color: #333B48">{{pv.beschr}}</div>
+                        <sc-for list="{{pv.opgaven}}" as="o" hint-placeholder-count="3"><div style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 13px">{{o.n}}</b><span style="font-size: 12px; line-height: 1.5">{{o.tx}}</span></div></sc-for>
+                      </div>
+                    </div>
+                    <div style="flex: none; padding: 8px 16px; border-top: 1px solid {{t.border}}; display: flex; align-items: center; gap: 10px; font-size: 13px; color: {{t.muted}}"><span>Pagina 1 van 2</span><span style="flex: 1"></span><span>PDF · gegenereerd uit de opdracht (Typst)</span></div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+            <sc-if value="{{r.isLl}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{r.sections}}" as="sec" hint-placeholder-count="2">
+                <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{a.text}}; margin: {{sec.mt}}px 0 10px">{{sec.label}}</div>
+                <div style="display: grid; grid-template-columns: repeat({{r.cols}}, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{sec.students}}" as="s" hint-placeholder-count="6">
+                  <div class="fs-card" tabindex="0" style="position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; box-shadow: 0 1px 2px rgba(16,24,40,.04); cursor: pointer">
+                    <div style="display: flex; flex-direction: column; min-width: 0; flex: 1"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.name}}</span><span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{s.nr}}</span></div>
+                    <div role="img" aria-label="{{s.barsLabel}}" style="display: flex; align-items: flex-end; gap: 3px; height: 28px; flex: none"><sc-for list="{{s.bars}}" as="b" hint-placeholder-count="4"><div style="width: 7px; border-radius: 2px; height: {{b.h}}px; background: {{b.c}}"></div></sc-for></div>
+                    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1px; flex: none; min-width: 64px"><span style="font-weight: 700; font-size: 17px; font-variant-numeric: tabular-nums; color: {{s.avgColor}}">{{s.avg}}</span><span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">laatste <b style="color: {{s.lastColor}}">{{s.last}}</b></span></div>
+                    <sc-if value="{{s.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{s.tab}}</span></sc-if>
+                  </div>
+                  </sc-for>
+                </div>
+              </sc-for>
+              <sc-if value="{{r.none}}" hint-placeholder-val="{{ false }}"><p style="color: {{t.muted}}; margin: 24px 0">Geen leerlingen gevonden.</p></sc-if>
+            </sc-if>
+            <sc-if value="{{r.isGb}}" hint-placeholder-val="{{ false }}">
+              <div style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{a.text}}; margin: 8px 0 10px">ACTIEVE GEBRUIKERS</div>
+              <div style="display: flex; flex-direction: column; gap: 8px; max-width: 980px">
+                <sc-for list="{{r.users}}" as="u" hint-placeholder-count="4">
+                <div style="position: relative; display: flex; align-items: center; gap: 16px; padding: 12px 18px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px">
+                  <span style="width: 52px; height: 52px; box-sizing: border-box; border-radius: 50%; border: 3px solid {{u.ring}}; display: flex; align-items: center; justify-content: center; font-weight: 750; font-size: {{u.fs}}px; flex: none">{{u.ini}}</span>
+                  <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><b>{{u.name}}</b><span style="font-size: 13px; color: {{t.muted}}">{{u.vak}}</span></div>
+                  <button type="button" style="height: 30px; padding: 0 12px; border-radius: 7px; border: 1px solid {{t.borderStrong}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Pincode resetten</button>
+                  <button type="button" aria-label="Bewerken" style="width: 32px; height: 32px; border-radius: 7px; border: 1px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; cursor: pointer; display: inline-flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path><path d="m13.5 6.5 4 4"></path></svg></button>
+                  <sc-if value="{{u.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 6px; left: 6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{u.tab}}</span></sc-if>
+                </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <sc-if value="{{dr.on}}" hint-placeholder-val="{{ false }}">
+    <div aria-hidden="true" onClick="{{closeDrawer}}" class="fs-scrim" style="position: absolute; left: 0; right: 0; bottom: 0; top: {{dr.top}}px; background: rgba(16,24,40,.42); z-index: 7"></div>
+    <div id="fs-lade" role="dialog" aria-modal="true" aria-labelledby="fs-lade-kop" onKeyDown="{{drawerKey}}" class="fs-drawer" style="position: absolute; left: 0; top: {{dr.top}}px; bottom: 0; width: {{dr.w}}px; z-index: 8; background: {{t.surface}}; box-shadow: 0 0 40px rgba(16,24,40,.28); display: flex; flex-direction: column">
+      <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 16px 16px 12px 20px; border-bottom: 1px solid {{t.border}}">
+        <h2 id="fs-lade-kop" style="margin: 0; font-size: 18px; font-weight: 700; flex: 1">Filters</h2>
+        <span style="position: relative; display: inline-flex"><button type="button" data-drawer-close="1" class="fs-btn {{dr.closeCls}}" onClick="{{closeDrawer}}" aria-label="Filters sluiten" style="width: 34px; height: 34px; border-radius: 8px; border: 0; background: transparent; color: {{t.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button><sc-if value="{{dr.closeT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -8px; left: -10px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{dr.closeT.tab}}</span></sc-if></span>
+      </div>
+      <div class="fs-sc" style="flex: 1; min-height: 0; overflow-y: auto; padding: 18px 20px 20px 34px">
+        <sc-for list="{{dr.groups}}" as="g" hint-placeholder-count="5">
+          <fieldset style="margin: {{g.mt}}px 0 0; padding: {{g.pt}}px 0 0; border: 0; border-top: 1px solid {{g.divider}}; min-width: 0">
+            <sc-if value="{{g.hasLegend}}" hint-placeholder-val="{{ true }}">
+              <legend style="float: left; width: 100%; box-sizing: border-box; padding: 0; margin: 0 0 {{v.legendGap}}px; display: flex; align-items: center; gap: 8px; min-height: 20px">
+                <span style="font-size: {{v.lgFs}}px; font-weight: {{v.lgFw}}; letter-spacing: {{v.lgLs}}; text-transform: {{v.lgTt}}; color: {{v.lgColor}}">{{g.legend}}</span>
+                <sc-if value="{{g.showN}}" hint-placeholder-val="{{ false }}"><span aria-label="{{g.nLabel}}" style="min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: {{a.tint}}; color: {{a.text}}; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center">{{g.n}}</span></sc-if>
+                <span style="flex: 1"></span>
+                <sc-if value="{{g.links}}" hint-placeholder-val="{{ false }}">
+                  <span style="position: relative; display: inline-flex"><button type="button" class="fs-link {{g.allCls}}" onClick="{{g.all}}" aria-label="{{g.allAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Alles</button><sc-if value="{{g.allT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -14px; left: -6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.allT.tab}}</span></sc-if></span>
+                  <span aria-hidden="true" style="color: {{t.muted}}; font-size: 12px">·</span>
+                  <span style="position: relative; display: inline-flex"><button type="button" class="fs-link" onClick="{{g.none}}" aria-label="{{g.noneAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Niets</button><sc-if value="{{g.noneT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: -14px; left: -6px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.noneT.tab}}</span></sc-if></span>
+                </sc-if>
+                <sc-if value="{{g.wis}}" hint-placeholder-val="{{ false }}"><button type="button" class="fs-link" onClick="{{g.none}}" aria-label="{{g.noneAria}}" style="border: 0; background: transparent; padding: 2px 0; font: inherit; font-size: 12px; color: {{a.text}}; cursor: pointer">Wis</button></sc-if>
+              </legend>
+            </sc-if>
+            <div style="clear: both; display: flex; flex-direction: column; gap: {{v.optGap}}px">
+              <sc-if value="{{g.isSelect}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <select class="fs-in {{g.cls}}" aria-label="{{g.aria}}" value="{{g.value}}" onChange="{{g.onSelect}}" style="width: 100%; height: 36px; padding: 0 10px; box-sizing: border-box; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                    <sc-for list="{{g.sopts}}" as="so" hint-placeholder-count="2"><option value="{{so.v}}">{{so.l}}</option></sc-for>
+                  </select>
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 30px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.isSearch}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                  <input class="fs-in {{g.cls}}" type="search" aria-label="{{g.aria}}" placeholder="{{g.ph}}" value="{{g.q}}" onChange="{{g.onQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.isSwitch}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <button type="button" role="switch" class="fs-sw {{g.cls}}" aria-checked="{{g.sw}}" onClick="{{g.toggle}}" style="display: flex; align-items: center; gap: 10px; border: 0; background: transparent; padding: 4px 0; font: inherit; font-size: {{v.optFs}}px; color: {{t.text}}; cursor: pointer; text-align: left">
+                    <span aria-hidden="true" style="position: relative; width: 34px; height: 20px; flex: none; border-radius: 10px; background: {{g.swBg}}; border: 1px solid {{g.swBd}}; box-sizing: border-box; transition: background .15s">
+                      <span style="position: absolute; top: 2px; left: {{g.swX}}px; width: 14px; height: 14px; border-radius: 50%; background: {{g.knob}}; transition: left .15s"></span>
+                    </span>
+                    {{g.swLabel}}
+                  </button>
+                  <sc-if value="{{g.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.tab}}</span></sc-if>
+                </span>
+              </sc-if>
+              <sc-if value="{{g.hasQ}}" hint-placeholder-val="{{ false }}">
+                <span style="position: relative; display: block">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="position: absolute; left: 10px; top: 10px; color: {{t.muted}}; pointer-events: none"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                  <input class="fs-in {{g.qCls}}" type="search" aria-label="{{g.qAria}}" placeholder="Zoek observatie" value="{{g.q}}" onChange="{{g.onQ}}" style="width: 100%; height: 36px; box-sizing: border-box; padding: 0 12px 0 34px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px">
+                  <sc-if value="{{g.qT.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 8px; right: 8px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{g.qT.tab}}</span></sc-if>
+                </span>
+                <span aria-live="polite" style="font-size: 12px; color: {{t.muted}}">{{g.qInfo}}</span>
+              </sc-if>
+              <div class="fs-sc" style="max-height: {{g.maxH}}; overflow-y: {{g.ov}}; display: flex; flex-direction: column; gap: {{v.optGap}}px; padding: {{g.boxPad}}; border: 1px solid {{g.boxBd}}; border-radius: 8px; background: {{g.boxBg}}">
+                <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="3">
+                  <label style="position: relative; display: flex; align-items: center; gap: 10px; min-height: {{v.row}}px; font-size: {{v.optFs}}px; cursor: pointer; color: {{t.text}}">
+                    <input class="fs-ck {{o.cls}}" type="{{g.itype}}" name="{{g.name}}" checked="{{o.on}}" onChange="{{o.toggle}}" style="width: 16px; height: 16px; margin: 0; flex: none; accent-color: {{a.fill}}; cursor: pointer">
+                    <sc-if value="{{o.hasIc}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 18px; text-align: center; flex: none">{{o.ic}}</span></sc-if>
+                    <span style="font-weight: {{o.fw}}; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{o.label}}</span>
+                    <sc-if value="{{o.hasTab}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="position: absolute; top: 50%; margin-top: -10px; right: 2px; z-index: 5; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: #C2540F; color: #FFFFFF; font-size: 11px; font-weight: 700; line-height: 20px; text-align: center; font-style: normal; letter-spacing: 0">{{o.tab}}</span></sc-if>
+                  </label>
+                </sc-for>
+                <sc-if value="{{g.empty}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.muted}}; padding: 4px 0">Geen observatie gevonden</span></sc-if>
+              </div>
+            </div>
+          </fieldset>
+        </sc-for>
+      </div>
+      <sc-if value="{{dr.foot}}" hint-placeholder-val="{{ true }}">
+        <div style="flex: none; display: flex; align-items: center; gap: 10px; padding: 12px 20px; border-top: 1px solid {{t.border}}">
+          <sc-if value="{{dr.footWis}}" hint-placeholder-val="{{ true }}"><button type="button" class="fs-link" onClick="{{clearAll}}" style="border: 0; background: transparent; padding: 4px 0; font: inherit; font-size: 13px; font-weight: 600; color: {{a.text}}; cursor: pointer">Wis filters</button></sc-if>
+          <span style="flex: 1"></span>
+          <sc-if value="{{dr.footCancel}}" hint-placeholder-val="{{ false }}"><button type="button" class="fs-btn" onClick="{{closeDrawer}}" style="height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid {{t.borderStrong}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Annuleren</button></sc-if>
+          <button type="button" class="fs-btn" onClick="{{closeDrawer}}" style="height: 36px; padding: 0 16px; border-radius: 8px; border: 1px solid {{a.fill}}; background: {{a.fill}}; color: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">{{dr.primary}}</button>
+        </div>
+      </sc-if>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C","D"],"default":"A"},"tab":{"editor":"enum","options":["toetsen","opdrachten","leerlingen","gebruikers"],"default":"toetsen"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","min":900,"max":1920,"default":1920},"h":{"editor":"int","min":600,"max":1080,"default":1080},"panel":{"editor":"boolean","default":false},"drawer":{"editor":"boolean","default":false},"obsQuery":{"editor":"text","default":""},"searchMode":{"editor":"enum","options":["titel","lade"],"default":"titel"},"vakMode":{"editor":"enum","options":["zijbalk","titel"],"default":"zijbalk"},"focus":{"editor":"text","default":""},"tabOrder":{"editor":"boolean","default":false},"compact":{"editor":"boolean","default":false},"menu":{"editor":"boolean","default":false},"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.uid = 'fs' + Math.random().toString(36).slice(2, 8);
+    const tab = p.tab ?? 'toetsen';
+    const U = Component.U;
+    const S0 = {
+      toetsen: { jaar: '2026-2027', eigen: true, soort: ['havo'], jl: ['B'], klas: U.klas.slice(), obs: U.obs.slice(), vak: 'alle' },
+      opdrachten: { jaar: '2026-2027', eigen: false, soort: ['havo'], jl: ['B'], klas: U.klas.slice(), obs: U.obs.slice(), vak: 'alle' },
+      leerlingen: { jaar: '2026-2027', eigen: true, soort: ['havo'], jl: U.jl.slice(), klas: ['4'], obs: U.obs.slice(), vak: 'alle' },
+      gebruikers: { jaar: '2026-2027', eigen: false, soort: U.soort.slice(), jl: U.jl.slice(), klas: U.klas.slice(), obs: U.obs.slice(), vak: 'wiskunde' },
+    }[tab] || {};
+    this.state = { sel: S0, draft: null, drawer: !!p.drawer, obsQ: p.obsQuery ?? '', stQ: '', pick: p.panel ? 0 : null, menu: !!p.menu, compact: !!p.compact, dark: null };
+  }
+  componentDidUpdate(prev) {
+    if (prev.drawer !== this.props.drawer) this.setState({ drawer: !!this.props.drawer });
+    if (prev.panel !== this.props.panel) this.setState({ pick: this.props.panel ? 0 : null });
+    if (prev.obsQuery !== this.props.obsQuery) this.setState({ obsQ: this.props.obsQuery ?? '' });
+    if (prev.menu !== this.props.menu) this.setState({ menu: !!this.props.menu });
+    if (prev.compact !== this.props.compact) this.setState({ compact: !!this.props.compact });
+  }
+  componentWillUnmount() { clearTimeout(this.tm); }
+
+  hx(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  lerp(x, y, k) { k = Math.max(0, Math.min(1, k)); const A = this.hx(x), B = this.hx(y); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+
+  renderVals() {
+    const P = this.props, st = this.state;
+    const V = P.variant ?? 'A';
+    const tab = P.tab ?? 'toetsen';
+    const W = P.w ?? 1920, H = P.h ?? 1080;
+    const dark = st.dark != null ? st.dark : (P.theme ?? 'licht') === 'donker';
+    const compact = !!st.compact;
+    const focus = P.focus ?? '';
+    const showTab = !!P.tabOrder;
+    const searchMode = P.searchMode ?? 'titel';
+    const vakMode = P.vakMode ?? 'zijbalk';
+    const L2 = (x, y, k) => this.lerp(x, y, k);
+
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', borderStrong: '#434A57', line: '#262B33', text: '#E7EAF0', muted: '#A3ABB8', thumb: '#434A57', logoInk: '#E7EAF0', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', borderStrong: '#C9CED8', line: '#EEF0F3', text: '#1B2230', muted: '#5D6675', thumb: '#C9CED8', logoInk: '#2E3E50', logoStroke: 'none' };
+    const a = { fill: '#2F6FD6', text: dark ? '#8DB6FF' : '#2560BF', tint: dark ? '#2F6FD633' : '#2F6FD61F', soft: dark ? '#2F6FD62E' : '#2F6FD614', ring: dark ? '#2F6FD655' : '#2F6FD633' };
+    const anti = '#C2540F';
+
+    /* ---------- variant ---------- */
+    const VC = {
+      A: { sw: 240, gap: 32, titleFull: true, chipsSticky: true, lg: [13, 700, '0', 'none', t.text], legendGap: 8, optGap: 2, optFs: 14, row: 30, groupGap: 24, divider: false, allMode: 'links', jaarSel: 'legend', eigen: 'radio', card: false, br: false, drawerW: 320, drawerFull: false, foot: 'klaar' },
+      B: { sw: 264, gap: 32, titleFull: false, chipsSticky: false, lg: [12, 700, '.8px', 'uppercase', t.muted], legendGap: 8, optGap: 2, optFs: 14, row: 30, groupGap: 16, divider: true, allMode: 'alle', jaarSel: 'bare', eigen: 'switch', card: true, br: false, drawerW: 360, drawerFull: true, foot: 'toepassen' },
+      C: { sw: 280, gap: 36, titleFull: true, chipsSticky: true, lg: [14, 650, '0', 'none', t.text], legendGap: 10, optGap: 4, optFs: 14, row: 30, groupGap: 18, divider: true, allMode: 'none', jaarSel: 'legend', eigen: 'radio', card: false, br: true, drawerW: 320, drawerFull: false, foot: 'none' },
+      D: { sw: 220, gap: 28, titleFull: false, chipsSticky: true, lg: [12, 700, '.8px', 'uppercase', t.muted], legendGap: 6, optGap: 0, optFs: 13, row: 26, groupGap: 18, divider: false, allMode: 'wis', jaarSel: 'bare', eigen: 'switch', card: false, br: false, drawerW: 300, drawerFull: true, foot: 'toon' },
+    };
+    const vc = Object.assign({}, VC[V] || VC.A);
+    if (compact) { vc.row = vc.row - 6; vc.optGap = 0; vc.groupGap = Math.round(vc.groupGap * 0.6); vc.legendGap = Math.max(4, vc.legendGap - 4); }
+    const v = { legendGap: vc.legendGap, lgFs: vc.lg[0], lgFw: vc.lg[1], lgLs: vc.lg[2], lgTt: vc.lg[3], lgColor: vc.lg[4], optGap: vc.optGap, optFs: vc.optFs, row: vc.row };
+
+    /* ---------- data (all made up) ---------- */
+    const SOORT = [['mavo', 'Mavo'], ['havo', 'Havo'], ['vwo', 'Vwo']];
+    const JL = [['onderbouw', 'Onderbouw'], ['A', 'Wiskunde A'], ['B', 'Wiskunde B'], ['C', 'Wiskunde C'], ['D', 'Wiskunde D']];
+    const KLAS = ['1', '2', '3', '4', '5', '6'].map((k) => [k, 'Klas ' + k]);
+    const VAK = [['alle', 'Alle vakken'], ['biologie', 'Biologie'], ['natuurkunde', 'Natuurkunde'], ['scheikunde', 'Scheikunde'], ['wiskunde', 'Wiskunde']];
+    const OBS = [['🔗', 'Verband herkennen'], ['✏️', 'Formule opstellen'], ['🔄', 'Eenheden omrekenen'], ['📈', 'Grafiek aflezen'], ['↔️', 'Verbanden tussen grootheden'], ['🧩', 'Herleiden'], ['✖️', 'Snijpunt berekenen'], ['🧮', 'Abc-formule'], ['📉', 'Helling bepalen'], ['⛓️', 'Kettingregel'], ['〰️', 'Periode aflezen'], ['🌱', 'Groeifactor'], ['🔢', 'Rekenen met logaritmen'], ['🌳', 'Kansboom'], ['📊', 'Centrummaten'], ['📦', 'Boxplot aflezen'], ['➡️', 'Vectoren'], ['📐', 'Exacte waarden'], ['⚖️', 'Ongelijkheden'], ['🗂️', 'Verbanden in een tabel'], ['➗', 'Breuken'], ['💯', 'Procenten'], ['√', 'Wortels'], ['∫', 'Primitiveren'], ['✍️', 'Notatie'], ['🎯', 'Afronden'], ['➖', 'Tekenfout'], ['🏷️', 'Assen benoemen'], ['🔁', 'Verbeteren na feedback'], ['🖩', 'Rekenmachine gebruiken']];
+    const SNAME = { mavo: 'Mavo', havo: 'Havo', vwo: 'Vwo' };
+    const JNAME = { onderbouw: 'Onderbouw', A: 'Wiskunde A', B: 'Wiskunde B', C: 'Wiskunde C', D: 'Wiskunde D' };
+    const EX = [
+      // code, title, type, soort, jl, klas, eigen, pts, wr, se, rtti, mean, sd, n, per, attempts
+      ['401', 'H3 Kwadratische verbanden', 'se', 'havo', 'B', '4', true, 42, 2, 10, [12, 14, 10, 6], 6.4, 1.3, 27, 1, 0],
+      ['402', 'H4 Differentiëren', 'toets', 'havo', 'B', '4', true, 38, 1, null, [10, 12, 10, 6], 6.9, 1.2, 27, 1, 0],
+      ['403', 'Practicum statistiek', 'po', 'havo', 'A', '4', true, 20, 1, null, null, 7.2, 0.9, 25, 2, 0],
+      ['404', 'H2 Lineaire formules', 'toets', 'havo', 'A', '4', false, 36, 1, null, [12, 12, 8, 4], 6.6, 1.1, 24, 1, 0],
+      ['501', 'SE-toets H5-H6', 'se', 'havo', 'B', '5', true, 48, 2, 10, [12, 14, 13, 9], 6.2, 1.4, 26, 1, 3],
+      ['502', 'Diagnostische toets H6', 'diag', 'havo', 'B', '5', true, 30, 0, null, [10, 9, 7, 4], 6.0, 1.5, 26, 1, 0],
+      ['503', 'H6 Integreren', 'toets', 'havo', 'B', '5', true, 40, 1, null, [12, 12, 10, 6], 6.8, 1.2, 26, 2, 0],
+      ['504', 'H7 Exponentiële groei', 'toets', 'havo', 'B', '5', false, 40, 1, null, [12, 12, 10, 6], 6.5, 1.3, 23, 2, 0],
+      ['505', 'H4 Goniometrie', 'se', 'vwo', 'B', '5', true, 46, 2, 10, [12, 14, 12, 8], 6.3, 1.4, 29, 1, 0],
+      ['506', 'Onderzoek kansrekening', 'po', 'vwo', 'C', '5', true, 24, 2, null, null, 7.0, 1.0, 28, 2, 0],
+      ['301', 'Rekentoets', 'toets', 'mavo', 'onderbouw', '3', true, 30, 1, null, [14, 10, 4, 2], 6.1, 1.6, 26, 1, 0],
+    ];
+    const OPD = [
+      ['Verbanden herkennen in grafieken', 'Bij een grafiek beschrijven welk verband er is: stijgend, dalend, lineair of kwadratisch, en dat onderbouwen met twee punten.', ['havo', 'vwo'], ['3', '4'], 'A', 0],
+      ['Formule opstellen bij een tabel', 'Uit een tabel het begingetal en de toename halen en er een lineaire formule van maken; daarna controleren met een derde punt.', ['havo', 'mavo'], ['3', '4'], 'A', 1],
+      ['Eenheden omrekenen', 'Oppervlakte en inhoud omrekenen tussen eenheden, met de stappen van het eenhedentrapje.', ['mavo', 'havo'], ['2', '3'], 'onderbouw', 2],
+      ['Grafiek aflezen met schaal', 'Nauwkeurig aflezen op assen met een ongebruikelijke schaal en het antwoord met de juiste eenheid geven.', ['havo'], ['4'], 'A', 3],
+      ['Evenredige verbanden', 'Recht en omgekeerd evenredige verbanden herkennen in een tabel, een grafiek en een formule.', ['havo', 'vwo'], ['4', '5'], 'B', 4],
+      ['Kwadratische formules herleiden', 'Haakjes wegwerken, ontbinden en de vorm kiezen die bij de vraag past.', ['havo', 'vwo'], ['4'], 'B', 5],
+      ['Snijpunten berekenen', 'Snijpunten van twee grafieken berekenen door de formules gelijk te stellen en het resultaat te controleren.', ['havo'], ['4', '5'], 'B', 6],
+      ['Abc-formule stap voor stap', 'De abc-formule toepassen met tussenstappen voor de discriminant en het aantal oplossingen.', ['havo', 'vwo'], ['4'], 'B', 7],
+      ['Hellinggrafiek tekenen', 'Uit de grafiek van een functie de hellinggrafiek schetsen met toppen en nulpunten.', ['havo', 'vwo'], ['5'], 'B', 8],
+      ['Differentiëren met de kettingregel', 'Samengestelde functies differentiëren door de binnenste en buitenste functie te benoemen.', ['vwo'], ['5', '6'], 'B', 9],
+      ['Sinusoïden herkennen', 'Evenwichtsstand, amplitude, periode en beginpunt aflezen en in een formule zetten.', ['havo', 'vwo'], ['5'], 'B', 10],
+      ['Exponentiële groei', 'Groeifactor per tijdseenheid bepalen en omrekenen naar een andere tijdseenheid.', ['havo'], ['4', '5'], 'A', 11],
+      ['Logaritmen oefenen', 'Rekenregels voor logaritmen toepassen bij het oplossen van exponentiële vergelijkingen.', ['havo', 'vwo'], ['5', '6'], 'B', 12],
+      ['Kansbomen tekenen', 'Een kansboom tekenen en kansen langs de takken vermenigvuldigen en optellen.', ['havo'], ['4'], 'A', 13],
+      ['Statistiek: centrummaten', 'Gemiddelde, mediaan en modus berekenen en kiezen welke het best past bij de data.', ['mavo', 'havo'], ['3', '4'], 'A', 14],
+      ['Boxplot lezen', 'Kwartielen en spreiding uit een boxplot halen en twee groepen vergelijken.', ['havo'], ['4'], 'A', 15],
+      ['Vectoren optellen', 'Vectoren grafisch en met kentallen optellen en de lengte berekenen.', ['vwo'], ['5'], 'D', 16],
+      ['Goniometrische vergelijkingen', 'Exacte waarden gebruiken bij het oplossen van sin- en cos-vergelijkingen.', ['vwo'], ['5', '6'], 'B', 17],
+      ['Ongelijkheden oplossen', 'Ongelijkheden oplossen met een schets van de grafieken en de snijpunten.', ['havo', 'vwo'], ['4', '5'], 'B', 18],
+      ['Verband tussen tabel en formule', 'In een tabel zien of een verband lineair, kwadratisch of exponentieel is.', ['havo'], ['4'], 'A', 19],
+      ['Breuken vereenvoudigen', 'Breuken met letters vereenvoudigen en onder één noemer brengen.', ['mavo', 'havo'], ['2', '3'], 'onderbouw', 20],
+      ['Procenten en groeifactor', 'Procentuele toename omzetten naar een groeifactor en terug.', ['mavo', 'havo'], ['3'], 'onderbouw', 21],
+      ['Wortels herleiden', 'Wortels vereenvoudigen en rekenen met wortelvormen zonder rekenmachine.', ['havo', 'vwo'], ['4'], 'B', 22],
+      ['Integreren: oppervlakte', 'Met een primitieve de oppervlakte onder een grafiek berekenen.', ['havo', 'vwo'], ['5', '6'], 'B', 23],
+    ];
+    const ST = [
+      ['Amira Benali', '4H1', 'havo', '4', true], ['Bas de Groot', '4H1', 'havo', '4', true], ['Chloë Peters', '4H1', 'havo', '4', true], ['Daan Smit', '4H1', 'havo', '4', true], ['Eline Vos', '4H1', 'havo', '4', true], ['Finn Mulder', '4H1', 'havo', '4', true], ['Gijs Bakker', '4H1', 'havo', '4', true], ['Hira Khan', '4H1', 'havo', '4', true],
+      ['Isa de Wit', '4H2', 'havo', '4', true], ['Jesse Kok', '4H2', 'havo', '4', true], ['Kiki Brouwer', '4H2', 'havo', '4', true], ['Luuk Hendriks', '4H2', 'havo', '4', true], ['Maud Visser', '4H2', 'havo', '4', true], ['Noah Postma', '4H2', 'havo', '4', true], ['Olivia Prins', '4H2', 'havo', '4', true], ['Pim Willems', '4H2', 'havo', '4', true],
+      ['Quinty Jansen', '5H1', 'havo', '5', true], ['Ravi Ramdin', '5H1', 'havo', '5', true], ['Sara Koster', '5H1', 'havo', '5', true], ['Tim Dekker', '5H1', 'havo', '5', true],
+      ['Ugo Wouters', '4V1', 'vwo', '4', false], ['Vera Meijer', '4V1', 'vwo', '4', false], ['Wout Bos', '4V1', 'vwo', '4', false], ['Yara Haddou', '4V1', 'vwo', '4', false],
+    ];
+    const USERS = [
+      ['Lotte van Dam', 'DAM', '#C2387A', ['wiskunde']], ['Jan Jansen', 'JAN', '#E07A1F', ['wiskunde']], ['Sanne Kok', 'KOK', '#4F46C8', ['wiskunde', 'natuurkunde']], ['Fatima El Amrani', 'AMR', '#E2C410', ['wiskunde']], ['Bram de Wit', 'WIT', '#3DBE4A', ['wiskunde']],
+      ['Anouk Bakker', 'BAK', '#2F6FD6', ['natuurkunde']], ['Jan de Vries', 'VRI', '#8A3FC2', ['natuurkunde']], ['Lieke de Groot', 'GRO', '#0F7F86', ['biologie']], ['Koen van Leeuwen', 'LEE', '#8B5A2B', ['scheikunde', 'biologie']], ['Priya Ramdin', 'RAM', '#4A5568', ['scheikunde']],
+    ];
+
+    /* ---------- selection (B edits a draft in the drawer) ---------- */
+    const drawerOpen = !!st.drawer;
+    const narrow = W < 1200 || (tab === 'opdrachten' && st.pick != null);
+    const useDraft = V === 'B' && drawerOpen && narrow;
+    const live = st.sel;
+    const draft = st.draft || live;
+    const setSel = (patch) => this.setState({ sel: Object.assign({}, this.state.sel, patch), pick: this.state.pick != null ? 0 : null });
+    const setDraft = (patch) => this.setState({ draft: Object.assign({}, this.state.draft || this.state.sel, patch) });
+    const has = (arr, x) => arr.indexOf(x) >= 0;
+    const tog = (arr, x) => (has(arr, x) ? arr.filter((y) => y !== x) : arr.concat([x]));
+
+    /* ---------- results ---------- */
+    const S = live;
+    const inter = (xs, ys) => xs.some((x) => ys.indexOf(x) >= 0);
+    const exRes = EX.filter((e) => (!S.eigen || e[6]) && has(S.soort, e[3]) && has(S.jl, e[4]) && has(S.klas, e[5]));
+    const opRes = OPD.map((o, i) => Object.assign({ i }, { o })).filter(({ o }) => inter(o[2], S.soort) && has(S.jl, o[4]) && inter(o[3], S.klas) && has(S.obs, OBS[o[5]][1]));
+    const q = (st.stQ || '').toLowerCase();
+    const llRes = ST.filter((s) => (!S.eigen || s[4]) && has(S.soort, s[2]) && has(S.klas, s[3]) && (!q || s[0].toLowerCase().indexOf(q) >= 0));
+    const gbRes = USERS.filter((u) => S.vak === 'alle' || has(u[3], S.vak));
+    const countN = tab === 'toetsen' ? exRes.length : tab === 'opdrachten' ? opRes.length : tab === 'leerlingen' ? llRes.length : gbRes.length;
+    const countWord = { toetsen: ['toets', 'toetsen'], opdrachten: ['opdracht', 'opdrachten'], leerlingen: ['leerling', 'leerlingen'], gebruikers: ['gebruiker', 'gebruikers'] }[tab];
+
+    /* ---------- tab order counter ---------- */
+    let n = 0;
+    const T = (on) => (showTab && on ? { hasTab: true, tab: ++n } : { hasTab: false, tab: 0 });
+    const fc = (id) => (focus === id ? 'is-focus' : '');
+
+    /* ---------- groups ---------- */
+    const mkGroups = (where, sel, set, numbered) => {
+      const out = [];
+      const NT = (on) => (numbered ? T(on) : { hasTab: false, tab: 0 });
+      const base = (legend) => ({ legend, hasLegend: !!legend, showN: false, links: false, wis: false, isSelect: false, isSearch: false, isSwitch: false, hasQ: false, opts: [], itype: 'checkbox', name: this.uid + where + out.length, maxH: 'none', ov: 'visible', boxPad: '0', boxBd: 'transparent', boxBg: 'transparent', empty: false, allT: T(false), noneT: T(false), qT: T(false), hasTab: false, tab: 0 });
+      const multi = (key, legend, items, opt) => {
+        const g = base(legend);
+        const cur = sel[key];
+        const uni = Component.U[key];
+        const allOn = cur.length === uni.length;
+        const allLabel = (opt && opt.allLabel) || 'Alle';
+        const vis = items.map((x) => x[0]);
+        if (vc.allMode === 'links') {
+          g.links = true;
+          g.all = () => { const c0 = this.stateSel(set)[key]; set({ [key]: c0.concat(vis.filter((x) => c0.indexOf(x) < 0)) }); };
+          g.none = () => { const c0 = this.stateSel(set)[key]; set({ [key]: c0.filter((x) => vis.indexOf(x) < 0) }); };
+          g.allAria = allLabel + ': alles aanvinken'; g.noneAria = legend + ': niets aanvinken';
+          g.allCls = fc('link:' + key); g.allT = NT(true); g.noneT = NT(true);
+        }
+        if (vc.allMode === 'wis' && !allOn) { g.wis = true; g.none = () => set({ [key]: uni.slice() }); g.noneAria = legend + ': alles weer aan'; }
+        if (vc.allMode === 'wis' || vc.allMode === 'none') { g.showN = !allOn; g.n = cur.length; g.nLabel = cur.length + ' van ' + uni.length + ' gekozen'; }
+        if (opt && opt.before) opt.before(g);
+        const rows = items.map(([val, label, ic]) => Object.assign({ on: has(cur, val), toggle: () => set({ [key]: tog(this.stateSel(set)[key], val) }), label, hasIc: !!ic, ic: ic || '', fw: 400, cls: fc('cb:' + key + ':' + val) }, NT(true)));
+        if (vc.allMode === 'alle') rows.unshift(Object.assign({ on: allOn, toggle: () => set({ [key]: uni.slice() }), label: allLabel, hasIc: false, ic: '', fw: 600, cls: fc('cb:' + key + ':alle') }, NT(true)));
+        g.opts = rows;
+        return g;
+      };
+      if (tab === 'leerlingen' && (where === 'sb' || searchMode === 'lade')) {
+        const g = base(''); g.isSearch = true; g.aria = 'Zoek leerling'; g.ph = 'Zoek leerling'; g.q = st.stQ; g.onQ = (e) => this.setState({ stQ: e.target.value }); g.cls = fc('search'); Object.assign(g, NT(true)); out.push(g);
+      }
+      if (tab !== 'gebruikers' && tab !== 'opdrachten') {
+        const g = base(vc.jaarSel === 'legend' ? 'Schooljaar' : ''); g.isSelect = true; g.aria = 'Schooljaar'; g.value = sel.jaar; g.onSelect = (e) => set({ jaar: e.target.value });
+        g.sopts = [{ v: '2026-2027', l: vc.jaarSel === 'legend' ? '2026-2027' : 'Schooljaar 2026-2027' }, { v: '2025-2026', l: vc.jaarSel === 'legend' ? '2025-2026' : 'Schooljaar 2025-2026' }]; g.cls = fc('jaar'); Object.assign(g, NT(true)); out.push(g);
+      }
+      if (tab === 'gebruikers' && vakMode === 'zijbalk') {
+        const g = base('Vak'); g.itype = 'radio';
+        g.opts = VAK.map(([val, label]) => Object.assign({ on: sel.vak === val, toggle: () => set({ vak: val }), label, hasIc: false, ic: '', fw: 400, cls: fc('radio:vak:' + val) }, NT(sel.vak === val)));
+        out.push(g);
+      }
+      if (tab === 'toetsen' || tab === 'leerlingen') {
+        const word = tab === 'toetsen' ? 'toetsen' : 'leerlingen';
+        if (vc.eigen === 'radio') {
+          const g = base('Eigen'); g.itype = 'radio';
+          g.opts = [[false, 'Alle ' + word], [true, 'Eigen ' + word]].map(([val, label]) => Object.assign({ on: sel.eigen === val, toggle: () => set({ eigen: val }), label, hasIc: false, ic: '', fw: 400, cls: fc('radio:eigen:' + val) }, NT(sel.eigen === val)));
+          out.push(g);
+        } else {
+          const g = base(V === 'B' ? 'Eigen' : ''); g.isSwitch = true; g.sw = sel.eigen ? 'true' : 'false'; g.toggle = () => set({ eigen: !this.stateSel(set).eigen });
+          g.swLabel = 'Alleen eigen ' + word; g.swBg = sel.eigen ? a.fill : t.surface2; g.swBd = sel.eigen ? a.fill : t.borderStrong; g.swX = sel.eigen ? 16 : 2; g.knob = sel.eigen ? '#FFFFFF' : (dark ? '#A3ABB8' : '#5D6675'); g.cls = fc('switch'); Object.assign(g, NT(true));
+          out.push(g);
+        }
+      }
+      if (tab !== 'gebruikers') out.push(multi('soort', 'Schoolsoort', SOORT, { allLabel: 'Alle schoolsoorten' }));
+      if (tab !== 'gebruikers' && tab !== 'leerlingen') out.push(multi('jl', 'Jaarlaag', JL, { allLabel: 'Alle jaarlagen' }));
+      if (tab !== 'gebruikers') out.push(multi('klas', 'Klas', KLAS, { allLabel: 'Alle klassen' }));
+      if (tab === 'opdrachten') {
+        const oq = (st.obsQ || '').toLowerCase();
+        const items = OBS.filter(([ic, nm]) => !oq || nm.toLowerCase().indexOf(oq) >= 0).map(([ic, nm]) => [nm, nm, ic]);
+        const g = multi('obs', 'Observatie', items, { allLabel: 'Alle observaties', before: (gg) => { gg.qT = NT(true); } });
+        g.hasQ = true; g.q = st.obsQ; g.onQ = (e) => this.setState({ obsQ: e.target.value }); g.qAria = 'Zoek observatie'; g.qCls = fc('obsq');
+        g.qInfo = oq ? items.length + ' van ' + OBS.length + ' observaties' : OBS.length + ' observaties';
+        g.maxH = '264px'; g.ov = 'auto'; g.boxPad = '6px 10px'; g.boxBd = t.border; g.boxBg = t.surface; g.empty = items.length === 0;
+        out.push(g);
+      }
+      out.forEach((g, i) => { g.mt = i ? (vc.divider ? vc.groupGap : vc.groupGap) : 0; g.pt = i && vc.divider ? vc.groupGap : 0; g.divider = i && vc.divider ? t.border : 'transparent'; if (i && vc.divider) g.mt = 0; });
+      return out;
+    };
+    this.stateSel = (set) => (set === setDraft ? (this.state.draft || this.state.sel) : this.state.sel);
+
+    /* ---------- layout ---------- */
+    const hasGroups = !(tab === 'gebruikers' && vakMode === 'titel');
+    const sbOn = !narrow && hasGroups;
+    const cmax = (W >= 1200 && hasGroups) ? 1400 + vc.sw + vc.gap : 1400;
+    const PAD = 24;
+    const CW = Math.min(W, cmax) - 2 * PAD;
+    const RW = CW - (sbOn ? vc.sw + vc.gap : 0);
+
+    const chipsList = [];
+    const chipAdd = (key, val, label, ic) => chipsList.push({ key, val, label, ic });
+    const groupChips = (key, legend, nameOf, icOf) => {
+      const cur = S[key], uni = Component.U[key];
+      if (cur.length === uni.length) return;
+      if (cur.length === 0) { chipList.push({ key, val: '*', label: 'Geen ' + legend.toLowerCase(), reset: true }); return; }
+      if (cur.length <= 3) { uni.filter((x) => has(cur, x)).forEach((x) => chipList.push({ key, val: x, label: nameOf(x), ic: icOf ? icOf(x) : '', reset: cur.length === 1 })); return; }
+      chipList.push({ key, val: '*', label: legend + ': ' + cur.length + ' van ' + uni.length, reset: true });
+    };
+    const chipList = chipsList;
+    if (tab !== 'gebruikers') {
+      groupChips('soort', 'Schoolsoort', (x) => SNAME[x]);
+      if (tab !== 'leerlingen') groupChips('jl', 'Jaarlaag', (x) => JNAME[x]);
+      groupChips('klas', 'Klas', (x) => 'Klas ' + x);
+      if (tab === 'opdrachten') groupChips('obs', 'Observatie', (x) => x, (x) => { const o = OBS.find((y) => y[1] === x); return o ? o[0] : ''; });
+    } else if (vakMode === 'zijbalk' && S.vak !== 'alle') chipAdd('vak', S.vak, VAK.find((y) => y[0] === S.vak)[1]);
+    const nActive = chipsList.length;
+    const hasCount = tab !== 'toetsen';
+    const chipsVisible = nActive > 0 || hasCount;
+
+    const titleFull = narrow || vc.titleFull;
+    const chipsInFullHead = titleFull && (narrow || vc.chipsSticky) && chipsVisible;
+    const chipsInResHead = !titleFull && vc.chipsSticky && chipsVisible;
+    const chipsInBody = chipsVisible && !chipsInFullHead && !chipsInResHead;
+    const headH = 22 + 36 + (chipsInFullHead ? 10 + 44 : 16);
+
+    /* ---------- header + title row ---------- */
+    const admin = tab === 'gebruikers';
+    const TABS = admin
+      ? [['Leerlingen', 'iL'], ['Groepen', 'iG'], ['Opdrachten', 'iP'], ['Gebruikers', 'iU'], ['School', 'iS'], ['Gegevenscontrole', 'iC'], ['Instellingen', 'iI']]
+      : [['Leerlingen', 'iL'], ['Groepen', 'iG'], ['Toetsen', 'iT'], ['Observaties', 'iO'], ['Opdrachten', 'iP']];
+    const curTab = { toetsen: 'Toetsen', opdrachten: 'Opdrachten', leerlingen: 'Leerlingen', gebruikers: 'Gebruikers' }[tab];
+    const tabs = TABS.map(([label, ik]) => {
+      const on = label === curTab;
+      const r = { label, w: on ? 600 : 400, color: on ? t.text : t.muted, ic: on ? a.text : 'currentColor', bar: on ? a.text : 'transparent', showLabel: true };
+      ['iL', 'iG', 'iT', 'iO', 'iP', 'iU', 'iS', 'iC', 'iI'].forEach((k) => { r[k] = k === ik; });
+      return r;
+    });
+    const me = admin ? { ini: 'ADM', ring: '#C93636', rad: '9px', fs: 11 } : { ini: 'DAM', ring: '#C2387A', rad: '50%', fs: 12 };
+
+    const btnDefs = { toetsen: [['RTTI uitleg / leeradvies', 0], ['+ PO toevoegen', 0], ['+ Toets toevoegen', 1]], opdrachten: [['+ Opdracht toevoegen', 1]], leerlingen: [], gebruikers: [['+ Gebruiker toevoegen', 1]] }[tab];
+    const hdOrder = [];
+    const filtersBtn = narrow && hasGroups;
+    const fbT = filtersBtn ? T(!drawerOpen) : T(false);
+    const titleSearch = tab === 'leerlingen' && narrow && searchMode === 'titel';
+    const btns = btnDefs.map(([label, prim]) => Object.assign({ label, border: prim ? a.fill : t.borderStrong, bg: prim ? a.fill : t.surface, color: prim ? '#FFFFFF' : t.text }, T(!drawerOpen)));
+    const hd = {
+      title: curTab, pb: chipsInFullHead ? 10 : 16, filtersBtn, fbT, fbCls: fc('filters'),
+      fbLabel: 'Filters' + (nActive ? ' (' + nActive + ')' : ''),
+      fbBorder: nActive ? a.fill : t.borderStrong, fbBg: nActive ? a.soft : t.surface, fbColor: nActive ? a.text : t.text,
+      titleSearch, titleVak: admin && vakMode === 'titel', btns,
+    };
+
+    /* ---------- sidebar ---------- */
+    const sbGroups = sbOn ? mkGroups('sb', live, setSel, !drawerOpen) : [];
+    const sb = {
+      on: sbOn, w: vc.sw, groups: sbGroups,
+      top: titleFull ? headH : 0, mt: titleFull ? 4 : 22,
+      maxH: H - 56 - (titleFull ? headH : 0) - (titleFull ? 4 : 22) - 16,
+      pad: vc.card ? '16px 16px 18px' : (vc.br ? '2px 24px 16px 0' : '2px 2px 16px 0'),
+      bg: vc.card ? t.surface : 'transparent', border: vc.card ? '1px solid ' + t.border : '0', br: vc.br ? '1px solid ' + t.border : (vc.card ? '1px solid ' + t.border : '0'), rad: vc.card ? 12 : 0,
+    };
+
+    /* ---------- chips ---------- */
+    const chips = chipsList.map((c) => Object.assign({ label: c.label, hasIc: !!c.ic, ic: c.ic, aria: 'Filter ' + c.label + ' verwijderen', cls: fc('chip:' + c.val),
+      remove: () => (c.key === 'vak' ? setSel({ vak: 'alle' }) : c.reset ? setSel({ [c.key]: Component.U[c.key].slice() }) : setSel({ [c.key]: this.state.sel[c.key].filter((y) => y !== c.val) })) }, T(!drawerOpen)));
+    const ALL = () => ({ soort: Component.U.soort.slice(), jl: Component.U.jl.slice(), klas: Component.U.klas.slice(), obs: Component.U.obs.slice(), vak: 'alle' });
+    const clearAll = () => this.setState({ sel: Object.assign({}, this.state.sel, ALL()), draft: this.state.draft ? Object.assign({}, this.state.draft, ALL()) : null });
+    const ch = { show: chipsVisible, chips, active: nActive > 0, wisT: T(nActive > 0 && !drawerOpen), hasCount, count: countN + ' ' + countWord[countN === 1 ? 0 : 1] + (hasCount && nActive ? ' van ' + { opdrachten: OPD.length, leerlingen: ST.length, gebruikers: USERS.length }[tab] : ''),
+      pad: chipsInBody ? '4px 0 10px' : '0 0 12px' };
+
+    /* ---------- results ---------- */
+    const fmt = (g) => (Math.round(g * 10) / 10).toFixed(1).replace('.', ',');
+    const gc = (g) => (g < 5.5 ? (dark ? '#FF8A80' : '#B42318') : dark ? L2('#E2BD45', '#6CCB8A', (g - 5.5) / 4) : L2('#8A6A00', '#1E7B3C', (g - 5.5) / 4));
+    const gb = (g) => (g < 5.5 ? '#E5736B' : L2('#F2C94C', '#5DB97B', (g - 5.5) / 4));
+    const onOf = (c) => '#FFFFFF';
+    const stripes = (c, w) => `repeating-linear-gradient(135deg, ${c} 0 ${w}px, ${L2(c, '#FFFFFF', 0.5)} ${w}px ${w * 2}px)`;
+    const typeStyle = (type) => {
+      if (type === 'diag') return { on: t.muted, badgeBg: t.surface2, badgeBorder: '#9AA1AD', shadow: 'none' };
+      const c = type === 'se' || type === 'sepo' ? anti : a.fill;
+      const striped = type === 'po' || type === 'sepo';
+      return { on: onOf(c), badgeBorder: c, shadow: striped ? `0 0 2px ${L2(c, '#000000', 0.4)}, 0 0 3px ${L2(c, '#000000', 0.4)}` : 'none', badgeBg: striped ? stripes(c, 4) : c };
+    };
+    const KIND = { toets: 'Toets', se: 'SE-toets', po: 'Praktische opdracht', diag: 'Diagnostisch' };
+    const RCOL = { R: '#3A9A4A', T1: '#2A9FC4', T2: '#E0922F', I: '#D24A45' };
+    const grades = (mean, sdv, cnt, seed) => { const out = []; for (let k = 0; k < cnt; k++) { const u = (((k + seed) * 37) % 41) / 41, w2 = (((k + seed) * 23) % 43) / 43, z = (((k + seed) * 11) % 47) / 47; out.push(Math.max(1, Math.min(10, Math.round((mean + sdv * ((u + w2 + z - 1.5) * 2)) * 10) / 10))); } return out; };
+    const HB = (xs) => { const bins = Array(10).fill(0); xs.forEach((g) => { bins[Math.max(0, Math.min(9, Math.floor((Math.round(g * 10) - 5) / 10)))]++; }); const mx = Math.max.apply(null, bins.concat([1])); return bins.map((k, i) => ({ h: k ? Math.round((k / mx) * 40) + 2 : 1, c: k ? gb(i + 1) : t.border })); };
+    const OBSIC = [['📈', 7], ['✏️', 5], ['🧮', 3]];
+    let firstCardDone = false;
+    const firstT = () => { if (firstCardDone) return T(false); firstCardDone = true; return T(!drawerOpen); };
+    const cols3 = RW >= 1000 ? 3 : 2;
+    const r = { emptyT: tab === 'toetsen' && exRes.length === 0, emptyO: tab === 'opdrachten' && opRes.length === 0, isToetsen: tab === 'toetsen', isOpd: tab === 'opdrachten', isLl: tab === 'leerlingen', isGb: tab === 'gebruikers', cols: cols3, colGap: 36, sections: [], cards: [], users: [], none: false };
+    if (r.isToetsen) {
+      const keys = [];
+      exRes.forEach((e) => { const k = e[3] + e[5]; if (keys.indexOf(k) < 0) keys.push(k); });
+      keys.sort((x, y) => (x.slice(-1) + x).localeCompare(y.slice(-1) + y));
+      r.sections = keys.map((k, si) => {
+        const es = exRes.filter((e) => e[3] + e[5] === k);
+        return { label: (SNAME[es[0][3]] + ' ' + es[0][5]).toUpperCase(), mt: si ? 24 : 8, cards: es.map((e, i) => {
+          const ts = typeStyle(e[2]), diag = e[2] === 'diag';
+          const g = grades(e[11], e[12], e[13], i * 7 + si);
+          return Object.assign({ code: e[0], title: e[1], on: ts.on, badgeBg: ts.badgeBg, badgeBorder: ts.badgeBorder, shadow: ts.shadow, titleColor: diag ? t.muted : a.text, titleStyle: diag ? 'italic' : 'normal',
+            kind: KIND[e[2]], meta: JNAME[e[4]], line1: e[7] + ' punten · ' + (diag ? 'telt niet mee' : 'weging rapport ' + e[8] + (e[9] != null ? ' · SE ' + e[9] : '')),
+            hasParts: !!e[10], parts: e[10] ? ['R', 'T1', 'T2', 'I'].map((kk, j) => ({ k: kk, c: RCOL[kk], v: e[10][j] + 'p', sep: j ? '·' : '' })) : [],
+            bins: HB(g), statsLabel: e[15] ? 'beste poging · ' + e[13] + ' leerlingen' : e[13] + ' leerlingen', obs: OBSIC.map(([ic, k2]) => ({ ic, k: Math.max(1, k2 - i), t: '' })),
+            mean: fmt(e[11]), meanColor: diag ? t.muted : gc(e[11]), sd: fmt(e[12]), fail: Math.round((g.filter((x) => x < 5.5).length / e[13]) * 100) + '%',
+            perLabel: i === 0 || es[i - 1][14] !== e[14] ? 'Periode ' + e[14] : '', isStack: !!e[15], stackLabel: e[15] + ' pogingen ▾' }, firstT());
+        }) };
+      });
+    }
+    const panelOn = tab === 'opdrachten' && st.pick != null && opRes.length > 0;
+    const pick = panelOn ? Math.min(st.pick, opRes.length - 1) : -1;
+    const pvW = panelOn ? Math.floor((RW - 36) / 2) : 0;
+    if (r.isOpd) {
+      r.cols = panelOn ? 2 : cols3; r.colGap = panelOn ? 24 : 36;
+      r.cards = opRes.map(({ o, i }, k) => Object.assign({ naam: o[0], beschr: o[1], meta: o[2].map((x) => SNAME[x]).join(', ') + ' · ' + JNAME[o[4]],
+        jl: ['1', '2', '3', '4', '5', '6'].map((kk) => ({ n: kk, bg: has(o[3], kk) ? a.tint : 'transparent', fg: has(o[3], kk) ? a.text : t.border })),
+        obsIc: OBS[o[5]][0], obsName: 'Observatie: ' + OBS[o[5]][1], clamp: panelOn ? 2 : 3, ring: k === pick ? '2px solid ' + a.fill : '1px solid ' + t.border,
+        pick: () => this.setState({ pick: this.state.pick === k ? null : k }) }, firstT()));
+    }
+    const pvO = panelOn ? opRes[pick].o : OPD[0];
+    const pv = { on: panelOn, w: pvW, h: H - 56 - headH - 34, top: headH + 8, pageW: Math.min(520, pvW - 60), naam: pvO[0], beschr: pvO[1], meta: pvO[2].map((x) => SNAME[x]).join(', ') + ' · ' + JNAME[pvO[4]] + ' · klas ' + pvO[3].join(', ') + ' · 2 pagina’s',
+      opgaven: ['Lees de vraag en schrijf op wat gegeven is.', 'Werk de stappen uit zoals in het voorbeeld.', 'Controleer je antwoord met een tweede methode.'].map((tx, k) => ({ n: 'Opgave ' + (k + 1), tx })) };
+    if (r.isLl) {
+      r.cols = Math.max(1, Math.min(4, Math.floor((RW + 10) / 310)));
+      const cls = [];
+      llRes.forEach((s) => { if (cls.indexOf(s[1]) < 0) cls.push(s[1]); });
+      r.sections = cls.map((c, si) => ({ label: (SNAME[llRes.find((s) => s[1] === c)[2]] + ' ' + llRes.find((s) => s[1] === c)[3] + ' · ' + c).toUpperCase(), mt: si ? 22 : 8,
+        students: llRes.filter((s) => s[1] === c).map((s, i) => {
+          const base = 5.4 + ((s[0].length * 7 + i * 3) % 30) / 10;
+          const gs = [base - 0.4, base + 0.3, base - 0.1, base + 0.5].map((x) => Math.max(1, Math.min(10, x)));
+          const avg = gs.reduce((x, y) => x + y, 0) / gs.length;
+          return Object.assign({ name: s[0], nr: '10' + (4200 + ST.indexOf(s)), bars: gs.map((g) => ({ h: Math.round(6 + (g - 1) * 2.4), c: gb(g) })), barsLabel: 'Cijfers: ' + gs.map(fmt).join(', '), avg: fmt(avg), avgColor: gc(avg), last: fmt(gs[3]), lastColor: gc(gs[3]) }, firstT());
+        }) }));
+      r.none = llRes.length === 0;
+    }
+    if (r.isGb) r.users = gbRes.map((u) => Object.assign({ name: u[0], ini: u[1], ring: u[2], vak: u[3].map((x) => VAK.find((y) => y[0] === x)[1]).join(', '), fs: 15 }, firstT()));
+
+    /* ---------- drawer ---------- */
+    const drOn = drawerOpen && narrow && hasGroups;
+    const drSel = useDraft ? draft : live;
+    const drCloseT = drOn ? T(true) : T(false);
+    const drGroups = drOn ? mkGroups('dr', drSel, useDraft ? setDraft : setSel, true) : [];
+    const dr = {
+      on: drOn, top: vc.drawerFull ? 0 : 56, w: Math.min(vc.drawerW, W - 80), closeCls: fc('close'), closeT: drCloseT, groups: drGroups,
+      foot: vc.foot !== 'none', footWis: vc.foot === 'klaar' || vc.foot === 'toon', footCancel: vc.foot === 'toepassen',
+      primary: vc.foot === 'klaar' ? 'Klaar' : vc.foot === 'toepassen' ? 'Toepassen' : 'Toon ' + countN + ' ' + countWord[countN === 1 ? 0 : 1],
+    };
+    const refocus = (root) => { clearTimeout(this.tm); this.tm = setTimeout(() => { const b = root && root.querySelector('[data-filters-btn]'); if (b) b.focus(); }, 30); };
+    const closeDrawer = (e) => {
+      const root = e && e.currentTarget ? e.currentTarget.closest('[data-fs-root]') : null;
+      const apply = useDraft && e && e.currentTarget && e.currentTarget.textContent === 'Toepassen';
+      this.setState({ drawer: false, draft: null, sel: apply ? (this.state.draft || this.state.sel) : this.state.sel });
+      refocus(root);
+    };
+    const openDrawer = (e) => {
+      const root = e.currentTarget.closest('[data-fs-root]');
+      this.setState({ drawer: true, draft: V === 'B' ? Object.assign({}, this.state.sel) : null });
+      clearTimeout(this.tm); this.tm = setTimeout(() => { const b = root && root.querySelector('[data-drawer-close]'); if (b) b.focus(); }, 60);
+    };
+    const drawerKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); const root = e.currentTarget.closest('[data-fs-root]'); this.setState({ drawer: false, draft: null }); refocus(root); } };
+
+    const L = {
+      cmax, pad: PAD, titleFull, headLine: titleFull && chipsInFullHead ? 'transparent' : 'transparent', chipsInFullHead, chipIndent: sbOn ? vc.sw + vc.gap : 0, gap: sbOn ? vc.gap : 0,
+      titleInResults: !titleFull, chipsInResHead, chipsInBody,
+    };
+
+    const seg = (on) => ({ bg: on ? t.surface : 'transparent', fg: on ? t.text : t.muted, sh: on ? '0 1px 2px rgba(0,0,0,.15)' : 'none', pressed: on ? 'true' : 'false' });
+    const menu = {
+      on: !!st.menu, name: admin ? 'Beheerder' : 'Lotte van Dam', role: admin ? 'Beheer' : 'Docent · Wiskunde',
+      light: seg(!dark), dark: seg(dark), setLight: () => this.setState({ dark: false }), setDark: () => this.setState({ dark: true }),
+      swatches: ['#C93636', '#C2540F', '#E5AE0B', '#24804E', '#2F6FD6', '#4F46C8', '#8A3FC2'].map((c) => ({ fill: c, ring: c === '#2F6FD6' ? '0 0 0 2px ' + t.surface + ', 0 0 0 4px ' + c : 'none', pressed: c === '#2F6FD6' ? 'true' : 'false' })),
+      compact: compact ? 'true' : 'false', cBg: compact ? a.fill : t.surface2, cBd: compact ? a.fill : t.borderStrong, cX: compact ? 16 : 2, cKnob: compact ? '#FFFFFF' : (dark ? '#A3ABB8' : '#5D6675'),
+      toggleCompact: () => this.setState({ compact: !this.state.compact }), cCls: fc('compact'), danger: dark ? '#FF8A80' : '#B42318',
+    };
+    return {
+      menu, toggleMenu: () => this.setState({ menu: !this.state.menu }), menuOpen: st.menu ? 'true' : 'false',
+      W, H, t, a, v, tabs, tabPad: admin ? 12 : 14, me, L, hd, sb, ch, r, pv, dr,
+      clearAll, openDrawer, closeDrawer, drawerKey, drawerOpen: drOn ? 'true' : 'false',
+      closePanel: () => this.setState({ pick: null }),
+      stQ: st.stQ, onStQ: (e) => this.setState({ stQ: e.target.value }),
+      selVak: S.vak, onVakSelect: (e) => setSel({ vak: e.target.value }), vakOpts: VAK.map(([vv, l]) => ({ v: vv, l })),
+    };
+  }
+}
+Component.U = { soort: ['mavo', 'havo', 'vwo'], jl: ['onderbouw', 'A', 'B', 'C', 'D'], klas: ['1', '2', '3', '4', '5', '6'],
+  obs: ['Verband herkennen', 'Formule opstellen', 'Eenheden omrekenen', 'Grafiek aflezen', 'Verbanden tussen grootheden', 'Herleiden', 'Snijpunt berekenen', 'Abc-formule', 'Helling bepalen', 'Kettingregel', 'Periode aflezen', 'Groeifactor', 'Rekenen met logaritmen', 'Kansboom', 'Centrummaten', 'Boxplot aflezen', 'Vectoren', 'Exacte waarden', 'Ongelijkheden', 'Verbanden in een tabel', 'Breuken', 'Procenten', 'Wortels', 'Primitiveren', 'Notatie', 'Afronden', 'Tekenfout', 'Assen benoemen', 'Verbeteren na feedback', 'Rekenmachine gebruiken'] };
+
+</script>
+</body>
+</html>

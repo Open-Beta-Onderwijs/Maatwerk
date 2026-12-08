@@ -3,6 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   assignOpdrachten,
+  opdrachtCoupling,
+  opdrachtFitsVak,
+  opdrachtMatchesExam,
   opdrachtVraagCards,
   vraagCardReason,
   vraagLabel,
@@ -95,5 +98,25 @@ describe('F-14: a score on one question below X', () => {
       ['a', [['op1', ['Eenheid', 'Vraag II3 onder 2 punten']]]],
       ['b', [['op1', ['Vraag II3 onder 2 punten']]]],
     ]);
+  });
+});
+
+describe('step 50.0b: an opdracht without a vak never fits an exam (T35)', () => {
+  const natExam = { id: 'e2', questions: [], obs_ids: ['o1'], jaarlaag: '3' } as unknown as Exam;
+  it('no vakken: no vak fits, wiskunde included', () => {
+    expect(opdrachtFitsVak({ id: 'x' } as Opdracht, 'nat')).toBe(false);
+    expect(opdrachtFitsVak({ id: 'x', vakken: [] } as unknown as Opdracht, 'wi')).toBe(false);
+    expect(opdrachtFitsVak({ id: 'x', vakken: ['nat'] } as unknown as Opdracht, 'nat')).toBe(true);
+  });
+  it('opdrachtMatchesExam and the default coupling leave it out', () => {
+    const none = { id: 'none', observaties: ['o1'] } as unknown as Opdracht;
+    const nat = { id: 'nat', vakken: ['nat'], observaties: ['o1'] } as unknown as Opdracht;
+    expect(opdrachtMatchesExam(none, natExam, 'nat')).toBe(false);
+    expect(opdrachtCoupling(natExam, [none, nat], 'nat')).toEqual({ o1: ['nat'] });
+  });
+  it('wiskunde still matches the wis* codes only (an old ["wi"] opdracht stays out)', () => {
+    const wi = (vakken: string[]) => ({ id: 'w', vakken }) as unknown as Opdracht;
+    expect(opdrachtFitsVak(wi(['wisb']), 'wi')).toBe(true);
+    expect(opdrachtFitsVak(wi(['wi']), 'wi')).toBe(false);
   });
 });

@@ -1118,3 +1118,45 @@ They concern saving, not numbers: nothing is lost, the teacher sees a conflict o
 - **Port (step 20):** those ids stay. They would otherwise also leave every attempt, now that
   attempts follow their original (F-12). No number changes: the rules do not read `obs_ids`.
   Test: "an observatie the form does not offer stays on the exam (T33)".
+
+### T35. The Opdrachten tab shows every vak's opdrachten
+
+- Where: reference `opdrachten.js` filtered the list on schoolsoort, jaarlaag and observatie, but
+  only the admin's vak filter looked at `vakken`. A teacher of wiskunde saw, changed and deleted
+  the biologie opdrachten as if they were their own; nothing in the backend stopped it. The
+  Observatie filter listed every vak's observaties too.
+- **Port (step 50, PLAN-2 decisions 136-138):** a teacher logs in as `docent:<vak>` and sees the
+  opdrachten of that vak (`wi`: any `wis*` code). "Alle vakken" (reset at every login) shows the
+  rest read-only: preview, Afdrukken and "Kopiëren naar mijn vak" (vakken = own vak, links to
+  other vakken's observaties dropped with a note). The core refuses writing, deleting or adding
+  files to another vak's opdracht (`rights::check_opdracht_folder`; admin excepted). An opdracht
+  without a vak is shown to the admin only and listed by Gegevenscontrole. The Observatie filter
+  follows the vak choice and gains "Zonder observatie". Wiskunde's Onderbouw / Wiskunde A-D
+  filter matches the vak codes (`wisob`, `wisa`..`wisd`) on Opdrachten and Observaties; an item
+  without such a code keeps the jaarlaag meaning. Opdrachten genereren never offers another vak,
+  whatever the switches say. The gast's "Kopieer naar…" offers only secties the opdracht is not
+  in yet.
+- **Step 50.0b (user, 2026-12-07):** the reference let an opdracht without a vak fit every exam
+  in Opdrachten genereren (also its default coupling); the port never offers it there (the
+  golden `opdrachtMatchesExam-matrix` rows without a vak are checked as an opdracht of the
+  exam's vak, and the opdracht itself must not fit). Genereren still matches wiskunde on the
+  `wis*` codes only, so an opdracht whose vakken name only `wi` does not fit a wiskunde exam.
+  A copy to wiskunde ("Kopiëren naar mijn vak" of a wiskunde teacher, the gast's "Kopieer
+  naar…" to the wiskunde sectie) asks for the variants (Wis OB, WisA-D, at least one) and
+  never writes the bare `wi` (`copy_to_sectie::copy_vakken`, `sectieCopyVakken`). Older
+  `['wi']` opdrachten stay as they are until a teacher sets a variant.
+
+### T36. The filter bar: hidden filters, a toetstype that survives logout
+
+- Where: reference `app.js` (filter bar) and today's port until step 50. The admin's Gebruikers
+  list was filtered on the vak chosen on another tab, with nothing on screen saying so; the
+  admin's Vak chip on Leerlingen was shown but disabled; the Observaties toetstype chip kept
+  its choice for the next user after a logout; the popovers had no `aria-expanded`,
+  `aria-pressed` or Escape.
+- **Port (step 50, decisions 128, 143-145, spec `step-50-filters.md`):** one filter sidebar per
+  tab (a drawer below 1200 px and on Opdrachten with the preview open) with native
+  checkboxes and radios. Gebruikers shows its Vak group; Leerlingen has no Vak group; the
+  Toetstype group resets at logout. "Wis filters" turns every option back on and sets Vak and
+  Toetstype to their default (a teacher's Opdrachten Vak to "Mijn vak"); Schooljaar, Eigen and
+  the search stay. What each filter matches did not change ("Niets" still lets items without
+  schoolsoort or jaarlagen through).

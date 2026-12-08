@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Gegevenscontrole for `berichten/` (step 48): every message parses as one, its author and the
-//! message it quotes exist, its tag marks match its tags, and a thread whose exam or opdracht is
-//! gone is reported once (its files stay; the app does not show it).
+//! message it quotes exist, its tag marks match its tags, and a thread whose exam, opdracht or
+//! rubric is gone is reported once (its files stay; the app does not show it).
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -22,6 +22,7 @@ pub(super) fn check(
     json: &BTreeMap<&str, Value>,
     users: &BTreeSet<String>,
     opdrachten: &BTreeSet<String>,
+    rubrics: &BTreeSet<String>,
     exams: &ExamsById<'_>,
     out: &mut Found,
 ) {
@@ -66,14 +67,15 @@ pub(super) fn check(
                 !exams.contains_key(&(year.as_str(), exam.as_str()))
             }
             Ok(ThreadId::Opdracht { id }) => !opdrachten.contains(&id),
+            Ok(ThreadId::Rubric { id }) => !rubrics.contains(&id),
             Err(_) => continue, // `place` already called the folder stray
         };
         if gone {
             out.warn(
                 IssueKind::Reference,
                 &format!("{DIR}/{thread}"),
-                "De toets of opdracht van deze berichten bestaat niet meer; ze worden niet \
-                 getoond"
+                "De toets, opdracht of rubric van deze berichten bestaat niet meer; ze worden \
+                 niet getoond"
                     .into(),
             );
         }

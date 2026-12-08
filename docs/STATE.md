@@ -1,7 +1,224 @@
 # State
 
-Last updated: 2026-12-07 (step 49: user answers on login titles and the admin name)
-Branch: `step/49-login-colours` (from `step/48-berichten` at `c56091f`)
+Last updated: 2026-12-08 (step 51 merged, v0.44.0 tagged)
+Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
+separately: it reaches `main` with step 51, user 2026-12-08)
+
+## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
+
+Plan: `PLAN-2.md` step 51 (F-42, decision 129, backlog "Preview top bar icons").
+
+- Baseline green: cargo (all suites), Vitest, node 48.
+- **User (2026-12-07), start-of-step answers:** the rubric thread `rubric_<id>` has the access of
+  an opdracht thread (teachers of the rubric's vak + admin read and write; a Gast is refused);
+  the printout carries the rubric name, the school logo with vak/jaarlaag (rapport header) and
+  each category's max points, no Naam line; every card button goes into the ⋮ menu (Bewerken,
+  Dupliceren, Afdrukken, Kopieer naar… for a Gast, Verwijderen disabled while in use), clicking
+  the card opens the preview (51b).
+
+- 51a.1 done (`a28982c`): `screens/rubrics/card.ts` (the shared `.icard` layout: name and ⋮,
+  category chips, "schoolsoort · vak · punten", jaarlagen boxes, "n PO's" with the lock tooltip
+  or "nog niet gebruikt"); Bewerken, Dupliceren, Verwijderen (disabled with a tooltip while in
+  use) in the ⋮ menu; a count "n rubrics" in the filter row; the old card CSS removed.
+- 51a.2 done (`a7ff38f`): the empty rubric. `rapport-po.typ`: `_category(c, blank: true)` (the
+  maximum "max. 8 punten" on the right, no score, comment or observaties) and `render_rubric`
+  (the PO rapport's heading "Beoordeling <vak> <naam>", "<schoolsoort> · jaarlaag …", then the
+  categories part); entry `rapport-rubric-main.typ`; core `rubric_print_world` /
+  `render_rubric_pdf`; Tauri `render_rubric_pdf`; bridge/mock `renderRubricPdf`;
+  `domain/rubric-print.ts`; `modals/rubric-print.ts` (PDF viewer; its Afdrukken saves
+  `rapporten/<jaar>/<stamp> Rubric <vak> <naam>.pdf`, a gast only opens it). New golden
+  `rubric-blank` (data = `buildRubricPrintData` on the PO rapport fixture's rubric), blessed for
+  the user's check; `rapport-po` golden unchanged. Tests: cargo `typst_rubric_print` (5), Vitest
+  1470, Chromium e2e `rubrics.spec.ts` 16. Choices made without the user (tell them): the
+  "school logo" is the rapport's watermark (the rapport has no logo header); no footer or page
+  numbers; the categories' linked observaties are not printed; a gast's ⋮ also has Afdrukken
+  (opens the PDF, no copy, as for opdrachten); a click on the card opens Bewerken until 51b.
+- Checkpoint 51a reported to the user: the PDF (`MAATWERK_RUBRIC_PDF=<file> cargo test -p
+maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. Visual
+  baselines not updated.
+
+- **User (2026-12-07):** the PDF is OK, with page numbers. Done (`909ab05`): the rapport footer
+  ("n / m", vak and name) with the real page count (`student_start(..., even: false)`); the
+  rapport goldens unchanged, `rubric-blank` re-blessed. Card screenshots for the user in the
+  scratchpad (`test-results/` is cleared by every Playwright run).
+
+- **User (2026-12-07):** the card visuals are OK; continue with 51b, then gate and review.
+- 51b.4 core (`b5ba31c`): `ThreadId::Rubric` (`rubric_<id>`), access as an opdracht thread,
+  tags `collega` and `categorie` only, Gegevenscontrole places and checks rubric threads,
+  `render_rubric_svg`. **minAppVersion decided:** the first rubric message raises it to 0.44.0
+  (a 0.41-0.43 app skips the folder and calls it a stray), so the version moved to 0.44.0 now
+  (as step 48 did): an exe built before this commit becomes read-only on data with a rubric
+  message.
+- 51b.3-4 UI (`dc48aa3`): `components/preview-panel/` (`PreviewPanel` with a per-screen config;
+  layout and Berichten drawer moved from `screens/opdrachten/`); icon top bar on both panels
+  (backlog item done); rubric preview (`screens/rubrics/preview.ts`): Dupliceren / Kopieer
+  naar…, Afdrukken, Bewerken, Berichten; card click opens it; markers next to ⋮; the message
+  menu's rubric rows (icon, "Rubric …") and click-through; mock rules; `rubric` thread kind in
+  the thread view. Folding the filter sidebar is per screen now. Format doc updated (`9f9aa54`).
+  Choices made without the user (tell them): Bewerken leaves the card click (the card opens the
+  preview, Bewerken is in ⋮ and the panel); the panel's copy button is Dupliceren for a teacher;
+  Afdrukken is new in the opdracht panel too (backlog item); the rubric thread's audience line
+  is "Docenten <vak> en wie getagd is".
+
+- Gate (2026-12-07): fmt, clippy, cargo test (28 suites), lint, typecheck, Vitest 1477, node
+  49, cargo deny, SPDX, Chromium e2e 542: all green.
+- Review done (`docs/reviews/step-51.md`): 0 blockers, 1 major, 4 minors, 7 nits. M1 (one
+  Berichten drawer shared by both preview screens) fixed with a failing e2e first; m1, m2, m4
+  (core edge-case and Typst-character tests, Gast e2e), n1, n4, n7 fixed; n2, n3, n5, n6 to
+  `docs/backlog.md` ("From Step 51").
+- **Release order (review m3):** step 50 must be merged and released as 0.43.0 first, then step
+  51 as 0.44.0. The version is already 0.44.0 on this branch (the rubric thread's minAppVersion).
+- After the fixes: cargo (28 suites) green; Chromium e2e 543 passed, 1 failed:
+  `vak-scope.spec.ts:47`, flaky before this step too (6 of 30 on step 50's code). The test now
+  reopens the menu until it stays (30 of 30); the second render is in the backlog.
+- Visual: only `screen-rubrics` (the approved cards) and `splash` (version 0.44.0) differ; the
+  preview panels have no visual view, screenshots for the user in the scratchpad. Baselines not
+  updated yet.
+
+- CI run 47923889420 (2026-12-08) red on all three: the 17 CI baselines step 50 dropped (51
+  files) were not rewritten, because the visual step only used `--update-snapshots=all` when a
+  platform's whole folder was missing. Fixed in `ci.yml`: every platform runs
+  `--update-snapshots=missing` (existing baselines compared, missing ones written) and warns with
+  the list of new files. Linux failed earlier on `puntentotaal.spec.ts:256` (WebKit "Importing a
+  module script failed": `seedTotalExam` let the login navigate away mid-import); fixed by
+  waiting for the start screen, as `po-seed.ts`. The macOS and Windows actuals of that run are in
+  the scratchpad (`ci-47923889420/review/`) for the user's OK; Linux has none yet.
+
+- **User (2026-12-08): all visuals OK** (the preview panel screenshots, the local baselines, the
+  CI actuals). Local baselines were already current (the 17 views, 2026-12-07); the macOS and
+  Windows CI baselines of the 17 views committed from run 47923889420. Linux gets them from the
+  next run (missing, so written): commit them from its `visual-linux` artifact.
+- **User (2026-12-08): step 50 is not merged on its own.** Step 51 contains all of it (branched
+  from `e4a4d6d`), so `step/51-rubric-cards` goes to `main` alone; there is no 0.43.0 release
+  (this replaces the release order of review m3 above). Tag `step-50` on `e4a4d6d` when merging.
+
+- CI 48013643963 (`efb7962`) green on all jobs; the Linux run wrote the 17 views (its other 48
+  identical), committed from `visual-linux`. Backlog: watch `school.json` for a raised
+  `minAppVersion` (user, 2026-12-08).
+- **User (2026-12-08):** merge into `main` now, tag `v0.44.0` with it (CI runs on `main` and on
+  the tag). Merged with tags `step-50` (`e4a4d6d`), `step-51` and `v0.44.0` on the merge commit.
+
+**Next action:** CI on `main` and on `v0.44.0` (the tag run builds the release files); the
+user's exe test and the manual check of rubric threads on a copy of real data; then publish
+0.44.0 (`docs/release.md` section 4, notes in `docs/release-notes/0.44.0.md`, checksums from the
+tag build) after the cutover procedure of the notes. Then step 52. Release notes (Dutch, everything
+since 0.29.0, the last release teachers got) drafted in `docs/release-notes/0.44.0.md`; the
+admin's conversion starts 0.44 with `MAATWERK_DATA_DIR` on an offline copy (a folder chosen on
+the PC wins over `data` beside the exe, so a plain start would convert the shared folder).
+
+## Step 50 (2026-12-07, on `step/50-filter-sidebar`): Filters in a sidebar
+
+Plan: `PLAN-2.md` step 50 (F-41, decision 128).
+
+- Baseline green: cargo (all suites), Vitest 1402, node 48.
+- Sub-task 1 (inventory) done: `docs/phase-2/design/step-50-inventory.md`. Found on the way:
+  Gebruikers is filtered by the admin's vak with nothing on screen; the toetstype chip is not
+  reset at logout; the popovers lack `aria-expanded`/`aria-pressed`/Escape.
+- Sub-task 2: note on common practice and questions sent to the user. **User (2026-12-07):**
+  drawer "Filters (n)" + active chips below ~1200 px; the sidebar uses the empty band (content
+  need not stay centred; advised: sidebar + results one centred container, max 1400 + sidebar);
+  with the preview panel open the sidebar folds into the drawer; no counts; groups always open
+  (Observatie list gets a search box); the Leerlingen search, Schooljaar, Toetstype and Eigen go
+  into the sidebar; Gebruikers gets the sidebar with Vak only; remembered as today, toetstype
+  resets at logout. Prompt written: `docs/phase-2/design/step-50-prompt.md` (boards from 81, page
+  "filters").
+
+- Design round done (user, 2026-12-07): spec `docs/phase-2/design/step-50-filters.md`, boards
+  81-87 (`mocks/Filter*.dc.html`, chosen 87), README rows and pointers. Plan amended the same
+  day with the vak scoping and sharing (decisions 136-142, sub-tasks 50.0 and 50c). The user's
+  choices recorded as decisions 143 (sidebar design A, drawer, Gebruikers Vak only), 144
+  ("Wis filters" = everything on) and 145 ("Compacte weergave", in scope for 50.3). Code prompt:
+  `docs/phase-2/design/step-50-code-prompt.md`.
+
+- Spec vs today checked (code prompt step 2). **User (2026-12-07):** "Wis filters" sets a
+  teacher's Vak back to "Mijn vak"; "Compacte weergave" saved as `preferences.compact` in the
+  user file (additive, like `editorSplit`); "Zonder observatie" pinned above the search, in
+  Alles/Niets only with an empty search; the Observatie all-off chip is "Observatie: geen".
+  Recorded in `step-50-filters.md` 2.3/2.4/2.6. Choices made without the user (tell them):
+  Toetstype chips "Alleen toetsen" / "Alleen PO"; "Niets" keeps today's logic (items without
+  schoolsoort/jaarlagen still pass); the admin's disabled Vak chip on Leerlingen goes; the
+  admin Vak stays shared by Groepen, Opdrachten and Gebruikers (decision 141).
+
+- 50.0 (vak scoping) done (`7dd9402`, `786c1de`, this commit): the login sends `docent:<vak>`
+  (`Role::Docent(Option<vak>)`, `Session::vak()`); `rights::check_opdracht_folder` refuses
+  writing/deleting/adding files to another vak's opdracht or one without a vak (admin excepted)
+  in `check_json_write`, `write_text_file`, the image, copy-folder and delete-folder commands,
+  mirrored in the mock. UI: teacher toggle "Mijn vak / Alle vakken" on today's filter bar
+  (Opdrachten only, reset at login), another vak's card/preview read-only with "Kopiëren naar
+  mijn vak" (`ownVakCopy`), no-vak opdrachten admin only, observatie options follow the scope,
+  "Zonder observatie" option, wiskunde variants match the vak codes on Opdrachten and
+  Observaties (`matchesWiskunde`), genereren keeps the vak check (`vakOk`), Gegevenscontrole
+  warns about an opdracht without a vak, the gast's "Kopieer naar…" offers only secties the
+  opdracht is not in. Quirk T35. Tests: cargo core 552, Vitest 1416, Chromium e2e 522 + new
+  `vak-scope.spec.ts` (3, also WebKit). Choices made without the user (tell them): the copy's
+  vakken for a wi teacher is `['wi']` (as the gast's copy); in genereren an opdracht with only
+  `wi` still does not fit a wiskunde exam (unchanged, noted in T35); the mock fixture's wi
+  teacher is inactive, so the e2e seeds an active one.
+
+- 50.0 reported. **User (2026-12-07), follow-ups (50.0b, failing tests first):**
+  - Wiskunde copies: "Kopiëren naar mijn vak" and the gast's "Kopieer naar…" to a wiskunde
+    sectie ask for the variant(s) (Wis OB / WisA-D chips, at least one), so `['wi']` is never
+    written. Genereren keeps matching `wis*` codes only (an existing `['wi']` opdracht stays
+    out; T35 to be amended).
+  - Genereren never offers an opdracht without a vak (today: empty `vakken` fits every exam,
+    `opdrachtFitsVak` in `domain/opdrachten.ts`); same as the tab, Gegevenscontrole lists it.
+  - The inactive fixture wi teacher stays; `vak-scope.spec.ts` keeps seeding an active one.
+
+- 50.0b done: `opdrachtFitsVak` gives no vak to an opdracht without vakken (genereren and its
+  default coupling; golden matrix test adapted, T35); core `copy_opdracht_to_sectie` takes
+  `variants` (`copy_vakken`: wiskunde at least one `wis*` code, other vakken none; checked before
+  the PIN), mirrored in the mock (`sectieCopyVakken`); UI `modals/wiskunde-varianten.ts` (chips
+  in "Kopieer naar…" when the sectie is wiskunde; dialog for a wi teacher's "Kopiëren naar mijn
+  vak"). Tests: cargo `kopieer_naar_wiskunde_names_the_variants`, Vitest 1422, e2e
+  `vak-scope.spec.ts` (variants) and `gast.spec.ts` (wiskunde copy; `seed()` takes extra PINs),
+  also WebKit. Found on the way: the app test `an_image_is_stored_…` failed since 50.0 (image
+  commands need a session of the opdracht's vak; only core tests were run then); the rig now
+  logs in a nat teacher. Gate: fmt, clippy, cargo test (all), lint, typecheck, Vitest green.
+
+- 50.3 + 50b done together (`8ed325a`; the user asked to run step 50 to the end in one go, so
+  the pilot was not shown separately): sidebar on every tab (`shell/filter-model.ts`,
+  `components/filter-sidebar.ts`, `shell/filter-bar.ts`), chips + "Wis filters", drawer below
+  1200 px and on Opdrachten with the preview open, Toetstype group (resets at logout), Gebruikers
+  Vak group, "Compacte weergave" (`preferences.compact`). Choices made without the user (tell
+  them): the sidebar starts under the chip row (both are in the sticky head); the Toetsen type
+  legend stays right in the chip row; Eigen's legend is "Eigen"; three e2e Toetsen tests run at
+  1920 px (2 columns at 1280 per spec 2.1). Tests: Vitest 1446, Chromium e2e 532. Visual
+  baselines not updated.
+
+- 50c done (`ad3a7e4`): core `copy_to_sectie::share` (`copy_rubric_to_sectie`,
+  `share_observatie_with_sectie`, shared checks in `authorize`), Tauri commands, bindings,
+  mock (`mock-share.ts`), the generalised "Kopieer naar…" dialog, the gast's ⋮ on Rubrics and
+  Observaties cards. Tests: cargo share tests (8), Vitest 1451, e2e `sharing.spec.ts` (3).
+  Not done (needs the user): the manual check on a copy of real data (several vakken writing
+  one observatie file), the visual baselines, release 0.43.
+- Gate (2026-12-07): fmt, clippy, cargo test (all), lint, typecheck, Vitest, Chromium e2e
+  green; quirk T36; spec 7 lists the choices made while building.
+
+- Review done (`docs/reviews/step-50.md`): 1 blocker, 1 major, 7 minors, 7 nits. B1 ("Wis
+  filters" switched a wiskunde teacher to Klas 1-6 and saved it) and M1 (Toetsen stacks built
+  for 3 columns while the grid had 2 at 1200-1319 px) fixed with tests. WebKit e2e on the
+  changed specs: 119 passed. Visual: 48 baselines differ (every tab with the sidebar, the user
+  menu's new row, modals over a tab); not updated.
+
+- **User (2026-12-07):** visual diffs OK (local baselines updated; the 51 CI baselines of the
+  17 changed views dropped, CI writes them); the review's minors and nits go to
+  `docs/backlog.md` ("From Step 50"); pushed for CI.
+
+**Next action:** CI run on `step/50-filter-sidebar` (CI baselines from that run); the user's
+test of the exe and the manual check of 50c on a copy of real data; then merge, release 0.43.
+
+Step 49 CI (2026-12-07): run 47793210618 failed on the missing baselines (expected), two new
+serde_json advisories (cargo deny) and the login keyboard test on macOS WebKit (Tab skips plain
+buttons there). Fixed on `step/49-login-colours`: serde_json 1.0.157 (`71613cd`), Option+Tab on
+macOS WebKit (`29004e0`), Windows and Linux baselines from that run (`e901cd0`); step 50 rebased
+on top. Rerun 47799899088: Windows and Linux green; macOS failed only on its 4 missing baselines
+(written as expected), and the notices check failed (`THIRD_PARTY_NOTICES.txt` still listed
+serde_json 1.0.154). Fixed in `b8dc167` (macOS baselines from that run, notices regenerated);
+step 50 rebased on top, pushed for a new run.
+
+**Step 49 merged** into `main` (`8f8cf60`), tag `step-49` pushed; tag `v0.42.0` (annotated, on
+`8f8cf60`) pushed 2026-12-07 on the user's request. `v0.41.0` (step 48) is not tagged; the user
+chose to leave it.
 
 ## Step 49 (2026-12-06, on `step/49-login-colours`): Login categories, Gebruikers colours
 

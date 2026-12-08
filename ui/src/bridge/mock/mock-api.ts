@@ -42,6 +42,8 @@ function faultError(message: string, args: unknown[]) {
 }
 import type {
   CopiedTo,
+  ObsSharedWith,
+  RubricCopiedTo,
   EditorClickJump,
   EditorCompletions,
   EditorCursorJump,
@@ -68,6 +70,8 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
+import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
+import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
@@ -89,7 +93,7 @@ export interface MockSeed {
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.42.0';
+export const MOCK_APP_VERSION = '0.44.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -600,6 +604,7 @@ export class MockApi implements MaatwerkApi {
     this.refuseIfReadOnly();
     if (!/^opdrachten\/[\w-]+\/[^/]+\.typ$/i.test(relPath))
       throw backendError('invalid_path', `invalid path ${JSON.stringify(relPath)}`);
+    this.refuseOpdrachtFolder(relPath.split('/')[1]!);
     const conflict = () => backendError('conflict', `conflict on ${relPath}`, { path: relPath });
     if (expectedHash === '') {
       if (this.files.has(relPath)) throw conflict();
@@ -687,6 +692,7 @@ export class MockApi implements MaatwerkApi {
   ): Promise<ImageStored> {
     this.record('saveOpdrachtImage', [opdrachtId, name, ext, '<base64>', overwrite]);
     this.refuseIfReadOnly();
+    this.refuseOpdrachtFolder(opdrachtId);
     return this.storeImage(opdrachtId, name, ext, fromBase64(base64), overwrite);
   }
 
@@ -714,6 +720,7 @@ export class MockApi implements MaatwerkApi {
     this.record('copyOpdrachtFolder', [fromId, toId]);
     checkOpdrachtId(fromId);
     checkOpdrachtId(toId);
+    this.refuseOpdrachtFolder(toId);
     const from = `opdrachten/${fromId}/`;
     for (const [path, bytes] of [...this.files]) {
       if (!path.startsWith(from) || path === `${from}opdracht.json`) continue;
@@ -726,6 +733,7 @@ export class MockApi implements MaatwerkApi {
   async deleteOpdrachtFolder(opdrachtId: string): Promise<void> {
     this.record('deleteOpdrachtFolder', [opdrachtId]);
     checkOpdrachtId(opdrachtId);
+    this.refuseOpdrachtFolder(opdrachtId);
     const dir = `opdrachten/${opdrachtId}`;
     for (const path of [...this.files.keys()])
       if (path.startsWith(`${dir}/`)) this.files.delete(path);
@@ -828,6 +836,29 @@ export class MockApi implements MaatwerkApi {
       pdfPath: this.storePdf('rapport_preview.pdf', pages.length ? pages : [['PO-rapport (mock)']]),
       warnings: [...this.renderWarnings],
     };
+  }
+
+  async renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf> {
+    this.record('renderRubricPdf', [rubricInfo]);
+    return {
+      pdfPath: this.storePdf('rubric_preview.pdf', [
+        ['Rubric (mock)', String(rubricInfo?.name ?? '')],
+      ]),
+      warnings: [...this.renderWarnings],
+    };
+  }
+
+  async renderRubricSvg(rubricInfo: Record<string, unknown>): Promise<RenderedSvg> {
+    this.record('renderRubricSvg', [rubricInfo]);
+    const name = String(rubricInfo?.name ?? '').replace(
+      /[&<>"]/g,
+      (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
+    );
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" width="595pt" height="842pt" viewBox="0 0 595 842">' +
+      '<rect width="595" height="842" fill="#fff"/>' +
+      `<text x="72" y="96" font-size="20">Rubric ${name} (mock)</text></svg>`;
+    return { pages: [svg], warnings: [...this.renderWarnings] };
   }
 
   async renderAssignmentSvg(
@@ -1174,6 +1205,8 @@ export class MockApi implements MaatwerkApi {
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);
     if (rttiVak) return this.rttiGuard(rttiVak);
+    const opd = /^opdrachten\/([^/]+)\/(.+)$/i.exec(relPath);
+    if (opd) return this.opdrachtGuard(opd[1]!, /^opdracht\.json$/i.test(opd[2]!) ? data : null);
     const parts = scoreFile(relPath);
     const userId = this.authSession;
     if (!parts || !userId) return null;
@@ -1218,6 +1251,53 @@ export class MockApi implements MaatwerkApi {
       },
     );
     return ok ? null : forbiddenMessage(student);
+  }
+
+  /**
+   * `rights::check_opdracht_folder` and the `vakken` check of `check_json_write` (step 50,
+   * decision 136): a docent or bestuur changes only opdrachten of the login vak; the admin every
+   * one. `next`: the new `opdracht.json` (null for a delete or another file of the folder). As
+   * the score lock, the mock lets a write without a login through.
+   */
+  private opdrachtGuard(id: string, next: Json | null): string | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    let user: UserRecord;
+    try {
+      user = this.readUser(userId);
+    } catch {
+      return 'Niet ingelogd.';
+    }
+    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
+    const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
+    if (role === 'beheer' && user.isAdmin === true) return null;
+    const vak = /^(?:docent|bestuur):(.+)$/.exec(role)?.[1];
+    if (!vak) return 'Log opnieuw in om opdrachten te wijzigen (de inlog kent je vak niet).';
+    const vakken = (v: unknown) =>
+      Array.isArray((v as { vakken?: unknown } | null)?.vakken)
+        ? ((v as { vakken: unknown[] }).vakken.map(String) as string[])
+        : [];
+    const text = this.readText(`opdrachten/${id}/opdracht.json`);
+    if (text !== null) {
+      const old = (() => {
+        try {
+          return JSON.parse(text) as unknown;
+        } catch {
+          return null;
+        }
+      })();
+      if (!vakkenFit(vakken(old), vak))
+        return 'Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te wijzigen.';
+    }
+    if (next !== null && !vakkenFit(vakken(next), vak))
+      return 'Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.';
+    return null;
+  }
+
+  /** The folder guard of the opdracht commands (writes into `opdrachten/<id>/`). */
+  private refuseOpdrachtFolder(id: string): void {
+    const forbidden = this.opdrachtGuard(id, null);
+    if (forbidden) throw backendError('forbidden', forbidden);
   }
 
   /**
@@ -1323,6 +1403,11 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return false;
     if (role === 'docent') return true;
     if (role === 'beheer') return user.isAdmin === true;
+    const docentVak = /^docent:([\w-]+)$/.exec(role)?.[1]?.toLowerCase();
+    if (docentVak)
+      return (Array.isArray(user.vakken) ? user.vakken : []).some(
+        (v) => String(v).toLowerCase() === docentVak,
+      );
     const vak = /^bestuur:([\w-]+)$/.exec(role)?.[1];
     return !!vak && bestuurOf(this.schoolJson(), vak).includes(userId);
   }
@@ -1549,23 +1634,18 @@ export class MockApi implements MaatwerkApi {
   async copyOpdrachtToSectie(
     fromId: string,
     vak: string,
+    variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo> {
-    this.record('copyOpdrachtToSectie', [fromId, vak, teacherId]);
-    if (!this.guest)
-      throw backendError(
-        'forbidden',
-        'Alleen een gast kopieert een opdracht naar een andere sectie.',
-      );
-    const teacher = this.readUser(teacherId);
-    if (
-      teacher.actief === false ||
-      teacher.isAdmin === true ||
-      !(teacher.vakken as string[] | undefined)?.includes(vak)
-    )
-      throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
-    const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
+    this.record('copyOpdrachtToSectie', [fromId, vak, variants, teacherId]);
+    const { check, vakken } = this.gastTarget(
+      vak,
+      variants,
+      teacherId,
+      pin,
+      'kopieert een opdracht',
+    );
     if (check.outcome !== 'ok')
       return {
         outcome: check.outcome,
@@ -1587,7 +1667,7 @@ export class MockApi implements MaatwerkApi {
     delete rest._meta;
     delete rest.typFile;
     const copy = stampMeta(
-      { ...rest, id: newId, vakken: [vak], observaties: [] },
+      { ...rest, id: newId, vakken, observaties: [] },
       null as never,
       teacherId,
     ) as unknown as Value;
@@ -1596,6 +1676,100 @@ export class MockApi implements MaatwerkApi {
       encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
     );
     return { outcome: 'ok', retryAfterMs: 0, opdracht: copy, droppedObservaties: dropped };
+  }
+
+  /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */
+  private gastTarget(
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    what: string,
+  ): { check: PinCheck; vakken: string[] } {
+    if (!this.guest)
+      throw backendError('forbidden', `Alleen een gast ${what} naar een andere sectie.`);
+    if (this.authRole === `gast:${vak}`)
+      throw backendError('invalid_argument', 'Kies een andere sectie dan die van de gast.');
+    const vakken = sectieCopyVakken(vak, variants);
+    if (typeof vakken === 'string') throw backendError('invalid_argument', vakken);
+    const teacher = this.readUser(teacherId);
+    if (
+      teacher.actief === false ||
+      teacher.isAdmin === true ||
+      !(teacher.vakken as string[] | undefined)?.includes(vak)
+    )
+      throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
+    const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
+    return { check, vakken };
+  }
+
+  private putJson(relPath: string, value: unknown): void {
+    this.putFile(relPath, encoder.encode(JSON.stringify(value, null, 2) + '\n'));
+  }
+
+  /** As `copy_to_sectie::copy_rubric_to_sectie` (step 50c). */
+  async copyRubricToSectie(
+    fromId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    share: boolean,
+  ): Promise<RubricCopiedTo> {
+    this.record('copyRubricToSectie', [fromId, vak, variants, teacherId, share]);
+    const { check, vakken } = this.gastTarget(vak, variants, teacherId, pin, 'kopieert een rubric');
+    const none = { rubric: null, sharedObservaties: 0, droppedObservaties: 0 };
+    if (check.outcome !== 'ok')
+      return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, ...none };
+    const text = this.readText(`rubrics/${fromId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
+    const { copy, linked } = rubricCopy(JSON.parse(text) as Record<string, unknown>, vak, share);
+    let shared = 0;
+    if (share) {
+      for (const id of linked) {
+        const obs = this.readText(`observaties/${id}.json`);
+        if (obs === null) continue;
+        this.putJson(
+          `observaties/${id}.json`,
+          withVak(JSON.parse(obs) as Record<string, unknown>, vakken, teacherId),
+        );
+        shared++;
+      }
+    }
+    const saved = stampMeta(copy, null as never, teacherId);
+    this.putJson(`rubrics/${String(copy.id)}.json`, saved);
+    return {
+      outcome: 'ok',
+      retryAfterMs: 0,
+      rubric: saved as unknown as Value,
+      sharedObservaties: shared,
+      droppedObservaties: share ? 0 : linked.length,
+    };
+  }
+
+  /** As `copy_to_sectie::share_observatie_with_sectie` (step 50c). */
+  async shareObservatieWithSectie(
+    obsId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+  ): Promise<ObsSharedWith> {
+    this.record('shareObservatieWithSectie', [obsId, vak, variants, teacherId]);
+    const { check, vakken } = this.gastTarget(
+      vak,
+      variants,
+      teacherId,
+      pin,
+      'deelt een observatie',
+    );
+    if (check.outcome !== 'ok')
+      return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, observatie: null };
+    const text = this.readText(`observaties/${obsId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
+    const obs = withVak(JSON.parse(text) as Record<string, unknown>, vakken, teacherId);
+    this.putJson(`observaties/${obsId}.json`, obs);
+    return { outcome: 'ok', retryAfterMs: 0, observatie: obs as unknown as Value };
   }
 
   async logout(): Promise<void> {

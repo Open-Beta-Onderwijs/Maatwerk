@@ -228,6 +228,10 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
           normaliseForTypst(poInfo) as Value,
         ),
       ),
+    renderRubricPdf: (rubricInfo) =>
+      rendered(c.renderRubricPdf(normaliseForTypst(rubricInfo) as Value)),
+    renderRubricSvg: (rubricInfo) =>
+      rendered(c.renderRubricSvg(normaliseForTypst(rubricInfo) as Value)),
     renderAssignmentSvg: (opdrachtId, title, previewContent) =>
       rendered(c.renderAssignmentSvg(opdrachtId, title, previewContent ?? null)),
     async renderAssignmentBatch(jobs, opts) {
@@ -292,8 +296,12 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     async loginGast(vak) {
       await orThrow(c.loginGast(vak));
     },
-    copyOpdrachtToSectie: (fromId, vak, teacherId, pin) =>
-      orThrow(c.copyOpdrachtToSectie(fromId, vak, teacherId, pin)),
+    copyOpdrachtToSectie: (fromId, vak, variants, teacherId, pin) =>
+      orThrow(c.copyOpdrachtToSectie(fromId, vak, variants, teacherId, pin)),
+    copyRubricToSectie: (fromId, vak, variants, teacherId, pin, share) =>
+      orThrow(c.copyRubricToSectie(fromId, vak, variants, teacherId, pin, share)),
+    shareObservatieWithSectie: (obsId, vak, variants, teacherId, pin) =>
+      orThrow(c.shareObservatieWithSectie(obsId, vak, variants, teacherId, pin)),
     saveTextAs: (defaultName, content) => orThrow(c.saveTextAs(defaultName, content)),
     listSnapshots: () => orThrow(c.listSnapshots()),
     rapportenUsage: () => orThrow(c.rapportenUsage()),

@@ -173,9 +173,21 @@ export const commands = {
 	loginGast: (vak: string) => typedError<null, CommandError>(__TAURI_INVOKE("login_gast", { vak })),
 	/**
 	 *  "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-	 *  `teacherId`, who confirms with their PIN.
+	 *  `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
+	 *  of the copy (step 50.0b); empty for any other sectie.
 	 */
-	copyOpdrachtToSectie: (fromId: string, vak: string, teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, teacherId, pin })),
+	copyOpdrachtToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, variants, teacherId, pin })),
+	/**
+	 *  "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
+	 *  sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
+	 *  vak (wiskunde: `variants`), else the copy drops the links.
+	 */
+	copyRubricToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string, share: boolean) => typedError<RubricCopiedTo, CommandError>(__TAURI_INVOKE("copy_rubric_to_sectie", { fromId, vak, variants, teacherId, pin, share })),
+	/**
+	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (wiskunde: `variants`) use
+	 *  observatie `obsId`, written as teacher `teacherId` after their PIN.
+	 */
+	shareObservatieWithSectie: (obsId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<ObsSharedWith, CommandError>(__TAURI_INVOKE("share_observatie_with_sectie", { obsId, vak, variants, teacherId, pin })),
 	/**
 	 *  "Opslaan als" for the recovery codes: a save dialog, then the text as a UTF-8 file. Returns
 	 *  the path, `null` when cancelled.
@@ -223,6 +235,13 @@ export const commands = {
 	 *  as for the toets rapport.
 	 */
 	renderPoRapportPdf: (examId: string, students: Value, poInfo: Value) => typedError<RenderedPdf, CommandError>(__TAURI_INVOKE("render_po_rapport_pdf", { examId, students, poInfo })),
+	/**
+	 *  The empty rubric (step 51): the rubric's categories and level boxes without scores, from the
+	 *  data `ui/src/domain/rubric-print.ts` builds. "Afdrukken" saves it with `print_pdf`.
+	 */
+	renderRubricPdf: (rubricInfo: Value) => typedError<RenderedPdf, CommandError>(__TAURI_INVOKE("render_rubric_pdf", { rubricInfo })),
+	/**  The rubric preview panel (step 51b): the empty rubric as one SVG per page. */
+	renderRubricSvg: (rubricInfo: Value) => typedError<RenderedSvg, CommandError>(__TAURI_INVOKE("render_rubric_svg", { rubricInfo })),
 	/**
 	 *  The editor preview: the buffer (`previewContent`) compiled as the opdracht, with the
 	 *  placeholder header, one SVG per page. Without a buffer the saved `opdracht.typ` is compiled
@@ -684,6 +703,14 @@ export type NamedJson = {
 	data: Value,
 };
 
+/**  What sharing an observatie did (step 50c). */
+export type ObsSharedWith = {
+	outcome: PinOutcome,
+	retryAfterMs: number,
+	/**  The observatie as written, when shared. */
+	observatie: Value | null,
+};
+
 /**  A file chosen in the dialog: a token for the import, the cleaned name and the extension. */
 export type PickedImage = {
 	token: string,
@@ -778,6 +805,16 @@ export type RenderedSvg = {
 	/**  One SVG document per page. */
 	pages: string[],
 	warnings: string[],
+};
+
+/**  What a gast's rubric copy did (step 50c). */
+export type RubricCopiedTo = {
+	outcome: PinOutcome,
+	retryAfterMs: number,
+	/**  The new rubric, when copied. */
+	rubric: Value | null,
+	sharedObservaties: number,
+	droppedObservaties: number,
 };
 
 /**

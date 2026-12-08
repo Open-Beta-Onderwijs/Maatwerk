@@ -873,7 +873,7 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   in core).
 - **m8** The UI recomputes who is linked instead of using `ThreadView.linked`.
 - Nits n1-n9 of the review.
-- **Preview top bar icons (step 51, user 2026-12-06).** The opdracht preview panel's top bar is
+- ~~**Preview top bar icons (step 51, user 2026-12-06).**~~ Done in step 51b (`dc48aa3`). The opdracht preview panel's top bar is
   squeezed when the window is narrow. Replace the written-out buttons with icon buttons (with a
   tooltip and `aria-label` carrying today's text): a copy icon for Kopiëren (Kopieer naar… for a
   Gast), a print icon for Afdrukken right after it (new in the bar), a box with an arrow pointing
@@ -895,3 +895,54 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   avatars do not.
 - **n3** `LINE_GAP = 24` in `screens/login/scroll.ts` repeats the CSS margin of
   `.login-row--second`.
+
+### From Step 50 (review `docs/reviews/step-50.md`)
+
+- **m1** The core's rubric copy and observatie share do not check that the item belongs to the
+  gast's own sectie (only the UI limits the list); refuse unless the source's vakken fit the
+  gast's vak, with a Rust test.
+- **m2** The rubric copy is not atomic: validate the copy before sharing any observatie; drop
+  (and count) links to missing observaties; make the id unique within a millisecond (counter or
+  suffix, as `makeId`); document that a failure after a share leaves the vak added.
+- **m3** Focus falls to `<body>` after "Wis filters" in the chip row, when Opdrachten redraws
+  the chips after a removal, and when the drawer closes into sidebar mode (`#btn-filters`
+  hidden).
+- **m4** Spec details not built: the counts "10 opdrachten van 24" / "16 leerlingen van 24";
+  the empty state with a "Wis filters" link; the sidebar's 250 ms slide-out when the preview
+  opens; the narrow Leerlingen search at 240 px after "Filters (n)".
+- **m5** The rubric copy does not reload the gast's observatie cache when it shared observaties.
+- **m6** `ui/src/shell/filter-bar.ts` is over 600 lines (move the drawer/shell part to
+  `shell/filter-drawer.ts`); `crates/maatwerk-core/src/rights.rs` is 750 lines.
+- **m7** Tests: traversal ids (`..`, `/`) for the new commands, a missing linked observatie,
+  `add_vak`'s own compare-and-swap, a rubric copy to wiskunde in the e2e. (The `filter-bar.ts`
+  state test was added with the B1 fix.)
+- **n1** `grid-row: 2 / span 40` in `filter-sidebar.css` is a magic number.
+- **n2** The core's rubric copy keeps the category ids; `duplicateRubric` makes new ones.
+- **n3** `screens/observaties/filter.ts` `matchesWiskunde(o.subjects, …)` ignores the older
+  single `subject`.
+- **n4** `setObservatieFilterOptions` compares ids only: a renamed observatie or new icon keeps
+  its old label until another redraw.
+- **n6** `Store.savePreferences({ compact })` can reject unhandled (the theme too); add a
+  `.catch` with a toast.
+- (n5 is covered by the B1 fix; n7 needs nothing.)
+
+## From Step 51 (review, 2026-12-07)
+
+- **n2** `ui/index.html`: the class `rubric-list` on `#rubric-list` has no CSS any more.
+- **n3** "Openen in de editor" has the code-brackets icon in the opdracht ⋮ menu and the
+  box-with-arrow icon in the preview bar; pick one.
+- **n5** The rubric (and opdracht) ⋮ menu shows Bewerken, Dupliceren and Verwijderen in a
+  read-only session; the store refuses the write. Hide or disable them there.
+- **n6** `components/preview-panel/panel.ts` is near 500 lines and still uses `opd-*` class and
+  CSS variable names now that it is shared; rename to `pv-*` when it is next touched.
+- **Flaky e2e (found at the step 51 gate, also on step 50's code: 6 of 30).** In
+  `vak-scope.spec.ts` the Opdrachten list is drawn again after a Vak filter change, after the
+  card is visible, so a ⋮ menu opened on the old card closes at once. The test now reopens the
+  menu until it stays; find the second render (a teacher could see the menu vanish).
+- **Watch `school.json` for a raised `minAppVersion` (user, 2026-12-08).** `Storage::read_only()`
+  refuses every write as soon as a newer app raises the minimum, but the UI only learns it from
+  the first refused save: that change is lost, then the banner appears. Let the watcher (or the
+  sync notices) react to a `school.json` change: call `dataFolderStatus` and show the read-only
+  banner at once, so a colleague who left an old app open stops before typing. Helps only from
+  the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
+  without a save.

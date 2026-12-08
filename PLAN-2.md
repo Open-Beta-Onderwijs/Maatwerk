@@ -227,6 +227,36 @@ as when steps 45-49 were added (the old 45 became 50); step 56 comes after the `
 and the repo tidy-up is not part of it; the step 55 README is reduced to install facts, the full
 README waits for phase 3; a rubric thread is a new Berichten thread kind (additive data).
 
+Vak scoping and sharing across vakken (user, 2026-12-07, step 50; found after the design round:
+a teacher's Opdrachten tab shows every vak's opdrachten, a bug inherited from the reference):
+
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Source |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 136 | Opdrachten are scoped to the logged-in vak: a teacher sees the opdrachten whose vakken include that vak (`wi`: any `wis*` variant). A "Vak" group on the Opdrachten tab ("Mijn vak" / "Alle vakken") shows the other vakken too; it goes back to "Mijn vak" at every login. Another vak's opdracht can be previewed and printed and copied with "Kopiëren naar mijn vak" (an own copy under the teacher's name, vakken = own vak, links to other vakken's observaties dropped with a note); it cannot be edited or deleted. The Gast's "Kopieer naar…" stays | user   |
+| 137 | An opdracht without a vak (older data) is shown to the admin only and listed by Gegevenscontrole. "Negeer jaarlaag & schoolsoort" in Opdrachten genereren never lets another vak through. The Observatie filter gets a "Zonder observatie" option at the top (on by default), so unlinked opdrachten stay findable                                                                                                                                                                                                                                           | user   |
+| 138 | Wiskunde: on Opdrachten and Observaties the filter options Onderbouw and Wiskunde A-D match the item's vak codes (`wisob`, `wisa`..`wisd`), as Toetsen matches the subcategory, instead of only meaning jaarlaag 1-3 / 4-6                                                                                                                                                                                                                                                                                                                                   | user   |
+| 139 | Rubric "Kopieer naar…" for a Gast, the same flow as decision 82 (sectie, any active teacher of that vak, PIN; the copy is written under that teacher's name with `subject` = the target). The dialog asks what happens to the linked observaties: by default the target vak is added to them (shared, decision 140), or the links are dropped with a note                                                                                                                                                                                                    | user   |
+| 140 | Shared observaties: a Gast can add a vak to the sectie's observatie with ⋮ "Ook gebruiken in mijn vak…" (sectie, teacher, PIN; Wiskunde picks one or more of Wis OB / WisA-D). It stays **one** observatie file with several vakken: both vakken see it and may edit it; a vak in use cannot be removed (today's lock rule). Only the shared observatie in this step; cross-vak views (profile, overviews) are a later item. The cards need no change (they show the vakken already)                                                                         | user   |
+| 141 | Filters stay shared between tabs: one Schoolsoort/Jaarlaag/Klas set and one "Eigen" switch for every tab, as today                                                                                                                                                                                                                                                                                                                                                                                                                                           | user   |
+| 142 | Order: the vak scoping (136-138) is sub-task 50.0, before the sidebar pilot; the sharing (139-140) is 50c, after 50b; all of it ships in 0.43 (no separate hotfix)                                                                                                                                                                                                                                                                                                                                                                                           | user   |
+
+Choices made without the user (2026-12-07, plan; tell the user if they bite): with "Alle vakken"
+on, the Observatie filter lists every vak's observaties (with "Mijn vak", only the own vak's);
+"Alle vakken" counts as an active filter (a chip) and "Wis filters" sets it back to "Mijn vak";
+the core refuses to save or delete an opdracht whose vakken do not include the session's vak
+(admin excepted), so the UI is not the only gate; Rubrics keep the jaarlaag meaning of Wiskunde
+A-D (a rubric has only `wi`, no variant); a Gast sees only its sectie's opdrachten, and its
+"Kopieer naar…" offers only secties the opdracht is not in yet.
+
+Filter sidebar design (user, 2026-12-07, step 50 design round; spec
+`docs/phase-2/design/step-50-filters.md`, chosen board 87):
+
+| #   | Decision                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Source |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 143 | Filters: variant A everywhere. Wide windows (≥ 1200 px) get a 240 px sidebar left of the results (one centred container, max 1672 px) with `fieldset` groups and "Alles · Niets" links, the active filters as removable chips above the results. Opdrachten with the preview open folds the sidebar into a "Filters (n)" button. Below 1200 px a drawer from the left that applies changes at once ("Wis filters", "Klaar"); Leerlingen' search field moves to the title row there. Gebruikers gets a sidebar with only the Vak group. Keyboard as board 85. The popover chips go | user   |
+| 144 | "Wis filters" turns every option of every group back **on** (show everything) and sets Vak and Toetstype to "Alle"; Schooljaar, Eigen and the search text stay                                                                                                                                                                                                                                                                                                                                                                                                                    | user   |
+| 145 | A new switch "Compacte weergave" in the user menu (under Accentkleur), saved per user like Thema. For now it only tightens the sidebar and drawer spacing; one `.compact` class on the app root driving CSS custom properties, so later compact rules can hang on it                                                                                                                                                                                                                                                                                                              | user   |
+
 Choices made without the user (2026-11-30, step 44c; tell the user if they bite): "Tussenvoegsel
 uit Achternaam halen" is off by default; a docent matched by the Groepen import who does not teach
 that vak is linked with an amber note in the preview; an afkorting shared by two existing
@@ -275,56 +305,56 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 
 ## 3. Status (keep up to date)
 
-| Step | Title                                                            | Size         | Release | Status                     |
-| ---- | ---------------------------------------------------------------- | ------------ | ------- | -------------------------- |
-| 12   | Triage and open decisions                                        | S (user)     | -       | done                       |
-| 13   | Foundation a: tokens, themes, buttons, inputs, formats           | M            | 0.4     | done                       |
-| 14   | Foundation b: dialog component, placeholders, sticky, form rules | L (14a, 14b) | 0.5     | done                       |
-| 15   | Shell: tab bar, logo, user menu, theme per user, version guard   | M            | 0.6     | done                       |
-| 16   | Platforms: macOS and Linux                                       | L (16a, 16b) | 0.7     | done                       |
-| 17   | Rapport fixes                                                    | M            | 0.8     | done                       |
-| 18   | Data format v3                                                   | M            | 0.9     | done                       |
-| 19   | Domain logic in `maatwerk-core`                                  | L (19a, 19b) | 0.10    | done                       |
-| 20   | Toetsen: test kinds, attempts, test modals, resits               | L (20a, 20b) | 0.11    | done                       |
-| 21   | PO a: Rubrics, observatie toetstype                              | L (21a, 21b) | 0.12    | done                       |
-| 22   | PO b: PO in Toetsen, projectgroepen                              | L (22a, 22b) | 0.13    | done                       |
-| 23   | PO c: PO beoordelen                                              | L (23a, 23b) | 0.14    | done                       |
-| 24   | PO d: PO rapport                                                 | L (24a, 24b) | 0.15    | done                       |
-| 25   | Score entry                                                      | M            | 0.16    | done                       |
-| 26   | Login and splash                                                 | M            | 0.17    | done                       |
-| 27   | Leerlingen and Groepen cards                                     | M            | 0.18    | done                       |
-| 28   | Beheer screens                                                   | M            | 0.19    | done                       |
-| 29   | Overviews and profile                                            | L+ (29a-29c) | 0.20    | done                       |
-| 30   | Observaties and opdrachten                                       | M            | 0.21    | done                       |
-| 31   | Opdrachten-editor                                                | M            | 0.22    | done                       |
-| 32   | AI assistant                                                     | L+ (32a-32c) | 0.23    | done (M-AI-9, 10, 12 open) |
-| 33   | Toetsen as cards                                                 | M            | 0.24    | done                       |
-| 33b  | Perf hotfix: first tab visits, card swap clock, batch grades     | S            | 0.24.1  | done                       |
-| 34   | Observaties and Opdrachten as cards, preview panel               | L (34a, 34b) | 0.25    | done                       |
-| 35   | Rights a: own groups only, Sectiesecretaris                      | M            | 0.26    | done                       |
-| 36   | Rights b: Gastaccount, Kopieer naar…                             | M            | 0.27    | done                       |
-| 37   | PO completion: verzameloverzicht, PO backlog                     | M            | 0.28    | done                       |
-| 38   | Grade numbers in Rust, Cijfergemiddelden                         | L            | 0.29    | done                       |
-| 39   | v1 removal and Typst upgrade                                     | L (39a, 39b) | 0.30    | done                       |
-| 40   | AI assistant follow-ups                                          | M            | 0.31    | done                       |
-| 41   | Data and storage robustness, `rapporten/` cleanup, edit locks    | L            | 0.32    | done                       |
-| 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b) | 0.33    | done                       |
-| 42   | Tests and CI hygiene                                             | L (42a, 42b) | 0.34    | done                       |
-| 43   | Remaining backlog                                                | M            | 0.35    | done                       |
-| 44   | TypeScript complete, compat layer removed                        | L (44a, 44b) | 0.36    | review done, user OK       |
-| 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b) | 0.37    | review done, waits for OK  |
-| 45   | Instellingen menu: admin and sectie                              | M            | 0.38    | review done, waits for OK  |
-| 46   | Groepen cards, opdrachten-genereren toggles                      | M            | 0.39    | review done, waits for OK  |
-| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b) | 0.40    | done                       |
-| 48   | Berichten                                                        | L (48a, 48b) | 0.41    | in progress                |
-| 49   | Login categories, Gebruikers colours                             | M            | 0.42    | todo                       |
-| 50   | Filters in a sidebar                                             | L (50a, 50b) | 0.43    | todo                       |
-| 51   | Rubric cards, Afdrukken, preview panel                           | L (51a, 51b) | 0.44    | todo                       |
-| 52   | Opdracht versions                                                | L (52a, 52b) | 0.45    | todo                       |
-| 53   | Backlog                                                          | M            | 0.46    | todo                       |
-| 54   | Normalise data, migration code removed                           | L (54a, 54b) | 0.47    | todo                       |
-| 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b) | 1.0     | todo                       |
-| 56   | Phase 2 close-out, phase 3 set-up                                | M            | -       | todo                       |
+| Step | Title                                                            | Size             | Release | Status                     |
+| ---- | ---------------------------------------------------------------- | ---------------- | ------- | -------------------------- |
+| 12   | Triage and open decisions                                        | S (user)         | -       | done                       |
+| 13   | Foundation a: tokens, themes, buttons, inputs, formats           | M                | 0.4     | done                       |
+| 14   | Foundation b: dialog component, placeholders, sticky, form rules | L (14a, 14b)     | 0.5     | done                       |
+| 15   | Shell: tab bar, logo, user menu, theme per user, version guard   | M                | 0.6     | done                       |
+| 16   | Platforms: macOS and Linux                                       | L (16a, 16b)     | 0.7     | done                       |
+| 17   | Rapport fixes                                                    | M                | 0.8     | done                       |
+| 18   | Data format v3                                                   | M                | 0.9     | done                       |
+| 19   | Domain logic in `maatwerk-core`                                  | L (19a, 19b)     | 0.10    | done                       |
+| 20   | Toetsen: test kinds, attempts, test modals, resits               | L (20a, 20b)     | 0.11    | done                       |
+| 21   | PO a: Rubrics, observatie toetstype                              | L (21a, 21b)     | 0.12    | done                       |
+| 22   | PO b: PO in Toetsen, projectgroepen                              | L (22a, 22b)     | 0.13    | done                       |
+| 23   | PO c: PO beoordelen                                              | L (23a, 23b)     | 0.14    | done                       |
+| 24   | PO d: PO rapport                                                 | L (24a, 24b)     | 0.15    | done                       |
+| 25   | Score entry                                                      | M                | 0.16    | done                       |
+| 26   | Login and splash                                                 | M                | 0.17    | done                       |
+| 27   | Leerlingen and Groepen cards                                     | M                | 0.18    | done                       |
+| 28   | Beheer screens                                                   | M                | 0.19    | done                       |
+| 29   | Overviews and profile                                            | L+ (29a-29c)     | 0.20    | done                       |
+| 30   | Observaties and opdrachten                                       | M                | 0.21    | done                       |
+| 31   | Opdrachten-editor                                                | M                | 0.22    | done                       |
+| 32   | AI assistant                                                     | L+ (32a-32c)     | 0.23    | done (M-AI-9, 10, 12 open) |
+| 33   | Toetsen as cards                                                 | M                | 0.24    | done                       |
+| 33b  | Perf hotfix: first tab visits, card swap clock, batch grades     | S                | 0.24.1  | done                       |
+| 34   | Observaties and Opdrachten as cards, preview panel               | L (34a, 34b)     | 0.25    | done                       |
+| 35   | Rights a: own groups only, Sectiesecretaris                      | M                | 0.26    | done                       |
+| 36   | Rights b: Gastaccount, Kopieer naar…                             | M                | 0.27    | done                       |
+| 37   | PO completion: verzameloverzicht, PO backlog                     | M                | 0.28    | done                       |
+| 38   | Grade numbers in Rust, Cijfergemiddelden                         | L                | 0.29    | done                       |
+| 39   | v1 removal and Typst upgrade                                     | L (39a, 39b)     | 0.30    | done                       |
+| 40   | AI assistant follow-ups                                          | M                | 0.31    | done                       |
+| 41   | Data and storage robustness, `rapporten/` cleanup, edit locks    | L                | 0.32    | done                       |
+| 41b  | Encrypted storage (ADR-0012)                                     | L (41b-a, b)     | 0.33    | done                       |
+| 42   | Tests and CI hygiene                                             | L (42a, 42b)     | 0.34    | done                       |
+| 43   | Remaining backlog                                                | M                | 0.35    | done                       |
+| 44   | TypeScript complete, compat layer removed                        | L (44a, 44b)     | 0.36    | review done, user OK       |
+| 44c  | CSV imports: Leerlingen, Groepen, Gebruikers                     | L (44c-a, b)     | 0.37    | review done, waits for OK  |
+| 45   | Instellingen menu: admin and sectie                              | M                | 0.38    | review done, waits for OK  |
+| 46   | Groepen cards, opdrachten-genereren toggles                      | M                | 0.39    | review done, waits for OK  |
+| 47   | "Alleen puntentotaal" exams                                      | L (47a, 47b)     | 0.40    | done                       |
+| 48   | Berichten                                                        | L (48a, 48b)     | 0.41    | in progress                |
+| 49   | Login categories, Gebruikers colours                             | M                | 0.42    | todo                       |
+| 50   | Filters in a sidebar, vak scoping, sharing across vakken         | L+ (50.0, 50a-c) | 0.43    | in progress                |
+| 51   | Rubric cards, Afdrukken, preview panel                           | L (51a, 51b)     | 0.44    | todo                       |
+| 52   | Opdracht versions                                                | L (52a, 52b)     | 0.45    | todo                       |
+| 53   | Backlog                                                          | M                | 0.46    | todo                       |
+| 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | todo                       |
+| 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b)     | 1.0     | todo                       |
+| 56   | Phase 2 close-out, phase 3 set-up                                | M                | -       | todo                       |
 
 ## 4. Steps
 
@@ -1167,9 +1197,30 @@ OK. A small step first on purpose: it warms up the design-round routine for step
    two-role user, keyboard order; visual baselines after the user's OK.
 4. Gate, review, release 0.42.
 
-### Step 50: Filters in a sidebar (L, two sessions)
+### Step 50: Filters in a sidebar, vak scoping, sharing across vakken (L+, three sessions)
 
-Items: F-41. Decision 128. Every tab is touched: the e2e tests that use filter chips follow.
+Items: F-41. Decisions 128, 136-145. Every tab is touched: the e2e tests that use filter chips
+follow. Sub-tasks 1-2 are done (design round 2026-12-07); continue with the code prompt
+`docs/phase-2/design/step-50-code-prompt.md`, then 50.0 before 50.3.
+
+**50.0: vak scoping (decisions 136-138; after the design-round commit, before the pilot)**
+
+Failing tests first (bug rule). Filter logic in the pure modules (`screens/opdrachten/filter.ts`,
+`observaties/filter.ts`, `domain/opdrachten-filter.ts`), on today's filter bar; the sidebar
+(50.3) takes the new groups over.
+
+1. Opdrachten scoped to the session's vak; the "Vak" group for teachers ("Mijn vak" / "Alle
+   vakken", reset at login); another vak's card and preview read-only with "Kopiëren naar mijn
+   vak"; the core refuses saving or deleting an opdracht outside the session's vak (Rust test).
+   Observatie filter options follow the Vak choice. Gast: only its sectie's opdrachten;
+   "Kopieer naar…" offers only secties the opdracht is not in, and its note names the right vak.
+2. "Zonder observatie" option; Opdrachten genereren keeps the vak check under "Negeer jaarlaag &
+   schoolsoort"; opdrachten without a vak: admin only, plus a Gegevenscontrole check.
+3. Wiskunde Onderbouw / A-D match the vak code on Opdrachten and Observaties (decision 138).
+4. `docs/reference/quirks.md`: the reference's unscoped Opdrachten tab and what changed.
+   jsdom tests per rule; e2e: a wi teacher sees no bio opdracht, "Alle vakken" shows it
+   read-only and copies it, the reset at login. Check the step 50 spec (2.3, 2.4) against
+   these groups and amend `step-50-filters.md` (Vak group on teachers' Opdrachten, chip rules).
 
 **50a: design and component**
 
@@ -1188,14 +1239,35 @@ Items: F-41. Decision 128. Every tab is touched: the e2e tests that use filter c
    The pick goes to `docs/phase-2/design/step-50-filters.md`.
 3. **Component:** a `filter-sidebar` in `components/` on the same filter state as the chips
    (no change in what a filter does), `fieldset`/`legend` groups, keyboard, the narrow fallback.
-   jsdom tests. One tab converted as the pilot, shown to the user.
+   jsdom tests. One tab converted as the pilot, shown to the user. The "Compacte weergave"
+   switch (decision 145, spec 2.6) is in scope: user menu row, saved per user, `.compact` on
+   the app root; in 50.3 for the sidebar of the pilot, the drawer follows in 50b.
 
 **50b: roll-out**
 
 4. The other tabs, the preview-panel layout (three columns where there is room), the narrow
    fallback everywhere. The chip code goes if the design does not keep it.
 5. e2e per tab (filter, clear, remembered state, narrow window), visual baselines after the
-   user's OK. Gate, review, release 0.43.
+   user's OK. Commit and STATE; no release yet.
+
+**50c: sharing across vakken (decisions 139-140)**
+
+No data-format change: a rubric copy is a new rubric file, a shared observatie gains a vak in its
+existing `subjects` list. Manual check on a copy of real data anyway (several vakken writing one
+observatie file).
+
+6. **Core:** `copy_rubric_to_sectie` and `share_observatie_with_sectie` beside
+   `copy_to_sectie.rs`: gast session only, the PIN check and throttle of "Kopieer naar…", the
+   write as the target teacher for this one write; the rubric copy optionally adds the target
+   vak to its linked observaties (same write rules), else drops the links. Rust tests: wrong
+   PIN, not a gast, owner and `subject` of the copy, the observatie's `subjects` after sharing,
+   the lock rule (a vak in use cannot be removed), the edit-lock and version guards.
+7. **UI:** ⋮ "Kopieer naar…" on the Gast's Rubrics cards (dialog as the opdracht one, plus the
+   choice "Observaties delen met <vak>" / "Koppelingen weglaten"); ⋮ "Ook gebruiken in mijn
+   vak…" on the Gast's Observaties cards (Wiskunde: Wis OB / WisA-D chips, at least one); the
+   observatie cache drops every vak's list after a share (as `reloadObservaties` does).
+8. e2e: both flows with a wrong and a right PIN, the copy or share visible after logging in as
+   that teacher, editing a shared observatie from both vakken. Gate, review, release 0.43.
 
 ### Step 51: Rubric cards, Afdrukken, preview panel (L, two sessions)
 

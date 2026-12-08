@@ -131,12 +131,23 @@ fn kopieer_naar_writes_the_copy_as_the_teacher_after_the_pin() {
     let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
     let now = Instant::now();
     let wrong =
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", "gebr-bio", "11111", now, at).unwrap();
+        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", &[], "gebr-bio", "11111", now, at)
+            .unwrap();
     assert!(matches!(wrong.check, Check::Wrong { .. }));
     assert!(wrong.opdracht.is_none());
     let later = now + Duration::from_secs(5);
-    let done =
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", "gebr-bio", "24680", later, at).unwrap();
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        "opd-1",
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        later,
+        at,
+    )
+    .unwrap();
     assert_eq!(done.check, Check::Ok);
     assert_eq!(done.dropped_observaties, 2);
     let copy = done.opdracht.unwrap();
@@ -171,23 +182,47 @@ fn kopieer_naar_needs_a_gast_and_a_teacher_of_the_target_vak() {
     let now = Instant::now();
     let teacher = Auth::new();
     assert!(
-        copy_opdracht_to_sectie(&s, &teacher, "opd-1", "bio", "gebr-bio", "24680", now, at)
-            .is_err(),
+        copy_opdracht_to_sectie(
+            &s,
+            &teacher,
+            "opd-1",
+            "bio",
+            &[],
+            "gebr-bio",
+            "24680",
+            now,
+            at
+        )
+        .is_err(),
         "not logged in as gast"
     );
     let auth = gast(&s);
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", "gebr-nat", "24680", now, at).is_err(),
+        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", &[], "gebr-nat", "24680", now, at)
+            .is_err(),
         "gebr-nat does not teach bio"
     );
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "../x", "gebr-bio", "24680", now, at).is_err()
+        copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            "opd-1",
+            "../x",
+            &[],
+            "gebr-bio",
+            "24680",
+            now,
+            at
+        )
+        .is_err()
     );
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "nope", "bio", "gebr-bio", "24680", now, at).is_err()
+        copy_opdracht_to_sectie(&s, &auth, "nope", "bio", &[], "gebr-bio", "24680", now, at)
+            .is_err()
     );
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "nat", "gebr-nat", "24680", now, at).is_err(),
+        copy_opdracht_to_sectie(&s, &auth, "opd-1", "nat", &[], "gebr-nat", "24680", now, at)
+            .is_err(),
         "not into the gast's own vak (review n5)"
     );
 }
@@ -211,6 +246,7 @@ fn kopieer_naar_does_not_copy_the_thread() {
         &auth,
         "opd-1",
         "bio",
+        &[],
         "gebr-bio",
         "24680",
         Instant::now(),
@@ -228,4 +264,66 @@ fn kopieer_naar_does_not_copy_the_thread() {
             .len(),
         1
     );
+}
+
+/// Step 50.0b (user): a copy to wiskunde names its variants (at least one), never the bare `wi`;
+/// another sectie takes none. Bad variants are refused before the PIN is checked.
+#[test]
+fn kopieer_naar_wiskunde_names_the_variants() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-wi.json").unwrap(),
+        &json!({ "id": "gebr-wi", "actief": true, "vakken": ["wi"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let setter = Auth::new();
+    setter
+        .set_first_pin(&s, "gebr-wi", "13579", SystemTime::now())
+        .unwrap();
+    setter.logout_from(Some(&s));
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let now = Instant::now();
+    let v = |list: &[&str]| list.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+    for bad in [v(&[]), v(&["wi"]), v(&["nat"]), v(&["wisb", "bio"])] {
+        assert!(
+            copy_opdracht_to_sectie(&s, &auth, "opd-1", "wi", &bad, "gebr-wi", "00000", now, at)
+                .is_err(),
+            "{bad:?}"
+        );
+    }
+    assert!(
+        copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            "opd-1",
+            "bio",
+            &v(&["wisb"]),
+            "gebr-bio",
+            "24680",
+            now,
+            at
+        )
+        .is_err(),
+        "no variants outside wiskunde"
+    );
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        "opd-1",
+        "wi",
+        &v(&["WisC", "wisob", "wisc"]),
+        "gebr-wi",
+        "13579",
+        now,
+        at,
+    )
+    .unwrap();
+    assert_eq!(
+        done.check,
+        Check::Ok,
+        "the bad calls did not count as PIN attempts"
+    );
+    assert_eq!(done.opdracht.unwrap()["vakken"], json!(["wisob", "wisc"]));
 }

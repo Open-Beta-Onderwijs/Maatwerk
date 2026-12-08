@@ -32,7 +32,7 @@ import { afterPaint, perfSpan } from '../utils/perf';
 import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
-import { gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
+import { COLUMNS, gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
@@ -330,8 +330,30 @@ function wireList(container: HTMLElement): void {
   });
 }
 
+/**
+ * 2 below 1000 px of results beside the filter sidebar (filter-sidebar.css), else 3. Toetsen
+ * always has the sidebar from 1200 px; the window decides, as the sidebar's mode is set only
+ * after a navigation's render.
+ */
+const NARROW = '(min-width: 1200px) and (max-width: 1319.98px)';
+function gridColumns(): number {
+  return window.matchMedia?.(NARROW).matches ? 2 : COLUMNS;
+}
+
+/** The rows are built for a column count: crossing it draws the list again (review 50 M1). */
+let columnsDrawn = COLUMNS;
+window.matchMedia?.(NARROW).addEventListener?.('change', () => {
+  if (
+    document.getElementById('screen-toetsen')?.classList.contains('active') &&
+    gridColumns() !== columnsDrawn
+  )
+    void renderToetsenList();
+});
+
 /** Sections per jaarlaag: label and grid. */
 function listHtml(exams: Exam[], attemptsOf: (e: Exam) => Exam[]): string {
+  const columns = gridColumns();
+  columnsDrawn = columns;
   const originals = exams.filter((e) => !e.parent_id);
   const byJl = new Map<string, Exam[]>();
   for (const e of originals) {
@@ -342,7 +364,7 @@ function listHtml(exams: Exam[], attemptsOf: (e: Exam) => Exam[]): string {
   return [...byJl]
     .map(
       ([jl, list]) =>
-        `<section class="tsection"><h3 class="tsection-label">Jaarlaag ${esc(jl)}</h3>${gridHtml(list, attemptsOf)}</section>`,
+        `<section class="tsection"><h3 class="tsection-label">Jaarlaag ${esc(jl)}</h3>${gridHtml(list, attemptsOf, columns)}</section>`,
     )
     .join('');
 }

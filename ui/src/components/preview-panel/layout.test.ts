@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { cardSlots, gridHeight, halfWidth, pageInView } from './preview-layout';
+import { cardSlots, gridHeight, halfWidth, pageInView } from './layout';
 
 describe('cardSlots', () => {
   it('closed: three columns over 1360 px as board 58', () => {
@@ -18,6 +18,14 @@ describe('cardSlots', () => {
     expect(halfWidth(1360)).toBe(662);
     expect(s[1]).toEqual({ x: cw2 + 24, y: 0, w: cw2 });
     expect(s[2]).toEqual({ x: 0, y: 212, w: cw2 });
+  });
+});
+
+describe('cardSlots with the filter sidebar', () => {
+  it('two columns when the sidebar leaves less than 1000 px', () => {
+    const s = cardSlots(3, 960, false, 2);
+    expect(s.map((x) => x.x)).toEqual([0, 498, 0]);
+    expect(gridHeight(3, false, 2)).toBe(408);
   });
 });
 

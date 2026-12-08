@@ -2,21 +2,24 @@
 
 // From a row of the message menu to the thread at its place (step 48b, PLAN-2 48.4): an exam
 // thread opens the Toetsen tab (a resit's stack opened, decision 126), the exam (or PO) overview
-// and its Scores invoeren on top with the Berichten panel open; an opdracht thread opens the Opdrachten tab, the opdracht's preview
-// and its Berichten drawer. Opening the thread marks it read (the panel does).
+// and its Scores invoeren on top with the Berichten panel open; an opdracht (rubric, step 51)
+// thread opens the Opdrachten (Rubrics) tab, the item's preview and its Berichten drawer.
+// Opening the thread marks it read (the panel does).
 //
 // When that place cannot show it, the thread opens in a dialog of its own: an exam of another
 // vak than the one logged in with (a tagged colleague, the admin; the screens list one vak), or
-// an opdracht the filters hide. The admin has no Toetsen tab: the modals open over the current
+// an opdracht or rubric the filters hide (the admin has no Rubrics tab). The admin has no Toetsen tab: the modals open over the current
 // screen.
 
 import type { ThreadSummary } from '../bridge/api';
 import { opdrachtThreadContext, type OpdrachtLike } from '../components/berichten/opdracht';
+import { rubricThreadContext } from '../components/berichten/rubric';
 import { colleagueLabel } from '../components/berichten/people';
 import { clearThreadOpen, requestThreadOpen } from '../components/berichten/signals';
 import { BerichtenThread, type ThreadContext } from '../components/berichten/thread';
 import { parseThreadId, type Suggestion } from '../domain/berichten';
 import { testBadgeClass } from '../domain/test-type';
+import type { Rubric } from '../domain/rubric';
 import type { Exam } from '../domain/types';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoGrading } from '../modals/po-beoordelen';
@@ -30,6 +33,7 @@ import { Store } from '../store';
 import * as Sync from '../sync';
 import { esc } from '../utils/html';
 import { showOpdrachtThread } from './opdrachten';
+import { showRubricThread } from './rubrics';
 import { openScoreModal } from './scores/modal';
 import { renderToetsenList, revealAttempt } from './toetsen';
 
@@ -42,7 +46,7 @@ const tabVisible = (screen: string): boolean => {
 };
 
 /** Switches to `screen` (asking first about unsaved input) and waits for its render. */
-async function goTo(screen: 'toetsen' | 'opdrachten'): Promise<boolean> {
+async function goTo(screen: 'toetsen' | 'opdrachten' | 'rubrics'): Promise<boolean> {
   if (activeScreenName() === screen) return true;
   if (!(await confirmLeave())) return false;
   navigateTo(screen);
@@ -56,6 +60,7 @@ export async function openThreadAt(row: ThreadSummary): Promise<void> {
   if (!id) return;
   try {
     if (id.kind === 'toets') await openExamThread(row, id.year, id.exam);
+    else if (id.kind === 'rubric') await openRubricThread(row, id.id);
     else await openOpdrachtThread(row, id.id);
   } catch (e) {
     clearThreadOpen();
@@ -94,6 +99,14 @@ async function openOpdrachtThread(row: ThreadSummary, opdrachtId: string): Promi
   openThreadDialog(row);
 }
 
+async function openRubricThread(row: ThreadSummary, rubricId: string): Promise<void> {
+  if (!modalOpen() && tabVisible('rubrics')) {
+    if (!(await goTo('rubrics'))) return;
+    if (showRubricThread(rubricId, row.thread)) return;
+  }
+  openThreadDialog(row);
+}
+
 /**
  * The thread in a dialog of its own. The `#` and `&` suggestions need the exam's questions and
  * groups at hand, so an exam thread here offers `@` (colleagues) only; an opdracht thread has its
@@ -112,6 +125,15 @@ export function openThreadDialog(row: ThreadSummary): void {
         vakken: row.vak ? [row.vak] : [],
       };
       ctx = await opdrachtThreadContext(o, me);
+    } else if (id.kind === 'rubric') {
+      // The rubric's own vak: the admin or a tagged colleague of another vak (review 51 m1).
+      const all: Rubric[] = row.vak ? await Store.getRubrics(row.vak).catch(() => []) : [];
+      const r = all.find((x) => x.id === id.id) ?? {
+        id: id.id,
+        naam: row.title,
+        subject: row.vak ?? '',
+      };
+      ctx = await rubricThreadContext(r, me);
     } else {
       const users = Store.getUsersSync() ?? (await Store.loadUsers());
       const colleagues: Suggestion[] = users

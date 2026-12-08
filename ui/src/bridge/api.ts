@@ -24,6 +24,8 @@ export type Json = unknown;
 export type { PrintName } from '../domain/print';
 import type {
   CopiedTo,
+  ObsSharedWith,
+  RubricCopiedTo,
   DataFolderStatus,
   EditorClickJump,
   EditorCompletions,
@@ -238,6 +240,10 @@ export interface MaatwerkApi {
     students: unknown[],
     poInfo: Record<string, unknown>,
   ): Promise<RenderedPdf>;
+  /** The empty rubric (step 51): `rubricInfo` from `domain/rubric-print.ts`. */
+  renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf>;
+  /** The rubric preview panel (step 51b): the same rubric as one SVG per page. */
+  renderRubricSvg(rubricInfo: Record<string, unknown>): Promise<RenderedSvg>;
   renderAssignmentSvg(
     opdrachtId: string,
     title: string,
@@ -366,14 +372,36 @@ export interface MaatwerkApi {
   loginGast(vak: string): Promise<void>;
   /**
    * "Kopieer naar…" (step 36): a gast copies an opdracht to sectie `vak` as teacher `teacherId`,
-   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`.
+   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`. For wiskunde
+   * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
     fromId: string,
     vak: string,
+    variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo>;
+  /**
+   * Step 50c: a gast copies a rubric to sectie `vak` as teacher `teacherId` (their PIN). `share`:
+   * the linked observaties also get the vak (wiskunde: `variants`), else the copy drops them.
+   */
+  copyRubricToSectie(
+    fromId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+    share: boolean,
+  ): Promise<RubricCopiedTo>;
+  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`variants`). */
+  shareObservatieWithSectie(
+    obsId: string,
+    vak: string,
+    variants: string[],
+    teacherId: string,
+    pin: string,
+  ): Promise<ObsSharedWith>;
   /** "Opslaan als" dialog for a text file; the path, or null when cancelled. */
   saveTextAs(defaultName: string, content: string): Promise<string | null>;
   /** `snapshots/*.zip`, newest first, with the kind that keeps each (review 26-28 m6). */

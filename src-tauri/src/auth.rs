@@ -220,13 +220,15 @@ pub struct CopiedTo {
 }
 
 /// "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-/// `teacherId`, who confirms with their PIN.
+/// `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
+/// of the copy (step 50.0b); empty for any other sectie.
 #[tauri::command]
 #[specta::specta]
 pub async fn copy_opdracht_to_sectie(
     state: State<'_, Shared>,
     from_id: String,
     vak: String,
+    variants: Vec<String>,
     teacher_id: String,
     pin: String,
 ) -> Res<CopiedTo> {
@@ -236,6 +238,7 @@ pub async fn copy_opdracht_to_sectie(
             &c.auth,
             &from_id,
             &vak,
+            &variants,
             &teacher_id,
             &pin,
             Instant::now(),
@@ -247,6 +250,109 @@ pub async fn copy_opdracht_to_sectie(
             retry_after_ms: check.retry_after_ms,
             opdracht: done.opdracht,
             dropped_observaties: u32::try_from(done.dropped_observaties).unwrap_or(u32::MAX),
+        })
+    })
+    .await
+}
+
+/// What a gast's rubric copy did (step 50c).
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct RubricCopiedTo {
+    pub outcome: PinOutcome,
+    pub retry_after_ms: u32,
+    /// The new rubric, when copied.
+    pub rubric: Option<Value>,
+    pub shared_observaties: u32,
+    pub dropped_observaties: u32,
+}
+
+/// "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
+/// sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
+/// vak (wiskunde: `variants`), else the copy drops the links.
+#[tauri::command]
+#[specta::specta]
+#[allow(clippy::too_many_arguments)]
+pub async fn copy_rubric_to_sectie(
+    state: State<'_, Shared>,
+    from_id: String,
+    vak: String,
+    variants: Vec<String>,
+    teacher_id: String,
+    pin: String,
+    share: bool,
+) -> Res<RubricCopiedTo> {
+    blocking(state, move |c| {
+        let target = maatwerk_core::copy_to_sectie::Target {
+            vak: &vak,
+            variants: &variants,
+            teacher_id: &teacher_id,
+            pin: &pin,
+        };
+        let done = maatwerk_core::copy_to_sectie::copy_rubric_to_sectie(
+            c.storage()?,
+            &c.auth,
+            &from_id,
+            &target,
+            share,
+            Instant::now(),
+            SystemTime::now(),
+        )?;
+        let check = PinCheck::from(done.check, None);
+        let count = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+        Ok(RubricCopiedTo {
+            outcome: check.outcome,
+            retry_after_ms: check.retry_after_ms,
+            rubric: done.rubric,
+            shared_observaties: count(done.shared_observaties),
+            dropped_observaties: count(done.dropped_observaties),
+        })
+    })
+    .await
+}
+
+/// What sharing an observatie did (step 50c).
+#[derive(Debug, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ObsSharedWith {
+    pub outcome: PinOutcome,
+    pub retry_after_ms: u32,
+    /// The observatie as written, when shared.
+    pub observatie: Option<Value>,
+}
+
+/// "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (wiskunde: `variants`) use
+/// observatie `obsId`, written as teacher `teacherId` after their PIN.
+#[tauri::command]
+#[specta::specta]
+pub async fn share_observatie_with_sectie(
+    state: State<'_, Shared>,
+    obs_id: String,
+    vak: String,
+    variants: Vec<String>,
+    teacher_id: String,
+    pin: String,
+) -> Res<ObsSharedWith> {
+    blocking(state, move |c| {
+        let target = maatwerk_core::copy_to_sectie::Target {
+            vak: &vak,
+            variants: &variants,
+            teacher_id: &teacher_id,
+            pin: &pin,
+        };
+        let done = maatwerk_core::copy_to_sectie::share_observatie_with_sectie(
+            c.storage()?,
+            &c.auth,
+            &obs_id,
+            &target,
+            Instant::now(),
+            SystemTime::now(),
+        )?;
+        let check = PinCheck::from(done.check, None);
+        Ok(ObsSharedWith {
+            outcome: check.outcome,
+            retry_after_ms: check.retry_after_ms,
+            observatie: done.observatie,
         })
     })
     .await

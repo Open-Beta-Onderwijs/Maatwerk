@@ -8,6 +8,7 @@ import {
   chooseVak,
   enterPin,
   examMenuItem,
+  filterAll,
   flushTasks,
   login,
   logout,
@@ -36,7 +37,7 @@ test.describe('minimum app version', () => {
     const banner = page.locator('#read-only-banner');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('Maatwerk 99.0.0 of nieuwer');
-    await expect(banner).toContainText('deze versie: 0.42.0');
+    await expect(banner).toContainText('deze versie: 0.44.0');
     await expect(page.locator('html')).toHaveAttribute('data-read-only', 'true');
   });
 
@@ -158,16 +159,14 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
   test('another user logging in after a logout gets their own look and filters', async ({
     page,
   }) => {
-    const selectedSs = page.locator('#pop-ss-toggles .filter-pop-toggle.selected');
-    const allSs = page.locator('#pop-ss-toggles .filter-pop-toggle');
+    const selectedSs = page.locator('#filter-sidebar [data-group="schoolsoort"] input:checked');
+    const allSs = page.locator('#filter-sidebar [data-group="schoolsoort"] input');
     await login(page);
     await openMenu(page);
     await page.locator('#user-menu [data-theme-choice="dark"]').click();
     await page.keyboard.press('Escape');
-    await page.locator('#btn-filter-ss').click();
-    await page.locator('#pop-ss-niets').click();
+    await filterAll(page, 'schoolsoort', 'Niets').click();
     await expect(selectedSs).toHaveCount(0);
-    await page.keyboard.press('Escape');
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 
     await logout(page);
@@ -176,10 +175,8 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await enterPin(page);
     await expect(page.locator('#topbar')).toBeVisible();
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    await page.locator('#btn-filter-ss').click();
     expect(await allSs.count()).toBeGreaterThan(0);
     await expect(selectedSs).toHaveCount(await allSs.count());
-    await page.keyboard.press('Escape');
 
     // The first teacher gets theirs back.
     await logout(page);
@@ -187,7 +184,6 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
     await enterPin(page);
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-    await page.locator('#btn-filter-ss').click();
     await expect(selectedSs).toHaveCount(0);
   });
 

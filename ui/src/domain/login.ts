@@ -92,6 +92,8 @@ export function presenceUser<U extends { id: string }>(
 export function backendRole(role: LoginRole, vak: string): string {
   if (role === 'voorzitter' || role === 'secretaris') return `bestuur:${vak}`;
   if (role === 'gast') return `gast:${vak}`;
+  // The login vak scopes the opdrachten a docent may change (decision 136).
+  if (role === 'docent') return `docent:${vak}`;
   return role;
 }
 

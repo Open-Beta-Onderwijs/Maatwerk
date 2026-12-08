@@ -304,6 +304,9 @@ pub async fn write_text_file(
     blocking(state, move |c| {
         let rel = rel(&rel_path)?;
         check_opdracht_typ_path(&rel)?;
+        if let Some(id) = rights::opdracht_of(rel.as_str()) {
+            rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), id)?;
+        }
         let expect = match &expected_hash {
             // "" = the editor loaded no file: it must still not exist (review 7a m1).
             Some(h) if h.is_empty() => Expect::Missing,

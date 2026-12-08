@@ -1,0 +1,44 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: filters met het toetsenbord</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3508px; height: 1900px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 28px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">Toetsenbord en focus, variant A (board 85)</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2000px; line-height: 1.5; white-space: pre-line">Oranje getallen: de Tab-volgorde (alleen in dit ontwerp). In Play werken Tab, pijltoetsen in de rondjes, spatie, chips, de lade en Esc.</p>
+  </div>
+  <div style="display: flex; gap: 60px; align-items: flex-start">
+    <div style="display: grid; grid-template-columns: repeat(2, 1366px); gap: 24px 60px">
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">1 · TAB-VOLGORDE, FOCUS OP HET VINKJE HAVO (1920 × 1080, 71%)</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="toetsen" tabOrder="{{ true }}" focus="cb:soort:havo" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">2 · FOCUS OP DE CHIP WISKUNDE B</span><div style="width: 1366px; height: 768px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><div style="width: 1920px; height: 1080px; transform: scale(0.711458); transform-origin: 0 0"><dc-import name="FilterScherm" variant="A" tab="toetsen" focus="chip:B" w="{{ 1920 }}" h="{{ 1080 }}" hint-size="1920px,1080px"></dc-import></div></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">3 · LADE OPEN (1024 × 700): TAB-VOLGORDE, FOCUS OP EIGEN TOETSEN</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="FilterScherm" variant="A" tab="toetsen" drawer="{{ true }}" tabOrder="{{ true }}" focus="radio:eigen:true" w="{{ 1024 }}" h="{{ 700 }}" hint-size="1024px,700px"></dc-import></div></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675; margin-top: 16px">4 · NA ESC: LADE DICHT, FOCUS TERUG OP “FILTERS (2)”</span><div style="width: 1024px; height: 700px; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12)"><dc-import name="FilterScherm" variant="A" tab="toetsen" focus="filters" w="{{ 1024 }}" h="{{ 700 }}" hint-size="1024px,700px"></dc-import></div></div>
+    </div>
+    <div style="width: 560px; box-sizing: border-box; padding: 24px 26px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E1E4EA; display: flex; flex-direction: column; gap: 12px; margin-top: 34px">
+      <h2 style="margin: 0 0 4px; font-size: 20px; font-weight: 700">Toetsen</h2><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">Tab</span><span>Titelrij (knoppen), dan de zijbalk van boven naar beneden: Schooljaar, Eigen (één stop voor de groep), per groep Alles en Niets en daarna elk vinkje, dan de chips, “Wis filters” en de eerste kaart. Shift+Tab terug.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">↑ ↓ ← →</span><span>Binnen een groep keuzerondjes (Eigen, Vak): naar de vorige of volgende optie, die meteen gekozen wordt (standaard gedrag van keuzerondjes).</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">Spatie</span><span>Vinkje aan of uit; op een chip of “Wis filters”: Enter of spatie verwijdert.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">Na een chip</span><span>De focus gaat naar de volgende chip, of naar “Wis filters” als het de laatste was; nooit naar de bovenkant van de pagina.</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">Filters (n)</span><span>Opent de lade; de focus gaat naar ✕. Tab blijft in de lade (aria-modal).</span></div><div style="display: flex; gap: 12px; line-height: 1.5"><span style="flex: none; width: 110px; font-weight: 700">Esc</span><span>Sluit de lade; de focus gaat terug naar “Filters (n)”.</span></div>
+      <h2 style="margin: 12px 0 4px; font-size: 20px; font-weight: 700">Focusring</h2>
+      <span style="line-height: 1.5">2 px accentkleur, 2 px vrij, op elk vinkje, rondje, chip, link en knop; invoervelden krijgen de rand in accentkleur met een zachte ring (board 4). Alleen bij toetsenbordgebruik (:focus-visible).</span>
+      <h2 style="margin: 12px 0 4px; font-size: 20px; font-weight: 700">Schermlezer</h2>
+      <span style="line-height: 1.5">Zijbalk is een &lt;aside aria-label="Filters"&gt;, elke groep een fieldset met legend. De chip heet “Filter Havo verwijderen”. Het aantal resultaten is een aria-live-regio.</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3508,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

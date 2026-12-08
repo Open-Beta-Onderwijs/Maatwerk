@@ -127,6 +127,7 @@ export const Store = {
   getObservatiesSync: catalog.getObservatiesSync,
   upsertObservation: catalog.upsertObservation,
   deleteObservation: catalog.deleteObservation,
+  reloadObservaties: catalog.reloadObservaties,
   loadObsUsage: catalog.loadObsUsage,
   obsIsUsedInAnyExam: catalog.obsIsUsedInAnyExam,
   obsIsUsedInAnyRubric: catalog.obsIsUsedInAnyRubric,
