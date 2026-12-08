@@ -79,7 +79,10 @@ async function seedTotalExam(
   score?: Record<string, number>,
   keepObs = false,
 ): Promise<Exam> {
+  // Wait for the start screen: WebKit logs "Importing a module script failed." when the login's
+  // navigation aborts a page still importing app.js (as po-seed.ts poSeed).
   await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
   const base = (await readExams(page)).find(
     (e) => !e.parent_id && e.subject === 'nat' && (!keepObs || e.obs_ids?.length),
   )!;

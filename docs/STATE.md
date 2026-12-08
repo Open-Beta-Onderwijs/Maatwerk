@@ -75,6 +75,15 @@ maatwerk-core --test typst_rubric_print` writes it) and the card's visual diff. 
   preview panels have no visual view, screenshots for the user in the scratchpad. Baselines not
   updated yet.
 
+- CI run 47923889420 (2026-12-08) red on all three: the 17 CI baselines step 50 dropped (51
+  files) were not rewritten, because the visual step only used `--update-snapshots=all` when a
+  platform's whole folder was missing. Fixed in `ci.yml`: every platform runs
+  `--update-snapshots=missing` (existing baselines compared, missing ones written) and warns with
+  the list of new files. Linux failed earlier on `puntentotaal.spec.ts:256` (WebKit "Importing a
+  module script failed": `seedTotalExam` let the login navigate away mid-import); fixed by
+  waiting for the start screen, as `po-seed.ts`. The macOS and Windows actuals of that run are in
+  the scratchpad (`ci-47923889420/review/`) for the user's OK; Linux has none yet.
+
 **Next action:** the user's OK on the preview panel screenshots, then the visual baselines
 (`screen-rubrics`, `splash`); CI, the user's exe test and the manual check of rubric threads on
 a copy of real data; merge after step 50, release 0.44.

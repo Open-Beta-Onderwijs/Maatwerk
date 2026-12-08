@@ -97,11 +97,13 @@ jobs:
         run: |
           set -euo pipefail
           dir="e2e/visual-baselines/visual-ci-chromium-$(node -p process.platform)"
-          if [ -d "$dir" ]; then
-            npx playwright test visual --project visual-ci-chromium
-          else
-            echo "::warning::No visual baselines in ui/$dir: writing them; commit the artifact visual-windows."
-            npx playwright test visual --project visual-ci-chromium --update-snapshots=all
+          # Existing baselines are compared; a missing one (new view, or dropped after an approved
+          # change) is written and reported, so dropping a baseline is how CI regenerates it.
+          npx playwright test visual --project visual-ci-chromium --update-snapshots=missing
+          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
+          if [ -n "$new" ]; then
+            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-windows:"
+            echo "$new"
           fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -205,11 +207,13 @@ jobs:
         run: |
           set -euo pipefail
           dir="e2e/visual-baselines/visual-ci-webkit-$(node -p process.platform)"
-          if [ -d "$dir" ]; then
-            npx playwright test visual --project visual-ci-webkit
-          else
-            echo "::warning::No visual baselines in ui/$dir: writing them; commit the artifact visual-macos."
-            npx playwright test visual --project visual-ci-webkit --update-snapshots=all
+          # Existing baselines are compared; a missing one (new view, or dropped after an approved
+          # change) is written and reported, so dropping a baseline is how CI regenerates it.
+          npx playwright test visual --project visual-ci-webkit --update-snapshots=missing
+          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
+          if [ -n "$new" ]; then
+            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-macos:"
+            echo "$new"
           fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -295,11 +299,13 @@ jobs:
         run: |
           set -euo pipefail
           dir="e2e/visual-baselines/visual-ci-webkit-$(node -p process.platform)"
-          if [ -d "$dir" ]; then
-            npx playwright test visual --project visual-ci-webkit
-          else
-            echo "::warning::No visual baselines in ui/$dir: writing them; commit the artifact visual-linux."
-            npx playwright test visual --project visual-ci-webkit --update-snapshots=all
+          # Existing baselines are compared; a missing one (new view, or dropped after an approved
+          # change) is written and reported, so dropping a baseline is how CI regenerates it.
+          npx playwright test visual --project visual-ci-webkit --update-snapshots=missing
+          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
+          if [ -n "$new" ]; then
+            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-linux:"
+            echo "$new"
           fi
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
