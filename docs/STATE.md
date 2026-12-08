@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 52a.2 model done; STOP for the data-format check before 52b)
+Last updated: 2026-12-08 (step 52b.0 shared preview panel in progress)
 Branch: `step/52-opdracht-versions` (from `main` at `dfcc39f`; `main` pushed)
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
@@ -53,9 +53,19 @@ Plan: `PLAN-2.md` step 52 (F-44, decision 132).
   `docs/reference/data-files-v3.md`. No Tauri command yet (52b). Tests: cargo `versies` 9,
   validate 1, copy_to_sectie 1; clippy and the workspace green.
 
-**Next action:** STOP: report 52a to the user (data-format addition: they check it on a copy of
-real data before the release, per step 52's STOP). Then 52b.0 (shared preview panel header and
-loading state).
+- **User (2026-12-08): the data format is OK**; continue with 52b.
+
+- 52b.0 (in progress): `components/preview-panel` header in two rows (`.pv-actions` top bar:
+  buttons, Berichten, optional version part, spacer, ✕; `.opd-preview-titles` name row under
+  it), the loading state (3 px bar under the top bar, page shape with "Voorbeeld wordt
+  gemaakt…" / "Versie B wordt gemaakt…", both only after 150 ms via a CSS animation delay, body
+  `aria-busy`, reduced motion: bar still at 35 % opacity). `PreviewConfig.versions` /
+  `versionShown` (switch as a radio group with arrow keys, "+ Versie" runs `add-version`); no
+  screen passes it yet. Split: `header.ts` (pure HTML, unit tests), `cache.ts` (render cache).
+  e2e `preview-panel.spec.ts` on both screens.
+
+**Next action:** finish 52b.0 (full e2e, commit, screenshots of the panel to the user for the
+visual OK), then 52b step 3 (⋮ "Versie toevoegen", the stack, the Versie field).
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

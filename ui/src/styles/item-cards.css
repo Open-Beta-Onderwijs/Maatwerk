@@ -314,20 +314,19 @@
     opacity 0.25s ease,
     visibility 0s;
 }
+/* Two rows (step 52 spec 5): the top bar, then the name row. */
 .opd-preview-head {
   display: flex;
   flex: none;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 16px;
-  border-bottom: 1px solid var(--border);
+  flex-direction: column;
 }
 .opd-preview-titles {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
 }
 .opd-preview-name {
   overflow: hidden;
@@ -341,12 +340,165 @@
   font-size: 12px;
   color: var(--muted);
 }
-/* The top bar's icon buttons (backlog "Preview top bar icons", step 51): the name keeps the room. */
+/* The top bar: the item's icon buttons, Berichten, the version part, ✕ on the right. */
 .pv-actions {
+  position: relative;
   display: flex;
-  flex: none;
   align-items: center;
   gap: 4px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.pv-spacer {
+  flex: 1;
+}
+.pv-sep {
+  flex: none;
+  width: 1px;
+  height: 22px;
+  margin: 0 6px;
+  background: var(--border-strong);
+}
+/* The version switch A | B | C: a radio group, one Tab stop (spec 4). */
+.pv-switch {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.pv-switch-opt {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.pv-switch-opt[aria-checked='true'] {
+  background: var(--accent);
+  color: #fff;
+}
+.pv-add-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-left: 4px;
+  padding: 0 9px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pv-add-version:hover {
+  border-color: var(--accent);
+}
+/* Loading (spec 6, board 98 C): a 3 px bar under the top bar and the page shape with a caption,
+   both only after 150 ms, so a cached preview shows without a flash. */
+.pv-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.pv-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  background: var(--accent);
+}
+.opd-preview[data-loading] .pv-progress,
+.pv-loading {
+  animation: pv-appear 0s linear 150ms forwards;
+}
+.opd-preview[data-loading] .pv-progress::after {
+  animation: pv-bar 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes pv-appear {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes pv-bar {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+.pv-loading {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  width: 100%;
+  visibility: hidden;
+}
+.pv-loading-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-sizing: border-box;
+  max-width: 500px;
+  padding: 48px 44px;
+}
+.pv-loading-line {
+  height: 10px;
+  border-radius: 5px;
+  background: #eef0f3; /* on the white page shape, in both themes */
+}
+.pv-loading-line:nth-child(1) {
+  width: 60%;
+  height: 16px;
+  margin-bottom: 10px;
+}
+.pv-loading-line:nth-child(2) {
+  width: 92%;
+}
+.pv-loading-line:nth-child(3) {
+  width: 84%;
+}
+.pv-loading-line:nth-child(4) {
+  width: 70%;
+}
+.pv-loading-line:nth-child(5) {
+  width: 88%;
+}
+.pv-loading-line:nth-child(6) {
+  width: 76%;
+}
+.pv-loading-line:nth-child(7) {
+  width: 50%;
+}
+.pv-loading-text {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  padding: 6px 12px;
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: #fff; /* on the white page shape, in both themes */
+  color: #5d6675;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .pv-btn {
   position: relative;
@@ -393,10 +545,6 @@ img.opd-page {
   height: auto;
   aspect-ratio: auto;
 }
-.opd-page--skel {
-  background: var(--skel-a);
-  box-shadow: none;
-}
 .opd-preview-error {
   align-self: stretch;
   padding: 12px 14px;
@@ -427,5 +575,12 @@ img.opd-page {
   .opd-preview-panel,
   .opd-view--open .opd-preview-panel {
     transition: none;
+  }
+  /* The bar stands still: full width, 35 % opacity (spec 6). */
+  .opd-preview[data-loading] .pv-progress::after {
+    left: 0;
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
   }
 }
