@@ -5,6 +5,7 @@
 
 import { esc } from '../../components/dialog';
 import { VAK_CHIPS } from '../../domain/vakken';
+import { hasClearableFilters } from '../../shell/filter-bar';
 
 /** Vak codes to UI labels; `wi` is an observatie made on the Wiskunde tab before step 30. */
 const VAK_LABEL: Record<string, string> = { wi: 'Wiskunde', ...Object.fromEntries(VAK_CHIPS) };
@@ -46,7 +47,11 @@ export function countOfText(n: number, total: number, one: string, many: string)
  * "Wis filters" link (`data-clear-filters`; the filter bar handles the click).
  */
 export function emptyByFiltersHtml(many: string): string {
-  return `<p class="hint">Geen ${many} bij deze filters. <button type="button" class="filter-clear filter-clear-inline" data-clear-filters>Wis filters</button></p>`;
+  // Only when a chip filter is on: Eigen alone would give a link that changes nothing (review 53 m3).
+  const link = hasClearableFilters()
+    ? ' <button type="button" class="filter-clear filter-clear-inline" data-clear-filters>Wis filters</button>'
+    : '';
+  return `<p class="hint">Geen ${many} bij deze filters.${link}</p>`;
 }
 
 /** The count at the right end of a screen's filter row (made once, text updated per render). */

@@ -253,6 +253,15 @@ export function clearFilters(focusChip?: number): void {
   changed(focusChip);
 }
 
+/**
+ * Whether "Wis filters" would change the current screen's list: a chip filter is on. Eigen and
+ * the search are not cleared by it (spec 2.4), so they alone give no link (review 53 m3).
+ */
+export function hasClearableFilters(): boolean {
+  if (!currentScreen) return false;
+  return chipsFor(groupsFor(currentScreen, isWide())).length > 0;
+}
+
 // The Observatie options come from the Opdrachten screen (observaties matching the other
 // filters). The selection is kept across option changes, so narrowing and widening the other
 // filters does not lose it.
