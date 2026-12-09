@@ -679,8 +679,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 25
 
-- **Review 25 m3/m6:** Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); step 53.10: footer save status e2e, m6 done (decision 29
-  tiny-fixture e2e, override-only / no graded rows / O = 0 units, Ctrl+X over Totaal and RTTI e2e). Left: e2e for the help popover.
+- ~~**Review 25 m3/m6:**~~ Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); step 53.10: footer save status e2e, m6 done (decision 29
+  tiny-fixture e2e, override-only / no graded rows / O = 0 units, Ctrl+X over Totaal and RTTI e2e), help popover e2e (G65). The conflict branch: see "From Step 53".
 - ~~**Review 25 n2:**~~ done in step 43 (`scores/grid-keys.ts` with units; `group-grid.ts` 447 lines). Was: `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
   its own module when it next changes.
 

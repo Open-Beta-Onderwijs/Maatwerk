@@ -666,6 +666,50 @@ test.describe('undo, saving, colleagues', () => {
     await expect(status).toHaveText('● Alles opgeslagen');
   });
 
+  test('G65 the ? help: hover, keyboard focus, click; click again, Escape, elsewhere close it', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const btn = page.locator('#sc-help');
+    const pop = page.locator('#sc-help-pop');
+    const away = async () => page.mouse.move(1, 1);
+    await expect(pop).toBeHidden();
+    await expect(pop).toContainText('Ctrl+Z, Ctrl+Y');
+    // Hover.
+    await btn.hover();
+    await expect(pop).toBeVisible();
+    await away();
+    await expect(pop).toBeHidden();
+    // Keyboard focus (focus-visible after a key press); a blur hides it.
+    await page.keyboard.press('Shift');
+    await btn.focus();
+    await expect(pop).toBeVisible();
+    await btn.blur();
+    await expect(pop).toBeHidden();
+    // A click opens it; the mouse may leave. A second click closes it.
+    await btn.click();
+    await away();
+    await expect(pop).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await btn.click();
+    await away();
+    await btn.blur();
+    await expect(pop).toBeHidden();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    // Escape closes it and leaves the modal open.
+    await btn.click();
+    await away();
+    await page.keyboard.press('Escape');
+    await btn.blur();
+    await expect(pop).toBeHidden();
+    await expect(gridTable(page)).toBeVisible();
+    // A click elsewhere closes it.
+    await btn.click();
+    await page.locator('#sc-saved').click(); // the open popover covers the first rows
+    await expect(pop).toBeHidden();
+    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+  });
+
   // Found in step 53.10: with five colleague writes in a row the score does not land, yet no
   // toast shows and the footer says "Alles opgeslagen". Not understood yet: backlog (step 55).
   test.fixme('review 25 m3: a conflict that five re-reads cannot settle is reported', async ({
