@@ -18,6 +18,7 @@ import type { Exam, Opdracht } from '../domain/types';
 import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric } from './observatie-toetstype';
 import { openObsDelen } from '../modals/kopieer-naar';
@@ -129,7 +130,7 @@ export async function renderObservaties(): Promise<void> {
     Store.getOpdrachten(),
     Store.loadObsUsage(),
   ])) as [Exam[], Opdracht[], void];
-  const obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
+  let obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
     toetstype: getToetstypeFilter(),
     subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
@@ -137,12 +138,19 @@ export async function renderObservaties(): Promise<void> {
     jaarlagenKlas: getJaarlagKlasFilter(),
     ownGroups: ownGroups(),
   });
+  // The search (step 53): the observatie's name or its explanation.
+  const query = searchQuery('obs-search', renderObservaties);
+  const unsearched = obs;
+  obs = obs.filter((o) => matchesQuery(query, o.naam, o.uitleg));
   setFilterCount('filter-row-observaties', countText(obs.length, 'observatie', 'observaties'));
 
   if (obs.length === 0) {
-    container.innerHTML = (Store.getObservatiesSync() as ObsFields[]).length
-      ? emptyByFiltersHtml('observaties')
-      : '<p class="hint">Nog geen observaties. Klik "+ Observatie toevoegen" om te beginnen.</p>';
+    container.innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('observaties')
+        : (Store.getObservatiesSync() as ObsFields[]).length
+          ? emptyByFiltersHtml('observaties')
+          : '<p class="hint">Nog geen observaties. Klik "+ Observatie toevoegen" om te beginnen.</p>';
     return;
   }
   const useOf = obsUse(exams ?? [], opdrachten ?? []);

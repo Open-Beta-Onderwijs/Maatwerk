@@ -33,6 +33,7 @@ import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { emptyByFiltersHtml } from './cards/item-card';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { COLUMNS, gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
@@ -381,12 +382,19 @@ export function setListRenderHook(hook: () => void): void {
 export async function renderToetsenList() {
   onListRender();
   const year = currentYear();
-  const exams = filteredExams(year);
+  // A stack holds every resit of the year, as the verzameloverzicht it opens (review 33 m5).
+  const all: Exam[] = Store.getExamsSync(year);
+  // The search (step 53): the title or number of the exam, a resit by its original's.
+  const query = searchQuery('exam-search', renderToetsenList);
+  const allById = new Map(all.map((e) => [e.id, e]));
+  const unsearched = filteredExams(year);
+  const exams = unsearched.filter((e) => {
+    const o = (e.parent_id && allById.get(e.parent_id)) || e;
+    return matchesQuery(query, o.title, o.volgnummer);
+  });
   const container = document.getElementById('exam-list')!;
   const gen = ++generation;
   const current = () => gen === generation;
-  // A stack holds every resit of the year, as the verzameloverzicht it opens (review 33 m5).
-  const all: Exam[] = Store.getExamsSync(year);
   // Grouped once per draw (review 33 n3: was one filter over every exam per original).
   const byParent = new Map<string, Exam[]>();
   for (const e of all)
@@ -396,9 +404,12 @@ export async function renderToetsenList() {
   wireList(container);
 
   if (exams.length === 0) {
-    container.innerHTML = all.length
-      ? emptyByFiltersHtml('toetsen')
-      : `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
+    container.innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('toetsen')
+        : all.length
+          ? emptyByFiltersHtml('toetsen')
+          : `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
     return;
   }
 

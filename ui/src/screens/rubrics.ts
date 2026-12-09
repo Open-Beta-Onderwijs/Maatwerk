@@ -20,6 +20,7 @@ import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar
 import { toast } from '../shell/toast';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { rubricCardHtml, rubricDeleteBlock } from './rubrics/card';
 import {
@@ -145,12 +146,20 @@ export async function renderRubrics(): Promise<void> {
     console.warn('[rubrics] usage', e);
   }
   all = Store.getRubricsSync();
-  const list = visible(all);
+  // The search (step 53): the rubric's name or one of its categorieën.
+  const query = searchQuery('rubric-search', renderRubrics);
+  const unsearched = visible(all);
+  const list = unsearched.filter((r) =>
+    matchesQuery(query, r.naam, ...r.categories.map((c) => c.naam)),
+  );
   setFilterCount('filter-row-rubrics', countOfText(list.length, all.length, 'rubric', 'rubrics'));
   if (!list.length) {
-    cardsHost(container).innerHTML = all.length
-      ? emptyByFiltersHtml('rubrics')
-      : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
+    cardsHost(container).innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('rubrics')
+        : all.length
+          ? emptyByFiltersHtml('rubrics')
+          : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
     restoreRubricPreview(host);
     return;
   }

@@ -26,7 +26,7 @@ import {
   matchesJaarlaag,
   matchesWiskunde,
 } from './filter-labels';
-import { groupFor } from './filter-groups';
+import { groupFor, SEARCH_LEGENDS } from './filter-groups';
 import {
   type Chip,
   type FilterGroup,
@@ -290,6 +290,15 @@ const YEAR_HOSTS: Partial<Record<ScreenName, string>> = {
   groepen: 'groups-year-select',
   toetsen: 'toetsen-year-select',
 };
+/** Each tab's search field (the Leerlingen one, and since step 53 the others; user 2026-12-09). */
+export const SEARCH_HOSTS: Partial<Record<ScreenName, string>> = {
+  leerlingen: 'student-search',
+  groepen: 'group-search',
+  toetsen: 'exam-search',
+  rubrics: 'rubric-search',
+  observaties: 'obs-search',
+  opdrachten: 'opdracht-search',
+};
 
 function isWide(): boolean {
   return wideQuery ? wideQuery.matches : true;
@@ -297,8 +306,9 @@ function isWide(): boolean {
 
 /** The control a slot group holds on the current screen. */
 function slotControl(id: SlotGroupId): HTMLElement | null {
-  if (id === 'search') return slots.get('search') ?? null;
-  const host = currentScreen ? YEAR_HOSTS[currentScreen] : undefined;
+  const host = currentScreen
+    ? (id === 'search' ? SEARCH_HOSTS : YEAR_HOSTS)[currentScreen]
+    : undefined;
   return host ? (slots.get(host) ?? null) : null;
 }
 
@@ -532,9 +542,11 @@ export function wireFilterBar(): void {
     homes.set(control, control.parentElement);
   };
   for (const id of Object.values(YEAR_HOSTS)) keep(id, document.getElementById(id));
-  const search = document.getElementById('student-search');
-  search?.setAttribute('aria-label', 'Zoek leerling');
-  keep('search', search);
+  for (const [screen, id] of Object.entries(SEARCH_HOSTS) as [ScreenName, string][]) {
+    const search = document.getElementById(id);
+    search?.setAttribute('aria-label', SEARCH_LEGENDS[screen] ?? 'Zoeken');
+    keep(id, search);
+  }
   wideQuery = window.matchMedia?.(`(min-width: ${SIDEBAR_MIN_WIDTH}px)`) ?? null;
   wideQuery?.addEventListener?.('change', applyMode);
   onNavigate(followScreen);

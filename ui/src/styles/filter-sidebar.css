@@ -338,7 +338,7 @@
   font-size: inherit;
 }
 
-/* Narrow window: the Leerlingen search in the title row, 240 px (step 50 spec 3). */
-.screen-header #student-search {
+/* Narrow window: a tab's search in the title row, 240 px (step 50 spec 3). */
+.screen-header .search-input {
   width: 240px;
 }

@@ -43,6 +43,7 @@ import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
 import { Store } from '../store';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import {
   compareOpdrachten,
@@ -406,13 +407,16 @@ export async function renderOpdrachten(): Promise<void> {
   setObservatieFilterOptions(obsOptions);
   const obsFilter: Set<string> | null = getObservatieFilter();
 
-  const opdrachten = filterOpdrachten(allOpdrachten, {
+  const unsearched = filterOpdrachten(allOpdrachten, {
     schoolsoort: schoolsoortFilter,
     subject,
     admin,
     jaarlaag: matchesJaarlaagFilter,
     observaties: obsFilter,
   }).sort(compareOpdrachten);
+  // The search (step 53): the opdracht's name; a group shows when any version matches.
+  const query = searchQuery('opdracht-search', renderOpdrachten);
+  const opdrachten = unsearched.filter((o) => matchesQuery(query, o.naam));
   // Groups (step 52): the versions in the vak scope, shown when any matches the filters.
   const inScope = allOpdrachten.filter((o) => matchesVak(o, subject, admin));
   const matching = new Set(opdrachten.map((o) => o.id));
@@ -433,9 +437,12 @@ export async function renderOpdrachten(): Promise<void> {
   );
 
   if (items.length === 0) {
-    cardsHost(container).innerHTML = allOpdrachten.length
-      ? emptyByFiltersHtml('opdrachten')
-      : '<p class="hint">Nog geen opdrachten. Klik "+ Opdracht toevoegen" om te beginnen.</p>';
+    cardsHost(container).innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('opdrachten')
+        : allOpdrachten.length
+          ? emptyByFiltersHtml('opdrachten')
+          : '<p class="hint">Nog geen opdrachten. Klik "+ Opdracht toevoegen" om te beginnen.</p>';
     restorePreview(host);
     return;
   }

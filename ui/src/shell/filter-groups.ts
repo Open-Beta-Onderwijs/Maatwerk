@@ -35,6 +35,16 @@ export interface GroupInputs {
   allObservatieKeys: string[];
 }
 
+/** The search field's legend (and label) per tab. */
+export const SEARCH_LEGENDS: Partial<Record<ScreenName, string>> = {
+  leerlingen: 'Zoek leerling',
+  groepen: 'Zoek groep',
+  toetsen: 'Zoek toets',
+  rubrics: 'Zoek rubric',
+  observaties: 'Zoek observatie',
+  opdrachten: 'Zoek opdracht',
+};
+
 const VAK_OPTIONS = [{ key: '', label: 'Alle vakken' }, ...VAKKEN_OPTIONS];
 const VAK_CHIPS = Object.fromEntries(VAKKEN_OPTIONS.map((o) => [o.key, o.label]));
 
@@ -52,7 +62,7 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
   const { state } = g;
   switch (id) {
     case 'search':
-      return { kind: 'slot', id: 'search', legend: 'Zoek leerling' };
+      return { kind: 'slot', id: 'search', legend: SEARCH_LEGENDS[screen] ?? 'Zoeken' };
     case 'schooljaar':
       return { kind: 'slot', id: 'schooljaar', legend: 'Schooljaar' };
     case 'vak':

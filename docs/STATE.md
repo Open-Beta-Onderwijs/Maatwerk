@@ -146,13 +146,21 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       `ownStudentIds(.., exam)` for the mock and the UI lock (`scoreLock(vak, year, exam)`);
       `examGroups`, PO `matchingClasses` and the PO lock tooltip list only fitting groups. Rust
       test and Vitest with the user's example.
-- [ ] 53.9d Search bar on Groepen, Toetsen, Rubrics, Observaties, Opdrachten, in every way as the
-      Leerlingen search at the top of the filters (user 2026-12-09).
+- [x] 53.9d Search bar on Groepen, Toetsen, Rubrics, Observaties, Opdrachten, in every way as the
+      Leerlingen search at the top of the filters (user 2026-12-09). Done: one input per tab in
+      the title row (`SEARCH_HOSTS`), the filter bar moves it to the sidebar's first group ("Zoek
+      groep" / toets / rubric / observatie / opdracht; narrow: 240 px in the title row);
+      `screens/cards/search.ts` (redraw 120 ms after typing settles, empty state "Geen X
+      gevonden voor deze zoekopdracht."). Matches: groep name or teacher, toets title or number
+      (a resit by its original), rubric name or categorie, observatie name or uitleg, opdracht
+      name (a version group shows when any version matches). e2e. `opdrachten.ts` (512) and
+      `toetsen.ts` (510) are just over 500 lines: to step 55's split list. Visual baselines
+      change (the sidebar's first group): after the user's OK.
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
-**Next action:** 53.9c (wiskunde rights bug, failing test first), 53.9d (search bars), then
-screenshots of the visible changes for the user, 53.10 tests, 53.11 gate and review.
+**Next action:** show the user the visible changes (53.9, 53.9b, 53.9d; `npm run test:visual`
+diff), then 53.10 tests, 53.11 gate and review.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

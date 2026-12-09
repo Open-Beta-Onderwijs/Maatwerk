@@ -28,6 +28,7 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   const aside = page.getByRole('complementary', { name: 'Filters' });
   await expect(aside).toBeVisible();
   await expect(aside.locator('legend')).toHaveText([
+    'Zoek toets',
     'Schooljaar',
     'Eigen',
     'Schoolsoort',
@@ -212,5 +213,51 @@ test('Toetsen at 1280 px: two columns, a stack opens its tray inside the grid', 
     expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
     expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
   }
+  expect(errors).toEqual([]);
+});
+
+test('every card tab has a search at the top of the filters, as Leerlingen (step 53)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  const tabs = [
+    ['groepen', 'group-search', 'Zoek groep', '#group-list'],
+    ['toetsen', 'exam-search', 'Zoek toets', '#exam-list'],
+    ['rubrics', 'rubric-search', 'Zoek rubric', '#rubric-list'],
+    ['observaties', 'obs-search', 'Zoek observatie', '#obs-list'],
+    ['opdrachten', 'opdracht-search', 'Zoek opdracht', '#opdracht-list'],
+  ] as const;
+  for (const [tab, id, label, list] of tabs) {
+    await screenTab(page, tab);
+    const group = filterGroup(page, 'search');
+    await expect(group.locator('legend')).toHaveText(label);
+    const search = group.locator(`#${id}`);
+    await expect(search).toHaveAttribute('aria-label', label);
+    // The first group of the sidebar, as on Leerlingen.
+    await expect(page.locator('#filter-sidebar .fs-group').first()).toHaveAttribute(
+      'data-group',
+      'search',
+    );
+    await search.fill('zzz-niets');
+    await expect(page.locator(list)).toContainText('gevonden voor deze zoekopdracht.');
+    await search.fill('');
+    await expect(page.locator(list)).not.toContainText('gevonden voor deze zoekopdracht.');
+  }
+  // Opdrachten: a name part leaves the matching cards; the count says so.
+  const first = page.locator('#opdracht-list .icard .icard-title').first();
+  const naam = (await first.textContent())!.trim();
+  const search = page.locator('#opdracht-search');
+  await search.fill(naam.slice(0, 6));
+  await expect(page.locator('#opdracht-list .icard').first()).toContainText(naam.slice(0, 6));
+  await expect(page.locator('#filter-row-opdrachten .filter-count')).toHaveText(
+    /^\d+ opdrachten? van \d+$|^\d+ opdrachten?$/,
+  );
+  // Kept across tab visits; narrow, in the title row.
+  await screenTab(page, 'toetsen');
+  await screenTab(page, 'opdrachten');
+  await expect(search).toHaveValue(naam.slice(0, 6));
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(page.locator('#screen-opdrachten .screen-header #opdracht-search')).toBeVisible();
   expect(errors).toEqual([]);
 });
