@@ -1358,7 +1358,7 @@ export class MockApi implements MaatwerkApi {
         record: (id) => readJson(`${year}/scores/${vak}/${id}.json`),
       },
     );
-    return ok ? null : forbiddenMessage(student);
+    return ok ? null : forbiddenMessage(student, ownStudentIds(groups, vak, userId).has(student));
   }
 
   /**

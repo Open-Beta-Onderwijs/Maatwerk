@@ -51,9 +51,10 @@ pub(super) fn check_score_write(
         let ok = match entry {
             Changed::Other => year_ctx.teaches(student, None),
             Changed::Exam(exam_id) => {
-                let exam = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))
-                    .ok()
-                    .and_then(|rel| storage.read_json(&rel).ok().flatten());
+                // Fail closed as for the score file: an exam OneDrive holds or a damaged file
+                // is an error, not "no subcategory" (review 53 m1). A missing exam: any group.
+                let rel = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))?;
+                let exam = storage.read_json(&rel)?;
                 year_ctx.teaches(student, exam.as_ref())
                     || exam_change_allowed(
                         storage,
@@ -67,10 +68,16 @@ pub(super) fn check_score_write(
             }
         };
         if !ok {
+            // In an own group that does not fit this exam (4wisD1 for a wisB exam): say so;
+            // "not in your groups" would be wrong (review 53 m2).
+            let which = if year_ctx.teaches(student, None) {
+                "die leerling zit niet in een van je groepen voor deze toets"
+            } else {
+                "die leerling zit niet in een van je groepen"
+            };
             return Err(forbidden(format!(
-                "Je mag de scores van leerling {student} niet wijzigen: die leerling zit niet in \
-                 een van je groepen. De docent van de leerling, de sectievoorzitter of de \
-                 sectiesecretaris kan dat wel."
+                "Je mag de scores van leerling {student} niet wijzigen: {which}. De docent van \
+                 de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel."
             )));
         }
     }
@@ -342,11 +349,13 @@ impl YearGroups {
         Ok(YearGroups { groups })
     }
 
-    /// Whether `student` is in one of the user's groups that fit `exam` (`None`: any group).
+    /// Whether `student` is in one of the user's groups that fit `exam` (`None`: any group). A
+    /// group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
+    /// M2: a CSV-imported "4awi" stays listed and editable as before step 53).
     fn teaches(&self, student: &str, exam: Option<&Value>) -> bool {
         let want = exam.and_then(exam_wis_sub);
-        self.groups
-            .iter()
-            .any(|(sub, students)| students.contains(student) && (want.is_none() || *sub == want))
+        self.groups.iter().any(|(sub, students)| {
+            students.contains(student) && (want.is_none() || sub.is_none() || *sub == want)
+        })
     }
 }

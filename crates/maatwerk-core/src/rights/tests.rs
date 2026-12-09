@@ -917,10 +917,41 @@ fn wiskunde_the_lock_follows_the_exams_subcategory() {
     assert!(check_wi(&s, &t2, "s1", graded).is_ok());
     // Lenient: an exam without a subcategory counts any own wiskunde group.
     assert!(check_wi(&s, &t1, "s1", score("wold")).is_ok());
-    // A group whose subcategory is unknown fits only such an exam.
+    // A group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
+    // M2): T2's "4awi" keeps S4 in the wisB and wisD exams, as before step 53.
     assert!(check_wi(&s, &t2, "s4", score("wold")).is_ok());
-    assert!(is_forbidden(check_wi(&s, &t2, "s4", score("wb"))));
+    assert!(check_wi(&s, &t2, "s4", score("wb")).is_ok());
+    assert!(check_wi(&s, &t2, "s4", score("wd")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t1, "s4", score("wb"))));
     // Both changes at once: the wisB part is refused.
     let both = json!({ "scores": { "wd": { "q1": 3 }, "wb": { "q1": 2 } } });
     assert!(is_forbidden(check_wi(&s, &t1, "s1", both)));
+}
+
+/// Review 53 m2: the refusal says "for this exam" when the student is in an own group that does
+/// not fit it; plain "not in your groups" otherwise.
+#[test]
+fn wiskunde_the_refusal_names_the_exam_when_the_student_is_in_an_own_group() {
+    let (_t, s) = setup();
+    wiskunde_setup(&s);
+    let t1 = session("t1", Role::Docent(None));
+    let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
+    let text = |r: Result<()>| r.unwrap_err().to_string();
+    assert!(text(check_wi(&s, &t1, "s1", score("wb"))).contains("je groepen voor deze toets"));
+    let other = text(check_wi(&s, &t1, "s3", score("wb")));
+    assert!(other.contains("niet in een van je groepen."), "{other}");
+}
+
+/// Review 53 m1: an exam file that cannot be read fails closed (as the score file), instead of
+/// counting every own group.
+#[test]
+fn wiskunde_an_unreadable_exam_fails_closed() {
+    let (t, s) = setup();
+    wiskunde_setup(&s);
+    std::fs::write(t.path().join(format!("data/{Y}/exams/wb.json")), "{ kapot").unwrap();
+    let t1 = session("t1", Role::Docent(None));
+    let r = check_wi(&s, &t1, "s1", json!({ "scores": { "wb": { "q1": 3 } } }));
+    assert!(r.is_err());
+    // A missing exam: any own group, as before.
+    assert!(check_wi(&s, &t1, "s1", json!({ "scores": { "weg": { "q1": 3 } } })).is_ok());
 }

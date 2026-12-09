@@ -9,6 +9,7 @@ import {
   bestuurOf,
   changedExams,
   editableStudents,
+  forbiddenMessage,
   groupFitsExam,
   lockTitle,
   ownStudentIds,
@@ -199,9 +200,11 @@ describe('lockTitle', () => {
       record: () => null,
     });
     const score = (exam: string) => ({ scores: { [exam]: { q1: 3 } } });
+    // "4awi" (subcategory unknown) fits every exam: lenient (review 53 M2).
     expect(groups.filter((g) => groupFitsExam(g, wiExams.wb)).map((g) => g.name)).toEqual([
       '4wisB1',
       '4wisB2',
+      '4awi',
     ]);
     expect(groups.filter((g) => groupFitsExam(g, wiExams.wold))).toHaveLength(4);
     expect(teacherMayWrite('s1', null, score('wd'), wiCtx('t1'))).toBe(true);
@@ -213,7 +216,11 @@ describe('lockTitle', () => {
     expect(teacherMayWrite('s1', null, graded, wiCtx('t2'))).toBe(true);
     expect(teacherMayWrite('s1', null, score('wold'), wiCtx('t1'))).toBe(true);
     expect(teacherMayWrite('s4', null, score('wold'), wiCtx('t2'))).toBe(true);
-    expect(teacherMayWrite('s4', null, score('wb'), wiCtx('t2'))).toBe(false);
+    expect(teacherMayWrite('s4', null, score('wb'), wiCtx('t2'))).toBe(true);
+    expect(teacherMayWrite('s4', null, score('wd'), wiCtx('t2'))).toBe(true);
+    expect(teacherMayWrite('s4', null, score('wb'), wiCtx('t1'))).toBe(false);
+    expect(forbiddenMessage('s1', true)).toContain('je groepen voor deze toets.');
+    expect(forbiddenMessage('s3')).toContain('niet in een van je groepen.');
     // The score grid's lock.
     expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wb)!]).toEqual(['s2']);
     expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wd)!]).toEqual(['s1']);

@@ -56,15 +56,17 @@ export function groupWisSub(g: { subcategory?: string | null; name?: string }): 
 
 /**
  * Whether a group belongs to an exam's roster and lock (user, 2026-12-09): a wiskunde bovenbouw
- * exam (wisa-wisd) takes only the groups of its subcategory; any other exam every group. As
- * `maatwerk-core::rights::scores`.
+ * exam (wisa-wisd) takes only the groups of its subcategory; any other exam every group. A group
+ * whose subcategory is unknown (a CSV-imported "4awi") fits every exam (lenient, user
+ * 2026-12-09, review 53 M2). As `maatwerk-core::rights::scores`.
  */
 export function groupFitsExam(
   g: { subcategory?: string | null; name?: string },
   exam: { subcategory?: string | null } | null | undefined,
 ): boolean {
   const want = examWisSub(exam);
-  return !want || groupWisSub(g) === want;
+  const sub = groupWisSub(g);
+  return !want || !sub || sub === want;
 }
 
 /**
@@ -301,10 +303,14 @@ export function lockTitle(teachers: readonly string[], bestuur: readonly Bestuur
   return `Alleen-lezen: ${list} kan deze scores wijzigen.`;
 }
 
-/** The forbidden message (the core's text). */
-export function forbiddenMessage(student: string): string {
+/**
+ * The forbidden message (the core's text). `inOwnGroup`: the student is in an own group that
+ * does not fit the exam (review 53 m2).
+ */
+export function forbiddenMessage(student: string, inOwnGroup = false): string {
+  const which = inOwnGroup ? ' voor deze toets' : '';
   return (
     `Je mag de scores van leerling ${student} niet wijzigen: die leerling zit niet in een van ` +
-    'je groepen. De docent van de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel.'
+    `je groepen${which}. De docent van de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel.`
   );
 }

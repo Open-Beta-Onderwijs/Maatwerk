@@ -199,7 +199,9 @@ school.json   secties: { <vak>: { voorzitter: <userId>, secretaris: <userId> } }
   voorzitter or secretaris of the vak (`maatwerk_core::rights`). Wiskunde (step 53, user
   2026-12-09): for an exam with a bovenbouw `subcategory` (`wisa`-`wisd`) only the teacher's
   groups of that subcategory count (the group's `subcategory`, else read from its name, e.g.
-  `4wisB2`); an exam without one counts every wiskunde group. No data change.
+  `4wisB2`); an exam without one counts every wiskunde group, and a group whose subcategory is
+  unknown (a CSV-imported `4awi`) fits every exam (lenient, user 2026-12-09). An exam file that
+  cannot be read refuses the write. No data change.
 - Guard: every login raises `school.json` `minAppVersion` to **0.26.0**: an older app would ignore
   the lock, so it opens read-only.
 
