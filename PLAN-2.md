@@ -1425,6 +1425,9 @@ text: [`docs/phase-2/step-53b-prompt.md`](docs/phase-2/step-53b-prompt.md). Bran
     copies; Gegevenscontrole deletes problem files there silently. Core and mock, tests first.
 12. The invalid-score toast closes itself (decision 181): when the teacher corrects the cell to a
     valid value, its persistent red toast closes; until then it stays. Failing test first.
+    12b. Bug (user, 2026-12-09): a data modal that grows with its content (decision 122, step 48a,
+    `8904704`) can stay at about 50-60 % of the window with a horizontal scroll bar inside;
+    probably the content is measured too early. Find the cause, failing test first, fix, report.
 13. Visual baselines after the user's OK; gate, review, report.
 
 ### Step 54: Normalise data, migration code removed (L, two sessions)

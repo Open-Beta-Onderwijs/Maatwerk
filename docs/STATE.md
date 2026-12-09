@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-a done: items 003-068; 53b-b next)
+Last updated: 2026-12-09 (step 53b-b: item 7 done; next item 8)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -74,6 +74,24 @@ to Onderhoud.
       the 45 changed light views removed from `ui/e2e/visual-baselines/` on all three platforms
       (135 files), so the next CI run writes them: copy each platform's folder from the artifacts
       and commit (docs/testing.md). Not pushed yet.
+
+- [x] 53b.7 Verzamelkaart and jaarlaag overview 015-020 (decisions 161, 162, 173, 174):
+      `domain/cohorts.ts` (cohort = jaarlaag x vak x schoolsoort set x wiskunde variant; two or
+      more classes; counts every class of the year; card before the first shown class; an
+      unknown bovenbouw wiskunde variant sorts last without a card). Card numbers: crate
+      `statsOfAverages`/`histogramOfAverages` over the distinct students' shown averages (no
+      crate change, no STOP). Modal: `openJaarlaagOverview` = the group overview over all
+      students (`openOverview(scope)`), `group-overview/jaarlaag.ts` adds the class rows
+      (Resultaten), boxplot blocks (collapsed, Alles uitklappen) and Observaties per groep
+      (Alle toetsen = at least once; one exam = that exam). Choices without the user: the
+      schoolsoort is in the title only when the jaarlaag has several ("Jaarlaag 4 · Havo"); a
+      class's schoolsoort set is its key ("Havo, Vwo" is one cohort); a student in two classes
+      of a cohort is listed under the first. e2e: `overviews.spec.ts` jaarlaag test;
+      `.g-card` locators narrowed to `[data-group-card]`. Visual: the Groepen view changes.
+- [ ] 53b.12b (user, 2026-12-09, mid-session): a growing data modal (decision 122, step 48a,
+      `8904704`, `components/dialog.ts`) stays at 50-60 % of the window with a horizontal
+      scroll bar; suspect the measure timing. Do it after item 12, before the gate; report
+      the cause.
 
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
