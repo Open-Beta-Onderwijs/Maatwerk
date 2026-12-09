@@ -42,6 +42,19 @@ export interface SidePanel {
   close(): void;
 }
 
+/**
+ * Opens or closes the panel space in one step (step 53b, 034): the dialog's width transition is
+ * off for this change, so a large table next to the panel lays out once instead of on every
+ * frame of a 300 ms width animation. The panel itself slides in with a transform (CSS).
+ */
+function toggleOpenClass(dlg: HTMLElement, open: boolean): void {
+  // Inline, not a class: a class on the dialog would restyle everything in it twice.
+  dlg.style.transition = 'none';
+  dlg.classList.toggle('ber-side-open', open);
+  void dlg.offsetWidth; // the new width, laid out now without a transition
+  requestAnimationFrame(() => (dlg.style.transition = ''));
+}
+
 export function wireSidePanel(o: SidePanelOptions): SidePanel {
   const api = window.maatwerk;
   const pill = o.btn.querySelector<HTMLElement>('.ber-pill')!;
@@ -61,7 +74,7 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     panel.view.destroy();
     panel.aside.remove();
     panel = null;
-    o.dlg.classList.remove('ber-side-open');
+    toggleOpenClass(o.dlg, false);
     o.btn.setAttribute('aria-expanded', 'false');
     o.btn.classList.remove('is-pressed');
     o.onClosed?.();
@@ -100,7 +113,7 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     aside.append(view.el);
     o.after.after(aside);
     panel = { aside, view };
-    o.dlg.classList.add('ber-side-open');
+    toggleOpenClass(o.dlg, true);
     o.btn.setAttribute('aria-expanded', 'true');
     o.btn.classList.add('is-pressed');
     await view.load();

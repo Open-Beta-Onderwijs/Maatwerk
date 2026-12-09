@@ -109,6 +109,9 @@ export function wireScoreBerichten(el: HTMLElement, exam: Exam, year: string): v
   };
 
   const mark = (tag: Tag | null) => {
+    // Nothing marked and nothing to mark: no grid render (034: closing the panel re-rendered
+    // the whole table every time).
+    if (!tag && !marked) return;
     const same = tag && marked && tag.kind === marked.kind && tag.id === marked.id;
     marked = same ? null : tag;
     session.berMarkCol = marked ? columnOf(exam, session.activeObs, marked) : -1;
