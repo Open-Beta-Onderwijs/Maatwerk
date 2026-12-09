@@ -8,7 +8,7 @@
 import { toast } from '../shell/toast';
 import { isPrintRequest } from '../utils/pdf-frame';
 import { openModal } from '../shell/modals';
-import { esc } from '../components/dialog';
+import { esc, type Dialog } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import { isPo } from '../domain/po';
 import { skippedNoticeHtml } from '../domain/po-rapport';
@@ -59,14 +59,19 @@ export async function printOutput(outputId: string, name: unknown): Promise<void
   }
 }
 
-async function toetsOutcome(exam: Exam, year: string): Promise<Outcome> {
+async function toetsOutcome(exam: Exam, year: string, histogram: boolean): Promise<Outcome> {
   let groupNames: (string | null | undefined)[] = [];
   const api = {
     readJson: (relPath: string) => window.maatwerk.readJson(relPath),
     renderRapportPdf: (examId: string, students: unknown[], examInfo: Record<string, unknown>) => {
       // The group names of the students in the rapport, for the printed file name.
       groupNames = students.map((s) => (s as { group?: string } | null)?.group);
-      return window.maatwerk.renderRapportPdf(examId, students, examInfo);
+      // "Cijferhistogram weergeven" (decisions 166, 178): the template leaves out the histogram,
+      // the ranking lines stay. Every render has its own output id, so nothing is cached.
+      return window.maatwerk.renderRapportPdf(examId, students, {
+        ...examInfo,
+        show_histogram: histogram,
+      });
     },
   };
   const result = await compileRapport(exam, year, { Store, api });
@@ -100,21 +105,45 @@ async function poOutcome(exam: Exam, year: string): Promise<Outcome> {
   };
 }
 
+/** Each render of a modal counts up; an older one that finishes late is dropped. */
+let renderRun = 0;
+
 /**
- * Compiles the rapport for `exam` and shows it in the PDF viewer inside `content`.
- * Shows a spinner while compiling and an error message on failure.
+ * Compiles the rapport for `exam` and shows it in the PDF viewer inside `content`. While it
+ * compiles the header shows the loading bar (decision 177) and the body a status text; a
+ * re-render (the histogram checkbox) keeps the shown PDF under "Rapport wordt opnieuw gemaakt…"
+ * (board 105). An error message on failure.
  */
-async function showRapportPdf(content: HTMLElement, exam: Exam, year: string): Promise<void> {
-  content.innerHTML = '<div class="rapport-spinner">Rapport wordt gegenereerd…</div>';
+async function showRapportPdf(
+  content: HTMLElement,
+  exam: Exam,
+  year: string,
+  dialog: Dialog | null,
+  histogram = true,
+): Promise<void> {
+  const run = ++renderRun;
+  const shown = content.querySelector('.rapport-pdf-frame');
+  if (shown) {
+    content.querySelector('.rapport-busy')?.remove();
+    content.insertAdjacentHTML(
+      'beforeend',
+      '<div class="rapport-busy" role="status"><span>Rapport wordt opnieuw gemaakt…</span></div>',
+    );
+  } else {
+    content.innerHTML =
+      '<div class="rapport-spinner" role="status">Rapport wordt gegenereerd…</div>';
+  }
+  dialog?.setLoading(true);
 
   let outcome: Outcome;
   try {
-    outcome = isPo(exam) ? await poOutcome(exam, year) : await toetsOutcome(exam, year);
+    outcome = isPo(exam) ? await poOutcome(exam, year) : await toetsOutcome(exam, year, histogram);
   } catch (err) {
     outcome = { result: null, error: String((err as Error)?.message ?? err), groupNames: [] };
   }
-  // The user may have navigated away / closed the modal while compiling
-  if (!content.isConnected) return;
+  // The user may have navigated away / closed the modal, or asked for another render meanwhile.
+  if (!content.isConnected || run !== renderRun) return;
+  dialog?.setLoading(false);
 
   const { result } = outcome;
   if (outcome.error !== undefined) {
@@ -150,19 +179,27 @@ async function showRapportPdf(content: HTMLElement, exam: Exam, year: string): P
 export function openRapportModal(examId: string, year: string): void {
   const exam = (Store.getExamsSync(year) as Exam[]).find((e) => e.id === examId);
   if (!exam) return;
+  // "Cijferhistogram weergeven" (decision 166, board 105): checked for every new rapport, not
+  // remembered. The PO rapport has no histogram, so no checkbox (decision 178).
+  const toggle = isPo(exam)
+    ? ''
+    : `<label class="rapport-hist-toggle"><input type="checkbox" checked data-rapport-histogram> Cijferhistogram weergeven</label>`;
   const dialog = openModal({
     key: 'rapport',
     title: `Rapport: ${exam.title}`,
     subtitle: `Jaarlaag ${exam.jaarlaag} · ${year}`,
     className: 'modal-pdf',
     fixedHeight: true,
+    headerActionsHtml: toggle,
     body: '<div class="rapport-modal-content"></div>',
     onShow: null,
     onClose: stopListening,
   });
-  void showRapportPdf(
-    dialog.body.querySelector('.rapport-modal-content') as HTMLElement,
-    exam,
-    year,
+  const content = dialog.body.querySelector('.rapport-modal-content') as HTMLElement;
+  const box = dialog.el.querySelector<HTMLInputElement>('[data-rapport-histogram]');
+  box?.addEventListener(
+    'change',
+    () => void showRapportPdf(content, exam, year, dialog, box.checked),
   );
+  void showRapportPdf(content, exam, year, dialog);
 }

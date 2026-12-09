@@ -583,10 +583,27 @@
 // charts on page 2. Skipped entirely when fewer than 10 grades are available.
 // The bin containing the current student's grade is highlighted in blue
 // crosshatch (only when grade ≥ 5,5). A congratulatory ranking message is
-// appended for the students the core ranks (decision 16).
+// appended for the students the core ranks (decision 16). `visible: false` (the Rapport
+// modal's "Cijferhistogram weergeven" off, decisions 166, 178) leaves out the histogram but
+// keeps the ranking line.
 
-#let grade_histogram(bins, student_bin, current_grade_num, ranking) = {
+#let ranking_line(ranking) = {
+  // Who gets which line is decided in the core (decision 16).
+  if ranking == "top10" {
+    v(4pt)
+    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \u{1F451}]
+  } else if ranking == "top20" {
+    v(4pt)
+    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 20% van de toetsresultaten! \u{1F948}]
+  }
+}
+
+#let grade_histogram(bins, student_bin, current_grade_num, ranking, visible: true) = {
   if bins == none { return }
+  if not visible {
+    ranking_line(ranking)
+    return
+  }
 
   let bin_labels = ("<4,5", "<5,0", "<5,5", "<6,0", "<6,5", "<7,0",
                     "<7,5", "<8,0", "<8,5", "<9,0", "<9,5", "≤10")
@@ -680,14 +697,7 @@
   })
 
   // ── Ranking message ─────────────────────────────────────────────────────────
-  // Who gets which line is decided in the core (decision 16).
-  if ranking == "top10" {
-    v(4pt)
-    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 10% van de toetsresultaten! \u{1F451}]
-  } else if ranking == "top20" {
-    v(4pt)
-    text(9pt)[Gefeliciteerd! Je resultaat hoort bij de beste 20% van de toetsresultaten! \u{1F948}]
-  }
+  ranking_line(ranking)
 }
 
 // ── Render ─────────────────────────────────────────────────────────────────────
@@ -740,6 +750,7 @@
       student.at("grade_bin", default: none),
       student.grade_num,
       student.at("ranking", default: none),
+      visible: exam_info.at("show_histogram", default: true),
     )
     student_end(i, n)
   }

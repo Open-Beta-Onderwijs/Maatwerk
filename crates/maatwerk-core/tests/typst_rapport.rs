@@ -148,6 +148,30 @@ fn rapport_valid_matches_the_golden() {
     golden("rapport-valid");
 }
 
+/// Decisions 166, 178: `show_histogram: false` leaves out "Verdeling toetscijfers" on every
+/// student's last page but keeps the ranking lines; the page count does not change.
+#[test]
+fn the_histogram_can_be_left_out_and_the_ranking_lines_stay() {
+    let case = load_case("rapport-valid");
+    let data = case_data(&case);
+    let all_text = |doc: &PagedDocument| {
+        (0..doc.pages().len())
+            .map(|p| page_text(doc, p))
+            .collect::<String>()
+    };
+    let with = compile(&data, true).unwrap().output;
+    let mut without_data = data.clone();
+    without_data.exam_info["show_histogram"] = Value::Bool(false);
+    let without = compile(&without_data, true).unwrap().output;
+    let (a, b) = (squash(&all_text(&with)), squash(&all_text(&without)));
+    assert!(a.contains("Verdelingtoetscijfers"), "the default shows it");
+    assert!(!b.contains("Verdelingtoetscijfers"));
+    let count = |t: &str| t.matches("Gefeliciteerd").count();
+    assert!(count(&a) > 0, "the case ranks someone");
+    assert_eq!(count(&a), count(&b));
+    assert_eq!(with.pages().len(), without.pages().len());
+}
+
 /// The "alleen puntentotaal" rapport (step 47b, decision 99): its data is `buildRapportData`'s
 /// output (`ui/tests/domain/rapport-total.test.ts` checks that), complete, so no core fields are
 /// added here.

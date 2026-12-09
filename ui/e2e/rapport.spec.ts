@@ -29,6 +29,33 @@ test('the rapport shows no warning panel when Typst has none', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test('step 53b: "Cijferhistogram weergeven" re-renders without the histogram, checked anew', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await examMenu(page, 'Rapport genereren');
+  const box = page.getByRole('checkbox', { name: 'Cijferhistogram weergeven' });
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  await expect(box).toBeChecked();
+  const flags = () =>
+    withMock(page, (m) =>
+      m.calls
+        .filter(([name]) => name === 'renderRapportPdf')
+        .map(([, , , info]) => (info as { show_histogram?: boolean }).show_histogram),
+    );
+  expect(await flags()).toEqual([true]);
+  await box.uncheck();
+  await expect.poll(flags).toEqual([true, false]);
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  await expect(page.locator('.dlg[data-loading]')).toHaveCount(0);
+  // A new rapport starts checked again (not remembered).
+  await page.keyboard.press('Escape');
+  await examMenu(page, 'Rapport genereren');
+  await expect(box).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
 test("the rapport shows Typst's warnings, folded, above the PDF", async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);

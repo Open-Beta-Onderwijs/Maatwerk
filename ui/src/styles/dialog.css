@@ -65,9 +65,56 @@ html.dlg-open body {
 
 /* ── Header (sticky: it is outside the scrolling body) ── */
 .dlg-header {
+  position: relative;
   flex: none;
   padding: 20px var(--dlg-pad-x) 0;
   border-bottom: 1px solid var(--border);
+}
+/* The loading bar on the header's bottom rule (Dialog.setLoading; as the preview panel's). */
+.dlg-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.dlg-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  background: var(--accent);
+}
+.dlg[data-loading] .dlg-progress {
+  animation: dlg-appear 0s linear 150ms forwards;
+}
+.dlg[data-loading] .dlg-progress::after {
+  animation: dlg-bar 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes dlg-appear {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes dlg-bar {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg[data-loading] .dlg-progress::after {
+    left: 0;
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
+  }
 }
 .dlg-header:not(:has(.dlg-tabs)) {
   padding-bottom: 16px;

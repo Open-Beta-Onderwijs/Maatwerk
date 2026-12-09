@@ -343,6 +343,24 @@ export class Dialog {
     return btn;
   }
 
+  /**
+   * The 3 px accent bar under the header while something is made (decisions 149, 168, 177; as
+   * the preview panel): it shows after 150 ms, so a quick render does not flash; the body is
+   * `aria-busy`. Reduced motion: the bar stands still.
+   */
+  setLoading(on: boolean): void {
+    if (!this.header) return;
+    let bar = this.header.querySelector<HTMLElement>(':scope > .dlg-progress');
+    if (!bar) {
+      bar = document.createElement('span');
+      bar.className = 'dlg-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      this.header.append(bar);
+    }
+    this.el.toggleAttribute('data-loading', on);
+    this.body.setAttribute('aria-busy', String(on));
+  }
+
   /** Replace the footer buttons (multi-step dialogs); '' hides the footer. */
   setFooterHtml(html: string): void {
     this.footer.innerHTML = html;

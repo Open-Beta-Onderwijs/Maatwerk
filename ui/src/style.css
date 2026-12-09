@@ -1010,10 +1010,50 @@ body::after {
   flex-direction: column;
 }
 .rapport-modal-content {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+/* "Cijferhistogram weergeven" in the header (decision 166, board 105). */
+.rapport-hist-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rapport-hist-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+/* A re-render keeps the shown PDF under this note (board 105), after 150 ms as the bar. */
+.rapport-busy {
+  position: absolute;
+  top: 120px;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+  animation: dlg-appear 0s linear 150ms forwards;
+}
+.rapport-busy span {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: var(--shadow-popover);
 }
 
 /* The PO rapport's students without a rapport (step 24). */
