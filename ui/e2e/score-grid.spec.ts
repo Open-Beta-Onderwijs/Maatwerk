@@ -716,9 +716,9 @@ test.describe('undo, saving, colleagues', () => {
     await expect(btn).toHaveAttribute('aria-expanded', 'false');
   });
 
-  // Found in step 53.10: with five colleague writes in a row the score does not land, yet no
-  // toast shows and the footer says "Alles opgeslagen". Not understood yet: backlog (step 55).
-  test.fixme('review 25 m3: a conflict that five re-reads cannot settle is reported', async ({
+  // Found in step 53.10 (review 53 M1): the colleague's file without this cell used to replace
+  // the unsaved input with "" and clear its mark, so the footer said "Alles opgeslagen".
+  test('review 25 m3: a conflict that five re-reads cannot settle is reported', async ({
     page,
   }) => {
     await openGrid(page, EXAMS.empty);
@@ -734,8 +734,14 @@ test.describe('undo, saving, colleagues', () => {
       [`${YEAR}/scores/nat/${id}.json`, id] as const,
     );
     await typeInto(page, 0, E.q2, '1');
+    await expect(page.locator('.toast-persistent').first()).toContainText('niet opgeslagen');
     await expect(page.locator('#sc-saved')).toHaveText('● 1 score niet opgeslagen');
     await expect.poll(() => isMarkedUnsaved(page, 0, E.q2)).toBe(true);
+    await expect(cell(page, 0, E.q2)).toHaveText('1'); // the input stays
+    // Typing it again retries (G53), keeping the colleague's other scores.
+    await typeInto(page, 0, E.q2, '1');
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q2: 1 });
+    await expect(page.locator('#sc-saved')).toHaveText('● Alles opgeslagen');
   });
 
   test('G54 copy and paste a range', async ({ page }) => {

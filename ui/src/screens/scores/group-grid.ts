@@ -104,10 +104,16 @@ export function createGroupGrid(
     const editing = grid.getEditingCell();
     const isEditing = (col: number) => !!editing && editing[0] === row && editing[1] === col;
     let changed = false;
-    const setCell = (col: number, value: CellValue) => {
+    // An unsaved cell (its save failed) is replaced only by a value the colleague's file has
+    // for it (3b n4); a file without one keeps the teacher's input and its mark, so the footer
+    // and the cell keep saying "not saved" (review 53 M1).
+    const keepUnsaved = (col: number, present: boolean) =>
+      !present && isUnsaved(students[row], col);
+    const setCell = (col: number, value: CellValue, present: boolean) => {
       if (gridData[row]![col] === value) return;
       if (isEditing(col)) return;
       if (pendingSaves.has(cellKey(students[row], col))) return;
+      if (keepUnsaved(col, present)) return;
       gridData[row]![col] = value;
       clearUnsaved(students[row], col);
       flashUntil.set(`${row}:${col}`, Date.now() + REMOTE_FLASH_MS);
@@ -115,14 +121,19 @@ export function createGroupGrid(
     };
     exam.questions.forEach((q, qi) => {
       const v = examScores[q.id];
-      setCell(firstQCol + qi, v === undefined ? '' : v === null ? 'N' : scoreCellText(v));
+      setCell(
+        firstQCol + qi,
+        v === undefined ? '' : v === null ? 'N' : scoreCellText(v),
+        v !== undefined,
+      );
     });
-    obsArr.forEach((o, oi) => setCell(obsStart + oi, obsIds.includes(o.id)));
+    obsArr.forEach((o, oi) => setCell(obsStart + oi, obsIds.includes(o.id), obsIds.includes(o.id)));
     const override = rec?.overrides?.[exam.id];
     if (
       !sameOverride(override, overrides[row]) &&
       !pendingSaves.has(cellKey(students[row], gradeCol)) &&
-      !isEditing(gradeCol)
+      !isEditing(gradeCol) &&
+      !keepUnsaved(gradeCol, override !== undefined)
     ) {
       overrides[row] = override;
       clearUnsaved(students[row], gradeCol);

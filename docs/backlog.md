@@ -975,7 +975,7 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
 
 ## From Step 53 (found while testing, 2026-12-09)
 
-- **A score lost to repeated conflicts may show "Alles opgeslagen" (step 55, check first).**
+- ~~**A score lost to repeated conflicts may show "Alles opgeslagen"**~~ fixed in step 53.11 (review 53 M1): the toast did show; the colleague's file without the cell replaced the unsaved input with "" and cleared its mark. Now only a colleague's value for the cell replaces it. Was:
   `ui/e2e/score-grid.spec.ts` `test.fixme` "review 25 m3: a conflict that five re-reads cannot
   settle": five colleague writes in a row (mock `beforeWrite` + `externalWrite`) make
   `store/io.ts` `update` give up, the score is not on disk, yet no toast shows and the footer
