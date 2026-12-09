@@ -686,9 +686,11 @@ test.describe('undo, saving, colleagues', () => {
     await expect(pop).toBeVisible();
     await away();
     await expect(pop).toBeHidden();
-    // Keyboard focus (focus-visible after a key press); a blur hides it.
+    // Keyboard focus (focus-visible after a key press); a blur hides it. WebKit does not take
+    // the Shift press as keyboard use for a scripted focus() and its Tab skips buttons on
+    // macOS: `focusVisible` asks every engine for the keyboard focus ring.
     await page.keyboard.press('Shift');
-    await btn.focus();
+    await btn.evaluate((b) => b.focus({ focusVisible: true } as FocusOptions));
     await expect(pop).toBeVisible();
     await btn.blur();
     await expect(pop).toBeHidden();

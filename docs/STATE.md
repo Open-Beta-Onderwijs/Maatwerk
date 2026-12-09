@@ -8,6 +8,12 @@ user's real-data check before its merge)
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
 renumbering. `minAppVersion` 0.45.0 stays (0.46.0 meets it).
 
+**CI run 48272625778 (step 53) failed; fixed and pushed again (user, 2026-12-09):** cargo deny
+advisories (serde 1.0.229 yanked; `Cargo.lock` to 1.0.230); WebKit e2e G65 (a scripted focus is
+not keyboard focus in WebKit: the test asks `focusVisible`); versies "Versie B" and "counts
+once" (WebKit reported the import cut off by the second navigation: wait for the first page to
+settle). The macOS flake in `editor.spec.ts:131` was a crashed WebKit, passed on retry.
+
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
 Plan: `PLAN-2.md` step 53. **User (2026-12-08):** "work out a logical order for the backlog, then

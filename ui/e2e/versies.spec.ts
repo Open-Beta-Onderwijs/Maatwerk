@@ -23,6 +23,16 @@ async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/${name}.png` });
 }
 
+/**
+ * The page that was opened only to read the fixture has finished loading (its login screen is
+ * up and no module is still being fetched) before `login` navigates again: WebKit reports an
+ * import cut off by that navigation as "Importing a module script failed" (CI run 48272625778).
+ */
+async function settledBeforeLogin(page: Page): Promise<void> {
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  await page.waitForLoadState('networkidle');
+}
+
 async function opdrachten(page: Page): Promise<void> {
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   await expect(page.locator(`${LIST} .igrid > .icard`).first()).toBeVisible();
@@ -326,6 +336,7 @@ test.describe('opdracht versions (step 52b)', () => {
       id: string;
       naam: string;
     }[];
+    await settledBeforeLogin(page);
     await seedFiles(
       page,
       Object.fromEntries(
@@ -397,6 +408,7 @@ test.describe('opdracht versions (step 52b)', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const [first] = (await withMock(page, (m) => m.readOpdrachten())) as Record<string, unknown>[];
+    await settledBeforeLogin(page);
     const A = first!.id as string;
     const B = `${A}9`;
     const base = { ...first, _meta: undefined, versieGroep: A };
