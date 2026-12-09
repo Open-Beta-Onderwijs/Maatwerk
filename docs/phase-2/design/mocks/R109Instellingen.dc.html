@@ -1,0 +1,207 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>109 · Instellingen, vernieuwd</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2560BF}a:hover{color:#1F55AD}
+</style>
+</helmet>
+<div style="width: 1440px; height: 960px; position: relative; overflow: hidden; background: #F5F6F8; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+  <header style="height: 55px; background: #FFFFFF; border-bottom: 1px solid #E1E4EA; display: flex; align-items: stretch; padding: 0 20px 0 24px; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 28px; color: #2E3E50"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z" fill="#2E3E50"></path><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg><span style="font-size: 24px; font-weight: 800; font-variant: small-caps; letter-spacing: 1px">Maatwerk</span></div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><a href="#" style="display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.l}}</a></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center"><span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 9px; border: 2px solid #2F6FD6; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">ADM</span></div>
+  </header>
+
+  <h1 style="position: absolute; left: 24px; top: 82px; margin: 0; font-size: 21px; font-weight: 600">Instellingen</h1>
+  <span style="position: absolute; left: 278px; top: 128px; bottom: 0; width: 1px; background: #E1E4EA"></span>
+
+  <nav aria-label="Instellingen" style="position: absolute; left: 26px; top: 128px; width: 234px; display: flex; flex-direction: column; gap: 2px">
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
+    <sc-if value="{{n.isHead}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #5D6675; padding: {{n.pad}}">{{n.l}}</span></sc-if>
+    <sc-if value="{{n.isItem}}" hint-placeholder-val="{{ true }}"><button onClick="{{n.go}}" aria-current="{{n.cur}}" style="height: 36px; border: 0; border-radius: 8px; text-align: left; padding: 0 12px; font: inherit; cursor: pointer; background: {{n.bg}}; color: {{n.c}}; font-weight: {{n.fw}}; box-shadow: inset 3px 0 0 {{n.bar}}; display: flex; align-items: center; gap: 8px">{{n.l}}<sc-if value="{{n.dot}}" hint-placeholder-val="{{ false }}"><span title="Niet-opgeslagen wijzigingen" style="width: 7px; height: 7px; border-radius: 50%; background: #D9720B"></span></sc-if></button></sc-if>
+    </sc-for>
+  </nav>
+
+  <main style="position: absolute; left: 296px; right: 0; top: 120px; bottom: 0; overflow-y: auto">
+    <div style="max-width: 900px; padding: 0 24px 120px 0; display: flex; flex-direction: column; gap: 18px">
+      <div style="display: flex; flex-direction: column; gap: 6px; padding-top: 4px"><h2 style="margin: 0; font-size: 20px; font-weight: 650">{{page}}</h2><p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5D6675; max-width: 680px">{{desc}}</p></div>
+
+<sc-if value="{{pSchool}}" hint-placeholder-val="{{ true }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600">Gegevens</h3>
+        <sc-for list="{{schoolFields}}" as="f" hint-placeholder-count="3">
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px"><label for="{{f.id}}" style="font-size: 14px">{{f.l}}</label><input id="{{f.id}}" value="{{f.v}}" onInput="{{dirtyFn}}" style="height: 36px; box-sizing: border-box; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 12px; font: inherit; font-style: {{f.fs}}; max-width: 440px"></div>
+        </sc-for>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Schoolsoorten</h3><span style="font-size: 13px; color: #5D6675">Welke schoolsoorten de school heeft; alleen deze verschijnen in filters en keuzelijsten.</span></div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap"><sc-for list="{{soorten}}" as="s" hint-placeholder-count="7"><button onClick="{{dirtyFn}}" aria-pressed="{{s.on}}" style="height: 32px; border-radius: 999px; padding: 0 14px; font: inherit; font-size: 13px; cursor: pointer; border: 1px solid {{s.bd}}; background: {{s.bg}}; color: {{s.fg}}; font-weight: {{s.fw}}">{{s.l}}</button></sc-for></div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600">Logo en watermerk</h3>
+        <sc-for list="{{beelden}}" as="b" hint-placeholder-count="2">
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px">
+          <span>{{b.l}}</span>
+          <div style="display: flex; align-items: center; gap: 16px"><span style="width: 120px; height: 68px; border-radius: 8px; border: 1px solid #E1E4EA; background: #F7F8FA; display: flex; align-items: center; justify-content: center"><svg width="80" height="44" viewBox="0 0 80 44" aria-hidden="true"><rect x="1" y="1" width="78" height="42" fill="#E8F0FC" stroke="#2F6FD6" stroke-width="2"></rect><path d="M4 40 76 4" stroke="#2F6FD6" stroke-width="2"></path></svg></span><div style="display: flex; flex-direction: column; gap: 6px"><button onClick="{{dirtyFn}}" style="align-self: flex-start; height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">{{b.btn}}</button><span style="font-size: 12px; color: #5D6675">{{b.hint}}</span></div></div>
+        </div>
+        </sc-for>
+      </section>
+</sc-if>
+
+<sc-if value="{{pSecties}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; overflow: hidden">
+        <div style="display: grid; grid-template-columns: 180px 1fr 1fr 130px; gap: 16px; padding: 10px 24px; background: #F7F8FA; border-bottom: 1px solid #E1E4EA; font-size: 12px; font-weight: 600; color: #5D6675"><span>Vak</span><span>Sectievoorzitter</span><span>Sectiesecretaris</span><span>Gastaccount</span></div>
+        <sc-for list="{{secties}}" as="s" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 180px 1fr 1fr 130px; gap: 16px; align-items: center; padding: 10px 24px; border-top: 1px solid #EEF0F3">
+          <b style="font-weight: 600">{{s.vak}}</b>
+          <select onChange="{{dirtyFn}}" aria-label="Sectievoorzitter {{s.vak}}" style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 8px; font: inherit; background: #FFFFFF"><option>Geen</option><option>J. Jansen</option></select>
+          <select onChange="{{dirtyFn}}" aria-label="Sectiesecretaris {{s.vak}}" style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 8px; font: inherit; background: #FFFFFF"><option>Geen</option><option>M. Kramer</option></select>
+          <button onClick="{{dirtyFn}}" role="switch" aria-checked="false" aria-label="Gastaccount {{s.vak}}" style="width: 40px; height: 22px; border-radius: 11px; border: 0; background: #C9CED8; position: relative; cursor: pointer"><span style="position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></button>
+        </div>
+        </sc-for>
+      </section>
+</sc-if>
+
+<sc-if value="{{pCijfers}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: grid; grid-template-columns: 200px 1fr 1fr; gap: 16px; padding-bottom: 10px; border-bottom: 1px solid #E1E4EA; font-size: 12px; font-weight: 700; letter-spacing: .8px; color: #5D6675"><span></span><span>JAARGEMIDDELDE (r)</span><span>SE-GEMIDDELDE</span></div>
+        <sc-for list="{{cijferRows}}" as="r" hint-placeholder-count="2">
+        <div style="display: grid; grid-template-columns: 200px 1fr 1fr; gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid #EEF0F3"><span>{{r.l}}</span><sc-for list="{{r.segs}}" as="sg" hint-placeholder-count="2"><div role="group" style="justify-self: start; display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: #EEF0F3"><sc-for list="{{sg}}" as="o" hint-placeholder-count="2"><button onClick="{{dirtyFn}}" aria-pressed="{{o.on}}" style="border: 0; border-radius: 7px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; background: {{o.bg}}; box-shadow: {{o.sh}}; color: {{o.fg}}">{{o.l}}</button></sc-for></div></sc-for></div>
+        </sc-for>
+        <div style="display: grid; grid-template-columns: 200px 1fr 1fr; gap: 16px; padding: 10px 0"><span>Voorbeelden</span><sc-for list="{{vbCols}}" as="c" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 90px 20px 40px; row-gap: 4px; font-size: 13px; font-variant-numeric: tabular-nums"><sc-for list="{{c}}" as="x" hint-placeholder-count="5"><span style="color: #5D6675">{{x.a}}</span><span style="color: #5D6675">→</span><b style="color: #8A6A00">{{x.b}}</b></sc-for></div></sc-for></div>
+        <span style="font-size: 12px; color: #5D6675">Geldt voor leerlinggemiddelden. Toetsgemiddelden blijven afgerond op 1 decimaal.</span>
+      </section>
+</sc-if>
+
+<sc-if value="{{pRtti}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap">
+        <label style="display: flex; align-items: center; gap: 10px"><span>Vak</span><select style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 8px; font: inherit; background: #FFFFFF; min-width: 180px"><option>Natuurkunde</option></select></label>
+        <div role="group" aria-label="Jaarlaag" style="display: flex; align-items: center; gap: 10px"><span>Jaarlaag</span><div style="display: flex; gap: 2px; padding: 3px; border-radius: 9px; background: #EEF0F3"><sc-for list="{{jl}}" as="j" hint-placeholder-count="6"><button aria-pressed="{{j.on}}" style="width: 32px; border: 0; border-radius: 7px; padding: 5px 0; font: inherit; font-size: 13px; cursor: pointer; background: {{j.bg}}; box-shadow: {{j.sh}}">{{j.l}}</button></sc-for></div></div>
+      </div>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Uitleg RTTI-categorieën</h3><span style="font-size: 13px; color: #5D6675">Staat op het leerlingrapport en de toetsanalyseformulieren.</span></div><div style="display: flex; gap: 8px"><button onClick="{{stdU}}" style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Standaardtekst invullen</button><button style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Kopiëren naar…</button></div></div>
+        <sc-for list="{{rtti}}" as="r" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start"><b style="padding-top: 8px; color: {{r.c}}">{{r.k}}</b><textarea onInput="{{dirtyFn}}" rows="2" placeholder="{{r.ph}}" style="border: 1px solid #C9CED8; border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 13px; resize: vertical">{{r.v}}</textarea></div></sc-for>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Leeradvies per scoregroep</h3><span style="font-size: 13px; color: #5D6675">Tekst bij een lage, middelmatige en hoge score per categorie.</span></div><div style="display: flex; gap: 8px"><button onClick="{{stdL}}" style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Standaardtekst invullen</button><button style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Kopiëren naar…</button></div></div>
+        <div style="display: grid; grid-template-columns: 40px 1fr 1fr 1fr; gap: 10px 12px; font-size: 12px; font-weight: 600; color: #5D6675"><span></span><span>Lage score</span><span>Middelmatig</span><span>Hoge score</span></div>
+        <sc-for list="{{rtti3}}" as="r" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 40px 1fr 1fr 1fr; gap: 12px"><b style="padding-top: 8px; color: {{r.c}}">{{r.k}}</b><textarea rows="3" onInput="{{dirtyFn}}" placeholder="{{r.loP}}" style="border: 1px solid #C9CED8; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; resize: vertical">{{r.lo}}</textarea><textarea rows="3" onInput="{{dirtyFn}}" placeholder="{{r.midP}}" style="border: 1px solid #C9CED8; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; resize: vertical">{{r.mid}}</textarea><textarea rows="3" onInput="{{dirtyFn}}" placeholder="{{r.hiP}}" style="border: 1px solid #C9CED8; border-radius: 8px; padding: 8px; font: inherit; font-size: 13px; resize: vertical">{{r.hi}}</textarea></div></sc-for>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Grenswaarden</h3><span style="font-size: 13px; color: #5D6675">Vanaf welke score het middelmatige en het hoge advies geldt.</span></div><div style="display: flex; gap: 8px"><button onClick="{{stdG}}" style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Standaardwaarden herstellen</button><button style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Kopiëren naar…</button></div></div>
+        <sc-for list="{{rtti3}}" as="r" hint-placeholder-count="3"><div style="display: grid; grid-template-columns: 40px 1fr 90px; gap: 12px; align-items: center"><b style="color: {{r.c}}">{{r.k}}</b><div style="position: relative; height: 18px"><span style="position: absolute; left: 0; right: 0; top: 7px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #E5736B 0 40%, #F2C94C 40% 70%, #5DB97B 70%)"></span><span style="position: absolute; left: 40%; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #2F6FD6; border: 2px solid #FFFFFF; box-sizing: border-box"></span><span style="position: absolute; left: 70%; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: #2F6FD6; border: 2px solid #FFFFFF; box-sizing: border-box"></span></div><span style="font-size: 13px; color: #5D6675; text-align: right">40% / 70%</span></div></sc-for>
+      </section>
+</sc-if>
+
+<sc-if value="{{pSnap}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600">Automatisch maken en bewaren</h3>
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px"><label for="sn1">Nieuwe snapshot na</label><div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px"><input id="sn1" value="24" onInput="{{dirtyFn}}" style="width: 72px; height: 34px; box-sizing: border-box; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 10px; font: inherit; text-align: right">uur</span><span style="font-size: 12px; color: #5D6675">De eerste Maatwerk die daarna start, maakt op de achtergrond een snapshot.</span></div></div>
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px"><span>Bewaren</span><div style="display: flex; gap: 20px; flex-wrap: wrap"><sc-for list="{{bewaar}}" as="b" hint-placeholder-count="3"><label style="display: flex; align-items: center; gap: 8px"><span style="color: #5D6675">{{b.l}}</span><input value="{{b.v}}" onInput="{{dirtyFn}}" style="width: 56px; height: 34px; box-sizing: border-box; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 10px; font: inherit; text-align: right">{{b.u}}</label></sc-for></div></div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px 24px 12px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Aanwezige snapshots</h3><span style="font-size: 13px; color: #5D6675">4 · 182 MB</span><span style="flex: 1"></span><button style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Map openen</button></div>
+        <div style="display: grid; grid-template-columns: 1fr 140px 100px 130px; gap: 12px; padding: 8px 24px; background: #F7F8FA; border-top: 1px solid #E1E4EA; border-bottom: 1px solid #E1E4EA; font-size: 12px; font-weight: 600; color: #5D6675"><span>Gemaakt</span><span>Soort</span><span style="text-align: right">Grootte</span><span></span></div>
+        <sc-for list="{{snaps}}" as="s" hint-placeholder-count="4"><div style="display: grid; grid-template-columns: 1fr 140px 100px 130px; gap: 12px; align-items: center; padding: 0 24px; height: 42px; border-top: 1px solid #EEF0F3; font-variant-numeric: tabular-nums"><span>{{s.d}}</span><span style="color: #5D6675">{{s.k}}</span><span style="text-align: right; color: #5D6675">{{s.g}}</span><a href="#" style="text-align: right; font-size: 13px; text-decoration: none">Herstellen…</a></div></sc-for>
+      </section>
+</sc-if>
+
+<sc-if value="{{pOnderhoud}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Gegevenscontrole</h3><span style="font-size: 13px; color: #5D6675">Onleesbare bestanden, bestanden die buiten Maatwerk zijn gewijzigd, OneDrive-conflictkopieën en verwijzingen naar iets dat niet bestaat.</span></div><button style="height: 32px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600">Opnieuw controleren</button></div>
+        <div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 10px; background: #E7F3EC"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E7B3C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"></path><path d="m9 12 2 2 4-4"></path></svg><div style="display: flex; flex-direction: column"><b style="font-size: 14px">Geen fouten of waarschuwingen</b><span style="font-size: 12px; color: #3C5A46">1.284 bestanden gecontroleerd · vandaag om 11:18</span></div></div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: flex-start; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Afgedrukte rapporten</h3><span style="font-size: 13px; color: #5D6675">Kopieën in de map rapporten, per schooljaar. Opruimen verwijdert alleen de kopieën; een rapport kan altijd opnieuw worden gemaakt.</span></div></div>
+        <sc-for list="{{rapporten}}" as="r" hint-placeholder-count="2"><div style="display: grid; grid-template-columns: 1fr 140px 110px; align-items: center; gap: 12px; height: 40px; border-top: 1px solid #EEF0F3"><span>{{r.j}}</span><span style="color: #5D6675; text-align: right">{{r.n}}</span><button style="justify-self: end; height: 30px; border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 13px; color: {{r.c}}">{{r.btn}}</button></div></sc-for>
+      </section>
+</sc-if>
+
+<sc-if value="{{pProgramma}}" hint-placeholder-val="{{ false }}">
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600">Editor</h3>
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: center; gap: 16px"><label for="tl">Tijdslimiet compileren</label><div style="display: flex; flex-direction: column; gap: 4px"><span style="display: flex; align-items: center; gap: 8px"><input id="tl" value="30" onInput="{{dirtyFn}}" style="width: 72px; height: 34px; box-sizing: border-box; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 10px; font: inherit; text-align: right">seconden</span><span style="font-size: 12px; color: #5D6675">Duurt een opdracht langer, dan stopt de editor met een melding. Standaard 30; geldt voor editors die daarna openen.</span></div></div>
+      </section>
+      <section style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 12px; padding: 18px 24px 20px; display: flex; flex-direction: column; gap: 14px">
+        <h3 style="margin: 0; font-size: 15px; font-weight: 600">AI-assistent</h3>
+        <div style="display: grid; grid-template-columns: 200px 1fr; align-items: start; gap: 16px"><span style="padding-top: 1px">Docenten mogen AI gebruiken</span><div style="display: flex; gap: 12px; align-items: flex-start"><button onClick="{{aiFn}}" role="switch" aria-checked="{{ai}}" aria-label="AI-assistent toestaan" style="flex: none; width: 40px; height: 22px; border-radius: 11px; border: 0; background: {{aiBg}}; position: relative; cursor: pointer"><span style="position: absolute; left: {{aiX}}px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; transition: left .15s"></span></button><span style="font-size: 13px; color: #5D6675; line-height: 1.5">Een AI-programma op de eigen computer, met een eigen account of abonnement. Alleen de opdracht en de gekozen context gaan mee, nooit leerlinggegevens. Uit: de AI-balk, de AI-optie bij Opdracht toevoegen en ‘Laat AI dit oplossen’ verdwijnen voor iedereen.</span></div></div>
+      </section>
+</sc-if>
+    </div>
+  </main>
+
+  <sc-if value="{{dirty}}" hint-placeholder-val="{{ false }}">
+  <div role="region" aria-label="Niet-opgeslagen wijzigingen" style="position: absolute; left: 296px; bottom: 20px; width: 876px; height: 56px; box-sizing: border-box; border-radius: 12px; background: #1B2230; color: #FFFFFF; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 18px; box-shadow: 0 10px 30px rgba(16,24,40,.28)">
+    <span style="width: 8px; height: 8px; border-radius: 50%; background: #F5A524"></span><span style="flex: 1">Je hebt niet-opgeslagen wijzigingen op {{page}}</span>
+    <button onClick="{{cancel}}" style="height: 36px; border: 1px solid #5D6675; background: transparent; color: #FFFFFF; border-radius: 8px; padding: 0 14px; font: inherit; font-weight: 600; cursor: pointer">Annuleren</button>
+    <button onClick="{{save}}" style="height: 36px; border: 0; background: #2F6FD6; color: #FFFFFF; border-radius: 8px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer">Opslaan</button>
+  </div>
+  </sc-if>
+  <sc-if value="{{saved}}" hint-placeholder-val="{{ false }}"><div role="status" style="position: absolute; right: 24px; bottom: 24px; background: #1E7B3C; color: #FFFFFF; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 13px">Instellingen opgeslagen</div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { page: 'School', dirty: false, saved: false, ai: true, stdU: false, stdL: false }; }
+  renderVals() {
+    const S = this.state;
+    const desc = {
+      School: 'Naam, schoolsoorten en huisstijl. Ze staan op de rapporten en in de app.',
+      Secties: 'Voorzitter en secretaris van een vak wijzigen alle scores van dat vak en de leerlingen en docenten van de groepen. Ze loggen in met een eigen pincode via een eigen badge. Gastaccount: leest alles van het vak zonder pincode en wijzigt niets.',
+      Cijfergemiddelden: 'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en SE-gemiddelde hebben elk een eigen instelling.',
+      'RTTI-uitleg': 'Uitleg en leeradvies op het leerlingrapport en de toetsanalyseformulieren, per vak en jaarlaag.',
+      Snapshots: 'Een zip van alle gegevens (zonder foto’s en rapporten) in de map snapshots. Beschermt tegen per ongeluk gewiste of overschreven gegevens; gebruik voor het verdwijnen van de hele map ook de versiegeschiedenis van OneDrive.',
+      Onderhoud: 'Controle van de gedeelde map en opruimen van afgedrukte rapporten.',
+      'Editor en AI': 'Instellingen voor de opdrachteneditor en de AI-assistent, voor alle docenten.',
+    };
+    const groups = [['SCHOOL', ['School', 'Secties', 'Cijfergemiddelden', 'RTTI-uitleg']], ['GEGEVENS', ['Snapshots', 'Onderhoud']], ['PROGRAMMA', ['Editor en AI']]];
+    const nav = [];
+    groups.forEach((g, gi) => {
+      nav.push({ isHead: true, isItem: false, l: g[0], pad: gi ? '18px 12px 6px' : '0 12px 6px' });
+      g[1].forEach((l) => { const on = S.page === l; nav.push({ isHead: false, isItem: true, l, cur: on ? 'page' : 'false', bg: on ? '#2F6FD61A' : 'transparent', c: on ? '#2560BF' : '#1B2230', fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent', dot: on && S.dirty, go: () => this.setState({ page: l, dirty: false, saved: false, stdU: false, stdL: false }) }); });
+    });
+    const seg = (opts, on) => opts.map((l) => ({ l, on: l === on, bg: l === on ? '#FFFFFF' : 'transparent', sh: l === on ? '0 1px 2px rgba(16,24,40,.15)' : 'none', fg: l === on ? '#1B2230' : '#5D6675' }));
+    const tabs = ['Leerlingen', 'Groepen', 'Opdrachten', 'Gebruikers', 'Instellingen'].map((l, i) => ({ l, c: i === 4 ? '#1B2230' : '#5D6675', fw: i === 4 ? 600 : 400, bar: i === 4 ? '#2F6FD6' : 'transparent' }));
+    const rt = [['R', '#3A9A4A', 'Bijvoorbeeld: reproductievragen kun je beantwoorden door de tekst en aantekeningen goed te leren.'], ['T1', '#2A9FC4', 'Bijvoorbeeld: trainingsvragen lijken op het huiswerk, met andere getallen.'], ['T2', '#E0922F', 'Bijvoorbeeld: bij transfervragen pas je toe wat je weet in een nieuwe context.'], ['I', '#D24A45', 'Bijvoorbeeld: inzichtvragen beantwoord je alleen als je echt snapt hoe de stof werkt.']].map((r) => ({ k: r[0], c: r[1], ph: r[2] }));
+    const adv = { R: ['Je hebt veel punten laten liggen op Reproductie. Leer de aantekeningen en neem het boek nog eens door.', 'Je laat nog wat punten liggen op Reproductie. Leer voor de volgende toets goed de aantekeningen.', 'Je hebt goed gescoord op Reproductie! Ga zo door.'], T1: ['Je hebt veel punten laten liggen op Training. Houd het huiswerk bij en oefen de standaardopgaven.', 'Je laat nog wat punten liggen op Training. Maak de oefenopgaven en controleer je antwoorden.', 'Je hebt goed gescoord op Training! Lekker blijven oefenen.'], T2: ['Je hebt veel punten laten liggen op Transfer. Maak extra opgaven en bekijk de stof van verschillende kanten.', 'Je laat nog wat punten liggen op Transfer. Oefen met gevarieerde opgaven.', 'Je hebt goed gescoord op Transfer! Blijf scherp.'] };
+    rt.forEach((r) => { r.v = S.stdU ? r.ph.replace('Bijvoorbeeld: ', '') : ''; const a = adv[r.k]; if (a) { r.loP = 'Bijvoorbeeld: ' + a[0]; r.midP = 'Bijvoorbeeld: ' + a[1]; r.hiP = 'Bijvoorbeeld: ' + a[2]; r.lo = S.stdL ? a[0] : ''; r.mid = S.stdL ? a[1] : ''; r.hi = S.stdL ? a[2] : ''; } });
+    const vb = [['5,45', '5,5'], ['5,3 en 5,7', '5,5'], ['5,9', '5,9'], ['6,666…', '6,7'], ['6,95', '7,0']].map((x) => ({ a: x[0], b: x[1] }));
+    return {
+      tabs, nav, page: S.page, desc: desc[S.page],
+      pSchool: S.page === 'School', pSecties: S.page === 'Secties', pCijfers: S.page === 'Cijfergemiddelden', pRtti: S.page === 'RTTI-uitleg', pSnap: S.page === 'Snapshots', pOnderhoud: S.page === 'Onderhoud', pProgramma: S.page === 'Editor en AI',
+      dirty: S.dirty, saved: S.saved,
+      dirtyFn: () => { if (!S.dirty) this.setState({ dirty: true, saved: false }); },
+      cancel: () => this.setState({ dirty: false, stdU: false, stdL: false }),
+      save: () => { this.setState({ dirty: false, saved: true }); setTimeout(() => this.setState({ saved: false }), 1800); },
+      schoolFields: [{ id: 'nm', l: 'Naam', v: 'Synthetische School', fs: 'normal' }, { id: 'ot', l: 'Ondertitel', v: 'Testomgeving & co', fs: 'normal' }, { id: 'mo', l: 'Motto', v: 'Leren #door $doen', fs: 'italic' }],
+      soorten: ['Vmbo-bb', 'Vmbo-kb', 'Vmbo-gl', 'Vmbo-tl', 'Havo', 'Vwo', 'Gymnasium'].map((l) => { const on = l === 'Havo' || l === 'Vwo'; return { l, on, bd: on ? '#2F6FD6' : '#C9CED8', bg: on ? '#2F6FD61A' : '#FFFFFF', fg: on ? '#2560BF' : '#1B2230', fw: on ? 600 : 400 }; }),
+      beelden: [{ l: 'Logo', btn: 'Logo wijzigen…', hint: 'Op de rapporten. PNG, JPG, GIF, SVG of WebP.' }, { l: 'Watermerk', btn: 'Watermerk wijzigen…', hint: 'Rechtsonder in de app; in het donkere thema omgekeerd.' }],
+      secties: ['Biologie', 'Natuurkunde', 'Scheikunde', 'Wiskunde'].map((vak) => ({ vak })),
+      cijferRows: [{ l: 'Methode', segs: [seg(['Afronden', 'Afkappen'], 'Afronden'), seg(['Afronden', 'Afkappen'], 'Afronden')] }, { l: 'Decimalen', segs: [seg(['0', '1', '2'], '1'), seg(['0', '1', '2'], '1')] }],
+      vbCols: [vb, vb],
+      jl: ['1', '2', '3', '4', '5', '6'].map((l) => ({ l, on: l === '1', bg: l === '1' ? '#FFFFFF' : 'transparent', sh: l === '1' ? '0 1px 2px rgba(16,24,40,.15)' : 'none' })),
+      rtti: rt, rtti3: rt.slice(0, 3),
+      bewaar: [{ l: 'dagelijkse', v: '7', u: 'dagen' }, { l: 'wekelijkse', v: '4', u: 'weken' }, { l: 'maandelijkse', v: '12', u: 'maanden' }],
+      snaps: [{ d: 'vandaag 08:12', k: 'dagelijks', g: '46 MB' }, { d: 'gisteren 08:05', k: 'dagelijks', g: '46 MB' }, { d: 'ma 1 dec 08:30', k: 'wekelijks', g: '45 MB' }, { d: 'ma 3 nov 08:02', k: 'maandelijks', g: '45 MB' }],
+      rapporten: [{ j: '2025-2026 (huidig)', n: '312 rapporten', btn: 'Map openen', c: '#1B2230' }, { j: '2024-2025', n: '1.044 rapporten', btn: 'Opruimen…', c: '#B42318' }],
+      ai: S.ai, aiBg: S.ai ? '#2F6FD6' : '#C9CED8', aiX: S.ai ? 21 : 3,
+      stdU: () => this.setState({ stdU: true, dirty: true, saved: false }),
+      stdL: () => this.setState({ stdL: true, dirty: true, saved: false }),
+      stdG: () => this.setState({ dirty: true, saved: false }),
+      aiFn: () => this.setState({ ai: !S.ai, dirty: true, saved: false }),
+    };
+  }
+}
+</script>
+</body>
+</html>

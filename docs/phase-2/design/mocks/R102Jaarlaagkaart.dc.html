@@ -1,0 +1,92 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>102 · Groepen met een jaarlaagkaart</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #F5F6F8; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+  <header style="height: 55px; background: #FFFFFF; border-bottom: 1px solid #E1E4EA; display: flex; align-items: stretch; padding: 0 20px 0 24px; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 28px; color: #2E3E50"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z" fill="#2E3E50"></path><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg><span style="font-size: 24px; font-weight: 800; font-variant: small-caps; letter-spacing: 1px">Maatwerk</span></div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="6"><a href="#" style="display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.l}}</a></sc-for>
+  </header>
+  <h1 style="position: absolute; left: 24px; top: 82px; margin: 0; font-size: 21px; font-weight: 600">Groepen</h1>
+  <span style="position: absolute; left: 278px; top: 128px; bottom: 0; width: 1px; background: #E1E4EA"></span>
+  <aside style="position: absolute; left: 26px; top: 128px; width: 234px; display: flex; flex-direction: column; gap: 20px; color: #5D6675; font-size: 13px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><b style="color: #1B2230">Zoek groep</b><span style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; background: #FFFFFF"></span></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><b style="color: #1B2230">Schooljaar</b><span style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; background: #FFFFFF; display: flex; align-items: center; padding: 0 10px; color: #1B2230">2025-2026</span></div>
+    <span>… (filters zoals nu)</span>
+  </aside>
+  <main style="position: absolute; left: 296px; right: 24px; top: 120px; display: flex; flex-direction: column; gap: 28px">
+    <sc-for list="{{lagen}}" as="L" hint-placeholder-count="2">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #2560BF">{{L.kop}}</span>
+      <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 16px; padding-right: 8px">
+        <sc-for list="{{L.cards}}" as="c" hint-placeholder-count="5">
+        <div style="height: 152px; box-sizing: border-box; background: #FFFFFF; border: {{c.border}}; border-radius: 10px; padding: 14px 16px 12px; display: grid; grid-template-columns: 1fr 112px; grid-template-rows: auto 1fr auto; column-gap: 12px; box-shadow: {{c.shadow}}; margin: {{c.margin}}">
+          <div style="grid-column: 1 / 3; display: flex; align-items: center; gap: 8px; min-width: 0">
+            <sc-if value="{{c.isJl}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2560BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v13H3zM7 3h14v14"></path></svg></sc-if>
+            <b style="font-size: 17px; color: #2560BF; white-space: nowrap">{{c.t}}</b>
+            <span style="font-size: 11px; line-height: 18px; padding: 0 7px; border-radius: 999px; background: {{c.chipBg}}; color: {{c.chipFg}}; white-space: nowrap">{{c.chip}}</span>
+          </div>
+          <span style="grid-column: 1; font-size: 13px; color: #5D6675; line-height: 1.55; margin-top: 8px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical">{{c.names}}</span>
+          <div style="grid-column: 2; grid-row: 2 / 4; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; gap: 4px">
+            <div style="position: relative; width: 104px; height: 44px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid #E1E4EA"><sc-for list="{{c.hist}}" as="h" hint-placeholder-count="9"><span style="flex: 1; height: {{h.h}}px; background: {{h.c}}; border-radius: 1px"></span></sc-for><span style="position: absolute; left: 52%; top: -4px; bottom: 0; border-left: 1px dashed #E5736B"></span></div>
+            <span style="font-size: 12px; color: #5D6675"><b style="font-size: 16px; color: #B42318">{{c.g}}</b> ± {{c.sd}}</span>
+            <span style="font-size: 12px; color: #B42318">{{c.fail}} onvoldoende</span>
+          </div>
+          <span style="grid-column: 1; font-size: 13px; color: #5D6675; align-self: end">{{c.foot}}</span>
+        </div>
+        </sc-for>
+      </div>
+    </section>
+    </sc-for>
+  </main>
+  <span style="position: absolute; left: 296px; bottom: 14px; font-size: 12px; font-weight: 600; color: #FFFFFF; background: #2F6FD6; padding: 3px 8px; border-radius: 6px">{{tag}}</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vak":{"editor":"enum","options":["natuurkunde","wiskunde"],"default":"natuurkunde"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const wi = (this.props.vak ?? 'natuurkunde') === 'wiskunde';
+    const fmt = (g) => g.toFixed(1).replace('.', ',');
+    const hist = (seed) => [2, 9, 16, 13, 6, 3, 2, 1, 1].map((v, i) => { const n = Math.max(0, v + ((seed * 3 + i * 5) % 5) - 2); return { h: Math.round(n * 2.4), c: i < 4 ? '#E5736B' : i < 6 ? '#F2C94C' : '#5DB97B' }; });
+    const jl = (jaar, sub, klassen, n, g, seed) => ({
+      isJl: true, t: sub ? jaar + ' ' + sub : 'Jaarlaag ' + jaar, chip: 'alle klassen', chipBg: '#2F6FD61F', chipFg: '#2560BF',
+      names: 'Klassen ' + klassen.join(', '), foot: n + ' leerlingen · ' + klassen.length + ' klassen', g: fmt(g), sd: '1,0', fail: '86%', hist: hist(seed),
+      border: '1.5px solid #2F6FD666', shadow: 'none', margin: '0',
+    });
+    const grp = (name, sub, g, seed) => ({
+      isJl: false, t: sub ? name + ' ' + sub : name, chip: 'Havo, Vwo', chipBg: '#EEF0F3', chipFg: '#5D6675',
+      names: 'Anaïs, Björn, Björn, Bram, Bram, D’Angelo, Daan, Emma, Finn, Finn, Gijs…', foot: 'Docent van ' + (wi ? 'Wiskunde' : 'Natuur') + ' · 25 leerlingen', g: fmt(g), sd: '1,2', fail: '80%', hist: hist(seed),
+      border: '1px solid #E1E4EA', shadow: 'none', margin: '0',
+    });
+    let lagen;
+    if (!wi) {
+      lagen = [
+        { kop: 'JAARLAAG 1', cards: [jl(1, '', ['1a', '1b', '1c', '1d'], 100, 4.5, 1), grp('1a', 'nat', 4.3, 2), grp('1b', 'nat', 4.6, 3), grp('1c', 'nat', 4.5, 4), grp('1d', 'nat', 4.5, 5)] },
+        { kop: 'JAARLAAG 2', cards: [jl(2, '', ['2a', '2b', '2c'], 75, 4.0, 6), grp('2a', 'nat', 4.1, 7), grp('2b', 'nat', 4.1, 8)] },
+      ];
+    } else {
+      lagen = [
+        { kop: 'JAARLAAG 4', cards: [jl(4, 'wiskunde A', ['4wisa1', '4wisa2'], 50, 5.2, 1), grp('4wisa1', '', 5.1, 5), grp('4wisa2', '', 5.3, 6), jl(4, 'wiskunde B', ['4wisb3', '4wisb7'], 49, 4.8, 2), grp('4wisb3', '', 4.6, 7), grp('4wisb7', '', 5.0, 8), grp('4wisc5', '', 5.9, 9), jl(4, 'wiskunde D', ['4wisd4', '4wisd6'], 44, 6.1, 3), grp('4wisd4', '', 6.0, 4), grp('4wisd6', '', 6.2, 10)] },
+      ];
+    }
+    const tabs = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten'].map((l, i) => ({ l, c: i === 1 ? '#1B2230' : '#5D6675', fw: i === 1 ? 600 : 400, bar: i === 1 ? '#2F6FD6' : 'transparent' }));
+    return {
+      tabs, lagen,
+      tag: wi ? 'Wiskunde: per variant de verzamelkaart en dan de klassen; wiskunde C heeft één klas (4wisc5) en dus geen verzamelkaart' : 'De jaarlaagkaart staat vooraan, ook bij Eigen groepen; altijd alle klassen van de jaarlaag (Tweaks: vak)',
+    };
+  }
+}
+</script>
+</body>
+</html>

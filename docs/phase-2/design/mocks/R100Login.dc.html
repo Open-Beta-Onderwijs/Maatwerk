@@ -1,0 +1,101 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>100 · Inloggen met gastaccount: ruimte en lijn</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2860px; height: 980px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 24px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">003 · Inloggen met het gastaccount aan</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 1800px; line-height: 1.5">Links de huidige opbouw (board 80): alleen tussen Gast en Beheer staat een verticale lijn. Rechts nieuw: de lijn is weg, 56 px tussen de twee rijen (was 24) en 112 px tussen de categorieën op de tweede rij (was 96, en 48 + lijn + 48 voor Beheer). Verder verandert er niets.</p>
+  </div>
+  <div style="display: flex; gap: 32px; align-items: flex-start">
+    <sc-for list="{{panels}}" as="p" hint-placeholder-count="2">
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">{{p.label}}</span>
+      <div style="width: 1366px; height: 768px; position: relative; overflow: hidden; border-radius: 10px; box-shadow: 0 4px 16px rgba(16,24,40,.12); background: #F5F6F8">
+        <div style="position: absolute; left: 28px; top: 22px; display: flex; align-items: center; gap: 10px; color: #2E3E50"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z" fill="#2E3E50"></path><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg><span style="font-size: 24px; font-weight: 800; font-variant: small-caps; letter-spacing: 1px">Maatwerk</span></div>
+        <div style="position: absolute; left: 0; right: 0; top: 84px; display: flex; justify-content: center; gap: 16px">
+          <sc-for list="{{vakken}}" as="v" hint-placeholder-count="4">
+          <button style="width: 110px; height: 110px; border-radius: 14px; border: {{v.border}}; background: #FFFFFF; box-shadow: {{v.shadow}}; font: inherit; font-size: 13px; color: {{v.color}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="{{v.ic}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{v.path}}"></path></svg>{{v.name}}</button>
+          </sc-for>
+        </div>
+        <div style="position: absolute; left: 270px; top: 236px; width: 960px; display: flex; flex-direction: column; gap: {{p.rowGap}}px">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div style="display: flex; align-items: center; gap: 8px"><b style="font-size: 13px">Docenten</b><span style="font-size: 13px; color: #5D6675">3</span><span style="flex: 1; height: 1px; background: #E1E4EA"></span></div>
+            <div style="display: flex; gap: 24px">
+              <sc-for list="{{docenten}}" as="d" hint-placeholder-count="3">
+              <button style="width: 96px; border: 0; background: transparent; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 0">
+                <span style="width: 74px; height: 74px; border-radius: 50%; border: 3px solid {{d.c}}; background: {{d.bg}}; color: {{d.c}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 22px">{{d.ini}}</span>
+                <span style="font-size: 14px; font-weight: 600">{{d.name}}</span><span style="font-size: 12px; letter-spacing: .6px; color: #5D6675; margin-top: -4px">{{d.af}}</span>
+              </button>
+              </sc-for>
+            </div>
+          </div>
+          <div style="display: flex; align-items: flex-start">
+            <sc-for list="{{p.cats}}" as="c" hint-placeholder-count="3">
+            <div style="display: flex; align-items: stretch">
+              <div style="width: {{c.gap}}px; display: flex; justify-content: center"><sc-if value="{{c.line}}" hint-placeholder-val="{{ false }}"><span style="width: 1px; background: #C9CED8; margin: 4px 0"></span></sc-if></div>
+              <div style="display: flex; flex-direction: column; gap: 12px">
+                <div style="display: flex; align-items: center; gap: 8px"><b style="font-size: 13px; white-space: nowrap">{{c.name}}</b><span style="flex: 1; min-width: 24px; height: 1px; background: #E1E4EA"></span></div>
+                <div style="display: flex; gap: 24px">
+                  <sc-for list="{{c.tiles}}" as="tl" hint-placeholder-count="2">
+                  <button style="width: 96px; border: 0; background: transparent; font: inherit; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 0">
+                    <span style="width: 74px; height: 74px; border-radius: 18px; border: 3px solid {{tl.c}}; background: #FFFFFF; color: {{tl.c}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">{{tl.ini}}</span>
+                    <span style="font-size: 14px; font-weight: 600">{{tl.name}}</span><sc-if value="{{tl.sub}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #5D6675; margin-top: -4px">{{tl.sub}}</span></sc-if>
+                  </button>
+                  </sc-for>
+                </div>
+              </div>
+            </div>
+            </sc-for>
+          </div>
+        </div>
+        <span style="position: absolute; left: 28px; bottom: 20px; font-size: 13px; color: #5D6675">Over Maatwerk</span>
+        <div style="position: absolute; right: 24px; bottom: 20px; display: flex; flex-direction: column; gap: 4px; align-items: flex-end"><sc-for list="{{p.notes}}" as="n" hint-placeholder-count="2"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: {{n.bg}}; padding: 3px 8px; border-radius: 6px">{{n.t}}</span></sc-for></div>
+      </div>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2860,"height":980}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const ic = {
+      bio: 'M12 21v-9M12 12c0-4 3-7 7-7 0 4-3 7-7 7ZM12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5Z',
+      nat: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z',
+      schk: 'M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3M7 15h10',
+      wi: 'M3 21h18L3 3v18ZM7 17h5l-5-5v5Z',
+    };
+    const vak = (name, k, sel) => ({ name, path: ic[k], ic: sel ? '#2F6FD6' : '#5D6675', color: sel ? '#1B2230' : '#5D6675', border: sel ? '2px solid #1B2230' : '1px solid #E1E4EA', shadow: sel ? '0 4px 12px rgba(16,24,40,.12)' : '0 1px 2px rgba(16,24,40,.06)' });
+    const mk = (now) => ({
+      label: now ? 'NU (BOARD 80)' : 'NIEUW',
+      rowGap: now ? 24 : 56,
+      notes: now ? [{ t: 'rijen 24 px', bg: '#B42318' }, { t: 'Gast │ Beheer: 48 + lijn + 48', bg: '#B42318' }] : [{ t: 'rijen 56 px', bg: '#24804E' }, { t: 'categorieën 112 px, geen lijn', bg: '#24804E' }],
+      cats: [
+        { name: 'Sectievoorzitter & -secretaris', gap: 0, line: false, tiles: [{ ini: 'SV', name: 'Voorzitter', sub: 'voorzitter', c: '#8A3FC2' }, { ini: 'SS', name: 'Secretaris', sub: 'secretaris', c: '#13866E' }] },
+        { name: 'Gast', gap: now ? 96 : 112, line: false, tiles: [{ ini: 'GAST', name: 'Gast', sub: '', c: '#5D6675' }] },
+        { name: 'Beheer', gap: now ? 97 : 112, line: now, tiles: [{ ini: 'ADM', name: 'Beheerder', sub: '', c: '#C93636' }] },
+      ],
+    });
+    return {
+      vakken: [vak('Biologie', 'bio'), vak('Natuurkunde', 'nat', true), vak('Scheikunde', 'schk'), vak('Wiskunde', 'wi')],
+      docenten: [{ ini: 'JJ', name: 'Jan', af: 'JNS', c: '#2F6FD6', bg: '#E8F0FC' }, { ini: 'MK', name: 'Mila', af: 'KRM', c: '#C2540F', bg: '#FBEDE3' }, { ini: 'SP', name: 'Sem', af: 'PRS', c: '#24804E', bg: '#E6F2EB' }],
+      panels: [mk(true), mk(false)],
+    };
+  }
+}
+</script>
+</body>
+</html>

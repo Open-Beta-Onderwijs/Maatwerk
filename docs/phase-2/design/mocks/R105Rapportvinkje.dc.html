@@ -1,0 +1,64 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>105 · Rapport met vinkje Cijferhistogram weergeven</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1100px; height: 860px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; border-radius: 14px; background: #FFFFFF; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+  <div style="flex: none; position: relative; padding: 22px 28px 16px; border-bottom: 1px solid #E1E4EA; display: flex; align-items: flex-start; gap: 16px">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #2560BF">Rapport: Toets H2</h2><span style="font-size: 13px; color: #5D6675">Jaarlaag 6 · 2025-2026 · 192 pagina's</span></div>
+    <label style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border: 1px solid #C9CED8; border-radius: 8px; cursor: pointer; font-size: 13px"><input type="checkbox" checked="{{on}}" onChange="{{flip}}" style="width: 16px; height: 16px; accent-color: #2F6FD6; margin: 0">Cijferhistogram weergeven</label>
+    <button aria-label="Sluiten" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #5D6675; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; left: 0; bottom: -1px; height: 3px; width: 42%; background: #2F6FD6; border-radius: 0 2px 2px 0"></span></sc-if>
+  </div>
+  <div style="flex: 1; min-height: 0; padding: 20px 28px; background: #FFFFFF; display: flex">
+    <div style="flex: 1; border-radius: 6px; background: #525659; display: flex; flex-direction: column; overflow: hidden">
+      <div style="height: 36px; background: #3B3E41; display: flex; align-items: center; gap: 14px; padding: 0 16px; color: #FFFFFF; font-size: 13px"><span>◀</span><span style="background: #2A2C2E; padding: 2px 10px; border-radius: 4px">2</span><span style="color: #C9CED8">/ 192</span><span>▶</span><span style="color: #C9CED8">│</span><span>−</span><span style="background: #2A2C2E; padding: 2px 10px; border-radius: 4px">100%</span><span>+</span><span style="color: #C9CED8">│</span><span>Openen in PDF-viewer</span></div>
+      <div style="flex: 1; display: flex; justify-content: center; padding-top: 18px; position: relative">
+        <div style="width: 560px; height: 700px; background: #FFFFFF; box-sizing: border-box; padding: 44px 48px; font-family: Georgia, serif; font-size: 11px; color: #222; display: flex; flex-direction: column; gap: 10px; opacity: {{pageOp}}">
+          <i style="color: #555">Uitleg RTTI-categorieën</i>
+          <div style="display: flex; flex-direction: column; gap: 4px"><sc-for list="{{rt}}" as="r" hint-placeholder-count="4"><div style="display: flex; gap: 16px; border-bottom: 1px solid #ddd; padding: 2px 0"><b style="width: 30px">{{r.k}}</b><span style="width: 90px">{{r.n}}</span><span style="color: #666">—</span></div></sc-for></div>
+          <sc-if value="{{on}}" hint-placeholder-val="{{ true }}">
+          <i style="color: #555; margin-top: 16px">Cijferverdeling jaarlaag 6</i>
+          <div style="position: relative; height: 130px; display: flex; align-items: flex-end; gap: 4px; border-bottom: 1px solid #999">
+            <sc-for list="{{hist}}" as="h" hint-placeholder-count="10"><span style="flex: 1; height: {{h.h}}px; background: {{h.c}}"></span></sc-for>
+            <span style="position: absolute; left: 30%; top: 0; bottom: 0; border-left: 2px solid #1B2230"></span>
+            <span style="position: absolute; left: 31%; top: 0; font-size: 10px">jij: 4,5</span>
+          </div>
+          </sc-if>
+          <span style="flex: 1"></span>
+          <div style="display: flex; justify-content: space-between; color: #777; font-style: italic; font-size: 9px"><span>2 / 2</span><span>Natuurkunde Toets H2 — Tess de Çelik</span><span></span></div>
+        </div>
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><div style="position: absolute; top: 300px; left: 0; right: 0; display: flex; justify-content: center"><span style="background: #FFFFFF; border-radius: 8px; padding: 10px 16px; font-size: 13px; color: #5D6675; box-shadow: 0 6px 18px rgba(0,0,0,.25)">Rapport wordt opnieuw gemaakt…</span></div></sc-if>
+      </div>
+    </div>
+  </div>
+  <div style="flex: none; padding: 10px 28px 14px; font-size: 12px; color: #5D6675; display: flex; gap: 8px; align-items: center"><span style="font-weight: 600; color: #FFFFFF; background: #2F6FD6; padding: 3px 8px; border-radius: 6px">Play</span>Klik het vinkje: het rapport wordt opnieuw gemaakt (laadbalk zoals board 98, na 150 ms), elk nieuw rapport begint aangevinkt.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1100,"height":860}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { on: true, busy: false }; }
+  renderVals() {
+    const S = this.state;
+    const cnt = [3, 9, 18, 31, 42, 36, 22, 12, 5, 2];
+    return {
+      on: S.on, busy: S.busy, pageOp: S.busy ? 0.45 : 1,
+      flip: () => { this.setState({ busy: true, on: !S.on }); setTimeout(() => this.setState({ busy: false }), 1200); },
+      rt: [['R', 'Reproductie'], ['T1', 'Training'], ['T2', 'Transfer'], ['I', 'Inzicht']].map((r) => ({ k: r[0], n: r[1] })),
+      hist: cnt.map((n, i) => ({ h: Math.round(n * 2.8), c: i < 5 ? '#E5736B' : i < 7 ? '#F2C94C' : '#5DB97B' })),
+    };
+  }
+}
+</script>
+</body>
+</html>

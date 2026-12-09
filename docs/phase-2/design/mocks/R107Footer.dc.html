@@ -1,0 +1,54 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>107 · Terug naar koppelingen in de footer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 3476px; height: 1240px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">037-038 · “Terug naar koppelingen” naar de footer</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2200px; line-height: 1.5">Zoals de vorige-knop van het leerlingprofiel: een secundaire knop links in de footer, met de pijl ervoor. Tijdens het maken is hij uitgeschakeld; rechts staat de voortgang en na afloop de samenvatting en Sluiten (primair). De voortgang wordt een echte balk (x / 161) in plaats van de spinner, plus de 3 px laadbalk onder de kop.</p>
+  </div>
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="2">
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 1100px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">{{c.label}}</span>
+      <div style="width: 1100px; height: 900px; border-radius: 14px"><dc-import name="R106Genereren" variant="A" stap="{{c.s}}" hint-size="1100px,900px"></dc-import></div>
+    </div>
+    </sc-for>
+    <div style="width: 1100px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">MATEN EN REGELS</span>
+      <div style="background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 10px; padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; font-size: 15px; line-height: 1.5">
+        <sc-for list="{{rules}}" as="r" hint-placeholder-count="6"><div style="display: flex; gap: 16px"><b style="flex: none; width: 150px">{{r.k}}</b><span>{{r.v}}</span></div></sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":3476,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      cols: [{ s: 'bezig', label: 'BEZIG: TERUG UITGESCHAKELD, VOORTGANG' }, { s: 'klaar', label: 'KLAAR: TERUG, SAMENVATTING, SLUITEN' }],
+      rules: [
+        { k: 'Footer', v: 'Eén gedeelde modal-footer (component), 14 px 28 px, 1 px lijn erboven, knoppen 38 px hoog. Dezelfde als bij Scores invoeren, het profiel (← Vorige) en de toetsmodals.' },
+        { k: 'Links', v: 'Secundaire knop “← Terug naar koppelingen” (bij variant C: “← Vorige”). Uitgeschakeld (aria-disabled, grijs) zolang het maken loopt.' },
+        { k: 'Rechts', v: 'Status in --muted (13 px), dan de primaire knop. Bezig: “48 van 161 opdrachten”; klaar: “161 opdrachten · 322 pagina’s” en Sluiten.' },
+        { k: 'Voortgang', v: 'Balk 360 × 6 px midden in het venster met “Opdrachten worden gemaakt… 48 / 161”, plus de 3 px laadbalk onder de kop (board 98). Geen spinner meer.' },
+        { k: 'Geen kopknop', v: 'De knop verdwijnt uit de inhoud: het PDF-voorbeeld begint direct onder de kop en wordt 50 px hoger.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -60,6 +60,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 74-80 Login*                 | Login categories (step 49): four variants A-D, building block (79), the chosen design B (board 80); spec in [`step-49-login.md`](step-49-login.md)                                                               | F-43                               |
 | 81-87 Filter*                | Filters in a sidebar (step 50): four variants A-D, building block (86), the chosen design A (board 87); spec in [`step-50-filters.md`](step-50-filters.md)                                                       | F-41                               |
 | 88-99 Versie*, Voorbeeld*    | Opdracht versions (step 52): variants, building blocks (95, 96, 99), the chosen design (board 97), the shared preview panel and its loading state (board 98); spec in [`step-52-versies.md`](step-52-versies.md) | F-44                               |
+| 100-109 R1*                  | Release polish (step 53b): login spacing, filter separator, verzamelkaart and jaarlaag overview, presence dot, rapport checkbox, Opdrachten genereren B and its footer, filter animation, Instellingen; see 4.19 | -                                  |
 
 ## 2. Design tokens
 
@@ -891,6 +892,13 @@ header and placeholder lines above.
 Spec in [`step-48-berichten.md`](step-48-berichten.md): the thread and composer, the side panel
 in the score modals, the drawer in the opdracht preview, the editor's shared right column, the
 message button and menu next to the avatar, and the card marker.
+
+### 4.19 Release polish (step 53b, boards 100-109)
+
+Decisions 158-172 (`PLAN-2.md` section 1); the item-by-item detail, the board-to-mock table and
+the user's choices are in [`../step-53b-prompt.md`](../step-53b-prompt.md). Screenshots of the
+user's list: [`step-53b/`](step-53b/) (`NNN.png` = item number). Where a board changes a screen
+specified above (login 4.2, Groepen 4.4, group overview 4.5, Instellingen 4.9), the board wins.
 
 ## 5. Logo (V-12)
 

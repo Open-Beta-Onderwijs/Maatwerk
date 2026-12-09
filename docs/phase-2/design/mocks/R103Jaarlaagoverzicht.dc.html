@@ -1,0 +1,286 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>103 · Jaarlaagoverzicht</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#2560BF}a:hover{color:#1F55AD}
+.jl-row:hover td{background:rgba(127,140,160,.07)}
+</style>
+</helmet>
+<div style="width: 1120px; height: 864px; box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; background: #FFFFFF; color: #1B2230; border-radius: 14px">
+  <div style="flex: none; padding: 20px 28px 0; border-bottom: 1px solid #E1E4EA">
+    <div style="display: flex; align-items: flex-start; gap: 16px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2560BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13v13H3zM7 3h14v14"></path></svg><h2 style="margin: 0; font-size: 22px; font-weight: 700; color: #2560BF">Jaarlaag 1 · natuurkunde</h2><span style="font-size: 12px; line-height: 18px; padding: 1px 8px; border-radius: 999px; background: #2F6FD61F; color: #2560BF">alle klassen</span></div>
+        <span style="font-size: 13px; color: #5D6675">1a, 1b, 1c, 1d · {{NN}} leerlingen · klik een naam om het leerlingprofiel te openen</span>
+      </div>
+      <button aria-label="Sluiten" style="width: 36px; height: 36px; border-radius: 8px; border: 0; background: transparent; color: #5D6675; cursor: pointer; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></button>
+    </div>
+    <nav role="tablist" aria-label="Weergave" style="display: flex; gap: 4px; margin-top: 14px"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><button role="tab" aria-selected="{{tb.sel}}" onClick="{{tb.pick}}" style="border: 0; background: transparent; font: inherit; cursor: pointer; padding: 10px 12px; font-weight: {{tb.fw}}; color: {{tb.color}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.label}}</button></sc-for></nav>
+  </div>
+  <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 0 28px 24px">
+
+<sc-if value="{{isRes}}" hint-placeholder-val="{{ true }}">
+<table style="width: 100%; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums">
+  <thead style="position: sticky; top: 0; z-index: 2">
+    <tr>
+      <th style="background: #FFFFFF; padding: 12px 8px 2px"></th>
+      <sc-for list="{{periods}}" as="p" hint-placeholder-count="3"><th style="background: #FFFFFF; padding: 12px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #5D6675; border-bottom: 1px solid #E1E4EA; border-left: 8px solid #FFFFFF">{{p}}</th></sc-for>
+      <th style="background: #FFFFFF; padding: 12px 8px 2px; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #5D6675; border-bottom: 1px solid #E1E4EA; border-left: 8px solid #FFFFFF">JAAR</th>
+    </tr>
+    <tr>
+      <th style="background: #FFFFFF; padding: 8px; font-size: 12px; font-weight: 600; border-bottom: 2px solid #E1E4EA; text-align: left">Naam</th>
+      <sc-for list="{{exams}}" as="e" hint-placeholder-count="3"><th title="{{e.name}}" style="background: #FFFFFF; padding: 8px; border-bottom: 2px solid #E1E4EA; width: 86px"><span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{e.code}}</span></th></sc-for>
+      <th style="padding: 8px; font-size: 12px; font-weight: 600; border-bottom: 2px solid #E1E4EA; width: 76px; color: #5D6675; background: #F7F8FA">gem.</th>
+    </tr>
+  </thead>
+  <tbody>
+    <sc-for list="{{klassen}}" as="k" hint-placeholder-count="2">
+    <tr>
+      <td style="padding: 16px 8px 6px; border-bottom: 1px solid #E1E4EA"><span style="display: inline-flex; align-items: baseline; gap: 8px"><b style="font-size: 15px; color: #2560BF">{{k.name}}</b><span style="font-size: 12px; color: #5D6675">{{k.sub}}</span></span></td>
+      <sc-for list="{{k.means}}" as="m" hint-placeholder-count="3"><td style="padding: 16px 4px 6px; text-align: center; border-bottom: 1px solid #E1E4EA"><span style="font-size: 12px; color: #5D6675">gem. <b style="color: {{m.color}}">{{m.v}}</b></span></td></sc-for>
+      <td style="padding: 16px 4px 6px; text-align: center; border-bottom: 1px solid #E1E4EA; background: #F7F8FA"><span style="font-size: 12px; color: #5D6675">gem. <b style="color: {{k.avg.color}}">{{k.avg.v}}</b></span></td>
+    </tr>
+    <sc-for list="{{k.rows}}" as="s" hint-placeholder-count="6">
+    <tr class="jl-row">
+      <td style="padding: 0 8px; height: 29px; border-bottom: 1px solid #EEF0F3"><a href="#" style="font-weight: 600; text-decoration: none">{{s.name}}</a> <span style="color: #5D6675; font-size: 12px">· {{s.nr}}</span></td>
+      <sc-for list="{{s.cells}}" as="c" hint-placeholder-count="3"><td style="text-align: center; border-bottom: 1px solid #EEF0F3"><span style="display: inline-block; min-width: 44px; box-sizing: border-box; padding: 0 6px; line-height: 19px; border-radius: 6px; border: 1.5px solid {{c.border}}; color: {{c.color}}; font-weight: {{c.weight}}">{{c.v}}</span></td></sc-for>
+      <td style="text-align: center; border-bottom: 1px solid #EEF0F3; background: #F7F8FA"><span style="display: inline-block; min-width: 44px; box-sizing: border-box; padding: 0 6px; line-height: 19px; border-radius: 6px; border: 1.5px solid {{s.avg.border}}; color: {{s.avg.color}}; font-weight: {{s.avg.weight}}">{{s.avg.v}}</span></td>
+    </tr>
+    </sc-for>
+    </sc-for>
+  </tbody>
+  <tfoot style="position: sticky; bottom: 0">
+    <tr>
+      <td style="background: #F7F8FA; padding: 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #5D6675; height: 32px; border-top: 2px solid #E1E4EA">GEMIDDELDE JAARLAAG</td>
+      <sc-for list="{{meanRow}}" as="c" hint-placeholder-count="4"><td style="background: #F7F8FA; text-align: center; border-top: 2px solid #E1E4EA"><span style="display: inline-block; min-width: 44px; box-sizing: border-box; padding: 0 6px; line-height: 19px; border-radius: 6px; border: 1.5px solid {{c.border}}; color: {{c.color}}; font-weight: {{c.weight}}">{{c.v}}</span></td></sc-for>
+    </tr>
+    <tr>
+      <td style="background: #F7F8FA; padding: 0 8px; font-size: 11px; font-weight: 700; letter-spacing: .8px; color: #5D6675; height: 28px">STANDAARDDEVIATIE</td>
+      <sc-for list="{{sdRow}}" as="c" hint-placeholder-count="4"><td style="background: #F7F8FA; text-align: center; font-size: 13px; color: #5D6675">± {{c}}</td></sc-for>
+    </tr>
+  </tfoot>
+</table>
+</sc-if>
+
+<sc-if value="{{isDist}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 18px">
+  <span style="font-size: 13px; color: #5D6675">Alle {{NN}} leerlingen van de jaarlaag samen, één histogram per toets.</span>
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
+    <sc-for list="{{exams}}" as="e" hint-placeholder-count="3">
+    <div style="border: 1px solid #E1E4EA; border-radius: 12px; padding: 14px 14px 10px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{e.code}}</span><b style="font-size: 14px">{{e.name}}</b></div>
+      <span style="font-size: 12px; color: #5D6675">gem. <b style="color: {{e.mc}}">{{e.mean}}</b> ± {{e.sd}} · {{e.fail}} onvoldoende · {{e.n}} leerlingen</span>
+      <div style="position: relative; height: 120px; display: flex; align-items: flex-end; gap: 3px; margin-top: 8px; border-bottom: 1px solid #E1E4EA">
+        <sc-for list="{{e.hist}}" as="h" hint-placeholder-count="10"><div style="flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="font-size: 10px; font-weight: 700; color: #5D6675">{{h.n}}</span><span style="width: 100%; height: {{h.h}}px; background: {{h.c}}; border-radius: 2px 2px 0 0"></span></div></sc-for>
+        <span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed #E5736B"></span>
+      </div>
+      <div style="display: flex; gap: 3px"><sc-for list="{{binLabels}}" as="b" hint-placeholder-count="10"><span style="flex: 1; text-align: center; font-size: 9.5px; color: #5D6675">{{b}}</span></sc-for></div>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isBox}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding-top: 18px">
+  <div style="display: flex; align-items: center; gap: 18px; font-size: 13px; color: #5D6675">
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 20px; height: 10px; border: 1.5px solid #2F6FD6; background: #2F6FD626; border-radius: 3px"></span>alle klassen</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 20px; height: 10px; border: 1.5px solid #8DB0EA; background: #FFFFFF; border-radius: 3px"></span>per klas</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 50%; background: #1B2230"></span>leerling</span>
+    <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 2px; height: 12px; background: #E5736B"></span>5,5</span>
+    <span style="flex: 1"></span>
+    <button onClick="{{toggleAll}}" style="border: 1px solid #C9CED8; background: #FFFFFF; border-radius: 8px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer">{{allLabel}}</button>
+  </div>
+  <sc-for list="{{boxes}}" as="b" hint-placeholder-count="3">
+  <section style="border: 1px solid #E1E4EA; border-radius: 12px; overflow: hidden">
+    <div style="display: grid; grid-template-columns: 250px 1fr 120px; align-items: center; height: 58px; background: #F7F8FA">
+      <button onClick="{{b.toggle}}" aria-expanded="{{b.open}}" style="height: 100%; border: 0; background: transparent; font: inherit; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 0 12px; text-align: left; color: inherit">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5D6675" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{b.rot}}deg); transition: transform .15s"><path d="m9 6 6 6-6 6"></path></svg>
+        <span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{b.code}}</span>
+        <span style="display: flex; flex-direction: column"><b style="font-size: 14px">{{b.name}}</b><span style="font-size: 12px; color: #5D6675">alle klassen · {{b.n}} lln · {{b.klasTxt}}</span></span>
+      </button>
+      <div style="position: relative; height: 40px; margin: 0 8px">
+        <span style="position: absolute; left: 50%; top: -4px; bottom: -4px; border-left: 1.5px dashed #E5736B"></span>
+        <span style="position: absolute; left: {{b.all.min}}%; width: {{b.all.range}}%; top: 19px; height: 2px; background: #2F6FD6"></span>
+        <span style="position: absolute; left: {{b.all.q1}}%; width: {{b.all.iqr}}%; top: 8px; height: 24px; box-sizing: border-box; border: 1.5px solid #2F6FD6; background: #2F6FD626; border-radius: 4px"></span>
+        <span style="position: absolute; left: {{b.all.md}}%; top: 8px; height: 24px; width: 2px; background: #2F6FD6"></span>
+        <sc-for list="{{b.all.dots}}" as="d" hint-placeholder-count="20"><span style="position: absolute; left: {{d.x}}%; top: {{d.y}}px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #1B2230"></span></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5D6675; padding-right: 14px; text-align: right">mediaan <b style="color: #1B2230">{{b.all.mdTxt}}</b></span>
+    </div>
+    <sc-if value="{{b.open}}" hint-placeholder-val="{{ false }}">
+    <sc-for list="{{b.rows}}" as="r" hint-placeholder-count="4">
+    <div style="display: grid; grid-template-columns: 250px 1fr 120px; align-items: center; height: 44px; border-top: 1px solid #EEF0F3">
+      <span style="display: flex; align-items: center; gap: 8px; padding-left: 40px; height: 100%; box-shadow: inset 33px 0 0 -31px #C9CED8"><b style="font-size: 13px; color: #2560BF">{{r.name}}</b><span style="font-size: 12px; color: #5D6675">{{r.n}} lln</span></span>
+      <div style="position: relative; height: 30px; margin: 0 8px">
+        <span style="position: absolute; left: 50%; top: -7px; bottom: -7px; border-left: 1.5px dashed #E5736B"></span>
+        <span style="position: absolute; left: {{r.b.min}}%; width: {{r.b.range}}%; top: 14px; height: 2px; background: #8DB0EA"></span>
+        <span style="position: absolute; left: {{r.b.q1}}%; width: {{r.b.iqr}}%; top: 6px; height: 18px; box-sizing: border-box; border: 1.5px solid #8DB0EA; background: #FFFFFF; border-radius: 4px"></span>
+        <span style="position: absolute; left: {{r.b.md}}%; top: 6px; height: 18px; width: 2px; background: #2F6FD6"></span>
+        <sc-for list="{{r.b.dots}}" as="d" hint-placeholder-count="6"><span style="position: absolute; left: {{d.x}}%; top: {{d.y2}}px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #5D6675"></span></sc-for>
+      </div>
+      <span style="font-size: 12px; color: #5D6675; padding-right: 14px; text-align: right">mediaan <b style="color: #1B2230">{{r.b.mdTxt}}</b></span>
+    </div>
+    </sc-for>
+    </sc-if>
+  </section>
+  </sc-for>
+  <div style="display: grid; grid-template-columns: 250px 1fr 120px"><span></span><div style="position: relative; height: 16px; margin: 0 8px"><sc-for list="{{axis}}" as="x" hint-placeholder-count="10"><span style="position: absolute; left: {{x.p}}%; transform: translateX(-50%); font-size: 11px; color: #5D6675">{{x.l}}</span></sc-for></div><span></span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRtti}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 18px">
+  <div style="border: 1px solid #E1E4EA; border-radius: 12px; padding: 16px 18px">
+    <div style="display: flex; align-items: center; gap: 14px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">RTTI-verloop over het jaar</h3><span style="font-size: 12px; color: #5D6675">alle {{NN}} leerlingen, gemiddeld percentage per categorie</span></div>
+    <div style="display: flex; gap: 16px; margin-top: 8px; font-size: 13px"><sc-for list="{{rtti}}" as="r" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{r.c}}"></span><b>{{r.k}}</b> {{r.n}}</span></sc-for></div>
+    <svg width="1000" height="200" viewBox="0 0 1000 200" role="img" aria-label="RTTI-verloop" style="display: block; margin-top: 8px">
+      <sc-for list="{{grid}}" as="g" hint-placeholder-count="5"><line x1="40" x2="990" y1="{{g.y}}" y2="{{g.y}}" stroke="#EEF0F3"></line><text x="30" y="{{g.ty}}" font-size="11" fill="#5D6675" text-anchor="end">{{g.l}}</text></sc-for>
+      <sc-for list="{{rtti}}" as="r" hint-placeholder-count="4"><polyline points="{{r.pts}}" fill="none" stroke="{{r.c}}" stroke-width="2.5" stroke-linejoin="round"></polyline><sc-for list="{{r.dots}}" as="d" hint-placeholder-count="3"><circle cx="{{d.x}}" cy="{{d.y}}" r="4" fill="{{r.c}}"></circle></sc-for></sc-for>
+    </svg>
+    <div style="position: relative; height: 22px; margin-left: 40px; width: 950px"><sc-for list="{{rx}}" as="x" hint-placeholder-count="3"><span style="position: absolute; left: {{x.x}}px; transform: translateX(-50%); font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{x.code}}</span></sc-for></div>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px">
+    <sc-for list="{{exams}}" as="e" hint-placeholder-count="3">
+    <div style="border: 1px solid #E1E4EA; border-radius: 12px; padding: 14px 16px 10px">
+      <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{e.code}}</span><b>{{e.name}}</b><span style="flex: 1"></span><span style="font-size: 12px; color: #5D6675">{{e.n}} lln</span></div>
+      <div style="display: flex; align-items: flex-end; justify-content: space-around; height: 140px; border-bottom: 1px solid #E1E4EA; margin-top: 10px"><sc-for list="{{e.rt}}" as="r" hint-placeholder-count="4"><div style="display: flex; flex-direction: column; align-items: center; gap: 3px"><b style="font-size: 12px">{{r.p}}%</b><span style="width: 40px; height: {{r.h}}px; background: {{r.c}}; border-radius: 3px 3px 0 0"></span></div></sc-for></div>
+      <div style="display: flex; justify-content: space-around; padding-top: 4px"><sc-for list="{{rtti}}" as="r" hint-placeholder-count="4"><b style="width: 40px; text-align: center; font-size: 12px">{{r.k}}</b></sc-for></div>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{isObs}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 18px">
+  <div style="border: 1px solid #E1E4EA; border-radius: 12px; padding: 14px 18px">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 6px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Observaties, alle leerlingen</h3><span style="flex: 1"></span><span style="font-size: 12px; color: #5D6675">aantal (percentage van de jaarlaag) per toets</span></div>
+    <div style="display: grid; grid-template-columns: 1fr repeat(3, 120px) 80px; align-items: center; font-variant-numeric: tabular-nums">
+      <span style="font-size: 12px; font-weight: 600; padding: 6px 0">Observatie</span>
+      <sc-for list="{{exams}}" as="e" hint-placeholder-count="3"><span style="text-align: center"><span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #2F6FD6; padding: 1px 6px; border-radius: 5px">{{e.code}}</span></span></sc-for>
+      <span style="font-size: 12px; font-weight: 600; text-align: center">Totaal</span>
+      <sc-for list="{{obs}}" as="o" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 10px; height: 40px; border-top: 1px solid #EEF0F3"><span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #EEF0F3; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #5D6675">{{o.ab}}</span>{{o.name}}</span><sc-for list="{{o.cells}}" as="c" hint-placeholder-count="3"><span style="height: 40px; border-top: 1px solid #EEF0F3; display: flex; align-items: center; justify-content: center"><span style="min-width: 76px; text-align: center; padding: 4px 8px; border-radius: 8px; background: {{c.bg}}">{{c.t}}</span></span></sc-for><span style="height: 40px; border-top: 1px solid #EEF0F3; display: flex; align-items: center; justify-content: center; color: #5D6675">{{o.tot}}×</span></sc-for>
+    </div>
+  </div>
+  <div style="border: 1px solid #E1E4EA; border-radius: 12px; padding: 14px 18px">
+    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Observaties per groep</h3>
+      <div role="group" aria-label="Toets" style="display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #EEF0F3"><sc-for list="{{obsTabs}}" as="t" hint-placeholder-count="4"><button onClick="{{t.pick}}" aria-pressed="{{t.sel}}" style="border: 0; border-radius: 6px; padding: 3px 10px; font: inherit; font-size: 12px; cursor: pointer; background: {{t.bg}}; box-shadow: {{t.sh}}; color: #1B2230">{{t.l}}</button></sc-for></div>
+      <span style="flex: 1"></span>
+      <sc-for list="{{klasKleur}}" as="g" hint-placeholder-count="4"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #5D6675"><span style="width: 12px; height: 12px; border-radius: 3px; background: {{g.c}}"></span>{{g.name}}</span></sc-for>
+      <span style="font-size: 12px; color: #5D6675">· percentage van de klas</span>
+    </div>
+    <sc-for list="{{obs}}" as="o" hint-placeholder-count="4">
+    <div style="display: flex; align-items: center; gap: 14px; padding: 6px 0; border-top: 1px solid #EEF0F3">
+      <span aria-hidden="true" style="width: 22px; height: 22px; border-radius: 6px; background: #EEF0F3; display: inline-flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; color: #5D6675">{{o.ab}}</span>
+      <span style="width: 250px; flex: none">{{o.name}}</span>
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 4px"><sc-for list="{{o.byKlas}}" as="b" hint-placeholder-count="4"><div style="display: flex; align-items: center; gap: 8px"><div style="flex: 1; height: 9px; border-radius: 5px; background: #EEF0F3; overflow: hidden"><div style="height: 9px; width: {{b.w}}%; background: {{b.c}}; border-radius: 5px"></div></div><span style="width: 72px; text-align: right; font-size: 12px; font-variant-numeric: tabular-nums">{{b.v}}</span></div></sc-for></div>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1120,"height":864}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: 'Resultaten', open: {}, obsT: 'alle' }; }
+  hx(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  lerp(a, b, k) { k = Math.max(0, Math.min(1, k)); const A = this.hx(a), B = this.hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+  renderVals() {
+    const S = this.state;
+    const L = (x, y, k) => this.lerp(x, y, k);
+    const fmt = (g) => (Math.round(g * 10) / 10).toFixed(1).replace('.', ',');
+    const gc = (g) => (g < 5.5 ? '#B42318' : L('#8A6A00', '#1E7B3C', (g - 5.5) / 4));
+    const gb = (g) => (g < 5.5 ? '#E5736B' : L('#F2C94C', '#5DB97B', (g - 5.5) / 4));
+    const pill = (g) => (g == null ? { v: '—', color: '#5D6675', border: '#E1E4EA', weight: 400 } : { v: fmt(g), color: gc(g), border: gb(g), weight: g < 5.5 ? 700 : 500 });
+    const mean = (xs) => xs.reduce((s, x) => s + x, 0) / xs.length;
+    const sd = (xs) => { const m = mean(xs); return Math.sqrt(mean(xs.map((x) => (x - m) ** 2))); };
+    const qt = (xs, p) => { const s = [...xs].sort((a, b) => a - b), i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.ceil(i)] - s[lo]) * (i - lo); };
+    const pc = (g) => ((g - 1) / 9) * 100;
+    let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const exams = [{ code: '101', name: 'H1 Krachten', base: 4.6 }, { code: '102', name: 'H2 Energie', base: 5.6 }, { code: '103', name: 'H3 Elektriciteit', base: 6.1 }];
+    const first = ['Anaïs', 'Björn', 'Bram', 'Chloé', 'Daan', 'Emma', 'Finn', 'Gijs', 'Hanna', 'Iris', 'Jesse', 'José', 'Kiki', 'Lars', 'Mila', 'Noah', 'Olivia', 'Pim', 'Roos', 'Sem', 'Tess', 'Vera', 'Wout', 'Yara'];
+    const last = ['Kok', 'Jacobs', 'de Vries', 'Peters', 'Visser', 'Smit', 'Mulder', 'Bos', 'Postma', 'Hendriks', 'Kramer', 'Brouwer'];
+    const kl = [{ name: '1a nat', off: -0.4, docent: 'J. Jansen' }, { name: '1b nat', off: 0.2, docent: 'M. Kramer' }, { name: '1c nat', off: 0.0, docent: 'J. Jansen' }, { name: '1d nat', off: 0.5, docent: 'S. Peters' }];
+    const kleur = [0, 1, 2, 3].map((i) => L('#2F6FD6', '#FFFFFF', (i * 0.55) / 3)); // as the toetsoverzicht: accent, lighter per next class (groupColor)
+    let idx = 0;
+    const students = [];
+    kl.forEach((k, ki) => { for (let j = 0; j < 6; j++) { const ab = (rnd() - 0.5) * 3.2; students.push({ klas: ki, name: first[idx % 24] + ' ' + last[(idx * 5) % 12], nr: String(900001 + idx), g: exams.map((e) => Math.max(1, Math.min(10, e.base + k.off + ab + (rnd() - 0.5) * 2))) }); idx++; } });
+    const NN = students.length;
+    const klassen = kl.map((k, ki) => {
+      const st = students.filter((s) => s.klas === ki);
+      const rows = st.map((s) => ({ name: s.name, nr: s.nr, cells: s.g.map(pill), avg: pill(mean(s.g)) }));
+      const m = exams.map((e, ei) => mean(st.map((s) => s.g[ei])));
+      return { name: k.name, sub: k.docent + ' · ' + st.length + ' leerlingen', means: m.map((x) => ({ v: fmt(x), color: gc(x) })), avg: { v: fmt(mean(m)), color: gc(mean(m)) }, rows };
+    });
+    const colAll = (ei) => students.map((s) => s.g[ei]);
+    const yearAvgs = students.map((s) => mean(s.g));
+    const meanRow = [...exams.map((e, ei) => pill(mean(colAll(ei)))), pill(mean(yearAvgs))];
+    const sdRow = [...exams.map((e, ei) => fmt(sd(colAll(ei)))), fmt(sd(yearAvgs))];
+    const binEdges = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10.01];
+    const ex = exams.map((e, ei) => {
+      const xs = colAll(ei);
+      const cnt = binEdges.map((b, i) => xs.filter((g) => g < b && (i === 0 || g >= binEdges[i - 1])).length);
+      const mx = Math.max(...cnt, 1);
+      const rt = [0.72, 0.58, 0.44, 0.31].map((p, i) => Math.round((p + (ei * 0.04) - (i === 3 ? 0.02 * ei : 0)) * 100));
+      return {
+        code: e.code, name: e.name, n: xs.length, mean: fmt(mean(xs)), mc: gc(mean(xs)), sd: fmt(sd(xs)), fail: Math.round((xs.filter((g) => g < 5.5).length / xs.length) * 100) + '%',
+        hist: cnt.map((n, i) => ({ n, h: Math.round((n / mx) * 92), c: i < 5 ? '#E5736B' : L('#F2C94C', '#5DB97B', (i - 5) / 4) })),
+        rt: rt.map((p, i) => ({ p, h: Math.round(p * 1.1), c: ['#3A9A4A', '#2A9FC4', '#E0922F', '#D24A45'][i] })),
+      };
+    });
+    const bx = (xs) => { const q1 = qt(xs, 0.25), q3 = qt(xs, 0.75), md = qt(xs, 0.5); return { min: pc(Math.min(...xs)), range: pc(Math.max(...xs)) - pc(Math.min(...xs)), q1: pc(q1), iqr: pc(q3) - pc(q1), md: pc(md) - 0.1, mdTxt: fmt(md), dots: xs.map((g, i) => ({ x: pc(g), y: i % 2 ? 4 : 30, y2: i % 2 ? 2 : 23 })) }; };
+    const anyClosed = exams.some((e) => !S.open[e.code]);
+    const boxes = exams.map((e, ei) => {
+      const open = !!S.open[e.code];
+      return {
+        code: e.code, name: e.name, n: NN, klasTxt: open ? 'klik om in te klappen' : kl.length + ' klassen ingeklapt', open, rot: open ? 90 : 0,
+        toggle: () => this.setState({ open: Object.assign({}, S.open, { [e.code]: !open }) }),
+        all: bx(colAll(ei)),
+        rows: kl.map((k, ki) => { const xs = students.filter((s) => s.klas === ki).map((s) => s.g[ei]); return { name: k.name, n: xs.length, b: bx(xs) }; }),
+      };
+    });
+    const rttiDef = [['R', 'reproductie', '#3A9A4A'], ['T1', 'training', '#2A9FC4'], ['T2', 'transfer', '#E0922F'], ['I', 'inzicht', '#D24A45']];
+    const xs = [180, 515, 850];
+    const yOf = (p) => 180 - p * 1.7;
+    const rtti = rttiDef.map((r, i) => { const vals = ex.map((e) => e.rt[i].p); return { k: r[0], n: r[1], c: r[2], pts: vals.map((v, j) => (xs[j] + 40) + ',' + yOf(v)).join(' '), dots: vals.map((v, j) => ({ x: xs[j] + 40, y: yOf(v) })) }; });
+    const obsDef = [['Eenheden vergeten', 'Eh'], ['Rekenfout', 'Rf'], ['Formule niet genoteerd', 'Fo'], ['Significantie', 'Si']];
+    const obs = obsDef.map((o, oi) => {
+      const per = exams.map((e, ei) => Math.round(((oi * 3 + ei * 5) % 9) + 1));
+      const sel = S.obsT === 'alle' ? null : exams.findIndex((e) => e.code === S.obsT);
+      return {
+        name: o[0], ab: o[1], tot: per.reduce((a, b) => a + b, 0),
+        cells: per.map((n) => ({ t: n + ' (' + Math.round((n / NN) * 100) + '%)', bg: L('#FFFFFF', '#2F6FD6', 0.08 + (n / NN) * 0.9) })),
+        byKlas: kl.map((k, ki) => { const n = sel == null ? ((oi * 2 + ki * 3) % 5) + 1 : ((oi + ki + sel * 2) % 4); const p = Math.round((n / (sel == null ? 18 : 6)) * 100); return { w: p, c: kleur[ki], v: n + ' (' + p + '%)' }; }),
+      };
+    });
+    const tabsL = ['Resultaten', 'Cijferverdeling', 'Boxplot', 'RTTI-analyse', 'Observaties'];
+    return {
+      NN, exams: ex, klassen, meanRow, sdRow, periods: ['PERIODE 1', 'PERIODE 2', 'PERIODE 3'],
+      binLabels: ['<1,5', '<2,5', '<3,5', '<4,5', '<5,5', '<6,5', '<7,5', '<8,5', '<9,5', '≤10'],
+      boxes, allLabel: anyClosed ? 'Alles uitklappen' : 'Alles inklappen',
+      toggleAll: () => { const o = {}; exams.forEach((e) => { o[e.code] = anyClosed; }); this.setState({ open: o }); },
+      axis: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((v) => ({ p: pc(v), l: v })),
+      rtti, grid: [0, 25, 50, 75, 100].map((p) => ({ y: yOf(p), ty: yOf(p) + 4, l: p + '%' })), rx: xs.map((x, i) => ({ x, code: exams[i].code })),
+      obs, klasKleur: kl.map((k, i) => ({ name: k.name, c: kleur[i] })),
+      obsTabs: [{ l: 'Alle toetsen', k: 'alle' }, ...exams.map((e) => ({ l: e.code, k: e.code }))].map((t) => ({ l: t.l, sel: S.obsT === t.k, bg: S.obsT === t.k ? '#FFFFFF' : 'transparent', sh: S.obsT === t.k ? '0 1px 2px rgba(16,24,40,.15)' : 'none', pick: () => this.setState({ obsT: t.k }) })),
+      tabs: tabsL.map((l) => ({ label: l, sel: S.tab === l, fw: S.tab === l ? 600 : 400, color: S.tab === l ? '#1B2230' : '#5D6675', bar: S.tab === l ? '#2F6FD6' : 'transparent', pick: () => this.setState({ tab: l }) })),
+      isRes: S.tab === 'Resultaten', isDist: S.tab === 'Cijferverdeling', isBox: S.tab === 'Boxplot', isRtti: S.tab === 'RTTI-analyse', isObs: S.tab === 'Observaties',
+    };
+  }
+}
+</script>
+</body>
+</html>

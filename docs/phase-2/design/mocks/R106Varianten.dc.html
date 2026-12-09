@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>106 · Opdrachten genereren: drie varianten</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 4676px; height: 1240px; box-sizing: border-box; padding: 40px 48px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 26px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 30px; font-weight: 700">036 · Opdrachten genereren strakker: drie varianten</h1>
+    <p style="margin: 0; color: #5D6675; max-width: 2200px; line-height: 1.5">Gemeenschappelijk: koppelingen als één tabel in plaats van losse kaarten (een rij per observatie of regel, met het aantal leerlingen rechts); de twee knoppen voor extra regels als lichte knoppen onder de tabel; de opties als één regel boven de tabel; leerlingen per klas inklapbaar met "9 van 9"; de observaties als kleine iconen vóór de opdrachtnaam in plaats van in een chip; een vaste footer. Bouwsteen: board 106b (Tweaks: variant, stap). Gekozen: B.</p>
+  </div>
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+    <sc-for list="{{cols}}" as="c" hint-placeholder-count="4">
+    <div style="display: flex; flex-direction: column; gap: 10px; width: 1100px">
+      <span style="font-size: 13px; font-weight: 700; letter-spacing: .6px; color: #5D6675">{{c.label}}</span>
+      <div style="width: 1100px; height: 900px; border-radius: 14px">
+        <dc-import name="R106Genereren" variant="{{c.v}}" stap="{{c.s}}" hint-size="1100px,900px"></dc-import>
+      </div>
+      <p style="margin: 0; font-size: 14px; line-height: 1.55; color: #1B2230">{{c.txt}}</p>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4676,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      cols: [
+        { v: 'A', s: 'koppelingen', label: 'A · ÉÉN KOLOM, KOPPELINGEN BOVEN', txt: 'Dichtst bij nu, maar half zo hoog: de koppelingen nemen ±280 px in, de leerlingen scrollen eronder. Goed als er weinig koppelingen zijn; bij acht of meer regels schuift de lijst ver naar beneden.' },
+        { v: 'B', s: 'koppelingen', label: 'B · TWEE KOLOMMEN', txt: 'Koppelingen links (440 px, grijze achtergrond), leerlingen rechts. Alles in één oogopslag en de lijst rekent zichtbaar mee als je links iets wijzigt. Opdrachtnamen worden wel smaller; past goed op 1280 px en breder.' },
+        { v: 'C', s: 'koppelingen', label: 'C · IN STAPPEN (1 VAN 3)', txt: 'Een wizard: Koppelingen › Leerlingen › Genereren, met de stappen in de kop. Elke stap krijgt de volle breedte. Sluit naadloos aan op 037-038: “← Vorige” en “← Terug naar koppelingen” staan op dezelfde plek in de footer.' },
+        { v: 'C', s: 'leerlingen', label: 'C · STAP 2: LEERLINGEN', txt: 'Footer: “← Vorige” links (zoals bij het leerlingprofiel), Antwoorden meegeven, het aantal, Antwoordsleutel en Genereren rechts. In Play: Volgende en Genereren werken.' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

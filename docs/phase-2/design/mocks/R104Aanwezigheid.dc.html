@@ -1,0 +1,83 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>104 · Aanwezigheid van collega's</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1240px; height: 720px; box-sizing: border-box; padding: 36px 40px; background: #E9ECF0; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-size: 26px; font-weight: 700">021 · Aanwezigheid: statusstip zoals Teams</h1>
+    <p style="margin: 0; color: #5D6675; line-height: 1.5; max-width: 1100px">De ring om de badge vervalt. Rechtsonder komt een stip (40% van de badge, min. 12 px) met een ring in de achtergrondkleur: groen met een vinkje = aanwezig (score ingevuld in de laatste 2,5 min), oranje met een klokje = inactief (Maatwerk open, 2,5 min niets ingevuld). Offline: geen badge.</p>
+  </div>
+  <div style="display: flex; gap: 22px">
+    <sc-for list="{{themes}}" as="th" hint-placeholder-count="2">
+    <div style="flex: 1; background: {{th.bg}}; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 22px; color: {{th.text}}">
+      <span style="font-size: 12px; font-weight: 700; letter-spacing: .8px; color: {{th.muted}}">{{th.label}}</span>
+      <div style="display: flex; gap: 36px; align-items: flex-end">
+        <sc-for list="{{th.sizes}}" as="z" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 10px">
+          <div style="display: flex; gap: 14px">
+            <sc-for list="{{z.badges}}" as="b" hint-placeholder-count="2">
+            <span title="{{b.tip}}" style="position: relative; width: {{z.s}}px; height: {{z.s}}px; display: inline-block">
+              <span style="width: {{z.s}}px; height: {{z.s}}px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{b.c}}; background: {{b.tint}}; color: {{b.c}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: {{z.fs}}px">{{b.ini}}</span>
+              <span role="img" aria-label="{{b.label}}" style="position: absolute; right: {{z.off}}px; bottom: {{z.off}}px; width: {{z.d}}px; height: {{z.d}}px; box-sizing: content-box; border-radius: 50%; background: {{b.dot}}; border: 2px solid {{th.ring}}; display: flex; align-items: center; justify-content: center">
+                <svg width="{{z.ic}}" height="{{z.ic}}" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="{{z.sw}}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.path}}"></path></svg>
+              </span>
+            </span>
+            </sc-for>
+          </div>
+          <span style="font-size: 12px; color: {{th.muted}}">{{z.l}}</span>
+        </div>
+        </sc-for>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; color: {{th.muted}}">Op een toetskaart</span>
+        <div style="background: {{th.card}}; border: 1px solid {{th.border}}; border-radius: 10px; padding: 14px 16px; display: flex; align-items: center; gap: 10px">
+          <span style="font-size: 12px; font-weight: 700; color: #FFFFFF; background: #C2540F; padding: 1px 6px; border-radius: 5px">602</span><b style="color: {{th.acc}}; font-size: 16px">Toets H2</b><span style="flex: 1"></span>
+          <sc-for list="{{th.small}}" as="b" hint-placeholder-count="2"><span title="{{b.tip}}" style="position: relative; width: 26px; height: 26px; display: inline-block"><span style="width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%; border: 1.5px solid {{b.c}}; background: {{b.tint}}; color: {{b.c}}; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10px">{{b.ini}}</span><span role="img" aria-label="{{b.label}}" style="position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: {{b.dot}}; border: 2px solid {{th.card}}; display: flex; align-items: center; justify-content: center"><svg width="8" height="8" viewBox="0 0 12 12" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.path}}"></path></svg></span></span></sc-for>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="{{th.muted}}" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 6px">
+        <span style="font-size: 12px; color: {{th.muted}}">Tooltip</span>
+        <div style="align-self: flex-start; background: {{th.tipBg}}; color: {{th.tipFg}}; border-radius: 8px; padding: 8px 12px; font-size: 12px; line-height: 1.5; box-shadow: 0 6px 18px rgba(16,24,40,.25)"><b>Jan Jansen</b> · aanwezig<br>vult scores in bij 602, 6 nat cluster</div>
+      </div>
+    </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1240,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const check = 'M3 6.2 5.2 8.4 9 4';
+    const clock = 'M6 1.8a4.2 4.2 0 1 1 0 8.4 4.2 4.2 0 1 1 0-8.4ZM6 3.8V6l1.5 1';
+    const mk = (dark) => {
+      const st = (ini, c, active) => ({ ini, c: dark ? '#8DB6FF' : c, tint: dark ? '#22314A' : c + '14', dot: active ? '#1F8A3B' : '#D9720B', path: active ? check : clock, label: active ? 'Aanwezig' : 'Inactief', tip: (ini === 'JJ' ? 'Jan Jansen' : 'Mila Kramer') + (active ? ' · aanwezig' : ' · inactief, 4 min') });
+      const badges = [st('JJ', '#2F6FD6', true), st('MK', '#2F6FD6', false)];
+      return {
+        label: dark ? 'DONKER' : 'LICHT', bg: dark ? '#1D2128' : '#FFFFFF', card: dark ? '#22272F' : '#FFFFFF', border: dark ? '#30363F' : '#E1E4EA', ring: dark ? '#1D2128' : '#FFFFFF',
+        text: dark ? '#E7EAF0' : '#1B2230', muted: dark ? '#A3ABB8' : '#5D6675', acc: dark ? '#8DB6FF' : '#2560BF', tipBg: dark ? '#E7EAF0' : '#1B2230', tipFg: dark ? '#1B2230' : '#FFFFFF',
+        sizes: [
+          { s: 26, d: 11, off: -3, ic: 8, sw: 2.2, fs: 10, l: '26 px · toetskaart', badges },
+          { s: 32, d: 13, off: -3, ic: 9, sw: 2, fs: 12, l: '32 px · scores invoeren', badges },
+          { s: 44, d: 16, off: -2, ic: 11, sw: 1.8, fs: 15, l: '44 px · groot', badges },
+        ],
+        small: badges,
+      };
+    };
+    return { themes: [mk(false), mk(true)] };
+  }
+}
+</script>
+</body>
+</html>

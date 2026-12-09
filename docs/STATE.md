@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-09 (step 53 done: gate, review, fixes; waiting for the user)
-Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 waits for the
-user's real-data check before its merge)
+Last updated: 2026-12-09 (step 53b started: design files committed, conflict list for the user)
+Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
+step 52's code is in main through step 53, decision 157)
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
@@ -19,6 +19,17 @@ failed (the serde bump: `THIRD_PARTY_NOTICES.txt` regenerated). The 17 CI baseli
 platform it wrote are committed from the artifacts (all new files, no existing one changed;
 spot-checked). Windows flake `platforms.spec.ts:29` (first-run region not found), passed on
 retry. **CI run 48301999038 on `ca97e3f`: all four jobs green.**
+
+## Step 53b (2026-12-09, on `step/53b-visual-workflow`): Visual and workflow optimizations
+
+Plan: `PLAN-2.md` step 53b, task text `docs/phase-2/step-53b-prompt.md`, decisions 158-172.
+Step 53 merged into main by the user's request (merge `98e1137`, tag `step-53`).
+
+- [x] 53b.1 Design files committed (mocks `R1*`, screenshots `design/step-53b/`, prompt, README
+      row 100-109 and section 4.19).
+- [ ] 53b.1b Conflict list for the user (STOP if something must be decided).
+
+**Next action:** give the user the conflict list and wait for answers.
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
