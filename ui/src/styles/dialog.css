@@ -195,20 +195,6 @@ html.dlg-open body {
 .dlg-body--tinted {
   background: var(--bg);
 }
-/* Tables keep their head at the top and summary rows at the bottom. */
-.dlg-body thead.dlg-sticky,
-.dlg-body .dlg-sticky-head thead {
-  position: sticky;
-  top: calc(-1 * var(--dlg-body-pt));
-  z-index: 1;
-  background: var(--surface);
-}
-.dlg-body tfoot.dlg-sticky,
-.dlg-body .dlg-sticky-head tfoot {
-  position: sticky;
-  bottom: calc(-1 * var(--dlg-body-pb));
-  background: var(--surface);
-}
 
 /* ── Footer: right-aligned, primary last; a navigational action left ── */
 .dlg-footer {

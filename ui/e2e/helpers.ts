@@ -146,9 +146,10 @@ export async function openStackOf(page: Page, examId: string): Promise<void> {
 }
 
 /**
- * Opens the ⋮ menu behind `btn` (an exam card's). The menu closes on any scroll, and Playwright's
- * scroll-into-view delivers its `scroll` event a frame after the click; so scroll first, let two
- * frames pass, then click once (backlog 7c, replaces the retry loops).
+ * Opens the ⋮ menu behind `btn` (an exam card's). Scroll first, let two frames pass, then click
+ * once (backlog 7c): Playwright's scroll-into-view delivers its `scroll` event a frame after the
+ * click. Since step 53 the menu follows its button on a scroll and closes only when the button
+ * leaves the view, so this is belt and braces.
  */
 export async function openMenuAt(btn: Locator): Promise<void> {
   const page = btn.page();

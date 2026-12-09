@@ -16,6 +16,7 @@ import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from './state';
 import { fullName } from '../../domain/ids';
+import { versionName } from '../../domain/versies';
 
 const noCandidates = (obs: boolean) =>
   `<p class="muted og-empty">Geen passende opdrachten. Zet ${obs ? '"Negeer jaarlaag &amp; schoolsoort" of "Negeer observatie"' : '"Negeer jaarlaag &amp; schoolsoort"'} aan, of maak een opdracht aan op het tabblad Opdrachten.</p>`;
@@ -38,7 +39,7 @@ function opdrachtItems(state: OgState, selected: string[], data: string, obsId?:
   }).sort(
     (a, b) =>
       Number(!a.linked) - Number(!b.linked) ||
-      (a.opdracht.naam ?? '').localeCompare(b.opdracht.naam ?? '', 'nl'),
+      versionName(a.opdracht).localeCompare(versionName(b.opdracht), 'nl'),
   );
   if (!candidates.length) return noCandidates(obsId !== undefined);
   return candidates
@@ -50,7 +51,7 @@ function opdrachtItems(state: OgState, selected: string[], data: string, obsId?:
       return `
             <label class="checkbox-item og-op-item">
               <input type="checkbox" ${data} data-op="${esc(o.id)}" ${selected.includes(o.id) ? 'checked' : ''} />
-              <span class="og-op-name">${esc(o.naam)}</span>
+              <span class="og-op-name">${esc(versionName(o))}</span>
               ${o.beschrijving ? `<span class="muted">${esc(o.beschrijving)}</span>` : ''}
               ${tags.length ? `<span class="og-tag">${esc(tags.join(' · '))}</span>` : ''}
             </label>`;
@@ -192,7 +193,7 @@ export function renderStudentList(el: HTMLElement, state: OgState): void {
         ({ opdracht, obs }) =>
           `<span class="og-chip" title="${esc(obs.map((o) => o.naam).join(', '))}">${obs
             .map((o) => esc(o.icon))
-            .join('')} ${esc(opdracht.naam)}</span>`,
+            .join('')} ${esc(versionName(opdracht))}</span>`,
       )
       .join('');
     html += `

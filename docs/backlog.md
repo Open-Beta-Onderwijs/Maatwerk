@@ -2,6 +2,26 @@
 
 Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 
+## Step 53 triage (2026-12-08)
+
+Every item below that is not struck through was checked against the code at `2d52c19`. The
+work list and its order are in `docs/STATE.md` step 53. Closed by the check (no code change):
+
+- **Done earlier:** 38 n2 (no callers left); 35-36 n4 (`59de076`); 29c n3 (`overview-*.css`);
+  M-OPD-8, M-OPD-11, M-ADM-1, M-LEER-3/M-GRP-3, M-TOE-6, C14 (steps 7a-43); 5b m2
+  (`TypstProject::opdracht`); 5a n8; Typst upgrade (0.15.1); 3a U18; "Other" `rapporten/`
+  retention and 26-28 X-06 (X-06, step 41); Step 10 m6 (`guard_exam_delete`) and the other
+  step 10 nits; 13 m3/m4 (44b), m7 and 15 R-05 and 20/21/26-28 R-05 (no JS left), 13 n5 (token,
+  `.grade-pill` gone), 13 n9, 13 RTTI chart colours; 14 n8 rest; 15 m2, n6; 19 n3; 26-28 n1, n6;
+  33 n1, n2.
+- **Obsolete:** 35-36 n6 (0.27.0 released); 33 n4 (numbers are native); 41b m2/m3 (the cutover
+  left no plain v3 folders; m2 gets a one-off look at the real data in step 55's manual test).
+- **By design / accepted:** 4a n8, 4a n13, 7b n5, 8a n3, 20 (quirks B32-B34), 21 n8 rest, 23 and
+  38 local WebKit `dragTo`, 15 m5 (field-level merge only if it bites).
+- **Moved:** 8b / 39 "jumps after an error" to After 1.0 (L, needs a last-good-source map);
+  quick-xml advisories and the emoji font update to step 55 (dependencies); 29c n5 stays in
+  step 55 (accessibility).
+
 ## From Step 44 (review `docs/reviews/step-44.md`)
 
 - **44 m4 (step 44c):** tests for the user decisions of 44b: "Leerling toevoegen" refuses an
@@ -121,7 +141,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   (`docs/perf.md`, user 2026-11-24); reopen if M-PERF-1 on a real copy is slow.
 - **Installer and updater**, and the signing itself once the user has the certificates (X-11).
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
+- **`u-*` utilities cleanup** (3a styling, 3a m7, 14; moved in step 53): consolidate the
+  `!important` one-declaration utilities into component classes (see "From Step 3a"); a
+  pixel-identical refactor with no user gain before 1.0.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12.
+- **8b "Jumps after an error"** (moved in step 53): preview clicks and cursor sync while the last
+  compile failed; needs the last good source kept and its offsets mapped onto the edited text.
 
 ## From step 29c (overviews, 2026-11-15)
 
@@ -528,7 +553,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   runs (local and CI) passed. Next time: rerun `cargo test --workspace` a few times with output
   kept (`> log 2>&1`) and look for `FAILED`; suspects are the timing-based watcher and snapshot
   tests (`watcher::tests`, `snapshots::tests`).
-- **Flaky e2e on CI:** step 42a: 20/20 green with 8 workers under load; not reproduced. Was: `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
+- ~~**Flaky e2e on CI:**~~ fixed in step 53.10 (the emptied text compiled to a page " 1"; the test now adds to the text, longer first wait). Was: step 42a: 20/20 green with 8 workers under load; not reproduced. Was: `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
   setting" failed on PR #8 (2026-11-05) at its first step: the mock preview still showed the
   initial page instead of "Goed" after 5 s; a rerun passed. Probably a slow runner; give that
   first wait a longer timeout or wait for the compile event instead of the text.
@@ -654,8 +679,8 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 
 ## From Step 25
 
-- **Review 25 m3/m6:** Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); left: e2e for the score modal's help popover and footer save status, and for
-  Ctrl+X over observatie and Cijfer cells (behaves as Delete).
+- ~~**Review 25 m3/m6:**~~ Ctrl+X over observatie and Cijfer done in step 42a (`f4810c3`); step 53.10: footer save status e2e, m6 done (decision 29
+  tiny-fixture e2e, override-only / no graded rows / O = 0 units, Ctrl+X over Totaal and RTTI e2e), help popover e2e (G65). The conflict branch: see "From Step 53".
 - ~~**Review 25 n2:**~~ done in step 43 (`scores/grid-keys.ts` with units; `group-grid.ts` 447 lines). Was: `screens/scores/group-grid.ts` is ~525 lines; move the keyboard handler into
   its own module when it next changes.
 
@@ -888,7 +913,8 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
 
 - **M1 rest** Open Berichten views keep their `users` map after the admin renames itself; the
   new name shows after reopening.
-- **m4** e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
+- ~~**m4**~~ done in step 53.10 (e2e at 1024 x 700 and 900 x 600, Vitest `login/keys.test.ts`,
+  `login/scroll.test.ts`). Was: e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
   "Andere gebruiker" restoring the line's Tab stop; Vitest for `screens/login/keys.ts` and
   `scroll.ts`.
 - **n2** `loginInitials` duplicates `avatarInitials` and upper-cases the afkorting where other
@@ -946,3 +972,50 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   banner at once, so a colleague who left an old app open stops before typing. Helps only from
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
+
+## From Step 53 (review `docs/reviews/step-53.md`)
+
+- **m7 (step 55 split list):** over ~500 lines: `shell/filter-bar.ts` (~610; the search slots and
+  the sidebar slide can go to `shell/filter-slots.ts`), `modals/po-beoordelen.ts` 588,
+  `bridge/mock/mock-berichten.ts` 523, `maatwerk-core/src/berichten/ops.rs` 522,
+  `modals/rubric-editor.ts` 512 (with `screens/opdrachten.ts` and `screens/toetsen.ts`, already
+  listed).
+- **m8 rest:** search match rules untested (groep by teacher, toets by number, resit by its
+  original, rubric by categorie, observatie by uitleg, a version group by another version); an
+  e2e of the wiskunde example in Scores invoeren (S1 locked for T1 in a wisB exam, editable in
+  wisD); "Wis filters" absent when only Eigen empties the list (m3).
+- **n4:** the search redraw timer runs after leaving the tab (one extra redraw of a hidden tab).
+
+## From Step 53 (found while testing, 2026-12-09)
+
+- ~~**A score lost to repeated conflicts may show "Alles opgeslagen"**~~ fixed in step 53.11 (review 53 M1): the toast did show; the colleague's file without the cell replaced the unsaved input with "" and cleared its mark. Now only a colleague's value for the cell replaces it. Was:
+  `ui/e2e/score-grid.spec.ts` `test.fixme` "review 25 m3: a conflict that five re-reads cannot
+  settle": five colleague writes in a row (mock `beforeWrite` + `externalWrite`) make
+  `store/io.ts` `update` give up, the score is not on disk, yet no toast shows and the footer
+  says "● Alles opgeslagen". Expected: `save_failed` reaches `saveCell`'s catch (unsaved cell,
+  persistent toast). Find where the error is lost (the colleague's `data:changed` per try, the
+  row updaters, or the store's refresh), then un-fixme the test. Rare in practice (five writes
+  to one student's file within one save).
+
+## From Step 52 (review, 2026-12-08)
+
+- **m4** Two "Versie toevoegen" calls on one PC (two cards of one group) can give the same
+  letter: the duplicate check in the guard runs outside the commit lock and the UI guard covers
+  one id. Gegevenscontrole reports the result. Lock per group, or check again under the lock.
+- **m5** `versies::add_version`: when the copy fails after a lone source joined the group, the
+  source stays "Versie A" without a copy. Write the source last, or undo it on failure.
+- **m6** Kopiëren naar mijn vak of several versions (`store/opdrachten.ts`
+  `copyOpdrachtVersions`) has no rollback, copies the folder before claiming the id, and writes
+  the json without `Expect::Missing`. Move it to a core command like the gast copy.
+- **m7** The mock's gast copy skips the write guard (no `minAppVersion` raise) and has no
+  rollback, unlike the core.
+- **m8** Test gaps: the gast-copy rollback (its delete errors are dropped without a log), m4, m5.
+- **n2** The Versies hint "De kopieën komen in de andere sectie…" also shows in Kopiëren naar
+  mijn vak; that path adds " (kopie)" to names, the gast path does not. Pick one wording/rule.
+- **n3** After Z, "+ Versie" in the preview is hidden instead of disabled with a tooltip
+  (decision 152).
+- **n4** The core gast copy does not check that the sources are in the gast's own sectie (as
+  before step 52).
+- **n6** One `add_version` reads every `opdracht.json` three times.
+- **n7** `screens/opdrachten.ts` (~550 lines) and `preview-panel/panel.ts` (498) are past or at
+  the ~500-line limit; split them.

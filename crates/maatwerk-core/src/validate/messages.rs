@@ -37,7 +37,18 @@ pub(super) fn check(
                 threads.entry(thread).or_default().insert(m.id.clone());
                 messages.push((rel, thread, m));
             }
-            Err(e) => out.error(IssueKind::Shape, rel, format!("Geen geldig bericht: {e}")),
+            // The kind and place only: serde echoes the value, which can be a student's text
+            // (review 48 n1).
+            Err(e) => out.error(
+                IssueKind::Shape,
+                rel,
+                format!(
+                    "Geen geldig bericht ({:?} op regel {}, kolom {})",
+                    e.classify(),
+                    e.line(),
+                    e.column()
+                ),
+            ),
         }
     }
     for (rel, thread, m) in &messages {

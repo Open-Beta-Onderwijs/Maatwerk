@@ -3,6 +3,8 @@
 // Berichten in the PO scores (step 48, design 3.1): the same side panel as Scores invoeren; `#`
 // is a rubric categorie or an observatie (decision 121). A categorie chip marks its column. The
 // modal rebuilds itself on a refresh, so whether the panel is open is kept per PO.
+// PO beoordelen has the same button and thread (the PO's; step 53, user 2026-12-09); there a
+// categorie chip marks the categorie's card, and Vorige / Volgende keep the panel open.
 
 import {
   audienceLine,
@@ -11,6 +13,7 @@ import {
   peopleOf,
   peopleTagState,
   roleOf,
+  useThreadLinked,
   studentSuggestions,
   type People,
 } from '../components/berichten/people';
@@ -24,9 +27,47 @@ import { examGroups } from '../screens/scores/roster';
 import { Store } from '../store';
 
 export const PO_BERICHTEN_BUTTON_HTML = berichtenButtonHtml('po-sc-berichten');
+export const PO_GRADE_BERICHTEN_BUTTON_HTML = berichtenButtonHtml('po-gr-berichten');
 
-/** The PO whose panel was open: a refresh of its modal (not a new open) keeps it open. */
-let openFor: string | null = null;
+/** Per modal, the PO whose panel was open: a refresh of that modal (not a new open) keeps it open. */
+const openFor = new Map<'scores' | 'grade', string>();
+
+interface Target {
+  modal: 'scores' | 'grade';
+  btnId: string;
+  bodySelector: string;
+  /** Marks the categorie `id` (null: none). */
+  mark(el: HTMLElement, rubric: Rubric | null, id: string | null): void;
+}
+
+const SCORES: Target = {
+  modal: 'scores',
+  btnId: 'po-sc-berichten',
+  bodySelector: '.po-sc-body',
+  mark: (el, rubric, id) => {
+    const ci = id ? (rubric?.categories.findIndex((c) => c.id === id) ?? -1) : -1;
+    const col = ci < 0 ? -1 : FIRST_CAT_COL + ci;
+    el.querySelectorAll('.po-sc-table tr').forEach((tr) => {
+      if (tr.classList.contains('po-sc-ghead')) return;
+      [...tr.children].forEach((cell, i) => cell.classList.toggle('sc-ber-mark', i === col));
+    });
+  },
+};
+
+const GRADE: Target = {
+  modal: 'grade',
+  btnId: 'po-gr-berichten',
+  bodySelector: '.po-gr-body',
+  mark: (el, _rubric, id) => {
+    let hit: HTMLElement | null = null;
+    el.querySelectorAll<HTMLElement>('.po-gr-cat').forEach((card) => {
+      const on = card.dataset.cat === id;
+      card.classList.toggle('sc-ber-mark', on);
+      if (on) hit = card;
+    });
+    (hit as HTMLElement | null)?.scrollIntoView({ block: 'nearest' });
+  },
+};
 
 /** The columns before the first categorie: #, Naam, Klas. */
 const FIRST_CAT_COL = 3;
@@ -60,12 +101,34 @@ export function wirePoBerichten(
   rubric: Rubric | null,
   refreshed = false,
 ): void {
-  const btn = el.querySelector<HTMLButtonElement>('#po-sc-berichten');
+  wire(SCORES, el, exam, year, rubric, refreshed);
+}
+
+/** The same for PO beoordelen; `refreshed`: reopened by Vorige / Volgende or a reload. */
+export function wirePoGradeBerichten(
+  el: HTMLElement,
+  exam: Exam,
+  year: string,
+  rubric: Rubric | null,
+  refreshed = false,
+): void {
+  wire(GRADE, el, exam, year, rubric, refreshed);
+}
+
+function wire(
+  t: Target,
+  el: HTMLElement,
+  exam: Exam,
+  year: string,
+  rubric: Rubric | null,
+  refreshed: boolean,
+): void {
+  const btn = el.querySelector<HTMLButtonElement>(`#${t.btnId}`);
   if (!btn) return;
   const thread = examThreadId(year, Store.getExamsSync(year) as Exam[], exam.id);
   const me = Store.getActiveUser()?.id;
   const body =
-    el.querySelector<HTMLElement>('.po-sc-body') ?? el.querySelector<HTMLElement>('.dlg-body');
+    el.querySelector<HTMLElement>(t.bodySelector) ?? el.querySelector<HTMLElement>('.dlg-body');
   if (Store.isGast() || !thread || !me || !body) {
     btn.remove();
     return;
@@ -76,12 +139,7 @@ export function wirePoBerichten(
   const mark = (tag: Tag | null) => {
     const same = tag && marked && tag.id === marked.id;
     marked = same || tag?.kind !== 'categorie' ? null : tag;
-    const ci = marked ? (rubric?.categories.findIndex((c) => c.id === marked!.id) ?? -1) : -1;
-    const col = ci < 0 ? -1 : FIRST_CAT_COL + ci;
-    el.querySelectorAll('.po-sc-table tr').forEach((tr) => {
-      if (tr.classList.contains('po-sc-ghead')) return;
-      [...tr.children].forEach((cell, i) => cell.classList.toggle('sc-ber-mark', i === col));
-    });
+    t.mark(el, rubric, marked?.id ?? null);
     side.refreshChips();
   };
 
@@ -96,13 +154,13 @@ export function wirePoBerichten(
     after: body,
     className: 'po-ber-side',
     thread,
-    startOpen: refreshed && openFor === exam.id,
+    startOpen: refreshed && openFor.get(t.modal) === exam.id,
     onClosed: () => {
-      openFor = null;
+      openFor.delete(t.modal);
       mark(null);
     },
     context: async () => {
-      openFor = exam.id;
+      openFor.set(t.modal, exam.id);
       const p = await peopleOf(
         examGroups(exam, year),
         year,
@@ -118,6 +176,7 @@ export function wirePoBerichten(
         me,
         users: new Map(p.users.map((u) => [u.id, u])),
         roleOf: (id, linked) => roleOf(p, id, linked),
+        onLinked: (linked) => useThreadLinked(p, linked),
         suggestions: (t) => suggestions(p, rubric, t),
         tagState: (tag) => tagState(p, rubric, tag),
         onTagClick: (tag) => mark(tag),

@@ -9,12 +9,15 @@ export type BackendRole = 'docent' | 'beheer' | `bestuur:${string}`;
 
 export interface GroupLike {
   subject?: string;
+  name?: string;
+  subcategory?: string | null;
   docenten?: readonly (string | number)[];
   student_ids?: readonly (string | number)[];
 }
 
 export interface ExamLike {
   kind?: string;
+  subcategory?: string | null;
   obs_ids?: readonly string[];
   projectgroepen?: readonly { id: string; student_ids: readonly (string | number)[] }[];
 }
@@ -33,15 +36,53 @@ export function bestuurOf(
   return [s?.voorzitter, s?.secretaris].filter((id): id is string => !!id);
 }
 
-/** The students of the user's groups of `vak` (groups whose `docenten` name the user). */
+const WIS_SUBS = ['wisa', 'wisb', 'wisc', 'wisd'];
+
+/** An exam's wiskunde bovenbouw subcategory, lower case; null: every group fits. */
+export function examWisSub(
+  exam: { subcategory?: string | null } | null | undefined,
+): string | null {
+  const s = (exam?.subcategory ?? '').toLowerCase();
+  return WIS_SUBS.includes(s) ? s : null;
+}
+
+/** A group's wiskunde subcategory: the field, else from the name ("4wisB2" -> `wisb`). */
+export function groupWisSub(g: { subcategory?: string | null; name?: string }): string | null {
+  const field = (g.subcategory ?? '').toLowerCase();
+  if (field) return field;
+  const name = (g.name ?? '').toLowerCase();
+  return ['wisd', 'wisc', 'wisb', 'wisa'].find((s) => name.includes(s)) ?? null;
+}
+
+/**
+ * Whether a group belongs to an exam's roster and lock (user, 2026-12-09): a wiskunde bovenbouw
+ * exam (wisa-wisd) takes only the groups of its subcategory; any other exam every group. A group
+ * whose subcategory is unknown (a CSV-imported "4awi") fits every exam (lenient, user
+ * 2026-12-09, review 53 M2). As `maatwerk-core::rights::scores`.
+ */
+export function groupFitsExam(
+  g: { subcategory?: string | null; name?: string },
+  exam: { subcategory?: string | null } | null | undefined,
+): boolean {
+  const want = examWisSub(exam);
+  const sub = groupWisSub(g);
+  return !want || !sub || sub === want;
+}
+
+/**
+ * The students of the user's groups of `vak` (groups whose `docenten` name the user); with
+ * `exam`, only the groups that fit it (`groupFitsExam`).
+ */
 export function ownStudentIds(
   groups: readonly GroupLike[],
   vak: string,
   userId: string,
+  exam?: ExamLike | null,
 ): Set<string> {
   const out = new Set<string>();
   for (const g of groups) {
     if (g.subject?.toLowerCase() !== vak.toLowerCase()) continue;
+    if (!groupFitsExam(g, exam)) continue;
     if (!(g.docenten ?? []).some((d) => String(d) === userId)) continue;
     for (const s of g.student_ids ?? []) out.add(String(s));
   }
@@ -139,8 +180,8 @@ const sortedJson = (v: unknown): string =>
 const same = (a: unknown, b: unknown) => sortedJson(a) === sortedJson(b);
 
 export interface ScoreWriteContext {
-  /** The students of the user's groups of the score file's vak. */
-  own: ReadonlySet<string>;
+  /** The students of the user's groups of the score file's vak that fit `exam` (null: any). */
+  own: (exam: ExamLike | null) => ReadonlySet<string>;
   exam: (examId: string) => ExamLike | null;
   /** Another member's score record of the same vak. */
   record: (studentId: string) => Rec;
@@ -157,9 +198,14 @@ export function teacherMayWrite(
   ctx: ScoreWriteContext,
 ): boolean {
   const changed = changedExams(old, next);
-  if (!changed.size || ctx.own.has(student)) return true;
   for (const examId of changed) {
-    if (examId === '*' || !examChangeAllowed(student, examId, old, next, ctx)) return false;
+    if (examId === '*') {
+      if (!ctx.own(null).has(student)) return false;
+      continue;
+    }
+    // Per exam: a wiskunde bovenbouw exam counts only its subcategory's groups.
+    if (ctx.own(ctx.exam(examId)).has(student)) continue;
+    if (!examChangeAllowed(student, examId, old, next, ctx)) return false;
   }
   return true;
 }
@@ -193,7 +239,8 @@ function examChangeAllowed(
     return Array.isArray(v) && v.length === 0 ? undefined : (v ?? undefined);
   };
   if (!same(own(old), own(next))) return false;
-  if (group.student_ids.some((m) => ctx.own.has(String(m)))) return true;
+  const mine = ctx.own(exam);
+  if (group.student_ids.some((m) => mine.has(String(m)))) return true;
   // Ids only as text, as the core's `as_str` (review 35-36 n4).
   if (typeof group.id !== 'string') return false;
   const pg = (r: Rec): string | undefined => {
@@ -222,8 +269,9 @@ export function editableStudents(
   vak: string,
   userId: string,
   bestuurOrAdmin: boolean,
+  exam?: ExamLike | null,
 ): Set<string> | null {
-  return bestuurOrAdmin ? null : ownStudentIds(groups, vak, userId);
+  return bestuurOrAdmin ? null : ownStudentIds(groups, vak, userId, exam);
 }
 
 /**
@@ -255,10 +303,14 @@ export function lockTitle(teachers: readonly string[], bestuur: readonly Bestuur
   return `Alleen-lezen: ${list} kan deze scores wijzigen.`;
 }
 
-/** The forbidden message (the core's text). */
-export function forbiddenMessage(student: string): string {
+/**
+ * The forbidden message (the core's text). `inOwnGroup`: the student is in an own group that
+ * does not fit the exam (review 53 m2).
+ */
+export function forbiddenMessage(student: string, inOwnGroup = false): string {
+  const which = inOwnGroup ? ' voor deze toets' : '';
   return (
     `Je mag de scores van leerling ${student} niet wijzigen: die leerling zit niet in een van ` +
-    'je groepen. De docent van de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel.'
+    `je groepen${which}. De docent van de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel.`
   );
 }

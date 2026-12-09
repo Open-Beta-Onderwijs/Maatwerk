@@ -81,7 +81,7 @@ async function openExamThread(row: ThreadSummary, year: string, examId: string):
     revealAttempt(year, exam.id);
   }
   requestThreadOpen(row.thread);
-  setTimeout(clearThreadOpen, REQUEST_MS);
+  setTimeout(() => clearThreadOpen(row.thread), REQUEST_MS);
   if (exam.kind === 'po') {
     await openPoOverviewModal(exam.id, year);
     await openPoScoresModal(exam.id, year, openPoGrading);

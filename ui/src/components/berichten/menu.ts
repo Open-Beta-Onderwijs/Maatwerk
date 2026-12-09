@@ -80,7 +80,7 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
     const u = users.get(id);
     return u ? authorName(u, shortName) || 'Onbekende collega' : 'Onbekende collega';
   };
-  const nTagged = o.rows.filter((r) => r.tagged > 0).length;
+  const nTagged = o.rows.filter((r) => r.taggedEver).length;
   const total = totalUnread(o.rows);
   let filter: MenuFilter = 'alles';
 
@@ -99,7 +99,7 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
       thread: r.thread,
       title: r.title,
       unread: r.unread,
-      tagged: r.tagged,
+      tagged: r.taggedEver ? 1 : 0,
       by,
       time,
     });
@@ -111,7 +111,7 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
         <span class="ber-menu__bottom"><span class="ber-menu__line">${
           by ? `<b>${esc(by)}:</b> ` : ''
         }${esc(r.preview ?? 'Bericht verwijderd')}</span>${
-          r.tagged > 0 ? '<span class="ber-menu__tagged" title="Je bent getagd">@ jij</span>' : ''
+          r.taggedEver ? '<span class="ber-menu__tagged" title="Je bent getagd">@ jij</span>' : ''
         }${
           r.unread > 0
             ? `<span class="ber-pill ber-menu__pill" title="${r.unread} ongelezen">${pillText(r.unread)}</span>`
@@ -139,18 +139,22 @@ export function toggleBerichtenMenu(o: BerichtenMenuOptions): void {
     const chips = FILTERS.map(([f, label]) => {
       const text = f === 'getagd' ? `${label} (${nTagged})` : label;
       return `<button type="button" role="tab" class="ber-menu__chip" data-filter="${f}"
+        aria-controls="ber-menu-panel"
         aria-selected="${f === filter}" tabindex="${f === filter ? 0 : -1}">${esc(text)}</button>`;
     }).join('');
+    // A list of rows, each a listitem holding its button (review 48 n4).
     const list = rows.length
-      ? rows.map((r) => rowHtml(r, o.rows.indexOf(r))).join('')
+      ? `<div role="list">${rows
+          .map((r) => `<div role="listitem">${rowHtml(r, o.rows.indexOf(r))}</div>`)
+          .join('')}</div>`
       : `<p class="ber-menu__none">${
           filter === 'getagd' ? 'Je bent nergens getagd.' : 'Geen ongelezen berichten.'
         }</p>`;
     el.innerHTML = `${head}
       <div class="ber-menu__chips" role="tablist" aria-label="Filter">${chips}</div>
       <div class="ber-menu__sep"></div>
-      <div class="ber-menu__list" role="list">${list}</div>
-      <div class="ber-menu__foot">${ICONS.lock}Leerlingnamen staan hier niet in de voorbeeldtekst.</div>`;
+      <div class="ber-menu__list" id="ber-menu-panel" role="tabpanel" aria-label="Gesprekken">${list}</div>
+      <div class="ber-menu__foot">${ICONS.lock}Getagde leerlingen staan hier als &amp;leerling.</div>`;
   };
   render();
 

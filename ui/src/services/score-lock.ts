@@ -25,8 +25,15 @@ export interface ScoreLock {
   title(docenten: readonly string[]): string;
 }
 
-/** The lock for the scores of `vak` in school year `year`. */
-export function scoreLock(vak: string, year: string): ScoreLock {
+/**
+ * The lock for the scores of `vak` in school year `year`; with `exam`, only the groups that fit
+ * it count (a wiskunde bovenbouw exam: its subcategory's groups; user 2026-12-09).
+ */
+export function scoreLock(
+  vak: string,
+  year: string,
+  exam?: { subcategory?: string | null } | null,
+): ScoreLock {
   const user = Store.getActiveUser() as UserLike | null;
   if (Store.isGast()) {
     return {
@@ -37,7 +44,7 @@ export function scoreLock(vak: string, year: string): ScoreLock {
   }
   const userId = user?.id ?? '';
   const free = !user || user.isAdmin === true || (Store.isSectiebestuurActive(vak) as boolean);
-  const own = editableStudents(Store.getGroupsSync(year) as Group[], vak, userId, free);
+  const own = editableStudents(Store.getGroupsSync(year) as Group[], vak, userId, free, exam);
   const users = (Store.getUsersSync() ?? []) as UserLike[];
   const name = (id: string) => {
     const u = users.find((x) => x.id === id);

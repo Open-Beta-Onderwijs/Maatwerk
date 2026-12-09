@@ -366,6 +366,9 @@ fn m4_same_size_write_within_one_mtime_tick_is_reported() {
         .unwrap();
     file.set_modified(mtime).unwrap();
     drop(file);
+    // A wall clock at the epoch puts every mtime "in the future", which counts as recent: the
+    // test no longer depends on how fast this machine runs (review 41 m7).
+    rig.engine.wall = || std::time::SystemTime::UNIX_EPOCH;
     rig.event("a.json", 0);
     assert_eq!(
         rig.changes_to(SETTLE),
@@ -392,6 +395,7 @@ fn m4_an_event_on_an_old_unchanged_file_is_not_a_change() {
         .set_modified(old)
         .unwrap();
     let mut rig = Rig::from_dir(root);
+    rig.engine.wall = std::time::SystemTime::now;
     rig.event("a.json", 0);
     assert!(rig.changes_to(SETTLE).is_empty());
 }

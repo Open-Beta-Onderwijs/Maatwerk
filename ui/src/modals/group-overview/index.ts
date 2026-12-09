@@ -78,14 +78,16 @@ interface GroupData {
 
 /** The scores of the year for the cells; the r and SE columns are the core's (step 38). */
 async function loadGroupData(group: Group, students: Student[], year: string): Promise<GroupData> {
-  const yearExams = Store.getExamsSync(year) as Exam[];
+  // One vak for the cells and the r/SE columns: the group's (review 38 m5).
+  const subject = group.subject ?? (Store.getActiveSubject() as string | null);
+  if (!subject) return { yearExams: [], records: new Map(), numbers: null };
+  const yearExams = (await Store.getExams(year, subject)) as Exam[];
   const records = new Map<string, ScoreRecord | null>();
   // One folder read instead of one per student (review 29 m5).
-  await (Store.preloadScores(year) as Promise<void>).catch(() => {});
+  await (Store.preloadScores(year, subject) as Promise<void>).catch(() => {});
   for (const s of students)
-    records.set(String(s.id), (await Store.getStudentScores(s.id, year)) as ScoreRecord);
-  const subject = group.subject ?? (Store.getActiveSubject() as string | null);
-  const numbers = subject ? await vakNumbers(year, subject, Store.generation() as number) : null;
+    records.set(String(s.id), (await Store.getStudentScores(s.id, year, subject)) as ScoreRecord);
+  const numbers = await vakNumbers(year, subject, Store.generation() as number);
   return { yearExams, records, numbers };
 }
 

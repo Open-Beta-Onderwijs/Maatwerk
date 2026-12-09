@@ -32,6 +32,8 @@ import { afterPaint, perfSpan } from '../utils/perf';
 import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
+import { emptyByFiltersHtml } from './cards/item-card';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { COLUMNS, gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
@@ -275,7 +277,7 @@ function fillCard(card: HTMLElement, numbers: CardNumbers, best: boolean, diagno
   fail.textContent = sum.failText;
   avg.replaceChildren(mean, fail);
   const hist = card.querySelector<HTMLElement>('[data-hist]')!;
-  const model = miniHistogram(numbers.grades);
+  const model = miniHistogram(numbers.grades, numbers.histogram);
   hist.innerHTML = miniHistHtml(model.bars, model.passPct);
   applyStyleData(hist);
 }
@@ -380,18 +382,34 @@ export function setListRenderHook(hook: () => void): void {
 export async function renderToetsenList() {
   onListRender();
   const year = currentYear();
-  const exams = filteredExams(year);
+  // A stack holds every resit of the year, as the verzameloverzicht it opens (review 33 m5).
+  const all: Exam[] = Store.getExamsSync(year);
+  // The search (step 53): the title or number of the exam, a resit by its original's.
+  const query = searchQuery('exam-search', renderToetsenList);
+  const allById = new Map(all.map((e) => [e.id, e]));
+  const unsearched = filteredExams(year);
+  const exams = unsearched.filter((e) => {
+    const o = (e.parent_id && allById.get(e.parent_id)) || e;
+    return matchesQuery(query, o.title, o.volgnummer);
+  });
   const container = document.getElementById('exam-list')!;
   const gen = ++generation;
   const current = () => gen === generation;
-  // A stack holds every resit of the year, as the verzameloverzicht it opens (review 33 m5).
-  const all: Exam[] = Store.getExamsSync(year);
-  const attemptsOf = (e: Exam) => resitsOf(all, e.id);
+  // Grouped once per draw (review 33 n3: was one filter over every exam per original).
+  const byParent = new Map<string, Exam[]>();
+  for (const e of all)
+    if (e.parent_id) byParent.set(e.parent_id, [...(byParent.get(e.parent_id) ?? []), e]);
+  const attemptsOf = (e: Exam) => resitsOf(byParent.get(e.id) ?? [], e.id);
   container.classList.add('tlist');
   wireList(container);
 
   if (exams.length === 0) {
-    container.innerHTML = `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
+    container.innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('toetsen')
+        : all.length
+          ? emptyByFiltersHtml('toetsen')
+          : `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
     return;
   }
 
@@ -433,8 +451,10 @@ async function fillNumbers(
     console.warn('[toetsen] cijfers', err);
   }
   if (!current()) return;
+  // The core's numbers as they are: no statistics computed again here (review 38 n4).
   const cardNumbers = (n: ExamNumbers | undefined): CardNumbers => ({
     grades: n?.grades ?? [],
+    ...(n ? { stats: n.stats, histogram: n.histogram } : {}),
     obs: new Map(Object.entries(n?.obs ?? {})),
   });
   for (const e of exams.filter((x) => !x.parent_id)) {

@@ -1,0 +1,267 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Berichten: where the thread sits (score modals, preview drawer, editor column; split from
+   berichten.css). */
+
+/* ── Score modal (design 3.1): button, side panel, marked column ────────── */
+.ber-open-btn {
+  gap: 6px;
+}
+.ber-open-btn svg {
+  width: 16px;
+  height: 16px;
+}
+.ber-open-btn.is-pressed {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.dlg.modal-scores {
+  transition: width 300ms ease;
+}
+/* Decision 122: the modal grows by the panel when the window allows; else the grids narrow. */
+.dlg.modal-scores.ber-side-open {
+  width: min(100%, 1700px);
+}
+.dlg.modal-scores.ber-side-open .dlg-body {
+  flex-direction: row;
+}
+.dlg.modal-scores.ber-side-open #sc-grid-container {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ber-side {
+  flex: none;
+  display: flex;
+  width: 380px;
+  min-height: 0;
+  border-left: 1px solid var(--border);
+}
+.ber-side .ber-thread {
+  flex: 1;
+  height: auto;
+}
+/* PO scores, PO beoordelen and Rubric bewerken (step 53): the body scrolls itself, so the dialog
+   becomes a grid with the panel beside it. */
+.dlg.dlg--po-scores,
+.dlg.dlg--po-grade,
+.dlg.dlg--rubric {
+  transition: width 300ms ease;
+}
+.dlg.dlg--po-scores.ber-side-open,
+.dlg.dlg--po-grade.ber-side-open,
+.dlg.dlg--rubric.ber-side-open {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: min(100%, 1700px);
+}
+.dlg.dlg--po-grade.ber-side-open {
+  width: min(100%, 1620px); /* 1240 + the panel */
+}
+.dlg.dlg--rubric.ber-side-open {
+  width: min(100%, 1560px); /* 1180 + the panel */
+}
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > * {
+  grid-column: 1 / -1;
+}
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > .dlg-body {
+  grid-column: 1;
+  grid-row: 2;
+}
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > .ber-side {
+  grid-column: 2;
+  grid-row: 2;
+}
+/* Rubric bewerken: with the panel open the fields row wraps instead of clipping the totals. */
+.dlg--rubric.ber-side-open .rubric-head-row {
+  flex-wrap: wrap;
+}
+/* PO beoordelen: a categorie chip marks the categorie's card. */
+.po-gr-cat.sc-ber-mark {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+.po-sc-table th.sc-ber-mark {
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.po-sc-table td.sc-ber-mark {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset -2px 0 0 var(--accent);
+}
+.score-grid-table th.sc-ber-mark {
+  background: var(--accent-soft);
+  box-shadow: inset 0 3px 0 var(--accent);
+}
+.score-grid-table td.sc-ber-mark {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset -2px 0 0 var(--accent);
+}
+.sc-ber-mark-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--text);
+  font-weight: 600;
+}
+.sc-ber-mark-x {
+  display: inline-flex;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.sc-ber-mark-x svg {
+  width: 14px;
+  height: 14px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg.modal-scores,
+  .dlg.dlg--po-scores,
+  .dlg.dlg--po-grade,
+  .dlg.dlg--rubric {
+    transition: none;
+  }
+}
+
+/* ── Opdracht preview drawer (design 3.2, B1) ──────────────────────────── */
+/* The panel is sticky, so it contains the drawer; its top is the header's height (set in JS). */
+.opd-ber-drawer {
+  position: absolute;
+  top: var(--opd-ber-top, 64px);
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  width: min(400px, 100%);
+  border-left: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-popover);
+  animation: ber-drawer-in 250ms ease;
+}
+.opd-ber-drawer .ber-thread {
+  flex: 1;
+  height: auto;
+}
+@keyframes ber-drawer-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opd-ber-drawer {
+    animation: none;
+  }
+}
+
+/* ── Icon buttons of the thread (self-contained: the editor has no buttons.css) ── */
+.ber-thread .ber-act,
+.ber-thread .ber-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--r-btn-sm);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.ber-thread .ber-close {
+  width: 32px;
+  height: 32px;
+}
+.ber-thread .ber-act svg,
+.ber-thread .ber-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* ── Opdrachten-editor (design 3.3): rail section, column, tabs ─────────── */
+#side-rail {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  width: 60px;
+  background: var(--foot);
+  border-left: 1px solid var(--border);
+}
+#side-rail #ai-rail {
+  border-left: 0;
+  background: transparent;
+  padding-bottom: 6px;
+}
+#ber-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+#ai-rail:not([hidden]) + #ber-rail {
+  margin: 0 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.ber-rail-btn {
+  position: relative;
+}
+.ber-rail-btn svg {
+  width: 20px;
+  height: 20px;
+}
+.ber-rail-btn .ber-pill {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  box-shadow: 0 0 0 2px var(--foot);
+}
+#ber-panel {
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  min-width: 380px;
+  flex-shrink: 0;
+  min-height: 0;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+}
+#ber-panel[hidden] {
+  display: none;
+}
+#ber-panel .ber-thread {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.ber-tabs {
+  display: flex;
+  flex: none;
+  gap: 18px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--border);
+}
+.ber-tabs[hidden] {
+  display: none;
+}
+.ber-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ber-tab.is-active {
+  border-bottom-color: var(--accent-text);
+  color: var(--text);
+  font-weight: 600;
+}

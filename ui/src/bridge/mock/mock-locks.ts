@@ -2,10 +2,10 @@
 
 // The mock's copy of the core's edit locks (`maatwerk_core::locks`, step 41, edit-locks.md
 // section 6): students, groups, exams (questions, PO scope, delete) and observaties (delete,
-// scope). Same rules and Dutch texts; the core is the source and its tests are the spec. Not
-// mirrored (backlog "From Step 41"): the herkansing family rule (single writes and
-// `saveExamFamily`), the observatie toetstype rule, the empty-scope case of review 41 m1, and the
-// fail-closed paths of unreadable files.
+// scope, toetstype). Same rules and Dutch texts; the core is the source and its tests are the
+// spec. Not mirrored (accepted in step 53, review 41 m2): the herkansing family rule (single
+// writes and `saveExamFamily`; the UI saves a family through `saveExamFamily`, whose core rules
+// have their own tests) and the fail-closed paths of unreadable files.
 
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
@@ -67,21 +67,33 @@ function attemptsOf(files: LockFiles, year: string, root: string): string[] {
     .map((e) => text(e.id));
 }
 
+/** As the core's `student_label`: "Jan de Vries (123)", else "Leerling 123" (review 41 n7). */
+function studentLabel(file: unknown, id: string): string {
+  const rec = obj(list(obj(file).students).find((s) => String(obj(s).id) === id));
+  const name = ['voornaam', 'tussenvoegsel', 'achternaam']
+    .map((k) => rec[k])
+    .filter((p): p is string => typeof p === 'string' && p.trim() !== '')
+    .map((p) => p.trim())
+    .join(' ');
+  return name ? `${name} (${id})` : `Leerling ${id}`;
+}
+
 function guardStudents(files: LockFiles, rel: string, year: string, next: unknown): string | null {
   const idsIn = (f: unknown) => list(obj(f).students).map((s) => String(obj(s).id));
   const kept = new Set(idsIn(next));
-  const removed = idsIn(files.json(rel)).filter((id) => !kept.has(id));
+  const old = files.json(rel);
+  const removed = idsIn(old).filter((id) => !kept.has(id));
   if (!removed.length) return null;
   const withData = studentsWithData(files, year);
   const scored = removed.find((id) => withData.has(id));
   if (scored)
-    return `Leerling ${scored} niet verwijderd: er zijn scores ingevoerd voor deze leerling in ${year}.`;
+    return `${studentLabel(old, scored)} niet verwijderd: er zijn scores ingevoerd voor deze leerling in ${year}.`;
   const inGroup = new Set(
     files.dir(`${year}/groups`).flatMap(({ data }) => ids(obj(data).student_ids)),
   );
   const grouped = removed.find((id) => inGroup.has(id));
   return grouped
-    ? `Leerling ${grouped} niet verwijderd: de leerling zit in een groep van ${year}.`
+    ? `${studentLabel(old, grouped)} niet verwijderd: de leerling zit in een groep van ${year}.`
     : null;
 }
 
@@ -221,6 +233,17 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
   const wiUsed = [...scopes.tests, ...scopes.rubrics].some((l) => l.subject === 'wi');
   if (wiUsed && scope(old).subjects.some(isWi) && !now.subjects.some(isWi))
     gone.push('vak wiskunde');
+  // The toetstype rule (decision 23, edit-locks 2.6): a linked test keeps Toets, a linked
+  // rubric keeps PO; absent means `toets` (review 41 m2, as the core's `misfits`).
+  const tt = (v: unknown) => {
+    const t = obj(v).toetstypes;
+    return Array.isArray(t) ? t.map(String) : ['toets'];
+  };
+  const had = tt(old);
+  const has = tt(next);
+  if (links.tests.length && had.includes('toets') && !has.includes('toets'))
+    gone.push('toetstype Toets');
+  if (links.rubrics.length && had.includes('po') && !has.includes('po')) gone.push('toetstype PO');
   return gone.length
     ? `Deze observatie is gekoppeld, dus dit blijft erin: ${gone.join('; ')}.`
     : null;

@@ -19,7 +19,6 @@ import type {
   ProblemInfo,
   MigrationResult,
   PinCheck,
-  StampIssue,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
@@ -75,6 +74,15 @@ import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
 import { isTotalExam, TOTAL_EXAM_MIN_APP_VERSION, totalExamProblem } from '../../domain/total-exam';
 import {
+  addLetter,
+  duplicateProblem,
+  groupOf,
+  letterOf,
+  versieProblem,
+  VERSIES_MIN_APP_VERSION,
+  type Versioned,
+} from '../../domain/versies';
+import {
   bestuurOf,
   forbiddenMessage,
   ownStudentIds,
@@ -92,8 +100,29 @@ export interface MockSeed {
 }
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
+/** The vak codes of an opdracht (`vakken`), observatie (`subjects`) or rubric (`subject`). */
+function vakCodes(v: unknown): string[] {
+  const o = (v ?? {}) as Record<string, unknown>;
+  const list = (x: unknown) =>
+    Array.isArray(x) ? x.filter((s): s is string => typeof s === 'string') : [];
+  const out = [...list(o.vakken), ...list(o.subjects)];
+  if (!out.length && typeof o.subject === 'string') out.push(o.subject);
+  return out;
+}
+
+/** Removes observatie `id` from a rubric's links, at the top and in every category. */
+function dropObsLink(rubric: Record<string, unknown>, id: string): void {
+  const strip = (m: Record<string, unknown>) => {
+    if (Array.isArray(m.obs_ids)) m.obs_ids = m.obs_ids.filter((x) => x !== id);
+  };
+  strip(rubric);
+  if (Array.isArray(rubric.categories))
+    for (const c of rubric.categories)
+      if (c && typeof c === 'object') strip(c as Record<string, unknown>);
+}
+
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.44.0';
+export const MOCK_APP_VERSION = '0.46.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -218,9 +247,8 @@ export class MockApi implements MaatwerkApi {
   /** What the folder dialog of `chooseDataFolder` picks: a folder, `null` (cancelled) or a
    *  refusal; tests set it. */
   pickedFolder: string | null | { refused: string } = null;
-  /** What `validateDataFolder` and `stampIssues` report; tests fill them. */
+  /** What `validateDataFolder` reports; tests fill it. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
-  stamps: StampIssue[] = [];
   /** What `tamperedFiles` reports; tests fill it. */
   tampered: string[] = [];
   /** What `migrateDataFolder` returns; tests may replace it. */
@@ -549,6 +577,11 @@ export class MockApi implements MaatwerkApi {
 
   async readOpdrachten(): Promise<Json[]> {
     this.record('readOpdrachten', []);
+    return this.opdrachtenNow();
+  }
+
+  /** Every parsed `opdracht.json` (no call recorded). */
+  private opdrachtenNow(): Json[] {
     const out: Json[] = [];
     for (const id of this.list('opdrachten')) {
       const text = this.readText(`opdrachten/${id}/opdracht.json`);
@@ -730,6 +763,58 @@ export class MockApi implements MaatwerkApi {
     this.fillOpdrachtFolder(toId);
   }
 
+  /** As `versies::add_version` (step 52): a full copy as the next version of the group. */
+  async addOpdrachtVersion(id: string): Promise<Json> {
+    this.record('addOpdrachtVersion', [id]);
+    checkOpdrachtId(id);
+    this.refuseOpdrachtFolder(id);
+    const rel = `opdrachten/${id}/opdracht.json`;
+    const text = this.readText(rel);
+    if (text === null) throw backendError('invalid_argument', 'Opdracht niet gevonden.');
+    const source = JSON.parse(text) as Versioned & Record<string, unknown>;
+    const problem = versieProblem(source);
+    if (problem) throw backendError('invalid_argument', problem);
+    const all = this.opdrachtenNow() as unknown as Versioned[];
+    const letter = addLetter(all, source);
+    if (!letter)
+      throw backendError(
+        'invalid_argument',
+        'Deze groep heeft al een Versie Z; er kan geen versie meer bij.',
+      );
+    let group = groupOf(source);
+    if (!group) {
+      group = id;
+      const joined = { ...source, versie: letterOf(source) ?? 'A', versieGroep: id };
+      this.refuseWrite(rel, joined as unknown as Json);
+      this.putStamped(rel, joined, source);
+    }
+    let n = Date.now();
+    while (this.readText(`opdrachten/opdracht_${n}/opdracht.json`) !== null) n += 1;
+    const newId = `opdracht_${n}`;
+    const copy: Record<string, unknown> = {
+      ...source,
+      id: newId,
+      versie: letter,
+      versieGroep: group,
+    };
+    delete copy._meta;
+    delete copy.typFile;
+    const newRel = `opdrachten/${newId}/opdracht.json`;
+    this.refuseWrite(newRel, copy as Json);
+    const saved = this.putStamped(newRel, copy, null);
+    await this.copyOpdrachtFolder(id, newId);
+    return saved;
+  }
+
+  /** Writes `data` with its `_meta` stamped, as the core's own writes (raises minAppVersion). */
+  private putStamped(rel: string, data: Record<string, unknown>, onDisk: unknown): Json {
+    const saved = stampMeta({ ...data }, onDisk as { _meta?: never }, this.authSession);
+    const raise = this.raisesPoVersion(rel, saved as unknown as Json);
+    if (raise) this.raiseMinAppVersion(raise);
+    this.putFile(rel, encoder.encode(JSON.stringify(saved, null, 2) + '\n'));
+    return saved as unknown as Json;
+  }
+
   async deleteOpdrachtFolder(opdrachtId: string): Promise<void> {
     this.record('deleteOpdrachtFolder', [opdrachtId]);
     checkOpdrachtId(opdrachtId);
@@ -748,6 +833,9 @@ export class MockApi implements MaatwerkApi {
 
   async updatePresence(userId: string | null, state?: Record<string, unknown>): Promise<void> {
     this.record('updatePresence', [userId, state]);
+    // As the shell: a gast writes only its own presence file (review 35-36 n2).
+    if (this.guest && userId && userId !== this.authSession)
+      throw backendError('read_only', 'Een gast kan niets wijzigen.', { found: 'gast' });
     if (this.presence && this.presence.userId !== userId) {
       this.writePresence(this.presence.userId, {
         ...this.presence.state,
@@ -1031,7 +1119,9 @@ export class MockApi implements MaatwerkApi {
 
   async vakNumbers(year: string, vak: string): Promise<VakNumbers> {
     this.record('vakNumbers', [year, vak]);
-    if (!/^\d{4}-\d{4}$/.test(year) || !/^[\p{L}\p{N}_-]{1,64}$/u.test(vak))
+    // As the core: at most 64 bytes of UTF-8, not 64 characters (review 38 m2).
+    const plain = /^[\p{L}\p{N}_-]+$/u.test(vak) && new TextEncoder().encode(vak).length <= 64;
+    if (!/^\d{4}-\d{4}$/.test(year) || !plain)
       throw backendError('invalid_argument', `Geen geldig schooljaar of vak: ${year}, ${vak}.`);
     const read = (rel: string): unknown => {
       const text = this.readText(rel);
@@ -1144,6 +1234,13 @@ export class MockApi implements MaatwerkApi {
    * (step 23), a total exam 0.40.0 (step 47); null for anything else.
    */
   private raisesPoVersion(relPath: string, data: Json): string | null {
+    const versie = (data as { versie?: unknown } | null)?.versie;
+    if (
+      /^opdrachten\/[^/]+\/opdracht\.json$/i.test(relPath) &&
+      versie !== undefined &&
+      versie !== null
+    )
+      return VERSIES_MIN_APP_VERSION;
     const isExamPath = /^[^/]+\/exams\/[^/]+\.json$/i.test(relPath);
     if (isExamPath && isTotalExam(data)) return TOTAL_EXAM_MIN_APP_VERSION;
     const isPoObs =
@@ -1166,6 +1263,14 @@ export class MockApi implements MaatwerkApi {
    */
   private rubricGuard(relPath: string, data: Json): string | null {
     if (/^[^/]+\/exams\/[^/]+\.json$/i.test(relPath)) return totalExamProblem(data);
+    // `versies::guard_opdracht_write` (step 52): a bad value or a letter taken in the group.
+    const opdId = /^opdrachten\/([^/]+)\/opdracht\.json$/i.exec(relPath)?.[1];
+    if (opdId && data && typeof data === 'object' && !Array.isArray(data)) {
+      const o = { ...(data as object), id: opdId } as Versioned;
+      return (
+        versieProblem(o) ?? duplicateProblem(this.opdrachtenNow() as unknown as Versioned[], o)
+      );
+    }
     const id = /^rubrics\/([^/]+)\.json$/i.exec(relPath)?.[1];
     if (id) {
       const rubric = data as unknown as Rubric;
@@ -1201,6 +1306,8 @@ export class MockApi implements MaatwerkApi {
   private rightsGuard(relPath: string, data: Json): string | null {
     if (berichten.isBerichtenPath(relPath))
       return 'Berichten worden alleen via het berichtenpaneel geschreven.';
+    if (/^aanwezigheid\//i.test(relPath))
+      return 'Aanwezigheid wordt alleen door Maatwerk zelf geschreven.';
     if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);
@@ -1244,13 +1351,13 @@ export class MockApi implements MaatwerkApi {
       readJson(relPath),
       (data ?? null) as Record<string, unknown> | null,
       {
-        own: ownStudentIds(groups, vak, userId),
+        own: (exam) => ownStudentIds(groups, vak, userId, exam),
         exam: (id) =>
           /^[\w-]+$/.test(id) ? (readJson(`${year}/exams/${id}.json`) as ExamLike | null) : null,
         record: (id) => readJson(`${year}/scores/${vak}/${id}.json`),
       },
     );
-    return ok ? null : forbiddenMessage(student);
+    return ok ? null : forbiddenMessage(student, ownStudentIds(groups, vak, userId).has(student));
   }
 
   /**
@@ -1307,8 +1414,21 @@ export class MockApi implements MaatwerkApi {
   private settingsGuard(data: Json): string | null {
     const userId = this.authSession;
     if (!userId) return null;
-    const field = (v: unknown) =>
-      JSON.stringify((v as { gemiddelden?: unknown } | null)?.gemiddelden ?? null);
+    // As the core's `Value` compare (review 38 m2): key order does not matter, and a missing
+    // field differs from `null`.
+    const canon = (x: unknown): string =>
+      Array.isArray(x)
+        ? `[${x.map(canon).join(',')}]`
+        : x && typeof x === 'object'
+          ? `{${Object.keys(x)
+              .sort()
+              .map((k) => `${JSON.stringify(k)}:${canon((x as Record<string, unknown>)[k])}`)
+              .join(',')}}`
+          : (JSON.stringify(x) ?? 'null');
+    const field = (v: unknown) => {
+      const g = (v as { gemiddelden?: unknown } | null)?.gemiddelden;
+      return g === undefined ? '(geen)' : canon(g);
+    };
     const old = (() => {
       try {
         return JSON.parse(this.readText('instellingen.json') ?? 'null') as unknown;
@@ -1442,11 +1562,6 @@ export class MockApi implements MaatwerkApi {
     return structuredClone(this.dataCheck);
   }
 
-  async stampIssues(): Promise<StampIssue[]> {
-    this.record('stampIssues', []);
-    return structuredClone(this.stamps);
-  }
-
   async tamperedFiles(): Promise<string[]> {
     this.record('tamperedFiles', []);
     return [...this.tampered];
@@ -1454,7 +1569,6 @@ export class MockApi implements MaatwerkApi {
 
   async acceptStamp(relPath: string): Promise<void> {
     this.record('acceptStamp', [relPath]);
-    this.stamps = this.stamps.filter((s) => s.path !== relPath);
     this.dataCheck.issues = this.dataCheck.issues.filter(
       (i) => !(i.kind === 'stamp' && i.path === relPath),
     );
@@ -1632,13 +1746,32 @@ export class MockApi implements MaatwerkApi {
   }
 
   async copyOpdrachtToSectie(
-    fromId: string,
+    fromIds: string[],
     vak: string,
     variants: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo> {
-    this.record('copyOpdrachtToSectie', [fromId, vak, variants, teacherId]);
+    this.record('copyOpdrachtToSectie', [fromIds, vak, variants, teacherId]);
+    // As the core: the list is checked before the PIN (lowest letter first).
+    if (!fromIds.length) throw backendError('invalid_argument', 'Kies minstens één versie.');
+    if (new Set(fromIds).size !== fromIds.length)
+      throw backendError('invalid_argument', 'Dezelfde opdracht staat twee keer in de lijst.');
+    const sources = fromIds.map((id) => {
+      const text = this.readText(`opdrachten/${id}/opdracht.json`);
+      if (text === null) throw backendError('not_found', 'Opdracht niet gevonden.');
+      return { id, source: JSON.parse(text) as Versioned & Record<string, unknown> };
+    });
+    if (sources.length > 1) {
+      const g = groupOf(sources[0]!.source);
+      if (!g || sources.some((x) => groupOf(x.source) !== g || !letterOf(x.source)))
+        throw backendError(
+          'invalid_argument',
+          'Kopieer meerdere opdrachten alleen als versies van één groep.',
+        );
+      sources.sort((a, b) => letterOf(a.source)!.localeCompare(letterOf(b.source)!));
+    }
+    for (const { source } of sources) this.refuseOtherSectie(vakCodes(source), 'opdrachten');
     const { check, vakken } = this.gastTarget(
       vak,
       variants,
@@ -1650,32 +1783,53 @@ export class MockApi implements MaatwerkApi {
       return {
         outcome: check.outcome,
         retryAfterMs: check.retryAfterMs,
-        opdracht: null,
+        opdrachten: [],
         droppedObservaties: 0,
       };
-    const text = this.readText(`opdrachten/${fromId}/opdracht.json`);
-    if (text === null) throw backendError('not_found', 'Opdracht niet gevonden.');
-    const source = JSON.parse(text) as Record<string, unknown>;
-    const newId = `opdracht_${Date.now()}`;
-    for (const [rel, bytes] of [...this.files]) {
-      const prefix = `opdrachten/${fromId}/`;
-      if (rel.startsWith(prefix) && !rel.endsWith('/opdracht.json'))
-        this.putFile(`opdrachten/${newId}/${rel.slice(prefix.length)}`, bytes);
+    let dropped = 0;
+    let group: string | null = null;
+    const copies: Value[] = [];
+    let n = Date.now();
+    for (const { id: fromId, source } of sources) {
+      while (this.readText(`opdrachten/opdracht_${n}/opdracht.json`) !== null) n += 1;
+      const newId = `opdracht_${n}`;
+      for (const [rel, bytes] of [...this.files]) {
+        const prefix = `opdrachten/${fromId}/`;
+        if (rel.startsWith(prefix) && !rel.endsWith('/opdracht.json'))
+          this.putFile(`opdrachten/${newId}/${rel.slice(prefix.length)}`, bytes);
+      }
+      dropped += Array.isArray(source.observaties) ? source.observaties.length : 0;
+      const rest: Record<string, unknown> = { ...source };
+      delete rest._meta;
+      delete rest.typFile;
+      delete rest.versieGroep;
+      if (sources.length > 1) rest.versieGroep = group ??= newId;
+      const copy = stampMeta(
+        { ...rest, id: newId, vakken, observaties: [] },
+        null as never,
+        teacherId,
+      ) as unknown as Value;
+      this.putFile(
+        `opdrachten/${newId}/opdracht.json`,
+        encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
+      );
+      copies.push(copy);
     }
-    const dropped = Array.isArray(source.observaties) ? source.observaties.length : 0;
-    const rest = { ...source };
-    delete rest._meta;
-    delete rest.typFile;
-    const copy = stampMeta(
-      { ...rest, id: newId, vakken, observaties: [] },
-      null as never,
-      teacherId,
-    ) as unknown as Value;
-    this.putFile(
-      `opdrachten/${newId}/opdracht.json`,
-      encoder.encode(JSON.stringify(copy, null, 2) + '\n'),
-    );
-    return { outcome: 'ok', retryAfterMs: 0, opdracht: copy, droppedObservaties: dropped };
+    // As the core's write guard: the first saved `versie` raises minAppVersion (review 52 m7).
+    // The mock's writes cannot fail halfway, so it needs no rollback.
+    if (copies.some((c) => letterOf(c as unknown as Versioned)))
+      this.raiseMinAppVersion(VERSIES_MIN_APP_VERSION);
+    return { outcome: 'ok', retryAfterMs: 0, opdrachten: copies, droppedObservaties: dropped };
+  }
+
+  /** As the core's `check_own_sectie` (reviews 50 m1, 52 n4): before the PIN. */
+  private refuseOtherSectie(vakken: string[], what: string): void {
+    const own = this.authRole?.startsWith('gast:') ? this.authRole.slice('gast:'.length) : null;
+    if (own && !vakkenFit(vakken, own))
+      throw backendError(
+        'invalid_argument',
+        `Een gast kopieert of deelt alleen ${what} van de eigen sectie.`,
+      );
   }
 
   /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */
@@ -1717,18 +1871,27 @@ export class MockApi implements MaatwerkApi {
     share: boolean,
   ): Promise<RubricCopiedTo> {
     this.record('copyRubricToSectie', [fromId, vak, variants, teacherId, share]);
+    // As the core: the source is read and checked before the PIN.
+    const text = this.readText(`rubrics/${fromId}.json`);
+    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
+    const source = JSON.parse(text) as Record<string, unknown>;
+    this.refuseOtherSectie(vakCodes(source), 'rubrics');
     const { check, vakken } = this.gastTarget(vak, variants, teacherId, pin, 'kopieert een rubric');
     const none = { rubric: null, sharedObservaties: 0, droppedObservaties: 0 };
     if (check.outcome !== 'ok')
       return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, ...none };
-    const text = this.readText(`rubrics/${fromId}.json`);
-    if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
-    const { copy, linked } = rubricCopy(JSON.parse(text) as Record<string, unknown>, vak, share);
+    const { copy, linked } = rubricCopy(source, vak, share);
     let shared = 0;
+    let missing = 0;
     if (share) {
       for (const id of linked) {
         const obs = this.readText(`observaties/${id}.json`);
-        if (obs === null) continue;
+        if (obs === null) {
+          // A link to a missing observatie is dropped and counted (review 50 m2).
+          dropObsLink(copy, id);
+          missing++;
+          continue;
+        }
         this.putJson(
           `observaties/${id}.json`,
           withVak(JSON.parse(obs) as Record<string, unknown>, vakken, teacherId),
@@ -1743,7 +1906,7 @@ export class MockApi implements MaatwerkApi {
       retryAfterMs: 0,
       rubric: saved as unknown as Value,
       sharedObservaties: shared,
-      droppedObservaties: share ? 0 : linked.length,
+      droppedObservaties: share ? missing : linked.length,
     };
   }
 
@@ -1756,6 +1919,9 @@ export class MockApi implements MaatwerkApi {
     pin: string,
   ): Promise<ObsSharedWith> {
     this.record('shareObservatieWithSectie', [obsId, vak, variants, teacherId]);
+    const sourceText = this.readText(`observaties/${obsId}.json`);
+    if (sourceText === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
+    this.refuseOtherSectie(vakCodes(JSON.parse(sourceText)), 'observaties');
     const { check, vakken } = this.gastTarget(
       vak,
       variants,
@@ -1804,10 +1970,14 @@ export class MockApi implements MaatwerkApi {
   async restoreFromSnapshot(relPath: string, snapshot: string): Promise<void> {
     this.record('restoreFromSnapshot', [relPath, snapshot]);
     this.requireAdmin();
+    if (berichten.isBerichtenPath(relPath))
+      throw backendError(
+        'invalid_argument',
+        'Berichten worden niet uit een snapshot teruggezet: een verwijderd bericht zou dan terugkomen.',
+      );
     const copy = this.snapshots.find((s) => s.name === snapshot)?.files[relPath];
     if (copy === undefined) throw backendError('not_found', `not found: ${relPath}`);
     this.putFile(relPath, encoder.encode(JSON.stringify(copy, null, 2) + '\n'));
-    this.stamps = this.stamps.filter((s) => s.path !== relPath);
     this.dataCheck.issues = this.dataCheck.issues.filter(
       (i) => !(i.kind === 'stamp' && i.path === relPath),
     );
@@ -1881,8 +2051,12 @@ export class MockApi implements MaatwerkApi {
       refuseReadOnly: () => this.refuseIfReadOnly(),
       raiseMinAppVersion: (min) => this.raiseMinAppVersion(min),
       now: () => new Date(),
+      seen: this.berichtenSeen,
     };
   }
+
+  /** The core's `Seen`: per user, the message ids shown on this PC (review 48 m3). */
+  private readonly berichtenSeen = new Map<string, Set<string>>();
 
   async berichtenThreads(): Promise<ThreadSummary[]> {
     this.record('berichtenThreads', []);

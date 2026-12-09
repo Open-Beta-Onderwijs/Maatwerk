@@ -21,7 +21,8 @@ needs its own copy of the rules, so there would be two implementations.
 
 ## Consequences
 
-- The CSP gets `'wasm-unsafe-eval'` in `script-src`.
+- The CSP gets `'wasm-unsafe-eval'` in `script-src`. It also covers any WebAssembly that pdf.js
+  loads from the app itself (no remote origins; review 19 n7).
 - Builds and CI need the `wasm32-unknown-unknown` target.
 - The rules are tested once, in Rust. A UI test checks that the WebAssembly build gives the same
   answers.

@@ -231,6 +231,23 @@ fn a_deactivated_user_and_no_session_write_no_scores() {
 }
 
 #[test]
+fn presence_files_are_not_written_through_the_json_commands() {
+    let (_t, s) = setup();
+    let rel = RelPath::parse("aanwezigheid/gebr-b.json").unwrap();
+    let gast = session("gast-nat", Role::Gast("nat".into()));
+    let admin = session("admin", Role::Beheer);
+    for who in [&gast, &admin] {
+        assert!(is_forbidden(check_json_write(
+            &s,
+            Some(who),
+            &rel,
+            Some(&json!({}))
+        )));
+        assert!(is_forbidden(check_json_write(&s, Some(who), &rel, None)));
+    }
+}
+
+#[test]
 fn other_files_are_not_guarded() {
     let (_t, s) = setup();
     let rel = RelPath::parse(&format!("{Y}/exams/t1.json")).unwrap();
@@ -250,6 +267,21 @@ fn deleting_a_score_file_needs_the_right() {
     )));
     let b = session("gebr-b", Role::Docent(None));
     assert!(check_json_write(&s, Some(&b), &score_rel("3"), None).is_ok());
+}
+
+/// Review 35-36 m6: an unreadable score file must not count as empty (a delete by a teacher who
+/// does not teach the student would then pass): the check fails closed.
+#[test]
+fn an_unreadable_score_file_fails_closed() {
+    let (_t, s) = setup();
+    s.write_text(&score_rel("3"), "{ niet geldig", Expect::Any)
+        .unwrap();
+    let a = session("gebr-a", Role::Docent(None));
+    assert!(check_json_write(&s, Some(&a), &score_rel("3"), None).is_err());
+    assert!(check(&s, &a, "3", json!({})).is_err());
+    // Missing is not unreadable: a new file is checked against nothing.
+    let b = session("gebr-b", Role::Docent(None));
+    assert!(check(&s, &b, "4", json!({ "scores": { "t1": { "q1": 1 } } })).is_ok());
 }
 
 #[test]
@@ -812,4 +844,114 @@ fn the_folder_of_another_vaks_opdracht_is_refused_too() {
     assert_eq!(opdracht_of("opdrachten/other"), None);
     assert_eq!(opdracht_of("templates/x/y.json"), None);
     assert!(check_opdracht_folder(&s, Some(&session("admin", Role::Beheer)), "other").is_ok());
+}
+
+/// The user's example (2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and
+/// 4wisB2. T1 changes S1's scores of a wisD exam, not of a wisB exam. Lenient (user): an exam
+/// without a bovenbouw subcategory, or a group whose subcategory is unknown, counts as before.
+fn wiskunde_setup(s: &Storage) {
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    for id in ["t1", "t2"] {
+        put(
+            &format!("gebruikers/{id}.json"),
+            json!({ "id": id, "isAdmin": false, "actief": true, "vakken": ["wi"] }),
+        );
+    }
+    // 4wisD1 has the field; the others only the name (older groups).
+    for (id, name, sub, docent, students) in [
+        ("g-d1", "4wisD1", Some("wisd"), "t1", vec!["s1"]),
+        ("g-b1", "4wisB1", None, "t1", vec!["s2"]),
+        ("g-b2", "4wisB2", None, "t2", vec!["s1", "s3"]),
+        ("g-x", "4awi", None, "t2", vec!["s4"]),
+    ] {
+        let mut g = json!({ "id": id, "name": name, "subject": "wi", "jaarlaag": "4",
+                            "docenten": [docent], "student_ids": students });
+        if let Some(sub) = sub {
+            g["subcategory"] = json!(sub);
+        }
+        put(&format!("{Y}/groups/{id}.json"), g);
+    }
+    for (id, kind, sub) in [
+        ("wb", "toets", Some("wisb")),
+        ("wd", "toets", Some("wisd")),
+        ("wold", "toets", None),
+        ("pb", "po", Some("wisb")),
+    ] {
+        let mut e = json!({ "id": id, "kind": kind, "subject": "wi", "jaarlaag": "4" });
+        if let Some(sub) = sub {
+            e["subcategory"] = json!(sub);
+        }
+        if kind == "po" {
+            e["projectgroepen"] = json!([{ "id": "pg", "student_ids": ["s1", "s3"] }]);
+        }
+        put(&format!("{Y}/exams/{id}.json"), e);
+    }
+}
+
+fn check_wi(s: &Storage, who: &Session, student: &str, new: Value) -> Result<()> {
+    let rel = RelPath::parse(&format!("{Y}/scores/wi/{student}.json")).unwrap();
+    check_json_write(s, Some(who), &rel, Some(&new))
+}
+
+#[test]
+fn wiskunde_the_lock_follows_the_exams_subcategory() {
+    let (_t, s) = setup();
+    wiskunde_setup(&s);
+    let t1 = session("t1", Role::Docent(None));
+    let t2 = session("t2", Role::Docent(None));
+    let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
+    // S1: T1 teaches them in wisD only.
+    assert!(check_wi(&s, &t1, "s1", score("wd")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", score("wb"))));
+    assert!(check_wi(&s, &t2, "s1", score("wb")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t2, "s1", score("wd"))));
+    // S2 in T1's 4wisB1 (subcategory from the name).
+    assert!(check_wi(&s, &t1, "s2", score("wb")).is_ok());
+    // A PO of wisB: the projectgroep with S1 and S3 is all T2's there.
+    let graded = json!({ "scores": { "pb": { "c1": 4 } },
+                         "po": { "pb": { "projectgroep": "pg" } } });
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", graded.clone())));
+    assert!(check_wi(&s, &t2, "s1", graded).is_ok());
+    // Lenient: an exam without a subcategory counts any own wiskunde group.
+    assert!(check_wi(&s, &t1, "s1", score("wold")).is_ok());
+    // A group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
+    // M2): T2's "4awi" keeps S4 in the wisB and wisD exams, as before step 53.
+    assert!(check_wi(&s, &t2, "s4", score("wold")).is_ok());
+    assert!(check_wi(&s, &t2, "s4", score("wb")).is_ok());
+    assert!(check_wi(&s, &t2, "s4", score("wd")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t1, "s4", score("wb"))));
+    // Both changes at once: the wisB part is refused.
+    let both = json!({ "scores": { "wd": { "q1": 3 }, "wb": { "q1": 2 } } });
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", both)));
+}
+
+/// Review 53 m2: the refusal says "for this exam" when the student is in an own group that does
+/// not fit it; plain "not in your groups" otherwise.
+#[test]
+fn wiskunde_the_refusal_names_the_exam_when_the_student_is_in_an_own_group() {
+    let (_t, s) = setup();
+    wiskunde_setup(&s);
+    let t1 = session("t1", Role::Docent(None));
+    let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
+    let text = |r: Result<()>| r.unwrap_err().to_string();
+    assert!(text(check_wi(&s, &t1, "s1", score("wb"))).contains("je groepen voor deze toets"));
+    let other = text(check_wi(&s, &t1, "s3", score("wb")));
+    assert!(other.contains("niet in een van je groepen."), "{other}");
+}
+
+/// Review 53 m1: an exam file that cannot be read fails closed (as the score file), instead of
+/// counting every own group.
+#[test]
+fn wiskunde_an_unreadable_exam_fails_closed() {
+    let (t, s) = setup();
+    wiskunde_setup(&s);
+    std::fs::write(t.path().join(format!("data/{Y}/exams/wb.json")), "{ kapot").unwrap();
+    let t1 = session("t1", Role::Docent(None));
+    let r = check_wi(&s, &t1, "s1", json!({ "scores": { "wb": { "q1": 3 } } }));
+    assert!(r.is_err());
+    // A missing exam: any own group, as before.
+    assert!(check_wi(&s, &t1, "s1", json!({ "scores": { "weg": { "q1": 3 } } })).is_ok());
 }

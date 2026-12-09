@@ -9,7 +9,7 @@
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
-import { closeCardMenu, isCardMenuOpen, showCardMenu } from '../components/card-menu';
+import { closeCardMenu, isCardMenuOpen, showCardMenu, writeAction } from '../components/card-menu';
 import { rubricThreadId } from '../domain/berichten';
 import { confirmDialog } from '../components/dialog';
 import { duplicateRubric, type Rubric, type RubricUse } from '../domain/rubric';
@@ -20,7 +20,8 @@ import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar
 import { toast } from '../shell/toast';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
-import { countText, setFilterCount } from './cards/item-card';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { rubricCardHtml, rubricDeleteBlock } from './rubrics/card';
 import {
   closeRubricPreview,
@@ -99,17 +100,17 @@ function toggleMenu(btn: HTMLElement): void {
   }
   const block = rubricDeleteBlock(usesOf(r.id).length);
   void showCardMenu(btn, [
-    { icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) },
-    { icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) },
+    writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) }),
+    writeAction({ icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) }),
     { icon: ICONS.print, label: 'Afdrukken', run: () => openRubricPrintModal(r) },
     'sep',
-    {
+    writeAction({
       icon: ICONS.trash,
       label: 'Verwijderen',
       danger: true,
       disabled: block,
       run: () => void deleteRubric(r),
-    },
+    }),
   ]);
 }
 
@@ -145,12 +146,20 @@ export async function renderRubrics(): Promise<void> {
     console.warn('[rubrics] usage', e);
   }
   all = Store.getRubricsSync();
-  const list = visible(all);
-  setFilterCount('filter-row-rubrics', countText(list.length, 'rubric', 'rubrics'));
+  // The search (step 53): the rubric's name or one of its categorieën.
+  const query = searchQuery('rubric-search', renderRubrics);
+  const unsearched = visible(all);
+  const list = unsearched.filter((r) =>
+    matchesQuery(query, r.naam, ...r.categories.map((c) => c.naam)),
+  );
+  setFilterCount('filter-row-rubrics', countOfText(list.length, all.length, 'rubric', 'rubrics'));
   if (!list.length) {
-    cardsHost(container).innerHTML = all.length
-      ? '<p class="hint">Geen rubrics voor deze schoolsoort en jaarlagen.</p>'
-      : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
+    cardsHost(container).innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('rubrics')
+        : all.length
+          ? emptyByFiltersHtml('rubrics')
+          : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
     restoreRubricPreview(host);
     return;
   }

@@ -104,6 +104,7 @@ describe('groupIdsFor', () => {
       'jaarlaag',
     ]);
     expect(groupIdsFor('opdrachten', teacher)).toEqual([
+      'search',
       'vakscope',
       'schoolsoort',
       'jaarlaag',
@@ -112,9 +113,15 @@ describe('groupIdsFor', () => {
   });
   it('the admin gets Vak and no Eigen; the gast neither Eigen nor the vak scope', () => {
     const admin = { isAdmin: true, gast: false, wi: false };
-    expect(groupIdsFor('groepen', admin)).toEqual(['schooljaar', 'vak', 'schoolsoort', 'jaarlaag']);
+    expect(groupIdsFor('groepen', admin)).toEqual([
+      'search',
+      'schooljaar',
+      'vak',
+      'schoolsoort',
+      'jaarlaag',
+    ]);
     expect(groupIdsFor('gebruikers', admin)).toEqual(['vak']);
-    expect(groupIdsFor('opdrachten', { isAdmin: false, gast: true, wi: false })[0]).toBe(
+    expect(groupIdsFor('opdrachten', { isAdmin: false, gast: true, wi: false })[1]).toBe(
       'schoolsoort',
     );
   });

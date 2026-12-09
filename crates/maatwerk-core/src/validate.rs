@@ -424,6 +424,7 @@ fn check_references(
     let empty = YearIds::default();
     let exam_by = exams_by_id(json);
     messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
+    check_versie_groups(json, out);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -444,6 +445,20 @@ fn check_references(
         if rel.starts_with("gebruikers/") {
             if let Some(f) = absent_file("foto") {
                 out.missing(rel, format!("Foto {f} ontbreekt"));
+            }
+            // Every teacher has an afkorting (user 2026-12-07): the form fills one in, the
+            // Gebruikers import refuses a row without; older data is reported here.
+            let active = value.get("actief").and_then(Value::as_bool) != Some(false);
+            let afkorting = value
+                .get("afkorting")
+                .and_then(Value::as_str)
+                .map(str::trim);
+            if active && afkorting.is_none_or(str::is_empty) {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    "Geen afkorting: vul er een in via Beheer › Gebruikers".into(),
+                );
             }
         } else if rel.starts_with("observaties/") {
             check_toetstypes(rel, value, out);
@@ -506,6 +521,9 @@ fn check_references(
             .strip_prefix("opdrachten/")
             .and_then(|r| r.strip_suffix("/opdracht.json"))
         {
+            if let Some(problem) = crate::versies::versie_problem(value) {
+                out.error(IssueKind::Shape, rel, problem);
+            }
             for obs in list("observaties") {
                 if !observaties.contains(obs) {
                     out.missing(rel, format!("Observatie {obs} bestaat niet"));
@@ -740,7 +758,7 @@ fn check_exam_rubric_refs(
     );
     if crate::rubrics::is_po_exam(exam) && mine != theirs {
         out.warn(
-            IssueKind::Shape,
+            IssueKind::Reference,
             rel,
             format!(
                 "Andere rubric ({}) dan het origineel {parent} ({})",
@@ -765,7 +783,7 @@ fn check_po_scores(
         for id in po.keys() {
             if exam(id).is_some_and(|e| !crate::rubrics::is_po_exam(e)) {
                 out.warn(
-                    IssueKind::Shape,
+                    IssueKind::Reference,
                     rel,
                     format!("PO-beoordeling bij toets {id}: die telt niet mee"),
                 );
@@ -795,7 +813,7 @@ fn check_po_scores(
             .any(|m| m.as_str() == Some(student));
         if !placed {
             out.warn(
-                IssueKind::Shape,
+                IssueKind::Reference,
                 rel,
                 format!(
                     "Scores voor PO {id}, maar de leerling zit in geen projectgroep: ze tellen \
@@ -916,6 +934,37 @@ fn brief(value: &Value) -> String {
 }
 
 const BRIEF_CHARS: usize = 60;
+
+/// Step 52: a letter taken twice in one versie group (the core refuses it; two PCs can still
+/// race). Every opdracht with the letter is reported.
+fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
+    use crate::versies::{group_of, letter_of};
+    let mut seen: BTreeMap<(&str, char), Vec<&str>> = BTreeMap::new();
+    for (&rel, value) in json {
+        // Any ASCII case, as the write guard (review 52 n5).
+        if crate::versies::opdracht_json_id(rel).is_none() {
+            continue;
+        }
+        if let (Some(group), Some(letter)) = (group_of(value), letter_of(value)) {
+            seen.entry((group, letter)).or_default().push(rel);
+        }
+    }
+    for ((group, letter), rels) in seen {
+        if rels.len() < 2 {
+            continue;
+        }
+        for rel in &rels {
+            out.error(
+                IssueKind::Shape,
+                rel,
+                format!(
+                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een eigen letter bij Bewerken",
+                    rels.len()
+                ),
+            );
+        }
+    }
+}
 
 /// Observatie `toetstypes` (step 21): absent means `toets`; present it lists `toets`, `po` or
 /// both, never none.
@@ -1105,6 +1154,12 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
                 .as_f64()
                 .or_else(|| value.as_str().and_then(|s| s.trim().parse().ok()))
             {
+                // "inf" and "NaN" parse as numbers in Rust (review 19 n6).
+                Some(w) if !w.is_finite() => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!("{key} {} is geen eindig getal", brief(value)),
+                ),
                 Some(w) if w < 0.0 => out.warn(
                     IssueKind::Shape,
                     rel,
@@ -1130,7 +1185,13 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         .into_iter()
         .flatten()
     {
-        let id = q.get("id").and_then(Value::as_str).unwrap_or("?");
+        // A numeric id (older files) is named too (review 19 n6).
+        let id = match q.get("id") {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Number(n)) => n.to_string(),
+            _ => "?".to_owned(),
+        };
+        let diag = q.get("kind").and_then(Value::as_str) == Some("diag");
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
             _ if total => {}
@@ -1138,8 +1199,13 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
                 IssueKind::Shape,
                 rel,
                 format!(
-                    "Vraag {id}: onbekende RTTI-categorie {}: telt wel mee voor het cijfer, niet voor RTTI",
-                    other.unwrap_or("(leeg)")
+                    "Vraag {id}: onbekende RTTI-categorie {}: {}",
+                    other.unwrap_or("(leeg)"),
+                    if diag {
+                        "telt niet mee voor RTTI"
+                    } else {
+                        "telt wel mee voor het cijfer, niet voor RTTI"
+                    }
                 ),
             ),
         }

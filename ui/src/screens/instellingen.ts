@@ -7,6 +7,7 @@
 // A sectievoorzitter or -secretaris login (decisions 96, 116) gets the same menu with RTTI uitleg
 // (their vak) and a read-only Sectie item.
 
+import { setBusy } from '../components/button';
 import type { MaatwerkApi } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
 import {
@@ -129,7 +130,7 @@ export async function renderInstellingen(
       result.input.focus();
       return;
     }
-    save.disabled = true;
+    setBusy(save, true);
     try {
       // The panes stay as they are (review 45 M1: a rebuild dropped unsaved RTTI text or an
       // open School edit); only the version to save over moves on.
@@ -151,7 +152,7 @@ export async function renderInstellingen(
       form = instellingenForm(fresh);
       for (const id of FORM_ITEMS) menu.pane(id)?.replaceChildren(form[id as FormItem]);
     } finally {
-      save.disabled = false;
+      setBusy(save, false);
     }
   });
   await menu.ready;

@@ -50,6 +50,11 @@ function drawAvatar(btn: HTMLElement, user: User, role: ActiveRole | null): void
   );
 }
 
+/** The look is on screen already; only the save failed (review 50 n6). */
+function lookNotSaved(e: unknown): void {
+  toast(`Je weergave is niet opgeslagen: ${e instanceof Error ? e.message : String(e)}`, 'error');
+}
+
 export function roleLabel(role: ActiveRole | null): string {
   if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
   if (!role?.bestuur) return '';
@@ -154,19 +159,18 @@ function openUserMenu(): void {
     // Applied at once; saved in the teacher's own file (F-18, decision 3).
     onLook: (look) => {
       applyLook(look);
-      void Store.savePreferences({ theme: look.theme, accent: look.accent });
+      // A failed save is said, not left as an unhandled rejection (review 50 n6).
+      Store.savePreferences({ theme: look.theme, accent: look.accent }).catch(lookNotSaved);
     },
     compact: isCompact(),
     onCompact: (on) => {
       applyCompact(on);
-      void Store.savePreferences({ compact: on });
+      Store.savePreferences({ compact: on }).catch(lookNotSaved);
     },
     onChangePin: () => void changePinFlow(api, onUserChanged),
     onChangePhoto: () =>
-      void openFotoWijzigen(user, api, (saved) => {
-        onUserChanged(saved);
-        drawAvatar(btn, saved, role);
-      }),
+      // `saveOwnPhoto` cached the saved record already (review 26-28 n4).
+      void openFotoWijzigen(user, api, (saved) => drawAvatar(btn, saved, role)),
     onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
     onLogout: async () => {
       // Unsaved RTTI uitleg text asks first (review 45 M2).

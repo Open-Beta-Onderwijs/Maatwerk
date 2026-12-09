@@ -64,16 +64,10 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   await expect(filterOption(page, 'vakscope', 'Mijn vak')).toBeChecked();
   await expect(bio).toHaveCount(0);
   await filterOption(page, 'vakscope', 'Alle vakken').check();
-  // Read-only: no Bewerken, Openen in de editor or Verwijderen in its menu. The list may be
-  // drawn again after the filter change, closing a menu opened on the old card (flaky 6 of 30
-  // before step 51; backlog): open it until it stays.
-  await expect(async () => {
-    if (!(await page.getByRole('menuitem').count()))
-      await bio.getByRole('button', { name: 'Meer acties' }).click();
-    await expect(page.getByRole('menuitem')).toHaveText(['Kopiëren naar mijn vak', 'Afdrukken'], {
-      timeout: 1000,
-    });
-  }).toPass();
+  // Read-only: no Bewerken, Openen in de editor or Verwijderen in its menu. (Step 53: an older
+  // render no longer draws over the new list, which used to close this menu; flaky 6 of 30.)
+  await bio.getByRole('button', { name: 'Meer acties' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Kopiëren naar mijn vak', 'Afdrukken']);
   await page.keyboard.press('Escape');
 
   // The backend refuses a change too (decision 136).
@@ -144,4 +138,61 @@ test('the admin has no vak scope group and sees every vak', async ({ page }) => 
   await expect(page.locator(`#opdracht-list [data-opd-card="${BIO_ID}"]`)).toBeVisible();
   await expect(filterGroup(page, 'vakscope')).toHaveCount(0);
   await expect(filterGroup(page, 'vak')).toBeVisible();
+});
+
+test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its letter (step 52)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const B_ID = 'opdracht_1756713609998';
+  await seedFiles(page, {
+    ...SEED,
+    [`opdrachten/${BIO_ID}/opdracht.json`]: { ...BIO, versie: 'A', versieGroep: BIO_ID },
+    [`opdrachten/${B_ID}/opdracht.json`]: { ...BIO, id: B_ID, versie: 'B', versieGroep: BIO_ID },
+  });
+  await login(page, 'wi', WI_TEACHER);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await filterOption(page, 'vakscope', 'Alle vakken').check();
+  const stack = page.locator(`#opdracht-list .icard--stack[data-group="${BIO_ID}"]`);
+  await expect(stack).toBeVisible();
+  const copyItem = page.getByRole('menuitem', { name: 'Kopiëren naar mijn vak', exact: true });
+  // The list may be drawn again after the filter change, closing or replacing the menu: retry
+  // opening and clicking together.
+  await expect(async () => {
+    if (!(await copyItem.count())) await stack.getByRole('button', { name: 'Meer acties' }).click();
+    await copyItem.click({ timeout: 1000 });
+  }).toPass();
+  const dlg = page.locator('.dlg--wi-varianten');
+  await expect(dlg).toContainText('Fotosynthese oefenen · Versie A');
+  const rows = dlg.locator('.vpick-row');
+  await expect(rows.locator('.vbadge')).toHaveText(['A', 'B']);
+  await expect(rows.nth(0).locator('input')).toBeChecked();
+  // Only B, wiskunde B: a lone opdracht that keeps its letter.
+  await rows.nth(0).locator('input').uncheck();
+  const ok = dlg.locator('[data-action="ok"]');
+  await expect(ok).toBeDisabled();
+  await rows.nth(1).locator('input').check();
+  await expect(ok).toBeDisabled();
+  await dlg.getByRole('button', { name: 'WisB', exact: true }).click();
+  await expect(ok).toBeEnabled();
+  if (process.env.MAATWERK_SHOTS)
+    await page.screenshot({ path: `${process.env.MAATWERK_SHOTS}/mijn-vak-versies.png` });
+  await ok.click();
+  await expect(
+    page.getByText('Opdracht gekopieerd als "Fotosynthese oefenen (kopie)".'),
+  ).toBeVisible();
+  const copy = await withMock(page, async (m) =>
+    (
+      (await m.readOpdrachten()) as {
+        naam?: string;
+        vakken?: string[];
+        versie?: string;
+        versieGroep?: string;
+      }[]
+    ).find((o) => o.naam === 'Fotosynthese oefenen (kopie)'),
+  );
+  expect(copy?.vakken).toEqual(['wisb']);
+  expect(copy?.versie).toBe('B');
+  expect(copy?.versieGroep).toBeUndefined();
+  expect(errors).toEqual([]);
 });

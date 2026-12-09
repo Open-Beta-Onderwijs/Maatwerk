@@ -124,11 +124,11 @@ export interface GroupContext {
 /** Group ids per tab, top to bottom (spec 2.3). Role rules applied by `groupIdsFor`. */
 const TAB_GROUPS: Partial<Record<ScreenName, readonly string[]>> = {
   leerlingen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  groepen: ['schooljaar', 'vak', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  toetsen: ['schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  rubrics: ['schoolsoort', 'jaarlaag', 'klas'],
-  observaties: ['toetstype', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  opdrachten: ['vak', 'vakscope', 'schoolsoort', 'jaarlaag', 'klas', 'observatie'],
+  groepen: ['search', 'schooljaar', 'vak', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
+  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
+  rubrics: ['search', 'schoolsoort', 'jaarlaag', 'klas'],
+  observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
+  opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'jaarlaag', 'klas', 'observatie'],
   gebruikers: ['vak'],
 };
 

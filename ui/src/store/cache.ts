@@ -99,7 +99,14 @@ export function readTick(): number {
 /** Notes an external change of `relPath`. */
 export function noteExternalChange(relPath: string): void {
   changedAt.set(relPath, ++externalTick);
+  // Bounded (review 41 n5): a read compares with the tick it started at, and no read runs while
+  // a thousand colleague changes arrive, so entries that old are never asked about again.
+  if (changedAt.size > PRUNE_AT)
+    for (const [path, tick] of changedAt)
+      if (tick < externalTick - KEEP_TICKS) changedAt.delete(path);
 }
+const PRUNE_AT = 2000;
+const KEEP_TICKS = 1000;
 
 /** Whether `relPath` changed externally after `tick`. */
 export function changedSince(relPath: string, tick: number): boolean {

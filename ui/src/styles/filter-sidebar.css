@@ -35,6 +35,8 @@
 }
 .screen[data-filters='sidebar'] > .filter-sidebar {
   grid-column: 1;
+  /* Every row of the screen under its head: an implicit grid has no "-1" end, and no screen has
+     40 rows (review 50 n1). */
   grid-row: 2 / span 40;
   position: sticky;
   top: calc(var(--topbar-h) + var(--fs-top, 120px));
@@ -328,4 +330,15 @@
   .screen[data-filters='sidebar'] .tgrid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+/* "Wis filters" inside an empty result's hint (spec 2.4). */
+.filter-clear-inline {
+  padding: 0 2px;
+  font-size: inherit;
+}
+
+/* Narrow window: a tab's search in the title row, 240 px (step 50 spec 3). */
+.screen-header .search-input {
+  width: 240px;
 }

@@ -37,7 +37,7 @@ test.describe('minimum app version', () => {
     const banner = page.locator('#read-only-banner');
     await expect(banner).toBeVisible();
     await expect(banner).toContainText('Maatwerk 99.0.0 of nieuwer');
-    await expect(banner).toContainText('deze versie: 0.44.0');
+    await expect(banner).toContainText('deze versie: 0.46.0');
     await expect(page.locator('html')).toHaveAttribute('data-read-only', 'true');
   });
 
@@ -326,6 +326,14 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
       m.externalWrite('school.json', { ...school, minAppVersion: '99.0.0' });
     });
   }
+
+  test('a raised minimum shows the banner at once, before any save (step 53)', async ({ page }) => {
+    await openGrid(page, EXAMS.empty); // logs in, a modal open
+    await expect(page.locator('#read-only-banner')).toHaveCount(0);
+    await raiseMinimum(page);
+    await expect(page.locator('#read-only-banner')).toBeVisible();
+    await expect(page.locator('.toast-persistent')).toHaveCount(0);
+  });
 
   test('a refused score save shows the read-only text and the banner', async ({ page }) => {
     await openGrid(page, EXAMS.empty); // logs in

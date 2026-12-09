@@ -7,7 +7,6 @@
 use std::path::{Path, PathBuf};
 
 use maatwerk_core::data_location::{self, LOCAL_CONFIG_FILE, LocalConfig};
-use maatwerk_core::integrity::StampState;
 use maatwerk_core::migrate::{self, Action};
 use maatwerk_core::paths::display_path;
 use maatwerk_core::typst_svc::local_now;
@@ -60,15 +59,6 @@ pub struct DataIssue {
     pub path: String,
     /// Dutch.
     pub message: String,
-}
-
-/// A JSON file read with a missing or wrong stamp since start (C19).
-#[derive(Debug, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct StampIssue {
-    pub path: String,
-    /// `missing` or `mismatch`.
-    pub state: String,
 }
 
 fn camel<T: Serialize>(v: T) -> String {
@@ -294,23 +284,6 @@ pub async fn vak_numbers(
     blocking(state, move |c| {
         let numbers = maatwerk_core::numbers::vak_numbers(c.storage()?, &year, &vak)?;
         serde_json::to_value(numbers).map_err(|e| CommandError::internal(e.to_string()))
-    })
-    .await
-}
-
-/// Files read with a missing or wrong stamp since start ("Buiten Maatwerk gewijzigd").
-#[tauri::command]
-#[specta::specta]
-pub async fn stamp_issues(state: State<'_, Shared>) -> Res<Vec<StampIssue>> {
-    blocking(state, move |c| {
-        Ok(c.storage()?
-            .stamp_issues()
-            .into_iter()
-            .map(|(path, s)| StampIssue {
-                path,
-                state: camel::<StampState>(s),
-            })
-            .collect())
     })
     .await
 }

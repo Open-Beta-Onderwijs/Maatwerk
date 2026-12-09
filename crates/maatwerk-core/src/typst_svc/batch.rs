@@ -203,6 +203,9 @@ fn run_batch(
                             *lock(&results[index]) = Slot::Done(result);
                         }
                         // Another worker merging carries on with this result; never wait for it.
+                        // A poisoned lock cannot really happen: a panic in `advance` ends the
+                        // whole scope (it re-raises the panic), so the arm only keeps this code
+                        // free of `unwrap` (review 39 n1).
                         match merge.try_lock() {
                             Ok(mut m) => m.advance(&results, &keys),
                             Err(TryLockError::Poisoned(e)) => {

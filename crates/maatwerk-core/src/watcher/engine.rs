@@ -104,6 +104,8 @@ pub(crate) struct Engine {
     /// `note_write`/`note_delete`/`change_failed`). A check finding one waits: it could see
     /// our new bytes before `note_write` has recorded them (review 4b m1).
     in_flight: HashSet<String>,
+    /// The wall clock for mtime comparisons (`SystemTime::now`; tests fix it, review 41 m7).
+    pub(crate) wall: fn() -> SystemTime,
 }
 
 /// Every relevant file below the root with its stat (a snapshot or poll walk). Runs without
@@ -121,6 +123,7 @@ impl Engine {
             flush_at: None,
             scope_year: None,
             in_flight: HashSet::new(),
+            wall: SystemTime::now,
         }
     }
 
@@ -273,7 +276,7 @@ impl Engine {
             let same = match &prev.hash {
                 Some(h) => *h == hash,
                 // S34; unless a write within the same mtime tick is possible (5a m4).
-                None => stat.as_ref() == Some(&prev.stat) && !prev.stat.recent(SystemTime::now()),
+                None => stat.as_ref() == Some(&prev.stat) && !prev.stat.recent((self.wall)()),
             };
             if same {
                 if let Some(stat) = stat {

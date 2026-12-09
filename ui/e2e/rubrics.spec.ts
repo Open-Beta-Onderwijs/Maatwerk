@@ -199,10 +199,11 @@ test.describe('preview panel (step 51b)', () => {
     // Icon buttons with their names as tooltip (backlog "Preview top bar icons").
     const bar = preview.locator('.pv-actions button');
     await expect(bar).toHaveCount(5);
+    // The ⋮ menu's order, Berichten on the right next to ✕ (user, 2026-12-08).
     for (const [i, name] of [
+      'Bewerken',
       'Dupliceren',
       'Afdrukken',
-      'Bewerken',
       'Berichten',
       'Voorbeeld sluiten',
     ].entries()) {

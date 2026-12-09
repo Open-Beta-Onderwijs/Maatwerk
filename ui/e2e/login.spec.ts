@@ -325,6 +325,67 @@ test('step 49: many teachers scroll above a pinned band', async ({ page }) => {
   await expect(page.locator('.login-scroll')).not.toHaveClass(/is-more/);
 });
 
+// Review 49 m4: the window sizes the design names, below the 1100 px layout.
+for (const [width, height] of [
+  [1024, 700],
+  [900, 600],
+] as const) {
+  test(`step 49 at ${width} x ${height}: ↑ ↓ in a wrapped line; back keeps the Tab stop`, async ({
+    page,
+    browserName,
+  }) => {
+    // WebKit on macOS: Option+Tab reaches every control (see the Tab stop test above).
+    const mac = browserName === 'webkit' && process.platform === 'darwin';
+    await page.setViewportSize({ width, height });
+    await seedSectie(page, 33);
+    await tile(page, 'nat').click();
+    await expect(page.locator('.login-users')).toHaveClass(/login-users--band/);
+    const docenten = userTiles(page, 'docenten');
+    await expect(badge(page, 'admin')).toBeInViewport();
+
+    // The tiles' entry animation moves them: measure once it is over.
+    await expect(page.locator('.login-users')).not.toHaveClass(/login-users--enter/);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.login-user')].every((t) => t.getAnimations().length === 0),
+    );
+    // ↓ goes to the row below, to the tile nearest under it; ↑ comes back.
+    await docenten.nth(1).focus();
+    const from = (await docenten.nth(1).boundingBox())!;
+    await page.keyboard.press('ArrowDown');
+    const below = page.locator('.login-user:focus');
+    const to = (await below.boundingBox())!;
+    expect(to.y).toBeGreaterThan(from.y + from.height / 2);
+    expect(Math.abs(to.x - from.x)).toBeLessThan(from.width);
+    // 0.99: at 900 x 600 the tile ends a third of a pixel below the scroll area (subpixel layout).
+    await expect(below).toBeInViewport({ ratio: 0.99 });
+    await page.keyboard.press('ArrowUp');
+    await expect(docenten.nth(1)).toBeFocused();
+    // ↑ on the first row stays put.
+    await page.keyboard.press('ArrowUp');
+    await expect(docenten.nth(1)).toBeFocused();
+
+    // A user further down: Escape and "Andere gebruiker" both make it the line's Tab stop.
+    const chosen = docenten.nth(5);
+    for (const how of ['Escape', 'Andere gebruiker'] as const) {
+      await chosen.focus();
+      await page.keyboard.press('Enter');
+      await expect(stage(page)).toHaveAttribute('data-stage', 'user');
+      await landed(page);
+      if (how === 'Escape') await page.keyboard.press('Escape');
+      else await page.getByRole('button', { name: 'Andere gebruiker' }).click();
+      await expect(stage(page)).toHaveAttribute('data-stage', 'vak');
+      await expect(chosen).toBeFocused();
+      await expect(chosen).toHaveAttribute('tabindex', '0');
+      await expect(docenten.first()).toHaveAttribute('tabindex', '-1');
+      // Tab out and back in lands on it again.
+      await page.keyboard.press(mac ? 'Alt+Tab' : 'Tab');
+      await expect(chosen).not.toBeFocused();
+      await page.keyboard.press(mac ? 'Alt+Shift+Tab' : 'Shift+Tab');
+      await expect(chosen).toBeFocused();
+    }
+  });
+}
+
 test('step 49: a dark ring colour is lifted on the dark theme', async ({ page }) => {
   await seedSectie(page, 1);
   await page.evaluate(() => (document.documentElement.dataset.theme = 'dark'));

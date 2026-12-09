@@ -66,8 +66,9 @@ fn text(v: &Value, key: &str) -> String {
     }
 }
 
-/// The target of `thread` and who is linked to it.
-pub fn target_of(storage: &Storage, thread: &ThreadId) -> Result<Option<ThreadTarget>> {
+/// The target of `thread` and who is linked to it (tests; the app goes through `Lookup`).
+#[cfg(test)]
+pub(crate) fn target_of(storage: &Storage, thread: &ThreadId) -> Result<Option<ThreadTarget>> {
     Lookup::new(storage).target(thread)
 }
 
@@ -192,7 +193,11 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
         linked: teachers_of(users, &vakken),
         vakken,
         po: false,
-        title: text(&opdracht, "naam"),
+        // "Vallen · Versie B" for a version (step 52, decision 151).
+        title: match crate::versies::letter_of(&opdracht) {
+            Some(l) => format!("{} · Versie {l}", text(&opdracht, "naam")),
+            None => text(&opdracht, "naam"),
+        },
         badge: None,
     }))
 }

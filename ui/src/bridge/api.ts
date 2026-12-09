@@ -121,7 +121,6 @@ export type {
   MigrationResult,
   DataCheck,
   DataIssue,
-  StampIssue,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
@@ -130,7 +129,6 @@ export type {
 import type {
   MigrationResult,
   DataCheck,
-  StampIssue,
   PinCheck,
   RubricUse,
   RapportenYear,
@@ -215,6 +213,11 @@ export interface MaatwerkApi {
   readClipboardImage(): Promise<string | null>;
   /** Copies the Typst files and images of an opdracht folder (not `opdracht.json`). */
   copyOpdrachtFolder(fromId: string, toId: string): Promise<void>;
+  /**
+   * "Versie toevoegen" (step 52): a full copy of opdracht `id` as the next version of its group
+   * (a lone opdracht first joins a new group). Resolves to the new version's `opdracht.json`.
+   */
+  addOpdrachtVersion(id: string): Promise<Json>;
   deleteOpdrachtFolder(opdrachtId: string): Promise<void>;
 
   // ── Presence, session, photos ─────────────────────────────────────────────
@@ -340,7 +343,6 @@ export interface MaatwerkApi {
    */
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
-  stampIssues(): Promise<StampIssue[]>;
   /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
   tamperedFiles(): Promise<string[]>;
   /** "Accepteren": re-stamps the file as it is. */
@@ -371,12 +373,13 @@ export interface MaatwerkApi {
    */
   loginGast(vak: string): Promise<void>;
   /**
-   * "Kopieer naar…" (step 36): a gast copies an opdracht to sectie `vak` as teacher `teacherId`,
-   * who confirms with their PIN. `opdracht` is the copy when `outcome` is `ok`. For wiskunde
+   * "Kopieer naar…" (step 36): a gast copies opdrachten to sectie `vak` as teacher `teacherId`,
+   * who confirms with their PIN once. `opdrachten` are the copies when `outcome` is `ok`. Two or
+   * more ids must be versions of one group; they become a new group (step 52). For wiskunde
    * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
-    fromId: string,
+    fromIds: string[],
     vak: string,
     variants: string[],
     teacherId: string,

@@ -9,30 +9,35 @@
 //
 // Closed, the cards are an ordinary CSS grid. Opening pins every card at its current place
 // (absolute), then moves it to its slot; closing moves them back and returns to the grid.
-// Rendering is on demand, cached per item until it changes (its `_meta.rev`, or `forget`), with a
-// page-sized placeholder meanwhile.
+// Rendering is on demand, cached per item until it changes (its `_meta.rev`, or `forget`). The
+// header has two rows (step 52 spec 5, decisions 148-149): the top bar (the item's buttons,
+// Berichten, the optional version part, ✕) and the name row. While a render runs, a 3 px bar runs
+// under the top bar and the page shape says "Voorbeeld wordt gemaakt…" (spec 6); both appear only
+// after 150 ms (CSS), so a cached preview shows without a flash.
 
 import { setFiltersFolded } from '../../shell/filter-bar';
 import { modalOpen } from '../../shell/modals';
 import { esc } from '../dialog';
-import { skelRegion } from '../skeleton';
+import {
+  letterOf,
+  loadingHtml,
+  previewButtonHtml,
+  previewVersionsHtml,
+  versionedName,
+  type PreviewButton,
+  type PreviewVersions,
+} from './header';
+import { RenderCache } from './cache';
 import { cardSlots, gridHeight, pageInView } from './layout';
 import { PreviewDrawer, previewBerichtenButtonHtml, type PreviewThread } from './berichten';
+
+export type { PreviewButton, PreviewVersion, PreviewVersions } from './header';
+export { previewButtonHtml } from './header';
 
 export interface PreviewItem {
   id: string;
   naam?: string;
   _meta?: unknown;
-}
-
-/** An icon button in the panel's top bar. */
-export interface PreviewButton {
-  action: string;
-  icon: string;
-  /** The tooltip and `aria-label`. */
-  label: string;
-  /** Hidden for a read-only session (`data-write`). */
-  write?: boolean;
 }
 
 /** What a screen tells the panel. */
@@ -54,28 +59,25 @@ export interface PreviewConfig<T extends PreviewItem> {
   meta(item: T): string;
   /** The pages as SVG documents. */
   render(item: T): Promise<string[]>;
-  /** The top bar's buttons before Berichten and ✕. */
+  /**
+   * The top bar's buttons, in the order of the item's ⋮ menu (user, 2026-12-08); Berichten sits
+   * on the right next to ✕, where its drawer slides in.
+   */
   buttons(item: T): PreviewButton[];
   run(action: string, item: T): void;
   /** The item's thread; null: no Berichten button. */
   thread(item: T): PreviewThread | null;
-}
-
-interface Rendered {
-  rev: unknown;
-  urls?: string[];
-  error?: string;
+  /** The version part after Berichten; absent or null: none (rubrics). "+ Versie" runs `add-version`. */
+  versions?(item: T): PreviewVersions | null;
+  /** The switch showed another version: the screen's card follows it. */
+  versionShown?(id: string): void;
+  /** The panel closed on `id` (step 52: a group's card shows its lowest letter again). */
+  closed?(id: string): void;
 }
 
 const MOVE_MS = 350;
-/** Rendered items kept (their pages as blob URLs), the least recently shown dropped first. */
-const CACHE_MAX = 8;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-function revOf(o: PreviewItem | undefined): unknown {
-  return (o?._meta as { rev?: unknown } | undefined)?.rev ?? null;
-}
 
 function pagesLabel(n: number | null): string {
   if (n === null) return '';
@@ -85,17 +87,9 @@ function pagesLabel(n: number | null): string {
 const CLOSE_ICON =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 
-/** The button of the top bar: an icon with the label as tooltip and accessible name. */
-export function previewButtonHtml(b: PreviewButton): string {
-  return `<button type="button" class="btn btn--icon pv-btn" data-preview="${esc(b.action)}" title="${esc(b.label)}" aria-label="${esc(b.label)}"${b.write ? ' data-write' : ''}>${b.icon}</button>`;
-}
-
 /** The panel of one screen. One may be open at a time per screen. */
 export class PreviewPanel<T extends PreviewItem> {
-  private readonly cache = new Map<string, Rendered>();
-  private readonly pending = new Map<string, Promise<Rendered>>();
-  /** Bumped when an item's pages are forgotten: a render started before must not be cached. */
-  private readonly generation = new Map<string, number>();
+  private readonly pages: RenderCache<T>;
   private selected: string | null = null;
   private resizeObs: ResizeObserver | null = null;
   private closeTimer: ReturnType<typeof setTimeout> | undefined;
@@ -104,22 +98,13 @@ export class PreviewPanel<T extends PreviewItem> {
   private readonly onKey = (e: KeyboardEvent) => this.key(e);
   private readonly fit = () => this.fitPanel();
 
-  constructor(private readonly cfg: PreviewConfig<T>) {}
+  constructor(private readonly cfg: PreviewConfig<T>) {
+    this.pages = new RenderCache((o) => cfg.render(o));
+  }
 
   /** The id whose preview is open, or null. */
   open(): string | null {
     return this.selected;
-  }
-
-  private drop(id: string): void {
-    this.cache.get(id)?.urls?.forEach((u) => URL.revokeObjectURL(u));
-    this.cache.delete(id);
-  }
-
-  private forgetOne(id: string): void {
-    this.drop(id);
-    this.pending.delete(id);
-    this.generation.set(id, (this.generation.get(id) ?? 0) + 1);
   }
 
   /**
@@ -127,49 +112,11 @@ export class PreviewPanel<T extends PreviewItem> {
    * `opdracht.typ` without changing the opdracht's `_meta.rev` (review 34 M1).
    */
   forget(id?: string): void {
-    if (id) this.forgetOne(id);
-    else new Set([...this.cache.keys(), ...this.pending.keys()]).forEach((x) => this.forgetOne(x));
+    this.pages.forget(id);
     // A preview left open behind the editor shows the new pages.
     if (this.selected && (!id || id === this.selected) && this.panel()) {
       const o = this.cfg.item(this.selected);
       if (o) this.show(o);
-    }
-  }
-
-  private async render(o: T): Promise<Rendered> {
-    const rev = revOf(o);
-    const hit = this.cache.get(o.id);
-    if (hit && hit.rev === rev) {
-      this.cache.delete(o.id); // most recently shown last
-      this.cache.set(o.id, hit);
-      return hit;
-    }
-    const running = this.pending.get(o.id);
-    if (running) return running;
-    const gen = this.generation.get(o.id) ?? 0;
-    const job = (async (): Promise<Rendered> => {
-      let out: Rendered;
-      try {
-        const pages = await this.cfg.render(o);
-        out = {
-          rev,
-          urls: pages.map((svg) => URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))),
-        };
-      } catch (e) {
-        out = { rev, error: (e as Error).message ?? String(e) };
-      }
-      // Forgotten while rendering (the editor saved): show it this once, keep nothing.
-      if ((this.generation.get(o.id) ?? 0) !== gen) return out;
-      this.drop(o.id);
-      this.cache.set(o.id, out);
-      while (this.cache.size > CACHE_MAX) this.drop(this.cache.keys().next().value!);
-      return out;
-    })();
-    this.pending.set(o.id, job);
-    try {
-      return await job;
-    } finally {
-      if (this.pending.get(o.id) === job) this.pending.delete(o.id);
     }
   }
 
@@ -187,7 +134,10 @@ export class PreviewPanel<T extends PreviewItem> {
   }
 
   private cards(): HTMLElement[] {
-    return [...(this.grid()?.querySelectorAll<HTMLElement>(`[${this.cfg.cardAttr}]`) ?? [])];
+    // The grid's own cards: not those inside a closed version tray (step 52).
+    return [
+      ...(this.grid()?.querySelectorAll<HTMLElement>(`:scope > [${this.cfg.cardAttr}]`) ?? []),
+    ];
   }
 
   private cardId(c: HTMLElement): string | null {
@@ -266,21 +216,27 @@ export class PreviewPanel<T extends PreviewItem> {
     return this.cfg.meta(o).concat(pagesLabel(n));
   }
 
-  private panelHtml(o: T): string {
+  private panelHtml(o: T, loadingText: string): string {
+    const naam = o.naam ?? '';
+    const versions = this.cfg.versions?.(o) ?? null;
+    const label = versionedName(naam, letterOf(versions, o.id));
     return `
-    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van ${esc(this.cfg.noun)}: ${esc(o.naam ?? '')}">
+    <div class="opd-preview-panel" role="region" aria-label="Voorbeeld van ${esc(this.cfg.noun)}: ${esc(label)}">
       <div class="opd-preview-head">
-        <div class="opd-preview-titles">
-          <span class="opd-preview-name">${esc(o.naam ?? '')}</span>
-          <span class="opd-preview-meta">${esc(this.headMeta(o, null))}</span>
-        </div>
         <div class="pv-actions">
           ${this.cfg.buttons(o).map(previewButtonHtml).join('')}
+          ${versions ? previewVersionsHtml(versions, o.id, naam) : ''}
+          <span class="pv-spacer"></span>
           ${this.cfg.thread(o) ? previewBerichtenButtonHtml() : ''}
           <button type="button" class="btn btn--icon opd-preview-close" data-preview="close" title="Voorbeeld sluiten" aria-label="Voorbeeld sluiten">${CLOSE_ICON}</button>
+          <span class="pv-progress" aria-hidden="true"></span>
+        </div>
+        <div class="opd-preview-titles">
+          <span class="opd-preview-name">${esc(naam)}</span>
+          <span class="opd-preview-meta">${esc(this.headMeta(o, null))}</span>
         </div>
       </div>
-      <div class="opd-preview-body">${skelRegion('<span class="skel opd-page opd-page--skel"></span>', 'Voorbeeld laden…')}</div>
+      <div class="opd-preview-body" aria-busy="true">${loadingHtml(loadingText)}</div>
       <div class="opd-preview-foot"><span class="opd-preview-page"></span><span class="icard-spacer"></span><span>${esc(this.cfg.foot)}</span></div>
     </div>`;
   }
@@ -289,7 +245,7 @@ export class PreviewPanel<T extends PreviewItem> {
     const body = p.querySelector<HTMLElement>('.opd-preview-body')!;
     const pages = [...body.querySelectorAll<HTMLElement>('.opd-page')];
     const label = p.querySelector<HTMLElement>('.opd-preview-page')!;
-    if (!pages.length || pages[0]!.classList.contains('opd-page--skel')) {
+    if (!pages.length) {
       label.textContent = '';
       return;
     }
@@ -302,10 +258,12 @@ export class PreviewPanel<T extends PreviewItem> {
   }
 
   private async fill(o: T): Promise<void> {
-    const out = await this.render(o);
+    const out = await this.pages.get(o);
     const p = this.panel();
     if (!p || this.selected !== o.id || p.dataset.for !== o.id) return; // switched or closed meanwhile
     const body = p.querySelector<HTMLElement>('.opd-preview-body')!;
+    delete p.dataset.loading;
+    body.removeAttribute('aria-busy');
     if (out.error) {
       body.innerHTML = `<div class="opd-preview-error" role="alert"><strong>Het voorbeeld kon niet worden gemaakt.</strong><pre>${esc(out.error)}</pre></div>`;
       return;
@@ -322,8 +280,11 @@ export class PreviewPanel<T extends PreviewItem> {
     this.updatePageLabel(p);
   }
 
-  /** Shows the item in the panel (a new panel, or switched in place). */
-  private show(o: T): void {
+  /**
+   * Shows the item in the panel (a new panel, or switched in place). `switched`: the version
+   * switch chose it ("Versie B wordt gemaakt…").
+   */
+  private show(o: T, switched = false): void {
     const v = this.view()!;
     let p = this.panel();
     if (!p) {
@@ -334,8 +295,13 @@ export class PreviewPanel<T extends PreviewItem> {
       this.wirePanel(p);
     }
     p.dataset.for = o.id;
+    p.dataset.loading = '';
     this.drawer.close();
-    p.innerHTML = this.panelHtml(o);
+    const letter = switched ? letterOf(this.cfg.versions?.(o), o.id) : null;
+    p.innerHTML = this.panelHtml(
+      o,
+      letter ? `Versie ${letter} wordt gemaakt…` : 'Voorbeeld wordt gemaakt…',
+    );
     this.drawer.wire(p, this.cfg.thread(o));
     const panel = p;
     p.querySelector('.opd-preview-body')!.addEventListener(
@@ -361,6 +327,43 @@ export class PreviewPanel<T extends PreviewItem> {
       const o = this.cfg.item(id);
       if (o) this.cfg.run(action, o);
     });
+    p.addEventListener('click', (ev) => {
+      const opt = (ev.target as Element).closest<HTMLElement>('[data-version]');
+      if (opt) this.showVersion(opt.dataset.version!, false);
+    });
+    p.addEventListener('keydown', (ev) => {
+      const opt = (ev.target as Element).closest<HTMLElement>('[data-version]');
+      if (!opt) return;
+      const opts = [...p.querySelectorAll<HTMLElement>('[data-version]')];
+      const i = opts.indexOf(opt);
+      const to = {
+        ArrowLeft: i - 1,
+        ArrowUp: i - 1,
+        ArrowRight: i + 1,
+        ArrowDown: i + 1,
+        Home: 0,
+        End: opts.length - 1,
+      }[ev.key];
+      if (to === undefined) return;
+      ev.preventDefault();
+      const next = opts[(to + opts.length) % opts.length]!;
+      this.showVersion(next.dataset.version!, true);
+    });
+  }
+
+  /** The switch chose version `id`: show it in place (the focus stays on the switch). */
+  private showVersion(id: string, focusSwitch: boolean): void {
+    if (id === this.selected) return;
+    const o = this.cfg.item(id);
+    if (!o) return;
+    this.selected = id;
+    this.cfg.versionShown?.(id);
+    this.markSelected();
+    this.show(o, true);
+    if (focusSwitch)
+      this.panel()
+        ?.querySelector<HTMLElement>(`[data-version="${CSS.escape(id)}"]`)
+        ?.focus({ preventScroll: true });
   }
 
   private markSelected(): void {
@@ -384,12 +387,15 @@ export class PreviewPanel<T extends PreviewItem> {
     this.focusTitle(id);
   }
 
-  /** Gives the card's title the focus back (after ✕ or Escape). */
+  /**
+   * Gives the card's title the focus back (after ✕ or Escape); a version group's card lists its
+   * versions in `data-versions` (step 52) and takes the focus for any of them.
+   */
   private focusTitle(id: string): void {
-    this.cards()
-      .find((c) => this.cardId(c) === id)
-      ?.querySelector<HTMLElement>('.icard-title')
-      ?.focus({ preventScroll: true });
+    const card =
+      this.cards().find((c) => this.cardId(c) === id) ??
+      this.cards().find((c) => (c.dataset.versions ?? '').split(' ').includes(id));
+    card?.querySelector<HTMLElement>('.icard-title')?.focus({ preventScroll: true });
   }
 
   /** Stops following keys and size while the preview is closed. */
@@ -441,12 +447,14 @@ export class PreviewPanel<T extends PreviewItem> {
 
   close(): void {
     if (!this.selected) return;
+    const was = this.selected;
     this.selected = null;
     this.drawer.close();
     this.detach();
     const v = this.view();
     if (!v) return;
     this.markSelected();
+    this.cfg.closed?.(was);
     v.classList.remove('opd-view--open');
     setFiltersFolded(this.cfg.screen, false);
     this.place(false);
@@ -485,6 +493,6 @@ export class PreviewPanel<T extends PreviewItem> {
     g.classList.remove('igrid--instant');
     this.markSelected();
     if (!this.panel()) this.show(o);
-    else if (this.cache.get(o.id)?.rev !== revOf(o)) this.show(o);
+    else if (!this.pages.current(o)) this.show(o);
   }
 }

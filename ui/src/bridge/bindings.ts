@@ -104,6 +104,12 @@ export const commands = {
 	readClipboardImage: () => typedError<string | null, CommandError>(__TAURI_INVOKE("read_clipboard_image")),
 	/**  Copies an opdracht folder (Typst files and images, not `opdracht.json`). */
 	copyOpdrachtFolder: (fromId: string, toId: string) => typedError<null, CommandError>(__TAURI_INVOKE("copy_opdracht_folder", { fromId, toId })),
+	/**
+	 *  "Versie toevoegen" (step 52, decisions 150-155): a full copy of opdracht `id` as the next
+	 *  version of its group; a lone opdracht first joins a new group. Returns the new version's
+	 *  `opdracht.json`.
+	 */
+	addOpdrachtVersion: (id: string) => typedError<Value, CommandError>(__TAURI_INVOKE("add_opdracht_version", { id })),
 	/**  Deletes an opdracht folder; a folder OneDrive keeps locked is retried in the background. */
 	deleteOpdrachtFolder: (opdrachtId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_opdracht_folder", { opdrachtId })),
 	/**
@@ -139,8 +145,6 @@ export const commands = {
 	 *  school's Cijfergemiddelden. Typed in the UI as `VakNumbers` (`ui/src/domain/numbers.ts`).
 	 */
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
-	/**  Files read with a missing or wrong stamp since start ("Buiten Maatwerk gewijzigd"). */
-	stampIssues: () => typedError<StampIssue[], CommandError>(__TAURI_INVOKE("stamp_issues")),
 	/**
 	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 	 *  listings skip them and writes to them are refused until the admin restores them.
@@ -172,11 +176,12 @@ export const commands = {
 	 */
 	loginGast: (vak: string) => typedError<null, CommandError>(__TAURI_INVOKE("login_gast", { vak })),
 	/**
-	 *  "Kopieer naar…" (decision 82): a gast copies opdracht `fromId` to sectie `vak` as teacher
-	 *  `teacherId`, who confirms with their PIN. For wiskunde `variants` names the wiskunde codes
-	 *  of the copy (step 50.0b); empty for any other sectie.
+	 *  "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
+	 *  `teacherId`, who confirms with their PIN once. Two or more must be versions of one group and
+	 *  become a new group (step 52). For wiskunde `variants` names the wiskunde codes of the copy
+	 *  (step 50.0b); empty for any other sectie.
 	 */
-	copyOpdrachtToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromId, vak, variants, teacherId, pin })),
+	copyOpdrachtToSectie: (fromIds: string[], vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromIds, vak, variants, teacherId, pin })),
 	/**
 	 *  "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
 	 *  sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
@@ -357,9 +362,10 @@ export const commands = {
 	/**
 	 *  "Ongedaan maken": removes the images [`ai_apply`] added and puts back the ones it replaced
 	 *  (none: only the history), and marks the proposal as not applied again. (The text goes back
-	 *  through the editor's undo.)
+	 *  through the editor's undo.) `keep_history`: a failed save's rollback of its images only; the
+	 *  hunks stay applied in the buffer, so the history stays "applied" (review 40 n1).
 	 */
-	aiUndoImages: (gebruiker: string, opdrachtId: string, provider: string, images: string[]) => typedError<null, CommandError>(__TAURI_INVOKE("ai_undo_images", { gebruiker, opdrachtId, provider, images })),
+	aiUndoImages: (gebruiker: string, opdrachtId: string, provider: string, images: string[], keepHistory: boolean | null) => typedError<null, CommandError>(__TAURI_INVOKE("ai_undo_images", { gebruiker, opdrachtId, provider, images, keepHistory })),
 	/**  An image of the proposal as a data URL (Voorstel bekijken). */
 	aiProposalImage: (gebruiker: string, opdrachtId: string, provider: string, path: string) => typedError<string, CommandError>(__TAURI_INVOKE("ai_proposal_image", { gebruiker, opdrachtId, provider, path })),
 	/**
@@ -433,8 +439,8 @@ export type CommandError = {
 export type CopiedTo = {
 	outcome: PinOutcome,
 	retryAfterMs: number,
-	/**  The new `opdracht.json`, when copied. */
-	opdracht: Value | null,
+	/**  The new `opdracht.json` files (empty when the PIN failed). */
+	opdrachten: Value[],
 	droppedObservaties: number,
 };
 
@@ -839,13 +845,6 @@ export type SnapshotEntry = {
 	kind: string | null,
 };
 
-/**  A JSON file read with a missing or wrong stamp since start (C19). */
-export type StampIssue = {
-	path: string,
-	/**  `missing` or `mismatch`. */
-	state: string,
-};
-
 /**  A tag in a message and the label it showed when written. */
 export type Tag = {
 	kind: TagKind,
@@ -872,6 +871,8 @@ export type ThreadSummary = {
 	preview: string | null,
 	unread: number,
 	tagged: number,
+	/**  Ever tagged by someone else ("Getagd", "@ jij"; review 48 m6). */
+	taggedEver: boolean,
 	/**  The exam badge (design 4): the original's `volgnummer`; `None` for an opdracht. */
 	code: string | null,
 	/**  The original's `type` (`pta`: SE). */
@@ -889,6 +890,8 @@ export type ThreadView = {
 	messages: Message[],
 	lastRead: string | null,
 	unread: number,
+	/**  Ids of the unread messages (the "Nieuw" divider; review 48 m3). */
+	unreadIds: string[],
 	/**  The linked teachers (the eye line, the `@` list). */
 	linked: string[],
 };

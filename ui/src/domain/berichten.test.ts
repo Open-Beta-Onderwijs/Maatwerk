@@ -90,6 +90,8 @@ describe('berichten domain', () => {
     expect(newDividerIndex(list, 'a', null)).toBe(0);
     expect(newDividerIndex(list, 'b', null)).toBe(1);
     expect(newDividerIndex(list, 'a', '2026-12-05T12:00:00.000Z')).toBe(-1);
+    // The core's unread ids win (the grace window, review 48 m3).
+    expect(newDividerIndex(list, 'a', '2026-12-05T12:00:00.000Z', [list[2]?.id ?? ''])).toBe(2);
     expect(newDividerText(1)).toBe('Nieuw · 1 bericht');
     expect(newDividerText(2)).toBe('Nieuw · 2 berichten');
   });
@@ -148,9 +150,10 @@ describe('berichten domain', () => {
 
 describe('the message menu (design 4)', () => {
   const rows = [
-    { thread: 'toets_2025-2026_t1', unread: 2, tagged: 1 },
-    { thread: 'opdracht_o1', unread: 1, tagged: 0 },
-    { thread: 'toets_2025-2026_t2', unread: 0, tagged: 0 },
+    { thread: 'toets_2025-2026_t1', unread: 2, tagged: 1, taggedEver: true },
+    { thread: 'opdracht_o1', unread: 1, tagged: 0, taggedEver: false },
+    // Read, but tagged earlier: still under Getagd (review 48 m6).
+    { thread: 'toets_2025-2026_t2', unread: 0, tagged: 0, taggedEver: true },
   ];
 
   it('filters Alles, Ongelezen and Getagd, keeping the order', () => {
@@ -159,7 +162,10 @@ describe('the message menu (design 4)', () => {
       'toets_2025-2026_t1',
       'opdracht_o1',
     ]);
-    expect(filterThreads(rows, 'getagd').map((r) => r.thread)).toEqual(['toets_2025-2026_t1']);
+    expect(filterThreads(rows, 'getagd').map((r) => r.thread)).toEqual([
+      'toets_2025-2026_t1',
+      'toets_2025-2026_t2',
+    ]);
   });
 
   it('counts the unread messages of every thread', () => {

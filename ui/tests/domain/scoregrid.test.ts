@@ -173,6 +173,56 @@ describe('score grid decision 29', () => {
     expect(grid[2]![N + 2]).toBe(''); // spacer
   });
 
+  it('without observaties the RTTI cells sit right after Cijfer (O = 0)', () => {
+    const w = N + 10;
+    const r = (cells: string[]): GridData[number] => {
+      const x: GridData[number] = Array(w).fill('');
+      x[0] = 'x';
+      cells.forEach((v, i) => (x[2 + i] = v));
+      return x;
+    };
+    const grid = [r(['4', '3', '']), r(['2', '6', '']), Array(w).fill(''), Array(w).fill('')];
+    recomputeRow(grid as GridData, exam, 0);
+    recomputeRow(grid as GridData, exam, 1);
+    recomputeSummaryRow(grid as GridData, 2, 3, exam);
+    // R (100 + 50) / 2 = 75%; T1 (50 + 100) / 2 = 75%; T2 none; I only diagnostic, empty.
+    expect(grid[2]!.slice(N + 6, N + 10)).toEqual(['75%', '75%', 'NVT', 'NVT']);
+  });
+
+  it('a row with only an override has a grade, so RTTI shows NVT (review 25 m6)', () => {
+    const grid = [
+      row(['', '', ''], false),
+      Array(width).fill(''),
+      Array(width).fill(''),
+    ] as GridData;
+    grid.overrides = { 0: { cijfer: 7.5 } };
+    recomputeRow(grid, exam, 0, O);
+    expect(grid[0]![N + 4 + O + 1]).toBe('7,5');
+    recomputeSummaryRow(grid, 1, 2, exam, O);
+    const avg = grid[1]!;
+    expect(avg[N + 4 + O + 1]).toBe('7,5');
+    expect(avg.slice(2, 2 + N)).toEqual(['', '', '']);
+    expect(avg.slice(N + 6 + O + 1, N + 10 + O + 1)).toEqual(['NVT', 'NVT', 'NVT', 'NVT']);
+  });
+
+  it('no row with a grade: RTTI, Totaal and Cijfer stay empty (review 25 m6)', () => {
+    const grid = [
+      row(['', '', ''], true),
+      row(['', '', ''], false),
+      Array(width).fill(''),
+      Array(width).fill(''),
+    ] as GridData;
+    recomputeRow(grid, exam, 0, O);
+    recomputeRow(grid, exam, 1, O);
+    recomputeSummaryRow(grid, 2, 3, exam, O);
+    const avg = grid[2]!;
+    expect(avg.slice(2, 2 + N)).toEqual(['', '', '']);
+    expect(avg[N + 3]).toBe('1');
+    expect(avg[N + 3 + O + 1]).toBe('');
+    expect(avg[N + 4 + O + 1]).toBe('');
+    expect(avg.slice(N + 6 + O + 1, N + 10 + O + 1)).toEqual(['', '', '', '']);
+  });
+
   it('a question nobody has entered stays empty', () => {
     const grid = [
       row(['4', '', ''], false),

@@ -11,6 +11,7 @@
 // two ring colours that vanish on the dark theme (step 49, `ringForDark`). Photos are loaded
 // afterwards with `loadAvatarPhotos`, as an <img> over the initials.
 
+import { initialsOf } from '../domain/initials';
 import { orFallback } from '../bridge/errors';
 import { esc } from '../utils/html';
 
@@ -50,10 +51,7 @@ export const FALLBACK_RING = '#888888';
 
 /** The text in an avatar without a photo: the afkorting, else the first letters of the names. */
 export function avatarInitials(user: AvatarUser): string {
-  const afk = user.afkorting?.trim();
-  if (afk) return afk;
-  const letters = (user.voornaam?.trim()?.[0] ?? '') + (user.achternaam?.trim()?.[0] ?? '');
-  return letters || '?';
+  return initialsOf(user);
 }
 
 /**

@@ -260,3 +260,38 @@ fn a_missing_program_fails_to_start() {
     let report = run::start(s, sink).wait();
     assert!(matches!(report.end, RunEnd::StartFailed { .. }));
 }
+
+/// Review 40 m9: a grandchild that let go of the pipes and keeps running is ended with the run
+/// on Windows (the job object). On macOS and Linux it survives a normal exit, a documented limit
+/// (ADR-0009 "Consequences", review 40 m7).
+#[cfg(windows)]
+#[test]
+fn a_detached_grandchild_ends_with_the_run_on_windows() {
+    let dir = tempfile::tempdir().unwrap();
+    let (events, sink) = collect();
+    let report = run::start(
+        spec(
+            dir.path(),
+            json!([{"detached": 30000}, {"out": "done"}]),
+            Duration::from_secs(60),
+            StreamFormat::Text,
+        ),
+        sink,
+    )
+    .wait();
+    assert_eq!(report.end, RunEnd::Exited { code: Some(0) });
+    let child: u32 = events
+        .lock()
+        .unwrap()
+        .iter()
+        .find_map(|e| match e {
+            AiEvent::Output { line, .. } => line.strip_prefix("child ").map(|p| p.parse().unwrap()),
+            _ => None,
+        })
+        .expect("the fake printed its child");
+    let until = Instant::now() + Duration::from_secs(10);
+    while alive(child) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    assert!(!alive(child), "detached child {child} survived the run");
+}

@@ -326,7 +326,7 @@ fn a_shared_vak_in_use_cannot_be_removed_again() {
 }
 
 #[test]
-fn the_share_is_a_compare_and_swap_write() {
+fn a_stale_hash_is_refused_and_a_share_reads_the_new_version() {
     let (_t, s) = setup();
     // The write checks the hash it read: a stale hash is a conflict, nothing changes.
     let rel = RelPath::parse("observaties/obs-1.json").unwrap();
@@ -362,7 +362,139 @@ fn the_share_is_a_compare_and_swap_write() {
 
 #[test]
 fn rubric_ids_look_like_the_uis() {
-    let id = new_rubric_id(SystemTime::UNIX_EPOCH + AT);
+    let id = new_rubric_id(SystemTime::UNIX_EPOCH + AT, 0);
     assert!(id.starts_with("rubric-"));
     assert_eq!(id, format!("rubric-{}00", "midc1z40"));
+}
+
+/// Review 50 m1: a gast copies or shares only what belongs to its own sectie, checked before the
+/// PIN (a refusal costs no PIN attempt).
+#[test]
+fn a_gast_copies_and_shares_only_its_own_sectie() {
+    let (_t, s) = setup();
+    let mut bio = read(&s, "rubrics/rub-1.json");
+    bio["id"] = json!("rub-bio");
+    bio["subject"] = json!("bio");
+    bio["obs_ids"] = json!([]);
+    bio["categories"][0]["obs_ids"] = json!([]);
+    put(&s, "rubrics/rub-bio.json", bio);
+    put(
+        &s,
+        "observaties/obs-bio.json",
+        json!({ "id": "obs-bio", "naam": "b", "subjects": ["bio"] }),
+    );
+    let auth = gast(&s);
+    let target = to("wi", "gebr-wi", "fout", &[]);
+    let refused = |r: Result<()>| matches!(r, Err(Error::InvalidArgument { .. }));
+    assert!(refused(
+        copy_rubric_to_sectie(
+            &s,
+            &auth,
+            "rub-bio",
+            &target,
+            false,
+            Instant::now(),
+            SystemTime::now()
+        )
+        .map(|_| ())
+    ));
+    assert!(refused(
+        share_observatie_with_sectie(
+            &s,
+            &auth,
+            "obs-bio",
+            &target,
+            Instant::now(),
+            SystemTime::now()
+        )
+        .map(|_| ())
+    ));
+    // No PIN attempt was counted: the right PIN still works at once.
+    let ok = copy_rubric_to_sectie(
+        &s,
+        &auth,
+        "rub-1",
+        &to("wi", "gebr-wi", "24680", &["wisa".to_owned()]),
+        false,
+        Instant::now(),
+        SystemTime::now(),
+    )
+    .unwrap();
+    assert_eq!(ok.check, Check::Ok);
+}
+
+/// Review 50 m2: a link to a missing observatie is dropped and counted; two copies in one
+/// millisecond get different ids.
+#[test]
+fn a_rubric_copy_drops_missing_links_and_ids_stay_unique() {
+    let (_t, s) = setup();
+    let mut rubric = read(&s, "rubrics/rub-1.json");
+    rubric["categories"][0]["obs_ids"] = json!(["obs-9", "obs-1"]);
+    put(&s, "rubrics/rub-1.json", rubric);
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + AT;
+    let copy = |share| {
+        copy_rubric_to_sectie(
+            &s,
+            &auth,
+            "rub-1",
+            &to("bio", "gebr-bio", "24680", &[]),
+            share,
+            Instant::now(),
+            at,
+        )
+        .unwrap()
+    };
+    let first = copy(true);
+    assert_eq!(
+        (first.shared_observaties, first.dropped_observaties),
+        (1, 1)
+    );
+    let rubric = first.rubric.unwrap();
+    assert_eq!(rubric["categories"][0]["obs_ids"], json!(["obs-1"]));
+    let second = copy(false).rubric.unwrap();
+    assert_ne!(rubric["id"], second["id"]);
+    assert!(second["id"].as_str().unwrap().ends_with("01"));
+}
+
+#[test]
+fn ids_with_a_path_or_a_missing_observatie_are_refused() {
+    // Review 50 m7: an id is one segment; a missing source is an error, nothing is written.
+    let (_t, s) = setup();
+    let auth = gast(&s);
+    for bad in ["../gebruikers/admin", "a/b", "a\\b", "..", ""] {
+        let r = share_observatie_with_sectie(
+            &s,
+            &auth,
+            bad,
+            &to("bio", "gebr-bio", "24680", &[]),
+            Instant::now(),
+            SystemTime::now(),
+        );
+        assert!(matches!(r, Err(Error::InvalidPath { .. })), "{bad}: {r:?}");
+        let r = copy_rubric_to_sectie(
+            &s,
+            &auth,
+            bad,
+            &to("bio", "gebr-bio", "24680", &[]),
+            true,
+            Instant::now(),
+            SystemTime::now(),
+        );
+        assert!(matches!(r, Err(Error::InvalidPath { .. })), "{bad}: {r:?}");
+    }
+    let r = share_observatie_with_sectie(
+        &s,
+        &auth,
+        "obs-bestaat-niet",
+        &to("bio", "gebr-bio", "24680", &[]),
+        Instant::now(),
+        SystemTime::now(),
+    );
+    assert!(r.is_err());
+    assert!(
+        s.read_json(&RelPath::parse("observaties/obs-bestaat-niet.json").unwrap())
+            .unwrap()
+            .is_none()
+    );
 }

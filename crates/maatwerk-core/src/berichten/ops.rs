@@ -10,11 +10,12 @@ use serde_json::{Map, Value};
 
 use super::access::{Lookup, ThreadTarget, may_read};
 use super::ids::{ThreadId, new_message_id};
+use super::seen::{GRACE, Seen, iso_ms};
 use super::{MAX_TEXT_CHARS, Message, READ_FIELD, TAG_MARK, Tag, TagKind};
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::rights::Session;
-use crate::storage::{Expect, Storage, iso_utc};
+use crate::storage::{Expect, Storage, iso_utc, stamp_meta};
 
 /// The longest tag label, in characters.
 const MAX_LABEL_CHARS: usize = 200;
@@ -43,8 +44,11 @@ pub struct ThreadView {
     pub messages: Vec<Message>,
     /// When the user last opened the thread (`None`: never).
     pub last_read: Option<String>,
-    /// Messages by others since `last_read` (decision 102).
+    /// Messages by others since `last_read` (decision 102), or shortly before it and not
+    /// shown on this PC yet (the grace window, review 48 m3).
     pub unread: usize,
+    /// The ids of those messages (the "Nieuw" divider).
+    pub unread_ids: Vec<String>,
     /// The linked teachers (the eye line, the `@` list).
     pub linked: Vec<String>,
 }
@@ -65,8 +69,11 @@ pub struct ThreadSummary {
     /// may be on the digibord).
     pub preview: Option<String>,
     pub unread: usize,
-    /// Unread messages that tag the user.
+    /// Unread messages that tag the user (the card's "@").
     pub tagged: usize,
+    /// Someone else tagged the user in this thread, read or not ("Getagd", "@ jij"; user
+    /// 2026-12-08, review 48 m6).
+    pub tagged_ever: bool,
     /// The exam badge (design 4): the attempt's `volgnummer`; `None` for an opdracht.
     pub code: Option<String>,
     /// The attempt's `type` (`pta`: SE); `None` for an opdracht.
@@ -93,12 +100,30 @@ fn read_messages(storage: &Storage, thread: &ThreadId) -> Result<Vec<Message>> {
     for (name, value) in storage.read_all_json_named(&dir)? {
         match serde_json::from_value::<Message>(value) {
             Ok(m) if name.strip_suffix(".json").unwrap_or(&name) == m.id => out.push(m),
-            Ok(_) => tracing::warn!("berichten: {dir}/{name} has another id; skipped"),
-            Err(e) => tracing::warn!("berichten: {dir}/{name} skipped: {e}"),
+            Ok(_) => warn_once(&format!("{dir}/{name}"), "has another id"),
+            // Only the kind and place of the error: serde echoes the value, which can be a
+            // student's text (review 48 n1).
+            Err(e) => warn_once(
+                &format!("{dir}/{name}"),
+                &format!("{:?} at {}:{}", e.classify(), e.line(), e.column()),
+            ),
         }
     }
     out.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(out)
+}
+
+/// Logs a skipped file once per run, not at every re-list (review 48 n1; conflict copies).
+fn warn_once(path: &str, why: &str) {
+    static WARNED: std::sync::Mutex<std::collections::BTreeSet<String>> =
+        std::sync::Mutex::new(std::collections::BTreeSet::new());
+    let first = WARNED
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .insert(path.to_owned());
+    if first {
+        tracing::warn!("berichten: {path} skipped: {why}");
+    }
 }
 
 struct Loaded {
@@ -139,8 +164,23 @@ fn last_read_of(state: &Map<String, Value>, thread: &ThreadId) -> Option<String>
         .map(str::to_owned)
 }
 
-fn is_unread(m: &Message, user_id: &str, last_read: Option<&str>) -> bool {
-    !m.deleted && m.author != user_id && last_read.is_none_or(|t| m.created_at.as_str() > t)
+/// By someone else, not deleted, and after `last_read`, or within [`GRACE`] before it and not
+/// shown to the user on this PC yet (review 48 m3).
+fn is_unread(m: &Message, user_id: &str, last_read: Option<&str>, seen: &Seen) -> bool {
+    if m.deleted || m.author == user_id {
+        return false;
+    }
+    let Some(t) = last_read else {
+        return true;
+    };
+    if m.created_at.as_str() > t {
+        return true;
+    }
+    let grace = i64::try_from(GRACE.as_millis()).unwrap_or(i64::MAX);
+    match (iso_ms(&m.created_at), iso_ms(t)) {
+        (Some(c), Some(r)) => r - c <= grace && !seen.contains(user_id, &m.id),
+        _ => false,
+    }
 }
 
 /// A thread for the panel.
@@ -148,14 +188,17 @@ pub fn read_thread(
     storage: &Storage,
     session: Option<&Session>,
     thread: &ThreadId,
+    seen: &Seen,
 ) -> Result<ThreadView> {
     let user = session_of(session)?.user_id.clone();
     let Loaded { target, messages } = load(storage, session, thread)?;
     let last_read = last_read_of(&read_state(storage, &user), thread);
-    let unread = messages
+    let unread_ids: Vec<String> = messages
         .iter()
-        .filter(|m| is_unread(m, &user, last_read.as_deref()))
-        .count();
+        .filter(|m| is_unread(m, &user, last_read.as_deref(), seen))
+        .map(|m| m.id.clone())
+        .collect();
+    let unread = unread_ids.len();
     Ok(ThreadView {
         thread: thread.to_string(),
         title: target.title,
@@ -164,6 +207,7 @@ pub fn read_thread(
         messages,
         last_read,
         unread,
+        unread_ids,
         linked: target.linked.into_iter().collect(),
     })
 }
@@ -340,11 +384,13 @@ pub fn mark_read(
     session: Option<&Session>,
     thread: &ThreadId,
     now: SystemTime,
+    seen: &mut Seen,
 ) -> Result<Option<String>> {
     if storage.is_guest() {
         return Ok(None);
     }
     let user = session_of(session)?.user_id.clone();
+    let uid = user.clone();
     let Loaded { messages, .. } = load(storage, session, thread)?;
     let mut at = iso_utc(now);
     if let Some(newest) = messages.iter().map(|m| &m.created_at).max()
@@ -361,10 +407,10 @@ pub fn mark_read(
             let Some(Value::Object(_)) = on_disk else {
                 return Err(invalid("Deze gebruiker bestaat niet meer."));
             };
-            let mut user = current;
-            let obj = user
-                .as_object_mut()
-                .ok_or_else(|| invalid("Deze gebruiker bestaat niet meer."))?;
+            let Value::Object(mut obj) = current else {
+                return Err(invalid("Deze gebruiker bestaat niet meer."));
+            };
+            let before = Value::Object(obj.clone());
             let state = obj
                 .entry(READ_FIELD)
                 .or_insert_with(|| Value::Object(Map::new()));
@@ -376,12 +422,16 @@ pub fn mark_read(
                 .get(&key)
                 .and_then(Value::as_str)
                 .is_none_or(|old| old < at.as_str());
-            if newer {
-                state.insert(key.clone(), Value::from(at.clone()));
+            if !newer {
+                return Ok(Value::Object(obj));
             }
-            Ok(user)
+            state.insert(key.clone(), Value::from(at.clone()));
+            // A new rev, so a cached copy of this file (an admin's Gebruikers form, the UI's
+            // user cache) cannot write the old read state back unnoticed (review 48 m2).
+            Ok(stamp_meta(obj, Some(&before), Some(&uid), now))
         },
     )?;
+    seen.add(&uid, messages.iter().map(|m| m.id.as_str()), now);
     Ok(Some(at))
 }
 
@@ -406,7 +456,11 @@ fn preview_of(m: &Message) -> String {
 
 /// Every thread the session reads that has a message, newest first (the message menu). Threads
 /// whose exam or opdracht is gone are left out; their files stay. A Gast gets none.
-pub fn list_threads(storage: &Storage, session: Option<&Session>) -> Result<Vec<ThreadSummary>> {
+pub fn list_threads(
+    storage: &Storage,
+    session: Option<&Session>,
+    seen: &Seen,
+) -> Result<Vec<ThreadSummary>> {
     let Some(sess) = session else {
         return Ok(vec![]);
     };
@@ -442,7 +496,7 @@ pub fn list_threads(storage: &Storage, session: Option<&Session>) -> Result<Vec<
         let last_read = last_read_of(&state, &thread);
         let unread: Vec<&Message> = messages
             .iter()
-            .filter(|m| is_unread(m, &sess.user_id, last_read.as_deref()))
+            .filter(|m| is_unread(m, &sess.user_id, last_read.as_deref(), seen))
             .collect();
         let shown = messages.iter().rev().find(|m| !m.deleted);
         out.push(ThreadSummary {
@@ -454,6 +508,9 @@ pub fn list_threads(storage: &Storage, session: Option<&Session>) -> Result<Vec<
             preview_author: shown.map(|m| m.author.clone()),
             preview: shown.map(preview_of),
             tagged: unread.iter().filter(|m| m.tags_user(&sess.user_id)).count(),
+            tagged_ever: messages
+                .iter()
+                .any(|m| m.author != sess.user_id && m.tags_user(&sess.user_id)),
             unread: unread.len(),
             code: target.badge.as_ref().map(|b| b.code.clone()),
             exam_type: target.badge.as_ref().map(|b| b.exam_type.clone()),

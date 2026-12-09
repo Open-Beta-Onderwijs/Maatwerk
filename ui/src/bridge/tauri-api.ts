@@ -49,17 +49,11 @@ const tauriBackend: Backend = {
   listenAssignmentProgress: (cb) => events.assignmentProgress.listen((e) => cb(e.payload)),
   listenEditorUpdate: (cb) => events.editorUpdate.listen((e) => cb(e.payload)),
   // Tauri awaits the handler, then destroys the window (core:window:allow-destroy) unless the
-  // handler called preventDefault (the teacher chose to stay, review 37 M1). A handler that
-  // throws would leave the window open for good, so nothing gets out: an error closes.
+  // handler called preventDefault (the teacher chose to stay, review 37 M1). `cb` never throws
+  // (`createTauriApi` catches: review 37 n7).
   listenCloseRequested: (cb) =>
     getCurrentWindow().onCloseRequested(async (event) => {
-      let close = true;
-      try {
-        close = await cb();
-      } catch (e) {
-        console.error('[close]', e);
-      }
-      if (!close) event.preventDefault();
+      if (!(await cb())) event.preventDefault();
     }),
   // `http://maatwerk-out.localhost/<id>` on Windows, `maatwerk-out://localhost/<id>` elsewhere.
   outputUrl: (outputId) => convertFileSrc(outputId, OUTPUT_SCHEME),
@@ -101,8 +95,8 @@ function createAiApi(c: Commands): Ai.AiApi {
       asJson(c.aiApply(gebruiker, opdrachtId, provider, current, hunks, images)),
     commitImages: (gebruiker, opdrachtId, provider, images) =>
       asJson(c.aiCommitImages(gebruiker, opdrachtId, provider, images)),
-    async undoImages(gebruiker, opdrachtId, provider, images) {
-      await orThrow(c.aiUndoImages(gebruiker, opdrachtId, provider, images));
+    async undoImages(gebruiker, opdrachtId, provider, images, keepHistory = false) {
+      await orThrow(c.aiUndoImages(gebruiker, opdrachtId, provider, images, keepHistory));
     },
     proposalImage: (gebruiker, opdrachtId, provider, path) =>
       orThrow(c.aiProposalImage(gebruiker, opdrachtId, provider, path)),
@@ -191,6 +185,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       orThrow(c.importOpdrachtImage(opdrachtId, token, name, Boolean(overwrite))),
     readClipboardImage: () => orThrow(c.readClipboardImage()),
     copyOpdrachtFolder: (fromId, toId) => done(c.copyOpdrachtFolder(fromId, toId)),
+    addOpdrachtVersion: (id) => orThrow(c.addOpdrachtVersion(id)) as Promise<Json>,
     deleteOpdrachtFolder: (opdrachtId) => done(c.deleteOpdrachtFolder(opdrachtId)),
 
     // ── Presence, session, photos ───────────────────────────────────────────
@@ -281,7 +276,6 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     // The command returns JSON; its shape is `VakNumbers` (maatwerk_core::numbers).
     vakNumbers: async (year, vak) =>
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
-    stampIssues: () => orThrow(c.stampIssues()),
     tamperedFiles: () => orThrow(c.tamperedFiles()),
     acceptStamp: (relPath) => done(c.acceptStamp(relPath)),
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),
@@ -296,8 +290,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     async loginGast(vak) {
       await orThrow(c.loginGast(vak));
     },
-    copyOpdrachtToSectie: (fromId, vak, variants, teacherId, pin) =>
-      orThrow(c.copyOpdrachtToSectie(fromId, vak, variants, teacherId, pin)),
+    copyOpdrachtToSectie: (fromIds, vak, variants, teacherId, pin) =>
+      orThrow(c.copyOpdrachtToSectie(fromIds, vak, variants, teacherId, pin)),
     copyRubricToSectie: (fromId, vak, variants, teacherId, pin, share) =>
       orThrow(c.copyRubricToSectie(fromId, vak, variants, teacherId, pin, share)),
     shareObservatieWithSectie: (obsId, vak, variants, teacherId, pin) =>
@@ -345,7 +339,16 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     onCloseRequested: (cb) => {
       const listen = backend.listenCloseRequested;
       if (!listen) return () => {};
-      return subscribe((f) => listen(f), cb, 'close');
+      // A handler that throws would leave the window open for good: an error closes.
+      const safe = async () => {
+        try {
+          return await cb();
+        } catch (e) {
+          console.error('[close]', e);
+          return true;
+        }
+      };
+      return subscribe((f) => listen(f), safe, 'close');
     },
     onAssignmentProgress: (cb) =>
       subscribe((f) => backend.listenAssignmentProgress(f), cb, 'assignment progress'),

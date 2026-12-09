@@ -13,15 +13,16 @@ import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Opdracht } from '../domain/types';
 import type { RenderedBatch } from '../bridge/api';
+import { versionName } from '../domain/versies';
 
 /** The batch job for one plain copy of `opdracht`. */
-export function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam'>) {
+export function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam' | 'versie'>) {
   return {
     key: opdracht.id,
     opdrachtId: opdracht.id,
-    label: opdracht.naam,
+    label: versionName(opdracht),
     mode: 'plain' as const,
-    header: { title: opdracht.naam ?? '' },
+    header: { title: versionName(opdracht) },
   };
 }
 
@@ -41,7 +42,7 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
 
   const dialog = openModal({
     key: 'opdracht-print',
-    title: `Opdracht afdrukken: ${opdracht.naam ?? ''}`,
+    title: `Opdracht afdrukken: ${versionName(opdracht)}`,
     subtitle: 'Zonder leerling, klas en observaties',
     className: 'modal-pdf',
     fixedHeight: true,

@@ -611,6 +611,17 @@ pub fn restore_file(
             reason: "only data JSON files are restored",
         });
     }
+    // A deleted message must stay deleted (user 2026-12-08, review 48 m5): messages are never
+    // restored, and only the berichten commands write them.
+    if crate::berichten::is_berichten_path(rel) {
+        return Err(Error::InvalidArgument {
+            message: concat!(
+                "Berichten worden niet uit een snapshot teruggezet: een verwijderd bericht zou ",
+                "dan terugkomen."
+            )
+            .into(),
+        });
+    }
     let value = read_entry(storage, snapshot, rel)?.ok_or_else(|| Error::NotFound {
         path: rel.to_string(),
     })?;

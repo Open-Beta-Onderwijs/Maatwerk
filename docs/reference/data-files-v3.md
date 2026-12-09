@@ -196,7 +196,12 @@ school.json   secties: { <vak>: { voorzitter: <userId>, secretaris: <userId> } }
   `validate-data` warns otherwise). Absent or `null`: none.
 - The score lock is not stored: a teacher changes the score file of a student only when the
   student is in one of the teacher's groups of that vak (`docenten`), unless logged in as the
-  voorzitter or secretaris of the vak (`maatwerk_core::rights`).
+  voorzitter or secretaris of the vak (`maatwerk_core::rights`). Wiskunde (step 53, user
+  2026-12-09): for an exam with a bovenbouw `subcategory` (`wisa`-`wisd`) only the teacher's
+  groups of that subcategory count (the group's `subcategory`, else read from its name, e.g.
+  `4wisB2`); an exam without one counts every wiskunde group, and a group whose subcategory is
+  unknown (a CSV-imported `4awi`) fits every exam (lenient, user 2026-12-09). An exam file that
+  cannot be read refuses the write. No data change.
 - Guard: every login raises `school.json` `minAppVersion` to **0.26.0**: an older app would ignore
   the lock, so it opens read-only.
 
@@ -288,7 +293,12 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
 - **Edit:** new `text`/`tags`, `editedAt`; no history. **Delete:** `text` "", `tags` [],
   `deleted: true`; the file stays (quotes show "Bericht verwijderd").
 - **Read state:** the time the user last opened the thread (the later of the clock and the
-  newest message). Unread = messages by others after it, deleted ones left out.
+  newest message); marking a thread read gives the user file a new `_meta.rev` (step 53, review
+  48 m2). Unread = messages by others after it, deleted ones left out, plus messages up to 10
+  minutes before it that this PC has not shown the user yet (a writer's slow clock; the shown
+  ids are kept per user in `berichten-gezien.json` in the app's local data, never the shared
+  folder; step 53, review 48 m3, quirk B35). Every colleague's `berichtenGelezen` (thread ids and
+  times) comes along when the app reads the user files, as the other user fields (review 48 n7).
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
   teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
@@ -297,7 +307,9 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   not deleted. Only the author edits or deletes. A Gast never reads or writes. The generic file commands (reads and
   writes) refuse `berichten/`; only the `berichten_*` commands touch it.
 - **Watcher, snapshots, Gegevenscontrole:** message files are watched (the UI change type
-  `bericht`, id = thread) and in every snapshot. `validate-data`: the file name is the `id`; a
+  `bericht`, id = thread) and in every snapshot, so a deleted message's text stays in the
+  snapshots until they expire; "Herstellen uit snapshot" never restores a message (step 53,
+  review 48 m5). `validate-data`: the file name is the `id`; a
   file that is no message (error), an author or quoted message that does not exist, tag marks
   that do not match the tags (warnings); a thread whose exam, opdracht or rubric is gone (one
   warning on `berichten/<thread>`).
@@ -305,6 +317,33 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   show no threads and no unread counts. The first message in a rubric thread raises it to
   **0.44.0** (step 51): a 0.41-0.43 app skips the `rubric_*` folder in its message menu and calls
   it a stray in Gegevenscontrole.
+
+## Opdracht versions (0.45, step 52)
+
+Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; design
+`docs/phase-2/design/step-52-versies.md`):
+
+| Field         | Type     | Default | Meaning                                                                   |
+| ------------- | -------- | ------- | ------------------------------------------------------------------------- |
+| `versie`      | `string` | absent  | one upper-case letter `A`-`Z`; a lone opdracht may have one without group |
+| `versieGroep` | `string` | absent  | the id of the opdracht that started the group; every version carries it   |
+
+- A version in a group has a `versie`; letters are unique within a group, versions in other vakken
+  included. Letters never move: deleting a version leaves the others as they are, and "Versie
+  toevoegen" gives the letter after the highest in the group (a deleted highest letter can come
+  back). A lone opdracht keeps a letter it already has; one without becomes `A`.
+- "Versie toevoegen" (core `versies::add_version`) copies the whole folder and `opdracht.json`
+  (name as it is, observaties, metadata) to a new id; a lone source first joins a new group
+  named after its own id. A plain "Kopiëren" makes a lone opdracht without both fields.
+- "Kopieer naar…" (gast, core `copy_to_sectie::copy_opdracht_to_sectie`) and "Kopiëren naar mijn
+  vak" copy a list of versions: one becomes a lone opdracht that keeps its letter (no
+  `versieGroep`); two or more must be versions of one group and become a new group with the same
+  letters, named after the first copy (lowest letter). The gast copy writes all or nothing.
+- Exams keep linking one specific version by opdracht id; Berichten has one thread per version.
+- Guard: the write of an `opdracht.json` with a bad value or a taken letter is refused; the
+  first one with a `versie` raises `school.json` `minAppVersion` to **0.45.0**: the 0.44 edit
+  modal rebuilds `opdracht.json` from its form and would drop both fields, splitting the group.
+- `validate-data`: a bad `versie`/`versieGroep` and a letter taken twice in a group are errors.
 
 ## `validate-data`
 

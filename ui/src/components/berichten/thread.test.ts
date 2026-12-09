@@ -23,6 +23,9 @@ function fakeApi(messages: Message[], lastRead: string | null = null) {
       messages: messages.map((m) => ({ ...m })),
       lastRead,
       unread: messages.filter((m) => m.author !== 'me' && !m.deleted).length,
+      unreadIds: messages
+        .filter((m) => m.author !== 'me' && !m.deleted && (!lastRead || m.createdAt > lastRead))
+        .map((m) => m.id),
       linked: ['me', 'jan'],
     })),
     berichtenPost: vi.fn(async (_t: string, input: MessageInput): Promise<Message> => {

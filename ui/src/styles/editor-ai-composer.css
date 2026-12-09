@@ -1,0 +1,330 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The AI chat composer, its chips, popovers and drop overlay (split from editor-ai.css). */
+
+/* ── Composer (boards 59-60) ─────────────────────────────────────────────── */
+.ai-composer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 10px 12px 8px;
+  border-top: 1px solid var(--border);
+}
+.ai-warning {
+  display: flex;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent);
+  border-radius: 8px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.ai-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ai-chips.is-busy {
+  opacity: 0.55;
+}
+.ai-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px 0 7px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ai-chip.is-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.ai-chip.is-amber {
+  border-color: var(--warn);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ai-chip:disabled {
+  cursor: default;
+}
+.ai-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ai-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  max-width: 100%;
+  padding: 0 4px 0 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface-2);
+  font-size: 12px;
+}
+.ai-attachment .ai-icon {
+  color: var(--muted);
+}
+.ai-attachment.is-sent {
+  height: 26px;
+  padding: 0 9px;
+  background: transparent;
+  color: var(--muted);
+}
+.ai-attachment-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ai-attachment-size {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ai-attachment-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ai-attachment-remove:hover {
+  background: var(--surface-hover);
+}
+.ai-attach-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 7px 9px;
+  border: 1px solid color-mix(in srgb, var(--danger) 30%, transparent);
+  border-radius: 7px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ai-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  padding: 4px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ai-input-row:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.ai-clip,
+.ai-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ai-clip {
+  background: transparent;
+  color: var(--muted);
+}
+.ai-clip:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.ai-send {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.ai-send:disabled {
+  background: var(--disabled);
+  cursor: default;
+}
+.ai-input {
+  flex: 1;
+  min-width: 0;
+  /* The height follows the text up to 7 lines (composer.ts fitInput). */
+  overflow-y: hidden;
+  padding: 7px 2px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.4;
+}
+.ai-footer {
+  display: flex;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.ai-footer .ai-icon {
+  margin-top: 2px;
+}
+
+/* Popovers above the chips (board 60). */
+.ai-popover-host {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% - 4px);
+  z-index: 20;
+}
+.ai-popover {
+  max-height: 420px;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.16);
+  overflow: hidden;
+}
+.ai-popover-head {
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.ai-popover-empty {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ai-option {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  cursor: pointer;
+}
+.ai-option.is-none {
+  border-top-color: var(--border);
+}
+.ai-option:hover,
+.ai-option:focus-visible {
+  background: var(--surface-2);
+  outline: 0;
+}
+.ai-option.is-selected {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.ai-option-mark {
+  width: 16px;
+  flex-shrink: 0;
+  color: var(--accent-text);
+}
+.ai-option-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ai-option.is-selected .ai-option-name {
+  font-weight: 600;
+}
+.ai-option-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ai-popover-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--foot);
+  font-size: 12px;
+  color: var(--muted);
+}
+.ai-search-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 12px 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  color: var(--muted);
+}
+.ai-search {
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.ai-others-list {
+  overflow-y: auto;
+}
+.ai-other {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ai-other input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.ai-other.is-disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Drop overlay (board 60). */
+.ai-drop {
+  position: absolute;
+  inset: 6px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--surface));
+  color: var(--accent-text);
+  text-align: center;
+  pointer-events: none;
+}
+.ai-drop span {
+  font-size: 12px;
+  color: var(--muted);
+}

@@ -4,6 +4,7 @@
 // and students a PO can use, projectgroepen, and the rubric a PO is graded with. File format:
 // docs/reference/data-files-v3.md "PO exams".
 
+import { groupFitsExam } from './rights';
 import type { Rubric, RubricTotals } from './rubric';
 import type { Exam, Projectgroep, Student, StudentId } from './types';
 
@@ -14,6 +15,8 @@ export interface PoScope {
   subject?: string;
   schoolsoort?: readonly string[];
   jaarlaag?: string | number | null;
+  /** Wiskunde: a bovenbouw subcategory takes only its groups (`groupFitsExam`). */
+  subcategory?: string | null;
 }
 
 /** A class (Groep) as far as the PO screens read it. */
@@ -71,6 +74,7 @@ export function matchingClasses<C extends PoClass>(classes: readonly C[], scope:
       (c) =>
         c.subject === scope.subject &&
         String(c.jaarlaag ?? '') === String(scope.jaarlaag ?? '') &&
+        groupFitsExam(c, scope) &&
         shares(c.schoolsoort, scope.schoolsoort),
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));

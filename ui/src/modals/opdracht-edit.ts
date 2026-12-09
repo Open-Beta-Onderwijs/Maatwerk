@@ -5,12 +5,18 @@
 // editor" (left), Annuleren, Opslaan. Only the observaties that fit the chosen schoolsoort, vak
 // and jaarlaag are offered (a field without a choice does not filter). Not filtered by toetstype
 // (decision 23).
+//
+// Step 52 (spec section 7, decisions 151-155): a Versie field right of Naam, one letter A-Z.
+// Optional for a lone opdracht; required in a group, with the group's other letters (other vakken
+// too) as chips; a taken letter is refused on blur and on Opslaan. The group (`versieGroep`)
+// is kept from the opdracht as it is.
 
 import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { openEditor } from './editor';
 import { toast } from '../shell/toast';
 import type { Observatie, Opdracht } from '../domain/types';
+import { duplicateProblem, groupLetters, groupOf } from '../domain/versies';
 import { Store } from '../store';
 import { openEditor as openEditorWith } from './editor';
 import { aiStartCard, type AiStartCard } from './opdracht-ai';
@@ -47,6 +53,34 @@ export function obsFitsSelection(
   );
 }
 
+/** The Versie field's problem with `value` (already upper case), or null. */
+export function versieFieldProblem(
+  value: string,
+  all: Opdracht[],
+  self: { id: string; versieGroep?: string | null },
+): string | null {
+  const group = self.versieGroep ?? null;
+  if (!value)
+    return group ? 'Vul een versieletter in: deze opdracht hoort bij een groep versies.' : null;
+  if (!/^[A-Z]$/.test(value)) return 'Versie is één letter, A tot en met Z.';
+  return group ? duplicateProblem(all, { id: self.id, versie: value, versieGroep: group }) : null;
+}
+
+/** The Versie field (spec 7): lone "· optioneel" with help; in a group the other letters. */
+function versieFieldHtml(value: string, group: string | null, others: string[]): string {
+  const hint = group ? '' : ' <span class="form-label-hint">· optioneel</span>';
+  const help = group
+    ? `<div class="vfield-help"><span>In deze groep:</span>${others.map((l) => `<span class="vfield-chip">${esc(l)}</span>`).join('')}</div>`
+    : '<div class="vfield-help">Leeg laten voor een losse opdracht. Vul je een letter in, dan toont de kaart die.</div>';
+  return `
+    <div class="form-group vfield">
+      <label for="f-opver">Versie${hint}</label>
+      <input id="f-opver" type="text" maxlength="1" autocomplete="off" spellcheck="false" value="${esc(value)}"${group ? ' required' : ''} aria-describedby="f-opver-help f-opver-err" />
+      <div id="f-opver-help">${help}</div>
+      <div id="f-opver-err" class="vfield-err" role="alert"></div>
+    </div>`;
+}
+
 function obsChipsHtml(list: ObsLike[], selected: ReadonlySet<string>): string {
   if (!list.length)
     return '<span class="muted u-fs-13">Geen observaties gevonden voor de huidige selectie.</span>';
@@ -76,6 +110,10 @@ export async function openOpdrachtModal(
     : { id: '', naam: '', beschrijving: '', schoolsoort: [], vakken: [], jaarlagen: [] };
   // Kept across re-renders of the chips; also those hidden by the current filter.
   const selectedObs = new Set(data.observaties ?? []);
+  const allOpdrachten = Store.getOpdrachtenSync();
+  const versieGroep = existing ? groupOf(existing) : null;
+  const otherLetters =
+    versieGroep && existing ? groupLetters(allOpdrachten, versieGroep, existing.id) : [];
 
   openModal({
     title: isEdit ? 'Opdracht bewerken' : 'Opdracht toevoegen',
@@ -91,9 +129,12 @@ export async function openOpdrachtModal(
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
     body: `
-    <div class="form-group">
-      <label for="f-opnam">Naam</label>
-      <input id="f-opnam" type="text" value="${esc(data.naam)}" placeholder="bijv. Krachten analyseren" />
+    <div class="vfield-row">
+      <div class="form-group">
+        <label for="f-opnam">Naam</label>
+        <input id="f-opnam" type="text" value="${esc(data.naam)}" placeholder="bijv. Krachten analyseren" />
+      </div>
+      ${versieFieldHtml(typeof data.versie === 'string' ? data.versie : '', versieGroep, otherLetters)}
     </div>
     <div class="form-group">
       <label for="f-opbes">Beschrijving</label>
@@ -134,11 +175,35 @@ export async function openOpdrachtModal(
         b.setAttribute('aria-pressed', String(selectedObs.has(id)));
       });
 
+      // The Versie field: upper case while typing, checked on blur and on Opslaan.
+      const versieInput = el.querySelector<HTMLInputElement>('#f-opver')!;
+      const versieErr = el.querySelector<HTMLElement>('#f-opver-err')!;
+      const checkVersie = (): string | null => {
+        const problem = versieFieldProblem(versieInput.value.trim(), allOpdrachten, {
+          id: existing?.id ?? '',
+          versieGroep,
+        });
+        if (problem) versieInput.setAttribute('aria-invalid', 'true');
+        else versieInput.removeAttribute('aria-invalid');
+        versieErr.textContent = problem ?? '';
+        return problem;
+      };
+      versieInput.addEventListener('input', () => {
+        versieInput.value = versieInput.value.toUpperCase();
+        if (versieInput.hasAttribute('aria-invalid')) checkVersie();
+      });
+      versieInput.addEventListener('blur', () => void checkVersie());
+
       /** Validates and saves; the saved opdracht, or null when a field is missing. */
       const save = async (): Promise<OpdrachtForm | null> => {
         const naam = el.querySelector<HTMLInputElement>('#f-opnam')!.value.trim();
         const { ss: schoolsoort, vak: vakken, jl } = chosen();
         if (!naam) return (toast('Vul een naam in.', 'error'), null);
+        if (checkVersie()) {
+          versieInput.focus();
+          return null;
+        }
+        const versie = versieInput.value.trim();
         if (!schoolsoort.length)
           return (toast('Selecteer minstens één schoolsoort.', 'error'), null);
         if (!vakken.length) return (toast('Selecteer minstens één vak.', 'error'), null);
@@ -158,6 +223,9 @@ export async function openOpdrachtModal(
           vakken,
           jaarlagen: jl.map(Number),
           observaties: [...selectedObs].filter((o) => offered.has(o)),
+          // Step 52: the letter from the field, the group as it is (decision 151-156).
+          ...(versie ? { versie } : {}),
+          ...(versieGroep ? { versieGroep } : {}),
         };
         await Store.upsertOpdracht(saved);
         return saved;

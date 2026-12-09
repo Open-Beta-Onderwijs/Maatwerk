@@ -17,21 +17,19 @@ import {
 } from '../components/filter-sidebar';
 import { Store, type User } from '../store';
 import {
-  EIGEN_LABELS,
   type FilterOption,
   KLAS_OPTIONS,
   type ObservatieOption,
-  VAKKEN_OPTIONS,
   WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
   jaarlaagOptions,
   matchesJaarlaag,
   matchesWiskunde,
 } from './filter-labels';
+import { groupFor, SEARCH_LEGENDS } from './filter-groups';
 import {
   type Chip,
   type FilterGroup,
-  type MultiGroup,
   type MultiGroupId,
   type SingleGroupId,
   type SlotGroupId,
@@ -138,120 +136,22 @@ export function getObservatieFilter(): Set<string> | null {
   );
 }
 
-// ── Groups (filter-model.ts) ──────────────────────────────────────────────────
-const VAK_OPTIONS = [{ key: '', label: 'Alle vakken' }, ...VAKKEN_OPTIONS];
-const VAK_CHIPS = Object.fromEntries(VAKKEN_OPTIONS.map((o) => [o.key, o.label]));
-
-function multi(
-  id: MultiGroupId,
-  legend: string,
-  options: readonly FilterOption[],
-  selected: ReadonlySet<string>,
-  noneLabel: string,
-): MultiGroup {
-  return { kind: 'multi', id, legend, options, selected, noneLabel };
-}
-
-function groupFor(id: string, screen: ScreenName): FilterGroup | null {
-  switch (id) {
-    case 'search':
-      return { kind: 'slot', id: 'search', legend: 'Zoek leerling' };
-    case 'schooljaar':
-      return { kind: 'slot', id: 'schooljaar', legend: 'Schooljaar' };
-    case 'vak':
-      return {
-        kind: 'single',
-        id: 'vak',
-        legend: 'Vak',
-        options: VAK_OPTIONS,
-        value: state.adminSubject ?? '',
-        defaultValue: '',
-        chipLabels: VAK_CHIPS,
-      };
-    case 'vakscope':
-      return {
-        kind: 'single',
-        id: 'vakscope',
-        legend: 'Vak',
-        options: [
-          { key: 'mijn', label: 'Mijn vak' },
-          { key: 'alle', label: 'Alle vakken' },
-        ],
-        value: state.alleVakken ? 'alle' : 'mijn',
-        defaultValue: 'mijn',
-        chipLabels: { alle: 'Alle vakken' },
-      };
-    case 'toetstype':
-      return {
-        kind: 'single',
-        id: 'toetstype',
-        legend: 'Toetstype',
-        options: [
-          { key: 'alle', label: 'Alle toetstypes' },
-          { key: 'toets', label: 'Toets' },
-          { key: 'po', label: 'PO' },
-        ],
-        value: state.toetstype,
-        defaultValue: 'alle',
-        chipLabels: { toets: 'Alleen toetsen', po: 'Alleen PO' },
-      };
-    case 'eigen': {
-      const labels = EIGEN_LABELS[screen];
-      if (!labels) return null;
-      return {
-        kind: 'single',
-        id: 'eigen',
-        legend: 'Eigen',
-        options: [
-          { key: 'alle', label: labels[0] },
-          { key: 'eigen', label: labels[1] },
-        ],
-        value: state.eigenOnly ? 'eigen' : 'alle',
-        defaultValue: 'alle',
-        chipLabels: {},
-      };
-    }
-    case 'schoolsoort':
-      return multi(
-        'schoolsoort',
-        'Schoolsoort',
-        schoolsoortOptions.map((s) => ({ key: s, label: s })),
-        state.schoolsoorten,
-        'Geen schoolsoort',
-      );
-    case 'jaarlaag':
-      return multi('jaarlaag', 'Jaarlaag', jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
-    case 'klas':
-      return multi('klas', 'Klas', KLAS_OPTIONS, state.klassen, 'Geen klas');
-    case 'observatie': {
-      const keys = allObservatieOptions().map((o) => o.id);
-      return {
-        kind: 'multi',
-        id: 'observatie',
-        legend: 'Observatie',
-        options: observatieOptions.map((o) => ({
-          key: o.id,
-          label: o.naam ?? '',
-          ...(o.icon ? { icon: o.icon } : {}),
-        })),
-        pinned: { key: ZONDER.id, label: ZONDER.naam! },
-        selected: state.observaties ?? new Set(keys),
-        noneLabel: 'Observatie: geen',
-        search: true,
-      };
-    }
-    default:
-      return null;
-  }
-}
-
+// ── Groups (filter-groups.ts) ─────────────────────────────────────────────────
 /** The groups of a tab for the logged-in user; the student search only in the sidebar. */
 export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
   if (!activeUserId) return [];
   const ids = groupIdsFor(screen, { ...role, wi: jaarlaagOpts === WI_JAARLAAG_OPTIONS });
   return ids
     .filter((id) => wide || id !== 'search')
-    .map((id) => groupFor(id, screen))
+    .map((id) =>
+      groupFor(id, screen, {
+        state,
+        schoolsoortOptions,
+        jaarlaagOpts,
+        observatieOptions,
+        allObservatieKeys: allObservatieOptions().map((o) => o.id),
+      }),
+    )
     .filter((g): g is FilterGroup => g !== null);
 }
 
@@ -341,7 +241,7 @@ function removeChip(chip: Chip, index: number): void {
 }
 
 /** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
-export function clearFilters(): void {
+export function clearFilters(focusChip?: number): void {
   state.schoolsoorten = new Set(schoolsoortOptions);
   // Only the admin's Vak resets: a teacher's jaarlaag options follow their own vak (review 50 B1).
   if (role.isAdmin) setAdminSubject(null);
@@ -350,16 +250,29 @@ export function clearFilters(): void {
   state.observaties = null;
   state.alleVakken = false;
   state.toetstype = 'alle';
-  changed();
+  changed(focusChip);
+}
+
+/**
+ * Whether "Wis filters" would change the current screen's list: a chip filter is on. Eigen and
+ * the search are not cleared by it (spec 2.4), so they alone give no link (review 53 m3).
+ */
+export function hasClearableFilters(): boolean {
+  if (!currentScreen) return false;
+  return chipsFor(groupsFor(currentScreen, isWide())).length > 0;
 }
 
 // The Observatie options come from the Opdrachten screen (observaties matching the other
 // filters). The selection is kept across option changes, so narrowing and widening the other
 // filters does not lose it.
 export function setObservatieFilterOptions(options: ObservatieOption[]): void {
+  // A renamed observatie or a new icon changes the label too (review 50 n4).
   const same =
     options.length === observatieOptions.length &&
-    options.every((o, i) => o.id === observatieOptions[i]?.id);
+    options.every((o, i) => {
+      const was = observatieOptions[i];
+      return o.id === was?.id && o.naam === was.naam && o.icon === was.icon;
+    });
   observatieOptions = options;
   if (!same) refresh();
 }
@@ -386,6 +299,15 @@ const YEAR_HOSTS: Partial<Record<ScreenName, string>> = {
   groepen: 'groups-year-select',
   toetsen: 'toetsen-year-select',
 };
+/** Each tab's search field (the Leerlingen one, and since step 53 the others; user 2026-12-09). */
+export const SEARCH_HOSTS: Partial<Record<ScreenName, string>> = {
+  leerlingen: 'student-search',
+  groepen: 'group-search',
+  toetsen: 'exam-search',
+  rubrics: 'rubric-search',
+  observaties: 'obs-search',
+  opdrachten: 'opdracht-search',
+};
 
 function isWide(): boolean {
   return wideQuery ? wideQuery.matches : true;
@@ -393,8 +315,9 @@ function isWide(): boolean {
 
 /** The control a slot group holds on the current screen. */
 function slotControl(id: SlotGroupId): HTMLElement | null {
-  if (id === 'search') return slots.get('search') ?? null;
-  const host = currentScreen ? YEAR_HOSTS[currentScreen] : undefined;
+  const host = currentScreen
+    ? (id === 'search' ? SEARCH_HOSTS : YEAR_HOSTS)[currentScreen]
+    : undefined;
   return host ? (slots.get(host) ?? null) : null;
 }
 
@@ -454,7 +377,10 @@ export function closeDrawer(): void {
   aside.removeAttribute('aria-labelledby');
   scrim!.hidden = true;
   filtersBtn?.setAttribute('aria-expanded', 'false');
-  if (filtersBtn?.isConnected) filtersBtn.focus();
+  // In sidebar mode (a wider window) the button is hidden: the sidebar takes the focus
+  // (review 50 m3).
+  if (filtersBtn?.isConnected && filtersBtn.offsetParent !== null) filtersBtn.focus();
+  else aside.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus();
 }
 
 /** Esc closes the drawer; Tab stays inside it (spec 3). */
@@ -485,9 +411,56 @@ function onDrawerKey(e: KeyboardEvent): void {
 /** A preview panel (Opdrachten, Rubrics) takes the room: the sidebar folds into "Filters (n)" (spec 2.5). */
 export function setFiltersFolded(screen: string, folded: boolean): void {
   if (previewFolded.has(screen) === folded) return;
+  // The sidebar as shown on the screen being changed (a hidden screen does not animate).
+  const sidebarShown = () =>
+    !!aside?.isConnected &&
+    screen === currentScreen &&
+    screenElement(currentScreen)?.dataset.filters === 'sidebar';
+  const ghost = folded && sidebarShown() ? ghostOf(aside!) : null;
   if (folded) previewFolded.add(screen);
   else previewFolded.delete(screen);
   applyMode();
+  // Spec 2.5: the sidebar slides out to the left (250 ms) and back in; reduced motion: fade only.
+  const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const away = (w: number) => (reduced ? 'none' : `translateX(${-w}px)`);
+  const timing = { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  if (ghost) {
+    const w = ghost.getBoundingClientRect().right;
+    ghost
+      .animate([{}, { transform: away(w), opacity: 0 }], timing)
+      .finished.catch(() => {})
+      .finally(() => ghost.remove());
+  } else if (!folded && aside && sidebarShown()) {
+    aside.animate?.(
+      [{ transform: away(aside.getBoundingClientRect().right), opacity: 0 }, {}],
+      timing,
+    );
+  }
+}
+
+/** A still copy of the sidebar where it is now, for the slide-out (null where `animate` is missing). */
+function ghostOf(el: HTMLElement): HTMLElement | null {
+  if (typeof el.animate !== 'function') return null;
+  const r = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true) as HTMLElement;
+  for (const n of [ghost, ...ghost.querySelectorAll('[id]')]) n.removeAttribute('id');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  Object.assign(ghost.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    padding: getComputedStyle(el).padding,
+    overflow: 'hidden',
+    zIndex: '5',
+    pointerEvents: 'none',
+  });
+  document.body.append(ghost);
+  ghost.scrollTop = el.scrollTop;
+  return ghost;
 }
 
 /** Sidebar or drawer for the current screen and window; moves the student search to match. */
@@ -578,12 +551,18 @@ export function wireFilterBar(): void {
     homes.set(control, control.parentElement);
   };
   for (const id of Object.values(YEAR_HOSTS)) keep(id, document.getElementById(id));
-  const search = document.getElementById('student-search');
-  search?.setAttribute('aria-label', 'Zoek leerling');
-  keep('search', search);
+  for (const [screen, id] of Object.entries(SEARCH_HOSTS) as [ScreenName, string][]) {
+    const search = document.getElementById(id);
+    search?.setAttribute('aria-label', SEARCH_LEGENDS[screen] ?? 'Zoeken');
+    keep(id, search);
+  }
   wideQuery = window.matchMedia?.(`(min-width: ${SIDEBAR_MIN_WIDTH}px)`) ?? null;
   wideQuery?.addEventListener?.('change', applyMode);
   onNavigate(followScreen);
+  // The "Wis filters" link in an empty result (spec 2.4, `emptyByFiltersHtml`).
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element | null)?.closest?.('[data-clear-filters]')) clearFilters();
+  });
 }
 
 // ── Login and logout ──────────────────────────────────────────────────────────
@@ -627,6 +606,11 @@ export function resetFilterBar(): void {
   state.toetstype = 'alle';
   observatieOptions = [];
   clearFilterSearches();
+  // The tab searches are per user too: the next teacher or the gast starts empty (review 53 m6).
+  for (const id of Object.values(SEARCH_HOSTS)) {
+    const input = document.getElementById(id!) as HTMLInputElement | null;
+    if (input) input.value = '';
+  }
   closeDrawer();
   activeUserId = null;
   applyMode();

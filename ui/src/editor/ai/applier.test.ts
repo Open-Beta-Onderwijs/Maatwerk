@@ -48,8 +48,37 @@ describe('Applier.saveWithImages', () => {
     await expect(applier.saveWithImages('#image("images/ai-grafiek.png")', write)).rejects.toBe(
       conflict,
     );
-    expect(ai.undoImages).toHaveBeenCalledWith('claude', ['images/ai-grafiek.png']);
+    // Only the images: the history keeps "applied" (review 40 n1).
+    expect(ai.undoImages).toHaveBeenCalledWith('claude', ['images/ai-grafiek.png'], true);
     expect(applied.images).toEqual([]);
     expect(applied.pending).toEqual(['images/ai-grafiek.png', 'images/ai-ongebruikt.png']);
+  });
+
+  it("stores every provider's pending images the text names, and rolls both back (review 40 m9)", async () => {
+    const { ai, applier, applied } = setup();
+    const gemini = { ...applied, images: [] as string[], pending: ['images/ai-kaart.png'] };
+    (applier as unknown as { applied: Map<string, unknown> }).applied.set('gemini', gemini);
+    const text = '#image("images/ai-grafiek.png") #image("images/ai-kaart.png")';
+    expect(await applier.saveWithImages(text, async () => 'hash')).toBe('hash');
+    expect(ai.commitImages).toHaveBeenCalledWith('claude', ['images/ai-grafiek.png']);
+    expect(ai.commitImages).toHaveBeenCalledWith('gemini', ['images/ai-kaart.png']);
+    expect(gemini.images).toEqual(['images/ai-kaart.png']);
+    expect(gemini.pending).toEqual([]);
+
+    // A refused save takes both providers' images out again.
+    gemini.images = [];
+    gemini.pending = ['images/ai-kaart.png'];
+    applied.images = [];
+    applied.pending = ['images/ai-grafiek.png'];
+    ai.undoImages.mockClear();
+    const refused = Object.assign(new Error('conflict'), { code: 'conflict' });
+    await expect(
+      applier.saveWithImages(text, async () => {
+        throw refused;
+      }),
+    ).rejects.toBe(refused);
+    expect(ai.undoImages).toHaveBeenCalledWith('claude', ['images/ai-grafiek.png'], true);
+    expect(ai.undoImages).toHaveBeenCalledWith('gemini', ['images/ai-kaart.png'], true);
+    expect(gemini.pending).toEqual(['images/ai-kaart.png']);
   });
 });

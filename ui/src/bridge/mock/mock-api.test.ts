@@ -158,12 +158,15 @@ describe('MockApi', () => {
   });
 
   // As the core's `is_presence` (review 35-36 n4): the folder in any case, a file in it only.
-  it('a gast writes presence files only, the folder name in any case', async () => {
+  it('a gast writes its own presence file only, never through writeJson', async () => {
     await api.writeJson('school.json', { naam: 'S', secties: { nat: { gast: true } } });
     await api.loginGast('nat');
-    await api.writeJson('aanwezigheid/g.json', {});
-    await api.writeJson('Aanwezigheid/g.json', {});
+    await api.updatePresence('gast-nat', { online: true });
     const refused = { code: 'read_only', details: { found: 'gast' } };
+    await expect(api.updatePresence('gebr-a', { online: true })).rejects.toMatchObject(refused);
+    // Presence goes through updatePresence only (review 35-36 n2), in any case of the folder.
+    for (const p of ['aanwezigheid/gast-nat.json', 'Aanwezigheid/g.json'])
+      await expect(api.writeJson(p, {})).rejects.toMatchObject({ code: 'forbidden' });
     await expect(api.writeJson('aanwezigheid', {})).rejects.toMatchObject(refused);
     await expect(api.writeJson('aanwezigheidx/g.json', {})).rejects.toMatchObject(refused);
     await expect(api.writeJson('2025-2026/exams/t.json', {})).rejects.toMatchObject(refused);

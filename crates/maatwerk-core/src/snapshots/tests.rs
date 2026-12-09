@@ -347,6 +347,17 @@ fn a_file_is_restored_from_the_newest_intact_copy() {
     .unwrap_err()
     .to_string();
     assert!(err.contains("only data JSON files are restored"), "{err}");
+    // A deleted message stays deleted (review 48 m5).
+    let err = restore_file(
+        &s,
+        &found.name,
+        &rel("berichten/toets_2025-2026_t1/20251205T102000000Z-00000000.json"),
+        None,
+        SystemTime::now(),
+    )
+    .unwrap_err()
+    .to_string();
+    assert!(err.contains("niet uit een snapshot teruggezet"), "{err}");
 }
 
 #[test]

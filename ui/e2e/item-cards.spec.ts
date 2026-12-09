@@ -104,6 +104,7 @@ test('Opdrachten: cards with the ⋮ actions; Kopiëren adds a card', async ({ p
     'Bewerken',
     'Kopiëren',
     'Afdrukken',
+    /^Versie toevoegen/, // step 52
     'Verwijderen',
   ]);
   await page.keyboard.press('Escape');
@@ -142,7 +143,7 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
   await filterOption(page, 'schoolsoort', 'Havo').uncheck();
   await expect(cards).toHaveCount(1);
-  await expect(count(page, 'opdrachten')).toHaveText('1 opdracht');
+  await expect(count(page, 'opdrachten')).toHaveText(`1 opdrachten van ${all}`);
   await expect(cards.first()).toHaveAttribute('data-opd-card', opdrachten[0]!.id);
 
   // A preview open (the sidebar folds into "Filters (n)"), then no opdracht matches: the empty
@@ -154,15 +155,17 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   await page.locator('#btn-filters').click();
   await filterOption(page, 'schoolsoort', 'Vwo').uncheck();
   await expect(page.locator('#opdracht-list')).toContainText(
-    'Geen opdrachten gevonden voor de huidige filters.',
+    'Geen opdrachten bij deze filters. Wis filters',
   );
-  await expect(count(page, 'opdrachten')).toHaveText('0 opdrachten');
+  await expect(count(page, 'opdrachten')).toHaveText(`0 opdrachten van ${all}`);
   await expect(panel).toHaveCount(0);
   // The preview closed: the sidebar is back, the drawer gone.
   await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveCount(0);
   await expect(page.locator('#filter-sidebar')).toBeVisible();
-  await page.locator('.filter-row .filter-clear').click();
+  // The "Wis filters" link in the empty state (spec 2.4).
+  await page.locator('#opdracht-list').getByRole('button', { name: 'Wis filters' }).click();
   await expect(cards).toHaveCount(all);
+  await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
 });
 
 // Step 34b: the preview panel (spec 4.17, board 58).
@@ -425,4 +428,28 @@ test('Observaties: a test in another year or a rubric of another vak blocks the 
     );
     await page.keyboard.press('Escape');
   }
+});
+
+test('a ⋮ menu by keyboard: the first item has the focus, arrows move it, Escape returns (review 34 n7)', async ({
+  page,
+}) => {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  const btn = page
+    .locator('#opdracht-list .icard')
+    .first()
+    .getByRole('button', { name: 'Meer acties' });
+  await btn.focus();
+  await page.keyboard.press('Enter');
+  const items = page.getByRole('menuitem');
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await expect(items.nth(1)).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(items.last()).toBeFocused();
+  await page.keyboard.press('ArrowDown'); // wraps
+  await expect(items.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(items).toHaveCount(0);
+  await expect(btn).toBeFocused();
 });

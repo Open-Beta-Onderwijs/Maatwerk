@@ -2,7 +2,15 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Observatie } from '../../domain/types';
-import { compareOpdrachten, opdCardHtml, opdMetaLine, type OpdFields } from './card';
+import {
+  compareOpdrachten,
+  fitOf,
+  opdCardHtml,
+  opdMetaLine,
+  trayTitle,
+  type OpdFields,
+  type StackInfo,
+} from './card';
 
 describe('opdMetaLine', () => {
   it('joins schoolsoort and vakken, leaving out what is missing', () => {
@@ -65,5 +73,36 @@ describe('opdCardHtml', () => {
     expect(html).toContain('title="&lt;b&gt;Machten &quot;2&quot;&lt;/b&gt;"');
     expect(html).toContain('<div class="icard-desc">&lt;img src=x&gt;</div>');
     expect(html).toContain('<span title="Fout &quot;x&quot;">&lt;i&gt;</span>');
+  });
+});
+
+describe('filter marks of a group (step 52, spec 8)', () => {
+  const info: StackInfo = {
+    group: 'a',
+    n: 3,
+    matching: 1,
+    trayId: 't',
+    ids: ['a', 'b', 'c'],
+    matchingIds: new Set(['b']),
+  };
+
+  it('marks a version only when not all versions match', () => {
+    expect(fitOf(info, 'b')).toBe(true);
+    expect(fitOf(info, 'a')).toBe(false);
+    expect(fitOf({ ...info, matching: 3 }, 'a')).toBeNull();
+  });
+
+  it('names the count in the tray title', () => {
+    expect(trayTitle('Vallen', info)).toBe(
+      'Versies van Vallen · 1 van 3 versies voldoet aan filters',
+    );
+    expect(trayTitle('Vallen', { n: 3, matching: 3 })).toBe('Versies van Vallen');
+  });
+
+  it('puts the chip in the card, never colour alone', () => {
+    const html = opdCardHtml({ id: 'a', naam: 'Vallen' }, new Map(), undefined, false);
+    expect(html).toContain('vfit--no');
+    expect(html).toContain('Past niet bij de filters');
+    expect(opdCardHtml({ id: 'a', naam: 'Vallen' }, new Map())).not.toContain('vfit');
   });
 });

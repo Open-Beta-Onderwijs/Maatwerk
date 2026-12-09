@@ -32,8 +32,23 @@ pub struct Formats {
 fn one(field: Option<&Value>, key: &str) -> AverageFormat {
     field
         .and_then(|g| g.get(key))
-        .and_then(|v| serde_json::from_value(v.clone()).ok())
+        .map(whole_decimalen)
+        .and_then(|v| serde_json::from_value(v).ok())
         .unwrap_or_default()
+}
+
+/// `decimalen: 2.0` is the number 2 for the UI (JavaScript has one number type), so it is 2
+/// here too, not "unusable" (review 38 m2). Other values are left for the format to judge.
+fn whole_decimalen(v: &Value) -> Value {
+    let mut v = v.clone();
+    if let Some(d) = v.get("decimalen").and_then(Value::as_f64)
+        && d.fract() == 0.0
+        && (0.0..=255.0).contains(&d)
+        && let Some(obj) = v.as_object_mut()
+    {
+        obj.insert("decimalen".into(), Value::from(d as u64));
+    }
+    v
 }
 
 /// The formats in `instellingen` (its parsed JSON); each one afronden 1 when missing or unusable.
@@ -96,5 +111,17 @@ mod tests {
         assert_eq!(got.se, f(Method::Afkappen, 1));
         let bad = json!({ "gemiddelden": "afkappen" });
         assert_eq!(school_formats(Some(&bad)), Formats::default());
+    }
+
+    /// Review 38 m2: `2.0` is 2, as the UI reads it; `1.5` stays unusable.
+    #[test]
+    fn a_whole_float_is_a_number_of_decimals() {
+        let v = json!({ "gemiddelden": {
+            "r": { "methode": "afronden", "decimalen": 2.0 },
+            "se": { "methode": "afronden", "decimalen": 1.5 }
+        }});
+        let got = school_formats(Some(&v));
+        assert_eq!(got.r, f(Method::Afronden, 2));
+        assert_eq!(got.se, AverageFormat::default());
     }
 }

@@ -5,6 +5,7 @@
 
 import { esc } from '../../components/dialog';
 import { VAK_CHIPS } from '../../domain/vakken';
+import { hasClearableFilters } from '../../shell/filter-bar';
 
 /** Vak codes to UI labels; `wi` is an observatie made on the Wiskunde tab before step 30. */
 const VAK_LABEL: Record<string, string> = { wi: 'Wiskunde', ...Object.fromEntries(VAK_CHIPS) };
@@ -34,6 +35,23 @@ export function jaarlagenBoxes(jaarlagen: readonly (string | number)[] | undefin
 /** "1 observatie", "12 observaties". */
 export function countText(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
+}
+
+/** "10 opdrachten van 24" while filters hide some, else "24 opdrachten" (step 50 spec 2.4). */
+export function countOfText(n: number, total: number, one: string, many: string): string {
+  return n < total ? `${n} ${total === 1 ? one : many} van ${total}` : countText(total, one, many);
+}
+
+/**
+ * The empty state when filters leave nothing (spec 2.4): "Geen toetsen bij deze filters." with a
+ * "Wis filters" link (`data-clear-filters`; the filter bar handles the click).
+ */
+export function emptyByFiltersHtml(many: string): string {
+  // Only when a chip filter is on: Eigen alone would give a link that changes nothing (review 53 m3).
+  const link = hasClearableFilters()
+    ? ' <button type="button" class="filter-clear filter-clear-inline" data-clear-filters>Wis filters</button>'
+    : '';
+  return `<p class="hint">Geen ${many} bij deze filters.${link}</p>`;
 }
 
 /** The count at the right end of a screen's filter row (made once, text updated per render). */

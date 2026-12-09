@@ -242,5 +242,7 @@ Filled in as the user answers (2026-11-08).
     students' percentages over the rows with a grade, NVT left out, whole percent (NVT when no
     such row has one). Display only: no stored number changes. The STANDAARDDEVIATIE row is
     unchanged (Totaal and Cijfer). Example on the tiny fixture, Toets H1, 3a nat (8 students):
-    questions 1,2 / 0,9 / 2,1 / 0,7 / 1,3 / 0,6 / 0,9; observaties 4 / 1 / 2; Totaal 7,1 / 16 and
-    Cijfer 5,0 as before; R 40%, T1 48%, T2 52%, I 23%.
+    questions 1,2 / 0,9 / 2,1 / 0,7 / 1,3 / 0,6 / 0,9; observaties 4 / 1 / 2 (in `obs_ids` order;
+    the grid shows the columns by name); Totaal 7,1 / 16 and Cijfer 5,4 as before; R 40%, T1 48%,
+    T2 52%, I 23%. (Step 53.10: the text said Cijfer 5,0, which leaves out one student's override
+    8,8; the grid has always shown 5,4. e2e `score-grid.spec.ts` "decision 29".)

@@ -194,15 +194,19 @@ test('a click in the preview moves the cursor to that line', async ({ page }) =>
 
 test('a compile over the time limit reports the admin setting', async ({ page }) => {
   const { frame } = await openEditor(page);
-  await setText(page, frame, 'Goed');
-  await expect(frame.locator('.svg-page')).toContainText('Goed');
+  // Add to the text instead of replacing it: setText empties the text first and a slow runner
+  // compiles that, which the mock shows as a page with only " 1" (flaky on CI and under load,
+  // backlog "From Step 13"). The first compile gets a longer wait for the same reason.
+  await frame.locator('.cm-content').click();
   await page.keyboard.press('ControlOrMeta+End');
+  await page.keyboard.insertText('\nGoed');
+  await expect(frame.locator('.svg-page').last()).toContainText('Goed', { timeout: 15_000 });
   await page.keyboard.insertText(' #traag');
   await frame.locator('#btn-render-error').click();
   await expect(frame.locator('#error-popover')).toContainText(
     'Het compileren duurde langer dan 30 seconden',
   );
-  await expect(frame.locator('.svg-page')).toContainText('Goed');
+  await expect(frame.locator('.svg-page').last()).toContainText('Goed');
 });
 
 /**

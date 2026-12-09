@@ -294,11 +294,40 @@ pub fn with_time_limit<T: Send + 'static>(
     limit: std::time::Duration,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Option<T> {
+    with_time_limit_or(limit, || false, work)
+}
+
+/// [`with_time_limit`], also giving up as soon as `stop` says so (checked every 50 ms; the AI
+/// run's Stop and deadline, review 40 n4). Work given up on runs to its end on its thread.
+pub fn with_time_limit_or<T: Send + 'static>(
+    limit: std::time::Duration,
+    stop: impl Fn() -> bool,
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Option<T> {
+    use std::sync::mpsc::RecvTimeoutError;
+    const TICK: std::time::Duration = std::time::Duration::from_millis(50);
+    if stop() {
+        return None;
+    }
     let (tx, rx) = std::sync::mpsc::sync_channel(1);
     std::thread::spawn(move || {
         let _ = tx.send(work());
     });
-    rx.recv_timeout(limit).ok()
+    let until = std::time::Instant::now() + limit;
+    loop {
+        let left = until.saturating_duration_since(std::time::Instant::now());
+        if left.is_zero() {
+            return None;
+        }
+        match rx.recv_timeout(left.min(TICK)) {
+            Ok(v) => return Some(v),
+            Err(RecvTimeoutError::Disconnected) => return None,
+            Err(RecvTimeoutError::Timeout) => {}
+        }
+        if stop() {
+            return None;
+        }
+    }
 }
 
 /// Compiles the opdracht to PDF, with the placeholder header.
@@ -350,9 +379,10 @@ pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
     if !overwrite {
         let clashes: Vec<&str> = files
             .iter()
+            // A file that exists but cannot be read counts as a clash too (review 9 n6).
             .filter(|(rel, bytes)| match fs::read(dir.join(rel)) {
                 Ok(existing) => existing != *bytes,
-                Err(_) => false,
+                Err(e) => e.kind() != io::ErrorKind::NotFound,
             })
             .map(|(rel, _)| rel.as_str())
             .collect();
@@ -374,7 +404,16 @@ pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).map_err(io_err)?;
         }
-        fs::write(&path, bytes).map_err(io_err)?;
+        // Through a temp file and a rename: a failed write never leaves half a file.
+        let tmp = path.with_extension(format!(
+            "{}.maatwerk-tmp",
+            path.extension().and_then(|e| e.to_str()).unwrap_or("")
+        ));
+        fs::write(&tmp, bytes).map_err(io_err)?;
+        if let Err(e) = fs::rename(&tmp, &path) {
+            let _ = fs::remove_file(&tmp);
+            return Err(io_err(e));
+        }
         written.push(rel.clone());
     }
     Ok(written)

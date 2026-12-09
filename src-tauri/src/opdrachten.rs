@@ -204,6 +204,24 @@ pub async fn copy_opdracht_folder(
     .await
 }
 
+/// "Versie toevoegen" (step 52, decisions 150-155): a full copy of opdracht `id` as the next
+/// version of its group; a lone opdracht first joins a new group. Returns the new version's
+/// `opdracht.json`.
+#[tauri::command]
+#[specta::specta]
+pub async fn add_opdracht_version(state: State<'_, Shared>, id: String) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        let added = maatwerk_core::versies::add_version(
+            c.storage()?,
+            c.auth.current().as_ref(),
+            &id,
+            std::time::SystemTime::now(),
+        )?;
+        Ok(added.opdracht)
+    })
+    .await
+}
+
 /// Deletes an opdracht folder; a folder OneDrive keeps locked is retried in the background.
 #[tauri::command]
 #[specta::specta]

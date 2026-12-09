@@ -1,0 +1,205 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Maatwerk: versies, menu en dialogen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.vd-b:focus-visible{outline:2px solid #2F6FD6;outline-offset:2px}
+.vd-in:focus{outline:3px solid #2F6FD633;border-color:#2F6FD6 !important}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{bgFill}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+
+  <sc-if value="{{isMenu}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 32px; top: 32px; width: 420px; height: 196px; box-sizing: border-box; padding: 14px 16px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; display: flex; flex-direction: column; gap: 8px">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <sc-if value="{{card.hasL}}" hint-placeholder-val="{{ true }}"><span style="min-width: 22px; height: 22px; padding: 0 5px; box-sizing: border-box; border-radius: 6px; background: #2F6FD6; color: #FFFFFF; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center">{{card.l}}</span></sc-if>
+        <span style="flex: 1; font-size: 15px; font-weight: 650; color: {{a.text}}">{{card.naam}}</span>
+        <span style="width: 30px; height: 30px; border-radius: 8px; background: {{t.surface2}}; color: {{t.text}}; display: flex; align-items: center; justify-content: center; outline: 2px solid #2F6FD6; outline-offset: 2px"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"></circle><circle cx="12" cy="12" r="1.8"></circle><circle cx="12" cy="19" r="1.8"></circle></svg></span>
+      </div>
+      <div style="font-size: 13px; line-height: 1.45; color: {{t.muted}}">{{card.desc}}</div>
+      <span style="flex: 1"></span>
+      <div style="font-size: 12px; color: {{t.muted}}">Havo · Natuurkunde</div>
+    </div>
+    <div role="menu" aria-label="Acties" style="position: absolute; left: 236px; top: 74px; width: 240px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 6px; display: flex; flex-direction: column; z-index: 3">
+      <sc-for list="{{menu}}" as="m" hint-placeholder-count="5">
+        <sc-if value="{{m.sep}}" hint-placeholder-val="{{ false }}"><div style="height: 1px; background: {{t.border}}; margin: 4px"></div></sc-if>
+        <sc-if value="{{m.item}}" hint-placeholder-val="{{ true }}">
+          <div role="menuitem" style="display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-radius: 6px; background: {{m.bg}}; color: {{m.color}}; font-weight: {{m.fw}}">
+            <span style="display: flex; align-items: center; gap: 8px">{{m.l}}<span style="flex: 1"></span><span style="color: {{t.muted}}">{{m.arrow}}</span></span>
+            <sc-if value="{{m.hasHint}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; font-weight: 400; color: {{t.muted}}; line-height: 1.4">{{m.hint}}</span></sc-if>
+          </div>
+        </sc-if>
+      </sc-for>
+    </div>
+    <sc-if value="{{sub.on}}" hint-placeholder-val="{{ false }}">
+      <div role="menu" aria-label="Versies" style="position: absolute; left: 482px; top: {{sub.top}}px; width: 250px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; box-shadow: 0 12px 32px rgba(16,24,40,.16); padding: 6px; display: flex; flex-direction: column; z-index: 4">
+        <sc-for list="{{sub.items}}" as="m" hint-placeholder-count="3"><div role="menuitem" style="padding: 8px 10px; border-radius: 6px; background: {{m.bg}}; color: {{m.color}}; font-weight: {{m.fw}}">{{m.l}}</div></sc-for>
+      </div>
+    </sc-if>
+    <p style="position: absolute; left: 32px; right: 32px; bottom: 20px; margin: 0; font-size: 13px; line-height: 1.5; color: {{t.muted}}">{{menuNote}}</p>
+  </sc-if>
+
+  <sc-if value="{{isModal}}" hint-placeholder-val="{{ true }}">
+    <div role="dialog" aria-modal="true" aria-labelledby="vd-title" style="position: absolute; left: 50%; top: 40px; transform: translateX(-50%); width: {{mw}}px; max-height: calc(100% - 80px); box-sizing: border-box; background: {{t.surface}}; border-radius: 14px; box-shadow: 0 24px 60px rgba(16,24,40,.3); display: flex; flex-direction: column">
+      <div style="padding: 20px 24px 12px; display: flex; align-items: flex-start; gap: 12px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h2 id="vd-title" style="margin: 0; font-size: 18px; font-weight: 700">{{title}}</h2><span style="font-size: 13px; color: {{t.muted}}">{{subtitle}}</span></div>
+        <span aria-label="Sluiten" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; color: {{t.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"></path></svg></span>
+      </div>
+      <div style="padding: 4px 24px 20px; display: flex; flex-direction: column; gap: 16px; overflow: hidden">
+
+        <sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}">
+          <div style="display: flex; gap: 16px; align-items: flex-start">
+            <label style="flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Naam<input class="vd-in" value="{{ed.naam}}" readonly style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px"></label>
+            <div style="flex: none; width: {{ed.vw}}px; display: flex; flex-direction: column; gap: 6px">
+              <label for="vd-versie" style="font-size: 13px; font-weight: 600">Versie<sc-if value="{{ed.optional}}" hint-placeholder-val="{{ true }}"><span style="font-weight: 400; color: {{t.muted}}"> · optioneel</span></sc-if></label>
+              <sc-if value="{{ed.fText}}" hint-placeholder-val="{{ true }}"><input id="vd-versie" class="vd-in" value="{{ed.val}}" readonly aria-invalid="{{ed.inv}}" aria-describedby="vd-vhelp" placeholder="{{ed.ph}}" maxlength="1" style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px; width: 100%; text-transform: uppercase; font-weight: 700; border-color: {{ed.bd}}; border-width: {{ed.bw}}px"></sc-if>
+              <sc-if value="{{ed.fSelect}}" hint-placeholder-val="{{ false }}"><span id="vd-versie" style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px; display: flex; align-items: center; justify-content: space-between; border-color: {{ed.bd}}; border-width: {{ed.bw}}px"><b>{{ed.selLbl}}</b><span style="color: {{t.muted}}">▾</span></span></sc-if>
+              <sc-if value="{{ed.selOpen}}" hint-placeholder-val="{{ false }}"><div role="listbox" aria-label="Versie" style="margin-top: -2px; border: 1px solid {{t.border}}; border-radius: 8px; box-shadow: 0 12px 32px rgba(16,24,40,.16); background: {{t.surface}}; padding: 4px; display: flex; flex-direction: column"><sc-for list="{{ed.opts}}" as="op" hint-placeholder-count="5"><span role="option" aria-selected="{{op.on}}" aria-disabled="{{op.dis}}" style="display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px; background: {{op.bg}}; color: {{op.fg}}; font-size: 13px"><b>{{op.l}}</b><span>{{op.note}}</span></span></sc-for></div></sc-if>
+              <sc-if value="{{ed.fSeg}}" hint-placeholder-val="{{ false }}">
+                <div role="radiogroup" aria-label="Versie" style="display: flex; gap: 4px; flex-wrap: wrap">
+                  <sc-for list="{{ed.letters}}" as="lt" hint-placeholder-count="6"><span role="radio" aria-checked="{{lt.on}}" aria-disabled="{{lt.dis}}" title="{{lt.title}}" style="width: 32px; height: 32px; box-sizing: border-box; border-radius: 8px; border: 1px solid {{lt.bd}}; background: {{lt.bg}}; color: {{lt.fg}}; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: {{lt.deco}}">{{lt.l}}</span></sc-for>
+                </div>
+              </sc-if>
+              <span id="vd-vhelp" style="font-size: 12px; line-height: 1.4; color: {{t.muted}}">{{ed.help}}</span>
+              <sc-if value="{{ed.hasTaken}}" hint-placeholder-val="{{ false }}"><span style="display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 12px; color: {{t.muted}}">In deze groep:<sc-for list="{{ed.taken}}" as="tk" hint-placeholder-count="2"><span style="min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 5px; background: {{t.surface2}}; color: {{t.text}}; font-weight: 700; text-align: center; line-height: 20px">{{tk}}</span></sc-for></span></sc-if>
+              <sc-if value="{{ed.hasErr}}" hint-placeholder-val="{{ false }}"><span role="alert" style="display: flex; gap: 6px; align-items: flex-start; font-size: 13px; font-weight: 600; color: #B42318"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v6M12 16.5v.5"></path></svg>{{ed.err}}</span></sc-if>
+            </div>
+          </div>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Beschrijving<span style="min-height: 64px; box-sizing: border-box; padding: 8px 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; font-weight: 400; line-height: 1.45">{{ed.desc}}</span></label>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Schoolsoort</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ed.ss}}" as="cp" hint-placeholder-count="3"><span style="height: 30px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid {{cp.bd}}; background: {{cp.bg}}; color: {{cp.fg}}; font-size: 13px; font-weight: {{cp.fw}}; display: inline-flex; align-items: center; gap: 6px">{{cp.l}}</span></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Vakken</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ed.vak}}" as="cp" hint-placeholder-count="3"><span style="height: 30px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid {{cp.bd}}; background: {{cp.bg}}; color: {{cp.fg}}; font-size: 13px; font-weight: {{cp.fw}}; display: inline-flex; align-items: center; gap: 6px">{{cp.l}}</span></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Jaarlagen</span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ed.jl}}" as="cp" hint-placeholder-count="3"><span style="height: 30px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid {{cp.bd}}; background: {{cp.bg}}; color: {{cp.fg}}; font-size: 13px; font-weight: {{cp.fw}}; display: inline-flex; align-items: center; gap: 6px">{{cp.l}}</span></sc-for></div></div>
+          <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; font-weight: 600">Observaties <span style="font-weight: 400; color: #5D6675">· deze opdracht past bij</span></span><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{ed.obs}}" as="cp" hint-placeholder-count="3"><span style="height: 30px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid {{cp.bd}}; background: {{cp.bg}}; color: {{cp.fg}}; font-size: 13px; font-weight: {{cp.fw}}; display: inline-flex; align-items: center; gap: 6px">{{cp.l}}</span></sc-for></div></div>
+        </sc-if>
+
+        <sc-if value="{{isDel}}" hint-placeholder-val="{{ false }}">
+          <p style="margin: 0; line-height: 1.55">{{del.p1}}</p>
+          <div style="display: flex; gap: 8px; align-items: center"><sc-for list="{{del.boxes}}" as="bx" hint-placeholder-count="3"><span style="min-width: 32px; height: 32px; box-sizing: border-box; border-radius: 8px; border: 1px {{bx.style}} {{bx.bd}}; background: {{bx.bg}}; color: {{bx.fg}}; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: {{bx.deco}}">{{bx.l}}</span></sc-for><span style="font-size: 13px; color: {{t.muted}}">{{del.after}}</span></div>
+          <p style="margin: 0; line-height: 1.55; color: {{t.muted}}">{{del.p2}}</p>
+        </sc-if>
+
+        <sc-if value="{{isKop}}" hint-placeholder-val="{{ false }}">
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px">
+            <legend style="padding: 0; margin: 0 0 8px; font-size: 13px; font-weight: 600">Versies</legend>
+            <sc-if value="{{kop.list}}" hint-placeholder-val="{{ true }}">
+              <div style="display: flex; flex-direction: column; border: 1px solid {{t.border}}; border-radius: 10px; overflow: hidden">
+                <sc-if value="{{kop.master}}" hint-placeholder-val="{{ false }}"><label style="display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 12px; background: {{t.surface2}}; font-weight: 600"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid #2F6FD6; background: {{t.surface}}; display: inline-flex; align-items: center; justify-content: center"><span style="width: 8px; height: 2px; background: #2F6FD6"></span></span>Alle versies<span style="flex: 1"></span><span style="font-weight: 400; font-size: 12px; color: {{t.muted}}">{{kop.nSel}}</span></label></sc-if>
+                <sc-for list="{{kop.rows}}" as="r" hint-placeholder-count="3">
+                  <label style="display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border-top: 1px solid {{t.line}}"><span aria-hidden="true" style="width: 16px; height: 16px; box-sizing: border-box; border-radius: 4px; border: 1.5px solid {{r.bd}}; background: {{r.bg}}; display: inline-flex; align-items: center; justify-content: center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"></path></svg></span><span style="min-width: 22px; height: 22px; border-radius: 6px; background: #2F6FD6; color: #FFFFFF; font-size: 12px; font-weight: 700; line-height: 22px; text-align: center">{{r.l}}</span><span style="flex: 1">{{r.naam}}</span><span style="font-size: 12px; color: {{t.muted}}">{{r.note}}</span><span aria-hidden="true">{{r.ic}}</span></label>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{kop.toggles}}" hint-placeholder-val="{{ false }}">
+              <div style="display: flex; gap: 6px; align-items: center"><sc-for list="{{kop.rows}}" as="r" hint-placeholder-count="3"><span role="checkbox" aria-checked="{{r.on}}" style="height: 32px; padding: 0 12px; box-sizing: border-box; border-radius: 999px; border: 1px solid {{r.cbd}}; background: {{r.cbg}}; color: {{r.cfg}}; font-weight: 600; display: inline-flex; align-items: center; gap: 6px">{{r.mark}}Versie {{r.l}}</span></sc-for></div>
+            </sc-if>
+            <span style="font-size: 12px; line-height: 1.45; color: {{t.muted}}">{{kop.help}}</span>
+          </fieldset>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Sectie<span style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 400">Scheikunde<span style="color: {{t.muted}}">▾</span></span></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Docent (jij)<span style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px; display: flex; align-items: center; justify-content: space-between; font-weight: 400">Sanne de Wit<span style="color: {{t.muted}}">▾</span></span></label>
+          <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600">Je pincode<span style="height: 36px; box-sizing: border-box; padding: 0 12px; border: 1px solid {{t.borderStrong}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 14px; display: flex; align-items: center; letter-spacing: 4px">••••</span></label>
+        </sc-if>
+      </div>
+      <div style="padding: 14px 24px 18px; border-top: 1px solid {{t.border}}; display: flex; align-items: center; gap: 10px">
+        <sc-if value="{{isEdit}}" hint-placeholder-val="{{ true }}"><span style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: {{a.text}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>Inhoud bewerken in de editor</span></sc-if>
+        <span style="flex: 1"></span>
+        <span style="height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; border: 1px solid {{t.borderStrong}}; background: {{t.surface}}; font-weight: 600; display: inline-flex; align-items: center">Annuleren</span>
+        <span style="height: 36px; padding: 0 16px; box-sizing: border-box; border-radius: 8px; background: {{okBg}}; color: #FFFFFF; font-weight: 600; display: inline-flex; align-items: center">{{okLbl}}</span>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"kind":{"editor":"enum","options":["menu","menu-los","bewerken-los","bewerken-groep","bewerken-fout","verwijderen","kopieer"],"default":"bewerken-fout"},"variant":{"editor":"enum","options":["A","B","C"],"default":"A"},"w":{"editor":"int","default":760},"h":{"editor":"int","default":860},"$preview":{"width":760,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const kind = P.kind ?? 'bewerken-fout', V = P.variant ?? 'A';
+    const W = P.w ?? 760, H = P.h ?? 860;
+    const t = { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', borderStrong: '#C9CED8', line: '#EEF0F3', text: '#1B2230', muted: '#5D6675' };
+    const a = { fill: '#2F6FD6', text: '#2560BF', tint: '#2F6FD61F' };
+    const chips = (all, on) => all.map((l) => ({ l, bd: on.indexOf(l) >= 0 ? a.fill : t.border, bg: on.indexOf(l) >= 0 ? '#2F6FD614' : t.surface, fg: on.indexOf(l) >= 0 ? a.text : t.text, fw: on.indexOf(l) >= 0 ? 600 : 400 }));
+    const los = kind === 'bewerken-los' || kind === 'menu-los';
+    const isMenu = kind === 'menu' || kind === 'menu-los';
+
+    /* menu */
+    const it = (l, o) => Object.assign({ item: true, sep: false, l, bg: 'transparent', color: t.text, fw: 400, arrow: '', hasHint: false, hint: '' }, o || {});
+    const SEP = { sep: true, item: false };
+    const add = it(los ? 'Versie toevoegen' : 'Versie D toevoegen', { bg: '#2F6FD614', color: a.text, fw: 600, hasHint: true, hint: los ? 'Deze opdracht wordt Versie A; de kopie wordt Versie B.' : 'Een volledige kopie van deze versie, als Versie D.' });
+    let menu, sub = { on: false, items: [], top: 0 };
+    if (V === 'A') menu = [it('Openen in de editor'), it('Bewerken'), it('Kopiëren'), add, SEP, it('Verwijderen', { color: '#B42318' })];
+    else if (V === 'B') menu = [it('Openen in de editor'), add, SEP, it('Bewerken'), it('Kopiëren'), SEP, it('Verwijderen', { color: '#B42318' })];
+    else {
+      menu = [it('Openen in de editor'), it('Bewerken'), it('Kopiëren'), it('Versies', { arrow: '▸', bg: '#2F6FD614', color: a.text, fw: 600 }), SEP, it('Verwijderen', { color: '#B42318' })];
+      sub = { on: true, top: 74 + 6 + 3 * 36, items: [{ l: los ? 'Versie toevoegen' : 'Versie D toevoegen', bg: '#2F6FD614', color: a.text, fw: 600 }].concat(los ? [] : [{ l: 'Versie wijzigen…', bg: 'transparent', color: t.text, fw: 400 }]) };
+    }
+    const menuNote = { A: 'Na Kopiëren: de twee acties die een nieuwe opdracht maken staan bij elkaar. Verwijderen blijft los onderaan.', B: 'Direct onder Openen in de editor: de nieuwe actie valt meteen op; Bewerken en Kopiëren zakken een plek.', C: 'In een submenu Versies: het hoofdmenu blijft kort, maar het kost een extra stap.' }[V] + (los ? ' Bij een losse opdracht zegt de regel eronder wat er gebeurt.' : '');
+
+    /* edit */
+    const groep = kind === 'bewerken-groep' || kind === 'bewerken-fout';
+    const fout = kind === 'bewerken-fout';
+    const taken = fout ? ['A', 'B'] : ['A', 'C'];
+    const cur = fout ? 'B' : 'B';
+    const ed = {
+      naam: 'Krachten ontbinden', desc: 'Een kracht van 60 N onder 45° ontbinden, met een vectortekening op schaal.', optional: !groep,
+      fText: V === 'A', fSelect: V === 'B', fSeg: V === 'C', vw: V === 'C' ? 300 : 200,
+      val: los ? '' : cur, ph: los ? 'geen' : '', inv: fout ? 'true' : 'false',
+      bd: fout ? '#B42318' : t.borderStrong, bw: fout ? 2 : 1,
+      selLbl: los ? 'Geen versie' : cur,
+      letters: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'].map((l) => { const tk = groep && taken.indexOf(l) >= 0; const on = groep ? l === cur : false; return { l, on: on ? 'true' : 'false', dis: tk && !on ? 'true' : 'false', title: tk ? 'Versie ' + l + ' bestaat al in deze groep' : 'Versie ' + l,
+        bd: on ? (fout ? '#B42318' : a.fill) : t.borderStrong, bg: on ? (fout ? '#FDECEA' : '#2F6FD614') : (tk ? t.surface2 : t.surface), fg: on ? (fout ? '#B42318' : a.text) : (tk ? t.muted : t.text), deco: tk && !on ? 'line-through' : 'none' }; }),
+      help: los ? 'Leeg laten voor een losse opdracht. Vul je een letter in, dan toont de kaart die.' : 'Verplicht in een groep; elke letter één keer.',
+      hasTaken: groep, taken,
+      hasErr: fout, err: 'Versie B bestaat al in deze groep. Kies een andere letter, bijvoorbeeld D.',
+      ss: chips(['Mavo', 'Havo', 'Vwo'], ['Havo']), vak: chips(['Biologie', 'Natuurkunde', 'Scheikunde', 'Wiskunde'], ['Natuurkunde']), jl: chips(['1', '2', '3', '4', '5', '6'], ['4', '5']),
+      obs: chips(['📐 Krachten ontbinden', '➡️ Vectoren tekenen', '📏 Eenheden omrekenen', '📈 Grafiek aflezen'], ['➡️ Vectoren tekenen']),
+    };
+    if (V === 'B' && groep) ed.help = 'Verplicht in een groep. Bezette letters staan grijs in de lijst.';
+    ed.selOpen = V === 'B' && fout;
+    if (ed.selOpen) { ed.hasErr = false; ed.bd = a.fill; ed.bw = 2; ed.help = 'Een bezette letter kun je niet kiezen, dus geen foutmelding nodig.'; }
+    ed.opts = ['A', 'B', 'C', 'D', 'E'].map((l) => { const tk = taken.indexOf(l) >= 0, me = l === 'C'; return { l, on: me ? 'true' : 'false', dis: tk ? 'true' : 'false', bg: me ? '#2F6FD614' : 'transparent', fg: tk ? t.muted : t.text, note: tk ? 'bestaat al' : (me ? 'huidige' : '') }; });
+    if (ed.selOpen) ed.selLbl = 'C';
+    if (V === 'C') ed.help = los ? 'Geen letter gekozen: een losse opdracht.' : 'Verplicht in een groep; doorgestreept = bestaat al.';
+
+    /* delete */
+    const del = {
+      p1: 'Krachten ontbinden · Versie B wordt verwijderd, met de Berichten erbij. Dit kun je niet ongedaan maken.',
+      boxes: ['A', 'B', 'C'].map((l) => ({ l, style: l === 'B' ? 'dashed' : 'solid', bd: l === 'B' ? '#B42318' : t.borderStrong, bg: l === 'B' ? '#FDECEA' : t.surface, fg: l === 'B' ? '#B42318' : t.text, deco: l === 'B' ? 'line-through' : 'none' })),
+      after: '→ A en C blijven',
+      p2: 'Versie A en Versie C blijven zoals ze zijn: de letters schuiven niet op. Een nieuwe versie wordt Versie D. Toetsen die Versie B gebruiken, houden hun cijfers.',
+    };
+
+    /* kopieer naar */
+    const kopRows = [['A', 'Krachten ontbinden', '📐', false], ['B', 'Krachten ontbinden', '➡️', true], ['C', 'Krachten ontbinden – hellend vlak', '📐', false]].map(([l, naam, ic, on]) => ({ l, naam, ic, on: on ? 'true' : 'false',
+      bd: on ? a.fill : t.borderStrong, bg: on ? a.fill : t.surface, note: on ? 'aangeklikt' : '',
+      cbd: on ? a.fill : t.border, cbg: on ? '#2F6FD614' : t.surface, cfg: on ? a.text : t.text, mark: on ? '✓ ' : '' }));
+    const kop = { list: V !== 'B', toggles: V === 'B', master: V === 'C', rows: kopRows, nSel: '1 van 3',
+      help: 'De kopieën komen in de andere sectie als nieuwe groep met dezelfde letters. Kies je één versie, dan wordt het een losse opdracht die zijn letter houdt.' };
+
+    const M = {
+      'bewerken-los': ['Opdracht bewerken', 'Weerstand en stroom', 'Opslaan', 640],
+      'bewerken-groep': ['Opdracht bewerken', 'Krachten ontbinden · Versie B', 'Opslaan', 640],
+      'bewerken-fout': ['Opdracht bewerken', 'Krachten ontbinden – hellend vlak · Versie C', 'Opslaan', 640],
+      verwijderen: ['Versie B verwijderen?', 'Krachten ontbinden', 'Verwijderen', 520],
+      kopieer: ['Kopieer naar…', 'Krachten ontbinden · Versie B', 'Kopiëren', 560],
+    }[kind] || ['', '', '', 600];
+    if (fout) { ed.naam = 'Krachten ontbinden – hellend vlak'; ed.desc = 'Een blok van 5 kg op een helling van 20°: de zwaartekracht ontbinden.'; ed.obs = chips(['📐 Krachten ontbinden', '➡️ Vectoren tekenen', '📏 Eenheden omrekenen', '📈 Grafiek aflezen'], ['📐 Krachten ontbinden']); }
+    if (kind === 'bewerken-los') { ed.naam = 'Weerstand en stroom'; ed.desc = 'Wet van Ohm: (U,I)-diagram tekenen en de weerstand bepalen.'; ed.obs = chips(['📐 Krachten ontbinden', '📈 Grafiek aflezen', '📏 Eenheden omrekenen'], ['📈 Grafiek aflezen']); ed.jl = chips(['1', '2', '3', '4', '5', '6'], ['4']); }
+    return {
+      W, H, t, a, isMenu, isModal: !isMenu, isEdit: kind.indexOf('bewerken') === 0, isDel: kind === 'verwijderen', isKop: kind === 'kopieer',
+      bgFill: isMenu ? t.bg : 'rgba(16,24,40,.42)', menu, sub, menuNote,
+      card: { hasL: !los, l: 'B', naam: los ? 'Weerstand en stroom' : 'Krachten ontbinden', desc: los ? 'Wet van Ohm: (U,I)-diagram tekenen en de weerstand bepalen.' : 'Een kracht van 60 N onder 45° ontbinden, met een vectortekening op schaal.' },
+      ed, del, kop, title: M[0], subtitle: M[1], okLbl: M[2], mw: M[3], okBg: kind === 'verwijderen' ? '#B42318' : a.fill,
+    };
+  }
+}
+</script>
+</body>
+</html>

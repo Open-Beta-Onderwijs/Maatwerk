@@ -99,8 +99,8 @@ Behaviour the own grid adds or defines where Handsontable had its own defaults.
 | G61 | F2 (when the exam has fewer than two observaties; otherwise F2 toggles observatie 2, G32) or a double-click edits the cell's current value; typing replaces it. While typing, arrows commit and move; after F2, Left/Right move the caret. | manual |
 | G62 | Clicking outside the grid commits an open edit; Escape cancels it and stays inside the score modal. Ctrl+Z inside an open edit undoes the typing, not the app history.                                                                     | e2e    |
 | G63 | The ↶/↷ buttons are disabled while their history is empty (U1).                                                                                                                                                                            | manual |
-| G64 | Footer (step 25): the colour legend and the save status ("● Alles opgeslagen", "Opslaan…", "● n scores niet opgeslagen" after a failed save; a conflict is reported by the reload notice).                                                 | manual |
-| G65 | The **?** in the header shows the shortcuts and the colour explanation on hover, keyboard focus or a click; a second click, Escape or a click elsewhere closes it.                                                                         | manual |
+| G64 | Footer (step 25): the colour legend and the save status ("● Alles opgeslagen", "Opslaan…", "● n scores niet opgeslagen" after a failed save; a conflict is reported by the reload notice).                                                 | e2e    |
+| G65 | The **?** in the header shows the shortcuts and the colour explanation on hover, keyboard focus or a click; a second click, Escape or a click elsewhere closes it.                                                                         | e2e    |
 
 Not reproduced (Handsontable details): fill handle, column resizing, context menu except G22,
 Handsontable's own undo, the `aria-hidden` workaround on its textarea. A fill handle would be new

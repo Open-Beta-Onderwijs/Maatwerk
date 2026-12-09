@@ -28,6 +28,7 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   const aside = page.getByRole('complementary', { name: 'Filters' });
   await expect(aside).toBeVisible();
   await expect(aside.locator('legend')).toHaveText([
+    'Zoek toets',
     'Schooljaar',
     'Eigen',
     'Schoolsoort',
@@ -39,7 +40,10 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   // 1-3 options on: one chip per option; more than 3: one group chip; none: "Geen jaarlaag".
   await filterAll(page, 'jaarlaag', 'Niets').click();
   await expect(chips(page)).toHaveText(['Geen jaarlaag']);
-  await expect(page.locator('#exam-list')).toContainText('Geen toetsen');
+  await expect(page.locator('#exam-list')).toContainText('Geen toetsen bij deze filters.');
+  await expect(
+    page.locator('#exam-list').getByRole('button', { name: 'Wis filters' }),
+  ).toBeVisible();
   await filterOption(page, 'jaarlaag', 'Klas 3').check();
   await filterOption(page, 'jaarlaag', 'Klas 4').check();
   await expect(chips(page)).toHaveText(['Klas 3', 'Klas 4']);
@@ -63,6 +67,12 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await screenTab(page, 'leerlingen');
   await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
   await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  // The count says how many the filters leave, the empty state offers Wis filters (spec 2.4).
+  const leerlingenCount = page.locator('#filter-row-leerlingen .filter-count');
+  await expect(leerlingenCount).toHaveText(/^\d+ leerlingen?$/);
+  await filterAll(page, 'jaarlaag', 'Niets').click();
+  await expect(leerlingenCount).toHaveText(/^0 leerlingen van \d+$/);
+  await expect(page.locator('#student-list')).toContainText('Geen leerlingen bij deze filters.');
 
   // Wis filters: every option on, Eigen and the year stay.
   await page.locator('.screen.active .filter-row .filter-clear').click();
@@ -203,5 +213,54 @@ test('Toetsen at 1280 px: two columns, a stack opens its tray inside the grid', 
     expect(b.x).toBeGreaterThanOrEqual(box.x - 1);
     expect(b.x + b.width).toBeLessThanOrEqual(box.x + box.width + 1);
   }
+  expect(errors).toEqual([]);
+});
+
+test('every card tab has a search at the top of the filters, as Leerlingen (step 53)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  const tabs = [
+    ['groepen', 'group-search', 'Zoek groep', '#group-list'],
+    ['toetsen', 'exam-search', 'Zoek toets', '#exam-list'],
+    ['rubrics', 'rubric-search', 'Zoek rubric', '#rubric-list'],
+    ['observaties', 'obs-search', 'Zoek observatie', '#obs-list'],
+    ['opdrachten', 'opdracht-search', 'Zoek opdracht', '#opdracht-list'],
+  ] as const;
+  for (const [tab, id, label, list] of tabs) {
+    await screenTab(page, tab);
+    const group = filterGroup(page, 'search');
+    await expect(group.locator('legend')).toHaveText(label);
+    const search = group.locator(`#${id}`);
+    await expect(search).toHaveAttribute('aria-label', label);
+    // The first group of the sidebar, as on Leerlingen.
+    await expect(page.locator('#filter-sidebar .fs-group').first()).toHaveAttribute(
+      'data-group',
+      'search',
+    );
+    await search.fill('zzz-niets');
+    await expect(page.locator(list)).toContainText('gevonden voor deze zoekopdracht.');
+    await search.fill('');
+    await expect(page.locator(list)).not.toContainText('gevonden voor deze zoekopdracht.');
+  }
+  // Opdrachten: a full name leaves the matching cards (the fixture names share their start).
+  const first = page.locator('#opdracht-list .icard .icard-title').first();
+  const naam = (await first.textContent())!.trim();
+  const search = page.locator('#opdracht-search');
+  await search.fill(naam);
+  await expect(page.locator('#opdracht-list .icard').first()).toContainText(naam);
+  // The search narrows: "N opdrachten van M" with N < M (review 53 m8: was either form).
+  const count = page.locator('#filter-row-opdrachten .filter-count');
+  await expect(count).toHaveText(/^\d+ opdrachten? van \d+$/);
+  const [shown, total] = (await count.textContent())!.match(/\d+/g)!.map(Number);
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(total!);
+  // Kept across tab visits; narrow, in the title row.
+  await screenTab(page, 'toetsen');
+  await screenTab(page, 'opdrachten');
+  await expect(search).toHaveValue(naam);
+  await page.setViewportSize({ width: 1100, height: 800 });
+  await expect(page.locator('#screen-opdrachten .screen-header #opdracht-search')).toBeVisible();
   expect(errors).toEqual([]);
 });

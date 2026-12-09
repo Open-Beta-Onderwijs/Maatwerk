@@ -41,6 +41,9 @@ pub struct Core {
     picked: Picked,
     /// Set at quit: background work waiting on it gives up (the snapshot claim, 10 m3).
     stopping: Stop,
+    /// The Berichten messages shown on this PC, per user (the grace window, review 48 m3); kept
+    /// next to the local session file.
+    pub seen: Mutex<maatwerk_core::berichten::Seen>,
 }
 
 /// A quit signal that background threads can wait on.
@@ -51,9 +54,11 @@ pub struct Stop {
 }
 
 impl Stop {
-    pub fn stop(&self) {
-        *lock(&self.stopped) = true;
+    /// Stops; `true` for the first call only.
+    pub fn stop(&self) -> bool {
+        let first = !std::mem::replace(&mut *lock(&self.stopped), true);
         self.changed.notify_all();
+        first
     }
 
     /// Waits up to `d`; `false` when the app is quitting (at once if it already is).
@@ -296,11 +301,19 @@ impl Core {
         outputs: Result<OutputStore, CommandError>,
         watcher: Option<Watcher>,
     ) -> Core {
+        let seen = if session_file.as_os_str().is_empty() {
+            maatwerk_core::berichten::Seen::in_memory()
+        } else {
+            maatwerk_core::berichten::Seen::load(
+                session_file.with_file_name("berichten-gezien.json"),
+            )
+        };
         Core {
             data_dir,
             source: None,
             storage,
             presence: Presence::new(),
+            seen: Mutex::new(seen),
             session: LocalSession::new(session_file),
             auth: Auth::new(),
             watcher: Mutex::new(watcher),
@@ -404,7 +417,11 @@ impl Core {
     /// On quit: stops background work (a snapshot still settling releases its claim, 10 m3),
     /// marks the teacher offline and stops the watcher.
     pub fn shutdown(&self) {
-        self.stopping.stop();
+        // Once: the opener thread and the `Exit` handler can both get here when the quit and
+        // the open meet (review 41 n8).
+        if !self.stopping.stop() {
+            return;
+        }
         self.mark_offline();
         let watcher = lock(&self.watcher).take();
         if let Some(watcher) = watcher {

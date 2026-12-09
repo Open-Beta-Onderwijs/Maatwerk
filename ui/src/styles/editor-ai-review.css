@@ -1,0 +1,450 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* "Voorstel bekijken" and the install help (split from editor-ai.css). */
+
+/* ── Voorstel bekijken (board 61) ────────────────────────────────────────── */
+.ai-review-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: var(--scrim);
+}
+.ai-review {
+  position: absolute;
+  inset: 24px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 24px 64px rgba(16, 24, 40, 0.28);
+  overflow: hidden;
+  color: var(--text);
+}
+.ai-review-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px 14px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.ai-review-titles {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.ai-review-titles h2 {
+  font-size: 19px;
+  color: var(--accent-text);
+}
+.ai-review-titles span,
+.ai-review-count {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ai-review-count {
+  font-size: 13px;
+}
+.ai-seg {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.ai-seg-btn {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ai-seg-btn.is-selected {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12);
+}
+.ai-seg-outline {
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+}
+.ai-seg-outline .ai-seg-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 13px;
+}
+.ai-seg-outline .ai-seg-btn + .ai-seg-btn {
+  border-left: 1px solid var(--border-strong);
+}
+.ai-review-body {
+  display: grid;
+  /* Hotfix 0.38: the preview's width follows the separator (review.ts, --ai-review-preview). */
+  grid-template-columns: 260px minmax(0, 1fr) 8px var(--ai-review-preview, 380px);
+  flex: 1;
+  min-height: 0;
+}
+.ai-review-body.is-resizing {
+  cursor: col-resize;
+  user-select: none;
+}
+/* Hotfix 0.38: a flex column shrinks children with overflow: hidden (min-height 0) to fit, so
+   many hunks were squeezed on top of each other; they keep their height and the column scrolls. */
+.ai-review-left > *,
+.ai-review-hunks > *,
+.ai-review-pages > * {
+  flex-shrink: 0;
+}
+.ai-review-split {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+}
+.ai-review-split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background 0.12s;
+}
+.ai-review-split:hover::after,
+.ai-review-body.is-resizing .ai-review-split::after {
+  background: var(--accent);
+}
+.ai-review-split:focus-visible {
+  outline: 3px solid var(--accent-ring);
+  outline-offset: -3px;
+}
+.ai-review-left {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 12px;
+  background: var(--foot);
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  font-size: 13px;
+}
+.ai-review-section {
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+}
+.ai-review-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+}
+.ai-review-file > .ai-mono:not(.ai-strong) {
+  font-size: 12.5px;
+}
+.ai-review-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px 5px 32px;
+  border-radius: 6px;
+  color: var(--text);
+  font-size: 12.5px;
+  text-decoration: none;
+}
+.ai-review-link:hover {
+  background: var(--surface-2);
+}
+.ai-review-link > .ai-ellipsis {
+  flex: 1;
+}
+.ai-review-state {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.ai-review-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+.ai-review-box p {
+  font-size: 12px;
+  color: var(--muted);
+}
+.ai-review-box.is-amber {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.ai-cb {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--surface);
+  color: #fff;
+  cursor: pointer;
+}
+.ai-cb.is-on,
+.ai-cb.is-mixed {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.ai-cb:disabled {
+  border-color: var(--border);
+  background: var(--surface-2);
+  cursor: default;
+}
+.ai-review-middle {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ai-review-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+.ai-review-hunks {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 24px;
+  overflow-y: auto;
+}
+.ai-hunk {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  scroll-margin-top: 12px;
+}
+.ai-hunk.is-off .ai-sbs,
+.ai-hunk.is-off .ai-image-body {
+  opacity: 0.5;
+}
+.ai-hunk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.ai-hunk-state {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 600;
+}
+.ai-hunk-state.is-on {
+  color: var(--ok);
+}
+.ai-hunk-state.is-off {
+  color: var(--muted);
+}
+.ai-hunk-state.is-conflict {
+  color: var(--warn);
+}
+.ai-hunk.is-conflict {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.ai-hunk.is-conflict .ai-hunk-head {
+  background: var(--warn-soft);
+}
+.ai-hunk.is-conflict .ai-sbs {
+  opacity: 0.75;
+}
+.ai-hunk-conflict {
+  display: flex;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: 12.5px;
+}
+.ai-sbs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 12px;
+  line-height: 20px;
+}
+.ai-sbs-cell {
+  display: flex;
+  min-width: 0;
+}
+.ai-sbs-cell.is-l {
+  border-right: 1px solid var(--border);
+}
+.ai-sbs-cell.is-del {
+  background: var(--danger-soft);
+}
+.ai-sbs-cell.is-add {
+  background: var(--ok-soft);
+}
+.ai-sbs-cell.is-empty {
+  background: var(--foot);
+}
+.ai-sbs-n {
+  width: 38px;
+  flex-shrink: 0;
+  padding-right: 8px;
+  text-align: right;
+  color: var(--disabled);
+}
+.ai-sbs-sign {
+  width: 14px;
+  flex-shrink: 0;
+}
+.ai-sbs-cell.is-del .ai-sbs-sign {
+  color: var(--danger);
+}
+.ai-sbs-cell.is-add .ai-sbs-sign {
+  color: var(--ok);
+}
+.ai-sbs-text {
+  min-width: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ai-image-body {
+  display: flex;
+  gap: 14px;
+  padding: 12px;
+}
+.ai-thumb {
+  width: 180px;
+  height: 110px;
+  object-fit: contain;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+.ai-review-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--surface-2);
+  border-left: 1px solid var(--border);
+}
+.ai-review-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.ai-review-bar .ai-seg-btn,
+.ai-review-pageinfo {
+  white-space: nowrap;
+}
+.ai-review-pageinfo {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.ai-review-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  overflow: auto;
+}
+/* Zoomed past the panel's width: start at the left edge, so all of the page can scroll in. */
+.ai-review-pages.is-zoomed {
+  align-items: flex-start;
+}
+.ai-review-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.ai-review-zoom-level {
+  min-width: 48px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.ai-review-pages.is-loading {
+  opacity: 0.5;
+}
+.ai-review-page {
+  width: var(--ai-review-zoom, 100%);
+  max-width: none;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(16, 24, 40, 0.18);
+}
+.ai-review-error {
+  font-size: 12.5px;
+  color: var(--danger);
+  white-space: pre-wrap;
+}
+.ai-review-note {
+  padding: 8px 12px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* ── Install help, the "?" panel (board 62, step 32c) ─────────────────────── */
+.ai-avatar.is-missing {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.ai-help {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.ai-help h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.ai-help .ai-intro-text {
+  margin: 0;
+}
+.ai-help-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid var(--border);
+}
+.ai-help-hide {
+  color: var(--muted);
+  font-size: 12.5px;
+}

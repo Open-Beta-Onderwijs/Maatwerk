@@ -154,7 +154,7 @@ export async function handleAiRequest(
     case 'commitImages':
       return ai.commitImages(g, id, provider(a[0]), strings(a[1], 'images'));
     case 'undoImages':
-      return ai.undoImages(g, id, provider(a[0]), strings(a[1], 'images'));
+      return ai.undoImages(g, id, provider(a[0]), strings(a[1], 'images'), a[2] === true);
     case 'proposalImage':
       return ai.proposalImage(g, id, provider(a[0]), str(a[1], 'path'));
     case 'context':

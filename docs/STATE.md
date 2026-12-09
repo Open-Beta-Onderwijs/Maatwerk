@@ -1,8 +1,359 @@
 # State
 
-Last updated: 2026-12-08 (0.44.0 published, cutover done; next: step 52)
-Branch: `step/51-rubric-cards` (from `step/50-filter-sidebar` at `e4a4d6d`; step 50 is not merged
-separately: it reaches `main` with step 51, user 2026-12-08)
+Last updated: 2026-12-09 (step 53 done: gate, review, fixes; waiting for the user)
+Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 waits for the
+user's real-data check before its merge)
+
+**User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
+step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
+renumbering. `minAppVersion` 0.45.0 stays (0.46.0 meets it).
+
+**CI run 48272625778 (step 53) failed; fixed and pushed again (user, 2026-12-09):** cargo deny
+advisories (serde 1.0.229 yanked; `Cargo.lock` to 1.0.230); WebKit e2e G65 (a scripted focus is
+not keyboard focus in WebKit: the test asks `focusVisible`); versies "Versie B" and "counts
+once" (WebKit reported the import cut off by the second navigation: wait for the first page to
+settle). The macOS flake in `editor.spec.ts:131` was a crashed WebKit, passed on retry.
+
+**CI run 48287607256 (step 53):** all three builds green; only "Third-party notices up to date"
+failed (the serde bump: `THIRD_PARTY_NOTICES.txt` regenerated). The 17 CI baselines per
+platform it wrote are committed from the artifacts (all new files, no existing one changed;
+spot-checked). Windows flake `platforms.spec.ts:29` (first-run region not found), passed on
+retry. **CI run 48301999038 on `ca97e3f`: all four jobs green.**
+
+## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
+
+Plan: `PLAN-2.md` step 53. **User (2026-12-08):** "work out a logical order for the backlog, then
+work it until every item is handled, then gate and review"; at the session limit save STATE and
+stop (no automatic continue). Baseline green (cargo, node). Triage of `docs/backlog.md` against
+the code by two read-only subagents (about 120 open items; done/obsolete ones are struck in 53.0).
+
+**User (2026-12-08), decisions:** (48 m2) `mark_read` bumps `_meta.rev` and updates the user
+cache now; a separate `berichten-gelezen/<id>.json` goes on the step 54 inventory. (48 m5)
+"Herstellen uit snapshot" refuses `berichten/` files, the delete confirm says snapshots keep the
+text until they expire, `data-files-v3.md` notes it. (48 m6) "Getagd" and "@ jij" in the menu are
+a thread property (ever tagged by someone else); the card's "@" stays unread-only. (48 m3) grace
+window: messages by others up to 10 minutes before the last-read time that this PC has not seen
+count as unread; the limit goes to `quirks.md`.
+
+Order (one commit per sub-task; ✓ = done). Not in 53: X-02/deps, quick-xml, emoji font, 29c n5,
+M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
+
+- [x] 53.0 Backlog bookkeeping: strike done/obsolete/by-design items, move the deferred ones.
+- [x] 53.1 Core writes and rights: 35-36 m4/m6/n2, 37 m4, 50 m1/m2/n2 + 52 n4, 52 m4/m5/m6/n6/m8,
+      41b m4. Done: score-write check fails closed on an unreadable file (m6); PO grading checks
+      own lines of every member before the first write (m4; the core already normalises); presence
+      only through `update_presence`, a gast only its own file (n2, core + mock); gast copies and
+      shares only its own sectie's items, before the PIN (50 m1, 52 n4); rubric copy drops and
+      counts missing links, unique id per ms (50 m2); "Versie toevoegen" one at a time per PC
+      (m4), source joins last with rollback (m5), tests (m8); Kopiëren naar mijn vak claims the
+      id first and rolls back (m6, in the store, not a new command). Closed: 37 m4 (the scan runs
+      only for a locked-field or scope change: rare), 50 n2 (category ids are per rubric), 52 n6
+      (the guard's reads, accepted), 41b m4 to step 54 (goes with the migration code).
+- [x] 53.2 Core small: 39 n1-n3, 37 n3/n5, 38 n1/n5, 19 n6/n7, 41 m7/n4/n7/n8/n11, 9 n6, 7a m2;
+      splits `rights.rs` (+ `rights/scores.rs`), `ai/workspace.rs` (+ `workspace/context.rs`, 40
+      n6). Done: 39 n1 documented, n2 merger reads before changing state; 37 n3 names the data
+      folder, n5 Reference kind; 38 n1 doc; 19 n6 non-finite weging, numeric ids, diag wording;
+      19 n7 CSP comment + ADR-0011 line; 41 m7 injectable wall clock in the watcher, n4 wrapped,
+      n7 refusals name the student (core + mock), n8 `shutdown` once, n11 normalised vakken; 9 n6
+      unreadable = clash, temp + rename; 7a m2 `stamp_issues` command removed (bindings).
+      Closed: 39 n3 (the next edit's update clears it; a status-only update is not worth a new
+      event), 38 n5 (core has no specta; the UI types `VakNumbers`), 41 n11 second half (one
+      extra read). 48 n1/n3/n5/n9 moved to 53.3.
+- [x] 53.3 Berichten: 48 m2-m8, n1-n9, 49 M1 rest. Done: m2 `mark_read` stamps `_meta` (new rev)
+      and the main window reads the own user file again after a read (`Store.refreshOwnUser`);
+      m3 grace window (`berichten/seen.rs`, per-PC `berichten-gezien.json` next to the session
+      file, `ThreadView.unreadIds` for the divider; quirk B35); m4 open guards in the side panel,
+      preview drawer and menu button, the 8 s timer clears only its own request; m5 restore
+      refuses `berichten/` (core + mock), confirm text and `data-files-v3.md`; m6
+      `ThreadSummary.taggedEver` for Getagd and "@ jij"; m7 e2e conflict copy and teacher taken
+      off the groups; m8 the loaded thread's `linked` drives the `@` list (`onLinked`); n1 serde
+      errors without the value, warned once per path; n2 `berichten.css` split in four (same
+      order); n3 `pub(crate)`/`cfg(test)`; n4 tabpanel + listitems; n6 mock checks a full
+      message; n7 doc line; n8 footer "Getagde leerlingen staan hier als &leerling." (visible
+      text: tell the user). Closed: n5 (raise before the write, as every guard), n9 (obsolete
+      since decision 126: every attempt has its own thread), 49 M1 rest (a rename shows after
+      reopening; rare). Step 54 inventory: a separate `berichten-gelezen/<id>.json` (user).
+- [x] 53.4 Numbers: 38 m2 rest/m5/n3/n4/n7, 33 m4 (observatie rule), 19 m9, 29c m7, 38 m4 measure.
+      Done: 38 m2 `decimalen: 2.0` is 2 in core (`whole_decimalen`, not the crate), mock settings
+      guard compares as `Value` (key order, missing vs null), mock vak limit in bytes; 38 n7
+      golden cases a2/k1 and k2/a0 (additions only, no existing number changed); 38 m5 the group
+      overview reads cells and r/SE of `group.subject`; 38 n3 an older generation keeps the
+      cache; 38 n4 Toetsen cards use the core's stats and histogram; 33 m4 one TS helper
+      `domain/summary-obs.ts` for the exam overview and the mock (the golden holds the mock to
+      Rust); 19 m9 / 29c m7 Vitest for `yearComparisons` (B16 peers) and `cellTip`. Moved to
+      step 55 (M-PERF-1 on the release exe): 38 m4 and 35-36 m5 measurements. Left as noted: 29c
+      m7 rest (rttiTests, stale render) covered by the overview e2e.
+- [x] 53.5 Store and sync: 37 m2/n6, 41 m1/m2 rest/n5/n9/n10, 44 n6, 52 m7, 50 m5/n3/n4/n6, 34
+      (colleague's `opdracht.typ`), 51 `minAppVersion` watch and flaky vak-scope, 26-28 m2/n4/n5.
+      Done: 37 m2 `loadObsUsage` per year, `obsUsageIncomplete` makes the delete guard and the
+      Observatie bewerken locks fail closed (`lockAll`); n6 rubrics read once; 41 m1 an empty
+      jaarlagen/schoolsoort list starts with the used values (`withUsedValues`; both are
+      required on save anyway); m2 mock mirrors the toetstype rule (family rule accepted,
+      header says why); n5 `changedAt` bounded; n9 + 44 n6 the core's `details.updatedBy` reaches
+      the conflict text; n10 the question lock reads the whole score folder; 44 n6 `saving` before
+      the duplicate check; 52 m7 + 53.1 mirror: the mock's gast copy raises minAppVersion, checks
+      the own sectie, drops missing rubric links; 50 m5 shared observaties reload, n3 older
+      `subject`, n4 renamed options redraw, n6 look saves report failures; 34 a colleague's
+      `.typ` change re-renders the preview; 51 a `school.json` change checks the read-only status
+      at once (e2e); 51 flaky vak-scope: the cause was the card menu closing on any scroll (the
+      chip row shifts the page right after the click): the menu now follows its button and closes
+      when it leaves the view (60/60 under load, the e2e workaround removed), plus a stale-render
+      guard in `renderOpdrachten`; 26-28 m2 a removed photo's file is deleted, n4 one cache
+      write, n5 a removed watermark leaves the screen. Vitest 1535, Chromium e2e 563.
+- [x] 53.6 UI keyboard and small: 34 n7, 13/14 n6 `setBusy`, 26-28 n2/n3, 33 n3/n5/n8, 50 m3/n1,
+      51 n2/n3/n5, 52 n2/n3, 49 n2/n3, 37 n1, 14 m3. Done: 34 n7 card menus by keyboard (first
+      item focused, arrows/Home/End, e2e); 13/14 n6 `setBusy` keeps the button's nodes, used in
+      Instellingen and Gegevenscontrole (migration screen goes in step 54); 26-28 n2 first vak
+      tile focused, n3 sideways scroll does not zoom, group role; 33 n3 resits grouped once, n5
+      stack label falls back to the title; 50 m3 focus stays in the chip row / goes to the title
+      / into the sidebar, n1 commented; 51 n2 class removed, n3 settled in 52 (unused icon
+      removed), n5 write actions disabled in a read-only session (`writeAction`); 52 n2 hint per
+      path, n3 "+ Versie" disabled after Z; 49 n2 one initials rule (`domain/initials.ts`; the
+      login keeps its capitals, user 2026-12-07), n3 the gap read from CSS; 37 n1 done in 53.1;
+      14 m3 unused `.dlg-sticky` rules removed (the skeleton itself is not asserted: it shows
+      too briefly to test without a race). Closed: 33 n8 (an outline fade between stacks:
+      cosmetic, no design asks for it). Visible: menus by keyboard, disabled items when
+      read-only, the version hint text, "+ Versie" after Z (tell the user).
+- [x] 53.7 Splits: `screens/opdrachten.ts`, `preview-panel/panel.ts` (+ `pv-*`, 51 n6),
+      `shell/filter-bar.ts` (50 m6), `toets-edit.ts`, `groep-edit.ts`, AI `panel.ts`/`composer.ts`/
+      `editor-ai.css`, `berichten.css` (48 n2). Done: `opdrachten/menu.ts` (opdrachten.ts 573 ->
+      501), `shell/filter-groups.ts` (filter-bar.ts 640 -> 540), `toets-edit-row.ts` (555 ->
+      501), `editor-ai.css` in four files in the old order (1701 -> 558 + 373 + 330 + 450),
+      `berichten.css` in 53.3. Moved to step 55's whole-codebase review (its checklist has "files
+      over ~500 lines"): AI `panel.ts` (819, the run state machine) and `composer.ts` (657), the
+      `pv-*` rename of the shared preview panel (51 n6; touches CSS, e2e and baselines),
+      `groep-edit.ts` (505, at the limit), `rights.rs` done in 53.2.
+- [x] 53.8 AI: 40 m7/m9 rest/n1/n4/n5. Done: n5 `DISABLE_AUTOUPDATER=1` for every CLI run; m7
+      the Unix limit documented in ADR-0009 "Consequences"; n1 a failed save's rollback keeps the
+      history "applied" (`keepHistory` through command, bridge, editor protocol; bindings); n4
+      one helper `assignment::with_time_limit_or` behind `Guard::wait`; m9 the privacy test walks
+      the run folder too (and says what the PDF search proves), a `detached` fake-CLI child and a
+      Windows test that the job ends it, Vitest for two providers' pending images.
+- [x] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
+      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes. Done: 33 n6/n7/n9 in the
+      design README (current behaviour); afkorting: Gegevenscontrole warns about an active user
+      without one (core test); 47 three sentences beside Puntentotaal / Bonuspunten / Diag.
+      punten in Toets bewerken (`TOTAL_EXPLAINED`); 50 m4: counts "10 opdrachten van 24" /
+      "16 leerlingen van 24" / "3 rubrics van 5" (`countOfText`; Observaties keeps "N
+      observaties" as the spec says), empty states "Geen X bij deze filters." with a "Wis
+      filters" link on Toetsen, Leerlingen, Rubrics, Observaties, Opdrachten
+      (`emptyByFiltersHtml`, one document click handler in the filter bar), the sidebar slides out
+      / in over 250 ms when a preview opens / closes (a still copy animates out; reduced motion
+      fades), the narrow Leerlingen search 240 px. Moved to After 1.0: the `u-*` cleanup
+      (pixel-identical refactor, no user gain). Visible: tell the user (screenshots).
+- [x] 53.9b Berichten button (top right) in Rubric bewerken and in the PO beoordelen modal
+      (sliders per category). **User (2026-12-09)**, new item. Done: Rubric bewerken opens the
+      rubric's thread (as the preview; `rubric-editor-berichten.ts`; not for a new rubric or a
+      copy, not for the gast; a `#` chip scrolls to the card; the fields row wraps with the panel
+      open); PO beoordelen opens the PO's thread (as the PO scores modal: that modal shows the
+      PO's thread, not the rubric's; told the user), a `#` chip marks the categorie card,
+      Vorige / Volgende / a reload keep the panel open (`GradingOptions.reopened`); the PO
+      placeholder says "# categorie". e2e for both.
+- [x] 53.9c Rights bug, wiskunde (user 2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1
+      is in 4wisD1 and 4wisB2. In a 4wisB exam T1 may edit S1's scores (because T1 teaches S1 in
+      4wisD1); S1 must be locked for T1 there (only T2's 4wisB2). T1 keeps S1 in 4wisD exams.
+      Failing test first (core rights + mock). **User (2026-12-09), answers:** a wiskunde
+      bovenbouw exam (subcategory wisa-wisd) lists only the groups of that subcategory in Scores
+      invoeren (and what uses the same list); the lock counts only those groups; lenient: an exam
+      without such a subcategory, or a group whose subcategory is unknown (field, else the name),
+      keeps today's rule (any own wiskunde group counts; such a group fits only such an exam).
+      Done: core `rights/scores.rs` checks per changed exam (`YearGroups::teaches` takes the
+      exam; group subcategory from the field else the name); TS mirror `groupFitsExam` /
+      `ownStudentIds(.., exam)` for the mock and the UI lock (`scoreLock(vak, year, exam)`);
+      `examGroups`, PO `matchingClasses` and the PO lock tooltip list only fitting groups. Rust
+      test and Vitest with the user's example.
+- [x] 53.9d Search bar on Groepen, Toetsen, Rubrics, Observaties, Opdrachten, in every way as the
+      Leerlingen search at the top of the filters (user 2026-12-09). Done: one input per tab in
+      the title row (`SEARCH_HOSTS`), the filter bar moves it to the sidebar's first group ("Zoek
+      groep" / toets / rubric / observatie / opdracht; narrow: 240 px in the title row);
+      `screens/cards/search.ts` (redraw 120 ms after typing settles, empty state "Geen X
+      gevonden voor deze zoekopdracht."). Matches: groep name or teacher, toets title or number
+      (a resit by its original), rubric name or categorie, observatie name or uitleg, opdracht
+      name (a version group shows when any version matches). e2e. `opdrachten.ts` (512) and
+      `toetsen.ts` (510) are just over 500 lines: to step 55's split list. Visual baselines
+      change (the sidebar's first group): after the user's OK.
+- [x] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e. Done: 50 m7 (share/copy ids must be one segment, `InvalidPath`; traversal
+      and missing-observatie core tests; CAS test renamed; jsdom tests for the filter bar's
+      login / Wis filters / logout rules; the rubric-copy-to-wiskunde e2e not added: the
+      variants path is the observatie share's, which has a core test); 37 n7 + m5 (the close
+      handler's catch moved into `createTauriApi`, Vitest with a fake backend; the real-exe
+      close check stays a step 55 manual check); 44 m4 (e2e: duplicate leerlingnummer refused,
+      file unchanged; School field double Enter saves once without a conflict; groep-edit's
+      sorted copy not tested: internal, no visible effect); 25 m3 part (e2e: footer failed
+      save -> count -> retry -> "Alles opgeslagen"). The m3 conflict branch: score cells never
+      get code `conflict` (`update` retries; after five it is `save_failed`), but a test with
+      five colleague writes showed no toast and "Alles opgeslagen": kept as `test.fixme` and a
+      backlog item (From Step 53). 48 m7 was done in 53.3. Then: 25 m3 help popover e2e (G65 now e2e); 25 m6: the decision's
+      tiny-fixture example as an e2e, units for override only / no graded rows / O = 0 RTTI, e2e
+      Ctrl+X over Totaal and RTTI. **Found:** the decision 29 text said Cijfer 5,0; the grid
+      shows 5,4 (one student's override 8,8 counts, as the override rule says; the code is as in
+      step 25). The example in `step-19-grade-rules.md` corrected, no behaviour change: tell the
+      user. 49 m4: e2e at 1024 x 700 and 900 x 600 (↑ ↓ in a wrapped line, Escape and "Andere
+      gebruiker" keep the Tab stop), Vitest `login/keys.test.ts`, `login/scroll.test.ts`. 13
+      flaky: the emptied text compiled to a page " 1"; the test adds to the text (10/10 under
+      8 workers).
+- [x] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report. Version 0.46.0. Review: 0
+      blockers, 2 majors, 8 minors, 6 nits. M1 fixed (a colleague's file without the cell
+      cleared an unsaved score and its mark; the toast did show); M2 fixed, **user (2026-12-09):
+      lenient** (an unknown wiskunde subcategory fits every exam); m1 (unreadable exam fails
+      closed), m2 (refusal "voor deze toets"), m3 ("Wis filters" only with a chip filter), m5
+      (`Presence::update_as`), m6 (logout empties the searches), m8 part, n1/n2/n5/n6 fixed; m4
+      rejected with a reason (empty `jaarlagen` is not "all" here); m7, m8 rest, n4 to the
+      backlog. New e2e made stable under the full suite (idle-built grids, login animation).
+
+**User (2026-12-09):** PO beoordelen keeps the PO's thread; baselines OK for every step 53
+change. The local `visual` snapshots are updated; the 17 changed CI baselines are deleted in all
+three platform folders (`docs/testing.md`: CI writes them on the next push; copy them from the
+artifacts and commit after a look).
+
+**Next action:** report to the user and stop. Waiting for: the user's OK to merge (step 52 is
+not merged yet: it waits for the user's real-data check, so step 53 merges after it, tag
+`step-53`); the push for CI (17 CI baselines are written there); the visible changes to tell:
+"Wis filters" hidden when only Eigen/search hide the list, the refusal text "voor deze toets",
+the decision 29 example corrected (Cijfer 5,4).
+
+## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
+
+Plan: `PLAN-2.md` step 52 (F-44, decision 132).
+
+- Baseline green: cargo (28 suites), node 49.
+- **User (2026-12-08), answers to 52a.1:** "Versie toevoegen" makes a full copy (Typst source,
+  images, observaties, metadata); exams keep linking one specific version (by opdracht id, as
+  today; the group is only how cards are shown, pickers list each version); Kopieer naar… offers
+  a checkbox per version; one Berichten thread per version (`opdracht_<id>`); filters and search
+  show a group when any version matches (counts once, opened: matches marked, others dimmed);
+  model: `versie` plus a shared `versieGroep` id on every version (deleting any version, A too,
+  leaves the others; never re-lettered). The preview panel's version switch and the narrow card
+  area (panel open) are left to Claude Design.
+- 52a.1: the Claude Design prompt is `docs/phase-2/design/step-52-prompt.md` (boards from 88,
+  page "versies"; attach `screen-opdrachten` and `screen-toetsen` from
+  `ui/e2e/visual-baselines/visual-ci-chromium-win32/`).
+
+- 52a.1 done: the design round result (spec `docs/phase-2/design/step-52-versies.md`, boards
+  88-99 in `docs/phase-2/design/mocks/Versie*`/`Voorbeeld*`, README board row and 4.17 pointer).
+  **User (2026-12-08):** group as the exam stack with a letter badge (B); preview open: groups
+  do not open, the switch A | B | C and "+ Versie" in the preview's top bar; ⋮ "Versie toevoegen"
+  after Kopiëren; filters pill "1 van 3 versies voldoet aan filters"; Kopieer naar… with a
+  checkbox per version; the shared preview panel (Opdrachten and Rubrics) gets the two-row header
+  and a loading state. Recorded as decisions 146-150; the preview header and loading state are
+  sub-task 52b.0 (before the version UI).
+
+- 52a.2 pre-code check done. **User (2026-12-08):** every recommendation taken, recorded as
+  decisions 151-156 and spec section 11: page title "<naam> · Versie B" everywhere (Typst title,
+  goldens unchanged); next letter = highest + 1 (other vakken's letters count, the delete dialog
+  computes it, disabled after Z); a lone opdracht keeps an existing letter; plain Kopiëren drops
+  `versie`/`versieGroep`, a new version keeps its name; out-of-scope versions hidden but their
+  letters taken; "+ Versie" only where the user may edit; delete keeps the thread on disk (dialog
+  text without "met de Berichten erbij"); `versie` A-Z, `versieGroep` = first opdracht's id, core
+  refuses duplicates/bad values, Gegevenscontrole reports them, first saved `versie` raises
+  `minAppVersion` to 0.45.0; 52b's copy to another sectie takes a list of ids, one PIN check, one
+  new group and ids unique within a call.
+
+- 52a.2 model done: `maatwerk-core::versies` (`versie` A-Z, `versieGroep`; `versie_problem`,
+  `next_letter`, `group_letters`, `add_version`); the write guard (`rubrics::guard_write`)
+  refuses a bad value or a taken letter (other vakken's versions included) and raises
+  `minAppVersion` to 0.45.0 on the first `versie`, so the app version moved to 0.45.0 now (an exe
+  built before this commit becomes read-only on data with a version). `add_version`: rights as
+  the session's own write, a lone source joins a group named after its id (keeps its letter or
+  becomes A), full folder copy, name unchanged, refused after Z, a fresh `opdracht_<ms>` id
+  claimed with `Expect::Missing` (next ms on a clash). Kopieer naar… of one opdracht drops
+  `versieGroep` and keeps the letter until 52b copies groups. Gegevenscontrole: a bad value and
+  a duplicate letter are errors (test on the migrated fixture). Documented in
+  `docs/reference/data-files-v3.md`. No Tauri command yet (52b). Tests: cargo `versies` 9,
+  validate 1, copy_to_sectie 1; clippy and the workspace green.
+
+- **User (2026-12-08): the data format is OK**; continue with 52b.
+
+- 52b.0 done (`0a86049`): `components/preview-panel` header in two rows (`.pv-actions` top bar:
+  buttons, Berichten, optional version part, spacer, ✕; `.opd-preview-titles` name row under
+  it), the loading state (3 px bar under the top bar, page shape with "Voorbeeld wordt
+  gemaakt…" / "Versie B wordt gemaakt…", both only after 150 ms via a CSS animation delay, body
+  `aria-busy`, reduced motion: bar still at 35 % opacity). `PreviewConfig.versions` /
+  `versionShown` (switch as a radio group with arrow keys, "+ Versie" runs `add-version`); no
+  screen passes it yet. Split: `header.ts` (pure HTML, unit tests), `cache.ts` (render cache).
+  e2e `preview-panel.spec.ts` on both screens.
+
+  Gate for the sub-task: lint, typecheck, Vitest 1485, Chromium e2e 549 + the new 6 (the one
+  failure, `shell.spec.ts:34`, was the mock still reporting 0.44.0: fixed in `f7a8bd3`). No
+  visual baseline shows the panel; screenshots (both screens, light/dark, loaded/loading) in the
+  scratchpad `shots-52b0/` for the user.
+
+- **User (2026-12-08): the 52b.0 screenshots look good**; continue.
+- 52b.3a (`64934ef`): Tauri `add_opdracht_version` (core `versies::add_version`; a write in the
+  gast-guard list), bridge/store `addOpdrachtVersion`; `domain/versies.ts` mirrors the core rules
+  (letter, group, next letter, duplicate, delete-dialog texts, `groupVersions`); the mock's write
+  guard refuses a bad/taken letter and raises minAppVersion to 0.45.0. A plain Kopiëren drops
+  `versie`/`versieGroep` (decision 154).
+- 52b.3 UI (`f2886e0`): badge, group stack (box-shadow layers, pill), tray after the stack
+  (`grid-auto-flow: row dense`, exam stack geometry from `toetsen/stack-layout.ts` and the
+  `.ttray*` classes; `screens/opdrachten/versions.ts`, one tray open at a time), ⋮ "Versie
+  toevoegen" (menu items got a `hint` line), the preview's switch and "+ Versie" (the face
+  follows the switch, `data-versions` lets Escape focus the group's card; `PreviewConfig.closed`
+  restores the lowest letter), page title "<naam> · Versie B" in the preview, the version delete
+  dialog, the Versie field in Opdracht bewerken (its save now keeps `versie`/`versieGroep`;
+  before, the modal rebuilt `opdracht.json` and would have dropped them). Groups count once;
+  out-of-scope versions hidden. `#opdracht-list` got 10 px top padding (the sticky head hid the
+  tray outline's top edge). Tests: Vitest 1504, Chromium e2e 554 (all green; new
+  `versies.spec.ts` 4), item-cards and preview-panel specs updated. Choices made without the user (tell them): the tray stays open
+  after a delete or an add (remembered for the session, like exam stacks); a delete
+  dialog's suggestion counts the version's own letter as free.
+- Visual: `splash` (0.45.0), `screen-opdrachten` (10 px), `modal-opdracht-edit` (Versie field)
+  differ in all three themes; actuals and diffs in the scratchpad `visual-52b3/`, feature
+  screenshots in `shots-52b3/`. Baselines not updated.
+
+- **User (2026-12-08): button order** (spec section 12): opdracht ⋮ Openen in de editor,
+  Bewerken, Kopiëren, Afdrukken, Versie toevoegen, Verwijderen; the opdracht top bar Openen in
+  editor (`</>` icon), Bewerken (new), Kopiëren, Afdrukken, | A B C, + Versie; rubric top bar
+  Bewerken, Dupliceren, Afdrukken; in both bars Berichten on the right next to ✕. Done; Vitest
+  1504, Chromium e2e 554 green. Screenshots in the scratchpad `shots-order/`.
+
+- **User (2026-12-08): visuals of 52b.3 OK.** Local `visual` baselines updated (not
+  committed). CI baselines to replace at the gate: `splash`, `screen-opdrachten`,
+  `modal-opdracht-edit`.
+- **User (2026-12-08): after 52b step 4 continue without stopping through the gate and review.**
+  Right before the gate, a hotfix (so the review sees it): in a Bericht, the colleague tag list
+  shows the full name ("Jan de Vries", not "J. de Vries"), typing the first name matches, and
+  colleagues that are "niet gekoppeld" show in a lighter grey.
+- 52b.4 plan: (1) core `copy_opdracht_to_sectie` takes a list of ids (one PIN check, 2+ must
+  be versions of one group and become a new group named after the first copy, lowest letter
+  first, all or nothing), Tauri/bridge/mock; (2) Kopieer naar… and Kopiëren naar mijn vak with
+  a checkbox per version; (3) "· Versie B" in Opdrachten genereren pickers and PDFs, Afdrukken,
+  Berichten names, the editor's title; (4) filters: tray marks, chips, pill text; e2e per path.
+
+- 52b.4 done: (1+2) `02e981c` core `copy_opdracht_to_sectie(from_ids)` (list checked before the
+  PIN, lowest letter first, all or nothing, ids via `versies::free_id`), Tauri/bridge/mock
+  (`CopiedTo.opdrachten`), `modals/version-pick.ts` (the "Versies" fieldset) in Kopieer naar…
+  and in Kopiëren naar mijn vak (`pickOwnVakCopy` replaces `pickWiskundeVarianten`; it now
+  also opens for a group; store `copyOpdrachtVersions`: one version keeps its letter, two or
+  more a new group, names get " (kopie)" as before); (3) `f9227d0` `versionName` in Afdrukken,
+  Opdrachten genereren (pickers, chips, PDF headers, answer keys), the editor (title, preview
+  render), the Berichten thread title (core `access.rs` and mock), linked opdrachten on an
+  observatie card; (4) filter marks: `fitOf`/`trayTitle` in `opdrachten/card.ts`, chips and
+  2 px accent / dashed 50 % (children only, so the face's pill keeps contrast) while the group
+  is open. e2e: gast/vak-scope copies, versies names and filters (`MAATWERK_SHOTS=<dir>`
+  writes screenshots, in the scratchpad `shots-52b4/`). Vitest 1511, Chromium e2e 558, cargo
+  green. Choice made without the user (tell them): "Kopiëren naar mijn vak" names stay
+  "<naam> (kopie)" as before, also for versions; Kopieer naar… (gast) keeps the name.
+
+- Hotfix done (`a43a162`): the @ list shows the full name ("Jan de Vries"), the afkorting in
+  the sub line ("VRI · docent"), matches the first name (`Suggestion.name`), and a colleague
+  "niet gekoppeld" is lighter (`Suggestion.dim`, name in `--muted`). The chip keeps the short
+  label "J. de Vries (VRI)" (saved messages unchanged). Choice made without the user (tell
+  them). Screenshot `shots-52b4/6-collega-list.png`.
+- Gate (local): fmt, clippy, cargo test, lint, typecheck, Vitest 1514, node 49, Chromium e2e
+  559, licences, cargo deny, SPDX all green. `data-files-v3.md` names the copy of a list.
+
+- Review done (`docs/reviews/step-52.md`): no blockers, 2 majors (M1 stale tray after the
+  preview closed on a later version; M2 contrast of the dimmed @ sub line), 8 minors, 7 nits.
+  Fixed: M1 (failing e2e first), M2, m1, m2, m3, n1, n5; the rest in `docs/backlog.md` ("From
+  Step 52"). Gate rerun green: fmt, clippy, cargo (28 suites), lint, typecheck, Vitest 1515,
+  Chromium e2e 560, SPDX.
+
+**Next action:** report to the user and stop. Waiting for: the user's look at the screenshots
+(scratchpad `shots-52b4/`), the manual check on a copy of real data (versions are a data-format
+addition; minAppVersion 0.45.0), then merge into `main`, tag `step-52`, the CI visual baselines
+(`splash`, `screen-opdrachten`, `modal-opdracht-edit` and the new filter/dialog looks if a view
+shows them), release 0.45.0.
 
 ## Step 51 (2026-12-07, on `step/51-rubric-cards`): Rubric cards, Afdrukken, preview panel
 

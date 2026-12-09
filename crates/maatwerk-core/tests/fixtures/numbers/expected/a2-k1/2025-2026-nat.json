@@ -1,0 +1,948 @@
+{
+  "year": "2025-2026",
+  "vak": "nat",
+  "formats": {
+    "r": {
+      "methode": "afronden",
+      "decimalen": 2
+    },
+    "se": {
+      "methode": "afkappen",
+      "decimalen": 1
+    }
+  },
+  "students": {
+    "900001": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 3.3,
+        "nat-toets-h1-krachten-nergie-2025-2026": 6.9,
+        "nat-toets-h1-krachten-nergie-herkansing-2025-2026": 5.5,
+        "nat-toets-h1-krachten-nergie-inhaal-2025-2026": 4.8,
+        "nat-toets-h2-2025-2026": 3.5,
+        "nat-toets-h3-2025-2026": 6.7,
+        "nat-toets-n-leerling-2025-2026": 6.9
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 3.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 6.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-n-leerling-2025-2026",
+          "grade": 6.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 3.3,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 4.990909090909091,
+        "shown": 4.99,
+        "fails": true
+      },
+      "trend": {
+        "last": 3.3,
+        "average": 5.0,
+        "d": -1.7,
+        "level": "strongDown"
+      },
+      "se": {
+        "raw": 5.46,
+        "shown": 5.4,
+        "fails": true
+      }
+    },
+    "900002": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 2.1,
+        "nat-toets-h1-krachten-nergie-2025-2026": 4.4,
+        "nat-toets-h2-2025-2026": 3.0,
+        "nat-toets-h3-2025-2026": 8.5
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 4.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 3.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 8.5,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 2.1,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 3.7222222222222223,
+        "shown": 3.72,
+        "fails": true
+      },
+      "trend": {
+        "last": 2.1,
+        "average": 3.7,
+        "d": -1.6,
+        "level": "strongDown"
+      },
+      "se": {
+        "raw": 4.5,
+        "shown": 4.5,
+        "fails": true
+      }
+    },
+    "900003": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 3.1,
+        "nat-toets-h1-krachten-nergie-2025-2026": 6.1,
+        "nat-toets-h2-2025-2026": 4.1,
+        "nat-toets-h3-2025-2026": 6.2
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 6.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 4.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 6.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 3.1,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 4.555555555555555,
+        "shown": 4.56,
+        "fails": true
+      },
+      "trend": {
+        "last": 3.1,
+        "average": 4.6,
+        "d": -1.5,
+        "level": "strongDown"
+      },
+      "se": {
+        "raw": 4.875,
+        "shown": 4.8,
+        "fails": true
+      }
+    },
+    "900004": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 5.4,
+        "nat-toets-h1-krachten-nergie-2025-2026": 8.8,
+        "nat-toets-h2-2025-2026": 8.9,
+        "nat-toets-h3-2025-2026": 5.0
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 8.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 8.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 5.0,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 5.4,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 7.666666666666667,
+        "shown": 7.67,
+        "fails": false
+      },
+      "trend": {
+        "last": 5.4,
+        "average": 7.7,
+        "d": -2.3,
+        "level": "strongDown"
+      },
+      "se": {
+        "raw": 7.025,
+        "shown": 7.0,
+        "fails": false
+      }
+    },
+    "900005": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 4.7,
+        "nat-toets-h1-krachten-nergie-2025-2026": 3.8,
+        "nat-toets-h1-krachten-nergie-herkansing-2025-2026": 4.9,
+        "nat-toets-h2-2025-2026": 5.4
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 4.9,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 5.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 4.7,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 5.1000000000000005,
+        "shown": 5.1,
+        "fails": true
+      },
+      "trend": {
+        "last": 4.7,
+        "average": 5.1,
+        "d": -0.4,
+        "level": "level"
+      },
+      "se": {
+        "raw": 5.0,
+        "shown": 5.0,
+        "fails": true
+      }
+    },
+    "900006": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 6.5,
+        "nat-toets-h1-krachten-nergie-2025-2026": 4.4,
+        "nat-toets-h2-2025-2026": 2.7,
+        "nat-toets-h3-2025-2026": 7.3
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 4.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 2.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 7.3,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 6.5,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 4.433333333333334,
+        "shown": 4.43,
+        "fails": true
+      },
+      "trend": {
+        "last": 6.5,
+        "average": 4.4,
+        "d": 2.1,
+        "level": "strongUp"
+      },
+      "se": {
+        "raw": 5.225,
+        "shown": 5.2,
+        "fails": true
+      }
+    },
+    "900007": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 5.6,
+        "nat-toets-h1-krachten-nergie-2025-2026": 3.8,
+        "nat-toets-h2-2025-2026": 4.4,
+        "nat-toets-h3-2025-2026": 6.6
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 3.8,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 4.4,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 6.6,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 5.6,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 4.777777777777778,
+        "shown": 4.78,
+        "fails": true
+      },
+      "trend": {
+        "last": 5.6,
+        "average": 4.8,
+        "d": 0.8,
+        "level": "slightUp"
+      },
+      "se": {
+        "raw": 5.1,
+        "shown": 5.1,
+        "fails": true
+      }
+    },
+    "900008": {
+      "upper": false,
+      "results": {
+        "nat-puntentoets-2025-2026": 2.5,
+        "nat-toets-h1-krachten-nergie-2025-2026": 5.2,
+        "nat-toets-h1-krachten-nergie-inhaal-2025-2026": 2.7,
+        "nat-toets-h2-2025-2026": 4.1,
+        "nat-toets-h3-2025-2026": 5.7
+      },
+      "bars": [
+        {
+          "examId": "nat-toets-h1-krachten-nergie-2025-2026",
+          "grade": 5.2,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h2-2025-2026",
+          "grade": 4.1,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-toets-h3-2025-2026",
+          "grade": 5.7,
+          "diagnostic": false
+        },
+        {
+          "examId": "nat-puntentoets-2025-2026",
+          "grade": 2.5,
+          "diagnostic": false
+        }
+      ],
+      "average": {
+        "raw": 4.166666666666667,
+        "shown": 4.17,
+        "fails": true
+      },
+      "trend": {
+        "last": 2.5,
+        "average": 4.2,
+        "d": -1.7,
+        "level": "strongDown"
+      },
+      "se": {
+        "raw": 4.375,
+        "shown": 4.3,
+        "fails": true
+      }
+    }
+  },
+  "exams": {
+    "nat-lege-toets-2025-2026": {
+      "grades": [],
+      "stats": null,
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "nat-puntentoets-2025-2026": {
+      "grades": [
+        3.3,
+        2.1,
+        3.1,
+        5.4,
+        4.7,
+        6.5,
+        5.6,
+        2.5
+      ],
+      "stats": {
+        "n": 8,
+        "mean": 4.15,
+        "sd": 1.50996688705415,
+        "fails": 75.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          1,
+          3,
+          0,
+          2,
+          1,
+          1,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 1,
+        "obs-1756713600101": 1
+      }
+    },
+    "nat-toets-h1-krachten-nergie-2025-2026": {
+      "grades": [
+        6.9,
+        4.4,
+        6.1,
+        8.8,
+        3.8,
+        4.4,
+        3.8,
+        5.2
+      ],
+      "stats": {
+        "n": 8,
+        "mean": 5.425,
+        "sd": 1.637643123516232,
+        "fails": 63.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          4,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 4,
+        "obs-1756713600101": 1,
+        "obs-1756713600102": 2
+      }
+    },
+    "nat-toets-h1-krachten-nergie-herkansing-2025-2026": {
+      "grades": [
+        5.5,
+        4.9
+      ],
+      "stats": {
+        "n": 2,
+        "mean": 5.2,
+        "sd": 0.2999999999999998,
+        "fails": 50.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    },
+    "nat-toets-h1-krachten-nergie-inhaal-2025-2026": {
+      "grades": [
+        4.8,
+        2.7
+      ],
+      "stats": {
+        "n": 2,
+        "mean": 3.75,
+        "sd": 1.0499999999999998,
+        "fails": 100.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 1
+      }
+    },
+    "nat-toets-h2-2025-2026": {
+      "grades": [
+        3.5,
+        3.0,
+        4.1,
+        8.9,
+        5.4,
+        2.7,
+        4.4,
+        4.1
+      ],
+      "stats": {
+        "n": 8,
+        "mean": 4.5125,
+        "sd": 1.8367345344387687,
+        "fails": 88.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          2,
+          4,
+          1,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 1,
+        "obs-1756713600101": 1,
+        "obs-1756713600102": 1
+      }
+    },
+    "nat-toets-h3-2025-2026": {
+      "grades": [
+        6.7,
+        8.5,
+        6.2,
+        5.0,
+        7.3,
+        6.6,
+        5.7
+      ],
+      "stats": {
+        "n": 7,
+        "mean": 6.571428571428571,
+        "sd": 1.0443238218569753,
+        "fails": 14.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          2,
+          3,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 3,
+        "obs-1756713600101": 2,
+        "obs-1756713600102": 1
+      }
+    },
+    "nat-toets-n-leerling-2025-2026": {
+      "grades": [
+        6.9
+      ],
+      "stats": {
+        "n": 1,
+        "mean": 6.9,
+        "sd": 0.0,
+        "fails": 0.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {}
+    }
+  },
+  "summaries": {
+    "nat-toets-h1-krachten-nergie-2025-2026": {
+      "grades": [
+        6.9,
+        4.4,
+        6.1,
+        8.8,
+        4.9,
+        4.4,
+        3.8,
+        5.2
+      ],
+      "stats": {
+        "n": 8,
+        "mean": 5.5625,
+        "sd": 1.5386174800774883,
+        "fails": 63.0
+      },
+      "histogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          3,
+          2,
+          1,
+          1,
+          0,
+          1,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "obs": {
+        "obs-1756713600100": 3,
+        "obs-1756713600101": 1,
+        "obs-1756713600102": 2
+      }
+    }
+  },
+  "groups": {
+    "3-nat-cluster-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 3,
+        "mean": 5.8133333333333335,
+        "sd": 1.315657841368931,
+        "fails": 67.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null
+    },
+    "3a-nat-2025-2026": {
+      "upper": false,
+      "year": {
+        "n": 8,
+        "mean": 4.9275,
+        "sd": 1.1175391492023892,
+        "fails": 88.0
+      },
+      "se": null,
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": null
+    },
+    "5x-nat-2025-2026": {
+      "upper": true,
+      "year": {
+        "n": 8,
+        "mean": 4.9275,
+        "sd": 1.1175391492023892,
+        "fails": 88.0
+      },
+      "se": {
+        "n": 8,
+        "mean": 5.1625,
+        "sd": 0.7728801653555355,
+        "fails": 88.0
+      },
+      "yearHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          3,
+          4,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      },
+      "seHistogram": {
+        "bins": [
+          0,
+          0,
+          0,
+          1,
+          6,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "upper": [
+          1.5,
+          2.5,
+          3.5,
+          4.5,
+          5.5,
+          6.5,
+          7.5,
+          8.5,
+          9.5,
+          10.0
+        ],
+        "passBin": 5
+      }
+    }
+  }
+}

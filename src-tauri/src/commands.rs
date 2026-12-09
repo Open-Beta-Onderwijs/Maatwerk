@@ -339,8 +339,9 @@ pub async fn update_presence(
     presence: Option<Value>,
 ) -> Res<()> {
     blocking(state, move |c| {
+        let session = c.auth.current();
         Ok(c.presence
-            .update(c.storage()?, user_id.as_deref(), presence)?)
+            .update_as(c.storage()?, session.as_ref(), user_id.as_deref(), presence)?)
     })
     .await
 }

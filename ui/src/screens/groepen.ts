@@ -30,6 +30,7 @@ import { perfSpan } from '../utils/perf';
 import { openGroupStudentsModal } from '../modals/group-overview';
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
+import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { skelLine } from '../components/skeleton';
 
 import { deleteGroup, openGroupModal } from '../modals/groep-edit';
@@ -172,14 +173,25 @@ function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
 }
 
 export async function renderGroepenForYear(year: string): Promise<void> {
-  const groups = filteredGroups(year);
   const students = Store.getStudentsSync(year) as Person[];
   const users = (await Store.loadUsers()) as Person[];
+  // The search (step 53): the group's name or one of its teachers.
+  const query = searchQuery('group-search', () => renderGroepenForYear(groupsYear()));
+  const teacherNames = (g: Group) =>
+    (g.docenten ?? []).map((d) => {
+      const u = users.find((x) => x.id === String(d));
+      return u ? personName(u) : '';
+    });
+  const unsearched = filteredGroups(year);
+  const groups = unsearched.filter((g) => matchesQuery(query, g.name, ...teacherNames(g)));
   const container = document.getElementById('group-list') as HTMLElement;
 
   if (groups.length === 0) {
     container.className = 'card-list';
-    container.innerHTML = `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
+    container.innerHTML =
+      query && unsearched.length
+        ? emptyBySearchHtml('groepen')
+        : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
     return;
   }
 

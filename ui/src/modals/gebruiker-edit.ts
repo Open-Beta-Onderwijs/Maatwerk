@@ -248,6 +248,8 @@ export async function openUserModal(
         } finally {
           if (saveBtn.isConnected) setBusy(saveBtn, false);
         }
+        // Removed and saved: the file goes too (review 26-28 m2 rest).
+        if (choice.kind === 'removed' && user?.foto) void removePhotoFile(user.foto);
         forgetAvatarPhotos(); // a new photo under the same name shows at once (review 15 m8)
         closeModal();
         toast(isNew ? `${voornaam} toegevoegd.` : `${voornaam} opgeslagen.`, 'success');
@@ -255,6 +257,15 @@ export async function openUserModal(
       });
     },
   });
+}
+
+/** Deletes a photo file nobody points at any more; a failure is only logged. */
+export async function removePhotoFile(path: string): Promise<void> {
+  try {
+    await window.maatwerk.deleteFile(path);
+  } catch (e) {
+    console.warn('[gebruikers] old photo not removed', e);
+  }
 }
 
 /**

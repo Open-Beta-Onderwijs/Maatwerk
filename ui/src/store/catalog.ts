@@ -149,14 +149,29 @@ export async function rubricUsage(): Promise<Partial<Record<string, RubricUse[]>
  * and the delete guard see all of them, not only the loaded year and the active vak (review 21
  * m6). One read per year; cached like the rest.
  */
+let usageIncomplete = false;
+
 export async function loadObsUsage(): Promise<void> {
   const years = await orFallback(window.maatwerk.listYears(), [] as string[], 'store');
   const subjects = Object.keys(SUBJECT_DISPLAY);
+  let incomplete = false;
   await Promise.all([
-    ...subjects.map((s) => loadRubrics(s)),
+    loadAllRubrics(subjects).catch((e: unknown) => {
+      console.warn('[store] rubrics for the observatie usage', e);
+      incomplete = true;
+    }),
     ...years.map(async (year) => {
       if (subjects.every((s) => cache.exams.has(listKey(year, s)))) return;
-      const all = (await window.maatwerk.readAllJson(`${year}/exams`)) as Exam[];
+      // One unreadable year no longer breaks the screen (review 37 m2): it is marked, and the
+      // delete guard and the Toets/PO lock fail closed (`obsUsageIncomplete`).
+      let all: Exam[];
+      try {
+        all = (await window.maatwerk.readAllJson(`${year}/exams`)) as Exam[];
+      } catch (e) {
+        console.warn(`[store] ${year}/exams for the observatie usage`, e);
+        incomplete = true;
+        return;
+      }
       for (const s of subjects) {
         const key = listKey(year, s);
         if (!cache.exams.has(key))
@@ -167,6 +182,24 @@ export async function loadObsUsage(): Promise<void> {
       }
     }),
   ]);
+  usageIncomplete = incomplete;
+}
+
+/** True when the last `loadObsUsage` could not read every year or the rubrics. */
+export function obsUsageIncomplete(): boolean {
+  return usageIncomplete;
+}
+
+/** Every vak's rubrics from one folder read (review 37 n6: was one read per vak). */
+async function loadAllRubrics(subjects: readonly string[]): Promise<void> {
+  if (subjects.every((s) => cache.rubrics.has(s))) return;
+  const all = (await window.maatwerk.readAllJson('rubrics')).map(normaliseRubric);
+  for (const s of subjects)
+    if (!cache.rubrics.has(s))
+      cache.rubrics.set(
+        s,
+        all.filter((r) => r.id && r.subject === s),
+      );
 }
 
 const rubricUses = (r: Rubric, obsId: string) =>

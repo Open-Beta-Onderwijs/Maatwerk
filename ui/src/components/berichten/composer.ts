@@ -399,10 +399,10 @@ export class Composer {
           s.section !== section
             ? `<div class="ber-sugg-section" role="presentation">${esc((section = s.section))}</div>`
             : '';
-        return `${head}<div class="ber-sugg-row${i === sel ? ' is-selected' : ''}" role="option"
+        return `${head}<div class="ber-sugg-row${i === sel ? ' is-selected' : ''}${s.dim ? ' ber-sugg-row--dim' : ''}" role="option"
           id="${this.listId}-${i}" data-index="${i}" aria-selected="${i === sel}">
           <span class="ber-chip ber-chip--${s.kind}">${esc(TRIGGER[s.kind])}</span>
-          <span class="ber-sugg-main"><span class="ber-sugg-name">${esc(s.label)}</span>${
+          <span class="ber-sugg-main"><span class="ber-sugg-name">${esc(s.name ?? s.label)}</span>${
             s.sub ? `<span class="ber-sugg-sub">${esc(s.sub)}</span>` : ''
           }</span>${i === sel ? '<kbd class="ber-sugg-enter">Enter</kbd>' : ''}</div>`;
       })

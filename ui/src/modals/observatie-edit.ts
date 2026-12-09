@@ -16,7 +16,9 @@ import {
 } from '../domain/obs-icons';
 import {
   OBS_LOCK_TITLE,
+  lockAll,
   obsLockedValues,
+  withUsedValues,
   type ObsLinkScopes,
   type ObsScope,
 } from '../domain/obs-locks';
@@ -96,16 +98,21 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   // Legacy single-subject field.
   const subjects = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [vak];
   obs.subjects = subjects;
-  const usedInTest = isEdit && Store.obsIsUsedInAnyExam(obs.id);
+  // Not every school year could be read (review 37 m2): fail closed, as if it were used.
+  const incomplete = isEdit && (Store.obsUsageIncomplete() as boolean);
+  const usedInTest = isEdit && (incomplete || Store.obsIsUsedInAnyExam(obs.id));
   // Decision 12: what a linked test or rubric uses stays (the core refuses the same change).
-  const links: ObsLinkScopes = isEdit
+  const linked: ObsLinkScopes = isEdit
     ? (Store.obsLinkScopes(obs.id) as ObsLinkScopes)
     : { tests: [], rubrics: [] };
-  const initialScope: ObsScope = {
+  const initialScope: ObsScope = withUsedValues(linked, {
     jaarlagen: (obs.jaarlagen ?? []).map(String),
     schoolsoort: obs.schoolsoort ?? [],
     subjects,
-  };
+  });
+  obs.jaarlagen = [...initialScope.jaarlagen];
+  obs.schoolsoort = [...initialScope.schoolsoort];
+  const links: ObsLinkScopes = incomplete ? lockAll(initialScope) : linked;
   const locked = obsLockedValues(links, initialScope);
   const lock = (values: string[]) => ({ locked: values, lockTitle: OBS_LOCK_TITLE });
   const categories = ['Alle', ...ICON_CATEGORIES.map((c) => c.label)];

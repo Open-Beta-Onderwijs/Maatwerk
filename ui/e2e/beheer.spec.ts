@@ -14,6 +14,7 @@ import {
   login,
   logout,
   openSettings,
+  readMockJson,
   settingsItem,
   withMock,
 } from './helpers';
@@ -550,4 +551,38 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
   await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
   const saved = await withMock(page, (m) => JSON.parse(m.peek('templates/rtti/wi_1.json') ?? '{}'));
   expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
+});
+
+// Review 44 m4: two decisions of step 44b without a test.
+test('Leerling toevoegen refuses an existing leerlingnummer; the file stays', async ({ page }) => {
+  await admin(page, 'leerlingen');
+  const before = await readMockJson<{ students: { id: string }[] }>(
+    page,
+    `${YEAR}/students-${YEAR}.json`,
+  );
+  const taken = before.students[0]!;
+  await page.locator('#btn-add-student').click();
+  await page.locator('#f-sid').fill(String(taken.id));
+  await page.locator('#f-sachter').fill('Dubbel');
+  await page.locator('#f-s-save').click();
+  await expect(page.locator('.toast').last()).toContainText(
+    `Leerlingnummer ${taken.id} bestaat al`,
+  );
+  expect(await readMockJson(page, `${YEAR}/students-${YEAR}.json`)).toEqual(before);
+});
+
+test('School: Enter twice saves the name once, without a conflict', async ({ page }) => {
+  await adminSettings(page, 'school');
+  const row = page.locator('.school-field-row[data-field="naam"]');
+  await row.locator('[data-action="edit-field"]').click();
+  const input = row.locator('input');
+  await input.fill('Testschool Twee');
+  // Two Enters before the first save is back (the race of the fix).
+  await input.evaluate((el) => {
+    for (let i = 0; i < 2; i++)
+      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  await expect(row).toContainText('Testschool Twee');
+  await expect(page.locator('.toast', { hasText: /collega|mislukt/ })).toHaveCount(0);
+  expect((await readMockJson<{ naam: string }>(page, 'school.json')).naam).toBe('Testschool Twee');
 });

@@ -240,6 +240,9 @@ pub(crate) fn guard_write(
         Some(PO_EXAM_MIN_APP_VERSION)
     } else if is_score_path(rel.as_str()) && has_po_grading(value) {
         Some(PO_GRADING_MIN_APP_VERSION)
+    } else if let Some(id) = crate::versies::opdracht_json_id(rel.as_str()) {
+        crate::versies::guard_opdracht_write(storage, id, value)?
+            .then_some(crate::versies::VERSIES_MIN_APP_VERSION)
     } else {
         None
     };

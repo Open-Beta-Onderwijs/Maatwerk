@@ -174,8 +174,9 @@ updates) or always shows the stored label.
     ellipsis); "@ jij" chip when you are tagged; red pill with the unread count;
   - hover: `--surface-2`-like row; focus: 2 px accent ring (arrow keys move, Enter opens);
   - **privacy:** student chips in the preview text become "&leerling", because the screen may
-    be on the digibord. Footer with a lock icon: "Leerlingnamen staan hier niet in de
-    voorbeeldtekst." No system notifications anywhere.
+    be on the digibord. Footer with a lock icon: "Getagde leerlingen staan hier als &leerling."
+    (step 53, review 48 n8: a name typed as plain text does show; was "Leerlingnamen staan hier
+    niet in de voorbeeldtekst."). No system notifications anywhere.
   - **empty:** icon, "Nog geen berichten", "Berichten bij toetsen, PO's en opdrachten verschijnen
     hier. Open een toets of opdracht en kies Berichten om er een te plaatsen."
 - A click opens the thread at its place (step 48.4) and marks it read. Gast sees no button.

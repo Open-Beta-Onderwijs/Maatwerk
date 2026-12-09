@@ -35,9 +35,12 @@ export function takeThreadOpen(thread: string): boolean {
   return true;
 }
 
-/** Drops a request that found no panel (the modal did not open). */
-export function clearThreadOpen(): void {
-  pending = null;
+/**
+ * Drops a request that found no panel (the modal did not open). With `thread`, only that
+ * request: a later pick's request stays (review 48 m4, the 8 s timer).
+ */
+export function clearThreadOpen(thread?: string): void {
+  if (thread === undefined || pending === thread) pending = null;
 }
 
 let opener: ((row: ThreadSummary) => void) | null = null;

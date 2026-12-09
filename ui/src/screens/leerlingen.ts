@@ -22,6 +22,7 @@ import { openStudentModal, deleteStudent } from '../modals/leerling-edit';
 import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { fullName, jaarlaagFromStamklas } from '../domain/ids';
 
 interface Student {
@@ -62,7 +63,8 @@ export function renderLeerlingen(): void {
   yearSelects().studentYear.setValue(leerlingenState.year);
 
   const searchInput = document.getElementById('student-search') as HTMLInputElement;
-  searchInput.value = leerlingenState.search;
+  // The field holds the text, as on the other tabs: a logout empties it (review 53 m6).
+  leerlingenState.search = searchInput.value;
   searchInput.oninput = () => {
     leerlingenState.search = searchInput.value;
     renderStudentList();
@@ -169,12 +171,19 @@ export function renderStudentList({ staged = true } = {}): void {
   const query = leerlingenState.search.trim().toLowerCase();
   const container = document.getElementById('student-list') as HTMLElement;
   const students = filteredStudents(year, query);
+  const total = (Store.getStudentsSync(year) as Student[]).length;
+  setFilterCount(
+    'filter-row-leerlingen',
+    countOfText(students.length, total, 'leerling', 'leerlingen'),
+  );
 
   if (students.length === 0) {
     container.className = 'card-list';
     container.innerHTML = query
       ? '<p class="hint">Geen leerlingen gevonden voor deze zoekopdracht.</p>'
-      : '<p class="hint">Geen leerlingen voor dit schooljaar. Voeg leerlingen toe of kies een ander schooljaar.</p>';
+      : total
+        ? emptyByFiltersHtml('leerlingen')
+        : '<p class="hint">Geen leerlingen voor dit schooljaar. Voeg leerlingen toe of kies een ander schooljaar.</p>';
     return;
   }
 

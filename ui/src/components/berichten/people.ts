@@ -63,6 +63,18 @@ export function linkedIds(p: People): Set<string> {
   return ids;
 }
 
+/**
+ * Uses the thread's own linked teachers once it is loaded (the core links the groups of every
+ * attempt of the family; review 48 m8), plus the voorzitter, secretaris and admins, who read
+ * every exam thread of the vak.
+ */
+export function useThreadLinked(p: People, linked: readonly string[]): void {
+  const ids = new Set(linked);
+  for (const id of [Store.voorzitterOf(p.vak), Store.secretarisOf(p.vak)]) if (id) ids.add(id);
+  for (const u of p.users) if (u.isAdmin) ids.add(u.id);
+  p.linked = ids;
+}
+
 /** The role line under a name: the sectie role, "beheerder", or "getagd" (not linked). */
 export function roleOf(p: People, id: string, linked: readonly string[]): string {
   if (id === Store.voorzitterOf(p.vak)) return 'sectievoorzitter';
@@ -71,19 +83,30 @@ export function roleOf(p: People, id: string, linked: readonly string[]): string
   return linked.includes(id) || linkedIds(p).has(id) ? '' : 'getagd';
 }
 
-/** `@`: every active colleague but yourself. */
+/**
+ * `@`: every active colleague but yourself. The list shows the full name ("Jan de Vries", user
+ * 2026-12-08) with the afkorting in the sub line; the chip keeps the short label. A colleague
+ * not linked to the thread is drawn lighter (rarely tagged).
+ */
 export function colleagueSuggestions(p: People): Suggestion[] {
   const linked = linkedIds(p);
   return p.users
     .filter((u) => u.id !== p.me && u.actief !== false)
-    .map((u) => ({
-      kind: 'collega' as const,
-      id: u.id,
-      label: colleagueLabel(u),
-      sub: linked.has(u.id) ? roleOf(p, u.id, []) || 'docent' : 'niet gekoppeld, leest mee na tag',
-      section: 'Collega’s',
-    }))
-    .sort((a, b) => a.label.localeCompare(b.label, 'nl'));
+    .map((u) => {
+      const on = linked.has(u.id);
+      const role = on ? roleOf(p, u.id, []) || 'docent' : 'niet gekoppeld, leest mee na tag';
+      const afk = u.afkorting?.trim();
+      return {
+        kind: 'collega' as const,
+        id: u.id,
+        label: colleagueLabel(u),
+        name: fullName(u),
+        sub: afk ? `${afk} · ${role}` : role,
+        section: 'Collega’s',
+        ...(on ? {} : { dim: true }),
+      };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name, 'nl'));
 }
 
 /** `&`: the students of the exam's groups, with their group. */

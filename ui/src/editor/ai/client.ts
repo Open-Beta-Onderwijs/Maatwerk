@@ -46,7 +46,7 @@ export interface EditorAi {
     images: string[],
   ): Promise<ApplyResult>;
   commitImages(provider: ProviderKey, images: string[]): Promise<{ path: string; new: boolean }[]>;
-  undoImages(provider: ProviderKey, images: string[]): Promise<void>;
+  undoImages(provider: ProviderKey, images: string[], keepHistory?: boolean): Promise<void>;
   proposalImage(provider: ProviderKey, path: string): Promise<string>;
   context(): Promise<Json | null>;
   saveContext(context: Json): Promise<void>;
@@ -100,7 +100,7 @@ export function createEditorAi(
     proposal: (p, current) => call('proposal', p, current),
     apply: (p, current, hunks, images) => call('apply', p, current, hunks, images),
     commitImages: (p, images) => call('commitImages', p, images),
-    undoImages: (p, images) => call('undoImages', p, images),
+    undoImages: (p, images, keepHistory) => call('undoImages', p, images, keepHistory === true),
     proposalImage: (p, path) => call('proposalImage', p, path),
     context: () => call('context'),
     saveContext: (context) => call('saveContext', context),

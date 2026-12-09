@@ -7,8 +7,6 @@
 // panel does not scroll. The layout itself is CSS (a flex column); this decides the mode and
 // draws the track.
 
-/** The gap between the Docenten line and the second line when they fit (design 2.1). */
-const LINE_GAP = 24;
 const MIN_THUMB = 28;
 
 export interface LoginScroll {
@@ -51,7 +49,9 @@ export function wireLoginScroll(panel: HTMLElement): LoginScroll {
     // boxes (offsetHeight), not scrollHeight: the entry animation's transforms would count as
     // overflow.
     panel.classList.remove('login-users--band');
-    const need = (row?.offsetHeight ?? 0) + (second ? LINE_GAP + second.offsetHeight : 0);
+    // The gap is the second line's own margin (review 49 n3: was a copy of the CSS value).
+    const gap = second ? parseFloat(getComputedStyle(second).marginTop) || 0 : 0;
+    const need = (row?.offsetHeight ?? 0) + (second ? gap + second.offsetHeight : 0);
     const fits = need <= panel.clientHeight;
     panel.classList.toggle('login-users--band', !fits);
     drawTrack();

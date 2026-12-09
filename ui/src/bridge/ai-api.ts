@@ -306,12 +306,16 @@ export interface AiApi {
     provider: ProviderKey,
     images: string[],
   ): Promise<{ path: string; new: boolean }[]>;
-  /** Ongedaan maken: the applied images back (none: only the history) and "not applied" again. */
+  /**
+   * Ongedaan maken: the applied images back (none: only the history) and "not applied" again.
+   * `keepHistory`: only the images (a failed save's rollback, review 40 n1).
+   */
   undoImages(
     gebruiker: string,
     opdrachtId: string,
     provider: ProviderKey,
     images: string[],
+    keepHistory?: boolean,
   ): Promise<void>;
   proposalImage(
     gebruiker: string,

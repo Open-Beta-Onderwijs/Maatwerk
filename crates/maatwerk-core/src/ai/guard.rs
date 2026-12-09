@@ -7,11 +7,7 @@
 //! written by the caller, so work given up on leaves nothing behind.
 
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, RecvTimeoutError};
 use std::time::{Duration, Instant};
-
-/// How often the guard looks at Stop and the clock.
-const TICK: Duration = Duration::from_millis(50);
 
 /// Why a guarded step ended early.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,28 +42,7 @@ impl Guard<'_> {
         limit: Duration,
         work: impl FnOnce() -> T + Send + 'static,
     ) -> Option<T> {
-        if self.interrupted().is_some() {
-            return None;
-        }
-        let (tx, rx) = mpsc::sync_channel(1);
-        std::thread::spawn(move || {
-            let _ = tx.send(work());
-        });
-        let until = Instant::now() + limit;
-        loop {
-            let left = until.saturating_duration_since(Instant::now());
-            if left.is_zero() {
-                return None;
-            }
-            match rx.recv_timeout(left.min(TICK)) {
-                Ok(v) => return Some(v),
-                Err(RecvTimeoutError::Disconnected) => return None,
-                Err(RecvTimeoutError::Timeout) => {}
-            }
-            if self.interrupted().is_some() {
-                return None;
-            }
-        }
+        crate::assignment::with_time_limit_or(limit, || self.interrupted().is_some(), work)
     }
 }
 

@@ -11,6 +11,32 @@ use crate::storage::{Expect, Storage};
 
 const Y: &str = "2025-2026";
 
+// The operations with one per-test "seen on this PC" set (a test runs on its own thread).
+thread_local! {
+    static SEEN: std::cell::RefCell<Seen> = std::cell::RefCell::new(Seen::in_memory());
+}
+
+fn read_thread(
+    s: &Storage,
+    who: Option<&Session>,
+    t: &ThreadId,
+) -> crate::error::Result<ThreadView> {
+    SEEN.with(|seen| super::ops::read_thread(s, who, t, &seen.borrow()))
+}
+
+fn list_threads(s: &Storage, who: Option<&Session>) -> crate::error::Result<Vec<ThreadSummary>> {
+    SEEN.with(|seen| super::ops::list_threads(s, who, &seen.borrow()))
+}
+
+fn mark_read(
+    s: &Storage,
+    who: Option<&Session>,
+    t: &ThreadId,
+    now: SystemTime,
+) -> crate::error::Result<Option<String>> {
+    SEEN.with(|seen| super::ops::mark_read(s, who, t, now, &mut seen.borrow_mut()))
+}
+
 /// Teachers A (`gebr-a`, group 3a: jaarlaag 3 Havo) and B (`gebr-b`, group 4a: jaarlaag 4) of nat,
 /// voorzitter V (`gebr-v`, no group), C (`gebr-c`, bio), the admin. Exam `t1` (jaarlaag 3, Havo)
 /// with resit `t1h`, PO `p1` (jaarlaag 3), opdracht `opdracht_1` (nat).
@@ -267,6 +293,21 @@ fn opdracht_threads_are_for_the_teachers_of_the_vak() {
         read_thread(&s, Some(&docent("gebr-v")), &op1()).is_ok(),
         "the voorzitter teaches nat"
     );
+}
+
+/// Step 52 (decision 151): a version's thread is named "<naam> · Versie B".
+#[test]
+fn a_version_thread_names_its_letter() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("opdrachten/opdracht_1/opdracht.json").unwrap(),
+        &json!({ "id": "opdracht_1", "naam": "Eenheden", "vakken": ["nat"], "versie": "B",
+                 "versieGroep": "opdracht_0" }),
+        Expect::Any,
+    )
+    .unwrap();
+    let target = target_of(&s, &op1()).unwrap().unwrap();
+    assert_eq!(target.title, "Eenheden · Versie B");
 }
 
 #[test]
@@ -807,4 +848,62 @@ fn a_deleted_rubric_hides_its_thread() {
             .unwrap()
             .is_empty()
     );
+}
+
+/// Review 48 m3 (user 2026-12-08: grace window): a message by a writer whose clock runs slow is
+/// stamped before the reader's last read; it is unread until this PC has shown it, if it is at
+/// most ten minutes older than the read time.
+#[test]
+fn a_slow_clock_message_shortly_before_the_last_read_is_unread_until_shown() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    post(&s, "gebr-v", &t1(), &text("Een"), 600);
+    mark_read(&s, a.as_ref(), &t1(), at(700)).unwrap();
+    // Written later, but stamped 5 and 11 minutes before the read time (11 is outside).
+    let slow = post(&s, "gebr-v", &t1(), &text("Traag"), 400);
+    post(&s, "gebr-v", &t1(), &text("Te traag"), 50);
+    let view = read_thread(&s, a.as_ref(), &t1()).unwrap();
+    assert_eq!(view.unread_ids, std::slice::from_ref(&slow.id));
+    assert_eq!(list_threads(&s, a.as_ref()).unwrap()[0].unread, 1);
+    // Shown (the panel marks it read): no longer unread.
+    mark_read(&s, a.as_ref(), &t1(), at(710)).unwrap();
+    assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 0);
+}
+
+/// Review 48 m6 (user 2026-12-08): being tagged is a property of the thread for "Getagd"; the
+/// count of unread tags is the card's "@" only. A self-tag does not count.
+#[test]
+fn tagged_ever_stays_after_reading_and_ignores_self_tags() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    let tags = |id: &str| with_tags("\u{FFFC} kijk", vec![tag(TagKind::Collega, id, "A")]);
+    post(&s, "gebr-a", &t1(), &tags("gebr-a"), 1);
+    let row = || list_threads(&s, a.as_ref()).unwrap().remove(0);
+    assert!(!row().tagged_ever);
+    post(&s, "gebr-v", &t1(), &tags("gebr-a"), 2);
+    assert_eq!((row().tagged, row().tagged_ever), (1, true));
+    mark_read(&s, a.as_ref(), &t1(), at(3)).unwrap();
+    assert_eq!((row().tagged, row().tagged_ever), (0, true));
+}
+
+/// Review 48 m2: a read mark gives the user file a new rev, so a cached copy conflicts instead
+/// of writing the old read state back.
+#[test]
+fn mark_read_bumps_the_user_file_rev() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    let rev = || {
+        s.read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+            .unwrap()
+            .unwrap()["_meta"]["rev"]
+            .as_u64()
+            .unwrap_or(0)
+    };
+    post(&s, "gebr-v", &t1(), &text("Een"), 1);
+    let before = rev();
+    mark_read(&s, a.as_ref(), &t1(), at(2)).unwrap();
+    assert_eq!(rev(), before + 1);
+    // Nothing newer: the file is left as it is.
+    mark_read(&s, a.as_ref(), &t1(), at(1)).unwrap();
+    assert_eq!(rev(), before + 1);
 }

@@ -208,6 +208,31 @@ fn student_ids(file: &Value) -> BTreeSet<String> {
         .collect()
 }
 
+/// "Jan de Vries (123)" from the year's students file, else "Leerling 123" (review 41 n7).
+fn student_label(file: &Value, id: &str) -> String {
+    let name = file
+        .get("students")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .find(|s| s.get("id").and_then(id_text).as_deref() == Some(id))
+        .map(|r| {
+            ["voornaam", "tussenvoegsel", "achternaam"]
+                .iter()
+                .filter_map(|k| r.get(*k).and_then(Value::as_str))
+                .map(str::trim)
+                .filter(|p| !p.is_empty())
+                .collect::<Vec<_>>()
+                .join(" ")
+        })
+        .unwrap_or_default();
+    if name.is_empty() {
+        format!("Leerling {id}")
+    } else {
+        format!("{name} ({id})")
+    }
+}
+
 /// 2.1: a student removed from a year's list must have no data in that year and be in none of
 /// its groups.
 fn guard_students(storage: &Storage, rel: &RelPath, year: &str, new: &Value) -> Result<()> {
@@ -228,8 +253,8 @@ fn guard_students(storage: &Storage, rel: &RelPath, year: &str, new: &Value) -> 
         return Err(refuse(
             rel,
             format!(
-                "Leerling {id} niet verwijderd: er zijn scores ingevoerd voor deze leerling in \
-                 {year}."
+                "{} niet verwijderd: er zijn scores ingevoerd voor deze leerling in {year}.",
+                student_label(&old, id)
             ),
         ));
     }
@@ -240,7 +265,10 @@ fn guard_students(storage: &Storage, rel: &RelPath, year: &str, new: &Value) -> 
     if let Some(id) = removed.iter().find(|id| in_group.contains(*id)) {
         return Err(refuse(
             rel,
-            format!("Leerling {id} niet verwijderd: de leerling zit in een groep van {year}."),
+            format!(
+                "{} niet verwijderd: de leerling zit in een groep van {year}.",
+                student_label(&old, id)
+            ),
         ));
     }
     Ok(())
@@ -973,9 +1001,13 @@ fn guard_obs(storage: &Storage, rel: &RelPath, id: &str, new: &Value) -> Result<
     else {
         return Ok(());
     };
-    let fields = ["jaarlagen", "schoolsoort", "subjects", "subject"];
-    let narrowed =
-        fields.iter().any(|f| old.get(*f) != new.get(*f)) || toetstypes(&old) != toetstypes(new);
+    // The vakken as the rules read them, so an older single `subject` that becomes the same
+    // `subjects` list starts no link scan (review 41 n11).
+    let narrowed = ["jaarlagen", "schoolsoort"]
+        .iter()
+        .any(|f| old.get(*f) != new.get(*f))
+        || obs_vakken(&old) != obs_vakken(new)
+        || toetstypes(&old) != toetstypes(new);
     if !narrowed {
         return Ok(());
     }

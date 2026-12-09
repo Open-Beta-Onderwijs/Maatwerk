@@ -17,6 +17,7 @@ import { FIX_ERRORS_TEXT } from '../../editor/ai/model';
 import { openEditor } from '../editor';
 import { failureView, fixProvider, forAi, parseBatchFailures } from './failures';
 import { fullName } from '../../domain/ids';
+import { versionName } from '../../domain/versies';
 
 export type GenerateKind = 'student' | 'key';
 
@@ -26,10 +27,10 @@ function studentJobs(state: OgState): BatchJob[] {
     items.map(({ opdracht, obs }) => ({
       key: String(student.id),
       opdrachtId: opdracht.id,
-      label: opdracht.naam,
+      label: versionName(opdracht),
       mode: 'student' as const,
       header: {
-        title: opdracht.naam ?? '',
+        title: versionName(opdracht),
         student: fullName(student),
         group: group?.name ?? '',
         exam: exam.title ?? '',
@@ -45,13 +46,13 @@ function answerKeyJobs(state: OgState): BatchJob[] {
     for (const { opdracht } of items) seen.set(opdracht.id, opdracht);
   }
   return [...seen.values()]
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'))
+    .sort((a, b) => versionName(a).localeCompare(versionName(b), 'nl'))
     .map((o) => ({
       key: o.id,
       opdrachtId: o.id,
-      label: o.naam,
+      label: versionName(o),
       mode: 'answers' as const,
-      header: { title: o.naam ?? '' },
+      header: { title: versionName(o) },
     }));
 }
 

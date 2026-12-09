@@ -1,0 +1,276 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Opdracht versions (step 52, docs/phase-2/design/step-52-versies.md sections 3, 7; board 88 B):
+   the letter badge, a group as a stack with its pill, and its tray (the exam tray's classes from
+   toetsen.css, laid out by screens/opdrachten/versions.ts). */
+
+#opdracht-list {
+  --tray-tint: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+html[data-theme='dark'] #opdracht-list {
+  --tray-tint: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* The tray follows its stack in the DOM; the row-mates after it fill the stack's row. */
+.igrid--versions {
+  grid-auto-flow: row dense;
+}
+
+.vbadge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* A closed group: the other versions behind the face, 5 and 10 px right and down (their edges
+   at 85 % and 60 %; dark 70 % and 45 %). No var(--shadow-card) in the list: it is `none` in dark. */
+.icard--stack {
+  position: relative;
+  z-index: 2;
+  --stack-b1: color-mix(in srgb, var(--border-strong) 85%, transparent);
+  --stack-b2: color-mix(in srgb, var(--border-strong) 60%, transparent);
+  box-shadow:
+    5px 5px 0 -1px var(--surface),
+    5px 5px 0 0 var(--stack-b1);
+}
+html[data-theme='dark'] .icard--stack {
+  --stack-b1: color-mix(in srgb, var(--border-strong) 70%, transparent);
+  --stack-b2: color-mix(in srgb, var(--border-strong) 45%, transparent);
+}
+.icard--stack3 {
+  box-shadow:
+    5px 5px 0 -1px var(--surface),
+    5px 5px 0 0 var(--stack-b1),
+    10px 10px 0 -1px var(--surface),
+    10px 10px 0 0 var(--stack-b2);
+}
+/* Hovered: the layers stay (`.icard:hover` sets its own shadow). */
+.icard--stack:hover {
+  box-shadow:
+    5px 5px 0 -1px var(--surface),
+    5px 5px 0 0 var(--stack-b1),
+    var(--shadow-card-hover);
+}
+.icard--stack3:hover {
+  box-shadow:
+    5px 5px 0 -1px var(--surface),
+    5px 5px 0 0 var(--stack-b1),
+    10px 10px 0 -1px var(--surface),
+    10px 10px 0 0 var(--stack-b2),
+    var(--shadow-card-hover);
+}
+/* Open: the versions are in the tray, the face stands alone inside the outline. */
+.icard--stack.icard--stack-open,
+.icard--stack.icard--stack-open:hover {
+  box-shadow: none;
+}
+.vstack-pill {
+  white-space: nowrap;
+}
+
+/* The tray's version cards fill their slot; the dashed tile adds the next version. */
+.vtray .ttray-card > .icard,
+.vtray-add {
+  height: 100%;
+  box-sizing: border-box;
+}
+.vtray-add {
+  width: 100%;
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.vtray-add:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.vtray-add:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.vtray-add:focus-visible,
+.vstack-pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* The preview is open: groups do not open (spec 4). */
+.igrid--placed > .vtray {
+  display: none;
+}
+
+/* The delete dialog: A B̶ C → A en C blijven. */
+.vdelete-letters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.vbadge--deleted {
+  background: var(--surface-2);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.vdelete-left {
+  margin-left: 6px;
+  font-weight: 600;
+}
+.vdelete-explain {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Room above the first row for an open tray's outline (8 px around the face): the sticky screen
+   head ends where the cards start. The preview panel's track moves with the cards. */
+#opdracht-list {
+  padding-top: 10px;
+}
+#opdracht-list > .opd-preview {
+  top: 10px;
+}
+
+/* Opdracht bewerken: Naam and, right of it, Versie (200 px; spec 7). */
+.vfield-row {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.vfield-row > .form-group:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.vfield {
+  flex: none;
+  width: 200px;
+}
+.vfield input {
+  text-transform: uppercase;
+}
+.vfield input[aria-invalid='true'] {
+  border: 2px solid var(--danger);
+}
+.vfield-help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.vfield-chip {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-weight: 700;
+}
+.vfield-err {
+  margin-top: 4px;
+  color: var(--danger);
+  font-size: 12px;
+}
+.vfield-err:empty {
+  display: none;
+}
+
+/* Kopieer naar… / Kopiëren naar mijn vak: one row per version (spec 9, board 93 A). */
+.vpick {
+  border: 0;
+  margin: 0 0 12px;
+  padding: 0;
+}
+/* Not the uppercase field label of `.form-group label`: these rows are choices. */
+.form-group .vpick-row {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.vpick-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 0;
+  cursor: pointer;
+}
+.vpick-row input {
+  flex: none;
+  margin: 0;
+}
+.vpick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vpick-obs,
+.vpick-clicked {
+  flex: none;
+  color: var(--muted);
+  font-size: 12px;
+}
+.vpick-clicked {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-2);
+}
+
+/* Filters in an open group (spec 8, board 92 B): a matching version gets a 2 px accent edge
+   (border plus a 1 px inner outline, so nothing moves) and "✓ Past bij de filters"; the others
+   50 % with a dashed edge and "Past niet bij de filters". Closed, the cards look as always. */
+.vfit-chip {
+  display: none;
+  align-self: flex-start;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 20px;
+}
+.vfit-chip--yes {
+  background: var(--tray-tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.vfit-chip--no {
+  background: var(--surface-2);
+  color: var(--muted);
+}
+.icard--stack-open.vfit .vfit-chip,
+.ttray--open .vfit .vfit-chip {
+  display: inline-block;
+}
+.icard--stack-open.vfit--yes,
+.ttray--open .vfit--yes {
+  border-color: var(--accent);
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+}
+.icard--stack-open.vfit--no,
+.ttray--open .vfit--no {
+  border: 1px dashed var(--border-strong);
+}
+/* Dimmed inside, so the face's pill ("Inklappen ▴") keeps full contrast. */
+.icard--stack-open.vfit--no > :not(.vstack-pill),
+.ttray--open .vfit--no > * {
+  opacity: 0.5;
+}

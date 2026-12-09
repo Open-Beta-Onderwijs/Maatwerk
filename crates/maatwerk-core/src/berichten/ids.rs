@@ -130,8 +130,9 @@ pub(super) fn year_exams(storage: &Storage, year: &str) -> Result<HashMap<String
 }
 
 /// The thread of exam `exam_id` of `year`: its own (every attempt has one; a resit does not share
-/// the original's, so a `#vraag` tag always means a question of that attempt).
-pub fn exam_thread_id(storage: &Storage, year: &str, exam_id: &str) -> Result<ThreadId> {
+/// the original's, so a `#vraag` tag always means a question of that attempt). Tests only.
+#[cfg(test)]
+pub(crate) fn exam_thread_id(storage: &Storage, year: &str, exam_id: &str) -> Result<ThreadId> {
     if !is_year(year) || !is_segment(exam_id) {
         return Err(invalid(format!("Onbekende toets: {exam_id}")));
     }

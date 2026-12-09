@@ -83,14 +83,24 @@ export class PreviewDrawer {
       btn.focus({ preventScroll: true });
     };
 
+    // Set while an open awaits its context: a double click makes one drawer (review 48 m4).
+    let opening = false;
     btn.addEventListener('click', async (e) => {
       e.stopPropagation(); // the panel's own click handler does not know this button
       if (this.drawer) {
         close();
         return;
       }
-      const ctx = await t.context(me);
-      if (!btn.isConnected) return;
+      if (opening) return;
+      opening = true;
+      let ctx: Awaited<ReturnType<typeof t.context>>;
+      try {
+        ctx = await t.context(me);
+      } finally {
+        opening = false;
+      }
+      // The panel was redrawn or closed meanwhile, or another open won.
+      if (!btn.isConnected || this.drawer) return;
       const view = new BerichtenThread(
         {
           ...ctx,

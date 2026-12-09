@@ -78,7 +78,12 @@ export async function loadPoContext(
   const students = new Map<string, Student>(
     (Store.getStudentsSync(year) as Student[]).map((s) => [String(s.id), s]),
   );
-  const scope = { subject, schoolsoort: exam.schoolsoort, jaarlaag: exam.jaarlaag };
+  const scope = {
+    subject,
+    schoolsoort: exam.schoolsoort,
+    jaarlaag: exam.jaarlaag,
+    subcategory: exam.subcategory,
+  };
   const byStudent = classesByStudent(
     matchingClasses(Store.getGroupsSync(year) as PoClass[], scope),
   );

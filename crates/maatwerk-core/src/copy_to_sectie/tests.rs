@@ -48,6 +48,16 @@ fn setup() -> (tempfile::TempDir, Storage) {
     (tmp, s)
 }
 
+fn ids(id: &str) -> Vec<String> {
+    vec![id.to_owned()]
+}
+
+/// The one copy a call made.
+fn one(done: Copied) -> Value {
+    assert_eq!(done.opdrachten.len(), 1);
+    done.opdrachten.into_iter().next().unwrap()
+}
+
 fn gast(s: &Storage) -> Auth {
     let auth = Auth::new();
     auth.login_gast(s, "nat").unwrap();
@@ -130,16 +140,25 @@ fn kopieer_naar_writes_the_copy_as_the_teacher_after_the_pin() {
     let auth = gast(&s);
     let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
     let now = Instant::now();
-    let wrong =
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", &[], "gebr-bio", "11111", now, at)
-            .unwrap();
+    let wrong = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &ids("opd-1"),
+        "bio",
+        &[],
+        "gebr-bio",
+        "11111",
+        now,
+        at,
+    )
+    .unwrap();
     assert!(matches!(wrong.check, Check::Wrong { .. }));
-    assert!(wrong.opdracht.is_none());
+    assert!(wrong.opdrachten.is_empty());
     let later = now + Duration::from_secs(5);
     let done = copy_opdracht_to_sectie(
         &s,
         &auth,
-        "opd-1",
+        &ids("opd-1"),
         "bio",
         &[],
         "gebr-bio",
@@ -150,7 +169,7 @@ fn kopieer_naar_writes_the_copy_as_the_teacher_after_the_pin() {
     .unwrap();
     assert_eq!(done.check, Check::Ok);
     assert_eq!(done.dropped_observaties, 2);
-    let copy = done.opdracht.unwrap();
+    let copy = one(done);
     let id = copy["id"].as_str().unwrap().to_owned();
     assert_eq!(id, "opdracht_1764000000000");
     let on_disk = s
@@ -185,7 +204,7 @@ fn kopieer_naar_needs_a_gast_and_a_teacher_of_the_target_vak() {
         copy_opdracht_to_sectie(
             &s,
             &teacher,
-            "opd-1",
+            &ids("opd-1"),
             "bio",
             &[],
             "gebr-bio",
@@ -198,15 +217,25 @@ fn kopieer_naar_needs_a_gast_and_a_teacher_of_the_target_vak() {
     );
     let auth = gast(&s);
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "bio", &[], "gebr-nat", "24680", now, at)
-            .is_err(),
+        copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            &ids("opd-1"),
+            "bio",
+            &[],
+            "gebr-nat",
+            "24680",
+            now,
+            at
+        )
+        .is_err(),
         "gebr-nat does not teach bio"
     );
     assert!(
         copy_opdracht_to_sectie(
             &s,
             &auth,
-            "opd-1",
+            &ids("opd-1"),
             "../x",
             &[],
             "gebr-bio",
@@ -217,12 +246,32 @@ fn kopieer_naar_needs_a_gast_and_a_teacher_of_the_target_vak() {
         .is_err()
     );
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "nope", "bio", &[], "gebr-bio", "24680", now, at)
-            .is_err()
+        copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            &ids("nope"),
+            "bio",
+            &[],
+            "gebr-bio",
+            "24680",
+            now,
+            at
+        )
+        .is_err()
     );
     assert!(
-        copy_opdracht_to_sectie(&s, &auth, "opd-1", "nat", &[], "gebr-nat", "24680", now, at)
-            .is_err(),
+        copy_opdracht_to_sectie(
+            &s,
+            &auth,
+            &ids("opd-1"),
+            "nat",
+            &[],
+            "gebr-nat",
+            "24680",
+            now,
+            at
+        )
+        .is_err(),
         "not into the gast's own vak (review n5)"
     );
 }
@@ -244,7 +293,7 @@ fn kopieer_naar_does_not_copy_the_thread() {
     let done = copy_opdracht_to_sectie(
         &s,
         &auth,
-        "opd-1",
+        &ids("opd-1"),
         "bio",
         &[],
         "gebr-bio",
@@ -253,7 +302,7 @@ fn kopieer_naar_does_not_copy_the_thread() {
         at,
     )
     .unwrap();
-    let id = done.opdracht.unwrap()["id"].as_str().unwrap().to_owned();
+    let id = one(done)["id"].as_str().unwrap().to_owned();
     let threads = s
         .list_dir(&RelPath::parse("berichten").unwrap(), true)
         .unwrap();
@@ -288,8 +337,18 @@ fn kopieer_naar_wiskunde_names_the_variants() {
     let v = |list: &[&str]| list.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
     for bad in [v(&[]), v(&["wi"]), v(&["nat"]), v(&["wisb", "bio"])] {
         assert!(
-            copy_opdracht_to_sectie(&s, &auth, "opd-1", "wi", &bad, "gebr-wi", "00000", now, at)
-                .is_err(),
+            copy_opdracht_to_sectie(
+                &s,
+                &auth,
+                &ids("opd-1"),
+                "wi",
+                &bad,
+                "gebr-wi",
+                "00000",
+                now,
+                at
+            )
+            .is_err(),
             "{bad:?}"
         );
     }
@@ -297,7 +356,7 @@ fn kopieer_naar_wiskunde_names_the_variants() {
         copy_opdracht_to_sectie(
             &s,
             &auth,
-            "opd-1",
+            &ids("opd-1"),
             "bio",
             &v(&["wisb"]),
             "gebr-bio",
@@ -311,7 +370,7 @@ fn kopieer_naar_wiskunde_names_the_variants() {
     let done = copy_opdracht_to_sectie(
         &s,
         &auth,
-        "opd-1",
+        &ids("opd-1"),
         "wi",
         &v(&["WisC", "wisob", "wisc"]),
         "gebr-wi",
@@ -325,5 +384,193 @@ fn kopieer_naar_wiskunde_names_the_variants() {
         Check::Ok,
         "the bad calls did not count as PIN attempts"
     );
-    assert_eq!(done.opdracht.unwrap()["vakken"], json!(["wisob", "wisc"]));
+    assert_eq!(one(done)["vakken"], json!(["wisob", "wisc"]));
+}
+
+#[test]
+fn kopieer_naar_one_version_makes_a_lone_opdracht_that_keeps_its_letter() {
+    // Decision 150 (step 52): the copy leaves the group; 52b copies a whole group.
+    let (_t, s) = setup();
+    let rel = RelPath::parse("opdrachten/opd-1/opdracht.json").unwrap();
+    let mut o = s.read_json(&rel).unwrap().unwrap();
+    o["versie"] = json!("B");
+    o["versieGroep"] = json!("opd-0");
+    s.write_json(&rel, &o, Expect::Any).unwrap();
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &ids("opd-1"),
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        at,
+    )
+    .unwrap();
+    let copy = one(done);
+    assert_eq!(copy["versie"], "B");
+    assert!(copy.get("versieGroep").is_none());
+}
+
+/// Puts versions `letters` of group `opd-1` on disk: `opd-1` is A, the others are copies of it.
+fn make_group(s: &Storage, letters: &[(&str, &str)]) {
+    for (id, letter) in letters {
+        if *id != "opd-1" {
+            crate::typst_svc::create_opdracht_folder(s, id).unwrap();
+        }
+        let o = json!({ "id": id, "naam": "Vallen", "vakken": ["nat"], "observaties": ["obs-1"],
+                        "versie": letter, "versieGroep": "opd-1" });
+        s.write_json(
+            &RelPath::parse(&format!("opdrachten/{id}/opdracht.json")).unwrap(),
+            &o,
+            Expect::Any,
+        )
+        .unwrap();
+    }
+}
+
+/// Step 52b (decision 156): several versions become one new group with the same letters, the
+/// group named after the first copy; one PIN check; fresh ids, unique within the call.
+#[test]
+fn kopieer_naar_copies_versions_as_a_new_group() {
+    let (_t, s) = setup();
+    make_group(&s, &[("opd-1", "A"), ("opd-2", "B"), ("opd-3", "C")]);
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let from = vec!["opd-3".to_owned(), "opd-1".to_owned()];
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &from,
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        at,
+    )
+    .unwrap();
+    assert_eq!(done.check, Check::Ok);
+    assert_eq!(done.dropped_observaties, 2);
+    let copies = done.opdrachten;
+    assert_eq!(copies.len(), 2);
+    let id0 = copies[0]["id"].as_str().unwrap();
+    let id1 = copies[1]["id"].as_str().unwrap();
+    assert_eq!(id0, "opdracht_1764000000000");
+    assert_eq!(id1, "opdracht_1764000000001");
+    assert_eq!(copies[0]["versie"], "A", "lowest letter first");
+    assert_eq!(copies[1]["versie"], "C");
+    for c in &copies {
+        assert_eq!(c["versieGroep"], id0);
+        assert_eq!(c["vakken"], json!(["bio"]));
+        let on_disk = s
+            .read_json(
+                &RelPath::parse(&format!(
+                    "opdrachten/{}/opdracht.json",
+                    c["id"].as_str().unwrap()
+                ))
+                .unwrap(),
+            )
+            .unwrap()
+            .unwrap();
+        assert_eq!(on_disk["versieGroep"], c["versieGroep"]);
+        assert_eq!(on_disk["versie"], c["versie"]);
+    }
+    // The source group is untouched.
+    let src = s
+        .read_json(&RelPath::parse("opdrachten/opd-3/opdracht.json").unwrap())
+        .unwrap()
+        .unwrap();
+    assert_eq!(src["versieGroep"], "opd-1");
+}
+
+#[test]
+fn kopieer_naar_refuses_a_bad_list_before_the_pin() {
+    let (_t, s) = setup();
+    make_group(&s, &[("opd-1", "A"), ("opd-2", "B")]);
+    crate::typst_svc::create_opdracht_folder(&s, "opd-9").unwrap();
+    s.write_json(
+        &RelPath::parse("opdrachten/opd-9/opdracht.json").unwrap(),
+        &json!({ "id": "opd-9", "naam": "Los", "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let auth = gast(&s);
+    let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
+    let now = Instant::now();
+    let v = |list: &[&str]| list.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
+    for bad in [
+        v(&[]),
+        v(&["opd-1", "opd-1"]),
+        v(&["opd-1", "opd-9"]),
+        v(&["opd-1", "nope"]),
+    ] {
+        assert!(
+            copy_opdracht_to_sectie(&s, &auth, &bad, "bio", &[], "gebr-bio", "00000", now, at)
+                .is_err(),
+            "{bad:?}"
+        );
+    }
+    // A wrong PIN writes nothing.
+    let wrong = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &v(&["opd-1", "opd-2"]),
+        "bio",
+        &[],
+        "gebr-bio",
+        "11111",
+        now,
+        at,
+    )
+    .unwrap();
+    assert_ne!(wrong.check, Check::Ok);
+    assert!(wrong.opdrachten.is_empty());
+    let folders = s
+        .list_dir(&RelPath::parse("opdrachten").unwrap(), true)
+        .unwrap();
+    assert_eq!(folders, ["opd-1", "opd-2", "opd-9"]);
+    // The bad lists did not count as PIN attempts: the right PIN still works.
+    let done = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &v(&["opd-2", "opd-1"]),
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        now,
+        at,
+    )
+    .unwrap();
+    assert_eq!(done.check, Check::Ok);
+    assert_eq!(done.opdrachten.len(), 2);
+}
+
+/// Review 52 n4: a gast copies only opdrachten of its own sectie, checked before the PIN.
+#[test]
+fn kopieer_naar_refuses_another_sectie_s_opdracht() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("opdrachten/opd-bio/opdracht.json").unwrap(),
+        &json!({ "id": "opd-bio", "naam": "Cel", "vakken": ["bio"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let auth = gast(&s);
+    let r = copy_opdracht_to_sectie(
+        &s,
+        &auth,
+        &ids("opd-bio"),
+        "bio",
+        &[],
+        "gebr-bio",
+        "24680",
+        Instant::now(),
+        SystemTime::now(),
+    );
+    assert!(matches!(r, Err(Error::InvalidArgument { .. })));
 }

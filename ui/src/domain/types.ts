@@ -203,6 +203,10 @@ export interface Opdracht {
   jaarlagen?: (string | number)[];
   schoolsoort?: string[];
   observaties?: string[];
+  /** Step 52: one letter A-Z (domain/versies.ts). */
+  versie?: string;
+  /** Step 52: the id of the opdracht that started the version group. */
+  versieGroep?: string;
   _meta?: Meta;
   [key: string]: unknown;
 }
