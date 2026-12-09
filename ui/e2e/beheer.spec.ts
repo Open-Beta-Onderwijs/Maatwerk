@@ -639,3 +639,60 @@ test('School: Opslaan saves the name once, without a conflict', async ({ page })
   await expect(page.locator('.settings-savebar')).toBeHidden();
   await expect(page.locator('.toast', { hasText: /gewijzigd|mislukt/ })).toHaveCount(0);
 });
+
+// Review 53b M1, M3: a page saves only its own fields over the newest file.
+test('Instellingen: two pages of one file save one after the other; another PC keeps its change', async ({
+  page,
+}) => {
+  await adminSettings(page, 'gemiddelden');
+  // Both instellingen.json pages built before the first save.
+  await settingsItem(page, 'programma');
+  await page.getByRole('switch', { name: 'Docenten mogen AI gebruiken' }).click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await page.locator('.settings-menu__item[data-item="gemiddelden"]').click();
+  await page
+    .getByRole('group', { name: 'Methode Jaargemiddelde (r)' })
+    .getByRole('button', { name: 'Afkappen' })
+    .click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  const inst = await readMockJson<{ ai: { enabled: boolean }; gemiddelden: { r: unknown } }>(
+    page,
+    'instellingen.json',
+  );
+  expect(inst.ai.enabled).toBe(false);
+  expect(inst.gemiddelden.r).toEqual({ methode: 'afkappen', decimalen: 1 });
+
+  // school.json: Secties, then School, both built first; meanwhile another PC sets the
+  // voorzitter of Biologie.
+  await settingsItem(page, 'secties');
+  await settingsItem(page, 'school');
+  const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
+    ...school,
+    secties: { bio: { voorzitter: TEACHER } },
+  });
+  await settingsItem(page, 'secties');
+  await page.locator('#vz-nat').selectOption(TEACHER);
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await settingsItem(page, 'school');
+  await page.locator('#school-motto').fill('Samen verder');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  const saved = await readMockJson<{ motto: string; secties: unknown }>(page, 'school.json');
+  expect(saved.motto).toBe('Samen verder');
+  expect(saved.secties).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
+
+  // The same role changed on both sides: a conflict, nothing written.
+  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
+    ...saved,
+    secties: { bio: { voorzitter: TEACHER } },
+  });
+  await settingsItem(page, 'secties');
+  await page.locator('#vz-nat').selectOption('');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toContainText('intussen door iemand anders');
+  await expect(page.locator('.settings-savebar')).toBeVisible();
+});

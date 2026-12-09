@@ -36,7 +36,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #d9720b;
+  background: var(--presence-idle);
   visibility: hidden;
 }
 .settings-menu__item.is-dirty .settings-menu__dot {

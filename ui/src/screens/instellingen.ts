@@ -112,27 +112,47 @@ export async function renderInstellingen(
     return;
   }
 
-  /** A page of `instellingen.json` fields: saved over the version it was built from. */
+  /**
+   * A page of `instellingen.json` fields. Opslaan writes the page's own fields over the newest
+   * file, so another page saved meanwhile is no conflict (review 53b M1); it is one only when
+   * this page's own fields changed on disk since the page was built.
+   */
   const instellingenPage =
     (page: InstellingenPageId) =>
     async (body: HTMLElement): Promise<SettingsPage> => {
       let base = (await store.loadInstellingen()) ?? {};
-      let baseRev = revOf(base);
       const part = instellingenPart(page, base);
       body.replaceChildren(...part.cards);
       if (page === 'snapshots') body.append(await snapshotListCard(api, toast));
+      const own = (v: Record<string, unknown>) => JSON.stringify(part.keys.map((k) => v[k]));
       return {
         async save() {
-          const result = part.collect(base);
+          const conflict = () =>
+            toast(
+              'De instellingen op deze pagina zijn intussen door iemand anders gewijzigd. Kies ' +
+                'Annuleren om de nieuwste versie te laden.',
+              'error',
+            );
+          let latest: Record<string, unknown>;
+          try {
+            latest = (await store.loadInstellingen()) ?? {};
+          } catch (e) {
+            toast(e instanceof Error ? e.message : String(e), 'error');
+            return false;
+          }
+          if (own(latest) !== own(base)) {
+            conflict();
+            return false;
+          }
+          const result = part.collect(latest);
           if ('problem' in result) {
             toast(result.problem, 'error');
             result.input.focus();
             return false;
           }
           try {
-            const saved = await store.saveInstellingen(result.data, baseRev);
-            base = result.data;
-            baseRev = revOf(saved) ?? baseRev;
+            const saved = await store.saveInstellingen(result.data, revOf(latest));
+            base = (saved as Record<string, unknown> | null) ?? result.data;
           } catch (e) {
             toast(
               (e as { code?: string }).code === 'conflict'

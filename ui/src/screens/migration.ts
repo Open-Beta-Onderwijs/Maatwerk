@@ -98,10 +98,10 @@ export function migrationReport(r: MigrationResult): HTMLElement {
         errors ? 'migration-advice migration-advice-error' : 'migration-advice',
         errors
           ? 'Er zijn fouten gevonden. Los ze op voordat collega’s verder werken: na het ' +
-              'starten staan ze ook bij Instellingen › Gegevenscontrole. Lukt dat niet, zet dan de ' +
+              'starten staan ze ook bij Instellingen › Onderhoud. Lukt dat niet, zet dan de ' +
               'back-up terug (zie het draaiboek).'
           : 'Waarschuwingen houden het werken niet tegen. Na het starten staan ze ook bij ' +
-              'Instellingen › Gegevenscontrole.',
+              'Instellingen › Onderhoud.',
       ),
     );
   }

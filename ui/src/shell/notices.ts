@@ -63,9 +63,9 @@ export async function checkDataInBackground(): Promise<void> {
         : '',
       errors ? `${errors} ${errors === 1 ? 'fout' : 'fouten'}` : '',
     ].filter(Boolean);
-    persistentError(`Gegevenscontrole: ${parts.join(', ')}. Zie Instellingen › Gegevenscontrole.`);
+    persistentError(`Gegevenscontrole: ${parts.join(', ')}. Zie Instellingen › Onderhoud.`);
     // The admin's next visit to Instellingen opens that item (review 45 m4).
-    rememberSettingsItem(ADMIN_SETTINGS, 'gegevens');
+    rememberSettingsItem(ADMIN_SETTINGS, 'onderhoud');
   } catch (e) {
     console.warn('[gegevens]', e);
   }

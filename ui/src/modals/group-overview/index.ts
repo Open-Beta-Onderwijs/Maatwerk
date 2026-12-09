@@ -237,6 +237,10 @@ async function openOverview(
       obsColumn = b.dataset.obsCol === '' ? null : Number(b.dataset.obsCol);
       card.outerHTML = obsPerClassHtml(model, sections, observaties(), obsColumn);
       applyStyleData(pane);
+      // The new switch keeps the keyboard focus (review 53b m7).
+      pane
+        .querySelector<HTMLElement>(`[data-obs-col="${obsColumn === null ? '' : obsColumn}"]`)
+        ?.focus();
     });
   }
 

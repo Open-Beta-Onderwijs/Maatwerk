@@ -17,7 +17,7 @@ describe('tampered files (ADR-0012 item 7)', () => {
   it('counts several files and sends the admin to Gegevenscontrole', () => {
     const text = tamperedNotice(['a.json', 'b.json'], true);
     expect(text).toContain('2 bestanden zijn gewijzigd buiten Maatwerk');
-    expect(text).toContain('Instellingen › Gegevenscontrole');
+    expect(text).toContain('Instellingen › Onderhoud');
   });
 
   it('recognises the error code', () => {

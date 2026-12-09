@@ -177,7 +177,12 @@ export function settingsMenu(
   let current = '';
 
   function showDirty() {
-    for (const [id, btn] of buttons) btn.classList.toggle('is-dirty', dirty.has(id));
+    for (const [id, btn] of buttons) {
+      btn.classList.toggle('is-dirty', dirty.has(id));
+      // The dot's meaning for a screen reader (review 53b n3).
+      if (dirty.has(id)) btn.setAttribute('aria-description', 'niet opgeslagen');
+      else btn.removeAttribute('aria-description');
+    }
     const on = dirty.has(current);
     bar.hidden = !on;
     if (on) {

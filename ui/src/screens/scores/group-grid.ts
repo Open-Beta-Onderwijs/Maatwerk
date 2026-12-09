@@ -256,7 +256,7 @@ export function createGroupGrid(
     // Undo/redo only apply while the cell still holds the value this entry left behind (a
     // colleague may have changed it).
     // Decision 181: the cell's "Ongeldige score" toast stays until the cell is valid or empty.
-    const invalidKey = `invalid-score:${student.id}:${q.id}`;
+    const invalidKey = `invalid-score:${exam.id}:${student.id}:${q.id}`; // review 53b m2
     const applyScore = (str: CellValue) => {
       const { cell, value } = normalizeScore(str, q);
       if (typeof value !== 'string') closePersistent(invalidKey);

@@ -707,6 +707,12 @@ export function saveChangesDialog(page: string): Promise<SaveChoice> {
       if (e.key === 'Escape') {
         e.preventDefault();
         d.close();
+      } else if (e.key === 'Tab') {
+        // Tab stays in the question (review 53b m5), as in confirmDialog.
+        e.preventDefault();
+        const btns = [...d.el.querySelectorAll<HTMLButtonElement>('button')];
+        const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+        btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus();
       }
     });
     d.el.querySelector<HTMLButtonElement>('[data-action="save"]')!.focus();

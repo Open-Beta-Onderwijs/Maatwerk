@@ -114,30 +114,75 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
   card.append(table);
   body.replaceChildren(card);
 
+  // What the page showed, per vak: the base of the three-way save (review 53b M3).
+  type Roles = { voorzitter: string; secretaris: string; gast: boolean };
+  const shown = new Map<string, Roles>(
+    SUBJECTS.map((vak) => [
+      vak,
+      {
+        voorzitter: secties[vak]?.voorzitter ?? '',
+        secretaris: secties[vak]?.secretaris ?? '',
+        gast: secties[vak]?.gast === true,
+      },
+    ]),
+  );
   return {
     async save() {
+      // Only what was changed here is written, over the newest school.json: a colleague's (or
+      // the School page's) change to anything else stays. A role changed here that changed on
+      // disk meanwhile too is a conflict (review 53b M3).
       try {
         await Store.updateSchool((s) => {
           const next = { ...(s.secties ?? {}) };
           for (const [vak, r] of rows) {
-            const sectie = { ...(next[vak] ?? {}) };
-            const set = (role: SectieRole, id: string) => {
-              if (id) sectie[role] = id;
-              else delete sectie[role];
+            const was = shown.get(vak)!;
+            const now: Roles = {
+              voorzitter: r.vz.value,
+              secretaris: r.sec.value,
+              gast: r.gast.checked(),
             };
-            set('voorzitter', r.vz.value);
-            set('secretaris', r.sec.value);
-            if (r.gast.checked()) sectie.gast = true;
-            else delete sectie.gast;
+            const sectie = { ...(next[vak] ?? {}) };
+            const disk: Roles = {
+              voorzitter: sectie.voorzitter ?? '',
+              secretaris: sectie.secretaris ?? '',
+              gast: sectie.gast === true,
+            };
+            for (const key of ['voorzitter', 'secretaris', 'gast'] as const) {
+              if (now[key] === was[key]) continue;
+              if (disk[key] !== was[key])
+                throw Object.assign(new Error('conflict'), {
+                  code: 'conflict',
+                  updatedBy: s._meta?.updatedBy ?? null,
+                });
+              if (key === 'gast') {
+                if (now.gast) sectie.gast = true;
+                else delete sectie.gast;
+              } else if (now[key]) sectie[key] = now[key];
+              else delete sectie[key];
+            }
             if (Object.keys(sectie).length) next[vak] = sectie;
             else delete next[vak];
           }
           s.secties = next;
         });
       } catch (e) {
-        toast(e instanceof Error ? e.message : String(e), 'error');
+        toast(
+          (e as { code?: string }).code === 'conflict'
+            ? 'De sectierollen zijn intussen door iemand anders gewijzigd. Kies Annuleren om ' +
+                'de nieuwste versie te laden.'
+            : e instanceof Error
+              ? e.message
+              : String(e),
+          'error',
+        );
         return false;
       }
+      for (const [vak, r] of rows)
+        shown.set(vak, {
+          voorzitter: r.vz.value,
+          secretaris: r.sec.value,
+          gast: r.gast.checked(),
+        });
       toast('Instellingen opgeslagen.', 'success');
       return true;
     },

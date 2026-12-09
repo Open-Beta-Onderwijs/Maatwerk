@@ -259,11 +259,12 @@ pub fn tidy_report(
         let Some(name) = issue.path.strip_prefix(&prefix) else {
             return true;
         };
-        if !writable {
-            return false;
-        }
+        // Nested items are not presence files: reported as they are (as the mock).
         if name.contains('/') {
             return true;
+        }
+        if !writable {
+            return false;
         }
         let Ok(rel) = RelPath::parse(&issue.path) else {
             return true;

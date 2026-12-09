@@ -97,6 +97,8 @@ export type InstellingenPageId = 'gemiddelden' | 'snapshots' | 'programma';
 export interface InstellingenPart {
   /** The page's cards. */
   cards: HTMLElement[];
+  /** The top-level fields of `instellingen.json` the page writes (review 53b M1). */
+  keys: string[];
   /** The page's fields merged into `instellingen`, or a problem with the input to focus. */
   collect(
     instellingen: Record<string, unknown>,
@@ -133,6 +135,7 @@ function snapshotPart(instellingen: Record<string, unknown> | null): Instellinge
   body.append(formRow('Bewaren', keep));
   return {
     cards: [card],
+    keys: ['snapshots'],
     collect(instellingen) {
       const next: Partial<SnapshotSettings> = {};
       for (const f of FIELDS) {
@@ -178,6 +181,7 @@ function programmaPart(instellingen: Record<string, unknown> | null): Instelling
   ai.body.append(aiSwitch.element);
   return {
     cards: [editor.card, ai.card],
+    keys: ['editor', 'ai'],
     collect(instellingen) {
       const problem = settingProblem('compileTimeoutSeconds', timeoutInput.value);
       if (problem) return { problem: `${TIMEOUT_LABEL}: ${problem}`, input: timeoutInput };
@@ -204,6 +208,7 @@ function gemiddeldenPart(instellingen: Record<string, unknown> | null): Instelli
   const gemiddelden = gemiddeldenCard(instellingen);
   return {
     cards: [gemiddelden.element],
+    keys: ['gemiddelden'],
     collect: (instellingen) => ({ data: { ...instellingen, gemiddelden: gemiddelden.value() } }),
   };
 }

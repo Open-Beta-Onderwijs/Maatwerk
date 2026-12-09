@@ -174,10 +174,43 @@ export async function renderSchool(
 
   return {
     async save() {
+      // Review 53b M1: only what was changed here is written, over the newest school.json, so
+      // a save of the Secties page (same file) is no conflict; a field changed here that was
+      // also changed on disk meanwhile is.
+      const order = [...SCHOOLSOORTEN] as string[];
+      const sortSoorten = (list: readonly string[]) => [...list].sort().join('|');
+      const loadedSoorten = sortSoorten(school.schoolsoort ?? []);
+      const changedText = [...inputs].filter(
+        ([field, input]) => input.value.trim() !== (school[field] ?? ''),
+      );
+      const soortenChanged = sortSoorten([...chosen]) !== loadedSoorten;
+      const images = (['logo', 'watermerk'] as const).filter((f) => staged[f]);
+      const clash = (cur: School & SchoolInfo) =>
+        changedText.some(([field]) => (cur[field] ?? '') !== (school[field] ?? '')) ||
+        (soortenChanged && sortSoorten(cur.schoolsoort ?? []) !== loadedSoorten) ||
+        images.some((f) => (cur[f] ?? '') !== (school[f] ?? ''));
+      const conflict = async (updatedBy?: string | null) => {
+        const other = updatedBy
+          ? (await Store.loadUsers()).find((u) => u.id === updatedBy)
+          : undefined;
+        const door = other ? ` door ${fullName(other)}` : '';
+        toast(
+          `De schoolgegevens zijn intussen${door} gewijzigd. Kies Annuleren om de nieuwste ` +
+            'versie te laden.',
+          'error',
+        );
+        Store.invalidateSchool();
+      };
+      // Checked before the images are written, so a refused save leaves them (review 53b m4).
+      Store.invalidateSchool();
+      const now = ((await Store.loadSchool()) ?? {}) as School & SchoolInfo;
+      if (clash(now)) {
+        await conflict(now._meta?.updatedBy);
+        return false;
+      }
       // The images first: school.json names them only once they are there.
-      for (const field of ['logo', 'watermerk'] as const) {
-        const image = staged[field];
-        if (!image) continue;
+      for (const field of images) {
+        const image = staged[field]!;
         try {
           await window.maatwerk.savePhoto(image.relPath, image.base64);
         } catch (e) {
@@ -186,34 +219,28 @@ export async function renderSchool(
           return false;
         }
       }
-      const order = [...SCHOOLSOORTEN] as string[];
       try {
-        // C16: saved over the version this page showed; a colleague's save in between is not
-        // overwritten but shown.
         const saved = await Store.updateSchool((cur: School & SchoolInfo) => {
-          for (const [field, input] of inputs) cur[field] = input.value.trim();
-          const list = cur.schoolsoort ?? [];
-          cur.schoolsoort = [
-            ...order.filter((x) => chosen.has(x)),
-            ...list.filter((x) => !order.includes(x)),
-          ];
-          for (const field of ['logo', 'watermerk'] as const) {
-            if (staged[field]) cur[field] = staged[field].relPath;
+          if (clash(cur))
+            throw Object.assign(new Error('conflict'), {
+              code: 'conflict',
+              updatedBy: cur._meta?.updatedBy ?? null,
+            });
+          for (const [field, input] of changedText) cur[field] = input.value.trim();
+          if (soortenChanged) {
+            const list = cur.schoolsoort ?? [];
+            cur.schoolsoort = [
+              ...order.filter((x) => chosen.has(x)),
+              ...list.filter((x) => !order.includes(x)),
+            ];
           }
-        }, school._meta?.rev);
+          for (const field of images) cur[field] = staged[field]!.relPath;
+        });
         Object.assign(school, saved);
       } catch (e) {
         const err = e as StoreError;
-        if (err?.code === 'conflict') {
-          const other = (await Store.loadUsers()).find((u) => u.id === err.updatedBy);
-          const door = other ? ` door ${fullName(other)}` : '';
-          toast(
-            `De schoolgegevens zijn intussen${door} gewijzigd. Kies Annuleren om de nieuwste ` +
-              'versie te laden.',
-            'error',
-          );
-          Store.invalidateSchool();
-        } else toast('Opslaan mislukt.', 'error');
+        if (err?.code === 'conflict') await conflict(err.updatedBy);
+        else toast('Opslaan mislukt.', 'error');
         return false;
       }
       // The background follows at once (D29: the file school.json names).

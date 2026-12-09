@@ -45,7 +45,7 @@ export function classRowHtml(m: GroupModel, sec: ClassSection, sep: (j: number) 
       ? `<td class="ov-col-jaar gl-class__mean">${ovPillHtml(avg((r) => r.seAvg, m.formats.se))}</td>`
       : '');
   return (
-    `<tr class="gl-class"><th class="gl-class__head" scope="rowgroup">${esc(sec.name)} ` +
+    `<tr class="gl-class"><th class="gl-class__head" scope="row">${esc(sec.name)} ` +
     `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span></th>` +
     `${means}${jaar}</tr>`
   );
