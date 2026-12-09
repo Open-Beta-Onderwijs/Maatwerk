@@ -132,6 +132,13 @@ to Onderhoud.
       (ResizeObserver); both score modals grow, without a width animation (034). e2e G14c
       (2400 px window, 40 questions) written first: 976 px hidden before.
 
+- [ ] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
+      typecheck, unit tests (1600) and chromium e2e (584) green; WebKit e2e and the reviewer
+      (`docs/reviews/step-53b.md`) running. Visual: 14 views x 3 themes differ (Groepen x2,
+      Instellingen x7 of which `onderhoud`/`programma` are new names, modal-scores,
+      modal-po-scores, modal-observatie-edit/new, modal-groep-leerlingen: only a hover on the
+      Boxplot tab, the test's click lands elsewhere now). Baselines wait for the user's OK.
+
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
 
