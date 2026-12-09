@@ -360,11 +360,11 @@ test('a restored group shows at once, without a new login (backlog 7b)', async (
   await enterPin(page);
   // The groups are cached first: the restore must update that cache, not only the file.
   await page.locator('.nav-btn[data-screen="groepen"]').click();
-  await expect(page.locator('.g-card', { hasText: '3a nat' })).toBeVisible();
+  await expect(page.locator('[data-group-card]', { hasText: '3a nat' })).toBeVisible();
   await openSettings(page, 'gegevens');
   await page.getByRole('button', { name: 'Herstellen uit snapshot' }).click();
   await page.locator('.dlg--confirm [data-action="ok"]').click();
   await expect(page.locator('.toast').last()).toContainText('Hersteld uit de snapshot');
   await page.locator('.nav-btn[data-screen="groepen"]').click();
-  await expect(page.locator('.g-card', { hasText: '3a teruggezet' })).toBeVisible();
+  await expect(page.locator('[data-group-card]', { hasText: '3a teruggezet' })).toBeVisible();
 });

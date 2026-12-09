@@ -14,6 +14,8 @@ export const ICONS = {
   ),
   // A bar chart: Overzicht openen (step 33).
   overview: svgIcon('<path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/>'),
+  /** The verzamelkaart of Groepen (board 102): two stacked sheets. */
+  stack: svgIcon('<path d="M3 7h13v13H3zM7 3h14v14"/>'),
   rapport: svgIcon(
     '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
   ),

@@ -254,6 +254,24 @@
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+/* The verzamelkaart (board 102, decision 161): the accent border, no stack shadow. */
+.card.g-card--cohort {
+  border: 1.5px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  box-shadow: none;
+}
+.g-card__stack {
+  display: inline-flex;
+  flex: none;
+  color: var(--accent-text);
+}
+.g-card__stack svg {
+  width: 18px;
+  height: 18px;
+}
+.g-card__type--cohort {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-text);
+}
 .g-card__type {
   padding: 1px 8px;
   border-radius: 999px;

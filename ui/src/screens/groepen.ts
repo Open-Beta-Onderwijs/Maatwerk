@@ -27,7 +27,8 @@ import { applyStyleData } from '../utils/style-data';
 import { vakNumbers } from '../services/vak-numbers';
 import { Store } from '../store';
 import { perfSpan } from '../utils/perf';
-import { openGroupStudentsModal } from '../modals/group-overview';
+import { openGroupStudentsModal, openJaarlaagOverview } from '../modals/group-overview';
+import { arrangeCards, cohortCardNumbers, cohortsOf, type Cohort } from '../domain/cohorts';
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
@@ -172,6 +173,29 @@ function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
       </div>`;
 }
 
+/**
+ * The verzamelkaart (decisions 161, 173): shaped like a group card, the class names instead of
+ * the students', opens the jaarlaag overview.
+ */
+function cohortCardHtml(c: Cohort<Group>): string {
+  const isAdmin = Store.isAdminActive() as boolean;
+  const key = esc(c.key);
+  const n = c.studentIds.length;
+  const names = `Klassen ${c.groups.map((g) => g.name).join(', ')}`;
+  return `
+      <div class="card g-card g-card--cohort" data-cohort-card="${key}">
+        <div class="g-card__head">
+          <span class="g-card__stack" aria-hidden="true">${ICONS.stack}</span>
+          <button type="button" class="g-card__open" data-action="open-cohort" data-id="${key}"${isAdmin ? ' disabled' : ''}>${esc(c.title)}</button>
+          <span class="g-card__type g-card__type--cohort">alle klassen</span>
+        </div>
+        <p class="g-card__names">${esc(names)}</p>
+        <div class="g-card__dist" data-grade-dist></div>
+        <span class="g-card__meta">${n} ${n === 1 ? 'leerling' : 'leerlingen'} · ${c.groups.length} klassen</span>
+        <div class="g-card__grades" data-grade-stats>${n > 0 ? skelLine(70) : ''}</div>
+      </div>`;
+}
+
 export async function renderGroepenForYear(year: string): Promise<void> {
   const students = Store.getStudentsSync(year) as Person[];
   const users = (await Store.loadUsers()) as Person[];
@@ -196,16 +220,24 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   }
 
   container.className = 'card-list g-cards';
+  // Cohorts over every class of the year, not only the filtered ones (decision 161).
+  const cohorts = cohortsOf(Store.getGroupsSync(year) as Group[]);
+  const items = arrangeCards(groups, cohorts);
   let html = '';
   let lastJl: string | null = null;
-  for (const g of groups) {
+  for (const item of items) {
+    const g = item.kind === 'group' ? item.group : item.cohort.groups[0]!;
     const jl = String(g.jaarlaag ?? '—');
     if (jl !== lastJl) {
       html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
       lastJl = jl;
     }
-    html += groupCardHtml(g, students, users);
+    html +=
+      item.kind === 'group'
+        ? groupCardHtml(item.group, students, users)
+        : cohortCardHtml(item.cohort);
   }
+  const shownCohorts = items.flatMap((i) => (i.kind === 'cohort' ? [i.cohort] : []));
   container.innerHTML = html;
   container.onclick = (e) => {
     const target = e.target as HTMLElement;
@@ -215,21 +247,26 @@ export async function renderGroepenForYear(year: string): Promise<void> {
       target.closest<HTMLButtonElement>('button[data-action]') ??
       target
         .closest('[data-group-card]')
-        ?.querySelector<HTMLButtonElement>('button[data-action="open-group"]');
+        ?.querySelector<HTMLButtonElement>('button[data-action="open-group"]') ??
+      target
+        .closest('[data-cohort-card]')
+        ?.querySelector<HTMLButtonElement>('button[data-action="open-cohort"]');
     if (!b || b.disabled || !container.contains(b)) return;
     const id = b.dataset.id!;
-    if (b.dataset.action === 'open-group')
-      void openGroupStudentsModal(
-        id,
-        yearSelects().groupsYear.getValue() ||
-          (Store.getConfigSync() as { activeYear: string }).activeYear,
-      );
-    else if (b.dataset.action === 'group-menu') toggleGroupMenu(b, groups);
+    const shownYear =
+      yearSelects().groupsYear.getValue() ||
+      (Store.getConfigSync() as { activeYear: string }).activeYear;
+    if (b.dataset.action === 'open-group') void openGroupStudentsModal(id, shownYear);
+    else if (b.dataset.action === 'open-cohort') {
+      const cohort = cohorts.get(id);
+      if (cohort) void openJaarlaagOverview(cohort, shownYear);
+    } else if (b.dataset.action === 'group-menu') toggleGroupMenu(b, groups);
   };
 
   // Fill grade stats asynchronously — does not block initial render
   void fillGroupGradeStats(
     groups.filter((g) => g.student_ids.length > 0),
+    shownCohorts,
     year,
     container,
   );
@@ -270,13 +307,24 @@ function toggleGroupMenu(btn: HTMLElement, groups: readonly Group[]): void {
 /** Each render starts a new fill; an older one stops (review 26-28 m4). */
 let fillRun = 0;
 
-async function fillGroupGradeStats(groups: Group[], year: string, container: HTMLElement) {
+async function fillGroupGradeStats(
+  groups: Group[],
+  cohorts: Cohort<Group>[],
+  year: string,
+  container: HTMLElement,
+) {
   const run = ++fillRun;
   const end = perfSpan('groepen:stats');
   // The Rapport / SE fade of the upper school: the shared card clock (decision 97).
   startSwapClock();
   // The numbers are the core's (step 38): one call per vak, shared with Leerlingen and Toetsen.
-  const subjects = [...new Set(groups.map((g) => g.subject).filter((s): s is string => !!s))];
+  const subjects = [
+    ...new Set(
+      [...groups.map((g) => g.subject), ...cohorts.map((c) => c.subject)].filter(
+        (s): s is string => !!s,
+      ),
+    ),
+  ];
   const generation = Store.generation() as number;
   const results = await Promise.all(
     subjects.map((s) => vakNumbers(year, s, generation).catch(() => null)),
@@ -300,6 +348,19 @@ async function fillGroupGradeStats(groups: Group[], year: string, container: HTM
       yearHistogram: numbers.yearHistogram,
       seHistogram: numbers.upper ? numbers.seHistogram : null,
     };
+    card.querySelector<HTMLElement>('[data-grade-dist]')!.innerHTML = groupDistHtml(shown);
+    card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);
+    applyStyleData(card);
+  }
+  for (const c of cohorts) {
+    const card = container.querySelector<HTMLElement>(`[data-cohort-card="${CSS.escape(c.key)}"]`);
+    if (!card) continue;
+    const numbers = bySubject.get(c.subject);
+    if (!numbers || !c.studentIds.length) {
+      card.querySelector<HTMLElement>('[data-grade-stats]')!.replaceChildren();
+      continue;
+    }
+    const shown = cohortCardNumbers(c, numbers);
     card.querySelector<HTMLElement>('[data-grade-dist]')!.innerHTML = groupDistHtml(shown);
     card.querySelector<HTMLElement>('[data-grade-stats]')!.innerHTML = groupStatsHtml(shown);
     applyStyleData(card);

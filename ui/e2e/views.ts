@@ -154,7 +154,7 @@ export const VIEWS: View[] = [
         'groep-edit',
         async (p: Page) => {
           await screen(p, 'groepen');
-          await cardMenu(p.locator('.g-card').first(), 'Bewerken');
+          await cardMenu(p.locator('[data-group-card]').first(), 'Bewerken');
         },
       ],
       ['groep-csv-year', click('groepen', '#btn-import-groups')],

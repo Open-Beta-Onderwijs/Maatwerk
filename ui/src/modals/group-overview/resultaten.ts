@@ -21,6 +21,7 @@ import { trendArrowHtml } from '../../screens/cards/card-html';
 import { esc } from '../../utils/html';
 import { columnGrades, type Cell, type Column, type GroupModel } from './model';
 import { byObsName } from '../../overview/obs-bars';
+import { classRowHtml, type ClassSection } from './jaarlaag';
 
 export interface NameOf {
   (s: GroupModel['rows'][number]['student']): string;
@@ -53,7 +54,11 @@ export function cellTip(
   return { head, sub, obs: cell.grade === null && !obs.length ? null : obs };
 }
 
-export function resultatenHtml(m: GroupModel, nameOf: NameOf): string {
+/**
+ * The Resultaten table. `sections` (the jaarlaag overview): the rows per class, each under a row
+ * with the class's means (as the toetsoverzicht); the footer stays the whole jaarlaag's.
+ */
+export function resultatenHtml(m: GroupModel, nameOf: NameOf, sections?: ClassSection[]): string {
   const jaarSpan = m.showSe ? 2 : 1;
   // A thin line before every periode but the first and before JAAR, through the whole table
   // (U18, user 2026-11-30; the reference meant to draw them).
@@ -84,29 +89,34 @@ export function resultatenHtml(m: GroupModel, nameOf: NameOf): string {
       : '') +
     `</tr>`;
   const half = m.columns.length / 2;
-  const body = m.rows
-    .map((r, i) => {
-      const s = r.student;
-      const name =
-        `<td class="ov-name-td"><span class="ov-name">` +
-        `<button type="button" class="ov-name__link student-name-btn" data-action="open-student-from-group" data-id="${esc(s.id)}">${esc(nameOf(s))}</button>` +
-        `<span class="ov-name__nr">· ${esc(s.id)}</span>` +
-        (r.trend ? trendArrowHtml(r.trend) : '') +
-        `</span></td>`;
-      const cells = r.cells
-        .map((cell, j) => {
-          const col = m.columns[j]!;
-          const pill = ovPillHtml(cell.grade, col.diagnostic);
-          const align = j >= half && j > 0 ? ' data-tip-align="right"' : '';
-          return `<td class="gl-cell${sep(j)}" data-tip="${i}|${j}"${align} tabindex="-1">${gradeWithDotHtml(pill, cell.resit, { dotted: cell.obs.length > 0 })}</td>`;
-        })
-        .join('');
-      const jaar =
-        `<td class="ov-col-jaar gl-sep">${ovShownPillHtml(r.year, m.formats.r)}</td>` +
-        (m.showSe ? `<td class="ov-col-jaar">${ovShownPillHtml(r.se, m.formats.se)}</td>` : '');
-      return `<tr class="ov-row">${name}${cells}${jaar}</tr>`;
-    })
-    .join('');
+  const rowHtml = (r: GroupModel['rows'][number], i: number) => {
+    const s = r.student;
+    const name =
+      `<td class="ov-name-td"><span class="ov-name">` +
+      `<button type="button" class="ov-name__link student-name-btn" data-action="open-student-from-group" data-id="${esc(s.id)}">${esc(nameOf(s))}</button>` +
+      `<span class="ov-name__nr">· ${esc(s.id)}</span>` +
+      (r.trend ? trendArrowHtml(r.trend) : '') +
+      `</span></td>`;
+    const cells = r.cells
+      .map((cell, j) => {
+        const col = m.columns[j]!;
+        const pill = ovPillHtml(cell.grade, col.diagnostic);
+        const align = j >= half && j > 0 ? ' data-tip-align="right"' : '';
+        return `<td class="gl-cell${sep(j)}" data-tip="${i}|${j}"${align} tabindex="-1">${gradeWithDotHtml(pill, cell.resit, { dotted: cell.obs.length > 0 })}</td>`;
+      })
+      .join('');
+    const jaar =
+      `<td class="ov-col-jaar gl-sep">${ovShownPillHtml(r.year, m.formats.r)}</td>` +
+      (m.showSe ? `<td class="ov-col-jaar">${ovShownPillHtml(r.se, m.formats.se)}</td>` : '');
+    return `<tr class="ov-row">${name}${cells}${jaar}</tr>`;
+  };
+  const body = sections
+    ? sections
+        .map(
+          (sec) => classRowHtml(m, sec, sep) + sec.rows.map((i) => rowHtml(m.rows[i]!, i)).join(''),
+        )
+        .join('')
+    : m.rows.map(rowHtml).join('');
   const foot: FootColumn[] = [
     ...m.columns.map((c, j) => ({
       cell: columnStats(columnGrades(m, j)),
