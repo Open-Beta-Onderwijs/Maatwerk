@@ -186,6 +186,65 @@ pub fn prune_stale(storage: &Storage, now: SystemTime) -> usize {
     removed
 }
 
+/// Decision 180 (step 53b): every file in `aanwezigheid/` that is not a readable
+/// `<userId>.json` naming that user (OneDrive copies such as `jan (2).json` or `jan-PC.json`,
+/// broken or unknown files) is removed at start, besides [`prune_stale`]. The files are
+/// short-lived and rewritten by every heartbeat, so a colleague's half-synced file that goes is
+/// back within a minute. A read-only folder is left alone. Returns how many it removed.
+pub fn tidy(storage: &Storage) -> usize {
+    if storage.read_only().is_some() {
+        return 0;
+    }
+    let Ok(dir) = RelPath::parse(PRESENCE_DIR) else {
+        return 0;
+    };
+    let mut removed = 0;
+    for name in storage.list_dir(&dir, false).unwrap_or_default() {
+        let Ok(rel) = RelPath::parse(&format!("{PRESENCE_DIR}/{name}")) else {
+            continue;
+        };
+        let own = name
+            .strip_suffix(".json")
+            .filter(|id| !id.is_empty() && presence_path(id).is_ok())
+            .is_some_and(|id| {
+                matches!(storage.read_json(&rel), Ok(Some(v))
+                    if v.get("userId").and_then(Value::as_str) == Some(id))
+            });
+        if own {
+            continue;
+        }
+        match storage.delete(&rel) {
+            Ok(()) => removed += 1,
+            Err(e) => tracing::warn!("removing presence file {rel} failed: {e}"),
+        }
+    }
+    removed
+}
+
+/// Decision 180: Gegevenscontrole deletes any problem file it finds in `aanwezigheid/` and
+/// leaves it out of the report; in a read-only folder it only leaves it out.
+pub fn tidy_report(
+    storage: &Storage,
+    mut report: crate::validate::ValidationReport,
+) -> crate::validate::ValidationReport {
+    let prefix = format!("{PRESENCE_DIR}/");
+    let writable = storage.read_only().is_none();
+    report.issues.retain(|issue| {
+        let Some(name) = issue.path.strip_prefix(&prefix) else {
+            return true;
+        };
+        if writable
+            && !name.contains('/')
+            && let Ok(rel) = RelPath::parse(&issue.path)
+            && let Err(e) = storage.delete(&rel)
+        {
+            tracing::warn!("removing presence file {rel} failed: {e}");
+        }
+        false
+    });
+    report
+}
+
 #[cfg(test)]
 mod tests {
     use serde_json::json;
@@ -395,6 +454,87 @@ mod tests {
         assert_eq!(read(&s, "oud"), None);
         assert_eq!(read(&s, "leeg"), None);
         assert_eq!(prune_stale(&s, now), 0, "a second app finds nothing left");
+    }
+
+    /// Decision 180: everything in `aanwezigheid/` but a readable `<userId>.json` of that user.
+    #[test]
+    fn tidy_removes_conflict_copies_broken_and_unknown_files() {
+        let (d, _l, s) = storage();
+        let p = Presence::new();
+        p.update(&s, Some("jan"), Some(state("jan"))).unwrap();
+        p.update(&s, Some("gast-nat"), Some(state("gast-nat")))
+            .unwrap();
+        let dir = d.path().join("aanwezigheid");
+        let copy = std::fs::read(dir.join("jan.json")).unwrap();
+        // OneDrive's copies carry the original's content.
+        std::fs::write(dir.join("jan (2).json"), &copy).unwrap();
+        std::fs::write(dir.join("jan-PC.json"), &copy).unwrap();
+        std::fs::write(dir.join("piet.json"), &copy).unwrap(); // names another user
+        std::fs::write(dir.join("kapot.json"), b"{ \"userId\": ").unwrap();
+        std::fs::write(dir.join("notities.txt"), b"hallo").unwrap();
+        std::fs::write(dir.join(".json"), b"{}").unwrap();
+        assert_eq!(tidy(&s), 6);
+        let mut left: Vec<String> = std::fs::read_dir(&dir)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .collect();
+        left.sort();
+        assert_eq!(left, ["gast-nat.json", "jan.json"]);
+        assert_eq!(tidy(&s), 0, "a second app finds nothing left");
+    }
+
+    #[test]
+    fn tidy_leaves_a_read_only_folder_alone() {
+        let (d, _l, s) = storage();
+        std::fs::create_dir_all(d.path().join("aanwezigheid")).unwrap();
+        std::fs::write(d.path().join("aanwezigheid/jan (2).json"), b"{}").unwrap();
+        s.write_json(
+            &RelPath::parse("school.json").unwrap(),
+            &json!({ "minAppVersion": "999.0.0" }),
+            Expect::Any,
+        )
+        .unwrap();
+        assert!(s.read_only().is_some());
+        assert_eq!(tidy(&s), 0);
+        assert!(d.path().join("aanwezigheid/jan (2).json").exists());
+    }
+
+    /// Decision 180: Gegevenscontrole deletes problem files in `aanwezigheid/` silently and
+    /// leaves them out; a read-only folder only leaves them out.
+    #[test]
+    fn checked_report_drops_and_deletes_presence_issues() {
+        use crate::validate::{Issue, IssueKind, Severity, ValidationReport};
+        let (d, _l, s) = storage();
+        std::fs::create_dir_all(d.path().join("aanwezigheid")).unwrap();
+        std::fs::write(d.path().join("aanwezigheid/jan (2).json"), b"{}").unwrap();
+        let issue = |path: &str| Issue {
+            severity: Severity::Warning,
+            kind: IssueKind::Stray,
+            path: path.into(),
+            message: "x".into(),
+        };
+        let report = ValidationReport {
+            schema_version: 3,
+            files_checked: 9,
+            issues: vec![
+                issue("aanwezigheid/jan (2).json"),
+                issue("rubrics/x (2).json"),
+            ],
+        };
+        let out = tidy_report(&s, report.clone());
+        assert_eq!(out.issues, vec![issue("rubrics/x (2).json")]);
+        assert!(!d.path().join("aanwezigheid/jan (2).json").exists());
+
+        std::fs::write(d.path().join("aanwezigheid/jan (2).json"), b"{}").unwrap();
+        s.write_json(
+            &RelPath::parse("school.json").unwrap(),
+            &json!({ "minAppVersion": "999.0.0" }),
+            Expect::Any,
+        )
+        .unwrap();
+        let out = tidy_report(&s, report);
+        assert_eq!(out.issues.len(), 1);
+        assert!(d.path().join("aanwezigheid/jan (2).json").exists());
     }
 
     #[test]

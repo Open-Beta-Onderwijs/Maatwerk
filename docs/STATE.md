@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-b: items 7-9 done; next item 10)
+Last updated: 2026-12-09 (step 53b-b: items 7-11 done; next item 12)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -113,6 +113,12 @@ to Onderhoud.
       closing no longer re-renders every grid. Stutter at 4x CPU: open 538-690 -> 196-486 ms,
       close 640-821 -> 279-312 ms. Scratch perf specs `ui/e2e/zz-scratch-*.spec.ts` (excluded,
       local) against `npx vite preview --outDir dist-mock --port 4174`.
+- [x] 53b.10 Bug 086 (`3119fc9`): the editor's avatar posts `editor-user-menu`; the menu opens
+      over the editor (z 900 > overlay 500) and closes when the window loses focus to the frame;
+      Uitloggen first sends `maatwerk-close-request` (the editor saves and closes). Test first.
+- [x] 53b.11 `aanwezigheid/` cleans itself (decision 180): core `presence::tidy` at start (next
+      to `prune_stale`, `src-tauri/src/state.rs`) and `presence::tidy_report` in
+      `validate_data_folder`; the mock the same. Tests first (core 3, mock 1).
 - [ ] 53b.12b (user, 2026-12-09, mid-session): a growing data modal (decision 122, step 48a,
       `8904704`, `components/dialog.ts`) stays at 50-60 % of the window with a horizontal
       scroll bar; suspect the measure timing. Do it after item 12, before the gate; report

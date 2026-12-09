@@ -317,6 +317,27 @@ export class MockApi implements MaatwerkApi {
     // seed_initial_data() in maatwerk-core
     this.mkdir('afbeeldingen');
     this.mkdir('opdrachten');
+    this.tidyPresence();
+  }
+
+  /**
+   * `presence::tidy` at start (decision 180): every file in `aanwezigheid/` but a readable
+   * `<userId>.json` naming that user goes; a read-only folder is left alone.
+   */
+  private tidyPresence(): void {
+    if (this.readOnly()) return;
+    for (const path of [...this.files.keys()]) {
+      const m = /^aanwezigheid\/([^/]+)$/.exec(path);
+      if (!m) continue;
+      const id = m[1]!.endsWith('.json') ? m[1]!.slice(0, -5) : '';
+      let own = false;
+      try {
+        own = !!id && (JSON.parse(this.readText(path) ?? '') as { userId?: unknown }).userId === id;
+      } catch {
+        own = false;
+      }
+      if (!own) this.files.delete(path);
+    }
   }
 
   // ── Virtual file system ───────────────────────────────────────────────────
@@ -1559,7 +1580,15 @@ export class MockApi implements MaatwerkApi {
 
   async validateDataFolder(): Promise<DataCheck> {
     this.record('validateDataFolder', []);
-    return structuredClone(this.dataCheck);
+    // `presence::tidy_report` (decision 180): problem files in aanwezigheid/ are deleted (not
+    // in a read-only folder) and left out.
+    const presence = (p: string) => /^aanwezigheid\/[^/]+$/.test(p);
+    const writable = !this.readOnly();
+    for (const i of this.dataCheck.issues)
+      if (presence(i.path) && writable) this.files.delete(i.path);
+    const check = structuredClone(this.dataCheck);
+    check.issues = check.issues.filter((i) => !presence(i.path));
+    return check;
   }
 
   async tamperedFiles(): Promise<string[]> {

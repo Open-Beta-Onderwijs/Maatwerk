@@ -157,6 +157,35 @@ describe('MockApi', () => {
     expect(JSON.parse(api.peek('aanwezigheid/u2.json')!)).toMatchObject({ online: false });
   });
 
+  // Decision 180 (step 53b), as `presence::tidy` and `presence::tidy_report`.
+  it('aanwezigheid/ cleans itself at start and in Gegevenscontrole', async () => {
+    const text = (v: unknown) => ({ text: JSON.stringify(v) });
+    const jan = text({ userId: 'jan', online: true });
+    const files = {
+      ...seed.files,
+      'aanwezigheid/jan.json': jan,
+      'aanwezigheid/jan (2).json': jan,
+      'aanwezigheid/jan-PC.json': jan,
+      'aanwezigheid/kapot.json': { text: '{ "userId": ' },
+      'aanwezigheid/notities.txt': { text: 'x' },
+    };
+    const fresh = new MockApi({ ...seed, files });
+    expect(fresh.peek('aanwezigheid/jan.json')).not.toBeNull();
+    for (const f of ['jan (2).json', 'jan-PC.json', 'kapot.json', 'notities.txt'])
+      expect(fresh.peek(`aanwezigheid/${f}`)).toBeNull();
+
+    fresh.dataCheck = {
+      filesChecked: 3,
+      issues: [
+        { severity: 'warning', kind: 'stray', path: 'aanwezigheid/jan.json', message: 'x' },
+        { severity: 'warning', kind: 'stray', path: 'rubrics/r (2).json', message: 'y' },
+      ],
+    };
+    const check = await fresh.validateDataFolder();
+    expect(check.issues.map((i) => i.path)).toEqual(['rubrics/r (2).json']);
+    expect(fresh.peek('aanwezigheid/jan.json')).toBeNull();
+  });
+
   // As the core's `is_presence` (review 35-36 n4): the folder in any case, a file in it only.
   it('a gast writes its own presence file only, never through writeJson', async () => {
     await api.writeJson('school.json', { naam: 'S', secties: { nat: { gast: true } } });

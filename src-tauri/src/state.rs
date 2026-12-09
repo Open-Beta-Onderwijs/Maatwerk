@@ -256,6 +256,11 @@ impl Core {
                 if stale > 0 {
                     tracing::info!("removed {stale} stale presence files");
                 }
+                // Decision 180: conflict copies, broken and unknown files go too.
+                let odd = maatwerk_core::presence::tidy(&storage);
+                if odd > 0 {
+                    tracing::info!("removed {odd} unexpected presence files");
+                }
                 Arc::new(storage)
             })
             .map_err(|e| {
