@@ -190,7 +190,9 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         grid.innerHTML = pickerGridHtml(groups, icon);
         foot.textContent = countText(groups, search.value, category);
       };
-      renderPicker();
+      // The form paints first; the 200+ icons follow one frame later (070: the modal is
+      // visible at once).
+      requestAnimationFrame(() => requestAnimationFrame(() => el.isConnected && renderPicker()));
 
       grid.addEventListener('click', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('.obs-icon-btn');

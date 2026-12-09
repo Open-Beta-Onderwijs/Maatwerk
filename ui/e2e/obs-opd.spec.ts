@@ -16,8 +16,15 @@ test('the icon picker: 200+ icons, search, categories; the chosen icon is saved'
   await page.locator('#btn-add-obs').click();
   const picker = page.getByRole('complementary', { name: 'Icoon kiezen' });
   const foot = picker.locator('.obs-picker-foot');
+  // The icons follow one frame after the form (070).
+  await expect(foot).toHaveText(/^\d+ iconen$/);
   const count = Number((await foot.textContent())!.match(/^(\d+) iconen$/)![1]);
   expect(count).toBeGreaterThanOrEqual(200);
+  // The icons use the UI font, so the embedded emoji font draws them as in the rapport (quirk
+  // T2), without the system font fallback that made the first open slow (070, step 53b).
+  expect(
+    await picker.locator('.obs-icon-btn').first().evaluate((b) => getComputedStyle(b).fontFamily),
+  ).toMatch(/^"?Maatwerk Emoji/);
 
   await picker.getByLabel('Zoek icoon').fill('molecuul');
   await expect(picker.locator('.obs-icon-btn')).toHaveText(['⚛️']);

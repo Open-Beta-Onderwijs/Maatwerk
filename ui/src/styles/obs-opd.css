@@ -161,6 +161,10 @@
   gap: 2px;
 }
 .obs-icon-btn {
+  /* 070 (step 53b): the UI font, so the embedded emoji font draws the icons (quirk T2: as in the
+     rapport). With a button's own font (Arial) every icon went through the system font fallback
+     on its first layout: ~1 s for 224 icons at 4x CPU. */
+  font-family: var(--font-ui);
   width: 36px;
   height: 36px;
   padding: 0;
