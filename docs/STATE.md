@@ -159,8 +159,12 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
-**Next action:** show the user the visible changes (53.9, 53.9b, 53.9d; `npm run test:visual`
-diff), then 53.10 tests, 53.11 gate and review.
+**User (2026-12-09):** PO beoordelen keeps the PO's thread; baselines OK for every step 53
+change. The local `visual` snapshots are updated; the 17 changed CI baselines are deleted in all
+three platform folders (`docs/testing.md`: CI writes them on the next push; copy them from the
+artifacts and commit after a look).
+
+**Next action:** 53.10 tests, 53.11 gate and review.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 
