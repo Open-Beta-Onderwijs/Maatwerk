@@ -156,7 +156,25 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       name (a version group shows when any version matches). e2e. `opdrachten.ts` (512) and
       `toetsen.ts` (510) are just over 500 lines: to step 55's split list. Visual baselines
       change (the sidebar's first group): after the user's OK.
-- [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
+- [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e. **In progress
+      (2026-12-09).** Done: 50 m7 (share/copy ids must be one segment, `InvalidPath`; traversal
+      and missing-observatie core tests; CAS test renamed; jsdom tests for the filter bar's
+      login / Wis filters / logout rules; the rubric-copy-to-wiskunde e2e not added: the
+      variants path is the observatie share's, which has a core test); 37 n7 + m5 (the close
+      handler's catch moved into `createTauriApi`, Vitest with a fake backend; the real-exe
+      close check stays a step 55 manual check); 44 m4 (e2e: duplicate leerlingnummer refused,
+      file unchanged; School field double Enter saves once without a conflict; groep-edit's
+      sorted copy not tested: internal, no visible effect); 25 m3 part (e2e: footer failed
+      save -> count -> retry -> "Alles opgeslagen"). The m3 conflict branch: score cells never
+      get code `conflict` (`update` retries; after five it is `save_failed`), but a test with
+      five colleague writes showed no toast and "Alles opgeslagen": kept as `test.fixme` and a
+      backlog item (From Step 53). 48 m7 was done in 53.3. Left: 25 m3 help popover e2e; 25 m6
+      (Vitest for `scoreTint`, `pctTint`, `gridLayout`, `cut`; decision 29 tiny example and edge
+      cases O = 0 / override only / invalid score / no graded rows); 49 m4 (login e2e at 1024 x
+      700 and 900 x 600, ArrowUp/Down in a wrapped Docenten line, Esc / "Andere gebruiker"
+      restores the Tab stop; Vitest for `login/keys.ts` `nextByLetter` and `login/scroll.ts`);
+      13 flaky (`editor.spec.ts` "a compile over the time limit": wait for the compile, not the
+      text).
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
 **User (2026-12-09):** PO beoordelen keeps the PO's thread; baselines OK for every step 53
@@ -164,7 +182,9 @@ change. The local `visual` snapshots are updated; the 17 changed CI baselines ar
 three platform folders (`docs/testing.md`: CI writes them on the next push; copy them from the
 artifacts and commit after a look).
 
-**Next action:** 53.10 tests, 53.11 gate and review.
+**Next action:** finish 53.10 (the "Left:" list above), then 53.11: the gate (PLAN.md 2.2), the
+fresh-context reviewer subagent writing `docs/reviews/step-53.md`, fixes, report. Stopped
+2026-12-09 for a clean session (context size, user's rule).
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

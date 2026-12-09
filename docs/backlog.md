@@ -972,6 +972,17 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
 
+## From Step 53 (found while testing, 2026-12-09)
+
+- **A score lost to repeated conflicts may show "Alles opgeslagen" (step 55, check first).**
+  `ui/e2e/score-grid.spec.ts` `test.fixme` "review 25 m3: a conflict that five re-reads cannot
+  settle": five colleague writes in a row (mock `beforeWrite` + `externalWrite`) make
+  `store/io.ts` `update` give up, the score is not on disk, yet no toast shows and the footer
+  says "● Alles opgeslagen". Expected: `save_failed` reaches `saveCell`'s catch (unsaved cell,
+  persistent toast). Find where the error is lost (the colleague's `data:changed` per try, the
+  row updaters, or the store's refresh), then un-fixme the test. Rare in practice (five writes
+  to one student's file within one save).
+
 ## From Step 52 (review, 2026-12-08)
 
 - **m4** Two "Versie toevoegen" calls on one PC (two cards of one group) can give the same

@@ -584,6 +584,41 @@ test.describe('undo, saving, colleagues', () => {
     await expect.poll(() => isMarkedUnsaved(page, 0, E.q1)).toBe(false);
   });
 
+  test('review 25 m3: the footer tells a failed save; a retry clears it', async ({ page }) => {
+    await openGrid(page, EXAMS.empty);
+    const status = page.locator('#sc-saved');
+    await expect(status).toHaveText('● Alles opgeslagen');
+    // A failed save: the count, then a retry brings it back.
+    await withMock(page, (m) => m.fail('writeJson', '/scores/'));
+    await typeInto(page, 0, E.q1, '2');
+    await expect(status).toHaveText('● 1 score niet opgeslagen');
+    await withMock(page, (m) => m.clearFaults());
+    await typeInto(page, 0, E.q1, '2');
+    await expect(status).toHaveText('● Alles opgeslagen');
+  });
+
+  // Found in step 53.10: with five colleague writes in a row the score does not land, yet no
+  // toast shows and the footer says "Alles opgeslagen". Not understood yet: backlog (step 55).
+  test.fixme('review 25 m3: a conflict that five re-reads cannot settle is reported', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const id = await studentIdOf(page, 0);
+    await withMock(
+      page,
+      (m, [rel, sid]) => {
+        for (let i = 0; i < 5; i++)
+          m.beforeWrite(rel, () =>
+            m.externalWrite(rel, { student_id: sid, scores: { x: { q1: i } } }),
+          );
+      },
+      [`${YEAR}/scores/nat/${id}.json`, id] as const,
+    );
+    await typeInto(page, 0, E.q2, '1');
+    await expect(page.locator('#sc-saved')).toHaveText('● 1 score niet opgeslagen');
+    await expect.poll(() => isMarkedUnsaved(page, 0, E.q2)).toBe(true);
+  });
+
   test('G54 copy and paste a range', async ({ page }) => {
     await openGrid(page, EXAMS.empty);
     const id1 = await studentIdOf(page, 1);
