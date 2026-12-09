@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar, 021, 034, 035, 036-038 done)
+Last updated: 2026-12-09 (step 53b-a done: items 003-068; 53b-b next)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -61,8 +61,21 @@ to Onderhoud.
       progress bar + `Dialog.setProgress`; header bar in Afdrukken/rubric/rapport; fix: a ticked
       checkbox counted as typing (`isEditing`). CSS in `styles/opdrachten-genereren.css`.
 
-**Next action:** 53b-a item 6: filter and preview animation (062/068, decisions 169, 176: Rubrics
-and Opdrachten only), then 53b-b (item 7: verzamelkaart and jaarlaag overview).
+- [x] 53b.6 Filter and preview animation 062/068 (`7936f35`): cards measured before the sidebar
+      changes and re-pinned in place (no grid jump), 240 ms together, Filters button after 120 ms,
+      reduced motion 150 ms crossfade.
+
+**53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
+11). The scratch screenshot setup is local only (see 53b.2).
+
+**Next action (53b-b, next session):** item 7, verzamelkaart and jaarlaag overview (015-020,
+decisions 161, 162, 173, 174): find the group -> variant mapping (`groupWisSub` in
+`ui/src/domain/rights.ts`: the `subcategory` field, else the name), one card per jaarlaag x
+schoolsoort (wiskunde: x variant), classes with an unknown variant after A-D without a card;
+numbers from the crate functions over all students (`stats`, `boxplot`, histogram; STOP if one is
+missing). Then items 8 (Instellingen 170-172, 179), 9 (performance 034, 070, measured), 10 (bug
+086, failing test first), 11 (baselines, gate, review, report; ask the release number, 0.46.1
+proposed).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
