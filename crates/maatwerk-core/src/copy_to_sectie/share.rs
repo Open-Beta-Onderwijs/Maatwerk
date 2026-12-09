@@ -19,7 +19,7 @@ use serde_json::{Map, Value};
 
 use super::{Target, authorize, check_own_sectie, invalid, vak_codes};
 use crate::auth::{Auth, Check};
-use crate::error::Result;
+use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::rubrics::RUBRICS_DIR;
 use crate::storage::{Expect, Storage, stamp_meta};
@@ -44,12 +44,23 @@ pub struct ObsShared {
     pub observatie: Option<Value>,
 }
 
+/// An id from the UI is one path segment: `..` and separators are refused (review 50 m7).
+fn segment(id: &str) -> Result<&str> {
+    if id.is_empty() || id.contains(['/', '\\']) || id == "." || id == ".." {
+        return Err(Error::InvalidPath {
+            path: id.to_owned(),
+            reason: "geen geldige id",
+        });
+    }
+    Ok(id)
+}
+
 fn rubric_json(id: &str) -> Result<RelPath> {
-    RelPath::parse(RUBRICS_DIR)?.join(&format!("{id}.json"))
+    RelPath::parse(RUBRICS_DIR)?.join(&format!("{}.json", segment(id)?))
 }
 
 fn obs_json(id: &str) -> Result<RelPath> {
-    RelPath::parse("observaties")?.join(&format!("{id}.json"))
+    RelPath::parse("observaties")?.join(&format!("{}.json", segment(id)?))
 }
 
 /// The ids in `v[key]` (strings only).

@@ -62,3 +62,44 @@ describe('filter-bar state (review 50 B1)', () => {
     expect(bar.getJaarlagFilter().size).toBe(6);
   });
 });
+
+describe('filter-bar login, clear and logout (spec 2.4, review 50 m7)', () => {
+  const natTeacher = { id: 't-nat', isAdmin: false } as never;
+
+  it('a login restores schoolsoort, jaarlaag and Eigen; the vak scope starts at the own vak', async () => {
+    saved.value = { schoolsoorten: ['Havo'], jaarlagen: ['3', '4'], eigenOnly: true };
+    await bar.initFilterBar(natTeacher, 'nat');
+    expect([...bar.getSchoolsoortFilter()]).toEqual(['Havo']);
+    expect([...bar.getJaarlagFilter()].sort()).toEqual(['3', '4']);
+    expect(bar.getEigenOnly()).toBe(true);
+    expect(bar.getAlleVakken()).toBe(false);
+    expect(bar.getToetstypeFilter()).toBe('alle');
+  });
+
+  it('a saved "Niets" stays empty; an unknown schoolsoort is dropped', async () => {
+    saved.value = { schoolsoorten: [], jaarlagen: ['1'] };
+    await bar.initFilterBar(natTeacher, 'nat');
+    expect(bar.getSchoolsoortFilter().size).toBe(0);
+    saved.value = { schoolsoorten: ['Mavo'] };
+    await bar.initFilterBar(natTeacher, 'nat');
+    expect([...bar.getSchoolsoortFilter()].sort()).toEqual(['Havo', 'Vwo']);
+  });
+
+  it('"Wis filters" turns every option on and leaves Eigen alone; it is saved', async () => {
+    saved.value = { schoolsoorten: ['Vwo'], jaarlagen: ['2'], eigenOnly: true };
+    await bar.initFilterBar(natTeacher, 'nat');
+    bar.clearFilters();
+    expect([...bar.getSchoolsoortFilter()].sort()).toEqual(['Havo', 'Vwo']);
+    expect(bar.getJaarlagFilter().size).toBe(6);
+    expect(bar.getEigenOnly()).toBe(true);
+    expect(saves.at(-1)).toMatchObject({ schoolsoorten: ['Havo', 'Vwo'], eigenOnly: true });
+  });
+
+  it('a logout clears the observatie choice and the vak scope for the next user', async () => {
+    await bar.initFilterBar(natTeacher, 'nat');
+    bar.resetFilterBar();
+    expect(bar.getObservatieFilter()).toBeNull();
+    expect(bar.getAlleVakken()).toBe(false);
+    expect(bar.getToetstypeFilter()).toBe('alle');
+  });
+});

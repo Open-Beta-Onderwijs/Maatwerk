@@ -326,7 +326,7 @@ fn a_shared_vak_in_use_cannot_be_removed_again() {
 }
 
 #[test]
-fn the_share_is_a_compare_and_swap_write() {
+fn a_stale_hash_is_refused_and_a_share_reads_the_new_version() {
     let (_t, s) = setup();
     // The write checks the hash it read: a stale hash is a conflict, nothing changes.
     let rel = RelPath::parse("observaties/obs-1.json").unwrap();
@@ -455,4 +455,46 @@ fn a_rubric_copy_drops_missing_links_and_ids_stay_unique() {
     let second = copy(false).rubric.unwrap();
     assert_ne!(rubric["id"], second["id"]);
     assert!(second["id"].as_str().unwrap().ends_with("01"));
+}
+
+#[test]
+fn ids_with_a_path_or_a_missing_observatie_are_refused() {
+    // Review 50 m7: an id is one segment; a missing source is an error, nothing is written.
+    let (_t, s) = setup();
+    let auth = gast(&s);
+    for bad in ["../gebruikers/admin", "a/b", "a\\b", "..", ""] {
+        let r = share_observatie_with_sectie(
+            &s,
+            &auth,
+            bad,
+            &to("bio", "gebr-bio", "24680", &[]),
+            Instant::now(),
+            SystemTime::now(),
+        );
+        assert!(matches!(r, Err(Error::InvalidPath { .. })), "{bad}: {r:?}");
+        let r = copy_rubric_to_sectie(
+            &s,
+            &auth,
+            bad,
+            &to("bio", "gebr-bio", "24680", &[]),
+            true,
+            Instant::now(),
+            SystemTime::now(),
+        );
+        assert!(matches!(r, Err(Error::InvalidPath { .. })), "{bad}: {r:?}");
+    }
+    let r = share_observatie_with_sectie(
+        &s,
+        &auth,
+        "obs-bestaat-niet",
+        &to("bio", "gebr-bio", "24680", &[]),
+        Instant::now(),
+        SystemTime::now(),
+    );
+    assert!(r.is_err());
+    assert!(
+        s.read_json(&RelPath::parse("observaties/obs-bestaat-niet.json").unwrap())
+            .unwrap()
+            .is_none()
+    );
 }
