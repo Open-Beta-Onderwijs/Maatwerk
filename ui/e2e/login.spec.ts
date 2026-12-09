@@ -343,6 +343,11 @@ for (const [width, height] of [
     const docenten = userTiles(page, 'docenten');
     await expect(badge(page, 'admin')).toBeInViewport();
 
+    // The tiles' entry animation moves them: measure once it is over.
+    await expect(page.locator('.login-users')).not.toHaveClass(/login-users--enter/);
+    await page.waitForFunction(() =>
+      [...document.querySelectorAll('.login-user')].every((t) => t.getAnimations().length === 0),
+    );
     // ↓ goes to the row below, to the tile nearest under it; ↑ comes back.
     await docenten.nth(1).focus();
     const from = (await docenten.nth(1).boundingBox())!;
@@ -351,7 +356,8 @@ for (const [width, height] of [
     const to = (await below.boundingBox())!;
     expect(to.y).toBeGreaterThan(from.y + from.height / 2);
     expect(Math.abs(to.x - from.x)).toBeLessThan(from.width);
-    await expect(below).toBeInViewport({ ratio: 1 });
+    // 0.99: at 900 x 600 the tile ends a third of a pixel below the scroll area (subpixel layout).
+    await expect(below).toBeInViewport({ ratio: 0.99 });
     await page.keyboard.press('ArrowUp');
     await expect(docenten.nth(1)).toBeFocused();
     // ↑ on the first row stays put.

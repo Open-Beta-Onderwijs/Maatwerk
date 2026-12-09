@@ -102,6 +102,12 @@ test.describe('layout', () => {
     );
     await page.getByRole('menuitem', { name: 'Scores invoeren' }).click();
     await expect(gridTable(page)).toBeVisible();
+    // Further groups are built in idle time: wait for this one and its summary rows.
+    await expect(
+      page.locator('.dlg .score-group-section', {
+        has: page.locator('.group-heading', { hasText: /^3a nat$/ }),
+      }),
+    ).toContainText('Gemiddelde');
     const sections = page.locator('.dlg .score-group-section');
     const g = await sections.evaluateAll((els) =>
       els.findIndex((el) => el.querySelector('.group-heading')?.textContent?.trim() === '3a nat'),
