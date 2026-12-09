@@ -42,7 +42,7 @@
   grid-row: 2 / span 40;
   --fs-h: calc(100vh - var(--topbar-h) - var(--fs-top, 120px));
   position: sticky;
-  top: calc(var(--topbar-h) + var(--fs-top, 120px));
+  top: var(--fs-top, 120px); /* in #scroller, under the top bar */
   /* From the top of the filters to the bottom of the window, so the separator does too; the
      negative margin keeps this height out of the grid's rows (a short screen does not grow). */
   height: var(--fs-h);

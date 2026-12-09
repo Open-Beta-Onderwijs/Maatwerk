@@ -5,14 +5,13 @@
    button rule. Each open dialog has its own backdrop; later ones stack on top. */
 
 /* While a dialog is open the page behind it does not scroll (components/dialog.ts
-   lockPageScroll); the scrollbar's width stays as padding, so nothing shifts. */
-html.dlg-open {
+   lockPageScroll): #scroller stops scrolling; its stable gutter keeps the room, so nothing
+   shifts, and the backdrop covers the whole window (the page has no scrollbar of its own). */
+html.dlg-open #scroller {
   overflow: hidden;
-  /* A stable gutter (decision 160) would stay uncovered by the backdrop: the padding below
-     takes its room instead. */
-  scrollbar-gutter: auto;
 }
-html.dlg-open body {
+/* The fallback (no scrollbar-gutter): the measured bar as padding instead. */
+html.dlg-open.sg-fallback #scroller {
   padding-right: var(--dlg-scrollbar-w, 0px);
 }
 

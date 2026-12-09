@@ -12,6 +12,7 @@
 import { confirmDialog } from '../components/dialog';
 import { Store } from '../store';
 import { afterPaint, perfSpan } from '../utils/perf';
+import { pageScroller } from '../utils/scrollbar-gutter';
 
 export type ScreenName =
   | 'startup'
@@ -117,7 +118,7 @@ export function navigateTo(name: ScreenName): void {
     void afterPaint().then(end);
   }
   screen.classList.add('active');
-  window.scrollTo(0, 0);
+  pageScroller().scrollTo(0, 0);
   for (const listener of navigateListeners) listener(name);
 }
 

@@ -519,15 +519,16 @@ export class Dialog {
 
 /**
  * While a dialog is open the page behind it does not scroll, also not by the wheel over the
- * backdrop (step 39, user): only the dialog's own body scrolls. The scrollbar's width stays as
- * padding on the body, so the page behind does not shift sideways.
+ * backdrop (step 39, user): only the dialog's own body scrolls. `#scroller` stops; its stable
+ * gutter keeps the room (the fallback pads by the measured bar), so nothing shifts sideways.
  */
 function lockPageScroll(on: boolean): void {
   const root = document.documentElement;
   if (on) {
-    // Measured before the lock: the scrollbar, or the stable gutter (decision 160), which the
-    // lock turns off so the backdrop covers the whole window.
-    const bar = Math.max(0, window.innerWidth - root.clientWidth);
+    // The scroll area under the top bar (step 53b). Its stable gutter keeps the room under
+    // overflow: hidden; the fallback pads by the bar measured before the lock.
+    const area = document.getElementById('scroller') ?? root;
+    const bar = Math.max(0, area.offsetWidth - area.clientWidth);
     root.style.setProperty('--dlg-scrollbar-w', `${bar}px`);
     root.classList.add('dlg-open');
   } else {

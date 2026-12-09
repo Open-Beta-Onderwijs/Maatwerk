@@ -53,20 +53,33 @@
 html {
   height: 100%;
   background: var(--bg);
-  /* The tabs scroll the page: keep the scrollbar's room always, so the content does not shift
-     sideways when a scrollbar appears (decision 160). Where unsupported, shell/scrollbar-gutter.ts
-     pads instead. Overlay scrollbars (macOS) take no room either way. */
+}
+
+/* The page does not scroll: #scroller under the top bar does (step 53b, user 2026-12-09), so
+   the top bar, the splash and the editor span the whole window and the scrollbar starts below
+   the bar. It keeps the scrollbar's room always, so the content does not shift sideways when a
+   scrollbar appears (decision 160); not while there is no top bar (startup, login). Where
+   unsupported, utils/scrollbar-gutter.ts pads instead. Overlay scrollbars (macOS) take no room. */
+#scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   scrollbar-gutter: stable;
 }
-/* Fallback (decision 160, option 3): the scrollbar's width as padding while the page fits. */
-html.sg-fallback.sg-fits body {
+body:has(#topbar.hidden) #scroller {
+  scrollbar-gutter: auto;
+}
+/* Fallback (decision 160, option 3): the scrollbar's width as padding while the area fits. */
+html.sg-fallback.sg-fits body:not(:has(#topbar.hidden)) #scroller {
   padding-right: var(--scrollbar-w, 0px);
 }
 
 body {
-  /* min-height, not height: the sticky top bar sticks only within the body's box, and a fixed
-     height ended that box after one window of a long list (user 2026-11-10). */
-  min-height: 100%;
+  /* The top bar, then the scroll area (#scroller): the body itself never scrolls. */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   font-family: var(--font-ui);
   font-size: var(--fs-body);
   color: var(--text);
@@ -98,8 +111,8 @@ body::after {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  position: sticky;
-  top: 0;
+  flex: none;
+  position: relative;
   z-index: 100;
 }
 .app-brand {
@@ -212,7 +225,7 @@ body::after {
    sticky under the top bar, on the page background, flush with its edges. */
 .screen-head {
   position: sticky;
-  top: var(--topbar-h);
+  top: 0; /* the top of #scroller, under the top bar */
   z-index: 50;
   margin: -24px -24px 0;
   padding: 24px 24px 0;

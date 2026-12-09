@@ -24,6 +24,11 @@ export function gutterSupported(): boolean {
   return supported;
 }
 
+/** What scrolls the tabs: #scroller under the top bar (step 53b), else the page. */
+export function pageScroller(doc: Document = document): Element {
+  return doc.getElementById('scroller') ?? doc.scrollingElement ?? doc.documentElement;
+}
+
 /** The width of a classic scrollbar in px (0 for overlay scrollbars). */
 export function measureScrollbarWidth(doc: Document = document): number {
   const probe = doc.createElement('div');
@@ -48,12 +53,16 @@ export function installScrollbarGutter(): void {
     frame = 0;
     // A locked page (a dialog is open) keeps its state; dialog.ts pads it.
     if (root.classList.contains('dlg-open')) return;
-    root.classList.toggle('sg-fits', root.scrollHeight <= root.clientHeight);
+    const area = pageScroller();
+    root.classList.toggle('sg-fits', area.scrollHeight <= area.clientHeight);
   };
   const soon = () => {
     frame ||= requestAnimationFrame(check);
   };
-  new ResizeObserver(soon).observe(document.body);
+  const observer = new ResizeObserver(soon);
+  observer.observe(document.body);
+  const app = document.getElementById('app');
+  if (app) observer.observe(app); // the content's height changes inside a fixed-height scroller
   window.addEventListener('resize', soon);
   check();
 }

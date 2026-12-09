@@ -9,6 +9,7 @@ import { type ChangeType, Store } from '../store';
 import * as Sync from '../sync';
 import { modalOpen, setAfterLastModal } from './modals';
 import { type ScreenName, activeScreenName, markRendered, onNavigate, screenElement } from './nav';
+import { pageScroller } from '../utils/scrollbar-gutter';
 
 export interface ScreenRefresh {
   /** The change types the screen shows. */
@@ -44,7 +45,7 @@ async function run(): Promise<void> {
   const cfg = name ? config[name] : undefined;
   const screen = name ? screenElement(name) : null;
   if (!name || !cfg || !screen) return;
-  const page = document.scrollingElement;
+  const page = pageScroller();
   const pageY = page?.scrollTop ?? 0;
   const screenY = screen.scrollTop;
   markRendered(name);

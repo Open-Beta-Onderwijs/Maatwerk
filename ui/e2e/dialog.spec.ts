@@ -109,7 +109,7 @@ test.describe('sticky screen headers', () => {
       await page.mouse.move(640, 300);
       await page.mouse.wheel(0, 2000);
       await expect
-        .poll(() => page.evaluate(() => document.scrollingElement!.scrollTop))
+        .poll(() => page.evaluate(() => document.getElementById('scroller')!.scrollTop))
         .toBeGreaterThan(0);
       const box = await head.boundingBox();
       const bar = await page.locator('#topbar').boundingBox();
@@ -124,7 +124,8 @@ test.describe('step 39: scrolling with a modal open', () => {
   // Short window: the screen behind scrolls (as in "sticky screen headers"), and so do the
   // overview bodies.
   test.use({ viewport: { width: 1280, height: 320 } });
-  const pageTop = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollTop);
+  const pageTop = (page: Page) =>
+    page.evaluate(() => document.getElementById('scroller')!.scrollTop);
 
   for (const name of ['modal-groep-leerlingen', 'modal-profiel-cijferverloop']) {
     test(`${name}: the wheel over the backdrop or the dialog does not scroll the page behind`, async ({
@@ -133,11 +134,11 @@ test.describe('step 39: scrolling with a modal open', () => {
       await openView(page, view(name));
       await expect(topDialog(page)).toBeVisible();
       // The screen behind is taller than the window, so it could scroll.
-      expect(
-        await page.evaluate(
-          () => document.querySelector('main, .screen.active, body')!.scrollHeight,
-        ),
-      ).toBeGreaterThan(320);
+      const area = await page.evaluate(() => {
+        const s = document.getElementById('scroller')!;
+        return { content: s.scrollHeight, shown: s.clientHeight };
+      });
+      expect(area.content).toBeGreaterThan(area.shown);
       // Beside the dialog (backdrop), then over the dialog past the end of its body.
       await page.mouse.move(20, 200);
       await page.mouse.wheel(0, 1500);
