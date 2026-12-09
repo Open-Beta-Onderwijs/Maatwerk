@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-b: items 7-12b done; next 13: visual diffs, gate, review)
+Last updated: 2026-12-09 (step 53b-b: items 7-12b done, gate and review done; waits for the user's OK on the visual diffs)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -135,8 +135,12 @@ to Onderhoud.
 - [ ] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
       typecheck, unit tests (1600) and chromium e2e (584) green; local WebKit 579 passed, 3
       failed, all three drag and drop (`dragTo`: po.spec 267, 324, po-grading 445), the known
-      local WebKit drag problem (see 53b.6b); CI decides. Reviewer
-      (`docs/reviews/step-53b.md`) running. Visual: 14 views x 3 themes differ (Groepen x2,
+      local WebKit drag problem (see 53b.6b); CI decides. Review `docs/reviews/step-53b.md`:
+      0 blockers, 3 majors (M1 pages of one file conflicting, M2 presence cleanup in an
+      encrypted folder, M3 Secties overwriting other vakken) all fixed with tests; m2, m4, m5,
+      m7, n1-n3, n5 fixed; m1, m3, m6, n4, n6-n8 to the backlog. After the fixes: clippy,
+      unit tests (1600), chromium e2e (583) green. Open: the user's OK on the visual diffs, then
+      baselines, merge, tag, CI, release number (0.46.1 proposed). Visual: 14 views x 3 themes differ (Groepen x2,
       Instellingen x7 of which `onderhoud`/`programma` are new names, modal-scores,
       modal-po-scores, modal-observatie-edit/new, modal-groep-leerlingen: only a hover on the
       Boxplot tab, the test's click lands elsewhere now). Baselines wait for the user's OK.

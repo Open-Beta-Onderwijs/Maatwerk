@@ -973,6 +973,23 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
 
+## From Step 53b (review `docs/reviews/step-53b.md`)
+
+- **m1** Uitloggen over the editor waits up to 30 s for it to close; a close after the timeout
+  still logs out, a slow answer to "Toch sluiten?" does not. Tie the logout to the editor's own
+  close answer instead of a timer.
+- **m3** The jaarlaag overview does not notice its cohort changing shape (a class added, the
+  cohort dissolved or its key changed); reopen it from the Groepen screen then.
+- **m6** Any score file that arrives through sync marks its author aanwezig, also an old one in a
+  OneDrive catch-up: only count files whose `_meta.updatedAt` is recent.
+- **n4** While Opslaan runs in Instellingen the menu and tabs stay usable; disable them or await
+  the running save in `settle`.
+- **n6** Quitting the app with unsaved Instellingen changes drops them (as before 53b).
+- **n7** The tabs scroll in `#scroller`: check Page Down, Space and arrows in WebView2 and
+  WebKitGTK with nothing focused.
+- **n8** With an inline `grow` width, the `ber-side-open` width rule of Scores invoeren no longer
+  applies; the panel first narrows the grid, then `grow` widens; after closing it stays wide.
+
 ## From Step 53 (review `docs/reviews/step-53.md`)
 
 - **m7 (step 55 split list):** over ~500 lines: `shell/filter-bar.ts` (~610; the search slots and
