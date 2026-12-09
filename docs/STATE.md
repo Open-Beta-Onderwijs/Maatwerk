@@ -18,7 +18,7 @@ settle). The macOS flake in `editor.spec.ts:131` was a crashed WebKit, passed on
 failed (the serde bump: `THIRD_PARTY_NOTICES.txt` regenerated). The 17 CI baselines per
 platform it wrote are committed from the artifacts (all new files, no existing one changed;
 spot-checked). Windows flake `platforms.spec.ts:29` (first-run region not found), passed on
-retry.
+retry. **CI run 48301999038 on `ca97e3f`: all four jobs green.**
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
