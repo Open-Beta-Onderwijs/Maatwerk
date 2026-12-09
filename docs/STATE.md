@@ -1,8 +1,12 @@
 # State
 
 Last updated: 2026-12-09 (step 53 done: gate, review, fixes; waiting for the user)
-Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
-waits for the user's real-data check before its merge)
+Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 waits for the
+user's real-data check before its merge)
+
+**User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
+step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
+renumbering. `minAppVersion` 0.45.0 stays (0.46.0 meets it).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
