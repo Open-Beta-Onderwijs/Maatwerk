@@ -74,8 +74,12 @@ decisions 161, 162, 173, 174): find the group -> variant mapping (`groupWisSub` 
 schoolsoort (wiskunde: x variant), classes with an unknown variant after A-D without a card;
 numbers from the crate functions over all students (`stats`, `boxplot`, histogram; STOP if one is
 missing). Then items 8 (Instellingen 170-172, 179), 9 (performance 034, 070, measured), 10 (bug
-086, failing test first), 11 (baselines, gate, review, report; ask the release number, 0.46.1
-proposed).
+086, failing test first), 11 (`aanwezigheid/` cleans itself, decision 180: startup deletes
+every file that is not a readable `<userId>.json`, next to `presence::prune_stale`;
+Gegevenscontrole deletes problem files there silently, read-only folder: only hides them), 12
+(baselines, gate, review, report; ask the release number, 0.46.1 proposed). Visual diffs for the
+user: `~/Pictures/maatwerk-shots/2026-12-09-step53b-visual-diffs` (141 of 195 views; mostly the
+scrollbar gutter shift), waiting for the OK on the baselines.
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
