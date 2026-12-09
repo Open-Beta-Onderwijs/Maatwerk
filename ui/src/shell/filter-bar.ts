@@ -597,6 +597,11 @@ export function resetFilterBar(): void {
   state.toetstype = 'alle';
   observatieOptions = [];
   clearFilterSearches();
+  // The tab searches are per user too: the next teacher or the gast starts empty (review 53 m6).
+  for (const id of Object.values(SEARCH_HOSTS)) {
+    const input = document.getElementById(id!) as HTMLInputElement | null;
+    if (input) input.value = '';
+  }
   closeDrawer();
   activeUserId = null;
   applyMode();

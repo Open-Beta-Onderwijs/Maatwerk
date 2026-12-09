@@ -63,7 +63,8 @@ export function renderLeerlingen(): void {
   yearSelects().studentYear.setValue(leerlingenState.year);
 
   const searchInput = document.getElementById('student-search') as HTMLInputElement;
-  searchInput.value = leerlingenState.search;
+  // The field holds the text, as on the other tabs: a logout empties it (review 53 m6).
+  leerlingenState.search = searchInput.value;
   searchInput.oninput = () => {
     leerlingenState.search = searchInput.value;
     renderStudentList();

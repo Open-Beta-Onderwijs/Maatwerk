@@ -102,4 +102,17 @@ describe('filter-bar login, clear and logout (spec 2.4, review 50 m7)', () => {
     expect(bar.getAlleVakken()).toBe(false);
     expect(bar.getToetstypeFilter()).toBe('alle');
   });
+
+  it('a logout empties every tab search field (review 53 m6)', async () => {
+    const ids = Object.values(bar.SEARCH_HOSTS) as string[];
+    for (const id of ids) {
+      const input = document.createElement('input');
+      input.id = id;
+      input.value = 'Jansen';
+      document.body.append(input);
+    }
+    await bar.initFilterBar(natTeacher, 'nat');
+    bar.resetFilterBar();
+    for (const id of ids) expect((document.getElementById(id) as HTMLInputElement).value).toBe('');
+  });
 });
