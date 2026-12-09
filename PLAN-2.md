@@ -297,6 +297,7 @@ Opdracht versions design (user, 2026-12-08, step 52 design round; spec
 | 178 | "Cijferhistogram weergeven" off removes only the histogram; the ranking lines (crown, silver) stay. The PO rapport has no histogram and gets no checkbox                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user (2026-12-09) |
 | 179 | The sectievoorzitter's and sectiesecretaris' Instellingen (RTTI-uitleg, Sectie) get the same layout and save bar as the admin's (decisions 170-172)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | user (2026-12-09) |
 | 180 | `aanwezigheid/` cleans itself: at startup every file there that is not a readable `<userId>.json` (conflict copies such as `jan (2).json` or `jan-PC.json`, broken or unknown files) is deleted, besides the 30-day-old ones; Gegevenscontrole deletes any problem file it finds there silently and leaves it out of the report (in a read-only folder it only leaves it out). The files are short-lived and safe to delete                                                                                                                                                                                                                            | user (2026-12-09) |
+| 181 | The red toast for an invalid score (Scores invoeren) stays until the score is valid: correcting the cell to a valid value (or clearing it) closes the toast at once; until then it stays                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user (2026-12-09) |
 
 Choices made without the user (2026-12-09, step 53b design round; tell the user if they bite):
 "Standaardtekst invullen" fills only empty fields and leaves a field with the teacher's own text
@@ -1422,7 +1423,9 @@ text: [`docs/phase-2/step-53b-prompt.md`](docs/phase-2/step-53b-prompt.md). Bran
 10. Bug: the user badge in the editor opens the user menu in the editor (086), failing test first.
 11. `aanwezigheid/` cleans itself (decision 180): startup deletes unexpected files and conflict
     copies; Gegevenscontrole deletes problem files there silently. Core and mock, tests first.
-12. Visual baselines after the user's OK; gate, review, report.
+12. The invalid-score toast closes itself (decision 181): when the teacher corrects the cell to a
+    valid value, its persistent red toast closes; until then it stays. Failing test first.
+13. Visual baselines after the user's OK; gate, review, report.
 
 ### Step 54: Normalise data, migration code removed (L, two sessions)
 

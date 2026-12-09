@@ -87,9 +87,9 @@ missing). Then items 8 (Instellingen 170-172, 179), 9 (performance 034, 070, mea
 086, failing test first), 11 (`aanwezigheid/` cleans itself, decision 180: startup deletes
 every file that is not a readable `<userId>.json`, next to `presence::prune_stale`;
 Gegevenscontrole deletes problem files there silently, read-only folder: only hides them), 12
-(baselines, gate, review, report; ask the release number, 0.46.1 proposed). Visual diffs for the
-user: `~/Pictures/maatwerk-shots/2026-12-09-step53b-visual-diffs` (134 of 195 views; mostly the
-scrollbar gutter shift), waiting for the OK on the baselines.
+(the invalid-score toast closes itself once the cell is valid, decision 181; failing test
+first), 13 (gate, review, report; the CI baselines of the changed views come from the next CI
+run; ask the release number, 0.46.1 proposed). Visual diffs: user OK, local baselines updated.
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
