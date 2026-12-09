@@ -268,7 +268,7 @@ test.describe('the @ colleague list (hotfix, user 2026-12-08)', () => {
     await page.keyboard.type('Docent');
     await expect(rows.locator('.ber-sugg-name')).toHaveText(['Docent Leven']);
     await page.keyboard.press('Enter');
-    await expect(drawer.locator('.ber-input .ber-chip--collega')).toContainText('D. Leven (DLE)');
+    await expect(drawer.locator('.ber-input .ber-chip--collega')).toContainText('Docent Leven');
     expect(errors).toEqual([]);
   });
 });

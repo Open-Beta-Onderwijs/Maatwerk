@@ -37,11 +37,11 @@ describe('colleagueSuggestions (hotfix, user 2026-12-08)', () => {
     linked: new Set(['v']),
   };
 
-  it('lists the full name, the afkorting in the sub line; the chip keeps the short label', () => {
+  it('lists the full name, the afkorting in the sub line; the chip the full name (decision 165)', () => {
     const list = colleagueSuggestions(p);
     expect(list.map((s) => s.name)).toEqual(['Anna de Boer', 'Jan de Vries']);
     const jan = list.find((s) => s.id === 'v')!;
-    expect(jan.label).toBe('J. de Vries (VRI)');
+    expect(jan.label).toBe('Jan de Vries'); // decision 165 (was "J. de Vries (VRI)")
     expect(jan.sub).toBe('VRI · docent');
     expect(jan.dim).toBeUndefined();
   });

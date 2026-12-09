@@ -470,7 +470,18 @@ export function markRead(files: BerichtenFiles, thread: string): string | null {
   return at;
 }
 
-function previewOf(m: Message): string {
+/** "Jan de Vries" from `gebruikers/<id>.json`, as the core's `user_full_name`; null without. */
+function userFullName(files: BerichtenFiles, id: string): string | null {
+  const u = files.json(`gebruikers/${id}.json`) as Record<string, unknown> | null;
+  const name = ['voornaam', 'tussenvoegsel', 'achternaam']
+    .map((k) => (typeof u?.[k] === 'string' ? (u[k] as string).trim() : ''))
+    .filter(Boolean)
+    .join(' ');
+  return name || null;
+}
+
+/** As the core: a colleague by their current full name (decision 165), else the saved label. */
+function previewOf(files: BerichtenFiles, m: Message): string {
   const tags = [...(m.tags ?? [])];
   return [...m.text]
     .map((c) => {
@@ -478,7 +489,7 @@ function previewOf(m: Message): string {
       const t = tags.shift();
       if (!t) return '';
       if (t.kind === 'leerling') return '&leerling';
-      return t.kind === 'collega' ? `@${t.label}` : `#${t.label}`;
+      return t.kind === 'collega' ? `@${userFullName(files, t.id) ?? t.label}` : `#${t.label}`;
     })
     .join('');
 }
@@ -510,7 +521,7 @@ export function listThreads(files: BerichtenFiles): ThreadSummary[] {
       po: target.po,
       newestAt: newest.createdAt,
       previewAuthor: shown?.author ?? null,
-      preview: shown ? previewOf(shown) : null,
+      preview: shown ? previewOf(files, shown) : null,
       unread: unread.length,
       tagged: unread.filter((m) => tagsUser(m, session.userId)).length,
       taggedEver: messages.some((m) => m.author !== session.userId && tagsUser(m, session.userId)),

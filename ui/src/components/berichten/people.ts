@@ -28,14 +28,26 @@ export function joinNl(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} en ${items.at(-1)}`;
 }
 
-/** "J. de Vries (VRI)": the colleague label in a chip and the `@` list. */
+/**
+ * "Jan de Vries": the colleague label stored in a new tag (decision 165; was "J. de Vries
+ * (VRI)"). A message shows the colleague's current full name anyway (`shownTag`).
+ */
 export function colleagueLabel(u: User): string {
-  const initial = u.voornaam?.trim()?.[0];
-  const name = [initial ? `${initial}.` : '', u.tussenvoegsel, u.achternaam]
-    .filter(Boolean)
-    .join(' ');
-  const afk = u.afkorting?.trim();
-  return afk ? `${name || afk} (${afk})` : name || fullName(u);
+  return fullName(u) || u.afkorting?.trim() || u.id;
+}
+
+/**
+ * A tag as shown in a message and in the composer: a collega tag names the colleague by their
+ * current full name (decision 165), whatever label it was saved with; a removed colleague keeps
+ * the saved label. Tags store the gebruiker id, so no data changes.
+ */
+export function shownTag<T extends { kind: string; id: string; label: string }>(
+  tag: T,
+  users: ReadonlyMap<string, User>,
+): T {
+  if (tag.kind !== 'collega') return tag;
+  const u = users.get(tag.id);
+  return u ? { ...tag, label: colleagueLabel(u) } : tag;
 }
 
 /**

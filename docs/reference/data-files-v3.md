@@ -291,7 +291,9 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
 - **Text:** plain, Shift+Enter lines kept, at most 10.000 characters; one U+FFFC per tag, in the
   order of `tags`. `kind`: `collega` (gebruiker id), `vraag`, `observatie`, `categorie` (PO),
   `leerling`. `label` is what the chip showed when written (a removed target keeps it, struck
-  through). A `vraag` tag also stores the question's `maxPoints` and `rtti` (decision 124:
+  through). A `collega` tag is shown with the colleague's current full name (message, composer,
+  menu preview; decision 165, step 53b); new tags save the full name, older ones "J. de Vries
+  (VRI)" stay as they are (rendering only, no migration). A `vraag` tag also stores the question's `maxPoints` and `rtti` (decision 124:
   "gewijzigd" when the question with that id no longer matches). An opdracht thread takes only
   `collega` and `observatie`; a rubric thread only `collega` and `categorie` (the rubric's
   categorieën).

@@ -26,7 +26,7 @@ import { avatarHtml } from '../avatar';
 import { showCardMenu, type MenuItem } from '../card-menu';
 import { confirmDialog } from '../dialog';
 import { Composer } from './composer';
-import { authorName } from './people';
+import { authorName, shownTag } from './people';
 import { announceRead } from './signals';
 
 export type ThreadApi = Pick<
@@ -302,7 +302,7 @@ export class BerichtenThread {
     return messageParts(m)
       .map((p) => {
         if (p.kind === 'text') return esc(p.text);
-        const tag = p.tag;
+        const tag = shownTag(p.tag, this.ctx.users);
         const label = esc(
           `${{ collega: '@', leerling: '&' }[tag.kind as string] ?? '#'}${tag.label}`,
         );
@@ -357,7 +357,10 @@ export class BerichtenThread {
     this.cancelModes();
     this.editing = m.id;
     this.renderList();
-    this.composer.startEdit(m.text, m.tags ?? []);
+    this.composer.startEdit(
+      m.text,
+      (m.tags ?? []).map((t) => shownTag(t, this.ctx.users)),
+    );
   }
 
   private async remove(m: Message): Promise<void> {

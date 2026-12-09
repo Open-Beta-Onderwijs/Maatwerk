@@ -435,8 +435,9 @@ pub fn mark_read(
     Ok(Some(at))
 }
 
-/// The text of `m` with every tag written out by its trigger; students as "&leerling".
-fn preview_of(m: &Message) -> String {
+/// The text of `m` with every tag written out by its trigger; students as "&leerling". A
+/// colleague is named by `name` (their current full name, decision 165), else the saved label.
+fn preview_of(m: &Message, name: &mut impl FnMut(&str) -> Option<String>) -> String {
     let mut tags = m.tags.iter();
     m.text
         .chars()
@@ -446,12 +447,29 @@ fn preview_of(m: &Message) -> String {
             }
             match tags.next() {
                 Some(t) if t.kind == TagKind::Leerling => "&leerling".to_owned(),
-                Some(t) if t.kind == TagKind::Collega => format!("@{}", t.label),
+                Some(t) if t.kind == TagKind::Collega => {
+                    format!("@{}", name(&t.id).unwrap_or_else(|| t.label.clone()))
+                }
                 Some(t) => format!("#{}", t.label),
                 None => String::new(),
             }
         })
         .collect()
+}
+
+/// "Jan de Vries" from `gebruikers/<id>.json` (voornaam, tussenvoegsel, achternaam), as the UI's
+/// `fullName`; None for an unreadable or nameless file.
+fn user_full_name(storage: &Storage, id: &str) -> Option<String> {
+    let rel = RelPath::parse(&format!("gebruikers/{id}.json")).ok()?;
+    let user = storage.read_json(&rel).ok().flatten()?;
+    let name = ["voornaam", "tussenvoegsel", "achternaam"]
+        .iter()
+        .filter_map(|k| user.get(*k).and_then(Value::as_str))
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
+    (!name.is_empty()).then_some(name)
 }
 
 /// Every thread the session reads that has a message, newest first (the message menu). Threads
@@ -468,6 +486,14 @@ pub fn list_threads(
         return Ok(vec![]);
     }
     let dir = RelPath::parse(super::DIR)?;
+    // Each tagged colleague's name is read once per listing.
+    let mut names: std::collections::HashMap<String, Option<String>> = Default::default();
+    let mut name_of = |id: &str| {
+        names
+            .entry(id.to_owned())
+            .or_insert_with(|| user_full_name(storage, id))
+            .clone()
+    };
     let names = storage.list_dir(&dir, true)?;
     let state = read_state(storage, &sess.user_id);
     let mut lookup = Lookup::new(storage);
@@ -506,7 +532,7 @@ pub fn list_threads(
             po: target.po,
             newest_at: newest.created_at.clone(),
             preview_author: shown.map(|m| m.author.clone()),
-            preview: shown.map(preview_of),
+            preview: shown.map(|m| preview_of(m, &mut name_of)),
             tagged: unread.iter().filter(|m| m.tags_user(&sess.user_id)).count(),
             tagged_ever: messages
                 .iter()
