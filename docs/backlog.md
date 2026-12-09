@@ -913,7 +913,8 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
 
 - **M1 rest** Open Berichten views keep their `users` map after the admin renames itself; the
   new name shows after reopening.
-- **m4** e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
+- ~~**m4**~~ done in step 53.10 (e2e at 1024 x 700 and 900 x 600, Vitest `login/keys.test.ts`,
+  `login/scroll.test.ts`). Was: e2e: a window narrower than 1100 px, ArrowUp/ArrowDown in a wrapped line, Esc or
   "Andere gebruiker" restoring the line's Tab stop; Vitest for `screens/login/keys.ts` and
   `scroll.ts`.
 - **n2** `loginInitials` duplicates `avatarInitials` and upper-cases the afkorting where other
