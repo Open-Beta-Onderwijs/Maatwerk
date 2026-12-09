@@ -315,6 +315,11 @@ html.dlg-open.sg-fallback #scroller {
 .dlg--grow {
   transition: width 300ms ease;
 }
+/* The score modals take a new width at once: animating it lays out their large tables on every
+   frame (step 53b, 034). */
+.dlg.dlg--grow:is(.modal-scores, .dlg--po-scores) {
+  transition: none;
+}
 @media (prefers-reduced-motion: reduce) {
   .dlg--grow {
     transition: none;

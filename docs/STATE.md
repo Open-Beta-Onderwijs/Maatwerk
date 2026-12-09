@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-b: items 7-12 done; next 12b, the modal width bug)
+Last updated: 2026-12-09 (step 53b-b: items 7-12b done; next 13: visual diffs, gate, review)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -122,11 +122,15 @@ to Onderhoud.
 - [x] 53b.12 The invalid-score toast closes itself (decision 181): `persistentError(msg, key)` and
       `closePersistent(key)`; the grid keys it by student and vraag and closes it when the cell
       gets a valid value or is cleared (undo and redo too). e2e G14b written first.
-- [ ] 53b.12b (user, 2026-12-09, mid-session): a growing data modal (decision 122, step 48a,
-      `8904704`, `components/dialog.ts`) stays at 50-60 % of the window with a horizontal
-      scroll bar; suspect the measure timing. Do it after item 12, before the gate; report
-      the cause. Seen in Scores invoeren, for a toets and for a PO (user). The user: continue
-      through the items without stopping until the gate and review.
+- [x] 53b.12b Modal width (user, 2026-12-09): cause: decision 122 names Scores invoeren and the
+      PO scores, but step 48a (`8904704`) turned `grow` on only for the overviews and the profile;
+      Scores invoeren kept `min(100%, 1320px)` (half of a 2560 px screen) and the PO scores
+      1320 px, so a wider grid scrolled inside. Not a timing problem. Also, `grow` measured
+      only `body.scrollWidth`, which never sees Scores invoeren's grid: it scrolls in
+      `#sc-grid-container` under a body with `overflow: hidden`. Fix: `grow` takes the
+      scroller's selector, adds what it hides sideways, re-measures on size changes
+      (ResizeObserver); both score modals grow, without a width animation (034). e2e G14c
+      (2400 px window, 40 questions) written first: 976 px hidden before.
 
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).

@@ -98,9 +98,11 @@ export interface DialogOptions {
   /**
    * A data modal (decision 122, README 3.3): the size class is the minimum and the dialog grows
    * with its content, up to the window minus 32 px a side. It never shrinks while open (a
-   * wider tab widens it once); a window resize measures again.
+   * wider tab widens it once); a window resize measures again. A string: the selector of the
+   * element in the body that scrolls (Scores invoeren's `#sc-grid-container`), measured instead
+   * of the body (step 53b, 12b).
    */
-  grow?: boolean;
+  grow?: boolean | string;
   /**
    * Modals with the same key replace each other instead of stacking (a
    * refresh, a next step). Used by openModal (shell/modals.ts).
@@ -400,25 +402,43 @@ export class Dialog {
     if (this.opts.grow) this.growWithContent();
   }
 
-  /** Decision 122: widen to the body's content (see `DialogOptions.grow`). */
+  /** Decision 122: widen to the content (see `DialogOptions.grow`). */
   private growWithContent(): void {
     const el = this.el;
     const body = this.body;
+    const selector = typeof this.opts.grow === 'string' ? this.opts.grow : null;
+    const scroller = () => (selector && body.querySelector<HTMLElement>(selector)) || body;
     el.classList.add('dlg--grow');
     let frame = 0;
     const fit = () => {
       frame = 0;
       if (!el.isConnected) return;
-      const chrome = el.offsetWidth - body.clientWidth;
-      const want = body.scrollWidth + chrome;
+      // What the scrolling part hides sideways, added to the dialog's width (12b: the body alone
+      // missed a grid that scrolls in an element of its own).
+      const sc = scroller();
+      const hidden = sc.scrollWidth - sc.clientWidth;
       const max = window.innerWidth - 64;
-      if (want > el.offsetWidth + 1) el.style.width = `${Math.min(want, max)}px`;
+      if (hidden > 1 && el.offsetWidth < max)
+        el.style.width = `${Math.min(el.offsetWidth + hidden, max)}px`;
     };
     const later = () => {
       if (!frame) frame = requestAnimationFrame(fit);
     };
-    const mo = new MutationObserver(later);
+    // Content that changes size without a DOM change (a font that loads, a column that widens)
+    // is caught by its size; a DOM change re-observes the scroller's children.
+    const ro = new ResizeObserver(later);
+    const watch = () => {
+      ro.disconnect();
+      const sc = scroller();
+      ro.observe(sc);
+      for (const child of sc.children) ro.observe(child);
+    };
+    const mo = new MutationObserver(() => {
+      watch();
+      later();
+    });
     mo.observe(body, { childList: true, subtree: true });
+    watch();
     const onResize = () => {
       el.style.width = '';
       later();
@@ -426,6 +446,7 @@ export class Dialog {
     window.addEventListener('resize', onResize);
     this.onCleanup(() => {
       mo.disconnect();
+      ro.disconnect();
       window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
     });

@@ -96,6 +96,8 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,
+    // Decision 122 (12b): wider than its size when the grid needs it; only the grids scroll.
+    grow: '#sc-grid-container',
     // One header row (board 13): the actions sit between the title and ✕; only the grids
     // scroll (#sc-grid-container), so the sticky group headings stick to its top.
     headerActionsHtml: `

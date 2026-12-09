@@ -38,6 +38,20 @@ async function openTable(page: Page) {
   await expect(page.locator('#screen-toetsen')).toBeVisible();
   await examMenuItem(page, PO_ID, 'Scores invoeren');
   await expect(page.locator('.dlg--po-scores')).toBeVisible();
+  // Decision 122 (step 53b, 12b): it grows with its table instead of scrolling sideways, until
+  // it reaches the window minus 32 px a side.
+  await expect(page.locator('.dlg--po-scores')).toHaveClass(/dlg--grow/);
+  await expect
+    .poll(() =>
+      page
+        .locator('.dlg--po-scores .dlg-body')
+        .evaluate(
+          (b) =>
+            b.scrollWidth - b.clientWidth <= 1 ||
+            b.closest<HTMLElement>('.dlg')!.offsetWidth >= window.innerWidth - 65,
+        ),
+    )
+    .toBe(true);
 }
 
 const row = (page: Page, id: string) => page.locator(`.po-sc-row[data-student="${id}"]`);
