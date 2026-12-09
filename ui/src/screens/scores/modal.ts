@@ -294,8 +294,7 @@ async function renderPresence(el: HTMLElement, examId: string, year: string): Pr
       return Presence.badgeHtml(
         o.user,
         o.status,
-        `${Presence.statusLine(fullName(o.user), o)}
-${what}`,
+        `${Presence.statusLine(fullName(o.user), o)}\n${what}`,
         32,
       );
     })

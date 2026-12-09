@@ -95,6 +95,17 @@ html.dlg-open body {
 .dlg[data-loading] .dlg-progress::after {
   animation: dlg-bar 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
+/* Determinate (Dialog.setProgress): filled from the left, at once. */
+.dlg[data-progress] .dlg-progress {
+  animation: none;
+  visibility: visible;
+}
+.dlg[data-progress] .dlg-progress::after {
+  left: 0;
+  width: var(--dlg-progress, 0%);
+  animation: none;
+  transition: width 0.2s ease-out;
+}
 @keyframes dlg-appear {
   to {
     visibility: visible;

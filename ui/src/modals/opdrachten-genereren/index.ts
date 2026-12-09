@@ -16,6 +16,7 @@ import {
   showReloadNotice,
 } from '../../shell/modals';
 import { toast } from '../../shell/toast';
+import type { Dialog } from '../../components/dialog';
 import { isPrintRequest } from '../../utils/pdf-frame';
 import { round1 } from '../../domain/core';
 import { parseDecimal } from '../../domain/format';
@@ -24,8 +25,9 @@ import { opdrachtenFilterOf } from '../../domain/opdrachten-filter';
 import { isTotalExam } from '../../domain/total-exam';
 import { Store } from '../../store';
 import { printOutput } from '../rapport';
+import { openOpdrachtModal } from '../opdracht-edit';
 import { generate } from './generate';
-import { renderObsList, renderStudentList, renderSummary } from './lists';
+import { renderObsList, renderStudentList, renderSummary, settingsFooter } from './lists';
 import { couplingJson, fmtOnder, fmtPunten, type OgState } from './state';
 
 export async function openOpdrachtenGenererenModal(examId: string, year: string): Promise<void> {
@@ -45,6 +47,8 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
     includeAnswers: true,
     assignments: null,
     busy: false,
+    collapsed: new Set(),
+    search: '',
   };
   state.savedJson = couplingJson(state);
   // A total exam's P, B, D are no questions to link (decision 99).
@@ -54,66 +58,60 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
     key: 'opdrachten-genereren',
     title: 'Opdrachten genereren',
     subtitle: exam.title,
-    className: 'modal-pdf',
+    className: 'modal-pdf modal-og',
     fixedHeight: true,
-    // The settings view has its own footer row (it switches with the result view).
+    // Variant B (decision 167, board 106): the koppelingen left (440 px, own scroll), the
+    // students right; one shared footer (decision 168, board 107).
     body: `
      <div class="og-root">
      <div class="og-settings">
-       <div class="og-scroll">
-         <div class="og-section-head">
-           <h4>Observaties, cijfers en vragen koppelen aan opdrachten</h4>
-           <span class="og-filter">
-             <label class="og-inline-check" title="Ook opdrachten voor een ander vak, een andere jaarlaag of schoolsoort">
-               <input type="checkbox" data-action="og-negeer-jaarlaag"${state.filter.negeerJaarlaag ? ' checked' : ''} /> Negeer jaarlaag &amp; schoolsoort
-             </label>
-             <label class="og-inline-check" title="Bij een observatie ook opdrachten die niet aan die observatie gekoppeld zijn">
-               <input type="checkbox" data-action="og-negeer-observatie"${state.filter.negeerObservatie ? ' checked' : ''} /> Negeer observatie
-             </label>
-           </span>
+       <section class="og-kop" aria-labelledby="og-kop-title">
+         <div class="og-kop-head">
+           <h3 id="og-kop-title">Koppelingen</h3>
+           <span class="muted">welke opdracht krijgt een leerling, en waarom</span>
          </div>
-         <div class="og-obs-list"></div>
-         <div class="og-cijfer-list"></div>
-         <div class="og-vraag-list"></div>
-         <div class="og-card-add">
-           <button type="button" class="btn btn--secondary btn--sm" data-action="og-cijfer-add">
-             + Cijfer onder … toevoegen
-           </button>
-           ${
-             hasQuestions
-               ? `<button type="button" class="btn btn--secondary btn--sm" data-action="og-vraag-add">
-             + Vraag onder … punten toevoegen
-           </button>`
-               : ''
-           }
+         <div class="og-filter">
+           <label class="og-inline-check" title="Ook opdrachten voor een ander vak, een andere jaarlaag of schoolsoort">
+             <input type="checkbox" data-action="og-negeer-jaarlaag"${state.filter.negeerJaarlaag ? ' checked' : ''} /> Negeer jaarlaag &amp; schoolsoort
+           </label>
+           <label class="og-inline-check" title="Bij een observatie ook opdrachten die niet aan die observatie gekoppeld zijn">
+             <input type="checkbox" data-action="og-negeer-observatie"${state.filter.negeerObservatie ? ' checked' : ''} /> Negeer observatie
+           </label>
          </div>
-         <div class="og-section-head">
-           <h4>Leerlingen</h4>
+         <div class="og-table">
+           <div class="og-obs-list"></div>
+           <div class="og-cijfer-list"></div>
+           <div class="og-vraag-list"></div>
+           <div class="og-card-add">
+             <button type="button" class="btn btn--text btn--sm" data-action="og-cijfer-add">+ Cijfer onder … toevoegen</button>
+             ${
+               hasQuestions
+                 ? `<button type="button" class="btn btn--text btn--sm" data-action="og-vraag-add">+ Vraag onder … punten toevoegen</button>`
+                 : ''
+             }
+           </div>
+         </div>
+         <p class="og-kop-hint">Een leerling met meer observaties krijgt één opdracht met alles erin. Wijzig je hier iets, dan rekent de lijst rechts meteen mee.</p>
+       </section>
+       <section class="og-lln" aria-labelledby="og-lln-title">
+         <div class="og-lln-head">
+           <h3 id="og-lln-title">Leerlingen</h3>
+           <span class="og-lln-count muted"></span>
+           <span class="og-spacer"></span>
+           <input type="search" class="og-search" placeholder="Zoek leerling" aria-label="Zoek leerling" data-action="og-search" />
            <span class="og-student-toggles">
-             <button type="button" class="btn btn--text" data-action="og-all-on">Alles aan</button> ·
+             <button type="button" class="btn btn--text" data-action="og-all-on">Alles aan</button>
              <button type="button" class="btn btn--text" data-action="og-all-off">Alles uit</button>
            </span>
          </div>
          <div class="og-student-list"><div class="rapport-spinner">Leerlingen worden geladen…</div></div>
-       </div>
-       <div class="og-footer">
-         <label class="og-inline-check">
-           <input type="checkbox" data-action="og-answers" checked /> Antwoorden meegeven
-         </label>
-         <span class="og-summary muted"></span>
-         <button type="button" class="btn btn--secondary" data-action="og-key">Antwoordsleutel</button>
-         <button type="button" class="btn btn--primary" data-action="og-generate">Genereren</button>
-       </div>
+       </section>
      </div>
      <div class="og-result" hidden>
-       <div class="og-result-bar">
-         <button type="button" class="btn btn--secondary btn--sm" data-action="og-back">← Terug naar koppelingen</button>
-       </div>
        <div class="rapport-modal-content og-result-content"></div>
      </div>
      </div>`,
-    // Everything works on .og-root; it leaves the DOM when the dialog closes.
-    onShow: (el: HTMLElement) => initModal(el.querySelector<HTMLElement>('.og-root')!, state, year),
+    onShow: (el: HTMLElement, d: Dialog) => initModal(el, d, state, year),
     onClose: () => saveCoupling(state, year),
   });
 }
@@ -244,21 +242,75 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
     case 'og-student':
       if (t.checked) state.excluded.delete(t.dataset.id!);
       else state.excluded.add(t.dataset.id!);
-      renderSummary(el, state);
+      renderStudentList(el, state); // the class's "n van m" and checkbox follow
+      break;
+    case 'og-class':
+      for (const { student, group } of state.assignments?.students ?? []) {
+        if ((group?.name ?? 'Zonder groep') !== t.dataset.class) continue;
+        if (t.checked) state.excluded.delete(String(student.id));
+        else state.excluded.add(String(student.id));
+      }
+      renderStudentList(el, state);
       break;
   }
 }
 
-function onClick(el: HTMLElement, state: OgState, year: string, target: HTMLElement): void {
+/** Back from the result view to the koppelingen (the footer's "← Terug naar koppelingen"). */
+function showSettings(el: HTMLElement, dialog: Dialog, state: OgState): void {
+  el.querySelector<HTMLElement>('.og-result')!.hidden = true;
+  el.querySelector<HTMLElement>('.og-settings')!.hidden = false;
+  el.querySelector('.og-result-content')!.innerHTML = '';
+  dialog.setFooterHtml(settingsFooter(state));
+  renderSummary(el, state);
+}
+
+function onClick(
+  el: HTMLElement,
+  dialog: Dialog,
+  state: OgState,
+  year: string,
+  target: HTMLElement,
+): void {
   const actionEl = target.closest<HTMLElement>('[data-action]');
   const action = actionEl?.dataset.action;
   const save = () => saveCoupling(state, year);
   switch (action) {
     case 'og-generate':
-      void generate(el, state, year, 'student', save);
+      void generate(el, dialog, state, year, 'student', save);
       break;
     case 'og-key':
-      void generate(el, state, year, 'key', save);
+      void generate(el, dialog, state, year, 'key', save);
+      break;
+    case 'og-close':
+      closeModal();
+      break;
+    case 'og-class-toggle': {
+      const name = actionEl!.dataset.class!;
+      if (state.collapsed.has(name)) state.collapsed.delete(name);
+      else state.collapsed.add(name);
+      renderStudentList(el, state);
+      el.querySelector<HTMLElement>(
+        `[data-action="og-class-toggle"][data-class="${CSS.escape(name)}"]`,
+      )?.focus();
+      break;
+    }
+    case 'og-ignore-filter': {
+      // "Geen passende opdracht": switch the filters off that hide candidates (board 106).
+      state.filter.negeerJaarlaag = true;
+      if (actionEl!.dataset.obsFilter) state.filter.negeerObservatie = true;
+      el.querySelector<HTMLInputElement>('[data-action="og-negeer-jaarlaag"]')!.checked =
+        state.filter.negeerJaarlaag;
+      el.querySelector<HTMLInputElement>('[data-action="og-negeer-observatie"]')!.checked =
+        state.filter.negeerObservatie;
+      renderObsList(el, state);
+      break;
+    }
+    case 'og-new-opdracht':
+      void openOpdrachtModal(null, () => {
+        if (!el.isConnected) return;
+        renderObsList(el, state);
+        void recompute(el, state, year);
+      });
       break;
     case 'og-cijfer-add':
       state.cijfer.push({ id: `cijfer-${Date.now()}`, onder: 5.5, opdrachten: [] });
@@ -281,9 +333,7 @@ function onClick(el: HTMLElement, state: OgState, year: string, target: HTMLElem
       void recompute(el, state, year);
       break;
     case 'og-back':
-      el.querySelector<HTMLElement>('.og-result')!.hidden = true;
-      el.querySelector<HTMLElement>('.og-settings')!.hidden = false;
-      el.querySelector('.og-result-content')!.innerHTML = '';
+      if (!state.busy) showSettings(el, dialog, state);
       break;
     case 'og-all-on':
     case 'og-all-off':
@@ -296,12 +346,21 @@ function onClick(el: HTMLElement, state: OgState, year: string, target: HTMLElem
   }
 }
 
-function initModal(el: HTMLElement, state: OgState, year: string): void {
+/** `el`: the whole dialog (body and footer). */
+function initModal(el: HTMLElement, dialog: Dialog, state: OgState, year: string): void {
   const { exam } = state;
   const subject = exam.subject ?? Store.getActiveSubject()!;
+  dialog.setFooterHtml(settingsFooter(state));
 
   el.addEventListener('change', (e) => onChange(el, state, year, e.target as HTMLInputElement));
-  el.addEventListener('click', (e) => onClick(el, state, year, e.target as HTMLElement));
+  el.addEventListener('click', (e) => onClick(el, dialog, state, year, e.target as HTMLElement));
+  // The student search (board 106): the classes with a match, opened.
+  el.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t.dataset.action !== 'og-search') return;
+    state.search = t.value.trim().toLowerCase();
+    renderStudentList(el, state);
+  });
 
   // The PDF viewer's "Afdrukken" button: a named copy in rapporten/<schooljaar>/,
   // opened in the system viewer (ADR-0002 section 9).

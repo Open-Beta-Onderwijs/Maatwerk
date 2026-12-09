@@ -359,6 +359,22 @@ export class Dialog {
     }
     this.el.toggleAttribute('data-loading', on);
     this.body.setAttribute('aria-busy', String(on));
+    if (!on) this.el.style.removeProperty('--dlg-progress');
+  }
+
+  /**
+   * The header bar as a determinate bar (Opdrachten genereren, decision 168): `fraction` 0-1
+   * fills it from the left; null ends it.
+   */
+  setProgress(fraction: number | null): void {
+    if (fraction === null) {
+      this.el.removeAttribute('data-progress');
+      this.setLoading(false);
+      return;
+    }
+    this.setLoading(true);
+    this.el.setAttribute('data-progress', '');
+    this.el.style.setProperty('--dlg-progress', `${Math.max(0, Math.min(1, fraction)) * 100}%`);
   }
 
   /** Replace the footer buttons (multi-step dialogs); '' hides the footer. */
@@ -528,7 +544,10 @@ function lockPageScroll(on: boolean): void {
 function arrangeFooter(footer: HTMLElement): void {
   const btns = [...footer.querySelectorAll<HTMLElement>(':scope > button, :scope > a')];
   footer.querySelectorAll(':scope > .dlg-footer-spacer').forEach((x) => x.remove());
-  const start = btns.filter((b) => b.dataset.align === 'start');
+  // Anything marked start goes left (a checkbox label too: Opdrachten genereren, board 107).
+  const start = [...footer.children].filter(
+    (c): c is HTMLElement => (c as HTMLElement).dataset?.align === 'start',
+  );
   const end = btns.filter((b) => b.dataset.align !== 'start');
   end.sort(
     (a, b) =>
@@ -537,9 +556,11 @@ function arrangeFooter(footer: HTMLElement): void {
   const spacer = document.createElement('span');
   spacer.className = 'dlg-footer-spacer';
   // Other children (a hint, a status text) stay between the groups.
-  const rest = [...footer.children].filter((c) => !btns.includes(c as HTMLElement));
+  const rest = [...footer.children].filter(
+    (c) => !btns.includes(c as HTMLElement) && !start.includes(c as HTMLElement),
+  );
   footer.replaceChildren(...start, spacer, ...rest, ...end);
-  footer.hidden = btns.length === 0 && rest.length === 0;
+  footer.hidden = btns.length === 0 && rest.length === 0 && start.length === 0;
 }
 
 export function openDialog(opts: DialogOptions): Dialog {

@@ -489,9 +489,10 @@ test.describe('projectgroep beoordelen (step 23b, board 18)', () => {
       /Goed samengewerkt/,
     ]);
     // Valtoren has Netjes (general) and Bronnen (Theorie).
-    await expect(obs.nth(1).locator('.og-obs-head .muted')).toHaveText('2 leerlingen');
-    await expect(obs.nth(2).locator('.og-obs-head .muted')).toHaveText('2 leerlingen');
-    await expect(obs.nth(3).locator('.og-obs-head .muted')).toHaveText('0 leerlingen');
+    // Nothing linked yet: the count says they get nothing (step 53b, board 106).
+    await expect(obs.nth(1).locator('.og-count')).toHaveText('2 · krijgen niets');
+    await expect(obs.nth(2).locator('.og-count')).toHaveText('2 · krijgen niets');
+    await expect(obs.nth(3).locator('.og-count')).toHaveText('0 leerlingen');
     expect(errors).toEqual([]);
   });
 

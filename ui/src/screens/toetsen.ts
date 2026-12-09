@@ -131,8 +131,7 @@ async function fillExamPresence(): Promise<void> {
       .map((o) => {
         const user = presenceUser(users, o.userId);
         if (!user) return '';
-        const title = `${Presence.statusLine(fullName(user), o)}
-heeft Scores invoeren van deze toets open`;
+        const title = `${Presence.statusLine(fullName(user), o)}\nheeft Scores invoeren van deze toets open`;
         return Presence.badgeHtml(user, o.status, title, 26);
       })
       .join('');
