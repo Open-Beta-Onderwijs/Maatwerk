@@ -215,16 +215,14 @@ test('the admin assigns a sectiesecretaris next to the voorzitter', async ({ pag
   await expect(page.locator(`#sec-nat option[value="${B}"]`)).toHaveCount(0);
   await expect(page.locator(`#vz-nat option[value="${S}"]`)).toHaveCount(0);
   await page.locator('#sec-nat').selectOption(TEACHER);
-  await expect(page.locator('.toast').last()).toHaveText(
-    'Sectiesecretaris Natuurkunde opgeslagen.',
-  );
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
   expect(school.secties).toEqual({ nat: { voorzitter: B, secretaris: TEACHER } });
   // Clearing the voorzitter keeps the secretaris.
   await page.locator('#vz-nat').selectOption('');
-  await expect(page.locator('.toast').last()).toHaveText(
-    'Sectievoorzitter Natuurkunde opgeslagen.',
-  );
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
   expect((await readMockJson<{ secties: unknown }>(page, 'school.json')).secties).toEqual({
     nat: { secretaris: TEACHER },
   });
@@ -285,25 +283,19 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   const tab = page.locator('.nav-btn[data-screen="instellingen"]');
   await tab.click();
   const nav = page.getByRole('navigation', { name: 'Instellingen' });
-  await expect(nav.locator('.settings-menu__item')).toHaveText(['RTTI uitleg', 'Sectie']);
+  await expect(nav.locator('.settings-menu__item')).toHaveText(['RTTI-uitleg', 'Sectie']);
   await expect(nav.locator('.settings-menu__group')).toHaveCount(0);
   // Their own vak: no vak choice.
   await expect(page.locator('#rtti-uitleg-vak')).toHaveCount(0);
   await page.locator('textarea[data-uitleg="R"]').fill('Uitleg van de sectie');
-  await page.locator('#btn-rtti-uitleg-save').click();
-  await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
+  // The same save bar as the admin's (decision 179).
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const saved = await readMockJson<{ uitleg: Record<string, string> }>(
     page,
     'templates/rtti/nat_1.json',
   );
   expect(saved.uitleg.R).toBe('Uitleg van de sectie');
-
-  // Leaving with unsaved text asks first.
-  await page.locator('textarea[data-uitleg="T1"]').fill('Nog niet opgeslagen');
-  await page.locator('.nav-btn[data-screen="toetsen"]').click();
-  const ask = page.getByRole('alertdialog', { name: 'Niet opgeslagen' });
-  await ask.getByRole('button', { name: 'Annuleren' }).click();
-  await expect(page.locator('#screen-instellingen')).toHaveClass(/\bactive\b/);
 
   await settingsItem(page, 'sectie');
   const list = page.locator('.sectie-overview__list');
@@ -317,6 +309,17 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(list.locator('dd').first()).toHaveText('Natuurkunde');
   await expect(list.locator('dd').nth(3)).toHaveText('Uit');
 
+  // Leaving with unsaved text asks first: another tab, another page.
+  await settingsItem(page, 'rtti');
+  await page.locator('textarea[data-uitleg="T1"]').fill('Nog niet opgeslagen');
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
+  const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('#screen-instellingen')).toHaveClass(/\bactive\b/);
+  await nav.locator('[data-item="sectie"]').click();
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('.settings-menu__pane[data-item="rtti"]')).toBeVisible();
+
   // Review 45 M1: a click on the active tab rebuilds the screen, so it asks too.
   await tab.click();
   await ask.getByRole('button', { name: 'Annuleren' }).click();
@@ -324,7 +327,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
 
   // Review 45 M2: logging out asks as well; after it, the next login is not asked anything.
   await logout(page);
-  await ask.getByRole('button', { name: 'Weggaan' }).click();
+  await ask.getByRole('button', { name: 'Niet opslaan' }).click();
   await chooseVak(page, 'nat');
   await page.locator(`.user-badge[data-user-id="${S}"]`).click();
   await enterPin(page);

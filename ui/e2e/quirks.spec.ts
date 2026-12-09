@@ -74,7 +74,7 @@ test('4a m4: an unreadable RTTI template is replaced only after asking', async (
   await openSettings(page, 'rtti');
   await page.locator('.rtti-pane__tabs [role="tab"]', { hasText: /^3$/ }).click();
   await page.locator('textarea[data-uitleg="R"]').fill('Nieuwe uitleg');
-  await page.locator('#btn-rtti-uitleg-save').click();
+  await page.locator('#settings-save').click();
   const ask = page.getByRole('alertdialog', { name: 'Onleesbaar bestand' });
   await expect(ask).toContainText('tabblad 3');
   await ask.getByRole('button', { name: 'Overschrijven' }).click();

@@ -6,6 +6,7 @@
 // with the count. Nothing automatic. The core decides what a copy is
 // (`maatwerk_core::rapporten`); this only shows it.
 
+import { settingsCard } from './card';
 import type { MaatwerkApi, RapportenYear } from '../../bridge/api';
 import { confirmDialog } from '../../components/dialog';
 import { CustomSelect } from '../../custom-select';
@@ -55,28 +56,26 @@ export function toRemove(
 
 /** The card; fills itself once the usage is read. */
 export function rapportenCard(api: Api, toast: Toast): HTMLElement {
-  const card = el('section', 'card inst-card inst-rapporten');
+  const { card, body } = settingsCard({
+    title: 'Afgedrukte rapporten',
+    line:
+      'Kopieën in de map rapporten, per schooljaar. Opruimen verwijdert alleen de kopieën; ' +
+      'een rapport kan altijd opnieuw worden gemaakt.',
+    className: 'inst-rapporten',
+  });
   card.id = 'inst-rapporten';
   const fill = async (): Promise<void> => {
     let years: RapportenYear[];
     try {
       years = await api.rapportenUsage();
     } catch (e) {
-      card.replaceChildren(el('p', 'hint', `Kon de map rapporten niet lezen: ${message(e)}`));
+      body.replaceChildren(el('p', 'hint', `Kon de map rapporten niet lezen: ${message(e)}`));
       return;
     }
     const total = toRemove(years, '9999-9999');
-    card.replaceChildren(
-      el(
-        'p',
-        'hint',
-        'Bij Afdrukken komt een kopie van het rapport in de map rapporten naast de ' +
-          'gegevensmap, per schooljaar. Opruimen verwijdert de kopieën van oudere schooljaren; ' +
-          'de gegevens zelf blijven, dus een rapport kan altijd opnieuw worden gemaakt.',
-      ),
-    );
+    body.replaceChildren();
     if (!years.length) {
-      card.append(el('p', 'hint', 'Nog geen afgedrukte rapporten.'));
+      body.append(el('p', 'hint', 'Nog geen afgedrukte rapporten.'));
       return;
     }
     const summary = el(
@@ -95,7 +94,7 @@ export function rapportenCard(api: Api, toast: Toast): HTMLElement {
       );
       list.append(li);
     }
-    card.append(summary, list);
+    body.append(summary, list);
 
     const choices = cleanupChoices(years);
     const row = el('div', 'form-row inst-rapporten__clean');
@@ -116,7 +115,7 @@ export function rapportenCard(api: Api, toast: Toast): HTMLElement {
     const group = el('div', 'form-group u-mb-0');
     group.append(label, host);
     row.append(group, button);
-    card.append(row);
+    body.append(row);
 
     button.addEventListener('click', async () => {
       const before = select.getValue() as string;

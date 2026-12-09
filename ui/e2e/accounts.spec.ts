@@ -18,7 +18,6 @@ import {
   withMock,
   YEAR,
   openSettings,
-  settingsItem,
 } from './helpers';
 
 type User = { pinHash?: string; recoveryCodeHashes?: string[]; _meta: { rev: number } };
@@ -194,9 +193,8 @@ test('a sectievoorzitter edits only the composition and teachers of the vak grou
   await enterPin(page);
   await openSettings(page, 'secties');
   await page.locator('#vz-nat').selectOption(TEACHER);
-  await expect(page.locator('.toast').last()).toHaveText(
-    'Sectievoorzitter Natuurkunde opgeslagen.',
-  );
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const school = await readMockJson<{ secties: Record<string, { voorzitter: string }> }>(
     page,
     'school.json',
@@ -253,15 +251,15 @@ test('the admin sets the snapshot interval in Instellingen', async ({ page }) =>
   });
   await pickUser(page, 'admin');
   await enterPin(page);
-  await openSettings(page, 'snapshot-list');
+  // Aanwezige snapshots is on the Snapshots page now (step 53b).
+  await openSettings(page, 'snapshots');
   await expect(page.locator('.snapshot-list .snapshot-date')).toHaveText(['31-10-2026 08:15']);
   await expect(page.locator('.snapshot-list .snapshot-kind')).toHaveText(['dagelijks']);
-  await settingsItem(page, 'snapshots');
   await page.locator('#inst-intervalHours').fill('0');
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('heel getal van 1 tot en met 744');
   await page.locator('#inst-intervalHours').fill('12');
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const saved = await readMockJson<{ snapshots: unknown; _meta: { rev: number } }>(
     page,
@@ -275,21 +273,22 @@ test('the admin sets the editor compile time limit; the editor uses it', async (
   await page.goto('/');
   await pickUser(page, 'admin');
   await enterPin(page);
-  await openSettings(page, 'editor');
+  await openSettings(page, 'programma');
   const input = page.locator('#inst-compileTimeoutSeconds');
   await expect(input).toHaveValue('30');
   await input.fill('1');
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('heel getal van 2 tot en met 300');
   await input.fill('5');
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const saved = await readMockJson<{ editor: unknown; snapshots: unknown }>(
     page,
     'instellingen.json',
   );
   expect(saved.editor).toEqual({ compileTimeoutSeconds: 5 });
-  expect(saved.snapshots).toEqual({ intervalHours: 24, daily: 7, weekly: 4, monthly: 12 });
+  // Each page saves its own fields (step 53b): the snapshot defaults are not written.
+  expect(saved.snapshots).toBeUndefined();
 
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
   await openOpdrachtEditor(page);
@@ -327,7 +326,7 @@ test('a file changed outside Maatwerk is restored from a snapshot', async ({ pag
   );
   await pickUser(page, 'admin');
   await enterPin(page);
-  await openSettings(page, 'gegevens');
+  await openSettings(page, 'onderhoud');
   await page.getByRole('button', { name: 'Herstellen uit snapshot' }).click();
   await expect(page.locator('.dlg--confirm')).toContainText('30-10-2026 08:00');
   await page.locator('.dlg--confirm [data-action="ok"]').click();
@@ -361,7 +360,7 @@ test('a restored group shows at once, without a new login (backlog 7b)', async (
   // The groups are cached first: the restore must update that cache, not only the file.
   await page.locator('.nav-btn[data-screen="groepen"]').click();
   await expect(page.locator('[data-group-card]', { hasText: '3a nat' })).toBeVisible();
-  await openSettings(page, 'gegevens');
+  await openSettings(page, 'onderhoud');
   await page.getByRole('button', { name: 'Herstellen uit snapshot' }).click();
   await page.locator('.dlg--confirm [data-action="ok"]').click();
   await expect(page.locator('.toast').last()).toContainText('Hersteld uit de snapshot');

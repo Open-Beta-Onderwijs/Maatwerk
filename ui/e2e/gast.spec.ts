@@ -58,8 +58,9 @@ test('the admin switches the Gastaccount of a sectie on', async ({ page }) => {
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
   await openSettings(page, 'secties');
-  await page.locator('input[data-gast-vak="nat"]').check();
-  await expect(page.locator('.toast').last()).toHaveText('Gastaccount Natuurkunde aangezet.');
+  await page.locator('[data-gast-vak="nat"]').click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
   expect(school.secties).toEqual({ nat: { gast: true } });
 });

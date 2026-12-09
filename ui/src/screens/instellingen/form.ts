@@ -6,7 +6,7 @@
 // 32c the school's AI switch (`ai.enabled`), and since step 38 the Cijfergemiddelden
 // (`gemiddelden`, gemiddelden.ts). The app that starts first after the interval writes
 // `snapshots/<datum tijd>.zip` in the background; restoring the whole folder is a manual step
-// (docs/cutover-runbook.md). One "Opslaan" saves all of these items together.
+// (docs/cutover-runbook.md). Since step 53b each page saves its own fields with the save bar.
 
 import type { MaatwerkApi, SnapshotEntry } from '../../bridge/api';
 import { switchControl } from '../../components/switch';
@@ -18,6 +18,7 @@ import {
 } from '../../domain/snapshot-settings';
 import type { Toast } from '../../shell/toast';
 import { el } from '../../utils/dom';
+import { cardButton, formRow, settingsCard } from './card';
 import { gemiddeldenCard } from './gemiddelden';
 
 export { SNAPSHOT_DEFAULTS, snapshotSettings, type SnapshotSettings };
@@ -62,32 +63,22 @@ export function snapshotLabel(name: string): string {
   return m ? `${m[3]}-${m[2]}-${m[1]} ${m[4]}:${m[5]}` : name;
 }
 
-const FIELDS: { key: keyof SnapshotSettings; label: string; unit: string; hint: string }[] = [
-  {
-    key: 'intervalHours',
-    label: 'Nieuwe snapshot na',
-    unit: 'uur',
-    hint: 'De eerste Maatwerk die daarna start, maakt op de achtergrond een snapshot.',
-  },
-  { key: 'daily', label: 'Bewaar dagelijkse', unit: 'dagen', hint: '' },
-  { key: 'weekly', label: 'Bewaar wekelijkse', unit: 'weken', hint: '' },
-  { key: 'monthly', label: 'Bewaar maandelijkse', unit: 'maanden', hint: '' },
+const FIELDS: { key: keyof SnapshotSettings; label: string; unit: string }[] = [
+  { key: 'intervalHours', label: 'Nieuwe snapshot na', unit: 'uur' },
+  { key: 'daily', label: 'dagelijkse', unit: 'dagen' },
+  { key: 'weekly', label: 'wekelijkse', unit: 'weken' },
+  { key: 'monthly', label: 'maandelijkse', unit: 'maanden' },
 ];
 
-const TIMEOUT_LABEL = 'Tijdslimiet voor het compileren';
+const TIMEOUT_LABEL = 'Tijdslimiet compileren';
 
-/** A labelled number field with its unit inside (board 12). */
-function unitField(
+/** A number field with its unit inside (board 12). */
+function unitInput(
   id: string,
-  label: string,
   unit: string,
   value: number,
   [min, max]: [number, number],
-  hint: string,
-): { group: HTMLElement; input: HTMLInputElement } {
-  const group = el('div', 'form-group inst-field');
-  const lab = el('label', '', label) as HTMLLabelElement;
-  lab.htmlFor = id;
+): { wrap: HTMLElement; input: HTMLInputElement } {
   const wrap = el('span', 'unit-input');
   const input = document.createElement('input');
   input.id = id;
@@ -97,135 +88,134 @@ function unitField(
   input.max = String(max);
   input.value = String(value);
   wrap.append(input, el('span', 'unit-input__unit', unit));
-  group.append(lab, wrap);
-  if (hint) group.append(el('span', 'form-hint muted', hint));
-  return { group, input };
+  return { wrap, input };
 }
 
-export interface InstellingenForm {
-  snapshots: HTMLElement;
-  editor: HTMLElement;
-  ai: HTMLElement;
-  gemiddelden: HTMLElement;
-  /**
-   * The file to save, or a problem: the field's label and message, and the input to focus
-   * (the caller shows its item first).
-   */
-  collect():
-    | { data: Record<string, unknown> }
-    | { problem: string; input: HTMLInputElement; item: 'snapshots' | 'editor' };
+/** The `instellingen.json` pages (step 53b, decision 170). */
+export type InstellingenPageId = 'gemiddelden' | 'snapshots' | 'programma';
+
+export interface InstellingenPart {
+  /** The page's cards. */
+  cards: HTMLElement[];
+  /** The page's fields merged into `instellingen`, or a problem with the input to focus. */
+  collect(
+    instellingen: Record<string, unknown>,
+  ): { data: Record<string, unknown> } | { problem: string; input: HTMLInputElement };
 }
 
-/** The cards of the `instellingen.json` items, filled from `instellingen`. */
-export function instellingenForm(instellingen: Record<string, unknown> | null): InstellingenForm {
+/** Snapshots: "Automatisch maken en bewaren", the interval and the three retention fields. */
+function snapshotPart(instellingen: Record<string, unknown> | null): InstellingenPart {
   const current = snapshotSettings(instellingen);
-
-  const snapCard = el('section', 'card inst-card');
-  snapCard.append(
-    el(
-      'p',
-      'hint',
-      'Een snapshot is een zip van alle gegevens (zonder foto’s en rapporten) in de map ' +
-        'snapshots in de gegevensmap. Hij beschermt tegen per ongeluk gewiste of overschreven ' +
-        'gegevens, niet tegen het verdwijnen van de hele gedeelde map: gebruik daarvoor ook de ' +
-        'versiegeschiedenis van OneDrive.',
-    ),
-  );
-  const grid = el('div', 'inst-grid');
   const inputs = new Map<keyof SnapshotSettings, HTMLInputElement>();
-  for (const f of FIELDS) {
-    const { group, input } = unitField(
-      `inst-${f.key}`,
-      f.label,
-      f.unit,
-      current[f.key],
-      LIMITS[f.key],
-      f.hint,
-    );
-    inputs.set(f.key, input);
-    grid.append(group);
-  }
-  snapCard.append(grid);
-
-  const editorCard = el('section', 'card inst-card');
-  const { group: timeoutGroup, input: timeoutInput } = unitField(
-    'inst-compileTimeoutSeconds',
-    TIMEOUT_LABEL,
-    'seconden',
-    compileTimeoutSeconds(instellingen),
-    COMPILE_TIMEOUT_LIMITS,
-    'Een opdracht die langer nodig heeft, wordt in de editor afgebroken met een melding. ' +
-      `Standaard ${COMPILE_TIMEOUT_DEFAULT} seconden; geldt voor editors die daarna worden geopend.`,
-  );
-  editorCard.append(timeoutGroup);
-
-  // AI-assistent (board 62, decision 73): the switch for every teacher of the school.
-  const aiCard = el('section', 'card inst-card inst-ai');
-  const aiHead = el('div', 'inst-card__head');
-  const aiTag = el('span', 'inst-ai__tag');
-  aiHead.append(aiTag);
-  const showTag = (on: boolean) => {
-    aiTag.textContent = on ? 'Aan' : 'Uit voor alle docenten';
-    aiTag.classList.toggle('is-on', on);
+  const field = (key: keyof SnapshotSettings) => {
+    const f = FIELDS.find((x) => x.key === key)!;
+    const { wrap, input } = unitInput(`inst-${key}`, f.unit, current[key], LIMITS[key]);
+    inputs.set(key, input);
+    return wrap;
   };
-  const aiSwitch = switchControl({
-    id: 'inst-ai-enabled',
-    label: 'Docenten mogen de AI-assistent gebruiken',
-    hint:
-      'Docenten gebruiken een AI-programma op hun eigen computer, met hun eigen account of ' +
-      'abonnement. Alleen de opdracht en de gekozen context worden verstuurd, nooit ' +
-      'leerlinggegevens. Uit: de AI-balk, de AI-optie bij Opdracht toevoegen en ‘Laat AI dit ' +
-      'oplossen’ verdwijnen voor alle docenten van deze school.',
-    checked: aiSchoolEnabled(instellingen),
-    onChange: showTag,
-  });
-  showTag(aiSwitch.checked());
-  aiCard.append(aiHead, aiSwitch.element);
-
-  // Cijfergemiddelden (board 64, decisions 91-93).
-  const gemiddelden = gemiddeldenCard(instellingen);
-
+  const { card, body } = settingsCard({ title: 'Automatisch maken en bewaren' });
+  body.append(
+    formRow('Nieuwe snapshot na', field('intervalHours'), {
+      forId: 'inst-intervalHours',
+      hint: 'De eerste Maatwerk die daarna start, maakt op de achtergrond een snapshot.',
+    }),
+  );
+  // The three retention fields on one row (board 109).
+  const keep = el('div', 'inst-keep');
+  for (const key of ['daily', 'weekly', 'monthly'] as const) {
+    const lab = el('label', 'inst-keep__item');
+    lab.append(
+      el('span', 'inst-keep__label', FIELDS.find((x) => x.key === key)!.label),
+      field(key),
+    );
+    keep.append(lab);
+  }
+  body.append(formRow('Bewaren', keep));
   return {
-    snapshots: snapCard,
-    editor: editorCard,
-    ai: aiCard,
-    gemiddelden: gemiddelden.element,
-    collect() {
+    cards: [card],
+    collect(instellingen) {
       const next: Partial<SnapshotSettings> = {};
       for (const f of FIELDS) {
         const input = inputs.get(f.key)!;
         const problem = settingProblem(f.key, input.value);
-        if (problem) return { problem: `${f.label}: ${problem}`, input, item: 'snapshots' };
+        const label = f.key === 'intervalHours' ? f.label : `Bewaar ${f.label}`;
+        if (problem) return { problem: `${label}: ${problem}`, input };
         next[f.key] = Number(input.value.trim());
       }
-      const timeoutProblem = settingProblem('compileTimeoutSeconds', timeoutInput.value);
-      if (timeoutProblem) {
-        return {
-          problem: `${TIMEOUT_LABEL}: ${timeoutProblem}`,
-          input: timeoutInput,
-          item: 'editor',
-        };
-      }
-      const editor = {
-        ...((instellingen?.editor as Record<string, unknown> | undefined) ?? {}),
-        compileTimeoutSeconds: Number(timeoutInput.value.trim()),
-      };
-      // Additive (step 32c): other fields under `ai` are kept.
-      const ai = {
-        ...((instellingen?.ai as Record<string, unknown> | undefined) ?? {}),
-        enabled: aiSwitch.checked(),
-      };
+      return { data: { ...instellingen, snapshots: { ...current, ...next } } };
+    },
+  };
+}
+
+/** Editor en AI: the compile time limit and the school's AI switch. */
+function programmaPart(instellingen: Record<string, unknown> | null): InstellingenPart {
+  const editor = settingsCard({ title: 'Editor' });
+  const { wrap, input: timeoutInput } = unitInput(
+    'inst-compileTimeoutSeconds',
+    'seconden',
+    compileTimeoutSeconds(instellingen),
+    COMPILE_TIMEOUT_LIMITS,
+  );
+  editor.body.append(
+    formRow(TIMEOUT_LABEL, wrap, {
+      forId: 'inst-compileTimeoutSeconds',
+      hint:
+        'Duurt een opdracht langer, dan stopt de editor met een melding. Standaard ' +
+        `${COMPILE_TIMEOUT_DEFAULT}; geldt voor editors die daarna openen.`,
+    }),
+  );
+  // AI-assistent (board 62, decision 73): the switch for every teacher of the school.
+  const ai = settingsCard({ title: 'AI-assistent', className: 'inst-ai' });
+  const aiSwitch = switchControl({
+    id: 'inst-ai-enabled',
+    label: 'Docenten mogen AI gebruiken',
+    hint:
+      'Een AI-programma op de eigen computer, met een eigen account of abonnement. Alleen de ' +
+      'opdracht en de gekozen context gaan mee, nooit leerlinggegevens. Uit: de AI-balk, de ' +
+      'AI-optie bij Opdracht toevoegen en ‘Laat AI dit oplossen’ verdwijnen voor iedereen.',
+    checked: aiSchoolEnabled(instellingen),
+  });
+  ai.body.append(aiSwitch.element);
+  return {
+    cards: [editor.card, ai.card],
+    collect(instellingen) {
+      const problem = settingProblem('compileTimeoutSeconds', timeoutInput.value);
+      if (problem) return { problem: `${TIMEOUT_LABEL}: ${problem}`, input: timeoutInput };
       return {
         data: {
-          ...(instellingen ?? {}),
-          snapshots: { ...current, ...next },
-          editor,
-          ai,
-          gemiddelden: gemiddelden.value(),
+          ...instellingen,
+          editor: {
+            ...((instellingen.editor as Record<string, unknown> | undefined) ?? {}),
+            compileTimeoutSeconds: Number(timeoutInput.value.trim()),
+          },
+          // Additive (step 32c): other fields under `ai` are kept.
+          ai: {
+            ...((instellingen.ai as Record<string, unknown> | undefined) ?? {}),
+            enabled: aiSwitch.checked(),
+          },
         },
       };
     },
   };
+}
+
+/** Cijfergemiddelden (board 64, decisions 91-93). */
+function gemiddeldenPart(instellingen: Record<string, unknown> | null): InstellingenPart {
+  const gemiddelden = gemiddeldenCard(instellingen);
+  return {
+    cards: [gemiddelden.element],
+    collect: (instellingen) => ({ data: { ...instellingen, gemiddelden: gemiddelden.value() } }),
+  };
+}
+
+/** The cards of one `instellingen.json` page, filled from `instellingen`. */
+export function instellingenPart(
+  page: InstellingenPageId,
+  instellingen: Record<string, unknown> | null,
+): InstellingenPart {
+  if (page === 'snapshots') return snapshotPart(instellingen);
+  if (page === 'programma') return programmaPart(instellingen);
+  return gemiddeldenPart(instellingen);
 }
 
 type SnapshotApi = Pick<MaatwerkApi, 'listSnapshots' | 'openDataFolder'>;
@@ -233,9 +223,7 @@ type SnapshotApi = Pick<MaatwerkApi, 'listSnapshots' | 'openDataFolder'>;
 /** Aanwezige snapshots: the snapshots there are, with their kind, and "Map openen". */
 export async function snapshotListCard(api: SnapshotApi, toast: Toast): Promise<HTMLElement> {
   const snapshots = await api.listSnapshots().catch(() => [] as SnapshotEntry[]);
-  const listCard = el('section', 'card inst-card inst-snapshots');
-  const listHead = el('div', 'inst-card__head');
-  const openBtn = el('button', 'btn btn--text btn--sm', 'Map openen') as HTMLButtonElement;
+  const openBtn = cardButton('Map openen');
   openBtn.addEventListener('click', async () => {
     const problem = await api.openDataFolder('snapshots').then(
       () => '',
@@ -243,23 +231,30 @@ export async function snapshotListCard(api: SnapshotApi, toast: Toast): Promise<
     );
     if (problem) toast(`Map openen mislukt: ${problem}`, 'error');
   });
-  listHead.append(
-    el('span', 'hint', `${snapshots.length} ${snapshots.length === 1 ? 'snapshot' : 'snapshots'}`),
-    openBtn,
-  );
-  listCard.append(listHead);
+  const { card, body } = settingsCard({
+    title: 'Aanwezige snapshots',
+    line: `${snapshots.length} ${snapshots.length === 1 ? 'snapshot' : 'snapshots'}`,
+    actions: [openBtn],
+    className: 'inst-snapshots',
+  });
   if (snapshots.length) {
     // The kind comes from maatwerk-core::snapshots::kinds (review 26-28 m6).
-    const list = el('ul', 'snapshot-list');
+    const table = el('table', 'inst-table snapshot-list');
+    table.innerHTML =
+      '<thead><tr><th scope="col">Gemaakt</th><th scope="col">Soort</th></tr></thead>';
+    const tbody = el('tbody');
     for (const { name, kind } of snapshots) {
-      const li = el('li');
-      li.append(el('span', 'snapshot-date', snapshotLabel(name)));
-      if (kind) li.append(el('span', 'snapshot-kind', kind));
-      list.append(li);
+      const tr = el('tr');
+      tr.append(
+        el('td', 'snapshot-date', snapshotLabel(name)),
+        el('td', 'snapshot-kind', kind ?? ''),
+      );
+      tbody.append(tr);
     }
-    listCard.append(list);
+    table.append(tbody);
+    body.append(table);
   } else {
-    listCard.append(el('p', 'hint', 'Nog geen snapshots.'));
+    body.append(el('p', 'hint', 'Nog geen snapshots.'));
   }
-  return listCard;
+  return card;
 }

@@ -118,6 +118,111 @@ describe('settingsMenu', () => {
     expect(menu.pane('x')!.textContent).toBe('Laden mislukt: kapot');
   });
 
+  it('opens an item by an old id (aliases, step 53b)', async () => {
+    rememberSettingsItem('t', 'old');
+    const menu = settingsMenu('t', [
+      { id: 'a', label: 'Alfa', render: () => {} },
+      { id: 'b', label: 'Bravo', aliases: ['old'], render: () => {} },
+    ]);
+    await menu.ready;
+    expect(menu.selected()).toBe('b');
+  });
+
+  describe('save bar (decision 171)', () => {
+    function pages(save = vi.fn(async () => true), render = vi.fn()) {
+      const page = (id: string, label: string): SettingsItem => ({
+        id,
+        label,
+        render: (pane) => {
+          render(id);
+          pane.append(Object.assign(document.createElement('input'), { value: id }));
+          return { save };
+        },
+      });
+      return [page('a', 'Alfa'), page('b', 'Bravo'), { id: 'c', label: 'Charlie', render }];
+    }
+    const edit = (menu: ReturnType<typeof settingsMenu>, id: string) =>
+      menu
+        .pane(id)!
+        .querySelector('input')!
+        .dispatchEvent(new Event('input', { bubbles: true }));
+    const bar = (menu: ReturnType<typeof settingsMenu>) =>
+      menu.element.querySelector<HTMLElement>('.settings-savebar')!;
+
+    it('shows the bar and the dot on the first change; Opslaan saves and hides them', async () => {
+      const save = vi.fn(async () => true);
+      const menu = settingsMenu('t', pages(save));
+      await menu.ready;
+      expect(bar(menu).hidden).toBe(true);
+      edit(menu, 'a');
+      expect(bar(menu).hidden).toBe(false);
+      expect(bar(menu).textContent).toContain('Je hebt niet-opgeslagen wijzigingen op Alfa');
+      expect(menu.element.querySelector('[data-item="a"]')!.classList).toContain('is-dirty');
+      (menu.element.querySelector('#settings-save') as HTMLElement).click();
+      await vi.waitFor(() => expect(bar(menu).hidden).toBe(true));
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(menu.isDirty()).toBe(false);
+    });
+
+    it('a failed save keeps the bar', async () => {
+      const menu = settingsMenu('t', pages(vi.fn(async () => false)));
+      await menu.ready;
+      edit(menu, 'a');
+      (menu.element.querySelector('#settings-save') as HTMLElement).click();
+      await new Promise((r) => setTimeout(r, 0));
+      expect(bar(menu).hidden).toBe(false);
+    });
+
+    it('Annuleren builds the page again', async () => {
+      const render = vi.fn();
+      const menu = settingsMenu('t', pages(undefined, render));
+      await menu.ready;
+      edit(menu, 'a');
+      menu.pane('a')!.querySelector('input')!.value = 'typed';
+      (bar(menu).querySelector('.btn--secondary') as HTMLElement).click();
+      await vi.waitFor(() => expect(render).toHaveBeenCalledTimes(2));
+      expect(menu.pane('a')!.querySelectorAll('input')).toHaveLength(1);
+      expect(bar(menu).hidden).toBe(true);
+    });
+
+    it('a page without settings never shows the bar; [data-no-dirty] is not an edit', async () => {
+      const menu = settingsMenu('t', pages());
+      await menu.ready;
+      menu.pane('a')!.querySelector('input')!.dataset.noDirty = '';
+      edit(menu, 'a');
+      expect(menu.isDirty()).toBe(false);
+      await menu.select('c');
+      menu.pane('c')!.append(document.createElement('input'));
+      menu
+        .pane('c')!
+        .querySelector('input')!
+        .dispatchEvent(new Event('input', { bubbles: true }));
+      expect(bar(menu).hidden).toBe(true);
+    });
+
+    it('leaving asks: Annuleren stays, Niet opslaan drops, Opslaan saves', async () => {
+      const save = vi.fn(async () => true);
+      const askSave = vi.fn();
+      const menu = settingsMenu('t', pages(save), { askSave });
+      await menu.ready;
+      edit(menu, 'a');
+      askSave.mockResolvedValueOnce('cancel');
+      await menu.select('b');
+      expect(askSave).toHaveBeenCalledWith('Alfa');
+      expect(menu.selected()).toBe('a');
+      askSave.mockResolvedValueOnce('discard');
+      await menu.select('b');
+      expect(menu.selected()).toBe('b');
+      expect(save).not.toHaveBeenCalled();
+      edit(menu, 'b');
+      askSave.mockResolvedValueOnce('save');
+      expect(await menu.resolveLeave()).toBe(true);
+      expect(save).toHaveBeenCalledTimes(1);
+      expect(await menu.resolveLeave()).toBe(true);
+      expect(askSave).toHaveBeenCalledTimes(3);
+    });
+  });
+
   it('offers the same items in the narrow-window select', async () => {
     const menu = settingsMenu('t', items());
     document.body.append(menu.element);

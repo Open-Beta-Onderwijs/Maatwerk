@@ -1,33 +1,74 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Settings menu (step 45, F-33/F-34, decisions 95, 114-116): a category list on the left, the
-// selected item's pane on the right, like a larger app's settings window. Below 900 px the list
-// becomes a select above the pane (CSS). Items may sit under a group heading. A pane is built the
-// first time its item is selected and kept afterwards (hidden), so unsaved input survives a
-// switch. The selected item is remembered per menu key for the app session; other screens deep
-// link with `rememberSettingsItem` before navigating to the screen.
+// Settings menu (step 45, F-33/F-34, decisions 95, 114-116; rebuilt in step 53b, decisions
+// 170-172, board 109): a category list in the filter column, the selected page right of it with
+// its title and a grey line under it. Below 900 px the list becomes a select above the page
+// (CSS). A page is built the first time it is selected and kept afterwards (hidden).
+//
+// Saving (decision 171): a page that returns a `SettingsPage` handle has no Opslaan button of its
+// own. Its first change (an `input` or `change` event in it, outside `[data-no-dirty]`, or
+// `ctx.markDirty()`) shows the save bar under the page ("Je hebt niet-opgeslagen wijzigingen op
+// <pagina>", Annuleren, Opslaan) and an orange dot at the page in the list. Annuleren builds the
+// page again from what is saved; leaving the page (or the tab: `resolveLeave`) asks
+// "Wijzigingen opslaan?". The selected page is remembered per menu key for the app session;
+// other screens deep link with `rememberSettingsItem` (an item's `aliases` keep old ids working).
 
 import { CustomSelect } from '../custom-select';
 import { el } from '../utils/dom';
+import { saveChangesDialog, type SaveChoice } from './dialog';
+import { setBusy } from './button';
+
+/** What a page gets from the menu. */
+export interface SettingsContext {
+  /** A change the menu cannot see (a button that fills fields): shows the save bar. */
+  markDirty(): void;
+  isDirty(): boolean;
+  /** The page saved or dropped its changes itself (RTTI-uitleg switching vak). */
+  markClean(): void;
+}
+
+/** A page with settings that the save bar saves. */
+export interface SettingsPage {
+  /** Saves the page; false when it did not (it says why itself) and the bar stays. */
+  save(): Promise<boolean>;
+}
 
 export interface SettingsItem {
   id: string;
   label: string;
   /** Heading the item is listed under; consecutive items with the same group share it. */
   group?: string;
-  /** Fills the pane's body (below its title); called once, the first time the item is selected. */
-  render(pane: HTMLElement): void | Promise<void>;
+  /** The grey line under the page title. */
+  intro?: string;
+  /** Old ids that open this item (deep links from before step 53b). */
+  aliases?: string[];
+  /**
+   * Fills the page's body (below its title); called the first time the item is selected, and
+   * again after Annuleren. A page with settings returns its handle.
+   */
+  render(
+    pane: HTMLElement,
+    ctx: SettingsContext,
+  ): void | SettingsPage | Promise<void | SettingsPage>;
 }
 
 export interface SettingsMenu {
   element: HTMLElement;
   /** Resolves once the first shown item's pane is built. */
   ready: Promise<void>;
-  /** Shows the item `id` (unknown ids show the first item). Resolves once its pane is built. */
+  /** Shows the item `id` (unknown ids show the first item), asking first when the page has
+   * unsaved changes. Resolves once its pane is built (or the move was cancelled). */
   select(id: string): Promise<void>;
   selected(): string;
   /** The body of `id`'s pane, built or not. */
   pane(id: string): HTMLElement | undefined;
+  /** Whether the shown page has unsaved changes. */
+  isDirty(): boolean;
+  /**
+   * Leaving the menu (another tab, logging out): asks when there are unsaved changes and saves
+   * or drops them; true when the caller may go on.
+   */
+  resolveLeave(): Promise<boolean>;
 }
 
 export interface SettingsMenuOptions {
@@ -35,6 +76,8 @@ export interface SettingsMenuOptions {
   onSelect?: (id: string) => void;
   /** Accessible name of the list. */
   label?: string;
+  /** The "Wijzigingen opslaan?" question (tests replace it). */
+  askSave?: (page: string) => Promise<SaveChoice>;
 }
 
 /** The menu keys: the admin's and the sectiebestuur's Instellingen (step 45). */
@@ -62,10 +105,12 @@ export function forgetSettingsItems(): void {
 export function settingsMenu(
   key: string,
   items: SettingsItem[],
-  { onSelect, label = 'Instellingen' }: SettingsMenuOptions = {},
+  { onSelect, label = 'Instellingen', askSave = saveChangesDialog }: SettingsMenuOptions = {},
 ): SettingsMenu {
   if (!items[0]) throw new Error('settingsMenu: no items');
   const first: SettingsItem = items[0];
+  const find = (id: string) =>
+    items.find((i) => i.id === id) ?? items.find((i) => i.aliases?.includes(id));
   const root = el('div', 'settings-menu');
   // The select's host sits inside the picker: CustomSelect gives its host its own display rule.
   const pickerBox = el('div', 'settings-menu__picker');
@@ -78,31 +123,75 @@ export function settingsMenu(
   const buttons = new Map<string, HTMLButtonElement>();
   const paneById = new Map<string, HTMLElement>();
   const built = new Map<string, Promise<void>>();
+  const handles = new Map<string, SettingsPage>();
+  const dirty = new Set<string>();
   let lastGroup: string | undefined;
   for (const item of items) {
     if (item.group && item.group !== lastGroup) {
       nav.append(el('div', 'settings-menu__group', item.group));
     }
     lastGroup = item.group;
-    const btn = el('button', 'settings-menu__item', item.label) as HTMLButtonElement;
+    const btn = el('button', 'settings-menu__item') as HTMLButtonElement;
+    btn.append(el('span', 'settings-menu__label', item.label), el('span', 'settings-menu__dot'));
     btn.type = 'button';
     btn.dataset.item = item.id;
     btn.tabIndex = -1;
     buttons.set(item.id, btn);
     nav.append(btn);
-    // The pane: the item's title, then the body its `render` fills.
+    // The pane: the item's title and grey line, then the body its `render` fills.
     const pane = el('section', 'settings-menu__pane');
     pane.dataset.item = item.id;
     pane.setAttribute('aria-label', item.label);
     pane.hidden = true;
-    pane.append(el('h3', 'settings-menu__title', item.label), el('div', 'settings-menu__body'));
+    pane.append(el('h3', 'settings-menu__title', item.label));
+    if (item.intro) pane.append(el('p', 'settings-menu__intro', item.intro));
+    const body = el('div', 'settings-menu__body');
+    pane.append(body);
+    // Any edit in a page with settings shows the save bar.
+    const onEdit = (e: Event) => {
+      if ((e.target as Element | null)?.closest?.('[data-no-dirty]')) return;
+      markDirty(item.id);
+    };
+    body.addEventListener('input', onEdit);
+    body.addEventListener('change', onEdit);
     paneById.set(item.id, pane);
     panes.append(pane);
   }
 
+  // The save bar under the shown page (board 109).
+  const bar = el('div', 'settings-savebar');
+  bar.hidden = true;
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Niet-opgeslagen wijzigingen');
+  const barText = el('span', 'settings-savebar__text');
+  const cancelBtn = el('button', 'btn btn--secondary', 'Annuleren') as HTMLButtonElement;
+  cancelBtn.type = 'button';
+  const saveBtn = el('button', 'btn btn--primary', 'Opslaan') as HTMLButtonElement;
+  saveBtn.type = 'button';
+  saveBtn.id = 'settings-save';
+  bar.append(barText, el('span', 'settings-savebar__spacer'), cancelBtn, saveBtn);
+  panes.append(bar);
+
   const paneBody = (id: string) =>
     paneById.get(id)?.querySelector<HTMLElement>(':scope > .settings-menu__body') ?? undefined;
   let current = '';
+
+  function showDirty() {
+    for (const [id, btn] of buttons) btn.classList.toggle('is-dirty', dirty.has(id));
+    const on = dirty.has(current);
+    bar.hidden = !on;
+    if (on) {
+      const item = find(current)!;
+      barText.textContent = `Je hebt niet-opgeslagen wijzigingen op ${item.label}`;
+    }
+  }
+
+  function markDirty(id: string) {
+    if (!handles.has(id) || dirty.has(id)) return;
+    dirty.add(id);
+    showDirty();
+  }
+
   const picker = new CustomSelect(pickerHost, { onChange: (v) => void select(v) });
   picker.setOptions(
     items.map((i) => ({ value: i.id, label: i.group ? `${i.group} › ${i.label}` : i.label })),
@@ -116,8 +205,20 @@ export function settingsMenu(
     let done = built.get(item.id);
     if (!done) {
       const body = paneBody(item.id)!;
+      const ctx: SettingsContext = {
+        markDirty: () => markDirty(item.id),
+        isDirty: () => dirty.has(item.id),
+        markClean: () => {
+          dirty.delete(item.id);
+          showDirty();
+        },
+      };
       done = Promise.resolve()
-        .then(() => item.render(body))
+        .then(() => item.render(body, ctx))
+        .then((handle) => {
+          if (handle) handles.set(item.id, handle);
+          else handles.delete(item.id);
+        })
         .catch((e: unknown) => {
           built.delete(item.id); // the next select tries again (review 45 n7)
           body.replaceChildren(
@@ -129,8 +230,52 @@ export function settingsMenu(
     return done;
   }
 
+  /** Drops the page's changes: builds it again from what is saved. */
+  async function discard(id: string): Promise<void> {
+    dirty.delete(id);
+    built.delete(id);
+    paneBody(id)?.replaceChildren();
+    showDirty();
+    const item = find(id);
+    if (item) await build(item);
+  }
+
+  async function save(id: string): Promise<boolean> {
+    const handle = handles.get(id);
+    if (!handle) return true;
+    setBusy(saveBtn, true);
+    cancelBtn.disabled = true;
+    try {
+      const ok = await handle.save();
+      if (ok) {
+        dirty.delete(id);
+        showDirty();
+      }
+      return ok;
+    } finally {
+      setBusy(saveBtn, false);
+      cancelBtn.disabled = false;
+    }
+  }
+
+  /** Asks about the shown page's unsaved changes; true when the caller may move on. */
+  async function settle(): Promise<boolean> {
+    if (!dirty.has(current)) return true;
+    const choice = await askSave(find(current)!.label);
+    if (choice === 'cancel') return false;
+    if (choice === 'save') return save(current);
+    await discard(current);
+    return true;
+  }
+
   async function select(id: string): Promise<void> {
-    const item = items.find((i) => i.id === id) ?? first;
+    const item = find(id) ?? first;
+    // Only a page with changes asks (and waits); otherwise the switch is immediate.
+    if (current && item.id !== current && dirty.has(current) && !(await settle())) {
+      // Stay: the narrow window's select goes back to the shown page.
+      if (picker.getValue() !== current) picker.setValue(current);
+      return;
+    }
     current = item.id;
     remembered.set(key, item.id);
     for (const [itemId, btn] of buttons) {
@@ -142,9 +287,13 @@ export function settingsMenu(
       paneById.get(itemId)!.hidden = !on;
     }
     if (picker.getValue() !== item.id) picker.setValue(item.id);
+    showDirty();
     await build(item);
     if (current === item.id) onSelect?.(item.id);
   }
+
+  cancelBtn.addEventListener('click', () => void discard(current));
+  saveBtn.addEventListener('click', () => void save(current));
 
   nav.addEventListener('click', (e) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('.settings-menu__item');
@@ -168,7 +317,7 @@ export function settingsMenu(
     if (to < 0 || target === undefined) return;
     e.preventDefault();
     void select(target);
-    buttons.get(target)?.focus();
+    buttons.get(current)?.focus();
   });
 
   root.append(pickerBox, nav, panes);
@@ -179,5 +328,7 @@ export function settingsMenu(
     select,
     selected: () => current,
     pane: paneBody,
+    isDirty: () => dirty.has(current),
+    resolveLeave: settle,
   };
 }

@@ -2,8 +2,11 @@
 
 // Instellingen › Secties (admin; on the Gebruikers tab until step 45, decision 114): per vak the
 // sectievoorzitter, the sectiesecretaris (step 35) and the Gastaccount switch (step 36), stored
-// in school.json `secties` (decision 13).
+// in school.json `secties` (decision 13). Since step 53b one table (board 109) whose changes wait
+// for the save bar's Opslaan (decision 171).
 
+import type { SettingsPage } from '../../components/settings-menu';
+import { switchControl, type Switch } from '../../components/switch';
 import { VAK_EMOJI } from '../../domain/login';
 import { SUBJECT_DISPLAY } from '../../domain/rapport';
 import type { EditableUser } from '../../modals/gebruiker-edit';
@@ -26,14 +29,14 @@ const fullName = (u: EditableUser) =>
 
 const loadUsers = async () => (await Store.loadUsers()) as EditableUser[];
 
-/** One dropdown: the active teachers of the vak, without the one holding the other role. */
-function roleSelect(
-  vak: string,
-  role: SectieRole,
+/** The options of one dropdown: the vak's active teachers but `other` (who holds the other
+ * role), and whoever holds this role now. */
+function fillRole(
+  select: HTMLSelectElement,
   teachers: EditableUser[],
   current: string,
   other: string,
-): string {
+): void {
   const offered = teachers.filter((u) => u.id !== other);
   const options = [
     `<option value="">Geen</option>`,
@@ -48,29 +51,97 @@ function roleSelect(
       `<option value="${esc(current)}" selected>(niet meer actief voor dit vak)</option>`,
     );
   }
-  const id = `${role === 'voorzitter' ? 'vz' : 'sec'}-${vak}`;
-  return `
-    <div class="voorzitter-field">
-      <label class="voorzitter-field-label" for="${id}">${ROLE_NAME[role]}</label>
-      <select id="${id}" data-vak="${vak}" data-role="${role}">${options.join('')}</select>
-    </div>`;
+  select.innerHTML = options.join('');
 }
 
-/** Renders the Secties item into `body`. */
-export async function renderSectiebestuur(body: HTMLElement): Promise<void> {
-  const hint = el(
-    'p',
-    'hint',
-    'De sectievoorzitter en de sectiesecretaris van een vak wijzigen alle scores van dat vak ' +
-      'en de leerlingen en docenten van de groepen. Ze loggen daarvoor in met de eigen pincode ' +
-      'via de aparte badge "Sectievoorzitter" of "Sectiesecretaris". Met "Gastaccount" toont ' +
-      'het inlogscherm van dat vak een Gast: zonder pincode, leest alles van het vak (ook ' +
-      'leerlinggegevens) en wijzigt niets.',
-  );
-  const list = el('div', 'card voorzitter-list');
-  list.id = 'voorzitter-list';
-  body.replaceChildren(hint, list);
-  await fillRoles(list);
+function roleSelect(vak: string, role: SectieRole): HTMLSelectElement {
+  const select = document.createElement('select');
+  select.id = `${role === 'voorzitter' ? 'vz' : 'sec'}-${vak}`;
+  select.dataset.vak = vak;
+  select.dataset.role = role;
+  select.setAttribute('aria-label', `${ROLE_NAME[role]} ${SUBJECT_LABEL[vak] ?? vak}`);
+  return select;
+}
+
+/** Renders the Secties page into `body`: one table, saved with the save bar. */
+export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPage> {
+  const [users, school] = await Promise.all([loadUsers(), Store.loadSchool()]);
+  const secties = school?.secties ?? {};
+  const table = el('table', 'inst-table inst-secties') as HTMLTableElement;
+  table.id = 'voorzitter-list';
+  table.innerHTML =
+    '<thead><tr><th scope="col">Vak</th><th scope="col">Sectievoorzitter</th>' +
+    '<th scope="col">Sectiesecretaris</th><th scope="col">Gastaccount</th></tr></thead><tbody></tbody>';
+  const rows = new Map<string, { vz: HTMLSelectElement; sec: HTMLSelectElement; gast: Switch }>();
+  for (const vak of SUBJECTS) {
+    const teachers = users.filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak));
+    const vz = roleSelect(vak, 'voorzitter');
+    const sec = roleSelect(vak, 'secretaris');
+    // One person holds one role: neither dropdown offers whom the other holds.
+    const refill = () => {
+      const [v, c] = [vz.value, sec.value];
+      fillRole(vz, teachers, v, c);
+      fillRole(sec, teachers, c, v);
+    };
+    fillRole(vz, teachers, secties[vak]?.voorzitter ?? '', secties[vak]?.secretaris ?? '');
+    fillRole(sec, teachers, secties[vak]?.secretaris ?? '', secties[vak]?.voorzitter ?? '');
+    vz.addEventListener('change', refill);
+    sec.addEventListener('change', refill);
+    // Step 36 (decision 81): the admin switches the sectie's gast on knowingly.
+    const gast = switchControl({
+      id: `gast-${vak}`,
+      label: `Gastaccount ${SUBJECT_LABEL[vak] ?? vak}`,
+      checked: secties[vak]?.gast === true,
+    });
+    gast.button.dataset.gastVak = vak;
+    gast.button.title =
+      'Een gast logt zonder pincode in, leest alles van dit vak (ook leerlinggegevens) en kan niets wijzigen.';
+    const tr = el('tr');
+    const name = el('th') as HTMLTableCellElement;
+    name.scope = 'row';
+    name.innerHTML = `<span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${esc(SUBJECT_LABEL[vak] ?? vak)}</span>`;
+    const cell = (child: HTMLElement, cls = '') => {
+      const td = el('td', cls);
+      td.append(child);
+      return td;
+    };
+    tr.append(name, cell(vz), cell(sec), cell(gast.element, 'inst-secties__gast'));
+    table.tBodies[0]!.append(tr);
+    rows.set(vak, { vz, sec, gast });
+  }
+  // One table in a card, no heading (board 109).
+  const card = el('section', 'card inst-card inst-card--table');
+  card.append(table);
+  body.replaceChildren(card);
+
+  return {
+    async save() {
+      try {
+        await Store.updateSchool((s) => {
+          const next = { ...(s.secties ?? {}) };
+          for (const [vak, r] of rows) {
+            const sectie = { ...(next[vak] ?? {}) };
+            const set = (role: SectieRole, id: string) => {
+              if (id) sectie[role] = id;
+              else delete sectie[role];
+            };
+            set('voorzitter', r.vz.value);
+            set('secretaris', r.sec.value);
+            if (r.gast.checked()) sectie.gast = true;
+            else delete sectie.gast;
+            if (Object.keys(sectie).length) next[vak] = sectie;
+            else delete next[vak];
+          }
+          s.secties = next;
+        });
+      } catch (e) {
+        toast(e instanceof Error ? e.message : String(e), 'error');
+        return false;
+      }
+      toast('Instellingen opgeslagen.', 'success');
+      return true;
+    },
+  };
 }
 
 /**
@@ -108,72 +179,4 @@ export async function renderSectieOverview(body: HTMLElement, vak: string): Prom
     card,
     el('p', 'hint', 'De beheerder wijzigt de sectierollen, het gastaccount en de docenten.'),
   );
-}
-
-async function fillRoles(container: HTMLElement): Promise<void> {
-  const [users, school] = await Promise.all([loadUsers(), Store.loadSchool()]);
-  const secties = school?.secties ?? {};
-  container.innerHTML = SUBJECTS.map((vak) => {
-    const teachers = users.filter((u) => u.actief && !u.isAdmin && (u.vakken ?? []).includes(vak));
-    const vz = secties[vak]?.voorzitter ?? '';
-    const sec = secties[vak]?.secretaris ?? '';
-    return `
-      <div class="voorzitter-row">
-        <span class="voorzitter-vak"><span aria-hidden="true">${VAK_EMOJI[vak] ?? ''}</span>${esc(SUBJECT_LABEL[vak] ?? vak)}</span>
-        ${roleSelect(vak, 'voorzitter', teachers, vz, sec)}
-        ${roleSelect(vak, 'secretaris', teachers, sec, vz)}
-        <label class="voorzitter-gast" title="Een gast logt zonder pincode in, leest alles van dit vak (ook leerlinggegevens) en kan niets wijzigen.">
-          <input type="checkbox" data-gast-vak="${vak}"${secties[vak]?.gast === true ? ' checked' : ''} />
-          Gastaccount
-        </label>
-      </div>`;
-  }).join('');
-  // Step 36 (decision 81): the admin switches the sectie's gast on knowingly.
-  container.querySelectorAll<HTMLInputElement>('input[data-gast-vak]').forEach((box) => {
-    box.addEventListener('change', async () => {
-      const vak = box.dataset.gastVak!;
-      const on = box.checked;
-      try {
-        await Store.updateSchool((s) => {
-          const next = { ...(s.secties ?? {}) };
-          const sectie = { ...(next[vak] ?? {}) };
-          if (on) sectie.gast = true;
-          else delete sectie.gast;
-          if (Object.keys(sectie).length) next[vak] = sectie;
-          else delete next[vak];
-          s.secties = next;
-        });
-        toast(`Gastaccount ${SUBJECT_LABEL[vak]} ${on ? 'aangezet' : 'uitgezet'}.`, 'success');
-      } catch (e) {
-        toast(e instanceof Error ? e.message : String(e), 'error');
-        await fillRoles(container);
-      }
-    });
-  });
-  container.querySelectorAll<HTMLSelectElement>('select[data-vak]').forEach((select) => {
-    select.addEventListener('change', async () => {
-      const vak = select.dataset.vak!;
-      const role = select.dataset.role as SectieRole;
-      const id = select.value || null;
-      try {
-        await Store.updateSchool((s) => {
-          const next = { ...(s.secties ?? {}) };
-          const sectie = { ...(next[vak] ?? {}) };
-          if (id) sectie[role] = id;
-          else delete sectie[role];
-          // One person holds one role (the other dropdown does not offer them).
-          const otherRole: SectieRole = role === 'voorzitter' ? 'secretaris' : 'voorzitter';
-          if (id && sectie[otherRole] === id) delete sectie[otherRole];
-          if (Object.keys(sectie).length) next[vak] = sectie;
-          else delete next[vak];
-          s.secties = next;
-        });
-        toast(`${ROLE_NAME[role]} ${SUBJECT_LABEL[vak]} opgeslagen.`, 'success');
-      } catch (e) {
-        toast(e instanceof Error ? e.message : String(e), 'error');
-      }
-      // The other dropdown leaves out whoever this one holds now.
-      await fillRoles(container);
-    });
-  });
 }

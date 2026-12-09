@@ -646,6 +646,52 @@ export function confirmDialog(
   });
 }
 
+export type SaveChoice = 'save' | 'discard' | 'cancel';
+
+/**
+ * "Wijzigingen opslaan?" (decision 171): leaving a settings page with unsaved changes. Opslaan,
+ * Niet opslaan (left) or Annuleren; Escape and a backdrop click are Annuleren.
+ */
+export function saveChangesDialog(page: string): Promise<SaveChoice> {
+  return new Promise((resolve) => {
+    let answer: SaveChoice = 'cancel';
+    const pick = (choice: SaveChoice) => (d: Dialog) => {
+      answer = choice;
+      d.close();
+    };
+    const d = openDialog({
+      role: 'alertdialog',
+      size: 'sm',
+      className: 'dlg--confirm',
+      closeButton: false,
+      body:
+        `<h2 class="dlg-confirm-title">Wijzigingen opslaan?</h2>` +
+        `<p class="dlg-confirm-msg">${esc(`Je hebt niet-opgeslagen wijzigingen op ${page}.`)}</p>`,
+      footer: [
+        {
+          label: 'Niet opslaan',
+          variant: 'secondary',
+          id: 'discard',
+          align: 'start',
+          onClick: pick('discard'),
+        },
+        { label: 'Annuleren', variant: 'secondary', id: 'cancel', onClick: 'close' },
+        { label: 'Opslaan', variant: 'primary', id: 'save', onClick: pick('save') },
+      ],
+      onClose: () => resolve(answer),
+    });
+    d.el.setAttribute('aria-label', 'Wijzigingen opslaan?');
+    d.el.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        d.close();
+      }
+    });
+    d.el.querySelector<HTMLButtonElement>('[data-action="save"]')!.focus();
+  });
+}
+
 /** A notice with one button. */
 export function alertDialog(
   message: string,

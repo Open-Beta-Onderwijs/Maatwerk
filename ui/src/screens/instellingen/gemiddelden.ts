@@ -60,15 +60,8 @@ export function gemiddeldenCard(instellingen: unknown): {
   value(): Formats;
 } {
   const chosen: Formats = readFormats(instellingen);
+  // The explanation is the page's grey line (step 53b); the card holds the table.
   const card = el('section', 'card inst-card inst-gem');
-  card.append(
-    el(
-      'p',
-      'hint',
-      'Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Het ' +
-        'jaargemiddelde (r) en het SE-gemiddelde hebben elk hun eigen instelling.',
-    ),
-  );
   const table = el('table', 'inst-gem__table');
   const head = el('tr');
   head.append(el('th'));
@@ -129,6 +122,8 @@ export function gemiddeldenCard(instellingen: unknown): {
         set(v);
         sync();
         drawExamples(key);
+        // An edit for the save bar (step 53b, decision 171).
+        b.dispatchEvent(new Event('change', { bubbles: true }));
       });
       return { b, v };
     });
