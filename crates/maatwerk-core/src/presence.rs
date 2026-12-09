@@ -17,6 +17,7 @@ use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
+use crate::rights::{Role, Session};
 use crate::storage::{Expect, PRESENCE_DIR, Storage, iso_utc};
 
 /// What this app last wrote: the user and their state (`None` if the UI sent none).
@@ -36,6 +37,24 @@ struct State {
 impl Presence {
     pub fn new() -> Presence {
         Presence::default()
+    }
+
+    /// [`Presence::update`] for the logged-in `session`: a gast may write presence only (the
+    /// storage exemption), and only its own file (review 35-36 n2; in core since review 53 m5).
+    pub fn update_as(
+        &self,
+        storage: &Storage,
+        session: Option<&Session>,
+        user_id: Option<&str>,
+        state: Option<Value>,
+    ) -> Result<()> {
+        if let (Some(session), Some(uid)) = (session, user_id)
+            && matches!(session.role, Role::Gast(_))
+            && session.user_id != uid
+        {
+            return Err(Error::GuestReadOnly);
+        }
+        self.update(storage, user_id, state)
     }
 
     /// `presence:update`: a different user than last time is first marked offline; `None` or
@@ -192,6 +211,32 @@ mod tests {
     fn state(user: &str) -> Value {
         json!({"userId": user, "online": true, "heartbeatAt": "2026-10-27T08:00:00.000Z",
                "scoreModal": {"examId": "t1"}})
+    }
+
+    #[test]
+    fn a_gast_writes_only_its_own_presence_file() {
+        let (_d, _l, s) = storage();
+        let p = Presence::new();
+        let gast = Session {
+            user_id: "gast-nat".into(),
+            role: Role::Gast("nat".into()),
+        };
+        let docent = Session {
+            user_id: "t1".into(),
+            role: Role::Docent(None),
+        };
+        let r = p.update_as(&s, Some(&gast), Some("t1"), Some(state("t1")));
+        assert!(matches!(r, Err(Error::GuestReadOnly)));
+        assert!(read(&s, "t1").is_none());
+        p.update_as(&s, Some(&gast), Some("gast-nat"), Some(state("gast-nat")))
+            .unwrap();
+        assert!(read(&s, "gast-nat").is_some());
+        // Others (and no session) as before.
+        p.update_as(&s, Some(&docent), Some("t1"), Some(state("t1")))
+            .unwrap();
+        p.update_as(&s, None, Some("t2"), Some(state("t2")))
+            .unwrap();
+        assert!(read(&s, "t2").is_some());
     }
 
     #[test]

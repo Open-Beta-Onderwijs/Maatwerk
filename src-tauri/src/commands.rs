@@ -339,16 +339,9 @@ pub async fn update_presence(
     presence: Option<Value>,
 ) -> Res<()> {
     blocking(state, move |c| {
-        // A gast may write presence only (the storage exemption); keep that to its own file
-        // (review 35-36 n2).
-        if let (Some(session), Some(uid)) = (c.auth.current(), user_id.as_deref())
-            && matches!(session.role, rights::Role::Gast(_))
-            && session.user_id != uid
-        {
-            return Err(maatwerk_core::Error::GuestReadOnly.into());
-        }
+        let session = c.auth.current();
         Ok(c.presence
-            .update(c.storage()?, user_id.as_deref(), presence)?)
+            .update_as(c.storage()?, session.as_ref(), user_id.as_deref(), presence)?)
     })
     .await
 }
