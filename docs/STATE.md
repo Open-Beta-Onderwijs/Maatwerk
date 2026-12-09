@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53, 53.0-53.10 done, 53.11 gate next)
+Last updated: 2026-12-09 (step 53 done: gate, review, fixes; waiting for the user)
 Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
 waits for the user's real-data check before its merge)
 
@@ -176,15 +176,25 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       gebruiker" keep the Tab stop), Vitest `login/keys.test.ts`, `login/scroll.test.ts`. 13
       flaky: the emptied text compiled to a page " 1"; the test adds to the text (10/10 under
       8 workers).
-- [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
+- [x] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report. Version 0.46.0. Review: 0
+      blockers, 2 majors, 8 minors, 6 nits. M1 fixed (a colleague's file without the cell
+      cleared an unsaved score and its mark; the toast did show); M2 fixed, **user (2026-12-09):
+      lenient** (an unknown wiskunde subcategory fits every exam); m1 (unreadable exam fails
+      closed), m2 (refusal "voor deze toets"), m3 ("Wis filters" only with a chip filter), m5
+      (`Presence::update_as`), m6 (logout empties the searches), m8 part, n1/n2/n5/n6 fixed; m4
+      rejected with a reason (empty `jaarlagen` is not "all" here); m7, m8 rest, n4 to the
+      backlog. New e2e made stable under the full suite (idle-built grids, login animation).
 
 **User (2026-12-09):** PO beoordelen keeps the PO's thread; baselines OK for every step 53
 change. The local `visual` snapshots are updated; the 17 changed CI baselines are deleted in all
 three platform folders (`docs/testing.md`: CI writes them on the next push; copy them from the
 artifacts and commit after a look).
 
-**Next action:** 53.11: the gate (PLAN.md 2.2), the fresh-context reviewer subagent writing
-`docs/reviews/step-53.md`, fixes, report.
+**Next action:** report to the user and stop. Waiting for: the user's OK to merge (step 52 is
+not merged yet: it waits for the user's real-data check, so step 53 merges after it, tag
+`step-53`); the push for CI (17 CI baselines are written there); the visible changes to tell:
+"Wis filters" hidden when only Eigen/search hide the list, the refusal text "voor deze toets",
+the decision 29 example corrected (Cijfer 5,4).
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

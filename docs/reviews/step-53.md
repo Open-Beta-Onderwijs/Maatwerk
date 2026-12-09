@@ -101,6 +101,7 @@ brief say lenient.
   an exam or group has no known subcategory", but STATE records the user's answer as "such a
   group fits only such an exam". The three disagree, and `data-files-v3.md` does not mention the
   group case at all.
+
 - **Fix:** confirm with the user which reading is meant, with the "4awi" example and its visible
   effect. If lenient (my reading of "lenient"): an unknown group fits every exam
   (`want.is_none() || sub.is_none() || *sub == want`, the same in `groupFitsExam`), which keeps
@@ -226,3 +227,32 @@ brief say lenient.
 
 ## Triage
 
+Implementer, 2026-12-09. Gate re-run after the fixes (see STATE).
+
+- **M1 fixed** (`a88075c`): the root cause was not a lost error. The persistent toast did show;
+  the colleague's next `data:changed` replaced the unsaved input with "" (their file has no value
+  for that cell) and cleared its mark, so the footer said "Alles opgeslagen" and the typed score
+  vanished from the screen. `applyRemoteRecord` now replaces an unsaved cell only with a value the
+  colleague's file has for it (3b n4 still holds). The `test.fixme` is a test again and retries.
+- **M2 fixed** (`7451d01`): **user (2026-12-09): lenient.** A group whose subcategory is unknown
+  fits every exam (core, TS mirror, mock); tests updated; `data-files-v3.md` says so.
+- **m1 fixed:** an unreadable exam file refuses the score write (core test); a missing exam
+  keeps "any own group". The mock has no locked files; its corrupt-exam case stays lenient.
+- **m2 fixed:** "… zit niet in een van je groepen voor deze toets" when the student is in an own
+  group that does not fit (core, mock, tests). The grid's lock tooltip already names the teachers
+  who may edit, so it is right as is.
+- **m3 fixed:** "Wis filters" shows only when a chip filter is on (`hasClearableFilters`).
+  Not tested for the Eigen-only case (no fixture state gives an empty Eigen list): backlog.
+- **m4 rejected:** an empty `jaarlagen` is not "all" in this app: Toets bewerken's picker
+  (`toets-edit.ts:151`) and the Observaties filter (`observaties/filter.ts:53`) already leave
+  such an observatie out. Preselecting the used values therefore narrows nothing that was
+  visible; preselecting every option would widen it. No change.
+- **m5 fixed:** `Presence::update_as` in core with a test; the handler only calls it.
+- **m6 fixed:** a logout empties every tab search field (jsdom test); Leerlingen reads its field.
+- **m7:** to step 55's split list (backlog).
+- **m8 in part:** the count assertion now requires "N van M" with N < M. The per-rule search tests
+  and an e2e of the wiskunde example in Scores invoeren go to the backlog; the 53.9c edge cases
+  (unknown group, unreadable exam) have core and Vitest cases now; M1's fixme is resolved.
+- **n1, n2, n5, n6 fixed** (`df6a30b`). **n3:** the user is told in the step report. **n4:** to the
+  backlog (the filter bar moves the field out of its screen, so "still active" needs the screen
+  name, not the DOM; one extra redraw).

@@ -973,6 +973,19 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
 
+## From Step 53 (review `docs/reviews/step-53.md`)
+
+- **m7 (step 55 split list):** over ~500 lines: `shell/filter-bar.ts` (~610; the search slots and
+  the sidebar slide can go to `shell/filter-slots.ts`), `modals/po-beoordelen.ts` 588,
+  `bridge/mock/mock-berichten.ts` 523, `maatwerk-core/src/berichten/ops.rs` 522,
+  `modals/rubric-editor.ts` 512 (with `screens/opdrachten.ts` and `screens/toetsen.ts`, already
+  listed).
+- **m8 rest:** search match rules untested (groep by teacher, toets by number, resit by its
+  original, rubric by categorie, observatie by uitleg, a version group by another version); an
+  e2e of the wiskunde example in Scores invoeren (S1 locked for T1 in a wisB exam, editable in
+  wisD); "Wis filters" absent when only Eigen empties the list (m3).
+- **n4:** the search redraw timer runs after leaving the tab (one extra redraw of a hidden tab).
+
 ## From Step 53 (found while testing, 2026-12-09)
 
 - ~~**A score lost to repeated conflicts may show "Alles opgeslagen"**~~ fixed in step 53.11 (review 53 M1): the toast did show; the colleague's file without the cell replaced the unsaved input with "" and cleared its mark. Now only a colleague's value for the cell replaces it. Was:
