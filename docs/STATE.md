@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-b: items 7-8 done; next item 9)
+Last updated: 2026-12-09 (step 53b-b: items 7-9 done; next item 10)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -104,6 +104,15 @@ to Onderhoud.
       snapshot size and a per-snapshot Herstellen. e2e updated (beheer, accounts, rights,
       gast, quirks, views); new e2e for the save bar and the fill buttons. Visual: every
       Instellingen view changes; view names now per page.
+- [x] 53b.9 Performance, measured (numbers in the commits): 070 (`fd9cd7f`) the icon buttons
+      used a button's own font (Arial), so each of 224 icons went through the system font
+      fallback on the first open, and they skipped the embedded emoji font (T2 drift in the
+      picker): now `font-family: var(--font-ui)`, grid filled one frame after the form; first
+      open 194-212 ms -> modal 24-32 ms, icons 60-72 ms (1x CPU). 034 (`b615396`) the panel
+      toggles the dialog width at once (inline transition off), slides in with a transform;
+      closing no longer re-renders every grid. Stutter at 4x CPU: open 538-690 -> 196-486 ms,
+      close 640-821 -> 279-312 ms. Scratch perf specs `ui/e2e/zz-scratch-*.spec.ts` (excluded,
+      local) against `npx vite preview --outDir dist-mock --port 4174`.
 - [ ] 53b.12b (user, 2026-12-09, mid-session): a growing data modal (decision 122, step 48a,
       `8904704`, `components/dialog.ts`) stays at 50-60 % of the window with a horizontal
       scroll bar; suspect the measure timing. Do it after item 12, before the gate; report
