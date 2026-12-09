@@ -27,7 +27,7 @@ import editorCmCss from './editor-cm.css?inline';
 import { liveExtensions } from './editor-live';
 import { initAi } from './editor/ai-host';
 import { initBerichten } from './editor/berichten';
-import { ask, callEditor } from './editor/bridge';
+import { ask, callEditor, notifyParent, onAppMessage } from './editor/bridge';
 import { wireContextMenu } from './editor/context-menu';
 import { mountDivider } from './editor/divider';
 import {
@@ -46,7 +46,7 @@ import {
 } from './editor/files';
 import { wireLayoutFiles } from './editor/layout-files';
 import { mountPanelResize } from './editor/panel-resize';
-import type { EditorInfo } from './editor/protocol';
+import { CLOSE_REQUEST, type EditorInfo } from './editor/protocol';
 import {
   applyDiagnostics,
   liveHost,
@@ -141,7 +141,13 @@ ask<{ name: string; user: AvatarUser; photo: string | null; square: boolean } | 
     );
   })
   .catch((e: unknown) => console.warn('[editor] avatar', e));
-badgeBtn.addEventListener('click', () => void closeAfterSave('editor-logout'));
+// The avatar opens the user menu over the editor (086); the editor stays open. Uitloggen in that
+// menu asks the editor to save and close first.
+badgeBtn.addEventListener('click', () => notifyParent('editor-user-menu'));
+onAppMessage((data) => {
+  if ((data as { type?: string } | null)?.type === CLOSE_REQUEST)
+    void closeAfterSave('editor-close');
+});
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
 initStatus(byId('editor-status'), byId('error-popover'));

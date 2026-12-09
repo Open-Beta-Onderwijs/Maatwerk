@@ -352,3 +352,32 @@ test('typing over a multi-line selection: only the inline-style CSP log, nothing
   // Chromium: "Applying inline style violates ... 'style-src 'self''"; WebKit words it differently.
   for (const e of errors) expect(e).toMatch(/style-src 'self'/);
 });
+
+// Step 53b, 086: the avatar in the editor opens the user menu over the editor, not on the
+// Opdrachten overview; a click in the editor closes it again, and Uitloggen still logs out.
+test('the user badge in the editor opens the user menu in the editor', async ({ page }) => {
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await openOpdrachtEditor(page);
+  const frame = page.frameLocator('#editor-frame');
+  await expect(frame.locator('.cm-content')).toBeVisible();
+  await frame.locator('#editor-badge-btn').click();
+  await expect(page.locator('#user-menu')).toBeVisible();
+  await expect(page.locator('#editor-overlay')).toBeVisible();
+  // The menu is drawn on top of the editor.
+  const box = (await page.locator('#user-menu').boundingBox())!;
+  const topAt = await page.evaluate(
+    ([x, y]) => document.elementFromPoint(x!, y!)?.closest('#user-menu') !== null,
+    [box.x + box.width / 2, box.y + 20],
+  );
+  expect(topAt).toBe(true);
+  // A click in the editor closes the menu; the editor stays.
+  await frame.locator('.cm-content').click();
+  await expect(page.locator('#user-menu')).toBeHidden();
+  await expect(page.locator('#editor-overlay')).toBeVisible();
+  // Uitloggen from the editor: the editor closes and the login screen shows.
+  await frame.locator('#editor-badge-btn').click();
+  await page.locator('#acc-logout').click();
+  await expect(page.locator('#editor-overlay')).toBeHidden();
+  await expect(page.locator('#topbar')).toBeHidden();
+});

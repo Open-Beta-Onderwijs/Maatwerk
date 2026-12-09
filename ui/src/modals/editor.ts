@@ -24,6 +24,7 @@ import {
 } from '../domain/preferences';
 import type { Observatie, Opdracht } from '../domain/types';
 import {
+  CLOSE_REQUEST,
   isEditorFile,
   type EditorFile,
   type EditorInfo,
@@ -124,6 +125,29 @@ function editorInfo(opdracht: Opdracht): EditorInfo {
   };
 }
 
+/**
+ * Before logging out from the user menu over the editor (086): the editor saves and closes.
+ * True once it is closed (or was not open); false when the teacher stayed (a failed save they
+ * did not want to drop) or it did not close within 30 s.
+ */
+export function closeEditorForLogout(): Promise<boolean> {
+  const el = overlay();
+  if (el.classList.contains('hidden')) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const done = (closed: boolean) => {
+      mo.disconnect();
+      clearTimeout(timer);
+      resolve(closed);
+    };
+    const mo = new MutationObserver(() => {
+      if (el.classList.contains('hidden')) done(true);
+    });
+    mo.observe(el, { attributes: true, attributeFilter: ['class'] });
+    const timer = setTimeout(() => done(false), 30_000);
+    frameEl().contentWindow?.postMessage({ type: CLOSE_REQUEST }, window.location.origin);
+  });
+}
+
 function closeEditor(): void {
   pendingStart = null;
   // A run keeps nothing when stopped (decision 67); nobody would see its proposal.
@@ -201,8 +225,8 @@ function handleEditorMessage(
   const msg = evt.data as EditorMessage | null;
   if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
   if (msg.type === 'editor-close') return closeEditor();
-  if (msg.type === 'editor-logout') {
-    closeEditor();
+  // The avatar (086): the user menu over the editor, which stays open.
+  if (msg.type === 'editor-user-menu') {
     document.getElementById('user-badge-btn')?.click();
     return;
   }
