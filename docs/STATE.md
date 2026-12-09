@@ -70,6 +70,11 @@ to Onderhoud.
       Local WebKit: `po-grading.spec.ts:431` (drag and drop) fails with and without this change;
       check at the gate.
 
+- [x] Visual baselines (user OK 2026-12-09 on the diffs): local `visual` updated (195/195 pass);
+      the 45 changed light views removed from `ui/e2e/visual-baselines/` on all three platforms
+      (135 files), so the next CI run writes them: copy each platform's folder from the artifacts
+      and commit (docs/testing.md). Not pushed yet.
+
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
 
