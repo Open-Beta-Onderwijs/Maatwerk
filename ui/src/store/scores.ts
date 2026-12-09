@@ -228,7 +228,8 @@ export async function examHasScores(
 
 /**
  * The highest score entered per question of the exam (edit-locks.md decision 11: the test
- * editor refuses a max below it). One folder read, as the list screens.
+ * editor refuses a max below it). One folder read, as the list screens: it reads every score
+ * file of the vak, so it is called once per Toets bewerken open, never in a loop (review 53 n5).
  */
 export async function highestEnteredScores(
   examId: string,

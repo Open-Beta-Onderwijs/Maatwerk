@@ -100,7 +100,6 @@ export interface MockSeed {
 }
 
 export const MOCK_DATA_DIR = 'C:\\Maatwerk-mock\\data';
-/** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
 /** The vak codes of an opdracht (`vakken`), observatie (`subjects`) or rubric (`subject`). */
 function vakCodes(v: unknown): string[] {
   const o = (v ?? {}) as Record<string, unknown>;
@@ -122,6 +121,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
       if (c && typeof c === 'object') strip(c as Record<string, unknown>);
 }
 
+/** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
 export const MOCK_APP_VERSION = '0.46.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
@@ -247,9 +247,8 @@ export class MockApi implements MaatwerkApi {
   /** What the folder dialog of `chooseDataFolder` picks: a folder, `null` (cancelled) or a
    *  refusal; tests set it. */
   pickedFolder: string | null | { refused: string } = null;
-  /** What `validateDataFolder` and `stampIssues` report; tests fill them. */
+  /** What `validateDataFolder` reports; tests fill it. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
-  stamps: { path: string; state: string }[] = [];
   /** What `tamperedFiles` reports; tests fill it. */
   tampered: string[] = [];
   /** What `migrateDataFolder` returns; tests may replace it. */
@@ -1570,7 +1569,6 @@ export class MockApi implements MaatwerkApi {
 
   async acceptStamp(relPath: string): Promise<void> {
     this.record('acceptStamp', [relPath]);
-    this.stamps = this.stamps.filter((s) => s.path !== relPath);
     this.dataCheck.issues = this.dataCheck.issues.filter(
       (i) => !(i.kind === 'stamp' && i.path === relPath),
     );
@@ -1980,7 +1978,6 @@ export class MockApi implements MaatwerkApi {
     const copy = this.snapshots.find((s) => s.name === snapshot)?.files[relPath];
     if (copy === undefined) throw backendError('not_found', `not found: ${relPath}`);
     this.putFile(relPath, encoder.encode(JSON.stringify(copy, null, 2) + '\n'));
-    this.stamps = this.stamps.filter((s) => s.path !== relPath);
     this.dataCheck.issues = this.dataCheck.issues.filter(
       (i) => !(i.kind === 'stamp' && i.path === relPath),
     );
