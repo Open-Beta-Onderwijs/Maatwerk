@@ -11,6 +11,7 @@ import {
   cell,
   copySelection,
   cutSelection,
+  gridTable,
   header,
   headerTexts,
   isMarkedUnsaved,
@@ -23,7 +24,19 @@ import {
   studentIdOf,
   typeInto,
 } from './grid-driver';
-import { TEACHER, YEAR, enterPin, logout, readMockJson, withMock, chooseVak } from './helpers';
+import {
+  TEACHER,
+  YEAR,
+  chooseVak,
+  enterPin,
+  login,
+  logout,
+  openExamMenu,
+  openStackOf,
+  readMockJson,
+  withMock,
+} from './helpers';
+import { screen } from './views';
 
 // Column indices. Lege toets: 3 questions, no observaties.
 const E = { q1: 2, q2: 3, q3: 4, totaal: 6, cijfer: 7, columns: 13 };
@@ -71,6 +84,62 @@ test.describe('layout', () => {
       .locator(`td:nth-child(${H2.obs1 + 1}) input:checked`)
       .count();
     await expect(cell(page, n - 2, H2.obs1)).toHaveText(String(ticked));
+  });
+
+  test('decision 29: the GEMIDDELDE row of the tiny fixture example (review 25 m6)', async ({
+    page,
+  }) => {
+    // The example written in the decision: Toets H1, 3a nat (8 students).
+    // "Toets H1 Krachten & Énergie" (the fixture's slug drops the É) has resits: its own card
+    // sits in the stack, behind the Verzamelkaart that shares its id.
+    const id = `nat-toets-h1-krachten-nergie-${YEAR}`;
+    await login(page);
+    await screen(page, 'toetsen');
+    await openStackOf(page, id);
+    await openExamMenu(
+      page,
+      `[data-action="exam-menu"][data-id="${id}"]:not([data-kind="summary"])`,
+    );
+    await page.getByRole('menuitem', { name: 'Scores invoeren' }).click();
+    await expect(gridTable(page)).toBeVisible();
+    const sections = page.locator('.dlg .score-group-section');
+    const g = await sections.evaluateAll((els) =>
+      els.findIndex((el) => el.querySelector('.group-heading')?.textContent?.trim() === '3a nat'),
+    );
+    expect(g).toBeGreaterThanOrEqual(0);
+    const n = await rows(page, g).count();
+    expect(n - 2).toBe(8);
+    const avg = (
+      await rows(page, g)
+        .nth(n - 2)
+        .locator('td')
+        .allTextContents()
+    ).map((t) => t.trim());
+    expect(avg[1]).toBe('Gemiddelde');
+    expect(avg.slice(2, 9)).toEqual(['1,2', '0,9', '2,1', '0,7', '1,3', '0,6', '0,9']);
+    // The decision lists the observaties in `obs_ids` order (Eenheden vergeten, Rekenfout,
+    // Formule niet genoteerd: 4 / 1 / 2); the grid shows their columns by name.
+    const obsNames = await header(page, g)
+      .locator('tr')
+      .last()
+      .locator('th')
+      .evaluateAll((ths) =>
+        ths.map((th) => th.querySelector('[role="img"]')?.getAttribute('aria-label') ?? ''),
+      );
+    const ticked = Object.fromEntries(
+      obsNames.flatMap((name, i) => (name ? [[name, avg[i]]] : [])),
+    );
+    expect(ticked).toEqual({
+      'Eenheden vergeten': '4',
+      Rekenfout: '1',
+      'Formule niet genoteerd': '2',
+    });
+    expect(avg).toContain('7,1 / 16');
+    // The decision's text said 5,0: that left out the override 8,8 of student 900004 (computed
+    // 5,5). An override replaces the grade in every statistic, and the grid always averaged the
+    // shown grade: (43,4 - 8,8 + 5,5) / 8 = 5,0 without it, 43,4 / 8 = 5,4 with it.
+    expect(avg).toContain('5,4');
+    expect(avg.slice(-4)).toEqual(['40%', '48%', '52%', '23%']);
   });
 
   test('the group heading covers the whole width when the grid scrolls sideways (step 37)', async ({
@@ -643,6 +712,25 @@ test.describe('undo, saving, colleagues', () => {
     await expect(cell(page, 0, E.q1)).toHaveText('');
     await page.locator('#sc-undo').click();
     await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 1, q2: 2, q3: 3 });
+  });
+
+  test('F-03 Ctrl+X over Totaal and the RTTI cells leaves them computed (review 25 m6)', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const id = await studentIdOf(page, 0);
+    await select(page, 0, E.q1);
+    await pasteText(page, '1\t2\t3');
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 1, q2: 2, q3: 3 });
+    await expect(cell(page, 0, E.totaal)).toHaveText('6 / 14');
+    // From q3 to the last RTTI cell: only q3 is a score; the rest is read-only.
+    await select(page, 0, E.q3);
+    await cell(page, 0, E.columns - 1).click({ modifiers: ['Shift'] });
+    await cutSelection(page);
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 1, q2: 2 });
+    await expect(cell(page, 0, E.q3)).toHaveText('');
+    await expect(cell(page, 0, E.totaal)).toHaveText('3 / 14');
+    await expect(cell(page, 0, E.cijfer)).not.toHaveText('');
   });
 
   // Review 25 m6: over an observatie and over Cijfer, Ctrl+X acts as Delete after copying.
