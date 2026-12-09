@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53, 53.0-53.9 done, 53.9b next)
+Last updated: 2026-12-09 (step 53, 53.0-53.10 done, 53.11 gate next)
 Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
 waits for the user's real-data check before its merge)
 
@@ -156,8 +156,7 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       name (a version group shows when any version matches). e2e. `opdrachten.ts` (512) and
       `toetsen.ts` (510) are just over 500 lines: to step 55's split list. Visual baselines
       change (the sidebar's first group): after the user's OK.
-- [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e. **In progress
-      (2026-12-09).** Done: 50 m7 (share/copy ids must be one segment, `InvalidPath`; traversal
+- [x] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e. Done: 50 m7 (share/copy ids must be one segment, `InvalidPath`; traversal
       and missing-observatie core tests; CAS test renamed; jsdom tests for the filter bar's
       login / Wis filters / logout rules; the rubric-copy-to-wiskunde e2e not added: the
       variants path is the observatie share's, which has a core test); 37 n7 + m5 (the close
@@ -168,13 +167,15 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       save -> count -> retry -> "Alles opgeslagen"). The m3 conflict branch: score cells never
       get code `conflict` (`update` retries; after five it is `save_failed`), but a test with
       five colleague writes showed no toast and "Alles opgeslagen": kept as `test.fixme` and a
-      backlog item (From Step 53). 48 m7 was done in 53.3. Left: 25 m3 help popover e2e; 25 m6
-      (Vitest for `scoreTint`, `pctTint`, `gridLayout`, `cut`; decision 29 tiny example and edge
-      cases O = 0 / override only / invalid score / no graded rows); 49 m4 (login e2e at 1024 x
-      700 and 900 x 600, ArrowUp/Down in a wrapped Docenten line, Esc / "Andere gebruiker"
-      restores the Tab stop; Vitest for `login/keys.ts` `nextByLetter` and `login/scroll.ts`);
-      13 flaky (`editor.spec.ts` "a compile over the time limit": wait for the compile, not the
-      text).
+      backlog item (From Step 53). 48 m7 was done in 53.3. Then: 25 m3 help popover e2e (G65 now e2e); 25 m6: the decision's
+      tiny-fixture example as an e2e, units for override only / no graded rows / O = 0 RTTI, e2e
+      Ctrl+X over Totaal and RTTI. **Found:** the decision 29 text said Cijfer 5,0; the grid
+      shows 5,4 (one student's override 8,8 counts, as the override rule says; the code is as in
+      step 25). The example in `step-19-grade-rules.md` corrected, no behaviour change: tell the
+      user. 49 m4: e2e at 1024 x 700 and 900 x 600 (↑ ↓ in a wrapped line, Escape and "Andere
+      gebruiker" keep the Tab stop), Vitest `login/keys.test.ts`, `login/scroll.test.ts`. 13
+      flaky: the emptied text compiled to a page " 1"; the test adds to the text (10/10 under
+      8 workers).
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
 **User (2026-12-09):** PO beoordelen keeps the PO's thread; baselines OK for every step 53
@@ -182,9 +183,8 @@ change. The local `visual` snapshots are updated; the 17 changed CI baselines ar
 three platform folders (`docs/testing.md`: CI writes them on the next push; copy them from the
 artifacts and commit after a look).
 
-**Next action:** finish 53.10 (the "Left:" list above), then 53.11: the gate (PLAN.md 2.2), the
-fresh-context reviewer subagent writing `docs/reviews/step-53.md`, fixes, report. Stopped
-2026-12-09 for a clean session (context size, user's rule).
+**Next action:** 53.11: the gate (PLAN.md 2.2), the fresh-context reviewer subagent writing
+`docs/reviews/step-53.md`, fixes, report.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 
