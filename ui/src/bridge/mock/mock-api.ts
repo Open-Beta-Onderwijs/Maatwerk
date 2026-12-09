@@ -320,6 +320,15 @@ export class MockApi implements MaatwerkApi {
     this.tidyPresence();
   }
 
+  /** The `userId` in a presence file, or null when it does not read. */
+  private presenceUserId(path: string): unknown {
+    try {
+      return (JSON.parse(this.readText(path) ?? '') as { userId?: unknown }).userId ?? null;
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * `presence::tidy` at start (decision 180): every file in `aanwezigheid/` but a readable
    * `<userId>.json` naming that user goes; a read-only folder is left alone.
@@ -330,13 +339,7 @@ export class MockApi implements MaatwerkApi {
       const m = /^aanwezigheid\/([^/]+)$/.exec(path);
       if (!m) continue;
       const id = m[1]!.endsWith('.json') ? m[1]!.slice(0, -5) : '';
-      let own = false;
-      try {
-        own = !!id && (JSON.parse(this.readText(path) ?? '') as { userId?: unknown }).userId === id;
-      } catch {
-        own = false;
-      }
-      if (!own) this.files.delete(path);
+      if (!id || this.presenceUserId(path) !== id) this.files.delete(path);
     }
   }
 
