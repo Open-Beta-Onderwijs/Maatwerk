@@ -65,6 +65,11 @@ to Onderhoud.
       changes and re-pinned in place (no grid jump), 240 ms together, Filters button after 120 ms,
       reduced motion 150 ms crossfade.
 
+- [x] 53b.6b The tabs scroll `#scroller` under the top bar (`450e758`, user after the visual
+      diffs): the top bar, splash and editor span the window; the gutter only on `#scroller`.
+      Local WebKit: `po-grading.spec.ts:431` (drag and drop) fails with and without this change;
+      check at the gate.
+
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
 
@@ -78,7 +83,7 @@ missing). Then items 8 (Instellingen 170-172, 179), 9 (performance 034, 070, mea
 every file that is not a readable `<userId>.json`, next to `presence::prune_stale`;
 Gegevenscontrole deletes problem files there silently, read-only folder: only hides them), 12
 (baselines, gate, review, report; ask the release number, 0.46.1 proposed). Visual diffs for the
-user: `~/Pictures/maatwerk-shots/2026-12-09-step53b-visual-diffs` (141 of 195 views; mostly the
+user: `~/Pictures/maatwerk-shots/2026-12-09-step53b-visual-diffs` (134 of 195 views; mostly the
 scrollbar gutter shift), waiting for the OK on the baselines.
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
