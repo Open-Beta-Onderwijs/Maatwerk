@@ -122,7 +122,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
       if (c && typeof c === 'object') strip(c as Record<string, unknown>);
 }
 
-export const MOCK_APP_VERSION = '0.45.0';
+export const MOCK_APP_VERSION = '0.46.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
