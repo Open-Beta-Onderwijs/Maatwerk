@@ -158,6 +158,47 @@ test.describe('Berichten in the PO scores', () => {
     await expect(page.locator('.po-sc-table .sc-ber-mark')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
+
+  test('PO beoordelen has the PO thread; a chip marks the card; Volgende keeps it open', async ({
+    page,
+  }) => {
+    // Step 53 (user 2026-12-09): the same thread as the PO scores.
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await seedFiles(page, await poSeed(page, { grading: true }));
+    await login(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    await examMenuPick(page, `[data-action="exam-menu"][data-id="${PO_ID}"]`, 'Scores invoeren');
+    await page.locator('[data-grade-group="pg-1"]').click();
+    const d = page.locator('.dlg--po-grade');
+    const btn = d.locator('#po-gr-berichten');
+    await expect(btn).toBeVisible();
+    await btn.click();
+    const side = d.locator('.ber-side');
+    await expect(side).toBeVisible();
+    await expect(btn).toHaveAttribute('aria-expanded', 'true');
+    await side.locator('.ber-input').click();
+    await page.keyboard.type('#');
+    await expect(side.locator('.ber-sugg-section').first()).toHaveText('Categorieën');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('zie de meting');
+    await page.keyboard.press('Enter');
+    const chip = side.locator('.ber-msg--own button.ber-chip--categorie');
+    await expect(chip).toHaveCount(1);
+    await chip.click();
+    await expect(d.locator('.po-gr-cat.sc-ber-mark')).toHaveCount(1);
+    await shot(page, '2b-po-grade-panel');
+    // Volgende reopens the modal for the next projectgroep: the panel stays open.
+    await d.locator('#po-gr-next').click();
+    await expect(d.locator('.dlg-title')).toHaveText('Projectgroep 2 beoordelen');
+    await expect(d.locator('.ber-side .ber-msg')).toHaveCount(1);
+    // Closed, the PO scores' button shows the same thread.
+    await d.locator('#po-gr-done').click();
+    await expect(d).toHaveCount(0);
+    await page.locator('#po-sc-berichten').click();
+    await expect(page.locator('.po-ber-side .ber-msg')).toHaveCount(1);
+    expect(errors).toEqual([]);
+  });
 });
 
 test.describe('Berichten in the opdracht preview', () => {
@@ -755,6 +796,35 @@ test.describe('Rubric threads (step 51)', () => {
     await expect(drawer).toBeVisible();
     await expect(drawer.locator('.ber-msg')).toHaveCount(1);
     await expect(btn.locator('.ber-pill')).toHaveText('');
+    expect(errors).toEqual([]);
+  });
+
+  test('Rubric bewerken has the rubric thread; a new rubric has no button', async ({ page }) => {
+    // Step 53 (user 2026-12-09): the same thread as the preview.
+    const errors = watchErrors(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await login(page);
+    const { card, id } = await firstRubric(page);
+    await colleagueWrites(page, `rubric_${id}`);
+    await card.locator('[data-action="rubric-menu"]').click();
+    await page.getByRole('menuitem', { name: 'Bewerken' }).click();
+    const d = page.locator('.dlg--rubric');
+    const btn = d.locator('#rubric-berichten');
+    await expect(btn.locator('.ber-pill')).toHaveText('1');
+    await btn.click();
+    const side = d.locator('.ber-side');
+    await expect(side.locator('.ber-msg')).toHaveCount(1);
+    await expect(side.locator('.ber-trigger')).toHaveText(['@ Collega', '# Categorie']);
+    await shot(page, '6b-rubric-editor-panel');
+    await btn.click();
+    await expect(side).toHaveCount(0);
+    await d.getByRole('button', { name: 'Annuleren' }).click();
+    await expect(d).toHaveCount(0);
+    // Read in the editor: the card's count is gone.
+    await expect(card.locator('.ber-card-pill')).toHaveCount(0);
+    await page.locator('#btn-add-rubric').click();
+    await expect(page.locator('.dlg--rubric')).toBeVisible();
+    await expect(page.locator('#rubric-berichten')).toHaveCount(0);
     expect(errors).toEqual([]);
   });
 

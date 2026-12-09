@@ -136,7 +136,9 @@ export class BerichtenThread {
           ? 'Schrijf een bericht… (@ collega, # observatie)'
           : rubric
             ? 'Schrijf een bericht… (@ collega, # categorie)'
-            : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
+            : ctx.kind === 'po'
+              ? 'Schrijf een bericht… (@ collega, # categorie, & leerling)'
+              : 'Schrijf een bericht… (@ collega, # vraag, & leerling)',
       suggestions: (t) => ctx.suggestions(t),
       submit: (text, tags) => this.submit(text, tags),
       onEscape: () => ctx.onClose?.(),

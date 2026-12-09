@@ -125,14 +125,25 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       / in over 250 ms when a preview opens / closes (a still copy animates out; reduced motion
       fades), the narrow Leerlingen search 240 px. Moved to After 1.0: the `u-*` cleanup
       (pixel-identical refactor, no user gain). Visible: tell the user (screenshots).
-- [ ] 53.9b Berichten button (top right) in Rubric bewerken and in the PO beoordelen modal
-      (sliders per category), opening the rubric's thread that the preview and the score modal
-      use. **User (2026-12-09)**, new item.
+- [x] 53.9b Berichten button (top right) in Rubric bewerken and in the PO beoordelen modal
+      (sliders per category). **User (2026-12-09)**, new item. Done: Rubric bewerken opens the
+      rubric's thread (as the preview; `rubric-editor-berichten.ts`; not for a new rubric or a
+      copy, not for the gast; a `#` chip scrolls to the card; the fields row wraps with the panel
+      open); PO beoordelen opens the PO's thread (as the PO scores modal: that modal shows the
+      PO's thread, not the rubric's; told the user), a `#` chip marks the categorie card,
+      Vorige / Volgende / a reload keep the panel open (`GradingOptions.reopened`); the PO
+      placeholder says "# categorie". e2e for both.
+- [ ] 53.9c Rights bug, wiskunde (user 2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1
+      is in 4wisD1 and 4wisB2. In a 4wisB exam T1 may edit S1's scores (because T1 teaches S1 in
+      4wisD1); S1 must be locked for T1 there (only T2's 4wisB2). T1 keeps S1 in 4wisD exams.
+      Failing test first (core rights + mock).
+- [ ] 53.9d Search bar on Groepen, Toetsen, Rubrics, Observaties, Opdrachten, in every way as the
+      Leerlingen search at the top of the filters (user 2026-12-09).
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
-**Next action:** 53.9b (Berichten button in Rubric bewerken and PO beoordelen), screenshots of
-the 53.9 changes for the user, then 53.10 tests, 53.11 gate and review.
+**Next action:** 53.9c (wiskunde rights bug, failing test first), 53.9d (search bars), then
+screenshots of the visible changes for the user, 53.10 tests, 53.11 gate and review.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

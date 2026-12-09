@@ -39,6 +39,11 @@ import {
 } from './rubric-levels';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
+import {
+  RUBRIC_BERICHTEN_BUTTON_HTML,
+  rubricHasBerichten,
+  wireRubricBerichten,
+} from './rubric-editor-berichten';
 
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
 
@@ -175,6 +180,9 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
     className: 'dlg--rubric',
     fixedHeight: true,
     bodyClass: 'rubric-body',
+    ...(rubricHasBerichten(existing) && !isNew
+      ? { headerActionsHtml: RUBRIC_BERICHTEN_BUTTON_HTML }
+      : {}),
     footerHtml: `
       <span class="rubric-save-note" id="rubric-note" aria-live="polite"></span>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
@@ -184,6 +192,11 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
       const cats = el.querySelector<HTMLElement>('#rubric-cats')!;
       const saveBtn = el.querySelector<HTMLButtonElement>('#rubric-save')!;
       const note = el.querySelector<HTMLElement>('#rubric-note')!;
+      if (existing && !isNew)
+        wireRubricBerichten(el, existing, (id) => {
+          const i = draft.categories.findIndex((c) => c.id === id);
+          return i < 0 ? null : cats.querySelector(`.rubric-cat[data-cat="${i}"]`);
+        });
 
       const catHtml = (cat: RubricCategory, i: number): string => {
         const c = check.categories[i];

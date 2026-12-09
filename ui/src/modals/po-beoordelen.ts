@@ -14,6 +14,7 @@
 // so the reload then starts from that colleague's version (review 23 m1). A member's own lines
 // are rewritten only when they were edited here (review 23 M2).
 
+import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
   closeModal,
   modalRefresher,
@@ -80,6 +81,8 @@ const sameMembers = (a: readonly string[], b: readonly string[]) =>
 export interface GradingOptions {
   /** After a conflict: start from this member's file when it is graded in the group (m1). */
   prefer?: string;
+  /** Reopened from this modal (Vorige / Volgende, a reload): an open Berichten panel stays open. */
+  reopened?: boolean;
 }
 
 /** Opens the grading of one projectgroep (from the PO score table). */
@@ -166,7 +169,7 @@ export function openPoGrading(
 
   const reopenFresh = async (prefer?: string) => {
     const fresh = await loadPoContext(exam.id, year);
-    if (fresh) openPoGrading(fresh, groupId, onChanged, { prefer });
+    if (fresh) openPoGrading(fresh, groupId, onChanged, { prefer, reopened: true });
     else dialog.close(); // this modal, not whatever is on top after the load (review 14 m2)
   };
 
@@ -191,7 +194,9 @@ export function openPoGrading(
     className: 'dlg--po-grade',
     fixedHeight: true,
     bodyClass: 'po-gr-body',
-    headerActionsHtml: `${readOnly ? `<span class="po-gr-lock" title="${esc(lockText)}">${LOCK_ICON}Alleen-lezen</span>` : ''}<span class="po-gr-status" id="po-gr-status" role="status"></span>`,
+    headerActionsHtml: `${readOnly ? `<span class="po-gr-lock" title="${esc(lockText)}">${LOCK_ICON}Alleen-lezen</span>` : ''}<span class="po-gr-status" id="po-gr-status" role="status"></span>
+      <span class="sc-head-sep" aria-hidden="true"></span>
+      ${PO_GRADE_BERICHTEN_BUTTON_HTML}`,
     body: `${cats.map((c) => categoryHtml(c, grading, obsList)).join('')}
       <section class="po-gr-card">
         <label class="po-gr-label" for="po-gr-overall">Commentaar op het werk als geheel</label>
@@ -228,6 +233,7 @@ export function openPoGrading(
     onShow: (el: HTMLElement) => {
       // The slider ticks' positions (style data: the CSP allows no inline styles).
       applyStyleData(el);
+      wirePoGradeBerichten(el, exam, year, rubric, !!opts.reopened);
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       const status = $('#po-gr-status');
       setStatus = (text, kind) => {
@@ -442,7 +448,7 @@ export function openPoGrading(
         const next = groups[to];
         if (!next) return;
         const fresh = await loadPoContext(exam.id, year);
-        if (fresh) openPoGrading(fresh, next.id, onChanged);
+        if (fresh) openPoGrading(fresh, next.id, onChanged, { reopened: true });
       };
       $('#po-gr-prev').addEventListener('click', () => void go(index - 1));
       $('#po-gr-next').addEventListener('click', () => void go(index + 1));
@@ -468,7 +474,9 @@ export function openPoGrading(
       // next save reports the conflict.
       const reload = modalRefresher(async () => {
         const fresh = await loadPoContext(exam.id, year);
-        return fresh ? () => openPoGrading(fresh, groupId, onChanged) : () => dialog.close();
+        return fresh
+          ? () => openPoGrading(fresh, groupId, onChanged, { reopened: true })
+          : () => dialog.close();
       });
       onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== subject || !members.includes(ev.id)) return;

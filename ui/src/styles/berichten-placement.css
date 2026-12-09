@@ -40,26 +40,45 @@
   flex: 1;
   height: auto;
 }
-/* PO scores: the body scrolls itself, so the dialog becomes a grid with the panel beside it. */
-.dlg.dlg--po-scores {
+/* PO scores, PO beoordelen and Rubric bewerken (step 53): the body scrolls itself, so the dialog
+   becomes a grid with the panel beside it. */
+.dlg.dlg--po-scores,
+.dlg.dlg--po-grade,
+.dlg.dlg--rubric {
   transition: width 300ms ease;
 }
-.dlg.dlg--po-scores.ber-side-open {
+.dlg.dlg--po-scores.ber-side-open,
+.dlg.dlg--po-grade.ber-side-open,
+.dlg.dlg--rubric.ber-side-open {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
   grid-template-rows: auto minmax(0, 1fr) auto;
   width: min(100%, 1700px);
 }
-.dlg.dlg--po-scores.ber-side-open > * {
+.dlg.dlg--po-grade.ber-side-open {
+  width: min(100%, 1620px); /* 1240 + the panel */
+}
+.dlg.dlg--rubric.ber-side-open {
+  width: min(100%, 1560px); /* 1180 + the panel */
+}
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > * {
   grid-column: 1 / -1;
 }
-.dlg.dlg--po-scores.ber-side-open > .dlg-body {
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > .dlg-body {
   grid-column: 1;
   grid-row: 2;
 }
-.dlg.dlg--po-scores.ber-side-open > .po-ber-side {
+.dlg.ber-side-open:is(.dlg--po-scores, .dlg--po-grade, .dlg--rubric) > .ber-side {
   grid-column: 2;
   grid-row: 2;
+}
+/* Rubric bewerken: with the panel open the fields row wraps instead of clipping the totals. */
+.dlg--rubric.ber-side-open .rubric-head-row {
+  flex-wrap: wrap;
+}
+/* PO beoordelen: a categorie chip marks the categorie's card. */
+.po-gr-cat.sc-ber-mark {
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .po-sc-table th.sc-ber-mark {
   box-shadow: inset 0 3px 0 var(--accent);
@@ -99,7 +118,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .dlg.modal-scores,
-  .dlg.dlg--po-scores {
+  .dlg.dlg--po-scores,
+  .dlg.dlg--po-grade,
+  .dlg.dlg--rubric {
     transition: none;
   }
 }
