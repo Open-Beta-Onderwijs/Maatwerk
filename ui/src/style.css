@@ -928,22 +928,43 @@ body::after {
 #sc-presence {
   margin-left: 8px;
 }
+/* Decision 164, board 104: no ring; a Teams-style status dot bottom right with a 2 px ring in
+   the surface colour (26 px badge: 11 px dot, 32 px: 13 px). */
 .presence-badge {
+  --dot: 11px;
+  position: relative;
+  display: inline-flex;
+  flex: none;
   cursor: default;
   font-weight: 700;
 }
-.presence-badge:hover {
-  opacity: 1;
+.presence-badge--32 {
+  --dot: 13px;
 }
-.presence-badge.presence-active {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--presence-active);
+.presence-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: var(--dot);
+  height: var(--dot);
+  box-sizing: content-box;
+  border: 2px solid var(--presence-ring, var(--surface));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
 }
-.presence-badge.presence-idle {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--presence-idle);
+.presence-dot svg {
+  width: calc(var(--dot) * 0.72);
+  height: calc(var(--dot) * 0.72);
+  stroke-width: 2.1;
+}
+.presence-active .presence-dot {
+  background: var(--presence-active);
+}
+.presence-idle .presence-dot {
+  background: var(--presence-idle);
 }
 .remote-cursor {
   position: absolute;

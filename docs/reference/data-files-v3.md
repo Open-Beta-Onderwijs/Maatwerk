@@ -25,6 +25,11 @@ data/
 - **`aanwezigheid/`** (X-07c, D20): the presence files. The migration does not move the v2 files
   (with every app closed they are stale) but removes them. Every app removes the files whose
   `heartbeatAt` is more than 30 days old, or missing, when it starts.
+  Timing since step 53b (decisions 163, 175; the format is unchanged): written at login, every
+  60 s, at once when the score modal opens or closes, `online: false` at logout and quit; the
+  cursor and `lastEditAt` go out with the next heartbeat. Offline after 150 s without a
+  heartbeat, aanwezig with a score entered in the last 150 s (also a score file of theirs that
+  arrives through sync, `_meta.updatedBy`), statuses evaluated once a minute.
 - A `fotos/` or `users/` folder in a v3 folder is a leftover: `validate-data` names it.
 
 ## `config.json`, `school.json`

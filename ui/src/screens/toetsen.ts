@@ -130,7 +130,10 @@ async function fillExamPresence(): Promise<void> {
     span.innerHTML = Presence.inScoreModal(year, subject, span.dataset.presenceExam)
       .map((o) => {
         const user = presenceUser(users, o.userId);
-        return user ? Presence.badgeHtml(user, o.status, `${fullName(user)} werkt hierin`) : '';
+        if (!user) return '';
+        const title = `${Presence.statusLine(fullName(user), o)}
+heeft Scores invoeren van deze toets open`;
+        return Presence.badgeHtml(user, o.status, title, 26);
       })
       .join('');
     void Presence.loadPhotos(span);

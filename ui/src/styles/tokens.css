@@ -246,8 +246,8 @@ html[data-theme='dark'][data-accent='zwart'] .score-grid {
   --skel-a: #eef0f3;
   --skel-b: #f7f8fa;
   /* Presence rings: a colleague active or idle in the same exam. */
-  --presence-active: #27ae60;
-  --presence-idle: #f39c12;
+  --presence-active: #1f8a3b; /* decision 164 */
+  --presence-idle: #d9720b;
   /* Toasts, the same in both themes. */
   --toast-info: #2e3e50;
   --toast-success: #1e7b3c;
