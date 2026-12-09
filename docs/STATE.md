@@ -133,7 +133,9 @@ to Onderhoud.
       (2400 px window, 40 questions) written first: 976 px hidden before.
 
 - [ ] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
-      typecheck, unit tests (1600) and chromium e2e (584) green; WebKit e2e and the reviewer
+      typecheck, unit tests (1600) and chromium e2e (584) green; local WebKit 579 passed, 3
+      failed, all three drag and drop (`dragTo`: po.spec 267, 324, po-grading 445), the known
+      local WebKit drag problem (see 53b.6b); CI decides. Reviewer
       (`docs/reviews/step-53b.md`) running. Visual: 14 views x 3 themes differ (Groepen x2,
       Instellingen x7 of which `onderhoud`/`programma` are new names, modal-scores,
       modal-po-scores, modal-observatie-edit/new, modal-groep-leerlingen: only a hover on the
