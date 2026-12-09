@@ -53,7 +53,9 @@ Variants (history): A = 240 px, bold headings, "Alles · Niets" links; B = white
   the title row (it moves into the sidebar).
 - **Sidebar:** 240 px, 32 px gap to the results, starts under the title row, `position: sticky`
   at the bottom of that sticky header; when it is taller than the window it scrolls on its own
-  (`max-height` = window − top bar − header − 16; thin scrollbar). `<aside aria-label="Filters">`.
+  (height = window − top bar − header; thin scrollbar). `<aside aria-label="Filters">`. Step 53b
+  (decision 159, board 101): a 1 px `--border` line down the middle of the 32 px gap, from the
+  top of the filters to the bottom of the window (the sidebar's right border).
 
 ### 2.2 Groups
 
