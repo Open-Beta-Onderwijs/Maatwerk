@@ -491,6 +491,8 @@ export class Dialog {
 function lockPageScroll(on: boolean): void {
   const root = document.documentElement;
   if (on) {
+    // Measured before the lock: the scrollbar, or the stable gutter (decision 160), which the
+    // lock turns off so the backdrop covers the whole window.
     const bar = Math.max(0, window.innerWidth - root.clientWidth);
     root.style.setProperty('--dlg-scrollbar-w', `${bar}px`);
     root.classList.add('dlg-open');

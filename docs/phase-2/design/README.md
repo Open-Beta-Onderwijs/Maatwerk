@@ -902,6 +902,11 @@ the user's choices are in [`../step-53b-prompt.md`](../step-53b-prompt.md). Scre
 user's list: [`step-53b/`](step-53b/) (`NNN.png` = item number). Where a board changes a screen
 specified above (login 4.2, Groepen 4.4, group overview 4.5, Instellingen 4.9), the board wins.
 
+Scrollbar jump (decision 160, no board): `scrollbar-gutter: stable` on the page, the growing
+dialog bodies (overviews, profile) and the score grid; an open dialog turns the page's gutter off
+and pads the body by its width instead (the backdrop covers the whole window). Without support
+(older WebKitGTK) `utils/scrollbar-gutter.ts` measures the bar once and pads while the page fits.
+
 ## 5. Logo (V-12)
 
 - **Icon:** unchanged (`assets/maatwerk-icon.svg`, traced from `icon.ico`); dark variant with a

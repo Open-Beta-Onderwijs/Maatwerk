@@ -8,6 +8,9 @@
    lockPageScroll); the scrollbar's width stays as padding, so nothing shifts. */
 html.dlg-open {
   overflow: hidden;
+  /* A stable gutter (decision 160) would stay uncovered by the backdrop: the padding below
+     takes its room instead. */
+  scrollbar-gutter: auto;
 }
 html.dlg-open body {
   padding-right: var(--dlg-scrollbar-w, 0px);
@@ -190,6 +193,11 @@ html.dlg-open body {
   min-height: 0;
   overflow-y: auto;
   padding: var(--dlg-body-pt) var(--dlg-pad-x) var(--dlg-body-pb);
+}
+/* Bodies that grow with their content (overviews, profile) keep the scrollbar's room, so
+   nothing shifts when a tab or a section makes them scroll (decision 160). */
+.dlg--grow .dlg-body {
+  scrollbar-gutter: stable;
 }
 /* Cards on the page background (overviews). */
 .dlg-body--tinted {

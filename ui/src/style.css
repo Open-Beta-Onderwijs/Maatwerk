@@ -52,6 +52,14 @@
 html {
   height: 100%;
   background: var(--bg);
+  /* The tabs scroll the page: keep the scrollbar's room always, so the content does not shift
+     sideways when a scrollbar appears (decision 160). Where unsupported, shell/scrollbar-gutter.ts
+     pads instead. Overlay scrollbars (macOS) take no room either way. */
+  scrollbar-gutter: stable;
+}
+/* Fallback (decision 160, option 3): the scrollbar's width as padding while the page fits. */
+html.sg-fallback.sg-fits body {
+  padding-right: var(--scrollbar-w, 0px);
 }
 
 body {
