@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar, 021, 034, 035 done)
+Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar, 021, 034, 035, 036-038 done)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -56,9 +56,13 @@ to Onderhoud.
 - [x] 53b.4 Rapport checkbox 035 (`028fd52`): `exam_info.show_histogram` (default true, goldens
       unchanged), ranking lines stay; `Dialog.setLoading` = the shared 3 px header bar.
 
-**Next action:** 53b-a item 5: Opdrachten genereren variant B (036, decision 167) with the shared
-footer and determinate progress bar (037-038, decision 168; Rapport/PO rapport/Afdrukken: header
-bar and status text only, decision 177).
+- [x] 53b.5 Opdrachten genereren B 036-038 (`2921391`): two columns, rows table, students per
+      class with search, shared footer (`arrangeFooter` takes any `data-align="start"`), real
+      progress bar + `Dialog.setProgress`; header bar in Afdrukken/rubric/rapport; fix: a ticked
+      checkbox counted as typing (`isEditing`). CSS in `styles/opdrachten-genereren.css`.
+
+**Next action:** 53b-a item 6: filter and preview animation (062/068, decisions 169, 176: Rubrics
+and Opdrachten only), then 53b-b (item 7: verzamelkaart and jaarlaag overview).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
