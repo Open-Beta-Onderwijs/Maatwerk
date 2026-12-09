@@ -67,7 +67,12 @@ function fullName(s: Student | undefined, id: string): string {
 /** Opens the groups of `po` (see the module docs). */
 export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
   const { year, mode } = opts;
-  const scope = { subject: po.subject, schoolsoort: po.schoolsoort, jaarlaag: po.jaarlaag };
+  const scope = {
+    subject: po.subject,
+    schoolsoort: po.schoolsoort,
+    jaarlaag: po.jaarlaag,
+    subcategory: po.subcategory,
+  };
   const classes = matchingClasses(Store.getGroupsSync(year) as PoClass[], scope);
   const byStudent = classesByStudent(classes);
   const students = new Map<string, Student>(

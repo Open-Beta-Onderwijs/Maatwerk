@@ -1352,7 +1352,7 @@ export class MockApi implements MaatwerkApi {
       readJson(relPath),
       (data ?? null) as Record<string, unknown> | null,
       {
-        own: ownStudentIds(groups, vak, userId),
+        own: (exam) => ownStudentIds(groups, vak, userId, exam),
         exam: (id) =>
           /^[\w-]+$/.test(id) ? (readJson(`${year}/exams/${id}.json`) as ExamLike | null) : null,
         record: (id) => readJson(`${year}/scores/${vak}/${id}.json`),

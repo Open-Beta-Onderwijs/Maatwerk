@@ -45,14 +45,25 @@ pub(super) fn check_score_write(
         return Ok(());
     }
     let year_ctx = YearGroups::read(storage, year, vak, &session.user_id)?;
-    if year_ctx.teaches(student) {
-        return Ok(());
-    }
+    // Per exam: a wiskunde bovenbouw exam counts only the groups of its subcategory (user,
+    // 2026-12-09: teaching a student in 4wisD1 is no right to their 4wisB scores).
     for entry in &changed {
         let ok = match entry {
-            Changed::Other => false,
+            Changed::Other => year_ctx.teaches(student, None),
             Changed::Exam(exam_id) => {
-                exam_change_allowed(storage, (year, vak), &year_ctx, student, exam_id, &old, new)?
+                let exam = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))
+                    .ok()
+                    .and_then(|rel| storage.read_json(&rel).ok().flatten());
+                year_ctx.teaches(student, exam.as_ref())
+                    || exam_change_allowed(
+                        storage,
+                        (year, vak),
+                        &year_ctx,
+                        student,
+                        (exam_id, exam.as_ref()),
+                        &old,
+                        new,
+                    )?
             }
         };
         if !ok {
@@ -159,13 +170,10 @@ fn exam_change_allowed(
     (year, vak): (&str, &str),
     groups: &YearGroups,
     student: &str,
-    exam_id: &str,
+    (exam_id, exam): (&str, Option<&Value>),
     old: &Value,
     new: &Value,
 ) -> Result<bool> {
-    let exam = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))
-        .ok()
-        .and_then(|rel| storage.read_json(&rel).ok().flatten());
     let Some(exam) = exam else {
         return Ok(nothing_for(new, exam_id));
     };
@@ -197,7 +205,7 @@ fn exam_change_allowed(
     }
     if str_list(group.get("student_ids"))
         .iter()
-        .any(|m| groups.teaches(m))
+        .any(|m| groups.teaches(m, Some(exam)))
     {
         return Ok(true);
     }
@@ -280,15 +288,46 @@ fn group_grading(rec: &Value, exam: &str) -> Map<String, Value> {
     out
 }
 
-/// The students of the user's groups of one vak in one school year.
+/// The wiskunde bovenbouw subcategories: an exam with one of these counts only the groups of it.
+const WIS_SUBS: [&str; 4] = ["wisa", "wisb", "wisc", "wisd"];
+
+/// An exam's wiskunde bovenbouw subcategory, lower case (`None`: any group counts).
+fn exam_wis_sub(exam: &Value) -> Option<String> {
+    let sub = exam.get("subcategory")?.as_str()?.to_ascii_lowercase();
+    WIS_SUBS.contains(&sub.as_str()).then_some(sub)
+}
+
+/// A group's wiskunde subcategory: the `subcategory` field, else read from the name as the UI's
+/// `parseGroupName` does ("4wisB2" -> `wisb`). `None`: unknown.
+fn group_wis_sub(group: &Value) -> Option<String> {
+    let field = group
+        .get("subcategory")
+        .and_then(Value::as_str)
+        .map(str::to_ascii_lowercase)
+        .filter(|s| !s.is_empty());
+    if field.is_some() {
+        return field;
+    }
+    let name = group
+        .get("name")
+        .and_then(Value::as_str)?
+        .to_ascii_lowercase();
+    ["wisd", "wisc", "wisb", "wisa"]
+        .into_iter()
+        .find(|s| name.contains(s))
+        .map(str::to_owned)
+}
+
+/// The students of the user's groups of one vak in one school year, with each group's
+/// wiskunde subcategory.
 struct YearGroups {
-    students: BTreeSet<String>,
+    groups: Vec<(Option<String>, BTreeSet<String>)>,
 }
 
 impl YearGroups {
     fn read(storage: &Storage, year: &str, vak: &str, user_id: &str) -> Result<YearGroups> {
         let dir = RelPath::parse(&format!("{year}/groups"))?;
-        let mut students = BTreeSet::new();
+        let mut groups = Vec::new();
         for group in storage.read_all_json(&dir)? {
             let subject = group.get("subject").and_then(Value::as_str);
             if !subject.is_some_and(|s| s.eq_ignore_ascii_case(vak)) {
@@ -297,12 +336,17 @@ impl YearGroups {
             if !str_list(group.get("docenten")).iter().any(|d| d == user_id) {
                 continue;
             }
-            students.extend(str_list(group.get("student_ids")));
+            let students = str_list(group.get("student_ids")).into_iter().collect();
+            groups.push((group_wis_sub(&group), students));
         }
-        Ok(YearGroups { students })
+        Ok(YearGroups { groups })
     }
 
-    fn teaches(&self, student: &str) -> bool {
-        self.students.contains(student)
+    /// Whether `student` is in one of the user's groups that fit `exam` (`None`: any group).
+    fn teaches(&self, student: &str, exam: Option<&Value>) -> bool {
+        let want = exam.and_then(exam_wis_sub);
+        self.groups
+            .iter()
+            .any(|(sub, students)| students.contains(student) && (want.is_none() || *sub == want))
     }
 }

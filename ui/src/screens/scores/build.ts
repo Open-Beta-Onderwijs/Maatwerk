@@ -54,7 +54,7 @@ export async function loadScoreGrid(
     return;
   }
   container.innerHTML = '';
-  const lock = scoreLock((exam.subject ?? Store.getActiveSubject()) as string, year);
+  const lock = scoreLock((exam.subject ?? Store.getActiveSubject()) as string, year, exam);
 
   let built = 0;
   for (const group of groups) {

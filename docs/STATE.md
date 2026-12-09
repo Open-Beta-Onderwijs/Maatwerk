@@ -133,10 +133,19 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       PO's thread, not the rubric's; told the user), a `#` chip marks the categorie card,
       Vorige / Volgende / a reload keep the panel open (`GradingOptions.reopened`); the PO
       placeholder says "# categorie". e2e for both.
-- [ ] 53.9c Rights bug, wiskunde (user 2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1
+- [x] 53.9c Rights bug, wiskunde (user 2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1
       is in 4wisD1 and 4wisB2. In a 4wisB exam T1 may edit S1's scores (because T1 teaches S1 in
       4wisD1); S1 must be locked for T1 there (only T2's 4wisB2). T1 keeps S1 in 4wisD exams.
-      Failing test first (core rights + mock).
+      Failing test first (core rights + mock). **User (2026-12-09), answers:** a wiskunde
+      bovenbouw exam (subcategory wisa-wisd) lists only the groups of that subcategory in Scores
+      invoeren (and what uses the same list); the lock counts only those groups; lenient: an exam
+      without such a subcategory, or a group whose subcategory is unknown (field, else the name),
+      keeps today's rule (any own wiskunde group counts; such a group fits only such an exam).
+      Done: core `rights/scores.rs` checks per changed exam (`YearGroups::teaches` takes the
+      exam; group subcategory from the field else the name); TS mirror `groupFitsExam` /
+      `ownStudentIds(.., exam)` for the mock and the UI lock (`scoreLock(vak, year, exam)`);
+      `examGroups`, PO `matchingClasses` and the PO lock tooltip list only fitting groups. Rust
+      test and Vitest with the user's example.
 - [ ] 53.9d Search bar on Groepen, Toetsen, Rubrics, Observaties, Opdrachten, in every way as the
       Leerlingen search at the top of the filters (user 2026-12-09).
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.

@@ -845,3 +845,82 @@ fn the_folder_of_another_vaks_opdracht_is_refused_too() {
     assert_eq!(opdracht_of("templates/x/y.json"), None);
     assert!(check_opdracht_folder(&s, Some(&session("admin", Role::Beheer)), "other").is_ok());
 }
+
+/// The user's example (2026-12-09): T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and
+/// 4wisB2. T1 changes S1's scores of a wisD exam, not of a wisB exam. Lenient (user): an exam
+/// without a bovenbouw subcategory, or a group whose subcategory is unknown, counts as before.
+fn wiskunde_setup(s: &Storage) {
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    for id in ["t1", "t2"] {
+        put(
+            &format!("gebruikers/{id}.json"),
+            json!({ "id": id, "isAdmin": false, "actief": true, "vakken": ["wi"] }),
+        );
+    }
+    // 4wisD1 has the field; the others only the name (older groups).
+    for (id, name, sub, docent, students) in [
+        ("g-d1", "4wisD1", Some("wisd"), "t1", vec!["s1"]),
+        ("g-b1", "4wisB1", None, "t1", vec!["s2"]),
+        ("g-b2", "4wisB2", None, "t2", vec!["s1", "s3"]),
+        ("g-x", "4awi", None, "t2", vec!["s4"]),
+    ] {
+        let mut g = json!({ "id": id, "name": name, "subject": "wi", "jaarlaag": "4",
+                            "docenten": [docent], "student_ids": students });
+        if let Some(sub) = sub {
+            g["subcategory"] = json!(sub);
+        }
+        put(&format!("{Y}/groups/{id}.json"), g);
+    }
+    for (id, kind, sub) in [
+        ("wb", "toets", Some("wisb")),
+        ("wd", "toets", Some("wisd")),
+        ("wold", "toets", None),
+        ("pb", "po", Some("wisb")),
+    ] {
+        let mut e = json!({ "id": id, "kind": kind, "subject": "wi", "jaarlaag": "4" });
+        if let Some(sub) = sub {
+            e["subcategory"] = json!(sub);
+        }
+        if kind == "po" {
+            e["projectgroepen"] = json!([{ "id": "pg", "student_ids": ["s1", "s3"] }]);
+        }
+        put(&format!("{Y}/exams/{id}.json"), e);
+    }
+}
+
+fn check_wi(s: &Storage, who: &Session, student: &str, new: Value) -> Result<()> {
+    let rel = RelPath::parse(&format!("{Y}/scores/wi/{student}.json")).unwrap();
+    check_json_write(s, Some(who), &rel, Some(&new))
+}
+
+#[test]
+fn wiskunde_the_lock_follows_the_exams_subcategory() {
+    let (_t, s) = setup();
+    wiskunde_setup(&s);
+    let t1 = session("t1", Role::Docent(None));
+    let t2 = session("t2", Role::Docent(None));
+    let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
+    // S1: T1 teaches them in wisD only.
+    assert!(check_wi(&s, &t1, "s1", score("wd")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", score("wb"))));
+    assert!(check_wi(&s, &t2, "s1", score("wb")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t2, "s1", score("wd"))));
+    // S2 in T1's 4wisB1 (subcategory from the name).
+    assert!(check_wi(&s, &t1, "s2", score("wb")).is_ok());
+    // A PO of wisB: the projectgroep with S1 and S3 is all T2's there.
+    let graded = json!({ "scores": { "pb": { "c1": 4 } },
+                         "po": { "pb": { "projectgroep": "pg" } } });
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", graded.clone())));
+    assert!(check_wi(&s, &t2, "s1", graded).is_ok());
+    // Lenient: an exam without a subcategory counts any own wiskunde group.
+    assert!(check_wi(&s, &t1, "s1", score("wold")).is_ok());
+    // A group whose subcategory is unknown fits only such an exam.
+    assert!(check_wi(&s, &t2, "s4", score("wold")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t2, "s4", score("wb"))));
+    // Both changes at once: the wisB part is refused.
+    let both = json!({ "scores": { "wd": { "q1": 3 }, "wb": { "q1": 2 } } });
+    assert!(is_forbidden(check_wi(&s, &t1, "s1", both)));
+}

@@ -196,7 +196,10 @@ school.json   secties: { <vak>: { voorzitter: <userId>, secretaris: <userId> } }
   `validate-data` warns otherwise). Absent or `null`: none.
 - The score lock is not stored: a teacher changes the score file of a student only when the
   student is in one of the teacher's groups of that vak (`docenten`), unless logged in as the
-  voorzitter or secretaris of the vak (`maatwerk_core::rights`).
+  voorzitter or secretaris of the vak (`maatwerk_core::rights`). Wiskunde (step 53, user
+  2026-12-09): for an exam with a bovenbouw `subcategory` (`wisa`-`wisd`) only the teacher's
+  groups of that subcategory count (the group's `subcategory`, else read from its name, e.g.
+  `4wisB2`); an exam without one counts every wiskunde group. No data change.
 - Guard: every login raises `school.json` `minAppVersion` to **0.26.0**: an older app would ignore
   the lock, so it opens read-only.
 

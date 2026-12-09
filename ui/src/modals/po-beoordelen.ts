@@ -14,6 +14,7 @@
 // so the reload then starts from that colleague's version (review 23 m1). A member's own lines
 // are rewritten only when they were edited here (review 23 M2).
 
+import { groupFitsExam } from '../domain/rights';
 import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
   closeModal,
@@ -129,7 +130,7 @@ export function openPoGrading(
   ]);
   // Step 35 (decision 79): a projectgroep without one of the teacher's students is read-only;
   // a student's own lines only for that student's teacher (or the voorzitter / secretaris).
-  const lock = scoreLock(subject, year);
+  const lock = scoreLock(subject, year, exam);
   const readOnly = members.every((m) => lock.locked(m));
   const ownLocked = (m: string) => lock.locked(m);
   const lockText = readOnly
@@ -139,13 +140,17 @@ export function openPoGrading(
             (
               Store.getGroupsSync(year) as {
                 subject?: string;
+                name?: string;
+                subcategory?: string | null;
                 docenten?: string[];
                 student_ids: unknown[];
               }[]
             )
               .filter(
                 (g) =>
-                  g.subject === subject && g.student_ids.some((s) => members.includes(String(s))),
+                  g.subject === subject &&
+                  groupFitsExam(g, exam) &&
+                  g.student_ids.some((s) => members.includes(String(s))),
               )
               .flatMap((g) => g.docenten ?? []),
           ),

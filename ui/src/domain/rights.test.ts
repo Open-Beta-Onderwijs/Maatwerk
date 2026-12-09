@@ -9,6 +9,7 @@ import {
   bestuurOf,
   changedExams,
   editableStudents,
+  groupFitsExam,
   lockTitle,
   ownStudentIds,
   rttiTemplateVak,
@@ -44,7 +45,7 @@ const exams: Record<string, ExamLike> = {
 
 function ctx(records: Record<string, Record<string, unknown>> = {}): ScoreWriteContext {
   return {
-    own: new Set(['1', '2']),
+    own: () => new Set(['1', '2']),
     exam: (id) => exams[id] ?? null,
     record: (id) => records[id] ?? null,
   };
@@ -172,5 +173,49 @@ describe('lockTitle', () => {
     expect(lockTitle([], [])).toBe(
       'Alleen-lezen: alleen de sectievoorzitter of -secretaris kan deze scores wijzigen.',
     );
+  });
+
+  it('wiskunde: the lock and the roster follow the exam subcategory (user 2026-12-09)', () => {
+    // T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and 4wisB2 (core test, same case).
+    const groups = [
+      { name: '4wisD1', subcategory: 'wisd', subject: 'wi', docenten: ['t1'], student_ids: ['s1'] },
+      { name: '4wisB1', subject: 'wi', docenten: ['t1'], student_ids: ['s2'] },
+      { name: '4wisB2', subject: 'wi', docenten: ['t2'], student_ids: ['s1', 's3'] },
+      { name: '4awi', subject: 'wi', docenten: ['t2'], student_ids: ['s4'] },
+    ];
+    const wiExams: Record<string, ExamLike> = {
+      wb: { kind: 'toets', subcategory: 'wisb' },
+      wd: { kind: 'toets', subcategory: 'WisD' },
+      wold: { kind: 'toets' },
+      pb: {
+        kind: 'po',
+        subcategory: 'wisb',
+        projectgroepen: [{ id: 'pg', student_ids: ['s1', 's3'] }],
+      },
+    };
+    const wiCtx = (user: string): ScoreWriteContext => ({
+      own: (exam) => ownStudentIds(groups, 'wi', user, exam),
+      exam: (id) => wiExams[id] ?? null,
+      record: () => null,
+    });
+    const score = (exam: string) => ({ scores: { [exam]: { q1: 3 } } });
+    expect(groups.filter((g) => groupFitsExam(g, wiExams.wb)).map((g) => g.name)).toEqual([
+      '4wisB1',
+      '4wisB2',
+    ]);
+    expect(groups.filter((g) => groupFitsExam(g, wiExams.wold))).toHaveLength(4);
+    expect(teacherMayWrite('s1', null, score('wd'), wiCtx('t1'))).toBe(true);
+    expect(teacherMayWrite('s1', null, score('wb'), wiCtx('t1'))).toBe(false);
+    expect(teacherMayWrite('s1', null, score('wb'), wiCtx('t2'))).toBe(true);
+    expect(teacherMayWrite('s2', null, score('wb'), wiCtx('t1'))).toBe(true);
+    const graded = { scores: { pb: { c1: 4 } }, po: { pb: { projectgroep: 'pg' } } };
+    expect(teacherMayWrite('s1', null, graded, wiCtx('t1'))).toBe(false);
+    expect(teacherMayWrite('s1', null, graded, wiCtx('t2'))).toBe(true);
+    expect(teacherMayWrite('s1', null, score('wold'), wiCtx('t1'))).toBe(true);
+    expect(teacherMayWrite('s4', null, score('wold'), wiCtx('t2'))).toBe(true);
+    expect(teacherMayWrite('s4', null, score('wb'), wiCtx('t2'))).toBe(false);
+    // The score grid's lock.
+    expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wb)!]).toEqual(['s2']);
+    expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wd)!]).toEqual(['s1']);
   });
 });
