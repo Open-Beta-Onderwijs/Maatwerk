@@ -32,7 +32,20 @@ Step 53 merged into main by the user's request (merge `98e1137`, tag `step-53`).
       `docs/testing.md`). It made the screenshots in `design/step-53b/`.
 - [ ] 53b.1b Conflict list for the user (STOP if something must be decided).
 
-**Next action:** give the user the conflict list and wait for answers.
+Conflict list given to the user (2026-12-09), waiting for answers on: Q1 jaarlaag over several
+schoolsoorten (one card, exams as a union?); Q2 wiskunde classes without a known variant
+("4awi"); Q3 presence writes (keep open/close of the score modal immediate?); Q4 Observaties has
+no preview panel (animation on Rubrics and Opdrachten only?); Q5 Rapport/PO rapport/Afdrukken
+have no progress count (indeterminate bar there?); Q6 rapport checkbox also hides the 👑/🥈
+ranking lines?; Q7 sectie Instellingen (RTTI uitleg, Sectie) in the same new layout? Found, no
+question: tags store the gebruiker id (034 is rendering only, no migration); a score file's
+`_meta.updatedBy` plus the sync event's before/after give the cell (no format change); crate
+`stats`/`boxplot`/histogram over all students covers the jaarlaag numbers (no new function);
+PO rapport has no histogram (no checkbox there); grenswaarden defaults are already 40/70;
+placeholders start with "Bijvoorbeeld: " (stripped when filling); one deep link
+(`shell/notices.ts` -> `gegevens`) maps to Onderhoud.
+
+**Next action:** wait for the user's answers, then start with 003/010/scrollbar (53b-a item 2).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
