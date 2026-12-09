@@ -27,14 +27,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: 'visual.spec.ts',
+      testIgnore: ['visual.spec.ts', 'catalogue.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     // Playwright's WebKit is close to, not the same as, the app's WebView on macOS and Linux:
     // it catches engine differences (CSS, events, canvas, workers), not the OS integration.
     {
       name: 'webkit',
-      testIgnore: 'visual.spec.ts',
+      testIgnore: ['visual.spec.ts', 'catalogue.spec.ts'],
       use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 },
     },
     // Local visual regression (npm run test:visual); not part of test:e2e or CI.

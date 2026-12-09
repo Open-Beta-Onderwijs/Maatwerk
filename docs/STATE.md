@@ -27,6 +27,9 @@ Step 53 merged into main by the user's request (merge `98e1137`, tag `step-53`).
 
 - [x] 53b.1 Design files committed (mocks `R1*`, screenshots `design/step-53b/`, prompt, README
       row 100-109 and section 4.19).
+- [x] 53b.0 Screen catalogue (`npm run catalogue -w ui`, `maatwerk-cli render-serve`; made
+      before the design round on the old branch `step/53b-visual-backlog`, cherry-picked; see
+      `docs/testing.md`). It made the screenshots in `design/step-53b/`.
 - [ ] 53b.1b Conflict list for the user (STOP if something must be decided).
 
 **Next action:** give the user the conflict list and wait for answers.

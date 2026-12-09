@@ -1,0 +1,1105 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The screen catalogue (step 53b, user 2026-12-09): numbered 1500x1500 screenshots of every
+// view, in the order a user meets them, for design reviews (001.png, 002.png, …: a number to
+// hand to Claude Design). Mock build of the `school` fixture, light look; the admin for most
+// screens, the nat teacher for the docent tabs, a Gast where it looks different. Previews and
+// PDFs are real Typst renders: `maatwerk-cli render-serve` on the same synthetic fixture.
+//
+//   cargo build --release -p maatwerk-cli        (PowerShell)
+//   npm run catalogue -w ui                      (CATALOGUE_OUT=<dir> to choose the folder)
+//
+// Not a test: it is not in test:e2e or CI (playwright.catalogue.config.ts). The numbers follow
+// the order of the shots below, so a rerun of the same script gives the same numbers; a step
+// that fails is logged and skipped, which shifts the numbers after it.
+
+import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { EXAMS } from './grid-driver';
+import {
+  cardMenu,
+  chooseVak,
+  enterPin,
+  examMenuItem,
+  openMenuAt,
+  readMockJson,
+  seedFiles,
+  settingsItem,
+  TEACHER,
+  viewSettled,
+  withMock,
+} from './helpers';
+import { PO_ID, poSeed } from './po-seed';
+
+const ROOT = fileURLToPath(new URL('../../', import.meta.url));
+const CLI = join(
+  ROOT,
+  'target',
+  'release',
+  process.platform === 'win32' ? 'maatwerk-cli.exe' : 'maatwerk-cli',
+);
+const today = new Date().toISOString().slice(0, 10);
+const OUT = process.env.CATALOGUE_OUT ?? join(homedir(), 'Pictures', 'maatwerk-shots', today);
+/** number -> name, for the report; kept in target/ (the counter survives a worker restart). */
+const INDEX = join(ROOT, 'target', 'catalogue-index.txt');
+const FAILED = join(ROOT, 'target', 'catalogue-failed.txt');
+
+test.describe.configure({ mode: 'default' });
+
+// ── Real Typst renders ──────────────────────────────────────────────────────────────────────
+
+let renderer: ChildProcessWithoutNullStreams | null = null;
+/** The renderer's copy of the fixture; opdrachten the mock made or changed are written into it. */
+let dataDir = '';
+let renderSeq = 0;
+const pending = new Map<number, (line: string) => void>();
+
+function startRenderer(): ChildProcessWithoutNullStreams {
+  if (renderer) return renderer;
+  if (!existsSync(CLI)) throw new Error(`no ${CLI}: run cargo build --release -p maatwerk-cli`);
+  const data = mkdtempSync(join(tmpdir(), 'maatwerk-catalogue-data-'));
+  execFileSync(process.execPath, [join(ROOT, 'tools/fixtures/generate.mjs'), 'school', data]);
+  dataDir = data;
+  const out = mkdtempSync(join(tmpdir(), 'maatwerk-catalogue-pdf-'));
+  const child = spawn(CLI, ['render-serve', data, out]);
+  let buf = '';
+  child.stdout.setEncoding('utf8');
+  child.stdout.on('data', (chunk: string) => {
+    buf += chunk;
+    let nl;
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, nl);
+      buf = buf.slice(nl + 1);
+      const id = (JSON.parse(line) as { id: number }).id;
+      pending.get(id)?.(line);
+      pending.delete(id);
+    }
+  });
+  child.stderr.on('data', (d) => process.stderr.write(d));
+  renderer = child;
+  return child;
+}
+
+/** One render request (JSON text from the page); a PDF comes back as base64. */
+function render(json: string): Promise<string> {
+  const child = startRenderer();
+  const id = ++renderSeq;
+  const { files, ...rest } = JSON.parse(json) as { files?: Record<string, string> };
+  // The opdracht folders as the mock has them now (copies, new versions, AI edits).
+  for (const [rel, b64] of Object.entries(files ?? {})) {
+    if (rel.split('/').includes('..')) continue;
+    const path = join(dataDir, ...rel.split('/'));
+    mkdirSync(join(path, '..'), { recursive: true });
+    writeFileSync(path, Buffer.from(b64, 'base64'));
+  }
+  const req = { ...rest, id };
+  return new Promise((resolve) => {
+    pending.set(id, (line) => {
+      const answer = JSON.parse(line) as { pdf?: string; pdf64?: string };
+      if (answer.pdf) answer.pdf64 = readFileSync(answer.pdf).toString('base64');
+      resolve(JSON.stringify(answer));
+    });
+    child.stdin.write(`${JSON.stringify(req)}\n`);
+  });
+}
+
+test.afterAll(() => {
+  renderer?.stdin.end();
+  renderer = null;
+});
+
+/** Replaces the mock's canned renders with real ones (after every page load). */
+async function realRenders(page: Page): Promise<void> {
+  await withMock(page, (m) => {
+    type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const mm = m as unknown as Any;
+    const w = window as unknown as { __catalogueRender: (j: string) => Promise<string> };
+    /** The mock's files of these opdrachten, base64, for the renderer's data folder. */
+    const filesOf = (ids: string[]): Record<string, string> => {
+      const out: Record<string, string> = {};
+      for (const [path, bytes] of mm.files as Map<string, Uint8Array>) {
+        if (!ids.some((id) => path.startsWith(`opdrachten/${id}/`))) continue;
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000)
+          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        out[path] = btoa(bin);
+      }
+      return out;
+    };
+    const call = async (req: Any): Promise<Any> => {
+      const ids = [
+        req.opdrachtId,
+        ...((req.jobs as Any[] | undefined) ?? []).map((j) => j.opdrachtId),
+      ];
+      const withFiles = { ...req, files: filesOf(ids.filter((x): x is string => !!x)) };
+      const r = JSON.parse(await w.__catalogueRender(JSON.stringify(withFiles))) as Any;
+      if (r.error) throw Object.assign(new Error(r.error), { kind: 'typst', message: r.error });
+      return r;
+    };
+    const pdf = (name: string, r: Any): string => {
+      const bin = atob(r.pdf64 as string);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const path = `C:\\Maatwerk-mock\\temp\\${name}`;
+      mm.pdfs.set(path, bytes);
+      const old = mm.pdfUrls.get(path);
+      if (old) URL.revokeObjectURL(old);
+      mm.pdfUrls.delete(path);
+      return path;
+    };
+    mm.renderRapportPdf = async (_id: string, students: unknown, info: unknown) => {
+      const r = await call({ kind: 'rapport', students, info });
+      return { pdfPath: pdf('rapport_preview.pdf', r), warnings: r.warnings };
+    };
+    mm.renderPoRapportPdf = async (_id: string, students: unknown, info: unknown) => {
+      const r = await call({ kind: 'po-rapport', students, info });
+      return { pdfPath: pdf('rapport_preview.pdf', r), warnings: r.warnings };
+    };
+    mm.renderRubricPdf = async (info: unknown) => {
+      const r = await call({ kind: 'rubric-pdf', info });
+      return { pdfPath: pdf('rubric_preview.pdf', r), warnings: r.warnings };
+    };
+    mm.renderRubricSvg = async (info: unknown) => {
+      const r = await call({ kind: 'rubric-svg', info });
+      return { pages: r.pages, warnings: r.warnings };
+    };
+    mm.renderAssignmentSvg = async (opdrachtId: string, title: string, previewContent?: string) => {
+      const r = await call({ kind: 'assignment-svg', opdrachtId, title, previewContent });
+      return { pages: r.pages, warnings: r.warnings };
+    };
+    mm.renderAssignmentBatch = async (jobs: unknown[], opts: Any = {}) => {
+      const total = jobs.length;
+      for (const cb of mm.progressListeners) cb({ done: 0, total });
+      const r = await call({ kind: 'batch', jobs, opts });
+      for (const cb of mm.progressListeners) cb({ done: total, total });
+      return {
+        pdfPath: pdf(opts.outputName ?? 'opdrachten.pdf', r),
+        pages: r.pages,
+        warnings: r.warnings,
+      };
+    };
+    // The live editor: every successful compile shows the real pages of the buffer.
+    const ed = mm.editor as Any;
+    const emit = ed.emit.bind(ed) as (u: Any) => void;
+    let opened = { id: '', title: '' };
+    const open = mm.editorOpen.bind(mm) as (id: string, t: string) => Promise<unknown>;
+    mm.editorOpen = (id: string, title: string) => {
+      opened = { id, title };
+      return open(id, title);
+    };
+    ed.emit = (u: Any) => {
+      const s = ed.sessions.get(u.session);
+      if (!u.ok || !s) return emit(u);
+      call({
+        kind: 'assignment-svg',
+        opdrachtId: opened.id,
+        title: opened.title,
+        previewContent: ed.text(s),
+      })
+        .then((r) =>
+          emit({
+            ...u,
+            pageCount: r.pages.length,
+            pages: (r.pages as string[]).map((svg, index) => ({
+              index,
+              hash: `real-${u.generation}-${index}`,
+              svg,
+            })),
+          }),
+        )
+        .catch(() => emit(u));
+    };
+  });
+}
+
+// ── Shots ──────────────────────────────────────────────────────────────────────────────────
+
+function nextNumber(): number {
+  return existsSync(INDEX) ? readFileSync(INDEX, 'utf8').split('\n').filter(Boolean).length + 1 : 1;
+}
+
+/** Waits until the view is still, then saves the next number. */
+async function shot(page: Page, name: string): Promise<void> {
+  await viewSettled(page).catch(() => {});
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // pdf.js and the preview panels draw after their data arrives.
+  await page.waitForTimeout(350);
+  const n = String(nextNumber()).padStart(3, '0');
+  await page.screenshot({ path: join(OUT, `${n}.png`), animations: 'disabled', caret: 'hide' });
+  appendFileSync(INDEX, `${n}  ${test.info().title} › ${name}\n`);
+}
+
+/** One step of a section: a failure is logged and the section goes on (Escape closes what is open). */
+async function step(
+  page: Page,
+  label: string,
+  fn: () => Promise<void>,
+  limitMs = 90_000,
+): Promise<void> {
+  try {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      fn(),
+      new Promise((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`step took longer than ${limitMs / 1000} s`)),
+          limitMs,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
+  } catch (e) {
+    const msg = String((e as Error).message ?? e).split('\n')[0];
+    appendFileSync(FAILED, `${test.info().title} › ${label}: ${msg}\n`);
+    // What the page showed when the step failed (target/catalogue-debug/), to fix the step.
+    const safe = `${test.info().title}-${label}`.replace(/[^\w-]+/g, '_');
+    await page
+      .screenshot({ path: join(ROOT, 'target', 'catalogue-debug', `${safe}.png`), timeout: 5_000 })
+      .catch(() => {});
+    for (let i = 0; i < 3; i++) await page.keyboard.press('Escape').catch(() => {});
+  }
+}
+
+// ── Navigation ─────────────────────────────────────────────────────────────────────────────
+
+const ADMIN = 'admin';
+
+async function boot(page: Page): Promise<void> {
+  await page.exposeFunction('__catalogueRender', render).catch(() => {});
+}
+
+async function loginAs(page: Page, userId = TEACHER, subject = 'nat'): Promise<void> {
+  await boot(page);
+  await page.goto('/');
+  await chooseVak(page, subject);
+  await page.locator(`.user-badge[data-user-id="${userId}"]`).click();
+  await enterPin(page);
+  await expect(page.locator('#topbar')).toBeVisible();
+  await realRenders(page);
+  await viewSettled(page);
+}
+
+async function screen(page: Page, name: string): Promise<void> {
+  await page.locator(`.nav-btn[data-screen="${name}"]`).click();
+  await expect(page.locator(`#screen-${name}`)).toHaveClass(/\bactive\b/);
+  await viewSettled(page);
+}
+
+const dialog = (page: Page): Locator => page.locator('.dlg').filter({ visible: true }).last();
+
+/** Closes the top dialog (its ✕ or Annuleren, else Escape). */
+async function closeDialog(page: Page): Promise<void> {
+  const d = dialog(page);
+  if (!(await d.count())) return;
+  const close = d
+    .locator(
+      '.dlg-close, [aria-label="Sluiten"], button:has-text("Annuleren"), button:has-text("Sluiten")',
+    )
+    .filter({ visible: true })
+    .first();
+  if (await close.count()) await close.click();
+  else await page.keyboard.press('Escape');
+  await page.waitForTimeout(150);
+  // An "unsaved changes" question: leave without saving.
+  const leave = page.getByRole('button', {
+    name: /Niet opslaan|Wijzigingen weggooien|Sluiten zonder/,
+  });
+  if (await leave.filter({ visible: true }).count()) await leave.first().click();
+}
+
+/** Shoots every tab ([data-tab]) of the top dialog after the first. */
+async function shootTabs(page: Page, prefix: string): Promise<void> {
+  const tabs = dialog(page).locator('[data-tab]').filter({ visible: true });
+  const n = await tabs.count();
+  for (let i = 0; i < n; i++) {
+    const tab = tabs.nth(i);
+    const name = (await tab.getAttribute('data-tab')) ?? String(i);
+    // The tab that is already open was shot with the dialog.
+    const open = await tab.evaluate(
+      (e) => e.getAttribute('aria-selected') === 'true' || e.classList.contains('active'),
+    );
+    if (open) continue;
+    await tab.click();
+    await shot(page, `${prefix} tab ${name}`);
+  }
+}
+
+async function pick(page: Page, item: string): Promise<void> {
+  await page.getByRole('menuitem', { name: item }).filter({ visible: true }).first().click();
+}
+
+/** Opens a card's ⋮ menu and picks an item. */
+async function cardPick(card: Locator, item: string): Promise<void> {
+  await cardMenu(card, item);
+}
+
+// ── The catalogue ──────────────────────────────────────────────────────────────────────────
+
+test('reset', () => {
+  mkdirSync(OUT, { recursive: true });
+  for (const f of readdirSync(OUT)) if (/^\d{3}\.png$/.test(f)) rmSync(join(OUT, f));
+  writeFileSync(INDEX, '');
+  writeFileSync(FAILED, '');
+});
+
+test('Start en inloggen', async ({ page }) => {
+  await boot(page);
+  await step(page, 'splash', async () => {
+    await page.route('**/*.js', (r) => r.abort());
+    await page.goto('/');
+    await page.locator('#splash').waitFor();
+    await shot(page, 'splash');
+    await page.unroute('**/*.js');
+  });
+  await step(page, 'login', async () => {
+    await page.goto('/');
+    await page.locator('.login[data-stage="start"]').waitFor();
+    await shot(page, 'login 1: vak kiezen');
+    await chooseVak(page, 'nat');
+    await shot(page, 'login 2: gebruiker kiezen');
+    await page.locator(`.user-badge[data-user-id="${ADMIN}"]`).click();
+    await page.locator('#pin-new').waitFor();
+    await shot(page, 'login 3: pincode kiezen (eerste keer)');
+    await page.locator('#pin-new').fill('12345');
+    await page.locator('#pin-repeat').fill('54321');
+    await page.locator('#pin-ok').click();
+    await shot(page, 'login 3: pincodes verschillen (fout)');
+    await page.locator('#pin-repeat').fill('12345');
+    await page.locator('#pin-ok').click();
+    await page.locator('#codes-kept').waitFor();
+    await shot(page, 'login: herstelcodes (admin, eerste keer)');
+  });
+  await step(page, 'over', async () => {
+    await page.goto('/');
+    await page.getByText('Over Maatwerk').click();
+    await page.waitForTimeout(400);
+    await shot(page, 'Over Maatwerk');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'login pin', async () => {
+    const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${TEACHER}.json`);
+    await seedFiles(page, { [`gebruikers/${TEACHER}.json`]: { ...user, pinHash: 'mock$12345' } });
+    await page.goto('/');
+    await chooseVak(page, 'nat');
+    await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
+    await page.locator('#pin-input').waitFor();
+    await shot(page, 'login 3: pincode invoeren');
+    await page.locator('#pin-input').fill('99999');
+    await page.locator('#pin-ok').click();
+    await page.waitForTimeout(300);
+    await shot(page, 'login 3: verkeerde pincode');
+  });
+});
+
+test('Docent: Leerlingen', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'leerlingen');
+    await shot(page, 'Leerlingen');
+  });
+  await step(page, 'filters', async () => {
+    const box = page.locator('#screen-leerlingen input[type="search"]').first();
+    await box.fill('van');
+    await page
+      .locator('#filter-sidebar .fs-group[data-group="jaarlaag"] label.fs-opt input')
+      .first()
+      .click();
+    await shot(page, 'Leerlingen: filter en zoeken in gebruik');
+    await box.fill('xyzzy');
+    await shot(page, 'Leerlingen: leeg (niets gevonden)');
+    await box.fill('');
+  });
+  await step(page, 'profiel', async () => {
+    await screen(page, 'leerlingen');
+    await page.locator('[data-action="profile"]').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Leerlingprofiel');
+    await shootTabs(page, 'Leerlingprofiel');
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Groepen', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'groepen');
+    await shot(page, 'Groepen');
+  });
+  await step(page, 'groepsoverzicht', async () => {
+    await page.locator('[data-action="open-group"]').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Groepsoverzicht');
+    await shootTabs(page, 'Groepsoverzicht');
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Toetsen', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'toetsen');
+    await shot(page, 'Toetsen');
+  });
+  await step(page, 'stack', async () => {
+    const toggle = page.locator('[data-action="exam-attempts"]').first();
+    await toggle.click();
+    await shot(page, 'Toetsen: pogingen uitgeklapt');
+    await toggle.click();
+  });
+  await step(page, 'filters', async () => {
+    const box = page.locator('#screen-toetsen input[type="search"]').first();
+    await box.fill('H1');
+    await shot(page, 'Toetsen: zoeken in gebruik');
+    await box.fill('xyzzy');
+    await shot(page, 'Toetsen: leeg (niets gevonden)');
+    await box.fill('');
+  });
+  await step(page, 'menu', async () => {
+    await openMenuAt(page.locator('[data-action="exam-menu"]:not([data-kind="summary"])').first());
+    await shot(page, 'Toetsen: ⋮ menu toets');
+    await page.keyboard.press('Escape');
+    await openMenuAt(page.locator('[data-action="exam-menu"][data-kind="summary"]').first());
+    await shot(page, 'Toetsen: ⋮ menu verzamelkaart');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'overzicht', async () => {
+    await page.locator('[data-action="exam-overview"]').filter({ hasText: 'H2' }).first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Toetsoverzicht');
+    await shootTabs(page, 'Toetsoverzicht');
+    await closeDialog(page);
+  });
+  await step(page, 'scores', async () => {
+    await examMenuItem(page, EXAMS.h2, 'Scores invoeren');
+    await page.locator('.dlg.modal-scores').waitFor();
+    await shot(page, 'Scores invoeren');
+    await page.locator('#sc-berichten').click();
+    const input = page.locator('.sc-ber-side .ber-input');
+    await input.click();
+    await page.keyboard.type('Vraag 3 is lastig nagekeken, graag even kijken.');
+    await page.keyboard.press('Enter');
+    await shot(page, 'Scores invoeren: Berichten open');
+    await closeDialog(page);
+  });
+  await step(page, 'rapport', async () => {
+    await examMenuItem(page, EXAMS.h2, 'Rapport genereren');
+    await expect(page.frameLocator('.rapport-pdf-frame').locator('canvas').first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await shot(page, 'Rapport genereren (echte PDF)');
+    await closeDialog(page);
+  });
+  await step(
+    page,
+    'opdrachten genereren',
+    async () => {
+      await examMenuItem(page, EXAMS.h2, 'Opdrachten genereren');
+      await dialog(page).waitFor();
+      await shot(page, 'Opdrachten genereren');
+      const go = dialog(page)
+        .getByRole('button', { name: /Genereren/ })
+        .filter({ visible: true })
+        .last();
+      if (await go.isEnabled().catch(() => false)) {
+        await go.click();
+        await shot(page, 'Opdrachten genereren: bezig');
+        // Every student's opdracht is a real Typst compile: this takes a while.
+        await expect(dialog(page).getByText('Opdrachten worden gegenereerd')).toBeHidden({
+          timeout: 280_000,
+        });
+        await page.waitForTimeout(2_000);
+        await shot(page, 'Opdrachten genereren: resultaat');
+      }
+      await closeDialog(page);
+    },
+    300_000,
+  );
+  await step(page, 'herkansing', async () => {
+    await examMenuItem(page, EXAMS.h2, 'Inhaal / herkansing toevoegen');
+    await dialog(page).waitFor();
+    await shot(page, 'Inhaal / herkansing toevoegen');
+    await closeDialog(page);
+  });
+  await step(page, 'toets bewerken', async () => {
+    await examMenuItem(page, EXAMS.h2, 'Toets bewerken');
+    await dialog(page).waitFor();
+    await shot(page, 'Toets bewerken');
+    await closeDialog(page);
+  });
+  await step(page, 'verzamelkaart', async () => {
+    await openMenuAt(page.locator('[data-action="exam-menu"][data-kind="summary"]').first());
+    await pick(page, 'Verzamelkaart bewerken');
+    await dialog(page).waitFor();
+    await shot(page, 'Verzamelkaart bewerken');
+    await closeDialog(page);
+  });
+  await step(page, 'verwijderen', async () => {
+    await examMenuItem(page, EXAMS.empty, 'Toets verwijderen');
+    await dialog(page).waitFor();
+    await shot(page, 'Toets verwijderen: bevestigen');
+    await closeDialog(page);
+  });
+  await step(page, 'toets nieuw', async () => {
+    await page.locator('#btn-add-exam').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Toets toevoegen, stap 1');
+    await page.locator('#f-e-next').click();
+    await page.waitForTimeout(200);
+    await shot(page, 'Toets toevoegen: verplichte velden (fout)');
+    await page.locator('#f-etitle').fill('Toets H5 Licht');
+    const d = dialog(page);
+    for (const sel of [
+      '.ss-btn:not([disabled])',
+      '.jl-btn:not([disabled])',
+      '.per-btn:not([disabled])',
+    ]) {
+      const b = d.locator(sel).filter({ visible: true }).first();
+      if (await b.count()) await b.click();
+    }
+    await page.locator('#f-e-next').click();
+    await page.waitForTimeout(300);
+    await shot(page, 'Toets toevoegen, stap 2');
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Praktische opdracht (PO)', async ({ page }) => {
+  await boot(page);
+  await page.goto('/');
+  await seedFiles(page, await poSeed(page, { grading: true }));
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'toetsen');
+    await page.locator(`[data-exam-card="${PO_ID}"]`).scrollIntoViewIfNeeded();
+    await shot(page, 'Toetsen met PO-kaart');
+  });
+  await step(page, 'menu', async () => {
+    await openMenuAt(page.locator(`[data-action="exam-menu"][data-id="${PO_ID}"]`).first());
+    await shot(page, 'PO: ⋮ menu');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'overzicht', async () => {
+    await page.locator(`[data-exam-card="${PO_ID}"] .tcard-title`).click();
+    await dialog(page).waitFor();
+    await shot(page, 'PO-overzicht');
+    await shootTabs(page, 'PO-overzicht');
+    const per = dialog(page).getByRole('button', { name: 'Per projectgroep' });
+    if (await per.count()) {
+      await per.click();
+      await shot(page, 'PO-overzicht: per projectgroep');
+    }
+    await closeDialog(page);
+  });
+  await step(page, 'scores', async () => {
+    await examMenuItem(page, PO_ID, 'Scores invoeren');
+    await dialog(page).waitFor();
+    await shot(page, 'PO: scores');
+    await page.locator('[data-grade-group]').first().click();
+    await page.locator('.dlg--po-grade').waitFor();
+    await shot(page, 'PO beoordelen (projectgroep)');
+    await closeDialog(page);
+    await closeDialog(page);
+  });
+  await step(page, 'rapport', async () => {
+    await examMenuItem(page, PO_ID, 'Rapport genereren');
+    await expect(page.frameLocator('.rapport-pdf-frame').locator('canvas').first()).toBeVisible({
+      timeout: 60_000,
+    });
+    await shot(page, 'PO-rapport (echte PDF)');
+    await closeDialog(page);
+  });
+  await step(page, 'po bewerken', async () => {
+    await examMenuItem(page, PO_ID, 'Toets bewerken').catch(async () => {
+      await page.keyboard.press('Escape');
+      await examMenuItem(page, PO_ID, 'PO bewerken');
+    });
+    await dialog(page).waitFor();
+    await shot(page, 'PO bewerken');
+    await closeDialog(page);
+  });
+  await step(page, 'po nieuw', async () => {
+    await screen(page, 'toetsen');
+    await page.locator('#btn-add-po').click();
+    const d = page.locator('.dlg--po');
+    await d.waitFor();
+    await shot(page, 'PO toevoegen, stap 1');
+    await d.locator('#po-naam').fill('PO Onderzoek valbeweging 2');
+    await d.locator('.ss-btn[data-ss="Havo"]').click();
+    await d.locator('.jl-btn[data-jl="3"]').click();
+    await d.locator('.per-btn[data-per="2"]').click();
+    await d.locator('#po-rubric-host .csel-trigger').click();
+    await shot(page, 'PO toevoegen: rubric kiezen');
+    await d.locator('#po-rubric-host .csel-option').first().click();
+    await d.locator('#po-next').click();
+    const g = page.locator('.dlg--po-groups');
+    await g.waitFor();
+    await shot(page, 'PO toevoegen, stap 2: projectgroepen');
+    await g.locator('.po-stu').first().click();
+    await g.locator('.po-stu').nth(1).click();
+    await g.locator('.po-group-name').first().fill('Valtoren');
+    await g.locator('#po-add-group').click();
+    await shot(page, 'PO toevoegen, stap 2: een groep gemaakt');
+    await closeDialog(page);
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Rubrics', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'rubrics');
+    await shot(page, 'Rubrics');
+  });
+  await step(page, 'preview', async () => {
+    await page.locator('#screen-rubrics [data-action="preview"]').first().click();
+    await page.waitForTimeout(800);
+    await shot(page, 'Rubrics: voorbeeldpaneel (echte render)');
+  });
+  await step(page, 'menu', async () => {
+    await openMenuAt(page.locator('#screen-rubrics [data-action="rubric-menu"]').first());
+    await shot(page, 'Rubrics: ⋮ menu');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'bewerken', async () => {
+    await openMenuAt(page.locator('#screen-rubrics [data-action="rubric-menu"]').first());
+    await pick(page, 'Bewerken');
+    await dialog(page).waitFor();
+    await shot(page, 'Rubric bewerken');
+    const ber = dialog(page)
+      .getByRole('button', { name: /Berichten/ })
+      .first();
+    if (await ber.count()) {
+      await ber.click();
+      await page.waitForTimeout(300);
+      await shot(page, 'Rubric bewerken: Berichten open');
+    }
+    await closeDialog(page);
+  });
+  await step(page, 'afdrukken', async () => {
+    await openMenuAt(page.locator('#screen-rubrics [data-action="rubric-menu"]').first());
+    await pick(page, 'Afdrukken');
+    await page.waitForTimeout(1500);
+    await shot(page, 'Rubric afdrukken');
+    await closeDialog(page);
+  });
+  await step(page, 'nieuw', async () => {
+    await page.locator('#btn-add-rubric').click();
+    await dialog(page).waitFor();
+    // Opslaan stays disabled while the rubric is invalid: no separate error shot.
+    await shot(page, 'Rubric toevoegen');
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Observaties', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'screen', async () => {
+    await screen(page, 'observaties');
+    await shot(page, 'Observaties');
+  });
+  await step(page, 'menu', async () => {
+    await openMenuAt(page.locator('#screen-observaties button[aria-label="Meer acties"]').first());
+    await shot(page, 'Observaties: ⋮ menu');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'bewerken', async () => {
+    await page.locator('[data-action="edit-obs"]').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Observatie bewerken');
+    await closeDialog(page);
+  });
+  await step(page, 'nieuw', async () => {
+    await page.locator('#btn-add-obs').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Observatie toevoegen');
+    await dialog(page)
+      .getByRole('button', { name: /Opslaan|Toevoegen/ })
+      .last()
+      .click();
+    await page.waitForTimeout(250);
+    await shot(page, 'Observatie toevoegen: verplichte velden (fout)');
+    await closeDialog(page);
+  });
+  // No delete shot: Verwijderen is disabled for every observatie of the fixture (in use or not
+  // the teacher's own); the toets and opdracht delete dialogs show the confirm.
+});
+
+test('Docent: Opdrachten', async ({ page }) => {
+  await loginAs(page);
+  const first = () => page.locator('#opdracht-list .icard').first();
+  await step(page, 'screen', async () => {
+    await screen(page, 'opdrachten');
+    await shot(page, 'Opdrachten');
+  });
+  await step(page, 'filters', async () => {
+    const box = page.locator('#screen-opdrachten input[type="search"]').first();
+    await box.fill('xyzzy');
+    await shot(page, 'Opdrachten: leeg (niets gevonden)');
+    await box.fill('');
+  });
+  await step(page, 'preview', async () => {
+    await page.locator('#screen-opdrachten [data-action="preview"]').first().click();
+    await page.waitForTimeout(1500);
+    await shot(page, 'Opdrachten: voorbeeldpaneel (echte render)');
+  });
+  await step(page, 'menu', async () => {
+    await openMenuAt(first().getByRole('button', { name: 'Meer acties' }));
+    await shot(page, 'Opdrachten: ⋮ menu');
+    await page.keyboard.press('Escape');
+  });
+  await step(page, 'bewerken', async () => {
+    await cardPick(first(), 'Bewerken');
+    await dialog(page).waitFor();
+    await shot(page, 'Opdracht bewerken');
+    await closeDialog(page);
+  });
+  await step(page, 'afdrukken', async () => {
+    await cardPick(first(), 'Afdrukken');
+    await dialog(page).waitFor();
+    await page.waitForTimeout(1000);
+    await shot(page, 'Opdracht afdrukken');
+    await closeDialog(page);
+  });
+  await step(page, 'kopiëren', async () => {
+    await cardPick(first(), 'Kopiëren');
+    await page.locator('.toast').first().waitFor();
+    await shot(page, 'Opdracht gekopieerd: melding (toast)');
+  });
+  /** One toast per shot: the earlier ones fade first. */
+  const noToasts = () => expect(page.locator('.toast')).toHaveCount(0, { timeout: 20_000 });
+  await step(page, 'fout', async () => {
+    await noToasts();
+    await withMock(page, (m) => m.fail('writeJson', 'opdrachten/'));
+    await cardPick(first(), 'Kopiëren');
+    await page.locator('.toast-error').first().waitFor();
+    await shot(page, 'Foutmelding (toast)');
+    await withMock(page, (m) => m.clearFaults());
+  });
+  await step(page, 'versie', async () => {
+    await noToasts();
+    // The item's name includes its description ("Deze opdracht wordt Versie A; …").
+    await first().getByRole('button', { name: 'Meer acties' }).click();
+    await page.getByRole('menuitem', { name: /^Versie toevoegen/ }).click();
+    await page.waitForTimeout(500);
+    await closeDialog(page);
+    await shot(page, 'Opdrachten: versiegroep');
+    const pill = page.locator('#opdracht-list [data-action="versions"]').first();
+    if (await pill.count()) {
+      await expect(async () => {
+        if ((await pill.getAttribute('aria-expanded')) !== 'true') await pill.click();
+        await expect(pill).toHaveAttribute('aria-expanded', 'true', { timeout: 1_000 });
+      }).toPass({ timeout: 10_000 });
+      await shot(page, 'Opdrachten: versies uitgeklapt');
+    }
+  });
+  await step(page, 'verwijderen', async () => {
+    await cardPick(first(), 'Verwijderen');
+    await dialog(page).waitFor();
+    await shot(page, 'Opdracht verwijderen: bevestigen');
+    await closeDialog(page);
+  });
+  await step(page, 'nieuw', async () => {
+    await page.locator('#btn-add-opdracht').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Opdracht toevoegen');
+    await dialog(page)
+      .getByRole('button', { name: /Opslaan|Toevoegen|Aanmaken/ })
+      .last()
+      .click();
+    await page.waitForTimeout(250);
+    await shot(page, 'Opdracht toevoegen: verplichte velden (fout)');
+    await closeDialog(page);
+  });
+});
+
+test('Docent: Editor en AI-assistent', async ({ page }) => {
+  await loginAs(page);
+  await withMock(
+    page,
+    (m, g) => m.ai.saveSettings(g, { enabled: true, timeLimitMinutes: 5, noticeSeen: true }),
+    TEACHER,
+  );
+  const frame = page.frameLocator('#editor-frame');
+  await step(page, 'editor', async () => {
+    await screen(page, 'opdrachten');
+    await cardPick(page.locator('#opdracht-list .icard').first(), 'Openen in de editor');
+    await expect(frame.locator('.cm-content')).toBeVisible();
+    await expect(frame.locator('.svg-page').first()).toBeVisible({ timeout: 60_000 });
+    await page.waitForTimeout(1500);
+    await shot(page, 'Editor (echte preview)');
+  });
+  await step(page, 'editor fout', async () => {
+    await frame.locator('.cm-content').click();
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('\n#oeps(');
+    await page.waitForTimeout(1500);
+    await shot(page, 'Editor: compileerfout');
+    // Remove the line again (the editor may have closed the bracket).
+    await page.keyboard.press('End');
+    await page.keyboard.press('Shift+Home');
+    await page.keyboard.press('Backspace');
+    await page.keyboard.press('Backspace');
+    await expect(frame.locator('.cm-content')).not.toContainText('#oeps');
+    await page.waitForTimeout(1500);
+  });
+  await step(page, 'editor berichten', async () => {
+    // The BERICHT button in the editor's right rail.
+    const ber = frame.locator('.ber-rail-btn');
+    await ber.click();
+    await page.waitForTimeout(400);
+    await shot(page, 'Editor: Berichten open');
+    await ber.click();
+  });
+  const panel = frame.getByRole('region', { name: 'AI-assistent' });
+  await step(page, 'ai leeg', async () => {
+    await frame.getByRole('button', { name: 'Claude Code', exact: true }).click();
+    await expect(
+      frame.getByRole('heading', { name: 'Waar kan Claude Code mee helpen?' }),
+    ).toBeVisible();
+    await shot(page, 'AI-assistent: leeg gesprek');
+  });
+  await step(page, 'ai run', async () => {
+    await withMock(page, (m) => {
+      m.ai.stepDelayMs = 1500;
+    });
+    await panel
+      .getByRole('textbox', { name: 'Bericht' })
+      .fill('Voeg een vraag over valversnelling toe');
+    await panel.getByRole('button', { name: 'Versturen' }).click();
+    await expect(panel.locator('.ai-status-card')).toBeVisible();
+    await shot(page, 'AI-assistent: bezig');
+    await expect(panel.locator('.ai-diff-card')).toContainText('Voorstel', { timeout: 30_000 });
+    await shot(page, 'AI-assistent: voorstel');
+    await panel.locator('.ai-diff-card').getByRole('button', { name: 'Bekijken' }).click();
+    await expect(frame.getByRole('dialog', { name: 'Voorstel van Claude Code' })).toBeVisible();
+    await page.waitForTimeout(1000);
+    await shot(page, 'AI-assistent: voorstel bekijken');
+    await page.keyboard.press('Escape');
+    await panel.locator('.ai-diff-card').getByRole('button', { name: 'Toepassen' }).click();
+    await shot(page, 'AI-assistent: toegepast');
+  });
+  // No "unsaved changes" shot: the editor saves as you type.
+});
+
+test('Docent: gebruikersmenu', async ({ page }) => {
+  await loginAs(page);
+  await step(page, 'menu', async () => {
+    await page.locator('#user-badge-btn').click();
+    await expect(page.locator('#user-menu')).toBeVisible();
+    await shot(page, 'Gebruikersmenu (docent)');
+  });
+  for (const [id, name] of [
+    ['#acc-photo', 'Foto wijzigen'],
+    ['#acc-pin', 'Pincode wijzigen'],
+    ['#acc-ai', 'AI-instellingen'],
+  ] as const) {
+    await step(page, name, async () => {
+      if (!(await page.locator('#user-menu').isVisible()))
+        await page.locator('#user-badge-btn').click();
+      await page.locator(id).click();
+      await page.waitForTimeout(400);
+      await shot(page, name);
+      await closeDialog(page);
+    });
+  }
+  await step(page, 'berichten-nav', async () => {
+    const b = page
+      .locator('#topbar')
+      .getByRole('button', { name: /Berichten/ })
+      .first();
+    if (await b.count()) {
+      await b.click();
+      await page.waitForTimeout(400);
+      await shot(page, 'Berichten (bovenbalk)');
+      await page.keyboard.press('Escape');
+    }
+  });
+});
+
+test('Admin: tabbladen en modals', async ({ page }) => {
+  await loginAs(page, ADMIN);
+  await step(page, 'leerlingen', async () => {
+    await screen(page, 'leerlingen');
+    await shot(page, 'Admin: Leerlingen');
+    await page.locator('[data-action="edit-student"]').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Leerling bewerken');
+    await dialog(page).locator('input[type="text"]').first().fill('');
+    await dialog(page)
+      .getByRole('button', { name: /Opslaan/ })
+      .last()
+      .click();
+    await page.waitForTimeout(250);
+    await shot(page, 'Leerling bewerken: verplicht veld (fout)');
+    await closeDialog(page);
+    await page.locator('#btn-add-student').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Leerling toevoegen');
+    await closeDialog(page);
+  });
+  await step(page, 'leerling verwijderen', async () => {
+    // Most students have grades, which disables their trash button: take one that can go.
+    const del = page.locator('[data-action="del-student"]:not([disabled])').first();
+    if (!(await del.count())) return;
+    await del.scrollIntoViewIfNeeded();
+    await del.click();
+    await dialog(page).waitFor();
+    await shot(page, 'Leerling verwijderen: bevestigen');
+    await closeDialog(page);
+  });
+  await step(page, 'leerlingen csv', async () => {
+    await page.locator('#btn-import-students').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Leerlingen CSV importeren');
+    await closeDialog(page);
+  });
+  await step(page, 'groepen', async () => {
+    await screen(page, 'groepen');
+    await shot(page, 'Admin: Groepen');
+    await openMenuAt(page.locator('[data-action="group-menu"]').first());
+    await shot(page, 'Admin: Groepen ⋮ menu');
+    await pick(page, 'Bewerken');
+    await dialog(page).waitFor();
+    await shot(page, 'Groep bewerken');
+    await closeDialog(page);
+    await page.locator('#btn-add-group').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Groep toevoegen');
+    await closeDialog(page);
+    await page.locator('#btn-import-groups').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Groepen CSV importeren');
+    await closeDialog(page);
+    await page.locator('#btn-import-group-assignment').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Groepsindeling CSV importeren');
+    await closeDialog(page);
+  });
+  await step(page, 'opdrachten', async () => {
+    await screen(page, 'opdrachten');
+    await shot(page, 'Admin: Opdrachten');
+  });
+  await step(page, 'gebruikers', async () => {
+    await screen(page, 'gebruikers');
+    await shot(page, 'Admin: Gebruikers');
+    await page.locator('[data-action="edit-user"]').nth(1).click();
+    await dialog(page).waitFor();
+    await shot(page, 'Gebruiker bewerken');
+    await closeDialog(page);
+    await page.locator('#btn-add-user').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Gebruiker toevoegen');
+    await closeDialog(page);
+    await page.locator('#btn-import-users').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Gebruikers importeren');
+    await closeDialog(page);
+    await page.locator('[data-action="change-pin"]').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Pincode wijzigen (admin)');
+    await closeDialog(page);
+    await page.locator('[data-action="toggle-user"]').first().click();
+    await page.waitForTimeout(300);
+    await shot(page, 'Gebruiker deactiveren');
+    await closeDialog(page);
+  });
+  await step(page, 'gebruikersmenu', async () => {
+    await page.locator('#user-badge-btn').click();
+    await expect(page.locator('#user-menu')).toBeVisible();
+    await shot(page, 'Gebruikersmenu (admin)');
+    await page.locator('#acc-codes').click();
+    await page.waitForTimeout(400);
+    await shot(page, 'Nieuwe herstelcodes');
+    await closeDialog(page);
+  });
+});
+
+test('Admin: Instellingen', async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+  await loginAs(page, ADMIN);
+  await screen(page, 'instellingen');
+  const items = await page
+    .locator('.settings-menu__item')
+    .evaluateAll((es) =>
+      es.map((e) => [(e as HTMLElement).dataset.item!, e.textContent!.trim()] as const),
+    );
+  for (const [item, label] of items) {
+    await step(page, item, async () => {
+      await settingsItem(page, item);
+      await shot(page, `Instellingen: ${label}`);
+      const pane = page.locator(`.settings-menu__pane[data-item="${item}"]`);
+      // The pane's own dialogs (Logo wijzigen, Watermerk wijzigen, a field's edit, …).
+      const buttons = pane
+        .locator('button[id^="btn-edit"], [data-action^="edit"]')
+        .filter({ visible: true });
+      // Labels first: an inline edit replaces its button while it is open.
+      const whats = await buttons.evaluateAll((bs) =>
+        bs.map(
+          (b) =>
+            b.textContent?.trim() || b.getAttribute('aria-label') || b.getAttribute('title') || '',
+        ),
+      );
+      for (let i = 0; i < whats.length; i++) {
+        const what = whats[i] || `knop ${i + 1}`;
+        const b = pane
+          .locator('button[id^="btn-edit"], [data-action^="edit"]')
+          .filter({ visible: true })
+          .nth(i);
+        if (!(await b.count())) continue;
+        await b.click({ timeout: 5_000 });
+        await page.waitForTimeout(300);
+        if (await dialog(page).count()) {
+          await shot(page, `Instellingen: ${label}: ${what}`);
+          await closeDialog(page);
+        } else if (await pane.locator('input:focus, textarea:focus').count()) {
+          await shot(page, `Instellingen: ${label}: ${what} (bewerken)`);
+          await page.keyboard.press('Escape');
+          await page.waitForTimeout(200);
+        }
+      }
+    });
+  }
+});
+
+test('Gast', async ({ page }) => {
+  await boot(page);
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  await seedFiles(page, { 'school.json': { ...school, secties: { nat: { gast: true } } } });
+  await step(page, 'login', async () => {
+    await page.goto('/');
+    await chooseVak(page, 'nat');
+    await shot(page, 'Inloggen met Gastaccount zichtbaar');
+    await page.locator('.badge-gast[data-gast-id="gast-nat"]').click();
+    await expect(page.locator('#topbar')).toBeVisible();
+    await realRenders(page);
+    await viewSettled(page);
+    await shot(page, 'Gast: na inloggen (alleen lezen)');
+  });
+  for (const s of ['toetsen', 'rubrics', 'observaties', 'opdrachten']) {
+    await step(page, s, async () => {
+      if (!(await page.locator(`.nav-btn[data-screen="${s}"]`).isVisible())) return;
+      await screen(page, s);
+      await shot(page, `Gast: ${s}`);
+    });
+  }
+  await step(page, 'kopieer naar', async () => {
+    await screen(page, 'opdrachten');
+    await cardPick(page.locator('#opdracht-list .icard').first(), 'Kopieer naar…');
+    await dialog(page).waitFor();
+    await shot(page, 'Gast: Kopieer naar…');
+    await closeDialog(page);
+  });
+});

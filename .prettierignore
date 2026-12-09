@@ -4,6 +4,7 @@ target/
 node_modules/
 ui/dist/
 ui/dist-mock/
+ui/dist-catalogue/
 ui/test-results/
 ui/playwright-report/
 src-tauri/gen/
