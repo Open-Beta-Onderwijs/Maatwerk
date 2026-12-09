@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar gutter done)
+Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar, 021, 034 done)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -49,8 +49,12 @@ to Onderhoud.
       `ui/playwright.scratch.config.ts` + `ui/e2e/zz-scratch*.spec.ts` (in `.git/info/exclude`)
       against `npm run dev:mock -w ui -- --port 1430`.
 
-**Next action:** 53b-a item 3: presence rules and look (021, decisions 163, 164, 175), then
-Berichten tag names (034, 165).
+- [x] 53b.3 Presence 021 (`e62cb14`: 60 s heartbeat, 150 s offline/aanwezig, writes per
+      decision 175, a colleague's synced score marks them aanwezig and moves their cursor, status
+      dot 26/32 px); Berichten tag names 034 (`467fd50`: rendering only, core preview too).
+
+**Next action:** 53b-a item 4: Rapport checkbox "Cijferhistogram weergeven" (035, decisions 166,
+178: the ranking lines stay).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
