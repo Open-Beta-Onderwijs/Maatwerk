@@ -396,7 +396,9 @@ movement with a fade.
 
 **Step 49 (boards 74-80):** the user screen after the vak is chosen (step 2: lines, headings,
 tiles, afkorting, pinned band, alphabetical vak tiles, narrow window, keyboard) is specified in
-[`step-49-login.md`](step-49-login.md), which overrides step 2 above where they differ.
+[`step-49-login.md`](step-49-login.md), which overrides step 2 above where they differ. Step 53b
+(board 100, decision 158): 56 px between the Docenten and the second row, 112 px between every
+group on the second row (80 below 1100 px), no line between Gast and Beheer.
 
 ### 4.3 Leerlingen (F-07)
 
