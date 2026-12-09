@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b started: design files committed, conflict list for the user)
+Last updated: 2026-12-09 (step 53b: items 003, 010, scrollbar gutter done)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -43,7 +43,14 @@ students together); grenswaarden defaults are already 40/70; placeholders start 
 "Bijvoorbeeld: " (stripped when filling); one deep link (`shell/notices.ts` -> `gegevens`) maps
 to Onderhoud.
 
-**Next action:** 53b-a item 2: login spacing (003), filter separator (010), scrollbar gutter.
+- [x] 53b.2 Login spacing 003 (`e568fd7`), filter separator 010 (`7b43376`), scrollbar gutter
+      (`73a71c1`; a dialog turns the page gutter off, else the backdrop left the strip uncovered).
+      Visual baselines not updated (after the user's OK). Scratch screenshots: a local
+      `ui/playwright.scratch.config.ts` + `ui/e2e/zz-scratch*.spec.ts` (in `.git/info/exclude`)
+      against `npm run dev:mock -w ui -- --port 1430`.
+
+**Next action:** 53b-a item 3: presence rules and look (021, decisions 163, 164, 175), then
+Berichten tag names (034, 165).
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
