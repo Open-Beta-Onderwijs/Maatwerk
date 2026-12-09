@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-08 (step 53, 53.0-53.8 done, 53.9 in progress; stopped at the usage limit)
+Last updated: 2026-12-09 (step 53, 53.0-53.9 done, 53.9b next)
 Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 pushed for CI,
 waits for the user's real-data check before its merge)
 
@@ -113,23 +113,26 @@ M-SYNC and manual re-checks (step 55); 8b "jumps after an error" (After 1.0, L).
       one helper `assignment::with_time_limit_or` behind `Guard::wait`; m9 the privacy test walks
       the run folder too (and says what the PDF search proves), a `detached` fake-CLI child and a
       Windows test that the job ends it, Vitest for two providers' pending images.
-- [ ] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
-      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes. **In progress (session
-      stopped at the usage limit, 2026-12-08):** done and committed: 33 n6/n7/n9 written into the
+- [x] 53.9 Visible (user's eye): 47 "2 · Vragen" sentences, 50 m4 spec details, afkorting
+      required, `u-*` cleanup (3a, 3a m7, 14), 33 n6/n7/n9 spec notes. Done: 33 n6/n7/n9 in the
       design README (current behaviour); afkorting: Gegevenscontrole warns about an active user
-      without one (the form already fills one in, the import refuses empty; core test); 47 the
-      three sentences beside Puntentotaal / Bonuspunten / Diag. punten in Toets bewerken
-      (`TOTAL_EXPLAINED`, `.exam-total-item`; not yet run through `puntentotaal.spec.ts`, no
-      screenshot yet). Left: 50 m4 ("10 opdrachten van 24" / "16 leerlingen van 24" via
-      `countText` + `setFilterCount` in opdrachten.ts:429 and Leerlingen; the empty state with a
-      "Wis filters" link; the 250 ms sidebar slide-out; the 240 px Leerlingen search), then the
-      planned move of the `u-*` cleanup to After 1.0 (pixel-identical refactor, no user gain).
+      without one (core test); 47 three sentences beside Puntentotaal / Bonuspunten / Diag.
+      punten in Toets bewerken (`TOTAL_EXPLAINED`); 50 m4: counts "10 opdrachten van 24" /
+      "16 leerlingen van 24" / "3 rubrics van 5" (`countOfText`; Observaties keeps "N
+      observaties" as the spec says), empty states "Geen X bij deze filters." with a "Wis
+      filters" link on Toetsen, Leerlingen, Rubrics, Observaties, Opdrachten
+      (`emptyByFiltersHtml`, one document click handler in the filter bar), the sidebar slides out
+      / in over 250 ms when a preview opens / closes (a still copy animates out; reduced motion
+      fades), the narrow Leerlingen search 240 px. Moved to After 1.0: the `u-*` cleanup
+      (pixel-identical refactor, no user gain). Visible: tell the user (screenshots).
+- [ ] 53.9b Berichten button (top right) in Rubric bewerken and in the PO beoordelen modal
+      (sliders per category), opening the rubric's thread that the preview and the score modal
+      use. **User (2026-12-09)**, new item.
 - [ ] 53.10 Tests: 44 m4, 37 m5/n7, 25 m3/m6, 49 m4, 50 m7, 48 m7, 13 flaky e2e.
 - [ ] 53.11 Gate, review `docs/reviews/step-53.md`, fixes, report.
 
-**Next action:** run `npx playwright test puntentotaal --project=chromium` (the 47 row changed), screenshot
-the 47 sentences for the user, finish 50 m4, then 53.10 tests, 53.11 gate and review. Do not
-continue automatically (user): wait for the user to start the next session.
+**Next action:** 53.9b (Berichten button in Rubric bewerken and PO beoordelen), screenshots of
+the 53.9 changes for the user, then 53.10 tests, 53.11 gate and review.
 
 ## Step 52 (2026-12-08, on `step/52-opdracht-versions`): Opdracht versions
 

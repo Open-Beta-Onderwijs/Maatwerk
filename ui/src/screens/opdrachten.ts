@@ -43,7 +43,7 @@ import { openKopieerNaar } from '../modals/kopieer-naar';
 import { openOpdrachtModal } from '../modals/opdracht-edit';
 import { openOpdrachtPrintModal } from '../modals/opdracht-print';
 import { Store } from '../store';
-import { countText, setFilterCount } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import {
   compareOpdrachten,
   fitOf,
@@ -417,7 +417,8 @@ export async function renderOpdrachten(): Promise<void> {
   const inScope = allOpdrachten.filter((o) => matchesVak(o, subject, admin));
   const matching = new Set(opdrachten.map((o) => o.id));
   const scopedGroups = new Map<string, OpdFields[]>();
-  for (const list of groupVersions(inScope.sort(compareOpdrachten))) {
+  const scopedLists = groupVersions(inScope.sort(compareOpdrachten));
+  for (const list of scopedLists) {
     const g = groupOf(list[0]);
     if (g) scopedGroups.set(g, list);
   }
@@ -426,11 +427,14 @@ export async function renderOpdrachten(): Promise<void> {
     const g = groupOf(list[0]);
     return (g && scopedGroups.get(g)) || list;
   });
-  setFilterCount('filter-row-opdrachten', countText(items.length, 'opdracht', 'opdrachten'));
+  setFilterCount(
+    'filter-row-opdrachten',
+    countOfText(items.length, scopedLists.length, 'opdracht', 'opdrachten'),
+  );
 
   if (items.length === 0) {
     cardsHost(container).innerHTML = allOpdrachten.length
-      ? '<p class="hint">Geen opdrachten gevonden voor de huidige filters.</p>'
+      ? emptyByFiltersHtml('opdrachten')
       : '<p class="hint">Nog geen opdrachten. Klik "+ Opdracht toevoegen" om te beginnen.</p>';
     restorePreview(host);
     return;

@@ -39,7 +39,10 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   // 1-3 options on: one chip per option; more than 3: one group chip; none: "Geen jaarlaag".
   await filterAll(page, 'jaarlaag', 'Niets').click();
   await expect(chips(page)).toHaveText(['Geen jaarlaag']);
-  await expect(page.locator('#exam-list')).toContainText('Geen toetsen');
+  await expect(page.locator('#exam-list')).toContainText('Geen toetsen bij deze filters.');
+  await expect(
+    page.locator('#exam-list').getByRole('button', { name: 'Wis filters' }),
+  ).toBeVisible();
   await filterOption(page, 'jaarlaag', 'Klas 3').check();
   await filterOption(page, 'jaarlaag', 'Klas 4').check();
   await expect(chips(page)).toHaveText(['Klas 3', 'Klas 4']);
@@ -63,6 +66,12 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await screenTab(page, 'leerlingen');
   await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
   await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  // The count says how many the filters leave, the empty state offers Wis filters (spec 2.4).
+  const leerlingenCount = page.locator('#filter-row-leerlingen .filter-count');
+  await expect(leerlingenCount).toHaveText(/^\d+ leerlingen?$/);
+  await filterAll(page, 'jaarlaag', 'Niets').click();
+  await expect(leerlingenCount).toHaveText(/^0 leerlingen van \d+$/);
+  await expect(page.locator('#student-list')).toContainText('Geen leerlingen bij deze filters.');
 
   // Wis filters: every option on, Eigen and the year stay.
   await page.locator('.screen.active .filter-row .filter-clear').click();

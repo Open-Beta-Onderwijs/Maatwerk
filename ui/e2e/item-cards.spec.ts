@@ -143,7 +143,7 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
   await filterOption(page, 'schoolsoort', 'Havo').uncheck();
   await expect(cards).toHaveCount(1);
-  await expect(count(page, 'opdrachten')).toHaveText('1 opdracht');
+  await expect(count(page, 'opdrachten')).toHaveText(`1 opdrachten van ${all}`);
   await expect(cards.first()).toHaveAttribute('data-opd-card', opdrachten[0]!.id);
 
   // A preview open (the sidebar folds into "Filters (n)"), then no opdracht matches: the empty
@@ -155,15 +155,17 @@ test('Opdrachten: the count follows the schoolsoort filter; no match closes the 
   await page.locator('#btn-filters').click();
   await filterOption(page, 'schoolsoort', 'Vwo').uncheck();
   await expect(page.locator('#opdracht-list')).toContainText(
-    'Geen opdrachten gevonden voor de huidige filters.',
+    'Geen opdrachten bij deze filters. Wis filters',
   );
-  await expect(count(page, 'opdrachten')).toHaveText('0 opdrachten');
+  await expect(count(page, 'opdrachten')).toHaveText(`0 opdrachten van ${all}`);
   await expect(panel).toHaveCount(0);
   // The preview closed: the sidebar is back, the drawer gone.
   await expect(page.getByRole('dialog', { name: 'Filters' })).toHaveCount(0);
   await expect(page.locator('#filter-sidebar')).toBeVisible();
-  await page.locator('.filter-row .filter-clear').click();
+  // The "Wis filters" link in the empty state (spec 2.4).
+  await page.locator('#opdracht-list').getByRole('button', { name: 'Wis filters' }).click();
   await expect(cards).toHaveCount(all);
+  await expect(count(page, 'opdrachten')).toHaveText(`${all} opdrachten`);
 });
 
 // Step 34b: the preview panel (spec 4.17, board 58).

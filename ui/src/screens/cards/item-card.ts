@@ -36,6 +36,19 @@ export function countText(n: number, one: string, many: string): string {
   return `${n} ${n === 1 ? one : many}`;
 }
 
+/** "10 opdrachten van 24" while filters hide some, else "24 opdrachten" (step 50 spec 2.4). */
+export function countOfText(n: number, total: number, one: string, many: string): string {
+  return n < total ? `${n} ${total === 1 ? one : many} van ${total}` : countText(total, one, many);
+}
+
+/**
+ * The empty state when filters leave nothing (spec 2.4): "Geen toetsen bij deze filters." with a
+ * "Wis filters" link (`data-clear-filters`; the filter bar handles the click).
+ */
+export function emptyByFiltersHtml(many: string): string {
+  return `<p class="hint">Geen ${many} bij deze filters. <button type="button" class="filter-clear filter-clear-inline" data-clear-filters>Wis filters</button></p>`;
+}
+
 /** The count at the right end of a screen's filter row (made once, text updated per render). */
 export function setFilterCount(rowId: string, text: string): void {
   const row = document.getElementById(rowId);

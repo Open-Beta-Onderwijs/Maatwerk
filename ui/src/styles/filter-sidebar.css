@@ -331,3 +331,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* "Wis filters" inside an empty result's hint (spec 2.4). */
+.filter-clear-inline {
+  padding: 0 2px;
+  font-size: inherit;
+}
+
+/* Narrow window: the Leerlingen search in the title row, 240 px (step 50 spec 3). */
+.screen-header #student-search {
+  width: 240px;
+}

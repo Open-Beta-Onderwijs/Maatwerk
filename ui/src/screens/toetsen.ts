@@ -32,6 +32,7 @@ import { afterPaint, perfSpan } from '../utils/perf';
 import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
+import { emptyByFiltersHtml } from './cards/item-card';
 import { COLUMNS, gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
@@ -395,7 +396,9 @@ export async function renderToetsenList() {
   wireList(container);
 
   if (exams.length === 0) {
-    container.innerHTML = `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
+    container.innerHTML = all.length
+      ? emptyByFiltersHtml('toetsen')
+      : `<p class="hint">Geen toetsen voor ${esc(year)}.</p>`;
     return;
   }
 

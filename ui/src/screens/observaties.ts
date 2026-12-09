@@ -18,7 +18,7 @@ import type { Exam, Opdracht } from '../domain/types';
 import { openObsModal as openObsModalTs } from '../modals/observatie-edit';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
-import { countText, setFilterCount } from './cards/item-card';
+import { countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric } from './observatie-toetstype';
 import { openObsDelen } from '../modals/kopieer-naar';
 import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';
@@ -141,7 +141,7 @@ export async function renderObservaties(): Promise<void> {
 
   if (obs.length === 0) {
     container.innerHTML = (Store.getObservatiesSync() as ObsFields[]).length
-      ? '<p class="hint">Geen observaties gevonden voor de huidige filters.</p>'
+      ? emptyByFiltersHtml('observaties')
       : '<p class="hint">Nog geen observaties. Klik "+ Observatie toevoegen" om te beginnen.</p>';
     return;
   }

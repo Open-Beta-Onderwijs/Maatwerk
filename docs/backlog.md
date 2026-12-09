@@ -141,6 +141,9 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   (`docs/perf.md`, user 2026-11-24); reopen if M-PERF-1 on a real copy is slow.
 - **Installer and updater**, and the signing itself once the user has the certificates (X-11).
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
+- **`u-*` utilities cleanup** (3a styling, 3a m7, 14; moved in step 53): consolidate the
+  `!important` one-declaration utilities into component classes (see "From Step 3a"); a
+  pixel-identical refactor with no user gain before 1.0.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12.
 - **8b "Jumps after an error"** (moved in step 53): preview clicks and cursor sync while the last
   compile failed; needs the last good source kept and its offsets mapped onto the edited text.

@@ -20,7 +20,7 @@ import { getSchoolsoortFilter, matchesJaarlaagFilter } from '../shell/filter-bar
 import { toast } from '../shell/toast';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
-import { countText, setFilterCount } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { rubricCardHtml, rubricDeleteBlock } from './rubrics/card';
 import {
   closeRubricPreview,
@@ -146,10 +146,10 @@ export async function renderRubrics(): Promise<void> {
   }
   all = Store.getRubricsSync();
   const list = visible(all);
-  setFilterCount('filter-row-rubrics', countText(list.length, 'rubric', 'rubrics'));
+  setFilterCount('filter-row-rubrics', countOfText(list.length, all.length, 'rubric', 'rubrics'));
   if (!list.length) {
     cardsHost(container).innerHTML = all.length
-      ? '<p class="hint">Geen rubrics voor deze schoolsoort en jaarlagen.</p>'
+      ? emptyByFiltersHtml('rubrics')
       : '<p class="hint">Nog geen rubrics. Klik "+ Rubric toevoegen" om te beginnen.</p>';
     restoreRubricPreview(host);
     return;

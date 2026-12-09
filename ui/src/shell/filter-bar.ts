@@ -392,9 +392,56 @@ function onDrawerKey(e: KeyboardEvent): void {
 /** A preview panel (Opdrachten, Rubrics) takes the room: the sidebar folds into "Filters (n)" (spec 2.5). */
 export function setFiltersFolded(screen: string, folded: boolean): void {
   if (previewFolded.has(screen) === folded) return;
+  // The sidebar as shown on the screen being changed (a hidden screen does not animate).
+  const sidebarShown = () =>
+    !!aside?.isConnected &&
+    screen === currentScreen &&
+    screenElement(currentScreen)?.dataset.filters === 'sidebar';
+  const ghost = folded && sidebarShown() ? ghostOf(aside!) : null;
   if (folded) previewFolded.add(screen);
   else previewFolded.delete(screen);
   applyMode();
+  // Spec 2.5: the sidebar slides out to the left (250 ms) and back in; reduced motion: fade only.
+  const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const away = (w: number) => (reduced ? 'none' : `translateX(${-w}px)`);
+  const timing = { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  if (ghost) {
+    const w = ghost.getBoundingClientRect().right;
+    ghost
+      .animate([{}, { transform: away(w), opacity: 0 }], timing)
+      .finished.catch(() => {})
+      .finally(() => ghost.remove());
+  } else if (!folded && aside && sidebarShown()) {
+    aside.animate?.(
+      [{ transform: away(aside.getBoundingClientRect().right), opacity: 0 }, {}],
+      timing,
+    );
+  }
+}
+
+/** A still copy of the sidebar where it is now, for the slide-out (null where `animate` is missing). */
+function ghostOf(el: HTMLElement): HTMLElement | null {
+  if (typeof el.animate !== 'function') return null;
+  const r = el.getBoundingClientRect();
+  const ghost = el.cloneNode(true) as HTMLElement;
+  for (const n of [ghost, ...ghost.querySelectorAll('[id]')]) n.removeAttribute('id');
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.inert = true;
+  Object.assign(ghost.style, {
+    position: 'fixed',
+    left: `${r.left}px`,
+    top: `${r.top}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+    margin: '0',
+    padding: getComputedStyle(el).padding,
+    overflow: 'hidden',
+    zIndex: '5',
+    pointerEvents: 'none',
+  });
+  document.body.append(ghost);
+  ghost.scrollTop = el.scrollTop;
+  return ghost;
 }
 
 /** Sidebar or drawer for the current screen and window; moves the student search to match. */
@@ -491,6 +538,10 @@ export function wireFilterBar(): void {
   wideQuery = window.matchMedia?.(`(min-width: ${SIDEBAR_MIN_WIDTH}px)`) ?? null;
   wideQuery?.addEventListener?.('change', applyMode);
   onNavigate(followScreen);
+  // The "Wis filters" link in an empty result (spec 2.4, `emptyByFiltersHtml`).
+  document.addEventListener('click', (e) => {
+    if ((e.target as Element | null)?.closest?.('[data-clear-filters]')) clearFilters();
+  });
 }
 
 // ── Login and logout ──────────────────────────────────────────────────────────
