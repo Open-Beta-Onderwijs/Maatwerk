@@ -553,7 +553,7 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   runs (local and CI) passed. Next time: rerun `cargo test --workspace` a few times with output
   kept (`> log 2>&1`) and look for `FAILED`; suspects are the timing-based watcher and snapshot
   tests (`watcher::tests`, `snapshots::tests`).
-- **Flaky e2e on CI:** step 42a: 20/20 green with 8 workers under load; not reproduced. Was: `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
+- ~~**Flaky e2e on CI:**~~ fixed in step 53.10 (the emptied text compiled to a page " 1"; the test now adds to the text, longer first wait). Was: step 42a: 20/20 green with 8 workers under load; not reproduced. Was: `ui/e2e/editor.spec.ts` "a compile over the time limit reports the admin
   setting" failed on PR #8 (2026-11-05) at its first step: the mock preview still showed the
   initial page instead of "Goed" after 5 s; a rerun passed. Probably a slow runner; give that
   first wait a longer timeout or wait for the compile event instead of the text.
