@@ -49,17 +49,11 @@ const tauriBackend: Backend = {
   listenAssignmentProgress: (cb) => events.assignmentProgress.listen((e) => cb(e.payload)),
   listenEditorUpdate: (cb) => events.editorUpdate.listen((e) => cb(e.payload)),
   // Tauri awaits the handler, then destroys the window (core:window:allow-destroy) unless the
-  // handler called preventDefault (the teacher chose to stay, review 37 M1). A handler that
-  // throws would leave the window open for good, so nothing gets out: an error closes.
+  // handler called preventDefault (the teacher chose to stay, review 37 M1). `cb` never throws
+  // (`createTauriApi` catches: review 37 n7).
   listenCloseRequested: (cb) =>
     getCurrentWindow().onCloseRequested(async (event) => {
-      let close = true;
-      try {
-        close = await cb();
-      } catch (e) {
-        console.error('[close]', e);
-      }
-      if (!close) event.preventDefault();
+      if (!(await cb())) event.preventDefault();
     }),
   // `http://maatwerk-out.localhost/<id>` on Windows, `maatwerk-out://localhost/<id>` elsewhere.
   outputUrl: (outputId) => convertFileSrc(outputId, OUTPUT_SCHEME),
@@ -345,7 +339,16 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     onCloseRequested: (cb) => {
       const listen = backend.listenCloseRequested;
       if (!listen) return () => {};
-      return subscribe((f) => listen(f), cb, 'close');
+      // A handler that throws would leave the window open for good: an error closes.
+      const safe = async () => {
+        try {
+          return await cb();
+        } catch (e) {
+          console.error('[close]', e);
+          return true;
+        }
+      };
+      return subscribe((f) => listen(f), safe, 'close');
     },
     onAssignmentProgress: (cb) =>
       subscribe((f) => backend.listenAssignmentProgress(f), cb, 'assignment progress'),

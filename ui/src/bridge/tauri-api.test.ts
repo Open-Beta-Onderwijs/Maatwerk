@@ -215,6 +215,37 @@ describe('TauriApi', () => {
     expect(order).toEqual(['jan', 'null']);
   });
 
+  it('onCloseRequested: the handler decides; a throwing one closes (review 37 m5/n7)', async () => {
+    let handler: (() => Promise<boolean>) | null = null;
+    const unlisten = vi.fn();
+    const api = createTauriApi({
+      commands: {} as Backend['commands'],
+      listenDataChanged: async () => () => {},
+      listenAssignmentProgress: async () => () => {},
+      listenEditorUpdate: async () => () => {},
+      listenCloseRequested: async (cb) => {
+        handler = cb;
+        return unlisten;
+      },
+      outputUrl: (id) => id,
+    });
+    const answers = [false, true];
+    const off = api.onCloseRequested(async () => answers.shift()!);
+    await Promise.resolve();
+    expect(await handler!()).toBe(false); // the teacher stays
+    expect(await handler!()).toBe(true);
+    off();
+    expect(unlisten).toHaveBeenCalled();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    api.onCloseRequested(async () => {
+      throw new Error('kapot');
+    });
+    await Promise.resolve();
+    expect(await handler!()).toBe(true);
+    expect(error).toHaveBeenCalled();
+    error.mockRestore();
+  });
+
   it('onDataChanged delivers batches and unsubscribes', async () => {
     const f = fakeBackend(() => null);
     const got: DataChange[][] = [];
