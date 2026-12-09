@@ -244,19 +244,22 @@ test('every card tab has a search at the top of the filters, as Leerlingen (step
     await search.fill('');
     await expect(page.locator(list)).not.toContainText('gevonden voor deze zoekopdracht.');
   }
-  // Opdrachten: a name part leaves the matching cards; the count says so.
+  // Opdrachten: a full name leaves the matching cards (the fixture names share their start).
   const first = page.locator('#opdracht-list .icard .icard-title').first();
   const naam = (await first.textContent())!.trim();
   const search = page.locator('#opdracht-search');
-  await search.fill(naam.slice(0, 6));
-  await expect(page.locator('#opdracht-list .icard').first()).toContainText(naam.slice(0, 6));
-  await expect(page.locator('#filter-row-opdrachten .filter-count')).toHaveText(
-    /^\d+ opdrachten? van \d+$|^\d+ opdrachten?$/,
-  );
+  await search.fill(naam);
+  await expect(page.locator('#opdracht-list .icard').first()).toContainText(naam);
+  // The search narrows: "N opdrachten van M" with N < M (review 53 m8: was either form).
+  const count = page.locator('#filter-row-opdrachten .filter-count');
+  await expect(count).toHaveText(/^\d+ opdrachten? van \d+$/);
+  const [shown, total] = (await count.textContent())!.match(/\d+/g)!.map(Number);
+  expect(shown).toBeGreaterThan(0);
+  expect(shown).toBeLessThan(total!);
   // Kept across tab visits; narrow, in the title row.
   await screenTab(page, 'toetsen');
   await screenTab(page, 'opdrachten');
-  await expect(search).toHaveValue(naam.slice(0, 6));
+  await expect(search).toHaveValue(naam);
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.locator('#screen-opdrachten .screen-header #opdracht-search')).toBeVisible();
   expect(errors).toEqual([]);
