@@ -248,9 +248,9 @@
 .igrid--placed > .icard {
   position: absolute;
   transition:
-    left 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+    left 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    width 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 0.12s ease,
     border-color 0.12s ease;
 }
@@ -300,9 +300,9 @@
   visibility: hidden;
   transform: translateX(60px);
   transition:
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.25s ease,
-    visibility 0s linear 0.35s;
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.24s ease,
+    visibility 0s linear 0.24s;
 }
 .opd-view--open .opd-preview-panel {
   pointer-events: auto;
@@ -310,8 +310,8 @@
   visibility: visible;
   transform: none;
   transition:
-    transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 0.25s ease,
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.24s ease,
     visibility 0s;
 }
 /* Two rows (step 52 spec 5): the top bar, then the name row. */
@@ -571,10 +571,20 @@ img.opd-page {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .igrid--placed > .icard,
-  .opd-preview-panel,
-  .opd-view--open .opd-preview-panel {
+  .igrid--placed > .icard {
     transition: none;
+  }
+  /* A 150 ms crossfade only (decision 169). */
+  .opd-preview-panel {
+    transform: none;
+    transition:
+      opacity 0.15s ease,
+      visibility 0s linear 0.15s;
+  }
+  .opd-view--open .opd-preview-panel {
+    transition:
+      opacity 0.15s ease,
+      visibility 0s;
   }
   /* The bar stands still: full width, 35 % opacity (spec 6). */
   .opd-preview[data-loading] .pv-progress::after {

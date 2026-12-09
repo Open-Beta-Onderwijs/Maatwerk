@@ -420,16 +420,24 @@ export function setFiltersFolded(screen: string, folded: boolean): void {
   if (folded) previewFolded.add(screen);
   else previewFolded.delete(screen);
   applyMode();
-  // Spec 2.5: the sidebar slides out to the left (250 ms) and back in; reduced motion: fade only.
+  // Decision 169 (board 108): the sidebar slides and fades to the left while the preview slides
+  // in, together, 240 ms ease-out; the Filters button fades in after 120 ms; closing plays it
+  // backwards. Reduced motion: a 150 ms crossfade only.
   const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const away = (w: number) => (reduced ? 'none' : `translateX(${-w}px)`);
-  const timing = { duration: 250, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const timing = { duration: reduced ? 150 : 240, easing: 'cubic-bezier(.2,.8,.2,1)' };
   if (ghost) {
     const w = ghost.getBoundingClientRect().right;
     ghost
       .animate([{}, { transform: away(w), opacity: 0 }], timing)
       .finished.catch(() => {})
       .finally(() => ghost.remove());
+    if (filtersBtn?.isConnected)
+      filtersBtn.animate?.([{ opacity: 0 }, { opacity: 1 }], {
+        duration: reduced ? 150 : 120,
+        delay: reduced ? 0 : 120,
+        fill: 'backwards',
+      });
   } else if (!folded && aside && sidebarShown()) {
     aside.animate?.(
       [{ transform: away(aside.getBoundingClientRect().right), opacity: 0 }, {}],

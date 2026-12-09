@@ -129,9 +129,13 @@ group.
 
 When a card is clicked the preview opens as today (board 58: right half, sticky, cards in two
 columns in the left half). **While it is open there is no sidebar:** the sidebar slides out to the
-left (250 ms) and becomes the "Filters (n)" button next to the title; the container keeps its
-wide width (1672 px), so the panel gets half of it. Closing the preview (✕ or clicking the card
-again) brings the sidebar back with the same choices. The chips stay. Reduced motion: fade only.
+left and becomes the "Filters (n)" button next to the title; the container keeps its wide width
+(1672 px), so the panel gets half of it. Closing the preview (✕ or clicking the card again) brings
+the sidebar back with the same choices. The chips stay. Step 53b (decision 169, board 108): the
+sidebar slides and fades out while the preview slides in and the cards move, together, 240 ms
+ease-out (the cards start where they stood with the sidebar, so the grid does not jump); the
+Filters button fades in after 120 ms; closing plays it backwards. Reduced motion: a 150 ms
+crossfade only.
 
 ### 2.6 Compacte weergave
 

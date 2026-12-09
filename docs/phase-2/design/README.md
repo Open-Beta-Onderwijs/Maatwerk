@@ -872,7 +872,8 @@ body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, st
   boxes (as 4.16) and the linked observatie icons on the right (tooltip with the names).
 - **Preview:** a click on a card opens a preview of the opdracht:
   - the cards move to the left half in two narrower columns (description at most two lines);
-    left, top and width animate (350 ms, ease-out); the selected card gets a 2 px accent border.
+    left, top and width animate (240 ms ease-out since step 53b, together with the filter column,
+    decision 169); the selected card gets a 2 px accent border.
   - a panel slides in on the right half (from 60 px to the right, fading in): header with the
     name (17/700, accent), "<schoolsoort> · <vakken> · jaarlagen ... · <N> pagina's",
     "Kopiëren" (secondary), "Openen in editor" (primary) and ✕; the body (`--surface-2`) shows
