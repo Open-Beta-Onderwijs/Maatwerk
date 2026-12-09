@@ -18,7 +18,7 @@ use serde_json::{Map, Value};
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::rights::{Role, Session};
-use crate::storage::{Expect, PRESENCE_DIR, Storage, iso_utc};
+use crate::storage::{Entry, Expect, PRESENCE_DIR, Storage, iso_utc};
 
 /// What this app last wrote: the user and their state (`None` if the UI sent none).
 #[derive(Default)]
@@ -198,31 +198,57 @@ pub fn tidy(storage: &Storage) -> usize {
     let Ok(dir) = RelPath::parse(PRESENCE_DIR) else {
         return 0;
     };
+    // Folder names are not encrypted (as `Storage::list_dir`).
+    let Ok(physical_dir) = storage.data_dir().resolve(&dir) else {
+        return 0;
+    };
+    // By physical name: in an encrypted folder a listing skips OneDrive's copies and foreign
+    // files, exactly the ones this is for (review 53b M2).
+    let Ok(entries) = std::fs::read_dir(&physical_dir) else {
+        return 0;
+    };
     let mut removed = 0;
-    for name in storage.list_dir(&dir, false).unwrap_or_default() {
-        let Ok(rel) = RelPath::parse(&format!("{PRESENCE_DIR}/{name}")) else {
+    for entry in entries.flatten() {
+        if !entry.file_type().is_ok_and(|t| t.is_file()) {
+            continue;
+        }
+        let Ok(physical) = entry.file_name().into_string() else {
             continue;
         };
-        let own = name
-            .strip_suffix(".json")
-            .filter(|id| !id.is_empty() && presence_path(id).is_ok())
-            .is_some_and(|id| {
-                matches!(storage.read_json(&rel), Ok(Some(v))
-                    if v.get("userId").and_then(Value::as_str) == Some(id))
-            });
+        let own = match storage.codec().entry(dir.as_str(), &physical) {
+            Entry::File(name) => is_own_presence(storage, &name),
+            Entry::Conflict { .. } | Entry::Foreign => false,
+        };
         if own {
             continue;
         }
-        match storage.delete(&rel) {
+        match std::fs::remove_file(entry.path()) {
             Ok(()) => removed += 1,
-            Err(e) => tracing::warn!("removing presence file {rel} failed: {e}"),
+            Err(e) => tracing::warn!("removing presence file {physical} failed: {e}"),
         }
     }
     removed
 }
 
+/// `<id>.json` that reads and names user `id`.
+fn is_own_presence(storage: &Storage, name: &str) -> bool {
+    let Some(id) = name
+        .strip_suffix(".json")
+        .filter(|id| !id.is_empty() && presence_path(id).is_ok())
+    else {
+        return false;
+    };
+    let Ok(rel) = RelPath::parse(&format!("{PRESENCE_DIR}/{name}")) else {
+        return false;
+    };
+    matches!(storage.read_json(&rel), Ok(Some(v))
+        if v.get("userId").and_then(Value::as_str) == Some(id))
+}
+
 /// Decision 180: Gegevenscontrole deletes any problem file it finds in `aanwezigheid/` and
-/// leaves it out of the report; in a read-only folder it only leaves it out.
+/// leaves it out of the report; in a read-only folder it only leaves it out. A file that could
+/// not be removed stays in the report. An issue names a logical path, or (a copy or foreign file
+/// of an encrypted folder) the physical one.
 pub fn tidy_report(
     storage: &Storage,
     mut report: crate::validate::ValidationReport,
@@ -233,14 +259,38 @@ pub fn tidy_report(
         let Some(name) = issue.path.strip_prefix(&prefix) else {
             return true;
         };
-        if writable
-            && !name.contains('/')
-            && let Ok(rel) = RelPath::parse(&issue.path)
-            && let Err(e) = storage.delete(&rel)
-        {
-            tracing::warn!("removing presence file {rel} failed: {e}");
+        if !writable {
+            return false;
         }
-        false
+        if name.contains('/') {
+            return true;
+        }
+        let Ok(rel) = RelPath::parse(&issue.path) else {
+            return true;
+        };
+        // The path as it is on disk (a physical name), else the logical file.
+        if let Ok(path) = storage.data_dir().resolve(&rel)
+            && path.is_file()
+        {
+            return match std::fs::remove_file(&path) {
+                Ok(()) => false,
+                Err(e) => {
+                    tracing::warn!("removing presence file {rel} failed: {e}");
+                    true
+                }
+            };
+        }
+        let exists = storage.physical_path(&rel).is_ok_and(|p| p.is_file());
+        if !exists {
+            return false; // gone already (another app, or the check is older than the disk)
+        }
+        match storage.delete(&rel) {
+            Ok(()) => false,
+            Err(e) => {
+                tracing::warn!("removing presence file {rel} failed: {e}");
+                true
+            }
+        }
     });
     report
 }
@@ -535,6 +585,51 @@ mod tests {
         let out = tidy_report(&s, report);
         assert_eq!(out.issues.len(), 1);
         assert!(d.path().join("aanwezigheid/jan (2).json").exists());
+    }
+
+    /// Review 53b M2: in an encrypted folder (the default) OneDrive's copies and foreign files
+    /// have physical names the listings skip.
+    #[test]
+    fn tidy_and_tidy_report_in_an_encrypted_folder() {
+        use crate::validate::{Issue, IssueKind, Severity, ValidationReport};
+        let tmp = tempfile::tempdir().unwrap();
+        let data = tmp.path().join("data");
+        std::fs::create_dir_all(&data).unwrap();
+        crate::storage::init_encrypted(&data).unwrap();
+        let s = Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
+        assert!(s.codec().is_encrypted());
+        let p = Presence::new();
+        p.update(&s, Some("jan"), Some(state("jan"))).unwrap();
+        let own = s.physical_path(&presence_path("jan").unwrap()).unwrap();
+        let stem = own.file_stem().unwrap().to_str().unwrap().to_owned();
+        let copy = own.with_file_name(format!("{stem}-LAPTOP.mwk"));
+        let foreign = own.with_file_name("piet.json");
+        std::fs::copy(&own, &copy).unwrap();
+        std::fs::write(&foreign, b"{}").unwrap();
+        assert_eq!(tidy(&s), 2);
+        assert!(own.exists() && !copy.exists() && !foreign.exists());
+        assert!(read(&s, "jan").is_some());
+
+        // Gegevenscontrole reports a copy by its physical path.
+        std::fs::copy(&own, &copy).unwrap();
+        let physical = format!(
+            "aanwezigheid/{}",
+            copy.file_name().unwrap().to_str().unwrap()
+        );
+        let issue = Issue {
+            severity: Severity::Warning,
+            kind: IssueKind::Stray,
+            path: physical,
+            message: "x".into(),
+        };
+        let report = ValidationReport {
+            schema_version: 3,
+            files_checked: 2,
+            issues: vec![issue],
+        };
+        assert!(tidy_report(&s, report).issues.is_empty());
+        assert!(!copy.exists(), "really removed, not only hidden");
+        assert!(own.exists());
     }
 
     #[test]
