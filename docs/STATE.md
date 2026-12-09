@@ -14,6 +14,12 @@ not keyboard focus in WebKit: the test asks `focusVisible`); versies "Versie B" 
 once" (WebKit reported the import cut off by the second navigation: wait for the first page to
 settle). The macOS flake in `editor.spec.ts:131` was a crashed WebKit, passed on retry.
 
+**CI run 48287607256 (step 53):** all three builds green; only "Third-party notices up to date"
+failed (the serde bump: `THIRD_PARTY_NOTICES.txt` regenerated). The 17 CI baselines per
+platform it wrote are committed from the artifacts (all new files, no existing one changed;
+spot-checked). Windows flake `platforms.spec.ts:29` (first-run region not found), passed on
+retry.
+
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 
 Plan: `PLAN-2.md` step 53. **User (2026-12-08):** "work out a logical order for the backlog, then
