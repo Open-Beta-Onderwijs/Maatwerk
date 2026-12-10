@@ -989,6 +989,10 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   WebKitGTK with nothing focused.
 - **n8** With an inline `grow` width, the `ber-side-open` width rule of Scores invoeren no longer
   applies; the panel first narrows the grid, then `grow` widens; after closing it stays wide.
+- **Dark mode design run (user, 2026-12-10):** a Claude Design run to make the score modals
+  (Scores invoeren for toetsen and PO's) and the other parts that are not properly coloured in
+  dark mode (overviews and the like) work well in dark mode. For now both score modals keep the
+  whole block light with dark text (`.score-grid`, `.po-sc-table` in `tokens.css`).
 
 ## From Step 53 (review `docs/reviews/step-53.md`)
 

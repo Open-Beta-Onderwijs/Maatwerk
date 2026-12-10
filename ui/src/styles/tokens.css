@@ -7,10 +7,12 @@
  * only uses these semantic names, never raw colours. */
 
 /* ── Neutrals (2.1), light ─────────────────────────────────────────────────── */
-/* .score-grid stays light in both themes, as the PO score table: its cell fills
- * are the light pastels of board 13 (styles/scores.css, step 25). */
+/* .score-grid stays light in both themes, and so does the PO score table (.po-sc-table, the
+ * whole block as in Scores invoeren, user 2026-12-10): their cell fills are the light pastels
+ * of board 13 (styles/scores.css, step 25). */
 :root,
-html[data-theme='dark'] .score-grid {
+html[data-theme='dark'] .score-grid,
+html[data-theme='dark'] .po-sc-table {
   color-scheme: light;
 
   --bg: #f5f6f8;
@@ -208,7 +210,8 @@ html[data-theme='dark'][data-accent='zwart'] {
   --on-accent: #111418;
 }
 /* ...but inside the light score grid it stays black. */
-html[data-theme='dark'][data-accent='zwart'] .score-grid {
+html[data-theme='dark'][data-accent='zwart'] .score-grid,
+html[data-theme='dark'][data-accent='zwart'] .po-sc-table {
   --accent: #111418;
   --on-accent: #ffffff;
 }
