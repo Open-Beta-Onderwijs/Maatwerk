@@ -1,8 +1,33 @@
 # State
 
-Last updated: 2026-12-10 (step 53b: done, version 0.46.2, merged into main, tag `step-53b`)
-Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
-step 52's code is in main through step 53, decision 157)
+Last updated: 2026-12-10 (0.46.3 fixes: code done on `step/53c-fixes`, full suite run, waits
+for the user's OK on the numbers and the visual diffs)
+Branch: `step/53c-fixes` (from `main` at `5f6b84a`, the step 53b merge, tag `step-53b`)
+
+## 0.46.3 fixes (2026-12-10, on `step/53c-fixes`)
+
+User's list of bugs and one feature, decisions 182-187 (MC answers in the session).
+
+- [x] Opdrachten genereren (182, `ff3594c`): the koppelingen column scrolls (a shrinking flex
+      child clipped it), 50/50 in a 1320 px modal, sideways scroll below 400 px a column, a long
+      title ends in "…", a student row per opdracht (`pairKey`, unit tests).
+- [x] Scores invoeren: the modal shrinks back when Berichten closes after growing for a wide
+      table (`83bffb0`, failing e2e first); "5 onvoldoendes (20%)" in the status line (183,
+      `3dc8c5c`).
+- [x] Wiskunde variant overview (184, `2c7fc6e`): core `byVariant` (no crate change; the core
+      reads the subcategory at load as it does `diagnostic`), mock mirror, overview columns
+      filtered by `groupFitsExam`. Number goldens and parity unchanged (no variants in the
+      fixtures). **Numbers change for wiskunde variant classes: user OK needed before the
+      merge** (PLAN-2 2, Numbers).
+- [x] Badges `4A01` (185, `8175734`): `examNumber` everywhere a number shows, core Berichten
+      badge too; per-variant numbering; backlog item for step 54 (renumber).
+- [x] Toetsen filters (186, `6ff49b5`): Periode, Subvak / Jaarlaag.
+- [x] CSV export (187, `2faace8`): `csv-export.ts` (pure), `csv-save.ts`, `grid-data.ts` (row
+      builder out of `build.ts`), `poCsvRows`; `save_text_as` picks the CSV filter for `.csv`.
+- [x] Version 0.46.3 (`ebefc11`).
+- [ ] Visual baselines: show the diffs to the user (status line, Toetsen sidebar Periode,
+      Opdrachten genereren, menus), update after the OK.
+- [ ] User OK on the wiskunde numbers; merge into main, tag, push for CI.
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
