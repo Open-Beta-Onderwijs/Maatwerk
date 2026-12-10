@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import fs from 'node:fs';
+import bundled from '../changelog/wat-is-nieuw.md?raw';
 import { describe, expect, it } from 'vitest';
 import {
   compareVersions,
@@ -72,11 +72,8 @@ describe('Wat is nieuw (decision 190)', () => {
   });
 
   it('the bundled changelog parses and has a dated section for this version', () => {
-    const md = fs.readFileSync(new URL('../changelog/wat-is-nieuw.md', import.meta.url), 'utf8');
-    const all = parseChangelog(md);
-    const version = JSON.parse(
-      fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8'),
-    ).version as string;
+    const all = parseChangelog(bundled);
+    const version = __MAATWERK_VERSION__;
     const own = all.find((e) => e.version === version);
     expect(own, `a section "## ${version} (<datum>)" in wat-is-nieuw.md`).toBeDefined();
     expect(own!.date).not.toBeNull();
