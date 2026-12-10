@@ -255,143 +255,158 @@
       ></button>
     </header>
 
-    <main id="app">
-      <!-- Startup: subject picker -->
-      <section id="screen-startup" class="screen active"></section>
+    <!-- The scroll area under the top bar (step 53b, user): the scrollbar starts below the bar. -->
+    <div id="scroller">
+      <main id="app">
+        <!-- Startup: subject picker -->
+        <section id="screen-startup" class="screen active"></section>
 
-      <!-- Leerlingen -->
-      <section id="screen-leerlingen" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Leerlingen</h2>
-            <div class="header-actions">
-              <button class="btn btn--secondary" id="btn-import-students" data-write>
-                &#8593; CSV importeren
-              </button>
-              <button class="btn btn--primary" id="btn-add-student" data-write>
-                + Leerling toevoegen
-              </button>
-              <input id="student-search" type="search" placeholder="Zoeken…" class="search-input" />
-              <div id="student-year-select" class="csel-host"></div>
+        <!-- Leerlingen -->
+        <section id="screen-leerlingen" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Leerlingen</h2>
+              <div class="header-actions">
+                <button class="btn btn--secondary" id="btn-import-students" data-write>
+                  &#8593; CSV importeren
+                </button>
+                <button class="btn btn--primary" id="btn-add-student" data-write>
+                  + Leerling toevoegen
+                </button>
+                <input
+                  id="student-search"
+                  type="search"
+                  placeholder="Zoeken…"
+                  class="search-input"
+                />
+                <div id="student-year-select" class="csel-host"></div>
+              </div>
+            </div>
+            <div class="filter-row" id="filter-row-leerlingen"></div>
+          </div>
+          <div id="student-list" class="card-list"></div>
+        </section>
+
+        <!-- Groepen -->
+        <section id="screen-groepen" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Groepen</h2>
+              <div class="header-actions">
+                <button class="btn btn--secondary" id="btn-import-groups" data-write>
+                  &#8593; Groepen CSV importeren
+                </button>
+                <button class="btn btn--secondary" id="btn-import-group-assignment" data-write>
+                  &#8593; Groepsindeling CSV importeren
+                </button>
+                <button class="btn btn--primary" id="btn-add-group" data-write>
+                  + Groep toevoegen
+                </button>
+                <input id="group-search" type="search" placeholder="Zoeken…" class="search-input" />
+                <div id="groups-year-select" class="csel-host"></div>
+              </div>
+            </div>
+            <div class="filter-row" id="filter-row-groepen"></div>
+          </div>
+          <div id="group-list" class="card-list"></div>
+        </section>
+
+        <!-- Toetsen -->
+        <section id="screen-toetsen" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Toetsen</h2>
+              <div class="header-actions">
+                <button class="btn btn--secondary" id="btn-add-po" data-write>
+                  + PO toevoegen
+                </button>
+                <button class="btn btn--primary" id="btn-add-exam" data-write>
+                  + Toets toevoegen
+                </button>
+                <input id="exam-search" type="search" placeholder="Zoeken…" class="search-input" />
+                <div id="toetsen-year-select" class="csel-host"></div>
+              </div>
+            </div>
+            <div class="filter-row" id="filter-row-toetsen">
+              <div
+                class="test-legend"
+                id="toetsen-legend"
+                role="group"
+                aria-label="Soorten toetsen"
+              ></div>
             </div>
           </div>
-          <div class="filter-row" id="filter-row-leerlingen"></div>
-        </div>
-        <div id="student-list" class="card-list"></div>
-      </section>
+          <div id="exam-list" class="card-list"></div>
+        </section>
 
-      <!-- Groepen -->
-      <section id="screen-groepen" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Groepen</h2>
-            <div class="header-actions">
-              <button class="btn btn--secondary" id="btn-import-groups" data-write>
-                &#8593; Groepen CSV importeren
-              </button>
-              <button class="btn btn--secondary" id="btn-import-group-assignment" data-write>
-                &#8593; Groepsindeling CSV importeren
-              </button>
-              <button class="btn btn--primary" id="btn-add-group" data-write>
-                + Groep toevoegen
-              </button>
-              <input id="group-search" type="search" placeholder="Zoeken…" class="search-input" />
-              <div id="groups-year-select" class="csel-host"></div>
+        <!-- Rubrics (step 21) -->
+        <section id="screen-rubrics" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Rubrics</h2>
+              <div class="header-actions">
+                <button class="btn btn--primary" id="btn-add-rubric" data-write>
+                  + Rubric toevoegen
+                </button>
+                <input
+                  id="rubric-search"
+                  type="search"
+                  placeholder="Zoeken…"
+                  class="search-input"
+                />
+              </div>
             </div>
+            <div class="filter-row" id="filter-row-rubrics"></div>
           </div>
-          <div class="filter-row" id="filter-row-groepen"></div>
-        </div>
-        <div id="group-list" class="card-list"></div>
-      </section>
+          <div id="rubric-list"></div>
+        </section>
 
-      <!-- Toetsen -->
-      <section id="screen-toetsen" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Toetsen</h2>
-            <div class="header-actions">
-              <button class="btn btn--secondary" id="btn-add-po" data-write>+ PO toevoegen</button>
-              <button class="btn btn--primary" id="btn-add-exam" data-write>
-                + Toets toevoegen
-              </button>
-              <input id="exam-search" type="search" placeholder="Zoeken…" class="search-input" />
-              <div id="toetsen-year-select" class="csel-host"></div>
+        <!-- Observaties -->
+        <section id="screen-observaties" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Observaties</h2>
+              <div class="header-actions">
+                <button class="btn btn--primary" id="btn-add-obs" data-write>
+                  + Observatie toevoegen
+                </button>
+                <input id="obs-search" type="search" placeholder="Zoeken…" class="search-input" />
+              </div>
             </div>
+            <div class="filter-row" id="filter-row-observaties"></div>
           </div>
-          <div class="filter-row" id="filter-row-toetsen">
-            <div
-              class="test-legend"
-              id="toetsen-legend"
-              role="group"
-              aria-label="Soorten toetsen"
-            ></div>
-          </div>
-        </div>
-        <div id="exam-list" class="card-list"></div>
-      </section>
+          <div id="obs-list" class="card-list"></div>
+        </section>
 
-      <!-- Rubrics (step 21) -->
-      <section id="screen-rubrics" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Rubrics</h2>
-            <div class="header-actions">
-              <button class="btn btn--primary" id="btn-add-rubric" data-write>
-                + Rubric toevoegen
-              </button>
-              <input id="rubric-search" type="search" placeholder="Zoeken…" class="search-input" />
+        <!-- Opdrachten -->
+        <section id="screen-opdrachten" class="screen">
+          <div class="screen-head">
+            <div class="screen-header screen-header--h32">
+              <h2>Opdrachten</h2>
+              <div class="header-actions">
+                <button class="btn btn--primary" id="btn-add-opdracht" data-write>
+                  + Opdracht toevoegen
+                </button>
+                <input
+                  id="opdracht-search"
+                  type="search"
+                  placeholder="Zoeken…"
+                  class="search-input"
+                />
+              </div>
             </div>
+            <div class="filter-row" id="filter-row-opdrachten"></div>
           </div>
-          <div class="filter-row" id="filter-row-rubrics"></div>
-        </div>
-        <div id="rubric-list"></div>
-      </section>
+          <div id="opdracht-list" class="card-list"></div>
+        </section>
 
-      <!-- Observaties -->
-      <section id="screen-observaties" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Observaties</h2>
-            <div class="header-actions">
-              <button class="btn btn--primary" id="btn-add-obs" data-write>
-                + Observatie toevoegen
-              </button>
-              <input id="obs-search" type="search" placeholder="Zoeken…" class="search-input" />
-            </div>
-          </div>
-          <div class="filter-row" id="filter-row-observaties"></div>
-        </div>
-        <div id="obs-list" class="card-list"></div>
-      </section>
+        <!-- Gebruikers (admin only) -->
+        <section id="screen-gebruikers" class="screen"></section>
+        <section id="screen-instellingen" class="screen"></section>
 
-      <!-- Opdrachten -->
-      <section id="screen-opdrachten" class="screen">
-        <div class="screen-head">
-          <div class="screen-header screen-header--h32">
-            <h2>Opdrachten</h2>
-            <div class="header-actions">
-              <button class="btn btn--primary" id="btn-add-opdracht" data-write>
-                + Opdracht toevoegen
-              </button>
-              <input
-                id="opdracht-search"
-                type="search"
-                placeholder="Zoeken…"
-                class="search-input"
-              />
-            </div>
-          </div>
-          <div class="filter-row" id="filter-row-opdrachten"></div>
-        </div>
-        <div id="opdracht-list" class="card-list"></div>
-      </section>
-
-      <!-- Gebruikers (admin only) -->
-      <section id="screen-gebruikers" class="screen"></section>
-      <section id="screen-instellingen" class="screen"></section>
-
-      <!-- School (admin only) -->
-    </main>
+        <!-- School (admin only) -->
+      </main>
+    </div>
 
     <div id="editor-overlay" class="hidden">
       <iframe id="editor-frame" src="" allowfullscreen></iframe>

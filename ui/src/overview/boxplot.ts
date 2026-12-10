@@ -25,11 +25,13 @@ export interface BoxRow {
 
 const pct = (g: number) => axisPct(g).toFixed(2);
 
-function rowHtml(r: BoxRow): string {
+/** One row; `extra` adds classes (the jaarlaag overview's class rows). */
+export function boxRowHtml(r: BoxRow, extra = ''): string {
+  const cls = extra ? ` ${extra}` : '';
   const box = boxStats(r.points.map((p) => p.grade));
   const label = `<div class="ov-box__label">${r.labelHtml}</div>`;
   if (!box) {
-    return `<div class="ov-box__row">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">Nog geen cijfers</span></div>`;
+    return `<div class="ov-box__row${cls}">${label}<div class="ov-box__plot"><div class="ov-pass-line" data-left="${pct(PASS)}%"></div></div><span class="ov-box__med">Nog geen cijfers</span></div>`;
   }
   const range = Math.max(0.4, axisPct(box.max) - axisPct(box.min));
   const iqr = Math.max(0.8, axisPct(box.q3) - axisPct(box.q1));
@@ -41,7 +43,7 @@ function rowHtml(r: BoxRow): string {
     )
     .join('');
   return (
-    `<div class="ov-box__row ${kindClass(r.kind)}">${label}<div class="ov-box__plot">` +
+    `<div class="ov-box__row ${kindClass(r.kind)}${cls}">${label}<div class="ov-box__plot">` +
     `<div class="ov-pass-line" data-left="${pct(PASS)}%"></div>` +
     `<div class="ov-box__whisker" data-left="${pct(box.min)}%" data-w="${range.toFixed(2)}%"></div>` +
     `<div class="ov-box__cap" data-left="${pct(box.min)}%"></div><div class="ov-box__cap" data-left="${pct(box.max)}%"></div>` +
@@ -51,16 +53,22 @@ function rowHtml(r: BoxRow): string {
   );
 }
 
-/** The legend, a row per set and the 1-10 axis. */
-export function boxplotHtml(rows: BoxRow[]): string {
-  const legend =
+export function boxLegendHtml(): string {
+  return (
     `<div class="ov-box__legend">` +
     `<span><span class="ov-box__key-box"></span>kwartielen en mediaan (kleur = toetssoort)</span>` +
     `<span><span class="ov-box__key-dot"></span>leerling</span>` +
-    `<span><span class="ov-box__key-pass"></span>5,5</span></div>`;
-  const axis = Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join('');
-  return (
-    `${legend}<div class="ov-box">${rows.map(rowHtml).join('')}` +
-    `<div class="ov-box__axis-row"><div class="ov-box__label"></div><div class="ov-box__axis">${axis}</div><span class="ov-box__med"></span></div></div>`
+    `<span><span class="ov-box__key-pass"></span>5,5</span></div>`
   );
+}
+
+/** The 1-10 axis under the rows. */
+export function boxAxisHtml(): string {
+  const axis = Array.from({ length: 10 }, (_, i) => `<span>${i + 1}</span>`).join('');
+  return `<div class="ov-box__axis-row"><div class="ov-box__label"></div><div class="ov-box__axis">${axis}</div><span class="ov-box__med"></span></div>`;
+}
+
+/** The legend, a row per set and the 1-10 axis. */
+export function boxplotHtml(rows: BoxRow[]): string {
+  return `${boxLegendHtml()}<div class="ov-box">${rows.map((r) => boxRowHtml(r)).join('')}${boxAxisHtml()}</div>`;
 }

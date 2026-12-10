@@ -7,6 +7,7 @@
 mod assignment;
 mod data;
 mod rename;
+mod render_serve;
 mod rubric;
 mod stats;
 mod vault;
@@ -36,6 +37,7 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli assignment render <opdracht> --pdf <file.pdf> [--answers | --no-answers]
                                      [--ignore-system-fonts] [--timeout <seconds>]
        maatwerk-cli assignment export-lib <dir> [--overwrite]
+       maatwerk-cli render-serve <data-folder> <out-folder>
        maatwerk-cli --version
 
 typst compile: compiles <file.typ> to PDF with Maatwerk's embedded packages and fonts. The
@@ -93,7 +95,11 @@ placeholder.
   upside-down answers at the bottom.
   export-lib: writes lib.typ, main.typ, a starting opdracht.typ, the embedded packages and fonts
   into <dir> for an external editor such as tinymist (see LEESMIJ.txt there). Files that exist
-  with other content stop the export unless --overwrite.";
+  with other content stop the export unless --overwrite.
+
+render-serve: developer tool for the screen catalogue (ui/e2e/catalogue.spec.ts). Renders the
+app's rapporten, rubrics and opdrachten for a plain data folder: one JSON request per stdin line,
+one JSON answer per stdout line, PDFs written into <out-folder>.";
 
 fn main() -> ExitCode {
     // Review 5b n6: `env::args` panics on an argument that is not UTF-8.
@@ -160,6 +166,10 @@ fn main() -> ExitCode {
         },
         ["numbers", rest @ ..] => match stats::StatsArgs::parse(rest) {
             Ok(args) => args.run_numbers(),
+            Err(message) => usage_error(&message),
+        },
+        ["render-serve", rest @ ..] => match render_serve::ServeArgs::parse(rest) {
+            Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },
         ["--help" | "-h"] => {

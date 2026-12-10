@@ -27,8 +27,16 @@
   --av: 24px;
   border-width: 2px;
 }
+.avatar--26 {
+  --av: 26px;
+  border-width: 1.5px;
+}
 .avatar--30 {
   --av: 30px;
+}
+.avatar--32 {
+  --av: 32px;
+  border-width: 1.5px;
 }
 .avatar--38 {
   --av: 38px;

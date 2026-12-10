@@ -58,10 +58,14 @@ export type BerichtenMethod =
 
 /**
  * A notice from the iframe (no answer). `editor-berichten`: the header's message button (step
- * 48b): close (after saving) and open the main window's message menu.
+ * 48b): close (after saving) and open the main window's message menu. `editor-user-menu`: the
+ * avatar (step 53b, 086): the user menu opens over the editor.
  */
 export type EditorNotice =
-  { type: 'editor-close' } | { type: 'editor-logout' } | { type: 'editor-berichten' };
+  { type: 'editor-close' } | { type: 'editor-user-menu' } | { type: 'editor-berichten' };
+
+/** The main window asks the editor to save and close (Uitloggen from the user menu, 086). */
+export const CLOSE_REQUEST = 'maatwerk-close-request';
 
 export type EditorMessage = (EditorRequest & { id: number }) | EditorNotice;
 

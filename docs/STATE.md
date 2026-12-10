@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-09 (step 53 done: gate, review, fixes; waiting for the user)
-Branch: `step/53-backlog` (from `step/52-opdracht-versions` at `2d52c19`; step 52 waits for the
-user's real-data check before its merge)
+Last updated: 2026-12-10 (step 53b: done, version 0.46.2, merged into main, tag `step-53b`)
+Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
+step 52's code is in main through step 53, decision 157)
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
@@ -19,6 +19,172 @@ failed (the serde bump: `THIRD_PARTY_NOTICES.txt` regenerated). The 17 CI baseli
 platform it wrote are committed from the artifacts (all new files, no existing one changed;
 spot-checked). Windows flake `platforms.spec.ts:29` (first-run region not found), passed on
 retry. **CI run 48301999038 on `ca97e3f`: all four jobs green.**
+
+## Step 53b (2026-12-09, on `step/53b-visual-workflow`): Visual and workflow optimizations
+
+Plan: `PLAN-2.md` step 53b, task text `docs/phase-2/step-53b-prompt.md`, decisions 158-172.
+Step 53 merged into main by the user's request (merge `98e1137`, tag `step-53`).
+
+- [x] 53b.1 Design files committed (mocks `R1*`, screenshots `design/step-53b/`, prompt, README
+      row 100-109 and section 4.19).
+- [x] 53b.0 Screen catalogue (`npm run catalogue -w ui`, `maatwerk-cli render-serve`; made
+      before the design round on the old branch `step/53b-visual-backlog`, cherry-picked; see
+      `docs/testing.md`). It made the screenshots in `design/step-53b/`.
+- [x] 53b.1b Conflict list for the user, answered (decisions 173-179).
+
+Conflict list answered by the user (2026-12-09): decisions 173-179 in PLAN-2.md section 1
+(verzamelkaart per schoolsoort; unknown wiskunde variant after A-D without a card; presence
+writes; animation on Rubrics and Opdrachten only; header bar only for single-render PDFs; the
+ranking lines stay without the histogram; sectie Instellingen in the same layout). Found in the
+code, no question: tags store the gebruiker id (034 is rendering only, no migration); a score
+file's `_meta.updatedBy` plus the sync event's before/after give the cell (no format change);
+crate `stats`/`boxplot`/histogram over all students covers the jaarlaag numbers (SD over all
+students together); grenswaarden defaults are already 40/70; placeholders start with
+"Bijvoorbeeld: " (stripped when filling); one deep link (`shell/notices.ts` -> `gegevens`) maps
+to Onderhoud.
+
+- [x] 53b.2 Login spacing 003 (`e568fd7`), filter separator 010 (`7b43376`), scrollbar gutter
+      (`73a71c1`; a dialog turns the page gutter off, else the backdrop left the strip uncovered).
+      Visual baselines not updated (after the user's OK). Scratch screenshots: a local
+      `ui/playwright.scratch.config.ts` + `ui/e2e/zz-scratch*.spec.ts` (in `.git/info/exclude`)
+      against `npm run dev:mock -w ui -- --port 1430`.
+
+- [x] 53b.3 Presence 021 (`e62cb14`: 60 s heartbeat, 150 s offline/aanwezig, writes per
+      decision 175, a colleague's synced score marks them aanwezig and moves their cursor, status
+      dot 26/32 px); Berichten tag names 034 (`467fd50`: rendering only, core preview too).
+
+- [x] 53b.4 Rapport checkbox 035 (`028fd52`): `exam_info.show_histogram` (default true, goldens
+      unchanged), ranking lines stay; `Dialog.setLoading` = the shared 3 px header bar.
+
+- [x] 53b.5 Opdrachten genereren B 036-038 (`2921391`): two columns, rows table, students per
+      class with search, shared footer (`arrangeFooter` takes any `data-align="start"`), real
+      progress bar + `Dialog.setProgress`; header bar in Afdrukken/rubric/rapport; fix: a ticked
+      checkbox counted as typing (`isEditing`). CSS in `styles/opdrachten-genereren.css`.
+
+- [x] 53b.6 Filter and preview animation 062/068 (`7936f35`): cards measured before the sidebar
+      changes and re-pinned in place (no grid jump), 240 ms together, Filters button after 120 ms,
+      reduced motion 150 ms crossfade.
+
+- [x] 53b.6b The tabs scroll `#scroller` under the top bar (`450e758`, user after the visual
+      diffs): the top bar, splash and editor span the window; the gutter only on `#scroller`.
+      Local WebKit: `po-grading.spec.ts:431` (drag and drop) fails with and without this change;
+      check at the gate.
+
+- [x] Visual baselines (user OK 2026-12-09 on the diffs): local `visual` updated (195/195 pass);
+      the 45 changed light views removed from `ui/e2e/visual-baselines/` on all three platforms
+      (135 files), so the next CI run writes them: copy each platform's folder from the artifacts
+      and commit (docs/testing.md). Not pushed yet.
+
+- [x] 53b.7 Verzamelkaart and jaarlaag overview 015-020 (decisions 161, 162, 173, 174):
+      `domain/cohorts.ts` (cohort = jaarlaag x vak x schoolsoort set x wiskunde variant; two or
+      more classes; counts every class of the year; card before the first shown class; an
+      unknown bovenbouw wiskunde variant sorts last without a card). Card numbers: crate
+      `statsOfAverages`/`histogramOfAverages` over the distinct students' shown averages (no
+      crate change, no STOP). Modal: `openJaarlaagOverview` = the group overview over all
+      students (`openOverview(scope)`), `group-overview/jaarlaag.ts` adds the class rows
+      (Resultaten), boxplot blocks (collapsed, Alles uitklappen) and Observaties per groep
+      (Alle toetsen = at least once; one exam = that exam). Choices without the user: the
+      schoolsoort is in the title only when the jaarlaag has several ("Jaarlaag 4 · Havo"); a
+      class's schoolsoort set is its key ("Havo, Vwo" is one cohort); a student in two classes
+      of a cohort is listed under the first. e2e: `overviews.spec.ts` jaarlaag test;
+      `.g-card` locators narrowed to `[data-group-card]`. Visual: the Groepen view changes.
+- [x] 53b.8 Instellingen rebuilt (decisions 170-172, 179): `components/settings-menu.ts` holds
+      the save bar (`#settings-save`), the orange dot, "Wijzigingen opslaan?"
+      (`saveChangesDialog`, also on another page, another tab and logout via the async
+      `setLeaveGuard`), page intros and `aliases` for old ids (`gegevens`, `rapporten` ->
+      `onderhoud`; `snapshot-list` -> `snapshots`; `editor`, `ai` -> `programma`). A page
+      returns a `SettingsPage` handle; any `input`/`change` outside `[data-no-dirty]` marks it
+      dirty (switches and the gemiddelden segments now emit `change`). Pages:
+      `screens/instellingen/card.ts` (card head, 200 px form rows); School plain inputs,
+      schoolsoorten and images staged; Secties one table, staged, one person one role;
+      instellingen.json pages save only their own fields (`instellingenPart`); RTTI-uitleg
+      three cards, "Standaardtekst invullen" (empty fields only) and "Standaardwaarden
+      herstellen" (`defaultTabData`, 40/70); Onderhoud = Gegevenscontrole + Afgedrukte
+      rapporten cards. CSS `styles/instellingen.css`. Not built from board 109 (no API):
+      snapshot size and a per-snapshot Herstellen. e2e updated (beheer, accounts, rights,
+      gast, quirks, views); new e2e for the save bar and the fill buttons. Visual: every
+      Instellingen view changes; view names now per page.
+- [x] 53b.9 Performance, measured (numbers in the commits): 070 (`fd9cd7f`) the icon buttons
+      used a button's own font (Arial), so each of 224 icons went through the system font
+      fallback on the first open, and they skipped the embedded emoji font (T2 drift in the
+      picker): now `font-family: var(--font-ui)`, grid filled one frame after the form; first
+      open 194-212 ms -> modal 24-32 ms, icons 60-72 ms (1x CPU). 034 (`b615396`) the panel
+      toggles the dialog width at once (inline transition off), slides in with a transform;
+      closing no longer re-renders every grid. Stutter at 4x CPU: open 538-690 -> 196-486 ms,
+      close 640-821 -> 279-312 ms. Scratch perf specs `ui/e2e/zz-scratch-*.spec.ts` (excluded,
+      local) against `npx vite preview --outDir dist-mock --port 4174`.
+- [x] 53b.10 Bug 086 (`3119fc9`): the editor's avatar posts `editor-user-menu`; the menu opens
+      over the editor (z 900 > overlay 500) and closes when the window loses focus to the frame;
+      Uitloggen first sends `maatwerk-close-request` (the editor saves and closes). Test first.
+- [x] 53b.11 `aanwezigheid/` cleans itself (decision 180): core `presence::tidy` at start (next
+      to `prune_stale`, `src-tauri/src/state.rs`) and `presence::tidy_report` in
+      `validate_data_folder`; the mock the same. Tests first (core 3, mock 1).
+- [x] 53b.12 The invalid-score toast closes itself (decision 181): `persistentError(msg, key)` and
+      `closePersistent(key)`; the grid keys it by student and vraag and closes it when the cell
+      gets a valid value or is cleared (undo and redo too). e2e G14b written first.
+- [x] 53b.12b Modal width (user, 2026-12-09): cause: decision 122 names Scores invoeren and the
+      PO scores, but step 48a (`8904704`) turned `grow` on only for the overviews and the profile;
+      Scores invoeren kept `min(100%, 1320px)` (half of a 2560 px screen) and the PO scores
+      1320 px, so a wider grid scrolled inside. Not a timing problem. Also, `grow` measured
+      only `body.scrollWidth`, which never sees Scores invoeren's grid: it scrolls in
+      `#sc-grid-container` under a body with `overflow: hidden`. Fix: `grow` takes the
+      scroller's selector, adds what it hides sideways, re-measures on size changes
+      (ResizeObserver); both score modals grow, without a width animation (034). e2e G14c
+      (2400 px window, 40 questions) written first: 976 px hidden before.
+
+- [x] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
+      typecheck, unit tests (1600) and chromium e2e (584) green; local WebKit 579 passed, 3
+      failed, all three drag and drop (`dragTo`: po.spec 267, 324, po-grading 445), the known
+      local WebKit drag problem (see 53b.6b); CI decides. Review `docs/reviews/step-53b.md`:
+      0 blockers, 3 majors (M1 pages of one file conflicting, M2 presence cleanup in an
+      encrypted folder, M3 Secties overwriting other vakken) all fixed with tests; m2, m4, m5,
+      m7, n1-n3, n5 fixed; m1, m3, m6, n4, n6-n8 to the backlog. After the fixes: clippy,
+      unit tests (1600), chromium e2e (583) green. Open: the user's OK on the visual diffs, then
+      baselines, merge, tag, CI, release number (0.46.1 proposed). Visual: 14 views x 3 themes differ (Groepen x2,
+      Instellingen x7 of which `onderhoud`/`programma` are new names, modal-scores,
+      modal-po-scores, modal-observatie-edit/new, modal-groep-leerlingen: only a hover on the
+      Boxplot tab, the test's click lands elsewhere now). Baselines wait for the user's OK.
+
+- [x] 53b.14 After the report (user, 2026-12-10): OK on the visual diffs (local baselines
+      updated, 186 pass; the CI baselines of Observatie bewerken/nieuw and the PO scores removed,
+      the next CI run writes every missing view: copy them from the artifacts and commit);
+      release number agreed as 0.46.1, then two small additions, so the version is **0.46.2**.
+      (a) A lone vraag in an alpha opgave reads "4", not "4a" (`3846dd5`): display only, the
+      saved number keeps its letter; `loneQuestionIds`/`questionLabels`/`examQuestionLabels` in
+      `domain/question-structure.ts`, used by the grid header, Toets bewerken, rapport, the
+      Toetsoverzicht chart, opdracht names, berichten (now "II2", was "II.2") and the toast.
+      (b) The PO score table takes the light tokens in dark mode like `.score-grid`
+      (`610d64b`); the Claude Design dark mode run is on the backlog. No separate gate or review
+      (user). Unit tests 1602, chromium e2e 583 green. `main` (step 53) and tag `step-53` pushed.
+      CI run 48507472904 failed: `ui/tests/theme.test.ts` finds the token rules by their exact
+      selector (fixed in `test(theme)`, run 48508590683). Full local suite after the fix, on the
+      pushed commit: fmt, clippy, cargo test, cargo deny, SPDX, licences, lint, typecheck,
+      `npm test`, chromium e2e 583, visual 186 (splash shows the version: local snapshots
+      updated) green; WebKit 580 passed, 3 failed (the known local drag and drop: po-grading 445,
+      po 267, po 324). Release exe 0.46.2 built for the user's test on a data copy.
+
+- [x] 53b.15 CI run 48508590683 green on all jobs. The 45 views per platform it wrote are
+      committed from `visual-macos`, `visual-windows`, `visual-linux` (62 per platform; the 17
+      kept ones identical to the artifacts). Backlog: "Changelog after an update" (user,
+      2026-12-10). Merged into `main` (merge commit, tag `step-53b`) and pushed (user).
+
+**Next action:** none in step 53b; next step per `PLAN-2.md` after the user's word.
+
+**53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
+11). The scratch screenshot setup is local only (see 53b.2).
+
+**Next action (53b-b, next session):** item 7, verzamelkaart and jaarlaag overview (015-020,
+decisions 161, 162, 173, 174): find the group -> variant mapping (`groupWisSub` in
+`ui/src/domain/rights.ts`: the `subcategory` field, else the name), one card per jaarlaag x
+schoolsoort (wiskunde: x variant), classes with an unknown variant after A-D without a card;
+numbers from the crate functions over all students (`stats`, `boxplot`, histogram; STOP if one is
+missing). Then items 8 (Instellingen 170-172, 179), 9 (performance 034, 070, measured), 10 (bug
+086, failing test first), 11 (`aanwezigheid/` cleans itself, decision 180: startup deletes
+every file that is not a readable `<userId>.json`, next to `presence::prune_stale`;
+Gegevenscontrole deletes problem files there silently, read-only folder: only hides them), 12
+(the invalid-score toast closes itself once the cell is valid, decision 181; failing test
+first), 13 (gate, review, report; the CI baselines of the changed views come from the next CI
+run; ask the release number, 0.46.1 proposed). Visual diffs: user OK, local baselines updated.
 
 ## Step 53 (2026-12-08, on `step/53-backlog`): Backlog
 

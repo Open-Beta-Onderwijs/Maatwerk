@@ -5,11 +5,13 @@
    button rule. Each open dialog has its own backdrop; later ones stack on top. */
 
 /* While a dialog is open the page behind it does not scroll (components/dialog.ts
-   lockPageScroll); the scrollbar's width stays as padding, so nothing shifts. */
-html.dlg-open {
+   lockPageScroll): #scroller stops scrolling; its stable gutter keeps the room, so nothing
+   shifts, and the backdrop covers the whole window (the page has no scrollbar of its own). */
+html.dlg-open #scroller {
   overflow: hidden;
 }
-html.dlg-open body {
+/* The fallback (no scrollbar-gutter): the measured bar as padding instead. */
+html.dlg-open.sg-fallback #scroller {
   padding-right: var(--dlg-scrollbar-w, 0px);
 }
 
@@ -62,9 +64,67 @@ html.dlg-open body {
 
 /* ── Header (sticky: it is outside the scrolling body) ── */
 .dlg-header {
+  position: relative;
   flex: none;
   padding: 20px var(--dlg-pad-x) 0;
   border-bottom: 1px solid var(--border);
+}
+/* The loading bar on the header's bottom rule (Dialog.setLoading; as the preview panel's). */
+.dlg-progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 3px;
+  overflow: hidden;
+  visibility: hidden;
+}
+.dlg-progress::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 35%;
+  background: var(--accent);
+}
+.dlg[data-loading] .dlg-progress {
+  animation: dlg-appear 0s linear 150ms forwards;
+}
+.dlg[data-loading] .dlg-progress::after {
+  animation: dlg-bar 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+/* Determinate (Dialog.setProgress): filled from the left, at once. */
+.dlg[data-progress] .dlg-progress {
+  animation: none;
+  visibility: visible;
+}
+.dlg[data-progress] .dlg-progress::after {
+  left: 0;
+  width: var(--dlg-progress, 0%);
+  animation: none;
+  transition: width 0.2s ease-out;
+}
+@keyframes dlg-appear {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes dlg-bar {
+  from {
+    left: -35%;
+  }
+  to {
+    left: 100%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dlg[data-loading] .dlg-progress::after {
+    left: 0;
+    width: 100%;
+    opacity: 0.35;
+    animation: none;
+  }
 }
 .dlg-header:not(:has(.dlg-tabs)) {
   padding-bottom: 16px;
@@ -191,6 +251,11 @@ html.dlg-open body {
   overflow-y: auto;
   padding: var(--dlg-body-pt) var(--dlg-pad-x) var(--dlg-body-pb);
 }
+/* Bodies that grow with their content (overviews, profile) keep the scrollbar's room, so
+   nothing shifts when a tab or a section makes them scroll (decision 160). */
+.dlg--grow .dlg-body {
+  scrollbar-gutter: stable;
+}
 /* Cards on the page background (overviews). */
 .dlg-body--tinted {
   background: var(--bg);
@@ -249,6 +314,11 @@ html.dlg-open body {
 /* Decision 122: a data modal grows with its content (components/dialog.ts `grow`). */
 .dlg--grow {
   transition: width 300ms ease;
+}
+/* The score modals take a new width at once: animating it lays out their large tables on every
+   frame (step 53b, 034). */
+.dlg.dlg--grow:is(.modal-scores, .dlg--po-scores) {
+  transition: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .dlg--grow {

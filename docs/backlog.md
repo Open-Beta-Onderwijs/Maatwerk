@@ -2,6 +2,14 @@
 
 Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 
+## User requests (not yet planned)
+
+- **Changelog after an update (user, 2026-12-10):** when the app is opened for the first time
+  after an update, show the user what changed since the version they last used (a "Wat is
+  nieuw" dialog, Dutch text, written for teachers). Needs: the last-seen version stored per
+  gebruiker, the changelog shipped with the app, and the entries of every version in between
+  when several were skipped. Not yet in a step.
+
 ## Step 53 triage (2026-12-08)
 
 Every item below that is not struck through was checked against the code at `2d52c19`. The
@@ -972,6 +980,27 @@ Review `docs/reviews/step-48.md`, minors and nits not fixed in the step:
   banner at once, so a colleague who left an old app open stops before typing. Helps only from
   the version that ships it onwards; e2e: a mock raise while a modal is open shows the banner
   without a save.
+
+## From Step 53b (review `docs/reviews/step-53b.md`)
+
+- **m1** Uitloggen over the editor waits up to 30 s for it to close; a close after the timeout
+  still logs out, a slow answer to "Toch sluiten?" does not. Tie the logout to the editor's own
+  close answer instead of a timer.
+- **m3** The jaarlaag overview does not notice its cohort changing shape (a class added, the
+  cohort dissolved or its key changed); reopen it from the Groepen screen then.
+- **m6** Any score file that arrives through sync marks its author aanwezig, also an old one in a
+  OneDrive catch-up: only count files whose `_meta.updatedAt` is recent.
+- **n4** While Opslaan runs in Instellingen the menu and tabs stay usable; disable them or await
+  the running save in `settle`.
+- **n6** Quitting the app with unsaved Instellingen changes drops them (as before 53b).
+- **n7** The tabs scroll in `#scroller`: check Page Down, Space and arrows in WebView2 and
+  WebKitGTK with nothing focused.
+- **n8** With an inline `grow` width, the `ber-side-open` width rule of Scores invoeren no longer
+  applies; the panel first narrows the grid, then `grow` widens; after closing it stays wide.
+- **Dark mode design run (user, 2026-12-10):** a Claude Design run to make the score modals
+  (Scores invoeren for toetsen and PO's) and the other parts that are not properly coloured in
+  dark mode (overviews and the like) work well in dark mode. For now both score modals keep the
+  whole block light with dark text (`.score-grid`, `.po-sc-table` in `tokens.css`).
 
 ## From Step 53 (review `docs/reviews/step-53.md`)
 

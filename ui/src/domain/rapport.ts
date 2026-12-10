@@ -22,6 +22,7 @@ import {
   scorePoints,
 } from './statistics';
 import { fullName, jaarlaagFromStamklas } from './ids';
+import { examQuestionLabels } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
   type Exam,
@@ -95,6 +96,7 @@ export function assembleVragen(
   classResults: ClassQuestion[],
 ): Vraag[] {
   const total = isTotalExam(exam);
+  const labels = examQuestionLabels(exam);
   const rows = exam.questions.map((q, i) => {
     const raw = questionScores?.[q.id];
     // N, empty and invalid (text, negative, over the maximum) earn nothing: shown as "N / max"
@@ -102,7 +104,7 @@ export function assembleVragen(
     const score = isNotEntered(raw) ? null : scorePoints(raw, q.max_points);
     const { classAvg, classPct } = classResults[i]!;
 
-    const label = total ? q.id : q.section ? `${q.section}${q.number}` : String(q.number);
+    const label = total ? q.id : (labels.get(q.id) ?? q.id);
 
     return {
       label,

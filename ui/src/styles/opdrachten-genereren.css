@@ -1,0 +1,382 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* Opdrachten genereren (modals/opdrachten-genereren): variant B (decision 167, board 106), the
+   koppelingen in a 440 px tinted left column and the students right, each scrolling on its own;
+   the shared footer and the progress view (decision 168, board 107). */
+
+.dlg.modal-og .dlg-body {
+  padding: 0;
+}
+.og-root,
+.og-result {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.og-settings {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.og-settings[hidden],
+.og-result[hidden] {
+  display: none;
+}
+.og-result {
+  padding: 20px var(--dlg-pad-x);
+}
+
+/* ── Left: Koppelingen ── */
+.og-kop {
+  flex: 0 0 440px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  box-sizing: border-box;
+  padding: 20px 28px;
+  background: var(--foot);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.og-kop-head,
+.og-lln-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.og-kop h3,
+.og-lln h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.og-kop-head .muted,
+.og-lln-count {
+  font-size: 13px;
+}
+/* F-36: the two switches on one line; they wrap in a narrow window. */
+.og-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.og-inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  cursor: pointer;
+  user-select: none;
+}
+.og-inline-check input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.og-table {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.og-no-obs {
+  margin: 0;
+  padding: 10px 14px;
+}
+/* One row per observatie or rule: icon and name, the count right; its opdrachten below. */
+.og-obs {
+  padding: 10px 14px;
+  border-top: 1px solid var(--line);
+}
+.og-table > div:first-child > .og-obs:first-child {
+  border-top: 0;
+}
+.og-obs-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+.og-obs-icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.og-obs-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.og-count {
+  flex: none;
+  margin-left: auto;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.og-count--none {
+  color: var(--danger);
+}
+.og-cijfer-head {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  white-space: normal;
+}
+.og-cijfer-input {
+  height: var(--h-control-sm);
+  width: 3.5em;
+  padding: 2px 6px;
+  text-align: center;
+  font-weight: 600;
+}
+.og-vraag-select {
+  height: var(--h-control-sm);
+  font-weight: 600;
+}
+.og-vraag-max {
+  font-weight: 400;
+  font-size: 12px;
+}
+.og-cijfer-remove {
+  flex: none;
+  color: var(--muted);
+}
+.og-cijfer-remove:hover {
+  color: var(--danger);
+}
+.og-op-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 6px;
+  padding-left: 33px; /* under the name, past the icon */
+}
+.og-op-item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  min-width: 0;
+  font-size: 13px;
+  cursor: pointer;
+}
+.og-op-item input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.og-op-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.og-tag {
+  flex-basis: 100%;
+  padding-left: 21px;
+  font-size: 11px;
+  color: var(--warn);
+}
+.og-none {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+.og-none-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--danger);
+  font-size: 13px;
+}
+.og-card-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--line);
+}
+.og-kop-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* ── Right: Leerlingen ── */
+.og-lln {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.og-lln-head {
+  flex: none;
+  padding: 16px 28px 10px;
+}
+.og-spacer {
+  flex: 1;
+}
+.og-search {
+  height: 30px;
+  width: 180px;
+  font-size: 13px;
+}
+.og-student-toggles {
+  display: inline-flex;
+  gap: 4px;
+  font-size: 13px;
+}
+.og-student-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  padding: 0 28px 12px;
+}
+.og-class {
+  border-top: 1px solid var(--border);
+}
+.og-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+}
+.og-class-toggle {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.og-class-toggle:hover {
+  background: var(--surface-hover);
+}
+.og-chevron {
+  transition: transform 0.15s ease;
+}
+.og-class-toggle[aria-expanded='true'] .og-chevron {
+  transform: rotate(90deg);
+}
+.og-class-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+}
+.og-class-check input,
+.og-student input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+.og-class-count {
+  font-size: 12px;
+}
+.og-student {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding-left: 32px;
+  font-size: 13px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.og-student:has(input:not(:checked)) {
+  opacity: 0.5;
+}
+.og-student-name {
+  flex: 0 0 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.og-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  min-width: 0;
+}
+/* The observation icons before the opdracht name, no pill (board 106). */
+.og-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.og-chip-icons {
+  display: inline-flex;
+  gap: 2px;
+}
+
+/* ── Generating: a real progress bar instead of the spinner (board 107) ── */
+.og-progress-view {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.og-progress-track {
+  width: 360px;
+  max-width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.og-progress-fill {
+  width: 0;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 0.2s ease-out;
+}
+.og-progress-count {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.og-progress-hint {
+  font-size: 12px;
+}
+.og-status {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .og-progress-fill,
+  .og-chevron {
+    transition: none;
+  }
+}

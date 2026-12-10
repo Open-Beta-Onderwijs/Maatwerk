@@ -166,8 +166,11 @@ pub async fn migrate_data_folder(
 #[specta::specta]
 pub async fn validate_data_folder(state: State<'_, Shared>) -> Res<DataCheck> {
     blocking(state, move |c| {
-        let root = c.storage()?.data_dir().root().to_path_buf();
-        Ok(data_check(validate::validate(&root)?))
+        let storage = c.storage()?;
+        let root = storage.data_dir().root().to_path_buf();
+        // Decision 180: problem files in aanwezigheid/ are deleted, not reported.
+        let report = maatwerk_core::presence::tidy_report(storage, validate::validate(&root)?);
+        Ok(data_check(report))
     })
     .await
 }

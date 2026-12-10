@@ -32,17 +32,30 @@ export function toast(message: string, type: ToastType = 'info'): void {
   }, SHOW_MS);
 }
 
-export function persistentError(message: string): void {
+/**
+ * A red toast that stays until dismissed. `key` names what it is about (an invalid score's cell,
+ * decision 181): `closePersistent(key)` closes it once that is fixed; a new one with the same key
+ * replaces the old.
+ */
+export function persistentError(message: string, key?: string): void {
   const host = container();
+  if (key) closePersistent(key);
   for (const existing of host.querySelectorAll<HTMLElement>('.toast-persistent')) {
     if (existing.dataset.msg === message) return;
   }
   const el = document.createElement('div');
   el.className = 'toast toast-error toast-persistent show';
   el.dataset.msg = message;
+  if (key) el.dataset.key = key;
   el.innerHTML = `<span>${esc(message)}</span><button class="toast-dismiss">✕</button>`;
   el.querySelector('.toast-dismiss')?.addEventListener('click', () => el.remove());
   host.appendChild(el);
+}
+
+/** Closes the persistent toast named `key`, if there is one. */
+export function closePersistent(key: string): void {
+  for (const el of container().querySelectorAll<HTMLElement>('.toast-persistent'))
+    if (el.dataset.key === key) el.remove();
 }
 
 /** `toast` as a parameter (modules that take it injected, for their tests). */

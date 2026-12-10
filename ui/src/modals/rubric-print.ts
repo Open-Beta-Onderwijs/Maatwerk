@@ -35,7 +35,8 @@ export function openRubricPrintModal(rubric: Rubric): void {
     onClose: () => window.removeEventListener('message', onMessage),
   });
   const content = dialog.body.querySelector<HTMLElement>('.rapport-modal-content')!;
-  content.innerHTML = '<div class="rapport-spinner">Rubric wordt gegenereerd…</div>';
+  content.innerHTML = '<div class="rapport-spinner" role="status">Rubric wordt gegenereerd…</div>';
+  dialog.setLoading(true); // the header bar (decision 177)
 
   void (async () => {
     try {
@@ -43,11 +44,13 @@ export function openRubricPrintModal(rubric: Rubric): void {
         buildRubricPrintData(rubric) as unknown as Record<string, unknown>,
       );
       if (!content.isConnected) return;
+      dialog.setLoading(false);
       pdfPath = res.pdfPath;
       const viewerSrc = `pdf-viewer.html?file=${encodeURIComponent(window.maatwerk.pdfUrl(res.pdfPath))}`;
       content.innerHTML = `${renderWarningsHtml(res.warnings)}<iframe class="rapport-pdf-frame" src="${viewerSrc}"></iframe>`;
     } catch (err) {
       if (!content.isConnected) return;
+      dialog.setLoading(false);
       content.innerHTML = `<pre class="hint rapport-error">${esc(String((err as Error)?.message ?? err))}</pre>`;
       toast('Compilatiefout bij het genereren van de rubric.', 'error');
     }

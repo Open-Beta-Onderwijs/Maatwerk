@@ -29,6 +29,7 @@ import {
   extractBoundaries,
   guessStructureMode,
   type NumberedQuestion,
+  questionLabels,
 } from '../domain/question-structure';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, QuestionKind, Rtti } from '../domain/types';
@@ -289,8 +290,9 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           return;
         }
         cascadeStructure(questions, boundaries, mode);
+        const labels = questionLabels(questions, mode);
         tbody.innerHTML = questions
-          .map((q, i) => questionRow(q, i, mode, hasScores, highest))
+          .map((q, i) => questionRow(q, i, mode, labels[i]!, hasScores, highest))
           .join('');
         refreshSummary();
       }

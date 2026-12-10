@@ -60,6 +60,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 74-80 Login*                 | Login categories (step 49): four variants A-D, building block (79), the chosen design B (board 80); spec in [`step-49-login.md`](step-49-login.md)                                                               | F-43                               |
 | 81-87 Filter*                | Filters in a sidebar (step 50): four variants A-D, building block (86), the chosen design A (board 87); spec in [`step-50-filters.md`](step-50-filters.md)                                                       | F-41                               |
 | 88-99 Versie*, Voorbeeld*    | Opdracht versions (step 52): variants, building blocks (95, 96, 99), the chosen design (board 97), the shared preview panel and its loading state (board 98); spec in [`step-52-versies.md`](step-52-versies.md) | F-44                               |
+| 100-109 R1*                  | Release polish (step 53b): login spacing, filter separator, verzamelkaart and jaarlaag overview, presence dot, rapport checkbox, Opdrachten genereren B and its footer, filter animation, Instellingen; see 4.19 | -                                  |
 
 ## 2. Design tokens
 
@@ -395,7 +396,9 @@ movement with a fade.
 
 **Step 49 (boards 74-80):** the user screen after the vak is chosen (step 2: lines, headings,
 tiles, afkorting, pinned band, alphabetical vak tiles, narrow window, keyboard) is specified in
-[`step-49-login.md`](step-49-login.md), which overrides step 2 above where they differ.
+[`step-49-login.md`](step-49-login.md), which overrides step 2 above where they differ. Step 53b
+(board 100, decision 158): 56 px between the Docenten and the second row, 112 px between every
+group on the second row (80 below 1100 px), no line between Gast and Beheer.
 
 ### 4.3 Leerlingen (F-07)
 
@@ -869,7 +872,8 @@ body; footer "← Vorige (<naam>)" and "Volgende (<naam>) →". Header: name, st
   boxes (as 4.16) and the linked observatie icons on the right (tooltip with the names).
 - **Preview:** a click on a card opens a preview of the opdracht:
   - the cards move to the left half in two narrower columns (description at most two lines);
-    left, top and width animate (350 ms, ease-out); the selected card gets a 2 px accent border.
+    left, top and width animate (240 ms ease-out since step 53b, together with the filter column,
+    decision 169); the selected card gets a 2 px accent border.
   - a panel slides in on the right half (from 60 px to the right, fading in): header with the
     name (17/700, accent), "<schoolsoort> · <vakken> · jaarlagen ... · <N> pagina's",
     "Kopiëren" (secondary), "Openen in editor" (primary) and ✕; the body (`--surface-2`) shows
@@ -891,6 +895,21 @@ header and placeholder lines above.
 Spec in [`step-48-berichten.md`](step-48-berichten.md): the thread and composer, the side panel
 in the score modals, the drawer in the opdracht preview, the editor's shared right column, the
 message button and menu next to the avatar, and the card marker.
+
+### 4.19 Release polish (step 53b, boards 100-109)
+
+Decisions 158-172 (`PLAN-2.md` section 1); the item-by-item detail, the board-to-mock table and
+the user's choices are in [`../step-53b-prompt.md`](../step-53b-prompt.md). Screenshots of the
+user's list: [`step-53b/`](step-53b/) (`NNN.png` = item number). Where a board changes a screen
+specified above (login 4.2, Groepen 4.4, group overview 4.5, Instellingen 4.9), the board wins.
+
+Scrollbar jump (decision 160, no board): the page does not scroll; `#scroller` under the top bar
+does (user, 2026-12-09), so the top bar, the splash and the editor span the whole window and the
+scrollbar starts below the bar. `#scroller`, the growing dialog bodies (overviews, profile) and
+the score grid keep the scrollbar's room (`scrollbar-gutter: stable`); not while there is no top
+bar (startup, login). An open dialog stops `#scroller` (its gutter keeps the room). Without
+support (older WebKitGTK) `utils/scrollbar-gutter.ts` measures the bar once and pads while the
+area fits.
 
 ## 5. Logo (V-12)
 

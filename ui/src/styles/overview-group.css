@@ -24,3 +24,134 @@
 .ov-grid--flush {
   padding-top: 0;
 }
+
+/* ── Jaarlaag overview (step 53b, board 103, decision 162) ─────────────────── */
+/* Resultaten: a row per class with its means, as the toetsoverzicht's section heads. */
+.gl-table tr.gl-class > * {
+  height: 36px;
+  padding-top: 14px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  text-align: center;
+}
+.gl-table th.gl-class__head {
+  padding-left: 8px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+  text-align: left;
+  white-space: nowrap;
+}
+.gl-table tr.gl-class td.ov-col-jaar {
+  background: var(--foot);
+}
+
+/* Boxplot: a bordered block per exam; the class rows indented with a guide line. */
+.gl-boxbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.gl-boxbar .ov-box__legend {
+  margin: 0;
+}
+.gl-boxes {
+  gap: 8px;
+}
+.gl-boxblock {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+}
+.gl-boxblock .ov-box__row {
+  border-bottom: 0;
+}
+.gl-boxblock__toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.gl-boxblock__toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.gl-boxblock__chev {
+  flex: none;
+  color: var(--muted);
+  transition: transform 0.15s ease;
+}
+.gl-boxblock--open .gl-boxblock__chev {
+  transform: rotate(90deg);
+}
+.gl-boxblock__title {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.gl-boxblock__title > :first-child {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gl-boxblock__sub,
+.gl-boxblock__n {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+.gl-boxblock__classes {
+  margin: 0 0 8px 6px;
+  border-left: 2px solid var(--line);
+}
+.gl-boxblock__classes[hidden] {
+  display: none;
+}
+.ov-box__row.gl-boxblock__class {
+  height: 48px;
+}
+.gl-boxblock__class .ov-box__label {
+  width: 252px;
+  padding-left: 18px;
+  font-size: 13px;
+}
+.gl-boxblock__class .ov-box__box {
+  top: 8px;
+  height: 24px;
+  background: color-mix(in srgb, var(--k) 8%, transparent);
+  opacity: 0.75;
+}
+.gl-boxblock__class .ov-box__median {
+  top: 8px;
+  height: 24px;
+}
+
+/* The axis lines up with the plots inside the blocks (their border and padding). */
+.gl-boxes > .ov-box__axis-row {
+  padding: 0 13px;
+}
+
+/* Observaties per groep: the exam switch. */
+.gl-obs-classes {
+  margin-top: 20px;
+}
+.gl-obs-classes .ov-meanline {
+  display: block;
+  margin: 0 0 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gl-boxblock__chev {
+    transition: none;
+  }
+}

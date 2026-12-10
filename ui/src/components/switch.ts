@@ -53,6 +53,8 @@ export function switchControl(opts: {
     on = !on;
     show();
     opts.onChange?.(on);
+    // A form around it sees an edit (the Instellingen save bar, step 53b).
+    button.dispatchEvent(new Event('change', { bubbles: true }));
   });
   return {
     element: row,

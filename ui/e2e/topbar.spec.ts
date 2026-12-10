@@ -33,8 +33,14 @@ test('the top bar stays at the top while Leerlingen scrolls', async ({ page }) =
   await login(page);
   await screen(page, 'leerlingen');
   await expect(page.locator('#student-list .card').nth(100)).toBeAttached();
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(2000);
+  // The tabs scroll #scroller under the top bar (step 53b), not the page.
+  await page.evaluate(() => {
+    const s = document.getElementById('scroller')!;
+    s.scrollTo(0, s.scrollHeight);
+  });
+  await expect
+    .poll(() => page.evaluate(() => document.getElementById('scroller')!.scrollTop))
+    .toBeGreaterThan(2000);
   const box = await page.locator('#topbar').boundingBox();
   expect(box?.y).toBe(0);
   await expect(page.locator('#topbar .nav-btn[data-screen="toetsen"]')).toBeInViewport();

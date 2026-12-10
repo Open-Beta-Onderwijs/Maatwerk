@@ -26,8 +26,10 @@
 }
 .screen.active[data-filters='sidebar'] {
   display: grid;
-  grid-template-columns: var(--fs-w) minmax(0, 1fr);
-  column-gap: var(--fs-gap);
+  /* The separator (decision 159, board 101) runs down the middle of the gap: the sidebar's
+     column takes the first half of the gap and draws it as its right border. */
+  grid-template-columns: calc(var(--fs-w) + var(--fs-gap) / 2) minmax(0, 1fr);
+  column-gap: calc(var(--fs-gap) / 2);
   align-items: start;
 }
 .screen[data-filters='sidebar'] > .screen-head {
@@ -38,12 +40,18 @@
   /* Every row of the screen under its head: an implicit grid has no "-1" end, and no screen has
      40 rows (review 50 n1). */
   grid-row: 2 / span 40;
+  --fs-h: calc(100vh - var(--topbar-h) - var(--fs-top, 120px));
   position: sticky;
-  top: calc(var(--topbar-h) + var(--fs-top, 120px));
-  max-height: calc(100vh - var(--topbar-h) - var(--fs-top, 120px) - 16px);
+  top: var(--fs-top, 120px); /* in #scroller, under the top bar */
+  /* From the top of the filters to the bottom of the window, so the separator does too; the
+     negative margin keeps this height out of the grid's rows (a short screen does not grow). */
+  height: var(--fs-h);
+  margin-bottom: calc(-1 * var(--fs-h));
   overflow-y: auto;
   scrollbar-width: thin;
-  padding: 2px 4px 16px 2px; /* room for the focus rings */
+  border-right: 1px solid var(--border);
+  /* Room for the focus rings; right: the gap's first half to the separator. */
+  padding: 2px calc(var(--fs-gap) / 2) 16px 2px;
 }
 .screen[data-filters='sidebar'] > :not(.screen-head, .filter-sidebar) {
   grid-column: 2;

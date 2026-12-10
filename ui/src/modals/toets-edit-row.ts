@@ -4,12 +4,7 @@
 // number, max points (refused below a score already entered, decision 11), soort and RTTI.
 
 import { maxRefusal } from '../domain/question-locks';
-import {
-  type NumberedQuestion,
-  questionLabel,
-  secIndexOf,
-  sectionLabels,
-} from '../domain/question-structure';
+import { type NumberedQuestion, secIndexOf, sectionLabels } from '../domain/question-structure';
 import { rttiLabel } from '../domain/rtti-names';
 import type { QuestionKind } from '../domain/types';
 import { esc } from '../utils/html';
@@ -20,6 +15,7 @@ export function questionRow(
   q: NumberedQuestion,
   i: number,
   mode: string,
+  label: string,
   hasScores: boolean,
   highest: Readonly<Record<string, number>>,
 ): string {
@@ -53,7 +49,7 @@ export function questionRow(
   return `
     <tr data-qi="${i}">
       <td><div class="sec-btn-group">${secBtns}</div></td>
-      <td><span class="qi-nr-display">${esc(questionLabel(q, mode))}</span></td>
+      <td><span class="qi-nr-display">${esc(label)}</span></td>
       <td><div class="btn-toggle-group">${ptsBtns}</div></td>
       <td>
         <select class="kind-sel" data-qi="${i}" aria-label="Soort vraag">

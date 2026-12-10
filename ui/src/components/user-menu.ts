@@ -132,6 +132,7 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
     open = null;
     document.removeEventListener('pointerdown', onOutside, true);
     document.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('blur', onBlur);
     el.remove();
     opts.anchor.setAttribute('aria-expanded', 'false');
     if (focusAnchor) opts.anchor.focus();
@@ -139,6 +140,11 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
   const onOutside = (e: PointerEvent) => {
     const t = e.target as Node;
     if (!el.contains(t) && !opts.anchor.contains(t)) close(false);
+  };
+  // Over the editor (086) a click in its frame does not reach this document: the window loses
+  // the focus to the frame instead.
+  const onBlur = () => {
+    if (document.activeElement?.tagName === 'IFRAME') close(false);
   };
   const onKey = (e: KeyboardEvent) => {
     if (e.key !== 'Escape') return;
@@ -209,6 +215,7 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
   open = { el, close };
   opts.anchor.setAttribute('aria-expanded', 'true');
   document.addEventListener('pointerdown', onOutside, true);
+  window.addEventListener('blur', onBlur);
   document.addEventListener('keydown', onKey, true);
   void loadAvatarPhotos(el, opts.readPhoto);
   // Focus the selected theme: the first control in the menu.

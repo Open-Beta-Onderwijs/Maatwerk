@@ -4,6 +4,7 @@
 // showing the PDF. A failed batch lists every failed opdracht (T23).
 
 import { closeModal } from '../../shell/modals';
+import type { Dialog } from '../../components/dialog';
 import { esc } from '../../utils/html';
 import { toast } from '../../shell/toast';
 import type { BatchJob, RenderedBatch } from '../../bridge/api';
@@ -57,11 +58,26 @@ function answerKeyJobs(state: OgState): BatchJob[] {
 }
 
 /**
+ * The result view's footer (decision 168, board 107): "← Terug naar koppelingen" left (disabled
+ * while generating), the status in --muted and Sluiten right.
+ */
+function resultFooter(busy: boolean, status: string): string {
+  return `
+    <button type="button" class="btn btn--secondary" data-action="og-back" data-align="start"${busy ? ' disabled' : ''}>← Terug naar koppelingen</button>
+    <span class="og-status muted" role="status">${esc(status)}</span>
+    <button type="button" class="btn btn--primary" data-action="og-close"${busy ? ' disabled' : ''}>Sluiten</button>`;
+}
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
  * Runs the batch and shows the result view. `save` stores the coupling first (so the PDF and the
- * saved links agree).
+ * saved links agree). While it runs: a determinate bar in the window and on the header's rule
+ * (decision 168), "x van n opdrachten" in the footer.
  */
 export async function generate(
   el: HTMLElement,
+  dialog: Dialog,
   state: OgState,
   year: string,
   kind: GenerateKind,
@@ -83,16 +99,30 @@ export async function generate(
   const settings = el.querySelector<HTMLElement>('.og-settings')!;
   const result = el.querySelector<HTMLElement>('.og-result')!;
   const content = el.querySelector<HTMLElement>('.og-result-content')!;
-  const backBtn = el.querySelector<HTMLButtonElement>('[data-action="og-back"]')!;
   settings.hidden = true;
   result.hidden = false;
-  backBtn.disabled = true;
 
   const what = kind === 'key' ? 'Antwoordsleutel' : 'Opdrachten';
-  content.innerHTML = `<div class="rapport-spinner">${what} worden gegenereerd… <span class="og-progress"></span></div>`;
-  const progressEl = content.querySelector('.og-progress')!;
-  const offProgress = window.maatwerk.onAssignmentProgress(({ done, total }) => {
-    if (progressEl.isConnected) progressEl.textContent = `${done} / ${total}`;
+  const total = jobs.length;
+  const counted = (done: number) => `${done} van ${plural(total, 'opdracht', 'opdrachten')}`;
+  dialog.setFooterHtml(resultFooter(true, counted(0)));
+  dialog.setProgress(0);
+  content.innerHTML = `
+    <div class="og-progress-view" role="status">
+      <div class="og-progress-track"><div class="og-progress-fill"></div></div>
+      <span>${kind === 'key' ? 'De antwoordsleutel wordt gemaakt…' : 'Opdrachten worden gemaakt…'} <b class="og-progress-count">0 / ${total}</b></span>
+      <span class="og-progress-hint">Je kunt dit venster open laten; Maatwerk meldt het als het klaar is.</span>
+    </div>`;
+  const fill = content.querySelector<HTMLElement>('.og-progress-fill')!;
+  const countEl = content.querySelector('.og-progress-count')!;
+  const offProgress = window.maatwerk.onAssignmentProgress(({ done, total: n }) => {
+    if (!fill.isConnected) return;
+    const frac = n ? done / n : 0;
+    fill.style.width = `${Math.round(frac * 100)}%`;
+    countEl.textContent = `${done} / ${n}`;
+    dialog.setProgress(frac);
+    const status = el.querySelector('.og-status');
+    if (status) status.textContent = `${done} van ${plural(n, 'opdracht', 'opdrachten')}`;
   });
 
   let res: RenderedBatch | null = null;
@@ -110,7 +140,15 @@ export async function generate(
     state.busy = false;
   }
   if (!el.isConnected) return;
-  backBtn.disabled = false;
+  dialog.setProgress(null);
+  dialog.setFooterHtml(
+    resultFooter(
+      false,
+      res
+        ? `${plural(total, 'opdracht', 'opdrachten')} · ${plural(res.pages, 'pagina', "pagina's")}`
+        : 'Niet gelukt',
+    ),
+  );
   renderSummary(el, state);
 
   if (!res) {

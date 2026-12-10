@@ -3,5 +3,10 @@
   "compilerOptions": {
     "lib": ["ES2023", "DOM", "DOM.Iterable"]
   },
-  "include": ["playwright.config.ts", "e2e", "src/domain/core-wasm.d.ts"]
+  "include": [
+    "playwright.config.ts",
+    "playwright.catalogue.config.ts",
+    "e2e",
+    "src/domain/core-wasm.d.ts"
+  ]
 }

@@ -38,6 +38,20 @@ async function openTable(page: Page) {
   await expect(page.locator('#screen-toetsen')).toBeVisible();
   await examMenuItem(page, PO_ID, 'Scores invoeren');
   await expect(page.locator('.dlg--po-scores')).toBeVisible();
+  // Decision 122 (step 53b, 12b): it grows with its table instead of scrolling sideways, until
+  // it reaches the window minus 32 px a side.
+  await expect(page.locator('.dlg--po-scores')).toHaveClass(/dlg--grow/);
+  await expect
+    .poll(() =>
+      page
+        .locator('.dlg--po-scores .dlg-body')
+        .evaluate(
+          (b) =>
+            b.scrollWidth - b.clientWidth <= 1 ||
+            b.closest<HTMLElement>('.dlg')!.offsetWidth >= window.innerWidth - 65,
+        ),
+    )
+    .toBe(true);
 }
 
 const row = (page: Page, id: string) => page.locator(`.po-sc-row[data-student="${id}"]`);
@@ -489,9 +503,10 @@ test.describe('projectgroep beoordelen (step 23b, board 18)', () => {
       /Goed samengewerkt/,
     ]);
     // Valtoren has Netjes (general) and Bronnen (Theorie).
-    await expect(obs.nth(1).locator('.og-obs-head .muted')).toHaveText('2 leerlingen');
-    await expect(obs.nth(2).locator('.og-obs-head .muted')).toHaveText('2 leerlingen');
-    await expect(obs.nth(3).locator('.og-obs-head .muted')).toHaveText('0 leerlingen');
+    // Nothing linked yet: the count says they get nothing (step 53b, board 106).
+    await expect(obs.nth(1).locator('.og-count')).toHaveText('2 · krijgen niets');
+    await expect(obs.nth(2).locator('.og-count')).toHaveText('2 · krijgen niets');
+    await expect(obs.nth(3).locator('.og-count')).toHaveText('0 leerlingen');
     expect(errors).toEqual([]);
   });
 

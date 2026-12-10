@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Instellingen › School (a screen until step 45), the admin's school information (TS in step 44b): logo, naam, ondertitel,
-// motto, the school's schoolsoorten and the watermark. Text fields are edited inline and saved
-// over the version this screen showed (C16); schoolsoort toggles save at once.
+// Instellingen › School (a screen until step 45), the admin's school information: naam,
+// ondertitel, motto, the school's schoolsoorten, logo and watermark. Since step 53b (decision
+// 171) plain fields without pencils: every change, the uploads too, waits for the save bar's
+// Opslaan, which saves over the version this page showed (C16).
 
 import { readPhoto } from '../../components/avatar';
 import { SCHOOLSOORTEN } from '../../domain/schoolsoort';
@@ -10,8 +11,9 @@ import { fullName } from '../../domain/ids';
 import { type School, Store, type StoreError } from '../../store';
 import { toast } from '../../shell/toast';
 import { applyWatermerk } from '../../shell/watermerk';
-import { esc } from '../../utils/html';
-import { ICONS } from '../../utils/icons';
+import type { SettingsContext, SettingsPage } from '../../components/settings-menu';
+import { el } from '../../utils/dom';
+import { cardButton, formRow, settingsCard } from './card';
 
 type TextField = 'naam' | 'ondertitel' | 'motto';
 type ImageField = 'logo' | 'watermerk';
@@ -45,237 +47,220 @@ const MAX_IMAGE_MB = 5;
 
 const readImage = (rel: string | undefined) => (rel ? readPhoto(rel) : Promise.resolve(null));
 
-/** Renders the School item of Instellingen (step 45; a screen of its own until then). */
-export async function renderSchool(container: HTMLElement): Promise<void> {
-  container.innerHTML = `<p class="hint">Laden…</p>`;
+/** An image picked but not saved yet (decision 171: uploads wait for Opslaan). */
+interface StagedImage {
+  relPath: string;
+  base64: string;
+  url: string;
+}
+
+/** Renders the School page of Instellingen; the save bar saves it. */
+export async function renderSchool(
+  container: HTMLElement,
+  ctx?: SettingsContext,
+): Promise<SettingsPage> {
+  container.replaceChildren(el('p', 'hint', 'Laden…'));
   const school: SchoolInfo = (await Store.loadSchool()) ?? {};
   const [logoUrl, watermerkUrl] = await Promise.all([
     readImage(school.logo),
     readImage(school.watermerk),
   ]);
-  container.innerHTML = buildHtml(school, logoUrl, watermerkUrl);
-  attachListeners(container, school);
-}
 
-// ── HTML ──────────────────────────────────────────────────────────────────────
-
-function buildHtml(school: SchoolInfo, logoUrl: string | null, watermerkUrl: string | null) {
-  return `
-    <div class="school-card">
-      <div class="school-logo-wrap">
-        <span class="school-field-label">Logo</span>
-        <div class="school-logo-area" id="school-logo-area">
-          ${logoUrl ? logoImgHtml(logoUrl) : `<div class="school-logo-empty">${PLACEHOLDER}</div>`}
-        </div>
-        <span class="school-hint">Gebruikt in de rapporten. PNG, JPG, GIF, SVG of WebP.</span>
-        <button class="btn btn--secondary btn--sm" id="btn-edit-logo">Logo wijzigen…</button>
-        <input type="file" id="input-logo" accept="${LOGO_ACCEPT}" class="hidden" />
-      </div>
-      <div class="school-fields">
-        ${textFieldRow('naam')}
-        ${textFieldRow('ondertitel')}
-        ${textFieldRow('motto')}
-        ${schoolsoortRow(school.schoolsoort ?? [])}
-        ${watermerkRow(watermerkUrl)}
-      </div>
-    </div>`;
-}
-
-const logoImgHtml = (url: string) => `<img src="${esc(url)}" class="school-logo-img" alt="Logo" />`;
-const watermerkImgHtml = (url: string) =>
-  `<img src="${esc(url)}" class="school-watermark-img" alt="Watermerk" />`;
-
-/** A text field's row; its value and button are filled by `showValue`. */
-function textFieldRow(field: TextField): string {
-  return `
-    <div class="school-field-row" data-field="${field}">
-      <div class="school-field-label">${FIELD_LABELS[field]}</div>
-      <div class="school-field-value-wrap"></div>
-    </div>`;
-}
-
-function schoolsoortRow(selected: readonly string[]): string {
-  const buttons = SCHOOLSOORTEN.map((ss) => {
-    const active = selected.includes(ss);
-    return `<button type="button" class="tog-btn school-ss-btn${active ? ' selected' : ''}" data-ss="${ss}">${ss}</button>`;
-  }).join('');
-  return `
-    <div class="school-field-row" data-field="schoolsoort">
-      <div class="school-field-label">Schoolsoorten</div>
-      <div class="school-field-value-wrap">
-        <div class="vak-toggle-group">${buttons}</div>
-      </div>
-    </div>`;
-}
-
-function watermerkRow(url: string | null): string {
-  const preview = url
-    ? watermerkImgHtml(url)
-    : `<span class="school-placeholder">${PLACEHOLDER}</span>`;
-  return `
-    <div class="school-field-row" data-field="watermerk">
-      <div class="school-field-label">Watermerk</div>
-      <div class="school-field-value-wrap school-watermark-wrap">
-        <div class="school-watermark-preview" id="school-watermark-preview">${preview}</div>
-        <div class="school-watermark-side">
-          <span class="school-hint">Rechtsonder in de app; in het donkere thema geïnverteerd.</span>
-          <button class="btn btn--secondary btn--sm" data-action="edit-watermerk">Watermerk wijzigen…</button>
-        </div>
-        <input type="file" id="input-watermerk" accept="image/svg+xml,.svg" class="hidden" />
-      </div>
-    </div>`;
-}
-
-function iconButton(className: string, title: string, icon: string): HTMLButtonElement {
-  const btn = document.createElement('button');
-  btn.className = className;
-  btn.title = title;
-  btn.innerHTML = icon;
-  return btn;
-}
-
-// ── Listeners ─────────────────────────────────────────────────────────────────
-
-function query<T extends Element>(root: ParentNode, selector: string): T {
-  const el = root.querySelector<T>(selector);
-  if (!el) throw new Error(`${selector} missing`);
-  return el;
-}
-
-function attachListeners(container: HTMLElement, school: SchoolInfo): void {
+  // Gegevens: naam, ondertitel, motto.
+  const inputs = new Map<TextField, HTMLInputElement>();
+  const gegevens = settingsCard({ title: 'Gegevens' });
   for (const field of Object.keys(FIELD_LABELS) as TextField[]) {
-    showValue(container, school, field);
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = `school-${field}`;
+    input.className = `school-field-input school-field-${field}`;
+    input.value = school[field] ?? '';
+    inputs.set(field, input);
+    gegevens.body.append(formRow(FIELD_LABELS[field], input, { forId: input.id }));
   }
 
-  const wireImage = (
-    buttonSel: string,
-    inputSel: string,
+  // Schoolsoorten: toggles, saved with Opslaan.
+  const soorten = settingsCard({
+    title: 'Schoolsoorten',
+    line: 'Welke schoolsoorten de school heeft; alleen deze verschijnen in filters en keuzelijsten.',
+  });
+  const toggles = el('div', 'vak-toggle-group');
+  const chosen = new Set(school.schoolsoort ?? []);
+  for (const ss of SCHOOLSOORTEN) {
+    const b = el('button', `tog-btn school-ss-btn${chosen.has(ss) ? ' selected' : ''}`, ss);
+    (b as HTMLButtonElement).type = 'button';
+    b.dataset.ss = ss;
+    b.setAttribute('aria-pressed', String(chosen.has(ss)));
+    b.addEventListener('click', () => {
+      const on = b.classList.toggle('selected');
+      b.setAttribute('aria-pressed', String(on));
+      if (on) chosen.add(ss);
+      else chosen.delete(ss);
+      ctx?.markDirty();
+    });
+    toggles.append(b);
+  }
+  soorten.body.append(toggles);
+
+  // Logo en watermerk: staged until Opslaan.
+  const staged: Partial<Record<ImageField, StagedImage>> = {};
+  const beelden = settingsCard({ title: 'Logo en watermerk' });
+  const imageRow = (
     field: ImageField,
+    label: string,
+    url: string | null,
+    hint: string,
     types: ImageTypes,
-  ): void => {
-    const input = query<HTMLInputElement>(container, inputSel);
-    query(container, buttonSel).addEventListener('click', () => input.click());
+    accept: string,
+  ) => {
+    const preview = el('div', `school-image school-image--${field}`);
+    preview.id = field === 'logo' ? 'school-logo-area' : 'school-watermark-preview';
+    const show = (src: string | null) =>
+      preview.replaceChildren(
+        src
+          ? Object.assign(document.createElement('img'), {
+              src,
+              alt: label,
+              className: field === 'logo' ? 'school-logo-img' : 'school-watermark-img',
+            })
+          : el('span', 'school-placeholder', PLACEHOLDER),
+      );
+    show(url);
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = accept;
+    input.className = 'hidden';
+    input.id = field === 'logo' ? 'input-logo' : 'input-watermerk';
+    // The file input's own change is not an edit: the staged image is (below).
+    input.dataset.noDirty = '';
+    const btn = cardButton(field === 'logo' ? 'Logo wijzigen…' : 'Watermerk wijzigen…');
+    btn.id = field === 'logo' ? 'btn-edit-logo' : 'btn-edit-watermerk';
+    btn.dataset.action = `edit-${field}`;
+    btn.addEventListener('click', () => input.click());
     input.addEventListener('change', async () => {
       const file = input.files?.[0];
-      if (file) await saveImageField(file, field, types, school, container);
       input.value = '';
+      if (!file) return;
+      const image = await stageImage(file, field, types);
+      if (!image) return;
+      staged[field] = image;
+      show(image.url);
+      ctx?.markDirty();
     });
+    const side = el('div', 'school-image__side');
+    side.append(btn, el('span', 'school-hint', hint), input);
+    const control = el('div', 'school-image__row');
+    control.append(preview, side);
+    beelden.body.append(formRow(label, control));
   };
-  wireImage('#btn-edit-logo', '#input-logo', 'logo', LOGO_TYPES);
-  wireImage('[data-action="edit-watermerk"]', '#input-watermerk', 'watermerk', WATERMERK_TYPES);
+  imageRow(
+    'logo',
+    'Logo',
+    logoUrl,
+    'Op de rapporten. PNG, JPG, GIF, SVG of WebP.',
+    LOGO_TYPES,
+    LOGO_ACCEPT,
+  );
+  imageRow(
+    'watermerk',
+    'Watermerk',
+    watermerkUrl,
+    'Rechtsonder in de app; in het donkere thema omgekeerd.',
+    WATERMERK_TYPES,
+    'image/svg+xml,.svg',
+  );
 
-  // Schoolsoort toggles save at once.
-  const ssButtons = [...container.querySelectorAll<HTMLElement>('.school-ss-btn')];
-  const order = ssButtons.map((b) => b.dataset.ss ?? '');
-  for (const btn of ssButtons) {
-    btn.addEventListener('click', async () => {
-      const on = btn.classList.toggle('selected');
-      const ss = btn.dataset.ss ?? '';
-      try {
-        // Toggle this one entry in the list on disk, so a colleague's toggle of another entry
-        // in the meantime is kept.
-        const saved = await Store.updateSchool((cur: School) => {
-          const list = cur.schoolsoort ?? [];
-          const keep = (x: string) => (x === ss ? on : list.includes(x));
-          cur.schoolsoort = [...order.filter(keep), ...list.filter((x) => !order.includes(x))];
-        });
-        school.schoolsoort = saved.schoolsoort ?? [];
-        for (const b of ssButtons) {
-          b.classList.toggle('selected', school.schoolsoort.includes(b.dataset.ss ?? ''));
-        }
-      } catch {
-        toast('Opslaan mislukt.', 'error');
-      }
-    });
-  }
-}
+  container.replaceChildren(gegevens.card, soorten.card, beelden.card);
 
-// ── Inline text editing ───────────────────────────────────────────────────────
-
-function valueWrap(container: HTMLElement, field: TextField): HTMLElement {
-  return query(container, `.school-field-row[data-field="${field}"] .school-field-value-wrap`);
-}
-
-/** The field's value with its pen button. */
-function showValue(container: HTMLElement, school: SchoolInfo, field: TextField): void {
-  const value = school[field] ?? '';
-  const text = document.createElement('span');
-  text.className = `school-field-text school-field-${field}${value ? '' : ' school-placeholder'}`;
-  text.textContent = value || PLACEHOLDER;
-  const edit = iconButton('btn btn--icon', `${FIELD_LABELS[field]} bewerken`, ICONS.pen);
-  edit.dataset.action = 'edit-field';
-  edit.dataset.field = field;
-  edit.addEventListener('click', () => startTextEdit(container, school, field));
-  valueWrap(container, field).replaceChildren(text, edit);
-}
-
-function startTextEdit(container: HTMLElement, school: SchoolInfo, field: TextField): void {
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.value = school[field] ?? '';
-  input.className = `school-field-input school-field-${field}`;
-  const confirm = iconButton('btn btn--icon btn--primary', 'Opslaan', ICONS.check);
-  const cancel = iconButton('btn btn--icon btn--icon-danger', 'Annuleren', ICONS.x);
-  valueWrap(container, field).replaceChildren(input, confirm, cancel);
-  input.focus();
-  input.select();
-
-  // One save at a time: Enter and a click (or Enter twice) would save over the same version,
-  // and the second save would report a colleague's change that is our own.
-  let saving = false;
-  const save = async () => {
-    if (saving) return;
-    saving = true;
-    if (await saveText(container, school, field, input.value.trim()))
-      showValue(container, school, field);
-    else saving = false;
-  };
-  confirm.addEventListener('click', () => void save());
-  cancel.addEventListener('click', () => showValue(container, school, field));
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') void save();
-    if (e.key === 'Escape') showValue(container, school, field);
-  });
-}
-
-/** Saves one text field; false when the edit stays open (a failed save). */
-async function saveText(
-  container: HTMLElement,
-  school: SchoolInfo,
-  field: TextField,
-  value: string,
-): Promise<boolean> {
-  try {
-    // C16: saved over the version this screen showed; a colleague's save in between is not
-    // overwritten but shown.
-    const saved = await Store.updateSchool({ [field]: value }, school._meta?.rev);
-    school[field] = value;
-    school._meta = saved._meta;
-    return true;
-  } catch (e) {
-    const err = e as StoreError;
-    if (err?.code === 'conflict') {
-      const other = (await Store.loadUsers()).find((u) => u.id === err.updatedBy);
-      const door = other ? ` door ${fullName(other)}` : '';
-      toast(`De schoolgegevens zijn intussen${door} gewijzigd en worden opnieuw geladen.`, 'error');
+  return {
+    async save() {
+      // Review 53b M1: only what was changed here is written, over the newest school.json, so
+      // a save of the Secties page (same file) is no conflict; a field changed here that was
+      // also changed on disk meanwhile is.
+      const order = [...SCHOOLSOORTEN] as string[];
+      const sortSoorten = (list: readonly string[]) => [...list].sort().join('|');
+      const loadedSoorten = sortSoorten(school.schoolsoort ?? []);
+      const changedText = [...inputs].filter(
+        ([field, input]) => input.value.trim() !== (school[field] ?? ''),
+      );
+      const soortenChanged = sortSoorten([...chosen]) !== loadedSoorten;
+      const images = (['logo', 'watermerk'] as const).filter((f) => staged[f]);
+      const clash = (cur: School & SchoolInfo) =>
+        changedText.some(([field]) => (cur[field] ?? '') !== (school[field] ?? '')) ||
+        (soortenChanged && sortSoorten(cur.schoolsoort ?? []) !== loadedSoorten) ||
+        images.some((f) => (cur[f] ?? '') !== (school[f] ?? ''));
+      const conflict = async (updatedBy?: string | null) => {
+        const other = updatedBy
+          ? (await Store.loadUsers()).find((u) => u.id === updatedBy)
+          : undefined;
+        const door = other ? ` door ${fullName(other)}` : '';
+        toast(
+          `De schoolgegevens zijn intussen${door} gewijzigd. Kies Annuleren om de nieuwste ` +
+            'versie te laden.',
+          'error',
+        );
+        Store.invalidateSchool();
+      };
+      // Checked before the images are written, so a refused save leaves them (review 53b m4).
       Store.invalidateSchool();
-      await renderSchool(container);
-      return false;
-    }
-    toast('Opslaan mislukt.', 'error');
-    return false;
-  }
+      const now = ((await Store.loadSchool()) ?? {}) as School & SchoolInfo;
+      if (clash(now)) {
+        await conflict(now._meta?.updatedBy);
+        return false;
+      }
+      // The images first: school.json names them only once they are there.
+      for (const field of images) {
+        const image = staged[field]!;
+        try {
+          await window.maatwerk.savePhoto(image.relPath, image.base64);
+        } catch (e) {
+          console.error('[school]', e);
+          toast('Opslaan mislukt.', 'error');
+          return false;
+        }
+      }
+      try {
+        const saved = await Store.updateSchool((cur: School & SchoolInfo) => {
+          if (clash(cur))
+            throw Object.assign(new Error('conflict'), {
+              code: 'conflict',
+              updatedBy: cur._meta?.updatedBy ?? null,
+            });
+          for (const [field, input] of changedText) cur[field] = input.value.trim();
+          if (soortenChanged) {
+            const list = cur.schoolsoort ?? [];
+            cur.schoolsoort = [
+              ...order.filter((x) => chosen.has(x)),
+              ...list.filter((x) => !order.includes(x)),
+            ];
+          }
+          for (const field of images) cur[field] = staged[field]!.relPath;
+        });
+        Object.assign(school, saved);
+      } catch (e) {
+        const err = e as StoreError;
+        if (err?.code === 'conflict') await conflict(err.updatedBy);
+        else toast('Opslaan mislukt.', 'error');
+        return false;
+      }
+      // The background follows at once (D29: the file school.json names).
+      if (staged.watermerk) void applyWatermerk();
+      delete staged.logo;
+      delete staged.watermerk;
+      toast('Instellingen opgeslagen.', 'success');
+      return true;
+    },
+  };
 }
 
 // ── Images ────────────────────────────────────────────────────────────────────
 
-async function saveImageField(
+/** Checks a picked image and reads it; null (with a message) when it does not fit. */
+async function stageImage(
   file: File,
   field: ImageField,
   types: ImageTypes,
-  school: SchoolInfo,
-  container: HTMLElement,
-): Promise<void> {
+): Promise<StagedImage | null> {
   const ext = file.name.includes('.') ? (file.name.split('.').pop() ?? '').toLowerCase() : '';
   // savePhoto takes image types only (review 6a M1); the reference accepted any file. The
   // message names this field's types (review 6b n9: the watermark takes SVG only).
@@ -285,35 +270,19 @@ async function saveImageField(
         `Kies een ${types.text}-bestand.`,
       'error',
     );
-    return;
+    return null;
   }
   if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
     toast(`Dit bestand is groter dan ${MAX_IMAGE_MB} MB. Kies een kleinere afbeelding.`, 'error');
-    return;
+    return null;
   }
-  const relPath = `afbeeldingen/school-${field}.${ext}`;
-  try {
-    await window.maatwerk.savePhoto(relPath, await base64Of(file));
-  } catch (e) {
-    console.error('[school]', e);
-    toast('Opslaan mislukt.', 'error');
-    return;
-  }
-  try {
-    await Store.updateSchool({ [field]: relPath });
-  } catch {
-    toast('Opslaan mislukt.', 'error');
-    return;
-  }
-  school[field] = relPath;
-  // The background follows at once (D29: the file school.json names).
-  if (field === 'watermerk') void applyWatermerk();
-  toast('Afbeelding opgeslagen.', 'success');
-
-  const url = await readPhoto(relPath);
-  if (!url) return;
-  if (field === 'logo') query(container, '#school-logo-area').innerHTML = logoImgHtml(url);
-  else query(container, '#school-watermark-preview').innerHTML = watermerkImgHtml(url);
+  const base64 = await base64Of(file);
+  const mime = ext === 'svg' ? 'image/svg+xml' : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
+  return {
+    relPath: `afbeeldingen/school-${field}.${ext}`,
+    base64,
+    url: `data:${mime};base64,${base64}`,
+  };
 }
 
 /** The file's bytes as base64 (what savePhoto takes). */

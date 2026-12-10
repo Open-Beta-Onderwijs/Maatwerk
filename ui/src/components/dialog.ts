@@ -98,9 +98,11 @@ export interface DialogOptions {
   /**
    * A data modal (decision 122, README 3.3): the size class is the minimum and the dialog grows
    * with its content, up to the window minus 32 px a side. It never shrinks while open (a
-   * wider tab widens it once); a window resize measures again.
+   * wider tab widens it once); a window resize measures again. A string: the selector of the
+   * element in the body that scrolls (Scores invoeren's `#sc-grid-container`), measured instead
+   * of the body (step 53b, 12b).
    */
-  grow?: boolean;
+  grow?: boolean | string;
   /**
    * Modals with the same key replace each other instead of stacking (a
    * refresh, a next step). Used by openModal (shell/modals.ts).
@@ -343,6 +345,40 @@ export class Dialog {
     return btn;
   }
 
+  /**
+   * The 3 px accent bar under the header while something is made (decisions 149, 168, 177; as
+   * the preview panel): it shows after 150 ms, so a quick render does not flash; the body is
+   * `aria-busy`. Reduced motion: the bar stands still.
+   */
+  setLoading(on: boolean): void {
+    if (!this.header) return;
+    let bar = this.header.querySelector<HTMLElement>(':scope > .dlg-progress');
+    if (!bar) {
+      bar = document.createElement('span');
+      bar.className = 'dlg-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      this.header.append(bar);
+    }
+    this.el.toggleAttribute('data-loading', on);
+    this.body.setAttribute('aria-busy', String(on));
+    if (!on) this.el.style.removeProperty('--dlg-progress');
+  }
+
+  /**
+   * The header bar as a determinate bar (Opdrachten genereren, decision 168): `fraction` 0-1
+   * fills it from the left; null ends it.
+   */
+  setProgress(fraction: number | null): void {
+    if (fraction === null) {
+      this.el.removeAttribute('data-progress');
+      this.setLoading(false);
+      return;
+    }
+    this.setLoading(true);
+    this.el.setAttribute('data-progress', '');
+    this.el.style.setProperty('--dlg-progress', `${Math.max(0, Math.min(1, fraction)) * 100}%`);
+  }
+
   /** Replace the footer buttons (multi-step dialogs); '' hides the footer. */
   setFooterHtml(html: string): void {
     this.footer.innerHTML = html;
@@ -366,25 +402,43 @@ export class Dialog {
     if (this.opts.grow) this.growWithContent();
   }
 
-  /** Decision 122: widen to the body's content (see `DialogOptions.grow`). */
+  /** Decision 122: widen to the content (see `DialogOptions.grow`). */
   private growWithContent(): void {
     const el = this.el;
     const body = this.body;
+    const selector = typeof this.opts.grow === 'string' ? this.opts.grow : null;
+    const scroller = () => (selector && body.querySelector<HTMLElement>(selector)) || body;
     el.classList.add('dlg--grow');
     let frame = 0;
     const fit = () => {
       frame = 0;
       if (!el.isConnected) return;
-      const chrome = el.offsetWidth - body.clientWidth;
-      const want = body.scrollWidth + chrome;
+      // What the scrolling part hides sideways, added to the dialog's width (12b: the body alone
+      // missed a grid that scrolls in an element of its own).
+      const sc = scroller();
+      const hidden = sc.scrollWidth - sc.clientWidth;
       const max = window.innerWidth - 64;
-      if (want > el.offsetWidth + 1) el.style.width = `${Math.min(want, max)}px`;
+      if (hidden > 1 && el.offsetWidth < max)
+        el.style.width = `${Math.min(el.offsetWidth + hidden, max)}px`;
     };
     const later = () => {
       if (!frame) frame = requestAnimationFrame(fit);
     };
-    const mo = new MutationObserver(later);
+    // Content that changes size without a DOM change (a font that loads, a column that widens)
+    // is caught by its size; a DOM change re-observes the scroller's children.
+    const ro = new ResizeObserver(later);
+    const watch = () => {
+      ro.disconnect();
+      const sc = scroller();
+      ro.observe(sc);
+      for (const child of sc.children) ro.observe(child);
+    };
+    const mo = new MutationObserver(() => {
+      watch();
+      later();
+    });
     mo.observe(body, { childList: true, subtree: true });
+    watch();
     const onResize = () => {
       el.style.width = '';
       later();
@@ -392,6 +446,7 @@ export class Dialog {
     window.addEventListener('resize', onResize);
     this.onCleanup(() => {
       mo.disconnect();
+      ro.disconnect();
       window.removeEventListener('resize', onResize);
       if (frame) cancelAnimationFrame(frame);
     });
@@ -485,13 +540,16 @@ export class Dialog {
 
 /**
  * While a dialog is open the page behind it does not scroll, also not by the wheel over the
- * backdrop (step 39, user): only the dialog's own body scrolls. The scrollbar's width stays as
- * padding on the body, so the page behind does not shift sideways.
+ * backdrop (step 39, user): only the dialog's own body scrolls. `#scroller` stops; its stable
+ * gutter keeps the room (the fallback pads by the measured bar), so nothing shifts sideways.
  */
 function lockPageScroll(on: boolean): void {
   const root = document.documentElement;
   if (on) {
-    const bar = Math.max(0, window.innerWidth - root.clientWidth);
+    // The scroll area under the top bar (step 53b). Its stable gutter keeps the room under
+    // overflow: hidden; the fallback pads by the bar measured before the lock.
+    const area = document.getElementById('scroller') ?? root;
+    const bar = Math.max(0, area.offsetWidth - area.clientWidth);
     root.style.setProperty('--dlg-scrollbar-w', `${bar}px`);
     root.classList.add('dlg-open');
   } else {
@@ -508,7 +566,10 @@ function lockPageScroll(on: boolean): void {
 function arrangeFooter(footer: HTMLElement): void {
   const btns = [...footer.querySelectorAll<HTMLElement>(':scope > button, :scope > a')];
   footer.querySelectorAll(':scope > .dlg-footer-spacer').forEach((x) => x.remove());
-  const start = btns.filter((b) => b.dataset.align === 'start');
+  // Anything marked start goes left (a checkbox label too: Opdrachten genereren, board 107).
+  const start = [...footer.children].filter(
+    (c): c is HTMLElement => (c as HTMLElement).dataset?.align === 'start',
+  );
   const end = btns.filter((b) => b.dataset.align !== 'start');
   end.sort(
     (a, b) =>
@@ -517,9 +578,11 @@ function arrangeFooter(footer: HTMLElement): void {
   const spacer = document.createElement('span');
   spacer.className = 'dlg-footer-spacer';
   // Other children (a hint, a status text) stay between the groups.
-  const rest = [...footer.children].filter((c) => !btns.includes(c as HTMLElement));
+  const rest = [...footer.children].filter(
+    (c) => !btns.includes(c as HTMLElement) && !start.includes(c as HTMLElement),
+  );
   footer.replaceChildren(...start, spacer, ...rest, ...end);
-  footer.hidden = btns.length === 0 && rest.length === 0;
+  footer.hidden = btns.length === 0 && rest.length === 0 && start.length === 0;
 }
 
 export function openDialog(opts: DialogOptions): Dialog {
@@ -601,6 +664,58 @@ export function confirmDialog(
       }
     });
     d.el.querySelector<HTMLButtonElement>('[data-action="ok"]')!.focus();
+  });
+}
+
+export type SaveChoice = 'save' | 'discard' | 'cancel';
+
+/**
+ * "Wijzigingen opslaan?" (decision 171): leaving a settings page with unsaved changes. Opslaan,
+ * Niet opslaan (left) or Annuleren; Escape and a backdrop click are Annuleren.
+ */
+export function saveChangesDialog(page: string): Promise<SaveChoice> {
+  return new Promise((resolve) => {
+    let answer: SaveChoice = 'cancel';
+    const pick = (choice: SaveChoice) => (d: Dialog) => {
+      answer = choice;
+      d.close();
+    };
+    const d = openDialog({
+      role: 'alertdialog',
+      size: 'sm',
+      className: 'dlg--confirm',
+      closeButton: false,
+      body:
+        `<h2 class="dlg-confirm-title">Wijzigingen opslaan?</h2>` +
+        `<p class="dlg-confirm-msg">${esc(`Je hebt niet-opgeslagen wijzigingen op ${page}.`)}</p>`,
+      footer: [
+        {
+          label: 'Niet opslaan',
+          variant: 'secondary',
+          id: 'discard',
+          align: 'start',
+          onClick: pick('discard'),
+        },
+        { label: 'Annuleren', variant: 'secondary', id: 'cancel', onClick: 'close' },
+        { label: 'Opslaan', variant: 'primary', id: 'save', onClick: pick('save') },
+      ],
+      onClose: () => resolve(answer),
+    });
+    d.el.setAttribute('aria-label', 'Wijzigingen opslaan?');
+    d.el.addEventListener('keydown', (e) => {
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        d.close();
+      } else if (e.key === 'Tab') {
+        // Tab stays in the question (review 53b m5), as in confirmDialog.
+        e.preventDefault();
+        const btns = [...d.el.querySelectorAll<HTMLButtonElement>('button')];
+        const i = btns.indexOf(document.activeElement as HTMLButtonElement);
+        btns[(i + (e.shiftKey ? -1 : 1) + btns.length) % btns.length]?.focus();
+      }
+    });
+    d.el.querySelector<HTMLButtonElement>('[data-action="save"]')!.focus();
   });
 }
 

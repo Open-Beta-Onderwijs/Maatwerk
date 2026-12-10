@@ -28,6 +28,10 @@ export interface OgState {
   busy: boolean;
   printPath?: string;
   printName?: PrintName;
+  /** Collapsed classes in the student list (by group name; variant B, decision 167). */
+  collapsed: Set<string>;
+  /** The student search text (lower case). */
+  search: string;
 }
 
 /** The saved part of the state, as one string. */

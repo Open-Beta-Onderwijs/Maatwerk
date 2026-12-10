@@ -29,6 +29,33 @@ test('the rapport shows no warning panel when Typst has none', async ({ page }) 
   expect(errors).toEqual([]);
 });
 
+test('step 53b: "Cijferhistogram weergeven" re-renders without the histogram, checked anew', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await examMenu(page, 'Rapport genereren');
+  const box = page.getByRole('checkbox', { name: 'Cijferhistogram weergeven' });
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  await expect(box).toBeChecked();
+  const flags = () =>
+    withMock(page, (m) =>
+      m.calls
+        .filter(([name]) => name === 'renderRapportPdf')
+        .map(([, , , info]) => (info as { show_histogram?: boolean }).show_histogram),
+    );
+  expect(await flags()).toEqual([true]);
+  await box.uncheck();
+  await expect.poll(flags).toEqual([true, false]);
+  await expect(page.locator('.rapport-pdf-frame')).toBeVisible();
+  await expect(page.locator('.dlg[data-loading]')).toHaveCount(0);
+  // A new rapport starts checked again (not remembered).
+  await page.keyboard.press('Escape');
+  await examMenu(page, 'Rapport genereren');
+  await expect(box).toBeChecked();
+  expect(errors).toEqual([]);
+});
+
 test("the rapport shows Typst's warnings, folded, above the PDF", async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);
@@ -88,6 +115,45 @@ test('Opdrachten genereren: a question card links opdrachten to a low score on o
 });
 
 // F-36 (step 46, decision 98): two switches, off by default, saved with the exam's selection.
+test('step 53b: Opdrachten genereren B: classes, search, the shared footer', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await examMenu(page, 'Opdrachten genereren');
+  await page.locator('[data-action="og-negeer-jaarlaag"]').check();
+  await page.locator('[data-action="og-couple"]').first().check();
+  const count = page.locator('.og-lln-count');
+  await expect(count).toHaveText(/^(\d+) van \1 aan$/);
+  const all = Number((await count.textContent())!.split(' ')[0]);
+  // A class checkbox switches its students; "n van m" follows.
+  const cls = page.locator('[data-action="og-class"]').first();
+  await cls.uncheck();
+  await expect(page.locator('.og-class-count').first()).toHaveText(/^0 van \d+$/);
+  await page.locator('[data-action="og-all-on"]').click();
+  await expect(count).toHaveText(`${all} van ${all} aan`);
+  // Collapse and the search (a search opens the classes with a match).
+  const toggle = page.locator('[data-action="og-class-toggle"]').first();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.og-student')).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'Zoek leerling' }).fill('zzz-niemand');
+  await expect(page.locator('.og-student-list')).toHaveText('Geen leerling gevonden.');
+  await page.getByRole('searchbox', { name: 'Zoek leerling' }).fill('');
+  // Footer (board 107): Antwoorden left, Genereren last; the result view has Terug and Sluiten.
+  const footer = page.locator('.dlg-footer');
+  await expect(footer.locator('> *').first()).toContainText('Antwoorden meegeven');
+  await expect(footer.locator('> button').last()).toHaveText('Genereren');
+  await footer.getByRole('button', { name: 'Genereren' }).click();
+  await expect(page.locator('.og-result .rapport-pdf-frame')).toBeVisible();
+  await expect(footer.locator('.og-status')).toHaveText(/^\d+ opdrachten? · \d+ pagina('s)?$/);
+  await expect(page.locator('.dlg[data-progress]')).toHaveCount(0);
+  await footer.getByRole('button', { name: '← Terug naar koppelingen' }).click();
+  await expect(page.locator('.og-kop')).toBeVisible();
+  await footer.getByRole('button', { name: 'Genereren' }).click();
+  await footer.getByRole('button', { name: 'Sluiten' }).click();
+  await expect(page.locator('.og-root')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test('Opdrachten genereren: "Negeer observatie" and "Negeer jaarlaag & schoolsoort" are remembered per exam', async ({
   page,
 }) => {

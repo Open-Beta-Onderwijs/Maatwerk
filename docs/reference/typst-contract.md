@@ -91,6 +91,7 @@ Package frames show up as `@preview/zero:0.7.1\src\quan.typ:15:25`, with backsla
 | `n_term`            | `exam.n_term ?? 1` (JS number)                                                                                                                                                                                                                    |
 | `uitleg_rtti`       | `{R, T1, T2, I}` strings from `templates/RTTI explanations and advices/rtti_expl_adv_<subject>_<jaarlaag>.json` → `uitleg`, default `''`                                                                                                          |
 | `total`             | (step 47b, optional) `true` for an "alleen puntentotaal" exam (F-37, decision 99): the Scoretabel has no RTTI column, the leeradvies table is left out when it has no rows, steps 7-9 below are skipped and the core does not check `uitleg_rtti` |
+| `show_histogram`    | (step 53b, optional, default `true`) `false` when the Rapport modal's "Cijferhistogram weergeven" is off (decisions 166, 178): the grade histogram is left out, the ranking lines stay                                                            |
 
 `students[]`, one per student in the exam's jaarlaag with at least one non-null score. Sorted by group name, then `achternaam`, both with `localeCompare(…, 'nl')` (`rapport.js:194-266`):
 

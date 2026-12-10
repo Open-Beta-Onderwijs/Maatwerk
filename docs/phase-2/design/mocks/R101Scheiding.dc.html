@@ -1,0 +1,72 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>101 · Leerlingen met scheiding tussen filters en inhoud</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; position: relative; overflow: hidden; background: #F5F6F8; color: #1B2230; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+  <header style="height: 55px; background: #FFFFFF; border-bottom: 1px solid #E1E4EA; display: flex; align-items: stretch; padding: 0 20px 0 24px; gap: 4px">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 28px; color: #2E3E50"><svg width="26" height="26" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 26 14 14 26 2 14Z" fill="#2E3E50"></path><path d="M9 14h10M14 9v10" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path></svg><span style="font-size: 24px; font-weight: 800; font-variant: small-caps; letter-spacing: 1px">Maatwerk</span></div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="6"><a href="#" style="display: flex; align-items: center; padding: 0 14px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.l}}</a></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center; gap: 10px"><button aria-label="Berichten" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid #E1E4EA; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2230" stroke-width="2" aria-hidden="true"><path d="M4 5h16v11H9l-5 4Z"></path></svg></button><span style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid #2F6FD6; background: #E8F0FC"></span></div>
+  </header>
+  <h1 style="position: absolute; left: 24px; top: 82px; margin: 0; font-size: 21px; font-weight: 600">Leerlingen</h1>
+  <span style="position: absolute; right: 24px; top: 140px; font-size: 13px; color: #5D6675">600 leerlingen</span>
+  <sc-if value="{{sep}}" hint-placeholder-val="{{ true }}"><span style="position: absolute; left: 278px; top: {{sepTop}}px; bottom: 0; width: 1px; background: #E1E4EA"></span></sc-if>
+  <aside style="position: absolute; left: 26px; top: 170px; width: 234px; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><label for="zk" style="font-size: 13px; font-weight: 700">Zoek leerling</label><input id="zk" placeholder="Zoeken…" style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 12px; font: inherit"></div>
+    <div style="display: flex; flex-direction: column; gap: 8px"><label for="sj" style="font-size: 13px; font-weight: 700">Schooljaar</label><select id="sj" style="height: 34px; border: 1px solid #C9CED8; border-radius: 8px; padding: 0 10px; font: inherit; background: #FFFFFF"><option>2025-2026</option></select></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 13px; font-weight: 700">Eigen</span><label style="display: flex; gap: 8px; align-items: center"><input type="radio" checked name="e">Alle leerlingen</label><label style="display: flex; gap: 8px; align-items: center"><input type="radio" name="e">Eigen leerlingen</label></div>
+    <div style="display: flex; flex-direction: column; gap: 10px"><div style="display: flex"><span style="font-size: 13px; font-weight: 700; flex: 1">Jaarlaag</span><span style="font-size: 12px; color: #2560BF">Alles · Niets</span></div>
+      <sc-for list="{{klassen}}" as="k" hint-placeholder-count="6"><label style="display: flex; gap: 8px; align-items: center"><input type="checkbox" checked>{{k}}</label></sc-for></div>
+  </aside>
+  <main style="position: absolute; left: 296px; right: 24px; top: 164px; display: flex; flex-direction: column; gap: 10px">
+    <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: #2560BF">JAARLAAG 1</span>
+    <span style="font-size: 13px; color: #5D6675">1a</span>
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px">
+      <sc-for list="{{cards}}" as="c" hint-placeholder-count="12">
+      <div style="height: 64px; box-sizing: border-box; background: #FFFFFF; border: 1px solid #E1E4EA; border-radius: 10px; padding: 0 14px; display: flex; align-items: center; gap: 10px">
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.n}}</span><span style="font-size: 12px; color: #5D6675">{{c.nr}}</span></div>
+        <div style="display: flex; align-items: flex-end; gap: 3px; height: 26px"><sc-for list="{{c.bars}}" as="b" hint-placeholder-count="5"><span style="width: 6px; height: {{b.h}}px; border-radius: 2px; background: {{b.c}}"></span></sc-for></div>
+        <div style="width: 64px; text-align: right; display: flex; flex-direction: column"><b style="font-size: 17px; color: {{c.gc}}">{{c.g}}</b><span style="font-size: 11px; color: #5D6675">laatste {{c.l}}</span></div>
+      </div>
+      </sc-for>
+    </div>
+  </main>
+  <div style="position: absolute; left: 296px; bottom: 16px; display: flex; gap: 8px"><span style="font-size: 12px; font-weight: 600; color: #FFFFFF; background: #2F6FD6; padding: 3px 8px; border-radius: 6px">{{tag}}</span></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"scheiding":{"editor":"enum","options":["vanaf de filters","volle hoogte","geen"],"default":"vanaf de filters"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const mode = this.props.scheiding ?? 'vanaf de filters';
+    const names = ["D'Angelo O'Neill", "Marie-Claire 't Hart", 'Sem ter Çelik', 'Gijs Peters', 'Noah in het Bos', 'Jesse Brouwer', 'Björn Jacobs', 'Emma in het Kuipers', 'Iris van Willems', 'Daan in het Postma', 'Sem van den Mulder', 'Vera ter Prins', 'Kiki Hendriks', 'Pim van den Meijer', 'Olivia in het Smit', 'Finn ’t Đorđević', 'Noah Hendriks', 'Bram in het Østergaard', 'Anaïs Kok', 'Bram de Kok', 'Noah van der Brouwer', 'Kiki van den Peters', 'Björn in het Østergaard', 'Finn van Smit'];
+    const gs = [5.5, 5.6, 4.4, 6.5, 4.1, 3.8, 5.1, 3.7, 3.7, 3.5, 3.6, 3.9, 6.3, 4.2, 7.9, 2.9, 4.1, 4.6, 3.9, 3.0, 3.4, 3.5, 3.8, 4.4];
+    const col = (g) => (g < 5.5 ? '#E5736B' : g < 7 ? '#F2C94C' : '#5DB97B');
+    const fmt = (g) => g.toFixed(1).replace('.', ',');
+    const cards = names.map((n, i) => {
+      const g = gs[i];
+      const bars = [0, 1, 2, 3, 4].map((k) => { const v = Math.max(1.5, Math.min(9.5, g + ((i * 7 + k * 13) % 9) / 2 - 2)); return { h: Math.round(v * 2.6), c: col(v) }; });
+      return { n, nr: String(900001 + i), g: fmt(g), gc: g < 5.5 ? '#B42318' : '#8A6A00', l: fmt(Math.min(9.5, g + 1.2)), bars };
+    });
+    const tabs = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten'].map((l, i) => ({ l, c: i ? '#5D6675' : '#1B2230', fw: i ? 400 : 600, bar: i ? 'transparent' : '#2F6FD6' }));
+    return {
+      tabs, cards, klassen: ['Klas 1', 'Klas 2', 'Klas 3', 'Klas 4', 'Klas 5', 'Klas 6'],
+      sep: mode !== 'geen', sepTop: mode === 'volle hoogte' ? 56 : 164,
+      tag: mode === 'geen' ? 'Zonder scheiding (zoals nu)' : mode === 'volle hoogte' ? 'Scheiding 1 px --border, van de tabbalk tot onderaan' : 'Scheiding 1 px --border, vanaf de bovenkant van de filters (Tweaks: scheiding)',
+    };
+  }
+}
+</script>
+</body>
+</html>

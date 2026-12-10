@@ -5,6 +5,7 @@
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 
+import { cardButton, settingsCard } from './card';
 import { setBusy } from '../../components/button';
 import type { DataCheck, DataIssue, MaatwerkApi } from '../../bridge/api';
 import { snapshotLabel } from './form';
@@ -231,27 +232,26 @@ function cleanCard(check: DataCheck, at: Date): HTMLElement {
   return card;
 }
 
-/** Renders the screen into `container` and runs the check. */
+/** Adds the Gegevenscontrole card to `container` and runs the check. */
 export async function renderGegevens(
   container: HTMLElement,
   api: Api,
   confirm: Confirm,
   onRestored: (path: string) => void | Promise<void> = () => {},
 ): Promise<void> {
-  const box = el('div', 'gegevens');
-  const intro = el(
-    'p',
-    'hint',
-    'Controleert alle bestanden in de gedeelde map: onleesbare bestanden, bestanden die buiten ' +
-      'Maatwerk zijn gewijzigd, OneDrive-conflictkopieën en verwijzingen naar iets dat niet ' +
-      'bestaat.',
-  );
-  const run = el('button', 'btn btn--secondary', 'Opnieuw controleren') as HTMLButtonElement;
-  const top = el('div', 'gegevens-intro');
-  top.append(intro, run);
+  // A card of the Onderhoud page (step 53b, board 109): the status inside it.
+  const run = cardButton('Opnieuw controleren');
+  const { card, body } = settingsCard({
+    title: 'Gegevenscontrole',
+    line:
+      'Onleesbare bestanden, bestanden die buiten Maatwerk zijn gewijzigd, OneDrive-' +
+      'conflictkopieën en verwijzingen naar iets dat niet bestaat.',
+    actions: [run],
+    className: 'gegevens',
+  });
   const result = el('div', 'gegevens-result');
-  box.append(top, result);
-  container.replaceChildren(box);
+  body.append(result);
+  container.append(card);
 
   const check = async () => {
     setBusy(run, true);

@@ -190,7 +190,7 @@ describe('BerichtenThread', () => {
           t.kind === 'leerling' ? { removed: 'Leerling verwijderd' } : {},
       },
     );
-    expect(el.querySelector('.ber-chip--me')!.textContent).toBe('@M. Smit (SMI)');
+    expect(el.querySelector('.ber-chip--me')!.textContent).toBe('@Mila Smit'); // the current full name, not the saved label (decision 165)
     const q = el.querySelector<HTMLButtonElement>('button.ber-chip--vraag')!;
     expect(q.textContent).toBe('#3');
     q.click();

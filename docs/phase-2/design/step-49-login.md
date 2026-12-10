@@ -50,10 +50,11 @@ vak tiles to 48 px above the bottom ("Over Maatwerk" stays bottom left).
    group is hidden when both are.
 3. **Gast** (only when the admin switched the Gastaccount on) and **Beheer**.
 
-Groups 2 and 3 share the second row: `Sectievoorzitter & -secretaris` — 96 px — `Gast` — 48 px
-— 1 px vertical `--border` line — 48 px — `Beheer` (below 1100 px: 64, 32, 32). Without Gast,
-Beheer follows the role group directly; without both roles, Gast/Beheer starts the row. The row
-wraps when it does not fit. Rows are 24 px apart.
+Groups 2 and 3 share the second row: `Sectievoorzitter & -secretaris` — 112 px — `Gast` — 112 px
+— `Beheer`, no line between them (below 1100 px: 80 and 80; step 53b, decision 158, board 100;
+was 96, 48 + line + 48). Without Gast, Beheer follows the role group directly; without both
+roles, Gast/Beheer starts the row. The row wraps when it does not fit. The second row starts
+56 px below the Docenten (was 24).
 
 A voorzitter or secretaris who teaches the vak has two tiles: round on Docenten (logs in as
 teacher), square on the role line (logs in with sectie rights). Inactive users are not shown.

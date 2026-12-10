@@ -40,13 +40,13 @@ test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ 
     .evaluateAll((bs) => bs.map((b) => (b as HTMLElement).dataset.action));
   expect(actions).toEqual(['edit-user', 'toggle-user']); // no PIN yet: no "Pincode resetten"
   // The sectie roles moved to Instellingen › Secties (step 45, decision 114).
-  await expect(page.locator('.voorzitter-row')).toHaveCount(0);
+  await expect(page.locator('#voorzitter-list')).toHaveCount(0);
   await openSettings(page, 'secties');
-  await expect(page.locator('.voorzitter-row')).toHaveCount(4);
-  await expect(page.locator('.voorzitter-row').first()).toContainText('Natuurkunde');
+  await expect(page.locator('#voorzitter-list tbody tr')).toHaveCount(4);
+  await expect(page.locator('#voorzitter-list tbody tr').first()).toContainText('Natuurkunde');
 });
 
-test('Instellingen: the admin menu, grouped, one pane at a time, remembered (step 45)', async ({
+test('Instellingen: the admin menu, grouped, one page at a time, remembered (step 53b)', async ({
   page,
 }) => {
   await login(page, 'nat', 'admin');
@@ -64,13 +64,10 @@ test('Instellingen: the admin menu, grouped, one pane at a time, remembered (ste
     'School',
     'Secties',
     'Cijfergemiddelden',
-    'RTTI uitleg',
+    'RTTI-uitleg',
     'Snapshots',
-    'Aanwezige snapshots',
-    'Gegevenscontrole',
-    'Afgedrukte rapporten',
-    'Editor',
-    'AI-assistent',
+    'Onderhoud',
+    'Editor en AI',
   ]);
   await expect(nav.locator('[aria-current="page"]')).toHaveText('School');
   await expect(page.locator('.settings-menu__pane:visible')).toHaveCount(1);
@@ -80,41 +77,77 @@ test('Instellingen: the admin menu, grouped, one pane at a time, remembered (ste
   const paneBox = (await page.locator('.settings-menu__pane:visible').boundingBox())!;
   expect(paneBox.x).toBeGreaterThanOrEqual(navBox.x + navBox.width);
   expect(Math.abs(paneBox.y - navBox.y)).toBeLessThan(40);
-  // "Opslaan" only with the items saved in instellingen.json.
-  await expect(page.locator('#inst-save')).toBeHidden();
+  // Every page: a title and its grey line; no Opslaan until something changes (decision 171).
+  await expect(page.locator('.settings-menu__pane:visible .settings-menu__intro')).toContainText(
+    'Naam, schoolsoorten en huisstijl',
+  );
+  await expect(page.locator('#settings-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Cijfergemiddelden');
-  await expect(page.locator('#inst-save')).toBeVisible();
   await page.keyboard.press('End');
-  await expect(page.locator('.settings-menu__pane[data-item="ai"]')).toBeVisible();
+  await expect(page.locator('.settings-menu__pane[data-item="programma"]')).toBeVisible();
   // Another tab and back: the same item.
   await page.locator('.nav-btn[data-screen="gebruikers"]').click();
   await page.locator('.nav-btn[data-screen="instellingen"]').click();
-  await expect(nav.locator('[aria-current="page"]')).toHaveText('AI-assistent');
+  await expect(nav.locator('[aria-current="page"]')).toHaveText('Editor en AI');
   // A narrow window: the list becomes a select above the pane.
   await page.setViewportSize({ width: 800, height: 700 });
   await expect(nav).toBeHidden();
   const picker = page.locator('.settings-menu__picker');
-  await expect(picker.locator('.csel-label')).toHaveText('Programma › AI-assistent');
+  await expect(picker.locator('.csel-label')).toHaveText('Programma › Editor en AI');
   await picker.locator('.csel-trigger').click();
   await picker.locator('.csel-option[data-value="secties"]').click();
   await expect(page.locator('.settings-menu__pane[data-item="secties"]')).toBeVisible();
 });
 
-test('School: logo panel and watermark with their buttons', async ({ page }) => {
+test('School: logo and watermark with their buttons', async ({ page }) => {
   await adminSettings(page, 'school');
   await expect(page.getByRole('button', { name: 'Logo wijzigen…' })).toBeVisible();
-  await expect(page.locator('.school-logo-wrap')).toContainText('Gebruikt in de rapporten.');
+  const pane = page.locator('.settings-menu__pane[data-item="school"]');
+  await expect(pane).toContainText('Op de rapporten. PNG, JPG, GIF, SVG of WebP.');
   await expect(page.getByRole('button', { name: 'Watermerk wijzigen…' })).toBeVisible();
-  await expect(page.locator('[data-field="watermerk"]')).toContainText('Rechtsonder in de app');
+  await expect(pane).toContainText('Rechtsonder in de app');
+});
+
+test('Instellingen save bar: a change shows it and the dot; Annuleren drops it; leaving asks (decision 171)', async ({
+  page,
+}) => {
+  await adminSettings(page, 'school');
+  const bar = page.locator('.settings-savebar');
+  const item = page.locator('.settings-menu__item[data-item="school"]');
+  await expect(bar).toBeHidden();
+  await page.locator('#school-naam').fill('Andere School');
+  await expect(bar).toBeVisible();
+  await expect(bar).toContainText('Je hebt niet-opgeslagen wijzigingen op School');
+  await expect(item).toHaveClass(/is-dirty/);
+  // Annuleren: the saved name again, no bar.
+  await bar.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.locator('#school-naam')).not.toHaveValue('Andere School');
+  // A schoolsoort toggle is an edit too; another page asks first.
+  await page.locator('.school-ss-btn[data-ss="Gymnasium"]').click();
+  await expect(bar).toBeVisible();
+  await page.locator('.settings-menu__item[data-item="secties"]').click();
+  const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(page.locator('.settings-menu__pane[data-item="school"]')).toBeVisible();
+  // Another tab: Opslaan saves and goes.
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  await page
+    .getByRole('alertdialog', { name: 'Wijzigingen opslaan?' })
+    .getByRole('button', { name: 'Opslaan', exact: true })
+    .click();
+  await expect(page.locator('#screen-gebruikers')).toBeVisible();
+  const school = await readMockJson<{ schoolsoort: string[] }>(page, 'school.json');
+  expect(school.schoolsoort).toContain('Gymnasium');
 });
 
 test('Gegevenscontrole: a clean check is a green card; findings are cards with actions', async ({
   page,
 }) => {
-  await adminSettings(page, 'gegevens');
+  await adminSettings(page, 'onderhoud');
   await expect(page.locator('.gegevens-clean')).toContainText('Geen fouten of waarschuwingen');
   await expect(page.locator('.gegevens-clean')).toContainText(
     /bestanden gecontroleerd · vandaag om \d\d:\d\d/,
@@ -160,7 +193,7 @@ test('Gegevenscontrole: a clean check is a green card; findings are cards with a
 test('Gegevenscontrole: an afgeschermd file that does not open can only be restored (step 41b)', async ({
   page,
 }) => {
-  await adminSettings(page, 'gegevens');
+  await adminSettings(page, 'onderhoud');
   await withMock(page, (m) => {
     m.dataCheck = {
       filesChecked: 12,
@@ -203,9 +236,7 @@ test('Gebruikers: a failed (de)activation leaves the user as they were (review 7
   expect(saved.actief).toBe(true);
 });
 
-test('Instellingen: fields with units, Opslaan top right, the snapshots with their kind', async ({
-  page,
-}) => {
+test('Instellingen: fields with units, the snapshots with their kind', async ({ page }) => {
   await page.goto('/');
   await withMock(page, (m) => {
     m.snapshots = [
@@ -218,20 +249,13 @@ test('Instellingen: fields with units, Opslaan top right, the snapshots with the
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
   await openSettings(page, 'snapshots');
-  await expect(page.locator('.screen-header #inst-save')).toBeVisible();
   await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
     'uur',
     'dagen',
     'weken',
     'maanden',
   ]);
-  await settingsItem(page, 'editor');
-  await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
-    'seconden',
-  ]);
-  await settingsItem(page, 'snapshot-list');
-  await expect(page.locator('#inst-save')).toBeHidden();
-  await expect(page.locator('.snapshot-list li')).toHaveText([
+  await expect(page.locator('.snapshot-list tbody tr')).toHaveText([
     /04-11-2026 11:18\s*dagelijks/,
     /28-10-2026 09:05\s*dagelijks/,
   ]);
@@ -240,6 +264,10 @@ test('Instellingen: fields with units, Opslaan top right, the snapshots with the
     m.calls.filter((c) => c[0] === 'openDataFolder').map((c) => c[1]),
   );
   expect(opened).toEqual(['snapshots']);
+  await settingsItem(page, 'programma');
+  await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
+    'seconden',
+  ]);
 });
 
 test('Instellingen: printed copies per school year, Opruimen after a confirm (step 41)', async ({
@@ -255,7 +283,7 @@ test('Instellingen: printed copies per school year, Opruimen after a confirm (st
   await chooseVak(page, 'nat');
   await page.locator('.user-badge[data-user-id="admin"]').click();
   await enterPin(page);
-  await openSettings(page, 'rapporten');
+  await openSettings(page, 'onderhoud');
   const card = page.locator('#inst-rapporten');
   await expect(card.locator('#inst-rapporten-total')).toHaveText('In totaal 4 bestanden, 3 MB.');
   await expect(card.locator('li')).toHaveText([
@@ -290,19 +318,19 @@ test('Instellingen: printed copies per school year, Opruimen after a confirm (st
 test('Instellingen: the school AI switch is saved in instellingen.json (step 32c)', async ({
   page,
 }) => {
-  await adminSettings(page, 'ai');
-  const sw = page.getByRole('switch', { name: 'Docenten mogen de AI-assistent gebruiken' });
+  await adminSettings(page, 'programma');
+  const sw = page.getByRole('switch', { name: 'Docenten mogen AI gebruiken' });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
-  await expect(page.locator('.inst-ai__tag')).toHaveText('Aan');
   await sw.click();
-  await expect(page.locator('.inst-ai__tag')).toHaveText('Uit voor alle docenten');
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('Instellingen opgeslagen');
   const saved = await withMock(page, (m) => JSON.parse(m.peek('instellingen.json') ?? 'null'));
   expect(saved).toMatchObject({ ai: { enabled: false }, editor: { compileTimeoutSeconds: 30 } });
-  await expect(
-    page.getByRole('switch', { name: 'Docenten mogen de AI-assistent gebruiken' }),
-  ).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('switch', { name: 'Docenten mogen AI gebruiken' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await expect(page.locator('.settings-savebar')).toBeHidden();
 });
 
 test('Instellingen: Cijfergemiddelden per average, live examples, saved (step 38)', async ({
@@ -329,7 +357,7 @@ test('Instellingen: Cijfergemiddelden per average, live examples, saved (step 38
     '6,7',
     '7,0',
   ]);
-  await page.locator('#inst-save').click();
+  await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('Instellingen opgeslagen');
   const saved = await withMock(page, (m) => JSON.parse(m.peek('instellingen.json') ?? 'null'));
   expect(saved.gemiddelden).toEqual({
@@ -542,15 +570,42 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
   await page.locator('textarea[data-uitleg="R"]').fill('Natuurkunde-uitleg');
   await vak.locator('.csel-trigger').click();
   await vak.locator('.csel-option[data-value="wi"]').click();
-  const ask = page.getByRole('alertdialog', { name: 'Niet opgeslagen' });
-  await ask.getByRole('button', { name: 'Ander vak' }).click();
+  const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
+  await ask.getByRole('button', { name: 'Niet opslaan' }).click();
   await expect(tabs).toHaveCount(15);
   await expect(tabs.nth(3)).toHaveText('A4');
+  await expect(page.locator('.settings-savebar')).toBeHidden();
   await page.locator('textarea[data-uitleg="R"]').fill('Wiskunde-uitleg');
-  await page.locator('#btn-rtti-uitleg-save').click();
-  await expect(page.locator('.toast').last()).toHaveText('RTTI uitleg en leeradvies opgeslagen.');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const saved = await withMock(page, (m) => JSON.parse(m.peek('templates/rtti/wi_1.json') ?? '{}'));
   expect(saved.uitleg.R).toBe('Wiskunde-uitleg');
+});
+
+test('RTTI-uitleg: Standaardtekst invullen fills the empty fields, Standaardwaarden herstellen the sliders (decision 172)', async ({
+  page,
+}) => {
+  await adminSettings(page, 'rtti');
+  const t1 = page.locator('textarea[data-uitleg="T1"]');
+  await page.locator('textarea[data-uitleg="R"]').fill('Eigen tekst');
+  await page.locator('[data-fill="uitleg"]').click();
+  // Only the empty fields, without "Bijvoorbeeld: ".
+  await expect(page.locator('textarea[data-uitleg="R"]')).toHaveValue('Eigen tekst');
+  await expect(t1).toHaveValue(/^Trainingsvragen zijn vragen/);
+  await page.locator('[data-fill="leeradvies"]').click();
+  await expect(page.locator('textarea[data-adv="R-laag"]')).toHaveValue(/^Je hebt veel punten/);
+  await page.locator('[data-slider="R-low"]').fill('20');
+  await page.locator('[data-grens-reset]').click();
+  await expect(page.locator('[data-slider="R-low"]')).toHaveValue('40');
+  await expect(page.locator('[data-slider-labels="R"]')).toHaveText('40% / 70%');
+  // Nothing saved until Opslaan.
+  expect(await withMock(page, (m) => m.peek('templates/rtti/nat_1.json'))).toBeFalsy();
+  await page.locator('#settings-save').click();
+  const saved = await withMock(page, (m) =>
+    JSON.parse(m.peek('templates/rtti/nat_1.json') ?? '{}'),
+  );
+  expect(saved.uitleg.T1).toMatch(/^Trainingsvragen/);
+  expect(saved.grenswaarden.R).toEqual({ laag_midden: 40, midden_hoog: 70 });
 });
 
 // Review 44 m4: two decisions of step 44b without a test.
@@ -571,18 +626,73 @@ test('Leerling toevoegen refuses an existing leerlingnummer; the file stays', as
   expect(await readMockJson(page, `${YEAR}/students-${YEAR}.json`)).toEqual(before);
 });
 
-test('School: Enter twice saves the name once, without a conflict', async ({ page }) => {
+test('School: Opslaan saves the name once, without a conflict', async ({ page }) => {
   await adminSettings(page, 'school');
-  const row = page.locator('.school-field-row[data-field="naam"]');
-  await row.locator('[data-action="edit-field"]').click();
-  const input = row.locator('input');
-  await input.fill('Testschool Twee');
-  // Two Enters before the first save is back (the race of the fix).
-  await input.evaluate((el) => {
-    for (let i = 0; i < 2; i++)
-      el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-  });
-  await expect(row).toContainText('Testschool Twee');
-  await expect(page.locator('.toast', { hasText: /collega|mislukt/ })).toHaveCount(0);
+  await page.locator('#school-naam').fill('Testschool Twee');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await expect(page.locator('.toast', { hasText: /collega|mislukt|gewijzigd/ })).toHaveCount(0);
   expect((await readMockJson<{ naam: string }>(page, 'school.json')).naam).toBe('Testschool Twee');
+  // A second save over the new version is no conflict either.
+  await page.locator('#school-motto').fill('Nieuw motto');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await expect(page.locator('.toast', { hasText: /gewijzigd|mislukt/ })).toHaveCount(0);
+});
+
+// Review 53b M1, M3: a page saves only its own fields over the newest file.
+test('Instellingen: two pages of one file save one after the other; another PC keeps its change', async ({
+  page,
+}) => {
+  await adminSettings(page, 'gemiddelden');
+  // Both instellingen.json pages built before the first save.
+  await settingsItem(page, 'programma');
+  await page.getByRole('switch', { name: 'Docenten mogen AI gebruiken' }).click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await page.locator('.settings-menu__item[data-item="gemiddelden"]').click();
+  await page
+    .getByRole('group', { name: 'Methode Jaargemiddelde (r)' })
+    .getByRole('button', { name: 'Afkappen' })
+    .click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  const inst = await readMockJson<{ ai: { enabled: boolean }; gemiddelden: { r: unknown } }>(
+    page,
+    'instellingen.json',
+  );
+  expect(inst.ai.enabled).toBe(false);
+  expect(inst.gemiddelden.r).toEqual({ methode: 'afkappen', decimalen: 1 });
+
+  // school.json: Secties, then School, both built first; meanwhile another PC sets the
+  // voorzitter of Biologie.
+  await settingsItem(page, 'secties');
+  await settingsItem(page, 'school');
+  const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
+    ...school,
+    secties: { bio: { voorzitter: TEACHER } },
+  });
+  await settingsItem(page, 'secties');
+  await page.locator('#vz-nat').selectOption(TEACHER);
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  await settingsItem(page, 'school');
+  await page.locator('#school-motto').fill('Samen verder');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  const saved = await readMockJson<{ motto: string; secties: unknown }>(page, 'school.json');
+  expect(saved.motto).toBe('Samen verder');
+  expect(saved.secties).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
+
+  // The same role changed on both sides: a conflict, nothing written.
+  await withMock(page, (m, s) => m.externalWriteText('school.json', JSON.stringify(s)), {
+    ...saved,
+    secties: { bio: { voorzitter: TEACHER } },
+  });
+  await settingsItem(page, 'secties');
+  await page.locator('#vz-nat').selectOption('');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toContainText('intussen door iemand anders');
+  await expect(page.locator('.settings-savebar')).toBeVisible();
 });

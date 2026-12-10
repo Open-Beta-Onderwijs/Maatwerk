@@ -75,7 +75,8 @@ export interface PreviewConfig<T extends PreviewItem> {
   closed?(id: string): void;
 }
 
-const MOVE_MS = 350;
+/** Filters, cards and panel move together (decision 169, board 108: 240 ms ease-out). */
+const MOVE_MS = 240;
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -179,21 +180,31 @@ export class PreviewPanel<T extends PreviewItem> {
     });
   }
 
-  /** Pins the cards where the grid has them now, so the move to the slots can animate. */
-  private pin(): void {
+  /** Where the cards stand on screen now (before the sidebar folds or comes back). */
+  private cardRects(): DOMRect[] {
+    return this.cards().map((c) => c.getBoundingClientRect());
+  }
+
+  /**
+   * Pins the cards at `rects` (screen places measured before the sidebar changed; default: where
+   * the grid has them now), without a transition, so the move to the slots starts from there and
+   * nothing jumps when the content column widens or narrows (decision 169).
+   */
+  private pin(rects = this.cardRects()): void {
     const g = this.grid();
-    if (!g || g.classList.contains('igrid--placed')) return;
+    if (!g) return;
     const base = g.getBoundingClientRect();
-    const rects = this.cards().map((c) => c.getBoundingClientRect());
-    g.style.height = `${base.height}px`;
-    g.classList.add('igrid--placed');
+    if (!g.classList.contains('igrid--placed')) g.style.height = `${base.height}px`;
+    g.classList.add('igrid--placed', 'igrid--instant');
     this.cards().forEach((c, i) => {
-      const r = rects[i]!;
+      const r = rects[i];
+      if (!r) return;
       c.style.left = `${r.left - base.left}px`;
       c.style.top = `${r.top - base.top}px`;
       c.style.width = `${r.width}px`;
     });
     void g.offsetHeight; // the start positions must be laid out before the move
+    g.classList.remove('igrid--instant');
   }
 
   private unpin(): void {
@@ -422,9 +433,10 @@ export class PreviewPanel<T extends PreviewItem> {
     const wasOpen = this.selected !== null;
     this.selected = id;
     if (!wasOpen) {
-      // The sidebar folds into "Filters (n)" first, so the cards move from where they now stand.
+      // The sidebar folds into "Filters (n)" while the cards move from where they stood with it.
+      const rects = this.cardRects();
       setFiltersFolded(this.cfg.screen, true);
-      this.pin();
+      this.pin(rects);
       this.show(o); // the panel is in place, hidden, before the class slides it in
       void v.offsetHeight;
       v.classList.add('opd-view--open');
@@ -455,8 +467,11 @@ export class PreviewPanel<T extends PreviewItem> {
     if (!v) return;
     this.markSelected();
     this.cfg.closed?.(was);
+    // The sidebar comes back while the cards move back (decision 169): they start where they are.
+    const rects = this.cardRects();
     v.classList.remove('opd-view--open');
     setFiltersFolded(this.cfg.screen, false);
+    this.pin(rects);
     this.place(false);
     const done = () => {
       if (this.selected) return; // reopened meanwhile

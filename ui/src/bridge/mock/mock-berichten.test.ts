@@ -182,6 +182,29 @@ describe('mock berichten', () => {
     expect(await api.berichtenThreads()).toEqual([]);
   });
 
+  it('the menu preview names a tagged colleague by full name (decision 165)', async () => {
+    const api = rig();
+    api.externalWrite('gebruikers/gebr-b.json', {
+      id: 'gebr-b',
+      voornaam: 'Jan',
+      tussenvoegsel: 'de',
+      achternaam: 'Vries',
+      isAdmin: false,
+      actief: true,
+      vakken: ['nat'],
+    });
+    await as(api, 'gebr-a');
+    await api.berichtenPost(T1, {
+      text: `${MARK} en ${MARK}`,
+      tags: [
+        tag('collega', 'gebr-b', 'J. de Vries (VRI)'),
+        tag('collega', 'gebr-v', 'V. Voorzitter'),
+      ],
+    });
+    await as(api, 'gebr-v');
+    expect((await api.berichtenThreads())[0]!.preview).toBe('@Jan de Vries en @V. Voorzitter');
+  });
+
   it('unread counts, the menu preview and the read state', async () => {
     const api = rig();
     await as(api, 'gebr-a');

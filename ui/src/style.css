@@ -20,6 +20,7 @@
 @import './styles/photo-crop.css';
 @import './styles/cards.css';
 @import './styles/beheer.css';
+@import './styles/instellingen.css';
 @import './styles/overview.css';
 @import './styles/overview-charts.css';
 @import './styles/overview-tables.css';
@@ -39,6 +40,7 @@
 @import './styles/ai-install.css';
 @import './styles/ai-settings.css';
 @import './styles/busy-overlay.css';
+@import './styles/opdrachten-genereren.css';
 
 /* ── Reset & base ─────────────────────────────────────────────────────────── */
 *,
@@ -54,10 +56,31 @@ html {
   background: var(--bg);
 }
 
+/* The page does not scroll: #scroller under the top bar does (step 53b, user 2026-12-09), so
+   the top bar, the splash and the editor span the whole window and the scrollbar starts below
+   the bar. It keeps the scrollbar's room always, so the content does not shift sideways when a
+   scrollbar appears (decision 160); not while there is no top bar (startup, login). Where
+   unsupported, utils/scrollbar-gutter.ts pads instead. Overlay scrollbars (macOS) take no room. */
+#scroller {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+body:has(#topbar.hidden) #scroller {
+  scrollbar-gutter: auto;
+}
+/* Fallback (decision 160, option 3): the scrollbar's width as padding while the area fits. */
+html.sg-fallback.sg-fits body:not(:has(#topbar.hidden)) #scroller {
+  padding-right: var(--scrollbar-w, 0px);
+}
+
 body {
-  /* min-height, not height: the sticky top bar sticks only within the body's box, and a fixed
-     height ended that box after one window of a long list (user 2026-11-10). */
-  min-height: 100%;
+  /* The top bar, then the scroll area (#scroller): the body itself never scrolls. */
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   font-family: var(--font-ui);
   font-size: var(--fs-body);
   color: var(--text);
@@ -89,8 +112,8 @@ body::after {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   color: var(--text);
-  position: sticky;
-  top: 0;
+  flex: none;
+  position: relative;
   z-index: 100;
 }
 .app-brand {
@@ -203,7 +226,7 @@ body::after {
    sticky under the top bar, on the page background, flush with its edges. */
 .screen-head {
   position: sticky;
-  top: var(--topbar-h);
+  top: 0; /* the top of #scroller, under the top bar */
   z-index: 50;
   margin: -24px -24px 0;
   padding: 24px 24px 0;
@@ -920,22 +943,43 @@ body::after {
 #sc-presence {
   margin-left: 8px;
 }
+/* Decision 164, board 104: no ring; a Teams-style status dot bottom right with a 2 px ring in
+   the surface colour (26 px badge: 11 px dot, 32 px: 13 px). */
 .presence-badge {
+  --dot: 11px;
+  position: relative;
+  display: inline-flex;
+  flex: none;
   cursor: default;
   font-weight: 700;
 }
-.presence-badge:hover {
-  opacity: 1;
+.presence-badge--32 {
+  --dot: 13px;
 }
-.presence-badge.presence-active {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--presence-active);
+.presence-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: var(--dot);
+  height: var(--dot);
+  box-sizing: content-box;
+  border: 2px solid var(--presence-ring, var(--surface));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
 }
-.presence-badge.presence-idle {
-  box-shadow:
-    0 0 0 2px var(--surface),
-    0 0 0 4px var(--presence-idle);
+.presence-dot svg {
+  width: calc(var(--dot) * 0.72);
+  height: calc(var(--dot) * 0.72);
+  stroke-width: 2.1;
+}
+.presence-active .presence-dot {
+  background: var(--presence-active);
+}
+.presence-idle .presence-dot {
+  background: var(--presence-idle);
 }
 .remote-cursor {
   position: absolute;
@@ -981,10 +1025,50 @@ body::after {
   flex-direction: column;
 }
 .rapport-modal-content {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
+}
+/* "Cijferhistogram weergeven" in the header (decision 166, board 105). */
+.rapport-hist-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong, var(--border));
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rapport-hist-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+/* A re-render keeps the shown PDF under this note (board 105), after 150 ms as the bar. */
+.rapport-busy {
+  position: absolute;
+  top: 120px;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+  visibility: hidden;
+  animation: dlg-appear 0s linear 150ms forwards;
+}
+.rapport-busy span {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  box-shadow: var(--shadow-popover);
 }
 
 /* The PO rapport's students without a rapport (step 24). */
@@ -995,184 +1079,6 @@ body::after {
   font-size: 13px;
 }
 
-/* ── Opdrachten genereren modal ───────────────────────────────────────────── */
-.og-root,
-.og-settings,
-.og-result {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-.og-settings[hidden],
-.og-result[hidden] {
-  display: none;
-}
-.og-scroll {
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding-right: 6px;
-}
-.og-section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin: 4px 0 8px;
-}
-.og-section-head h4 {
-  margin: 0;
-}
-.og-section-head + .og-obs-list {
-  margin-bottom: 20px;
-}
-/* F-36: the two switches side by side; they wrap under each other in a narrow window. */
-.og-filter {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 16px;
-}
-.og-inline-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  cursor: pointer;
-  user-select: none;
-}
-.og-obs {
-  border: 1px solid var(--border);
-  border-radius: var(--r-btn);
-  padding: 10px 12px;
-  margin-bottom: 10px;
-}
-.og-obs-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 6px;
-}
-.og-obs-name {
-  font-weight: 600;
-}
-.og-obs-head > .muted {
-  margin-left: auto;
-}
-.og-cijfer-head {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.og-cijfer-input {
-  height: var(--h-control-sm);
-  width: 3.5em;
-  padding: 2px 6px;
-  text-align: center;
-  font-weight: 600;
-}
-.og-cijfer-remove {
-  color: var(--muted);
-}
-.og-cijfer-remove:hover {
-  color: var(--danger);
-}
-.og-card-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.og-cijfer-head {
-  flex-wrap: wrap;
-}
-.og-vraag-select {
-  height: var(--h-control-sm);
-  font-weight: 600;
-}
-.og-vraag-max {
-  font-weight: 400;
-  font-size: 12px;
-}
-.og-op-item {
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 0;
-}
-.og-op-name {
-  font-weight: 500;
-}
-.og-tag {
-  font-size: 11px;
-  color: var(--warn);
-}
-.og-empty {
-  padding: 4px 0;
-}
-.og-warn {
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--danger);
-}
-.og-student-toggles {
-  font-size: 12px;
-  color: var(--muted);
-}
-.og-group-head {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
-  text-transform: uppercase;
-  letter-spacing: 0.4px;
-  padding: 10px 0 4px;
-  border-bottom: 1px solid var(--border);
-}
-.og-student {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 0;
-  font-size: 13px;
-  cursor: pointer;
-  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
-}
-.og-student:has(input:not(:checked)) {
-  opacity: 0.5;
-}
-.og-student-name {
-  flex: 0 0 200px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.og-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.og-chip {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 1px 8px;
-  font-size: 12px;
-}
-.og-footer {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding-top: 12px;
-  margin-top: 8px;
-  border-top: 1px solid var(--border);
-}
-.og-footer .og-summary {
-  flex: 1;
-  text-align: right;
-}
-.og-result-bar {
-  margin-bottom: 10px;
-}
 .dlg-body h4 {
   font-size: 12px;
   font-weight: 600;

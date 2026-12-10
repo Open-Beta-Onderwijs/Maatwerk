@@ -53,7 +53,9 @@ Variants (history): A = 240 px, bold headings, "Alles · Niets" links; B = white
   the title row (it moves into the sidebar).
 - **Sidebar:** 240 px, 32 px gap to the results, starts under the title row, `position: sticky`
   at the bottom of that sticky header; when it is taller than the window it scrolls on its own
-  (`max-height` = window − top bar − header − 16; thin scrollbar). `<aside aria-label="Filters">`.
+  (height = window − top bar − header; thin scrollbar). `<aside aria-label="Filters">`. Step 53b
+  (decision 159, board 101): a 1 px `--border` line down the middle of the 32 px gap, from the
+  top of the filters to the bottom of the window (the sidebar's right border).
 
 ### 2.2 Groups
 
@@ -127,9 +129,13 @@ group.
 
 When a card is clicked the preview opens as today (board 58: right half, sticky, cards in two
 columns in the left half). **While it is open there is no sidebar:** the sidebar slides out to the
-left (250 ms) and becomes the "Filters (n)" button next to the title; the container keeps its
-wide width (1672 px), so the panel gets half of it. Closing the preview (✕ or clicking the card
-again) brings the sidebar back with the same choices. The chips stay. Reduced motion: fade only.
+left and becomes the "Filters (n)" button next to the title; the container keeps its wide width
+(1672 px), so the panel gets half of it. Closing the preview (✕ or clicking the card again) brings
+the sidebar back with the same choices. The chips stay. Step 53b (decision 169, board 108): the
+sidebar slides and fades out while the preview slides in and the cards move, together, 240 ms
+ease-out (the cards start where they stood with the sidebar, so the grid does not jump); the
+Filters button fades in after 120 ms; closing plays it backwards. Reduced motion: a 150 ms
+crossfade only.
 
 ### 2.6 Compacte weergave
 

@@ -96,6 +96,8 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,
+    // Decision 122 (12b): wider than its size when the grid needs it; only the grids scroll.
+    grow: '#sc-grid-container',
     // One header row (board 13): the actions sit between the title and ✕; only the grids
     // scroll (#sc-grid-container), so the sticky group headings stick to its top.
     headerActionsHtml: `
@@ -277,8 +279,8 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
   });
 }
 
-// Badges of colleagues in this score modal (green: entered scores in the last 2 minutes,
-// orange: only has it open) and their cursor positions in the grids.
+// Badges of colleagues in this score modal (green dot: entered scores in the last 2,5 minutes,
+// orange: only has it open; decisions 163, 164) and their cursor positions in the grids.
 async function renderPresence(el: HTMLElement, examId: string, year: string): Promise<void> {
   const host = el.querySelector<HTMLElement>('#sc-presence');
   if (!host) return;
@@ -289,12 +291,14 @@ async function renderPresence(el: HTMLElement, examId: string, year: string): Pr
   });
   host.innerHTML = others
     .map((o) => {
-      const name = fullName(o.user);
       const what =
-        o.status === 'active'
-          ? 'heeft de afgelopen 2 minuten scores ingevoerd'
-          : 'heeft dit scorescherm open';
-      return Presence.badgeHtml(o.user, o.status, `${name} ${what}`);
+        o.status === 'active' ? 'vult scores in op dit scherm' : 'heeft dit scorescherm open';
+      return Presence.badgeHtml(
+        o.user,
+        o.status,
+        `${Presence.statusLine(fullName(o.user), o)}\n${what}`,
+        32,
+      );
     })
     .join('');
   void Presence.loadPhotos(host);

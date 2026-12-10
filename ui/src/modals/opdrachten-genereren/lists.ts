@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The lists of the Opdrachten genereren modal: observaties, grade cards and question cards with
-// their opdrachten, and the students who get something.
+// The lists of the Opdrachten genereren modal (variant B, decision 167, board 106): the
+// koppelingen as one table (observaties, grade cards and question cards, each a row with its
+// opdrachten below), the students per class on the right, and the shared footer (decision 168).
 
 import { esc } from '../../utils/html';
 import {
@@ -11,6 +12,7 @@ import {
   puntenText,
   vraagLabel,
 } from '../../domain/opdrachten';
+import type { Assignment } from '../../domain/opdrachten';
 import { offeredOpdrachten } from '../../domain/opdrachten-filter';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
@@ -18,11 +20,19 @@ import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from 
 import { fullName } from '../../domain/ids';
 import { versionName } from '../../domain/versies';
 
-const noCandidates = (obs: boolean) =>
-  `<p class="muted og-empty">Geen passende opdrachten. Zet ${obs ? '"Negeer jaarlaag &amp; schoolsoort" of "Negeer observatie"' : '"Negeer jaarlaag &amp; schoolsoort"'} aan, of maak een opdracht aan op het tabblad Opdrachten.</p>`;
+const WARN_ICON =
+  '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3 2 20h20L12 3ZM12 10v4M12 17h.01"/></svg>';
+const CHEVRON =
+  '<svg class="og-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-const NOTHING_LINKED =
-  '<p class="og-warn">Geen opdracht gekoppeld: deze leerlingen krijgen hiervoor niets.</p>';
+/** "Geen passende opdracht" in --danger with the ways out (board 106). */
+const noCandidates = (obs: boolean) => `
+  <div class="og-none">
+    <span class="og-none-text">${WARN_ICON}Geen passende opdracht</span>
+    <button type="button" class="btn btn--text btn--sm" data-action="og-ignore-filter"
+      data-obs-filter="${obs ? '1' : ''}">Filter negeren</button>
+    <button type="button" class="btn btn--text btn--sm" data-action="og-new-opdracht">Opdracht maken</button>
+  </div>`;
 
 /**
  * A list of opdrachten to tick (the two switches decide which, F-36); `data` are the checkbox's
@@ -49,22 +59,31 @@ function opdrachtItems(state: OgState, selected: string[], data: string, obsId?:
         fits ? '' : 'past niet bij vak/jaarlaag/schoolsoort van de toets',
       ].filter(Boolean);
       return `
-            <label class="checkbox-item og-op-item">
+            <label class="og-op-item"${o.beschrijving ? ` title="${esc(o.beschrijving)}"` : ''}>
               <input type="checkbox" ${data} data-op="${esc(o.id)}" ${selected.includes(o.id) ? 'checked' : ''} />
               <span class="og-op-name">${esc(versionName(o))}</span>
-              ${o.beschrijving ? `<span class="muted">${esc(o.beschrijving)}</span>` : ''}
               ${tags.length ? `<span class="og-tag">${esc(tags.join(' · '))}</span>` : ''}
             </label>`;
     })
     .join('');
 }
 
-/** Don't replace a field the user is typing in (a background refresh). */
+/** The student count right of a row; "· krijgen niets" in --danger when nothing is linked. */
+function countHtml(n: number | undefined, selected: string[]): string {
+  if (n === undefined) return '<span class="og-count"></span>';
+  if (n > 0 && !selected.length)
+    return `<span class="og-count og-count--none" title="Geen opdracht gekoppeld: deze leerlingen krijgen hiervoor niets.">${n} · krijgen niets</span>`;
+  return `<span class="og-count muted">${countLabel(n)}</span>`;
+}
+
+/**
+ * Don't replace a field the user is typing in (a background refresh). A ticked checkbox is no
+ * typing: its row redraws, so the count and "krijgen niets" follow at once.
+ */
 function isEditing(list: Element): boolean {
-  const active = document.activeElement;
-  return (
-    !!active && list.contains(active) && (active.tagName === 'INPUT' || active.tagName === 'SELECT')
-  );
+  const active = document.activeElement as HTMLInputElement | null;
+  if (!active || !list.contains(active)) return false;
+  return active.tagName === 'SELECT' || (active.tagName === 'INPUT' && active.type !== 'checkbox');
 }
 
 function renderCijferList(el: HTMLElement, state: OgState): void {
@@ -79,22 +98,22 @@ function renderCijferList(el: HTMLElement, state: OgState): void {
       return `
       <div class="og-obs">
         <div class="og-obs-head">
-          <label class="og-obs-name og-cijfer-head">${reasonIcon} Cijfer onder
+          <span class="og-obs-icon" aria-hidden="true">${reasonIcon}</span>
+          <label class="og-obs-name og-cijfer-head">Cijfer onder
             <input type="text" inputmode="decimal" class="og-cijfer-input" data-action="og-cijfer-onder"
               data-card="${card_}" value="${fmtOnder(card.onder)}" aria-label="Cijfergrens" />
           </label>
-          <span class="muted">${countLabel(nStudents)}</span>
+          ${countHtml(nStudents, selected)}
           <button type="button" class="btn btn--text og-cijfer-remove" data-action="og-cijfer-remove"
             data-card="${card_}" title="Verwijder deze cijfergrens" aria-label="Verwijder deze cijfergrens">✕</button>
         </div>
         <div class="og-op-list">${opdrachtItems(state, selected, `data-action="og-couple-cijfer" data-card="${card_}"`)}</div>
-        ${nStudents && !selected.length ? NOTHING_LINKED : ''}
       </div>`;
     })
     .join('');
 }
 
-/** F-14: "Vraag <select> onder <n> punten" cards. */
+/** F-14: "Vraag <select> onder <n> punten" rows. */
 function renderVraagList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-vraag-list')!;
   if (isEditing(list)) return;
@@ -115,7 +134,8 @@ function renderVraagList(el: HTMLElement, state: OgState): void {
       return `
       <div class="og-obs" data-vraag-card="${card_}">
         <div class="og-obs-head">
-          <span class="og-obs-name og-cijfer-head">🔢 Vraag
+          <span class="og-obs-icon" aria-hidden="true">🔢</span>
+          <span class="og-obs-name og-cijfer-head">Vraag
             <select class="og-vraag-select" data-action="og-vraag-vraag" data-card="${card_}" aria-label="Vraag">${options}</select>
             onder
             <input type="text" inputmode="decimal" class="og-cijfer-input" data-action="og-vraag-onder"
@@ -123,12 +143,11 @@ function renderVraagList(el: HTMLElement, state: OgState): void {
             punten
             ${max === undefined ? '' : `<span class="muted og-vraag-max">(max. ${esc(puntenText(max))}; N telt mee, leeg niet)</span>`}
           </span>
-          <span class="muted">${countLabel(nStudents)}</span>
+          ${countHtml(nStudents, selected)}
           <button type="button" class="btn btn--text og-cijfer-remove" data-action="og-vraag-remove"
             data-card="${card_}" title="Verwijder deze vraaggrens" aria-label="Verwijder deze vraaggrens">✕</button>
         </div>
         <div class="og-op-list">${opdrachtItems(state, selected, `data-action="og-couple-vraag" data-card="${card_}"`)}</div>
-        ${nStudents && !selected.length ? NOTHING_LINKED : ''}
       </div>`;
     })
     .join('');
@@ -158,64 +177,117 @@ export function renderObsList(el: HTMLElement, state: OgState): void {
     return `
       <div class="og-obs">
         <div class="og-obs-head">
-          <span class="og-obs-name" title="${esc(obs.uitleg ?? '')}">${esc(obs.icon)} ${esc(obs.naam)}</span>
-          <span class="muted">${countLabel(nStudents)}</span>
+          <span class="og-obs-icon" aria-hidden="true">${esc(obs.icon)}</span>
+          <span class="og-obs-name" title="${esc(obs.uitleg ?? '')}">${esc(obs.naam)}</span>
+          ${countHtml(nStudents, selected)}
         </div>
         <div class="og-op-list">${items}</div>
-        ${nStudents && !selected.length ? NOTHING_LINKED : ''}
       </div>`;
   });
   el.querySelector('.og-obs-list')!.innerHTML =
     rows.join('') ||
-    '<p class="hint">Er zijn geen observaties gekoppeld aan deze toets. Voeg ze toe via "Toets bewerken", of koppel opdrachten aan een cijfer- of vraaggrens hieronder.</p>';
+    '<p class="hint og-no-obs">Er zijn geen observaties gekoppeld aan deze toets. Voeg ze toe via "Toets bewerken", of koppel opdrachten aan een cijfer- of vraaggrens hieronder.</p>';
 }
 
+/** The students of one class (in list order). */
+function byClass(students: Assignment[]): [string, Assignment[]][] {
+  const out = new Map<string, Assignment[]>();
+  for (const a of students) {
+    const name = a.group?.name ?? 'Zonder groep';
+    out.set(name, [...(out.get(name) ?? []), a]);
+  }
+  return [...out];
+}
+
+/**
+ * The students right (board 106): per class a row with a chevron (collapse), a class checkbox
+ * and "9 van 9"; per student the observation icons before the opdracht names. The search keeps
+ * the classes with a match, opened.
+ */
 export function renderStudentList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-student-list')!;
   const students = state.assignments?.students ?? [];
   if (!students.length) {
     list.innerHTML =
-      '<p class="hint">Geen enkele leerling krijgt een opdracht. Koppel opdrachten aan de observaties, cijfergrenzen of vraaggrenzen hierboven, of geef leerlingen observaties in het scoreoverzicht.</p>';
+      '<p class="hint">Geen enkele leerling krijgt een opdracht. Koppel opdrachten aan de observaties, cijfergrenzen of vraaggrenzen links, of geef leerlingen observaties in het scoreoverzicht.</p>';
     renderSummary(el, state);
     return;
   }
+  const q = state.search;
   let html = '';
-  let lastGroup: string | undefined;
-  for (const { student, group, items } of students) {
-    const groupName = group?.name ?? 'Zonder groep';
-    if (groupName !== lastGroup) {
-      html += `<div class="og-group-head">${esc(groupName)}</div>`;
-      lastGroup = groupName;
-    }
-    const id = String(student.id);
-    const ops = items
-      .map(
-        ({ opdracht, obs }) =>
-          `<span class="og-chip" title="${esc(obs.map((o) => o.naam).join(', '))}">${obs
-            .map((o) => esc(o.icon))
-            .join('')} ${esc(versionName(opdracht))}</span>`,
-      )
+  for (const [className, all] of byClass(students)) {
+    const shown = q ? all.filter((a) => fullName(a.student).toLowerCase().includes(q)) : all;
+    if (!shown.length) continue;
+    const on = all.filter((a) => !state.excluded.has(String(a.student.id))).length;
+    const open = !!q || !state.collapsed.has(className);
+    const rows = shown
+      .map(({ student, items }) => {
+        const id = String(student.id);
+        const ops = items
+          .map(
+            ({ opdracht, obs }) =>
+              `<span class="og-chip" title="${esc(obs.map((o) => o.naam).join(', '))}"><span class="og-chip-icons" aria-hidden="true">${obs
+                .map((o) => esc(o.icon))
+                .join('')}</span>${esc(versionName(opdracht))}</span>`,
+          )
+          .join('');
+        return `
+        <label class="og-student">
+          <input type="checkbox" data-action="og-student" data-id="${esc(id)}"
+            ${state.excluded.has(id) ? '' : 'checked'} />
+          <span class="og-student-name">${esc(fullName(student))}</span>
+          <span class="og-chips">${ops}</span>
+        </label>`;
+      })
       .join('');
+    const cls = esc(className);
     html += `
-      <label class="og-student">
-        <input type="checkbox" data-action="og-student" data-id="${esc(id)}"
-          ${state.excluded.has(id) ? '' : 'checked'} />
-        <span class="og-student-name">${esc(fullName(student))}</span>
-        <span class="og-chips">${ops}</span>
-      </label>`;
+      <div class="og-class">
+        <div class="og-group-head">
+          <button type="button" class="og-class-toggle" data-action="og-class-toggle" data-class="${cls}"
+            aria-expanded="${open}" aria-label="${open ? 'Inklappen' : 'Uitklappen'}: ${cls}">${CHEVRON}</button>
+          <label class="og-class-check">
+            <input type="checkbox" data-action="og-class" data-class="${cls}"${on === all.length ? ' checked' : ''}${on > 0 && on < all.length ? ' data-mixed' : ''} />
+            <b>${cls}</b>
+          </label>
+          <span class="muted og-class-count">${on} van ${all.length}</span>
+        </div>
+        ${open ? `<div class="og-class-rows">${rows}</div>` : ''}
+      </div>`;
   }
-  list.innerHTML = html;
+  list.innerHTML = html || '<p class="hint">Geen leerling gevonden.</p>';
+  // A partly ticked class shows the mixed state (not stored in HTML).
+  list.querySelectorAll<HTMLInputElement>('input[data-mixed]').forEach((b) => {
+    b.indeterminate = true;
+  });
   renderSummary(el, state);
 }
 
+/** The settings view's footer (decision 168, board 107): Antwoorden left; status and buttons right. */
+export function settingsFooter(state: OgState): string {
+  return `
+    <label class="og-inline-check" data-align="start">
+      <input type="checkbox" data-action="og-answers"${state.includeAnswers ? ' checked' : ''} /> Antwoorden meegeven
+    </label>
+    <span class="og-summary muted"></span>
+    <button type="button" class="btn btn--secondary" data-action="og-key">Antwoordsleutel</button>
+    <button type="button" class="btn btn--primary" data-action="og-generate">Genereren</button>`;
+}
+
+/** The counts: "161 van 161 aan" above the students, "n leerlingen · m opdrachten" in the footer. */
 export function renderSummary(el: HTMLElement, state: OgState): void {
+  const all = state.assignments?.students ?? [];
   const included = includedStudents(state);
   const nOps = included.reduce((sum, e) => sum + e.items.length, 0);
-  el.querySelector('.og-summary')!.textContent =
-    `${included.length} ${included.length === 1 ? 'leerling' : 'leerlingen'} · ` +
-    `${nOps} ${nOps === 1 ? 'opdracht' : 'opdrachten'}`;
-  el.querySelector<HTMLButtonElement>('[data-action="og-generate"]')!.disabled =
-    state.busy || nOps === 0;
-  el.querySelector<HTMLButtonElement>('[data-action="og-key"]')!.disabled =
-    state.busy || nOps === 0;
+  const count = el.querySelector('.og-lln-count');
+  if (count) count.textContent = all.length ? `${included.length} van ${all.length} aan` : '';
+  const summary = el.querySelector('.og-summary');
+  if (summary)
+    summary.textContent =
+      `${included.length} ${included.length === 1 ? 'leerling' : 'leerlingen'} · ` +
+      `${nOps} ${nOps === 1 ? 'opdracht' : 'opdrachten'}`;
+  for (const action of ['og-generate', 'og-key']) {
+    const btn = el.querySelector<HTMLButtonElement>(`[data-action="${action}"]`);
+    if (btn) btn.disabled = state.busy || nOps === 0;
+  }
 }

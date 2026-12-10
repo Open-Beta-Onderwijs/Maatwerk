@@ -57,7 +57,9 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
   const render = async () => {
     const mine = ++run;
     pdfPath = null;
-    content.innerHTML = '<div class="rapport-spinner">Opdracht wordt gegenereerd…</div>';
+    content.innerHTML =
+      '<div class="rapport-spinner" role="status">Opdracht wordt gegenereerd…</div>';
+    dialog.setLoading(true); // the header bar (decision 177)
     let res: RenderedBatch;
     try {
       res = await window.maatwerk.renderAssignmentBatch([plainJob(opdracht)], {
@@ -67,11 +69,13 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
       });
     } catch (e) {
       if (mine !== run || !content.isConnected) return;
+      dialog.setLoading(false);
       content.innerHTML = `<pre class="hint rapport-error">${esc(String((e as Error)?.message ?? e))}</pre>`;
       toast('Fout bij het genereren van de opdracht.', 'error');
       return;
     }
     if (mine !== run || !content.isConnected) return;
+    dialog.setLoading(false);
     pdfPath = res.pdfPath;
     const pdfUrl = window.maatwerk.pdfUrl(res.pdfPath);
     content.innerHTML = `${renderWarningsHtml(res.warnings)}<iframe class="rapport-pdf-frame" src="pdf-viewer.html?file=${encodeURIComponent(pdfUrl)}"></iframe>`;

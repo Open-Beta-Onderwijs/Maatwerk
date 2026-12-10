@@ -12,6 +12,7 @@ node_modules/
 # Build output
 /ui/dist/
 /ui/dist-mock/
+/ui/dist-catalogue/
 /ui/test-results/
 /ui/playwright-report/
 /src-tauri/gen/

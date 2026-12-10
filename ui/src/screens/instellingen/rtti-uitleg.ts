@@ -5,7 +5,6 @@
 // in the pane; a sectievoorzitter or -secretaris edits their own vak. The core refuses everyone
 // else's write (`rights::check_rtti_write`).
 
-import { setBusy } from '../../components/button';
 import { confirmDialog } from '../../components/dialog';
 import { CustomSelect } from '../../custom-select';
 import { GRADE_BAR } from '../../domain/grade-colors';
@@ -16,7 +15,8 @@ import {
   type AdviesData,
 } from '../../domain/rapport';
 import { rttiLabel } from '../../domain/rtti-names';
-import { setLeaveGuard } from '../../shell/nav';
+import { saveChangesDialog } from '../../components/dialog';
+import type { SettingsContext, SettingsPage } from '../../components/settings-menu';
 import { toast } from '../../shell/toast';
 import { Store } from '../../store';
 import { el } from '../../utils/dom';
@@ -149,34 +149,49 @@ function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string 
     })
     .join('');
 
-  return `
-    <div class="rtti-uitleg-section-header">
-      <h4 class="rtti-uitleg-section-title">Uitleg RTTI-categorieën</h4>
-      ${copyBtnHtml('uitleg')}
-    </div>
-    <p class="rtti-uitleg-hint">Geef hieronder aan wat de uitleg van de verschillende RTTI-categorieën voor de leerlingen is. Deze uitleg wordt ook geprint op de toetsanalyseformulieren.</p>
-    <table class="rtti-uitleg-table">
-      <thead><tr><th>Cat.</th><th>Tekst</th></tr></thead>
-      <tbody>${uitlegRows}</tbody>
-    </table>
+  // Three cards (board 109, decision 172): a heading, a grey line, the actions right.
+  const card = (title: string, line: string, actions: string, body: string) => `
+    <section class="card inst-card">
+      <div class="inst-card__head">
+        <div class="inst-card__text"><h4 class="inst-card__title">${title}</h4><p class="inst-card__line">${line}</p></div>
+        <div class="inst-card__actions">${actions}</div>
+      </div>
+      <div class="inst-card__body">${body}</div>
+    </section>`;
+  const fillBtn = (block: string) =>
+    `<button type="button" class="btn btn--secondary btn--sm" data-fill="${block}">Standaardtekst invullen</button>`;
+  return (
+    card(
+      'Uitleg RTTI-categorieën',
+      'Staat op het leerlingrapport en de toetsanalyseformulieren.',
+      fillBtn('uitleg') + copyBtnHtml('uitleg'),
+      `<table class="rtti-uitleg-table">
+        <thead><tr><th>Cat.</th><th>Tekst</th></tr></thead>
+        <tbody>${uitlegRows}</tbody>
+      </table>`,
+    ) +
+    card(
+      'Leeradvies per scoregroep',
+      'Tekst bij een lage, middelmatige en hoge score per categorie.',
+      fillBtn('leeradvies') + copyBtnHtml('leeradvies'),
+      `<table class="rtti-uitleg-table">
+        <thead><tr><th>Cat.</th><th>Lage score</th><th>Middelmatig</th><th>Hoge score</th></tr></thead>
+        <tbody>${adviesRows}</tbody>
+      </table>`,
+    ) +
+    card(
+      'Grenswaarden',
+      'Vanaf welke score het middelmatige en het hoge advies geldt.',
+      `<button type="button" class="btn btn--secondary btn--sm" data-grens-reset>Standaardwaarden herstellen</button>` +
+        copyBtnHtml('grenswaarden'),
+      sliderRows,
+    )
+  );
+}
 
-    <div class="rtti-uitleg-section-header">
-      <h4 class="rtti-uitleg-section-title">Leeradvies RTTI-categorieën</h4>
-      ${copyBtnHtml('leeradvies')}
-    </div>
-    <p class="rtti-uitleg-hint">Geef hieronder aan wat de tekst bij de leeradviezen per RTTI-categorie is bij verschillende scoregroepen. Bij lage scores is het advies waarschijnlijk anders dan bij hoge scores.</p>
-    <table class="rtti-uitleg-table">
-      <thead><tr><th>Cat.</th><th>Lage score</th><th>Middelmatige score</th><th>Hoge score</th></tr></thead>
-      <tbody>${adviesRows}</tbody>
-    </table>
-
-    <div class="rtti-uitleg-section-header">
-      <h4 class="rtti-uitleg-section-title">Grenswaarden leeradvies</h4>
-      ${copyBtnHtml('grenswaarden')}
-    </div>
-    <p class="rtti-uitleg-hint">Geef hieronder aan vanaf welke score de bovenstaande leeradviezen aan een leerling moeten worden gegeven. Beide grenswaarden worden op dezelfde slider aangegeven.</p>
-    ${sliderRows}
-  `;
+/** "Bijvoorbeeld: X" -> "X": the example text that "Standaardtekst invullen" puts in a field. */
+export function exampleText(placeholder: string): string {
+  return placeholder.replace(/^Bijvoorbeeld: /, '');
 }
 
 function updateSliderTrack(track: HTMLElement, labels: HTMLElement, low: number, high: number) {
@@ -288,15 +303,17 @@ export interface RttiUitlegOptions {
 /** Renders the RTTI uitleg item into `body`. */
 export async function renderRttiUitleg(
   body: HTMLElement,
+  ctx: SettingsContext,
   { vak: fixedVak }: RttiUitlegOptions = {},
-): Promise<void> {
+): Promise<SettingsPage> {
   const active = Store.getActiveSubject() as string | null;
   let vak = fixedVak ?? (active && VAKKEN.includes(active) ? active : 'nat');
   let loaded = await loadVak(vak);
   let activeTab = 0;
-  let dirty = false;
 
   const top = el('div', 'rtti-pane__top');
+  // Choosing the vak or the jaarlaag is not an edit.
+  top.dataset.noDirty = '';
   let vakSelect: CustomSelect | null = null;
   if (!fixedVak) {
     const field = el('div', 'form-group rtti-pane__vak');
@@ -317,24 +334,7 @@ export async function renderRttiUitleg(
   top.append(tabRow);
   const content = el('div', 'rtti-pane__content');
   content.id = 'rtti-uitleg-tab-content';
-  const footer = el('div', 'rtti-pane__footer');
-  const saveBtn = el('button', 'btn btn--primary', 'Opslaan') as HTMLButtonElement;
-  saveBtn.id = 'btn-rtti-uitleg-save';
-  footer.append(saveBtn);
-  body.replaceChildren(
-    el(
-      'p',
-      'hint',
-      'De uitleg en het leeradvies staan op het leerlingrapport en de toetsanalyseformulieren, ' +
-        'per jaarlaag.',
-    ),
-    top,
-    content,
-    footer,
-  );
-  content.addEventListener('input', () => (dirty = true));
-  // Leaving the screen with unsaved text asks first (the pane is rebuilt on the next visit).
-  setLeaveGuard(() => dirty && body.isConnected);
+  body.replaceChildren(top, content);
 
   function buildTabButtons() {
     tabRow.replaceChildren(
@@ -360,12 +360,10 @@ export async function renderRttiUitleg(
 
   async function switchVak(next: string) {
     if (next === vak) return;
-    if (dirty) {
-      const ok = await confirmDialog(
-        'Je hebt wijzigingen die nog niet zijn opgeslagen. Een ander vak kiezen zonder op te slaan?',
-        { title: 'Niet opgeslagen', okLabel: 'Ander vak', danger: true },
-      );
-      if (!ok) {
+    if (ctx.isDirty()) {
+      // As leaving the page (decision 171): save, drop or stay.
+      const choice = await saveChangesDialog('RTTI-uitleg');
+      if (choice === 'cancel' || (choice === 'save' && !(await save()))) {
         vakSelect?.setValue(vak);
         return;
       }
@@ -373,7 +371,7 @@ export async function renderRttiUitleg(
     vak = next;
     loaded = await loadVak(vak);
     activeTab = 0;
-    dirty = false;
+    ctx.markClean();
     buildTabButtons();
     renderTab(0);
   }
@@ -413,7 +411,7 @@ export async function renderRttiUitleg(
         popover.querySelectorAll('.tog-btn').forEach((b) => b.classList.remove('selected'));
         popover.classList.add('hidden');
         if (selected.length > 0) {
-          dirty = true;
+          ctx.markDirty();
           toast(
             `${block === 'uitleg' ? 'Uitleg' : block === 'leeradvies' ? 'Leeradvies' : 'Grenswaarden'} gekopieerd naar ${selected.length} tab${selected.length > 1 ? 's' : ''}.`,
             'success',
@@ -426,6 +424,41 @@ export async function renderRttiUitleg(
       });
     }
   }
+  // "Standaardtekst invullen" and "Standaardwaarden herstellen" (decision 172): the example
+  // texts into the empty fields, every slider to the default; saved with the save bar.
+  content.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    const fill = target.closest<HTMLElement>('[data-fill]');
+    if (fill) {
+      const selector = fill.dataset.fill === 'uitleg' ? '[data-uitleg]' : '[data-adv]';
+      let filled = 0;
+      content.querySelectorAll<HTMLTextAreaElement>(`textarea${selector}`).forEach((t) => {
+        if (t.value.trim()) return;
+        t.value = exampleText(t.placeholder);
+        filled++;
+      });
+      if (filled) ctx.markDirty();
+      else toast('Alle velden zijn al ingevuld.', 'info');
+      return;
+    }
+    if (target.closest('[data-grens-reset]')) {
+      const defaults = defaultTabData().grenswaarden;
+      for (const cat of RTTI_CATS) {
+        const d = defaults[cat];
+        if (cat === 'I' || !d) continue;
+        for (const [end, v] of [
+          ['low', d.laag_midden],
+          ['high', d.midden_hoog],
+        ] as const) {
+          const input = q<HTMLInputElement>(content, `[data-slider="${cat}-${end}"]`);
+          input.value = String(v);
+          // Redraws the track and its labels.
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+      ctx.markDirty();
+    }
+  });
   // Close the copy popovers on a click outside them (one listener: the content is redrawn).
   content.addEventListener('click', (e) => {
     if (!(e.target as Element).closest('.rtti-copy-wrap')) {
@@ -448,13 +481,13 @@ export async function renderRttiUitleg(
     }
   }
 
-  saveBtn.addEventListener('click', async () => {
+  /** Saves the vak's changed jaarlagen; false when one did not save. */
+  async function save(): Promise<boolean> {
     readCurrentTabIntoData(activeTab);
     // This vak's state, also when something changes meanwhile (review 45 m2); the vak and the
     // jaarlaag cannot change while it saves.
     const l = loaded;
     const { tabs } = l;
-    setBusy(saveBtn, true);
     vakSelect?.setDisabled(true);
     tabRow.inert = true;
     // Unchanged tabs whose file exists are skipped, so they cannot conflict. A missing file is
@@ -481,15 +514,15 @@ export async function renderRttiUitleg(
         l.unreadable.delete(i);
       }),
     );
-    setBusy(saveBtn, false);
     vakSelect?.setDisabled(false);
     tabRow.inert = false;
     const failed = tabs.filter((_, i) => results[i]!.status === 'rejected');
     const reasons = results.flatMap((r) => (r.status === 'rejected' ? [r.reason as unknown] : []));
     if (failed.length === 0) {
-      dirty = false;
-      toast('RTTI uitleg en leeradvies opgeslagen.', 'success');
-    } else if (reasons.some((r) => (r as { code?: string } | null)?.code === 'conflict')) {
+      toast('Instellingen opgeslagen.', 'success');
+      return true;
+    }
+    if (reasons.some((r) => (r as { code?: string } | null)?.code === 'conflict')) {
       const names = failed.map((t) => `tabblad ${t.label}`).join(', ');
       toast(
         `Niet opgeslagen: ${names}. Iemand anders heeft dit intussen gewijzigd ` +
@@ -504,8 +537,10 @@ export async function renderRttiUitleg(
         'error',
       );
     }
-  });
+    return false;
+  }
 
   buildTabButtons();
   renderTab(0);
+  return { save };
 }

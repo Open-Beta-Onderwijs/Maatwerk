@@ -92,7 +92,7 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
 }) => {
   await login(page);
   await screen(page, 'groepen');
-  const card = page.locator('.g-card', { hasText: '3a nat' });
+  const card = page.locator('[data-group-card]', { hasText: '3a nat' });
   await expect(card.locator('.g-card__line')).toHaveText('4,9 ± 1,1');
   await expect(card.locator('.g-card__fails')).toHaveText('88% onvoldoende');
   await expect(card.locator('.g-card__fails')).toHaveClass(/g-card__fails--alarm/);
@@ -172,7 +172,7 @@ test('an upper-school group card fades Rapport and SE at 1,5x the student interv
   await login(page);
   await screen(page, 'groepen');
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
-  const card = page.locator('.g-card', { hasText: '5x nat' });
+  const card = page.locator('[data-group-card]', { hasText: '5x nat' });
   const grades = card.locator('.g-card__grades');
   await expect(grades.locator('.g-swap-a')).toHaveText(/^R \d,\d ± \d,\d\d+% onvoldoende$/);
   await expect(grades.locator('.g-swap-b')).toHaveText(/^SE \d,\d ± \d,\d\d+% onvoldoende$/);
@@ -278,7 +278,7 @@ test.describe('reduced motion', () => {
     await seedUpperGroup(page);
     await login(page);
     await screen(page, 'groepen');
-    const card = page.locator('.g-card', { hasText: '5x nat' });
+    const card = page.locator('[data-group-card]', { hasText: '5x nat' });
     await expect(card.locator('.g-card__grades .g-swap-a')).toBeHidden();
     await expect(card.locator('.g-card__grades .g-swap-b')).toBeHidden();
     await expect(card.locator('.g-card__grades .g-swap-still')).toBeVisible();

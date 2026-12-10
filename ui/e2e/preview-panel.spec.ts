@@ -147,7 +147,8 @@ for (const s of SCREENS) {
         return { name: st.animationName, w: st.width, o: st.opacity, bar: el.clientWidth };
       });
       expect(seg.name).toBe('none');
-      expect(parseFloat(seg.w)).toBeCloseTo(seg.bar, 0);
+      // clientWidth rounds; the panel can have a fractional width (step 53b layout).
+      expect(Math.abs(parseFloat(seg.w) - seg.bar)).toBeLessThanOrEqual(1);
       expect(seg.o).toBe('0.35');
       await release(page);
     });

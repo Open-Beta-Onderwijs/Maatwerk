@@ -541,6 +541,38 @@ fn unread_counts_messages_by_others_since_the_last_read() {
 }
 
 #[test]
+fn the_menu_preview_names_a_tagged_colleague_by_full_name() {
+    // Decision 165: "Jan de Vries", not the saved "J. de Vries (VRI)"; a colleague without a
+    // readable name keeps the saved label.
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-b.json").unwrap(),
+        &json!({ "id": "gebr-b", "voornaam": "Jan", "tussenvoegsel": "de", "achternaam": "Vries",
+                 "isAdmin": false, "actief": true, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    post(
+        &s,
+        "gebr-v",
+        &t1(),
+        &with_tags(
+            "\u{FFFC} en \u{FFFC}",
+            vec![
+                tag(TagKind::Collega, "gebr-b", "J. de Vries (VRI)"),
+                tag(TagKind::Collega, "gebr-weg", "O. Oud (OUD)"),
+            ],
+        ),
+        1,
+    );
+    let list = list_threads(&s, Some(docent("gebr-a")).as_ref()).unwrap();
+    assert_eq!(
+        list[0].preview.as_deref(),
+        Some("@Jan de Vries en @O. Oud (OUD)")
+    );
+}
+
+#[test]
 fn the_menu_lists_readable_threads_newest_first_without_student_names() {
     let (_t, s) = setup();
     let a = Some(docent("gebr-a"));

@@ -109,7 +109,7 @@ test.describe('sticky screen headers', () => {
       await page.mouse.move(640, 300);
       await page.mouse.wheel(0, 2000);
       await expect
-        .poll(() => page.evaluate(() => document.scrollingElement!.scrollTop))
+        .poll(() => page.evaluate(() => document.getElementById('scroller')!.scrollTop))
         .toBeGreaterThan(0);
       const box = await head.boundingBox();
       const bar = await page.locator('#topbar').boundingBox();
@@ -124,7 +124,8 @@ test.describe('step 39: scrolling with a modal open', () => {
   // Short window: the screen behind scrolls (as in "sticky screen headers"), and so do the
   // overview bodies.
   test.use({ viewport: { width: 1280, height: 320 } });
-  const pageTop = (page: Page) => page.evaluate(() => document.scrollingElement!.scrollTop);
+  const pageTop = (page: Page) =>
+    page.evaluate(() => document.getElementById('scroller')!.scrollTop);
 
   for (const name of ['modal-groep-leerlingen', 'modal-profiel-cijferverloop']) {
     test(`${name}: the wheel over the backdrop or the dialog does not scroll the page behind`, async ({
@@ -133,11 +134,11 @@ test.describe('step 39: scrolling with a modal open', () => {
       await openView(page, view(name));
       await expect(topDialog(page)).toBeVisible();
       // The screen behind is taller than the window, so it could scroll.
-      expect(
-        await page.evaluate(
-          () => document.querySelector('main, .screen.active, body')!.scrollHeight,
-        ),
-      ).toBeGreaterThan(320);
+      const area = await page.evaluate(() => {
+        const s = document.getElementById('scroller')!;
+        return { content: s.scrollHeight, shown: s.clientHeight };
+      });
+      expect(area.content).toBeGreaterThan(area.shown);
       // Beside the dialog (backdrop), then over the dialog past the end of its body.
       await page.mouse.move(20, 200);
       await page.mouse.wheel(0, 1500);
@@ -183,9 +184,9 @@ test.describe('step 39: scrolling with a modal open', () => {
 });
 
 // Views without a primary footer action: overviews, the profile, the score tables and the
-// generate dialogs act in their body (step 42: listed, so the test no longer passes silently).
-const NO_PRIMARY =
-  /overzicht|profiel|^modal-(groep-leerlingen|opdrachten-genereren|po-grade|po-scores|rapport|scores)$/;
+// rapport act in their body (step 42: listed, so the test no longer passes silently). Opdrachten
+// genereren has the shared footer with Genereren since step 53b (decision 168).
+const NO_PRIMARY = /overzicht|profiel|^modal-(groep-leerlingen|po-grade|po-scores|rapport|scores)$/;
 
 for (const v of VIEWS.filter((x) => x.target === 'modal')) {
   test(`${v.name}: footer has the primary action last`, async ({ page }) => {

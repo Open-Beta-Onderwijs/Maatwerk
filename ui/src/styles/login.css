@@ -206,8 +206,8 @@
   --tile-gap: 24px;
   --tile-row-gap: 18px;
   --av-login: 80px;
-  --ga-gap: 48px;
-  --second-gap: 96px;
+  /* Between the groups of the second row, Gast and Beheer too (decision 158). */
+  --second-gap: 112px;
   position: absolute;
   top: 236px;
   bottom: 48px;
@@ -282,7 +282,8 @@
   align-items: flex-start;
   column-gap: var(--second-gap);
   row-gap: 24px;
-  margin-top: 24px;
+  /* Between the Docenten and the second row (decision 158; was 24). */
+  margin-top: 56px;
 }
 .login-users--band .login-row--second {
   margin-top: 0;
@@ -297,9 +298,7 @@
   align-items: flex-start;
 }
 .login-cell--ga .login-group + .login-group {
-  margin-left: var(--ga-gap);
-  padding-left: var(--ga-gap);
-  border-left: 1px solid var(--border);
+  margin-left: var(--second-gap);
 }
 
 /* Heading: label, the count after Docenten, a rule to the group's right edge (design 2.2). */
@@ -571,8 +570,7 @@
     --tile-gap: 16px;
     --tile-row-gap: 14px;
     --av-login: 64px;
-    --ga-gap: 32px;
-    --second-gap: 64px;
+    --second-gap: 80px;
     top: calc(84px + var(--vak) + 28px);
     width: min(960px, calc(100% - 80px));
   }

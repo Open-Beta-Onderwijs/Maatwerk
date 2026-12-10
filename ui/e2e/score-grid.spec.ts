@@ -34,6 +34,7 @@ import {
   openExamMenu,
   openStackOf,
   readMockJson,
+  seedFiles,
   withMock,
 } from './helpers';
 import { screen } from './views';
@@ -223,6 +224,51 @@ test.describe('entering scores', () => {
     await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'abc', q2: '9' });
     await expect(page.locator('.toast-persistent').first()).toContainText('Ongeldige score');
     await expect(cell(page, 0, E.q1)).toHaveText('abc');
+  });
+
+  // Decision 181 (step 53b): the red toast stays until that cell is valid, then closes at once.
+  test('G14b the invalid-score toast closes when the cell is corrected or cleared', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const toasts = page.locator('.toast-persistent');
+    await typeInto(page, 0, E.q1, 'abc');
+    await typeInto(page, 0, E.q2, '9'); // max 5
+    await expect(toasts).toHaveCount(2);
+    // Another cell's valid score leaves both.
+    await typeInto(page, 1, E.q1, '3');
+    await expect(toasts).toHaveCount(2);
+    // Corrected: that cell's toast goes, the other stays.
+    await typeInto(page, 0, E.q1, '4');
+    await expect(toasts).toHaveCount(1);
+    await expect(toasts.first()).toContainText('"9"');
+    // Cleared: gone too.
+    await select(page, 0, E.q2);
+    await page.keyboard.press('Delete');
+    await expect(toasts).toHaveCount(0);
+  });
+
+  // Decision 122 (step 53b, 12b): Scores invoeren grows with its grid, up to the window minus
+  // 32 px a side, instead of a fixed 1320 px with a sideways scroll bar in a wide window.
+  test('G14c the modal grows with a wide grid instead of scrolling sideways', async ({ page }) => {
+    await page.setViewportSize({ width: 2400, height: 1000 });
+    await page.goto('/');
+    const file = `${YEAR}/exams/${EXAMS.h2}.json`;
+    const exam = await readMockJson<{ questions: { id: string }[] }>(page, file);
+    const extra = Array.from({ length: 30 }, (_, i) => ({
+      ...exam.questions[0]!,
+      id: `extra-${i}`,
+      label: `${i + 11}`,
+    }));
+    await seedFiles(page, { [file]: { ...exam, questions: [...exam.questions, ...extra] } });
+    await openGrid(page, EXAMS.h2);
+    const dlg = page.locator('.dlg.modal-scores');
+    const box = page.locator('#sc-grid-container');
+    await expect
+      .poll(() => box.evaluate((el) => el.scrollWidth - el.clientWidth), { timeout: 5000 })
+      .toBeLessThanOrEqual(1);
+    expect((await dlg.boundingBox())!.width).toBeGreaterThan(1320);
+    expect((await dlg.boundingBox())!.width).toBeLessThanOrEqual(2400 - 64);
   });
 
   test('G15 totals and grade are recomputed', async ({ page }) => {

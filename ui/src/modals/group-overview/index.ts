@@ -3,7 +3,8 @@
 // The group overview modal (F-10; design spec 4.5, board 45; PLAN-2 decisions 27-34): five tabs
 // over the whole school year (Resultaten, Cijferverdeling, Boxplot, RTTI-analyse, Observaties),
 // each rendered when first opened; placeholders while the scores load. R-05: was
-// modals/groep-leerlingen.js.
+// modals/groep-leerlingen.js. The jaarlaag overview (step 53b, decision 162) is the same modal
+// over every class of a cohort, the classes told apart in Resultaten, Boxplot and Observaties.
 
 import { changedByName } from '../../sync';
 import {
@@ -26,6 +27,8 @@ import { openProfielModal } from '../profile';
 import { boxHtml, rttiHtml, verdelingHtml } from './charts';
 import { buildGroupModel, type GroupModel } from './model';
 import { fitHeat, observatiesHtml } from './observaties';
+import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
+import { cohortsOf, type Cohort } from '../../domain/cohorts';
 import { cellTip, resultatenHtml } from './resultaten';
 import { fullName } from '../../domain/ids';
 import { studentChange } from '../../sync';
@@ -51,17 +54,33 @@ interface Person {
 const personName = (u: Person) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
 
-async function docentLine(group: Group & { docenten?: string[] }): Promise<string> {
+function docentsOf(group: Group & { docenten?: string[] }, users: Person[]): string {
+  const names = (group.docenten ?? [])
+    .map((id) => users.find((u) => u.id === id))
+    .filter((u): u is Person => !!u)
+    .map(personName);
+  return names.join(', ') || 'Geen docent';
+}
+
+async function loadUsers(): Promise<Person[]> {
   try {
-    const users = (await Store.loadUsers()) as Person[];
-    const names = (group.docenten ?? [])
-      .map((id) => users.find((u) => u.id === id))
-      .filter((u): u is Person => !!u)
-      .map(personName);
-    return names.join(', ') || 'Geen docent';
+    return (await Store.loadUsers()) as Person[];
   } catch {
-    return 'Geen docent';
+    return [];
   }
+}
+
+type SchoolGroup = Group & { schoolsoort?: string[]; docenten?: string[] };
+
+/** What the modal shows: one group, or the classes of a cohort (the jaarlaag overview). */
+interface Scope {
+  /** The model's group: the group itself, or the cohort's first class over all its students. */
+  group: SchoolGroup;
+  /** The classes; one for a group overview. */
+  classes: SchoolGroup[];
+  cohort: Cohort<SchoolGroup> | null;
+  students: Student[];
+  reopen: (tab: TabId, data?: GroupData) => Promise<void>;
 }
 
 function placeholder(tab: TabId, n: number): string {
@@ -101,16 +120,78 @@ export async function openGroupStudentsModal(
   initialTab: TabId = 'resultaten',
   prefetched?: GroupData,
 ): Promise<void> {
-  const group = (Store.getGroupsSync(year) as (Group & { schoolsoort?: string[] })[]).find(
-    (g) => g.id === groupId,
-  );
+  const group = (Store.getGroupsSync(year) as SchoolGroup[]).find((g) => g.id === groupId);
   if (!group) return;
   const students = (Store.getStudentsSync(year) as Student[])
     .filter((s) => group.student_ids.some((id) => String(id) === String(s.id)))
-    .sort((a, b) => (a.achternaam ?? '').localeCompare(b.achternaam ?? '', 'nl'));
+    .sort(byAchternaam);
+  await openOverview(
+    {
+      group,
+      classes: [group],
+      cohort: null,
+      students,
+      reopen: (tab, data) => openGroupStudentsModal(groupId, year, tab, data),
+    },
+    year,
+    initialTab,
+    prefetched,
+  );
+}
+
+const byAchternaam = (a: Student, b: Student) =>
+  (a.achternaam ?? '').localeCompare(b.achternaam ?? '', 'nl');
+
+/**
+ * Opens the jaarlaag overview of a cohort (decision 162): its students per class (a student in
+ * two classes under the first), by name within a class.
+ */
+export async function openJaarlaagOverview(
+  cohort: Cohort,
+  year: string,
+  initialTab: TabId = 'resultaten',
+  prefetched?: GroupData,
+): Promise<void> {
+  // The classes as they are now (a reopen after a change finds the cohort again by its key).
+  const now = cohortsOf(Store.getGroupsSync(year) as SchoolGroup[]).get(cohort.key);
+  if (!now) return;
+  const all = Store.getStudentsSync(year) as Student[];
+  const seen = new Set<string>();
+  const students = now.groups.flatMap((g) =>
+    all
+      .filter((s) => g.student_ids.some((id) => String(id) === String(s.id)))
+      .filter((s) => !seen.has(String(s.id)) && seen.add(String(s.id)))
+      .sort(byAchternaam),
+  );
+  await openOverview(
+    {
+      group: { ...now.groups[0]!, id: now.key, name: now.title, student_ids: now.studentIds },
+      classes: now.groups,
+      cohort: now,
+      students,
+      reopen: (tab, data) => openJaarlaagOverview(now, year, tab, data),
+    },
+    year,
+    initialTab,
+    prefetched,
+  );
+}
+
+async function openOverview(
+  scope: Scope,
+  year: string,
+  initialTab: TabId,
+  prefetched?: GroupData,
+): Promise<void> {
+  const { group, students, cohort } = scope;
+  const memberIds = new Set(students.map((s) => String(s.id)));
+  const classIds = new Set(scope.classes.map((g) => g.id));
   const nameOf = (s: Student) => fullName(s) as string;
   const subtitle = (docent: string) =>
-    `${docent} · ${students.length} leerlingen · klik een naam om het leerlingprofiel te openen`;
+    `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ${students.length} leerlingen · klik een naam om het leerlingprofiel te openen`;
+  // The class of each row, for the jaarlaag overview (set when the model is built).
+  let sections: ClassSection[] | undefined;
+  let obsColumn: number | null = null;
 
   const panes = TABS.map(
     (t) =>
@@ -128,16 +209,39 @@ export async function openGroupStudentsModal(
     const pane = root.querySelector<HTMLElement>(`#gl-tab-${tab}`);
     if (!pane) return;
     rendered.add(tab);
-    if (tab === 'resultaten') pane.innerHTML = resultatenHtml(model, nameOf);
+    if (tab === 'resultaten') pane.innerHTML = resultatenHtml(model, nameOf, sections);
     else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(model);
-    else if (tab === 'boxplot') pane.innerHTML = boxHtml(model, nameOf);
-    else if (tab === 'observaties') {
-      pane.innerHTML = observatiesHtml(model, observaties());
+    else if (tab === 'boxplot') {
+      if (sections) {
+        pane.innerHTML = boxBlocksHtml(model, sections, nameOf);
+        wireBoxBlocks(pane);
+      } else pane.innerHTML = boxHtml(model, nameOf);
+    } else if (tab === 'observaties') {
+      pane.innerHTML =
+        observatiesHtml(model, observaties()) +
+        (sections ? obsPerClassHtml(model, sections, observaties(), obsColumn) : '');
+      if (sections) wireObsClasses(pane);
       fitHeat(pane);
       const wrap = pane.querySelector('.ov-heat-wrap');
       if (wrap) new ResizeObserver(() => fitHeat(pane)).observe(wrap);
     } else pane.innerHTML = rttiHtml(model, Math.max(400, pane.clientWidth - 38));
     applyStyleData(pane);
+  }
+
+  /** The "Alle toetsen / per exam" switch of Observaties per groep. */
+  function wireObsClasses(pane: HTMLElement) {
+    pane.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-obs-col]');
+      const card = pane.querySelector<HTMLElement>('.gl-obs-classes');
+      if (!b || !card || !model || !sections) return;
+      obsColumn = b.dataset.obsCol === '' ? null : Number(b.dataset.obsCol);
+      card.outerHTML = obsPerClassHtml(model, sections, observaties(), obsColumn);
+      applyStyleData(pane);
+      // The new switch keeps the keyboard focus (review 53b m7).
+      pane
+        .querySelector<HTMLElement>(`[data-obs-col="${obsColumn === null ? '' : obsColumn}"]`)
+        ?.focus();
+    });
   }
 
   function show(tab: TabId) {
@@ -149,38 +253,39 @@ export async function openGroupStudentsModal(
   }
 
   const dialog = openModal({
-    key: 'group-overview',
+    key: cohort ? 'jaarlaag-overview' : 'group-overview',
     title: group.name,
-    badge: (group.schoolsoort ?? []).join(', ') || undefined,
+    badge: (cohort ? cohort.schoolsoort : (group.schoolsoort ?? [])).join(', ') || undefined,
     subtitle: subtitle('…'),
     size: 'xl',
     fixedHeight: true,
     grow: true,
-    className: 'modal-group-overview',
+    className: cohort ? 'modal-group-overview modal-jaarlaag-overview' : 'modal-group-overview',
     tabs: TABS,
     activeTab: initialTab,
     body: panes,
     onTab: (id: string) => show(id as TabId),
     onShow: (el: HTMLElement) => {
       root = el;
-      const reopen = () => openGroupStudentsModal(groupId, year, active);
+      const reopen = () => scope.reopen(active);
       // A refresh loads first, then swaps the window (review 29 m4); on a failed load the
       // current window stays.
       const refresh = modalRefresher(async () => {
         const data = await loadGroupData(group, students, year).catch(() => null);
-        return data ? () => openGroupStudentsModal(groupId, year, active, data) : null;
+        return data ? () => scope.reopen(active, data) : null;
       });
       onModalSync('scores', (ev) => {
         if (ev.year !== year || ev.subject !== Store.getActiveSubject()) return;
-        if (group.student_ids.some((id) => String(id) === ev.id)) refresh();
+        if (memberIds.has(ev.id)) refresh();
       });
       onModalSync('exam', (ev) => {
         if (ev.year === year) refresh();
       });
       onModalSync('group', async (ev) => {
-        if (ev.id !== groupId || ev.year !== year) return;
+        if (!classIds.has(ev.id) || ev.year !== year) return;
         const who = await changedByName(ev);
-        if (!ev.after) showReloadNotice(`Deze groep is verwijderd door ${who}.`, closeModal);
+        if (!ev.after && !cohort)
+          showReloadNotice(`Deze groep is verwijderd door ${who}.`, closeModal);
         else
           showReloadNotice(
             `Deze groep is gewijzigd door ${who}. Het venster wordt opnieuw geladen.`,
@@ -189,7 +294,7 @@ export async function openGroupStudentsModal(
       });
       onModalSync('students', (ev) => {
         if (ev.year !== year) return;
-        const changed = group.student_ids.some((id) => studentChange(ev, String(id)) !== 'same');
+        const changed = [...memberIds].some((id) => studentChange(ev, id) !== 'same');
         if (!changed) return;
         showReloadNotice(
           'Leerlinggegevens zijn gewijzigd door een collega. Het venster wordt opnieuw geladen.',
@@ -215,14 +320,30 @@ export async function openGroupStudentsModal(
     },
   });
 
-  void docentLine(group).then((d) => {
-    const sub = dialog.el.querySelector('.dlg-subtitle');
-    if (sub) sub.textContent = subtitle(d);
-  });
+  const users = loadUsers();
+  if (!cohort)
+    void users.then((u) => {
+      const sub = dialog.el.querySelector('.dlg-subtitle');
+      if (sub) sub.textContent = subtitle(docentsOf(group, u));
+    });
 
   let data: GroupData;
   try {
     data = prefetched ?? (await loadGroupData(group, students, year));
+    if (cohort) {
+      const u = await users;
+      const rowOf = new Map(students.map((s, i) => [String(s.id), i]));
+      const placed = new Set<number>();
+      sections = scope.classes.map((g) => ({
+        id: g.id,
+        name: g.name,
+        docent: docentsOf(g, u),
+        rows: g.student_ids
+          .map((id) => rowOf.get(String(id)))
+          .filter((i): i is number => i !== undefined && !placed.has(i) && !!placed.add(i))
+          .sort((a, b) => a - b),
+      }));
+    }
   } catch {
     if (dialog.isOpen)
       dialog.el

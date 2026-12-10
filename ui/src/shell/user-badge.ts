@@ -11,6 +11,7 @@ import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openAiSettings } from '../modals/ai-settings';
 import { openFotoWijzigen } from '../modals/foto-wijzigen';
 import * as Presence from '../presence';
+import { closeEditorForLogout } from '../modals/editor';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
 import { aiSchoolEnabled } from '../screens/instellingen/form';
@@ -173,7 +174,9 @@ function openUserMenu(): void {
       void openFotoWijzigen(user, api, (saved) => drawAvatar(btn, saved, role)),
     onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
     onLogout: async () => {
-      // Unsaved RTTI uitleg text asks first (review 45 M2).
+      // From the menu over the editor (086): the editor saves and closes first.
+      if (!(await closeEditorForLogout())) return;
+      // Unsaved Instellingen changes ask first (review 45 M2, step 53b).
       if (!(await confirmLeave())) return;
       logoutAfterSaves(() => api.logout());
       logOut();

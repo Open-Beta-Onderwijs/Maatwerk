@@ -249,6 +249,8 @@ export async function openPoScoresModal(
     className: 'dlg--po-scores',
     size: 'xl',
     fixedHeight: true,
+    // Decision 122 (12b): the PO scores grow with their table too.
+    grow: true,
     bodyClass: 'po-sc-body',
     headerActionsHtml: `
       <button type="button" class="btn btn--icon" id="po-sc-help" aria-label="Uitleg" title="Uitleg">?</button>

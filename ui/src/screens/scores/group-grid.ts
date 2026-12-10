@@ -4,10 +4,10 @@
 // typed, pasted or cut; undo; colleagues' changes and cursors; the numpad keys
 // (docs/specs/score-grid.md).
 
-import { questionLabel } from '../../domain/question-structure';
+import { examQuestionLabels } from '../../domain/question-structure';
 import { formatNumber } from '../../domain/format';
 import { esc } from '../../utils/html';
-import { persistentError, toast } from '../../shell/toast';
+import { closePersistent, persistentError, toast } from '../../shell/toast';
 import {
   createScoreGrid,
   type CellChange,
@@ -255,8 +255,11 @@ export function createGroupGrid(
 
     // Undo/redo only apply while the cell still holds the value this entry left behind (a
     // colleague may have changed it).
+    // Decision 181: the cell's "Ongeldige score" toast stays until the cell is valid or empty.
+    const invalidKey = `invalid-score:${exam.id}:${student.id}:${q.id}`; // review 53b m2
     const applyScore = (str: CellValue) => {
       const { cell, value } = normalizeScore(str, q);
+      if (typeof value !== 'string') closePersistent(invalidKey);
       gridData[row]![col] = cell;
       refreshRow(row);
       return save(row, col, () => Store.setScore(student.id, exam.id, q.id, value, year, subject));
@@ -275,7 +278,8 @@ export function createGroupGrid(
     // Anything that is not empty, N or a number 0…max is kept as typed.
     if (typeof next.value === 'string') {
       persistentError(
-        `Ongeldige score "${next.value}" voor vraag ${questionLabel(q, exam.structureMode ?? '')} (max ${formatNumber(q.max_points)}). Controleer en herstel.`,
+        `Ongeldige score "${next.value}" voor vraag ${examQuestionLabels(exam).get(q.id) ?? q.id} (max ${formatNumber(q.max_points)}). Controleer en herstel.`,
+        invalidKey,
       );
     }
   }

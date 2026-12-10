@@ -358,8 +358,8 @@ test('review 7c M1: a background refresh of a long list keeps the scroll positio
   await login(page);
   await screen(page, 'leerlingen');
   await expect(page.locator('#student-list .card')).toHaveCount(many.students.length);
-  const scroller = () => page.evaluate(() => document.scrollingElement!.scrollTop);
-  await page.evaluate(() => document.scrollingElement!.scrollTo(0, 3000));
+  const scroller = () => page.evaluate(() => document.getElementById('scroller')!.scrollTop);
+  await page.evaluate(() => document.getElementById('scroller')!.scrollTo(0, 3000));
   const before = await scroller();
   expect(before).toBeGreaterThan(2000);
 

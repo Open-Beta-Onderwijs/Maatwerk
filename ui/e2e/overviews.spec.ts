@@ -112,6 +112,50 @@ async function openExamOverview(page: Page, summary = false) {
   return d;
 }
 
+test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
+  test('the verzamelkaart comes first and opens the overview per class', async ({ page }) => {
+    await login(page);
+    await screen(page, 'groepen');
+    const cards = page.locator('#group-list > .card');
+    await expect(cards.first()).toHaveClass(/g-card--cohort/);
+    const card = cards.first();
+    await expect(card.locator('.g-card__open')).toHaveText('Jaarlaag 3');
+    await expect(card).toContainText('alle klassen');
+    await expect(card).toContainText('8 leerlingen · 2 klassen');
+    // The numbers of all students together (crate), not "nog geen cijfers".
+    await expect(card.locator('[data-grade-stats]')).toContainText('onvoldoende');
+
+    await card.click();
+    const d = page.locator('.dlg').last();
+    await expect(d.locator('.dlg-title')).toHaveText('Jaarlaag 3');
+    // Resultaten: a row per class, the students under it, one footer.
+    await expect(d.locator('tr.gl-class')).toHaveCount(2);
+    await expect(d.locator('tr.gl-class').first()).toContainText('3 leerlingen');
+    await expect(d.locator('tr.ov-row')).toHaveCount(8);
+    await expect(d.locator('.ov-foot--mean')).toHaveCount(1);
+
+    // Boxplot: every block collapsed; one opens, then all.
+    await d.getByRole('tab', { name: 'Boxplot' }).click();
+    const blocks = d.locator('[data-box-block]');
+    await expect(blocks.first().locator('.gl-boxblock__classes')).toBeHidden();
+    await blocks.first().locator('[data-action="box-toggle"]').click();
+    await expect(blocks.first().locator('.gl-boxblock__class')).toHaveCount(2);
+    await d.getByRole('button', { name: 'Alles uitklappen' }).click();
+    await expect(d.locator('.gl-boxblock__classes:visible')).toHaveCount(await blocks.count());
+    await expect(d.getByRole('button', { name: 'Alles inklappen' })).toBeVisible();
+
+    // Observaties per groep, switched to one exam.
+    await d.getByRole('tab', { name: 'Observaties' }).click();
+    const per = d.locator('.gl-obs-classes');
+    await expect(per).toContainText('Observaties per groep');
+    await per.locator('[data-obs-col="0"]').click();
+    await expect(d.locator('.gl-obs-classes [data-obs-col="0"]')).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+  });
+});
+
 test.describe('exam overview (board 46)', () => {
   test('one table with a heading, GEMIDDELDE and STANDAARDDEVIATIE per group', async ({ page }) => {
     const d = await openExamOverview(page);

@@ -9,9 +9,9 @@
 // changes), the filter bar (`invalidateViews`), or who is logged in. The other screens (forms,
 // checks, the startup screen) render on every visit.
 
-import { confirmDialog } from '../components/dialog';
 import { Store } from '../store';
 import { afterPaint, perfSpan } from '../utils/perf';
+import { pageScroller } from '../utils/scrollbar-gutter';
 
 export type ScreenName =
   | 'startup'
@@ -117,7 +117,7 @@ export function navigateTo(name: ScreenName): void {
     void afterPaint().then(end);
   }
   screen.classList.add('active');
-  window.scrollTo(0, 0);
+  pageScroller().scrollTo(0, 0);
   for (const listener of navigateListeners) listener(name);
 }
 
@@ -129,28 +129,23 @@ export function screenReady(): Promise<void> {
   );
 }
 
-let leaveGuard: (() => boolean) | null = null;
+let leaveGuard: (() => Promise<boolean>) | null = null;
 
 /**
- * A screen with unsaved input that a visit rebuilds (Instellingen › RTTI uitleg, step 45): while
- * `guard` says true, leaving it (a tab click, also on its own tab, or logging out) asks first.
+ * A screen with unsaved input that a visit rebuilds (Instellingen, step 45; the save bar, step
+ * 53b): leaving it (a tab click, also on its own tab) asks first. `guard` asks (and saves or
+ * drops the changes) and resolves true when the teacher may leave.
  */
-export function setLeaveGuard(guard: (() => boolean) | null): void {
+export function setLeaveGuard(guard: (() => Promise<boolean>) | null): void {
   leaveGuard = guard;
 }
 
 /**
  * Asks before unsaved input is dropped; true when the caller may go on. The guard is cleared
- * once the teacher agrees (or there was nothing to lose), so it never outlives its screen.
+ * once the teacher may leave, so it never outlives its screen.
  */
 export async function confirmLeave(): Promise<boolean> {
-  if (leaveGuard?.()) {
-    const ok = await confirmDialog(
-      'Je hebt wijzigingen die nog niet zijn opgeslagen. Weggaan zonder op te slaan?',
-      { title: 'Niet opgeslagen', okLabel: 'Weggaan', danger: true },
-    );
-    if (!ok) return false;
-  }
+  if (leaveGuard && !(await leaveGuard())) return false;
   leaveGuard = null;
   return true;
 }
