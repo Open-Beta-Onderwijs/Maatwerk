@@ -25,8 +25,12 @@ User's list of bugs and one feature, decisions 182-187 (MC answers in the sessio
 - [x] CSV export (187, `2faace8`): `csv-export.ts` (pure), `csv-save.ts`, `grid-data.ts` (row
       builder out of `build.ts`), `poCsvRows`; `save_text_as` picks the CSV filter for `.csv`.
 - [x] Version 0.46.3 (`ebefc11`).
-- [ ] Visual baselines: show the diffs to the user (status line, Toetsen sidebar Periode,
-      Opdrachten genereren, menus), update after the OK.
+- [x] Full local suite (2026-12-10): cargo fmt/clippy/test, npm lint/typecheck/test, SPDX, all
+      chromium e2e green after `3394007` (a gast cannot export; tests list the new item and
+      the Periode group). Visual: 18 diffs (6 views x 3 themes: splash (version), screen-toetsen,
+      screen-toetsen-po (Periode group), modal-scores (onvoldoendes), modal-opdrachten-genereren,
+      exam-menu), all intended; diffs in `ui/test-results/visual-*`.
+- [ ] Visual baselines: update after the user's OK.
 - [ ] User OK on the wiskunde numbers; merge into main, tag, push for CI.
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
