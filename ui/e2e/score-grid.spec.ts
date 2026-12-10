@@ -918,3 +918,35 @@ test.describe('undo, saving, colleagues', () => {
     await expect(page.locator('#sc-nterm .spin-val')).toHaveValue('2');
   });
 });
+
+// User, 2026-12-10: opgaven with and without several vragen line up in the header; a lone vraag
+// keeps an empty fourth line, so RTTI, points and opgave sit on the same rows in every column.
+test('the header lines up opgaven with and without several vragen', async ({ page }) => {
+  await page.goto('/');
+  const rel = `${YEAR}/exams/${EXAMS.empty}.json`;
+  const exam = await readMockJson<Record<string, unknown>>(page, rel);
+  await seedFiles(page, {
+    [rel]: {
+      ...exam,
+      structureMode: 'alpha',
+      questions: [
+        { id: 'q1', section: '1', number: 'a', max_points: 5, rtti: 'R' },
+        { id: 'q2', section: '2', number: 'a', max_points: 5, rtti: 'T1' },
+        { id: 'q3', section: '2', number: 'b', max_points: 4, rtti: 'I' },
+      ],
+    },
+  });
+  await openGrid(page, EXAMS.empty);
+  const tops = (cls: string) =>
+    page.locator(`.score-grid-table th .${cls}`).evaluateAll((els) =>
+      // The first copy of the header (the grid draws it twice).
+      els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().top)),
+    );
+  for (const cls of ['hdr-rtti', 'hdr-pts', 'hdr-opgave']) {
+    const y = await tops(cls);
+    expect(y, cls).toHaveLength(3);
+    expect(new Set(y).size, `${cls} ${y.join(',')}`).toBe(1);
+  }
+  const vraag = page.locator('.score-grid-table th .hdr-vraag');
+  expect((await vraag.allTextContents()).slice(0, 3)).toEqual([' ', 'a', 'b']);
+});

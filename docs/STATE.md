@@ -26,10 +26,11 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
       generator (school hash), e2e `obs-opd` onderbouw. Resolution in the review file.
 - [x] Typst template: optional `student.uitleg_rtti` (`rapport.typ`, markup check names the
       student, `buildRapportData` sends it for a multi-subcategory test; typst-contract.md).
-- [ ] Score grid header (opgave rows aligned: a lone vraag gets an empty fourth line,
-      `screens/scores/cells.ts` `hdr-vraag`, `styles/score-grid.css`).
+- [x] Score grid header: in an exam that mixes lone vragen and opgaven with several, a lone
+      vraag's fourth line is a non-breaking space (`screens/scores/cells.ts`), e2e
+      `score-grid.spec.ts` "lines up".
 - [ ] "Wat is nieuw" (decision 190 below; backlog item "Changelog after an update").
-- [ ] Last (user): version 0.46.4; full suite; then report.
+- [ ] Last (user): version 0.46.4; full suite; `npm run build:exe`; then report.
 
 **Decision 190 (user, 2026-12-10, MC): "Wat is nieuw" (backlog "Changelog after an update").**
 The last-seen version is a field in the gebruiker's file (shared: once per teacher, any PC). The
