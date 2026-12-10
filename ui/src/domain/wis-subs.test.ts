@@ -194,6 +194,8 @@ describe('leeradvies per student in the rapport (review 53d M2)', () => {
       { id: 'ga', name: '5wisA1', subject: 'wi', jaarlaag: '5', student_ids: ['sa'] },
       { id: 'gc', name: '5wisC1', subject: 'wi', jaarlaag: '5', student_ids: ['sc'] },
     ] as unknown as Group[];
+    const by = await loadAdviesByVariant(exam, api);
+    by.wisa!.uitleg.R = 'uitleg A';
     const { studentData } = buildRapportData({
       exam,
       students: [student('sa'), student('sc')] as never,
@@ -201,12 +203,16 @@ describe('leeradvies per student in the rapport (review 53d M2)', () => {
       recordOf: () => ({ scores: { t: { q1: 2 } } }) as never,
       observaties: [],
       adviesData: advies('advies wi'),
-      adviesByVariant: await loadAdviesByVariant(exam, api),
+      adviesByVariant: by,
     });
     const text = (id: string) =>
       JSON.stringify(studentData.find((s) => s.student_nr === id)!.leeradvies_rows);
     expect(text('sa')).toContain('advies A');
     expect(text('sc')).toContain('advies wi');
     expect(text('sc')).not.toContain('advies A');
+    // The uitleg per student too (the template prefers it over the exam's).
+    const uitleg = (id: string) => studentData.find((s) => s.student_nr === id)!.uitleg_rtti;
+    expect(uitleg('sa')?.R).toBe('uitleg A');
+    expect(uitleg('sc')?.R).toBe('');
   });
 });

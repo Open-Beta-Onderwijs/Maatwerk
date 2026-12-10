@@ -24,9 +24,21 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
 - [x] Fixes (decision 189 below): start-up fix `migrate/wis_subs.rs`, write rule
       (`wis_sub_problem`, mock `wisSubProblem`), M2 advice fallback, m3 tests, m4; fixture
       generator (school hash), e2e `obs-opd` onderbouw. Resolution in the review file.
-- [ ] Next (user, 2026-12-10, after the review): the Typst template (uitleg per subcategory);
-      the score grid header (opgave rows aligned: a lone vraag gets an empty fourth line,
-      `screens/scores/cells.ts` `hdr-vraag`); the changelog backlog item.
+- [x] Typst template: optional `student.uitleg_rtti` (`rapport.typ`, markup check names the
+      student, `buildRapportData` sends it for a multi-subcategory test; typst-contract.md).
+- [ ] Score grid header (opgave rows aligned: a lone vraag gets an empty fourth line,
+      `screens/scores/cells.ts` `hdr-vraag`, `styles/score-grid.css`).
+- [ ] "Wat is nieuw" (decision 190 below; backlog item "Changelog after an update").
+- [ ] Last (user): version 0.46.4; full suite; then report.
+
+**Decision 190 (user, 2026-12-10, MC): "Wat is nieuw" (backlog "Changelog after an update").**
+The last-seen version is a field in the gebruiker's file (shared: once per teacher, any PC). The
+changelog is a Dutch Markdown file in the repo, one `## <versie> (<datum>)` section per version
+with bullets for teachers, bundled at build time; Claude writes the entries per release, the
+user reviews them. First time (no last-seen version): only the current version's entries, then
+stored. After login on a newer version the dialog shows every version since the last-seen one,
+however old. Reopen from the user menu and from Over Maatwerk; there a version older than 3
+months (by its date) is no longer shown. A gast sees the automatic dialog too.
 
 **Decision 189 (user, 2026-12-10, MC, review 53d M1/M2):** no wiskunde test or PO without a
 subcategory after this version. A one-time datafix at start (as the stamklas fix: claim, backup

@@ -327,6 +327,16 @@ export function defaultTabData(): AdviesData {
   };
 }
 
+/** The RTTI uitleg of an advice file, as the template reads it. */
+function uitlegOf(advies: AdviesData) {
+  return {
+    R: advies.uitleg?.R ?? '',
+    T1: advies.uitleg?.T1 ?? '',
+    T2: advies.uitleg?.T2 ?? '',
+    I: advies.uitleg?.I ?? '',
+  };
+}
+
 export interface RapportInput {
   exam: Exam;
   students: Student[];
@@ -438,6 +448,9 @@ export function buildRapportData({
       vragen: e.hasScores ? vragen : [],
       observaties: e.observaties,
       leeradvies_rows: buildLeeradviesRows(adviceTotals, e.advies, e.observaties),
+      // A test of several subcategories: the uitleg of the student's own (decision 188); the
+      // template falls back to the exam's.
+      ...(Object.keys(adviesByVariant).length ? { uitleg_rtti: uitlegOf(e.advies) } : {}),
     };
   });
 
@@ -450,12 +463,7 @@ export function buildRapportData({
     global_max_points: globalMax,
     n_term: exam?.n_term ?? 1,
     grade_bins: rapportBins(allGrades),
-    uitleg_rtti: {
-      R: adviesData.uitleg?.R ?? '',
-      T1: adviesData.uitleg?.T1 ?? '',
-      T2: adviesData.uitleg?.T2 ?? '',
-      I: adviesData.uitleg?.I ?? '',
-    },
+    uitleg_rtti: uitlegOf(adviesData),
   };
 
   return { studentData, examInfo };

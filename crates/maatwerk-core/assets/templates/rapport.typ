@@ -18,7 +18,10 @@
 //     class_avg, class_pct, dot_color
 //   ),
 //   observaties: array of (icon, naam, uitleg),
-//   leeradvies_rows: array of (cat, score_str, advies)
+//   leeradvies_rows: array of (cat, score_str, advies),
+//   uitleg_rtti: (R, T1, T2, I: string), optional: this student's RTTI uitleg (a wiskunde test
+//                of several subcategories: their own subcategory's, decision 188); default the
+//                exam's
 // )
 
 #import "@preview/cetz:0.3.4": canvas, draw
@@ -734,7 +737,7 @@
     }
     if not total and not student.at("grade_only", default: false) {
       pagebreak()
-      rtti_uitleg_section(exam_info.uitleg_rtti)
+      rtti_uitleg_section(student.at("uitleg_rtti", default: exam_info.uitleg_rtti))
       v(18pt)
       let totals = rtti_summary(student.rtti_points)
       grid(

@@ -205,7 +205,8 @@ fn items(v: &Value) -> &[Value] {
 }
 
 /// The toets rapport's markup texts: the RTTI explanations (not for an "alleen puntentotaal"
-/// exam, whose rapport does not show them), then each student's leeradvies rows.
+/// exam, whose rapport does not show them), then each student's own explanations (decision 188)
+/// and leeradvies rows.
 fn rapport_eval_fields(data: &RapportData) -> Vec<EvalField> {
     let total = data.exam_info["total"].as_bool() == Some(true);
     let cats: &[&str] = if total { &[] } else { &["R", "T1", "T2", "I"] };
@@ -217,6 +218,12 @@ fn rapport_eval_fields(data: &RapportData) -> Vec<EvalField> {
         })
         .collect();
     for s in items(&data.students) {
+        if let Some(own) = s.get("uitleg_rtti").filter(|v| v.is_object()) {
+            out.extend(cats.iter().map(|cat| EvalField {
+                place: format!("de uitleg bij {cat} voor {}", str_of(s, "name")),
+                text: str_of(own, cat).to_owned(),
+            }));
+        }
         for row in items(&s["leeradvies_rows"]) {
             out.push(EvalField {
                 place: format!(

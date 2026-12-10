@@ -733,3 +733,41 @@ fn review_5a_m3_a_failing_teacher_text_is_named() {
         format!("de fout zit in het leeradvies bij {cat} voor {name}")
     );
 }
+
+/// Decision 188 (user, 2026-12-10): a wiskunde test of several subcategories gives each student
+/// the RTTI uitleg of their own subcategory (`student.uitleg_rtti`); without it, the exam's.
+#[test]
+fn a_student_has_their_own_rtti_uitleg_when_given() {
+    let case = load_case("rapport-one-student");
+    let mut data = case_data(&case);
+    data.exam_info["uitleg_rtti"]["R"] = Value::from("Uitleg van de toets.");
+    let doc = compile(&data, true)
+        .unwrap_or_else(|e| panic!("{}", e.to_text()))
+        .output;
+    assert!(squash(&page_text(&doc, 1)).contains("Uitlegvandetoets."));
+    data.students[0]["uitleg_rtti"] = serde_json::json!({
+        "R": "Uitleg van wiskunde C.", "T1": "", "T2": "", "I": ""
+    });
+    let doc = compile(&data, true)
+        .unwrap_or_else(|e| panic!("{}", e.to_text()))
+        .output;
+    let text = squash(&page_text(&doc, 1));
+    assert!(text.contains("UitlegvanwiskundeC."), "{text}");
+    assert!(!text.contains("Uitlegvandetoets."), "{text}");
+}
+
+#[test]
+fn a_failing_own_uitleg_is_named_with_the_student() {
+    let case = load_case("rapport-one-student");
+    let (_tmp, dir) = data_dir(true);
+    let mut data = case_data(&case);
+    let name = data.students[0]["name"].as_str().unwrap().to_owned();
+    data.students[0]["uitleg_rtti"] = serde_json::json!({
+        "R": "", "T1": "#bestaatniet()", "T2": "", "I": ""
+    });
+    let err = render_rapport_pdf(fonts(), &data, &dir, fixed_now()).unwrap_err();
+    assert_eq!(
+        err.diagnostics[0].hints[0],
+        format!("de fout zit in de uitleg bij T1 voor {name}")
+    );
+}

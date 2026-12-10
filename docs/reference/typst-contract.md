@@ -108,6 +108,7 @@ Package frames show up as `@preview/zero:0.7.1\src\quan.typ:15:25`, with backsla
 | `vragen[]`          | `{label, rtti, kind, rtti_color, score, max, class_avg, class_pct, dot_color}` (`rapport.js:44-79`). `score` is `null` when not entered or `'N'`, else `max(0, Number(raw))`. `class_avg` = `parseFloat(avg.toFixed(1))`. `label` = `section + number`.                                                                                          |
 | `observaties[]`     | `{icon, naam, uitleg, leeradvies}` (plain strings)                                                                                                                                                                                                                                                                                               |
 | `leeradvies_rows[]` | `{cat, score_str, advies}`. One row per R/T1/T2 with `max > 0` (I is never included), then one per observatie with `cat = obs.icon` and `score_str = ''`. `advies` is **Typst markup** run through `sanitizeTypstMarkup` (`rapport.js:129-136`): an odd number of `$` gets every `$` escaped and a red warning prefix. Empty text becomes `'—'`. |
+| `uitleg_rtti`       | (step 53d, optional) `{R, T1, T2, I}`: this student's RTTI uitleg, for a wiskunde test of several subcategories the one of their own subcategory (decision 188); the template uses `exam_info.uitleg_rtti` without it. Markup, as that field.                                                                                                    |
 
 ### 2.2 `toTypst` serialisation (`main.js:558-574`)
 
@@ -133,7 +134,7 @@ Consequences _(verified with the real function)_:
 ```
 
 - **Numbers keep a decimal point, never a comma.** JS numbers that are integers become Typst `int` (`6.0` → `6`), others become `float`. Fractional sums can show float noise such as `7.300000000000001`. The rapport prints `#student.score` raw, giving "Je hebt 7.5 / 12 punten" _(verified)_. The templates convert to commas only in specific places (section 2.3).
-- Strings escape only `\` and `"`. Raw newlines, tabs and control characters go inside the literal unchanged. Typst accepts raw newlines in strings _(verified)_. Strings become **text, not markup** (`#`, `$`, `*` show literally). The exceptions are the fields the template `eval`s: `leeradvies_rows[].advies` and `exam_info.uitleg_rtti.*`.
+- Strings escape only `\` and `"`. Raw newlines, tabs and control characters go inside the literal unchanged. Typst accepts raw newlines in strings _(verified)_. Strings become **text, not markup** (`#`, `$`, `*` show literally). The exceptions are the fields the template `eval`s: `leeradvies_rows[].advies`, `exam_info.uitleg_rtti.*` and a student's `uitleg_rtti.*`.
 - No dates are passed.
 
 ### 2.3 `rtti_export.typ`: structure
