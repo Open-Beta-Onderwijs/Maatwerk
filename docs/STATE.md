@@ -156,6 +156,12 @@ to Onderhoud.
       (b) The PO score table takes the light tokens in dark mode like `.score-grid`
       (`610d64b`); the Claude Design dark mode run is on the backlog. No separate gate or review
       (user). Unit tests 1602, chromium e2e 583 green. `main` (step 53) and tag `step-53` pushed.
+      CI run 48507472904 failed: `ui/tests/theme.test.ts` finds the token rules by their exact
+      selector (fixed in `test(theme)`, run 48508590683). Full local suite after the fix, on the
+      pushed commit: fmt, clippy, cargo test, cargo deny, SPDX, licences, lint, typecheck,
+      `npm test`, chromium e2e 583, visual 186 (splash shows the version: local snapshots
+      updated) green; WebKit 580 passed, 3 failed (the known local drag and drop: po-grading 445,
+      po 267, po 324). Release exe 0.46.2 built for the user's test on a data copy.
 
 **Next action:** watch the CI run of `step/53b-visual-workflow`; commit the CI baselines it
 writes from the artifacts; then merge 53b into main (merge commit, tag `step-53b`) after the
