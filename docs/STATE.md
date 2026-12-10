@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-09 (step 53b-b: items 7-12b done, gate and review done; waits for the user's OK on the visual diffs)
+Last updated: 2026-12-10 (step 53b: done, version 0.46.2, pushed for CI)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -132,7 +132,7 @@ to Onderhoud.
       (ResizeObserver); both score modals grow, without a width animation (034). e2e G14c
       (2400 px window, 40 questions) written first: 976 px hidden before.
 
-- [ ] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
+- [x] 53b.13 Gate and review (2026-12-09): cargo fmt, clippy, test, cargo deny, SPDX, lint,
       typecheck, unit tests (1600) and chromium e2e (584) green; local WebKit 579 passed, 3
       failed, all three drag and drop (`dragTo`: po.spec 267, 324, po-grading 445), the known
       local WebKit drag problem (see 53b.6b); CI decides. Review `docs/reviews/step-53b.md`:
@@ -144,6 +144,22 @@ to Onderhoud.
       Instellingen x7 of which `onderhoud`/`programma` are new names, modal-scores,
       modal-po-scores, modal-observatie-edit/new, modal-groep-leerlingen: only a hover on the
       Boxplot tab, the test's click lands elsewhere now). Baselines wait for the user's OK.
+
+- [x] 53b.14 After the report (user, 2026-12-10): OK on the visual diffs (local baselines
+      updated, 186 pass; the CI baselines of Observatie bewerken/nieuw and the PO scores removed,
+      the next CI run writes every missing view: copy them from the artifacts and commit);
+      release number agreed as 0.46.1, then two small additions, so the version is **0.46.2**.
+      (a) A lone vraag in an alpha opgave reads "4", not "4a" (`3846dd5`): display only, the
+      saved number keeps its letter; `loneQuestionIds`/`questionLabels`/`examQuestionLabels` in
+      `domain/question-structure.ts`, used by the grid header, Toets bewerken, rapport, the
+      Toetsoverzicht chart, opdracht names, berichten (now "II2", was "II.2") and the toast.
+      (b) The PO score table takes the light tokens in dark mode like `.score-grid`
+      (`610d64b`); the Claude Design dark mode run is on the backlog. No separate gate or review
+      (user). Unit tests 1602, chromium e2e 583 green. `main` (step 53) and tag `step-53` pushed.
+
+**Next action:** watch the CI run of `step/53b-visual-workflow`; commit the CI baselines it
+writes from the artifacts; then merge 53b into main (merge commit, tag `step-53b`) after the
+user's OK.
 
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
