@@ -1,8 +1,16 @@
 # State
 
-Last updated: 2026-12-10 (0.46.3 fixes: code done on `step/53c-fixes`, full suite run, waits
-for the user's OK on the numbers and the visual diffs)
-Branch: `step/53c-fixes` (from `main` at `5f6b84a`, the step 53b merge, tag `step-53b`)
+Last updated: 2026-12-10 (step 53d started: design recorded, nothing built yet)
+Branch: `step/53d-multi-subcategory` (from `step/53c-fixes` at `26058c8`, not merged yet: 53c
+waits for the user's OK on the numbers and the visual diffs)
+
+## Step 53d (2026-12-10, on `step/53d-multi-subcategory`): several wiskunde subcategories
+
+Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54).
+
+- [ ] Data format + schema, core (rights, locks, Berichten access, `byVariant`), UI domain
+      (`groupFitsExam`, numbering, `examNumber`, leeradvies candidates), dialogs (toets, PO,
+      edit with renumber notice), resits inherit, filters, tests.
 
 ## 0.46.3 fixes (2026-12-10, on `step/53c-fixes`)
 
@@ -32,6 +40,20 @@ User's list of bugs and one feature, decisions 182-187 (MC answers in the sessio
       exam-menu), all intended; diffs in `ui/test-results/visual-*`.
 - [ ] Visual baselines: update after the user's OK.
 - [ ] User OK on the wiskunde numbers; merge into main, tag, push for CI.
+
+**Decision 188 (user, 2026-12-10, MC): a wiskunde test or PO for several subcategories.** Not
+built yet. Bovenbouw: at least one of A-D required, several allowed (onderbouw stays
+`onderbouw`). Data format: one subcategory stays `"subcategory": "wisa"`; several are written as
+`"subcategories": ["wisa", "wisc"]` without `subcategory` (older versions then show the test for
+every group). A group fits when its subcategory is in the set (`groupFitsExam`, core
+`rights::scores`, locks, Berichten access, overview `byVariant`, Toetsen filter): the score
+dialog lists the groups of every chosen subcategory and each group overview shows the test.
+Number: letters joined, shared count, `5AC03` = max sequence over A and C + 1, and it counts for
+each of them (next A-only is `5A04`). Leeradvies: per student, the file of the student's own
+group's subcategory (`wisa_<jaar>`, fallback `wi_<jaar>`). Editing with scores: a subcategory can
+always be added and removed only while no student of it has scores; a change renumbers (5A03 +
+C, with 5C03 present, becomes 5AC04) and the dialog says so before saving. Herkansing/inhaal:
+inherit the parent's subcategories, fixed, and follow the parent's changes.
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
