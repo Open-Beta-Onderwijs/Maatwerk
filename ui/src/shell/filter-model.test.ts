@@ -126,7 +126,8 @@ describe('groupIdsFor', () => {
     );
   });
   it('wiskunde adds the Klas group; tabs without filters get none', () => {
-    expect(groupIdsFor('toetsen', { ...teacher, wi: true }).at(-1)).toBe('klas');
+    expect(groupIdsFor('toetsen', { ...teacher, wi: true }).slice(-2)).toEqual(['klas', 'periode']);
+    expect(groupIdsFor('toetsen', teacher)).not.toContain('klas');
     expect(groupIdsFor('instellingen', teacher)).toEqual([]);
   });
 });

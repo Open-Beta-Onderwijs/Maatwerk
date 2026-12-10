@@ -8,7 +8,9 @@ import {
   type FilterOption,
   KLAS_OPTIONS,
   type ObservatieOption,
+  PERIODE_OPTIONS,
   VAKKEN_OPTIONS,
+  WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
 } from './filter-labels';
 import type { FilterGroup, MultiGroup, MultiGroupId } from './filter-model';
@@ -20,6 +22,7 @@ export interface GroupState {
   schoolsoorten: ReadonlySet<string>;
   jaarlagen: ReadonlySet<string>;
   klassen: ReadonlySet<string>;
+  periodes: ReadonlySet<string>;
   eigenOnly: boolean;
   observaties: ReadonlySet<string> | null;
   alleVakken: boolean;
@@ -126,10 +129,16 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
         state.schoolsoorten,
         'Geen schoolsoort',
       );
+    // Wiskunde (user, 2026-12-10): Onderbouw / Wiskunde A-D is the Subvak, Klas 1-6 the
+    // Jaarlaag, as the other vakken name it.
     case 'jaarlaag':
-      return multi('jaarlaag', 'Jaarlaag', g.jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
+      return g.jaarlaagOpts === WI_JAARLAAG_OPTIONS
+        ? multi('jaarlaag', 'Subvak', g.jaarlaagOpts, state.jaarlagen, 'Geen subvak')
+        : multi('jaarlaag', 'Jaarlaag', g.jaarlaagOpts, state.jaarlagen, 'Geen jaarlaag');
     case 'klas':
-      return multi('klas', 'Klas', KLAS_OPTIONS, state.klassen, 'Geen klas');
+      return multi('klas', 'Jaarlaag', KLAS_OPTIONS, state.klassen, 'Geen jaarlaag');
+    case 'periode':
+      return multi('periode', 'Periode', PERIODE_OPTIONS, state.periodes, 'Geen periode');
     case 'observatie': {
       const keys = g.allObservatieKeys;
       return {

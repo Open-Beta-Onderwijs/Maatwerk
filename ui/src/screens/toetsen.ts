@@ -12,7 +12,9 @@ import {
   getJaarlagKlasFilter,
   getEigenOnly,
   getAdminSubjectFilter,
+  getPeriodeFilter,
 } from '../shell/filter-bar';
+import { matchesPeriode } from '../shell/filter-labels';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
@@ -211,6 +213,10 @@ function filteredExams(year: string): Exam[] {
   } else {
     exams = exams.filter((e) => jaarlagFilter.has(String(e.jaarlaag ?? '')));
   }
+
+  // Periode filter (user, 2026-12-10).
+  const periodeFilter = getPeriodeFilter();
+  exams = exams.filter((e) => matchesPeriode(e.periode, periodeFilter));
 
   // Eigen filter: exam overlaps with at least one of teacher's groups
   if (getEigenOnly() && activeUser && !Store.isAdminActive()) {

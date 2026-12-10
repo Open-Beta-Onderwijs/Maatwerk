@@ -12,7 +12,7 @@ export interface ModelOption {
   icon?: string;
 }
 
-export type MultiGroupId = 'schoolsoort' | 'jaarlaag' | 'klas' | 'observatie';
+export type MultiGroupId = 'schoolsoort' | 'jaarlaag' | 'klas' | 'periode' | 'observatie';
 export type SingleGroupId = 'vak' | 'vakscope' | 'toetstype' | 'eigen';
 export type SlotGroupId = 'search' | 'schooljaar';
 
@@ -125,7 +125,7 @@ export interface GroupContext {
 const TAB_GROUPS: Partial<Record<ScreenName, readonly string[]>> = {
   leerlingen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
   groepen: ['search', 'schooljaar', 'vak', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
+  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas', 'periode'],
   rubrics: ['search', 'schoolsoort', 'jaarlaag', 'klas'],
   observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
   opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'jaarlaag', 'klas', 'observatie'],
