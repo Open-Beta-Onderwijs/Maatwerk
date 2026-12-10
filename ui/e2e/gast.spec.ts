@@ -119,11 +119,10 @@ test('a gast logs in without a PIN and nothing is writable on any tab', async ({
     'Overzicht openen',
     'Rapport genereren',
     'Opdrachten genereren',
+    'Scores exporteren naar CSV',
   ]);
-  await expect(page.getByRole('menuitem', { name: 'Opdrachten genereren' })).toHaveAttribute(
-    'aria-disabled',
-    'true',
-  );
+  for (const name of ['Opdrachten genereren', 'Scores exporteren naar CSV'])
+    await expect(page.getByRole('menuitem', { name })).toHaveAttribute('aria-disabled', 'true');
   await page.keyboard.press('Escape');
 
   // The score grid is read-only throughout.

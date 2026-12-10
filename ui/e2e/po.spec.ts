@@ -347,6 +347,7 @@ test.describe('a PO on the Toetsen screen', () => {
       'Overzicht openen',
       'Rapport genereren',
       'Opdrachten genereren',
+      'Scores exporteren naar CSV',
       'Herkansing toevoegen',
       'Projectgroepen',
       'PO bewerken',
@@ -355,7 +356,7 @@ test.describe('a PO on the Toetsen screen', () => {
     // Scores invoeren is the PO score table from step 23.
     await expect(items.nth(0)).not.toHaveAttribute('aria-disabled', 'true');
     // It has scores: it cannot be deleted.
-    await expect(items.nth(7)).toHaveAttribute('aria-disabled', 'true');
+    await expect(items.nth(8)).toHaveAttribute('aria-disabled', 'true');
     await page.keyboard.press('Escape');
 
     // Projectgroepen: moving a student who has scores asks first (decision 19).
