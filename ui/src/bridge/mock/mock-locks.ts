@@ -121,6 +121,24 @@ function guardGroup(files: LockFiles, rel: string, next: unknown): string | null
     : null;
 }
 
+/**
+ * Decision 189, as the core's `wis_sub_problem`: a wiskunde test or PO has a subcategory (1-3
+ * `onderbouw`, 4-6 one or more of A-D). Not checked without a jaarlaag.
+ */
+export function wisSubProblem(e: Obj): string | null {
+  if (text(e.subject) !== 'wi') return null;
+  const jl = parseInt(String(e.jaarlaag ?? '').trim(), 10);
+  if (isNaN(jl)) return null;
+  const subs = examWisSubs(e as Parameters<typeof examWisSubs>[0]);
+  if (jl >= 4)
+    return subs.length
+      ? null
+      : 'Een wiskundetoets van jaarlaag 4-6 heeft minstens één subcategorie nodig (A, B, C of D).';
+  return text(e.subcategory).toLowerCase() === 'onderbouw' && !subs.length
+    ? null
+    : 'Een wiskundetoets van jaarlaag 1-3 heeft de subcategorie onderbouw.';
+}
+
 /** The subcategories have their own rule (decision 188, `guardWisSubs`). */
 const PO_SCOPE_FIELDS: [string, string][] = [
   ['jaarlaag', 'jaarlaag'],
@@ -176,6 +194,10 @@ function guardExam(
   id: string,
   next: unknown,
 ): string | null {
+  if (next !== null) {
+    const problem = wisSubProblem(obj(next));
+    if (problem) return problem;
+  }
   const old = files.json(rel);
   if (old === null) return null;
   const o = obj(old);

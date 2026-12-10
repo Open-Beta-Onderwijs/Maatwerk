@@ -143,7 +143,7 @@ fn fix_year(storage: &Storage, year: &str) -> Result<usize> {
 /// Reads the JSON object at `rel`, applies `change` and writes it back (CAS, stamped by the app,
 /// not a teacher) when it reports a change. A missing file or another shape is left alone.
 /// Returns what `change` returned.
-fn update(
+pub(super) fn update(
     storage: &Storage,
     rel: &str,
     change: impl Fn(&mut serde_json::Map<String, Value>) -> usize,

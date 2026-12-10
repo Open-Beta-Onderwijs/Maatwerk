@@ -20,7 +20,23 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
       per student would need a Typst template change. Mock locks and numbers mirrored.
 - [x] Tests: core 611, UI unit 1645 (+12), chromium e2e 588 (2 new, 3 updated), visual: only
       the 18 known 0.46.3 diffs.
-- [ ] Review (2.3), then the user's OK; merge after 53c.
+- [x] Review (2.3): `docs/reviews/step-53d.md`, 0 blockers, 2 majors, 4 minors, 4 nits.
+- [x] Fixes (decision 189 below): start-up fix `migrate/wis_subs.rs`, write rule
+      (`wis_sub_problem`, mock `wisSubProblem`), M2 advice fallback, m3 tests, m4; fixture
+      generator (school hash), e2e `obs-opd` onderbouw. Resolution in the review file.
+- [ ] Next (user, 2026-12-10, after the review): the Typst template (uitleg per subcategory);
+      the score grid header (opgave rows aligned: a lone vraag gets an empty fourth line,
+      `screens/scores/cells.ts` `hdr-vraag`); the changelog backlog item.
+
+**Decision 189 (user, 2026-12-10, MC, review 53d M1/M2):** no wiskunde test or PO without a
+subcategory after this version. A one-time datafix at start (as the stamklas fix: claim, backup
+zip, `minAppVersion` raised to this version, marker in `config.json`) gives every wiskunde exam
+without one: jaarlaag 1-3 `onderbouw`; 4-6 the subcategories of the groups of the students with
+data in its family, all four when it has none or when a scored student is in no group of a known
+subcategory. The core then refuses writing a wiskunde exam without one (4-6: at least one of
+A-D; 1-3: `onderbouw`, set by the app, never chosen). PO's follow the test rule (add always,
+remove while no data). M2: a student's leeradvies is their own subcategory's file, else
+`wi_<jaar>`, else the defaults; never another subcategory's.
 
 ## 0.46.3 fixes (2026-12-10, on `step/53c-fixes`)
 

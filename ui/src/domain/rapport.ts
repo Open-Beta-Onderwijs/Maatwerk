@@ -269,15 +269,16 @@ export function rttiExplFilePath(fileKey: string | undefined, jaar: string | num
  * bovenbouw wiskunde under `wisa`..`wisd` but the reference rapport read
  * `wi_<jaar>`, so those reports had no advice. The port reads the variant
  * file first and falls back to the old key (ADR-0003 C11: both schemes). An exam of
- * several variants (decision 188) tries `variant` (a student's own) when given, else each of its
- * variants in A-D order.
+ * several variants (decision 188) tries `variant` (a student's own) when given, else only the
+ * `wi` file: never another subcategory's advice (decision 189, review 53d M2).
  */
 export function rttiExplFileCandidates(
   exam: Pick<Exam, 'subject' | 'subcategory' | 'subcategories' | 'jaarlaag'>,
   variant?: string | null,
 ): string[] {
   const subject = exam.subject;
-  const variants = subject === 'wi' ? (variant ? [variant] : examWisSubs(exam)) : [];
+  const subs = subject === 'wi' ? examWisSubs(exam) : [];
+  const variants = variant ? [variant] : subs.length === 1 ? subs : [];
   return [
     ...variants.map((v) => rttiExplFilePath(v, exam.jaarlaag)),
     rttiExplFilePath(subject, exam.jaarlaag),

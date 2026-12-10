@@ -21,6 +21,7 @@ mod report;
 mod stamklas;
 mod v3;
 mod v4;
+mod wis_subs;
 
 use std::fs;
 use std::io;
@@ -37,6 +38,7 @@ pub use stamklas::{STAMKLAS_MARKER, StamklasFix, stamklas_done, uppercase_stamkl
 pub use v3::V3_MIN_APP_VERSION;
 pub(crate) use v3::{V2_IMAGES, V2_PRESENCE};
 pub use v4::CLAIM_FILE;
+pub use wis_subs::{WIS_SUBS_MARKER, WisSubsFix, fill_wis_subs, wis_subs_done};
 
 use crate::error::{Error, Result};
 use crate::storage::atomic::write_atomic;

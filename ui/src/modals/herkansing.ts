@@ -31,7 +31,7 @@ import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 import { isPo } from '../domain/po';
-import { withWisSubs } from '../domain/wis-subs';
+import { sameWisSubs, withWisSubs } from '../domain/wis-subs';
 import { addMissingVariants } from './obs-variants';
 import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
@@ -264,7 +264,9 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
             return;
           }
           // The attempts share the original's subcategories and number (decision 188).
-          shared = { ...withWisSubs(shared, chosen), volgnummer: wisSubs.volgnummer() };
+          // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
+          shared = withWisSubs(shared, chosen);
+          if (!sameWisSubs(withVak, shared)) shared.volgnummer = wisSubs.volgnummer();
           const next = { ...withVak, ...shared } as Exam;
           if (!isPo(parent) && !(await addMissingVariants(next, parent.obs_ids ?? []))) return;
         }

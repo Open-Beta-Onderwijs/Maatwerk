@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::paths::{RelPath, is_year_name};
-use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
+use crate::rights::scores::{WIS_SUBS, exam_wi_variants, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
@@ -54,7 +54,11 @@ pub(crate) fn unreadable(what: &str, e: &dyn std::fmt::Display) -> Error {
 }
 
 /// Every score file of one school year and vak, `(student id, record)`; fails closed.
-fn score_records(storage: &Storage, year: &str, vak: &str) -> Result<Vec<(String, Value)>> {
+pub(crate) fn score_records(
+    storage: &Storage,
+    year: &str,
+    vak: &str,
+) -> Result<Vec<(String, Value)>> {
     let dir = RelPath::parse(&format!("{year}/scores/{vak}"))?;
     let mut out = Vec::new();
     for name in storage
@@ -276,7 +280,7 @@ fn guard_students(storage: &Storage, rel: &RelPath, year: &str, new: &Value) -> 
 }
 
 /// Every group file of a year; fails closed.
-fn groups_of(storage: &Storage, year: &str) -> Result<Vec<Value>> {
+pub(crate) fn groups_of(storage: &Storage, year: &str) -> Result<Vec<Value>> {
     let dir = RelPath::parse(&format!("{year}/groups"))?;
     let mut out = Vec::new();
     for name in storage
@@ -296,7 +300,7 @@ fn groups_of(storage: &Storage, year: &str) -> Result<Vec<Value>> {
     Ok(out)
 }
 
-fn group_students(group: &Value) -> Vec<String> {
+pub(crate) fn group_students(group: &Value) -> Vec<String> {
     group
         .get("student_ids")
         .and_then(Value::as_array)
@@ -477,9 +481,49 @@ fn labels_changed(fields: &[(&str, &str)], old: &Value, new: &Value) -> Vec<Stri
     out
 }
 
+/// Decision 189: every wiskunde test or PO has a subcategory: jaarlaag 1-3 `onderbouw` (set by
+/// the app), 4-6 at least one of A-D. Why `exam` breaks that, or `None` (also without a jaarlaag:
+/// Gegevenscontrole's).
+pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
+    if text_of(exam, "subject") != Some("wi") {
+        return None;
+    }
+    let jaarlaag: u32 = exam
+        .get("jaarlaag")
+        .and_then(id_text)
+        .and_then(|j| j.trim().parse().ok())?;
+    if jaarlaag >= 4 {
+        exam_wis_subs(exam).is_empty().then_some(
+            "Een wiskundetoets van jaarlaag 4-6 heeft minstens één subcategorie nodig (A, B, C \
+             of D).",
+        )
+    } else {
+        let onderbouw = text_of(exam, "subcategory")
+            .is_some_and(|s| s.eq_ignore_ascii_case("onderbouw"))
+            && exam_wis_subs(exam).is_empty();
+        (!onderbouw)
+            .then_some("Een wiskundetoets van jaarlaag 1-3 heeft de subcategorie onderbouw.")
+    }
+}
+
+/// The subcategories whose groups an exam takes: its own, or for a wiskunde 4-6 exam without one
+/// (older data: every group fits) all four (review 53d M1).
+fn wis_subs_in_effect(exam: &Value) -> Vec<String> {
+    let subs = exam_wis_subs(exam);
+    let jaarlaag = exam
+        .get("jaarlaag")
+        .and_then(id_text)
+        .and_then(|j| j.trim().parse::<u32>().ok())
+        .unwrap_or(0);
+    if subs.is_empty() && text_of(exam, "subject") == Some("wi") && jaarlaag >= 4 {
+        return WIS_SUBS.iter().map(|s| (*s).to_owned()).collect();
+    }
+    subs
+}
+
 /// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
-/// no student of its groups has data for the exam's family. An exam that had none (any group fits)
-/// is not narrowed by this rule: that was free before (a PO's jaarlaag lock covers its scope).
+/// no student of its groups has data for the exam's family. An older 4-6 exam without one counts
+/// as all four, so choosing one is checked too (review 53d M1).
 fn guard_wis_subs(
     storage: &Storage,
     rel: &RelPath,
@@ -489,8 +533,8 @@ fn guard_wis_subs(
     old: &Value,
     new: &Value,
 ) -> Result<()> {
-    let after = exam_wis_subs(new);
-    let removed: Vec<String> = exam_wis_subs(old)
+    let after = wis_subs_in_effect(new);
+    let removed: Vec<String> = wis_subs_in_effect(old)
         .into_iter()
         .filter(|s| !after.contains(s))
         .collect();
@@ -534,6 +578,9 @@ fn guard_wis_subs(
 
 /// 2.3, 2.4 and the family rule for one exam write.
 fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Value) -> Result<()> {
+    if let Some(problem) = wis_sub_problem(new) {
+        return Err(refuse(rel, problem.into()));
+    }
     let old = storage
         .read_json(rel)
         .map_err(|e| unreadable(rel.as_str(), &e))?;

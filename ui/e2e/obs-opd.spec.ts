@@ -151,7 +151,8 @@ test('a linked test keeps its jaarlaag, schoolsoort and vak in the observatie (d
   await seedFiles(page, {
     'observaties/obs-lock.json': obs,
     [`${YEAR}/exams/e-lock-nat.json`]: exam('e-lock-nat', 'nat'),
-    [`${YEAR}/exams/e-lock-wi.json`]: exam('e-lock-wi', 'wi'),
+    // Decision 189: a wiskunde test of jaarlaag 1-3 is `onderbouw`, so it links by Wis OB.
+    [`${YEAR}/exams/e-lock-wi.json`]: { ...exam('e-lock-wi', 'wi'), subcategory: 'onderbouw' },
   });
   await login(page);
   await page.locator('.nav-btn[data-screen="observaties"]').click();
@@ -167,11 +168,8 @@ test('a linked test keeps its jaarlaag, schoolsoort and vak in the observatie (d
   await expect(chip('obs-ss-group', 'ss', 'Havo')).toBeDisabled();
   await expect(chip('obs-ss-group', 'ss', 'Vwo')).toBeEnabled();
   await expect(chip('obs-subj-group', 'vak', 'nat')).toBeDisabled();
-  // Wiskunde: one of the two variants may go, the last one stays.
-  await expect(chip('obs-subj-group', 'vak', 'wisob')).toBeEnabled();
-  await chip('obs-subj-group', 'vak', 'wisob').click();
-  await expect(chip('obs-subj-group', 'vak', 'wisa')).toBeDisabled();
-  await chip('obs-subj-group', 'vak', 'wisob').click();
+  // Wiskunde (decision 188): the onderbouw test needs Wis OB; WisA may go.
+  await expect(chip('obs-subj-group', 'vak', 'wisob')).toBeDisabled();
   await expect(chip('obs-subj-group', 'vak', 'wisa')).toBeEnabled();
 
   await chip('obs-jl-group', 'jl', '4').click();

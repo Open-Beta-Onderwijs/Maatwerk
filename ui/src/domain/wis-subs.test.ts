@@ -7,7 +7,14 @@ import { examNumber } from './exam-info';
 import { nextVolgnummer } from './ids';
 import { obsLockedValues } from './obs-locks';
 import { opdrachtMatchesExam } from './opdrachten';
-import { studentAdviesVariant, rttiExplFileCandidates } from './rapport';
+import {
+  buildRapportData,
+  defaultTabData,
+  rttiExplFileCandidates,
+  studentAdviesVariant,
+  type AdviesData,
+} from './rapport';
+import { loadAdviesByVariant } from '../services/rapport';
 import { groupFitsExam } from './rights';
 import type { Exam, Group, Opdracht } from './types';
 import { renumberFor } from './wis-renumber';
@@ -17,6 +24,7 @@ import {
   fitsWiVariants,
   missingVariants,
   withWisSubs,
+  type WisSubFields,
 } from './wis-subs';
 
 const wi = (id: string, volgnummer: number, subs: string | string[], jaarlaag = '5'): Exam =>
@@ -43,7 +51,7 @@ describe('reading and writing the subcategories', () => {
     expect(examWisSubs({ ...{ subcategories: ['wisa', 'wisc'] }, ...one })).toEqual(['wisc']);
     const two = withWisSubs({ subcategory: 'wisa' }, ['wisc', 'wisa']);
     expect(JSON.parse(JSON.stringify(two))).toEqual({ subcategories: ['wisa', 'wisc'] });
-    expect(withWisSubs({}, 'onderbouw').subcategory).toBe('onderbouw');
+    expect(withWisSubs({} as WisSubFields, 'onderbouw').subcategory).toBe('onderbouw');
   });
 
   it('names the variants items must match: bovenbouw subcategories, Wis OB, or any', () => {
@@ -143,15 +151,62 @@ describe('leeradvies per student', () => {
     expect(studentAdviesVariant('s1', wi('a', 501, 'wisa'), groups, 'ga')).toBe(null);
   });
 
-  it('tries the variant files, then the wi file', () => {
-    expect(rttiExplFileCandidates(ac)).toEqual([
+  it("tries the student's variant file, then the wi file; never another variant's", () => {
+    expect(rttiExplFileCandidates(ac)).toEqual(['templates/rtti/wi_5.json']);
+    expect(rttiExplFileCandidates(wi('a', 501, 'wisa'))).toEqual([
       'templates/rtti/wisa_5.json',
-      'templates/rtti/wisc_5.json',
       'templates/rtti/wi_5.json',
     ]);
     expect(rttiExplFileCandidates(ac, 'wisc')).toEqual([
       'templates/rtti/wisc_5.json',
       'templates/rtti/wi_5.json',
     ]);
+  });
+});
+
+describe('leeradvies per student in the rapport (review 53d M2)', () => {
+  const exam: Exam = {
+    ...wi('t', 503, ['wisa', 'wisc']),
+    questions: [{ id: 'q1', max_points: 10, rtti: 'R' }],
+  };
+  const advies = (text: string): AdviesData => {
+    const d = defaultTabData();
+    d.leeradvies.R = { laag: text, midden: text, hoog: text };
+    return d;
+  };
+  const files: Record<string, AdviesData> = {
+    'templates/rtti/wisa_5.json': advies('advies A'),
+    'templates/rtti/wi_5.json': advies('advies wi'),
+  };
+  const api = { readJson: async (p: string) => files[p] ?? null } as never;
+
+  it('loads per subcategory its own file, else wi, else the defaults', async () => {
+    const by = await loadAdviesByVariant(exam, api);
+    expect(by.wisa!.leeradvies.R!.laag).toBe('advies A');
+    expect(by.wisc!.leeradvies.R!.laag).toBe('advies wi');
+    const none = await loadAdviesByVariant(exam, { readJson: async () => null } as never);
+    expect(none.wisc).toEqual(defaultTabData());
+  });
+
+  it("gives each student their own subcategory's rows", async () => {
+    const student = (id: string) => ({ id, voornaam: id, achternaam: id, stamklas: '5V1' });
+    const groups = [
+      { id: 'ga', name: '5wisA1', subject: 'wi', jaarlaag: '5', student_ids: ['sa'] },
+      { id: 'gc', name: '5wisC1', subject: 'wi', jaarlaag: '5', student_ids: ['sc'] },
+    ] as unknown as Group[];
+    const { studentData } = buildRapportData({
+      exam,
+      students: [student('sa'), student('sc')] as never,
+      groups,
+      recordOf: () => ({ scores: { t: { q1: 2 } } }) as never,
+      observaties: [],
+      adviesData: advies('advies wi'),
+      adviesByVariant: await loadAdviesByVariant(exam, api),
+    });
+    const text = (id: string) =>
+      JSON.stringify(studentData.find((s) => s.student_nr === id)!.leeradvies_rows);
+    expect(text('sa')).toContain('advies A');
+    expect(text('sc')).toContain('advies wi');
+    expect(text('sc')).not.toContain('advies A');
   });
 });

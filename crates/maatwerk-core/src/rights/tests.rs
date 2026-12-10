@@ -850,8 +850,9 @@ fn the_folder_of_another_vaks_opdracht_is_refused_too() {
 /// 4wisB2. T1 changes S1's scores of a wisD exam, not of a wisB exam. Lenient (user): an exam
 /// without a bovenbouw subcategory, or a group whose subcategory is unknown, counts as before.
 fn wiskunde_setup(s: &Storage) {
+    // `wold` is older data without a subcategory (before decision 189): past the guards.
     let put = |rel: &str, v: Value| {
-        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+        crate::locks::unlocked(|| s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any))
             .unwrap();
     };
     for id in ["t1", "t2"] {

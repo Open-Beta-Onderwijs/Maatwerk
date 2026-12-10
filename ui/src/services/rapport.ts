@@ -11,7 +11,6 @@ import {
   buildRapportData,
   defaultTabData,
   rttiExplFileCandidates,
-  rttiExplFilePath,
   type AdviesData,
 } from '../domain/rapport';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
@@ -54,8 +53,9 @@ async function findAdviesData(
 }
 
 /**
- * An exam of several subcategories (decision 188): per variant its own file (`wisa_<jaar>`),
- * for the students of that variant; a variant without one uses the exam's advice.
+ * An exam of several subcategories (decision 188): per variant the advice of its students, its
+ * own file (`wisa_<jaar>`), else `wi_<jaar>`, else the defaults; never another subcategory's
+ * (decision 189, review 53d M2).
  */
 export async function loadAdviesByVariant(
   exam: Exam,
@@ -64,10 +64,8 @@ export async function loadAdviesByVariant(
   const subs = exam.subject === 'wi' ? examWisSubs(exam) : [];
   if (subs.length < 2) return {};
   const out: Record<string, AdviesData> = {};
-  for (const v of subs) {
-    const data = await findAdviesData([rttiExplFilePath(v, exam.jaarlaag)], api);
-    if (data) out[v] = data;
-  }
+  for (const v of subs)
+    out[v] = (await findAdviesData(rttiExplFileCandidates(exam, v), api)) ?? defaultTabData();
   return out;
 }
 
