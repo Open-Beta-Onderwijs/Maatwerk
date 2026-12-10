@@ -172,14 +172,19 @@ test.describe('wiskunde (user 2026-11-10)', () => {
     await expect(subs.first()).toBeEnabled();
     await pickRubric(page, 'rubric-wi');
     await d.locator('#po-next').click();
-    await expect(page.locator('.toast').last()).toContainText('Selecteer een subcategorie');
+    await expect(page.locator('.toast').last()).toContainText(
+      'Selecteer minstens één subcategorie',
+    );
+    // Decision 188: B and D, stored as `subcategories`, the badge BD.
+    await subs.nth(3).click();
     await subs.nth(1).click();
     await d.locator('#po-next').click();
     await dlg(page).locator('#po-groups-save').click();
     await expect(page.locator('.dlg')).toHaveCount(0);
     const [po] = await poFiles(page);
-    expect(po).toMatchObject({ subject: 'wi', jaarlaag: '5', subcategory: 'wisb' });
-    await expect(page.locator(`[data-exam-card="${po!.id}"] .test-badge--sub`)).toHaveText('B');
+    expect(po).toMatchObject({ subject: 'wi', jaarlaag: '5', subcategories: ['wisb', 'wisd'] });
+    expect(po).not.toHaveProperty('subcategory');
+    await expect(page.locator(`[data-exam-card="${po!.id}"] .test-badge--sub`)).toHaveText('BD');
     expect(errors).toEqual([]);
   });
 });
@@ -404,7 +409,7 @@ test.describe('a PO on the Toetsen screen', () => {
     for (const b of await e.locator('.jl-btn, .ss-btn').all()) await expect(b).toBeDisabled();
     await expect(e.locator('.ss-btn').first().locator('..').locator('..')).toHaveAttribute(
       'title',
-      /jaarlaag, schoolsoort en subcategorie liggen vast/,
+      /jaarlaag en schoolsoort liggen vast/,
     );
     await e.locator('#po-naam').fill('PO Valbeweging');
     await e.locator('#po-save').click();

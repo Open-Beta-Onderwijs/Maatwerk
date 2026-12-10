@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-10 (step 53d started: design recorded, nothing built yet)
+Last updated: 2026-12-10 (step 53d: built and tested, before the review)
 Branch: `step/53d-multi-subcategory` (from `step/53c-fixes` at `26058c8`, not merged yet: 53c
 waits for the user's OK on the numbers and the visual diffs)
 
@@ -8,9 +8,19 @@ waits for the user's OK on the numbers and the visual diffs)
 
 Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54).
 
-- [ ] Data format + schema, core (rights, locks, Berichten access, `byVariant`), UI domain
-      (`groupFitsExam`, numbering, `examNumber`, leeradvies candidates), dialogs (toets, PO,
-      edit with renumber notice), resits inherit, filters, tests.
+- [x] Core (`0db60d7`): `exam_wis_subs` / `exam_wi_variants` (rights/scores.rs), rights,
+      `byVariant`, Berichten badge, Gegevenscontrole, locks (`guard_wis_subs`, `subcategories`
+      a family field, PO scope without subcategory, observatie links by variant), schema.
+- [x] UI (`118d1c3`): `domain/wis-subs.ts`, `wis-renumber.ts`; Nieuwe toets and PO form
+      multi-select; Toets bewerken, PO bewerken and Verzamelkaart bewerken edit them (family:
+      Verzamelkaart only) with the renumber note (`modals/wis-sub-field.ts`); save asks about
+      observaties that miss a subcategory (`modals/obs-variants.ts`); opdrachten and offered
+      observaties by variant; rapport leeradvies per student (`studentAdviesVariant`); the RTTI
+      uitleg of a multi-subcategory rapport stays one block (first variant file, then `wi`):
+      per student would need a Typst template change. Mock locks and numbers mirrored.
+- [x] Tests: core 611, UI unit 1645 (+12), chromium e2e 588 (2 new, 3 updated), visual: only
+      the 18 known 0.46.3 diffs.
+- [ ] Review (2.3), then the user's OK; merge after 53c.
 
 ## 0.46.3 fixes (2026-12-10, on `step/53c-fixes`)
 
