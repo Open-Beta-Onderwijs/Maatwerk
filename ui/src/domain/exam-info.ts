@@ -81,11 +81,37 @@ export interface AttemptFields {
   parent_id?: string;
   volgnummer?: number;
   description?: string;
+  subject?: string;
+  subcategory?: string | null;
+  jaarlaag?: string | number;
+}
+
+const VARIANT_LETTER: Readonly<Record<string, string>> = {
+  wisa: 'A',
+  wisb: 'B',
+  wisc: 'C',
+  wisd: 'D',
+};
+
+/**
+ * The exam's number as shown: `501`; a wiskunde bovenbouw exam of a variant shows jaarlaag,
+ * variant letter and two digits, `4A01`, `5B12` (user, 2026-12-10; the stored number stays
+ * jaarlaag * 100 + sequence, step 54 renumbers the old ones per variant). Empty without one.
+ */
+export function examNumber(e: AttemptFields): string {
+  if (e.volgnummer == null) return '';
+  const nr = e.volgnummer;
+  const letter =
+    e.subject === 'wi' ? VARIANT_LETTER[(e.subcategory ?? '').toLowerCase()] : undefined;
+  const jl = parseInt(String(e.jaarlaag ?? ''), 10);
+  const seq = nr - jl * 100;
+  if (!letter || !(jl >= 4) || !(seq >= 1 && seq <= 99)) return String(nr);
+  return `${jl}${letter}${String(seq).padStart(2, '0')}`;
 }
 
 /** The code on an attempt's badge: `501`, or `501-I` for a resit (first letter of its description). */
 export function attemptCode(e: AttemptFields): string {
-  const nr = String(e.volgnummer ?? '');
+  const nr = examNumber(e);
   if (!e.parent_id) return nr;
   const letter = (e.description ?? '').trim().charAt(0).toUpperCase() || '?';
   return `${nr}-${letter}`;

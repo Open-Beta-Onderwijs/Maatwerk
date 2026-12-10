@@ -11,6 +11,7 @@ import { RTTI_CATS, RTTI_HEX, RTTI_NAMES } from '../domain/rtti-names';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
 import { examBadgeHtml } from './common';
+import { examNumber } from '../domain/exam-info';
 
 export interface RttiLinePoint {
   exam: Exam;
@@ -104,7 +105,7 @@ export function rttiLineModel(
       vals.map((x) => yr(x.v)),
       yb + 4,
     );
-    const code = p.exam.volgnummer ?? '';
+    const code = examNumber(p.exam);
     const current = p.exam.id === currentId;
     vals.forEach((x, k) => {
       dots.push({

@@ -22,6 +22,7 @@ import { esc } from '../../utils/html';
 import { columnGrades, type Cell, type Column, type GroupModel } from './model';
 import { byObsName } from '../../overview/obs-bars';
 import { classRowHtml, type ClassSection } from './jaarlaag';
+import { examNumber } from '../../domain/exam-info';
 
 export interface NameOf {
   (s: GroupModel['rows'][number]['student']): string;
@@ -37,7 +38,7 @@ export function cellTip(
   cell: Cell,
   observaties: ReadonlyMap<string, Observatie>,
 ): TipContent {
-  const head = `${col.original.volgnummer ?? ''} ${col.original.title ?? ''}: ${formatGrade(cell.grade)}`;
+  const head = `${examNumber(col.original)} ${col.original.title ?? ''}: ${formatGrade(cell.grade)}`;
   let sub: string;
   if (col.po) {
     sub = cell.unplaced

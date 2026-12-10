@@ -9,6 +9,14 @@ Minor review findings and deferred work (PLAN.md 2.3). Newest first.
   nieuw" dialog, Dutch text, written for teachers). Needs: the last-seen version stored per
   gebruiker, the changelog shipped with the app, and the entries of every version in between
   when several were skipped. Not yet in a step.
+- **Step 54: renumber the wiskunde bovenbouw exams per variant (user, 2026-12-10):** since
+  0.46.3 a wiskunde exam of a variant (wisA-wisD, jaarlaag 4-6) shows `4A01`, `4B01`, ...
+  (jaarlaag, variant letter, two digits), and a new exam counts only its own variant's numbers.
+  The stored `volgnummer` stays a number (jaarlaag \* 100 + sequence; the grade rules order
+  attempts by it), so the existing exams show the new style but keep their old mixed sequence
+  (`4A01`, `4B02`, `4A03`). Step 54 renumbers them once, in order (volgnummer, then id) per
+  jaarlaag and variant (`4A01`, `4A02`, `4B01`, ...), resits with their original. This is a
+  data change: migration, fixture test, check on a copy of real data.
 
 ## Step 53 triage (2026-12-08)
 

@@ -78,7 +78,7 @@ export async function upsertExam(exam: Partial<Exam>, year: string): Promise<Exa
     merged = { ...old, ...updated };
   } else if (!updated.volgnummer) {
     const list = cache.exams.get(listKey(year, updated.subject ?? null)) ?? [];
-    const seq = nextVolgnummer(list, updated.jaarlaag);
+    const seq = nextVolgnummer(list, updated.jaarlaag, updated);
     if (seq !== undefined) updated.volgnummer = seq;
   }
   const saved = await saveEntity(ypExam(year, merged.id), merged, merged._meta?.rev);

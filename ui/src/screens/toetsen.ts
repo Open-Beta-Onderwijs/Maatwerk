@@ -14,7 +14,7 @@ import {
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
-import { attemptLabel } from '../domain/exam-info';
+import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
 import { TEST_KINDS, testKindBadgeClass } from '../domain/test-type';
 import type { Exam, Observatie, ScoreValue } from '../domain/types';
@@ -392,7 +392,7 @@ export async function renderToetsenList() {
   const unsearched = filteredExams(year);
   const exams = unsearched.filter((e) => {
     const o = (e.parent_id && allById.get(e.parent_id)) || e;
-    return matchesQuery(query, o.title, o.volgnummer);
+    return matchesQuery(query, o.title, o.volgnummer, examNumber(o));
   });
   const container = document.getElementById('exam-list')!;
   const gen = ++generation;

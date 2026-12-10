@@ -12,6 +12,7 @@ import { rttiCardHtml } from '../../overview/rtti-card';
 import { rttiLegendHtml, rttiLineHtml, rttiLineModel } from '../../overview/rtti-line';
 import { esc } from '../../utils/html';
 import { columnGrades, rttiColumns, type GroupModel } from './model';
+import { examNumber } from '../../domain/exam-info';
 
 const NO_TESTS = 'Nog geen toetsen voor deze jaarlaag.';
 
@@ -58,7 +59,7 @@ export function boxHtml(
  */
 function rttiNote(m: GroupModel, cols: ReturnType<typeof rttiColumns>): string {
   const code = (c: GroupModel['columns'][number]) =>
-    `${c.original.volgnummer ?? ''} ${c.original.title ?? ''}`.trim();
+    `${examNumber(c.original)} ${c.original.title ?? ''}`.trim();
   const po = m.columns.filter((c) => c.po);
   const shown = new Set(cols.map((c) => c.col));
   const total = m.columns.filter((c) => c.total && !shown.has(c));
@@ -79,7 +80,7 @@ function rttiNote(m: GroupModel, cols: ReturnType<typeof rttiColumns>): string {
     );
   if (diag.length)
     parts.push(
-      `${diag.map((c) => c.original.volgnummer ?? '').join(', ')} ${diag.length === 1 ? 'is' : 'zijn'} diagnostisch.`,
+      `${diag.map((c) => examNumber(c.original)).join(', ')} ${diag.length === 1 ? 'is' : 'zijn'} diagnostisch.`,
     );
   if (!parts.length) return '';
   return `<div class="ov-note">${NOTE_ICON}` + `<span>${esc(parts.join(' '))}</span></div>`;

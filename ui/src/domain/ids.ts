@@ -100,18 +100,34 @@ export function parseGroupName(
   return { jaarlaag, subcategory };
 }
 
+/** A wiskunde bovenbouw exam's variant (`wisa`-`wisd`), counted on its own; else null. */
+function numberingVariant(e: Pick<Exam, 'subject' | 'subcategory' | 'jaarlaag'>): string | null {
+  const sub = (e.subcategory ?? '').toLowerCase();
+  const upper = parseInt(String(e.jaarlaag ?? ''), 10) >= 4;
+  return e.subject === 'wi' && upper && ['wisa', 'wisb', 'wisc', 'wisd'].includes(sub) ? sub : null;
+}
+
 /**
  * Sequence number for a new exam: jaarlaag * 100 + (highest existing sequence
  * of that jaarlaag mod 100) + 1; undefined when the jaarlaag is not a number.
- * Overflows above 99 exams per jaarlaag (quirk B27).
+ * Overflows above 99 exams per jaarlaag (quirk B27). A wiskunde bovenbouw exam of
+ * a variant counts only that variant's exams (shown as `4A01`, `4B01`; user,
+ * 2026-12-10), so two variants can share a stored number.
  */
 export function nextVolgnummer(
-  existing: Pick<Exam, 'jaarlaag' | 'volgnummer'>[],
+  existing: Pick<Exam, 'jaarlaag' | 'volgnummer' | 'subject' | 'subcategory'>[],
   jaarlaag: Exam['jaarlaag'],
+  exam: Pick<Exam, 'subject' | 'subcategory'> = {},
 ): number | undefined {
   const jl = parseInt(String(jaarlaag), 10);
   if (isNaN(jl)) return undefined;
-  const same = existing.filter((e) => String(e.jaarlaag) === String(jaarlaag) && e.volgnummer);
+  const variant = numberingVariant({ ...exam, jaarlaag });
+  const same = existing.filter(
+    (e) =>
+      String(e.jaarlaag) === String(jaarlaag) &&
+      e.volgnummer &&
+      (!variant || numberingVariant(e) === variant),
+  );
   const maxSeq = same.length > 0 ? Math.max(...same.map((e) => e.volgnummer! % 100)) : 0;
   return jl * 100 + maxSeq + 1;
 }

@@ -9,6 +9,7 @@ import { bestuurOf } from '../../domain/rights';
 import { backendError } from '../errors';
 import { versionName } from '../../domain/versies';
 import type { Message, MessageInput, Tag, TagKind, ThreadSummary, ThreadView } from '../bindings';
+import { examNumber, type AttemptFields } from '../../domain/exam-info';
 
 type Obj = Record<string, unknown>;
 
@@ -131,7 +132,7 @@ export function examThreadId(files: BerichtenFiles, year: string, examId: string
 
 /** The attempt's code as the cards show it (`attemptCode`): `302`, a resit `302-H`. */
 function attemptCodeOf(exam: Obj): string {
-  const nr = text(exam.volgnummer);
+  const nr = examNumber(exam as AttemptFields) || text(exam.volgnummer);
   if (typeof exam.parent_id !== 'string' || exam.parent_id === '') return nr;
   return `${nr}-${text(exam.description).trim().charAt(0).toUpperCase() || '?'}`;
 }

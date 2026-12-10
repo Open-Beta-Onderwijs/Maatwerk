@@ -36,6 +36,7 @@ import {
   wireHistory,
 } from './session';
 import { fullName } from '../../domain/ids';
+import { examNumber } from '../../domain/exam-info';
 
 export interface ScoreModalDeps {
   openExamModal(examId: string, onSaved: () => unknown): void;
@@ -90,9 +91,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     key: 'scores',
     // The exam badge sits before the exam name, in the line under the title.
     subtitleHtml: `${
-      exam.volgnummer
-        ? `<span class="${testBadgeClass(exam)}">${esc(String(exam.volgnummer))}</span>`
-        : ''
+      exam.volgnummer ? `<span class="${testBadgeClass(exam)}">${esc(examNumber(exam))}</span>` : ''
     }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,

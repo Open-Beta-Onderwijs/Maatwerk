@@ -14,6 +14,7 @@ import { averagesStats, columnStats } from '../../overview/sections';
 import { esc } from '../../utils/html';
 import { groupColor } from '../exam-overview/charts';
 import { obsRows, type GroupModel } from './model';
+import { examNumber } from '../../domain/exam-info';
 
 export interface ClassSection {
   id: string;
@@ -153,7 +154,7 @@ export function obsPerClassHtml(
       `<button type="button" class="segmented__opt" data-obs-col="" aria-pressed="${column === null}">Alle toetsen</button>`,
       ...m.columns.map(
         (c, j) =>
-          `<button type="button" class="segmented__opt" data-obs-col="${j}" aria-pressed="${column === j}" title="${esc(c.original.title ?? '')}">${esc(String(c.original.volgnummer ?? j + 1))}</button>`,
+          `<button type="button" class="segmented__opt" data-obs-col="${j}" aria-pressed="${column === j}" title="${esc(c.original.title ?? '')}">${esc(examNumber(c.original) || String(j + 1))}</button>`,
       ),
     ].join('') +
     `</div>`;

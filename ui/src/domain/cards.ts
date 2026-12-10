@@ -10,6 +10,7 @@ import { formatGrade } from './format';
 import type { Formats, StudentNumbers } from './numbers';
 import type { AverageFormat, Histogram, Stats, Trend } from './statistics';
 import type { Exam } from './types';
+import { examNumber } from './exam-info';
 
 /** One bar of a student card: one test (its best attempt), in volgnummer order. */
 export interface CardBar {
@@ -48,7 +49,7 @@ export function studentCard(
   const byId = new Map(exams.map((e) => [e.id, e]));
   const bars = n.bars.map((b) => {
     const exam = byId.get(b.examId);
-    const nr = exam?.volgnummer != null ? `${exam.volgnummer} · ` : '';
+    const nr = exam?.volgnummer != null ? `${examNumber(exam)} · ` : '';
     return {
       grade: b.grade,
       title: `${nr}${exam?.title ?? ''}: ${formatGrade(b.grade)}`,

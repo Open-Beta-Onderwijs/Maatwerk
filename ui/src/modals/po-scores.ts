@@ -47,6 +47,7 @@ import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
 import { fullName } from '../domain/ids';
+import { examNumber } from '../domain/exam-info';
 
 /** What the table and the grading modal read of one PO. */
 export interface PoContext {
@@ -240,7 +241,7 @@ export async function openPoScoresModal(
   if (!ctx) return;
   const { exam } = ctx;
   const badge = exam.volgnummer
-    ? `<span class="${testBadgeClass(exam)}">${esc(String(exam.volgnummer))}</span>`
+    ? `<span class="${testBadgeClass(exam)}">${esc(examNumber(exam))}</span>`
     : '';
   openModal({
     title: 'Scores invoeren',
