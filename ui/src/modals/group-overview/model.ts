@@ -11,7 +11,15 @@ import { groupName, isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import { RTTI_CATS } from '../../domain/rtti-names';
 import { isTotalExam } from '../../domain/total-exam';
-import { DEFAULT_FORMAT, type Formats, type Shown, type VakNumbers } from '../../domain/numbers';
+import {
+  DEFAULT_FORMAT,
+  numbersInVariant,
+  type Formats,
+  type Shown,
+  type VakNumbers,
+} from '../../domain/numbers';
+import { variantOf } from '../../domain/cohorts';
+import { groupFitsExam } from '../../domain/rights';
 import {
   isFailShown,
   pooledRtti,
@@ -105,10 +113,14 @@ function periodeOf(e: Exam): string {
   return e.periode == null || e.periode === '' ? '—' : String(e.periode);
 }
 
-/** The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. */
+/**
+ * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
+ * wiskunde bovenbouw class shows only its variant's tests (user, 2026-12-10).
+ */
 export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
+    .filter((e) => groupFitsExam(group, e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const originals = exams.filter((e) => !e.parent_id);
   const cols = originals.map((original) => {
@@ -188,10 +200,13 @@ export function buildGroupModel({
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
   const columns = columnsOf(group, yearExams);
+  // A wiskunde variant's class: its averages over that variant's tests only (user, 2026-12-10).
+  const variant = variantOf(group);
+  const ownExams = yearExams.filter((e) => groupFitsExam(group, e));
   const rows = students.map((student) => {
     const rec = records.get(String(student.id)) ?? null;
-    const n = numbers?.students[String(student.id)];
-    const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(yearExams, rec), formats.r);
+    const n = numbers ? numbersInVariant(numbers, String(student.id), variant) : undefined;
+    const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(ownExams, rec), formats.r);
     const se = n?.se ?? null;
     return {
       student,
@@ -200,7 +215,7 @@ export function buildGroupModel({
       seAvg: se?.raw ?? null,
       year,
       se,
-      trend: (numbers ? n?.trend : trend(yearExams, rec))?.level ?? null,
+      trend: (numbers ? n?.trend : trend(ownExams, rec))?.level ?? null,
     };
   });
   const periodes: { label: string; span: number }[] = [];

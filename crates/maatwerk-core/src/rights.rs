@@ -19,7 +19,7 @@ use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
-mod scores;
+pub(crate) mod scores;
 use scores::str_list;
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app

@@ -296,17 +296,17 @@ fn group_grading(rec: &Value, exam: &str) -> Map<String, Value> {
 }
 
 /// The wiskunde bovenbouw subcategories: an exam with one of these counts only the groups of it.
-const WIS_SUBS: [&str; 4] = ["wisa", "wisb", "wisc", "wisd"];
+pub(crate) const WIS_SUBS: [&str; 4] = ["wisa", "wisb", "wisc", "wisd"];
 
 /// An exam's wiskunde bovenbouw subcategory, lower case (`None`: any group counts).
-fn exam_wis_sub(exam: &Value) -> Option<String> {
+pub(crate) fn exam_wis_sub(exam: &Value) -> Option<String> {
     let sub = exam.get("subcategory")?.as_str()?.to_ascii_lowercase();
     WIS_SUBS.contains(&sub.as_str()).then_some(sub)
 }
 
 /// A group's wiskunde subcategory: the `subcategory` field, else read from the name as the UI's
 /// `parseGroupName` does ("4wisB2" -> `wisb`). `None`: unknown.
-fn group_wis_sub(group: &Value) -> Option<String> {
+pub(crate) fn group_wis_sub(group: &Value) -> Option<String> {
     let field = group
         .get("subcategory")
         .and_then(Value::as_str)

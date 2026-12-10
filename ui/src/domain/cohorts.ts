@@ -7,7 +7,7 @@
 // numbers of the card come from the crate (`cohortCardNumbers`).
 
 import { isUpperSchool, type GroupCardNumbers } from './cards';
-import type { VakNumbers } from './numbers';
+import { numbersInVariant, type VakNumbers } from './numbers';
 import { groupWisSub } from './rights';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import { histogramOfAverages, statsOfAverages } from './statistics';
@@ -177,7 +177,7 @@ export function cohortCardNumbers(cohort: Cohort, numbers: VakNumbers): GroupCar
     isUpperSchool(cohort.jaarlaag) || cohort.groups.some((g) => numbers.groups[g.id]?.upper);
   const raws = (pick: 'average' | 'se') =>
     cohort.studentIds
-      .map((id) => numbers.students[id]?.[pick]?.raw ?? null)
+      .map((id) => numbersInVariant(numbers, id, cohort.variant)?.[pick]?.raw ?? null)
       .filter((x): x is number => x !== null);
   const of = (pick: 'average' | 'se', fmt: VakNumbers['formats']['r']) => {
     const xs = raws(pick);

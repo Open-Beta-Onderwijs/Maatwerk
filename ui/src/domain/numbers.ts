@@ -57,6 +57,16 @@ export interface GroupNumbers {
   seHistogram: Histogram | null;
 }
 
+/**
+ * A student's numbers over one wiskunde variant's exams (user, 2026-12-10): a wiskunde B group
+ * shows only the wiskunde B exams and those without a variant.
+ */
+export interface VariantNumbers {
+  average: Shown | null;
+  trend: Trend | null;
+  se: Shown | null;
+}
+
 export interface Formats {
   r: AverageFormat;
   se: AverageFormat;
@@ -72,6 +82,24 @@ export interface VakNumbers {
   /** The Verzamelkaart per original that has resits. */
   summaries: Record<string, ExamNumbers>;
   groups: Record<string, GroupNumbers>;
+  /**
+   * Per wiskunde variant (`wisa`-`wisd`) of a group, its members' numbers over that variant's
+   * exams; absent when no exam has a variant.
+   */
+  byVariant?: Record<string, Record<string, VariantNumbers>>;
+}
+
+/**
+ * A student's average, trend and SE as a class of wiskunde `variant` shows them (its exams
+ * only); any other class (or no exam with a variant) the numbers over every exam of the vak.
+ */
+export function numbersInVariant(
+  numbers: VakNumbers,
+  studentId: string,
+  variant: string | null | undefined,
+): VariantNumbers | undefined {
+  const byVariant = variant ? numbers.byVariant?.[variant] : undefined;
+  return byVariant ? byVariant[studentId] : numbers.students[studentId];
 }
 
 export const DEFAULT_FORMAT: AverageFormat = { methode: 'afronden', decimalen: 1 };
