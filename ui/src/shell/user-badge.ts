@@ -28,6 +28,7 @@ import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
 import { checkDataInBackground, scheduleTamperedCheck } from './notices';
 import { toast } from './toast';
 import { forgetYear } from './year-selects';
+import { showChangesAfterLogin, showRecentChanges } from '../modals/wat-is-nieuw';
 
 /** Tabs only the admin sees; tabs the admin does not see (rubrics: decision 25). */
 const ADMIN_ONLY = ['gebruikers', 'instellingen'];
@@ -117,6 +118,8 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   void Presence.start(user.id);
   if (user.isAdmin) void checkDataInBackground();
   scheduleTamperedCheck();
+  // Decision 190: what changed since the version this user saw last.
+  void showChangesAfterLogin(user, gast);
 }
 
 function logOut(): void {
@@ -169,6 +172,7 @@ function openUserMenu(): void {
       Store.savePreferences({ compact: on }).catch(lookNotSaved);
     },
     onChangePin: () => void changePinFlow(api, onUserChanged),
+    onWatIsNieuw: showRecentChanges,
     onChangePhoto: () =>
       // `saveOwnPhoto` cached the saved record already (review 26-28 n4).
       void openFotoWijzigen(user, api, (saved) => drawAvatar(btn, saved, role)),

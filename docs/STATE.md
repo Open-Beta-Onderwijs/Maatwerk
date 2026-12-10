@@ -29,7 +29,12 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
 - [x] Score grid header: in an exam that mixes lone vragen and opgaven with several, a lone
       vraag's fourth line is a non-breaking space (`screens/scores/cells.ts`), e2e
       `score-grid.spec.ts` "lines up".
-- [ ] "Wat is nieuw" (decision 190 below; backlog item "Changelog after an update").
+- [x] "Wat is nieuw" (decision 190): `ui/src/changelog/wat-is-nieuw.md` (entries 0.46.3 and
+      0.46.4: the user reviews the wording), `domain/changelog.ts`, `modals/wat-is-nieuw.ts`
+      (after login in `showUserBadge`; preference `lastSeenVersion`; a gast's in the local
+      session `lastSeenByUser`), user menu item, Over Maatwerk button. The mock build shows the
+      automatic dialog only with `window.__maatwerkWatIsNieuw` (e2e `wat-is-nieuw.spec.ts`). A
+      unit test demands a dated section for the package version: write it with every bump.
 - [ ] Last (user): version 0.46.4; full suite; `npm run build:exe`; then report.
 
 **Decision 190 (user, 2026-12-10, MC): "Wat is nieuw" (backlog "Changelog after an update").**
