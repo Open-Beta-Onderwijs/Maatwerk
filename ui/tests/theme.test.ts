@@ -73,7 +73,8 @@ describe('accent tokens', () => {
     expect(dark).toEqual({ '--accent': '#e7eaf0', '--on-accent': '#111418' });
     expect(contrast(dark['--accent']!, dark['--on-accent']!)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(dark['--accent']!, DARK_SURFACE)).toBeGreaterThanOrEqual(3);
-    expect(rule("html[data-theme='dark'][data-accent='zwart'] .score-grid")).toEqual({
+    const zwart = "html[data-theme='dark'][data-accent='zwart']";
+    expect(rule(`${zwart} .score-grid,\n${zwart} .po-sc-table`)).toEqual({
       '--accent': '#111418',
       '--on-accent': '#ffffff',
     });
@@ -98,7 +99,9 @@ const NEUTRALS: [string, string, string][] = [
 ];
 
 describe('neutral tokens (spec 2.1)', () => {
-  const light = rule(":root,\nhtml[data-theme='dark'] .score-grid");
+  const light = rule(
+    ":root,\nhtml[data-theme='dark'] .score-grid,\nhtml[data-theme='dark'] .po-sc-table",
+  );
   const dark = rule("html[data-theme='dark']");
   it.each(NEUTRALS)('%s: %s light, %s dark', (token, l, d) => {
     expect(light[token]).toBe(l);
