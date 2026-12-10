@@ -19,6 +19,7 @@ import { berichtenButtonHtml, wireSidePanel } from '../../components/berichten/s
 import type { TagState } from '../../components/berichten/thread';
 import { examThreadId, type Suggestion, type Tag } from '../../domain/berichten';
 import { formatNumber } from '../../domain/format';
+import { examQuestionLabels } from '../../domain/question-structure';
 import type { Exam, Observatie } from '../../domain/types';
 import { onModalCleanup } from '../../shell/modals';
 import { Store } from '../../store';
@@ -31,21 +32,14 @@ import { session } from './session';
 /** The header button, after the N-term stepper (design 3.1). */
 export const BERICHTEN_BUTTON_HTML = berichtenButtonHtml('sc-berichten');
 
-/** A question's label as the grid heading shows it: "3", "II.2", or P/B/D. */
-export function questionLabel(q: Exam['questions'][number]): string {
-  const section = String(q.section ?? '').trim();
-  const number = String(q.number ?? '').trim();
-  if (!number) return q.id;
-  return section ? `${section}.${number}` : number;
-}
-
 function suggestions(p: People, exam: Exam, trigger: string): Suggestion[] {
   if (trigger === '@') return colleagueSuggestions(p);
   if (trigger === '&') return studentSuggestions(p);
+  const labels = examQuestionLabels(exam);
   const vragen: Suggestion[] = exam.questions.map((q) => ({
     kind: 'vraag',
     id: q.id,
-    label: questionLabel(q),
+    label: labels.get(q.id) ?? q.id,
     sub: [`${formatNumber(q.max_points)} pt`, q.rtti].filter(Boolean).join(' · '),
     section: 'Vragen',
     maxPoints: q.max_points,

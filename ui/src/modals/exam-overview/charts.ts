@@ -6,6 +6,7 @@
 // Vraaganalyse restyled only (a bar per question in its RTTI colour, then a thin bar per group).
 
 import { qKind } from '../../domain/grades';
+import { examQuestionLabels } from '../../domain/question-structure';
 import { RTTI_HEX } from '../../domain/rtti-names';
 import { pct, questionStats, type StatAttempt } from '../../domain/statistics';
 import { testKind } from '../../domain/test-type';
@@ -64,11 +65,12 @@ export function boxHtml(data: ExamOverviewData, nameOf: (s: Student) => string):
 /** The questions of the exam with their label and pooled percentage. */
 function questionRows(exam: Exam, attempts: StatAttempt[]) {
   const byId = new Map(questionStats(attempts).map((s) => [s.question, s.points]));
+  const labels = examQuestionLabels(exam);
   return exam.questions.map((q) => {
     const p = byId.get(q.id);
     return {
       q,
-      label: q.section ? `${q.section}${q.number}` : String(q.number ?? ''),
+      label: labels.get(q.id) ?? q.id,
       pct: p && p.max > 0 ? pct(p.scored, p.max) : null,
     };
   });

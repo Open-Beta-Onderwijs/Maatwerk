@@ -116,6 +116,41 @@ export function questionLabel(q: NumberedQuestion, mode: string): string {
   return mode === 'seq' ? String(q.number ?? '') : `${q.section ?? ''}${q.number ?? ''}`;
 }
 
+/**
+ * The ids of the questions that are alone in their opgave in the `alpha` structure (only 4a, no
+ * 4b): they read "4", not "4a" (user, 2026-12-10). Display only: the saved number stays "a".
+ */
+export function loneQuestionIds(questions: readonly NumberedQuestion[], mode: string): Set<string> {
+  if (mode !== 'alpha') return new Set();
+  const count = new Map<string, number>();
+  for (const q of questions) count.set(q.section ?? '', (count.get(q.section ?? '') ?? 0) + 1);
+  return new Set(questions.filter((q) => count.get(q.section ?? '') === 1).map((q) => q.id));
+}
+
+/** The labels of an exam's questions, in order, as every view shows them (`4` for a lone 4a). */
+export function questionLabels(questions: readonly NumberedQuestion[], mode: string): string[] {
+  const lone = loneQuestionIds(questions, mode);
+  return questions.map((q) => (lone.has(q.id) ? (q.section ?? '') : questionLabel(q, mode)));
+}
+
+/** The structure mode of an exam; an old exam without one is guessed from its first question. */
+export function examStructureMode(exam: {
+  questions?: readonly NumberedQuestion[];
+  structureMode?: string | null;
+}): string {
+  return exam.structureMode ?? guessStructureMode(exam.questions?.[0]?.section);
+}
+
+/** Question id -> label for an exam (see `questionLabels`). */
+export function examQuestionLabels(exam: {
+  questions?: readonly NumberedQuestion[];
+  structureMode?: string | null;
+}): Map<string, string> {
+  const qs = exam.questions ?? [];
+  const labels = questionLabels(qs, examStructureMode(exam));
+  return new Map(qs.map((q, i) => [q.id, labels[i]!]));
+}
+
 /** The questions of a new exam or attempt: `count` times 2 points, T1. */
 export function blankQuestions(count: number): NumberedQuestion[] {
   return Array.from({ length: count }, (_, i): NumberedQuestion => ({

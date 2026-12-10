@@ -12,7 +12,7 @@
 
 import { round1 } from './core';
 import { formatFixed, formatNumber, parseDecimal } from './format';
-import { guessStructureMode, type NumberedQuestion, questionLabel } from './question-structure';
+import { examQuestionLabels } from './question-structure';
 import { examResults } from './grades';
 import { fullName } from './ids';
 import { isPo, rubricOf } from './po';
@@ -152,10 +152,9 @@ export function vraagScoreMatches(value: ScoreValue | undefined, onder: number):
 
 /** The question's label as the exam numbers it (`II3`, `1a`, `7`), else its id. */
 export function vraagLabel(exam: Pick<Exam, 'questions' | 'structureMode'>, vraag: string): string {
-  const q = (exam.questions ?? []).find((x) => x.id === vraag) as NumberedQuestion | undefined;
+  const q = (exam.questions ?? []).find((x) => x.id === vraag);
   if (!q || q.number === undefined) return vraag;
-  const first = (exam.questions?.[0] as NumberedQuestion | undefined)?.section;
-  return questionLabel(q, exam.structureMode ?? guessStructureMode(first));
+  return examQuestionLabels(exam).get(vraag) ?? vraag;
 }
 
 /** "1 punt", "1,5 punten". */

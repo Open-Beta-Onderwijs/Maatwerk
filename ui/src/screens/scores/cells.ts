@@ -10,6 +10,7 @@ import { formatGrade, formatNumber, parseDecimalLoose } from '../../domain/forma
 import { gradeCellColor } from '../../domain/grade-colors';
 import { qKind } from '../../domain/grades';
 import { parseScoreNum, type GridData } from '../../domain/scoregrid';
+import { examStructureMode, loneQuestionIds } from '../../domain/question-structure';
 import { isTotalExam } from '../../domain/total-exam';
 import type { Exam, Observatie, Question } from '../../domain/types';
 
@@ -114,6 +115,8 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
   // Question heading: RTTI tag and points (small), then the section and number. A total exam
   // (step 47): points, then P, B or D; no RTTI.
   const total = isTotalExam(exam);
+  // A lone vraag in its opgave shows the opgave only: "4", not "4a" (user, 2026-12-10).
+  const lone = loneQuestionIds(exam.questions, examStructureMode(exam));
   const qHeader = (q: Question) => {
     const kind = qKind(q);
     const title =
@@ -129,7 +132,7 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
       (total
         ? `<span class="hdr-vraag">${esc(q.id)}</span></span>`
         : `<span class="hdr-opgave">${esc(String(q.section ?? ''))}</span>` +
-          `<span class="hdr-vraag">${esc(String(q.number ?? ''))}</span></span>`)
+          `<span class="hdr-vraag">${lone.has(q.id) ? '' : esc(String(q.number ?? ''))}</span></span>`)
     );
   };
   const qHeaderClass = (q: Question) =>
