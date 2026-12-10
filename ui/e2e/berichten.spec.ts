@@ -94,6 +94,35 @@ test.describe('Berichten in Scores invoeren', () => {
     expect(errors).toEqual([]);
   });
 
+  // 0.46.3 (user, 2026-12-10): a score table wider than the minimum modal widened the modal for
+  // the panel, but closing the panel left it that wide.
+  test('a modal grown for a wide table shrinks back when the panel closes', async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await openGrid(page, EXAMS.h2);
+    // A table wider than the minimum width (1320 px): the modal grows to it.
+    // Every section, also the ones built after the first (idle time), so set again while
+    // polling; a resize makes the dialog measure again (it watches DOM changes, not styles).
+    const widen = () =>
+      page.evaluate(() => {
+        for (const s of document.querySelectorAll<HTMLElement>('.score-group-section'))
+          s.style.minWidth = '1500px';
+        window.dispatchEvent(new Event('resize'));
+      });
+    const dlg = page.locator('.dlg.modal-scores');
+    const width = async () => Math.round((await dlg.boundingBox())!.width);
+    await expect.poll(async () => (await widen(), await width())).toBeGreaterThan(1500);
+    const before = await width();
+    const btn = page.locator('#sc-berichten');
+    await btn.click();
+    await expect(panel(page)).toBeVisible();
+    await expect.poll(width).toBeGreaterThan(before + 200);
+    await btn.click();
+    await expect(panel(page)).toHaveCount(0);
+    await expect.poll(width).toBe(before);
+    expect(errors).toEqual([]);
+  });
+
   test("a colleague's message shows as an unread pill until the panel opens", async ({ page }) => {
     await openGrid(page, EXAMS.h2);
     // A colleague writes from another machine; the watcher reports the new file.
