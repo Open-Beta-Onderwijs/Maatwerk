@@ -12,7 +12,7 @@ use serde_json::{Map, Value};
 use crate::error::Result;
 use crate::grades::{Exam, Group};
 use crate::paths::RelPath;
-use crate::rights::scores::{WIS_SUBS, exam_wis_sub, group_wis_sub};
+use crate::rights::scores::{WIS_SUBS, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
 
 /// One school year of one vak.
@@ -25,9 +25,9 @@ pub struct YearData {
     pub records: HashMap<String, Value>,
     /// Ids of the diagnostic tests (`diagnostic: true`; the crate's `Exam` has no such field).
     pub diagnostic: HashSet<String>,
-    /// Exam id -> wiskunde bovenbouw variant (`wisa`-`wisd`, lower case), for the exams that
-    /// have one (the crate's `Exam` has no `subcategory`).
-    pub wis_sub: HashMap<String, String>,
+    /// Exam id -> wiskunde bovenbouw variants (`wisa`-`wisd`, lower case, A-D order), for the
+    /// exams that have any (the crate's `Exam` has no `subcategory`; decision 188: several).
+    pub wis_sub: HashMap<String, Vec<String>>,
 }
 
 /// A student of the year's list.
@@ -114,8 +114,9 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
             {
                 diagnostic.insert(id);
             }
-            if let (Some(sub), Some(id)) = (exam_wis_sub(&e), e.get("id").and_then(id_text)) {
-                wis_sub.insert(id, sub);
+            let subs = exam_wis_subs(&e);
+            if let (false, Some(id)) = (subs.is_empty(), e.get("id").and_then(id_text)) {
+                wis_sub.insert(id, subs);
             }
             let Value::Object(mut map) = e else {
                 return None;

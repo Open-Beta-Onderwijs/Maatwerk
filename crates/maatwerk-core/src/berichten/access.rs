@@ -166,16 +166,18 @@ fn exam_target(
 }
 
 /// The exam's number as the cards show it (`examNumber` in the UI): `volgnummer`; a wiskunde
-/// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10).
+/// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10),
+/// of several variants their letters in A-D order, `5AC03` (decision 188).
 fn exam_number(exam: &Value) -> String {
     let nr = text(exam, "volgnummer");
-    let letter = match text(exam, "subcategory").to_ascii_lowercase().as_str() {
-        "wisa" => 'A',
-        "wisb" => 'B',
-        "wisc" => 'C',
-        "wisd" => 'D',
-        _ => return nr,
-    };
+    let letters: String = rights::scores::exam_wis_subs(exam)
+        .iter()
+        .filter_map(|s| s.chars().last())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    if letters.is_empty() {
+        return nr;
+    }
     let (Ok(n), Ok(jl)) = (
         nr.parse::<i64>(),
         text(exam, "jaarlaag").trim().parse::<i64>(),
@@ -186,7 +188,7 @@ fn exam_number(exam: &Value) -> String {
     if text(exam, "subject") != "wi" || jl < 4 || !(1..=99).contains(&seq) {
         return nr;
     }
-    format!("{jl}{letter}{seq:02}")
+    format!("{jl}{letters}{seq:02}")
 }
 
 /// The attempt's code as the cards show it (`attemptCode` in the UI): the exam's number, and for
@@ -349,6 +351,13 @@ mod tests {
                 json!({"subject": "wi", "subcategory": "onderbouw", "jaarlaag": "3", "volgnummer": 301})
             ),
             "301"
+        );
+        assert_eq!(
+            e(
+                json!({"subject": "wi", "subcategories": ["wisc", "wisa"], "jaarlaag": "5",
+                     "volgnummer": 503})
+            ),
+            "5AC03"
         );
         assert_eq!(
             e(json!({"subject": "nat", "jaarlaag": "4", "volgnummer": 401})),

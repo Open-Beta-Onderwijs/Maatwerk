@@ -55,6 +55,20 @@ always be added and removed only while no student of it has scores; a change ren
 C, with 5C03 present, becomes 5AC04) and the dialog says so before saving. Herkansing/inhaal:
 inherit the parent's subcategories, fixed, and follow the parent's changes.
 
+**Decision 188, matching (user, 2026-12-10, MC, after asking about overviews and opdrachten):**
+observaties and opdrachten match a wiskunde test or PO by subcategory: an item fits when its
+vakken name one of the test's subcategories (WisA-D); an onderbouw test fits only Wis OB; a test
+without a subcategory (older data) fits every wiskunde item, as before. Rubrics have no
+subcategory: PO rubric links stay as they are. Test editor: on Opslaan, when a linked
+observatie misses one of the test's subcategories, one dialog lists them with the user's text
+"Deze observaties zijn niet gekoppeld aan alle subcategorieën van deze toets. Met het opslaan
+van deze toets worden de observaties automatisch ook gekoppeld aan de subcategorieën van deze
+toets waaraan ze nog niet waren gekoppeld."; OK saves the observaties (vakken + the missing
+variants) and then the test; Annuleren saves nothing (no link that does not fit). Existing
+links that no longer fit: Gegevenscontrole lists them, the write guard only refuses what a
+write newly breaks (as now). Group overviews: no extra decision (columns by `groupFitsExam`,
+numbers by `byVariant`, an A+C test counts in A and in C).
+
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No
 renumbering. `minAppVersion` 0.45.0 stays (0.46.0 meets it).

@@ -280,7 +280,8 @@ fn po(id: &str, parent: Option<&str>) -> serde_json::Value {
     e
 }
 
-/// Decision 8: a PO's jaarlaag, schoolsoort, subcategorie and rubric stay once its family has data.
+/// Decision 8: a PO's jaarlaag, schoolsoort and rubric stay once its family has data (its
+/// subcategories follow decision 188, `wiskunde_subcategories_are_added_freely_...`).
 #[test]
 fn a_po_with_data_keeps_its_scope_and_rubric() {
     let (_t, s) = setup();
@@ -291,7 +292,6 @@ fn a_po_with_data_keeps_its_scope_and_rubric() {
     for (field, value) in [
         ("jaarlaag", json!("4")),
         ("schoolsoort", json!(["vwo"])),
-        ("subcategory", json!("wisb")),
         ("rubric_id", json!("r2")),
     ] {
         let (mut changed, mut changed_h) = (po("p1", None), po("p1h", Some("p1")));
@@ -569,4 +569,108 @@ fn a_scored_exam_keeps_its_total_mode() {
     back["id"] = json!("e2");
     let msg = locked(s.write_json(&exam_rel("e2"), &back, Expect::Any));
     assert!(msg.contains("puntentotaal"), "{msg}");
+}
+
+fn wi_exam(id: &str, parent: Option<&str>, subs: &[&str]) -> serde_json::Value {
+    let mut e = exam(id, parent);
+    e["subject"] = json!("wi");
+    e["jaarlaag"] = json!("5");
+    if let [one] = subs {
+        e["subcategory"] = json!(one);
+    } else {
+        e["subcategories"] = json!(subs);
+    }
+    e
+}
+
+fn wi_score(s: &Storage, student: &str, exam: &str) {
+    put(
+        s,
+        &format!("{Y}/scores/wi/{student}.json"),
+        json!({ "scores": { exam: { "q1": 1 } } }),
+    );
+}
+
+/// Decision 188: a subcategory can always be added; one is removed only while no student of its
+/// groups has data for the family (the herkansing's data counts too).
+#[test]
+fn wiskunde_subcategories_are_added_freely_and_removed_only_without_their_scores() {
+    let (_t, s) = setup();
+    let group = |id: &str, name: &str, students: &[&str]| {
+        put(
+            &s,
+            &format!("{Y}/groups/{id}.json"),
+            json!({ "id": id, "name": name, "subject": "wi", "jaarlaag": "5",
+                    "student_ids": students }),
+        );
+    };
+    group("ga", "5wisA1", &["101"]);
+    group("gc", "5wisC1", &["201"]);
+    put(&s, exam_rel("w1").as_str(), wi_exam("w1", None, &["wisa"]));
+    wi_score(&s, "101", "w1");
+    let write = |e: serde_json::Value| s.write_json(&exam_rel("w1"), &e, Expect::Any);
+    // Adding C to an A test with A scores: fine; removing C again: no C scores, fine.
+    write(wi_exam("w1", None, &["wisa", "wisc"])).unwrap();
+    write(wi_exam("w1", None, &["wisa"])).unwrap();
+    write(wi_exam("w1", None, &["wisa", "wisc"])).unwrap();
+    // A has scores: it stays.
+    let msg = locked(write(wi_exam("w1", None, &["wisc"])));
+    assert!(msg.contains("subcategorie A"), "{msg}");
+    // A C score on a herkansing locks C on the original.
+    put(
+        &s,
+        exam_rel("w1h").as_str(),
+        wi_exam("w1h", Some("w1"), &["wisa", "wisc"]),
+    );
+    wi_score(&s, "201", "w1h");
+    let msg = family_save(
+        &s,
+        vec![
+            wi_exam("w1h", Some("w1"), &["wisa"]),
+            wi_exam("w1", None, &["wisa"]),
+        ],
+    );
+    assert!(msg.contains("subcategorie C"), "{msg}");
+    // Adding B to the family together: fine.
+    save_exam_family(
+        &s,
+        Y,
+        &[
+            wi_exam("w1h", Some("w1"), &["wisa", "wisb", "wisc"]),
+            wi_exam("w1", None, &["wisa", "wisb", "wisc"]),
+        ],
+        None,
+        std::time::SystemTime::now(),
+    )
+    .unwrap();
+    // A herkansing on its own cannot differ from its original (decision 5).
+    let msg = locked(s.write_json(
+        &exam_rel("w1h"),
+        &wi_exam("w1h", Some("w1"), &["wisa", "wisb", "wisc", "wisd"]),
+        Expect::Any,
+    ));
+    assert!(
+        msg.contains("subcategorie hoort bij de verzamelkaart"),
+        "{msg}"
+    );
+}
+
+/// Decision 188: an observatie fits a wiskunde test when it names one of the test's
+/// subcategories (Wis OB for onderbouw); a test without one takes any wiskunde variant.
+#[test]
+fn observaties_fit_a_wiskunde_test_by_its_subcategories() {
+    let obs = |vakken: &[&str]| json!({ "id": "o", "subjects": vakken });
+    let ac = wi_exam("t", None, &["wisa", "wisc"]);
+    assert!(obs_misfits_test(&obs(&["wisa"]), &ac).is_empty());
+    assert!(obs_misfits_test(&obs(&["wisb", "wisc"]), &ac).is_empty());
+    assert_eq!(obs_misfits_test(&obs(&["wisb"]), &ac), ["vak WisA/WisC"]);
+    assert_eq!(obs_misfits_test(&obs(&["wisob"]), &ac), ["vak WisA/WisC"]);
+    let mut ob = exam("t", None);
+    ob["subject"] = json!("wi");
+    ob["subcategory"] = json!("onderbouw");
+    assert!(obs_misfits_test(&obs(&["wisob"]), &ob).is_empty());
+    assert_eq!(obs_misfits_test(&obs(&["wisa"]), &ob), ["vak Wis OB"]);
+    // Older data: no subcategory, any wiskunde variant fits.
+    ob["subcategory"] = serde_json::Value::Null;
+    assert!(obs_misfits_test(&obs(&["wisd"]), &ob).is_empty());
 }

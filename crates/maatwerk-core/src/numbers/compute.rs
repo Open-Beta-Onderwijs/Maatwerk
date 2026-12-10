@@ -359,17 +359,22 @@ pub fn compute(
 
     // Wiskunde bovenbouw (user, 2026-12-10): per variant of a group, its members' numbers over
     // the exams of that variant and those without one, as the scores' roster (groupFitsExam).
-    let mut exam_subs: HashMap<&str, &str> = HashMap::new();
+    // An exam of several variants (decision 188) counts in each of them.
+    let mut exam_subs: HashMap<&str, &[String]> = HashMap::new();
     for y in all_years.iter().chain(std::iter::once(current)) {
-        for (id, sub) in &y.wis_sub {
-            exam_subs.insert(id, sub);
+        for (id, subs) in &y.wis_sub {
+            exam_subs.insert(id, subs);
         }
     }
     let mut by_variant: BTreeMap<String, BTreeMap<String, VariantNumbers>> = BTreeMap::new();
     if !exam_subs.is_empty() {
         let variants: BTreeSet<&str> = group_subs.values().map(String::as_str).collect();
         for sub in variants {
-            let fits = |e: &Exam| exam_subs.get(e.id.as_str()).is_none_or(|s| *s == sub);
+            let fits = |e: &Exam| {
+                exam_subs
+                    .get(e.id.as_str())
+                    .is_none_or(|s| s.iter().any(|x| x == sub))
+            };
             let exams_v: Vec<Exam> = exams.iter().filter(|e| fits(e)).cloned().collect();
             let all_v: Vec<Exam> = all_exams.iter().filter(|e| fits(e)).cloned().collect();
             let members: HashSet<&str> = groups
@@ -479,10 +484,8 @@ mod tests {
         let wis_sub = exams
             .iter()
             .filter_map(|e| {
-                Some((
-                    e["id"].as_str()?.to_owned(),
-                    e["subcategory"].as_str()?.to_owned(),
-                ))
+                let subs = crate::rights::scores::exam_wis_subs(e);
+                Some((e["id"].as_str()?.to_owned(), subs)).filter(|(_, s)| !s.is_empty())
             })
             .collect();
         YearData {
@@ -712,6 +715,49 @@ mod tests {
         assert_eq!(n.by_variant["wisd"]["a"].average.unwrap().shown, 4.6);
         assert_eq!(n.groups["gb"].year.unwrap().mean, 7.3);
         assert_eq!(n.groups["gd"].year.unwrap().fails, 100.0);
+    }
+
+    #[test]
+    fn an_exam_of_several_variants_counts_in_each() {
+        // Decision 188: "subcategories": ["wisb", "wisd"] counts for the wisB and the wisD group,
+        // not for a wisA group.
+        let pta = |id: &str, nr: u32| json!({"id": id, "volgnummer": nr, "type": "pta", "n_term": 1, "questions": q(10)});
+        let mut b1 = pta("b1", 1);
+        b1["subcategory"] = json!("wisb");
+        let mut bd = pta("bd", 2);
+        bd["subcategories"] = json!(["wisd", "WisB"]);
+        let mut now = year(
+            vec![b1, bd],
+            vec![("a", json!({"scores": {"b1": {"q1": 8}, "bd": {"q1": 2}}}))],
+        );
+        for e in &mut now.exams {
+            e.academic_year = Some("2026-2027".into());
+        }
+        assert_eq!(now.wis_sub["bd"], ["wisb", "wisd"]);
+        let group = |id: &str| -> Group {
+            serde_json::from_value(
+                json!({"id": id, "subject": "wi", "jaarlaag": "5", "student_ids": ["a"]}),
+            )
+            .unwrap()
+        };
+        let subs = HashMap::from([
+            ("ga".to_owned(), "wisa".to_owned()),
+            ("gb".to_owned(), "wisb".to_owned()),
+            ("gd".to_owned(), "wisd".to_owned()),
+        ]);
+        let n = compute(
+            "wi",
+            &now,
+            &[now.clone()],
+            &[student("a", true)],
+            &[group("ga"), group("gb"), group("gd")],
+            &subs,
+            Formats::default(),
+        );
+        // wisB: (8,2 + 2,8) / 2 = 5,5; wisD: 2,8 only; wisA: neither exam.
+        assert_eq!(n.by_variant["wisb"]["a"].average.unwrap().shown, 5.5);
+        assert_eq!(n.by_variant["wisd"]["a"].average.unwrap().shown, 2.8);
+        assert!(n.by_variant["wisa"]["a"].average.is_none());
     }
 
     #[test]

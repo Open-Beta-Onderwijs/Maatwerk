@@ -889,6 +889,12 @@ fn wiskunde_setup(s: &Storage) {
         }
         put(&format!("{Y}/exams/{id}.json"), e);
     }
+    // Decision 188: a test of wisB and wisD.
+    put(
+        &format!("{Y}/exams/wbd.json"),
+        json!({ "id": "wbd", "kind": "toets", "subject": "wi", "jaarlaag": "4",
+                "subcategories": ["wisd", "wisb"] }),
+    );
 }
 
 fn check_wi(s: &Storage, who: &Session, student: &str, new: Value) -> Result<()> {
@@ -923,6 +929,12 @@ fn wiskunde_the_lock_follows_the_exams_subcategory() {
     assert!(check_wi(&s, &t2, "s4", score("wb")).is_ok());
     assert!(check_wi(&s, &t2, "s4", score("wd")).is_ok());
     assert!(is_forbidden(check_wi(&s, &t1, "s4", score("wb"))));
+    // A test of wisB and wisD: S1 is T1's in wisD and T2's in wisB, so both; S2 (T1's wisB1)
+    // too; S3 only T2's.
+    assert!(check_wi(&s, &t1, "s1", score("wbd")).is_ok());
+    assert!(check_wi(&s, &t2, "s1", score("wbd")).is_ok());
+    assert!(check_wi(&s, &t1, "s2", score("wbd")).is_ok());
+    assert!(is_forbidden(check_wi(&s, &t1, "s3", score("wbd"))));
     // Both changes at once: the wisB part is refused.
     let both = json!({ "scores": { "wd": { "q1": 3 }, "wb": { "q1": 2 } } });
     assert!(is_forbidden(check_wi(&s, &t1, "s1", both)));

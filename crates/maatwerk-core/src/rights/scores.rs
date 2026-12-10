@@ -45,7 +45,7 @@ pub(super) fn check_score_write(
         return Ok(());
     }
     let year_ctx = YearGroups::read(storage, year, vak, &session.user_id)?;
-    // Per exam: a wiskunde bovenbouw exam counts only the groups of its subcategory (user,
+    // Per exam: a wiskunde bovenbouw exam counts only the groups of its subcategories (user,
     // 2026-12-09: teaching a student in 4wisD1 is no right to their 4wisB scores).
     for entry in &changed {
         let ok = match entry {
@@ -298,10 +298,50 @@ fn group_grading(rec: &Value, exam: &str) -> Map<String, Value> {
 /// The wiskunde bovenbouw subcategories: an exam with one of these counts only the groups of it.
 pub(crate) const WIS_SUBS: [&str; 4] = ["wisa", "wisb", "wisc", "wisd"];
 
-/// An exam's wiskunde bovenbouw subcategory, lower case (`None`: any group counts).
-pub(crate) fn exam_wis_sub(exam: &Value) -> Option<String> {
-    let sub = exam.get("subcategory")?.as_str()?.to_ascii_lowercase();
-    WIS_SUBS.contains(&sub.as_str()).then_some(sub)
+/// An exam's wiskunde bovenbouw subcategories, lower case, in A-D order (empty: any group
+/// counts). Several are written as `subcategories: ["wisa", "wisc"]`, one as `subcategory:
+/// "wisa"` (decision 188); the list wins when it names any.
+pub(crate) fn exam_wis_subs(exam: &Value) -> Vec<String> {
+    let lower = |v: &Value| v.as_str().map(str::to_ascii_lowercase);
+    let listed: Vec<String> = exam
+        .get("subcategories")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(lower)
+        .collect();
+    let named: Vec<String> = if listed.iter().any(|s| WIS_SUBS.contains(&s.as_str())) {
+        listed
+    } else {
+        exam.get("subcategory")
+            .and_then(lower)
+            .into_iter()
+            .collect()
+    };
+    WIS_SUBS
+        .iter()
+        .filter(|w| named.iter().any(|s| s == *w))
+        .map(|s| (*s).to_owned())
+        .collect()
+}
+
+/// The wiskunde variant codes (`wisob`, `wisa`-`wisd`) an observatie or opdracht must name one of
+/// to fit `exam` (decision 188): a bovenbouw exam's subcategories, `wisob` for an onderbouw exam.
+/// Empty: any wiskunde variant fits (an exam without a subcategory, older data; another vak).
+pub(crate) fn exam_wi_variants(exam: &Value) -> Vec<String> {
+    let subs = exam_wis_subs(exam);
+    if !subs.is_empty() {
+        return subs;
+    }
+    let onderbouw = exam
+        .get("subcategory")
+        .and_then(Value::as_str)
+        .is_some_and(|s| s.eq_ignore_ascii_case("onderbouw"));
+    if onderbouw {
+        vec!["wisob".to_owned()]
+    } else {
+        vec![]
+    }
 }
 
 /// A group's wiskunde subcategory: the `subcategory` field, else read from the name as the UI's
@@ -353,9 +393,10 @@ impl YearGroups {
     /// group whose subcategory is unknown fits every exam (lenient, user 2026-12-09, review 53
     /// M2: a CSV-imported "4awi" stays listed and editable as before step 53).
     fn teaches(&self, student: &str, exam: Option<&Value>) -> bool {
-        let want = exam.and_then(exam_wis_sub);
+        let want = exam.map(exam_wis_subs).unwrap_or_default();
         self.groups.iter().any(|(sub, students)| {
-            students.contains(student) && (want.is_none() || sub.is_none() || *sub == want)
+            students.contains(student)
+                && (want.is_empty() || sub.as_ref().is_none_or(|s| want.contains(s)))
         })
     }
 }
