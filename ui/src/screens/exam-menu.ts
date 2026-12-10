@@ -30,6 +30,7 @@ import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
 import type { CardKind } from './toetsen/cards';
 import { prebuildScoreModal } from './scores/build';
+import { exportExamScoresCsv, exportPoScoresCsv } from './scores/csv-save';
 import { openScoreModal } from './scores/modal';
 import { renderToetsenList } from './toetsen';
 
@@ -90,6 +91,12 @@ async function poMenuItems(examId: string, kind: CardKind, year: string): Promis
           ? null
           : 'Er zijn geen observaties gekoppeld aan deze PO of zijn rubric.',
       run: () => openOpdrachtenGenererenModal(examId, year),
+    },
+    {
+      icon: ICONS.download,
+      label: 'Scores exporteren naar CSV',
+      disabled: summary ? 'Exporteer de scores per poging (origineel of herkansing).' : null,
+      run: () => exportPoScoresCsv(examId, year),
     },
     'sep',
   ];
@@ -178,6 +185,14 @@ async function buildMenuItems(examId: string, kind: CardKind, year: string): Pro
           ? null
           : 'Er zijn geen observaties gekoppeld aan deze toets.',
       run: () => openOpdrachtenGenererenModal(examId, year),
+    },
+    {
+      icon: ICONS.download,
+      label: 'Scores exporteren naar CSV',
+      disabled: summary
+        ? 'Exporteer de scores per poging (origineel, inhaal of herkansing).'
+        : null,
+      run: () => exportExamScoresCsv(examId, year),
     },
     'sep',
   ];
