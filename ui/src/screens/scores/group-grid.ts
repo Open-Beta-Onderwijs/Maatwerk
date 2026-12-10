@@ -16,6 +16,7 @@ import {
 } from '../../components/score-grid/score-grid';
 import {
   computeRowStatus,
+  failsText,
   groupStatus,
   normalizeScore,
   parseGradeInput,
@@ -210,13 +211,16 @@ export function createGroupGrid(
     else if (onRow || onCol) td.classList.add('sc-cross');
   }
 
-  // "<n> leerlingen · alle scores ingevuld" in the group's sticky heading.
+  // "<n> leerlingen · alle scores ingevuld · <k> onvoldoendes (<p>%)" in the group's sticky
+  // heading.
   const info = layer.querySelector<HTMLElement>('.sc-group-info');
   function updateInfo(): void {
     if (!info) return;
-    const s = groupStatus(gridData.slice(0, summaryIdx), exam);
+    const rows = gridData.slice(0, summaryIdx);
+    const s = groupStatus(rows, exam);
     const n = students.length;
-    info.textContent = `${n} ${n === 1 ? 'leerling' : 'leerlingen'} · ${s.text}`;
+    const fails = failsText(rows.map((r) => r[gradeCol]));
+    info.textContent = `${n} ${n === 1 ? 'leerling' : 'leerlingen'} · ${s.text}${fails ? ` · ${fails}` : ''}`;
     info.dataset.level = s.level;
   }
   updateInfo();

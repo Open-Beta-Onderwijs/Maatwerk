@@ -15,7 +15,7 @@
 //   N+5+TOFF    = spacer3
 //   N+6+TOFF    = R%, then T1%, T2%, I%
 
-import { round1 } from './core';
+import { isFail, round1 } from './core';
 import { formatFixed, formatGrade, formatNumber, parseDecimal, parseDecimalLoose } from './format';
 import { calcResults } from './grades';
 import { classQuestions, scorePoints, stats } from './statistics';
@@ -263,6 +263,23 @@ export function recomputeSummaryRow(
   clearSpecialRow(sdRow);
   sdRow[N + 3 + TOFF] = totaalStats ? formatFixed(totaalStats.sd) : '';
   sdRow[N + 4 + TOFF] = gradeStats ? formatFixed(gradeStats.sd) : '';
+}
+
+/**
+ * "5 onvoldoendes (20%)" after a group's status line (user, 2026-12-10): the grades below 5,5
+ * among the students who have a grade (as the Gemiddelde row); the percentage is the crate's
+ * `stats`. Empty when no student has a grade. `gradeCells`: the rows' Cijfer cells.
+ */
+export function failsText(gradeCells: readonly unknown[]): string {
+  const grades = gradeCells.flatMap((c) => {
+    if (typeof c !== 'string' || !c || c === '—') return [];
+    const g = parseDecimalLoose(c);
+    return isNaN(g) ? [] : [g];
+  });
+  const s = stats(grades);
+  if (!s) return '';
+  const n = grades.filter((g) => isFail(g)).length;
+  return `${n} ${n === 1 ? 'onvoldoende' : 'onvoldoendes'} (${s.fails}%)`;
 }
 
 /** The status line of a group in the score modal (board 13) and how it reads. */
