@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-10 (step 53d: built and tested, before the review)
+Last updated: 2026-12-10 (step 53d: review fixed, template, header, Wat is nieuw, 0.46.4; exe build)
 Branch: `step/53d-multi-subcategory` (from `step/53c-fixes` at `26058c8`, not merged yet: 53c
 waits for the user's OK on the numbers and the visual diffs)
 
@@ -35,7 +35,11 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
       session `lastSeenByUser`), user menu item, Over Maatwerk button. The mock build shows the
       automatic dialog only with `window.__maatwerkWatIsNieuw` (e2e `wat-is-nieuw.spec.ts`). A
       unit test demands a dated section for the package version: write it with every bump.
-- [ ] Last (user): version 0.46.4; full suite; `npm run build:exe`; then report.
+- [x] Version 0.46.4 (`614f470`). Full suite: fmt, clippy, cargo test (28 binaries), lint,
+      typecheck, unit 1658, SPDX, licences, chromium e2e 590 green. Visual: 24 diffs = the 18
+      known 0.46.3 ones + user-menu-teacher/admin x 3 themes ("Wat is nieuw" item), intended.
+- [ ] `npm run build:exe` (user), then report. Open: user OK on the 53c numbers, the visual
+      baselines, the Wat-is-nieuw texts; then merge 53c and 53d into main, tag, push for CI.
 
 **Decision 190 (user, 2026-12-10, MC): "Wat is nieuw" (backlog "Changelog after an update").**
 The last-seen version is a field in the gebruiker's file (shared: once per teacher, any PC). The
