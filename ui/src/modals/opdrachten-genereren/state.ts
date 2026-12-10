@@ -21,7 +21,7 @@ export interface OgState {
   savedJson: string;
   /** "Negeer jaarlaag & schoolsoort", "Negeer observatie" (F-36): saved with the coupling. */
   filter: Required<OpdrachtenFilter>;
-  /** Student ids unticked for this run. */
+  /** The (student, opdracht) rows unticked for this run, as {@link pairKey}s. */
   excluded: Set<string>;
   includeAnswers: boolean;
   assignments: Assignments | null;
@@ -51,8 +51,16 @@ export const fmtOnder = (onder: number): string => formatFixed(Number(onder));
 /** Points as typed in a question card: `2`, `1,5`. */
 export const fmtPunten = (onder: number): string => formatNumber(Number(onder));
 
+/** One row of the student list: a student and one of their opdrachten (user, 2026-12-10). */
+export const pairKey = (studentId: string | number, opdrachtId: string): string =>
+  JSON.stringify([String(studentId), opdrachtId]);
+
+/** The students with their ticked opdrachten; a student with none left is dropped. */
 export function includedStudents(state: OgState): Assignment[] {
-  return (state.assignments?.students ?? []).filter(
-    (e) => !state.excluded.has(String(e.student.id)),
-  );
+  return (state.assignments?.students ?? []).flatMap((e) => {
+    const items = e.items.filter(
+      (it) => !state.excluded.has(pairKey(e.student.id, it.opdracht.id)),
+    );
+    return items.length ? [{ ...e, items }] : [];
+  });
 }
