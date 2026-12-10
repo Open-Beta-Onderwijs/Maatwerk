@@ -2,6 +2,14 @@
 
 Minor review findings and deferred work (PLAN.md 2.3). Newest first.
 
+## User requests (not yet planned)
+
+- **Changelog after an update (user, 2026-12-10):** when the app is opened for the first time
+  after an update, show the user what changed since the version they last used (a "Wat is
+  nieuw" dialog, Dutch text, written for teachers). Needs: the last-seen version stored per
+  gebruiker, the changelog shipped with the app, and the entries of every version in between
+  when several were skipped. Not yet in a step.
+
 ## Step 53 triage (2026-12-08)
 
 Every item below that is not struck through was checked against the code at `2d52c19`. The

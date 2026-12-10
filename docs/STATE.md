@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-10 (step 53b: done, version 0.46.2, pushed for CI)
+Last updated: 2026-12-10 (step 53b: done, version 0.46.2, merged into main, tag `step-53b`)
 Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
 step 52's code is in main through step 53, decision 157)
 
@@ -163,9 +163,12 @@ to Onderhoud.
       updated) green; WebKit 580 passed, 3 failed (the known local drag and drop: po-grading 445,
       po 267, po 324). Release exe 0.46.2 built for the user's test on a data copy.
 
-**Next action:** watch the CI run of `step/53b-visual-workflow`; commit the CI baselines it
-writes from the artifacts; then merge 53b into main (merge commit, tag `step-53b`) after the
-user's OK.
+- [x] 53b.15 CI run 48508590683 green on all jobs. The 45 views per platform it wrote are
+      committed from `visual-macos`, `visual-windows`, `visual-linux` (62 per platform; the 17
+      kept ones identical to the artifacts). Backlog: "Changelog after an update" (user,
+      2026-12-10). Merged into `main` (merge commit, tag `step-53b`) and pushed (user).
+
+**Next action:** none in step 53b; next step per `PLAN-2.md` after the user's word.
 
 **53b-a done (2026-12-09).** Not yet done in 53b-a: visual baselines (after the user's OK, item
 11). The scratch screenshot setup is local only (see 53b.2).
