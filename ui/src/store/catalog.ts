@@ -16,6 +16,7 @@ import { cache, changed, listKey } from './cache';
 import { SAVE_FAILED, deleteFile, saveEntity } from './io';
 import { getActiveSubject, ypObs, ypRubric } from './session';
 import type { StoreError } from './types';
+import { examWiVariants } from '../domain/wis-subs';
 
 // ── Observaties ────────────────────────────────────────────────────────────
 /** An observatie's vakken: `subjects`, or the older single `subject`. */
@@ -225,7 +226,12 @@ export function obsLinkScopes(obsId: string) {
   const tests = [...cache.exams.values()]
     .flat()
     .filter((e) => examUses(e, obsId))
-    .map((e) => ({ jaarlaag: e.jaarlaag, schoolsoort: e.schoolsoort, subject: e.subject }));
+    .map((e) => ({
+      jaarlaag: e.jaarlaag,
+      schoolsoort: e.schoolsoort,
+      subject: e.subject,
+      variants: examWiVariants(e),
+    }));
   const rubrics = [...cache.rubrics.values()]
     .flat()
     .filter((r) => rubricUses(r, obsId))

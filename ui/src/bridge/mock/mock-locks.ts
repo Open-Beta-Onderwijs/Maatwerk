@@ -11,6 +11,8 @@ import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
 import { WI_VARIANTS } from '../../domain/opdrachten';
+import { groupWisSub } from '../../domain/rights';
+import { examWisSubs, examWiVariants, wisLetters } from '../../domain/wis-subs';
 
 type Obj = Record<string, unknown>;
 
@@ -119,12 +121,53 @@ function guardGroup(files: LockFiles, rel: string, next: unknown): string | null
     : null;
 }
 
+/** The subcategories have their own rule (decision 188, `guardWisSubs`). */
 const PO_SCOPE_FIELDS: [string, string][] = [
   ['jaarlaag', 'jaarlaag'],
   ['schoolsoort', 'schoolsoort'],
-  ['subcategory', 'subcategorie'],
   ['rubric_id', 'rubric'],
 ];
+
+/**
+ * Decision 188, as the core's `guard_wis_subs`: a subcategory is removed only while no student of
+ * its groups has data for the exam's family.
+ */
+function guardWisSubs(
+  files: LockFiles,
+  year: string,
+  vak: string,
+  id: string,
+  o: Obj,
+  n: Obj,
+): string | null {
+  const after = examWisSubs(n);
+  const removed = examWisSubs(o).filter((s) => !after.includes(s));
+  if (!removed.length) return null;
+  const students = new Set(
+    files
+      .dir(`${year}/groups`)
+      .map(({ data }) => obj(data))
+      .filter((g) => text(g.subject).toLowerCase() === vak.toLowerCase())
+      .filter((g) =>
+        removed.includes(
+          groupWisSub({ subcategory: text(g.subcategory), name: text(g.name) }) ?? '',
+        ),
+      )
+      .flatMap((g) => ids(g.student_ids)),
+  );
+  if (!students.size) return null;
+  const root = text(n.parent_id) || text(o.parent_id) || id;
+  const family = [root, ...attemptsOf(files, year, root)];
+  const scored = files
+    .dir(`${year}/scores/${vak}`)
+    .some(
+      ({ name, data }) =>
+        students.has(name.replace(/\.json$/, '')) && family.some((e) => hasData(obj(data), e)),
+    );
+  if (!scored) return null;
+  const letters = removed.map((s) => wisLetters([s])).join(', ');
+  return `Er zijn al scores van leerlingen in subcategorie ${letters}: die kan niet meer worden verwijderd.`;
+}
 
 function guardExam(
   files: LockFiles,
@@ -151,6 +194,8 @@ function guardExam(
     return 'Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer worden verwijderd.';
   if (isTotalExam(n) !== isTotalExam(o) && examHasData(files, year, vak, id))
     return 'Er zijn scores ingevoerd voor deze toets: "Alleen puntentotaal" ligt vast.';
+  const subs = guardWisSubs(files, year, vak, id, o, n);
+  if (subs) return subs;
   if (n.kind === 'po' || o.kind === 'po') {
     const changed = PO_SCOPE_FIELDS.filter(([k]) => !same(o[k], n[k])).map(([, l]) => l);
     const root = text(n.parent_id) || text(o.parent_id) || id;
@@ -213,6 +258,7 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
       jaarlaag: e.jaarlaag as string,
       schoolsoort: ids(e.schoolsoort),
       subject: text(e.subject),
+      variants: examWiVariants(e as Parameters<typeof examWiVariants>[0]),
     })),
     rubrics: links.rubrics.map((r) => ({
       jaarlagen: ids(r.jaarlagen),
@@ -230,9 +276,20 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
     ...locked.vakken.filter((v) => !now.subjects.includes(v)).map((v) => `vak ${v}`),
   ];
   // Every wiskunde variant at once: a `wi` link fits none of them any more.
-  const wiUsed = [...scopes.tests, ...scopes.rubrics].some((l) => l.subject === 'wi');
+  const wiUsed = [...scopes.tests.filter((t) => !t.variants?.length), ...scopes.rubrics].some(
+    (l) => l.subject === 'wi',
+  );
   if (wiUsed && scope(old).subjects.some(isWi) && !now.subjects.some(isWi))
     gone.push('vak wiskunde');
+  // A test of given variants (decision 188): every one of them at once.
+  for (const t of scopes.tests) {
+    const v = t.variants ?? [];
+    const fits = (s: readonly string[]) => s.some((x) => v.includes(x));
+    if (t.subject !== 'wi' || !v.length || !fits(scope(old).subjects) || fits(now.subjects))
+      continue;
+    const label = `vak ${v.map((x) => (x === 'wisob' ? 'Wis OB' : `Wis${wisLetters([x])}`)).join('/')}`;
+    if (!gone.includes(label)) gone.push(label);
+  }
   // The toetstype rule (decision 23, edit-locks 2.6): a linked test keeps Toets, a linked
   // rubric keeps PO; absent means `toets` (review 41 m2, as the core's `misfits`).
   const tt = (v: unknown) => {

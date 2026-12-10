@@ -6,6 +6,7 @@
 
 import type { Exam, Meta, Student } from './types';
 import { opaqueId } from './v2';
+import { examWisSubs, type WisSubFields } from './wis-subs';
 
 /** School year of `now`: it turns over on 1 August, local time (BR 10). */
 export function currentSchoolYear(now: Date = new Date()): string {
@@ -100,11 +101,12 @@ export function parseGroupName(
   return { jaarlaag, subcategory };
 }
 
-/** A wiskunde bovenbouw exam's variant (`wisa`-`wisd`), counted on its own; else null. */
-function numberingVariant(e: Pick<Exam, 'subject' | 'subcategory' | 'jaarlaag'>): string | null {
-  const sub = (e.subcategory ?? '').toLowerCase();
+type NumberingFields = WisSubFields & Pick<Exam, 'jaarlaag'>;
+
+/** A wiskunde bovenbouw exam's variants (`wisa`-`wisd`), counted on their own; else empty. */
+function numberingVariants(e: NumberingFields): string[] {
   const upper = parseInt(String(e.jaarlaag ?? ''), 10) >= 4;
-  return e.subject === 'wi' && upper && ['wisa', 'wisb', 'wisc', 'wisd'].includes(sub) ? sub : null;
+  return e.subject === 'wi' && upper ? examWisSubs(e) : [];
 }
 
 /**
@@ -112,21 +114,23 @@ function numberingVariant(e: Pick<Exam, 'subject' | 'subcategory' | 'jaarlaag'>)
  * of that jaarlaag mod 100) + 1; undefined when the jaarlaag is not a number.
  * Overflows above 99 exams per jaarlaag (quirk B27). A wiskunde bovenbouw exam of
  * a variant counts only that variant's exams (shown as `4A01`, `4B01`; user,
- * 2026-12-10), so two variants can share a stored number.
+ * 2026-12-10), so two variants can share a stored number. One of several variants
+ * counts the exams of any of them (decision 188: A+C after 5A02 and 5C01 is `5AC03`,
+ * and the next A-only one `5A04`).
  */
 export function nextVolgnummer(
-  existing: Pick<Exam, 'jaarlaag' | 'volgnummer' | 'subject' | 'subcategory'>[],
+  existing: (NumberingFields & Pick<Exam, 'volgnummer'>)[],
   jaarlaag: Exam['jaarlaag'],
-  exam: Pick<Exam, 'subject' | 'subcategory'> = {},
+  exam: WisSubFields = {},
 ): number | undefined {
   const jl = parseInt(String(jaarlaag), 10);
   if (isNaN(jl)) return undefined;
-  const variant = numberingVariant({ ...exam, jaarlaag });
+  const variants = numberingVariants({ ...exam, jaarlaag });
   const same = existing.filter(
     (e) =>
       String(e.jaarlaag) === String(jaarlaag) &&
       e.volgnummer &&
-      (!variant || numberingVariant(e) === variant),
+      (!variants.length || numberingVariants(e).some((v) => variants.includes(v))),
   );
   const maxSeq = same.length > 0 ? Math.max(...same.map((e) => e.volgnummer! % 100)) : 0;
   return jl * 100 + maxSeq + 1;

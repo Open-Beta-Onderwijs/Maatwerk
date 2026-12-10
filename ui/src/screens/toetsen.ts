@@ -44,6 +44,7 @@ import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
 import { examThreadId } from '../domain/berichten';
+import { examWiVariants } from '../domain/wis-subs';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -112,8 +113,9 @@ async function computeExamWarnings(
   return problems.length > 0 ? problems : null;
 }
 
-const SUBCATEGORY_TO_FILTER: Record<string, string> = {
-  onderbouw: 'OB',
+/** The Subvak filter key of each wiskunde variant (`examWiVariants`). */
+const VARIANT_TO_FILTER: Record<string, string> = {
+  wisob: 'OB',
   wisa: 'WisA',
   wisb: 'WisB',
   wisc: 'WisC',
@@ -205,10 +207,11 @@ function filteredExams(year: string): Exam[] {
   if (activeSubject === 'wi') {
     // Klas 1-6 filter (by numeric jaarlaag)
     exams = exams.filter((e) => jaarlagKlasFilter.has(String(e.jaarlaag ?? '')));
-    // Subcategory filter (OB / WisA / WisB / WisC / WisD)
+    // Subcategory filter (OB / WisA / WisB / WisC / WisD); an exam of several shows when any of
+    // its subcategories is on (decision 188).
     exams = exams.filter((e) => {
-      const filterKey = SUBCATEGORY_TO_FILTER[e.subcategory ?? ''];
-      return filterKey ? jaarlagFilter.has(filterKey) : true;
+      const keys = examWiVariants(e).map((v) => VARIANT_TO_FILTER[v]!);
+      return !keys.length || keys.some((k) => jaarlagFilter.has(k));
     });
   } else {
     exams = exams.filter((e) => jaarlagFilter.has(String(e.jaarlaag ?? '')));

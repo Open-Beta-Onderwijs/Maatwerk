@@ -30,6 +30,10 @@ import { countFields, showCountField } from './toets-nieuw';
 import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
+import { isPo } from '../domain/po';
+import { withWisSubs } from '../domain/wis-subs';
+import { addMissingVariants } from './obs-variants';
+import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
 const ATTEMPT_KINDS = [
@@ -195,6 +199,15 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
   const parent = all.find((e) => e.id === parentId);
   if (!parent) return;
   const resits: Exam[] = Store.getResitsSync(parentId, year);
+  // Wiskunde 4-6 (decision 188): the family's subcategories are changed here, for every attempt.
+  const withVak: Exam = {
+    ...parent,
+    subject: parent.subject ?? Store.getActiveSubject() ?? undefined,
+  };
+  const wisField = hasWisSubField(withVak);
+  const outsideFamily = Store.getExamsSync(year, withVak.subject).filter(
+    (e) => e.id !== parentId && e.parent_id !== parentId,
+  );
 
   openModal({
     title: 'Verzamelkaart bewerken',
@@ -216,6 +229,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
         <label>Periode</label>
         ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], parent.periode)}
       </div>
+      ${wisField ? wisSubFieldHtml(withVak) : ''}
     </div>
     <div class="u-gap-20 u-mt-10 form-row">
       ${stepperField('Weging', 'f-sum-weging', { value: parent.weging ?? 1, step: 0.5, min: 0, max: 100 })}
@@ -230,6 +244,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       const wegingSeEl = el.querySelector<HTMLElement>('#f-sum-weging-se')!;
       wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
+      const wisSubs = wisField ? wireWisSubs(el, withVak, outsideFamily) : null;
 
       el.querySelector('#f-sum-save')!.addEventListener('click', async () => {
         const naam = el.querySelector<HTMLInputElement>('#f-sum-naam')!.value.trim();
@@ -237,11 +252,22 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
           toast('Vul een naam in.', 'error');
           return;
         }
-        const shared = {
+        let shared: Partial<Exam> = {
           ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
           periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
           weging_se: spinnerValue(wegingSeEl),
         };
+        if (wisSubs) {
+          const chosen = wisSubs.read();
+          if (!chosen.length) {
+            toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
+            return;
+          }
+          // The attempts share the original's subcategories and number (decision 188).
+          shared = { ...withWisSubs(shared, chosen), volgnummer: wisSubs.volgnummer() };
+          const next = { ...withVak, ...shared } as Exam;
+          if (!isPo(parent) && !(await addMissingVariants(next, parent.obs_ids ?? []))) return;
+        }
 
         // The whole family at once (decision 5): the core checks the members agree. Each
         // resit: its title from the new name and its own description.

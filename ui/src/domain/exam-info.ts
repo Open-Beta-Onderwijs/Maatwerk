@@ -10,6 +10,7 @@ import { calcResults, type RttiCategory } from './grades';
 import { rapportTotals } from './statistics';
 import { groupCountText, isPo } from './po';
 import type { Exam, Question } from './types';
+import { examWisSubs, wisLetters } from './wis-subs';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];
 
@@ -83,26 +84,20 @@ export interface AttemptFields {
   description?: string;
   subject?: string;
   subcategory?: string | null;
+  subcategories?: string[];
   jaarlaag?: string | number;
 }
-
-const VARIANT_LETTER: Readonly<Record<string, string>> = {
-  wisa: 'A',
-  wisb: 'B',
-  wisc: 'C',
-  wisd: 'D',
-};
 
 /**
  * The exam's number as shown: `501`; a wiskunde bovenbouw exam of a variant shows jaarlaag,
  * variant letter and two digits, `4A01`, `5B12` (user, 2026-12-10; the stored number stays
- * jaarlaag * 100 + sequence, step 54 renumbers the old ones per variant). Empty without one.
+ * jaarlaag * 100 + sequence, step 54 renumbers the old ones per variant). Several variants show
+ * their letters in A-D order, `5AC03` (decision 188). Empty without one.
  */
 export function examNumber(e: AttemptFields): string {
   if (e.volgnummer == null) return '';
   const nr = e.volgnummer;
-  const letter =
-    e.subject === 'wi' ? VARIANT_LETTER[(e.subcategory ?? '').toLowerCase()] : undefined;
+  const letter = e.subject === 'wi' ? wisLetters(examWisSubs(e)) : '';
   const jl = parseInt(String(e.jaarlaag ?? ''), 10);
   const seq = nr - jl * 100;
   if (!letter || !(jl >= 4) || !(seq >= 1 && seq <= 99)) return String(nr);

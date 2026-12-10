@@ -15,7 +15,14 @@ import { examGroups, examObservaties, groupStudentsOf } from './roster';
 export function csvFileName(
   exam: Pick<
     Exam,
-    'title' | 'volgnummer' | 'parent_id' | 'description' | 'subject' | 'subcategory' | 'jaarlaag'
+    | 'title'
+    | 'volgnummer'
+    | 'parent_id'
+    | 'description'
+    | 'subject'
+    | 'subcategory'
+    | 'subcategories'
+    | 'jaarlaag'
   >,
 ): string {
   const base = [attemptCode(exam), exam.title ?? '']

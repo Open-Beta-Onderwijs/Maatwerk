@@ -4,6 +4,8 @@
 // (`maatwerk-core::rights`) refuses a score write the session may not make; this module is the
 // same rule for the UI (which cells are locked) and the mock backend. Pure.
 
+import { examWisSubs, type WisSubFields } from './wis-subs';
+
 /** The role string the backend gets at login. */
 export type BackendRole = 'docent' | 'beheer' | `bestuur:${string}`;
 
@@ -18,6 +20,7 @@ export interface GroupLike {
 export interface ExamLike {
   kind?: string;
   subcategory?: string | null;
+  subcategories?: readonly string[] | null;
   obs_ids?: readonly string[];
   projectgroepen?: readonly { id: string; student_ids: readonly (string | number)[] }[];
 }
@@ -36,16 +39,6 @@ export function bestuurOf(
   return [s?.voorzitter, s?.secretaris].filter((id): id is string => !!id);
 }
 
-const WIS_SUBS = ['wisa', 'wisb', 'wisc', 'wisd'];
-
-/** An exam's wiskunde bovenbouw subcategory, lower case; null: every group fits. */
-export function examWisSub(
-  exam: { subcategory?: string | null } | null | undefined,
-): string | null {
-  const s = (exam?.subcategory ?? '').toLowerCase();
-  return WIS_SUBS.includes(s) ? s : null;
-}
-
 /** A group's wiskunde subcategory: the field, else from the name ("4wisB2" -> `wisb`). */
 export function groupWisSub(g: { subcategory?: string | null; name?: string }): string | null {
   const field = (g.subcategory ?? '').toLowerCase();
@@ -56,17 +49,18 @@ export function groupWisSub(g: { subcategory?: string | null; name?: string }): 
 
 /**
  * Whether a group belongs to an exam's roster and lock (user, 2026-12-09): a wiskunde bovenbouw
- * exam (wisa-wisd) takes only the groups of its subcategory; any other exam every group. A group
+ * exam (wisa-wisd) takes only the groups of its subcategories (several: decision 188); any other
+ * exam every group. A group
  * whose subcategory is unknown (a CSV-imported "4awi") fits every exam (lenient, user
  * 2026-12-09, review 53 M2). As `maatwerk-core::rights::scores`.
  */
 export function groupFitsExam(
   g: { subcategory?: string | null; name?: string },
-  exam: { subcategory?: string | null } | null | undefined,
+  exam: WisSubFields | null | undefined,
 ): boolean {
-  const want = examWisSub(exam);
+  const want = examWisSubs(exam);
   const sub = groupWisSub(g);
-  return !want || !sub || sub === want;
+  return !want.length || !sub || want.includes(sub);
 }
 
 /**
@@ -203,7 +197,7 @@ export function teacherMayWrite(
       if (!ctx.own(null).has(student)) return false;
       continue;
     }
-    // Per exam: a wiskunde bovenbouw exam counts only its subcategory's groups.
+    // Per exam: a wiskunde bovenbouw exam counts only its subcategories' groups.
     if (ctx.own(ctx.exam(examId)).has(student)) continue;
     if (!examChangeAllowed(student, examId, old, next, ctx)) return false;
   }

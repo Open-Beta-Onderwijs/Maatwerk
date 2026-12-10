@@ -9,6 +9,7 @@ import { editableStudents, lockTitle } from '../domain/rights';
 import type { Group } from '../domain/types';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
+import type { WisSubFields } from '../domain/wis-subs';
 
 interface UserLike {
   id: string;
@@ -27,13 +28,9 @@ export interface ScoreLock {
 
 /**
  * The lock for the scores of `vak` in school year `year`; with `exam`, only the groups that fit
- * it count (a wiskunde bovenbouw exam: its subcategory's groups; user 2026-12-09).
+ * it count (a wiskunde bovenbouw exam: its subcategories' groups; user 2026-12-09, decision 188).
  */
-export function scoreLock(
-  vak: string,
-  year: string,
-  exam?: { subcategory?: string | null } | null,
-): ScoreLock {
+export function scoreLock(vak: string, year: string, exam?: WisSubFields | null): ScoreLock {
   const user = Store.getActiveUser() as UserLike | null;
   if (Store.isGast()) {
     return {

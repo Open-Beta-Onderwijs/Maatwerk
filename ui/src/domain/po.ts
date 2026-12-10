@@ -17,6 +17,8 @@ export interface PoScope {
   jaarlaag?: string | number | null;
   /** Wiskunde: a bovenbouw subcategory takes only its groups (`groupFitsExam`). */
   subcategory?: string | null;
+  /** Wiskunde: several, each with its groups (decision 188). */
+  subcategories?: readonly string[] | null;
 }
 
 /** A class (Groep) as far as the PO screens read it. */

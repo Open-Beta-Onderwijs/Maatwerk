@@ -752,3 +752,17 @@ table.questions-table .exam-obs-chip {
   color: var(--muted);
   font-size: var(--fs-caption);
 }
+
+/* Wiskunde subcategories (decision 188): the renumber note under A-D, and the observaties the
+   save adds subcategories to. */
+.wis-sub-note {
+  max-width: 220px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  line-height: 1.35;
+}
+.obs-variants-list {
+  margin: 0;
+  padding-left: 18px;
+}

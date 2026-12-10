@@ -39,6 +39,7 @@ import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
   kindBoxFields,
   kindFields,
+  LOCKED_TITLE,
   lockedObsBlock,
   segmented,
   showLockedWegingSe,
@@ -50,6 +51,9 @@ import { examSteps, openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
 import { questionRow } from './toets-edit-row';
 import { isTotalExam } from '../domain/total-exam';
+import { fitsWiVariants, withWisSubs } from '../domain/wis-subs';
+import { addMissingVariants } from './obs-variants';
+import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
 interface Observatie {
   id: string;
@@ -58,7 +62,12 @@ interface Observatie {
   jaarlagen?: unknown[];
   schoolsoort?: string[];
   toetstypes?: unknown;
+  subjects?: string[];
+  subject?: string;
 }
+
+const obsSubjects = (o: Observatie): string[] =>
+  o.subjects?.length ? o.subjects : o.subject ? [o.subject] : [];
 
 export async function openExamModal(
   existingId: string | null,
@@ -139,6 +148,14 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
   const boundaries = extractBoundaries(questions, mode);
   cascadeStructure(questions, boundaries, mode);
 
+  // A new test has no vak yet: the active one (as the Store saves it).
+  const withVak: Exam = { ...exam, subject: exam.subject ?? Store.getActiveSubject() ?? undefined };
+  // Wiskunde 4-6 (decision 188): the subcategories, with the attempts through the Verzamelkaart.
+  const wisField = hasWisSubField(withVak);
+  const outsideFamily = Store.getExamsSync(toetsYear, withVak.subject).filter(
+    (e) => e.id !== exam.id && e.parent_id !== exam.id,
+  );
+
   // An attempt's observaties are its original's (F-12): shown, not chosen.
   const obsLocked = !!exam.parent_id;
   const obsBefore = [...(exam.obs_ids ?? [])];
@@ -150,6 +167,8 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           // Tests offer only observaties of toetstype Toets (F-23, decision 23).
           if (!obsHasToetstype(o, 'toets')) return false;
           if (!(o.jaarlagen ?? []).map(String).includes(String(exam.jaarlaag))) return false;
+          // Wiskunde (decision 188): one of the test's subcategories; a linked one stays listed.
+          if (!obsBefore.includes(o.id) && !fitsWiVariants(obsSubjects(o), withVak)) return false;
           const obsSS = o.schoolsoort ?? [];
           if (obsSS.length === 0) return true;
           return (exam.schoolsoort ?? []).some((ss) => obsSS.includes(ss));
@@ -214,6 +233,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         <label>Periode</label>
         ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], exam.periode, lockTopFields)}
       </div>
+      ${wisField ? wisSubFieldHtml(withVak, lockTopFields ? LOCKED_TITLE : null) : ''}
       ${stepperField('Weging', 'f-eweging2', { value: weging, step: 0.5, min: 0, max: 100 }, lockTopFields)}
       ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
       ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
@@ -267,6 +287,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       };
 
       wireSpinners(el);
+      const wisSubs = wisField && !lockTopFields ? wireWisSubs(el, withVak, outsideFamily) : null;
       const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
       const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
       const wegingEl = el.querySelector<HTMLElement>('#f-eweging2')!;
@@ -437,8 +458,25 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
               ...obsBefore.filter((id) => !offered.has(id)),
             ];
+        let original: Exam = {
+          ...exam,
+          title,
+          n_term: nterm,
+          structureMode: mode,
+          obs_ids,
+          ...top,
+        };
+        if (wisSubs) {
+          const chosen = wisSubs.read();
+          if (!chosen.length) {
+            toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
+            return;
+          }
+          original = { ...withWisSubs(original, chosen), volgnummer: wisSubs.volgnummer() };
+        }
+        // Decision 188: linked observaties get the test's missing subcategories, after asking.
+        if (!obsLocked && !(await addMissingVariants({ ...withVak, ...original }, obs_ids))) return;
         const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
-        const original = { ...exam, title, n_term: nterm, structureMode: mode, obs_ids, ...top };
         if (resits.length) {
           // With attempts the family is saved at once (decision 5): the core checks every
           // attempt keeps the original's observaties, then saves the attempts and the original

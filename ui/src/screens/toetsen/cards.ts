@@ -14,6 +14,7 @@ import type { Exam } from '../../domain/types';
 import { ICONS } from '../../utils/icons';
 import { miniHistHtml } from '../cards/mini-hist';
 import { cardLine1, cardRtti, miniHistogram } from './card-model';
+import { examWisSubs, wisLetters } from '../../domain/wis-subs';
 
 export { miniHistHtml } from '../cards/mini-hist';
 
@@ -23,17 +24,15 @@ export type CardKind = 'solo' | 'summary' | 'attempt';
 /** Cards per row (decision 41). */
 export const COLUMNS = 3;
 
-const SUB_LETTER: Record<string, string> = { wisa: 'A', wisb: 'B', wisc: 'C', wisd: 'D' };
-
 const LOCK =
   '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 
 const LOCK_TITLE =
   'Observaties worden bij het aanmaken overgenomen van het origineel en kunnen niet los worden gewijzigd';
 
-/** Wiskunde A/B/C/D before the code, from jaarlaag 4 on. */
+/** Wiskunde A/B/C/D before the code, from jaarlaag 4 on; several: `AC` (decision 188). */
 function subBadge(e: Exam): string {
-  const letter = e.subject === 'wi' ? SUB_LETTER[e.subcategory ?? ''] : undefined;
+  const letter = e.subject === 'wi' ? wisLetters(examWisSubs(e)) : '';
   if (!letter || parseInt(String(e.jaarlaag), 10) < 4) return '';
   return `<span class="test-badge test-badge--sub">${letter}</span>`;
 }
