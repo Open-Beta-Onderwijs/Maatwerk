@@ -135,7 +135,7 @@ export function cardSummary(numbers: CardNumbers, best: boolean): CardSummary {
     mean: st ? st.mean : null,
     meanText: st ? formatFixed(st.mean) : '—',
     sdText: st ? formatFixed(st.sd) : '—',
-    // "2 onvoldoende (9%)" (user, 2026-12-11): the count by the crate's rule, its percentage.
+    // "2 onvoldoendes (9%)" (decision 195): the count by the crate's rule, its percentage.
     failText: st
       ? examFailCountText(numbers.grades.filter((g) => isFail(g)).length, st.fails)
       : 'nog geen cijfers',

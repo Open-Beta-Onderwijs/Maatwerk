@@ -170,14 +170,21 @@ test.describe('exam overview (board 46)', () => {
     const sections = d.locator('.xo-table tbody.xo-section');
     const n = await sections.count();
     expect(n).toBeGreaterThan(1);
+    // Decision 195: the class's fails after its count, plural (exam results).
     await expect(sections.first().locator('.ov-section__head')).toHaveText(
-      /^Groep .+ · \d+ leerlingen?( · \d+ onvoldoendes? \(\d+%\))?$/,
+      /^Groep .+ · \d+ leerlingen? · \d+ onvoldoendes? \(\d+%\)$/,
     );
     await expect(d.locator('.xo-table .ov-foot--mean')).toHaveCount(n);
     await expect(d.locator('.xo-table .ov-foot--sd')).toHaveCount(n);
     await expect(d.locator('.xo-table thead th.xo-col-rtti')).toHaveText(['R', 'T1', 'T2', 'I']);
-    await expect(d.locator('.xo-summary')).toContainText(
-      /\d+ leerlingen · .* · \d+ onvoldoendes? \(\d+%\)$/,
+    const summary = /\d+ leerlingen · .* · \d+ onvoldoendes? \(\d+%\)$/;
+    await expect(d.locator('.xo-summary')).toContainText(summary);
+    // The summary line stays above every tab; the Cijferverdeling cards say the same.
+    await d.locator('[data-tab="cijferverdeling"]').click();
+    await expect(d.locator('.xo-summary')).toBeVisible();
+    await expect(d.locator('.xo-summary')).toContainText(summary);
+    await expect(d.locator('.ov-meanline').first()).toHaveText(
+      /^gem\. \d,\d ± \d,\d · \d+ onvoldoendes? \(\d+%\)$/,
     );
   });
 
@@ -254,6 +261,11 @@ test.describe('exam overview (board 46)', () => {
   }) => {
     const d = await openExamOverview(page, true);
     await expect(d.locator('.xo-table thead th.xo-col-dot')).toHaveCount(1);
+    // Decision 195: the verzameloverzicht has the fails too, in the summary and per class.
+    await expect(d.locator('.xo-summary')).toContainText(/ · \d+ onvoldoendes? \(\d+%\)$/);
+    await expect(d.locator('.xo-table .ov-section__head').first()).toHaveText(
+      / · \d+ onvoldoendes? \(\d+%\)$/,
+    );
     const dot = d.locator('.xo-table .ov-dot').first();
     await expect(dot).toBeVisible();
     await expect(dot).toHaveAttribute('title', /^(Herkansing|Inhaal) \(poging \d\)$/);

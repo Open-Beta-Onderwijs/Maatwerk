@@ -107,7 +107,7 @@ test.describe('exam list (spec 4.7)', () => {
       /^\d+(,\d+)? punten( \+ \d+ bonus)? · weging rapport \d+/,
     );
     await expect(card.locator('.tcard-rtti b')).toHaveText(['R', 'T1', 'T2', 'I']);
-    // The numbers fill in: count, mean ± SD, % onvoldoende, ten bins in the mini histogram.
+    // The numbers fill in: count, mean ± SD, "N onvoldoendes (P%)", ten bins in the mini histogram.
     await expect(card.locator('[data-count]')).toHaveText(/^\d+ leerlingen?$/);
     await expect(card.locator('.tcard-fail')).toHaveText(
       /(\d+ onvoldoendes? \(\d+%\)|nog geen cijfers)$/,

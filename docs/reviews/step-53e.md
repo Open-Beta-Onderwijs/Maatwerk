@@ -280,6 +280,101 @@ the golden exceptions are right, the data fix follows the established pattern an
 grade differ from what the crate reads. Fix or decide m2-1 before release (teachers will meet it
 right after the data fix); m2-2 is a test gap.
 
+## Third review (decision 195)
+
+Scope: `0e7dbc0` (plural on the Toetsen tab, onvoldoendes in the exam overviews). Checked:
+`ui/src` grep for `onvoldoende` outside tests, the exam overview (`index.ts`, `resultaten.ts`,
+`charts.ts`, `data.ts`), `overview/common.ts`, `overview/histogram.ts`, the callers of
+`meanLineHtml`/`histCardHtml`, the Toetsen card, the changelog. Ran `npx vitest run` on the
+exam-overview, group-overview, cards, card-model and scoregrid-fails tests (62 passed), `tsc
+--noEmit` (clean), and `overviews.spec.ts` + `toetsen.spec.ts` on chromium against a fresh
+`build:mock` (55 passed).
+
+What holds:
+
+- Coverage. The summary line lives in `.xo-summary-host` outside the tab panes
+  (`modals/exam-overview/index.ts:185`, filled at `:241-245`), so it shows on all six tabs, and
+  the verzamelkaart opens the same modal (`screens/toetsen.ts:320`, `screens/exam-menu.ts:166` ->
+  `modals/herkansing.ts:194`, `isSummary = true`). Class headers: `resultaten.ts:163-166`.
+  Cijferverdeling cards (all students and per class) and the PO overview's Cijferverdeling go
+  through `histCardHtml` -> `meanLineHtml(grades, examFailCountText)` (`overview/histogram.ts:101`).
+  Toetsen cards: `screens/toetsen/card-model.ts:139-141`; Scores invoeren: `domain/scoregrid.ts:304`.
+  No "% onvoldoende" text is left on the Toetsen side; the only one left in `ui/src` is the
+  Groepen card fallback (`screens/cards/card-html.ts:110`, unreachable, n2 above). The Groepen
+  side stays singular: `failCountText` in `group-overview/charts.ts:27`, `model.ts`,
+  `jaarlaag.ts`, `card-html.ts`.
+- Count vs percentage. Both use the crate's rule: `isFail` is `round1(g) < 5,5`
+  (`crates/maatwerk-grades/src/round.rs:170`) and `stats().fails` counts with the same `is_fail`
+  (`crates/maatwerk-grades/src/stats.rs:34`), so a 5,45 shown as 5,5 passes in both and a 5,44
+  fails in both. Every place feeds both from one list: summary `data.grades`; class header the
+  section's rows with `grade !== null` (`resultaten.ts:107-110`, the same filter as the GEMIDDELDE
+  footer at `:72`); `grade` is the override when there is one and in the verzameloverzicht
+  `best.grade`, the attempt that counts (`data.ts:167`); Cijferverdeling cards `g.grades`.
+- `meanLineHtml`: the three callers changed (two via `histCardHtml`, one in the group overview);
+  the wording is escaped (`overview/common.ts:78`); `summaryHtml` does not escape but the text
+  is digits only.
+
+### Minor
+
+#### m3-1. The e2e tests do not pin the new texts where they matter
+
+`ui/e2e/overviews.spec.ts:173-181`. The class header regex makes the fail part optional
+(`( · \d+ onvoldoendes? \(\d+%\))?`), so it passes with the fails missing. The summary is only
+checked on Resultaten of an individual exam; nothing checks it on another tab, in the
+verzameloverzicht, or the Cijferverdeling cards' `.ov-meanline`. Suggested fix: assert the
+header of a section that has grades without the `?`; click Cijferverdeling and assert
+`.xo-summary` is still visible with `/\d+ onvoldoendes? \(\d+%\)$/` and a `.ov-meanline` with
+the same; in `toetsen.spec.ts`'s B-05 block (verzameloverzicht) assert `.xo-summary` too.
+
+#### m3-2. No unit test for `meanLineHtml`'s wording, so Groepen singular is unpinned
+
+`ui/src/overview/common.ts:72-80`, `ui/src/modals/group-overview/charts.ts:27`. The group
+overview stays singular only because its caller passes `failCountText`; swapping it for
+`examFailCountText` breaks no test (the Groepen tests cover the subtitle, jaarlaag rows and
+cards, not the Cijferverdeling card line). Suggested fix: a test of `meanLineHtml([4, 5, 7],
+failCountText)` -> `… · 2 onvoldoende (67%)`, `examFailCountText` -> `… · 2 onvoldoendes
+(67%)`, `[4, 7]` -> `1 onvoldoende (50%)` with both, `[]` -> `Nog geen cijfers`; and one of the
+group overview's `verdelingHtml` containing "onvoldoende (" but not "onvoldoendes".
+
+### Nit
+
+#### n3-1. Stale comments
+
+`ui/src/screens/toetsen/card-model.ts:138` still says `"2 onvoldoende (9%)" (user,
+2026-12-11)` above the plural call; `ui/e2e/toetsen.spec.ts:110` says "% onvoldoende". Update
+to decision 195.
+
+#### n3-2. Resultaten headers and Cijferverdeling cards can disagree for the same class
+
+The Resultaten sections list every fitting group's members (`examGroups` + `groupStudentsOf`,
+`index.ts:132-135`, a student in two groups counts in both); the Cijferverdeling cards put
+each student in one group (`studentGroup`, `data.ts:96`). With cluster groups "Groep 3A · 7
+onvoldoendes" and the 3A card can now show different counts. Pre-existing for the student count
+and the mean; mention it to the user if cluster groups are common, otherwise leave.
+
+#### n3-3. The header's percentage is over the graded students, not the "XX leerlingen"
+
+`resultaten.ts:163-166`: "22 leerlingen · 7 onvoldoendes (35%)" when 20 are graded; a reader
+dividing 7/22 expects 32% (the commit message's own example, 7/22 = 32%, reads that way). The
+summary line has no such gap (its count is `data.grades.length`). Correct by the crate's rule;
+only worth a word if the user asks.
+
+#### n3-4. The PO overview is only partly converted
+
+`modals/po-overview/index.ts:50` (subtitle) and `po-overview/resultaten.ts:142` (klas headers)
+have no onvoldoende count, while its Cijferverdeling now has the plural line. The request names
+the exam overview only, so this is a question for the user, not a defect.
+
+The changelog (`ui/src/changelog/wat-is-nieuw.md`) is accurate: Groepen singular, Toetsen
+plural with the example, and the overviews "in elk tabblad bovenaan en per klas achter het
+aantal leerlingen" match the code (the PO Cijferverdeling is not mentioned; fine).
+
+### Verdict
+
+No blockers or majors. The request is covered on every tab, in the individual exam and the
+verzameloverzicht, and count and percentage come from the same list and the same crate rule
+everywhere. m3-1 and m3-2 are test gaps worth closing before the push; the nits are optional.
+
 ## Resolution
 
 - **M1: fixed, decision 192 (user MC, 2026-12-11).** The diagnosis was wrong (confirmed:
@@ -316,3 +411,18 @@ right after the data fix); m2-2 is a test gap.
   crate only for hex, a BOM or `1e400` in an old stored text. Noted for step 54 (normalise data).
 - **n2-2: fixed, decision 194.** `minAppVersion` rises only when the fix converts a file; a test
   checks that it stays otherwise.
+
+### Third review
+
+- **m3-1: fixed.** The class header must carry the fails; the summary is checked on
+  Cijferverdeling too, with the card's mean line, and in the verzameloverzicht (summary and
+  class header).
+- **m3-2: fixed.** `meanLineHtml` singular and plural, the exam histogram card plural and the
+  Groepen Cijferverdeling (`verdelingHtml`) singular are unit-tested.
+- **n3-1: fixed** (comments). **n3-2: no change** (as the count and mean already were).
+  **n3-3: no change**; the percentage is over the graded rows, as everywhere.
+- **n3-4: for the user.** The PO overview's subtitle and klas headers have no fail count yet;
+  only its Cijferverdeling cards (shared code) do.
+
+CI run 48759019545 (`f8232ae`): Windows green; macOS and Linux WebKit failed two tests on a
+navigation race ("Importing a module script failed."), test-only, fixed in `5ef9de0`.

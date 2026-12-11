@@ -2,6 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_FORMAT } from '../../domain/numbers';
+import { verdelingHtml } from './charts';
 import { failsSummary, type GroupModel, type Row } from './model';
 
 // "2 onvoldoende (9%)" in the overview subtitle and the jaarlaag class rows (user, 2026-12-11).
@@ -36,5 +37,15 @@ describe('failsSummary', () => {
   it('empty without any average', () => {
     expect(failsSummary(model([row(null)]))).toBe('');
     expect(failsSummary(model([]))).toBe('');
+  });
+});
+
+describe('verdelingHtml (decision 195)', () => {
+  it('the Groepen Cijferverdeling cards stay singular', () => {
+    const m = {
+      columns: [{ original: { id: 'e1', title: 'T1' } }],
+      rows: [5.4, 7, 3].map((g) => ({ cells: [{ grade: g }] })),
+    } as unknown as GroupModel;
+    expect(verdelingHtml(m)).toContain('· 2 onvoldoende (67%)</span>');
   });
 });
