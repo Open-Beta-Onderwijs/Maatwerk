@@ -13,7 +13,7 @@ import { obsGroupBarsHtml } from '../../overview/obs-bars';
 import { averagesStats, columnStats } from '../../overview/sections';
 import { esc } from '../../utils/html';
 import { groupColor } from '../exam-overview/charts';
-import { obsRows, type GroupModel } from './model';
+import { failsSummary, obsRows, type GroupModel } from './model';
 import { examNumber } from '../../domain/exam-info';
 
 export interface ClassSection {
@@ -45,9 +45,11 @@ export function classRowHtml(m: GroupModel, sec: ClassSection, sep: (j: number) 
     (m.showSe
       ? `<td class="ov-col-jaar gl-class__mean">${ovPillHtml(avg((r) => r.seAvg, m.formats.se))}</td>`
       : '');
+  // "· 22 leerlingen · 2 onvoldoende (9%)" (user, 2026-12-11).
+  const fails = failsSummary(m, sec.rows);
   return (
     `<tr class="gl-class"><th class="gl-class__head" scope="row">${esc(sec.name)} ` +
-    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}</span></th>` +
+    `<span class="ov-section__extra">${esc(sec.docent)} · ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${fails ? ` · ${esc(fails)}` : ''}</span></th>` +
     `${means}${jaar}</tr>`
   );
 }

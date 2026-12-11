@@ -123,14 +123,22 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
     await expect(card).toContainText('alle klassen');
     await expect(card).toContainText('8 leerlingen · 2 klassen');
     // The numbers of all students together (crate), not "nog geen cijfers".
-    await expect(card.locator('[data-grade-stats]')).toContainText('onvoldoende');
+    const fails = card.locator('[data-grade-stats] .g-card__fails');
+    await expect(fails).toHaveText(/^\d+ onvoldoende \(\d+%\)$/);
+    const cardFails = await fails.textContent();
 
     await card.click();
     const d = page.locator('.dlg').last();
     await expect(d.locator('.dlg-title')).toHaveText('Jaarlaag 3');
+    // All classes together after the count, as on the card; each class in its row (user,
+    // 2026-12-11).
+    await expect(d.locator('.dlg-subtitle')).toHaveText(/ · 8 leerlingen · (.+)$/);
+    await expect(d.locator('.dlg-subtitle')).toContainText(` · R: ${cardFails}`);
     // Resultaten: a row per class, the students under it, one footer.
     await expect(d.locator('tr.gl-class')).toHaveCount(2);
-    await expect(d.locator('tr.gl-class').first()).toContainText('3 leerlingen');
+    await expect(d.locator('tr.gl-class').first()).toContainText(
+      /3 leerlingen · R: \d+ onvoldoende \(\d+%\) · SE: \d+ onvoldoende \(\d+%\)/,
+    );
     await expect(d.locator('tr.ov-row')).toHaveCount(8);
     await expect(d.locator('.ov-foot--mean')).toHaveCount(1);
 

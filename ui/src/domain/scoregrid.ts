@@ -93,20 +93,34 @@ export function computeRowStatus(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
 ): 'ok' | 'partial' | 'invalid' {
   if (!row || row[0] === '__avg__' || row[0] === '__std__') return 'ok';
-  for (let qi = 0; qi < exam.questions.length; qi++) {
-    const q = exam.questions[qi]!;
-    const val = row[2 + qi];
-    if (!cellEntered(val)) continue;
-    const upper = String(val).toUpperCase().trim();
-    if (upper === 'N') continue;
-    const num = parseScoreNum(val);
-    if (isNaN(num) || scorePoints(num, q.max_points) === null) return 'invalid';
-  }
+  if (exam.questions.some((q, qi) => isInvalidScore(row[2 + qi], q))) return 'invalid';
   const { any, complete } = rowEntryState(row, exam);
   return any && !complete ? 'partial' : 'ok';
 }
 
-const cellEntered = (v: GridCell | undefined) => v !== '' && v !== undefined && v !== null;
+const cellEntered = (v: unknown) => v !== '' && v !== undefined && v !== null;
+
+/**
+ * A grid cell or stored score that is not empty, not N and not a number 0…max (decimal comma or
+ * point; the range check is the grade rules'). Stored N is "N" (format v2) or null.
+ */
+function isInvalidScore(v: unknown, q: Pick<Question, 'max_points'>): boolean {
+  if (!cellEntered(v) || String(v).toUpperCase().trim() === 'N') return false;
+  const num = parseScoreNum(v);
+  return isNaN(num) || scorePoints(num, q.max_points) === null;
+}
+
+/**
+ * The ids of the questions whose stored score is invalid, in question order, read as the score
+ * grid reads them (the Toetsen card's warning, user 2026-12-11: it counted a stored "N" and a
+ * decimal comma as invalid while the grid showed nothing wrong).
+ */
+export function invalidScoreIds(
+  exam: Pick<Exam, 'questions'>,
+  scores: Readonly<Record<string, unknown>>,
+): string[] {
+  return exam.questions.filter((q) => isInvalidScore(scores[q.id], q)).map((q) => q.id);
+}
 
 /** `entryState` of a grid row (question cells start at column 2). */
 function rowEntryState(row: GridCell[], exam: Pick<Exam, 'questions' | 'structureMode'>) {

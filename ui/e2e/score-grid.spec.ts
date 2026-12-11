@@ -29,6 +29,7 @@ import {
   YEAR,
   chooseVak,
   enterPin,
+  examMenuItem,
   login,
   logout,
   openExamMenu,
@@ -246,6 +247,30 @@ test.describe('entering scores', () => {
     await select(page, 0, E.q2);
     await page.keyboard.press('Delete');
     await expect(toasts).toHaveCount(0);
+  });
+
+  // User, 2026-12-11: the Toetsen card warned "ongeldige score" for scores the grid accepts (a
+  // stored N); now it reads them as the grid does and names the vraag.
+  test('G14d the card warns only for what the grid calls invalid, naming the vraag', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const id = await studentIdOf(page, 0);
+    await typeInto(page, 0, E.q1, 'N');
+    await select(page, 0, E.q2);
+    await pasteText(page, '2,0\t4');
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'N', q2: 2, q3: 4 });
+    await page.keyboard.press('Escape');
+    await expect(gridTable(page)).toBeHidden();
+    const warning = page.locator(`.exam-warning[data-examid="${EXAMS.empty}"]`);
+    // The fill removes the warning when there is nothing to say.
+    await expect(warning).toHaveCount(0);
+
+    await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
+    await typeInto(page, 0, E.q3, '9'); // max 4; its label is III3, as in the grid's toast
+    await page.keyboard.press('Escape');
+    await expect(gridTable(page)).toBeHidden();
+    await expect(warning).toHaveAttribute('title', / — ongeldige score \(vraag III3\)$/);
   });
 
   // Decision 122 (step 53b, 12b): Scores invoeren grows with its grid, up to the window minus

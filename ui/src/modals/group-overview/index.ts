@@ -25,7 +25,7 @@ import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
 import { openProfielModal } from '../profile';
 import { boxHtml, rttiHtml, verdelingHtml } from './charts';
-import { buildGroupModel, type GroupModel } from './model';
+import { buildGroupModel, failsSummary, type GroupModel } from './model';
 import { fitHeat, observatiesHtml } from './observaties';
 import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
 import { cohortsOf, type Cohort } from '../../domain/cohorts';
@@ -187,8 +187,19 @@ async function openOverview(
   const memberIds = new Set(students.map((s) => String(s.id)));
   const classIds = new Set(scope.classes.map((g) => g.id));
   const nameOf = (s: Student) => fullName(s) as string;
-  const subtitle = (docent: string) =>
-    `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ${students.length} leerlingen · klik een naam om het leerlingprofiel te openen`;
+  // "… · 22 leerlingen · 2 onvoldoende (9%)" once the numbers are in (user, 2026-12-11).
+  let docent = '…';
+  const subtitle = () => {
+    const fails = model ? failsSummary(model) : '';
+    return (
+      `${cohort ? `Klassen ${scope.classes.map((g) => g.name).join(', ')}` : docent} · ` +
+      `${students.length} leerlingen${fails ? ` · ${fails}` : ''}`
+    );
+  };
+  const showSubtitle = () => {
+    const sub = dialog.el.querySelector('.dlg-subtitle');
+    if (sub) sub.textContent = subtitle();
+  };
   // The class of each row, for the jaarlaag overview (set when the model is built).
   let sections: ClassSection[] | undefined;
   let obsColumn: number | null = null;
@@ -256,7 +267,7 @@ async function openOverview(
     key: cohort ? 'jaarlaag-overview' : 'group-overview',
     title: group.name,
     badge: (cohort ? cohort.schoolsoort : (group.schoolsoort ?? [])).join(', ') || undefined,
-    subtitle: subtitle('…'),
+    subtitle: subtitle(),
     size: 'xl',
     fixedHeight: true,
     grow: true,
@@ -323,8 +334,8 @@ async function openOverview(
   const users = loadUsers();
   if (!cohort)
     void users.then((u) => {
-      const sub = dialog.el.querySelector('.dlg-subtitle');
-      if (sub) sub.textContent = subtitle(docentsOf(group, u));
+      docent = docentsOf(group, u);
+      showSubtitle();
     });
 
   let data: GroupData;
@@ -353,5 +364,6 @@ async function openOverview(
   }
   if (!dialog.isOpen) return;
   model = buildGroupModel({ group, students, ...data });
+  showSubtitle();
   render(active);
 }

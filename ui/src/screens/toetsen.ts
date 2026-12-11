@@ -31,7 +31,15 @@ import { presenceUser } from '../domain/login';
 import { Store } from '../store';
 import { yieldSlice } from '../utils/idle';
 import { afterPaint, perfSpan } from '../utils/perf';
-import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
+import {
+  cardSummary,
+  miniHistogram,
+  problemIssueText,
+  topObservaties,
+  type CardNumbers,
+} from './toetsen/card-model';
+import { invalidScoreIds } from '../domain/scoregrid';
+import { examQuestionLabels } from '../domain/question-structure';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { emptyByFiltersHtml } from './cards/item-card';
@@ -84,6 +92,8 @@ function renderLegend(): void {
 interface ScoreProblem {
   name: string;
   issue: 'ongeldig' | 'onvolledig';
+  /** The labels of the questions with an invalid score ("4", "1a"). */
+  vragen?: string[];
 }
 
 async function computeExamWarnings(
@@ -99,16 +109,15 @@ async function computeExamWarnings(
     const rec = await Store.getStudentScores(s.id, year);
     const examScores: Record<string, ScoreValue> | undefined = rec?.scores?.[exam.id];
     if (!examScores || Object.keys(examScores).length === 0) continue;
-    const invalid = exam.questions.some((q) => {
-      const v = examScores[q.id];
-      if (v === undefined || v === null) return false; // not entered, or 'N': valid
-      const num = Number(v);
-      return isNaN(num) || num < 0 || num > q.max_points;
-    });
+    // As the score grid reads them (user, 2026-12-11): N and a decimal comma are valid.
+    const invalid = invalidScoreIds(exam, examScores);
     // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
     const { any, complete } = entryState(exam, (q) => examScores[q.id] !== undefined);
-    if (invalid) problems.push({ name: fullName(s), issue: 'ongeldig' });
-    else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
+    if (invalid.length) {
+      const labels = examQuestionLabels(exam);
+      const vragen = invalid.map((id) => labels.get(id) ?? id);
+      problems.push({ name: fullName(s), issue: 'ongeldig', vragen });
+    } else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
   }
   return problems.length > 0 ? problems : null;
 }
@@ -248,8 +257,7 @@ function filteredExams(year: string): Exam[] {
   );
 }
 
-const problemText = (p: ScoreProblem) =>
-  `${p.name} — ${p.issue === 'ongeldig' ? 'ongeldige score' : 'onvolledige scores'}`;
+const problemText = (p: ScoreProblem) => `${p.name} — ${problemIssueText(p)}`;
 
 function applyWarning(el: HTMLElement, lines: string[]): void {
   if (!lines.length) {

@@ -25,12 +25,14 @@ import {
   pooledRtti,
   rttiPercents,
   shownAverage,
+  statsOfAverages,
   trend,
   yearAverage,
   type AverageFormat,
   type TrendLevel,
 } from '../../domain/statistics';
 import { testKind, type TestKind } from '../../domain/test-type';
+import { failCountText } from '../../domain/format';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { resitInfo, type ResitInfo } from '../../overview/resit-dot';
 import { byObsName } from '../../overview/obs-bars';
@@ -227,6 +229,30 @@ export function buildGroupModel({
   }
   const showSe = isUpperSchool(group.jaarlaag) || columns.some((c) => c.original.type === 'pta');
   return { group, columns, rows, periodes, showSe, formats };
+}
+
+/**
+ * "2 onvoldoende (9%)" over the rows' shown year averages (user, 2026-12-11); with an SE column
+ * "R: … · SE: …". The count is the rows the crate marks as failing, the percentage the crate's
+ * `statsOfAverages` (as the GEMIDDELDE row). Empty without any average. `rows`: indexes into
+ * `m.rows` (a jaarlaag class), else all.
+ */
+export function failsSummary(m: GroupModel, rows?: number[]): string {
+  const list = rows ? rows.map((i) => m.rows[i]!) : m.rows;
+  const part = (pick: (r: Row) => Shown | null, fmt: AverageFormat): string | null => {
+    const shown = list.map(pick).filter((s): s is Shown => s !== null);
+    const s = shown.length
+      ? statsOfAverages(
+          shown.map((x) => x.raw),
+          fmt,
+        )
+      : null;
+    return s ? failCountText(shown.filter((x) => x.fails).length, s.fails) : null;
+  };
+  const r = part((row) => row.year, m.formats.r);
+  if (!m.showSe) return r ?? '';
+  const se = part((row) => row.se, m.formats.se);
+  return [r && `R: ${r}`, se && `SE: ${se}`].filter(Boolean).join(' · ');
 }
 
 /** The grades of one column (diagnostic ones too: their mean is shown grey). */

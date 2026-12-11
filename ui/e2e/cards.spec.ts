@@ -94,7 +94,7 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   await screen(page, 'groepen');
   const card = page.locator('[data-group-card]', { hasText: '3a nat' });
   await expect(card.locator('.g-card__line')).toHaveText('4,9 ± 1,1');
-  await expect(card.locator('.g-card__fails')).toHaveText('88% onvoldoende');
+  await expect(card.locator('.g-card__fails')).toHaveText('7 onvoldoende (88%)');
   await expect(card.locator('.g-card__fails')).toHaveClass(/g-card__fails--alarm/);
   await expect(card.locator('.g-card__meta')).toHaveText('Docent van Natuur · 8 leerlingen');
   await expect(card.locator('.g-card__names')).toContainText('Bram, D');
@@ -124,6 +124,11 @@ test('a group card shows mean ± SD and % onvoldoende; it opens the group overvi
   const box = (await card.boundingBox())!;
   await page.mouse.click(box.x + box.width - 30, box.y + box.height - 12);
   await expect(page.locator('.dlg .gl-th').first()).toBeVisible();
+  // The onvoldoendes after the count, as on the card (user, 2026-12-11).
+  await expect(page.locator('.dlg .dlg-subtitle')).toHaveText(
+    // 3a has a PTA test, so the overview has an SE column: R and SE, labelled.
+    'Docent van Natuur · 8 leerlingen · R: 7 onvoldoende (88%) · SE: 7 onvoldoende (88%)',
+  );
   // U18 (user 2026-11-30, replaces board 45's 8px gap): a 1px line before every periode but the
   // first and before JAAR.
   await expect(page.locator('.dlg .gl-th', { hasText: 'JAAR' })).toHaveCSS(
@@ -174,15 +179,19 @@ test('an upper-school group card fades Rapport and SE at 1,5x the student interv
   await page.clock.pauseAt(new Date(Date.now() + 60_000));
   const card = page.locator('[data-group-card]', { hasText: '5x nat' });
   const grades = card.locator('.g-card__grades');
-  await expect(grades.locator('.g-swap-a')).toHaveText(/^R \d,\d ± \d,\d\d+% onvoldoende$/);
-  await expect(grades.locator('.g-swap-b')).toHaveText(/^SE \d,\d ± \d,\d\d+% onvoldoende$/);
+  await expect(grades.locator('.g-swap-a')).toHaveText(/^R \d,\d ± \d,\d\d+ onvoldoende \(\d+%\)$/);
+  await expect(grades.locator('.g-swap-b')).toHaveText(
+    /^SE \d,\d ± \d,\d\d+ onvoldoende \(\d+%\)$/,
+  );
   const distA = card.locator('.g-card__dist .g-swap-a');
   await expect(distA.getByRole('img', { includeHidden: true })).toHaveAttribute(
     'aria-label',
     'Verdeling van de rapportcijfers',
   );
   // The screen reader reads the still layer only: both values, never one about to change.
-  await expect(grades.locator('.g-swap-still')).toHaveText(/^SE .* · R .*onvoldoende$/);
+  await expect(grades.locator('.g-swap-still')).toHaveText(
+    /^SE .* · R \d,\d ± \d,\d\d+ onvoldoende \(\d+%\)$/,
+  );
   const html = page.locator('html');
   const shows = async (side: 'a' | 'b') => {
     await expect(html).toHaveAttribute('data-group-swap', side);
