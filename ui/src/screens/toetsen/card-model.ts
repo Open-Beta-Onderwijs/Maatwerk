@@ -6,7 +6,7 @@
 
 import { pointTotals } from '../../domain/exam-info';
 import { isFail } from '../../domain/core';
-import { failCountText, formatFixed, formatNumber } from '../../domain/format';
+import { examFailCountText, formatFixed, formatNumber } from '../../domain/format';
 import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
@@ -137,7 +137,7 @@ export function cardSummary(numbers: CardNumbers, best: boolean): CardSummary {
     sdText: st ? formatFixed(st.sd) : '—',
     // "2 onvoldoende (9%)" (user, 2026-12-11): the count by the crate's rule, its percentage.
     failText: st
-      ? failCountText(numbers.grades.filter((g) => isFail(g)).length, st.fails)
+      ? examFailCountText(numbers.grades.filter((g) => isFail(g)).length, st.fails)
       : 'nog geen cijfers',
   };
 }

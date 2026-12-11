@@ -5,8 +5,11 @@ Eén sectie per versie, nieuwste bovenaan.
 
 ## 0.46.5 (11 december 2026)
 
-- Op de kaarten bij Groepen en Toetsen staat nu hoeveel leerlingen een onvoldoende hebben, met
-  het percentage erachter, bijvoorbeeld **2 onvoldoende (9%)**.
+- Op de kaarten bij Groepen staat nu hoeveel leerlingen een onvoldoende hebben, met het
+  percentage erachter, bijvoorbeeld **2 onvoldoende (9%)**. Bij Toetsen gaat het om de
+  resultaten van een toets: **7 onvoldoendes (6%)**.
+- Het toetsoverzicht en het verzameloverzicht tonen dat ook, in elk tabblad bovenaan en per klas
+  achter het aantal leerlingen.
 - Het groepsoverzicht en het jaarlaagoverzicht tonen dat ook bovenaan, achter het aantal
   leerlingen, en in het jaarlaagoverzicht ook per klas. Heeft het overzicht een SE-kolom, dan
   staan het rapport (R) en het SE er allebei.

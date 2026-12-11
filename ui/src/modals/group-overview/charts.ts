@@ -4,7 +4,7 @@
 // 30-32): a histogram card per test (three per row, step 1), a boxplot row per test in its type
 // colour, the RTTI-verloop over the year and an RTTI card per test (PO's left out, with a note).
 
-import { stats } from '../../domain/statistics';
+import { failCountText } from '../../domain/format';
 import { emptyHtml, examBadgeHtml, meanLineHtml, NOTE_ICON } from '../../overview/common';
 import { boxplotHtml } from '../../overview/boxplot';
 import { histogramHtml, histogramModel } from '../../overview/histogram';
@@ -24,7 +24,7 @@ export function verdelingHtml(m: GroupModel): string {
       const title = c.original.title ?? '';
       return (
         `<div class="ov-card ov-card--small"><div class="ov-card__head">${examBadgeHtml(c.original)}<span class="ov-card__title" title="${esc(title)}">${esc(title)}</span></div>` +
-        `<div class="ov-card__sub">${meanLineHtml(grades.length ? stats(grades) : null)}</div>` +
+        `<div class="ov-card__sub">${meanLineHtml(grades, failCountText)}</div>` +
         histogramHtml(histogramModel(grades, 1, 100), {
           height: 100,
           label: `Cijferverdeling ${title}`,

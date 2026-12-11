@@ -14,7 +14,8 @@ import {
   showReloadNotice,
 } from '../../shell/modals';
 import { skelBlock, skelRegion, skelRows } from '../../components/skeleton';
-import { formatFixed } from '../../domain/format';
+import { isFail } from '../../domain/core';
+import { examFailCountText, formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
@@ -77,7 +78,7 @@ function summaryHtml(data: ExamOverviewData): string {
   if (!s) return '<p class="hint xo-summary">Nog geen scores ingevoerd.</p>';
   return (
     `<p class="xo-summary">${data.grades.length} leerlingen · <span class="xo-summary__dot" data-bg="${gradeBarColor(s.mean)}"></span>` +
-    ` <b>${formatFixed(s.mean)}</b> ± ${formatFixed(s.sd)} · ${s.fails}% onvoldoende</p>`
+    ` <b>${formatFixed(s.mean)}</b> ± ${formatFixed(s.sd)} · ${examFailCountText(data.grades.filter((g) => isFail(g)).length, s.fails)}</p>`
   );
 }
 

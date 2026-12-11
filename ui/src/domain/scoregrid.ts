@@ -16,7 +16,14 @@
 //   N+6+TOFF    = R%, then T1%, T2%, I%
 
 import { isFail, round1 } from './core';
-import { formatFixed, formatGrade, formatNumber, parseDecimal, parseDecimalLoose } from './format';
+import {
+  examFailCountText,
+  formatFixed,
+  formatGrade,
+  formatNumber,
+  parseDecimal,
+  parseDecimalLoose,
+} from './format';
 import { calcResults } from './grades';
 import { classQuestions, scorePoints, stats } from './statistics';
 import { entryState } from './total-exam';
@@ -294,7 +301,7 @@ export function failsText(gradeCells: readonly unknown[]): string {
   const s = stats(grades);
   if (!s) return '';
   const n = grades.filter((g) => isFail(g)).length;
-  return `${n} ${n === 1 ? 'onvoldoende' : 'onvoldoendes'} (${s.fails}%)`;
+  return examFailCountText(n, s.fails);
 }
 
 /** The status line of a group in the score modal (board 13) and how it reads. */

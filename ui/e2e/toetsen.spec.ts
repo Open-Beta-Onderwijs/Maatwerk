@@ -110,7 +110,7 @@ test.describe('exam list (spec 4.7)', () => {
     // The numbers fill in: count, mean ± SD, % onvoldoende, ten bins in the mini histogram.
     await expect(card.locator('[data-count]')).toHaveText(/^\d+ leerlingen?$/);
     await expect(card.locator('.tcard-fail')).toHaveText(
-      /(\d+ onvoldoende \(\d+%\)|nog geen cijfers)$/,
+      /(\d+ onvoldoendes? \(\d+%\)|nog geen cijfers)$/,
     );
     await expect(card.locator('.tcard-bin')).toHaveCount(10);
     const box = await card.boundingBox();

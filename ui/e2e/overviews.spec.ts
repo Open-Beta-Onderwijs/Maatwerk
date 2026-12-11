@@ -171,12 +171,14 @@ test.describe('exam overview (board 46)', () => {
     const n = await sections.count();
     expect(n).toBeGreaterThan(1);
     await expect(sections.first().locator('.ov-section__head')).toHaveText(
-      /^Groep .+ · \d+ leerlingen?$/,
+      /^Groep .+ · \d+ leerlingen?( · \d+ onvoldoendes? \(\d+%\))?$/,
     );
     await expect(d.locator('.xo-table .ov-foot--mean')).toHaveCount(n);
     await expect(d.locator('.xo-table .ov-foot--sd')).toHaveCount(n);
     await expect(d.locator('.xo-table thead th.xo-col-rtti')).toHaveText(['R', 'T1', 'T2', 'I']);
-    await expect(d.locator('.xo-summary')).toContainText(/\d+ leerlingen · .*onvoldoende/);
+    await expect(d.locator('.xo-summary')).toContainText(
+      /\d+ leerlingen · .* · \d+ onvoldoendes? \(\d+%\)$/,
+    );
   });
 
   test('Vorige/Volgende in the profile follow the table order (review 29 n7)', async ({ page }) => {
