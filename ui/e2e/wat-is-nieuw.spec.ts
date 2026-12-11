@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "Wat is nieuw" (decision 190): after a login on a newer version, once per version; again from
-// the user menu. The mock build shows it only when a test sets `__maatwerkWatIsNieuw`.
+// "Nieuw in deze versie" (decision 190; named "Wat is nieuw" until 0.46.5): after a login on a newer
+// version, once per version; again from the user menu. The mock build shows it only when a test sets `__maatwerkWatIsNieuw`.
 
 import { expect, test } from '@playwright/test';
 import { TEACHER, chooseVak, enterPin, login, logout, readMockJson, watchErrors } from './helpers';
@@ -16,6 +16,7 @@ test('after a login the changes show once, stored in the own file; the user menu
   await login(page);
   const dialog = page.locator('.dlg--wat-is-nieuw');
   await expect(dialog).toBeVisible();
+  await expect(dialog.locator('.dlg-title')).toHaveText('Nieuw in deze versie');
   await expect(dialog.locator('h3').first()).toContainText(/^Versie \d+\.\d+\.\d+/);
   // First time: only this version.
   await expect(dialog.locator('h3')).toHaveCount(1);
@@ -31,6 +32,7 @@ test('after a login the changes show once, stored in the own file; the user menu
 
   // From the user menu (the versions of the last three months).
   await page.locator('#user-badge-btn').click();
+  await expect(page.locator('#acc-wat-is-nieuw')).toHaveText('Nieuw in deze versie');
   await page.locator('#acc-wat-is-nieuw').click();
   await expect(dialog).toBeVisible();
   await dialog.locator('[data-action="wat-is-nieuw-ok"]').click();

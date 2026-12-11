@@ -28,7 +28,7 @@ export interface UserMenuOptions {
   compact: boolean;
   onCompact: (on: boolean) => void;
   onChangePin: () => void;
-  /** "Wat is nieuw" (decision 190): the changes of the last three months. */
+  /** "Nieuw in deze versie" (decision 190): the changes of the last three months. */
   onWatIsNieuw?: () => void;
   /** "Foto wijzigen" (F-19). */
   onChangePhoto: () => void;
@@ -111,7 +111,7 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
     <button type="button" class="user-menu__item" id="acc-pin">Pincode wijzigen</button>`
     }
     ${opts.onRenewCodes ? `<button type="button" class="user-menu__item" id="acc-codes">Nieuwe herstelcodes</button>` : ''}
-    ${opts.onWatIsNieuw ? `<button type="button" class="user-menu__item" id="acc-wat-is-nieuw">Wat is nieuw</button>` : ''}
+    ${opts.onWatIsNieuw ? `<button type="button" class="user-menu__item" id="acc-wat-is-nieuw">Nieuw in deze versie</button>` : ''}
     ${opts.ai ? `<button type="button" class="user-menu__item" id="acc-ai">AI-instellingen…<span class="user-menu__sub" hidden>Uitgeschakeld door je school</span></button>` : ''}
     <div class="user-menu__sep"></div>
     <button type="button" class="user-menu__item user-menu__item--danger" id="acc-logout">Uitloggen</button>`;

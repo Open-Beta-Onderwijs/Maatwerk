@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "Wat is nieuw" (decision 190): after a login on a newer version, the changes since the
+// "Nieuw in deze versie" (decision 190): after a login on a newer version, the changes since the
 // version this user saw last (stored in their own file; a gast's on this PC); again from the
 // user menu and Over Maatwerk, there only the versions of the last three months.
 
@@ -36,7 +36,7 @@ function entriesHtml(entries: readonly ChangelogEntry[]): string {
 
 function show(entries: readonly ChangelogEntry[], onClose?: () => void): void {
   openModal({
-    title: 'Wat is nieuw',
+    title: 'Nieuw in deze versie',
     key: 'wat-is-nieuw',
     size: 'md',
     className: 'dlg--wat-is-nieuw',

@@ -326,7 +326,7 @@ html.dlg-open.sg-fallback #scroller {
   }
 }
 
-/* "Wat is nieuw" (decision 190). */
+/* "Nieuw in deze versie" (decision 190). */
 .wat-is-nieuw__versie + .wat-is-nieuw__versie {
   margin-top: 16px;
 }

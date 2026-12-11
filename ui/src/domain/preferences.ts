@@ -11,7 +11,7 @@
 // The editor divider position (`editorSplit`: the editor's share of the width, 0,25-0,75) joined
 // in step 31 (F-16); the AI panel's width in pixels (`aiPanelWidth`, 380 or more) after step 32;
 // "Compacte weergave" (`compact`, boolean) in step 50 (decision 145); the last version whose
-// "Wat is nieuw" the user saw (`lastSeenVersion`, `1.2.3`) in step 53d (decision 190).
+// "Nieuw in deze versie" the user saw (`lastSeenVersion`, `1.2.3`) in step 53d (decision 190).
 
 import { isAccent, isTheme, type Look } from './look';
 
@@ -22,7 +22,7 @@ export interface Preferences {
   editorSplit?: number;
   aiPanelWidth?: number;
   compact?: boolean;
-  /** "Wat is nieuw" (decision 190): the last app version whose changes this user saw. */
+  /** "Nieuw in deze versie" (decision 190): the last app version whose changes this user saw. */
   lastSeenVersion?: string;
 }
 
@@ -84,7 +84,7 @@ export function savedCompact(user: unknown): boolean {
   return prefsOf(user).compact === true;
 }
 
-/** The last app version whose "Wat is nieuw" the user saw (decision 190), or null. */
+/** The last app version whose "Nieuw in deze versie" the user saw (decision 190), or null. */
 export function savedLastSeenVersion(user: unknown): string | null {
   const v = prefsOf(user).lastSeenVersion;
   return typeof v === 'string' && /^\d+\.\d+\.\d+$/.test(v) ? v : null;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// "Wat is nieuw" (decision 190): the changelog for teachers, a Dutch Markdown file bundled with
+// "Nieuw in deze versie" (decision 190): the changelog for teachers, a Dutch Markdown file bundled with
 // the app (`ui/src/changelog/wat-is-nieuw.md`). One section per version:
 //
 //   ## 0.46.4 (10 december 2026)

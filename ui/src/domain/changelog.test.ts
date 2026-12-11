@@ -11,7 +11,7 @@ import {
   recentEntries,
 } from './changelog';
 
-const MD = `# Wat is nieuw
+const MD = `# Nieuw in deze versie
 
 Inleiding.
 
@@ -30,7 +30,7 @@ Inleiding.
 * Drie.
 `;
 
-describe('Wat is nieuw (decision 190)', () => {
+describe('Nieuw in deze versie (decision 190)', () => {
   const entries = parseChangelog(MD);
 
   it('reads versions, dates and bullets, continued lines joined', () => {

@@ -27,7 +27,7 @@ export function aboutHtml(version: string, build: string): string {
     <div class="about-modal">
     <p class="about-version"><strong>Maatwerk</strong> versie ${esc(version)} (build ${esc(build)})</p>
     <div class="about-actions">
-      <button class="btn btn--secondary" data-about-action="wat-is-nieuw">Wat is nieuw</button>
+      <button class="btn btn--secondary" data-about-action="wat-is-nieuw">Nieuw in deze versie</button>
     </div>
     <p>${esc(COPYRIGHT)}</p>
     <p>
