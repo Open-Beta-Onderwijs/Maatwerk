@@ -3,6 +3,17 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 0.46.5 (11 december 2026)
+
+- Op de kaarten bij Groepen en Toetsen staat nu hoeveel leerlingen een onvoldoende hebben, met
+  het percentage erachter, bijvoorbeeld **2 onvoldoende (9%)**.
+- Het groepsoverzicht en het jaarlaagoverzicht tonen dat ook bovenaan, achter het aantal
+  leerlingen, en in het jaarlaagoverzicht ook per klas. Heeft het overzicht een SE-kolom, dan
+  staan het rapport (R) en het SE er allebei.
+- Een toetskaart waarschuwde soms voor een **ongeldige score** terwijl bij Scores invoeren alles
+  klopte, bijvoorbeeld bij een N (niet gemaakt). Dat is opgelost. De waarschuwing noemt nu ook de
+  vraag, bijvoorbeeld "ongeldige score (vraag 4)".
+
 ## 0.46.4 (10 december 2026)
 
 - Een toets of PO wiskunde in de bovenbouw kan nu voor **meerdere subcategorieën tegelijk**

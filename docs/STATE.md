@@ -1,8 +1,32 @@
 # State
 
-Last updated: 2026-12-10 (step 53d: review fixed, template, header, Wat is nieuw, 0.46.4; exe build)
-Branch: `step/53d-multi-subcategory` (from `step/53c-fixes` at `26058c8`, not merged yet: 53c
-waits for the user's OK on the numbers and the visual diffs)
+Last updated: 2026-12-11 (step 53e: onvoldoende counts, card score warning, 0.46.5)
+Branch: `step/53e-onvoldoende` (from `step/53d-multi-subcategory` at `11c858b`; 53c and 53d are
+not merged yet: they wait for the user's OK on the numbers and the visual diffs)
+
+## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
+
+User's list; decision 191 below.
+
+- [x] Cards (`0b36837`): Groepen (group and jaarlaag cards) and Toetsen cards say "2 onvoldoende
+      (9%)" instead of "9% onvoldoende". Count: `failCount` (the crate's averages histogram left
+      of the pass line, the same students as its %) or `isFail` per exam grade.
+- [x] Group overview and jaarlaag overview: `failsSummary` (`group-overview/model.ts`) after
+      "N leerlingen" in the subtitle (the "klik een naam" hint is gone) and in each jaarlaag class
+      row; with an SE column "R: … · SE: …".
+- [x] Toetsen card "ongeldige score": the card's own check (`Number(v)`) called a stored "N"
+      (format v2) and a decimal comma invalid while the grid accepted them. Now
+      `invalidScoreIds` (`domain/scoregrid.ts`, shared with the grid's row status), failing unit
+      test first, e2e G14d; the warning names the vragen: "ongeldige score (vraag III3)". A
+      pasted "2,0" is stored as the number 2 by every path we found; the stored N is the cause we
+      could reproduce.
+- [x] Version 0.46.5, Wat is nieuw entry.
+- [ ] Gate, review (`docs/reviews/step-53e.md`), push the branch for CI, exe.
+
+**Decision 191 (user, 2026-12-11, MC):** the new texts say "onvoldoende" for any count ("2
+onvoldoende (9%)"); Scores invoeren keeps "5 onvoldoendes (20%)". An overview with an SE column
+(upper school, or a PTA test) shows both, labelled: "R: 2 onvoldoende (9%) · SE: 1 onvoldoende
+(5%)"; else only the year average's.
 
 ## Step 53d (2026-12-10, on `step/53d-multi-subcategory`): several wiskunde subcategories
 
