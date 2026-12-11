@@ -11,7 +11,7 @@
 import { formatFixed, formatGrade } from '../../domain/format';
 import type { RubricCategory } from '../../domain/rubric';
 import type { Observatie } from '../../domain/types';
-import { ovPillHtml, signed, studentCount } from '../../overview/common';
+import { examFailsText, ovPillHtml, signed, studentCount } from '../../overview/common';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { columnStats, sdText } from '../../overview/sections';
 import type { TipContent } from '../../overview/tooltip';
@@ -94,7 +94,10 @@ function sections(m: PoModel, view: PoView): Section[] {
       const rows = m.rows.filter((r) => r.klas === k);
       return {
         name: k === NONE ? 'Zonder klas' : `Klas ${k}`,
-        extra: studentCount(rows.length),
+        // Decision 195: "· 22 leerlingen · 7 onvoldoendes (32%)".
+        extra: [studentCount(rows.length), examFailsText(gradesOf(rows))]
+          .filter(Boolean)
+          .join(' · '),
         rows,
         foot: true,
       };

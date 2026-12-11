@@ -8,12 +8,11 @@
 // the resit dot right of the grade and an empty column before the icons. A total exam (F-37) has
 // no RTTI columns.
 
-import { isFail } from '../../domain/core';
-import { examFailCountText, formatFixed, formatGrade, formatNumber } from '../../domain/format';
+import { formatFixed, formatGrade, formatNumber } from '../../domain/format';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
 import { stats } from '../../domain/statistics';
 import type { Student } from '../../domain/types';
-import { ovPillHtml } from '../../overview/common';
+import { examFailsText, ovPillHtml } from '../../overview/common';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { sdText } from '../../overview/sections';
 import { isTotalExam } from '../../domain/total-exam';
@@ -105,9 +104,8 @@ function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolea
 
 /** " · 3 onvoldoendes (25%)" over the graded rows of a group, empty without grades (decision 195). */
 export function failsExtra(list: readonly StudentData[]): string {
-  const grades = list.flatMap((d) => (d.grade === null ? [] : [d.grade]));
-  const s = grades.length ? stats(grades) : null;
-  return s ? ` · ${esc(examFailCountText(grades.filter((g) => isFail(g)).length, s.fails))}` : '';
+  const text = examFailsText(list.flatMap((d) => (d.grade === null ? [] : [d.grade])));
+  return text ? ` · ${esc(text)}` : '';
 }
 
 export function resultatenHtml(

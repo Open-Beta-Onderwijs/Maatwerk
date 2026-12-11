@@ -374,6 +374,13 @@ test.describe('PO overview (board 43)', () => {
     await expect(d.locator('.dlg-subtitle')).toContainText(
       'rubric Onderzoeksverslag · 4 categorieën · 17 punten · bonus 4 · 2 projectgroepen · 4 leerlingen',
     );
+    // Decision 195: the fails of the graded students, in the subtitle and per klas.
+    await expect(d.locator('.dlg-subtitle')).toHaveText(
+      / · 4 leerlingen · \d+ onvoldoendes? \(\d+%\)$/,
+    );
+    await expect(d.locator('.ov-section__head').first()).toHaveText(
+      /^Klas .+ · \d+ leerlingen?( · \d+ onvoldoendes? \(\d+%\))?$/,
+    );
     await expect(d.locator('[role="tab"]')).toHaveText([
       'Resultaten',
       'Cijferverdeling',

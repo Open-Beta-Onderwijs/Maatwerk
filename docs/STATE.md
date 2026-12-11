@@ -41,6 +41,10 @@ User's list; decisions 191-195 below.
       baselines of the six modal-overzicht-* views and modal-po-overzicht-cijferverdeling dropped.
 - [x] Gate green; third review (decision 195): 0 B, 0 M, 2 m, 4 n; m3-1, m3-2, n3-1 fixed, n3-4
       for the user. CI `f8232ae`: WebKit e2e race in two tests, fixed (`5ef9de0`).
+- [x] Pushed `231314c`.
+- [x] User: PO overview subtitle and klas headers get the fails too (decision 195,
+      `examFailsText`); the Cijferverdeling cards already had the new text. CI baselines of the
+      other five modal-po-overzicht-* views dropped.
 - [ ] Push for CI, exe; review the CI baseline artifacts and commit them;
       user OK on the 53c-53e numbers; merge 53c, 53d, 53e.
 

@@ -12,6 +12,7 @@ import {
   formatGrade,
   formatHint,
   formatShown,
+  examFailCountText,
   type FailCountText,
 } from '../domain/format';
 import {
@@ -77,6 +78,15 @@ export function meanLineHtml(grades: readonly number[], failText: FailCountText)
     `<span class="ov-meanline">gem. <b data-color="${gradeTextColor(s.mean)}">${formatFixed(s.mean)}</b>` +
     ` ± ${formatFixed(s.sd)} · ${esc(failText(fails, s.fails))}</span>`
   );
+}
+
+/**
+ * "7 onvoldoendes (6%)" over exam grades (decision 195): the crate's fail count and percentage;
+ * empty without grades.
+ */
+export function examFailsText(grades: readonly number[]): string {
+  const s = grades.length ? stats([...grades]) : null;
+  return s ? examFailCountText(grades.filter((g) => isFail(g)).length, s.fails) : '';
 }
 
 /** "1 leerling" / "12 leerlingen". */
