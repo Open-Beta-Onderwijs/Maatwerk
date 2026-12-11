@@ -258,22 +258,41 @@ describe('group status line (board 13)', () => {
   });
 });
 
-describe('scoregrid golden', () => {
-  it('normalizeScore', async () => {
-    const { inputs } = inputOf<{ inputs: unknown[] }>(goldenCase(golden, 'normalizeScore'));
-    await expectCase('normalizeScore', () =>
-      inputs.map((i) => ({
-        parseScoreNum: parseScoreNum(i),
-        normalizeScore: normalizeScore(i, { max_points: 2 }),
-      })),
-    );
+/**
+ * Decision 192 (user, 2026-12-11): a number out of range is stored as that number, shown as the
+ * grid shows numbers; the reference kept the typed text. Everything else as the golden.
+ */
+const DECISION_192: Record<string, { cell: string; value: number }> = {
+  '-1': { cell: '-1', value: -1 },
+  '2,25': { cell: '2,25', value: 2.25 },
+  '3': { cell: '3', value: 3 },
+  '0,5': { cell: '0,5', value: 0.5 },
+};
+const decided192 = (inputs: unknown[], output: unknown[], pick?: string) =>
+  output.map((o, k) => {
+    const d = DECISION_192[String(inputs[k])];
+    if (!d) return o;
+    return pick ? { ...(o as object), [pick]: d } : d;
   });
 
-  it('normalizeScore-max-0', async () => {
-    const { inputs } = inputOf<{ inputs: unknown[] }>(goldenCase(golden, 'normalizeScore-max-0'));
-    await expectCase('normalizeScore-max-0', () =>
-      inputs.map((i) => normalizeScore(i, { max_points: 0 })),
+describe('scoregrid golden', () => {
+  it('normalizeScore (decision 192: out-of-range numbers stored as numbers)', async () => {
+    const c = goldenCase(golden, 'normalizeScore');
+    const { inputs } = inputOf<{ inputs: unknown[] }>(c);
+    const got = await run(() =>
+      inputs.map((i) => ({
+        parseScoreNum: parseScoreNum(i),
+        normalizeScore: normalizeScore(i),
+      })),
     );
+    expect(got).toEqual(decided192(inputs, c.output as unknown[], 'normalizeScore'));
+  });
+
+  it('normalizeScore-max-0 (decision 192)', async () => {
+    const c = goldenCase(golden, 'normalizeScore-max-0');
+    const { inputs } = inputOf<{ inputs: unknown[] }>(c);
+    const got = await run(() => inputs.map((i) => normalizeScore(i)));
+    expect(got).toEqual(decided192(inputs, c.output as unknown[]));
   });
 
   it('parseGradeInput', async () => {

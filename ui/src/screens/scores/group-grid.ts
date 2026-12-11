@@ -18,6 +18,7 @@ import {
   computeRowStatus,
   failsText,
   groupStatus,
+  isInvalidScore,
   normalizeScore,
   parseGradeInput,
   recomputeRow,
@@ -252,8 +253,8 @@ export function createGroupGrid(
     const student = students[row];
     const q = exam.questions[col - firstQCol];
     if (!student || !q) return;
-    const next = normalizeScore(newVal, q);
-    const before = normalizeScore(oldVal, q).cell;
+    const next = normalizeScore(newVal);
+    const before = normalizeScore(oldVal).cell;
     // Unchanged: nothing to do, unless the last save of this cell failed.
     if (next.cell === before && !isUnsaved(student, col)) return;
 
@@ -262,8 +263,8 @@ export function createGroupGrid(
     // Decision 181: the cell's "Ongeldige score" toast stays until the cell is valid or empty.
     const invalidKey = `invalid-score:${exam.id}:${student.id}:${q.id}`; // review 53b m2
     const applyScore = (str: CellValue) => {
-      const { cell, value } = normalizeScore(str, q);
-      if (typeof value !== 'string') closePersistent(invalidKey);
+      const { cell, value } = normalizeScore(str);
+      if (!isInvalidScore(cell, q)) closePersistent(invalidKey);
       gridData[row]![col] = cell;
       refreshRow(row);
       return save(row, col, () => Store.setScore(student.id, exam.id, q.id, value, year, subject));
@@ -279,10 +280,10 @@ export function createGroupGrid(
           : changedInBackground('opnieuw uitgevoerd'),
     });
     void applyScore(newVal);
-    // Anything that is not empty, N or a number 0…max is kept as typed.
-    if (typeof next.value === 'string') {
+    // Anything that is not empty, N or a number 0…max is reported (and stays red).
+    if (isInvalidScore(next.cell, q)) {
       persistentError(
-        `Ongeldige score "${next.value}" voor vraag ${examQuestionLabels(exam).get(q.id) ?? q.id} (max ${formatNumber(q.max_points)}). Controleer en herstel.`,
+        `Ongeldige score "${next.cell}" voor vraag ${examQuestionLabels(exam).get(q.id) ?? q.id} (max ${formatNumber(q.max_points)}). Controleer en herstel.`,
         invalidKey,
       );
     }

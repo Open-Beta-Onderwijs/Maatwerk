@@ -1,4 +1,4 @@
-# Wat is nieuw in Maatwerk
+# Nieuw in deze versie van Maatwerk
 
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
@@ -10,9 +10,12 @@ Eén sectie per versie, nieuwste bovenaan.
 - Het groepsoverzicht en het jaarlaagoverzicht tonen dat ook bovenaan, achter het aantal
   leerlingen, en in het jaarlaagoverzicht ook per klas. Heeft het overzicht een SE-kolom, dan
   staan het rapport (R) en het SE er allebei.
-- Een toetskaart waarschuwde soms voor een **ongeldige score** terwijl bij Scores invoeren alles
-  klopte, bijvoorbeeld bij een N (niet gemaakt). Dat is opgelost. De waarschuwing noemt nu ook de
-  vraag, bijvoorbeeld "ongeldige score (vraag 4)".
+- Een score die je invoerde of plakte terwijl die hoger was dan het maximum van de vraag (zoals
+  "2,0"), telde na het verhogen van het maximum wel mee bij Scores invoeren, maar niet in de
+  overzichten en het rapport; de toetskaart waarschuwde dan voor een **ongeldige score**. Zo'n
+  score telt nu overal mee. Maatwerk zet bestaande scores eenmalig om (eerst een reservekopie).
+- De waarschuwing op een toetskaart noemt nu ook de vraag, bijvoorbeeld "ongeldige score
+  (vraag 4)".
 
 ## 0.46.4 (10 december 2026)
 
@@ -33,7 +36,7 @@ Eén sectie per versie, nieuwste bovenaan.
   Maatwerk eenmalig aangevuld, op basis van de groepen van de leerlingen met scores.
 - Bij Scores invoeren staan de opgavenummers, punten en RTTI-categorieën weer netjes op één
   lijn, ook als opgaven met en zonder deelvragen door elkaar staan.
-- Dit venster: **Wat is nieuw**. Je opent het ook later via je gebruikersmenu of via Over
+- Dit venster: **Nieuw in deze versie**. Je opent het ook later via je gebruikersmenu of via Over
   Maatwerk.
 
 ## 0.46.3 (10 december 2026)

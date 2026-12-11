@@ -18,6 +18,7 @@ pub mod devtools;
 pub mod legacy_ids;
 mod planner;
 mod report;
+mod score_numbers;
 mod stamklas;
 mod v3;
 mod v4;
@@ -34,6 +35,9 @@ use time::OffsetDateTime;
 pub use backup::{BACKUP_PREFIX, check_backup_dir};
 pub(crate) use planner::walk_all;
 pub use report::{report_text, save_report};
+pub use score_numbers::{
+    SCORE_NUMBERS_MARKER, ScoreNumbersFix, convert_score_numbers, score_numbers_done,
+};
 pub use stamklas::{STAMKLAS_MARKER, StamklasFix, stamklas_done, uppercase_stamklassen};
 pub use v3::V3_MIN_APP_VERSION;
 pub(crate) use v3::{V2_IMAGES, V2_PRESENCE};

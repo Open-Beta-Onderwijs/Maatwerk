@@ -19,7 +19,6 @@ export function formatGrade(g: number | null | undefined): string {
   return comma(round1(g).toFixed(1));
 }
 
-/** A statistic (mean, SD, a percentage or a limit) with a fixed number of decimals, comma. */
 /**
  * "2 onvoldoende (9%)" on the cards and overviews (user, 2026-12-11: always "onvoldoende"; the
  * Scores invoeren status line keeps its plural). `count` and `pct` come from the crate.
@@ -28,6 +27,7 @@ export function failCountText(count: number, pct: number): string {
   return `${count} onvoldoende (${pct}%)`;
 }
 
+/** A statistic (mean, SD, a percentage or a limit) with a fixed number of decimals, comma. */
 export function formatFixed(x: number, digits = 1): string {
   if (digits === 1) return comma(round1(x).toFixed(1));
   if (digits === 0) return round0(x).toFixed(0);

@@ -103,19 +103,20 @@ async function computeExamWarnings(
 ): Promise<ScoreProblem[] | null> {
   const students = Store.getStudentsSync(year);
   const problems: ScoreProblem[] = [];
+  let labels: Map<string, string> | undefined; // once per exam, when needed (review 53e n4)
   for (const s of students) {
     await yieldSlice();
     if (!current()) return null; // a newer draw took over (review 33b m1)
     const rec = await Store.getStudentScores(s.id, year);
     const examScores: Record<string, ScoreValue> | undefined = rec?.scores?.[exam.id];
     if (!examScores || Object.keys(examScores).length === 0) continue;
-    // As the score grid reads them (user, 2026-12-11): N and a decimal comma are valid.
+    // By the grid's rule, the crate's (decision 192: a decimal comma reads as a number).
     const invalid = invalidScoreIds(exam, examScores);
     // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
     const { any, complete } = entryState(exam, (q) => examScores[q.id] !== undefined);
     if (invalid.length) {
-      const labels = examQuestionLabels(exam);
-      const vragen = invalid.map((id) => labels.get(id) ?? id);
+      const byId = (labels ??= examQuestionLabels(exam));
+      const vragen = invalid.map((id) => byId.get(id) ?? id);
       problems.push({ name: fullName(s), issue: 'ongeldig', vragen });
     } else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
   }

@@ -3,8 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { invalidScoreIds } from './scoregrid';
 
-// The Toetsen card's "ongeldige score" warning reads stored scores as the score grid does
-// (user, 2026-12-11: the card warned where the grid showed nothing wrong).
+// The Toetsen card's "ongeldige score" warning and the grid read a stored score by the same rule,
+// the crate's (user, 2026-12-11: the card warned about a stored "2,0" the grid counted as 2;
+// decision 192: the crate now reads the comma too).
 describe('invalidScoreIds', () => {
   const exam = {
     questions: [
@@ -23,6 +24,8 @@ describe('invalidScoreIds', () => {
   it('names text, negative and over-the-maximum scores, in question order', () => {
     expect(invalidScoreIds(exam, { q3: 5, q1: 'abc', q2: 2 })).toEqual(['q1', 'q3']);
     expect(invalidScoreIds(exam, { q2: -1 })).toEqual(['q2']);
+    // Stored over the max (decision 192 stores it as a number), as text the same.
+    expect(invalidScoreIds(exam, { q1: 3, q2: '3,5', q3: '1,5,0' })).toEqual(['q1', 'q2', 'q3']);
   });
 
   it('leaves out questions without a score and scores of other questions', () => {

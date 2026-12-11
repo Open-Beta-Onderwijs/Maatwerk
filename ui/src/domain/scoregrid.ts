@@ -67,19 +67,21 @@ export function sameOverride(
 
 /**
  * How typed input is shown in the grid (`cell`) and stored (`value`):
- * empty → removed, N → null (not evaluated), valid number → number,
- * anything else → kept as typed so it can be corrected.
+ * empty → removed, N → null (not evaluated), a number → that number, also when it is out of
+ * range for the question (decision 192: "2,0" over the max is stored as 2, so raising the max
+ * later makes it count everywhere; `isInvalidScore` still marks it), anything else → kept as
+ * typed so it can be corrected. The range is the reader's (`isInvalidScore`).
  */
-export function normalizeScore(
-  input: unknown,
-  q: Pick<Question, 'max_points'>,
-): { cell: string; value: number | string | null | undefined } {
+export function normalizeScore(input: unknown): {
+  cell: string;
+  value: number | string | null | undefined;
+} {
   const raw = String(input ?? '').trim();
   if (raw === '') return { cell: '', value: undefined };
   if (raw.toUpperCase() === 'N') return { cell: 'N', value: null };
   const num = parseScoreNum(raw);
-  // The range check is the grade rules' (step 38 answer D).
-  if (isNaN(num) || scorePoints(num, q.max_points) === null) return { cell: raw, value: raw };
+  // Infinity would be stored as JSON null, which means N.
+  if (!Number.isFinite(num)) return { cell: raw, value: raw };
   return { cell: scoreCellText(num), value: num };
 }
 
@@ -101,19 +103,18 @@ export function computeRowStatus(
 const cellEntered = (v: unknown) => v !== '' && v !== undefined && v !== null;
 
 /**
- * A grid cell or stored score that is not empty, not N and not a number 0…max (decimal comma or
- * point; the range check is the grade rules'). Stored N is "N" (format v2) or null.
+ * A grid cell or stored score that is entered, not N and not worth points 0…max as the grade
+ * rules read it (`scorePoints`, decision 192: a decimal comma too), so the grid, the card and
+ * the rapport agree.
  */
-function isInvalidScore(v: unknown, q: Pick<Question, 'max_points'>): boolean {
+export function isInvalidScore(v: unknown, q: Pick<Question, 'max_points'>): boolean {
   if (!cellEntered(v) || String(v).toUpperCase().trim() === 'N') return false;
-  const num = parseScoreNum(v);
-  return isNaN(num) || scorePoints(num, q.max_points) === null;
+  return scorePoints(v, q.max_points) === null;
 }
 
 /**
- * The ids of the questions whose stored score is invalid, in question order, read as the score
- * grid reads them (the Toetsen card's warning, user 2026-12-11: it counted a stored "N" and a
- * decimal comma as invalid while the grid showed nothing wrong).
+ * The ids of the questions whose stored score is invalid, in question order (the Toetsen card's
+ * warning, user 2026-12-11), by the same rule as the grid's row status.
  */
 export function invalidScoreIds(
   exam: Pick<Exam, 'questions'>,

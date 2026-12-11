@@ -6,7 +6,7 @@ not merged yet: they wait for the user's OK on the numbers and the visual diffs)
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
-User's list; decision 191 below.
+User's list; decisions 191-193 below.
 
 - [x] Cards (`0b36837`): Groepen (group and jaarlaag cards) and Toetsen cards say "2 onvoldoende
       (9%)" instead of "9% onvoldoende". Count: `failCount` (the crate's averages histogram left
@@ -14,14 +14,30 @@ User's list; decision 191 below.
 - [x] Group overview and jaarlaag overview: `failsSummary` (`group-overview/model.ts`) after
       "N leerlingen" in the subtitle (the "klik een naam" hint is gone) and in each jaarlaag class
       row; with an SE column "R: … · SE: …".
-- [x] Toetsen card "ongeldige score": the card's own check (`Number(v)`) called a stored "N"
-      (format v2) and a decimal comma invalid while the grid accepted them. Now
-      `invalidScoreIds` (`domain/scoregrid.ts`, shared with the grid's row status), failing unit
-      test first, e2e G14d; the warning names the vragen: "ongeldige score (vraag III3)". A
-      pasted "2,0" is stored as the number 2 by every path we found; the stored N is the cause we
-      could reproduce.
-- [x] Version 0.46.5, Wat is nieuw entry.
-- [ ] Gate, review (`docs/reviews/step-53e.md`), push the branch for CI, exe.
+- [x] Toetsen card "ongeldige score" (first attempt in `0b36837` blamed a stored N: wrong, the
+      Store decodes "N" to null; review M1). Cause: "2,0" typed or pasted over the question's
+      max was stored as text; after the max was raised the grid read the comma (2 points), the
+      crate did not (0 points, card warning). Fixed per decision 192: crate `ScoreValue::of`
+      reads the first comma (crate test, reference golden `string-numbers` exception in Rust and
+      TS); `normalizeScore` stores any finite number as a number (golden `normalizeScore`
+      exceptions in the test); grid row status, grid toast and card use one rule
+      (`isInvalidScore` = the crate's `scorePoints` on the value); start-up datafix
+      `migrate/score_numbers.rs` (claim, backup, `minAppVersion`, marker `scoresAlsGetal`). The
+      card names the vragen: "ongeldige score (vraag III3)". e2e G14 (stored 9), G14d.
+- [x] Version 0.46.5, Nieuw in deze versie entry.
+- [x] Review (2.3): `docs/reviews/step-53e.md`, 0 blockers, 1 major, 2 minors, 4 nits; fixes
+      above, resolution in the file.
+- [x] "Wat is nieuw" renamed "Nieuw in deze versie" (decision 193): dialog title, user menu,
+      Over Maatwerk, changelog heading; ids, file names and the preference stay.
+- [ ] Gate, second review of the grade-touching code (user), push the branch for CI, exe.
+
+**Decision 192 (user, 2026-12-11, MC, review 53e M1):** a score text that is a number is a
+number. The app stores a typed or pasted number as a number, also over the max (red, warned); a
+one-time datafix at start converts the existing numeric texts; and the crate reads a decimal
+comma in a stored score as well, so grid and crate can never differ again. Numbers change only
+for students with such a text (0 points before, its value now); the fixtures have none.
+
+**Decision 193 (user, 2026-12-11):** "Wat is nieuw" is called "Nieuw in deze versie".
 
 **Decision 191 (user, 2026-12-11, MC):** the new texts say "onvoldoende" for any count ("2
 onvoldoende (9%)"); Scores invoeren keeps "5 onvoldoendes (20%)". An overview with an SE column
@@ -53,8 +69,8 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
 - [x] Score grid header: in an exam that mixes lone vragen and opgaven with several, a lone
       vraag's fourth line is a non-breaking space (`screens/scores/cells.ts`), e2e
       `score-grid.spec.ts` "lines up".
-- [x] "Wat is nieuw" (decision 190): `ui/src/changelog/wat-is-nieuw.md` (entries 0.46.3 and
-      0.46.4: the user reviews the wording), `domain/changelog.ts`, `modals/wat-is-nieuw.ts`
+- [x] "Wat is nieuw" (decision 190; since 0.46.5 "Nieuw in deze versie", decision 193):
+      `ui/src/changelog/wat-is-nieuw.md` (entries 0.46.3 and 0.46.4: the user reviews them), `domain/changelog.ts`, `modals/wat-is-nieuw.ts`
       (after login in `showUserBadge`; preference `lastSeenVersion`; a gast's in the local
       session `lastSeenByUser`), user menu item, Over Maatwerk button. The mock build shows the
       automatic dialog only with `window.__maatwerkWatIsNieuw` (e2e `wat-is-nieuw.spec.ts`). A
@@ -65,7 +81,8 @@ Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54)
 - [ ] `npm run build:exe` (user), then report. Open: user OK on the 53c numbers, the visual
       baselines, the Wat-is-nieuw texts; then merge 53c and 53d into main, tag, push for CI.
 
-**Decision 190 (user, 2026-12-10, MC): "Wat is nieuw" (backlog "Changelog after an update").**
+**Decision 190 (user, 2026-12-10, MC): "Wat is nieuw", now "Nieuw in deze versie" (backlog
+"Changelog after an update").**
 The last-seen version is a field in the gebruiker's file (shared: once per teacher, any PC). The
 changelog is a Dutch Markdown file in the repo, one `## <versie> (<datum>)` section per version
 with bullets for teachers, bundled at build time; Claude writes the entries per release, the

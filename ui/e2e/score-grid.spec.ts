@@ -222,7 +222,8 @@ test.describe('entering scores', () => {
     const id = await studentIdOf(page, 0);
     await typeInto(page, 0, E.q1, 'abc');
     await typeInto(page, 0, E.q2, '9'); // max 5
-    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'abc', q2: '9' });
+    // Decision 192: a number over the max is stored as a number (the reference kept "9").
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'abc', q2: 9 });
     await expect(page.locator('.toast-persistent').first()).toContainText('Ongeldige score');
     await expect(cell(page, 0, E.q1)).toHaveText('abc');
   });
@@ -249,25 +250,35 @@ test.describe('entering scores', () => {
     await expect(toasts).toHaveCount(0);
   });
 
-  // User, 2026-12-11: the Toetsen card warned "ongeldige score" for scores the grid accepts (a
-  // stored N); now it reads them as the grid does and names the vraag.
-  test('G14d the card warns only for what the grid calls invalid, naming the vraag', async ({
+  // User, 2026-12-11 (decision 192): a stored "2,0" (pasted over an earlier, lower max) counted
+  // 2 in the grid but 0 for the crate, and the card warned. The crate reads the comma now, so
+  // grid, card and numbers agree; a number over the max is stored as a number, still red, and
+  // the card names the vraag.
+  test('G14d a stored "2,0" counts everywhere; over the max the card names the vraag', async ({
     page,
   }) => {
     await openGrid(page, EXAMS.empty);
     const id = await studentIdOf(page, 0);
-    await typeInto(page, 0, E.q1, 'N');
-    await select(page, 0, E.q2);
-    await pasteText(page, '2,0\t4');
-    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'N', q2: 2, q3: 4 });
-    await page.keyboard.press('Escape');
-    await expect(gridTable(page)).toBeHidden();
+    const file = `${YEAR}/scores/nat/${id}.json`;
+    const rec = (await readMockJson<Record<string, unknown> | null>(page, file)) ?? {};
+    const scores = (rec.scores ?? {}) as Record<string, unknown>;
+    await seedFiles(page, {
+      [file]: { ...rec, scores: { ...scores, [EXAMS.empty]: { q1: '2,0', q2: 3, q3: 4 } } },
+    });
+    await login(page);
+    await screen(page, 'toetsen');
     const warning = page.locator(`.exam-warning[data-examid="${EXAMS.empty}"]`);
     // The fill removes the warning when there is nothing to say.
     await expect(warning).toHaveCount(0);
-
     await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
-    await typeInto(page, 0, E.q3, '9'); // max 4; its label is III3, as in the grid's toast
+    await expect(cell(page, 0, E.q1)).toHaveText('2,0');
+    await expect(cell(page, 0, E.totaal)).toHaveText('9 / 14');
+
+    await select(page, 0, E.q3);
+    await pasteText(page, '4,5'); // max 4; its label is III3, as in the grid's toast
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toMatchObject({ q3: 4.5 });
+    await expect(cell(page, 0, E.q3)).toHaveText('4,5');
+    await expect(page.locator('.toast-persistent').first()).toContainText('"4,5"');
     await page.keyboard.press('Escape');
     await expect(gridTable(page)).toBeHidden();
     await expect(warning).toHaveAttribute('title', / — ongeldige score \(vraag III3\)$/);
