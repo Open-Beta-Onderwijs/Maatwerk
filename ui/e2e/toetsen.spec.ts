@@ -1081,6 +1081,9 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
   const errors = watchErrors(page);
   const WI_TEACHER = 'gebr-1756713600003';
   await page.goto('/');
+  // Wait for the start screen: the mock is up before app.js has loaded, and login's navigation
+  // would abort that import (WebKit: "Importing a module script failed.", CI 53e).
+  await expect(page.locator('.subject-card').first()).toBeVisible();
   const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
   const id = 'wi-e2e-ac';
   await seedFiles(page, {

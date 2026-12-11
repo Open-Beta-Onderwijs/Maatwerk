@@ -36,7 +36,8 @@ test('a test exports its score table as CSV', async ({ page }) => {
 
 test('a PO exports its score table as CSV', async ({ page }) => {
   const errors = watchErrors(page);
-  await page.goto('/');
+  // poSeed opens the page itself and waits for it: a goto here first raced its navigation
+  // (WebKit: "Importing a module script failed.", CI 53e).
   await seedFiles(page, await poSeed(page, { grading: true }));
   await login(page);
   await screen(page, 'toetsen');
