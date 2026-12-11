@@ -1,8 +1,7 @@
 # State
 
 Last updated: 2026-12-11 (step 53e: onvoldoende counts, card score warning, 0.46.5)
-Branch: `step/53e-onvoldoende` (from `step/53d-multi-subcategory` at `11c858b`; 53c and 53d are
-not merged yet: they wait for the user's OK on the numbers and the visual diffs)
+Branch: `main` (steps 53c, 53d and 53e merged 2026-12-11 via `step/53e-onvoldoende`; 0.46.5)
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
@@ -45,8 +44,11 @@ User's list; decisions 191-195 below.
 - [x] User: PO overview subtitle and klas headers get the fails too (decision 195,
       `examFailsText`); the Cijferverdeling cards already had the new text. CI baselines of the
       other five modal-po-overzicht-* views dropped.
-- [ ] Push for CI, exe; review the CI baseline artifacts and commit them;
-      user OK on the 53c-53e numbers; merge 53c, 53d, 53e.
+- [x] Pushed `ac7bb58`: CI 48767326390 green on all jobs; it wrote the 23 dropped views per
+      platform (the same 23 on all three), committed from the `visual-*` artifacts (`7fec83f`,
+      user OK 2026-12-11).
+- [x] User (2026-12-11): merge. `step/53e-onvoldoende` (contains 53c and 53d) merged into
+      `main`; tags `step-53c` (`26058c8`), `step-53d` (`11c858b`), `step-53e` (merge commit).
 
 **Decision 192 (user, 2026-12-11, MC, review 53e M1):** a score text that is a number is a
 number. The app stores a typed or pasted number as a number, also over the max (red, warned); a
