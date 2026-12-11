@@ -20,7 +20,10 @@ import {
   type Shown,
   type StudentNumbers,
   type VakNumbers,
+  type VariantNumbers,
 } from '../../domain/numbers';
+import { groupWisSub } from '../../domain/rights';
+import { examWisSubs } from '../../domain/wis-subs';
 import { forGrading } from '../../domain/po';
 import { summaryObservaties } from '../../domain/summary-obs';
 import {
@@ -38,6 +41,9 @@ import {
 import type { Exam, ScoreRecord } from '../../domain/types';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+
+/** The wiskunde bovenbouw variants a group's numbers are split by (core `WIS_SUBS`). */
+const WIS_VARIANTS = ['wisa', 'wisb', 'wisc', 'wisd'];
 
 /** What the numbers read, as the core's Storage gives it. */
 export interface NumbersFiles {
@@ -175,6 +181,7 @@ export function vakNumbers(
       id: idText(g.id) ?? '',
       jaarlaag: idText(g.jaarlaag) ?? undefined,
       members: new Set<string>(g.student_ids.map(idText).filter(Boolean)),
+      sub: WIS_VARIANTS.find((v) => v === groupWisSub(g)) ?? null,
     }));
   const upperGroups = groups.filter((g) => isUpper(g.jaarlaag));
   const inUpper = new Set(upperGroups.flatMap((g) => [...g.members]));
@@ -250,12 +257,56 @@ export function vakNumbers(
     });
   });
 
+  // Wiskunde bovenbouw (user, 2026-12-10): per variant of a group, its members' numbers over
+  // the exams of that variant and those without one (an exam of several counts in each).
+  const examSubs = new Map<string, string[]>();
+  for (const y of [...all, current])
+    for (const e of y.exams) {
+      const subs = examWisSubs(e);
+      if (subs.length) examSubs.set(e.id, subs);
+    }
+  const byVariant = new Map<string, Record<string, VariantNumbers>>();
+  if (examSubs.size) {
+    const variants = [...new Set(groups.flatMap((g) => (g.sub ? [g.sub] : [])))].sort();
+    for (const sub of variants) {
+      const fits = (e: Exam) => examSubs.get(e.id)?.includes(sub) ?? true;
+      const examsV = exams.filter(fits);
+      const allV = allExams.filter(fits);
+      const members = new Set(groups.filter((g) => g.sub === sub).flatMap((g) => [...g.members]));
+      const out = new Map<string, VariantNumbers>();
+      students.forEach((s, k) => {
+        if (!members.has(s.id)) return;
+        const rec = recs[k] ?? ({} as ScoreRecord);
+        const se =
+          s.upper || anyPta || inUpper.has(s.id)
+            ? seAverage(
+                history(s.id, all).filter((h) => fits(h.exam)),
+                allV,
+              )
+            : null;
+        out.set(s.id, {
+          average: shown(yearAverage(examsV, rec), formats.r),
+          trend: trend(examsV, rec),
+          se: shown(se, formats.se),
+        });
+      });
+      byVariant.set(sub, byKey(out));
+    }
+  }
+
   const outGroups = new Map<string, GroupNumbers>();
   for (const g of groups) {
-    const of = (pick: (n: StudentNumbers) => number | null, fmt: AverageFormat) => {
+    const variant = g.sub ? byVariant.get(g.sub) : undefined;
+    const of = (
+      pick: (n: Pick<StudentNumbers, 'average' | 'se'>) => number | null,
+      fmt: AverageFormat,
+    ) => {
       const raws = students
         .filter((s) => g.members.has(s.id))
-        .map((s) => pick(outStudents.get(s.id)!))
+        .flatMap((s) => {
+          const n = variant ? variant[s.id] : outStudents.get(s.id);
+          return n ? [pick(n)] : [];
+        })
         .filter((x): x is number => x !== null);
       const st = statsOfAverages(raws, fmt);
       return { stats: st, hist: st ? histogramOfAverages(raws, fmt) : null };
@@ -280,5 +331,6 @@ export function vakNumbers(
     exams: byKey(new Map([...per].map(([id, c]) => [id, card(c.grades, c.obs)]))),
     summaries: byKey(new Map([...sums].map(([id, c]) => [id, card(c.grades, c.obs)]))),
     groups: byKey(outGroups),
+    ...(byVariant.size ? { byVariant: byKey(byVariant) } : {}),
   };
 }

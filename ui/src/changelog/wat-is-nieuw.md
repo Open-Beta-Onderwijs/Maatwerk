@@ -1,0 +1,55 @@
+# Nieuw in deze versie van Maatwerk
+
+Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
+Eén sectie per versie, nieuwste bovenaan.
+
+## 0.46.5 (11 december 2026)
+
+- Op de kaarten bij Groepen staat nu hoeveel leerlingen een onvoldoende hebben, met het
+  percentage erachter, bijvoorbeeld **2 onvoldoende (9%)**. Bij Toetsen gaat het om de
+  resultaten van een toets: **7 onvoldoendes (6%)**.
+- Het toetsoverzicht, het verzameloverzicht en het PO-overzicht tonen dat ook, bovenaan en per
+  klas achter het aantal leerlingen. In elk overzicht staat het ook bij de grafieken van de
+  Cijferverdeling, in plaats van alleen het percentage.
+- Het groepsoverzicht en het jaarlaagoverzicht tonen dat ook bovenaan, achter het aantal
+  leerlingen, en in het jaarlaagoverzicht ook per klas. Heeft het overzicht een SE-kolom, dan
+  staan het rapport (R) en het SE er allebei.
+- Een score die je invoerde of plakte terwijl die hoger was dan het maximum van de vraag (zoals
+  "2,0"), telde na het verhogen van het maximum wel mee bij Scores invoeren, maar niet in de
+  overzichten en het rapport; de toetskaart waarschuwde dan voor een **ongeldige score**. Zo'n
+  score telt nu overal mee. Maatwerk zet bestaande scores eenmalig om (eerst een reservekopie).
+- De waarschuwing op een toetskaart noemt nu ook de vraag, bijvoorbeeld "ongeldige score
+  (vraag 4)".
+
+## 0.46.4 (10 december 2026)
+
+- Een toets of PO wiskunde in de bovenbouw kan nu voor **meerdere subcategorieën tegelijk**
+  zijn, bijvoorbeeld A en C. De toets staat dan bij de groepen van elke gekozen subcategorie: bij
+  Scores invoeren en in de groepsoverzichten.
+- Het toetsnummer toont alle letters, bijvoorbeeld **5AC03**. Verander je later de
+  subcategorieën, dan krijgt de toets een nieuw nummer; Maatwerk laat het nieuwe nummer zien
+  voordat je opslaat.
+- Een subcategorie toevoegen kan altijd. Weghalen kan alleen zolang er nog geen scores zijn van
+  leerlingen uit die subcategorie.
+- Observaties en opdrachten passen nu bij een toets wiskunde als ze bij een van de
+  subcategorieën van de toets horen (Wis OB bij de onderbouw). Koppel je een observatie die nog
+  niet bij alle subcategorieën van de toets hoort, dan vraagt Maatwerk of die subcategorieën
+  erbij mogen.
+- In het rapport krijgt elke leerling het leeradvies en de uitleg van de eigen subcategorie.
+- Elke toets en PO wiskunde heeft nu een subcategorie. Oudere toetsen zonder subcategorie heeft
+  Maatwerk eenmalig aangevuld, op basis van de groepen van de leerlingen met scores.
+- Bij Scores invoeren staan de opgavenummers, punten en RTTI-categorieën weer netjes op één
+  lijn, ook als opgaven met en zonder deelvragen door elkaar staan.
+- Dit venster: **Nieuw in deze versie**. Je opent het ook later via je gebruikersmenu of via Over
+  Maatwerk.
+
+## 0.46.3 (10 december 2026)
+
+- **Scores exporteren naar CSV** vanuit het menu van een toets of PO.
+- Nieuwe filters op het tabblad Toetsen: **Periode**, en voor wiskunde de subvakken.
+- Toetsnummers van wiskunde in de bovenbouw tonen de subcategorie, bijvoorbeeld **4A01**, en
+  tellen per subcategorie.
+- Het groepsoverzicht van een wiskundegroep rekent alleen met de toetsen van die subcategorie.
+- Scores invoeren toont het aantal onvoldoendes, bijvoorbeeld "5 onvoldoendes (20%)".
+- Opdrachten genereren: de lijst met koppelingen scrolt weer en lange titels worden netjes
+  afgekort.

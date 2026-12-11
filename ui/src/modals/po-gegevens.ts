@@ -36,6 +36,9 @@ import { showProjectgroepen } from './po-groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { examWisSubs, withWisSubs } from '../domain/wis-subs';
+import { renumberFor } from '../domain/wis-renumber';
+import { WIS_SUB_TITLE } from './wis-sub-field';
 
 /** The steps above a new PO; the other step cannot be clicked. */
 export function poSteps(active: 'gegevens' | 'groepen') {
@@ -50,8 +53,7 @@ export function poSteps(active: 'gegevens' | 'groepen') {
 
 const RUBRIC_LOCKED = 'Er zijn al scores voor deze PO: de rubric ligt vast.';
 /** Decision 8 (edit-locks.md): the core refuses the same change (its text names the field). */
-const SCOPE_LOCKED =
-  'Er zijn al scores voor deze PO: jaarlaag, schoolsoort en subcategorie liggen vast.';
+const SCOPE_LOCKED = 'Er zijn al scores voor deze PO: jaarlaag en schoolsoort liggen vast.';
 const NO_RUBRIC =
   'Er is nog geen passende rubric. Maak er een op het tabblad Rubrics, voor dit vak, deze schoolsoort en deze jaarlaag.';
 
@@ -61,7 +63,10 @@ interface Locks {
   family: boolean;
   /** Why the rubric cannot change; null when it can. */
   rubric: string | null;
-  /** Why jaarlaag, schoolsoort and subcategorie cannot change (scores, decision 8); or null. */
+  /**
+   * Why jaarlaag and schoolsoort cannot change (scores, decision 8); or null. The subcategories
+   * follow decision 188: added freely, removed while none of their students has scores (core).
+   */
   scope: string | null;
 }
 
@@ -72,7 +77,10 @@ function vakNaam(subject: string | undefined): string {
   return SUBJECT_DISPLAY[subject ?? ''] ?? subject ?? '';
 }
 
-/** Wiskunde A/B/C/D, as for a test (user 2026-11-10): from jaarlaag 4, then required. */
+/**
+ * Wiskunde A/B/C/D, as for a test (user 2026-11-10): from jaarlaag 4, then at least one; several
+ * allowed (decision 188).
+ */
 const SUBCATEGORIES = [
   ['wisa', 'A'],
   ['wisb', 'B'],
@@ -83,16 +91,18 @@ const SUBCATEGORIES = [
 function subcategoryField(d: PoDraft, why: string | null): string {
   const upper = Number(d.jaarlaag) >= 4;
   const locked = why !== null;
+  const chosen = examWisSubs(d);
   return `
-      <div class="u-flex-none u-mb-0 form-group"${locked ? ` title="${esc(why)}"` : ''}>
+      <div class="u-flex-none u-mb-0 form-group wis-sub-field" title="${esc(why ?? WIS_SUB_TITLE)}">
         <label>Subcategorie</label>
         <div class="btn-toggle-group">
           ${SUBCATEGORIES.map(([v, l]) => {
-            const on = upper && d.subcategory === v;
+            const on = upper && chosen.includes(v);
             const dis = locked || !upper;
             return `<button type="button" class="tog-btn sub-btn${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${l}</button>`;
           }).join('')}
         </div>
+        <p class="wis-sub-note" aria-live="polite" hidden></p>
       </div>`;
 }
 
@@ -123,7 +133,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
           }).join('')}
         </div>
       </div>
-      ${d.subject === 'wi' ? subcategoryField(d, scopeWhy) : ''}
+      ${d.subject === 'wi' ? subcategoryField(d, lockAll ? LOCKED_TITLE : null) : ''}
     </div>
     <div class="exam-new-grid">
       <div class="exam-new-jp">
@@ -170,7 +180,7 @@ interface FormControls {
  * Wires the form: PTA/D, schoolsoort chips, jaarlaag, periode, and the rubric list that follows
  * schoolsoort and jaarlaag. `read` checks the fields and returns the PO, or null after a toast.
  */
-function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
+function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): FormControls {
   wireSpinners(el);
   const subject = base.subject ?? Store.getActiveSubject()!;
   const ptaBtn = el.querySelector<HTMLElement>('#po-pta')!;
@@ -241,11 +251,26 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
       refresh();
     }),
   );
-  const scopeLocked = locks.family || !!locks.scope;
+  const subsLocked = locks.family;
   const subBtns = el.querySelectorAll<HTMLButtonElement>('.sub-btn');
+  const chosenSubs = () =>
+    [...subBtns].filter((b) => b.classList.contains('selected')).map((b) => b.dataset.sub ?? '');
+  // An existing PO renumbers when its subcategories change (decision 188): say so first.
+  const others = Store.getExamsSync(year, subject).filter(
+    (e) => e.id !== base.id && e.parent_id !== base.id,
+  );
+  const subNote = el.querySelector<HTMLElement>('.wis-sub-note');
+  const showRenumber = () => {
+    if (!subNote) return;
+    const r = renumberFor(base, chosenSubs(), others);
+    subNote.hidden = !r.before || r.before === r.after;
+    subNote.textContent = subNote.hidden
+      ? ''
+      : `Het toetsnummer verandert bij het opslaan van ${r.before} in ${r.after}.`;
+  };
   const setSubEnabled = (upper: boolean) =>
     subBtns.forEach((b) => {
-      const dis = scopeLocked || !upper;
+      const dis = subsLocked || !upper;
       b.disabled = dis;
       b.classList.toggle('tog-btn-disabled', dis);
       if (!upper) {
@@ -253,14 +278,12 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
         b.setAttribute('aria-pressed', 'false');
       }
     });
-  if (!scopeLocked)
+  if (!subsLocked)
     subBtns.forEach((btn) =>
       btn.addEventListener('click', () => {
-        subBtns.forEach((b) => {
-          const on = b === btn;
-          b.classList.toggle('selected', on);
-          b.setAttribute('aria-pressed', String(on));
-        });
+        const on = btn.classList.toggle('selected');
+        btn.setAttribute('aria-pressed', String(on));
+        showRenumber();
       }),
     );
   const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn:not(:disabled)');
@@ -293,15 +316,12 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
         toast('Selecteer een jaarlaag.', 'error');
         return null;
       }
-      // Wiskunde: onderbouw up to jaarlaag 3, A/B/C/D required from 4 (as Nieuwe toets).
-      let subcategory = base.subcategory;
-      if (subject === 'wi' && !scopeLocked) {
-        subcategory =
-          Number(scope.jaarlaag) <= 3
-            ? 'onderbouw'
-            : (el.querySelector<HTMLElement>('.sub-btn.selected')?.dataset.sub ?? null);
-        if (!subcategory) {
-          toast('Selecteer een subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
+      // Wiskunde: onderbouw up to jaarlaag 3, one or more of A/B/C/D from 4 (as Nieuwe toets).
+      let wisSubs: string | string[] | null = null;
+      if (subject === 'wi' && !subsLocked) {
+        wisSubs = Number(scope.jaarlaag) <= 3 ? 'onderbouw' : chosenSubs();
+        if (!wisSubs.length) {
+          toast('Selecteer minstens één subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
           return null;
         }
       }
@@ -310,10 +330,18 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks): FormControls {
         return null;
       }
       if (locks.family) return { ...base, rubric_id: rubricId };
+      const withSubs =
+        wisSubs === null
+          ? base
+          : {
+              ...withWisSubs(base, wisSubs),
+              volgnummer: Array.isArray(wisSubs)
+                ? renumberFor(base, wisSubs, others).volgnummer
+                : base.volgnummer,
+            };
       return {
-        ...base,
+        ...withSubs,
         title,
-        ...(subcategory !== undefined ? { subcategory } : {}),
         jaarlaag: scope.jaarlaag ?? undefined,
         schoolsoort: [...(scope.schoolsoort ?? [])],
         periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
@@ -361,7 +389,7 @@ export function openNewPoModal(year: string, draft: PoDraft = blankPo()): void {
     `,
     body: formHtml(draft, year, locks),
     onShow: (el: HTMLElement) => {
-      const form = wireForm(el, draft, locks);
+      const form = wireForm(el, draft, locks, year);
       const initial = formSnapshot(el);
       // Back from step 2 the draft holds groups: closing loses them too.
       guardModalClose(() => formSnapshot(el) !== initial || !!draft.projectgroepen?.length);
@@ -408,7 +436,7 @@ export async function openPoEditModal(examId: string, year: string): Promise<voi
         ? `<p class="po-family-note">${esc(LOCKED_TITLE.replace('toetseigenschap', 'eigenschap'))} De rubric is die van het origineel.</p>`
         : ''),
     onShow: (el: HTMLElement) => {
-      const form = wireForm(el, exam, locks);
+      const form = wireForm(el, exam, locks, year);
       const initial = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initial);
       el.querySelector('#po-save')!.addEventListener('click', async () => {

@@ -98,7 +98,7 @@ describe('student card markup (F-07)', () => {
 });
 
 describe('group card markup (F-09, F-35)', () => {
-  const year = { n: 20, mean: 6.6, sd: 1.5, fails: 14 };
+  const year = { n: 20, mean: 6.6, sd: 1.5, fails: 15 };
   const se = { n: 20, mean: 6.2, sd: 1.3, fails: 25 };
   const upper = [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 10];
   const hist = (bins: number[]) => ({ bins, upper, passBin: 5 });
@@ -119,7 +119,7 @@ describe('group card markup (F-09, F-35)', () => {
 
   it('lower school: mean ± SD and % onvoldoende, the year distribution', () => {
     const html = groupStatsHtml(lower);
-    expect(text(html)).toBe('6,6 ± 1,5 14% onvoldoende');
+    expect(text(html)).toBe('6,6 ± 1,5 3 onvoldoende (15%)');
     expect(html).toContain('title="Gemiddelde van de getoonde cijfers, afgerond op 1 decimaal"');
     expect(html).not.toContain('g-card__fails--alarm');
     expect(html).not.toContain('g-swap');
@@ -132,10 +132,10 @@ describe('group card markup (F-09, F-35)', () => {
 
   it('upper school: R and SE fade, each with its own % onvoldoende (decision 97)', () => {
     const html = groupStatsHtml(both);
-    expect(text(layer(html, 'a'))).toBe('R 6,6 ± 1,5 14% onvoldoende');
-    expect(text(layer(html, 'b'))).toBe('SE 6,2 ± 1,3 25% onvoldoende');
+    expect(text(layer(html, 'a'))).toBe('R 6,6 ± 1,5 3 onvoldoende (15%)');
+    expect(text(layer(html, 'b'))).toBe('SE 6,2 ± 1,3 5 onvoldoende (25%)');
     // Reduced motion and the screen reader: variant B on one line, the year counts the fails.
-    expect(text(still(html))).toBe('SE 6,2 ± 1,3 · R 6,6 ± 1,5 14% onvoldoende');
+    expect(text(still(html))).toBe('SE 6,2 ± 1,3 · R 6,6 ± 1,5 3 onvoldoende (15%)');
     const dist = groupDistHtml(both);
     expect(layer(dist, 'a')).toContain('Verdeling van de rapportcijfers');
     expect(layer(dist, 'b')).toContain('Verdeling van de SE-cijfers');
@@ -144,7 +144,7 @@ describe('group card markup (F-09, F-35)', () => {
 
   it('only an SE average: the SE alone, tagged', () => {
     const html = groupStatsHtml({ ...none, se, seHistogram });
-    expect(text(html)).toBe('SE 6,2 ± 1,3 25% onvoldoende');
+    expect(text(html)).toBe('SE 6,2 ± 1,3 5 onvoldoende (25%)');
   });
 
   it('% onvoldoende in the danger colour from 20%', () => {

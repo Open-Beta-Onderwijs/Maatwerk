@@ -1,9 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* Opdrachten genereren (modals/opdrachten-genereren): variant B (decision 167, board 106), the
-   koppelingen in a 440 px tinted left column and the students right, each scrolling on its own;
-   the shared footer and the progress view (decision 168, board 107). */
+   koppelingen in a tinted left column and the students right, half each and each scrolling on
+   its own (user, 2026-12-10); the shared footer and the progress view (decision 168, board 107). */
 
+/* Twice the old students column (660 px) when the window has room; narrower, both halves shrink
+   together and the two columns scroll sideways below their minimum. */
+.dlg.modal-pdf.modal-og {
+  width: min(100%, 1320px);
+}
 .dlg.modal-og .dlg-body {
   padding: 0;
 }
@@ -18,6 +23,7 @@
   flex: 1;
   min-height: 0;
   display: flex;
+  overflow-x: auto;
 }
 .og-settings[hidden],
 .og-result[hidden] {
@@ -29,8 +35,8 @@
 
 /* ── Left: Koppelingen ── */
 .og-kop {
-  flex: 0 0 440px;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 400px;
   min-height: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
@@ -41,6 +47,11 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+/* In a column that scrolls, a child must not shrink to fit (the table has overflow: hidden, so
+   it would shrink and clip its rows instead of letting the column scroll). */
+.og-kop > * {
+  flex-shrink: 0;
 }
 .og-kop-head,
 .og-lln-head {
@@ -178,10 +189,15 @@
   cursor: pointer;
 }
 .og-op-item input {
+  flex: none;
+}
+.og-op-item input {
   margin: 0;
   accent-color: var(--accent);
 }
 .og-op-name {
+  /* A zero basis keeps a long title next to its checkbox (cut off with "…"), not wrapped. */
+  flex: 1 1 0;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -222,8 +238,8 @@
 
 /* ── Right: Leerlingen ── */
 .og-lln {
-  flex: 1;
-  min-width: 0;
+  flex: 1 1 0;
+  min-width: 400px;
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -319,9 +335,8 @@
   white-space: nowrap;
 }
 .og-chips {
+  flex: 1 1 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 2px 12px;
   min-width: 0;
 }
 /* The observation icons before the opdracht name, no pill (board 106). */
@@ -329,10 +344,17 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-width: 0;
   color: var(--muted);
   white-space: nowrap;
 }
+.og-chip-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .og-chip-icons {
+  flex: none;
   display: inline-flex;
   gap: 2px;
 }

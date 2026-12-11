@@ -123,14 +123,22 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
     await expect(card).toContainText('alle klassen');
     await expect(card).toContainText('8 leerlingen · 2 klassen');
     // The numbers of all students together (crate), not "nog geen cijfers".
-    await expect(card.locator('[data-grade-stats]')).toContainText('onvoldoende');
+    const fails = card.locator('[data-grade-stats] .g-card__fails');
+    await expect(fails).toHaveText(/^\d+ onvoldoende \(\d+%\)$/);
+    const cardFails = await fails.textContent();
 
     await card.click();
     const d = page.locator('.dlg').last();
     await expect(d.locator('.dlg-title')).toHaveText('Jaarlaag 3');
+    // All classes together after the count, as on the card; each class in its row (user,
+    // 2026-12-11).
+    await expect(d.locator('.dlg-subtitle')).toHaveText(/ · 8 leerlingen · (.+)$/);
+    await expect(d.locator('.dlg-subtitle')).toContainText(` · R: ${cardFails}`);
     // Resultaten: a row per class, the students under it, one footer.
     await expect(d.locator('tr.gl-class')).toHaveCount(2);
-    await expect(d.locator('tr.gl-class').first()).toContainText('3 leerlingen');
+    await expect(d.locator('tr.gl-class').first()).toContainText(
+      /3 leerlingen · R: \d+ onvoldoende \(\d+%\) · SE: \d+ onvoldoende \(\d+%\)/,
+    );
     await expect(d.locator('tr.ov-row')).toHaveCount(8);
     await expect(d.locator('.ov-foot--mean')).toHaveCount(1);
 
@@ -162,13 +170,22 @@ test.describe('exam overview (board 46)', () => {
     const sections = d.locator('.xo-table tbody.xo-section');
     const n = await sections.count();
     expect(n).toBeGreaterThan(1);
+    // Decision 195: the class's fails after its count, plural (exam results).
     await expect(sections.first().locator('.ov-section__head')).toHaveText(
-      /^Groep .+ · \d+ leerlingen?$/,
+      /^Groep .+ · \d+ leerlingen? · \d+ onvoldoendes? \(\d+%\)$/,
     );
     await expect(d.locator('.xo-table .ov-foot--mean')).toHaveCount(n);
     await expect(d.locator('.xo-table .ov-foot--sd')).toHaveCount(n);
     await expect(d.locator('.xo-table thead th.xo-col-rtti')).toHaveText(['R', 'T1', 'T2', 'I']);
-    await expect(d.locator('.xo-summary')).toContainText(/\d+ leerlingen · .*onvoldoende/);
+    const summary = /\d+ leerlingen · .* · \d+ onvoldoendes? \(\d+%\)$/;
+    await expect(d.locator('.xo-summary')).toContainText(summary);
+    // The summary line stays above every tab; the Cijferverdeling cards say the same.
+    await d.locator('[data-tab="cijferverdeling"]').click();
+    await expect(d.locator('.xo-summary')).toBeVisible();
+    await expect(d.locator('.xo-summary')).toContainText(summary);
+    await expect(d.locator('.ov-meanline').first()).toHaveText(
+      /^gem\. \d,\d ± \d,\d · \d+ onvoldoendes? \(\d+%\)$/,
+    );
   });
 
   test('Vorige/Volgende in the profile follow the table order (review 29 n7)', async ({ page }) => {
@@ -244,6 +261,11 @@ test.describe('exam overview (board 46)', () => {
   }) => {
     const d = await openExamOverview(page, true);
     await expect(d.locator('.xo-table thead th.xo-col-dot')).toHaveCount(1);
+    // Decision 195: the verzameloverzicht has the fails too, in the summary and per class.
+    await expect(d.locator('.xo-summary')).toContainText(/ · \d+ onvoldoendes? \(\d+%\)$/);
+    await expect(d.locator('.xo-table .ov-section__head').first()).toHaveText(
+      / · \d+ onvoldoendes? \(\d+%\)$/,
+    );
     const dot = d.locator('.xo-table .ov-dot').first();
     await expect(dot).toBeVisible();
     await expect(dot).toHaveAttribute('title', /^(Herkansing|Inhaal) \(poging \d\)$/);
@@ -351,6 +373,13 @@ test.describe('PO overview (board 43)', () => {
     await expect(d.locator('.dlg-badge')).toHaveText('SE · praktische opdracht');
     await expect(d.locator('.dlg-subtitle')).toContainText(
       'rubric Onderzoeksverslag · 4 categorieën · 17 punten · bonus 4 · 2 projectgroepen · 4 leerlingen',
+    );
+    // Decision 195: the fails of the graded students, in the subtitle and per klas.
+    await expect(d.locator('.dlg-subtitle')).toHaveText(
+      / · 4 leerlingen · \d+ onvoldoendes? \(\d+%\)$/,
+    );
+    await expect(d.locator('.ov-section__head').first()).toHaveText(
+      /^Klas .+ · \d+ leerlingen?( · \d+ onvoldoendes? \(\d+%\))?$/,
     );
     await expect(d.locator('[role="tab"]')).toHaveText([
       'Resultaten',

@@ -25,6 +25,7 @@ import type { Rubric } from '../domain/rubric';
 import type { Exam, Observatie } from '../domain/types';
 import { examGroups } from '../screens/scores/roster';
 import { Store } from '../store';
+import { examNumber } from '../domain/exam-info';
 
 export const PO_BERICHTEN_BUTTON_HTML = berichtenButtonHtml('po-sc-berichten');
 export const PO_GRADE_BERICHTEN_BUTTON_HTML = berichtenButtonHtml('po-gr-berichten');
@@ -171,7 +172,7 @@ function wire(
       return {
         kind: 'po',
         title: exam.title ?? '',
-        ...(exam.volgnummer ? { badge: String(exam.volgnummer) } : {}),
+        ...(exam.volgnummer ? { badge: examNumber(exam) } : {}),
         audience: audienceLine(p),
         me,
         users: new Map(p.users.map((u) => [u.id, u])),

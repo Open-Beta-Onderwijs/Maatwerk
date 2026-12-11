@@ -1174,3 +1174,14 @@ They concern saving, not numbers: nothing is lost, the teacher sees a conflict o
   Toetstype to their default (a teacher's Opdrachten Vak to "Mijn vak"); Schooljaar, Eigen and
   the search stay. What each filter matches did not change ("Niets" still lets items without
   schoolsoort or jaarlagen through).
+
+### T37. A number over the maximum is stored as text, then counts differently after a raise
+
+- Where: reference `renderer/screens/scores.js:677-683` (`normalizeScore`) and the port until
+  0.46.4. A number typed or pasted over the question's maximum (`2,0` in a 1-point question) was
+  stored as the text typed. After the maximum was raised the score grid read the comma and
+  counted 2 points; the grade rules (`parse::<f64>`, as the reference's `Number()`) read no
+  comma and counted 0 in the cards, overviews and rapport, and the Toetsen card warned.
+- **Port (step 53e, decision 192):** a typed number is stored as a number, also over the
+  maximum (still red and warned); the crate reads a decimal comma in a stored score; a one-time
+  start-up fix (`migrate/score_numbers.rs`) turns existing numeric texts into numbers.

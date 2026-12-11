@@ -4,7 +4,7 @@
 // 30-32): a histogram card per test (three per row, step 1), a boxplot row per test in its type
 // colour, the RTTI-verloop over the year and an RTTI card per test (PO's left out, with a note).
 
-import { stats } from '../../domain/statistics';
+import { failCountText } from '../../domain/format';
 import { emptyHtml, examBadgeHtml, meanLineHtml, NOTE_ICON } from '../../overview/common';
 import { boxplotHtml } from '../../overview/boxplot';
 import { histogramHtml, histogramModel } from '../../overview/histogram';
@@ -12,6 +12,7 @@ import { rttiCardHtml } from '../../overview/rtti-card';
 import { rttiLegendHtml, rttiLineHtml, rttiLineModel } from '../../overview/rtti-line';
 import { esc } from '../../utils/html';
 import { columnGrades, rttiColumns, type GroupModel } from './model';
+import { examNumber } from '../../domain/exam-info';
 
 const NO_TESTS = 'Nog geen toetsen voor deze jaarlaag.';
 
@@ -23,7 +24,7 @@ export function verdelingHtml(m: GroupModel): string {
       const title = c.original.title ?? '';
       return (
         `<div class="ov-card ov-card--small"><div class="ov-card__head">${examBadgeHtml(c.original)}<span class="ov-card__title" title="${esc(title)}">${esc(title)}</span></div>` +
-        `<div class="ov-card__sub">${meanLineHtml(grades.length ? stats(grades) : null)}</div>` +
+        `<div class="ov-card__sub">${meanLineHtml(grades, failCountText)}</div>` +
         histogramHtml(histogramModel(grades, 1, 100), {
           height: 100,
           label: `Cijferverdeling ${title}`,
@@ -58,7 +59,7 @@ export function boxHtml(
  */
 function rttiNote(m: GroupModel, cols: ReturnType<typeof rttiColumns>): string {
   const code = (c: GroupModel['columns'][number]) =>
-    `${c.original.volgnummer ?? ''} ${c.original.title ?? ''}`.trim();
+    `${examNumber(c.original)} ${c.original.title ?? ''}`.trim();
   const po = m.columns.filter((c) => c.po);
   const shown = new Set(cols.map((c) => c.col));
   const total = m.columns.filter((c) => c.total && !shown.has(c));
@@ -79,7 +80,7 @@ function rttiNote(m: GroupModel, cols: ReturnType<typeof rttiColumns>): string {
     );
   if (diag.length)
     parts.push(
-      `${diag.map((c) => c.original.volgnummer ?? '').join(', ')} ${diag.length === 1 ? 'is' : 'zijn'} diagnostisch.`,
+      `${diag.map((c) => examNumber(c.original)).join(', ')} ${diag.length === 1 ? 'is' : 'zijn'} diagnostisch.`,
     );
   if (!parts.length) return '';
   return `<div class="ov-note">${NOTE_ICON}` + `<span>${esc(parts.join(' '))}</span></div>`;

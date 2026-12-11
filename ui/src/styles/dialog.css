@@ -325,3 +325,20 @@ html.dlg-open.sg-fallback #scroller {
     transition: none;
   }
 }
+
+/* "Nieuw in deze versie" (decision 190). */
+.wat-is-nieuw__versie + .wat-is-nieuw__versie {
+  margin-top: 16px;
+}
+.wat-is-nieuw h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-body);
+}
+.wat-is-nieuw ul {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.45;
+}
+.wat-is-nieuw li + li {
+  margin-top: 4px;
+}

@@ -11,6 +11,7 @@ import { toast } from '../shell/toast';
 import type { DataFolderStatus, MaatwerkApi } from '../bridge/api';
 import { chooseAndRestart } from './choose-folder';
 import { canChooseOther } from './startup-error';
+import { showRecentChanges } from '../modals/wat-is-nieuw';
 
 export const SOURCE_URL = 'https://github.com/Open-Beta-Onderwijs/Maatwerk';
 export const COPYRIGHT = 'Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven';
@@ -25,6 +26,9 @@ export function aboutHtml(version: string, build: string): string {
   return `
     <div class="about-modal">
     <p class="about-version"><strong>Maatwerk</strong> versie ${esc(version)} (build ${esc(build)})</p>
+    <div class="about-actions">
+      <button class="btn btn--secondary" data-about-action="wat-is-nieuw">Nieuw in deze versie</button>
+    </div>
     <p>${esc(COPYRIGHT)}</p>
     <p>
       Maatwerk is vrije software: je mag het verspreiden en/of aanpassen onder de voorwaarden van
@@ -91,6 +95,9 @@ function wireAbout(root: HTMLElement): void {
         pre.scrollTop = 0;
       }),
     );
+    root
+      .querySelector('[data-about-action="wat-is-nieuw"]')
+      ?.addEventListener('click', () => showRecentChanges());
     wireProblemReport(root, window.maatwerk);
     wireDataFolder(root, window.maatwerk);
   }

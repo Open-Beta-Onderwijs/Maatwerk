@@ -50,9 +50,14 @@ export interface SidePanel {
 function toggleOpenClass(dlg: HTMLElement, open: boolean): void {
   // Inline, not a class: a class on the dialog would restyle everything in it twice.
   dlg.style.transition = 'none';
+  // A width the dialog grew to for a wide table (decision 122) is dropped: the dialog measures
+  // again (its grow observer sees the panel come or go), so it shrinks back when the panel
+  // closes (0.46.3, user).
+  dlg.style.width = '';
   dlg.classList.toggle('ber-side-open', open);
   void dlg.offsetWidth; // the new width, laid out now without a transition
-  requestAnimationFrame(() => (dlg.style.transition = ''));
+  // Two frames: the grow measure runs in the next one and must not animate either.
+  requestAnimationFrame(() => requestAnimationFrame(() => (dlg.style.transition = '')));
 }
 
 export function wireSidePanel(o: SidePanelOptions): SidePanel {

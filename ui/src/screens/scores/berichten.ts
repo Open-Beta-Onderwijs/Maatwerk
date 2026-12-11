@@ -28,6 +28,7 @@ import { ICONS } from '../../utils/icons';
 import { gridLayout } from './cells';
 import { examGroups } from './roster';
 import { session } from './session';
+import { examNumber } from '../../domain/exam-info';
 
 /** The header button, after the N-term stepper (design 3.1). */
 export const BERICHTEN_BUTTON_HTML = berichtenButtonHtml('sc-berichten');
@@ -137,7 +138,7 @@ export function wireScoreBerichten(el: HTMLElement, exam: Exam, year: string): v
       return {
         kind: 'toets',
         title: exam.title ?? '',
-        ...(exam.volgnummer ? { badge: String(exam.volgnummer) } : {}),
+        ...(exam.volgnummer ? { badge: examNumber(exam) } : {}),
         audience: audienceLine(p),
         me,
         users: new Map(p.users.map((u) => [u.id, u])),

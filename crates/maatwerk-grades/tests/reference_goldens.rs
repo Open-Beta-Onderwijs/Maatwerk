@@ -102,6 +102,15 @@ fn results_match_except_for_the_decisions() {
             continue;
         }
         let got = got.unwrap_or_else(|| panic!("{id}: no results"));
+        // Decision 192: a stored "1,5" counts 1,5 as in the score grid (the reference read it as
+        // invalid, 0 points): q2 adds 1,5, so 5 of 8 points, T1 75%, grade 9 * 5/8 + 1.
+        let mut want = want.clone();
+        if id == "string-numbers" {
+            want["scored"] = serde_json::json!(5);
+            want["T1"] = serde_json::json!(75);
+            want["grade"] = serde_json::json!(6.625);
+            want["calculatedGrade"] = serde_json::json!(6.625);
+        }
         let num = |key: &str| want[key].as_f64().unwrap();
 
         // Decision 3: point totals without floating-point noise.

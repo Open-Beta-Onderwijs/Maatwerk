@@ -85,6 +85,13 @@ export const histogram = (grades: number[], step: 0.5 | 1): Histogram =>
   coreCall('histogram', grades, step);
 
 /**
+ * The values left of the pass line of a crate histogram: the onvoldoendes (for
+ * `histogramOfAverages`, the same students as `statsOfAverages`' % onvoldoende).
+ */
+export const failCount = (h: Histogram): number =>
+  h.bins.slice(0, h.passBin).reduce((sum, b) => sum + b, 0);
+
+/**
  * The step-1 bins of students' averages as shown under `fmt`, placed by the shown value in
  * hundredths so the bars agree with `statsOfAverages`' % onvoldoende (step 46).
  */

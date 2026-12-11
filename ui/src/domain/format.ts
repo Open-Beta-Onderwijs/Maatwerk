@@ -19,6 +19,26 @@ export function formatGrade(g: number | null | undefined): string {
   return comma(round1(g).toFixed(1));
 }
 
+/**
+ * "2 onvoldoende (9%)" on the Groepen cards and overviews: short for "2 leerlingen onvoldoende",
+ * always singular (decisions 191, 195). `count` and `pct` come from the crate.
+ */
+export function failCountText(count: number, pct: number): string {
+  return `${count} onvoldoende (${pct}%)`;
+}
+
+/**
+ * "7 onvoldoendes (6%)" on the Toetsen tab (cards, exam overviews, Scores invoeren): exam
+ * results, so plural; "1 onvoldoende" for one (decision 195). `count` and `pct` come from the
+ * crate.
+ */
+export function examFailCountText(count: number, pct: number): string {
+  return `${count} ${count === 1 ? 'onvoldoende' : 'onvoldoendes'} (${pct}%)`;
+}
+
+/** Either of the two above. */
+export type FailCountText = (count: number, pct: number) => string;
+
 /** A statistic (mean, SD, a percentage or a limit) with a fixed number of decimals, comma. */
 export function formatFixed(x: number, digits = 1): string {
   if (digits === 1) return comma(round1(x).toFixed(1));

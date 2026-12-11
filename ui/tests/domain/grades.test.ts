@@ -70,6 +70,12 @@ describe('grades golden', () => {
       if (c.id === 'unknown-rtti-tag') {
         // Decision 18: the reference crashed on this. The question counts in the grade only.
         expect(result).toMatchObject({ scored: 2, normalMax: 4, R: 50, T1: 'NVT' });
+      } else if (c.id === 'string-numbers') {
+        // Decision 192: a stored "1,5" counts 1,5 as in the score grid (the reference: 0).
+        const o = c.output as Golden;
+        expect(result).toEqual(
+          decided({ ...o, scored: 5, T1: 75, grade: 6.625, calculatedGrade: 6.625 }),
+        );
       } else {
         expect(result).toEqual(decided(c.output));
       }

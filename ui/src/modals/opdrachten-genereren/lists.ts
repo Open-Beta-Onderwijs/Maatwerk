@@ -16,7 +16,7 @@ import type { Assignment } from '../../domain/opdrachten';
 import { offeredOpdrachten } from '../../domain/opdrachten-filter';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
-import { countLabel, fmtOnder, fmtPunten, includedStudents, type OgState } from './state';
+import { countLabel, fmtOnder, fmtPunten, includedStudents, pairKey, type OgState } from './state';
 import { fullName } from '../../domain/ids';
 import { versionName } from '../../domain/versies';
 
@@ -189,20 +189,46 @@ export function renderObsList(el: HTMLElement, state: OgState): void {
     '<p class="hint og-no-obs">Er zijn geen observaties gekoppeld aan deze toets. Voeg ze toe via "Toets bewerken", of koppel opdrachten aan een cijfer- of vraaggrens hieronder.</p>';
 }
 
-/** The students of one class (in list order). */
-function byClass(students: Assignment[]): [string, Assignment[]][] {
-  const out = new Map<string, Assignment[]>();
+/** One row of the student list: a student with one opdracht (user, 2026-12-10). */
+export interface StudentRow {
+  assignment: Assignment;
+  item: Assignment['items'][number];
+  key: string;
+}
+
+/**
+ * The rows per class (classes in list order): a student with two opdrachten is listed twice,
+ * sorted by achternaam, then by opdracht name.
+ */
+export function rowsByClass(students: Assignment[]): [string, StudentRow[]][] {
+  const out = new Map<string, StudentRow[]>();
   for (const a of students) {
     const name = a.group?.name ?? 'Zonder groep';
-    out.set(name, [...(out.get(name) ?? []), a]);
+    const rows = a.items.map((item) => ({
+      assignment: a,
+      item,
+      key: pairKey(a.student.id, item.opdracht.id),
+    }));
+    out.set(name, [...(out.get(name) ?? []), ...rows]);
+  }
+  for (const rows of out.values()) {
+    rows.sort(
+      (x, y) =>
+        (x.assignment.student.achternaam ?? '').localeCompare(
+          y.assignment.student.achternaam ?? '',
+          'nl',
+        ) ||
+        fullName(x.assignment.student).localeCompare(fullName(y.assignment.student), 'nl') ||
+        versionName(x.item.opdracht).localeCompare(versionName(y.item.opdracht), 'nl'),
+    );
   }
   return [...out];
 }
 
 /**
  * The students right (board 106): per class a row with a chevron (collapse), a class checkbox
- * and "9 van 9"; per student the observation icons before the opdracht names. The search keeps
- * the classes with a match, opened.
+ * and "9 van 9"; per student and opdracht a row (ticked per opdracht), the observation icons
+ * before the opdracht name. The search keeps the classes with a match, opened.
  */
 export function renderStudentList(el: HTMLElement, state: OgState): void {
   const list = el.querySelector('.og-student-list')!;
@@ -215,28 +241,24 @@ export function renderStudentList(el: HTMLElement, state: OgState): void {
   }
   const q = state.search;
   let html = '';
-  for (const [className, all] of byClass(students)) {
-    const shown = q ? all.filter((a) => fullName(a.student).toLowerCase().includes(q)) : all;
+  for (const [className, all] of rowsByClass(students)) {
+    const shown = q
+      ? all.filter((r) => fullName(r.assignment.student).toLowerCase().includes(q))
+      : all;
     if (!shown.length) continue;
-    const on = all.filter((a) => !state.excluded.has(String(a.student.id))).length;
+    const on = all.filter((r) => !state.excluded.has(r.key)).length;
     const open = !!q || !state.collapsed.has(className);
     const rows = shown
-      .map(({ student, items }) => {
-        const id = String(student.id);
-        const ops = items
-          .map(
-            ({ opdracht, obs }) =>
-              `<span class="og-chip" title="${esc(obs.map((o) => o.naam).join(', '))}"><span class="og-chip-icons" aria-hidden="true">${obs
-                .map((o) => esc(o.icon))
-                .join('')}</span>${esc(versionName(opdracht))}</span>`,
-          )
-          .join('');
+      .map(({ assignment: { student }, item: { opdracht, obs }, key }) => {
+        const name = versionName(opdracht);
         return `
         <label class="og-student">
-          <input type="checkbox" data-action="og-student" data-id="${esc(id)}"
-            ${state.excluded.has(id) ? '' : 'checked'} />
+          <input type="checkbox" data-action="og-student" data-key="${esc(key)}"
+            ${state.excluded.has(key) ? '' : 'checked'} />
           <span class="og-student-name">${esc(fullName(student))}</span>
-          <span class="og-chips">${ops}</span>
+          <span class="og-chips"><span class="og-chip" title="${esc([name, ...obs.map((o) => o.naam)].join(' · '))}"><span class="og-chip-icons" aria-hidden="true">${obs
+            .map((o) => esc(o.icon))
+            .join('')}</span><span class="og-chip-name">${esc(name)}</span></span></span>
         </label>`;
       })
       .join('');
@@ -274,13 +296,16 @@ export function settingsFooter(state: OgState): string {
     <button type="button" class="btn btn--primary" data-action="og-generate">Genereren</button>`;
 }
 
-/** The counts: "161 van 161 aan" above the students, "n leerlingen · m opdrachten" in the footer. */
+/**
+ * The counts: "161 van 170 aan" (rows: a student per opdracht) above the students,
+ * "n leerlingen · m opdrachten" in the footer.
+ */
 export function renderSummary(el: HTMLElement, state: OgState): void {
-  const all = state.assignments?.students ?? [];
+  const all = (state.assignments?.students ?? []).reduce((sum, e) => sum + e.items.length, 0);
   const included = includedStudents(state);
   const nOps = included.reduce((sum, e) => sum + e.items.length, 0);
   const count = el.querySelector('.og-lln-count');
-  if (count) count.textContent = all.length ? `${included.length} van ${all.length} aan` : '';
+  if (count) count.textContent = all ? `${nOps} van ${all} aan` : '';
   const summary = el.querySelector('.og-summary');
   if (summary)
     summary.textContent =

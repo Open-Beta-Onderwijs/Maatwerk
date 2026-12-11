@@ -11,18 +11,28 @@ import { groupName, isPo, rubricOf } from '../../domain/po';
 import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import { RTTI_CATS } from '../../domain/rtti-names';
 import { isTotalExam } from '../../domain/total-exam';
-import { DEFAULT_FORMAT, type Formats, type Shown, type VakNumbers } from '../../domain/numbers';
+import {
+  DEFAULT_FORMAT,
+  numbersInVariant,
+  type Formats,
+  type Shown,
+  type VakNumbers,
+} from '../../domain/numbers';
+import { variantOf } from '../../domain/cohorts';
+import { groupFitsExam } from '../../domain/rights';
 import {
   isFailShown,
   pooledRtti,
   rttiPercents,
   shownAverage,
+  statsOfAverages,
   trend,
   yearAverage,
   type AverageFormat,
   type TrendLevel,
 } from '../../domain/statistics';
 import { testKind, type TestKind } from '../../domain/test-type';
+import { failCountText } from '../../domain/format';
 import type { Exam, Group, Observatie, ScoreRecord, Student } from '../../domain/types';
 import { resitInfo, type ResitInfo } from '../../overview/resit-dot';
 import { byObsName } from '../../overview/obs-bars';
@@ -105,10 +115,14 @@ function periodeOf(e: Exam): string {
   return e.periode == null || e.periode === '' ? '—' : String(e.periode);
 }
 
-/** The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. */
+/**
+ * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
+ * wiskunde bovenbouw class shows only its variant's tests (user, 2026-12-10).
+ */
 export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
+    .filter((e) => groupFitsExam(group, e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const originals = exams.filter((e) => !e.parent_id);
   const cols = originals.map((original) => {
@@ -188,10 +202,13 @@ export function buildGroupModel({
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
   const columns = columnsOf(group, yearExams);
+  // A wiskunde variant's class: its averages over that variant's tests only (user, 2026-12-10).
+  const variant = variantOf(group);
+  const ownExams = yearExams.filter((e) => groupFitsExam(group, e));
   const rows = students.map((student) => {
     const rec = records.get(String(student.id)) ?? null;
-    const n = numbers?.students[String(student.id)];
-    const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(yearExams, rec), formats.r);
+    const n = numbers ? numbersInVariant(numbers, String(student.id), variant) : undefined;
+    const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(ownExams, rec), formats.r);
     const se = n?.se ?? null;
     return {
       student,
@@ -200,7 +217,7 @@ export function buildGroupModel({
       seAvg: se?.raw ?? null,
       year,
       se,
-      trend: (numbers ? n?.trend : trend(yearExams, rec))?.level ?? null,
+      trend: (numbers ? n?.trend : trend(ownExams, rec))?.level ?? null,
     };
   });
   const periodes: { label: string; span: number }[] = [];
@@ -212,6 +229,30 @@ export function buildGroupModel({
   }
   const showSe = isUpperSchool(group.jaarlaag) || columns.some((c) => c.original.type === 'pta');
   return { group, columns, rows, periodes, showSe, formats };
+}
+
+/**
+ * "2 onvoldoende (9%)" over the rows' shown year averages (user, 2026-12-11); with an SE column
+ * "R: … · SE: …". The count is the rows the crate marks as failing, the percentage the crate's
+ * `statsOfAverages` (as the GEMIDDELDE row). Empty without any average. `rows`: indexes into
+ * `m.rows` (a jaarlaag class), else all.
+ */
+export function failsSummary(m: GroupModel, rows?: number[]): string {
+  const list = rows ? rows.map((i) => m.rows[i]!) : m.rows;
+  const part = (pick: (r: Row) => Shown | null, fmt: AverageFormat): string | null => {
+    const shown = list.map(pick).filter((s): s is Shown => s !== null);
+    const s = shown.length
+      ? statsOfAverages(
+          shown.map((x) => x.raw),
+          fmt,
+        )
+      : null;
+    return s ? failCountText(shown.filter((x) => x.fails).length, s.fails) : null;
+  };
+  const r = part((row) => row.year, m.formats.r);
+  if (!m.showSe) return r ?? '';
+  const se = part((row) => row.se, m.formats.se);
+  return [r && `R: ${r}`, se && `SE: ${se}`].filter(Boolean).join(' · ');
 }
 
 /** The grades of one column (diagnostic ones too: their mean is shown grey). */

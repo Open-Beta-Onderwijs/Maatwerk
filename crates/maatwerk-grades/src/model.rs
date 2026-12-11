@@ -227,6 +227,10 @@ impl ScoreValue {
         match value {
             Value::Null => Self::NotMade,
             Value::String(s) if s.trim().eq_ignore_ascii_case("n") => Self::NotMade,
+            // A decimal comma as the score grid reads it (decision 192): the first one only.
+            Value::String(s) => {
+                parse_number(&s.replacen(',', ".", 1)).map_or(Self::Invalid, Self::Points)
+            }
             other => number_of(other).map_or(Self::Invalid, Self::Points),
         }
     }
@@ -362,6 +366,17 @@ mod tests {
         assert_eq!(score_points(&json!(""), 8.0), None);
         assert_eq!(score_points(&json!("abc"), 8.0), None);
         assert_eq!(score_points(&json!(0), 8.0), Some(0.0));
+    }
+
+    /// Decision 192 (user, 2026-12-11): a stored text with a decimal comma reads as the score
+    /// grid reads it, so the grid and every other number agree; only the first comma counts.
+    #[test]
+    fn score_points_read_a_decimal_comma() {
+        assert_eq!(score_points(&json!("2,0"), 2.0), Some(2.0));
+        assert_eq!(score_points(&json!(" 1,5 "), 2.0), Some(1.5));
+        assert_eq!(score_points(&json!("2,5"), 2.0), None);
+        assert_eq!(score_points(&json!("1,5,0"), 2.0), None);
+        assert_eq!(ScoreValue::of(&json!("2,25")), ScoreValue::Points(2.25));
     }
 
     #[test]

@@ -232,7 +232,7 @@ export async function examHasScores(
  * file of the vak, so it is called once per Toets bewerken open, never in a loop (review 53 n5).
  */
 export async function highestEnteredScores(
-  examId: string,
+  exam: Pick<Exam, 'id' | 'questions'>,
   year: string,
   subject = getActiveSubject()!,
 ): Promise<Record<string, number>> {
@@ -241,7 +241,7 @@ export async function highestEnteredScores(
   const files = await window.maatwerk.readJsonDir(`${year}/scores/${subject}`);
   return highestEntered(
     files.map((f) => f.data as Parameters<typeof highestEntered>[0][number]),
-    String(examId),
+    { id: String(exam.id), questions: exam.questions },
   );
 }
 

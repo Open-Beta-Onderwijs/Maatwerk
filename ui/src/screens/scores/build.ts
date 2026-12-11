@@ -4,13 +4,6 @@
 // (Step 7c).
 
 import { esc } from '../../utils/html';
-import {
-  recomputeRow,
-  recomputeSummaryRow,
-  scoreCellText,
-  type GridCell,
-  type GridData,
-} from '../../domain/scoregrid';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { LOCK_ICON, scoreLock } from '../../services/score-lock';
 import { Store } from '../../store';
@@ -19,7 +12,7 @@ import { perfSpan, timed } from '../../utils/perf';
 import { createGroupGrid } from './group-grid';
 import { examGroups, examObservaties, groupStudentsOf, rosterSignature } from './roster';
 import { destroyGridInstances, scoreSavesDone, session } from './session';
-import { fullName } from '../../domain/ids';
+import { scoreGridData } from './grid-data';
 
 /**
  * Builds one grid per group. The first group is built at once; each further group waits for
@@ -81,8 +74,6 @@ export async function loadScoreGrid(
 
     session.activeObs = examObservaties(exam);
     const obs = session.activeObs;
-    const O = obs.length;
-    const N = exam.questions.length;
 
     // Read right before building: a colleague's change that arrived while this group waited is
     // in the Store cache by now.
@@ -92,45 +83,8 @@ export async function loadScoreGrid(
     if (token !== session.buildToken) return;
     const endCompute = perfSpan('scores:compute');
 
-    // Row: [id, naam, ...N scores, spacer1, ...O obs, spacer2?, Totaal, Cijfer, spacer3, R%…I%]
-    const gridData: GridData = [];
-    groupStudents.forEach((s, si) => {
-      const rec = scoreRecs[si];
-      const examScores = rec?.scores?.[examId] ?? {};
-      const examObsIds = rec?.observations?.[examId] ?? [];
-      const row: GridCell[] = [String(s.id), fullName(s)];
-      exam.questions.forEach((q) => {
-        const v = examScores[q.id];
-        row.push(v === undefined ? '' : v === null ? 'N' : scoreCellText(v));
-      });
-      row.push(''); // spacer1
-      if (O > 0) {
-        obs.forEach((o) => row.push(examObsIds.includes(o.id)));
-        row.push(''); // spacer2
-      }
-      row.push('', '', '', '', '', '', ''); // Totaal, Cijfer, spacer3, R%, T1%, T2%, I%
-      gridData.push(row);
-    });
-
-    // Summary rows: average (sentinel __avg__), then standard deviation (__std__).
-    const trail = [
-      '',
-      ...(O > 0 ? [...Array<string>(O).fill(''), ''] : []),
-      ...Array<string>(7).fill(''),
-    ];
-    gridData.push(['__avg__', 'Gemiddelde', ...Array<string>(N).fill(''), ...trail]);
-    gridData.push(['__std__', 'Standaarddeviatie', ...Array<string>(N).fill(''), ...trail]);
-    const avgIdx = gridData.length - 2;
-    const stdIdx = gridData.length - 1;
-    // Overwritten grades per student row ({ cijfer, berekend }), and what recomputeRow derived
-    // from them (for the Cijfer cell's look and tooltip).
-    gridData.overrides = Object.fromEntries(
-      scoreRecs.map((rec, i) => [i, rec?.overrides?.[examId]]),
-    );
-    gridData.gradeInfo = {};
-    const active = session.activeExam;
-    for (let ri = 0; ri < avgIdx; ri++) recomputeRow(gridData, active, ri, O);
-    recomputeSummaryRow(gridData, avgIdx, stdIdx, active, O);
+    const active = session.activeExam!;
+    const gridData = scoreGridData(active, groupStudents, scoreRecs, obs);
     session.activeGridData.push(gridData);
     endCompute();
 

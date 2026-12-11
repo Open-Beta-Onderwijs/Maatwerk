@@ -33,6 +33,7 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
     'Eigen',
     'Schoolsoort',
     'Jaarlaag',
+    'Periode',
   ]);
   await expect(chips(page)).toHaveCount(0);
   await expect(page.locator('#btn-filters')).toBeHidden(); // wide window: no drawer button

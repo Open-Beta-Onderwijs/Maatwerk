@@ -14,6 +14,7 @@ import {
   type AdviesData,
 } from '../domain/rapport';
 import type { Exam, Group, Observatie, ScoreRecord, Student, StudentId } from '../domain/types';
+import { examWisSubs } from '../domain/wis-subs';
 
 /** The part of the Store the rapport uses (injected: the tests pass their own). */
 export interface RapportStore {
@@ -36,12 +37,36 @@ export async function loadAdviesData(
   exam: Exam,
   api: Pick<MaatwerkApi, 'readJson'>,
 ): Promise<AdviesData> {
-  for (const path of rttiExplFileCandidates(exam)) {
-    // An unreadable file counts as missing: the next candidate, else the defaults.
+  return (await findAdviesData(rttiExplFileCandidates(exam), api)) ?? defaultTabData();
+}
+
+/** The first of `paths` that exists; an unreadable file counts as missing. */
+async function findAdviesData(
+  paths: string[],
+  api: Pick<MaatwerkApi, 'readJson'>,
+): Promise<AdviesData | null> {
+  for (const path of paths) {
     const data = (await orFallback(api.readJson(path), null, 'rapport')) as AdviesData | null;
     if (data) return data;
   }
-  return defaultTabData();
+  return null;
+}
+
+/**
+ * An exam of several subcategories (decision 188): per variant the advice of its students, its
+ * own file (`wisa_<jaar>`), else `wi_<jaar>`, else the defaults; never another subcategory's
+ * (decision 189, review 53d M2).
+ */
+export async function loadAdviesByVariant(
+  exam: Exam,
+  api: Pick<MaatwerkApi, 'readJson'>,
+): Promise<Record<string, AdviesData>> {
+  const subs = exam.subject === 'wi' ? examWisSubs(exam) : [];
+  if (subs.length < 2) return {};
+  const out: Record<string, AdviesData> = {};
+  for (const v of subs)
+    out[v] = (await findAdviesData(rttiExplFileCandidates(exam, v), api)) ?? defaultTabData();
+  return out;
 }
 
 /** Collects all student data for `exam` in `year` and compiles the Typst rapport. */
@@ -66,6 +91,7 @@ export async function compileRapport(exam: Exam, year: string, { Store, api }: R
     recordOf: (s) => records.get(s),
     observaties: Store.getObservatiesSync(subject),
     adviesData: await loadAdviesData(exam, api),
+    adviesByVariant: await loadAdviesByVariant(exam, api),
   });
   return api.renderRapportPdf(exam.id, studentData, examInfo);
 }

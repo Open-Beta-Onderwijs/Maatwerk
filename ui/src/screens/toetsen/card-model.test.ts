@@ -7,6 +7,7 @@ import {
   cardRtti,
   cardSummary,
   miniHistogram,
+  problemIssueText,
   topObservaties,
   MINI_HIST_H,
 } from './card-model';
@@ -94,7 +95,14 @@ describe('cardSummary', () => {
     const s = cardSummary({ grades: [4, 6, 8], obs: new Map() }, true);
     expect(s.countText).toBe('beste poging · 3 leerlingen');
     expect(s.meanText).toBe('6,0');
-    expect(s.failText).toBe('33% onvoldoende');
+    expect(s.failText).toBe('1 onvoldoende (33%)');
+  });
+  it('5,4 fails, 5,5 passes; exam results are plural (decision 195)', () => {
+    const s = cardSummary({ grades: [5.4, 5.5, 3, 9, 6], obs: new Map() }, false);
+    expect(s.failText).toBe('2 onvoldoendes (40%)');
+    expect(cardSummary({ grades: [5.4, 7], obs: new Map() }, false).failText).toBe(
+      '1 onvoldoende (50%)',
+    );
   });
   it('without grades', () => {
     const s = cardSummary({ grades: [], obs: new Map() }, false);
@@ -103,5 +111,17 @@ describe('cardSummary', () => {
       mean: null,
       failText: 'nog geen cijfers',
     });
+  });
+});
+
+describe('problemIssueText (user, 2026-12-11)', () => {
+  it('names the vragen with an invalid score', () => {
+    expect(problemIssueText({ issue: 'ongeldig', vragen: ['4'] })).toBe(
+      'ongeldige score (vraag 4)',
+    );
+    expect(problemIssueText({ issue: 'ongeldig', vragen: ['1a', '3'] })).toBe(
+      'ongeldige scores (vraag 1a, 3)',
+    );
+    expect(problemIssueText({ issue: 'onvolledig' })).toBe('onvolledige scores');
   });
 });

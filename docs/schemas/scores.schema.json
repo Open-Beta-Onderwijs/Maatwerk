@@ -15,7 +15,7 @@
       "additionalProperties": {
         "type": "object",
         "additionalProperties": {
-          "description": "number = points; null = N (not evaluated); other string = invalid raw input as typed (or legacy 'N'); absent key = not filled",
+          "description": "number = points (out of range: invalid; since 0.46.5 a typed number is always stored as a number, decision 192); null = N (not evaluated); other string = invalid raw input as typed (or legacy 'N'; a numeric text such as '2,0' reads as that number and is converted once at start); absent key = not filled",
           "type": ["number", "null", "string"]
         }
       }

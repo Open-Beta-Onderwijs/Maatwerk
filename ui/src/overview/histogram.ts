@@ -5,9 +5,9 @@
 // muted), the grade colour of the bin centre, an empty bin as a 2 px line and a dashed line at
 // the 5,5 boundary. The Stapgrootte toggle belongs to "Alle leerlingen" histograms only.
 
-import { formatFixed } from '../domain/format';
+import { examFailCountText, formatFixed } from '../domain/format';
 import { gradeBarColor } from '../domain/grade-colors';
-import { histogram, stats } from '../domain/statistics';
+import { histogram } from '../domain/statistics';
 import { meanLineHtml, studentCount } from './common';
 import { esc } from '../utils/html';
 
@@ -96,10 +96,9 @@ export function histCardHtml(
   height: number,
   lead = '',
 ): string {
-  const s = grades.length ? stats(grades) : null;
   return (
     `<div class="ov-card"><div class="ov-card__head">${lead}<span class="ov-card__title">${esc(title)}</span>` +
-    `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(s)}</div>` +
+    `<span class="ov-card__count">· ${studentCount(grades.length)}</span><span class="ov-card__spacer"></span>${meanLineHtml(grades, examFailCountText)}</div>` +
     histogramHtml(histogramModel(grades, step, height), {
       height,
       label: `Cijferverdeling ${title}`,

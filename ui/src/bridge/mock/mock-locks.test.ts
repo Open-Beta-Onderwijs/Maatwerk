@@ -136,3 +136,60 @@ describe('lockGuard: observaties (2.6, decisions 12, 13)', () => {
     expect(lockGuard(f, rel, { ...obs, jaarlagen: ['3'], schoolsoort: [] })).toBeNull();
   });
 });
+
+// Decisions 188, 189 (review 53d m3): as `locks::tests` `wiskunde_subcategories_...`,
+// `a_wiskunde_exam_is_written_only_with_a_subcategory`, `observaties_fit_a_wiskunde_test_...`.
+describe('lockGuard: wiskunde subcategories', () => {
+  const rel = (id: string) => `${Y}/exams/${id}.json`;
+  const wi = (id: string, subs: string[], extra: Record<string, unknown> = {}) => ({
+    id,
+    subject: 'wi',
+    jaarlaag: '5',
+    questions: [{ id: 'q1' }],
+    ...(subs.length === 1 ? { subcategory: subs[0] } : { subcategories: subs }),
+    ...extra,
+  });
+  const base = {
+    [`${Y}/groups/ga.json`]: { subject: 'wi', name: '5wisA1', student_ids: ['101'] },
+    [`${Y}/groups/gc.json`]: { subject: 'wi', name: '5wisC1', student_ids: ['201'] },
+    [`${Y}/scores/wi/101.json`]: { scores: { w1: { q1: 1 } } },
+  };
+
+  it('adds freely; removes only a subcategory without scores, the family counted', () => {
+    const f = files({ ...base, [rel('w1')]: wi('w1', ['wisa', 'wisc']) });
+    expect(lockGuard(f, rel('w1'), wi('w1', ['wisa', 'wisb', 'wisc']))).toBeNull();
+    expect(lockGuard(f, rel('w1'), wi('w1', ['wisa']))).toBeNull();
+    expect(lockGuard(f, rel('w1'), wi('w1', ['wisc']))).toMatch(/subcategorie A/);
+    const h = files({
+      ...base,
+      [rel('w1')]: wi('w1', ['wisa', 'wisc']),
+      [rel('w1h')]: wi('w1h', ['wisa', 'wisc'], { parent_id: 'w1' }),
+      [`${Y}/scores/wi/201.json`]: { scores: { w1h: { q1: 1 } } },
+    });
+    expect(lockGuard(h, rel('w1'), wi('w1', ['wisa']))).toMatch(/subcategorie C/);
+  });
+
+  it('writes a wiskunde exam only with a subcategory', () => {
+    const f = files({});
+    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '5' })).toMatch(
+      /minstens één subcategorie/,
+    );
+    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '2' })).toMatch(
+      /subcategorie onderbouw/,
+    );
+    expect(
+      lockGuard(f, rel('n'), { id: 'n', subject: 'wi', jaarlaag: '2', subcategory: 'onderbouw' }),
+    ).toBeNull();
+    expect(lockGuard(f, rel('n'), { id: 'n', subject: 'nat', jaarlaag: '5' })).toBeNull();
+  });
+
+  it('keeps an observatie on one of a linked test subcategories', () => {
+    const obsRel = 'observaties/o1.json';
+    const f = files({
+      [obsRel]: { id: 'o1', subjects: ['wisa', 'wisc', 'wisd'] },
+      [rel('t')]: { ...wi('t', ['wisa', 'wisc']), obs_ids: ['o1'] },
+    });
+    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['wisc', 'wisd'] })).toBeNull();
+    expect(lockGuard(f, obsRel, { id: 'o1', subjects: ['wisd'] })).toMatch(/vak WisA\/WisC/);
+  });
+});

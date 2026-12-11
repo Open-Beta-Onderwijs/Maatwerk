@@ -12,7 +12,7 @@ import { formatFixed, formatGrade, formatNumber } from '../../domain/format';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
 import { stats } from '../../domain/statistics';
 import type { Student } from '../../domain/types';
-import { ovPillHtml } from '../../overview/common';
+import { examFailsText, ovPillHtml } from '../../overview/common';
 import { gradeWithDotHtml, resitInfo } from '../../overview/resit-dot';
 import { sdText } from '../../overview/sections';
 import { isTotalExam } from '../../domain/total-exam';
@@ -102,6 +102,12 @@ function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolea
   );
 }
 
+/** " · 3 onvoldoendes (25%)" over the graded rows of a group, empty without grades (decision 195). */
+export function failsExtra(list: readonly StudentData[]): string {
+  const text = examFailsText(list.flatMap((d) => (d.grade === null ? [] : [d.grade])));
+  return text ? ` · ${esc(text)}` : '';
+}
+
 export function resultatenHtml(
   data: ExamOverviewData,
   sections: Section[],
@@ -152,9 +158,10 @@ export function resultatenHtml(
       const list = sec.students
         .map((s) => data.byStudent.get(String(s.id)))
         .filter((d): d is StudentData => !!d);
+      const n = sec.students.length;
       return (
         `<tbody class="xo-section"><tr class="ov-section"><th class="ov-section__head" colspan="${nCols}" scope="colgroup">` +
-        `${esc(sec.name)} <span class="ov-section__extra">· ${sec.students.length} ${sec.students.length === 1 ? 'leerling' : 'leerlingen'}</span></th></tr>` +
+        `${esc(sec.name)} <span class="ov-section__extra">· ${n} ${n === 1 ? 'leerling' : 'leerlingen'}${failsExtra(list)}</span></th></tr>` +
         `${rows}${footHtml(data, list, isSummary)}</tbody>`
       );
     })

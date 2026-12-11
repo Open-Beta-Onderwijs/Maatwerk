@@ -15,8 +15,15 @@
 //   N+5+TOFF    = spacer3
 //   N+6+TOFF    = R%, then T1%, T2%, I%
 
-import { round1 } from './core';
-import { formatFixed, formatGrade, formatNumber, parseDecimal, parseDecimalLoose } from './format';
+import { isFail, round1 } from './core';
+import {
+  examFailCountText,
+  formatFixed,
+  formatGrade,
+  formatNumber,
+  parseDecimal,
+  parseDecimalLoose,
+} from './format';
 import { calcResults } from './grades';
 import { classQuestions, scorePoints, stats } from './statistics';
 import { entryState } from './total-exam';
@@ -67,19 +74,21 @@ export function sameOverride(
 
 /**
  * How typed input is shown in the grid (`cell`) and stored (`value`):
- * empty → removed, N → null (not evaluated), valid number → number,
- * anything else → kept as typed so it can be corrected.
+ * empty → removed, N → null (not evaluated), a number → that number, also when it is out of
+ * range for the question (decision 192: "2,0" over the max is stored as 2, so raising the max
+ * later makes it count everywhere; `isInvalidScore` still marks it), anything else → kept as
+ * typed so it can be corrected. The range is the reader's (`isInvalidScore`).
  */
-export function normalizeScore(
-  input: unknown,
-  q: Pick<Question, 'max_points'>,
-): { cell: string; value: number | string | null | undefined } {
+export function normalizeScore(input: unknown): {
+  cell: string;
+  value: number | string | null | undefined;
+} {
   const raw = String(input ?? '').trim();
   if (raw === '') return { cell: '', value: undefined };
   if (raw.toUpperCase() === 'N') return { cell: 'N', value: null };
   const num = parseScoreNum(raw);
-  // The range check is the grade rules' (step 38 answer D).
-  if (isNaN(num) || scorePoints(num, q.max_points) === null) return { cell: raw, value: raw };
+  // Infinity would be stored as JSON null, which means N.
+  if (!Number.isFinite(num)) return { cell: raw, value: raw };
   return { cell: scoreCellText(num), value: num };
 }
 
@@ -93,20 +102,33 @@ export function computeRowStatus(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
 ): 'ok' | 'partial' | 'invalid' {
   if (!row || row[0] === '__avg__' || row[0] === '__std__') return 'ok';
-  for (let qi = 0; qi < exam.questions.length; qi++) {
-    const q = exam.questions[qi]!;
-    const val = row[2 + qi];
-    if (!cellEntered(val)) continue;
-    const upper = String(val).toUpperCase().trim();
-    if (upper === 'N') continue;
-    const num = parseScoreNum(val);
-    if (isNaN(num) || scorePoints(num, q.max_points) === null) return 'invalid';
-  }
+  if (exam.questions.some((q, qi) => isInvalidScore(row[2 + qi], q))) return 'invalid';
   const { any, complete } = rowEntryState(row, exam);
   return any && !complete ? 'partial' : 'ok';
 }
 
-const cellEntered = (v: GridCell | undefined) => v !== '' && v !== undefined && v !== null;
+const cellEntered = (v: unknown) => v !== '' && v !== undefined && v !== null;
+
+/**
+ * A grid cell or stored score that is entered, not N and not worth points 0…max as the grade
+ * rules read it (`scorePoints`, decision 192: a decimal comma too), so the grid, the card and
+ * the rapport agree.
+ */
+export function isInvalidScore(v: unknown, q: Pick<Question, 'max_points'>): boolean {
+  if (!cellEntered(v) || String(v).toUpperCase().trim() === 'N') return false;
+  return scorePoints(v, q.max_points) === null;
+}
+
+/**
+ * The ids of the questions whose stored score is invalid, in question order (the Toetsen card's
+ * warning, user 2026-12-11), by the same rule as the grid's row status.
+ */
+export function invalidScoreIds(
+  exam: Pick<Exam, 'questions'>,
+  scores: Readonly<Record<string, unknown>>,
+): string[] {
+  return exam.questions.filter((q) => isInvalidScore(scores[q.id], q)).map((q) => q.id);
+}
 
 /** `entryState` of a grid row (question cells start at column 2). */
 function rowEntryState(row: GridCell[], exam: Pick<Exam, 'questions' | 'structureMode'>) {
@@ -263,6 +285,23 @@ export function recomputeSummaryRow(
   clearSpecialRow(sdRow);
   sdRow[N + 3 + TOFF] = totaalStats ? formatFixed(totaalStats.sd) : '';
   sdRow[N + 4 + TOFF] = gradeStats ? formatFixed(gradeStats.sd) : '';
+}
+
+/**
+ * "5 onvoldoendes (20%)" after a group's status line (user, 2026-12-10): the grades below 5,5
+ * among the students who have a grade (as the Gemiddelde row); the percentage is the crate's
+ * `stats`. Empty when no student has a grade. `gradeCells`: the rows' Cijfer cells.
+ */
+export function failsText(gradeCells: readonly unknown[]): string {
+  const grades = gradeCells.flatMap((c) => {
+    if (typeof c !== 'string' || !c || c === '—') return [];
+    const g = parseDecimalLoose(c);
+    return isNaN(g) ? [] : [g];
+  });
+  const s = stats(grades);
+  if (!s) return '';
+  const n = grades.filter((g) => isFail(g)).length;
+  return examFailCountText(n, s.fails);
 }
 
 /** The status line of a group in the score modal (board 13) and how it reads. */

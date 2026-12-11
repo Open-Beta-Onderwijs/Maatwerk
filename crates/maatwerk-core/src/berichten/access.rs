@@ -165,10 +165,36 @@ fn exam_target(
     })
 }
 
-/// The attempt's code as the cards show it (`attemptCode` in the UI): `volgnummer`, and for a
-/// resit `-` and the first letter of its description (`3-H`, `3-I`).
-fn attempt_code(exam: &Value) -> String {
+/// The exam's number as the cards show it (`examNumber` in the UI): `volgnummer`; a wiskunde
+/// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10),
+/// of several variants their letters in A-D order, `5AC03` (decision 188).
+fn exam_number(exam: &Value) -> String {
     let nr = text(exam, "volgnummer");
+    let letters: String = rights::scores::exam_wis_subs(exam)
+        .iter()
+        .filter_map(|s| s.chars().last())
+        .map(|c| c.to_ascii_uppercase())
+        .collect();
+    if letters.is_empty() {
+        return nr;
+    }
+    let (Ok(n), Ok(jl)) = (
+        nr.parse::<i64>(),
+        text(exam, "jaarlaag").trim().parse::<i64>(),
+    ) else {
+        return nr;
+    };
+    let seq = n - jl * 100;
+    if text(exam, "subject") != "wi" || jl < 4 || !(1..=99).contains(&seq) {
+        return nr;
+    }
+    format!("{jl}{letters}{seq:02}")
+}
+
+/// The attempt's code as the cards show it (`attemptCode` in the UI): the exam's number, and for
+/// a resit `-` and the first letter of its description (`3-H`, `3-I`).
+fn attempt_code(exam: &Value) -> String {
+    let nr = exam_number(exam);
     if super::ids::parent_of(exam).is_none() {
         return nr;
     }
@@ -299,4 +325,43 @@ fn is_admin(storage: &Storage, user_id: &str) -> Result<bool> {
         .ok()
         .flatten()
         .is_some_and(|u| u.get("isAdmin") == Some(&Value::Bool(true))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_wiskunde_variant_exam_shows_its_letter() {
+        use serde_json::json;
+        let e = |v: Value| attempt_code(&v);
+        assert_eq!(
+            e(json!({"subject": "wi", "subcategory": "wisB", "jaarlaag": "5", "volgnummer": 503})),
+            "5B03"
+        );
+        assert_eq!(
+            e(
+                json!({"subject": "wi", "subcategory": "wisa", "jaarlaag": 4, "volgnummer": 401,
+                     "parent_id": "p", "description": "INHAAL"})
+            ),
+            "4A01-I"
+        );
+        assert_eq!(
+            e(
+                json!({"subject": "wi", "subcategory": "onderbouw", "jaarlaag": "3", "volgnummer": 301})
+            ),
+            "301"
+        );
+        assert_eq!(
+            e(
+                json!({"subject": "wi", "subcategories": ["wisc", "wisa"], "jaarlaag": "5",
+                     "volgnummer": 503})
+            ),
+            "5AC03"
+        );
+        assert_eq!(
+            e(json!({"subject": "nat", "jaarlaag": "4", "volgnummer": 401})),
+            "401"
+        );
+    }
 }

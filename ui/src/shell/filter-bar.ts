@@ -19,6 +19,7 @@ import { Store, type User } from '../store';
 import {
   type FilterOption,
   KLAS_OPTIONS,
+  PERIODE_OPTIONS,
   type ObservatieOption,
   WI_JAARLAAG_OPTIONS,
   ZONDER_OBSERVATIE,
@@ -60,6 +61,8 @@ const state = {
   jaarlagen: new Set<string>(),
   /** Wiskunde's Klas 1-6 filter; every klas for the other vakken. */
   klassen: new Set<string>(KLAS_OPTIONS.map((o) => o.key)),
+  /** Toetsen's Periode filter (user, 2026-12-10); not saved, every periode at login. */
+  periodes: new Set<string>(PERIODE_OPTIONS.map((o) => o.key)),
   eigenOnly: false,
   /** null: every observatie (no filtering), else the selected ids (and `ZONDER_OBSERVATIE`). */
   observaties: null as Set<string> | null,
@@ -85,6 +88,9 @@ export function getJaarlagFilter(): Set<string> {
 }
 export function getJaarlagKlasFilter(): Set<string> {
   return state.klassen;
+}
+export function getPeriodeFilter(): Set<string> {
+  return state.periodes;
 }
 export function getEigenOnly(): boolean {
   return state.eigenOnly;
@@ -191,6 +197,8 @@ function selectionOf(id: MultiGroupId): Set<string> {
       return state.jaarlagen;
     case 'klas':
       return state.klassen;
+    case 'periode':
+      return state.periodes;
     case 'observatie':
       return new Set(state.observaties ?? allObservatieOptions().map((o) => o.id));
   }
@@ -200,6 +208,7 @@ function storeSelection(id: MultiGroupId, sel: Set<string>): void {
   if (id === 'schoolsoort') state.schoolsoorten = sel;
   else if (id === 'jaarlaag') state.jaarlagen = sel;
   else if (id === 'klas') state.klassen = sel;
+  else if (id === 'periode') state.periodes = sel;
   else {
     // Everything selected again: back to "no filtering".
     const all = allObservatieOptions().map((o) => o.id);
@@ -247,6 +256,7 @@ export function clearFilters(focusChip?: number): void {
   if (role.isAdmin) setAdminSubject(null);
   state.jaarlagen = new Set(jaarlaagOpts.map((o) => o.key));
   state.klassen = new Set(KLAS_OPTIONS.map((o) => o.key));
+  state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
   state.observaties = null;
   state.alleVakken = false;
   state.toetstype = 'alle';
@@ -603,6 +613,7 @@ export async function initFilterBar(user: User, subject: string | null): Promise
   // Decision 136: every login starts at the own vak.
   state.alleVakken = false;
   state.observaties = null;
+  state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
   applyMode();
 }
 

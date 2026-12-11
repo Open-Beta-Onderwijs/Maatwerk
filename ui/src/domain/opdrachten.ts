@@ -31,6 +31,7 @@ import {
   type StudentId,
   type VraagCard,
 } from './types';
+import { examWiVariants } from './wis-subs';
 
 /** Wiskunde sub-variants: wisob = onderbouw (jaarlaag 1-3), wisa/b/c/d = bovenbouw. */
 export const WI_VARIANTS = new Set(['wisob', 'wisa', 'wisb', 'wisc', 'wisd']);
@@ -49,13 +50,19 @@ export function opdrachtFitsVak(opdracht: Opdracht, subject: string | null | und
 /**
  * The opdracht fits the exam's vak, jaarlaag and schoolsoort (empty jaarlagen
  * and schoolsoort lists always fit; empty vakken never do). `activeSubject` stands in for an exam without `subject`.
+ * A wiskunde exam with subcategories takes only opdrachten that name one of them (Wis OB for
+ * onderbouw; decision 188, `examWiVariants`).
  */
 export function opdrachtMatchesExam(
   opdracht: Opdracht,
-  exam: Pick<Exam, 'subject' | 'jaarlaag' | 'schoolsoort'>,
+  exam: Pick<Exam, 'subject' | 'jaarlaag' | 'schoolsoort' | 'subcategory' | 'subcategories'>,
   activeSubject?: string | null,
 ): boolean {
-  const vakOk = opdrachtFitsVak(opdracht, exam.subject ?? activeSubject);
+  const subject = exam.subject ?? activeSubject;
+  const variants = subject === 'wi' ? examWiVariants(exam) : [];
+  const vakOk = variants.length
+    ? (opdracht.vakken ?? []).some((v) => variants.includes(v.toLowerCase()))
+    : opdrachtFitsVak(opdracht, subject);
   const jl = opdracht.jaarlagen ?? [];
   const jlOk = !jl.length || !exam.jaarlaag || jl.map(String).includes(String(exam.jaarlaag));
   const ss = opdracht.schoolsoort ?? [];

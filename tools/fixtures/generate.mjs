@@ -478,6 +478,14 @@ function scoreFor(r, q) {
   return Math.round(r.next() * q.max_points * 2) / 2;
 }
 
+/** A wiskunde exam's subcategory fields (decision 189); none for another vak. */
+function wisSubs(e) {
+  if (e.subject !== 'wi') return {};
+  return Number(e.jaarlaag) <= 3
+    ? { subcategory: 'onderbouw' }
+    : { subcategories: ['wisa', 'wisb', 'wisc', 'wisd'] };
+}
+
 function makeExams(p, r, observaties, opdrachten, year) {
   const exams = [];
   for (const subject of p.subjects) {
@@ -613,7 +621,8 @@ function makeExams(p, r, observaties, opdrachten, year) {
     });
   }
   // Every exam a test, none diagnostic; resits keep the original's observaties, locked (the
-  // same ones here).
+  // same ones here). Wiskunde (decision 189): what the start-up fix gives an older exam, onderbouw
+  // for 1-3 and all four for 4-6 (the "4A wi" groups name no subcategory).
   return exams.map((e) =>
     JSON.parse(
       JSON.stringify({
@@ -621,6 +630,7 @@ function makeExams(p, r, observaties, opdrachten, year) {
         kind: 'toets',
         diagnostic: false,
         ...(e.parent_id ? { obs_from_parent: true } : {}),
+        ...wisSubs(e),
       }),
     ),
   );

@@ -135,8 +135,14 @@ describe('Resultaten footer and Observaties denominators (spec 4.6)', () => {
     ]);
     // Only an override-only row (student 5 has no data): no Totaal, RTTI NVT.
     expect(b).toEqual(['GEMIDDELDE', '', '4,0', '0', 'NVT', 'NVT', 'NVT', 'NVT']);
-    expect(html).toContain('A <span class="ov-section__extra">· 3 leerlingen</span>');
-    expect(html).toContain('B <span class="ov-section__extra">· 2 leerlingen</span>');
+    // Decision 195: the fails of the graded rows after the count (5,5 passes; the 4,0 override
+    // fails, the ungraded row is left out of both numbers).
+    expect(html).toContain(
+      'A <span class="ov-section__extra">· 3 leerlingen · 0 onvoldoendes (0%)</span>',
+    );
+    expect(html).toContain(
+      'B <span class="ov-section__extra">· 2 leerlingen · 1 onvoldoende (100%)</span>',
+    );
   });
 
   it('counts observaties against the students with a score, per group against its own', () => {

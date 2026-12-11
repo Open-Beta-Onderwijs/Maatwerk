@@ -5,7 +5,8 @@
 // observaties and the average block. Pure; cards.ts makes the HTML.
 
 import { pointTotals } from '../../domain/exam-info';
-import { formatFixed, formatNumber } from '../../domain/format';
+import { isFail } from '../../domain/core';
+import { examFailCountText, formatFixed, formatNumber } from '../../domain/format';
 import type { RttiCategory } from '../../domain/grades';
 import { isPo, rubricOf } from '../../domain/po';
 import { checkRubric } from '../../domain/rubric';
@@ -134,6 +135,20 @@ export function cardSummary(numbers: CardNumbers, best: boolean): CardSummary {
     mean: st ? st.mean : null,
     meanText: st ? formatFixed(st.mean) : '—',
     sdText: st ? formatFixed(st.sd) : '—',
-    failText: st ? `${st.fails}% onvoldoende` : 'nog geen cijfers',
+    // "2 onvoldoendes (9%)" (decision 195): the count by the crate's rule, its percentage.
+    failText: st
+      ? examFailCountText(numbers.grades.filter((g) => isFail(g)).length, st.fails)
+      : 'nog geen cijfers',
   };
+}
+
+/**
+ * The warning text of one student on a card: "ongeldige score (vraag 4)", "ongeldige scores
+ * (vraag 4, 6)" (user, 2026-12-11), or "onvolledige scores".
+ */
+export function problemIssueText(p: { issue: 'ongeldig' | 'onvolledig'; vragen?: string[] }) {
+  if (p.issue === 'onvolledig') return 'onvolledige scores';
+  const vragen = p.vragen ?? [];
+  if (!vragen.length) return 'ongeldige score';
+  return `${vragen.length === 1 ? 'ongeldige score' : 'ongeldige scores'} (vraag ${vragen.join(', ')})`;
 }

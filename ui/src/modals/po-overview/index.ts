@@ -20,7 +20,7 @@ import { checkRubric, totalsText } from '../../domain/rubric';
 import { bestAttemptMany } from '../../domain/attempts';
 import type { Exam, Observatie } from '../../domain/types';
 import { applyStyleData } from '../../utils/style-data';
-import { examBadgeHtml, peersInView } from '../../overview/common';
+import { examBadgeHtml, examFailsText, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
 import { clickedHistStep, type HistStep } from '../../overview/histogram';
 import { installGradeTips } from '../../overview/tooltip';
@@ -28,7 +28,7 @@ import { Store } from '../../store';
 import { loadPoContext, type PoContext } from '../po-scores';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, categorieenHtml, observatiesHtml, verdelingHtml } from './charts';
-import { buildPoModel, type PoModel } from './model';
+import { buildPoModel, gradesOf, type PoModel } from './model';
 import { poCellTip, resultatenHtml, type PoView } from './resultaten';
 
 type TabId = 'resultaten' | 'cijferverdeling' | 'boxplot' | 'categorieen' | 'observaties';
@@ -48,6 +48,9 @@ function subtitle(m: PoModel, year: string): string {
   const g = m.groups.length;
   parts.push(`${g} ${g === 1 ? 'projectgroep' : 'projectgroepen'}`);
   parts.push(`${m.placed.length} ${m.placed.length === 1 ? 'leerling' : 'leerlingen'}`);
+  // Decision 195 (user, 2026-12-11): the fails of the placed students, as the exam overview.
+  const fails = examFailsText(gradesOf(m.placed));
+  if (fails) parts.push(fails);
   return parts.join(' · ');
 }
 

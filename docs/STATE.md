@@ -1,8 +1,191 @@
 # State
 
-Last updated: 2026-12-10 (step 53b: done, version 0.46.2, merged into main, tag `step-53b`)
-Branch: `step/53b-visual-workflow` (from `main` at `98e1137`, the step 53 merge, tag `step-53`;
-step 52's code is in main through step 53, decision 157)
+Last updated: 2026-12-11 (step 53e: onvoldoende counts, card score warning, 0.46.5)
+Branch: `main` (steps 53c, 53d and 53e merged 2026-12-11 via `step/53e-onvoldoende`; 0.46.5)
+
+## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
+
+User's list; decisions 191-195 below.
+
+- [x] Cards (`0b36837`): Groepen (group and jaarlaag cards) and Toetsen cards say "2 onvoldoende
+      (9%)" instead of "9% onvoldoende". Count: `failCount` (the crate's averages histogram left
+      of the pass line, the same students as its %) or `isFail` per exam grade.
+- [x] Group overview and jaarlaag overview: `failsSummary` (`group-overview/model.ts`) after
+      "N leerlingen" in the subtitle (the "klik een naam" hint is gone) and in each jaarlaag class
+      row; with an SE column "R: … · SE: …".
+- [x] Toetsen card "ongeldige score" (first attempt in `0b36837` blamed a stored N: wrong, the
+      Store decodes "N" to null; review M1). Cause: "2,0" typed or pasted over the question's
+      max was stored as text; after the max was raised the grid read the comma (2 points), the
+      crate did not (0 points, card warning). Fixed per decision 192: crate `ScoreValue::of`
+      reads the first comma (crate test, reference golden `string-numbers` exception in Rust and
+      TS); `normalizeScore` stores any finite number as a number (golden `normalizeScore`
+      exceptions in the test); grid row status, grid toast and card use one rule
+      (`isInvalidScore` = the crate's `scorePoints` on the value); start-up datafix
+      `migrate/score_numbers.rs` (claim, backup, `minAppVersion`, marker `scoresAlsGetal`). The
+      card names the vragen: "ongeldige score (vraag III3)". e2e G14 (stored 9), G14d.
+- [x] Version 0.46.5, Nieuw in deze versie entry.
+- [x] Review (2.3): `docs/reviews/step-53e.md`, 0 blockers, 1 major, 2 minors, 4 nits; fixes
+      above, resolution in the file.
+- [x] "Wat is nieuw" renamed "Nieuw in deze versie" (decision 193): dialog title, user menu,
+      Over Maatwerk, changelog heading; ids, file names and the preference stay.
+- [x] Second review of the grade-touching code (user): 0 blockers, 0 majors, 2 minors, 2 nits
+      in `docs/reviews/step-53e.md`; m2-1, m2-2, n2-2 fixed (decision 194), n2-1 left.
+- [x] Gate on the final tree: fmt, clippy, cargo test (28 binaries), deny, notices, lint,
+      typecheck, unit 1670, SPDX, licences, chromium e2e 591, school fixture validate/migrate.
+      Visual (local): 33 diffs = 24 known + screen-groepen, admin-groepen,
+      modal-groep-leerlingen x 3 themes. CI baselines of the 11 changed light views dropped (user,
+      MC): CI writes new ones as artifacts for review.
+- [x] Pushed `f8232ae`; exe built.
+- [x] User remarks: plural on Toetsen, onvoldoendes in the exam overviews (decision 195). CI
+      baselines of the six modal-overzicht-* views and modal-po-overzicht-cijferverdeling dropped.
+- [x] Gate green; third review (decision 195): 0 B, 0 M, 2 m, 4 n; m3-1, m3-2, n3-1 fixed, n3-4
+      for the user. CI `f8232ae`: WebKit e2e race in two tests, fixed (`5ef9de0`).
+- [x] Pushed `231314c`.
+- [x] User: PO overview subtitle and klas headers get the fails too (decision 195,
+      `examFailsText`); the Cijferverdeling cards already had the new text. CI baselines of the
+      other five modal-po-overzicht-* views dropped.
+- [x] Pushed `ac7bb58`: CI 48767326390 green on all jobs; it wrote the 23 dropped views per
+      platform (the same 23 on all three), committed from the `visual-*` artifacts (`7fec83f`,
+      user OK 2026-12-11).
+- [x] User (2026-12-11): merge. `step/53e-onvoldoende` (contains 53c and 53d) merged into
+      `main`; tags `step-53c` (`26058c8`), `step-53d` (`11c858b`), `step-53e` (merge commit).
+
+**Decision 192 (user, 2026-12-11, MC, review 53e M1):** a score text that is a number is a
+number. The app stores a typed or pasted number as a number, also over the max (red, warned); a
+one-time datafix at start converts the existing numeric texts; and the crate reads a decimal
+comma in a stored score as well, so grid and crate can never differ again. Numbers change only
+for students with such a text (0 points before, its value now); the fixtures have none.
+
+**Decision 193 (user, 2026-12-11):** "Wat is nieuw" is called "Nieuw in deze versie".
+
+**Decision 194 (user, 2026-12-11, MC, second review m2-1, n2-2):** only scores valid under the
+question's current max lock that max (Toets bewerken); a score over the max no longer blocks a
+change. The score number fix raises `minAppVersion` only when it converts a file.
+
+**Decision 195 (user, 2026-12-11):** Groepen says "onvoldoende" (short for "N leerlingen
+onvoldoende"); the Toetsen tab says "onvoldoendes" (exam results): cards, the exam and
+verzameloverzicht (summary line on every tab, each class header in Resultaten, the
+Cijferverdeling cards) and the PO overview's Cijferverdeling. One is "1 onvoldoende", as Scores
+invoeren already did. `examFailCountText` next to `failCountText`.
+
+**Decision 191 (user, 2026-12-11, MC):** the new texts say "onvoldoende" for any count ("2
+onvoldoende (9%)"); Scores invoeren keeps "5 onvoldoendes (20%)". An overview with an SE column
+(upper school, or a PTA test) shows both, labelled: "R: 2 onvoldoende (9%) · SE: 1 onvoldoende
+(5%)"; else only the year average's.
+
+## Step 53d (2026-12-10, on `step/53d-multi-subcategory`): several wiskunde subcategories
+
+Decision 188 below (in the 0.46.3 section). Branch name the user's (53d, not 54).
+
+- [x] Core (`0db60d7`): `exam_wis_subs` / `exam_wi_variants` (rights/scores.rs), rights,
+      `byVariant`, Berichten badge, Gegevenscontrole, locks (`guard_wis_subs`, `subcategories`
+      a family field, PO scope without subcategory, observatie links by variant), schema.
+- [x] UI (`118d1c3`): `domain/wis-subs.ts`, `wis-renumber.ts`; Nieuwe toets and PO form
+      multi-select; Toets bewerken, PO bewerken and Verzamelkaart bewerken edit them (family:
+      Verzamelkaart only) with the renumber note (`modals/wis-sub-field.ts`); save asks about
+      observaties that miss a subcategory (`modals/obs-variants.ts`); opdrachten and offered
+      observaties by variant; rapport leeradvies per student (`studentAdviesVariant`); the RTTI
+      uitleg of a multi-subcategory rapport stays one block (first variant file, then `wi`):
+      per student would need a Typst template change. Mock locks and numbers mirrored.
+- [x] Tests: core 611, UI unit 1645 (+12), chromium e2e 588 (2 new, 3 updated), visual: only
+      the 18 known 0.46.3 diffs.
+- [x] Review (2.3): `docs/reviews/step-53d.md`, 0 blockers, 2 majors, 4 minors, 4 nits.
+- [x] Fixes (decision 189 below): start-up fix `migrate/wis_subs.rs`, write rule
+      (`wis_sub_problem`, mock `wisSubProblem`), M2 advice fallback, m3 tests, m4; fixture
+      generator (school hash), e2e `obs-opd` onderbouw. Resolution in the review file.
+- [x] Typst template: optional `student.uitleg_rtti` (`rapport.typ`, markup check names the
+      student, `buildRapportData` sends it for a multi-subcategory test; typst-contract.md).
+- [x] Score grid header: in an exam that mixes lone vragen and opgaven with several, a lone
+      vraag's fourth line is a non-breaking space (`screens/scores/cells.ts`), e2e
+      `score-grid.spec.ts` "lines up".
+- [x] "Wat is nieuw" (decision 190; since 0.46.5 "Nieuw in deze versie", decision 193):
+      `ui/src/changelog/wat-is-nieuw.md` (entries 0.46.3 and 0.46.4: the user reviews them), `domain/changelog.ts`, `modals/wat-is-nieuw.ts`
+      (after login in `showUserBadge`; preference `lastSeenVersion`; a gast's in the local
+      session `lastSeenByUser`), user menu item, Over Maatwerk button. The mock build shows the
+      automatic dialog only with `window.__maatwerkWatIsNieuw` (e2e `wat-is-nieuw.spec.ts`). A
+      unit test demands a dated section for the package version: write it with every bump.
+- [x] Version 0.46.4 (`614f470`). Full suite: fmt, clippy, cargo test (28 binaries), lint,
+      typecheck, unit 1658, SPDX, licences, chromium e2e 590 green. Visual: 24 diffs = the 18
+      known 0.46.3 ones + user-menu-teacher/admin x 3 themes ("Wat is nieuw" item), intended.
+- [ ] `npm run build:exe` (user), then report. Open: user OK on the 53c numbers, the visual
+      baselines, the Wat-is-nieuw texts; then merge 53c and 53d into main, tag, push for CI.
+
+**Decision 190 (user, 2026-12-10, MC): "Wat is nieuw", now "Nieuw in deze versie" (backlog
+"Changelog after an update").**
+The last-seen version is a field in the gebruiker's file (shared: once per teacher, any PC). The
+changelog is a Dutch Markdown file in the repo, one `## <versie> (<datum>)` section per version
+with bullets for teachers, bundled at build time; Claude writes the entries per release, the
+user reviews them. First time (no last-seen version): only the current version's entries, then
+stored. After login on a newer version the dialog shows every version since the last-seen one,
+however old. Reopen from the user menu and from Over Maatwerk; there a version older than 3
+months (by its date) is no longer shown. A gast sees the automatic dialog too.
+
+**Decision 189 (user, 2026-12-10, MC, review 53d M1/M2):** no wiskunde test or PO without a
+subcategory after this version. A one-time datafix at start (as the stamklas fix: claim, backup
+zip, `minAppVersion` raised to this version, marker in `config.json`) gives every wiskunde exam
+without one: jaarlaag 1-3 `onderbouw`; 4-6 the subcategories of the groups of the students with
+data in its family, all four when it has none or when a scored student is in no group of a known
+subcategory. The core then refuses writing a wiskunde exam without one (4-6: at least one of
+A-D; 1-3: `onderbouw`, set by the app, never chosen). PO's follow the test rule (add always,
+remove while no data). M2: a student's leeradvies is their own subcategory's file, else
+`wi_<jaar>`, else the defaults; never another subcategory's.
+
+## 0.46.3 fixes (2026-12-10, on `step/53c-fixes`)
+
+User's list of bugs and one feature, decisions 182-187 (MC answers in the session).
+
+- [x] Opdrachten genereren (182, `ff3594c`): the koppelingen column scrolls (a shrinking flex
+      child clipped it), 50/50 in a 1320 px modal, sideways scroll below 400 px a column, a long
+      title ends in "…", a student row per opdracht (`pairKey`, unit tests).
+- [x] Scores invoeren: the modal shrinks back when Berichten closes after growing for a wide
+      table (`83bffb0`, failing e2e first); "5 onvoldoendes (20%)" in the status line (183,
+      `3dc8c5c`).
+- [x] Wiskunde variant overview (184, `2c7fc6e`): core `byVariant` (no crate change; the core
+      reads the subcategory at load as it does `diagnostic`), mock mirror, overview columns
+      filtered by `groupFitsExam`. Number goldens and parity unchanged (no variants in the
+      fixtures). **Numbers change for wiskunde variant classes: user OK needed before the
+      merge** (PLAN-2 2, Numbers).
+- [x] Badges `4A01` (185, `8175734`): `examNumber` everywhere a number shows, core Berichten
+      badge too; per-variant numbering; backlog item for step 54 (renumber).
+- [x] Toetsen filters (186, `6ff49b5`): Periode, Subvak / Jaarlaag.
+- [x] CSV export (187, `2faace8`): `csv-export.ts` (pure), `csv-save.ts`, `grid-data.ts` (row
+      builder out of `build.ts`), `poCsvRows`; `save_text_as` picks the CSV filter for `.csv`.
+- [x] Version 0.46.3 (`ebefc11`).
+- [x] Full local suite (2026-12-10): cargo fmt/clippy/test, npm lint/typecheck/test, SPDX, all
+      chromium e2e green after `3394007` (a gast cannot export; tests list the new item and
+      the Periode group). Visual: 18 diffs (6 views x 3 themes: splash (version), screen-toetsen,
+      screen-toetsen-po (Periode group), modal-scores (onvoldoendes), modal-opdrachten-genereren,
+      exam-menu), all intended; diffs in `ui/test-results/visual-*`.
+- [ ] Visual baselines: update after the user's OK.
+- [ ] User OK on the wiskunde numbers; merge into main, tag, push for CI.
+
+**Decision 188 (user, 2026-12-10, MC): a wiskunde test or PO for several subcategories.** Not
+built yet. Bovenbouw: at least one of A-D required, several allowed (onderbouw stays
+`onderbouw`). Data format: one subcategory stays `"subcategory": "wisa"`; several are written as
+`"subcategories": ["wisa", "wisc"]` without `subcategory` (older versions then show the test for
+every group). A group fits when its subcategory is in the set (`groupFitsExam`, core
+`rights::scores`, locks, Berichten access, overview `byVariant`, Toetsen filter): the score
+dialog lists the groups of every chosen subcategory and each group overview shows the test.
+Number: letters joined, shared count, `5AC03` = max sequence over A and C + 1, and it counts for
+each of them (next A-only is `5A04`). Leeradvies: per student, the file of the student's own
+group's subcategory (`wisa_<jaar>`, fallback `wi_<jaar>`). Editing with scores: a subcategory can
+always be added and removed only while no student of it has scores; a change renumbers (5A03 +
+C, with 5C03 present, becomes 5AC04) and the dialog says so before saving. Herkansing/inhaal:
+inherit the parent's subcategories, fixed, and follow the parent's changes.
+
+**Decision 188, matching (user, 2026-12-10, MC, after asking about overviews and opdrachten):**
+observaties and opdrachten match a wiskunde test or PO by subcategory: an item fits when its
+vakken name one of the test's subcategories (WisA-D); an onderbouw test fits only Wis OB; a test
+without a subcategory (older data) fits every wiskunde item, as before. Rubrics have no
+subcategory: PO rubric links stay as they are. Test editor: on Opslaan, when a linked
+observatie misses one of the test's subcategories, one dialog lists them with the user's text
+"Deze observaties zijn niet gekoppeld aan alle subcategorieën van deze toets. Met het opslaan
+van deze toets worden de observaties automatisch ook gekoppeld aan de subcategorieën van deze
+toets waaraan ze nog niet waren gekoppeld."; OK saves the observaties (vakken + the missing
+variants) and then the test; Annuleren saves nothing (no link that does not fit). Existing
+links that no longer fit: Gegevenscontrole lists them, the write guard only refuses what a
+write newly breaks (as now). Group overviews: no extra decision (columns by `groupFitsExam`,
+numbers by `byVariant`, an A+C test counts in A and in C).
 
 **User (2026-12-09), decision 157:** step 52's CI is skipped and there is no 0.45.0 release:
 step 53 holds all of step 52's code, so step 53 is pushed for CI and released as 0.46.0. No

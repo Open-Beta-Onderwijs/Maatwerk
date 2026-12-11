@@ -7,7 +7,14 @@
 
 import { attemptCode } from '../domain/exam-info';
 import { signedPoints } from '../domain/po-grading';
-import { formatFixed, formatGrade, formatHint, formatShown } from '../domain/format';
+import {
+  formatFixed,
+  formatGrade,
+  formatHint,
+  formatShown,
+  examFailCountText,
+  type FailCountText,
+} from '../domain/format';
 import {
   GRADE_BAR,
   gradeBarColor,
@@ -17,7 +24,7 @@ import {
 } from '../domain/grade-colors';
 import type { Shown } from '../domain/numbers';
 import { testBadgeClass, type TestKind } from '../domain/test-type';
-import { pct, type AverageFormat, type Stats } from '../domain/statistics';
+import { pct, stats, type AverageFormat } from '../domain/statistics';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
 
@@ -59,13 +66,27 @@ export function axisPct(g: number): number {
   return Math.max(0, Math.min(100, ((g - 1) / 9) * 100));
 }
 
-/** "gem. 6,4 ± 1,4 · 30% onvoldoende", the mean in its grade colour (spec 3.10). */
-export function meanLineHtml(s: Stats | null): string {
+/**
+ * "gem. 6,4 ± 1,4 · 3 onvoldoendes (30%)", the mean in its grade colour (spec 3.10). `failText`
+ * words the count: singular in the Groepen overviews, plural for exams (decision 195).
+ */
+export function meanLineHtml(grades: readonly number[], failText: FailCountText): string {
+  const s = grades.length ? stats([...grades]) : null;
   if (!s) return '<span class="ov-meanline">Nog geen cijfers</span>';
+  const fails = grades.filter((g) => isFail(g)).length;
   return (
     `<span class="ov-meanline">gem. <b data-color="${gradeTextColor(s.mean)}">${formatFixed(s.mean)}</b>` +
-    ` ± ${formatFixed(s.sd)} · ${s.fails}% onvoldoende</span>`
+    ` ± ${formatFixed(s.sd)} · ${esc(failText(fails, s.fails))}</span>`
   );
+}
+
+/**
+ * "7 onvoldoendes (6%)" over exam grades (decision 195): the crate's fail count and percentage;
+ * empty without grades.
+ */
+export function examFailsText(grades: readonly number[]): string {
+  const s = grades.length ? stats([...grades]) : null;
+  return s ? examFailCountText(grades.filter((g) => isFail(g)).length, s.fails) : '';
 }
 
 /** "1 leerling" / "12 leerlingen". */

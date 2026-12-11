@@ -30,6 +30,7 @@ import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
 import type { CardKind } from './toetsen/cards';
 import { prebuildScoreModal } from './scores/build';
+import { exportExamScoresCsv, exportPoScoresCsv } from './scores/csv-save';
 import { openScoreModal } from './scores/modal';
 import { renderToetsenList } from './toetsen';
 
@@ -90,6 +91,12 @@ async function poMenuItems(examId: string, kind: CardKind, year: string): Promis
           ? null
           : 'Er zijn geen observaties gekoppeld aan deze PO of zijn rubric.',
       run: () => openOpdrachtenGenererenModal(examId, year),
+    },
+    {
+      icon: ICONS.download,
+      label: 'Scores exporteren naar CSV',
+      disabled: summary ? 'Exporteer de scores per poging (origineel of herkansing).' : null,
+      run: () => exportPoScoresCsv(examId, year),
     },
     'sep',
   ];
@@ -179,6 +186,14 @@ async function buildMenuItems(examId: string, kind: CardKind, year: string): Pro
           : 'Er zijn geen observaties gekoppeld aan deze toets.',
       run: () => openOpdrachtenGenererenModal(examId, year),
     },
+    {
+      icon: ICONS.download,
+      label: 'Scores exporteren naar CSV',
+      disabled: summary
+        ? 'Exporteer de scores per poging (origineel, inhaal of herkansing).'
+        : null,
+      run: () => exportExamScoresCsv(examId, year),
+    },
     'sep',
   ];
 
@@ -222,15 +237,18 @@ async function buildMenuItems(examId: string, kind: CardKind, year: string): Pro
 
 /**
  * Step 36: a gast keeps what only reads (scores read-only, overview, rapport as a preview);
- * Opdrachten genereren links opdrachten to the test, and everything below the line writes.
+ * Opdrachten genereren links opdrachten to the test, and everything below the line writes. A
+ * gast saves no files: no CSV export either (0.46.3).
  */
 function gastItems(items: MenuItem[]): MenuItem[] {
   if (!Store.isGast()) return items;
   const cut = items.indexOf('sep');
+  const blocked: Record<string, string> = {
+    'Opdrachten genereren': 'Een gast kan geen opdrachten genereren.',
+    'Scores exporteren naar CSV': 'Een gast kan geen scores exporteren.',
+  };
   return (cut < 0 ? items : items.slice(0, cut)).map((item) =>
-    item !== 'sep' && item.label === 'Opdrachten genereren'
-      ? { ...item, disabled: 'Een gast kan geen opdrachten genereren.' }
-      : item,
+    item !== 'sep' && blocked[item.label] ? { ...item, disabled: blocked[item.label]! } : item,
   );
 }
 

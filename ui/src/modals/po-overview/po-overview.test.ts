@@ -155,6 +155,10 @@ describe('PO overview model (spec 4.14)', () => {
     const m = model();
     const klas = resultatenHtml(m, 'klas');
     expect(klas).toContain('Klas 3a');
+    // Decision 195: the klas's fails after its count (Anna Smit's 3,6 fails).
+    expect(klas).toMatch(
+      /Klas 3a <span class="ov-section__extra">· \d+ leerlingen? · [1-9]\d* onvoldoendes? \(\d+%\)</,
+    );
     expect(klas).toContain('po-ov-chip--none');
     const groep = resultatenHtml(m, 'groep');
     expect(groep).toContain('projectgroepcijfer 3,8 · Te laat −0,5 · 2 leerlingen');

@@ -21,7 +21,10 @@ export type ExamKind = 'toets' | 'po';
 export interface Exam {
   id: string;
   subject?: string;
+  /** Wiskunde: one subcategory (`onderbouw`, `wisa`-`wisd`); several: `subcategories`. */
   subcategory?: string | null;
+  /** Wiskunde bovenbouw of several subcategories (decision 188, `wis-subs.ts`). */
+  subcategories?: string[];
   title?: string;
   jaarlaag?: string | number;
   schoolsoort?: string[];

@@ -24,6 +24,7 @@ import { showExamEditor } from './toets-edit';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
 import { totalQuestions } from '../domain/total-exam';
+import { withWisSubs } from '../domain/wis-subs';
 
 /**
  * "Aantal vragen", or "Puntentotaal" for an "alleen puntentotaal" exam (step 47): both steppers
@@ -93,11 +94,11 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           ? `
       <div class="u-flex-none u-mb-0 form-group">
         <label>Subcategorie</label>
-        <div class="btn-toggle-group">
-          <button type="button" class="tog-btn sub-btn" data-sub="wisa">A</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisb">B</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisc">C</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisd">D</button>
+        <div class="btn-toggle-group" title="Eén of meer; een toets voor meerdere subcategorieën telt mee voor de groepen van elk.">
+          <button type="button" class="tog-btn sub-btn" data-sub="wisa" aria-pressed="false">A</button>
+          <button type="button" class="tog-btn sub-btn" data-sub="wisb" aria-pressed="false">B</button>
+          <button type="button" class="tog-btn sub-btn" data-sub="wisc" aria-pressed="false">C</button>
+          <button type="button" class="tog-btn sub-btn" data-sub="wisd" aria-pressed="false">D</button>
         </div>
       </div>`
           : ''
@@ -162,32 +163,27 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
             subBtns.forEach((b) => {
               b.classList.toggle('tog-btn-disabled', isOnderbouw);
               b.disabled = isOnderbouw;
-              if (isOnderbouw) b.classList.remove('selected');
+              if (isOnderbouw) {
+                b.classList.remove('selected');
+                b.setAttribute('aria-pressed', 'false');
+              }
             });
           }
         });
       });
 
+      // Several subcategories may be chosen (decision 188); any chosen greys out JL 1-3.
       subBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const already = btn.classList.contains('selected');
-          subBtns.forEach((b) => b.classList.remove('selected'));
-          if (!already) {
-            btn.classList.add('selected');
-            // Grey out JL 1-3
-            jlBtns.forEach((b) => {
-              const low = parseInt(b.dataset.jl ?? '', 10) <= 3;
-              b.classList.toggle('tog-btn-disabled', low);
-              b.disabled = low;
-              if (low) b.classList.remove('selected');
-            });
-          } else {
-            // Deselected: re-enable all jaarlaag buttons
-            jlBtns.forEach((b) => {
-              b.classList.remove('tog-btn-disabled');
-              b.disabled = false;
-            });
-          }
+          const on = btn.classList.toggle('selected');
+          btn.setAttribute('aria-pressed', String(on));
+          const any = [...subBtns].some((b) => b.classList.contains('selected'));
+          jlBtns.forEach((b) => {
+            const low = any && parseInt(b.dataset.jl ?? '', 10) <= 3;
+            b.classList.toggle('tog-btn-disabled', low);
+            b.disabled = low;
+            if (low) b.classList.remove('selected');
+          });
         });
       });
 
@@ -207,7 +203,9 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       el.querySelector('#f-e-next')!.addEventListener('click', () => {
         const title = el.querySelector<HTMLInputElement>('#f-etitle')!.value.trim();
         const jaarlaag = el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? '';
-        const subBtn = el.querySelector<HTMLElement>('.sub-btn.selected');
+        const subs = [...el.querySelectorAll<HTMLElement>('.sub-btn.selected')].map(
+          (b) => b.dataset.sub ?? '',
+        );
         const schoolsoort = [...el.querySelectorAll<HTMLElement>('.ss-btn.selected')].map(
           (b) => b.dataset.ss ?? '',
         );
@@ -224,24 +222,23 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           return;
         }
 
-        let subcategory: string | null | undefined = undefined;
+        let wisSubs: string | string[] | null = null;
         if (isWi) {
           if (!jaarlaag) {
             toast('Selecteer een jaarlaag.', 'error');
             return;
           }
-          subcategory = parseInt(jaarlaag, 10) <= 3 ? 'onderbouw' : (subBtn?.dataset.sub ?? null);
-          if (!subcategory) {
-            toast('Selecteer een subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
+          wisSubs = parseInt(jaarlaag, 10) <= 3 ? 'onderbouw' : subs;
+          if (!wisSubs.length) {
+            toast('Selecteer minstens één subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
             return;
           }
         }
 
-        const exam: Exam = {
+        const base: Exam = {
           id: makeExamId(),
           title,
           jaarlaag,
-          subcategory,
           schoolsoort,
           n_term: nterm,
           weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
@@ -250,6 +247,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           structureMode: mode,
           questions: mode === 'total' ? totalQuestions(points) : blankQuestions(count),
         };
+        const exam = wisSubs === null ? base : withWisSubs(base, wisSubs);
         showExamEditor(exam, { year: toetsYear, afterSave });
       });
     },

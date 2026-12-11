@@ -5,7 +5,9 @@ import { histogramModel } from './histogram';
 import { rttiLineModel, spreadLabels, LABEL_GAP } from './rtti-line';
 import { averagesStats, columnStats, sdText } from './sections';
 import { resitInfo, resitSubline } from './resit-dot';
-import { axisPct, pctOf } from './common';
+import { axisPct, meanLineHtml, pctOf } from './common';
+import { histCardHtml } from './histogram';
+import { examFailCountText, failCountText } from '../domain/format';
 import type { Exam } from '../domain/types';
 import { mean } from '../domain/statistics';
 
@@ -144,5 +146,21 @@ describe('axis and percentages', () => {
     expect(pctOf(1, 3)).toBe(33);
     expect(pctOf(2, 3)).toBe(67);
     expect(pctOf(1, 0)).toBe(0);
+  });
+});
+
+// Decision 195: Groepen says "onvoldoende" (N leerlingen onvoldoende), exams "onvoldoendes".
+describe('meanLineHtml', () => {
+  const grades = [5.4, 7, 3];
+  it("words the crate's fail count as asked", () => {
+    expect(meanLineHtml(grades, failCountText)).toContain('· 2 onvoldoende (67%)</span>');
+    expect(meanLineHtml(grades, examFailCountText)).toContain('· 2 onvoldoendes (67%)</span>');
+    expect(meanLineHtml([5.4, 7], examFailCountText)).toContain('· 1 onvoldoende (50%)</span>');
+  });
+  it('without grades', () => {
+    expect(meanLineHtml([], examFailCountText)).toContain('Nog geen cijfers');
+  });
+  it('the exam histogram cards are plural', () => {
+    expect(histCardHtml('3A', grades, 1, 110)).toContain('2 onvoldoendes (67%)');
   });
 });

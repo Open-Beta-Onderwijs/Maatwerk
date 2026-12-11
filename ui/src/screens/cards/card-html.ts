@@ -13,6 +13,7 @@ import {
 } from '../../domain/cards';
 import {
   GROUP_MEAN_HINT,
+  failCountText,
   formatFixed,
   formatGrade,
   formatHint,
@@ -24,7 +25,7 @@ import {
   gradeTextColor,
   shownTextColor,
 } from '../../domain/grade-colors';
-import type { Histogram, Stats } from '../../domain/statistics';
+import { failCount, type Histogram, type Stats } from '../../domain/statistics';
 import { miniBars, miniHistHtml } from './mini-hist';
 import { esc } from '../../utils/html';
 
@@ -102,9 +103,12 @@ export function studentGradesHtml(n: StudentCard): string {
     </span>`;
 }
 
-function failsHtml(s: Stats): string {
+/** "2 onvoldoende (9%)" (user, 2026-12-11); the count from the crate's histogram. */
+function failsHtml(l: GroupLayer): string {
+  const s = l.stats;
   const alarm = s.fails >= FAILS_ALARM ? ' g-card__fails--alarm' : '';
-  return `<span class="g-card__fails${alarm}">${s.fails}% onvoldoende</span>`;
+  const text = l.hist ? failCountText(failCount(l.hist), s.fails) : `${s.fails}% onvoldoende`;
+  return `<span class="g-card__fails${alarm}">${text}</span>`;
 }
 
 function meanSd(s: Stats, label = ''): string {
@@ -161,7 +165,7 @@ function distHtml(l: GroupLayer): string {
 }
 
 function layerStatsHtml(l: GroupLayer): string {
-  return `<span class="g-card__line">${meanSd(l.stats, l.tag)}</span>${failsHtml(l.stats)}`;
+  return `<span class="g-card__line">${meanSd(l.stats, l.tag)}</span>${failsHtml(l)}`;
 }
 
 /**
@@ -186,6 +190,6 @@ export function groupStatsHtml(n: GroupCardNumbers): string {
   if (!b) return layerStatsHtml(a);
   const still =
     `<span class="g-card__line">${meanSd(b.stats, 'SE')} <span class="g-card__sd">·</span> ${meanSd(a.stats, 'R')}</span>` +
-    failsHtml(a.stats);
+    failsHtml(a);
   return swapHtml(layerStatsHtml(a), layerStatsHtml(b), still);
 }

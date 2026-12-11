@@ -12,9 +12,11 @@ import {
   getJaarlagKlasFilter,
   getEigenOnly,
   getAdminSubjectFilter,
+  getPeriodeFilter,
 } from '../shell/filter-bar';
+import { matchesPeriode } from '../shell/filter-labels';
 import { resitsOf } from '../domain/attempts';
-import { attemptLabel } from '../domain/exam-info';
+import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
 import { TEST_KINDS, testKindBadgeClass } from '../domain/test-type';
 import type { Exam, Observatie, ScoreValue } from '../domain/types';
@@ -29,7 +31,15 @@ import { presenceUser } from '../domain/login';
 import { Store } from '../store';
 import { yieldSlice } from '../utils/idle';
 import { afterPaint, perfSpan } from '../utils/perf';
-import { cardSummary, miniHistogram, topObservaties, type CardNumbers } from './toetsen/card-model';
+import {
+  cardSummary,
+  miniHistogram,
+  problemIssueText,
+  topObservaties,
+  type CardNumbers,
+} from './toetsen/card-model';
+import { invalidScoreIds } from '../domain/scoregrid';
+import { examQuestionLabels } from '../domain/question-structure';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { emptyByFiltersHtml } from './cards/item-card';
@@ -42,6 +52,7 @@ import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
 import { examThreadId } from '../domain/berichten';
+import { examWiVariants } from '../domain/wis-subs';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -81,6 +92,8 @@ function renderLegend(): void {
 interface ScoreProblem {
   name: string;
   issue: 'ongeldig' | 'onvolledig';
+  /** The labels of the questions with an invalid score ("4", "1a"). */
+  vragen?: string[];
 }
 
 async function computeExamWarnings(
@@ -90,28 +103,29 @@ async function computeExamWarnings(
 ): Promise<ScoreProblem[] | null> {
   const students = Store.getStudentsSync(year);
   const problems: ScoreProblem[] = [];
+  let labels: Map<string, string> | undefined; // once per exam, when needed (review 53e n4)
   for (const s of students) {
     await yieldSlice();
     if (!current()) return null; // a newer draw took over (review 33b m1)
     const rec = await Store.getStudentScores(s.id, year);
     const examScores: Record<string, ScoreValue> | undefined = rec?.scores?.[exam.id];
     if (!examScores || Object.keys(examScores).length === 0) continue;
-    const invalid = exam.questions.some((q) => {
-      const v = examScores[q.id];
-      if (v === undefined || v === null) return false; // not entered, or 'N': valid
-      const num = Number(v);
-      return isNaN(num) || num < 0 || num > q.max_points;
-    });
+    // By the grid's rule, the crate's (decision 192: a decimal comma reads as a number).
+    const invalid = invalidScoreIds(exam, examScores);
     // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
     const { any, complete } = entryState(exam, (q) => examScores[q.id] !== undefined);
-    if (invalid) problems.push({ name: fullName(s), issue: 'ongeldig' });
-    else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
+    if (invalid.length) {
+      const byId = (labels ??= examQuestionLabels(exam));
+      const vragen = invalid.map((id) => byId.get(id) ?? id);
+      problems.push({ name: fullName(s), issue: 'ongeldig', vragen });
+    } else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
   }
   return problems.length > 0 ? problems : null;
 }
 
-const SUBCATEGORY_TO_FILTER: Record<string, string> = {
-  onderbouw: 'OB',
+/** The Subvak filter key of each wiskunde variant (`examWiVariants`). */
+const VARIANT_TO_FILTER: Record<string, string> = {
+  wisob: 'OB',
   wisa: 'WisA',
   wisb: 'WisB',
   wisc: 'WisC',
@@ -203,14 +217,19 @@ function filteredExams(year: string): Exam[] {
   if (activeSubject === 'wi') {
     // Klas 1-6 filter (by numeric jaarlaag)
     exams = exams.filter((e) => jaarlagKlasFilter.has(String(e.jaarlaag ?? '')));
-    // Subcategory filter (OB / WisA / WisB / WisC / WisD)
+    // Subcategory filter (OB / WisA / WisB / WisC / WisD); an exam of several shows when any of
+    // its subcategories is on (decision 188).
     exams = exams.filter((e) => {
-      const filterKey = SUBCATEGORY_TO_FILTER[e.subcategory ?? ''];
-      return filterKey ? jaarlagFilter.has(filterKey) : true;
+      const keys = examWiVariants(e).map((v) => VARIANT_TO_FILTER[v]!);
+      return !keys.length || keys.some((k) => jaarlagFilter.has(k));
     });
   } else {
     exams = exams.filter((e) => jaarlagFilter.has(String(e.jaarlaag ?? '')));
   }
+
+  // Periode filter (user, 2026-12-10).
+  const periodeFilter = getPeriodeFilter();
+  exams = exams.filter((e) => matchesPeriode(e.periode, periodeFilter));
 
   // Eigen filter: exam overlaps with at least one of teacher's groups
   if (getEigenOnly() && activeUser && !Store.isAdminActive()) {
@@ -239,8 +258,7 @@ function filteredExams(year: string): Exam[] {
   );
 }
 
-const problemText = (p: ScoreProblem) =>
-  `${p.name} — ${p.issue === 'ongeldig' ? 'ongeldige score' : 'onvolledige scores'}`;
+const problemText = (p: ScoreProblem) => `${p.name} — ${problemIssueText(p)}`;
 
 function applyWarning(el: HTMLElement, lines: string[]): void {
   if (!lines.length) {
@@ -392,7 +410,7 @@ export async function renderToetsenList() {
   const unsearched = filteredExams(year);
   const exams = unsearched.filter((e) => {
     const o = (e.parent_id && allById.get(e.parent_id)) || e;
-    return matchesQuery(query, o.title, o.volgnummer);
+    return matchesQuery(query, o.title, o.volgnummer, examNumber(o));
   });
   const container = document.getElementById('exam-list')!;
   const gen = ++generation;

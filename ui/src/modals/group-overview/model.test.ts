@@ -36,6 +36,28 @@ describe('columns', () => {
     expect(cols.map((c) => c.original.id)).toEqual(['a', 'b']);
     expect(cols[0]!.attempts.map((e) => e.id)).toEqual(['a', 'a-h']);
   });
+
+  // User, 2026-12-10: 5wisb3 shows only the wiskunde B tests (and those without a variant),
+  // also for a student who has wiskunde D grades too.
+  it('a wiskunde variant class shows only its variant and averages over it', () => {
+    const wi = (id: string, nr: number, subcategory: string | null) =>
+      exam({ id, volgnummer: nr, subject: 'wi', jaarlaag: '5', subcategory });
+    const exams = [wi('b1', 501, 'wisb'), wi('d1', 502, 'wisd'), wi('x', 503, null)];
+    const wisb: Group = {
+      id: 'gb',
+      name: '5wisb3',
+      subject: 'wi',
+      jaarlaag: '5',
+      student_ids: ['1'],
+    };
+    expect(columnsOf(wisb, exams).map((c) => c.original.id)).toEqual(['b1', 'x']);
+    const records = new Map<string, ScoreRecord>([
+      ['1', { scores: { b1: { q1: 8 }, d1: { q1: 2 }, x: { q1: 6 } } }],
+    ]);
+    // Without the core's numbers: the crate's year average over b1 and x, (8,2 + 6,4) / 2.
+    const m = buildGroupModel({ group: wisb, students: [students[0]!], yearExams: exams, records });
+    expect(m.rows[0]!.year?.shown).toBe(7.3);
+  });
 });
 
 describe('cells', () => {

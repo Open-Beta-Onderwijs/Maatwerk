@@ -27,8 +27,14 @@ import { Store } from '../../store';
 import { printOutput } from '../rapport';
 import { openOpdrachtModal } from '../opdracht-edit';
 import { generate } from './generate';
-import { renderObsList, renderStudentList, renderSummary, settingsFooter } from './lists';
-import { couplingJson, fmtOnder, fmtPunten, type OgState } from './state';
+import {
+  renderObsList,
+  renderStudentList,
+  renderSummary,
+  rowsByClass,
+  settingsFooter,
+} from './lists';
+import { couplingJson, fmtOnder, fmtPunten, pairKey, type OgState } from './state';
 
 export async function openOpdrachtenGenererenModal(examId: string, year: string): Promise<void> {
   const exam = (Store.getExamsSync(year) as Exam[]).find((e) => e.id === examId);
@@ -60,8 +66,8 @@ export async function openOpdrachtenGenererenModal(examId: string, year: string)
     subtitle: exam.title,
     className: 'modal-pdf modal-og',
     fixedHeight: true,
-    // Variant B (decision 167, board 106): the koppelingen left (440 px, own scroll), the
-    // students right; one shared footer (decision 168, board 107).
+    // Variant B (decision 167, board 106): the koppelingen left, the students right, half each
+    // and each with its own scroll (user, 2026-12-10); one shared footer (decision 168).
     body: `
      <div class="og-root">
      <div class="og-settings">
@@ -240,15 +246,17 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
       break;
     }
     case 'og-student':
-      if (t.checked) state.excluded.delete(t.dataset.id!);
-      else state.excluded.add(t.dataset.id!);
+      if (t.checked) state.excluded.delete(t.dataset.key!);
+      else state.excluded.add(t.dataset.key!);
       renderStudentList(el, state); // the class's "n van m" and checkbox follow
       break;
     case 'og-class':
-      for (const { student, group } of state.assignments?.students ?? []) {
-        if ((group?.name ?? 'Zonder groep') !== t.dataset.class) continue;
-        if (t.checked) state.excluded.delete(String(student.id));
-        else state.excluded.add(String(student.id));
+      for (const [name, rows] of rowsByClass(state.assignments?.students ?? [])) {
+        if (name !== t.dataset.class) continue;
+        for (const { key } of rows) {
+          if (t.checked) state.excluded.delete(key);
+          else state.excluded.add(key);
+        }
       }
       renderStudentList(el, state);
       break;
@@ -337,9 +345,12 @@ function onClick(
       break;
     case 'og-all-on':
     case 'og-all-off':
-      for (const { student } of state.assignments?.students ?? []) {
-        if (action === 'og-all-on') state.excluded.delete(String(student.id));
-        else state.excluded.add(String(student.id));
+      for (const { student, items } of state.assignments?.students ?? []) {
+        for (const { opdracht } of items) {
+          const key = pairKey(student.id, opdracht.id);
+          if (action === 'og-all-on') state.excluded.delete(key);
+          else state.excluded.add(key);
+        }
       }
       renderStudentList(el, state);
       break;

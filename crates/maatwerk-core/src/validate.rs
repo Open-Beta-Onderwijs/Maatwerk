@@ -1270,10 +1270,9 @@ fn check_exam(
         .and_then(Value::as_str)
         .and_then(|j| j.parse().ok())
         .unwrap_or(0);
-    let sub = exam.get("subcategory").and_then(Value::as_str);
     if exam.get("subject").and_then(Value::as_str) == Some("wi")
         && jaarlaag >= 4
-        && !matches!(sub, Some("wisa" | "wisb" | "wisc" | "wisd"))
+        && crate::rights::scores::exam_wis_subs(exam).is_empty()
     {
         out.warn(
             IssueKind::Shape,

@@ -29,6 +29,7 @@ import {
   YEAR,
   chooseVak,
   enterPin,
+  examMenuItem,
   login,
   logout,
   openExamMenu,
@@ -221,7 +222,8 @@ test.describe('entering scores', () => {
     const id = await studentIdOf(page, 0);
     await typeInto(page, 0, E.q1, 'abc');
     await typeInto(page, 0, E.q2, '9'); // max 5
-    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'abc', q2: '9' });
+    // Decision 192: a number over the max is stored as a number (the reference kept "9").
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toEqual({ q1: 'abc', q2: 9 });
     await expect(page.locator('.toast-persistent').first()).toContainText('Ongeldige score');
     await expect(cell(page, 0, E.q1)).toHaveText('abc');
   });
@@ -246,6 +248,46 @@ test.describe('entering scores', () => {
     await select(page, 0, E.q2);
     await page.keyboard.press('Delete');
     await expect(toasts).toHaveCount(0);
+  });
+
+  // User, 2026-12-11 (decision 192): a stored "2,0" (pasted over an earlier, lower max) counted
+  // 2 in the grid but 0 for the crate, and the card warned. The crate reads the comma now, so
+  // grid, card and numbers agree; a number over the max is stored as a number, still red, and
+  // the card names the vraag.
+  test('G14d a stored "2,0" counts everywhere; over the max the card names the vraag', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    const id = await studentIdOf(page, 0);
+    const file = `${YEAR}/scores/nat/${id}.json`;
+    const rec = (await readMockJson<Record<string, unknown> | null>(page, file)) ?? {};
+    const scores = (rec.scores ?? {}) as Record<string, unknown>;
+    await seedFiles(page, {
+      [file]: { ...rec, scores: { ...scores, [EXAMS.empty]: { q1: '2,0', q2: 3, q3: 4 } } },
+    });
+    await login(page);
+    await screen(page, 'toetsen');
+    const warning = page.locator(`.exam-warning[data-examid="${EXAMS.empty}"]`);
+    // The fill removes the warning when there is nothing to say.
+    await expect(warning).toHaveCount(0);
+    // The card's mean is the crate's grade of the stored record (the only student with scores):
+    // it counts the 2,0 as 2, as the grid does (before decision 192 the crate gave it 0).
+    const mean = page.locator(`.tcard[data-exam-card="${EXAMS.empty}"] .tcard-mean`).first();
+    await expect(mean).toHaveText(/^\d,\d ± 0,0$/);
+    const cardMean = (await mean.textContent())!.split(' ')[0]!;
+    await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
+    await expect(cell(page, 0, E.q1)).toHaveText('2,0');
+    await expect(cell(page, 0, E.totaal)).toHaveText('9 / 14');
+    await expect(cell(page, 0, E.cijfer)).toHaveText(cardMean);
+
+    await select(page, 0, E.q3);
+    await pasteText(page, '4,5'); // max 4; its label is III3, as in the grid's toast
+    await expect.poll(() => storedScores(page, id, EXAMS.empty)).toMatchObject({ q3: 4.5 });
+    await expect(cell(page, 0, E.q3)).toHaveText('4,5');
+    await expect(page.locator('.toast-persistent').first()).toContainText('"4,5"');
+    await page.keyboard.press('Escape');
+    await expect(gridTable(page)).toBeHidden();
+    await expect(warning).toHaveAttribute('title', / — ongeldige score \(vraag III3\)$/);
   });
 
   // Decision 122 (step 53b, 12b): Scores invoeren grows with its grid, up to the window minus
@@ -917,4 +959,36 @@ test.describe('undo, saving, colleagues', () => {
     );
     await expect(page.locator('#sc-nterm .spin-val')).toHaveValue('2');
   });
+});
+
+// User, 2026-12-10: opgaven with and without several vragen line up in the header; a lone vraag
+// keeps an empty fourth line, so RTTI, points and opgave sit on the same rows in every column.
+test('the header lines up opgaven with and without several vragen', async ({ page }) => {
+  await page.goto('/');
+  const rel = `${YEAR}/exams/${EXAMS.empty}.json`;
+  const exam = await readMockJson<Record<string, unknown>>(page, rel);
+  await seedFiles(page, {
+    [rel]: {
+      ...exam,
+      structureMode: 'alpha',
+      questions: [
+        { id: 'q1', section: '1', number: 'a', max_points: 5, rtti: 'R' },
+        { id: 'q2', section: '2', number: 'a', max_points: 5, rtti: 'T1' },
+        { id: 'q3', section: '2', number: 'b', max_points: 4, rtti: 'I' },
+      ],
+    },
+  });
+  await openGrid(page, EXAMS.empty);
+  const tops = (cls: string) =>
+    page.locator(`.score-grid-table th .${cls}`).evaluateAll((els) =>
+      // The first copy of the header (the grid draws it twice).
+      els.slice(0, 3).map((e) => Math.round(e.getBoundingClientRect().top)),
+    );
+  for (const cls of ['hdr-rtti', 'hdr-pts', 'hdr-opgave']) {
+    const y = await tops(cls);
+    expect(y, cls).toHaveLength(3);
+    expect(new Set(y).size, `${cls} ${y.join(',')}`).toBe(1);
+  }
+  const vraag = page.locator('.score-grid-table th .hdr-vraag');
+  expect((await vraag.allTextContents()).slice(0, 3)).toEqual([' ', 'a', 'b']);
 });

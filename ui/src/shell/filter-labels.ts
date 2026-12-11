@@ -30,6 +30,23 @@ export const KLAS_OPTIONS: readonly FilterOption[] = ['1', '2', '3', '4', '5', '
   label: `Klas ${k}`,
 }));
 
+/** The Toetsen Periode filter (user, 2026-12-10): the periodes a test can have, and none. */
+export const GEEN_PERIODE = 'geen';
+export const PERIODE_OPTIONS: readonly FilterOption[] = [
+  ...['1', '2', '3', '4', '5'].map((k) => ({ key: k, label: `Periode ${k}` })),
+  { key: GEEN_PERIODE, label: 'Zonder periode' },
+];
+
+/** Whether a test with this periode passes the Periode filter. */
+export function matchesPeriode(
+  periode: string | number | null | undefined,
+  selected: ReadonlySet<string>,
+): boolean {
+  const key = periode == null || periode === '' ? GEEN_PERIODE : String(periode);
+  // A periode outside 1-5 (imported data) is not an option: it is never filtered out.
+  return selected.has(key) || !PERIODE_OPTIONS.some((o) => o.key === key);
+}
+
 /** The jaarlaag options of a vak (null: the admin without a vak filter). */
 export function jaarlaagOptions(subject: string | null): readonly FilterOption[] {
   return subject === 'wi' ? WI_JAARLAAG_OPTIONS : KLAS_OPTIONS;

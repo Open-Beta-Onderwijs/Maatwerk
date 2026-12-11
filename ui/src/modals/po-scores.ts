@@ -47,6 +47,8 @@ import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
 import { fullName } from '../domain/ids';
+import { examNumber } from '../domain/exam-info';
+import type { PoCsvRow } from '../screens/scores/csv-export';
 
 /** What the table and the grading modal read of one PO. */
 export interface PoContext {
@@ -83,6 +85,7 @@ export async function loadPoContext(
     schoolsoort: exam.schoolsoort,
     jaarlaag: exam.jaarlaag,
     subcategory: exam.subcategory,
+    subcategories: exam.subcategories,
   };
   const byStudent = classesByStudent(
     matchingClasses(Store.getGroupsSync(year) as PoClass[], scope),
@@ -168,6 +171,46 @@ function studentRow(ctx: PoContext, id: string, groupId: string | null): string 
   </tr>`;
 }
 
+/**
+ * The table's numbers per student for the CSV export (user, 2026-12-10): the projectgroepen's
+ * members and the unplaced students, by class, then name. The same values as `studentRow`.
+ */
+export function poCsvRows(ctx: PoContext): PoCsvRow[] {
+  const groups = ctx.exam.projectgroepen ?? [];
+  const placed = groups.flatMap((g, i) =>
+    g.student_ids.map((m) => ({ id: String(m), group: g.id, name: groupName(g, i) })),
+  );
+  const free = unplaced([...ctx.records.keys()], groups).map((id) => ({
+    id,
+    group: null as string | null,
+    name: 'Niet ingedeeld',
+  }));
+  const cats = ctx.rubric?.categories ?? [];
+  return [...placed, ...free]
+    .map(({ id, group, name }) => {
+      const rec = ctx.records.get(id);
+      const g = gradingOf(rec, ctx.exam.id);
+      const res: Results | null = group ? Store.examResults(rec, ctx.exam) : null;
+      const graded = !!res && Object.keys(g.scores).length > 0;
+      return {
+        klas: ctx.classTag(id),
+        id,
+        naam: ctx.name(id),
+        projectgroep: name,
+        scores: cats.map((c) => (group ? (g.scores[c.id] ?? null) : null)),
+        punten: graded ? res.scored : null,
+        groep: group ? poLinesSum(g.groupLines) : 0,
+        eigen: group ? poLinesSum(ownLinesOf(rec, ctx.exam.id)) : 0,
+        cijfer: res?.grade ?? null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        a.klas.localeCompare(b.klas, 'nl', { numeric: true }) ||
+        compareStudents(ctx.students.get(a.id), ctx.students.get(b.id)),
+    );
+}
+
 /** The table's body HTML. */
 function tableHtml(ctx: PoContext): string {
   const cats = ctx.rubric?.categories ?? [];
@@ -240,7 +283,7 @@ export async function openPoScoresModal(
   if (!ctx) return;
   const { exam } = ctx;
   const badge = exam.volgnummer
-    ? `<span class="${testBadgeClass(exam)}">${esc(String(exam.volgnummer))}</span>`
+    ? `<span class="${testBadgeClass(exam)}">${esc(examNumber(exam))}</span>`
     : '';
   openModal({
     title: 'Scores invoeren',

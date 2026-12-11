@@ -117,6 +117,11 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
   const total = isTotalExam(exam);
   // A lone vraag in its opgave shows the opgave only: "4", not "4a" (user, 2026-12-10).
   const lone = loneQuestionIds(exam.questions, examStructureMode(exam));
+  // Opgaven with and without several vragen: a lone vraag keeps an empty fourth line, so RTTI,
+  // points and opgave line up in every column (user, 2026-12-10).
+  const mixed = lone.size > 0 && exam.questions.some((q) => !lone.has(q.id));
+  const vraagText = (q: Question) =>
+    !lone.has(q.id) ? esc(String(q.number ?? '')) : mixed ? '&nbsp;' : '';
   const qHeader = (q: Question) => {
     const kind = qKind(q);
     const title =
@@ -132,7 +137,7 @@ export function gridColumns(ctx: CellContext): GridColumn[] {
       (total
         ? `<span class="hdr-vraag">${esc(q.id)}</span></span>`
         : `<span class="hdr-opgave">${esc(String(q.section ?? ''))}</span>` +
-          `<span class="hdr-vraag">${lone.has(q.id) ? '' : esc(String(q.number ?? ''))}</span></span>`)
+          `<span class="hdr-vraag">${vraagText(q)}</span></span>`)
     );
   };
   const qHeaderClass = (q: Question) =>

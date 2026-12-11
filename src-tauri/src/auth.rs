@@ -369,13 +369,19 @@ pub async fn save_text_as(
     default_name: String,
     content: String,
 ) -> Res<Option<String>> {
+    // A `.csv` name (the CSV examples, "Scores exporteren naar CSV") gets the CSV filter.
+    let (filter, ext) = if default_name.to_ascii_lowercase().ends_with(".csv") {
+        ("CSV", "csv")
+    } else {
+        ("Tekst", "txt")
+    };
     tauri::async_runtime::spawn_blocking(move || {
         let picked = app
             .dialog()
             .file()
             .set_title("Opslaan als")
             .set_file_name(&default_name)
-            .add_filter("Tekst", &["txt"])
+            .add_filter(filter, &[ext])
             .set_parent(&window)
             .blocking_save_file();
         let Some(path) = picked.and_then(|p| p.into_path().ok()) else {

@@ -230,6 +230,21 @@ impl Core {
                     ) {
                         tracing::warn!("upper-casing the stamklassen failed: {e}");
                     }
+                    // Step 53d, once (decision 189): every wiskunde exam has a subcategory.
+                    if let Err(e) =
+                        maatwerk_core::migrate::fill_wis_subs(&storage, &backup_dir, &who, now)
+                    {
+                        tracing::warn!("filling the wiskunde subcategories failed: {e}");
+                    }
+                    // Step 53e, once (decision 192): numeric score texts become numbers.
+                    if let Err(e) = maatwerk_core::migrate::convert_score_numbers(
+                        &storage,
+                        &backup_dir,
+                        &who,
+                        now,
+                    ) {
+                        tracing::warn!("converting score texts to numbers failed: {e}");
+                    }
                 }
                 // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
                 if storage.codec().is_encrypted()
@@ -633,6 +648,10 @@ mod tests {
         let students = storage.read_json(&students).unwrap().unwrap();
         assert_eq!(students["students"][0]["stamklas"], "3A");
         assert!(maatwerk_core::migrate::stamklas_done(storage).unwrap());
+        // Step 53d: the wiskunde subcategory fix ran too.
+        assert!(maatwerk_core::migrate::wis_subs_done(storage).unwrap());
+        // Step 53e: and the score number fix.
+        assert!(maatwerk_core::migrate::score_numbers_done(storage).unwrap());
         let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
             .unwrap()
             .flatten()

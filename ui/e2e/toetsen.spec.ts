@@ -107,9 +107,11 @@ test.describe('exam list (spec 4.7)', () => {
       /^\d+(,\d+)? punten( \+ \d+ bonus)? · weging rapport \d+/,
     );
     await expect(card.locator('.tcard-rtti b')).toHaveText(['R', 'T1', 'T2', 'I']);
-    // The numbers fill in: count, mean ± SD, % onvoldoende, ten bins in the mini histogram.
+    // The numbers fill in: count, mean ± SD, "N onvoldoendes (P%)", ten bins in the mini histogram.
     await expect(card.locator('[data-count]')).toHaveText(/^\d+ leerlingen?$/);
-    await expect(card.locator('.tcard-fail')).toHaveText(/(% onvoldoende|nog geen cijfers)$/);
+    await expect(card.locator('.tcard-fail')).toHaveText(
+      /(\d+ onvoldoendes? \(\d+%\)|nog geen cijfers)$/,
+    );
     await expect(card.locator('.tcard-bin')).toHaveCount(10);
     const box = await card.boundingBox();
     expect(Math.round(box!.height)).toBe(214);
@@ -425,10 +427,16 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(page.getByRole('group', { name: 'Subcategorie' })).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
-    // Clicking the chosen subcategory again frees jaarlaag 1-3.
+    // Decision 188: several subcategories at once.
+    await sub('wisd').click();
+    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'true');
+    await expect(sub('wisd')).toHaveAttribute('aria-pressed', 'true');
+    // Jaarlaag 1-3 stay locked until the last subcategory is clicked off.
     await sub('wisb').click();
     await expect(sub('wisb')).not.toHaveClass(/selected/);
     await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'false');
+    for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
+    await sub('wisd').click();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
@@ -1064,4 +1072,122 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   await expect(async () => {
     expect((await readExam(page, original.id)).title).toBe(`${original.title} (bewerkt)`);
   }).toPass();
+});
+
+// Decision 188: a wiskunde test for several subcategories.
+test('wiskunde: adding C to an A test renumbers it and links the observatie to C', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const WI_TEACHER = 'gebr-1756713600003';
+  await page.goto('/');
+  // Wait for the start screen: the mock is up before app.js has loaded, and login's navigation
+  // would abort that import (WebKit: "Importing a module script failed.", CI 53e).
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+  const id = 'wi-e2e-ac';
+  await seedFiles(page, {
+    [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    'observaties/obs-e2e-wa.json': {
+      id: 'obs-e2e-wa',
+      naam: 'Alleen A',
+      icon: '🔢',
+      subjects: ['wisa'],
+      jaarlagen: ['5'],
+      schoolsoort: [],
+    },
+    [examFile(id)]: {
+      id,
+      title: 'Kansrekening',
+      subject: 'wi',
+      kind: 'toets',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      subcategory: 'wisa',
+      volgnummer: 501,
+      type: 'regular',
+      diagnostic: false,
+      weging: 1,
+      weging_se: 1,
+      n_term: 1,
+      structureMode: 'roman',
+      obs_ids: ['obs-e2e-wa'],
+      questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, rtti: 'R' }],
+    },
+  });
+  await login(page, 'wi', WI_TEACHER);
+  await toetsen(page);
+  await menu(page, id, 'solo', 'Toets bewerken');
+  const field = page.locator('.wis-sub-field');
+  await expect(field.locator('.sub-btn[data-sub="wisa"]')).toHaveAttribute('aria-pressed', 'true');
+  await field.locator('.sub-btn[data-sub="wisc"]').click();
+  const note = field.locator('.wis-sub-note');
+  await expect(note).toContainText(/van 5A01 in 5AC\d\d\./);
+  const after = (/in (5AC\d\d)\./.exec((await note.textContent()) ?? '') ?? [])[1]!;
+  await page.locator('#f-esave').click();
+  const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
+  await expect(ask).toContainText('niet gekoppeld aan alle subcategorieën van deze toets');
+  await expect(ask).toContainText('Alleen A: + WisC');
+  await ask.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
+  await expect(async () => {
+    const saved = await readExam(page, id);
+    expect(saved.subcategories).toEqual(['wisa', 'wisc']);
+    expect(saved).not.toHaveProperty('subcategory');
+    const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa.json');
+    expect(obs.subjects).toEqual(['wisa', 'wisc']);
+  }).toPass();
+  await expect(page.locator(`[data-exam-card="${id}"] .test-badge--sub`)).toHaveText('AC');
+  await expect(page.locator(`[data-exam-card="${id}"]`)).toContainText(after);
+  expect(errors).toEqual([]);
+});
+
+test('wiskunde: Annuleren in the observatie question saves nothing', async ({ page }) => {
+  const WI_TEACHER = 'gebr-1756713600003';
+  await page.goto('/');
+  const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+  const id = 'wi-e2e-cancel';
+  const exam = {
+    id,
+    title: 'Vectoren',
+    subject: 'wi',
+    kind: 'toets',
+    jaarlaag: '5',
+    schoolsoort: ['Vwo'],
+    subcategory: 'wisa',
+    volgnummer: 502,
+    type: 'regular',
+    diagnostic: false,
+    weging: 1,
+    weging_se: 1,
+    n_term: 1,
+    structureMode: 'roman',
+    obs_ids: ['obs-e2e-wa2'],
+    questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, rtti: 'R' }],
+  };
+  await seedFiles(page, {
+    [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    'observaties/obs-e2e-wa2.json': {
+      id: 'obs-e2e-wa2',
+      naam: 'Ook alleen A',
+      icon: '🔢',
+      subjects: ['wisa'],
+      jaarlagen: ['5'],
+      schoolsoort: [],
+    },
+    [examFile(id)]: exam,
+  });
+  await login(page, 'wi', WI_TEACHER);
+  await toetsen(page);
+  await menu(page, id, 'solo', 'Toets bewerken');
+  await page.locator('.wis-sub-field .sub-btn[data-sub="wisb"]').click();
+  await page.locator('#f-esave').click();
+  const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(ask).toBeHidden();
+  // The editor stays open; nothing was written.
+  await expect(page.locator('#f-esave')).toBeVisible();
+  expect((await readExam(page, id)).subcategory).toBe('wisa');
+  const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa2.json');
+  expect(obs.subjects).toEqual(['wisa']);
 });
