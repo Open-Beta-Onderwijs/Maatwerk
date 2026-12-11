@@ -145,6 +145,141 @@ bug. Mention it if the user asks why the two differ.
 `ui/src/screens/toetsen.ts:117`: the labels are built again for every student who has an
 invalid score. Build them once per exam, before the loop.
 
+## Second review (grade-touching code)
+
+Reviewer: fresh-context subagent, 2026-12-11, at the user's request. Scope: `git diff
+7d5a53e..3bbbab9` (decision 192) and how it meets `0b36837`; `9cc9b06` (the rename) only checked
+for breakage (none). Checks run: `cargo test -p maatwerk-grades` (all pass, including
+`score_points_read_a_decimal_comma` and the `string-numbers` exception), `cargo test -p
+maatwerk-core --lib score_numbers` (2 pass), `npx vitest run` on `tests/domain/grades.test.ts`,
+`tests/domain/scoregrid.test.ts`, `src/domain/scoregrid-invalid.test.ts`,
+`src/domain/question-locks.test.ts` (70 pass). E2e not run. No source edits.
+
+What holds, with evidence:
+
+- **`ScoreValue::of`** (`crates/maatwerk-grades/src/model.rs:226-236`). Only the `String` arm
+  changed; `number_of`/`parse_number` (`model.rs:18-29`) are untouched, so wegingen
+  (`opt_weight`), n-terms and the other `opt_number` fields still read no comma, and `Override`
+  still takes only JSON numbers (`opt_json_number`). `replacen(',', ".", 1)` before
+  `parse_number`'s `trim` matches the UI's `parseDecimal` (`format.ts:74-75`: trim, then the
+  first comma). Worked through: `"1,5,0"` -> `"1.5,0"` invalid; `"1.234,5"` -> `"1.234.5"`
+  invalid; `""` and `"  "` invalid; `" n "` N (the N arm comes first); `"-0"` -> -0.0, valid
+  (`(0.0..=max).contains(&-0.0)` is true), 0 points; `"inf"`, `"NaN"`, `"1e400"` -> non-finite,
+  filtered, invalid; `"1e0"`, `"1E+1"`, `".5"`, `"5."`, `"+5"` read as in JS. Every crate reader
+  of a stored score goes through `ScoreValue::of` (`grade.rs:172`, `grade.rs:262` for PO
+  categories, `rapport.rs:28`, `rapport.rs:81`; `score_points` for the WASM `scorePoints`).
+- **Number versus text over the max, in the crate.** `"9"` already parsed to `Points(9)` before
+  this change; only the comma was new. So storing an over-max or negative value as a number
+  instead of text changes nothing in the crate: both give `Points(p)`, `valid_points` `None`, 0
+  points, not gradeable (`grade.rs:172-176`). `has_data` (`locks.rs:20-33`), `entryState`
+  (`toetsen.ts:116`), Gegevenscontrole (`validate.rs:1345-1356`, number-or-string only) and
+  `vraagScoreMatches` (`opdrachten.ts:149-157`, same result for `-1`/`"-1"`) are type-agnostic.
+  The one reader that is not is `highestEntered` (m2-1).
+- **Goldens.** `string-numbers`: q1 `"1.5"` 1,5 (R 75), q2 `"1,5"` now 1,5 (T1 75, was 0), q3
+  `" 2 "` 2 (T2 100), q4 `""` invalid (I 0): scored 5 of 8, grade 9 x 5/8 + 1 = 6,625, the
+  values set in `reference_goldens.rs:107-113` and `grades.test.ts:73-78`; the other keys are
+  compared unchanged. `DECISION_192` (`scoregrid.test.ts:265-270`): with max 2, `-1`, `2,25` and
+  `3` were the only inputs kept as text in the `normalizeScore` golden; `0,5` the only one in
+  `normalizeScore-max-0`. All other entries (`"1,5,0"`, `"abc"`, `"½"`, `"-0"`, `"0x1"`) still
+  compare to the golden, and the map is keyed by `String(input)`, so the numbers `1.5`/`0.1`
+  cannot hit it. The exceptions hide nothing else.
+- **`normalizeScore`** (`scoregrid.ts:75-86`): `Number.isFinite` keeps `Infinity` (`"1e400"`,
+  `"Infinity"`) as text, so nothing is stored as JSON `null` (= N). `-0` gives cell `"0"` and
+  is written as `0`.
+- **Grid toast and row status** (`group-grid.ts:266-289`, `scoregrid.ts:93-113`):
+  `isInvalidScore` runs the crate on the cell text, which is `scoreCellText(num)` for every
+  number (`"4,5"`, `"1e+21"`, `"1,5e-7"`), and the crate reads each of these as the number the
+  grid stored, so toast, row status and stored value agree.
+- **Data fix** (`migrate/score_numbers.rs`): same shape and order as `wis_subs.rs` (read-only
+  and marker check, missing `config.json`, plan, claim, backup only when a file changes,
+  `minAppVersion`, per-file work, marker, claim removal). Called after `fill_wis_subs`, only on
+  an encrypted folder, before the watcher (`src-tauri/src/state.rs:239-247`), with the start-up
+  test extended (`state.rs:653-654`). Score paths are `Kind::Other` for `locks::guard_write`
+  and only raise `minAppVersion` in `rubrics::guard_write` (PO grading), so no guard refuses
+  the write. The CAS loop re-reads and re-converts on `Conflict`, returns 0 when a colleague
+  already fixed the file, and gives up after 5 tries without failing the others. Integer
+  output: whole and `< 2^53` -> `i64` (`-0.0 as i64` is 0), else `Number::from_f64` (finite,
+  since `parse_number` filters). A file the plan cannot read is skipped; one that fails in
+  `apply` is logged and the marker is still set, which is safe because the crate reads the
+  text the same way. Converting `"-1"` or `"9"` matches decision 192 ("any numeric text"). The
+  read of every score file happens on each start only until the marker is set (or while
+  another PC holds the claim); after that it is one `config.json` read.
+- **Mock**: it hands stored records to the same WASM crate (`mock-numbers.ts:124-127`) and has
+  none of the other start-up fixes either; nothing needs to change.
+
+### Minor
+
+#### m2-1. An over-max score now blocks every max below it, also a raise
+
+`ui/src/domain/question-locks.ts:12-21` (`highestEntered`), `ui/src/modals/toets-edit-row.ts:33`,
+`ui/src/modals/toets-edit.ts:96-98`.
+
+`highestEntered` counts only `typeof v === 'number'`. Before decision 192 an over-max entry was
+text and was skipped; now it is a number (typed, pasted, or converted by the start-up fix from an
+old text). So a typo `15` (meant `1,5`) in a 2-point question makes `maxRefusal` refuse every
+points button 0-10 except the saved 2: raising the max to 3 is refused with "Er is al een score
+van 15 ingevoerd voor deze vraag: het maximum kan niet lager.", which is wrong for a raise. In a
+total exam the stepper's floor becomes `ceil(15)` (`toets-edit-total.ts:31-33`). The decision's
+own case still works (`"2,0"` in a 1-point question: raising to 2 is allowed, 2 >= 2), and the
+teacher can unblock by fixing the red cell, so this is not a data or number bug. But the existing
+data fix turns old over-max texts into numbers, so teachers with such a typo will meet the lock
+right after updating.
+
+Suggested fix (needs the user's choice; no grade numbers involved): (a) count only valid
+entries, `scorePoints(v, q.max_points) !== null` (an already-invalid score cannot be made
+invalid by lowering, so it need not lock); or (b) keep counting them, but word the refusal for a
+raise ("Er staat een score van 15 voor deze vraag; dat is meer dan het maximum. Herstel die
+score eerst."). Test first: `highestEntered` over `{ q1: 15 }` with max 2, then `maxRefusal` for 3.
+
+#### m2-2. The e2e test does not show the "counts everywhere" part, and the new unit line passes without the change
+
+`ui/e2e/score-grid.spec.ts` G14d, `ui/src/domain/scoregrid-invalid.test.ts:27-28`.
+
+- G14d seeds `"2,0"` and checks that the card shows no warning and that the grid's Totaal is
+  `9 / 14`. Both were already true on `7d5a53e`: the card's check then parsed with
+  `parseDecimal` (2, valid), and the grid's `rowQuestionScores` sent the number 2 to the crate.
+  The crate change (the part that fixes the user's report: 0 points in cards, overviews and
+  rapport) is pinned only by the crate test and the goldens, not end to end.
+- The added `invalidScoreIds` line (`{ q1: 3, q2: '3,5', q3: '1,5,0' }`) gives the same ids
+  with the old `isInvalidScore` (JS parse, then `scorePoints` on 3, 3,5 and NaN).
+
+Suggested fix: in G14d, after the seed, assert a crate number outside the grid for that student
+or exam (the Toetsen card's mean/score line, or the exam overview's Cijfer for that row) against
+the grid's Cijfer; on `7d5a53e` it would show the grade for 7 of 14 points. The unit line can
+stay as documentation; it is not a regression test.
+
+### Nit
+
+#### n2-1. The grid still reads a cell with JS `Number`, the crate with Rust `parse`
+
+`ui/src/domain/scoregrid.ts:132-145` (`rowQuestionScores`), `ui/src/screens/scores/cells.ts:83-89`
+(`scoreTint`), `ui/src/domain/opdrachten.ts:149-157` (`vraagScoreMatches`).
+
+They agree on every decimal form, but not on `0x10`/`0b1`/`0o7` (JS: a number; Rust: invalid),
+a leading U+FEFF (JS trims it, Rust does not), or `1e400` (JS `Infinity`, sent to WASM as JSON
+`null`, so the grid's crate call sees N and calls the row gradeable, where the stored text is
+invalid and not gradeable). Such a cell can only come from an older stored text (a typed one is
+normalised to a number first), and the data fix leaves it (the crate does not read it), so after
+a max raise the grid would count `0x10` as 16 with a normal tint and a red row, and the crate 0.
+Very unlikely in practice. Fix, if wanted: `rowQuestionScores` can pass the cell text to the
+crate as it is (the crate now reads the comma), and `scoreTint` can use `scorePoints`, so the
+grid has one reader.
+
+#### n2-2. `minAppVersion` rises on every folder, also when nothing was converted
+
+`crates/maatwerk-core/src/migrate/score_numbers.rs:176`. As in `wis_subs.rs`, the raise is
+unconditional, so every colleague on 0.46.4 is read-only until they update, even on a folder
+without a single numeric text. There is a reason (0.46.4 still writes over-max texts that its
+own crate reads as 0), but decision 192 does not mention it and the changelog line does not
+say colleagues must update. Confirm with the user, or raise only when `files` is non-empty.
+
+### Verdict
+
+No blockers or majors. The crate change is narrow (only stored score texts), the numbers in
+the golden exceptions are right, the data fix follows the established pattern and cannot make a
+grade differ from what the crate reads. Fix or decide m2-1 before release (teachers will meet it
+right after the data fix); m2-2 is a test gap.
+
 ## Resolution
 
 - **M1: fixed, decision 192 (user MC, 2026-12-11).** The diagnosis was wrong (confirmed:
@@ -168,3 +303,16 @@ invalid score. Build them once per exam, before the loop.
 - **n1: fixed.** **n4: fixed** (labels once per exam, when needed).
 - **n2: kept.** `GroupLayer.hist` is nullable by type; the fallback is defensive.
 - **n3: no change** (decision 162, as the reviewer says).
+
+### Second review
+
+- **m2-1: fixed, decision 194 (user MC).** `highestEntered` counts only scores valid under the
+  question's current max, as the crate reads them (`scorePoints`): a typo over the max no
+  longer locks it, and a valid comma text does. Test first (`question-locks.test.ts`);
+  `highestEnteredScores` and Toets bewerken pass the exam's questions.
+- **m2-2: fixed.** G14d compares the card's mean (the crate's grade of the stored record) with
+  the grid's Cijfer; with the old crate they differ (7 / 14 against 9 / 14).
+- **n2-1: not done.** The grid still parses cell text with JS `Number`; it differs from the
+  crate only for hex, a BOM or `1e400` in an old stored text. Noted for step 54 (normalise data).
+- **n2-2: fixed, decision 194.** `minAppVersion` rises only when the fix converts a file; a test
+  checks that it stays otherwise.

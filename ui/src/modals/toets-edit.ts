@@ -94,7 +94,7 @@ export async function openExamModal(
     hasScores ||
     (await Promise.all(resits.map((r) => Store.examHasScores(r.id, year)))).some(Boolean);
   const highest: Record<string, number> = hasScores
-    ? await Store.highestEnteredScores(exam.id, year)
+    ? await Store.highestEnteredScores(exam, year)
     : {};
   showExamEditor(exam, {
     year,

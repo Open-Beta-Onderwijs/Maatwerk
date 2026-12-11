@@ -133,7 +133,13 @@ fn numeric_score_texts_become_numbers_once() {
 #[test]
 fn nothing_to_change_still_sets_the_marker_without_a_backup() {
     let rig = Rig::new();
+    let field = crate::app_version::MIN_APP_VERSION_FIELD;
+    let mut school = rig.json("school.json");
+    school[field] = json!("0.46.4");
+    rig.seed("school.json", school);
     let fix = rig.fix().unwrap().expect("ran");
     assert_eq!(fix, ScoreNumbersFix::default());
     assert!(score_numbers_done(&rig.storage()).unwrap());
+    // Decision 194: nothing converted, so an older colleague's app may keep writing.
+    assert_eq!(rig.json("school.json")[field], json!("0.46.4"));
 }

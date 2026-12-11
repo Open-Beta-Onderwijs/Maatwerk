@@ -6,7 +6,7 @@ not merged yet: they wait for the user's OK on the numbers and the visual diffs)
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
-User's list; decisions 191-193 below.
+User's list; decisions 191-194 below.
 
 - [x] Cards (`0b36837`): Groepen (group and jaarlaag cards) and Toetsen cards say "2 onvoldoende
       (9%)" instead of "9% onvoldoende". Count: `failCount` (the crate's averages histogram left
@@ -29,7 +29,15 @@ User's list; decisions 191-193 below.
       above, resolution in the file.
 - [x] "Wat is nieuw" renamed "Nieuw in deze versie" (decision 193): dialog title, user menu,
       Over Maatwerk, changelog heading; ids, file names and the preference stay.
-- [ ] Gate, second review of the grade-touching code (user), push the branch for CI, exe.
+- [x] Second review of the grade-touching code (user): 0 blockers, 0 majors, 2 minors, 2 nits
+      in `docs/reviews/step-53e.md`; m2-1, m2-2, n2-2 fixed (decision 194), n2-1 left.
+- [x] Gate on the final tree: fmt, clippy, cargo test (28 binaries), deny, notices, lint,
+      typecheck, unit 1670, SPDX, licences, chromium e2e 591, school fixture validate/migrate.
+      Visual (local): 33 diffs = 24 known + screen-groepen, admin-groepen,
+      modal-groep-leerlingen x 3 themes. CI baselines of the 11 changed light views dropped (user,
+      MC): CI writes new ones as artifacts for review.
+- [ ] Push the branch for CI (exe meanwhile); review the CI baseline artifacts and commit them;
+      user OK on the 53c-53e numbers; merge 53c, 53d, 53e.
 
 **Decision 192 (user, 2026-12-11, MC, review 53e M1):** a score text that is a number is a
 number. The app stores a typed or pasted number as a number, also over the max (red, warned); a
@@ -38,6 +46,10 @@ comma in a stored score as well, so grid and crate can never differ again. Numbe
 for students with such a text (0 points before, its value now); the fixtures have none.
 
 **Decision 193 (user, 2026-12-11):** "Wat is nieuw" is called "Nieuw in deze versie".
+
+**Decision 194 (user, 2026-12-11, MC, second review m2-1, n2-2):** only scores valid under the
+question's current max lock that max (Toets bewerken); a score over the max no longer blocks a
+change. The score number fix raises `minAppVersion` only when it converts a file.
 
 **Decision 191 (user, 2026-12-11, MC):** the new texts say "onvoldoende" for any count ("2
 onvoldoende (9%)"); Scores invoeren keeps "5 onvoldoendes (20%)". An overview with an SE column

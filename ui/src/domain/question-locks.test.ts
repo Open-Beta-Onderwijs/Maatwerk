@@ -3,6 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { highestEntered, maxRefusal } from './question-locks';
 
+const q = (id: string, max_points: number) => ({ id, max_points });
+const e1 = { id: 'e1', questions: [q('q1', 4), q('q2', 2), q('q3', 2)] };
+
 describe('highestEntered', () => {
   it('takes the highest number per question of this exam; N, blanks and other exams skip', () => {
     const recs = [
@@ -12,8 +15,19 @@ describe('highestEntered', () => {
       {},
       { scores: { e1: { q1: 'x' } } },
     ];
-    expect(highestEntered(recs, 'e1')).toEqual({ q1: 3.5, q2: 1, q3: 0 });
-    expect(highestEntered(recs, 'e3')).toEqual({});
+    expect(highestEntered(recs, e1)).toEqual({ q1: 3.5, q2: 1, q3: 0 });
+    expect(highestEntered(recs, { id: 'e3', questions: [] })).toEqual({});
+  });
+
+  // Decision 194 (user, 2026-12-11, review 53e m2-1): only valid scores lock the max. A typo
+  // over the max (stored as a number since decision 192) must not block a raise; a numeric text
+  // counts as the crate reads it.
+  it('counts only scores valid for the current max, as the grade rules read them', () => {
+    const recs = [
+      { scores: { e1: { q1: 15, q2: '1,5', q3: '3' } } },
+      { scores: { e1: { q1: 1 } } },
+    ];
+    expect(highestEntered(recs, e1)).toEqual({ q1: 1, q2: 1.5 });
   });
 });
 

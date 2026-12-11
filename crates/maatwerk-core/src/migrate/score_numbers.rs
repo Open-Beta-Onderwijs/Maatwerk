@@ -6,14 +6,14 @@
 //! maximum was raised, the score grid counted it but the crate did not (it read no comma). The
 //! crate reads the comma now as well, and the app stores such a number as a number; this fix
 //! makes the files say so too. Anything else (`"abc"`, `"N"`) stays. Not a format step:
-//! `schema_version` stays, `minAppVersion` rises to this app's version, as the wiskunde fix
+//! `schema_version` stays; when a file changes, `minAppVersion` rises to this app's version, as the wiskunde fix
 //! (`wis_subs.rs`, decision 189), whose order this follows:
 //!
 //! 1. Nothing to do when `config.json` has [`SCORE_NUMBERS_MARKER`] or is missing (not synced
 //!    yet), or this app may not write.
 //! 2. **Claim** `migratie.json`, as the v4 step (another PC's fresh claim blocks).
-//! 3. **Backup zip** of the folder outside it, when a score file will change.
-//! 4. **`minAppVersion`** raised to this app's version.
+//! 3. **Backup zip** of the folder outside it, only when a score file will change.
+//! 4. **`minAppVersion`** raised to this app's version, also only then (decision 194).
 //! 5. **Score files**, one at a time, compare-and-swap; a score file has no `_meta`.
 //! 6. **Marker** in `config.json`, then the claim is removed.
 //!
@@ -174,8 +174,10 @@ pub fn convert_score_numbers(
         let version = super::folder_version(&root)?;
         let zip = super::backup::write(&root, backup_dir, version, now)?;
         fix.backup = Some(crate::paths::display_path(&zip));
+        // Only when a file changes (decision 194): with nothing to convert, a colleague's older
+        // app may keep writing (the crate reads a comma text the same way).
+        crate::rubrics::ensure_min_app_version(storage, crate::app_version::APP_VERSION)?;
     }
-    crate::rubrics::ensure_min_app_version(storage, crate::app_version::APP_VERSION)?;
     for rel in &files {
         match apply(storage, rel) {
             Ok(0) => {}

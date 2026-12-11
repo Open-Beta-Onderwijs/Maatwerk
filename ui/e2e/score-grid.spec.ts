@@ -270,9 +270,15 @@ test.describe('entering scores', () => {
     const warning = page.locator(`.exam-warning[data-examid="${EXAMS.empty}"]`);
     // The fill removes the warning when there is nothing to say.
     await expect(warning).toHaveCount(0);
+    // The card's mean is the crate's grade of the stored record (the only student with scores):
+    // it counts the 2,0 as 2, as the grid does (before decision 192 the crate gave it 0).
+    const mean = page.locator(`.tcard[data-exam-card="${EXAMS.empty}"] .tcard-mean`).first();
+    await expect(mean).toHaveText(/^\d,\d ± 0,0$/);
+    const cardMean = (await mean.textContent())!.split(' ')[0]!;
     await examMenuItem(page, EXAMS.empty, 'Scores invoeren');
     await expect(cell(page, 0, E.q1)).toHaveText('2,0');
     await expect(cell(page, 0, E.totaal)).toHaveText('9 / 14');
+    await expect(cell(page, 0, E.cijfer)).toHaveText(cardMean);
 
     await select(page, 0, E.q3);
     await pasteText(page, '4,5'); // max 4; its label is III3, as in the grid's toast

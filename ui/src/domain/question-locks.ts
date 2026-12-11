@@ -5,16 +5,29 @@
 // no grade numbers.
 
 import { formatNumber } from './format';
+import { scorePoints } from './statistics';
+import type { Question } from './types';
 
 type Rec = { scores?: Record<string, Record<string, unknown> | undefined> } | null | undefined;
 
-/** The highest score entered per question of `exam` over the records ("N" and blanks skip). */
-export function highestEntered(records: readonly Rec[], exam: string): Record<string, number> {
+/**
+ * The highest valid score entered per question of `exam` over the records: the points the grade
+ * rules give it under the question's current max ("N", blanks and invalid entries skip). An
+ * entry over the max does not lock the max (decision 194: a typo of 15 in a 2-point question
+ * must not block a raise).
+ */
+export function highestEntered(
+  records: readonly Rec[],
+  exam: { id: string; questions: readonly Pick<Question, 'id' | 'max_points'>[] },
+): Record<string, number> {
+  const maxOf = new Map(exam.questions.map((q) => [q.id, q.max_points]));
   const out: Record<string, number> = {};
   for (const r of records) {
-    for (const [q, v] of Object.entries(r?.scores?.[exam] ?? {})) {
-      if (typeof v !== 'number' || !Number.isFinite(v)) continue;
-      out[q] = Math.max(out[q] ?? 0, v);
+    for (const [q, v] of Object.entries(r?.scores?.[exam.id] ?? {})) {
+      const max = maxOf.get(q);
+      const points = max === undefined ? null : scorePoints(v, max);
+      if (points === null) continue;
+      out[q] = Math.max(out[q] ?? 0, points);
     }
   }
   return out;
