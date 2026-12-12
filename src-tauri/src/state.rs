@@ -245,6 +245,13 @@ impl Core {
                     ) {
                         tracing::warn!("converting score texts to numbers failed: {e}");
                     }
+                    // Step 54a, once (decisions 103, 209): every file in the current shape,
+                    // after the datafixes (it waits for their markers).
+                    if let Err(e) =
+                        maatwerk_core::migrate::normalise(&storage, &backup_dir, &who, now)
+                    {
+                        tracing::warn!("normalising the data folder failed: {e}");
+                    }
                 }
                 // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
                 if storage.codec().is_encrypted()
@@ -652,6 +659,8 @@ mod tests {
         assert!(maatwerk_core::migrate::wis_subs_done(storage).unwrap());
         // Step 53e: and the score number fix.
         assert!(maatwerk_core::migrate::score_numbers_done(storage).unwrap());
+        // Step 54a: then the normalise run, which sets its marker.
+        assert!(maatwerk_core::migrate::normalised(storage).unwrap());
         let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
             .unwrap()
             .flatten()

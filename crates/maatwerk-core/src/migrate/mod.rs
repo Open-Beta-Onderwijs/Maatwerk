@@ -16,6 +16,7 @@
 mod backup;
 pub mod devtools;
 pub mod legacy_ids;
+pub mod normalise;
 mod planner;
 mod report;
 mod score_numbers;
@@ -35,6 +36,7 @@ use time::OffsetDateTime;
 pub use backup::{BACKUP_PREFIX, check_backup_dir};
 pub(crate) use planner::walk_all;
 pub use report::{report_text, save_report};
+pub use normalise::{NORMALISED_MARKER, NormaliseReport, normalise, normalised};
 pub use score_numbers::{
     SCORE_NUMBERS_MARKER, ScoreNumbersFix, convert_score_numbers, score_numbers_done,
 };

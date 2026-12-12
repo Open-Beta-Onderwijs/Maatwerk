@@ -117,7 +117,9 @@ thread_local! {
 }
 
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
-/// (it puts back a version that existed), not an edit. Nothing else may call it.
+/// (it puts back a version that existed), not an edit; so is the normalise run (step 54a,
+/// `migrate::normalise`), which writes related files (a family, a group's members) one by one
+/// and is consistent only as a whole. Nothing else may call it.
 pub fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
