@@ -236,8 +236,16 @@ describe('mock berichten', () => {
     const at = await api.berichtenMarkRead(T1);
     expect(at).toBeTruthy();
     expect((await api.berichtenThreads())[0]).toMatchObject({ unread: 0 });
+    // 0.47 (decision 199): its own file, which the generic methods refuse; the user file stays.
+    const state = JSON.parse(api.peek('berichten-gelezen/gebr-v.json') ?? 'null') as {
+      gelezen: unknown;
+    };
+    expect(state.gelezen).toEqual({ [T1]: at });
     const user = (await api.readJson('gebruikers/gebr-v.json')) as Record<string, unknown>;
-    expect(user.berichtenGelezen).toEqual({ [T1]: at });
+    expect(user.berichtenGelezen).toBeUndefined();
+    await expect(api.readJson('berichten-gelezen/gebr-v.json')).rejects.toMatchObject({
+      code: 'forbidden',
+    });
   });
 
   it('the first message raises minAppVersion; the generic methods refuse berichten/', async () => {

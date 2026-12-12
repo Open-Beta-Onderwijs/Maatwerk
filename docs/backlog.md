@@ -19,6 +19,10 @@ Minor review findings and deferred work (PLAN.md 2.3). Newest first.
   jaarlaag and variant (`4A01`, `4A02`, `4B01`, ...), resits with their original. This is a
   data change: migration, fixture test, check on a copy of real data.
 
+- **Review 54a n6 (2026-12-12):** Gegevenscontrole does not mention a
+  `berichten-gelezen/<id>.json` whose gebruiker was removed (an orphan read-state file). Small;
+  warn as a stray in step 55 or later.
+
 ## Step 53 triage (2026-12-08)
 
 Every item below that is not struck through was checked against the code at `2d52c19`. The

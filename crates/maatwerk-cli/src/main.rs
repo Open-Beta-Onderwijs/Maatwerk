@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Headless entry point: `typst compile` (Step 5b), `validate-data` and `migrate` (Step 7a),
-//! `admin reset-pin` (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19),
-//! `decrypt`, `encrypt` and `rename-ids` (step 41b).
+//! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
+//! (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19), `decrypt` and
+//! `encrypt` (step 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in
+//! step 54b.
 
 mod assignment;
 mod data;
-mod rename;
 mod render_serve;
 mod rubric;
 mod stats;
@@ -24,11 +24,9 @@ const USAGE: &str = "\
 usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<value>]...
                                   [--ignore-system-fonts]
        maatwerk-cli validate-data <data-folder> [--json]
-       maatwerk-cli migrate <data-folder> (--dry-run | --apply --backup-dir <dir>) [--json] [-v]
        maatwerk-cli admin reset-pin <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
-       maatwerk-cli rename-ids <data-folder> (<out-folder> | --dry-run)
        maatwerk-cli stats <data-folder> --year <school-year> --vak <vak> [--json]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
@@ -44,29 +42,16 @@ typst compile: compiles <file.typ> to PDF with Maatwerk's embedded packages and 
 folder of <file.typ> is the project root; nothing outside it is readable. In an opdracht folder,
 `--input maatwerk-data=<json>` sets the header and mode that main.typ reads.
 
-validate-data: checks a data folder (format v3) and lists errors and warnings; exit code 1 when
-there are errors. Files Maatwerk does not use (leftovers) are warnings; nothing is removed.
-
-migrate: converts a v2 or v3 data folder to the encrypted format v4 (ADR-0012; v2 goes through
-v3, docs/reference/data-files-v3.md); a v1 folder is refused (convert it with Maatwerk 0.29
-first). The app does the v3 -> v4 step itself at its first start. --dry-run
-lists what would change, with the observaties each inhaal and herkansing gets. --apply first zips the whole folder into --backup-dir, which must be outside the
-data folder, the shared folder and OneDrive, then migrates and validates. Nobody may have
-Maatwerk open on the folder meanwhile (docs/cutover-runbook.md).
+validate-data: checks a data folder and lists errors and warnings; exit code 1 when there are
+errors. A folder from before Maatwerk 0.47 is refused (open it with Maatwerk 0.47 first). Files Maatwerk does not use (leftovers) are warnings; nothing is removed.
 
 decrypt / encrypt: developer tools, never shipped to schools (ADR-0012 item 8). decrypt writes a
-plain v3 copy of an encrypted (v4) folder to <out-folder> (new or empty): every file under its
-name, without sleutels.json and snapshots/; files that do not open are listed and left out.
-encrypt copies a plain v3 folder (without snapshots/) and runs the app's v3 -> v4 migration on the
-copy. The key: MAATWERK_MASTER_KEY from the environment, else from .env in the current folder
-(or --env <file>); --test-key for folders of a debug build. The source is never changed.
-
-rename-ids: gives every exam and group that still has an old id (a title slug such as
-nat-toets-h1-2025-2026) the id the app makes now (toets-…, groep-…), in a copy of a plain v3
-folder written to <out-folder> (new or empty): the file names, the ids, the resits' parent_id and
-the score files' keys. Then checks the copy: the same Gegevenscontrole findings and the same
-numbers for every year and vak. Run it on the offline copy before Maatwerk 0.33 converts it; the
-source is never changed. --dry-run only lists the renames.
+plain copy of an encrypted folder to <out-folder> (new or empty): every file under its name,
+without sleutels.json and snapshots/; files that do not open are listed and left out. encrypt
+copies a plain folder of the current shape (without snapshots/) and seals the copy: a new key
+file, every data file encrypted, config.json marked as normalised. The key: MAATWERK_MASTER_KEY
+from the environment, else from .env in the current folder (or --env <file>); --test-key for
+folders of a debug build. The source is never changed.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
@@ -124,10 +109,6 @@ fn main() -> ExitCode {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },
-        ["migrate", rest @ ..] => match data::MigrateArgs::parse(rest) {
-            Ok(args) => args.run(),
-            Err(message) => usage_error(&message),
-        },
         ["assignment", "check", rest @ ..] => match assignment::CheckArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
@@ -145,10 +126,6 @@ fn main() -> ExitCode {
             Err(message) => usage_error(&message),
         },
         ["rubric", "check", rest @ ..] => match rubric::CheckArgs::parse(rest) {
-            Ok(args) => args.run(),
-            Err(message) => usage_error(&message),
-        },
-        ["rename-ids", rest @ ..] => match rename::RenameArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },

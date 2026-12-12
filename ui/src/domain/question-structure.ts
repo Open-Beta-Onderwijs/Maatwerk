@@ -26,14 +26,6 @@ export const STRUCTURE_OPTIONS: readonly { value: StructureMode; label: string }
 /** A question with its place in the exam. */
 export type NumberedQuestion = Question & { section?: string; number?: string | number };
 
-/** The mode of an old exam without `structureMode`, from its first question. */
-export function guessStructureMode(firstSection: string | null | undefined): StructureMode {
-  const first = firstSection ?? '';
-  if (SEC_ROMAN.includes(first)) return 'roman';
-  if (SEC_ALPHA2.includes(first)) return 'alpha2';
-  return first === '' ? 'seq' : 'alpha';
-}
-
 /** The section buttons of a mode. */
 export function sectionLabels(mode: string): string[] {
   if (mode === 'roman') return SEC_ROMAN;
@@ -133,12 +125,10 @@ export function questionLabels(questions: readonly NumberedQuestion[], mode: str
   return questions.map((q) => (lone.has(q.id) ? (q.section ?? '') : questionLabel(q, mode)));
 }
 
-/** The structure mode of an exam; an old exam without one is guessed from its first question. */
-export function examStructureMode(exam: {
-  questions?: readonly NumberedQuestion[];
-  structureMode?: string | null;
-}): string {
-  return exam.structureMode ?? guessStructureMode(exam.questions?.[0]?.section);
+/** The structure mode of an exam (0.47 wrote one on every test); `roman`, the default of the
+ * editors, for one without (a PO has no questions). */
+export function examStructureMode(exam: { structureMode?: string | null }): string {
+  return exam.structureMode ?? 'roman';
 }
 
 /** Question id -> label for an exam (see `questionLabels`). */

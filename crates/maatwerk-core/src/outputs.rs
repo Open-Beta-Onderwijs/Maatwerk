@@ -403,7 +403,7 @@ mod tests {
     fn print_copies_get_a_descriptive_unique_name() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         let name = PrintName {
             schooljaar: "2025-2026".into(),
@@ -459,7 +459,7 @@ mod tests {
     fn printed_copy_path_is_the_written_file_in_os_form() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         let outputs = OutputStore::open(tmp.path().join("out")).unwrap();
         let name = PrintName {
@@ -495,7 +495,7 @@ mod tests {
     fn m2_long_print_names_are_capped() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         let name = PrintName {
             schooljaar: "2025-2026".into(),
@@ -514,7 +514,7 @@ mod tests {
     fn m1_open_accepts_outputs_and_printed_pdfs_only() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         let outputs = OutputStore::open(tmp.path().join("out")).unwrap();
         let id = outputs.put("rapport_preview.pdf", b"%PDF").unwrap();
@@ -555,7 +555,7 @@ mod tests {
     fn step28_only_folders_inside_the_data_folder_can_be_shown() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         fs::create_dir_all(tmp.path().join("data/2025-2026/scores/nat")).unwrap();
         fs::write(tmp.path().join("data/school.json"), b"{}").unwrap();
@@ -568,7 +568,7 @@ mod tests {
         );
         for bad in [
             "school.json",
-            "snapshots",
+            "ontbreekt",
             "../outside",
             "C:/Windows",
             "a/../../outside",

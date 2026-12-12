@@ -235,7 +235,7 @@ mod tests {
     fn create_fills_a_new_folder_keeps_existing_files_and_checks_the_id() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         let typ = RelPath::parse("opdrachten/opdracht_1/opdracht.typ").unwrap();
         storage
@@ -258,7 +258,7 @@ mod tests {
     fn project_files_old_unchanged_copies_update_silently_changed_ones_never() {
         let tmp = tempfile::tempdir().unwrap();
         let storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         create_opdracht_folder(&storage, "opdracht_1").unwrap();
         let rel = |name: &str| RelPath::parse(&format!("opdrachten/opdracht_1/{name}")).unwrap();
@@ -330,7 +330,7 @@ mod tests {
     fn a_read_only_app_reports_an_old_copy_as_outdated_and_leaves_it() {
         let tmp = tempfile::tempdir().unwrap();
         let mut storage =
-            Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
                 .unwrap();
         create_opdracht_folder(&storage, "opdracht_1").unwrap();
         let lib = RelPath::parse("opdrachten/opdracht_1/lib.typ").unwrap();

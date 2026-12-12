@@ -42,14 +42,13 @@ export function startupErrorText(error: FolderError): StartupErrorText {
           'Wacht tot OneDrive klaar is met synchroniseren en probeer het opnieuw, of herstel ' +
           'de sleutel uit een kopie.',
       };
-    case 'needs_migration':
-      // Only v1 gets here: a v2 folder goes to the migration screen.
+    case 'unsupported_folder':
+      // Step 54b (decision 201): no migration code is left; Maatwerk 0.47 converts the folder.
       return {
         title,
         advice:
-          'Deze gegevensmap heeft nog het formaat van de oude Maatwerk (versie 1). Deze versie ' +
-          'kan die map niet meer omzetten. Zet de map eerst om met Maatwerk 0.29 en open hem ' +
-          'daarna met deze versie.',
+          'Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. ' +
+          'Open hem eerst met Maatwerk 0.47 om hem bij te werken.',
       };
     default:
       return {

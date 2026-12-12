@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Data format commands (Step 7a): the migration (v2 -> v3) offered on the startup screen, the
-//! admin's data check (`validate-data`) and the integrity stamps (ADR-0003 C1, C19). Not
-//! reference methods.
+//! Data format commands (Step 7a): the admin's data check (`validate-data`) and the integrity
+//! stamps (ADR-0003 C1, C19). Not reference methods. The migration offered on the startup screen
+//! went in step 54b.
 
 use std::path::{Path, PathBuf};
 
 use maatwerk_core::data_location::{self, LOCAL_CONFIG_FILE, LocalConfig};
-use maatwerk_core::migrate::{self, Action};
 use maatwerk_core::paths::display_path;
-use maatwerk_core::typst_svc::local_now;
 use maatwerk_core::validate::{self, IssueKind, Severity};
 use serde::Serialize;
 use specta::Type;
@@ -19,28 +17,6 @@ use tauri_plugin_dialog::DialogExt;
 use crate::commands::{Res, blocking, rel};
 use crate::error::CommandError;
 use crate::state::{DataFolderSource, Shared};
-
-#[derive(Debug, Serialize, Type)]
-#[serde(rename_all = "camelCase")]
-pub struct MigrationResult {
-    pub from_version: u32,
-    pub to_version: u32,
-    pub applied: bool,
-    /// The backup zip.
-    pub backup: Option<String>,
-    pub written: u32,
-    pub moved: u32,
-    pub deleted: u32,
-    /// Dutch, for the admin.
-    pub warnings: Vec<String>,
-    /// Dutch: the observaties each inhaal and herkansing gets, before and after (decision 13);
-    /// shown before the admin confirms (dry run) and in the report.
-    pub notes: Vec<String>,
-    /// The check right after the migration.
-    pub validation: Option<DataCheck>,
-    /// The Dutch report next to the backup zip (`None` when it could not be written).
-    pub report_file: Option<String>,
-}
 
 #[derive(Debug, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -82,83 +58,6 @@ fn data_check(report: validate::ValidationReport) -> DataCheck {
             })
             .collect(),
     }
-}
-
-/// Where the app puts migration backups: `%LOCALAPPDATA%\<app id>\backups`, outside OneDrive.
-fn backup_dir(app: &AppHandle) -> Res<PathBuf> {
-    app.path()
-        .app_local_data_dir()
-        .map(|d| d.join("backups"))
-        .map_err(|e| CommandError::internal(format!("no local app data folder: {e}")))
-}
-
-/// Migrates the data folder to the current format after zipping it to the local backup folder,
-/// then checks it. Only while the folder could not be opened because it needs the migration; the
-/// UI restarts the app afterwards. `dry_run`: only what would change, nothing written (the
-/// screen shows it before the admin confirms).
-#[tauri::command]
-#[specta::specta]
-pub async fn migrate_data_folder(
-    state: State<'_, Shared>,
-    app: AppHandle,
-    dry_run: Option<bool>,
-) -> Res<MigrationResult> {
-    let dry_run = dry_run.unwrap_or(false);
-    let backups = (!dry_run).then(|| backup_dir(&app)).transpose()?;
-    blocking(state, move |c| {
-        // Only a folder that could not be opened because it is older (review 7a m5).
-        match c.storage() {
-            Err(e) if e.code == crate::error::ErrorCode::NeedsMigration => {}
-            _ => {
-                return Err(maatwerk_core::Error::InvalidArgument {
-                    message: "Deze gegevensmap hoeft niet omgezet te worden.".into(),
-                }
-                .into());
-            }
-        }
-        let data_dir = c.data_dir().to_path_buf();
-        let now = local_now();
-        let who = maatwerk_core::machine::machine_name_or_unknown();
-        let report = migrate::migrate(&data_dir, backups.as_deref(), now, &who)?;
-        tracing::info!(
-            "migration of {} from v{} (applied {}, backup {:?}, {} changes)",
-            display_path(&data_dir),
-            report.from_version,
-            report.applied,
-            report.backup,
-            report.changes.len()
-        );
-        let count = |a: Action| report.changes.iter().filter(|c| c.action == a).count() as u32;
-        let check = if report.applied {
-            Some(validate::validate(&data_dir)?)
-        } else {
-            None
-        };
-        // The migration is done; a report that cannot be written is only logged.
-        let report_file =
-            match migrate::save_report(&report, check.as_ref(), &display_path(&data_dir), now) {
-                Ok(path) => path.map(|p| display_path(&p)),
-                Err(e) => {
-                    tracing::warn!("migration report not written: {e}");
-                    None
-                }
-            };
-        let validation = check.map(data_check);
-        Ok(MigrationResult {
-            from_version: report.from_version as u32,
-            to_version: report.to_version as u32,
-            applied: report.applied,
-            backup: report.backup.clone(),
-            written: count(Action::Write),
-            moved: count(Action::Move),
-            deleted: count(Action::Delete),
-            warnings: report.warnings,
-            notes: report.notes,
-            validation,
-            report_file,
-        })
-    })
-    .await
 }
 
 /// `validate-data` on the open data folder (admin screen).

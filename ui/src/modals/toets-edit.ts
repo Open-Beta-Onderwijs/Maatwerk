@@ -27,7 +27,6 @@ import { obsHasToetstype } from '../domain/rubric';
 import {
   cascadeStructure,
   extractBoundaries,
-  guessStructureMode,
   type NumberedQuestion,
   questionLabels,
 } from '../domain/question-structure';
@@ -84,9 +83,6 @@ export async function openExamModal(
 
   const all: Exam[] = await Store.getExams(year);
   const exam: Exam = JSON.parse(JSON.stringify(all.find((e) => e.id === existingId)));
-  exam.structureMode ??= guessStructureMode(
-    (exam.questions[0] as NumberedQuestion | undefined)?.section,
-  );
   const hasScores: boolean = await Store.examHasScores(exam.id, year);
   const resits: Exam[] = Store.getResitsSync(exam.id, year);
   // Removing an observatie from the original also removes it from its attempts' scores.
@@ -485,7 +481,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             [
               ...resits.map((r) => ({
                 ...r,
-                obs_ids: resitObsIds(r.obs_ids ?? [], obsBefore, obs_ids),
+                obs_ids: resitObsIds(r.obs_ids ?? [], obs_ids),
                 obs_from_parent: true,
               })),
               original,

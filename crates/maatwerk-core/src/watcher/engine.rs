@@ -28,10 +28,9 @@ const SAME_TICK: Duration = Duration::from_secs(3);
 
 /// Top-level folders that never hold shared app data (`sync.js` `IGNORED_DIRS`), plus the
 /// port's `rapporten/` output folder (ADR-0002 section 4), `snapshots/` (Step 7b) and the
-/// images folder under its v3 name (step 18).
-pub const IGNORED_DIRS: [&str; 7] = [
+/// images folder (step 18).
+pub const IGNORED_DIRS: [&str; 6] = [
     "afbeeldingen",
-    "fotos",
     "bak",
     "templates",
     "temp",

@@ -143,8 +143,7 @@ fn new_rubric_id(at: SystemTime, n: u32) -> String {
     format!("rubric-{base36}{suffix}")
 }
 
-/// Adds `codes` to observatie `id`'s `subjects` (the older single `subject` becomes the list),
-/// written as the current writer with compare-and-swap. `Ok(None)`: the observatie is missing.
+/// Adds `codes` to observatie `id`'s `subjects`, written as the current writer with compare-and-swap. `Ok(None)`: the observatie is missing.
 /// Unchanged when every code is there already.
 fn add_vak(
     storage: &Storage,
@@ -161,11 +160,6 @@ fn add_vak(
         return Err(invalid("Deze observatie is geen geldig bestand."));
     };
     let mut subjects = ids(&read.data, "subjects");
-    if subjects.is_empty()
-        && let Some(s) = read.data.get("subject").and_then(Value::as_str)
-    {
-        subjects.push(s.to_owned());
-    }
     let before = subjects.len();
     for c in codes {
         if !subjects.iter().any(|s| s.eq_ignore_ascii_case(c)) {

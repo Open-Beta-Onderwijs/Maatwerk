@@ -10,7 +10,7 @@ use crate::storage::Expect;
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     for (id, admin) in [("admin", true), ("gebr-1", false), ("gebr-2", false)] {
         let user = json!({ "id": id, "voornaam": id, "isAdmin": admin, "actief": true,
                            "_meta": { "rev": 1 } });

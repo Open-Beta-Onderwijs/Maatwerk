@@ -116,9 +116,8 @@ export interface OpdrachtImage {
 
 export type Unsubscribe = () => void;
 
-/** The migration offered on the startup screen (C1). */
+/** The data check (Gegevenscontrole) and other admin results. */
 export type {
-  MigrationResult,
   DataCheck,
   DataIssue,
   RubricUse,
@@ -127,7 +126,6 @@ export type {
   SnapshotEntry,
 } from './bindings';
 import type {
-  MigrationResult,
   DataCheck,
   PinCheck,
   RubricUse,
@@ -321,9 +319,6 @@ export interface MaatwerkApi {
   openLogFolder(): Promise<void>;
   /** Writes an error the UI did not handle to the log file (text and stack, no data). */
   logUiError(message: string): Promise<void>;
-  /** v1 -> v2 after a backup, only while the folder needs it (startup screen). */
-  /** `dryRun`: what would change, nothing written (shown before the admin confirms). */
-  migrateDataFolder(dryRun?: boolean): Promise<MigrationResult>;
   /** `validate-data` on the open folder (admin, "Gegevenscontrole"). */
   validateDataFolder(): Promise<DataCheck>;
   /** Per rubric id, the PO's in any school year that use it (step 21, decision 20). */

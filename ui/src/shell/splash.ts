@@ -2,7 +2,7 @@
 
 // The splash screen (F-06, design spec 4.1) lives in index.html so it paints
 // before this bundle runs. The start-up code updates its status line and
-// removes it once the first screen (login, folder choice, migration or an
+// removes it once the first screen (login, folder choice or an
 // error) is rendered.
 
 /** Sets the splash's status line ("Gegevens laden…"); a no-op once it is gone. */

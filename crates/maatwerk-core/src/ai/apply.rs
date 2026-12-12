@@ -194,7 +194,7 @@ mod tests {
     fn storage() -> (tempfile::TempDir, Storage) {
         let tmp = tempfile::tempdir().unwrap();
         let locks = tmp.path().join("locks");
-        let storage = Storage::open_with_lock_dir(tmp.path().join("data"), &locks).unwrap();
+        let storage = Storage::create_with_lock_dir(tmp.path().join("data"), &locks).unwrap();
         (tmp, storage)
     }
 

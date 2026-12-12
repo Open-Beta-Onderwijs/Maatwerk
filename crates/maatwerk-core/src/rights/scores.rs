@@ -154,13 +154,9 @@ pub(super) fn str_list(v: Option<&Value>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// A student or user id as a string (old files may hold numbers).
+/// A student or user id (strings; 0.47 turned older numbers into text).
 fn id_string(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
+    v.as_str().map(str::to_owned)
 }
 
 /// A change to one exam's entries of a student the user does not teach. Allowed only as the
@@ -327,7 +323,7 @@ pub(crate) fn exam_wis_subs(exam: &Value) -> Vec<String> {
 
 /// The wiskunde variant codes (`wisob`, `wisa`-`wisd`) an observatie or opdracht must name one of
 /// to fit `exam` (decision 188): a bovenbouw exam's subcategories, `wisob` for an onderbouw exam.
-/// Empty: any wiskunde variant fits (an exam without a subcategory, older data; another vak).
+/// Empty: any wiskunde variant fits (another vak).
 pub(crate) fn exam_wi_variants(exam: &Value) -> Vec<String> {
     let subs = exam_wis_subs(exam);
     if !subs.is_empty() {

@@ -7,8 +7,8 @@
 //! per rubric (step 51). Every message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
 //! write the same file (decision 102). Who reads and writes a thread is decided here (decision
 //! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).
-//! The read state is `berichtenGelezen { <thread-id>: <time> }` in the user's own
-//! `gebruikers/<id>.json` (decision 125).
+//! The read state is `{ gelezen: { <thread-id>: <time> } }` in `berichten-gelezen/<id>.json`
+//! (0.47, decision 199; the normalise run moved it out of the user file).
 
 mod access;
 mod ids;
@@ -50,8 +50,17 @@ pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
 /// it a stray).
 pub const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
 
-/// The read-state field in `gebruikers/<id>.json`.
-pub const READ_FIELD: &str = "berichtenGelezen";
+/// The read state of a gebruiker: `berichten-gelezen/<id>.json` (0.47, decision 199).
+pub const READ_DIR: &str = "berichten-gelezen";
+
+/// The field of the read-state file: `{ <thread-id>: <time> }`.
+pub const READ_FIELD: &str = "gelezen";
+
+/// The read-state file of `user_id` (an id `auth::user_path` accepts).
+pub fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {
+    crate::auth::user_path(user_id)?;
+    crate::paths::RelPath::parse(&format!("{READ_DIR}/{user_id}.json"))
+}
 
 /// Where a tag sits in a message's text: one per tag, in the order of `tags` (U+FFFC, the
 /// object replacement character; typed text never holds it, the input strips it).
@@ -121,9 +130,9 @@ pub enum TagKind {
     Leerling,
 }
 
-/// A path below `berichten/` (any ASCII case): the generic file commands refuse it, only the
-/// berichten commands read and write there.
+/// A path below `berichten/` or `berichten-gelezen/` (any ASCII case): the generic file
+/// commands refuse it, only the berichten commands read and write there.
 pub fn is_berichten_path(rel: &RelPath) -> bool {
     let first = rel.as_str().split('/').next().unwrap_or_default();
-    first.eq_ignore_ascii_case(DIR)
+    first.eq_ignore_ascii_case(DIR) || first.eq_ignore_ascii_case(READ_DIR)
 }

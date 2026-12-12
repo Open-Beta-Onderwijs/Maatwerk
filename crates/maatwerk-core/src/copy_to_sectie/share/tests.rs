@@ -21,7 +21,7 @@ fn read(s: &Storage, rel: &str) -> Value {
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     put(
         &s,
         "school.json",
@@ -278,28 +278,6 @@ fn sharing_an_observatie_with_wiskunde_names_the_variants() {
         .is_err(),
         "a missing observatie"
     );
-}
-
-#[test]
-fn an_older_single_subject_becomes_the_list() {
-    let (_t, s) = setup();
-    put(
-        &s,
-        "observaties/obs-3.json",
-        json!({ "id": "obs-3", "naam": "Oud", "subject": "nat" }),
-    );
-    let auth = gast(&s);
-    share_observatie_with_sectie(
-        &s,
-        &auth,
-        "obs-3",
-        &to("bio", "gebr-bio", "24680", &[]),
-        Instant::now(),
-        SystemTime::now(),
-    )
-    .unwrap();
-    let obs = read(&s, "observaties/obs-3.json");
-    assert_eq!(obs["subjects"], json!(["nat", "bio"]));
 }
 
 #[test]

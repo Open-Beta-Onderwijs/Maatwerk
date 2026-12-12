@@ -1,7 +1,95 @@
 # State
 
-Last updated: 2026-12-11 (step 53e: onvoldoende counts, card score warning, 0.46.5)
-Branch: `main` (steps 53c, 53d and 53e merged 2026-12-11 via `step/53e-onvoldoende`; 0.46.5)
+Last updated: 2026-12-12 (54.3 closed by the user; step 54b started)
+Branch: `step/54-normalise` (from `main` at `8360d35`)
+
+## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
+
+Baseline: `cargo test --workspace` green (21 test binaries). Scope asked as MC questions at the
+start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
+
+- [x] 54.1 Inventory: `docs/phase-2/step-54-normalise.md` (rules N1-N19, what is kept, what 54b
+      removes). **Approved by the user (2026-12-12)**, with the proposals for the open points
+      and decisions 207-208 (N20 resit observaties to the original, N21 PNG watermark cleared) and 209 (marker
+      `genormaliseerd`, not `schema_version` 5).
+- [x] Read-only banner fix (decision 201, `1bcc27b`): the sticky `.screen-head` (margin -24 px,
+      opaque) covered the banner's bottom; banner margin 24 px; e2e `shell.spec.ts` "drawn whole".
+- [x] 54.2a Normalise run (`22a0b9b`): `migrate/normalise/` (`mod.rs` entry, in-memory folder,
+      CAS write past the guards via `locks::unlocked`, report `<zip>.normalise.txt`; `rules.rs`
+      N7-N13, N15-N17, N21; `exams.rs` N4-N6, N11, N14, N20); waits for the three datafix
+      markers; hooked in `state.rs` after them. 14 fixture tests.
+- [x] 54.2b N17 app side (`2a11c4c`): `berichten-gelezen/<id>.json` `{ gelezen }` in core
+      (`READ_DIR`, `read_state_path`; the generic file commands refuse the folder) and mock;
+      Gegevenscontrole knows it; the user-file rev bump and `Store.refreshOwnUser` (review 48 m2)
+      are gone; `data-files-v3.md`. `maatwerk-cli normalise (--dry-run | --apply --backup-dir)`
+      (`46f71df`), end-to-end test. Version 0.47.0, Nieuw in deze versie (`d44b843`).
+- [x] Gate on `d44b843`: fmt, clippy, cargo test (29 binaries), deny, lint, typecheck, unit 1674,
+      licences, SPDX, notices unchanged, chromium e2e 592. Visual (local, gitignored win32
+      baselines): 69 diffs = the 33 of 53e + the 12 views 53e changed afterwards x 3 themes;
+      none from 54a.
+- [x] Review of 54a (`docs/reviews/step-54a.md`): 0 B, 4 M, 8 m, 6 n. M3, M4, m8 decided by
+      the user (decisions 210-212); all fixed but n6 (backlog); resolution in the file. 23
+      normalise tests. Gate green again: clippy, cargo test (29 binaries), deny, lint,
+      typecheck, unit 1675, SPDX, chromium e2e 592.
+- [x] Pushed `fb30c15` for CI (full local suite green first); release exe and maatwerk-cli
+      0.47.0 built. The user ran normalise on the real data: works.
+- [x] 0.47.1 (user's list): Berichten opened from the menu (Scores invoeren on top, panel at
+      once) built its context before the grid, from `session.activeObs` (empty): observatie tags
+      struck through, `#` without observaties. `scoreThreadContext` reads the exam's observaties
+      from the Store (Vitest `scores/berichten.test.ts`, e2e menu test); PO scores the same
+      (`be09eba`). Berichten panel: the dialog animates its width (220 ms) with the content
+      pinned, so no grid layout per frame (034); focus after the animation; grow measure waits
+      (`b2dbe33`). Opdrachten/Rubrics: the filter sidebar moves 60 px and fades with the
+      preview's curves; closing anchors the preview and plays it backwards. Version 0.47.1.
+- [x] Found by the 0.47.1 bump (normalise test M1/M4): the run's N2 call of the wiskunde fix
+      raised `minAppVersion` to the running app's version (0.47.1), against decision 209. User
+      (MC): fix in normalise only; `fill_wis_subs_again` takes the version, the run passes
+      `NORMALISE_MIN_APP_VERSION`; the standalone start-up fixes keep `APP_VERSION`.
+- [x] 54.3 The user ran normalise on the real folder (0.47.0/0.47.1) and confirmed that no older
+      Maatwerk copies are in use (user, 2026-12-12). 54a is not merged into `main` yet (ask at
+      the end of 54b, or merge 54 whole).
+
+### 54b: removal (baseline `c3a805e`: `cargo test --workspace` green, 29 binaries)
+
+Sub-tasks, each green on its own commit:
+
+- [x] 54b.1 Seal path (`17f7935`): `maatwerk-core::devtools` (out of `migrate`): `seal_folder`
+      (`maatwerk-cli encrypt`) and `seal_in_place` (test folders) seal a plain folder of the
+      current shape under a KEK, `schema_version` 4 + `genormaliseerd`; `walk_all` and
+      `NORMALISED_MARKER` in `storage`. Tests on a hand-built plain folder.
+- [x] 54b.2 Tests and CI on sealed folders (`61b9f8b`): `Storage::create_with_lock_dir`
+      (`init_encrypted` + open; `init_encrypted` writes the marker too) in every test setup that
+      opened an empty folder; raw test writes seal at the physical path; numbers golden sealed
+      per case; CI seals the school fixture with `encrypt --test-key`. Found with a temporary
+      probe (plain open refused): 250 tests, now 0 outside the migration, refusal
+      (`schema_version_c1`, `review_18_m1`) and validate tests, which go with 54b.3/54b.4.
+- [x] 54b.3 Refusal + removal (`0b94010`): `storage::check_folder` (Storage::open and
+      validate): only `schema_version` 4 + `genormaliseerd`, an encrypted folder whose
+      config.json has not synced, or a new empty folder; else `UnsupportedFolder` (replaces
+      `needs_migration`/`migration_blocked`; decision 201 text in `storage::OLDER_FOLDER` and the
+      start screen). `migrate` gone; Tauri `auto_migrate`, datafixes, `migrate_data_folder`;
+      UI migration screen (+ dead `issueTable`); CLI `migrate`, `rename-ids`, `normalise`;
+      validate v2 leftover (N18). The v3 data fixture is now `tests/fixtures/folder` (plain,
+      sealed per validate test). Gate so far: clippy, cargo test (28 binaries), lint,
+      typecheck, unit 1672, chromium e2e 592.
+- [x] 54b.4 No plain codec (`12ec89d`): `Codec::new_folder` (no key yet: only plain-kept
+      files map, others refused `key_file`); `Codec::for_folder` runs `check_folder` (the CLI
+      `stats` read a plain folder as empty before); snapshots always Stored. Watcher engine
+      tests on `Codec::test_encrypted`. cargo test 28 binaries green.
+- [x] 54b.5 Tolerances N1-N21 (`2708a01`, `c46a8f4`, `2d34b12`, `d6fd800`). Kept on purpose:
+      `withExamDefaults` (save-side only), UI `studentId` number case (the Store's callers pass
+      numbers), a numeric jaarlaag (never normalised), a rubric's single `subject` (current
+      shape), `examStructureMode` reads `roman` for an exam without one (a PO). Golden
+      `ids.json` `fullName` updated (N12). All checks green, e2e chromium 592.
+- [x] 54b.6 Docs (`9bbaef7`). Gate on `9bbaef7` green: fmt, clippy, cargo test, deny, lint,
+      typecheck, unit 1670, licences, notices (unchanged), SPDX, e2e chromium 592. Not run:
+      webkit, visual. Review `docs/reviews/step-54b.md`: 0 blockers, 0 majors, 6 minors, 6 nits.
+      Fixed: m2 (N20 single-exam path), m3 (single `subject` in mock/Store), m5 (stale docs),
+      m6 (CLI `numbers` refusal test); checks green again, e2e 592. m1 and m4 fixed too (user
+      2026-12-12): a snapshot without the 0.47 marker is no restore source; `encrypt` seals only
+      a marked folder (the generator writes the marker). All checks green, e2e 592.
+
+**Next action:** merged into `main`, tagged `step-54`. Push when the user asks.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 

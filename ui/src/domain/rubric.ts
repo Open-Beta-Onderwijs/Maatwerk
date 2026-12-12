@@ -152,12 +152,11 @@ export function usageText(n: number): string {
   return `In gebruik bij ${n} ${n === 1 ? 'PO' : "PO's"}`;
 }
 
-/** The toetstypes of an observatie; absent or empty means `toets` (decision 23). */
+/** The toetstypes of an observatie (decision 23; 0.47 gave every observatie the list). */
 export function obsToetstypes(obs: { toetstypes?: unknown }): Toetstype[] {
-  const list = Array.isArray(obs.toetstypes)
+  return Array.isArray(obs.toetstypes)
     ? obs.toetstypes.filter((t): t is Toetstype => t === 'toets' || t === 'po')
     : [];
-  return list.length ? list : ['toets'];
 }
 
 /** Offered on test screens (`toets`) or PO screens (`po`). */

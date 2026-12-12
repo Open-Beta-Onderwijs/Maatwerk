@@ -36,14 +36,15 @@ export interface Exam {
   weging_se?: number;
   /**
    * `roman`, `alpha`, `alpha2` or `seq`: how the questions are numbered; `total` (step 47,
-   * decision 99): "alleen puntentotaal", exactly the questions P, B, D without RTTI.
+   * decision 99): "alleen puntentotaal", exactly the questions P, B, D without RTTI. Every test
+   * has one since 0.47 (it wrote the guessed mode of older exams); a PO has none.
    */
   structureMode?: string;
   questions: Question[];
   parent_id?: string;
   /** A resit's own word, as typed: `INHAAL`, `HERKANSING`, or anything. */
   description?: string;
-  /** Format v3; absent counts as `'toets'`. */
+  /** Format v3; set on every exam since 0.47 (optional for the grade-input picks). */
   kind?: ExamKind;
   /** Format v3: a diagnostic test counts for neither rapport nor SE (weging 0, never PTA). */
   diagnostic?: boolean;
@@ -190,11 +191,10 @@ export interface Observatie {
   id: string;
   naam?: string;
   icon?: string;
-  /** `toets`, `po` or both (step 21, decision 23); absent means `toets`. */
+  /** `toets`, `po` or both (step 21, decision 23); every observatie has it since 0.47. */
   toetstypes?: string[];
-  /** The vakken it belongs to; older files have a single `subject`. */
+  /** The vakken it belongs to. */
   subjects?: string[];
-  subject?: string;
   _meta?: Meta;
   [key: string]: unknown;
 }

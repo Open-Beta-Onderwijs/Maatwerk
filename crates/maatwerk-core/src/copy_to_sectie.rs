@@ -137,7 +137,8 @@ fn check_own_sectie(auth: &Auth, vakken: &[String], what: &str) -> Result<()> {
     Ok(())
 }
 
-/// The vak codes in `v[key]`, or the older single `subject` (strings only).
+/// The vak codes of an opdracht (`vakken`), an observatie (`subjects`) or a rubric (its single
+/// `subject`); strings only.
 pub(crate) fn vak_codes(v: &Value) -> Vec<String> {
     let list = |key: &str| -> Vec<String> {
         v.get(key)
@@ -211,7 +212,6 @@ pub fn copy_opdracht_to_sectie(
             .map_or(0, Vec::len);
         let mut copy: Map<String, Value> = source;
         copy.remove("_meta");
-        copy.remove("typFile");
         copy.insert("vakken".into(), Value::from(vakken.clone()));
         copy.insert("observaties".into(), Value::Array(vec![]));
         copy.remove(versies::VERSIE_GROEP_FIELD);

@@ -83,12 +83,8 @@ export async function handleEditorBerichten(
       return api.berichtenEdit(thread, String(args[0]), args[1] as MessageInput);
     case 'delete':
       return api.berichtenDelete(thread, String(args[0]));
-    case 'markRead': {
-      const at = await api.berichtenMarkRead(thread);
-      // The editor window's read mark changed the own user file (review 48 m2).
-      void Store.refreshOwnUser().catch(() => undefined);
-      return at;
-    }
+    case 'markRead':
+      return api.berichtenMarkRead(thread);
   }
 }
 

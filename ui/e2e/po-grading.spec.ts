@@ -472,7 +472,7 @@ test.describe('projectgroep beoordelen (step 23b, board 18)', () => {
     expect(hart.po?.[PO_ID]?.projectgroep).toBe('pg-1');
     expect(hart.po?.[PO_ID]?.groupLines).toEqual([{ label: 'Te laat ingeleverd', value: -0.5 }]);
     expect(hart.po?.[PO_ID]?.ownLines).toEqual([]);
-    // Projectgroep 2 had only unstamped scores (Theorie 4): Noor takes those, keeps her +0,3.
+    // Projectgroep 2 had only Theorie 4: Noor takes that grading, keeps her +0,3.
     const noor = await record(page, '900101');
     expect(noor.scores?.[PO_ID]).toEqual({ 'cat-theorie': 4 });
     expect(noor.observations?.[PO_ID]).toBeUndefined();

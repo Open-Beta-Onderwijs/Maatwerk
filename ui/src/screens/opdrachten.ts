@@ -92,9 +92,9 @@ function owns(id: string): boolean {
   return !!vak && !Store.isGast() && vakkenFit(opdracht(id)?.vakken, vak);
 }
 
-/** An observatie's vakken: `subjects`, or the older single `subject`. */
+/** An observatie's vakken (`subjects`). */
 function obsVakken(o: Observatie): string[] {
-  return o.subjects ?? (typeof o.subject === 'string' ? [o.subject] : []);
+  return o.subjects ?? [];
 }
 
 /** The observaties read by the last render (for "Kopiëren naar mijn vak"). */

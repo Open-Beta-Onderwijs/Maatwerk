@@ -305,7 +305,7 @@ mod tests {
     fn storage() -> (tempfile::TempDir, tempfile::TempDir, Storage) {
         let data = tempfile::tempdir().unwrap();
         let locks = tempfile::tempdir().unwrap();
-        let storage = Storage::open_with_lock_dir(data.path(), locks.path()).unwrap();
+        let storage = Storage::create_with_lock_dir(data.path(), locks.path()).unwrap();
         (data, locks, storage)
     }
 
@@ -467,7 +467,7 @@ mod tests {
         let put = |user: &str, v: Value, at: SystemTime| {
             let rel = presence_path(user).unwrap();
             s.write_json(&rel, &v, Expect::Any).unwrap();
-            let path = s.data_dir().resolve(&rel).unwrap();
+            let path = s.physical_path(&rel).unwrap();
             std::fs::File::options()
                 .write(true)
                 .open(path)
@@ -516,21 +516,38 @@ mod tests {
         p.update(&s, Some("gast-nat"), Some(state("gast-nat")))
             .unwrap();
         let dir = d.path().join("aanwezigheid");
-        let copy = std::fs::read(dir.join("jan.json")).unwrap();
-        // OneDrive's copies carry the original's content.
-        std::fs::write(dir.join("jan (2).json"), &copy).unwrap();
-        std::fs::write(dir.join("jan-PC.json"), &copy).unwrap();
-        std::fs::write(dir.join("piet.json"), &copy).unwrap(); // names another user
-        std::fs::write(dir.join("kapot.json"), b"{ \"userId\": ").unwrap();
-        std::fs::write(dir.join("notities.txt"), b"hallo").unwrap();
+        let jan = presence_path("jan").unwrap();
+        let own = s.physical_path(&jan).unwrap();
+        let plain = s.read_bytes(&jan).unwrap().unwrap();
+        // Sealed as Maatwerk would, under the logical name `name`.
+        let sealed = |name: &str, bytes: &[u8]| {
+            let rel = RelPath::parse(&format!("aanwezigheid/{name}")).unwrap();
+            let path = s.physical_path(&rel).unwrap();
+            std::fs::write(path, s.codec().seal(&rel, bytes).unwrap()).unwrap();
+        };
+        // OneDrive's copy carries the original's content under the name with its suffix.
+        let stem = own.file_stem().unwrap().to_str().unwrap().to_owned();
+        std::fs::copy(&own, own.with_file_name(format!("{stem}-PC.mwk"))).unwrap();
+        sealed("piet.json", &plain); // names another user
+        sealed("kapot.json", b"{ \"userId\": ");
+        sealed("notities.txt", b"hallo");
+        std::fs::write(dir.join("jan (2).json"), &plain).unwrap(); // a plain leftover
         std::fs::write(dir.join(".json"), b"{}").unwrap();
         assert_eq!(tidy(&s), 6);
         let mut left: Vec<String> = std::fs::read_dir(&dir)
             .unwrap()
-            .map(|e| e.unwrap().file_name().into_string().unwrap())
+            .map(|e| {
+                let name = e.unwrap().file_name().into_string().unwrap();
+                s.codec()
+                    .logical_of(&format!("aanwezigheid/{name}"))
+                    .unwrap_or(name)
+            })
             .collect();
         left.sort();
-        assert_eq!(left, ["gast-nat.json", "jan.json"]);
+        assert_eq!(
+            left,
+            ["aanwezigheid/gast-nat.json", "aanwezigheid/jan.json"]
+        );
         assert_eq!(tidy(&s), 0, "a second app finds nothing left");
     }
 

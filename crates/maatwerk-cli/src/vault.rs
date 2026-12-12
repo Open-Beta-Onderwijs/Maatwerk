@@ -8,7 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use maatwerk_core::migrate::devtools::{self, ToolReport};
+use maatwerk_core::devtools::{self, ToolReport};
 use maatwerk_core::vault::{Kek, master_key};
 
 #[derive(Debug, PartialEq)]
@@ -70,10 +70,8 @@ impl CryptArgs {
             Ok(kek) => kek,
             Err(message) => return fail(&message),
         };
-        let who = maatwerk_core::machine::machine_name_or_unknown();
-        let now = maatwerk_core::typst_svc::local_now();
         finish(
-            devtools::encrypt_folder(&self.src, &self.out, &kek, &who, now),
+            devtools::seal_folder(&self.src, &self.out, &kek),
             "copied and encrypted",
         )
     }

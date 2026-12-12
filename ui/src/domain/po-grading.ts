@@ -230,20 +230,13 @@ export function parseLineValue(text: string): number | null {
 }
 
 /**
- * The record a group's grading is taken from: a member graded in this group; else a member with
- * a grading that names no group (scores written before step 23, or by hand); else none.
+ * The record a group's grading is taken from: a member graded in this group, else none (0.47
+ * named the group in every grading).
  */
 export function groupSource<R extends ScoreRecord>(
   records: readonly (R | null | undefined)[],
   examId: string,
   groupId: string,
 ): R | null {
-  return (
-    records.find((r): r is R => !!r && gradedGroupOf(r, examId) === groupId) ??
-    records.find(
-      (r): r is R =>
-        !!r && gradedGroupOf(r, examId) === null && !isEmptyGrading(gradingOf(r, examId)),
-    ) ??
-    null
-  );
+  return records.find((r): r is R => !!r && gradedGroupOf(r, examId) === groupId) ?? null;
 }

@@ -1,9 +1,13 @@
-# Shared `data/` folder, format v3
+# Shared `data/` folder, the current format
 
-The format Maatwerk writes from 0.9 on (step 18; PLAN-2 decisions 5, 11, 13, 14; ADR-0010 item
-7). Only the differences from v2 ([data-files-v2.md](data-files-v2.md)) are listed. The migration
-(`maatwerk-core::migrate::v3`, `maatwerk-cli migrate`, the app's start screen) turns a v2 folder
-into v3, and a v1 folder through v2 into v3 after one backup.
+The format Maatwerk reads and writes: format v3 (step 18; PLAN-2 decisions 5, 11, 13, 14;
+ADR-0010 item 7), encrypted (`schema_version` 4, ADR-0012) and normalised (0.47, last section).
+Only the differences from v2 ([data-files-v2.md](data-files-v2.md)) are listed.
+
+**From step 54b (1.0) only a normalised folder opens.** Every other folder is refused with
+"Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. Open hem eerst met
+Maatwerk 0.47 om hem bij te werken." (decision 201); the migration code is gone. Notes below on
+what "the migration" did are history: they explain why the shapes are as they are.
 
 ## Layout
 
@@ -34,12 +38,14 @@ data/
   cursor and `lastEditAt` go out with the next heartbeat. Offline after 150 s without a
   heartbeat, aanwezig with a score entered in the last 150 s (also a score file of theirs that
   arrives through sync, `_meta.updatedBy`), statuses evaluated once a minute.
-- A `fotos/` or `users/` folder in a v3 folder is a leftover: `validate-data` names it.
+- `fotos/` and `users/` (the v2 names) cannot exist in a normalised folder; from 1.0 they are not
+  treated specially (a plain folder with them is refused as an older one).
 
 ## `config.json`, `school.json`
 
-`schema_version` is **3**. Apps up to 0.8 refuse the folder at start (`unsupported_schema`, "een
-nieuwere versie van Maatwerk"). The migration raises `school.json` `minAppVersion` to `0.9.0`
+`schema_version` was **3** for plain v3 folders; an encrypted folder has **4** (ADR-0012), and 1.0
+opens only 4 with the 0.47 marker (last section). Apps up to 0.8 refuse the folder at start
+(`unsupported_schema`, "een nieuwere versie van Maatwerk"). The migration raised `school.json` `minAppVersion` to `0.9.0`
 when it is absent or lower (decision 5), so later additive changes can use the read-only guard.
 
 `config.json` `stamklasUpper: true` (step 44c, decision 108, additive): the one-time fix that
@@ -56,10 +62,12 @@ The import and Leerling bewerken write upper case from then on. Goes in step 49b
 | `obs_from_parent` | `bool`            | absent    | An inhaal/herkansing (`parent_id`) whose `obs_ids` are the original's, locked (decision 13, F-12)                                                        |
 | `opdrachtenVraag` | `VraagCard[]`     | absent    | F-14: `{ id, vraag, onder, opdrachten: [opdrachtId] }`: a student whose score on question `vraag` is below `onder` points, or `"N"`, gets the opdrachten |
 
-- The migration writes `kind` and `diagnostic` into every exam that lacks them; the app writes
-  them on every save (`Store.upsertExam`). Readers treat an absent field as the default.
-- A resit gets `obs_ids` = the original's, then any of its own that the original does not have
-  (kept, with a warning), and `obs_from_parent: true`. The migration lists every resit's
+- The migration wrote `kind` and `diagnostic` into every exam that lacked them; the app writes
+  them on every save (`Store.upsertExam`). From 1.0 Gegevenscontrole reports a missing one as an
+  error (the "Default" column is what a new exam gets).
+- A resit got `obs_ids` = the original's, then any of its own that the original did not have, and
+  `obs_from_parent: true`; the 0.47 normalise run gave the original those too (decision 207), so a
+  resit has exactly the original's. The migration lists every resit's
   observaties before and after (`notes`; the start screen and `migrate --dry-run` show them before
   anything changes). The app copies the original's observaties when it creates a resit; locking
   them in the edit screen is step 20.
@@ -282,7 +290,7 @@ two machines never write the same file:
 berichten/<thread-id>/<message-id>.json
   { id, author, createdAt, text, tags: [ { kind, id, label, maxPoints?, rtti? } ],
     quoteOf?, editedAt?, deleted? }
-gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
+berichten-gelezen/<id>.json   { gelezen: { <thread-id>: <time> } }   (0.47; was gebruikers/<id>.json berichtenGelezen)
 ```
 
 - **Thread id:** `toets_<year>_<exam id>` (one per attempt: the original and every resit have
@@ -303,13 +311,15 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   categorieën).
 - **Edit:** new `text`/`tags`, `editedAt`; no history. **Delete:** `text` "", `tags` [],
   `deleted: true`; the file stays (quotes show "Bericht verwijderd").
-- **Read state:** the time the user last opened the thread (the later of the clock and the
+- **Read state** (own file since 0.47, decision 199: the normalise run moved `berichtenGelezen` out of
+  `gebruikers/<id>.json`; a read mark no longer touches the user file; the generic file commands
+  refuse `berichten-gelezen/` as they refuse `berichten/`): the time the user last opened the thread (the later of the clock and the
   newest message); marking a thread read gives the user file a new `_meta.rev` (step 53, review
   48 m2). Unread = messages by others after it, deleted ones left out, plus messages up to 10
   minutes before it that this PC has not shown the user yet (a writer's slow clock; the shown
   ids are kept per user in `berichten-gezien.json` in the app's local data, never the shared
-  folder; step 53, review 48 m3, quirk B35). Every colleague's `berichtenGelezen` (thread ids and
-  times) comes along when the app reads the user files, as the other user fields (review 48 n7).
+  folder; step 53, review 48 m3, quirk B35). Before 0.47 every colleague's read state came along with the user files (review 48 n7); the
+  own file ends that.
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
   teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
@@ -374,5 +384,18 @@ that names no rubric (warning).
 
 Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a diagnostic test
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
-question and opdracht references, the shape of a total exam (warning). Leftover v2 folders are strays with their own message. Nothing
-is ever removed by `validate-data`.
+question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
+errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
+observatie without `toetstypes`, a numeric question id. An older folder is refused with the 0.47
+advice. Nothing is ever removed by `validate-data`.
+
+## Normalised folders (0.47, step 54a)
+
+`config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
+the current shape (rules N1-N21 of `docs/phase-2/step-54-normalise.md`) and raised
+`minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
+the marker too. From 1.0 (step 54b) a folder without it is refused (`unsupported_folder`), and
+the app reads only the normalised shapes: e.g. every observatie has `subjects` and `toetstypes`,
+every exam `kind`, `diagnostic` and (a test) `structureMode`, a resit exactly its original's
+observaties, a PO grading its `projectgroep`, the read state of Berichten
+`berichten-gelezen/<id>.json`.

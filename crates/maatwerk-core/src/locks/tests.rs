@@ -8,7 +8,7 @@ use crate::storage::Expect;
 pub(super) fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     (tmp, storage)
 }
 
@@ -76,8 +76,7 @@ fn exam_and_student_data_come_from_the_score_folder() {
 fn an_unreadable_score_file_refuses_instead_of_counting_as_empty() {
     let (_t, s) = setup();
     let path = s
-        .data_dir()
-        .resolve(&RelPath::parse("2025-2026/scores/nat/101.json").unwrap())
+        .physical_path(&RelPath::parse("2025-2026/scores/nat/101.json").unwrap())
         .unwrap();
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, b"{ half").unwrap();
@@ -259,11 +258,11 @@ fn a_family_save_refuses_gained_observaties_and_nested_ids() {
         None,
         now,
     ));
-    // What the attempt already had may stay (seeded past the guards, as older data).
+    // Decision 207: not even one it already had (0.47 gave the original those).
     let mut own = exam("e1h", Some("e1"));
     own["obs_ids"] = json!(["o1", "eigen"]);
     unlocked(|| s.write_json(&exam_rel("e1h"), &own, Expect::Any)).unwrap();
-    save_exam_family(&s, Y, &[own, exam("e1", None)], None, now).unwrap();
+    locked(save_exam_family(&s, Y, &[own, exam("e1", None)], None, now));
     let mut nested = exam("e1", None);
     nested["id"] = json!("x/e1");
     let err = save_exam_family(&s, Y, &[nested], None, now)
@@ -372,20 +371,19 @@ fn family_fields_change_only_for_the_whole_family() {
 fn attempts_follow_the_originals_observaties() {
     let (_t, s) = setup();
     put(&s, exam_rel("e1").as_str(), exam("e1", None));
-    let mut old_own = exam("e1h", Some("e1"));
-    old_own["obs_ids"] = json!(["o1", "eigen"]); // from before format v3: may stay
-    unlocked(|| s.write_json(&exam_rel("e1h"), &old_own, Expect::Any)).unwrap();
-    let mut gains = old_own.clone();
-    gains["obs_ids"] = json!(["o1", "eigen", "o9"]);
+    let attempt = exam("e1h", Some("e1"));
+    put(&s, exam_rel("e1h").as_str(), attempt.clone());
+    let mut gains = attempt.clone();
+    gains["obs_ids"] = json!(["o1", "o9"]);
     locked(s.write_json(&exam_rel("e1h"), &gains, Expect::Any));
-    let mut drops = old_own.clone();
-    drops["obs_ids"] = json!(["eigen"]);
+    let mut drops = attempt.clone();
+    drops["obs_ids"] = json!([]);
     locked(s.write_json(&exam_rel("e1h"), &drops, Expect::Any));
     let mut orig = exam("e1", None);
     orig["obs_ids"] = json!(["o1", "o2"]);
     locked(s.write_json(&exam_rel("e1"), &orig, Expect::Any));
-    let mut follows = old_own.clone();
-    follows["obs_ids"] = json!(["o1", "eigen", "o2"]);
+    let mut follows = attempt.clone();
+    follows["obs_ids"] = json!(["o1", "o2"]);
     save_exam_family(&s, Y, &[follows, orig], None, std::time::SystemTime::now()).unwrap();
     // A new attempt is a copy of its original.
     let mut new_att = exam("e1h2", Some("e1"));
@@ -437,9 +435,10 @@ fn a_linked_observatie_is_not_deleted() {
     ] {
         put(&s, OBS, obs(&["3"], &[], &["nat"], &["toets", "po"]));
         // Written raw: a fixture, not a rubric the guard would check.
-        let path = s.data_dir().resolve(&rel(&file)).unwrap();
+        let path = s.physical_path(&rel(&file)).unwrap();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, serde_json::to_vec(&link).unwrap()).unwrap();
+        let bytes = serde_json::to_vec(&link).unwrap();
+        std::fs::write(&path, s.codec().seal(&rel(&file), &bytes).unwrap()).unwrap();
         let msg = locked(s.delete(&rel(OBS)));
         let named = ["Toets 1", "Verslag", "Breuken"]
             .iter()
@@ -657,7 +656,7 @@ fn wiskunde_subcategories_are_added_freely_and_removed_only_without_their_scores
 /// subcategories (Wis OB for onderbouw); a test without one takes any wiskunde variant.
 #[test]
 fn observaties_fit_a_wiskunde_test_by_its_subcategories() {
-    let obs = |vakken: &[&str]| json!({ "id": "o", "subjects": vakken });
+    let obs = |vakken: &[&str]| json!({ "id": "o", "subjects": vakken, "toetstypes": ["toets"] });
     let ac = wi_exam("t", None, &["wisa", "wisc"]);
     assert!(obs_misfits_test(&obs(&["wisa"]), &ac).is_empty());
     assert!(obs_misfits_test(&obs(&["wisb", "wisc"]), &ac).is_empty());
@@ -668,38 +667,9 @@ fn observaties_fit_a_wiskunde_test_by_its_subcategories() {
     ob["subcategory"] = json!("onderbouw");
     assert!(obs_misfits_test(&obs(&["wisob"]), &ob).is_empty());
     assert_eq!(obs_misfits_test(&obs(&["wisa"]), &ob), ["vak Wis OB"]);
-    // Older data: no subcategory, any wiskunde variant fits.
+    // No subcategory (another vak; a wiskunde exam is never written without one): any fits.
     ob["subcategory"] = serde_json::Value::Null;
     assert!(obs_misfits_test(&obs(&["wisd"]), &ob).is_empty());
-}
-
-/// Review 53d M1, decision 189: an older wiskunde 4-6 exam without a subcategory (seeded past the
-/// guards) counts every group, so choosing one narrows it: the others are removed, refused when
-/// their students have data. Keeping none is refused: every wiskunde exam has a subcategory.
-#[test]
-fn an_older_wiskunde_exam_without_a_subcategory_counts_as_all_four() {
-    let (_t, s) = setup();
-    put(
-        &s,
-        &format!("{Y}/groups/gb.json"),
-        json!({ "id": "gb", "name": "5wisB1", "subject": "wi", "jaarlaag": "5",
-                "student_ids": ["301"] }),
-    );
-    let mut old = exam("w2", None);
-    old["subject"] = json!("wi");
-    old["jaarlaag"] = json!("5");
-    unlocked(|| s.write_json(&exam_rel("w2"), &old, Expect::Any)).unwrap();
-    wi_score(&s, "301", "w2");
-    let write = |e: serde_json::Value| s.write_json(&exam_rel("w2"), &e, Expect::Any);
-    // Keeping none is refused; choosing every subcategory that has data is fine.
-    let mut title = old.clone();
-    title["title"] = json!("nieuw");
-    assert!(locked(write(title)).contains("minstens één subcategorie"));
-    write(wi_exam("w2", None, &["wisa", "wisb"])).unwrap();
-    // Back to the older state for the refusal.
-    unlocked(|| s.write_json(&exam_rel("w2"), &old, Expect::Any)).unwrap();
-    let msg = locked(write(wi_exam("w2", None, &["wisa"])));
-    assert!(msg.contains("subcategorie B"), "{msg}");
 }
 
 /// Decision 189: a wiskunde exam is written only with a subcategory: 1-3 `onderbouw`, 4-6 one or

@@ -12,7 +12,6 @@ import { renderGebruikers } from './screens/gebruikers';
 import { renderGroepen, renderGroepenForYear } from './screens/groepen';
 import { leerlingenState, renderLeerlingen, renderStudentList } from './screens/leerlingen';
 import { renderStartup } from './screens/login/login';
-import { renderMigration } from './screens/migration';
 import { renderObservaties } from './screens/observaties';
 import { renderOpdrachten } from './screens/opdrachten';
 import { renderInstellingen } from './screens/instellingen';
@@ -125,12 +124,6 @@ async function init(): Promise<void> {
   if (status.error?.code === 'no_data_folder') {
     // First run on this PC (step 16a): choose the shared data folder.
     renderChooseFolder(container, window.maatwerk);
-    return;
-  }
-  // A v2 folder: offer the one-time conversion (ADR-0003 C1). A v1 folder cannot be converted
-  // since 1.0 (PLAN-2 decision 88): the startup error says so.
-  if (status.error?.code === 'needs_migration' && status.error.details?.found !== '1') {
-    renderMigration(container, status.dataDir, window.maatwerk);
     return;
   }
   if (status.error) {

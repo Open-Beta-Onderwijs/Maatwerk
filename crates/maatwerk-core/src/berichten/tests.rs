@@ -43,7 +43,7 @@ fn mark_read(
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     let put = |rel: &str, v: Value| {
         s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
             .unwrap();
@@ -526,18 +526,25 @@ fn unread_counts_messages_by_others_since_the_last_read() {
     );
     post(&s, "gebr-v", &t1(), &text("Nieuw"), 10);
     assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 1);
-    // An older read time never replaces a newer one; the rest of the user file stays.
+    // An older read time never replaces a newer one. Since 0.47 (decision 199) the read state
+    // is its own file; the user file is not touched.
+    let user_before = s
+        .read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+        .unwrap();
     mark_read(&s, a.as_ref(), &t1(), at(20)).unwrap();
     mark_read(&s, a.as_ref(), &t1(), at(15)).unwrap();
-    let user = s
-        .read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+    let state = s
+        .read_json(&RelPath::parse("berichten-gelezen/gebr-a.json").unwrap())
         .unwrap()
         .unwrap();
     assert_eq!(
-        user[READ_FIELD]["toets_2025-2026_t1"],
+        state[READ_FIELD]["toets_2025-2026_t1"],
         "2025-12-05T10:20:20.000Z"
     );
-    assert_eq!(user["vakken"], json!(["nat"]));
+    let user_after = s
+        .read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+        .unwrap();
+    assert_eq!(user_after, user_before);
 }
 
 #[test]
@@ -633,7 +640,12 @@ fn the_menu_lists_readable_threads_newest_first_without_student_names() {
 fn the_generic_file_commands_refuse_berichten() {
     let (_t, s) = setup();
     let a = docent("gebr-a");
-    for rel in ["berichten/toets_2025-2026_t1/x.json", "Berichten/x.json"] {
+    // The read state too (0.47, decision 199): only `berichten_mark_read` writes it.
+    for rel in [
+        "berichten/toets_2025-2026_t1/x.json",
+        "Berichten/x.json",
+        "berichten-gelezen/gebr-a.json",
+    ] {
         let rel = RelPath::parse(rel).unwrap();
         assert!(is_berichten_path(&rel));
         let r = crate::rights::check_json_write(&s, Some(&a), &rel, Some(&json!({})));
@@ -734,11 +746,12 @@ fn a_colleague_who_leaves_the_sectie_stops_reading_unless_tagged() {
 /// Review 48 M2: one unreadable target (a corrupt opdracht.json) hides only its own thread.
 #[test]
 fn a_corrupt_target_hides_only_its_thread() {
-    let (tmp, s) = setup();
+    let (_tmp, s) = setup();
     post(&s, "gebr-a", &t1(), &text("Toets"), 1);
     post(&s, "gebr-b", &op1(), &text("Opdracht"), 2);
-    let path = tmp.path().join("data/opdrachten/opdracht_1/opdracht.json");
-    std::fs::write(&path, "{ kapot").unwrap();
+    let rel = RelPath::parse("opdrachten/opdracht_1/opdracht.json").unwrap();
+    let path = s.physical_path(&rel).unwrap();
+    std::fs::write(&path, s.codec().seal(&rel, b"{ kapot").unwrap()).unwrap();
     let list = list_threads(&s, Some(&docent("gebr-a"))).unwrap();
     let ids: Vec<&str> = list.iter().map(|t| t.thread.as_str()).collect();
     assert_eq!(ids, [t1().to_string()]);
@@ -918,24 +931,24 @@ fn tagged_ever_stays_after_reading_and_ignores_self_tags() {
     assert_eq!((row().tagged, row().tagged_ever), (0, true));
 }
 
-/// Review 48 m2: a read mark gives the user file a new rev, so a cached copy conflicts instead
-/// of writing the old read state back.
+/// Review 48 m2, since 0.47 (decision 199): a read mark writes the read-state file (new rev)
+/// and never the user file, so a cached user file cannot write an old read state back.
 #[test]
-fn mark_read_bumps_the_user_file_rev() {
+fn mark_read_writes_its_own_file() {
     let (_t, s) = setup();
     let a = Some(docent("gebr-a"));
-    let rev = || {
-        s.read_json(&RelPath::parse("gebruikers/gebr-a.json").unwrap())
+    let rev = |rel: &str| {
+        s.read_json(&RelPath::parse(rel).unwrap())
             .unwrap()
-            .unwrap()["_meta"]["rev"]
-            .as_u64()
-            .unwrap_or(0)
+            .map_or(0, |v| v["_meta"]["rev"].as_u64().unwrap_or(0))
     };
+    let (user, state) = ("gebruikers/gebr-a.json", "berichten-gelezen/gebr-a.json");
     post(&s, "gebr-v", &t1(), &text("Een"), 1);
-    let before = rev();
+    let user_rev = rev(user);
     mark_read(&s, a.as_ref(), &t1(), at(2)).unwrap();
-    assert_eq!(rev(), before + 1);
+    assert_eq!(rev(state), 1);
+    assert_eq!(rev(user), user_rev);
     // Nothing newer: the file is left as it is.
     mark_read(&s, a.as_ref(), &t1(), at(1)).unwrap();
-    assert_eq!(rev(), before + 1);
+    assert_eq!(rev(state), 1);
 }

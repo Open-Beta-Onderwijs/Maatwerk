@@ -42,7 +42,7 @@ export function rubricCopy(
   return { copy, linked };
 }
 
-/** The observatie with `codes` added to `subjects` (an older single `subject` becomes the list). */
+/** The observatie with `codes` added to `subjects`. */
 export function withVak(
   obs: Record<string, unknown>,
   codes: readonly string[],
@@ -50,9 +50,7 @@ export function withVak(
 ): Record<string, unknown> {
   const subjects = Array.isArray(obs.subjects)
     ? obs.subjects.filter((s): s is string => typeof s === 'string')
-    : typeof obs.subject === 'string'
-      ? [obs.subject]
-      : [];
+    : [];
   const next = [...subjects];
   for (const c of codes) {
     if (!next.some((s) => s.toLowerCase() === c.toLowerCase())) next.push(c);

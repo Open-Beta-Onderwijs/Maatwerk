@@ -19,8 +19,8 @@ pub enum ErrorCode {
     Conflict,
     Locked,
     UnsupportedSchema,
-    NeedsMigration,
-    MigrationBlocked,
+    /// The folder is from before 0.47 (step 54b); the message is Dutch.
+    UnsupportedFolder,
     InvalidArgument,
     /// `school.json` asks for a newer app (`minAppVersion`): writes are refused.
     ReadOnly,
@@ -49,7 +49,7 @@ pub struct ErrorDetails {
     /// `conflict`: the colleague who wrote the file, from `_meta.updatedBy`, when known.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub updated_by: Option<String>,
-    /// `unsupported_schema`, `needs_migration`: the `schema_version` found; `read_only`: the
+    /// `unsupported_schema`: the `schema_version` found; `read_only`: the
     /// `minAppVersion` from `school.json`; `corrupt_json`: the hash of the unreadable bytes.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub found: Option<String>,
@@ -99,9 +99,9 @@ impl From<Error> for CommandError {
         // These messages are already the Dutch text for the UI (`Ongeldige opdracht.`).
         let message = match &e {
             Error::InvalidArgument { message }
-            | Error::MigrationBlocked { message }
             | Error::Forbidden { message }
             | Error::EditLocked { message, .. } => message.clone(),
+            Error::UnsupportedFolder => maatwerk_core::storage::OLDER_FOLDER.to_owned(),
             other => other.to_string(),
         };
         let path = |p: &str| ErrorDetails {
@@ -137,16 +137,7 @@ impl From<Error> for CommandError {
                     ..ErrorDetails::default()
                 },
             ),
-            Error::NeedsMigration { found } => (
-                ErrorCode::NeedsMigration,
-                ErrorDetails {
-                    found: Some(found.to_string()),
-                    ..ErrorDetails::default()
-                },
-            ),
-            Error::MigrationBlocked { .. } => {
-                (ErrorCode::MigrationBlocked, ErrorDetails::default())
-            }
+            Error::UnsupportedFolder => (ErrorCode::UnsupportedFolder, ErrorDetails::default()),
             Error::InvalidArgument { .. } => (ErrorCode::InvalidArgument, ErrorDetails::default()),
             Error::ReadOnly { min_version, .. } => (
                 ErrorCode::ReadOnly,
@@ -199,10 +190,7 @@ mod tests {
             },
             Error::Locked { path: "a".into() },
             Error::UnsupportedSchema { found: "9".into() },
-            Error::NeedsMigration { found: 1 },
-            Error::MigrationBlocked {
-                message: "m".into(),
-            },
+            Error::UnsupportedFolder,
             Error::InvalidArgument {
                 message: "m".into(),
             },

@@ -12,7 +12,22 @@ use serde_json::json;
 
 use super::engine::{DEBOUNCE, Engine, FLUSH};
 use super::*;
+use crate::paths::RelPath;
 use crate::storage::{Expect, Storage};
+
+/// One encrypted codec for every engine test (data folders are encrypted, step 54b).
+fn codec() -> Codec {
+    static CODEC: std::sync::OnceLock<Codec> = std::sync::OnceLock::new();
+    CODEC.get_or_init(Codec::test_encrypted).clone()
+}
+
+/// The physical path of the logical file `rel` under [`codec`].
+fn physical(root: &std::path::Path, rel: &str) -> PathBuf {
+    let physical = codec().physical(&RelPath::parse(rel).unwrap()).unwrap();
+    let mut p = root.to_path_buf();
+    p.extend(physical.as_str().split('/'));
+    p
+}
 
 struct Rig {
     _tmp: tempfile::TempDir,
@@ -39,7 +54,7 @@ impl Rig {
     fn from_dir(tmp: tempfile::TempDir) -> Rig {
         let dir = DataDir::open(tmp.path()).unwrap();
         let root = dir.root().to_path_buf();
-        let mut engine = Engine::new(dir, Codec::plain());
+        let mut engine = Engine::new(dir, codec());
         engine.snapshot();
         Rig {
             _tmp: tmp,
@@ -58,9 +73,7 @@ impl Rig {
     }
 
     fn path(&self, rel: &str) -> PathBuf {
-        let mut p = self.root.clone();
-        p.extend(rel.split('/'));
-        p
+        physical(&self.root, rel)
     }
 
     fn at(&self, ms: u64) -> Instant {
@@ -91,11 +104,14 @@ impl Rig {
     }
 }
 
+/// Writes the logical file `rel` as Maatwerk stores it (sealed under [`codec`]).
 fn write_file(root: &std::path::Path, rel: &str, content: &str) {
-    let mut p = root.to_path_buf();
-    p.extend(rel.split('/'));
+    let p = physical(root, rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
-    std::fs::write(p, content).unwrap();
+    let sealed = codec()
+        .seal(&RelPath::parse(rel).unwrap(), content.as_bytes())
+        .unwrap();
+    std::fs::write(p, sealed).unwrap();
 }
 
 fn change(rel: &str, kind: ChangeKind, meta: Option<Value>) -> Change {
@@ -209,7 +225,6 @@ fn s31_relevance() {
     }
     for rel in [
         "afbeeldingen/a.json",
-        "fotos/a.json",
         "bak/a.json",
         "templates/a.typ",
         "temp/a.json",
@@ -230,7 +245,7 @@ fn s31_relevance() {
 #[test]
 fn s31_events_for_ignored_files_are_dropped() {
     let mut rig = Rig::new();
-    // The v3 images folder (step 18); `fotos/` is its v2 name, tested in s31_relevance.
+    // The images folder (step 18).
     rig.write("afbeeldingen/a.json", "{}");
     rig.write("a.txt", "x");
     rig.event("afbeeldingen/a.json", 0);
@@ -248,7 +263,7 @@ fn s32_poll_finds_missed_changes_outside_years_and_in_the_active_year_only() {
     rig.write("gebruikers.json", "[]");
     rig.write("2025-2026/exams/t1.json", "{}");
     rig.write("2024-2025/exams/t0.json", "{}");
-    rig.write("fotos/f.json", "{}");
+    rig.write("afbeeldingen/f.json", "{}");
     rig.poll(0);
     let mut got: Vec<String> = rig
         .changes_to(SETTLE)
@@ -390,7 +405,7 @@ fn m4_an_event_on_an_old_unchanged_file_is_not_a_change() {
     let old = std::time::SystemTime::now() - Duration::from_secs(3_600);
     std::fs::File::options()
         .write(true)
-        .open(root.path().join("a.json"))
+        .open(physical(root.path(), "a.json"))
         .unwrap()
         .set_modified(old)
         .unwrap();
@@ -549,7 +564,7 @@ fn s39_after_a_notification_error_the_os_watch_is_restarted() {
         restart: Duration::from_millis(200),
         refresh: Duration::from_secs(60),
     };
-    let watcher = Watcher::start_with(dir, Codec::plain(), options, start, |_| {});
+    let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
     let deadline = Instant::now() + Duration::from_secs(5);
     while starts.load(Ordering::SeqCst) < 2 && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(20));
@@ -569,7 +584,7 @@ fn s39_polling_continues_without_os_notifications() {
         refresh: Duration::from_secs(60),
     };
     let (tx, rx) = mpsc::channel();
-    let watcher = Watcher::start_with(dir.clone(), Codec::plain(), options, start, move |b| {
+    let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
         let _ = tx.send(b);
     });
     watcher.wait_ready();
@@ -583,7 +598,7 @@ fn s39_polling_continues_without_os_notifications() {
 fn driver_reports_external_writes_but_not_own_writes() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tempfile::tempdir().unwrap();
-    let mut storage = Storage::open_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    let mut storage = Storage::create_with_lock_dir(tmp.path(), locks.path()).unwrap();
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start(
         storage.data_dir().clone(),
@@ -599,7 +614,11 @@ fn driver_reports_external_writes_but_not_own_writes() {
     storage
         .write_json(&own, &json!({"a": 1}), Expect::Any)
         .unwrap();
-    write_file(storage.data_dir().root(), "extern.json", "{}");
+    // Another app on the same folder (sealed as Maatwerk writes it).
+    let other = Storage::open_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    other
+        .write_bytes(&RelPath::parse("extern.json").unwrap(), b"{}", Expect::Any)
+        .unwrap();
     let got = recv_changes(&rx, Duration::from_secs(3));
     watcher.close();
     assert_eq!(got, [change("extern.json", ChangeKind::Added, None)]);
@@ -623,7 +642,7 @@ fn m1_review_os_notifications_are_started_afresh_periodically() {
         restart: Duration::from_secs(60),
         refresh: Duration::from_millis(100),
     };
-    let watcher = Watcher::start_with(dir, Codec::plain(), options, start, |_| {});
+    let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
     let deadline = Instant::now() + Duration::from_secs(5);
     while starts.load(Ordering::SeqCst) < 3 && Instant::now() < deadline {
         std::thread::sleep(Duration::from_millis(20));
@@ -641,7 +660,7 @@ fn n7_a_poll_shorter_than_the_debounce_is_refused() {
         poll: Duration::from_millis(100),
         ..WatchOptions::default()
     };
-    let _ = Watcher::start(dir, Codec::plain(), options, |_| {});
+    let _ = Watcher::start(dir, codec(), options, |_| {});
 }
 
 #[test]
@@ -701,7 +720,7 @@ fn n6_a_panic_in_the_watcher_thread_restarts_it() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let (tx, rx) = mpsc::channel();
-    let watcher = Watcher::start_with(dir.clone(), Codec::plain(), options, start, move |b| {
+    let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
         if counted.fetch_add(1, Ordering::SeqCst) == 0 {
             panic!("callback failed");
         }
@@ -729,7 +748,7 @@ fn n6_close_does_not_wait_for_a_hanging_thread() {
         std::thread::sleep(Duration::from_secs(10));
         Ok(Box::new(()))
     });
-    let watcher = Watcher::start_with(dir, Codec::plain(), WatchOptions::default(), start, |_| {});
+    let watcher = Watcher::start_with(dir, codec(), WatchOptions::default(), start, |_| {});
     let t0 = Instant::now();
     watcher.close();
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());

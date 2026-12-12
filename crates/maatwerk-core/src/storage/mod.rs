@@ -23,7 +23,6 @@ use base64::Engine as _;
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
-pub(crate) use codec::is_vault_name;
 pub use codec::{Codec, Entry, encrypts};
 pub use commit::default_lock_dir;
 pub use entity::{iso_utc, stamp_meta};
@@ -43,29 +42,31 @@ pub const PRESENCE_DIR: &str = "aanwezigheid";
 /// Subject folders created per year (`main.js:141`).
 pub const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
 
-/// `schema_version` values in `config.json` this build reads and writes (ADR-0003 C1). A folder
-/// without the field is version 1 (the reference format) and must be migrated first.
-///
-/// 3 (plain) still opens, with the plain codec: the app migrates such a folder at start before
-/// it opens it (`migrate::v4`), and the tools (`maatwerk-cli`, Gegevenscontrole) can still read
-/// an unmigrated copy. Nothing creates a v3 folder any more: a new folder is encrypted.
-pub const SUPPORTED_SCHEMA_VERSIONS: &[u64] = &[PLAIN_VERSION, crate::migrate::CURRENT_VERSION];
+/// The `schema_version` of a data folder (ADR-0012, layout report Q1): encrypted, since step
+/// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
+pub const ENCRYPTED_VERSION: u64 = 4;
 
-/// The last plain format (step 18).
-pub const PLAIN_VERSION: u64 = 3;
+/// Why a folder from before 0.47 does not open (decision 201): no migration code is left
+/// (step 54b); Maatwerk 0.47 normalises such a folder.
+pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet \
+     ondersteund. Open hem eerst met Maatwerk 0.47 om hem bij te werken.";
 
-/// The `schema_version` of an encrypted folder (ADR-0012, layout report Q1): apps before 0.33
-/// refuse it at start ("nieuwere versie"). The current format since step 41b: a v3 folder is
-/// migrated to it (`migrate::v4`), a new folder is created encrypted.
-pub const ENCRYPTED_VERSION: u64 = crate::migrate::CURRENT_VERSION;
+/// `config.json` field of a folder whose files all have the current shape (step 54, decision
+/// 209): set by the 0.47 normalise run, by a new folder and by `maatwerk-cli encrypt`.
+pub const NORMALISED_MARKER: &str = "genormaliseerd";
 
-/// Entries that only exist in a v1 folder; with one of these and no `config.json` the folder is
-/// v1 (the reference only wrote `config.json` when the year was switched).
-const V1_MARKERS: [&str; 4] = [
+/// Entries of a folder with data: with one of these (or a year folder) and neither
+/// `config.json` nor anything encrypted, the folder is from an older Maatwerk (plain; `fotos`
+/// and `users` are v2 names), which is refused.
+const DATA_MARKERS: [&str; 8] = [
     "gebruikers.json",
+    "gebruikers",
     "school.json",
     "observaties",
     "opdrachten",
+    "fotos",
+    "users",
+    "instellingen.json",
 ];
 
 /// The largest photo, logo or watermark [`Storage::read_photo_data_url`] reads (review 18 m4;
@@ -165,7 +166,7 @@ pub trait WriteObserver: Send + Sync {
 /// folder in one process share the commit lock.
 pub struct Storage {
     dir: DataDir,
-    /// Logical to physical files: plain, or encrypted for an [`ENCRYPTED_VERSION`] folder.
+    /// Logical to physical files: encrypted, or a new folder without a key yet.
     codec: Codec,
     commit: commit::CommitLock,
     observer: Option<Arc<dyn WriteObserver>>,
@@ -201,12 +202,20 @@ impl Storage {
         Storage::open_with_lock_dir(data_dir, &default_lock_dir())
     }
 
+    /// Makes the new folder `data_dir` encrypted and normalised ([`init_encrypted`]) and opens
+    /// it: for tests and tools that start from nothing. Refuses a folder that has a
+    /// `config.json` or key file.
+    pub fn create_with_lock_dir(data_dir: impl AsRef<Path>, lock_dir: &Path) -> Result<Storage> {
+        init_encrypted(data_dir.as_ref())?;
+        Storage::open_with_lock_dir(data_dir, lock_dir)
+    }
+
     pub fn open_with_lock_dir(data_dir: impl AsRef<Path>, lock_dir: &Path) -> Result<Storage> {
         let dir = DataDir::open(data_dir)?;
         let commit = commit::CommitLock::new(dir.root(), lock_dir)?;
         let mut storage = Storage {
             dir,
-            codec: Codec::plain(),
+            codec: Codec::new_folder(),
             commit,
             observer: None,
             update_locks: Mutex::new(HashMap::new()),
@@ -306,49 +315,9 @@ impl Storage {
         self.commit.timeout = timeout;
     }
 
-    /// C1: the folder must be current (v3). An older one (v2, or v1: no `schema_version`, or no
-    /// `config.json` but v1 files) needs the migration; a newer version is refused. An
-    /// unreadable `config.json` does not block (it may still be syncing); a folder with nothing
-    /// of v1 in it is new.
+    /// C1: [`check_folder`] on this folder.
     pub fn check_schema(&self) -> Result<()> {
-        let rel = RelPath::parse("config.json")?;
-        let config = match self.read_json(&rel) {
-            Ok(Some(config)) => config,
-            Ok(None) => {
-                let root = self.dir.root();
-                // An encrypted folder whose `config.json` has not synced yet (step 41b).
-                if root.join(crate::vault::KEY_FILE).is_file() {
-                    return Ok(());
-                }
-                let v1 = V1_MARKERS.iter().any(|m| root.join(m).exists())
-                    || !self.list_years().is_empty();
-                // `gebruikers/` is v2 or v3 whose `config.json` has not synced yet; `fotos/` or
-                // `users/` next to it is v2, which needs the migration (review 18 M1).
-                return if v1 && !root.join("gebruikers").is_dir() {
-                    Err(Error::NeedsMigration { found: 1 })
-                } else if root.join("gebruikers").is_dir() && has_v2_dirs(root) {
-                    Err(Error::NeedsMigration { found: 2 })
-                } else {
-                    Ok(())
-                };
-            }
-            Err(_) => return Ok(()),
-        };
-        match config.get("schema_version") {
-            None | Some(Value::Null) => Err(Error::NeedsMigration { found: 1 }),
-            Some(Value::Number(n)) => match n.as_u64() {
-                Some(v) if SUPPORTED_SCHEMA_VERSIONS.contains(&v) => Ok(()),
-                Some(v) if v < crate::migrate::CURRENT_VERSION => {
-                    Err(Error::NeedsMigration { found: v.max(1) })
-                }
-                _ => Err(Error::UnsupportedSchema {
-                    found: n.to_string(),
-                }),
-            },
-            Some(other) => Err(Error::UnsupportedSchema {
-                found: other.to_string(),
-            }),
-        }
+        check_folder(self.dir.root())
     }
 
     /// C19: remembers a JSON file whose stamp is missing or wrong (logged once), forgets it when
@@ -823,7 +792,10 @@ impl Storage {
         }
         if new {
             let config = RelPath::parse("config.json")?;
-            let version = serde_json::json!({ "schema_version": crate::migrate::CURRENT_VERSION });
+            let version = serde_json::json!({
+                "schema_version": ENCRYPTED_VERSION,
+                NORMALISED_MARKER: true,
+            });
             match self.write_json(&config, &version, Expect::Missing) {
                 Ok(_) | Err(Error::Conflict { .. }) => {}
                 Err(e) => return Err(e),
@@ -862,8 +834,42 @@ impl Storage {
     }
 }
 
+/// Every file below `root` as a sorted posix relative path; links are not followed.
+pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
+    fn rec(dir: &Path, prefix: &str, out: &mut Vec<String>) -> io::Result<()> {
+        let entries = match fs::read_dir(dir) {
+            Ok(e) => e,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(e),
+        };
+        for entry in entries {
+            let entry = entry?;
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let rel = if prefix.is_empty() {
+                name
+            } else {
+                format!("{prefix}/{name}")
+            };
+            let t = entry.file_type()?;
+            if t.is_dir() {
+                rec(&entry.path(), &rel, out)?;
+            } else if t.is_file() {
+                out.push(rel);
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    rec(root, "", &mut out)?;
+    out.sort();
+    Ok(out)
+}
+
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
-/// with [`ENCRYPTED_VERSION`] (the marker last). Refuses a folder that already has either file.
+/// with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
+/// the marker last). Refuses a folder that already has either file.
 pub fn init_encrypted(root: &Path) -> Result<()> {
     let dir = DataDir::open(root)?;
     if dir.resolve(&RelPath::parse("config.json")?)?.exists() {
@@ -873,8 +879,10 @@ pub fn init_encrypted(root: &Path) -> Result<()> {
     }
     create_key_file(root)?;
     let config = RelPath::parse("config.json")?;
-    let (_, text) =
-        integrity::stamped_text(&serde_json::json!({ "schema_version": ENCRYPTED_VERSION }));
+    let (_, text) = integrity::stamped_text(&serde_json::json!({
+        "schema_version": ENCRYPTED_VERSION,
+        NORMALISED_MARKER: true,
+    }));
     atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())
         .map_err(|e| Error::io("config.json", e))
 }
@@ -939,16 +947,57 @@ fn is_photo(rel: &RelPath) -> bool {
         .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(IMAGES_DIR))
 }
 
-/// A top-level `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/`, `aanwezigheid/`.
-fn has_v2_dirs(root: &std::path::Path) -> bool {
-    std::fs::read_dir(root).is_ok_and(|entries| {
-        entries.flatten().any(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            e.file_type().is_ok_and(|t| t.is_dir())
-                && (name.eq_ignore_ascii_case(crate::migrate::V2_IMAGES)
-                    || name.eq_ignore_ascii_case(crate::migrate::V2_PRESENCE))
-        })
-    })
+/// C1 (step 54b): whether this build opens the data folder `root`, from what is on disk.
+///
+/// - `config.json` with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`]: yes.
+/// - An older version, none, or version 4 without the marker: [`Error::UnsupportedFolder`]
+///   ([`OLDER_FOLDER`]); a newer or odd one: [`Error::UnsupportedSchema`].
+/// - No readable `config.json`: an encrypted folder that has not synced it yet (a key file, its
+///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
+///   encrypted is an older, plain one.
+pub fn check_folder(root: &Path) -> Result<()> {
+    let config = match fs::read(root.join("config.json")) {
+        Ok(bytes) => serde_json::from_slice::<Value>(&bytes).ok(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(Error::io("config.json", e)),
+    };
+    let Some(config) = config else {
+        let encrypted = root.join(crate::vault::KEY_FILE).is_file()
+            || root
+                .join("snapshots")
+                .join(crate::vault::KEY_FILE)
+                .is_file()
+            || key_copies::has_vault_names(root);
+        let has_data = DATA_MARKERS.iter().any(|m| root.join(m).exists())
+            || fs::read_dir(root).is_ok_and(|entries| {
+                entries.flatten().any(|e| {
+                    e.file_type().is_ok_and(|t| t.is_dir())
+                        && is_year_name(&e.file_name().to_string_lossy())
+                })
+            });
+        return if !encrypted && has_data {
+            Err(Error::UnsupportedFolder)
+        } else {
+            Ok(())
+        };
+    };
+    match config.get("schema_version") {
+        None | Some(Value::Null) => Err(Error::UnsupportedFolder),
+        Some(Value::Number(n)) => match n.as_u64() {
+            Some(ENCRYPTED_VERSION)
+                if config.get(NORMALISED_MARKER) == Some(&Value::Bool(true)) =>
+            {
+                Ok(())
+            }
+            Some(v) if v <= ENCRYPTED_VERSION => Err(Error::UnsupportedFolder),
+            _ => Err(Error::UnsupportedSchema {
+                found: n.to_string(),
+            }),
+        },
+        Some(other) => Err(Error::UnsupportedSchema {
+            found: other.to_string(),
+        }),
+    }
 }
 
 fn parse_json(rel: &RelPath, bytes: &[u8]) -> Result<Value> {

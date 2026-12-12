@@ -3,7 +3,7 @@
 import { readPhoto } from '../components/avatar';
 import { Store } from '../store';
 
-/** The default watermark file; D29: an older folder may name a PNG in school.json. */
+/** The default watermark file (an SVG; 0.47 cleared a PNG named in school.json, D29). */
 const DEFAULT_WATERMERK = 'afbeeldingen/school-watermerk.svg';
 
 /** The school's watermark at the bottom right of the app (split from app.js in step 44b). */

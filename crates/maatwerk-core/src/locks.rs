@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::paths::{RelPath, is_year_name};
-use crate::rights::scores::{WIS_SUBS, exam_wi_variants, exam_wis_subs, group_wis_sub};
+use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
@@ -117,7 +117,8 @@ thread_local! {
 }
 
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
-/// (it puts back a version that existed), not an edit. Nothing else may call it.
+/// (it puts back a version that existed), not an edit. Nothing else may call it (tests set up
+/// older shapes with it).
 pub fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
@@ -195,8 +196,13 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     }
 }
 
-/// An id as text: student ids are strings since v3 (C8), numbers in older files.
+/// An id as text (student and question ids are strings; 0.47 turned older numbers into text).
 fn id_text(v: &Value) -> Option<String> {
+    v.as_str().map(str::to_owned)
+}
+
+/// A jaarlaag as text: `"3"` and `3` are the same jaarlaag (see [`same`]).
+fn jaarlaag_text(v: &Value) -> Option<String> {
     match v {
         Value::String(s) => Some(s.clone()),
         Value::Number(n) => Some(n.to_string()),
@@ -490,7 +496,7 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
     }
     let jaarlaag: u32 = exam
         .get("jaarlaag")
-        .and_then(id_text)
+        .and_then(jaarlaag_text)
         .and_then(|j| j.trim().parse().ok())?;
     if jaarlaag >= 4 {
         exam_wis_subs(exam).is_empty().then_some(
@@ -506,24 +512,8 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
     }
 }
 
-/// The subcategories whose groups an exam takes: its own, or for a wiskunde 4-6 exam without one
-/// (older data: every group fits) all four (review 53d M1).
-fn wis_subs_in_effect(exam: &Value) -> Vec<String> {
-    let subs = exam_wis_subs(exam);
-    let jaarlaag = exam
-        .get("jaarlaag")
-        .and_then(id_text)
-        .and_then(|j| j.trim().parse::<u32>().ok())
-        .unwrap_or(0);
-    if subs.is_empty() && text_of(exam, "subject") == Some("wi") && jaarlaag >= 4 {
-        return WIS_SUBS.iter().map(|s| (*s).to_owned()).collect();
-    }
-    subs
-}
-
 /// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
-/// no student of its groups has data for the exam's family. An older 4-6 exam without one counts
-/// as all four, so choosing one is checked too (review 53d M1).
+/// no student of its groups has data for the exam's family.
 fn guard_wis_subs(
     storage: &Storage,
     rel: &RelPath,
@@ -533,8 +523,8 @@ fn guard_wis_subs(
     old: &Value,
     new: &Value,
 ) -> Result<()> {
-    let after = wis_subs_in_effect(new);
-    let removed: Vec<String> = wis_subs_in_effect(old)
+    let after = exam_wis_subs(new);
+    let removed: Vec<String> = exam_wis_subs(old)
         .into_iter()
         .filter(|s| !after.contains(s))
         .collect();
@@ -675,9 +665,8 @@ fn guard_family_member(
         let (root_obs, new_obs) = (ids_of(&root, "obs_ids"), ids_of(new, "obs_ids"));
         let had = old.map(|o| ids_of(o, "obs_ids")).unwrap_or_default();
         let dropped = root_obs.iter().any(|o| !new_obs.contains(o));
-        let gained = new_obs
-            .iter()
-            .any(|o| !root_obs.contains(o) && !had.contains(o));
+        // Decision 207: never one the original lacks, not even one the attempt had.
+        let gained = new_obs.iter().any(|o| !root_obs.contains(o));
         if (old.is_none() || had != new_obs) && (dropped || gained) {
             return Err(refuse(
                 rel,
@@ -792,16 +781,9 @@ pub fn save_exam_family(
                 "Een poging mist een observatie van het origineel.".into(),
             ));
         }
-        // An attempt keeps its own older observaties, never gains new ones (decision 5,
-        // review 41 m4): what neither the original nor its file on disk has is refused.
-        let id = text_of(e, "id").unwrap_or_default();
-        let had = read_exam(storage, year, id)?
-            .map(|old| ids_of(&old, "obs_ids"))
-            .unwrap_or_default();
-        if ids_of(e, "obs_ids")
-            .iter()
-            .any(|o| !root_obs.contains(o) && !had.contains(o))
-        {
+        // An attempt has exactly the original's observaties (decision 5; 0.47 gave the
+        // original those only a resit had, decision 207).
+        if ids_of(e, "obs_ids").iter().any(|o| !root_obs.contains(o)) {
             return Err(refuse(
                 &root_rel,
                 "De observaties van een herkansing of inhaaltoets zijn die van het origineel: pas \
@@ -884,7 +866,10 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
             if ids_of(&exam, "obs_ids").contains(id) {
                 out.tests.push(LinkedTest {
                     title: format!("{} ({year})", label(&exam, "title")),
-                    jaarlaag: exam.get("jaarlaag").and_then(id_text).unwrap_or_default(),
+                    jaarlaag: exam
+                        .get("jaarlaag")
+                        .and_then(jaarlaag_text)
+                        .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: label(&exam, "subject"),
                     variants: exam_wi_variants(&exam),
@@ -949,25 +934,14 @@ fn guard_obs_delete(storage: &Storage, rel: &RelPath, id: &str) -> Result<()> {
     ))
 }
 
-/// The vakken of an observatie: `subjects`, or the older single `subject`.
+/// The vakken of an observatie (`subjects`).
 fn obs_vakken(obs: &Value) -> Vec<String> {
-    let list = texts(obs, "subjects");
-    if list.is_empty() {
-        text_of(obs, "subject")
-            .map(str::to_owned)
-            .into_iter()
-            .collect()
-    } else {
-        list
-    }
+    texts(obs, "subjects")
 }
 
-/// Toetstypes, absent meaning `toets` (decision 23).
+/// Toetstypes (decision 23; 0.47 gave every observatie the list).
 fn toetstypes(obs: &Value) -> Vec<String> {
-    match obs.get(crate::rubrics::TOETSTYPES_FIELD) {
-        Some(Value::Array(_)) => texts(obs, crate::rubrics::TOETSTYPES_FIELD),
-        _ => vec!["toets".to_owned()],
-    }
+    texts(obs, crate::rubrics::TOETSTYPES_FIELD)
 }
 
 /// Whether `value` is allowed by `list`, where an empty list allows everything (an observatie
@@ -1088,7 +1062,10 @@ fn shares(a: &[String], b: &[String]) -> bool {
 /// came from elsewhere. Empty when it fits. The write guard is stricter (decision 12: no value
 /// in use is removed), so the app cannot make what this reports.
 pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
-    let jaarlaag = exam.get("jaarlaag").and_then(id_text).unwrap_or_default();
+    let jaarlaag = exam
+        .get("jaarlaag")
+        .and_then(jaarlaag_text)
+        .unwrap_or_default();
     let (ss, mine) = (texts(exam, "schoolsoort"), texts(obs, "schoolsoort"));
     let subject = text_of(exam, "subject").unwrap_or("?");
     let mut out = Vec::new();
@@ -1115,7 +1092,7 @@ pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
 pub(crate) fn po_misfits_rubric(po: &Value, rubric: &Value) -> Vec<String> {
     let (ss, theirs) = (texts(po, "schoolsoort"), texts(rubric, "schoolsoort"));
     let mut out = Vec::new();
-    if let Some(j) = po.get("jaarlaag").and_then(id_text)
+    if let Some(j) = po.get("jaarlaag").and_then(jaarlaag_text)
         && !texts(rubric, "jaarlagen").contains(&j)
     {
         out.push(format!("jaarlaag {j}"));

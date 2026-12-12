@@ -5,7 +5,6 @@ import {
   blankQuestions,
   cascadeStructure,
   extractBoundaries,
-  guessStructureMode,
   examQuestionLabels,
   questionLabel,
   questionLabels,
@@ -39,10 +38,10 @@ describe('question structure', () => {
     expect(questionLabels(qs, 'roman').slice(2, 5)).toEqual(['I3', 'II4', 'III5']);
   });
 
-  it('labels an old exam without a structure mode by its guessed mode', () => {
+  it('labels an exam by its structure mode', () => {
     const qs = blankQuestions(3);
     cascadeStructure(qs, [1, null, 2], 'alpha');
-    const labels = examQuestionLabels({ questions: qs });
+    const labels = examQuestionLabels({ questions: qs, structureMode: 'alpha' });
     expect([...labels.values()]).toEqual(['1a', '1b', '2']);
     expect(examQuestionLabels({ questions: qs, structureMode: 'total' }).get('q1')).toBe('q1');
   });
@@ -52,14 +51,6 @@ describe('question structure', () => {
     cascadeStructure(qs, [1, null, 3, null], 'roman');
     expect(extractBoundaries(qs, 'roman')).toEqual([1, null, 3, null]);
     expect(extractBoundaries([], 'roman')).toEqual([]);
-  });
-
-  it('guesses the mode of an old exam from its first question', () => {
-    expect(guessStructureMode('II')).toBe('roman');
-    expect(guessStructureMode('B')).toBe('alpha2');
-    expect(guessStructureMode('3')).toBe('alpha');
-    expect(guessStructureMode('')).toBe('seq');
-    expect(guessStructureMode(null)).toBe('seq');
   });
 
   it('has ten section buttons in every mode', () => {

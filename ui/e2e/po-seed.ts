@@ -21,7 +21,8 @@ export interface SeedOptions {
   scores?: boolean;
   /**
    * Step 23 grading: Valtoren 15 of 17 (8,8) with a group line −0,5 and, for Noor Bakker, an own
-   * line +0,3 (8,3 and 8,6); Projectgroep 2 only Theorie 4, without a `po` entry (Bezig).
+   * line +0,3 (8,3 and 8,6); Projectgroep 2 only Theorie 4 (Bezig). Every grading names its
+   * projectgroep, as 0.47 wrote them (N14).
    */
   grading?: boolean;
 }
@@ -72,6 +73,9 @@ export function poExam(fields: Record<string, unknown> = {}): Record<string, unk
   };
 }
 
+/** The seeded projectgroep of a student. */
+const groupOf = (id: string) => (['900001', '900101'].includes(id) ? 'pg-1' : 'pg-2');
+
 /** The files to seed; reads the fixture first (it goes to `/`). */
 export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<string, unknown>> {
   // Wait for the start screen: WebKit logs "Importing a module script failed." when the login's
@@ -120,7 +124,11 @@ export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<st
     for (const [id, cats] of Object.entries(points)) {
       const rel = `${YEAR}/scores/nat/${id}.json`;
       const old = ((await read(rel)) as ScoreFile | null) ?? { student_id: id };
-      files[rel] = { ...old, scores: { ...(old.scores ?? {}), [PO_ID]: cats } };
+      files[rel] = {
+        ...old,
+        scores: { ...(old.scores ?? {}), [PO_ID]: cats },
+        po: { [PO_ID]: { projectgroep: groupOf(id) } },
+      };
     }
   }
   if (o.grading) {
@@ -145,7 +153,7 @@ export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<st
               },
               po: { [PO_ID]: { ...g.po, ownLines: own[id] ?? [] } },
             }
-          : {}),
+          : { po: { [PO_ID]: { projectgroep: 'pg-2' } } }),
       };
     }
   }

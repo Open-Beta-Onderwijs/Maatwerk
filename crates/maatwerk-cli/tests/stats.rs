@@ -23,8 +23,14 @@ fn exam(id: &str, extra: Value) -> Value {
     v
 }
 
-/// Year 2024-2025: a PTA. Year 2025-2026: toets 1 with a herkansing, a PTA, a test of another vak.
+/// [`plain_folder`] sealed as the app stores it (debug build: the test key).
 fn data_folder(root: &Path) {
+    plain_folder(root);
+    maatwerk_core::devtools::seal_in_place(root, &maatwerk_core::vault::Kek::builtin()).unwrap();
+}
+
+/// Year 2024-2025: a PTA. Year 2025-2026: toets 1 with a herkansing, a PTA, a test of another vak.
+fn plain_folder(root: &Path) {
     let old = root.join("2024-2025");
     let new = root.join("2025-2026");
     write(
@@ -157,7 +163,7 @@ fn it_writes_nothing() {
     assert_eq!(listing(dir.path()), before);
 }
 
-/// Step 41b: the same data in an encrypted folder gives the same report.
+/// Step 41b: the same data written through Storage or sealed gives the same report.
 #[test]
 fn an_encrypted_folder_gives_the_same_report() {
     use maatwerk_core::paths::RelPath;
@@ -173,7 +179,7 @@ fn an_encrypted_folder_gives_the_same_report() {
         }
     }
     let plain = tempfile::tempdir().unwrap();
-    data_folder(plain.path());
+    plain_folder(plain.path());
     let encrypted = tempfile::tempdir().unwrap();
     let locks = tempfile::tempdir().unwrap();
     init_encrypted(encrypted.path()).unwrap();
@@ -193,7 +199,27 @@ fn an_encrypted_folder_gives_the_same_report() {
         "no plain names: {stored:?}"
     );
     let args = ["--year", "2025-2026", "--vak", "nat", "--json"];
-    let (a, b) = (run(&args, plain.path()), run(&args, encrypted.path()));
+    let sealed = tempfile::tempdir().unwrap();
+    data_folder(sealed.path());
+    let (a, b) = (run(&args, sealed.path()), run(&args, encrypted.path()));
+    // Step 54b: a plain folder is refused, not read as empty.
+    let refused = run(&args, plain.path());
+    assert!(!refused.status.success());
+    let numbers = Command::new(env!("CARGO_BIN_EXE_maatwerk-cli"))
+        .arg("numbers")
+        .arg(plain.path())
+        .args(["--year", "2025-2026", "--vak", "nat"])
+        .output()
+        .unwrap();
+    assert!(
+        !numbers.status.success(),
+        "numbers refuses a plain folder too"
+    );
+    assert!(
+        String::from_utf8_lossy(&numbers.stderr).contains("Maatwerk 0.47"),
+        "{}",
+        String::from_utf8_lossy(&numbers.stderr)
+    );
     assert!(b.status.success(), "{}", String::from_utf8_lossy(&b.stderr));
     assert_eq!(
         String::from_utf8(a.stdout).unwrap(),

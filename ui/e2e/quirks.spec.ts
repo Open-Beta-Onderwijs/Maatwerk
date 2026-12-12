@@ -266,47 +266,22 @@ test('step 41b: without a fitting copy there is no "Sleutel herstellen"', async 
   await expect(page.getByRole('button', { name: 'Sleutel herstellen' })).toHaveCount(0);
 });
 
-test('C1, step 18: an older folder offers the conversion, after a preview and a confirmation', async ({
+test('C1, step 54b: a folder from before 0.47 is refused with the 0.47 advice', async ({
   page,
 }) => {
   await page.addInitScript(() => {
     (window as unknown as { __maatwerkMockFolderStatus: unknown }).__maatwerkMockFolderStatus = {
       dataDir: 'D:/OneDrive/Maatwerk/data',
-      error: { code: 'needs_migration', message: 'needs migration', details: { found: '2' } },
+      error: { code: 'unsupported_folder', message: 'older folder', details: {} },
     };
   });
   await page.goto('/');
-  const region = page.getByRole('region', { name: 'Gegevensmap omzetten' });
-  await expect(region).toContainText('eenmalig worden omgezet');
-  await expect(region).toContainText('D:/OneDrive/Maatwerk/data');
-  // Decision 13: the resits' observaties, before and after, before anything happens.
-  const preview = region.locator('.migration-preview');
-  await expect(preview).toContainText('observaties vóór: geen; na: Rekenfout');
-  await expect(preview).toContainText('12 bestanden bijwerken, 1 verplaatsen, 3 verwijderen');
-  await expect(preview).toContainText('leerling 1002 stond er dubbel in');
-  const go = page.getByRole('button', { name: 'Omzetten' });
-  await expect(go).toBeDisabled();
-  await page.locator('#migration-confirm').check();
-  await go.click();
-  await expect(region).toContainText('Gegevensmap omgezet van versie 2 naar 3.');
-  await expect(region).toContainText('Back-up:');
-  // The report itemises the migration warnings and every check issue (cutover dry run: the
-  // warnings were only counted before).
-  const report = page.getByRole('region', { name: 'Verslag van het omzetten' });
-  await expect(report).toContainText('Verslag (ook na het starten te lezen):');
-  await expect(report).toContainText('leerling 1002 stond er dubbel in');
-  await expect(report).toContainText('0 fouten, 2 waarschuwingen');
-  await expect(report.locator('tbody tr')).toHaveCount(2);
-  await expect(report).toContainText('toets-1 (1).json');
-  await expect(report).toContainText('verwijst naar groep 4H9');
-  await page.getByRole('button', { name: 'Maatwerk starten' }).click();
+  const alert = page.getByRole('alert');
+  await expect(alert).toContainText('van een oudere Maatwerk-versie');
+  await expect(alert).toContainText('Open hem eerst met Maatwerk 0.47');
+  await expect(page.getByRole('button', { name: 'Omzetten' })).toHaveCount(0);
   const calls = await withMock(page, (m) => m.calls.map((c) => c[0]));
-  expect(calls).toEqual(expect.arrayContaining(['migrateDataFolder', 'restartApp']));
   expect(calls).not.toContain('listYears');
-  const runs = await withMock(page, (m) =>
-    m.calls.filter((c) => c[0] === 'migrateDataFolder').map((c) => c[1]),
-  );
-  expect(runs).toEqual([true, undefined]);
 });
 
 test('C17: a colleague saved the opdracht meanwhile: keep my text, choose what happens', async ({

@@ -14,7 +14,7 @@ fn rel(s: &str) -> RelPath {
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let mut storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     storage.set_app_version(PO_EXAM_MIN_APP_VERSION);
     storage
         .write_json(
@@ -176,9 +176,10 @@ fn an_unreadable_rubric_in_use_is_refused_clearly() {
     )
     .unwrap_err(); // the guard refuses writing it ...
     fs::create_dir_all(s.data_dir().resolve(&rel("rubrics")).unwrap()).unwrap();
+    let bad = br#"{"id":"r1","categories":[{"id":"a","max":"x","soort":5,"niveaus":7}]}"#;
     fs::write(
-        s.data_dir().resolve(&path).unwrap(),
-        r#"{"id":"r1","categories":[{"id":"a","max":"x","soort":5,"niveaus":7}]}"#,
+        s.physical_path(&path).unwrap(),
+        s.codec().seal(&path, bad).unwrap(),
     )
     .unwrap(); // ... so it is written by hand
     let (exam_path, exam) = po_exam("2025-2026", "p1", "r1");
@@ -387,12 +388,12 @@ fn a_rubric_in_use_cannot_be_deleted() {
 fn without_school_json_a_rubric_is_still_saved() {
     let tmp = tempfile::tempdir().unwrap();
     let mut s =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     s.set_app_version(PO_MIN_APP_VERSION);
     s.write_json(&rel("rubrics/r1.json"), &rubric("r1"), Expect::Missing)
         .unwrap();
-    assert!(!tmp.path().join("data").join("school.json").exists());
-    assert!(fs::metadata(tmp.path().join("data/rubrics/r1.json")).is_ok());
+    assert!(!s.physical_path(&rel("school.json")).unwrap().exists());
+    assert!(s.physical_path(&rel("rubrics/r1.json")).unwrap().is_file());
 }
 
 /// A rubric in use (r1 by p1) with a locked change: another max.
@@ -412,11 +413,10 @@ fn an_unreadable_exam_file_blocks_a_locked_change_and_a_delete() {
     s.write_json(&path, &rubric("r1"), Expect::Missing).unwrap();
     let exams = rel("2025-2026/exams");
     fs::create_dir_all(s.data_dir().resolve(&exams).unwrap()).unwrap();
+    let kapot = rel("2025-2026/exams/kapot.json");
     fs::write(
-        s.data_dir()
-            .resolve(&rel("2025-2026/exams/kapot.json"))
-            .unwrap(),
-        "{ niet af",
+        s.physical_path(&kapot).unwrap(),
+        s.codec().seal(&kapot, b"{ niet af").unwrap(),
     )
     .unwrap();
     let err = message(

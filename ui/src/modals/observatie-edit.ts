@@ -18,7 +18,6 @@ import {
   OBS_LOCK_TITLE,
   lockAll,
   obsLockedValues,
-  withUsedValues,
   type ObsLinkScopes,
   type ObsScope,
 } from '../domain/obs-locks';
@@ -41,7 +40,6 @@ interface ObsForm extends Observatie {
   leeradvies?: string;
   schoolsoort?: string[];
   subjects?: string[];
-  subject?: string;
   jaarlagen?: string[];
 }
 
@@ -95,8 +93,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         subjects: [vak],
         jaarlagen: [],
       };
-  // Legacy single-subject field.
-  const subjects = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [vak];
+  const subjects = obs.subjects?.length ? obs.subjects : [vak];
   obs.subjects = subjects;
   // Not every school year could be read (review 37 m2): fail closed, as if it were used.
   const incomplete = isEdit && (Store.obsUsageIncomplete() as boolean);
@@ -105,11 +102,11 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const linked: ObsLinkScopes = isEdit
     ? (Store.obsLinkScopes(obs.id) as ObsLinkScopes)
     : { tests: [], rubrics: [] };
-  const initialScope: ObsScope = withUsedValues(linked, {
+  const initialScope: ObsScope = {
     jaarlagen: (obs.jaarlagen ?? []).map(String),
     schoolsoort: obs.schoolsoort ?? [],
     subjects,
-  });
+  };
   obs.jaarlagen = [...initialScope.jaarlagen];
   obs.schoolsoort = [...initialScope.schoolsoort];
   const links: ObsLinkScopes = incomplete ? lockAll(initialScope) : linked;
@@ -155,7 +152,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         ${vakkenField('obs-subj-group', subjects, lock(locked.vakken))}
         <div class="obs-edit-row">
           ${jaarlagenField('obs-jl-group', obs.jaarlagen ?? [], lock(locked.jaarlagen))}
-          ${toetstypeField(obsToetstypes(obs), usedInTest, isEdit ? obs.id : undefined)}
+          ${toetstypeField(isEdit ? obsToetstypes(obs) : ['toets'], usedInTest, isEdit ? obs.id : undefined)}
         </div>
       </div>
       <aside class="obs-picker" aria-label="Icoon kiezen">
@@ -263,7 +260,6 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
             jaarlagen,
             toetstypes: readToetstypes(form),
           };
-          delete updated.subject;
           await Store.upsertObservation(updated);
           closeModal();
           toast('Observatie opgeslagen.', 'success');

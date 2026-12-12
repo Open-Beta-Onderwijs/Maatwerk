@@ -13,7 +13,7 @@ const Y: &str = "2025-2026";
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     let put = |rel: &str, v: Value| {
         s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
             .unwrap();

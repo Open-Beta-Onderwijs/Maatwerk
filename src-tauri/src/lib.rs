@@ -105,7 +105,6 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             opdrachten::copy_opdracht_folder,
             opdrachten::add_opdracht_version,
             opdrachten::delete_opdracht_folder,
-            data::migrate_data_folder,
             data::validate_data_folder,
             data::rubric_usage,
             data::exam_has_data,
@@ -297,7 +296,7 @@ pub fn run() {
             let session_file = app.path().app_config_dir()?.join("session.json");
             // `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\output\<pid>`; old runs' folders go after a day.
             let output_dir = app.path().app_cache_dir()?.join("output");
-            // Migration backups (also the automatic v3 -> v4 one at start): local, outside OneDrive.
+            // Local, outside OneDrive: this PC's copy of the key file (`key_cache_dir`).
             let backup_dir = app.path().app_local_data_dir()?.join("backups");
             let handle = app.handle().clone();
             let slot = Arc::new(state::CoreSlot::default());
@@ -482,7 +481,6 @@ mod tests {
             "copy_opdracht_folder",
             "add_opdracht_version",
             "delete_opdracht_folder",
-            "migrate_data_folder",
             "accept_stamp",
             "reset_pin",
             "restore_from_snapshot",

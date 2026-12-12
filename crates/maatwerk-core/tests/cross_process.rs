@@ -46,13 +46,10 @@ fn worker() {
 #[test]
 fn three_processes_lose_no_update() {
     let tmp = tempfile::tempdir().unwrap();
-    // A v2 folder (C1); the year folder the workers create would otherwise look like v1.
-    std::fs::create_dir_all(tmp.path().join("data")).unwrap();
-    std::fs::write(
-        tmp.path().join("data/config.json"),
-        r#"{"schema_version": 3}"#,
-    )
-    .unwrap();
+    // A new (encrypted) folder, made before the workers open it.
+    drop(
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap(),
+    );
     let exe = std::env::current_exe().unwrap();
     let children: Vec<_> = (0..2)
         .map(|_| {

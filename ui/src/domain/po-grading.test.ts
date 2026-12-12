@@ -127,9 +127,5 @@ describe('PO grading in a score file (step 23, decision 19)', () => {
     const b: ScoreRecord = { po: { p: { projectgroep: 'g1' } } };
     expect(groupSource([null, a, b], 'p', 'g1')).toBe(b);
     expect(groupSource([a], 'p', 'g1')).toBeNull();
-    // Scores without a stamp (before step 23) count for the member's current group.
-    const old: ScoreRecord = { scores: { p: { a: 2 } } };
-    expect(groupSource([a, {}, old], 'p', 'g1')).toBe(old);
-    expect(groupSource([b, old], 'p', 'g1')).toBe(b);
   });
 });

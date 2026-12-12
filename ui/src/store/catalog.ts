@@ -19,10 +19,9 @@ import type { StoreError } from './types';
 import { examWiVariants } from '../domain/wis-subs';
 
 // ── Observaties ────────────────────────────────────────────────────────────
-/** An observatie's vakken: `subjects`, or the older single `subject`. */
+/** An observatie's vakken (`subjects`). */
 function obsSubjects(obs: Observatie): string[] {
-  if (Array.isArray(obs.subjects)) return obs.subjects;
-  return obs.subject ? [obs.subject] : [];
+  return Array.isArray(obs.subjects) ? obs.subjects : [];
 }
 
 /** Whether the observatie belongs to `subject` (`wi`: any wiskunde variant). */
@@ -60,10 +59,8 @@ export async function upsertObservation(
   obs: Observatie,
   subject = getActiveSubject()!,
 ): Promise<void> {
-  // An empty `subjects` list falls back to the single `subject`, then to the active vak.
-  const given = obs.subjects?.length ? obs.subjects : null;
-  const { subject: single, ...rest } = obs;
-  const updated = { ...rest, subjects: given ?? (single ? [single] : [subject]) };
+  // An empty `subjects` list falls back to the active vak.
+  const updated = { ...obs, subjects: obs.subjects?.length ? obs.subjects : [subject] };
   await saveEntity(ypObs(updated.id), updated, updated._meta?.rev);
   await reloadObservaties(subject);
 }

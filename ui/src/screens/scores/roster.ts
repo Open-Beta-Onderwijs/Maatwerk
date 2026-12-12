@@ -34,9 +34,11 @@ export function groupStudentsOf(group: Group, allStudents: Student[]): Student[]
     .sort((a, b) => (a.achternaam ?? '').localeCompare(b.achternaam ?? ''));
 }
 
-/** The exam's observaties, by name. */
-export function examObservaties(exam: Exam): Observatie[] {
-  const allObs = Store.getObservatiesSync() as Observatie[];
+/** The exam's observaties, by name, from `allObs` (the vak's list in the Store cache). */
+export function examObservaties(
+  exam: Exam,
+  allObs: Observatie[] = Store.getObservatiesSync() as Observatie[],
+): Observatie[] {
   return (exam.obs_ids ?? [])
     .map((id) => allObs.find((o) => o.id === id))
     .filter((o): o is Observatie => !!o)

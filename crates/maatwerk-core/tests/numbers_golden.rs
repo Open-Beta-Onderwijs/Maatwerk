@@ -6,8 +6,10 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
+use maatwerk_core::devtools::seal_in_place;
 use maatwerk_core::numbers::vak_numbers;
 use maatwerk_core::storage::Storage;
+use maatwerk_core::vault::Kek;
 use serde_json::{Value, json};
 
 fn golden() -> PathBuf {
@@ -78,6 +80,8 @@ fn numbers_match_the_golden_at_every_format() {
             serde_json::from_str(&fs::read_to_string(&settings).unwrap()).unwrap();
         inst["gemiddelden"] = json!({ "r": format(r), "se": format(se) });
         fs::write(&settings, inst.to_string()).unwrap();
+        // The golden folder is kept plain in git; the app reads it sealed (step 54b).
+        seal_in_place(&data, &Kek::builtin()).unwrap();
         let storage = Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
 
         for file in fs::read_dir(&case).unwrap() {

@@ -16,7 +16,7 @@ import {
   type People,
 } from '../../components/berichten/people';
 import { berichtenButtonHtml, wireSidePanel } from '../../components/berichten/side-panel';
-import type { TagState } from '../../components/berichten/thread';
+import type { TagState, ThreadContext } from '../../components/berichten/thread';
 import { examThreadId, type Suggestion, type Tag } from '../../domain/berichten';
 import { formatNumber } from '../../domain/format';
 import { examQuestionLabels } from '../../domain/question-structure';
@@ -26,7 +26,7 @@ import { Store } from '../../store';
 import { esc } from '../../utils/html';
 import { ICONS } from '../../utils/icons';
 import { gridLayout } from './cells';
-import { examGroups } from './roster';
+import { examGroups, examObservaties } from './roster';
 import { session } from './session';
 import { examNumber } from '../../domain/exam-info';
 
@@ -75,6 +75,37 @@ function columnOf(exam: Exam, obs: Observatie[], tag: Tag): number {
     return oi < 0 ? -1 : layout.obsStart + oi;
   }
   return -1;
+}
+
+/**
+ * The thread's context. The observaties come from the exam and the Store, not from the grid
+ * (`session.activeObs`): the message menu opens the panel before the grid is built, and then
+ * every observatie tag showed as removed and `#` offered none (0.47.1, user).
+ */
+export async function scoreThreadContext(
+  exam: Exam,
+  year: string,
+  me: string,
+  marks: Pick<ThreadContext, 'onTagClick' | 'isMarked'>,
+): Promise<Omit<ThreadContext, 'thread' | 'onClose' | 'onRead' | 'compact'>> {
+  const vak = exam.subject ?? Store.getActiveSubject() ?? '';
+  // The grid's list: the vak logged in with (the admin has none: the exam's).
+  const obsVak = Store.getActiveSubject() ?? exam.subject;
+  const obs = examObservaties(exam, obsVak ? await Store.getObservaties(obsVak) : []);
+  const p = await peopleOf(examGroups(exam, year), year, obs, vak, me);
+  return {
+    kind: 'toets',
+    title: exam.title ?? '',
+    ...(exam.volgnummer ? { badge: examNumber(exam) } : {}),
+    audience: audienceLine(p),
+    me,
+    users: new Map(p.users.map((u) => [u.id, u])),
+    roleOf: (id, linked) => roleOf(p, id, linked),
+    onLinked: (linked) => useThreadLinked(p, linked),
+    suggestions: (t) => suggestions(p, exam, t),
+    tagState: (tag) => tagState(p, exam, tag),
+    ...marks,
+  };
 }
 
 /** Wires the button and the panel; call in the modal's `onShow`. */
@@ -127,29 +158,11 @@ export function wireScoreBerichten(el: HTMLElement, exam: Exam, year: string): v
     className: 'sc-ber-side',
     thread,
     onClosed: () => mark(null),
-    context: async () => {
-      const p = await peopleOf(
-        examGroups(exam, year),
-        year,
-        session.activeObs,
-        exam.subject ?? Store.getActiveSubject() ?? '',
-        me,
-      );
-      return {
-        kind: 'toets',
-        title: exam.title ?? '',
-        ...(exam.volgnummer ? { badge: examNumber(exam) } : {}),
-        audience: audienceLine(p),
-        me,
-        users: new Map(p.users.map((u) => [u.id, u])),
-        roleOf: (id, linked) => roleOf(p, id, linked),
-        onLinked: (linked) => useThreadLinked(p, linked),
-        suggestions: (t) => suggestions(p, exam, t),
-        tagState: (tag) => tagState(p, exam, tag),
+    context: () =>
+      scoreThreadContext(exam, year, me, {
         onTagClick: (tag) => mark(tag),
         isMarked: (tag) => !!marked && marked.kind === tag.kind && marked.id === tag.id,
-      };
-    },
+      }),
   });
   onModalCleanup(() => {
     session.berMarkCol = -1;

@@ -19,6 +19,7 @@ describe('MockApi', () => {
     expect(await api.readJson('config.json')).toEqual({
       activeYear: '2025-2026',
       schema_version: 3,
+      genormaliseerd: true,
     });
     expect(await api.readOpdrachten()).toHaveLength(7);
     const exams = await api.readAllJson('2025-2026/exams');

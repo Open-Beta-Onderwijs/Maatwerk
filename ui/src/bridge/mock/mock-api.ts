@@ -2,7 +2,7 @@
 
 // In-memory backend for `npm run dev:mock`, Vitest and Playwright. Emulates the
 // reference main process (docs/reference/ipc-api.md) on a virtual data folder
-// seeded from tools/fixtures (format v2, docs/reference/data-files-v2.md): CAS
+// seeded from tools/fixtures (plain JSON of the current format, data-files-v3.md): CAS
 // on the SHA-1 of the file bytes, own writes are not echoed, external writes
 // (test hooks below) emit `data:changed`. Typst calls return canned output.
 // Integrity stamps (C19) are not computed. PINs (Step 7b) are stored as
@@ -17,7 +17,6 @@ import type {
   DataCheck,
   DataFolderStatus,
   ProblemInfo,
-  MigrationResult,
   PinCheck,
   RubricUse,
   RapportenYear,
@@ -122,7 +121,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 }
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '0.46.5';
+export const MOCK_APP_VERSION = '0.47.1';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -251,37 +250,6 @@ export class MockApi implements MaatwerkApi {
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
   /** What `tamperedFiles` reports; tests fill it. */
   tampered: string[] = [];
-  /** What `migrateDataFolder` returns; tests may replace it. */
-  migration: MigrationResult = {
-    fromVersion: 2,
-    toVersion: 3,
-    applied: true,
-    backup: 'C:\\Users\\docent\\AppData\\Local\\maatwerk\\backups\\maatwerk-backup-v1.zip',
-    written: 12,
-    moved: 1,
-    deleted: 3,
-    warnings: ['Groep 4H1: leerling 1002 stond er dubbel in; de eerste is gehouden.'],
-    notes: ['2025-2026 Toets 1 — HERKANSING (van Toets 1): observaties vóór: geen; na: Rekenfout'],
-    validation: {
-      filesChecked: 12,
-      issues: [
-        {
-          severity: 'warning',
-          kind: 'stray',
-          path: 'nat/2025-2026/scores/toets-1 (1).json',
-          message: 'Conflictkopie van OneDrive; Maatwerk gebruikt dit bestand niet.',
-        },
-        {
-          severity: 'warning',
-          kind: 'reference',
-          path: 'nat/2025-2026/toetsen.json',
-          message: 'Toets toets-2 verwijst naar groep 4H9, die niet bestaat.',
-        },
-      ],
-    },
-    reportFile:
-      'C:\\Users\\docent\\AppData\\Local\\maatwerk\\backups\\maatwerk-backup-v1 verslag.txt',
-  };
   /** Logged-in user and wrong attempts (maatwerk-core::auth::Auth). */
   private authSession: string | null = null;
   /** The role of the login (step 35): `docent`, `bestuur:<vak>`, `beheer` or `gast:<vak>`. */
@@ -822,7 +790,6 @@ export class MockApi implements MaatwerkApi {
       versieGroep: group,
     };
     delete copy._meta;
-    delete copy.typFile;
     const newRel = `opdrachten/${newId}/opdracht.json`;
     this.refuseWrite(newRel, copy as Json);
     const saved = this.putStamped(newRel, copy, null);
@@ -1132,13 +1099,6 @@ export class MockApi implements MaatwerkApi {
   async logUiError(message: string): Promise<void> {
     this.record('logUiError', [message]);
     this.uiErrors.push(message);
-  }
-
-  async migrateDataFolder(dryRun?: boolean): Promise<MigrationResult> {
-    this.record('migrateDataFolder', [dryRun]);
-    const result = structuredClone(this.migration);
-    if (!dryRun) return result;
-    return { ...result, applied: false, backup: null, validation: null, reportFile: null };
   }
 
   async vakNumbers(year: string, vak: string): Promise<VakNumbers> {
@@ -1833,7 +1793,6 @@ export class MockApi implements MaatwerkApi {
       dropped += Array.isArray(source.observaties) ? source.observaties.length : 0;
       const rest: Record<string, unknown> = { ...source };
       delete rest._meta;
-      delete rest.typFile;
       delete rest.versieGroep;
       if (sources.length > 1) rest.versieGroep = group ??= newId;
       const copy = stampMeta(

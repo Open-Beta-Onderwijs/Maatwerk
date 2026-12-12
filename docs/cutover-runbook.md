@@ -1,8 +1,10 @@
 # Cutover runbook: from the old app to Maatwerk
 
-> **History (step 39a, PLAN-2 decision 88).** Since 1.0 Maatwerk no longer converts a v1 folder:
-> it says to convert it with Maatwerk 0.29 first. This runbook is for that 0.29 conversion; the
-> v2 -> v3 step (section 8) is still in the app.
+> **History (step 39a, PLAN-2 decision 88; step 54b, decision 201).** Since 1.0 Maatwerk
+> converts no folder at all: a folder that 0.47 has not normalised is refused with "Open hem
+> eerst met Maatwerk 0.47 om hem bij te werken". `maatwerk-cli migrate` and the start screen
+> conversion are gone. This runbook records how the conversions were done (0.29 for v1, 0.47 for
+> v2/v3 and the normalise run); keep those exes to convert an old backup.
 
 The one-time switch from the Electron app (v1 data folder) to Maatwerk (format v2,
 [`reference/data-files-v2.md`](reference/data-files-v2.md)). Planned after Step 8; the date is the

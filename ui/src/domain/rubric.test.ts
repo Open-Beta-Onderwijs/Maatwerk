@@ -101,9 +101,9 @@ describe('rubric rules (WebAssembly)', () => {
     expect(checkRubric(copy).valid).toBe(true);
   });
 
-  it('toetstypes: absent or empty means toets', () => {
-    expect(obsToetstypes({})).toEqual(['toets']);
-    expect(obsToetstypes({ toetstypes: [] })).toEqual(['toets']);
+  it('toetstypes: as written, unknown ones left out (0.47 gave every observatie the list)', () => {
+    expect(obsToetstypes({ toetstypes: ['toets'] })).toEqual(['toets']);
+    expect(obsToetstypes({})).toEqual([]);
     expect(obsToetstypes({ toetstypes: ['po', 'x'] })).toEqual(['po']);
     expect(obsHasToetstype({ toetstypes: ['toets', 'po'] }, 'po')).toBe(true);
     expect(obsHasToetstype({}, 'po')).toBe(false);

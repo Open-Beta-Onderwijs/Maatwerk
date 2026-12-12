@@ -8,7 +8,7 @@ import { orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import { READ_ONLY_CODE, isReadOnly } from '../services/read-only';
 import { cache, cachedFile, changed, invalidate, load, readOrNull } from './cache';
-import { conflictError, loadVersioned, saveEntity, stampMeta, update } from './io';
+import { conflictError, saveEntity, stampMeta, update } from './io';
 import { getActiveUser, replaceActiveUser, withActiveYear } from './session';
 import type { Config, FilterState, LocalSession, School, StoreError, User } from './types';
 
@@ -40,19 +40,6 @@ export function cacheUser(user: User): void {
   putUser(users, user);
   if (getActiveUser()?.id === user.id) replaceActiveUser(user);
   else changed();
-}
-
-/**
- * Reads the logged-in user's own file again after the core changed it (a Berichten read mark
- * gives it a new rev and read state, review 48 m2): own writes are not echoed by the watcher,
- * and a stale cached copy would conflict, or write the old read state back, at the next save.
- */
-export async function refreshOwnUser(): Promise<void> {
-  const id = getActiveUser()?.id;
-  if (!id) return;
-  const { data } = await loadVersioned(`gebruikers/${id}.json`);
-  const user = data as User | null;
-  if (user?.id === id && getActiveUser()?.id === id) cacheUser(user);
 }
 
 /** The latest file of user `id` with `edit` applied, without a rev check (own settings). */

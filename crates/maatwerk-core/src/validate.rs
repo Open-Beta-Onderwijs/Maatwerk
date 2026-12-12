@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `validate-data`: checks a v2 data folder (`docs/reference/data-files-v2.md`) for corrupt or
+//! `validate-data`: checks a data folder (`docs/reference/data-files-v3.md`) for corrupt or
 //! misplaced files, broken stamps (C19), strays such as OneDrive conflict copies, and references
 //! that point nowhere. Reads only. Messages are Dutch: the admin sees them.
 
@@ -13,10 +13,9 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
-use crate::migrate::{self, CURRENT_VERSION};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
-use crate::storage::{Codec, Entry, SUBJECTS, SUPPORTED_SCHEMA_VERSIONS};
+use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -56,7 +55,7 @@ pub enum Severity {
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "camelCase")]
 pub enum IssueKind {
-    /// The folder is not v2.
+    /// The folder is from an older or a newer Maatwerk.
     Version,
     /// Unreadable or not JSON.
     Corrupt,
@@ -76,24 +75,30 @@ pub enum IssueKind {
 
 /// Validates the data folder `root`.
 pub fn validate(root: &Path) -> Result<ValidationReport> {
-    let version = migrate::folder_version(root)?;
+    let version = fs::read(root.join("config.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .and_then(|c| c.get("schema_version")?.as_u64())
+        .unwrap_or(0);
     let mut found = Found::default();
-    if !SUPPORTED_SCHEMA_VERSIONS.contains(&version) {
-        found.error(
-            IssueKind::Version,
-            "config.json",
-            format!(
-                "De gegevensmap heeft versie {version}; deze Maatwerk gebruikt versie \
-                 {CURRENT_VERSION}. Migreer eerst."
-            ),
-        );
+    let refused = match crate::storage::check_folder(root) {
+        Ok(()) => None,
+        Err(Error::UnsupportedFolder) => Some(OLDER_FOLDER.to_owned()),
+        Err(Error::UnsupportedSchema { found }) => Some(format!(
+            "De gegevensmap heeft versie {found}; deze Maatwerk gebruikt versie \
+             {ENCRYPTED_VERSION}. Gebruik de nieuwste versie van Maatwerk."
+        )),
+        Err(e) => return Err(e),
+    };
+    if let Some(message) = refused {
+        found.error(IssueKind::Version, "config.json", message);
         return Ok(found.finish(version, 0));
     }
     // Step 41b: in an encrypted folder the checks run on the logical files; conflict copies and
     // foreign files are reported by their physical name.
     let codec = Codec::for_folder(root)?;
     let mut files = vec![];
-    for physical in migrate::walk_all(root).map_err(|e| Error::io(".", e))? {
+    for physical in walk_all(root).map_err(|e| Error::io(".", e))? {
         let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical.as_str()));
         let join = |n: &str| {
             if parent.is_empty() {
@@ -157,6 +162,8 @@ fn place(rel: &str) -> Place<'_> {
         [crate::berichten::DIR, thread, f] if crate::berichten::ThreadId::parse(thread).is_ok() => {
             named("id", f)
         }
+        // 0.47 (decision 199): `berichten-gelezen/<user id>.json`.
+        [crate::berichten::READ_DIR, f] if f.ends_with(".json") => Place::Json(None),
         // Any case: a Windows-made folder is in use (T32, review 18 m6).
         [dir, ..] if dir.eq_ignore_ascii_case(crate::storage::IMAGES_DIR) => Place::Ignored,
         ["gebruikers", f] | ["observaties", f] | ["rubrics", f] => named("id", f),
@@ -174,15 +181,6 @@ fn place(rel: &str) -> Place<'_> {
         }
         _ => Place::Stray,
     }
-}
-
-/// A file in `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/` and
-/// `aanwezigheid/`. An old app on the folder would write there again.
-fn v2_leftover(rel: &str) -> bool {
-    let first = rel.split('/').next().unwrap_or("");
-    rel.contains('/')
-        && (first.eq_ignore_ascii_case(migrate::V2_IMAGES)
-            || first.eq_ignore_ascii_case(migrate::V2_PRESENCE))
 }
 
 /// A JSON file named after the id in `field`.
@@ -264,11 +262,6 @@ fn check_file(
                 }
                 None if rel.ends_with(".lock") || rel.ends_with(".tmp") => {
                     "Overgebleven tijdelijk bestand; mag weg".into()
-                }
-                None if v2_leftover(rel) => {
-                    "Overgebleven uit gegevensversie 2 (fotos/ heet nu afbeeldingen/, users/ \
-                     heet nu aanwezigheid/); mag weg na controle"
-                        .into()
                 }
                 None => "Bestand dat Maatwerk niet gebruikt".into(),
             };
@@ -692,11 +685,7 @@ fn check_removed_questions(
             .and_then(Value::as_array)
             .into_iter()
             .flatten()
-            .filter_map(|q| match q.get("id") {
-                Some(Value::String(s)) => Some(s.clone()),
-                Some(Value::Number(n)) => Some(n.to_string()),
-                _ => None,
-            })
+            .filter_map(|q| q.get("id").and_then(Value::as_str).map(str::to_owned))
             .collect();
         let gone: Vec<&str> = qs
             .keys()
@@ -966,12 +955,12 @@ fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
     }
 }
 
-/// Observatie `toetstypes` (step 21): absent means `toets`; present it lists `toets`, `po` or
-/// both, never none.
+/// Observatie `toetstypes` (step 21): lists `toets`, `po` or both, never none (0.47 gave every
+/// observatie the list).
 fn check_toetstypes(rel: &str, obs: &Value, out: &mut Found) {
-    let Some(v) = obs.get(crate::rubrics::TOETSTYPES_FIELD) else {
-        return;
-    };
+    let v = obs
+        .get(crate::rubrics::TOETSTYPES_FIELD)
+        .unwrap_or(&Value::Null);
     let ok = v.as_array().is_some_and(|a| {
         !a.is_empty() && a.iter().all(|t| matches!(t.as_str(), Some("toets" | "po")))
     });
@@ -1049,12 +1038,12 @@ fn check_rubric_file(
     }
 }
 
-/// Format v3 (step 18): `kind`, `diagnostic`, `obs_from_parent` and the question link of
-/// opdrachten (`opdrachtenVraag`, F-14).
+/// Format v3 (step 18): `kind`, `diagnostic` (both always there since 0.47), `obs_from_parent`
+/// and the question link of opdrachten (`opdrachtenVraag`, F-14).
 fn check_exam_v3(rel: &str, exam: &Value, out: &mut Found) {
     check_grade_inputs(rel, exam, out);
     match exam.get("kind") {
-        None => {}
+        None => out.error(IssueKind::Shape, rel, "Soort toets ontbreekt".into()),
         Some(Value::String(k)) if k == "toets" || k == "po" => {}
         Some(other) => out.error(
             IssueKind::Shape,
@@ -1063,7 +1052,10 @@ fn check_exam_v3(rel: &str, exam: &Value, out: &mut Found) {
         ),
     }
     let diagnostic = match exam.get("diagnostic") {
-        None => false,
+        None => {
+            out.error(IssueKind::Shape, rel, "diagnostic ontbreekt".into());
+            false
+        }
         Some(Value::Bool(d)) => *d,
         Some(other) => {
             out.error(
@@ -1185,12 +1177,11 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
         .into_iter()
         .flatten()
     {
-        // A numeric id (older files) is named too (review 19 n6).
-        let id = match q.get("id") {
-            Some(Value::String(s)) => s.clone(),
-            Some(Value::Number(n)) => n.to_string(),
-            _ => "?".to_owned(),
-        };
+        let id = q
+            .get("id")
+            .and_then(Value::as_str)
+            .unwrap_or("?")
+            .to_owned();
         let diag = q.get("kind").and_then(Value::as_str) == Some("diag");
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
@@ -1265,34 +1256,29 @@ fn check_exam(
     }
     check_exam_v3(rel, exam, out);
     check_question_ids(rel, exam, out);
-    let jaarlaag: u32 = exam
-        .get("jaarlaag")
-        .and_then(Value::as_str)
-        .and_then(|j| j.parse().ok())
-        .unwrap_or(0);
-    if exam.get("subject").and_then(Value::as_str) == Some("wi")
-        && jaarlaag >= 4
-        && crate::rights::scores::exam_wis_subs(exam).is_empty()
-    {
-        out.warn(
-            IssueKind::Shape,
-            rel,
-            "Wiskunde bovenbouw zonder subcategorie: het rapport vindt geen leeradvies".into(),
-        );
+    // Decision 189: 0.47 gave every wiskunde exam a subcategory; the app writes none without.
+    if let Some(problem) = crate::locks::wis_sub_problem(exam) {
+        out.error(IssueKind::Shape, rel, problem.into());
     }
 }
 
 /// Quirk B24: two questions with the same id share one score slot. Reported only; a repair
 /// would change saved exams and scores. A warning, not an error (review 10 M2): the app cannot
-/// fix it, and an error would make the migration screen advise rolling back the cutover.
+/// fix it. A numeric id is an error: 0.47 turned them into text and the app reads text only.
 fn check_question_ids(rel: &str, exam: &Value, out: &mut Found) {
     let mut seen: BTreeMap<String, Vec<usize>> = BTreeMap::new();
     let questions = exam.get("questions").and_then(Value::as_array);
     for (i, q) in questions.into_iter().flatten().enumerate() {
-        // Numeric ids in hand-edited or very old files count too (review 10 n5).
         let id = match q.get("id") {
             Some(Value::String(s)) => s.clone(),
-            Some(Value::Number(n)) => n.to_string(),
+            Some(Value::Number(n)) => {
+                out.error(
+                    IssueKind::Shape,
+                    rel,
+                    format!("Vraag {} heeft id {n} als getal, geen tekst", i + 1),
+                );
+                continue;
+            }
             _ => continue,
         };
         seen.entry(id).or_default().push(i + 1);

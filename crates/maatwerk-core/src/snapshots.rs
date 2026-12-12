@@ -34,7 +34,7 @@ const CLAIM_STALE: Duration = Duration::from_secs(30 * 60);
 const CLAIM_SETTLE: Duration = Duration::from_secs(45);
 /// Top-level folders never zipped: the snapshots themselves, photos (size: measure a real copy
 /// first, PLAN Step 7b), and leftovers the app does not use.
-const SKIPPED_DIRS: [&str; 6] = [DIR, "afbeeldingen", "fotos", "rapporten", "bak", "temp"];
+const SKIPPED_DIRS: [&str; 5] = [DIR, "afbeeldingen", "rapporten", "bak", "temp"];
 
 /// The snapshot part of `instellingen.json` (`snapshots: { intervalHours, daily, weekly,
 /// monthly }`). Missing or unusable values fall back to the defaults.
@@ -171,7 +171,7 @@ pub fn list(storage: &Storage) -> Result<Vec<Snapshot>> {
 /// and `.typ` files and opdracht images (in an encrypted folder also `sleutels.json`), not the
 /// skipped folders, temp files, conflict copies or foreign files. Sorted.
 pub fn contents(root: &Path, codec: &Codec) -> Result<Vec<String>> {
-    let all = crate::migrate::walk_all(root).map_err(|e| io_err(root, e))?;
+    let all = crate::storage::walk_all(root).map_err(|e| io_err(root, e))?;
     Ok(all
         .into_iter()
         .filter(|physical| {
@@ -462,11 +462,7 @@ pub(crate) fn write_zip_of(
     let partial = dir.join(format!("{name}.partial"));
     let files = contents(root, codec)?;
     // The files go in as they are on disk; ciphertext does not compress (layout report 6).
-    let method = if codec.is_encrypted() {
-        CompressionMethod::Stored
-    } else {
-        CompressionMethod::Deflated
-    };
+    let method = CompressionMethod::Stored;
     let result = (|| {
         let file = File::create(&partial).map_err(|e| io_err(&partial, e))?;
         let mut zip = ZipWriter::new(file);
@@ -532,7 +528,8 @@ pub fn prune(storage: &Storage, settings: Settings) -> Result<Vec<String>> {
 }
 
 /// The JSON value of the logical file `rel` in one snapshot; `None` when it does not hold the
-/// file or its copy does not decrypt.
+/// file, its copy does not decrypt, or the snapshot is from before the 0.47 normalise run (its
+/// `config.json` lacks the marker: a restore must not bring back an older shape, review 54b m1).
 fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option<Value>> {
     if parse_name(snapshot).is_none() {
         return Err(Error::InvalidArgument {
@@ -550,6 +547,9 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         Err(e) => return Err(io_err(&path, e)),
     };
     let mut zip = ZipArchive::new(file).map_err(|e| io_err(&path, io::Error::other(e)))?;
+    if !is_normalised(&mut zip) {
+        return Ok(None);
+    }
     let physical = storage.codec().physical(rel)?;
     let mut entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
@@ -564,17 +564,25 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
     Ok(serde_json::from_slice(&plain).ok())
 }
 
-/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or in an
-/// encrypted folder a copy that opened without a stamp (the encryption authenticates it; a
-/// wrong stamp is never intact).
+/// Whether the snapshot's `config.json` (stored plain) carries the 0.47 normalise marker.
+fn is_normalised(zip: &mut ZipArchive<File>) -> bool {
+    let Ok(mut entry) = zip.by_name("config.json") else {
+        return false;
+    };
+    let mut buf = Vec::new();
+    entry.read_to_end(&mut buf).is_ok()
+        && serde_json::from_slice::<Value>(&buf)
+            .is_ok_and(|c| c.get(crate::storage::NORMALISED_MARKER) == Some(&Value::Bool(true)))
+}
+
+/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy
+/// that opened without a stamp (the encryption authenticates it; a wrong stamp is never intact).
 pub fn find_intact_copy(storage: &Storage, rel: &RelPath) -> Result<Option<Snapshot>> {
-    let encrypted = storage.codec().is_encrypted();
     for s in list(storage)? {
         // An unreadable zip (still syncing) is skipped.
         if let Ok(Some(v)) = read_entry(storage, &s.name, rel)
             && match integrity::check(&v) {
-                StampState::Ok => true,
-                StampState::Missing => encrypted,
+                StampState::Ok | StampState::Missing => true,
                 StampState::Mismatch => false,
             }
         {

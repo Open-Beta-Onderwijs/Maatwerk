@@ -304,14 +304,13 @@ interface ObsLike {
   id: string;
   naam?: string;
   subjects?: string[];
-  subject?: string;
 }
 
 /** "Ook gebruiken in mijn vak…" (step 50c): another vak may use this observatie too. */
 export async function openObsDelen(obs: ObsLike, onDone: () => void): Promise<void> {
   const users = (await Store.loadUsers()) as TeacherLike[];
   const own = Store.getActiveSubject() as string;
-  const vakken = obs.subjects?.length ? obs.subjects : obs.subject ? [obs.subject] : [];
+  const vakken = obs.subjects ?? [];
   openSectieDialog(users, {
     title: 'Ook gebruiken in mijn vak…',
     subtitle: obs.naam ?? '',

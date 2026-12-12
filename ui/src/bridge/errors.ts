@@ -49,7 +49,7 @@ export function errorCode(error: unknown): string | null {
 /** The data folder cannot be used at all: never hidden behind a fallback (review 4b m5). */
 export function isUnusableFolder(error: unknown): boolean {
   const code = errorCode(error);
-  return code === 'unsupported_schema' || code === 'needs_migration';
+  return code === 'unsupported_schema' || code === 'unsupported_folder';
 }
 
 /**

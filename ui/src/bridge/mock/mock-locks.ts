@@ -272,7 +272,7 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
     return {
       jaarlagen: ids(x.jaarlagen),
       schoolsoort: ids(x.schoolsoort),
-      subjects: subjects.length ? subjects : x.subject ? [String(x.subject)] : [],
+      subjects,
     };
   };
   const scopes: ObsLinkScopes = {
@@ -313,10 +313,10 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
     if (!gone.includes(label)) gone.push(label);
   }
   // The toetstype rule (decision 23, edit-locks 2.6): a linked test keeps Toets, a linked
-  // rubric keeps PO; absent means `toets` (review 41 m2, as the core's `misfits`).
+  // rubric keeps PO (as the core's `misfits`).
   const tt = (v: unknown) => {
     const t = obj(v).toetstypes;
-    return Array.isArray(t) ? t.map(String) : ['toets'];
+    return Array.isArray(t) ? t.map(String) : [];
   };
   const had = tt(old);
   const has = tt(next);

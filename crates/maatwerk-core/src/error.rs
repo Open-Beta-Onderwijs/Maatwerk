@@ -44,14 +44,10 @@ pub enum Error {
     #[error("unsupported schema_version {found} in config.json")]
     UnsupportedSchema { found: String },
 
-    /// The folder is still in the v1 format and must be migrated first (ADR-0003 C1).
-    #[error("data folder needs migration from schema_version {found}")]
-    NeedsMigration { found: u64 },
-
-    /// The migration found something it must not guess about (unmigrated legacy data, a corrupt
-    /// file); `message` lists it in Dutch for the admin. Nothing was changed.
-    #[error("migration blocked: {message}")]
-    MigrationBlocked { message: String },
+    /// The folder is from before 0.47 (plain, or encrypted but not normalised): this build has no
+    /// migration code (step 54b, decision 201); Maatwerk 0.47 converts it.
+    #[error("data folder from an older Maatwerk version: open it with Maatwerk 0.47 first")]
+    UnsupportedFolder,
 
     /// Invalid argument that is not a path (e.g. bad base64, bad year name).
     #[error("invalid argument: {message}")]
@@ -111,8 +107,7 @@ impl Error {
             Error::Conflict { .. } => "conflict",
             Error::Locked { .. } => "locked",
             Error::UnsupportedSchema { .. } => "unsupported_schema",
-            Error::NeedsMigration { .. } => "needs_migration",
-            Error::MigrationBlocked { .. } => "migration_blocked",
+            Error::UnsupportedFolder => "unsupported_folder",
             Error::InvalidArgument { .. } => "invalid_argument",
             Error::ReadOnly { .. } => "read_only",
             Error::Forbidden { .. } => "forbidden",

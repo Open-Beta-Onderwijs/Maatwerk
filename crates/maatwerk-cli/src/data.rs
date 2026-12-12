@@ -1,16 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `validate-data` and `migrate` (PLAN Step 7a, `docs/reference/data-files-v2.md`), and
-//! `admin reset-pin` (Step 7b).
+//! `validate-data` (PLAN Step 7a) and `admin reset-pin` (Step 7b).
 
-use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use maatwerk_core::auth;
-use maatwerk_core::migrate::{self, Action, MigrationReport};
 use maatwerk_core::storage::Storage;
-use maatwerk_core::typst_svc::local_now;
 use maatwerk_core::validate::{self, Severity, ValidationReport};
 
 use crate::plain;
@@ -59,108 +55,6 @@ impl ValidateArgs {
     }
 }
 
-#[derive(Debug, PartialEq)]
-pub struct MigrateArgs {
-    data: PathBuf,
-    /// `None` = dry run.
-    backup_dir: Option<PathBuf>,
-    verbose: bool,
-    json: bool,
-}
-
-impl MigrateArgs {
-    pub fn parse(args: &[&str]) -> Result<MigrateArgs, String> {
-        let mut data = None;
-        let mut mode = None;
-        let mut backup_dir = None;
-        let mut verbose = false;
-        let mut json = false;
-        let mut it = args.iter();
-        while let Some(&arg) = it.next() {
-            match arg {
-                "--dry-run" | "--apply" if mode.is_some() => {
-                    return Err("give either --dry-run or --apply".into());
-                }
-                "--dry-run" => mode = Some(false),
-                "--apply" => mode = Some(true),
-                "--backup-dir" => {
-                    backup_dir = Some(PathBuf::from(
-                        it.next().ok_or("--backup-dir needs a folder")?,
-                    ));
-                }
-                "--verbose" | "-v" => verbose = true,
-                "--json" => json = true,
-                flag if flag.starts_with('-') => return Err(format!("unknown option {flag}")),
-                path if data.is_none() => data = Some(PathBuf::from(path)),
-                extra => return Err(format!("unexpected argument {extra}")),
-            }
-        }
-        let data = data.ok_or("missing <data-folder>")?;
-        match (mode, backup_dir) {
-            (None, _) => Err("give --dry-run or --apply".into()),
-            (Some(false), Some(_)) => Err("--backup-dir is only for --apply".into()),
-            (Some(true), None) => {
-                Err("--apply needs --backup-dir <folder outside OneDrive>".into())
-            }
-            (Some(_), backup_dir) => Ok(MigrateArgs {
-                data,
-                backup_dir,
-                verbose,
-                json,
-            }),
-        }
-    }
-
-    /// Exit code 1 when the migration is blocked or the result does not validate.
-    pub fn run(self) -> ExitCode {
-        let now = local_now();
-        let who = maatwerk_core::machine::machine_name_or_unknown();
-        let report = match migrate::migrate(&self.data, self.backup_dir.as_deref(), now, &who) {
-            Ok(report) => report,
-            Err(e) => return fail(&e),
-        };
-        let validation = if report.applied {
-            match validate::validate(&self.data) {
-                Ok(v) => Some(v),
-                Err(e) => return fail(&e),
-            }
-        } else {
-            None
-        };
-        let data_dir = maatwerk_core::paths::display_path(&self.data);
-        let report_file = match migrate::save_report(&report, validation.as_ref(), &data_dir, now) {
-            Ok(path) => path.map(|p| maatwerk_core::paths::display_path(&p)),
-            Err(e) => {
-                eprintln!("warning: migration report not written: {e}");
-                None
-            }
-        };
-        if self.json {
-            println!(
-                "{}",
-                serde_json::json!({
-                    "migration": report,
-                    "validation": validation,
-                    "reportFile": report_file,
-                })
-            );
-        } else {
-            print_migration(&report, self.verbose);
-            if let Some(v) = &validation {
-                println!();
-                print_validation(v);
-            }
-            if let Some(f) = &report_file {
-                println!("\nVerslag: {f}");
-            }
-        }
-        match validation {
-            Some(v) if v.errors() > 0 => ExitCode::FAILURE,
-            _ => ExitCode::SUCCESS,
-        }
-    }
-}
-
 fn fail(e: &maatwerk_core::Error) -> ExitCode {
     eprintln!("error ({}): {e}", e.code());
     ExitCode::FAILURE
@@ -200,60 +94,6 @@ impl ResetPinArgs {
                 ExitCode::SUCCESS
             }
             Err(e) => fail(&e),
-        }
-    }
-}
-
-fn print_migration(report: &MigrationReport, verbose: bool) {
-    if report.from_version == report.to_version {
-        println!(
-            "Gegevensmap is al versie {}; niets te doen.",
-            report.to_version
-        );
-        return;
-    }
-    let what = if report.applied {
-        "Gemigreerd"
-    } else {
-        "Proefrun (er is niets veranderd)"
-    };
-    println!(
-        "{what}: versie {} -> {}",
-        report.from_version, report.to_version
-    );
-    if let Some(backup) = &report.backup {
-        println!("Back-up: {backup}");
-    }
-    let mut counts: BTreeMap<Action, usize> = BTreeMap::new();
-    for c in &report.changes {
-        *counts.entry(c.action).or_default() += 1;
-    }
-    for (action, n) in counts {
-        let label = match action {
-            Action::Write => "geschreven",
-            Action::Move => "verplaatst",
-            Action::Delete => "verwijderd",
-        };
-        println!("  {n:>5} bestanden {label}");
-    }
-    if verbose {
-        for c in &report.changes {
-            match &c.to {
-                Some(to) => println!("  {:?} {} -> {}", c.action, plain(&c.path), plain(to)),
-                None => println!("  {:?} {}", c.action, plain(&c.path)),
-            }
-        }
-    }
-    if !report.notes.is_empty() {
-        println!("Observaties bij inhaal- en herkansingstoetsen (vóór en na):");
-        for n in &report.notes {
-            println!("  - {}", plain(n));
-        }
-    }
-    if !report.warnings.is_empty() {
-        println!("Let op:");
-        for w in &report.warnings {
-            println!("  - {}", plain(w));
         }
     }
 }
@@ -306,22 +146,5 @@ mod tests {
         assert!(ResetPinArgs::parse(&[]).is_err());
         assert!(ResetPinArgs::parse(&["data", "x"]).is_err());
         assert!(ResetPinArgs::parse(&["--all"]).is_err());
-    }
-
-    #[test]
-    fn parses_migrate_arguments() {
-        let apply = MigrateArgs::parse(&["data", "--apply", "--backup-dir", "C:/b", "-v"]).unwrap();
-        assert_eq!(apply.backup_dir, Some(PathBuf::from("C:/b")));
-        assert!(apply.verbose);
-        let dry = MigrateArgs::parse(&["--dry-run", "data"]).unwrap();
-        assert_eq!(dry.backup_dir, None);
-        for bad in [
-            &["data"][..],
-            &["data", "--apply"],
-            &["data", "--dry-run", "--backup-dir", "b"],
-            &["data", "--dry-run", "--apply"],
-        ] {
-            assert!(MigrateArgs::parse(bad).is_err(), "{bad:?}");
-        }
     }
 }

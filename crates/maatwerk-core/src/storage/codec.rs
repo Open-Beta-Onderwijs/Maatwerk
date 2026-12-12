@@ -6,8 +6,8 @@
 //! (`2025-2026/scores/nat/900001.json`). On disk an encrypted folder holds the **physical** file:
 //! the same folders (folder names stay plain), the file name encrypted (`<base32>.mwk`) and the
 //! content sealed by the [`Vault`]. Files that stay plain ([`encrypts`] is false) keep their name
-//! and content. A plain folder ([`Codec::plain`], schema version 3 and older) maps every path to
-//! itself.
+//! and content. A new folder has no key until it is seeded ([`Codec::new_folder`]): it maps only
+//! the files that stay plain; plain folders are not read any more (step 54b, decision 203).
 //!
 //! Only the last segment maps, so the logical and physical parent folder are the same string.
 
@@ -64,8 +64,8 @@ pub enum Entry {
     Foreign,
 }
 
-/// Maps logical to physical files: [`Codec::plain`] (identity) or encrypted with a [`Vault`].
-/// Cheap to clone (the vault is shared).
+/// Maps logical to physical files, encrypted with a [`Vault`]; without one (a new folder before
+/// its key file is made) only the files that stay plain. Cheap to clone (the vault is shared).
 #[derive(Clone, Default)]
 pub struct Codec {
     vault: Option<Arc<Vault>>,
@@ -76,15 +76,24 @@ impl std::fmt::Debug for Codec {
         f.write_str(if self.vault.is_some() {
             "Codec(encrypted)"
         } else {
-            "Codec(plain)"
+            "Codec(new folder)"
         })
     }
 }
 
 impl Codec {
-    /// A plain folder: every path is its own physical path, contents are not touched.
-    pub fn plain() -> Self {
+    /// A new folder without a key yet: the files that stay plain map to themselves, every other
+    /// file is refused ([`Error::KeyFile`]) and not listed. Seeding makes the key.
+    pub fn new_folder() -> Self {
         Self { vault: None }
+    }
+
+    /// An encrypted codec under a fresh key (tests that need no key file on disk).
+    #[cfg(test)]
+    pub(crate) fn test_encrypted() -> Self {
+        let kek = crate::vault::Kek::test();
+        let (_, keys) = crate::vault::KeyFile::create(&kek, "test").unwrap();
+        Codec::encrypted(Vault::new(&keys))
     }
 
     pub fn encrypted(vault: Vault) -> Self {
@@ -99,7 +108,9 @@ impl Codec {
 
     /// The codec of the data folder at `root`, for [`super::Storage`] and the tools that read a
     /// folder by path (Gegevenscontrole, the CLI): encrypted when `config.json` has
-    /// [`super::ENCRYPTED_VERSION`], its `sleutels.json` opened with this build's KEK; else plain.
+    /// [`super::ENCRYPTED_VERSION`], its `sleutels.json` opened with this build's KEK; a new
+    /// folder (no `config.json`, nothing encrypted) gets [`Codec::new_folder`]; an older folder
+    /// is refused ([`super::check_folder`]).
     /// A missing or unopenable key file is [`Error::KeyFile`]: a new key is never made here (it
     /// would orphan every file, layout report section 5).
     ///
@@ -109,6 +120,8 @@ impl Codec {
     /// fit the folder: another school's key file decodes none of its names ([`Error::KeyFile`]).
     pub fn for_folder(root: &Path) -> Result<Codec> {
         use crate::vault::KEY_FILE;
+        // Every reader by path gets the same refusal of an older folder as `Storage::open`.
+        super::check_folder(root)?;
         let config = read_root(root, "config.json")?;
         let version = config
             .as_deref()
@@ -119,8 +132,11 @@ impl Codec {
                 || root.join("snapshots").join(KEY_FILE).is_file()
                 || super::key_copies::has_vault_names(root)
         };
-        if version != Some(super::ENCRYPTED_VERSION) && (version.is_some() || !looks_encrypted()) {
-            return Ok(Codec::plain());
+        match version {
+            Some(super::ENCRYPTED_VERSION) => {}
+            Some(_) => return Err(Error::UnsupportedFolder),
+            None if !looks_encrypted() => return Ok(Codec::new_folder()),
+            None => {}
         }
         let codec = Codec::from_key_file(root)?;
         if !super::key_copies::names_fit(&codec, root) {
@@ -149,14 +165,23 @@ impl Codec {
         Ok(Codec::encrypted(Vault::new(&keys)))
     }
 
-    /// The vault of an encrypted folder whose file `rel` is encrypted, else `None`.
-    fn vault_for(&self, rel: &str) -> Option<&Vault> {
-        self.vault.as_deref().filter(|_| encrypts(rel))
+    /// The vault for the file `rel`: `None` for a file that stays plain; a new folder refuses
+    /// every other file (no key yet).
+    fn vault_for(&self, rel: &str) -> Result<Option<&Vault>> {
+        if !encrypts(rel) {
+            return Ok(None);
+        }
+        match self.vault.as_deref() {
+            Some(vault) => Ok(Some(vault)),
+            None => Err(Error::KeyFile {
+                message: format!("{rel}: the data folder has no key file yet"),
+            }),
+        }
     }
 
     /// The physical path of the logical file `rel`.
     pub fn physical(&self, rel: &RelPath) -> Result<RelPath> {
-        let Some(vault) = self.vault_for(rel.as_str()) else {
+        let Some(vault) = self.vault_for(rel.as_str())? else {
             return Ok(rel.clone());
         };
         let (parent, name) = rel.as_str().rsplit_once('/').unwrap_or(("", rel.as_str()));
@@ -180,7 +205,12 @@ impl Codec {
             }
         };
         let Some(vault) = &self.vault else {
-            return Entry::File(name.to_owned());
+            // A new folder: only what stays plain is its own.
+            return if is_vault_name(name) || encrypts(&join(name)) {
+                Entry::Foreign
+            } else {
+                Entry::File(name.to_owned())
+            };
         };
         if !is_vault_name(name) {
             return if encrypts(&join(name)) {
@@ -216,7 +246,7 @@ impl Codec {
 
     /// The bytes to store for `plain` at the logical path `rel` (fresh nonce each call).
     pub fn seal(&self, rel: &RelPath, plain: &[u8]) -> Result<Vec<u8>> {
-        let Some(vault) = self.vault_for(rel.as_str()) else {
+        let Some(vault) = self.vault_for(rel.as_str())? else {
             return Ok(plain.to_vec());
         };
         // Photos are compressed already (layout report Q4).
@@ -240,7 +270,7 @@ impl Codec {
     /// authenticate (changed outside Maatwerk, moved from another file, truncated, another key)
     /// are [`Error::Tampered`], never wrong content.
     pub fn open(&self, rel: &RelPath, stored: Vec<u8>) -> Result<Vec<u8>> {
-        let Some(vault) = self.vault_for(rel.as_str()) else {
+        let Some(vault) = self.vault_for(rel.as_str())? else {
             return Ok(stored);
         };
         vault

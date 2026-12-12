@@ -194,8 +194,8 @@ impl CoreSlot {
 impl Core {
     /// Opens the data folder, seeds it on first run (a new folder is created encrypted), starts
     /// the watcher (which hands each batch of external changes to `on_changes`) and empties the
-    /// PDF output folder. A v3 folder is first migrated to the encrypted format, after a backup
-    /// zip in `backup_dir` (ADR-0012 item 6: automatic on the first start).
+    /// PDF output folder. A folder from before 0.47 is refused (`unsupported_folder`, step 54b);
+    /// `backup_dir` names this PC's local folder beside the key file copy.
     pub fn open(
         data_dir: PathBuf,
         session_file: PathBuf,
@@ -204,47 +204,11 @@ impl Core {
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
     ) -> Core {
         let mut watcher = None;
-        // A plain v3 folder is converted before it is opened (the app never runs on one).
-        let plain = maatwerk_core::migrate::folder_version(&data_dir)
-            .is_ok_and(|v| v == maatwerk_core::storage::PLAIN_VERSION);
-        let storage = if plain {
-            auto_migrate(&data_dir, &backup_dir).and_then(|()| Storage::open(&data_dir))
-        } else {
-            Storage::open(&data_dir)
-        };
-        let storage = storage
+        let storage = Storage::open(&data_dir)
             .map(|mut storage| {
                 // Before the watcher: seeding a new folder switches it to the encrypted codec.
                 if let Err(e) = storage.seed_initial_data() {
                     tracing::warn!("seeding the data folder failed: {e}");
-                }
-                // Step 44c, once: stamklassen upper case (before the watcher: own writes).
-                if storage.codec().is_encrypted() {
-                    let who = maatwerk_core::machine::machine_name_or_unknown();
-                    let now = maatwerk_core::typst_svc::local_now();
-                    if let Err(e) = maatwerk_core::migrate::uppercase_stamklassen(
-                        &storage,
-                        &backup_dir,
-                        &who,
-                        now,
-                    ) {
-                        tracing::warn!("upper-casing the stamklassen failed: {e}");
-                    }
-                    // Step 53d, once (decision 189): every wiskunde exam has a subcategory.
-                    if let Err(e) =
-                        maatwerk_core::migrate::fill_wis_subs(&storage, &backup_dir, &who, now)
-                    {
-                        tracing::warn!("filling the wiskunde subcategories failed: {e}");
-                    }
-                    // Step 53e, once (decision 192): numeric score texts become numbers.
-                    if let Err(e) = maatwerk_core::migrate::convert_score_numbers(
-                        &storage,
-                        &backup_dir,
-                        &who,
-                        now,
-                    ) {
-                        tracing::warn!("converting score texts to numbers failed: {e}");
-                    }
                 }
                 // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
                 if storage.codec().is_encrypted()
@@ -484,35 +448,6 @@ pub(crate) fn key_cache_dir(backup_dir: &std::path::Path) -> PathBuf {
     backup_dir.with_file_name("sleutels")
 }
 
-/// The v3 -> v4 migration at start: backup zip, convert, check, report file next to the backups.
-/// An error (blocked, a claim by another PC) leaves the folder v3 and is shown at start.
-fn auto_migrate(
-    data_dir: &std::path::Path,
-    backup_dir: &std::path::Path,
-) -> maatwerk_core::Result<()> {
-    use maatwerk_core::{migrate, validate};
-    let now = maatwerk_core::typst_svc::local_now();
-    let who = maatwerk_core::machine::machine_name_or_unknown();
-    tracing::info!(
-        "migrating {} to the encrypted format",
-        display_path(data_dir)
-    );
-    let report = migrate::migrate(data_dir, Some(backup_dir), now, &who)?;
-    let check = validate::validate(data_dir).ok();
-    tracing::info!(
-        "migration of {} from v{} done (backup {:?}, {} changes, check: {:?} errors)",
-        display_path(data_dir),
-        report.from_version,
-        report.backup,
-        report.changes.len(),
-        check.as_ref().map(validate::ValidationReport::errors)
-    );
-    if let Err(e) = migrate::save_report(&report, check.as_ref(), &display_path(data_dir), now) {
-        tracing::warn!("migration report not written: {e}");
-    }
-    Ok(())
-}
-
 /// Opens the located data folder (setup, off the main thread). Nothing located: first run, the
 /// UI asks for the folder. A folder chosen on this PC must exist: creating it would start an
 /// empty school while OneDrive is signed out or a sync has not run yet (review 16 M1). The
@@ -616,47 +551,26 @@ mod tests {
         core.shutdown();
     }
 
-    /// Step 41b (ADR-0012 item 6): a v3 folder is migrated at the first start, after a backup.
+    /// Step 54b (decision 201): a folder from before 0.47 is refused at start, unchanged.
     #[test]
-    fn a_v3_folder_is_encrypted_at_start() {
+    fn an_older_folder_is_refused_at_start() {
         let tmp = tempfile::tempdir().unwrap();
-        // The backups (`tmp/backups`) must be outside the shared folder (`tmp/shared`).
         let data = tmp.path().join("shared/data");
         std::fs::create_dir_all(data.join("gebruikers")).unwrap();
         std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
         std::fs::write(data.join("gebruikers/jan.json"), r#"{"id":"jan"}"#).unwrap();
-        std::fs::create_dir_all(data.join("2025-2026")).unwrap();
-        std::fs::write(
-            data.join("2025-2026/students-2025-2026.json"),
-            r#"{"students":[{"id":"1","achternaam":"Abbing","stamklas":"3a"}]}"#,
-        )
-        .unwrap();
         let core = open(data.clone(), tmp.path());
-        let error = core.data_folder_status().error;
-        assert!(error.is_none(), "{error:?}");
-        let storage = core.storage().unwrap();
-        assert!(storage.codec().is_encrypted());
+        let error = core.data_folder_status().error.expect("refused");
+        assert_eq!(error.code, crate::error::ErrorCode::UnsupportedFolder);
         assert!(
-            !data.join("gebruikers/jan.json").exists(),
-            "no plain file left"
+            data.join("gebruikers/jan.json").is_file(),
+            "nothing changed"
         );
-        let jan = maatwerk_core::paths::RelPath::parse("gebruikers/jan.json").unwrap();
-        assert_eq!(storage.read_json(&jan).unwrap().unwrap()["id"], "jan");
-        // Step 44c: the stamklas fix ran after the migration, once.
-        let students =
-            maatwerk_core::paths::RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
-        let students = storage.read_json(&students).unwrap().unwrap();
-        assert_eq!(students["students"][0]["stamklas"], "3A");
-        assert!(maatwerk_core::migrate::stamklas_done(storage).unwrap());
-        // Step 53d: the wiskunde subcategory fix ran too.
-        assert!(maatwerk_core::migrate::wis_subs_done(storage).unwrap());
-        // Step 53e: and the score number fix.
-        assert!(maatwerk_core::migrate::score_numbers_done(storage).unwrap());
-        let backups: Vec<_> = std::fs::read_dir(tmp.path().join("backups"))
-            .unwrap()
-            .flatten()
-            .collect();
-        assert!(!backups.is_empty(), "a backup zip before the migration");
+        assert!(!data.join("sleutels.json").exists());
+        assert!(
+            !tmp.path().join("backups").exists(),
+            "no backup, no migration"
+        );
         core.shutdown();
     }
 

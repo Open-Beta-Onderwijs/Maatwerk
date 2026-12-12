@@ -31,8 +31,8 @@ export function examWisSubs(exam: WisSubFields | null | undefined): string[] {
 
 /**
  * The wiskunde variant codes an observatie or opdracht must name one of to fit the exam: its
- * bovenbouw subcategories, `wisob` for an onderbouw exam; empty: any variant fits (no
- * subcategory, older data; another vak).
+ * bovenbouw subcategories, `wisob` for an onderbouw exam; empty: any variant fits (another
+ * vak).
  */
 export function examWiVariants(exam: WisSubFields | null | undefined): string[] {
   const subs = examWisSubs(exam);
