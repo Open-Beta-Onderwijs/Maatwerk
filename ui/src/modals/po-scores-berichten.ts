@@ -22,8 +22,8 @@ import type { TagState } from '../components/berichten/thread';
 import { examThreadId, type Suggestion, type Tag } from '../domain/berichten';
 import { formatNumber } from '../domain/format';
 import type { Rubric } from '../domain/rubric';
-import type { Exam, Observatie } from '../domain/types';
-import { examGroups } from '../screens/scores/roster';
+import type { Exam } from '../domain/types';
+import { examGroups, examObservaties } from '../screens/scores/roster';
 import { Store } from '../store';
 import { examNumber } from '../domain/exam-info';
 
@@ -144,11 +144,6 @@ function wire(
     side.refreshChips();
   };
 
-  const allObs = Store.getObservatiesSync() as Observatie[];
-  const obs = (exam.obs_ids ?? [])
-    .map((id) => allObs.find((o) => o.id === id))
-    .filter((o): o is Observatie => !!o);
-
   const side = wireSidePanel({
     btn,
     dlg,
@@ -162,6 +157,9 @@ function wire(
     },
     context: async () => {
       openFor.set(t.modal, exam.id);
+      // Read now, not from a cold cache when the message menu opened the modal (0.47.1).
+      const obsVak = Store.getActiveSubject() ?? exam.subject;
+      const obs = examObservaties(exam, obsVak ? await Store.getObservaties(obsVak) : []);
       const p = await peopleOf(
         examGroups(exam, year),
         year,
