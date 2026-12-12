@@ -63,15 +63,20 @@ Sub-tasks, each green on its own commit:
       per case; CI seals the school fixture with `encrypt --test-key`. Found with a temporary
       probe (plain open refused): 250 tests, now 0 outside the migration, refusal
       (`schema_version_c1`, `review_18_m1`) and validate tests, which go with 54b.3/54b.4.
-- [ ] 54b.3 Refusal + removal: `Storage` refuses a plain or unmarked folder (`UnsupportedFolder`,
-      decision 201 text); new folders get the marker; `migrate` gone (`walk_all`,
-      `CURRENT_VERSION`, `folder_version` to `storage`); Tauri `auto_migrate`, datafix calls,
-      `migrate_data_folder`; UI migration screen; CLI `migrate`, `rename-ids`, `normalise`.
+- [x] 54b.3 Refusal + removal (`0b94010`): `storage::check_folder` (Storage::open and
+      validate): only `schema_version` 4 + `genormaliseerd`, an encrypted folder whose
+      config.json has not synced, or a new empty folder; else `UnsupportedFolder` (replaces
+      `needs_migration`/`migration_blocked`; decision 201 text in `storage::OLDER_FOLDER` and the
+      start screen). `migrate` gone; Tauri `auto_migrate`, datafixes, `migrate_data_folder`;
+      UI migration screen (+ dead `issueTable`); CLI `migrate`, `rename-ids`, `normalise`;
+      validate v2 leftover (N18). The v3 data fixture is now `tests/fixtures/folder` (plain,
+      sealed per validate test). Gate so far: clippy, cargo test (28 binaries), lint,
+      typecheck, unit 1672, chromium e2e 592.
 - [ ] 54b.4 Plain codec out of `Storage`, `Codec::for_folder`, snapshots, validate.
 - [ ] 54b.5 Tolerances N1-N21 (inventory column "Then removed in 54b"), core and UI.
 - [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
 
-**Next action:** 54b.3.
+**Next action:** 54b.4.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
