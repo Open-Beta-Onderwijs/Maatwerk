@@ -859,3 +859,41 @@ fn an_encrypted_folder_is_watched_by_logical_path() {
         .collect();
     assert_eq!(found, [(added.as_str(), ChangeKind::Added)]);
 }
+
+// ── Step 55 (Linux CI) ───────────────────────────────────────────────────────
+
+/// inotify reports reads (open, close-after-read) as `Access` events. They are no change: passed
+/// on, a read of a file written within `SAME_TICK` made the engine report it as changed
+/// (`driver_reports_external_writes_but_not_own_writes` failed on Linux after 54b).
+#[test]
+fn access_events_are_not_passed_on() {
+    use notify::event::{AccessKind, AccessMode, CreateKind, EventKind, ModifyKind};
+    let path = PathBuf::from("/data/config.json");
+    let event = |kind| notify::Event::new(kind).add_path(path.clone());
+    assert_eq!(event_msg(event(EventKind::Access(AccessKind::Read))), None);
+    assert_eq!(
+        event_msg(event(EventKind::Access(AccessKind::Close(
+            AccessMode::Read
+        )))),
+        None
+    );
+    assert_eq!(
+        event_msg(event(EventKind::Access(AccessKind::Open(AccessMode::Any)))),
+        None
+    );
+    // A close after writing is a change.
+    assert_eq!(
+        event_msg(event(EventKind::Access(AccessKind::Close(
+            AccessMode::Write
+        )))),
+        Some(vec![path.clone()])
+    );
+    assert_eq!(
+        event_msg(event(EventKind::Create(CreateKind::File))),
+        Some(vec![path.clone()])
+    );
+    assert_eq!(
+        event_msg(event(EventKind::Modify(ModifyKind::Any))),
+        Some(vec![path.clone()])
+    );
+}

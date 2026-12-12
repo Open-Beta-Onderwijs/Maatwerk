@@ -372,7 +372,10 @@ fn start_notify(root: &Path, tx: Sender<Msg>) -> Result<Box<dyn Send>, String> {
     use notify::{RecursiveMode, Watcher as _};
     let mut watcher = notify::recommended_watcher(move |res: notify::Result<notify::Event>| {
         let msg = match res {
-            Ok(event) => Msg::Paths(event.paths),
+            Ok(event) => match event_msg(event) {
+                Some(paths) => Msg::Paths(paths),
+                None => return,
+            },
             Err(e) => Msg::WatchError(e.to_string()),
         };
         let _ = tx.send(msg);
@@ -382,6 +385,18 @@ fn start_notify(root: &Path, tx: Sender<Msg>) -> Result<Box<dyn Send>, String> {
         .watch(root, RecursiveMode::Recursive)
         .map_err(|e| e.to_string())?;
     Ok(Box::new(watcher))
+}
+
+/// The paths an OS event asks the engine to check; `None` for a read. inotify reports opens and
+/// closes after reading as `Access` events: they change nothing, and passed on they made a file
+/// written within `SAME_TICK` look changed (step 55). A close after writing does count.
+fn event_msg(event: notify::Event) -> Option<Vec<std::path::PathBuf>> {
+    use notify::event::{AccessKind, AccessMode, EventKind};
+    match event.kind {
+        EventKind::Access(AccessKind::Close(AccessMode::Write)) => Some(event.paths),
+        EventKind::Access(_) => None,
+        _ => Some(event.paths),
+    }
 }
 
 #[cfg(test)]
