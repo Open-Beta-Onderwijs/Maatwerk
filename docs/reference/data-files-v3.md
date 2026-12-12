@@ -282,7 +282,7 @@ two machines never write the same file:
 berichten/<thread-id>/<message-id>.json
   { id, author, createdAt, text, tags: [ { kind, id, label, maxPoints?, rtti? } ],
     quoteOf?, editedAt?, deleted? }
-gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
+berichten-gelezen/<id>.json   { gelezen: { <thread-id>: <time> } }   (0.47; was gebruikers/<id>.json berichtenGelezen)
 ```
 
 - **Thread id:** `toets_<year>_<exam id>` (one per attempt: the original and every resit have
@@ -303,13 +303,15 @@ gebruikers/<id>.json   + berichtenGelezen: { <thread-id>: <time> }
   categorieën).
 - **Edit:** new `text`/`tags`, `editedAt`; no history. **Delete:** `text` "", `tags` [],
   `deleted: true`; the file stays (quotes show "Bericht verwijderd").
-- **Read state:** the time the user last opened the thread (the later of the clock and the
+- **Read state** (own file since 0.47, decision 199: the normalise run moved `berichtenGelezen` out of
+  `gebruikers/<id>.json`; a read mark no longer touches the user file; the generic file commands
+  refuse `berichten-gelezen/` as they refuse `berichten/`): the time the user last opened the thread (the later of the clock and the
   newest message); marking a thread read gives the user file a new `_meta.rev` (step 53, review
   48 m2). Unread = messages by others after it, deleted ones left out, plus messages up to 10
   minutes before it that this PC has not shown the user yet (a writer's slow clock; the shown
   ids are kept per user in `berichten-gezien.json` in the app's local data, never the shared
-  folder; step 53, review 48 m3, quirk B35). Every colleague's `berichtenGelezen` (thread ids and
-  times) comes along when the app reads the user files, as the other user fields (review 48 n7).
+  folder; step 53, review 48 m3, quirk B35). Before 0.47 every colleague's read state came along with the user files (review 48 n7); the
+  own file ends that.
 - **Rights** (`maatwerk_core::berichten`, decision 100): an exam thread is read and written by the
   teachers of a linked group (vak, jaarlaag and a shared schoolsoort of an exam of the family),
   the voorzitter and secretaris of the vak and the admin; an opdracht thread by the active
@@ -376,3 +378,10 @@ Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a 
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
 question and opdracht references, the shape of a total exam (warning). Leftover v2 folders are strays with their own message. Nothing
 is ever removed by `validate-data`.
+
+## Normalised folders (0.47, step 54a)
+
+`config.json` `genormaliseerd: true` (decision 209): the normalise run
+(`maatwerk_core::migrate::normalise`, at start after the datafixes) wrote every file in the
+current shape (rules N4-N21 of `docs/phase-2/step-54-normalise.md`) and raised `minAppVersion` to
+0.47.0. `schema_version` stays 4. From 1.0 a folder without the marker is refused.

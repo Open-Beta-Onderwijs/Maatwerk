@@ -48,8 +48,4 @@ Sync.on('bericht', changed);
 Sync.on('gebruikers', (ev) => {
   if (ev.id === Store.getActiveUser()?.id) changed();
 });
-onRead(() => {
-  changed();
-  // The read mark gave the own user file a new rev (review 48 m2).
-  void Store.refreshOwnUser().catch(() => undefined);
-});
+onRead(() => changed());

@@ -50,8 +50,18 @@ pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
 /// it a stray).
 pub const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
 
-/// The read-state field in `gebruikers/<id>.json`.
-pub const READ_FIELD: &str = "berichtenGelezen";
+/// The read state of a gebruiker: `berichten-gelezen/<id>.json` (0.47, decision 199; before
+/// it was the field `berichtenGelezen` of `gebruikers/<id>.json`, moved by the normalise run).
+pub const READ_DIR: &str = "berichten-gelezen";
+
+/// The field of the read-state file: `{ <thread-id>: <time> }`.
+pub const READ_FIELD: &str = "gelezen";
+
+/// The read-state file of `user_id` (an id `auth::user_path` accepts).
+pub fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {
+    crate::auth::user_path(user_id)?;
+    crate::paths::RelPath::parse(&format!("{READ_DIR}/{user_id}.json"))
+}
 
 /// Where a tag sits in a message's text: one per tag, in the order of `tags` (U+FFFC, the
 /// object replacement character; typed text never holds it, the input strips it).
@@ -121,9 +131,9 @@ pub enum TagKind {
     Leerling,
 }
 
-/// A path below `berichten/` (any ASCII case): the generic file commands refuse it, only the
-/// berichten commands read and write there.
+/// A path below `berichten/` or `berichten-gelezen/` (any ASCII case): the generic file
+/// commands refuse it, only the berichten commands read and write there.
 pub fn is_berichten_path(rel: &RelPath) -> bool {
     let first = rel.as_str().split('/').next().unwrap_or_default();
-    first.eq_ignore_ascii_case(DIR)
+    first.eq_ignore_ascii_case(DIR) || first.eq_ignore_ascii_case(READ_DIR)
 }

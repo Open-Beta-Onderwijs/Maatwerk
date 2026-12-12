@@ -17,7 +17,9 @@ export const BERICHTEN_DIR = 'berichten';
 export const BERICHTEN_MIN_APP_VERSION = '0.41.0';
 /** The first rubric message raises it further (step 51, as core `RUBRIC_BERICHTEN_MIN_APP_VERSION`). */
 export const RUBRIC_BERICHTEN_MIN_APP_VERSION = '0.44.0';
-export const READ_FIELD = 'berichtenGelezen';
+/** The read state, one file per user (0.47, decision 199; as core `READ_DIR`/`READ_FIELD`). */
+export const READ_DIR = 'berichten-gelezen';
+export const READ_FIELD = 'gelezen';
 export const TAG_MARK = '\uFFFC';
 const MAX_TEXT_CHARS = 10_000;
 const MAX_LABEL_CHARS = 200;
@@ -69,7 +71,8 @@ const chars = (s: string): number => [...s].length;
 
 /** A path below `berichten/` (any case): the generic methods refuse it. */
 export function isBerichtenPath(rel: string): boolean {
-  return rel.split('/')[0]!.toLowerCase() === BERICHTEN_DIR;
+  const first = rel.split('/')[0]!.toLowerCase();
+  return first === BERICHTEN_DIR || first === READ_DIR;
 }
 
 const isSegment = (s: string): boolean => s.length > 0 && s.length <= 160 && /^[\w-]+$/.test(s);
@@ -278,7 +281,7 @@ function sessionUser(files: BerichtenFiles): string {
 }
 
 function readState(files: BerichtenFiles, userId: string): Obj {
-  return obj(user(files, userId)?.[READ_FIELD]);
+  return obj(obj(files.json(`${READ_DIR}/${userId}.json`))[READ_FIELD]);
 }
 
 /** The core's grace window (review 48 m3): ten minutes before the read time, unseen here. */
@@ -450,21 +453,20 @@ export function markRead(files: BerichtenFiles, thread: string): string | null {
   const { messages } = load(files, t);
   let at = files.now().toISOString();
   for (const m of messages) if (m.createdAt > at) at = m.createdAt;
-  const rel = `gebruikers/${userId}.json`;
-  const u = user(files, userId);
-  if (!u) throw invalid('Deze gebruiker bestaat niet meer.');
-  const state = { ...obj(u[READ_FIELD]) };
+  if (!user(files, userId)) throw invalid('Deze gebruiker bestaat niet meer.');
+  const rel = `${READ_DIR}/${userId}.json`;
+  const file = obj(files.json(rel));
+  const state = { ...obj(file[READ_FIELD]) };
   const old = state[threadName(t)];
   const seen = files.seen.get(userId) ?? new Set<string>();
   for (const m of messages) seen.add(m.id);
   files.seen.set(userId, seen);
   if (typeof old === 'string' && old >= at) return at;
   state[threadName(t)] = at;
-  // A new rev, as the core (review 48 m2).
-  const meta = obj(u._meta);
+  const meta = obj(file._meta);
   const rev = typeof meta.rev === 'number' ? meta.rev : 0;
   files.put(rel, {
-    ...u,
+    ...file,
     [READ_FIELD]: state,
     _meta: { ...meta, rev: rev + 1, updatedBy: userId, updatedAt: files.now().toISOString() },
   });

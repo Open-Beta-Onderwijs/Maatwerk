@@ -9,10 +9,8 @@ use serde_json::{Map, Value, json};
 use super::{Folder, NormaliseReport};
 
 /// N17 (decision 199): the Berichten read state, one file per gebruiker.
-pub(crate) const READ_STATE_DIR: &str = "berichten-gelezen";
-
-/// The field of the read-state file: `{ <thread-id>: <time> }`.
-pub(crate) const READ_STATE_FIELD: &str = "gelezen";
+pub(crate) const READ_STATE_DIR: &str = crate::berichten::READ_DIR;
+const READ_STATE_FIELD: &str = crate::berichten::READ_FIELD;
 
 /// `berichtenGelezen` in `gebruikers/<id>.json` before 0.47.
 const OLD_READ_FIELD: &str = "berichtenGelezen";

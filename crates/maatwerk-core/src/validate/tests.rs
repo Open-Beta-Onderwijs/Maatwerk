@@ -1260,3 +1260,24 @@ fn an_active_user_without_afkorting_is_reported() {
     let report = validate(&data).unwrap();
     assert!(!has(&report, IssueKind::Shape, rel, "Geen afkorting"));
 }
+
+/// 0.47 (decision 199): a read-state file is a known file, not a stray.
+#[test]
+fn a_berichten_read_state_file_is_known() {
+    let (_tmp, data) = copy();
+    fs::create_dir_all(data.join("berichten-gelezen")).unwrap();
+    fs::write(
+        data.join("berichten-gelezen/admin.json"),
+        r#"{"gelezen":{"toets_2025-2026_t1":"2026-12-01T10:00:00.000Z"}}"#,
+    )
+    .unwrap();
+    let report = validate(&data).unwrap();
+    // Written by hand here, so only its missing stamp is reported.
+    assert!(
+        issues_for(&report, "berichten-gelezen/admin.json")
+            .iter()
+            .all(|i| i.kind == IssueKind::Stamp),
+        "{:#?}",
+        report.issues
+    );
+}

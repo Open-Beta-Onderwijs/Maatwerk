@@ -150,10 +150,10 @@ fn session_of(session: Option<&Session>) -> Result<&Session> {
 }
 
 fn read_state(storage: &Storage, user_id: &str) -> Map<String, Value> {
-    crate::auth::user_path(user_id)
+    super::read_state_path(user_id)
         .ok()
         .and_then(|rel| storage.read_json(&rel).ok().flatten())
-        .and_then(|user| user.get(READ_FIELD).and_then(Value::as_object).cloned())
+        .and_then(|state| state.get(READ_FIELD).and_then(Value::as_object).cloned())
         .unwrap_or_default()
 }
 
@@ -399,16 +399,16 @@ pub fn mark_read(
         at = newest.clone();
     }
     let key = thread.to_string();
-    let rel = crate::auth::user_path(&user)?;
+    if storage.read_json(&crate::auth::user_path(&user)?)?.is_none() {
+        return Err(invalid("Deze gebruiker bestaat niet meer."));
+    }
+    let rel = super::read_state_path(&user)?;
     storage.update(
         &rel,
-        || Value::Null,
+        || Value::Object(Map::new()),
         |current, on_disk| {
-            let Some(Value::Object(_)) = on_disk else {
-                return Err(invalid("Deze gebruiker bestaat niet meer."));
-            };
             let Value::Object(mut obj) = current else {
-                return Err(invalid("Deze gebruiker bestaat niet meer."));
+                return Err(invalid("Het bestand met gelezen berichten is beschadigd."));
             };
             let before = Value::Object(obj.clone());
             let state = obj
@@ -426,9 +426,7 @@ pub fn mark_read(
                 return Ok(Value::Object(obj));
             }
             state.insert(key.clone(), Value::from(at.clone()));
-            // A new rev, so a cached copy of this file (an admin's Gebruikers form, the UI's
-            // user cache) cannot write the old read state back unnoticed (review 48 m2).
-            Ok(stamp_meta(obj, Some(&before), Some(&uid), now))
+            Ok(stamp_meta(obj, on_disk.map(|_| &before), Some(&uid), now))
         },
     )?;
     seen.add(&uid, messages.iter().map(|m| m.id.as_str()), now);

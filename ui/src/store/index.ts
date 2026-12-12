@@ -69,7 +69,6 @@ export const Store = {
   getUsersSync: session.getUsersSync,
   upsertUser: users.upsertUser,
   cacheUser: users.cacheUser,
-  refreshOwnUser: users.refreshOwnUser,
   savePreferences: users.savePreferences,
   saveOwnPhoto: users.saveOwnPhoto,
   forgetFile: users.forgetFile,
