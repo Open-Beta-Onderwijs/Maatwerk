@@ -34,10 +34,17 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   dev-only via eslint (`npm audit --omit=dev` clean).
 - [x] 55a.2c Decision 214 (user): the two quick-xml ignores stay (After 1.0, re-check at 55b);
       `deny.toml` reason updated. The user OK'd the pdf.js visual diff. Chromium e2e 592 green.
-- [ ] Full e2e (Chromium, WebKit) on the updated deps; push for CI (macOS entitlements check).
+- [x] Full e2e on the updated deps: Chromium 592; WebKit 589 + the 3 known local `dragTo`
+      failures (po 272, po 329, po-grading 445; backlog "WebKit on Windows"; they fail on `main`
+      with Playwright 1.64 too). Local gate green.
+- [x] `main` CI (`8f699b1`) failed on Linux: `driver_reports_external_writes_but_not_own_writes`.
+      inotify read (Access) events were passed to the watcher; a read of a file written within
+      `SAME_TICK` then counted as a change (the 54b sealed test folders write `config.json` and
+      `sleutels.json` just before). Fix `1c5d1ff` (ignore Access except close-after-write, unit
+      test), merged into `main` (`9ee1ba5`, pushed) and into this branch.
 - [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
 
-**Next action:** WebKit e2e, full local gate, push for CI; then 55a.3. The user: Apple
+**Next action:** check CI on `main` and this branch; then 55a.3. The user: Apple
 enrolment (individual) and the SignPath application, then the secrets
 (`docs/release.md` "Code signing").
 
