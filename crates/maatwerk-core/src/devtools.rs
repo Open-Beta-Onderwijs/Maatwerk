@@ -13,7 +13,9 @@
 //! - [`seal_folder`]: a plain folder of the current shape copied (without `snapshots/`) and
 //!   sealed under the given KEK: a new key file, every file [`encrypts`] names sealed under its
 //!   encrypted name, `config.json` last with `schema_version` 4 and [`NORMALISED_MARKER`]. No
-//!   shape is changed: the source must already have the current shape.
+//!   shape is changed: the source must already have the current shape, so its `config.json`
+//!   must carry the marker (a decrypted folder keeps it; review 54b m4). An older folder is
+//!   refused like the app refuses it.
 //! - [`seal_in_place`]: the same on a plain folder itself (the test folders, built plain).
 
 use std::fs;
@@ -119,6 +121,7 @@ pub fn decrypt_folder(src: &Path, out: &Path, kek: &Kek) -> Result<ToolReport> {
 /// `snapshots/`, a leftover claim file and temp files are not copied.
 pub fn seal_folder(src: &Path, out: &Path, kek: &Kek) -> Result<ToolReport> {
     check_plain(src)?;
+    check_marked(src)?;
     check_out(out)?;
     for rel in walk_all(src).map_err(|e| Error::io(".", e))? {
         if rel.starts_with("snapshots/") || rel == CLAIM_FILE || rel.ends_with(".tmp") {
@@ -171,6 +174,20 @@ fn check_plain(root: &Path) -> Result<()> {
         )));
     }
     Ok(())
+}
+
+/// Review 54b m4: only a folder the 0.47 normalise run (or a decrypt of a 1.0 folder) marked
+/// is sealed; marking an older one would let 1.0 open it (decision 201).
+fn check_marked(root: &Path) -> Result<()> {
+    let config: Option<Value> = match fs::read(root.join("config.json")) {
+        Ok(bytes) => serde_json::from_slice(&bytes).ok(),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(Error::io("config.json", e)),
+    };
+    match config.and_then(|c| c.get(NORMALISED_MARKER).cloned()) {
+        Some(Value::Bool(true)) => Ok(()),
+        _ => Err(Error::UnsupportedFolder),
+    }
 }
 
 /// `schema_version` of `root/config.json`; `None` without the file or the field.
@@ -259,7 +276,7 @@ mod tests {
         let files: [(&str, &str); 7] = [
             (
                 "config.json",
-                r#"{"schema_version":3,"activeYear":"2025-2026"}"#,
+                r#"{"schema_version":3,"activeYear":"2025-2026","genormaliseerd":true}"#,
             ),
             (
                 "school.json",
@@ -301,6 +318,23 @@ mod tests {
 
     fn config(root: &Path) -> Value {
         serde_json::from_slice(&fs::read(root.join("config.json")).unwrap()).unwrap()
+    }
+
+    /// Review 54b m4: an older folder (no 0.47 marker) is not sealed, so it is never marked.
+    #[test]
+    fn a_folder_without_the_047_marker_is_not_sealed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let src = tmp.path().join("src");
+        plain_folder(&src);
+        fs::write(
+            src.join("config.json"),
+            r#"{"schema_version":3,"activeYear":"2025-2026"}"#,
+        )
+        .unwrap();
+        let out = tmp.path().join("enc");
+        let err = seal_folder(&src, &out, &Kek::from_bytes([7; 32])).unwrap_err();
+        assert!(matches!(err, Error::UnsupportedFolder), "{err}");
+        assert!(!out.exists(), "nothing written");
     }
 
     #[test]

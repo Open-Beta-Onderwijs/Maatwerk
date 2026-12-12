@@ -15,11 +15,17 @@ fn golden() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/folder")
 }
 
-/// A sealed copy of the plain folder `plain`, under this build's key.
+/// A sealed copy of the plain folder `plain`, under this build's key (`seal_in_place`: the
+/// golden folder is older data, which `seal_folder` refuses).
 fn sealed(plain: &Path) -> (TempDir, PathBuf) {
     let tmp = TempDir::new().unwrap();
     let data = tmp.path().join("data");
-    crate::devtools::seal_folder(plain, &data, &crate::vault::Kek::builtin()).unwrap();
+    for rel in crate::storage::walk_all(plain).unwrap() {
+        let to = data.join(&rel);
+        fs::create_dir_all(to.parent().unwrap()).unwrap();
+        fs::copy(plain.join(&rel), to).unwrap();
+    }
+    crate::devtools::seal_in_place(&data, &crate::vault::Kek::builtin()).unwrap();
     (tmp, data)
 }
 

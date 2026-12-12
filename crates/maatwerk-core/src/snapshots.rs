@@ -528,7 +528,8 @@ pub fn prune(storage: &Storage, settings: Settings) -> Result<Vec<String>> {
 }
 
 /// The JSON value of the logical file `rel` in one snapshot; `None` when it does not hold the
-/// file or its copy does not decrypt.
+/// file, its copy does not decrypt, or the snapshot is from before the 0.47 normalise run (its
+/// `config.json` lacks the marker: a restore must not bring back an older shape, review 54b m1).
 fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option<Value>> {
     if parse_name(snapshot).is_none() {
         return Err(Error::InvalidArgument {
@@ -546,6 +547,9 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         Err(e) => return Err(io_err(&path, e)),
     };
     let mut zip = ZipArchive::new(file).map_err(|e| io_err(&path, io::Error::other(e)))?;
+    if !is_normalised(&mut zip) {
+        return Ok(None);
+    }
     let physical = storage.codec().physical(rel)?;
     let mut entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
@@ -558,6 +562,17 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         return Ok(None);
     };
     Ok(serde_json::from_slice(&plain).ok())
+}
+
+/// Whether the snapshot's `config.json` (stored plain) carries the 0.47 normalise marker.
+fn is_normalised(zip: &mut ZipArchive<File>) -> bool {
+    let Ok(mut entry) = zip.by_name("config.json") else {
+        return false;
+    };
+    let mut buf = Vec::new();
+    entry.read_to_end(&mut buf).is_ok()
+        && serde_json::from_slice::<Value>(&buf)
+            .is_ok_and(|c| c.get(crate::storage::NORMALISED_MARKER) == Some(&Value::Bool(true)))
 }
 
 /// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy

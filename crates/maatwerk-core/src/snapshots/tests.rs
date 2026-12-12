@@ -648,3 +648,34 @@ fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
         Err(Error::Conflict { .. })
     ));
 }
+
+/// Review 54b m1: a snapshot from before the 0.47 normalise run (its `config.json` lacks the
+/// marker) is never a source for a restore: it would bring back an older shape.
+#[test]
+fn a_snapshot_from_before_047_is_not_restored_from() {
+    let (_t, s) = setup();
+    let g = rel("gebruikers/gebr-1.json");
+    s.write_json(
+        &g,
+        &json!({ "id": "gebr-1", "voornaam": "Oud" }),
+        Expect::Any,
+    )
+    .unwrap();
+    let config = s.data_dir().root().join("config.json");
+    let marked = fs::read(&config).unwrap();
+    let mut old: serde_json::Value = serde_json::from_slice(&marked).unwrap();
+    old.as_object_mut()
+        .unwrap()
+        .remove(crate::storage::NORMALISED_MARKER);
+    fs::write(&config, old.to_string()).unwrap();
+    run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+    fs::write(&config, marked).unwrap();
+    put(
+        &s,
+        "gebruikers/gebr-1.json",
+        br#"{"id":"gebr-1","voornaam":"Hand","_meta":{"hash":"0"}}"#,
+    );
+    assert_eq!(find_intact_copy(&s, &g).unwrap(), None);
+    let err = restore_file(&s, "2026-10-30 0800.zip", &g, None, SystemTime::now()).unwrap_err();
+    assert!(matches!(err, Error::NotFound { .. }), "{err}");
+}

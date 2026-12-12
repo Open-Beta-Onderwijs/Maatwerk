@@ -686,7 +686,8 @@ export function generate(name, root) {
   const r = prng(p.seed);
   fs.mkdirSync(root, { recursive: true });
 
-  writeJson(root, 'config.json', { activeYear: YEAR, schema_version: 3 });
+  // The 0.47 marker (decision 209): the fixture has the current shape, so `encrypt` seals it.
+  writeJson(root, 'config.json', { activeYear: YEAR, schema_version: 3, genormaliseerd: true });
   for (const user of makeUsers()) writeJson(root, `gebruikers/${user.id}.json`, user);
   writeJson(root, 'school.json', {
     naam: 'Synthetische School',
