@@ -16,7 +16,8 @@ type Obj = Record<string, unknown>;
 
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 
-/** A student id as v2 stores it: a string (C8). */
+/** A student id as the files store it: a string (C8). A number from the app's own calls (the
+ * Store's callers may pass one) becomes its text; the files hold text since 0.47. */
 export function studentId(id: unknown): string {
   return typeof id === 'string' ? id : String(id ?? '');
 }

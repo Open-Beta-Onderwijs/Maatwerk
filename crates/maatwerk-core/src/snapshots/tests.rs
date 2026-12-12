@@ -115,8 +115,6 @@ fn contents_are_json_typ_and_opdracht_images_only() {
         "opdrachten/o1/images/a.png",
         "afbeeldingen/admin.jpg",
         "afbeeldingen/x.json",
-        "fotos/admin.jpg",
-        "fotos/x.json",
         "snapshots/state.json",
         "rapporten/x.json",
         "a.json.123.tmp",

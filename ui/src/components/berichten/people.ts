@@ -29,8 +29,8 @@ export function joinNl(items: readonly string[]): string {
 }
 
 /**
- * "Jan de Vries": the colleague label stored in a new tag (decision 165; was "J. de Vries
- * (VRI)"). A message shows the colleague's current full name anyway (`shownTag`).
+ * "Jan de Vries": the colleague label stored in a tag (decision 165). A message shows the
+ * colleague's current full name anyway (`shownTag`).
  */
 export function colleagueLabel(u: User): string {
   return fullName(u) || u.afkorting?.trim() || u.id;

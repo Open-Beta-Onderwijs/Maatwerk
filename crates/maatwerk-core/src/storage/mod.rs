@@ -56,7 +56,8 @@ pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-vers
 pub const NORMALISED_MARKER: &str = "genormaliseerd";
 
 /// Entries of a folder with data: with one of these (or a year folder) and neither
-/// `config.json` nor anything encrypted, the folder is from an older Maatwerk (plain).
+/// `config.json` nor anything encrypted, the folder is from an older Maatwerk (plain; `fotos`
+/// and `users` are v2 names), which is refused.
 const DATA_MARKERS: [&str; 8] = [
     "gebruikers.json",
     "gebruikers",

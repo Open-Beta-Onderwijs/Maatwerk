@@ -225,7 +225,6 @@ fn s31_relevance() {
     }
     for rel in [
         "afbeeldingen/a.json",
-        "fotos/a.json",
         "bak/a.json",
         "templates/a.typ",
         "temp/a.json",
@@ -246,7 +245,7 @@ fn s31_relevance() {
 #[test]
 fn s31_events_for_ignored_files_are_dropped() {
     let mut rig = Rig::new();
-    // The v3 images folder (step 18); `fotos/` is its v2 name, tested in s31_relevance.
+    // The images folder (step 18).
     rig.write("afbeeldingen/a.json", "{}");
     rig.write("a.txt", "x");
     rig.event("afbeeldingen/a.json", 0);
@@ -264,7 +263,7 @@ fn s32_poll_finds_missed_changes_outside_years_and_in_the_active_year_only() {
     rig.write("gebruikers.json", "[]");
     rig.write("2025-2026/exams/t1.json", "{}");
     rig.write("2024-2025/exams/t0.json", "{}");
-    rig.write("fotos/f.json", "{}");
+    rig.write("afbeeldingen/f.json", "{}");
     rig.poll(0);
     let mut got: Vec<String> = rig
         .changes_to(SETTLE)
