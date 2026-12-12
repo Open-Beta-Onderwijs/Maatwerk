@@ -349,7 +349,9 @@ table.questions-table .rtti-btn {
 
 /* Read-only banner (minimum app version, PLAN-2 decision 5). */
 .read-only-banner {
-  margin: 0 0 16px;
+  /* 24 px: the sticky `.screen-head` below pulls itself up by #app's padding (-24 px) and is
+     opaque, so a smaller gap lets it cover the banner's bottom (step 54, user). */
+  margin: 0 0 24px;
   padding: 10px 16px;
   border: 1px solid var(--warn);
   border-radius: var(--r-btn);

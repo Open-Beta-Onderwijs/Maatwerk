@@ -335,6 +335,22 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
     await expect(page.locator('.toast-persistent')).toHaveCount(0);
   });
 
+  test('the banner is drawn whole: the sticky title row does not cover it (step 54)', async ({
+    page,
+  }) => {
+    await login(page);
+    await raiseMinimum(page);
+    await page.locator('.nav-btn[data-screen="toetsen"]').click();
+    const banner = page.locator('#read-only-banner');
+    await expect(banner).toBeVisible();
+    // The bottom edge (its border) is the banner's own, not the `.screen-head` over it.
+    const onTop = await banner.evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      return document.elementFromPoint(r.left + 20, r.bottom - 1) === b;
+    });
+    expect(onTop).toBe(true);
+  });
+
   test('a refused score save shows the read-only text and the banner', async ({ page }) => {
     await openGrid(page, EXAMS.empty); // logs in
     await raiseMinimum(page);
