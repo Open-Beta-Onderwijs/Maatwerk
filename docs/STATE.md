@@ -76,10 +76,14 @@ Sub-tasks, each green on its own commit:
       files map, others refused `key_file`); `Codec::for_folder` runs `check_folder` (the CLI
       `stats` read a plain folder as empty before); snapshots always Stored. Watcher engine
       tests on `Codec::test_encrypted`. cargo test 28 binaries green.
-- [ ] 54b.5 Tolerances N1-N21 (inventory column "Then removed in 54b"), core and UI.
+- [x] 54b.5 Tolerances N1-N21 (`2708a01`, `c46a8f4`, `2d34b12`, `d6fd800`). Kept on purpose:
+      `withExamDefaults` (save-side only), UI `studentId` number case (the Store's callers pass
+      numbers), a numeric jaarlaag (never normalised), a rubric's single `subject` (current
+      shape), `examStructureMode` reads `roman` for an exam without one (a PO). Golden
+      `ids.json` `fullName` updated (N12). All checks green, e2e chromium 592.
 - [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
 
-**Next action:** 54b.5 (tolerances N1-N21).
+**Next action:** 54b.6 (docs, gate, review).
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
