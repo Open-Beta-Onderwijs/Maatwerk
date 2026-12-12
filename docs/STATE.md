@@ -53,9 +53,10 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
 
 Sub-tasks, each green on its own commit:
 
-- [ ] 54b.1 Seal path: `maatwerk-core::seal` (a plain folder of the current shape -> encrypted,
-      `schema_version` 4 + `genormaliseerd`, under a given KEK), independent of `migrate`;
-      `maatwerk-cli encrypt` uses it; a test helper seals a temp folder in place.
+- [x] 54b.1 Seal path (`17f7935`): `maatwerk-core::devtools` (out of `migrate`): `seal_folder`
+      (`maatwerk-cli encrypt`) and `seal_in_place` (test folders) seal a plain folder of the
+      current shape under a KEK, `schema_version` 4 + `genormaliseerd`; `walk_all` and
+      `NORMALISED_MARKER` in `storage`. Tests on a hand-built plain folder.
 - [ ] 54b.2 Tests, fixtures and CI on sealed folders (Rust tests that write plain folders, the
       school fixture in CI: `encrypt` instead of `migrate --apply`); plain still accepted here.
 - [ ] 54b.3 Refusal + removal: `Storage` refuses a plain or unmarked folder (`UnsupportedFolder`,
@@ -66,7 +67,7 @@ Sub-tasks, each green on its own commit:
 - [ ] 54b.5 Tolerances N1-N21 (inventory column "Then removed in 54b"), core and UI.
 - [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
 
-**Next action:** 54b.1.
+**Next action:** 54b.2.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
