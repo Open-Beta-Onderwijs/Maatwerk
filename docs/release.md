@@ -85,6 +85,97 @@ manual checks the release notes promise (`docs/manual-test.md`).
 4. Distribute as in `docs/cutover-runbook.md` section 4: the exe in the shared folder next to
    `data\`, replacing the previous one; teachers close the app first.
 
+## Code signing (to-do for the maintainer, decision 87)
+
+1.0 ships unsigned on Windows and ad-hoc signed on macOS. The build is being made signing-ready
+(step 55a): CI signs and notarises only when the secrets below exist, so turning signing on
+later means buying, applying and adding secrets, not changing code. Facts checked 2026-12-12;
+prices and rules change, so check the linked pages before paying.
+
+Two rules for everything below:
+
+- **Secrets go into GitHub** (Settings, Secrets and variables, Actions) **and the password
+  manager**, never into chat, the repo, `.env` committed or an issue. The secret names below are
+  the proposed ones; the build preparation uses exactly these.
+- **Since 1 March 2026 a code signing certificate is valid for at most 460 days** (CA/Browser
+  Forum ballot CSC-31), so a Windows certificate is renewed about every year. Apple's Developer
+  ID certificate is valid for 5 years.
+
+### macOS (start first: enrolment takes days)
+
+1. **Choose the account type.** _Individual_: only an Apple Account with two-factor
+   authentication and an ID check; macOS shows your own name as the developer. _Organisation_
+   (for example Open Beta Onderwijs): needs a legal entity (KvK registration) and a D-U-N-S
+   number (free from Dun & Bradstreet, can take up to two weeks); macOS shows the organisation
+   name. Changing from individual to organisation later is possible but goes through Apple
+   support.
+2. **Enrol in the Apple Developer Program**: <https://developer.apple.com/programs/enroll/>,
+   EUR 99 a year. Wait for the acceptance mail.
+3. **Create a Developer ID Application certificate** (only the Account Holder can): on a Mac,
+   Keychain Access, Certificate Assistant, "Request a Certificate From a Certificate
+   Authority" (saved to disk), then <https://developer.apple.com/account/resources/certificates>,
+   "+", **Developer ID Application**, upload the request, download the `.cer` and double-click
+   it. Export certificate and private key together from Keychain Access as a `.p12` with a
+   strong password. Not "Apple Development", not "Mac App Distribution".
+4. **Create an App Store Connect API key for notarisation**: App Store Connect, Users and
+   Access, Integrations, App Store Connect API, Team Keys, "+", access **Developer**. Download
+   `AuthKey_<KEYID>.p8` (Apple allows this only once) and note the **Key ID** and the
+   **Issuer ID** (above the table).
+5. **Hand over as GitHub secrets:**
+
+   | Secret                       | Value                                                                 |
+   | ---------------------------- | --------------------------------------------------------------------- |
+   | `APPLE_CERTIFICATE`          | the `.p12` as base64 (`base64 -i cert.p12 \| pbcopy`)                 |
+   | `APPLE_CERTIFICATE_PASSWORD` | the `.p12` password                                                   |
+   | `APPLE_SIGNING_IDENTITY`     | the certificate's name, `Developer ID Application: <Name> (<TEAMID>)` |
+   | `APPLE_API_KEY`              | the Key ID                                                            |
+   | `APPLE_API_ISSUER`           | the Issuer ID                                                         |
+   | `APPLE_API_KEY_P8`           | the `.p8` file as base64 (`base64 -i AuthKey_<KEYID>.p8 \| pbcopy`)   |
+
+   What the build then does: hardened runtime, an entitlements file, signing of the app and
+   the `.dmg`, `notarytool submit --wait`, `stapler staple`, and a `spctl --assess` check. The
+   "Toch openen" steps in the README go away for signed builds.
+
+### Windows (choose a route first)
+
+Maatwerk ships a portable exe, so only `maatwerk.exe` itself is signed (`signtool` with a
+timestamp; no installer). No route gives instant SmartScreen reputation any more (EV
+certificates lost that in 2024): the first downloads of a newly signed exe can still show
+"Windows heeft uw pc beschermd" until reputation builds up. Signing still shows a verified
+publisher instead of "Onbekende uitgever" and lets that reputation build.
+
+| Route                                                                                           | Who can use it                                                                                                                              | Cost                                                                            | Publisher shown               | Signs in CI                                                                    |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------ |
+| **A. Azure Artifact Signing** (formerly Trusted Signing)                                        | organisations in the EU, UK, US, Canada; **individuals only in the US and Canada**                                                          | Basic about USD 10 a month (5,000 signatures), paid Azure subscription required | the organisation              | yes (GitHub Action, no hardware)                                               |
+| **B. SignPath Foundation** (<https://signpath.org>)                                             | open-source projects (OSI licence: AGPL is), public repo, fully automated build, MFA for everyone with access; they must accept the project | free                                                                            | "SignPath Foundation"         | yes (GitHub Action; the release notes carry their attribution line)            |
+| **C. OV certificate from a CA**, for example Certum Open Source Code Signing or SSL.com eSigner | individuals and organisations                                                                                                               | from about EUR 70 a year (Certum open source) to a few hundred; renewed yearly  | your name or the organisation | only with a cloud key that has an automatable API (eSigner); else a local step |
+
+Since 2023 an OV private key must live on a hardware token or a cloud HSM, so a `.pfx` file in
+a secret is no longer possible.
+
+**What to do per route:**
+
+- **A (if Open Beta Onderwijs is a registered organisation):** create a pay-as-you-go Azure
+  subscription; create an Artifact Signing account (region West Europe); request identity
+  validation for the organisation (KvK details, takes days); create a certificate profile of
+  type **Public Trust**; create an app registration and give it the "Certificate Profile
+  Signer" role on the account. Hand over `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`,
+  `AZURE_CLIENT_SECRET` (or set up GitHub OIDC federation instead of a secret: preferred),
+  `AZURE_SIGNING_ENDPOINT` (for example `https://weu.codesigning.azure.net`),
+  `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
+- **B:** apply at <https://signpath.org> with the repository link; add the code signing policy
+  page they ask for (Claude can draft it). Hand over `SIGNPATH_API_TOKEN`,
+  `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`.
+- **C:** buy the certificate, pass the CA's identity check (passport, for an organisation the
+  KvK extract), activate the cloud key. With an automatable cloud key, hand over the vendor's
+  API credentials; otherwise signing is a manual step on your Windows machine before
+  publishing (section 4), which the build preparation documents.
+
+### Linux
+
+Nothing to buy. The `SHA256SUMS.txt` files stay; a GPG signature over them is optional and
+not planned for 1.0.
+
 ## Rollback
 
 Give the previous release's exe back. A data format change (schema version) makes an older exe

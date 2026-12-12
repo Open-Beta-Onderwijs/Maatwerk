@@ -1,7 +1,18 @@
 # State
 
-Last updated: 2026-12-12 (54.3 closed by the user; step 54b started)
-Branch: `step/54-normalise` (from `main` at `8360d35`)
+Last updated: 2026-12-12 (step 55a started)
+Branch: `step/55-release` (from `main` at `8f699b1`)
+
+## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
+
+- [x] 55a.1a Signing to-do list for the user: `docs/release.md` "Code signing" (macOS steps and
+      secret names; Windows routes A Azure Artifact Signing (EU: organisations only), B SignPath
+      Foundation, C OV certificate; Linux nothing). Facts checked on the web 2026-12-12.
+- [ ] 55a.1b Build preparation: waits for the user's choices (Apple individual or
+      organisation; Windows route A/B/C), since the Windows CI step depends on the route.
+- [ ] 55a.2 Dependencies. [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
+
+**Next action:** the user answers the two choices; then 55a.1b.
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
