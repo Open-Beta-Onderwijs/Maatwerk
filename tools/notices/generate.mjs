@@ -91,6 +91,27 @@ function npmPackages() {
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
+// Code bundled inside an npm package's own files: pdf.js's legacy build (step 55a.2,
+// `ui/src/pdf-viewer.ts`) carries core-js polyfills. The version is read from the bundle; the
+// stored licence is for CORE_JS, so a pdf.js update that bumps core-js fails here until checked.
+const CORE_JS = '3.51.0';
+function bundledInPackages() {
+  const bundle = readFileSync(
+    join(ROOT, 'node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs'),
+    'utf8',
+  );
+  const version = /core-js\/blob\/v([\d.]+)\/LICENSE/.exec(bundle)?.[1];
+  if (version !== CORE_JS) {
+    throw new Error(`pdfjs-dist bundles core-js ${version}; tools/notices/js has ${CORE_JS}`);
+  }
+  return [
+    [
+      `core-js ${CORE_JS} (MIT), bundled in pdfjs-dist's legacy build`,
+      join(ROOT, 'tools/notices/js/LICENSE-core-js.txt'),
+    ],
+  ];
+}
+
 // Non-code assets: [title, licence file] (THIRD_PARTY_LICENSES.md, "Assets").
 const ASSET_LICENCES = [
   ['Source Serif 4 (font)', join(ASSETS, 'fonts/OFL-SourceSerif4.md')],
@@ -148,6 +169,7 @@ Contents: 1. Rust crates  2. JavaScript packages  3. Fonts  4. Typst packages
     clean(rustNotices()) + '\n',
     `${RULE}\n2. JAVASCRIPT PACKAGES (user interface)\n`,
     ...npmPackages().map((p) => section(`${p.name} ${p.version} (${p.license})`, p.text)),
+    ...bundledInPackages().map(([title, file]) => section(title, readFileSync(file, 'utf8'))),
     `${RULE}\n3. FONTS\n`,
     ...ASSET_LICENCES.map(([title, file]) => section(title, readFileSync(file, 'utf8'))),
     `${RULE}\n4. TYPST PACKAGES (embedded, compiled at run time from source)\n`,

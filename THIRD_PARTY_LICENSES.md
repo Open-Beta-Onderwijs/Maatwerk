@@ -55,6 +55,7 @@ Transitive crates: run `cargo deny list` for the full inventory.
 | @codemirror/state, view, commands, language; @lezer/highlight | MIT               |
 | @codemirror/autocomplete, lint (editor help, Step 8b)         | MIT               |
 | pdfjs-dist                                                    | Apache-2.0        |
+| core-js (polyfills inside pdfjs-dist's legacy build, 55a.2)   | MIT               |
 
 `handsontable` (HandsOnCode Non-Commercial licence), used by the reference app, was removed in
 Step 3b (own score grid, ADR-0004); the npm licence check rejects it.

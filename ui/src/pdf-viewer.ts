@@ -4,9 +4,11 @@
 // 44b): pages rendered lazily with pdf.js, zoom, page navigation and "Afdrukken" (the parent
 // opens the file in the system viewer).
 
-import * as pdfjsLib from 'pdfjs-dist';
-import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist';
-import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+// The legacy build: pdf.js 6's modern build uses JS (Math.sumPrecise, Map#getOrInsertComputed)
+// that older WebKit lacks (macOS 12+, WebKitGTK on Ubuntu 24.04); legacy carries the polyfills.
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
+import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
 import { blockFileDrops } from './utils/no-file-drop';
 import { PRINT_PDF } from './utils/pdf-frame';
 
@@ -42,8 +44,9 @@ async function openDocument(): Promise<PDFDocumentProxy | null> {
     return null;
   }
   try {
-    // No eval: the CSP has no 'unsafe-eval' (review 3a m8).
-    return await pdfjsLib.getDocument({ url: fileUrl, isEvalSupported: false }).promise;
+    // pdf.js 6 has no eval path any more (its `isEvalSupported` option is gone); the CSP has no
+    // 'unsafe-eval' either way (review 3a m8).
+    return await pdfjsLib.getDocument({ url: fileUrl }).promise;
   } catch (err) {
     statusEl.textContent = 'Fout bij laden: ' + (err instanceof Error ? err.message : String(err));
     console.error(err);
@@ -98,8 +101,6 @@ async function startViewer(pdf: PDFDocumentProxy): Promise<void> {
       canvas = document.createElement('canvas');
       wrap.appendChild(canvas);
     }
-    const context = canvas.getContext('2d');
-    if (!context) return;
     canvas.width = viewport.width;
     canvas.height = viewport.height;
     const cssW = `${Math.round(viewport.width / dpr)}px`;
@@ -107,7 +108,7 @@ async function startViewer(pdf: PDFDocumentProxy): Promise<void> {
     canvas.style.width = wrap.style.width = cssW;
     canvas.style.height = wrap.style.height = cssH;
 
-    const task = page.render({ canvasContext: context, viewport });
+    const task = page.render({ canvas, viewport });
     activeRenders.set(pageNum, task);
     try {
       await task.promise;
