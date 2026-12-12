@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-12 (step 54a built, reviewed and fixed, version 0.47.0)
+Last updated: 2026-12-12 (step 54a pushed for CI; fixes for 0.47.1)
 Branch: `step/54-normalise` (from `main` at `8360d35`)
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
@@ -31,7 +31,16 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       the user (decisions 210-212); all fixed but n6 (backlog); resolution in the file. 23
       normalise tests. Gate green again: clippy, cargo test (29 binaries), deny, lint,
       typecheck, unit 1675, SPDX, chromium e2e 592.
-- [ ] Push for CI, exe, release 0.47 (ask the user).
+- [x] Pushed `fb30c15` for CI (full local suite green first); release exe and maatwerk-cli
+      0.47.0 built. The user ran normalise on the real data: works.
+- [x] 0.47.1 (user's list): Berichten opened from the menu (Scores invoeren on top, panel at
+      once) built its context before the grid, from `session.activeObs` (empty): observatie tags
+      struck through, `#` without observaties. `scoreThreadContext` reads the exam's observaties
+      from the Store (Vitest `scores/berichten.test.ts`, e2e menu test); PO scores the same
+      (`be09eba`). Berichten panel: the dialog animates its width (220 ms) with the content
+      pinned, so no grid layout per frame (034); focus after the animation; grow measure waits
+      (`b2dbe33`). Opdrachten/Rubrics: the filter sidebar moves 60 px and fades with the
+      preview's curves; closing anchors the preview and plays it backwards. Version 0.47.1.
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
 

@@ -3,6 +3,17 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 0.47.1 (12 december 2026)
+
+- Open je een gesprek via de knop **Berichten** rechtsboven, dan kent het gesprek de
+  observaties van de toets weer: getagde observaties zijn niet meer doorgestreept en na **#**
+  kun je weer een observatie kiezen.
+- Het venster bij Scores invoeren, PO's en Rubric bewerken wordt nu vloeiend breder als je
+  Berichten opent, en weer smaller als je het sluit.
+- Bij Opdrachten en Rubrics schuift de filterbalk rustig een stukje naar links en vervaagt als je
+  een voorbeeld opent, in hetzelfde tempo als het voorbeeld verschijnt. Sluiten gaat precies
+  andersom.
+
 ## 0.47.0 (12 december 2026)
 
 - Bij de eerste start zet Maatwerk alle gegevens eenmalig in de vorm die Maatwerk 1.0 nodig
