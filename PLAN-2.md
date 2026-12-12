@@ -305,6 +305,23 @@ Opdracht versions design (user, 2026-12-08, step 52 design round; spec
 | 186 | Toetsen filters: a Periode group (1-5, Zonder periode); wiskunde's groups are Subvak (Onderbouw, A-D) and Jaarlaag (1-6)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user (2026-12-10) |
 | 187 | "Scores exporteren naar CSV" (download icon) on test and PO cards: `;`, decimal comma, UTF-8 BOM, "<code> <titel>.csv", every group of the score modal; one header block (RTTI, punten, Opgave, Vraag), the group first on every row, Gemiddelde and STD per group and over all groups at the bottom; a PO exports its own table (projectgroep, categories with max, Punten, Groep ±, Eigen ±, Cijfer)                                                                                                                                                                                                                                                 | user (2026-12-10) |
 
+Normalise and removal (user, 2026-12-12, step 54 start, MC; inventory
+`docs/phase-2/step-54-normalise.md`):
+
+| #   | Decision                                                                                                                                                                                                                                       | Source |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 196 | `maatwerk-cli decrypt` and `encrypt` stay; `encrypt` gets its own small path (seal a plain folder of the current shape), independent of the migration code that goes                                                                           | user   |
+| 197 | `maatwerk-cli rename-ids` (v1 slug ids) is removed in 54b; leftover slug ids stay as they are                                                                                                                                                  | user   |
+| 198 | The start-up datafixes (stamklas, wiskunde subcategories, score numbers) are folded into the normalise run and removed in 54b; the run also renumbers the wiskunde bovenbouw exams per variant (backlog item, decision 185)                    | user   |
+| 199 | The normalise run moves the Berichten read state out of `gebruikers/<id>.json` into its own file (`berichten-gelezen/<id>.json`)                                                                                                               | user   |
+| 200 | The normalise run rewrites the stored labels of @colleague tags to the full name (decision 165)                                                                                                                                                | user   |
+| 201 | After 54b an older or plain folder gets "… wordt niet ondersteund. Open hem eerst met Maatwerk 0.47 om hem bij te werken."; the read-only banner's rendering (bottom half cut off) is fixed in this step                                       | user   |
+| 202 | The normalise run starts automatically at start (claim, backup, marker), as the datafixes; a CLI dry run for the offline copy                                                                                                                  | user   |
+| 203 | The plain codec goes from the app, storage, snapshots and validate; it remains only inside `decrypt`/`encrypt`. Test fixtures and test folders become encrypted under the test key                                                             | user   |
+| 204 | Observaties: `subject` becomes `subjects`, a pre-step-30 `wi` is replaced by wiskunde codes; their readers go                                                                                                                                  | user   |
+| 205 | Kept in 1.0: the crate's score reading (numeric text with a comma, null = N), an unknown wiskunde group variant fits every exam, a file without `_meta` is rev 0, old `lib.typ`/`main.typ` in opdracht folders                                 | user   |
+| 206 | The smaller old shapes (PO grading without projectgroep, observaties without jaarlagen/schoolsoorten, templates without grenswaarden, numeric ids, legacy `name`) are normalised where the current shape is clear; the rest is listed and kept | user   |
+
 Choices made without the user (2026-12-09, step 53b design round; tell the user if they bite):
 "Standaardtekst invullen" fills only empty fields and leaves a field with the teacher's own text
 alone; the presence constants are heartbeat 60 s and offline after 150 s; a non-wiskunde jaarlaag
@@ -406,7 +423,7 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 52   | Opdracht versions                                                | L (52a, 52b)     | - (157) | done (merged with 53)      |
 | 53   | Backlog                                                          | M                | 0.46    | done                       |
 | 53b  | Visual and workflow optimizations                                | L (53b-a, 53b-b) | ask     | in progress                |
-| 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | todo                       |
+| 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | in progress                |
 | 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b)     | 1.0     | todo                       |
 | 56   | Phase 2 close-out, phase 3 set-up                                | M                | -       | todo                       |
 

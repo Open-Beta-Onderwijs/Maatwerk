@@ -1,7 +1,20 @@
 # State
 
-Last updated: 2026-12-11 (step 53e: onvoldoende counts, card score warning, 0.46.5)
-Branch: `main` (steps 53c, 53d and 53e merged 2026-12-11 via `step/53e-onvoldoende`; 0.46.5)
+Last updated: 2026-12-12 (step 54 started: scope decisions, inventory for the user)
+Branch: `step/54-normalise` (from `main` at `8360d35`)
+
+## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
+
+Baseline: `cargo test --workspace` green (21 test binaries). Scope asked as MC questions at the
+start (user's request); decisions 196-206 in `PLAN-2.md` section 1.
+
+- [x] 54.1 Inventory: `docs/phase-2/step-54-normalise.md` (rules N1-N19, what is kept, what 54b
+      removes, three open points). **STOP: waits for the user's approval.**
+- [ ] 54.2 Normalise run (0.47), fixture test per rule; read-only banner fix (decision 201).
+- [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
+- [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
+
+**Next action:** the user's answers on the inventory's open points; then 54.2.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
