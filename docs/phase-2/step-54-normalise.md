@@ -15,7 +15,7 @@ Sub-task 54.1, **for the user's approval** (STOP gate 1). Scope decisions 196-20
   Resumable: every rule below is idempotent, so a crash halfway is finished by the next start.
 - **Dry run:** `maatwerk-cli normalise --dry-run <folder> --kek-env …` prints the report (counts
   per rule, the before/after lists: renumbered exams, `wi` observaties, renamed tags, student
-  names) for the offline copy (STOP gate 3). The CLI command goes in 54b with the rest.
+  names) for the offline copy (STOP gate 3). The command ships in 0.47 (54a) for that check and goes in 54b.
 - **Folders older than v4** (plain v3, v2, v1) are **not** normalised by 0.47: they keep today's
   path (v3 -> v4 at start, then normalise at the same start). After 54b a folder without the marker
   or a plain folder gets: "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet

@@ -12,12 +12,19 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       removes). **Approved by the user (2026-12-12)**, with the proposals for the open points
       and decisions 207-208 (N20 resit observaties to the original, N21 PNG watermark cleared) and 209 (marker
       `genormaliseerd`, not `schema_version` 5).
-- [ ] 54.2 Normalise run (0.47), fixture test per rule; read-only banner fix (decision 201).
+- [x] Read-only banner fix (decision 201, `1bcc27b`): the sticky `.screen-head` (margin -24 px,
+      opaque) covered the banner's bottom; banner margin 24 px; e2e `shell.spec.ts` "drawn whole".
+- [x] 54.2a Normalise run (`22a0b9b`): `migrate/normalise/` (`mod.rs` entry, in-memory folder,
+      CAS write past the guards via `locks::unlocked`, report `<zip>.normalise.txt`; `rules.rs`
+      N7-N13, N15-N17, N21; `exams.rs` N4-N6, N11, N14, N20); waits for the three datafix
+      markers; hooked in `state.rs` after them. 14 fixture tests.
+- [ ] 54.2b App side of N17: Berichten read state in `berichten-gelezen/<id>.json` (core, mock,
+      validate `place()`, docs); `maatwerk-cli normalise [--dry-run]`; version 0.47.0, Nieuw in
+      deze versie; gate.
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
 
-**Next action:** 54.2, the normalise run (module next to the datafixes, one rule per fixture
-test), then the read-only banner fix.
+**Next action:** 54.2b (N17 app side, then the CLI command).
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
