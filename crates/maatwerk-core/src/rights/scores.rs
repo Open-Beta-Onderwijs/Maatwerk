@@ -154,13 +154,9 @@ pub(super) fn str_list(v: Option<&Value>) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// A student or user id as a string (old files may hold numbers).
+/// A student or user id (strings; 0.47 turned older numbers into text).
 fn id_string(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
+    v.as_str().map(str::to_owned)
 }
 
 /// A change to one exam's entries of a student the user does not teach. Allowed only as the

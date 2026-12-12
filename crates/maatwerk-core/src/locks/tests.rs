@@ -657,7 +657,7 @@ fn wiskunde_subcategories_are_added_freely_and_removed_only_without_their_scores
 /// subcategories (Wis OB for onderbouw); a test without one takes any wiskunde variant.
 #[test]
 fn observaties_fit_a_wiskunde_test_by_its_subcategories() {
-    let obs = |vakken: &[&str]| json!({ "id": "o", "subjects": vakken });
+    let obs = |vakken: &[&str]| json!({ "id": "o", "subjects": vakken, "toetstypes": ["toets"] });
     let ac = wi_exam("t", None, &["wisa", "wisc"]);
     assert!(obs_misfits_test(&obs(&["wisa"]), &ac).is_empty());
     assert!(obs_misfits_test(&obs(&["wisb", "wisc"]), &ac).is_empty());

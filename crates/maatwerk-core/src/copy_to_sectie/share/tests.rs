@@ -281,28 +281,6 @@ fn sharing_an_observatie_with_wiskunde_names_the_variants() {
 }
 
 #[test]
-fn an_older_single_subject_becomes_the_list() {
-    let (_t, s) = setup();
-    put(
-        &s,
-        "observaties/obs-3.json",
-        json!({ "id": "obs-3", "naam": "Oud", "subject": "nat" }),
-    );
-    let auth = gast(&s);
-    share_observatie_with_sectie(
-        &s,
-        &auth,
-        "obs-3",
-        &to("bio", "gebr-bio", "24680", &[]),
-        Instant::now(),
-        SystemTime::now(),
-    )
-    .unwrap();
-    let obs = read(&s, "observaties/obs-3.json");
-    assert_eq!(obs["subjects"], json!(["nat", "bio"]));
-}
-
-#[test]
 fn a_shared_vak_in_use_cannot_be_removed_again() {
     let (_t, s) = setup();
     let auth = gast(&s);

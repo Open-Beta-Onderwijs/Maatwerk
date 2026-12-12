@@ -892,13 +892,13 @@ fn lock_violations_from_another_pc_are_reported() {
     );
     write(
         "2025-2026/exams/po-1.json",
-        serde_json::json!({"id": "po-1", "kind": "po", "title": "PO", "subject": "nat",
+        serde_json::json!({"id": "po-1", "kind": "po", "diagnostic": false, "title": "PO", "subject": "nat",
                            "jaarlaag": "3", "schoolsoort": ["Vwo"], "rubric_id": "r1"}),
     );
     // A shared schoolsoort is enough, as the PO form offers rubrics (`matchingRubrics`).
     write(
         "2025-2026/exams/po-2.json",
-        serde_json::json!({"id": "po-2", "kind": "po", "title": "PO 2", "subject": "nat",
+        serde_json::json!({"id": "po-2", "kind": "po", "diagnostic": false, "title": "PO 2", "subject": "nat",
                            "jaarlaag": "4", "schoolsoort": ["Havo", "Vwo"], "rubric_id": "r1"}),
     );
     let toets = "2025-2026/exams/nat-toets-1-2025-2026.json";

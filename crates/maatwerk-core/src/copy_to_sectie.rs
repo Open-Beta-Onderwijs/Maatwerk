@@ -137,7 +137,8 @@ fn check_own_sectie(auth: &Auth, vakken: &[String], what: &str) -> Result<()> {
     Ok(())
 }
 
-/// The vak codes in `v[key]`, or the older single `subject` (strings only).
+/// The vak codes of an opdracht (`vakken`), an observatie (`subjects`) or a rubric (its single
+/// `subject`); strings only.
 pub(crate) fn vak_codes(v: &Value) -> Vec<String> {
     let list = |key: &str| -> Vec<String> {
         v.get(key)
