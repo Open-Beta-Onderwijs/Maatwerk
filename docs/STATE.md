@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-12 (step 55a started)
+Last updated: 2026-12-13 (55a.1 done, 55a.2 mostly done)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -17,10 +17,31 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       `src-tauri/entitlements.plist` (empty, reason in it) wired in `tauri.macos.conf.json`.
       `docs/code-signing-policy.md` for the SignPath application. Not testable without the
       secrets: the first signed tag build is the test (unsigned builds unchanged).
-- [ ] 55a.2 Dependencies. [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
+- [x] 55a.2a Toolchain and updates (`0f8b1b9`): Rust 1.93.1 -> 1.100.1 (rust-version 1.100,
+      clippy clean), Tauri 2.13.1 (+ tauri-build 2.8.1, dialog 2.9.0, opener 2.7.3, wry 0.58.2,
+      CLI/API 2.13), full `cargo update`; npm minor updates, TypeScript 6.0.3, Playwright 1.66.
+      Bindings unchanged. Gate: clippy, cargo test (28 binaries), lint, typecheck, Vitest 1670,
+      node tests 49.
+- [x] 55a.2b X-02 (`e54c682`): pdf.js 4.9.155 -> 6.5.438, legacy build (modern needs
+      `Math.sumPrecise`, `Map#getOrInsertComputed`: older WebKit lacks them); `render({canvas})`;
+      core-js 3.51.0 notice (version checked against the bundle). Chart.js/annotation plugin
+      were already gone. Visual diff (real 22-page rapport, scratchpad `pdfshots/`): WebKit
+      identical, Chromium glyph anti-aliasing only. real-pdf e2e Chromium + WebKit green.
+      Notices regenerated.
+- For the "After 1.0" list (55b): tauri-specta rc.30 / specta rc.29 (every `Option` field
+  becomes optional in the bindings, default error mode throws: UI-wide null handling);
+  TypeScript 7 (typescript-eslint 8.75 supports < 6.1); cross-spawn 7.0.6 critical advisory,
+  dev-only via eslint (`npm audit --omit=dev` clean).
+- [ ] 55a.2c `cargo deny` without ignores: RUSTSEC-2026-0194/0195 (quick-xml 0.38 via
+      typst 0.15.1 -> hayagriva 0.10.1 -> citationberg 0.7.0, newest). citationberg `main` has
+      quick-xml 0.41 but is unreleased (open PR #55: a Locator round-trip fix after that bump).
+      **Waits for the user:** git patch of citationberg `main`, or keep the ignores to After 1.0.
+- [ ] Full e2e (Chromium, WebKit) on the updated deps; push for CI (macOS entitlements check).
+- [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
 
-**Next action:** 55a.2 dependencies. The user: Apple enrolment (individual) and the SignPath
-application, then the secrets (`docs/release.md` "Code signing").
+**Next action:** the user decides 55a.2c and looks at the pdf.js visual diff; then e2e, push,
+55a.3. The user: Apple enrolment (individual) and the SignPath application, then the secrets
+(`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
