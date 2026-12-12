@@ -399,7 +399,10 @@ pub fn mark_read(
         at = newest.clone();
     }
     let key = thread.to_string();
-    if storage.read_json(&crate::auth::user_path(&user)?)?.is_none() {
+    if storage
+        .read_json(&crate::auth::user_path(&user)?)?
+        .is_none()
+    {
         return Err(invalid("Deze gebruiker bestaat niet meer."));
     }
     let rel = super::read_state_path(&user)?;

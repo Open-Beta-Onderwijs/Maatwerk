@@ -34,9 +34,9 @@ use serde_json::Value;
 use time::OffsetDateTime;
 
 pub use backup::{BACKUP_PREFIX, check_backup_dir};
+pub use normalise::{NORMALISED_MARKER, NormaliseReport, normalise, normalised};
 pub(crate) use planner::walk_all;
 pub use report::{report_text, save_report};
-pub use normalise::{NORMALISED_MARKER, NormaliseReport, normalise, normalised};
 pub use score_numbers::{
     SCORE_NUMBERS_MARKER, ScoreNumbersFix, convert_score_numbers, score_numbers_done,
 };

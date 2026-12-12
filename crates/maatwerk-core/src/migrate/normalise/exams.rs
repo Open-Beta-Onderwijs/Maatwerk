@@ -49,7 +49,10 @@ fn shape(e: &mut Map<String, Value>, report: &mut NormaliseReport) {
             .and_then(|q| q.get("section"))
             .and_then(Value::as_str)
             .unwrap_or("");
-        e.insert("structureMode".into(), Value::String(guess_mode(first).into()));
+        e.insert(
+            "structureMode".into(),
+            Value::String(guess_mode(first).into()),
+        );
         report.hit("N5 structureMode");
     }
     if e.get("kind").is_none_or(Value::is_null) {

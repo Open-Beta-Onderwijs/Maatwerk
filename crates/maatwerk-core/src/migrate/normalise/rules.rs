@@ -76,7 +76,9 @@ pub(super) fn apply(folder: &mut Folder, report: &mut NormaliseReport) {
 }
 
 fn is_students(rel: &str) -> bool {
-    rel.split('/').nth(1).is_some_and(|f| f.starts_with("students-"))
+    rel.split('/')
+        .nth(1)
+        .is_some_and(|f| f.starts_with("students-"))
 }
 
 /// A number id as text (N11); `true` when it changed.
@@ -142,7 +144,10 @@ fn observatie(
         let mut new: Vec<Value> = Vec::new();
         for code in old {
             let add: Vec<Value> = if code.as_str() == Some("wi") {
-                codes.iter().map(|c| Value::String((*c).to_owned())).collect()
+                codes
+                    .iter()
+                    .map(|c| Value::String((*c).to_owned()))
+                    .collect()
             } else {
                 vec![code]
             };

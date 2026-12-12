@@ -59,16 +59,29 @@ fn dry_run_then_apply_on_an_encrypted_folder() {
     assert!(report.contains("N8 subject: 1"), "{report}");
     assert!(report.contains("N21 watermerk: 1"), "{report}");
     let s = Storage::open_with_lock_dir(&data, &locks).unwrap();
-    let obs = s.read_json(&rel("observaties/obs-1.json")).unwrap().unwrap();
+    let obs = s
+        .read_json(&rel("observaties/obs-1.json"))
+        .unwrap()
+        .unwrap();
     assert_eq!(obs["subject"], "nat", "the dry run writes nothing");
 
     let backups = tmp.path().join("backups");
-    let apply = cli(&["--apply", "--backup-dir", backups.to_str().unwrap()], &data);
+    let apply = cli(
+        &["--apply", "--backup-dir", backups.to_str().unwrap()],
+        &data,
+    );
     assert!(apply.status.success(), "{}", text(&apply));
-    let obs = s.read_json(&rel("observaties/obs-1.json")).unwrap().unwrap();
+    let obs = s
+        .read_json(&rel("observaties/obs-1.json"))
+        .unwrap()
+        .unwrap();
     assert_eq!(obs["subjects"], json!(["nat"]));
     assert!(maatwerk_core::migrate::normalised(&s).unwrap());
 
     let again = cli(&["--dry-run"], &data);
-    assert!(text(&again).contains("Bestanden gewijzigd: 0"), "{}", text(&again));
+    assert!(
+        text(&again).contains("Bestanden gewijzigd: 0"),
+        "{}",
+        text(&again)
+    );
 }

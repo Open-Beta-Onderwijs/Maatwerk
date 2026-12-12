@@ -80,7 +80,9 @@ impl Rig {
     }
 
     fn try_json(&self, rel: &str) -> Option<Value> {
-        self.storage().read_json(&RelPath::parse(rel).unwrap()).unwrap()
+        self.storage()
+            .read_json(&RelPath::parse(rel).unwrap())
+            .unwrap()
     }
 
     /// `rel` as stored, with `f` applied.
@@ -197,7 +199,12 @@ fn n7_to_n10_observaties() {
     assert_eq!(alles["jaarlagen"], json!(["1", "2", "3", "4", "5", "6"]));
     assert_eq!(alles["toetstypes"], json!(["po"]));
     assert_eq!(report.rules.get("N9 wi"), Some(&2));
-    assert!(report.notes.iter().any(|n| n.contains("\"Oud\"") && n.contains("wisob")));
+    assert!(
+        report
+            .notes
+            .iter()
+            .any(|n| n.contains("\"Oud\"") && n.contains("wisob"))
+    );
 }
 
 #[test]
@@ -230,7 +237,12 @@ fn n11_n12_students_and_groups() {
     assert_eq!(piet["achternaam"], "Piet Oud");
     assert!(piet.get("voornaam").is_none());
     let group = rig.json(&format!("{Y}/groups/3a-nat-2025-2026.json"));
-    assert!(group["student_ids"].as_array().unwrap().contains(&json!("2001")));
+    assert!(
+        group["student_ids"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("2001"))
+    );
     assert!(report.notes.iter().any(|n| n.contains("Piet Oud")));
 }
 
@@ -295,7 +307,11 @@ fn n20_a_resits_own_observaties_go_to_the_family() {
     });
     let report = rig.run().unwrap();
     let all = json!(["obs-1756713600100", "obs-1756713600101"]);
-    for id in ["nat-toets-1-2025-2026", "toets-herkansing-1", "toets-inhaal-1"] {
+    for id in [
+        "nat-toets-1-2025-2026",
+        "toets-herkansing-1",
+        "toets-inhaal-1",
+    ] {
         assert_eq!(rig.json(&rel_exam(id))["obs_ids"], all, "{id}");
     }
     assert!(report.notes.iter().any(|n| n.contains("obs-1756713600101")));
@@ -308,16 +324,31 @@ fn n4_wiskunde_bovenbouw_numbered_per_variant() {
         e["subcategory"] = json!(sub);
         e
     };
-    rig.seed(&rel_exam("w1"), with(exam("w1", "wi", "4", 401, None), "wisa"));
-    rig.seed(&rel_exam("w2"), with(exam("w2", "wi", "4", 402, None), "wisb"));
-    rig.seed(&rel_exam("w3"), with(exam("w3", "wi", "4", 403, None), "wisa"));
-    rig.seed(&rel_exam("w3h"), with(exam("w3h", "wi", "4", 403, Some("w3")), "wisa"));
+    rig.seed(
+        &rel_exam("w1"),
+        with(exam("w1", "wi", "4", 401, None), "wisa"),
+    );
+    rig.seed(
+        &rel_exam("w2"),
+        with(exam("w2", "wi", "4", 402, None), "wisb"),
+    );
+    rig.seed(
+        &rel_exam("w3"),
+        with(exam("w3", "wi", "4", 403, None), "wisa"),
+    );
+    rig.seed(
+        &rel_exam("w3h"),
+        with(exam("w3h", "wi", "4", 403, Some("w3")), "wisa"),
+    );
     // Several variants: after the highest of either.
     let mut both = exam("w4", "wi", "4", 404, None);
     both["subcategories"] = json!(["wisa", "wisb"]);
     rig.seed(&rel_exam("w4"), both);
     // Onderbouw stays as it is.
-    rig.seed(&rel_exam("w5"), with(exam("w5", "wi", "3", 307, None), "onderbouw"));
+    rig.seed(
+        &rel_exam("w5"),
+        with(exam("w5", "wi", "3", 307, None), "onderbouw"),
+    );
     let report = rig.run().unwrap();
     let vol = |id: &str| rig.json(&rel_exam(id))["volgnummer"].clone();
     assert_eq!(vol("w1"), 401);
@@ -354,7 +385,12 @@ fn n14_a_po_grading_gets_its_projectgroep() {
             .get("projectgroep")
             .is_none()
     );
-    assert!(report.notes.iter().any(|n| n.contains("1002") && n.contains("po1")));
+    assert!(
+        report
+            .notes
+            .iter()
+            .any(|n| n.contains("1002") && n.contains("po1"))
+    );
 }
 
 #[test]

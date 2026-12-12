@@ -3,6 +3,16 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 0.47.0 (12 december 2026)
+
+- Bij de eerste start zet Maatwerk alle gegevens eenmalig in de vorm die Maatwerk 1.0 nodig
+  heeft (eerst maakt het een reservekopie). Daarna kunnen oudere versies van Maatwerk de gegevens
+  nog wel bekijken, maar niets meer opslaan. **Installeer deze versie op elke computer** waarop
+  Maatwerk gebruikt wordt.
+- Toetsen en PO's wiskunde in de bovenbouw krijgen daarbij eenmalig een nummer per
+  subcategorie, op volgorde: **4A01, 4A02, 4B01**, … in plaats van door elkaar.
+- De melding "Alleen lezen" bovenaan het scherm is weer helemaal te zien; de onderkant viel weg.
+
 ## 0.46.5 (11 december 2026)
 
 - Op de kaarten bij Groepen staat nu hoeveel leerlingen een onvoldoende hebben, met het
