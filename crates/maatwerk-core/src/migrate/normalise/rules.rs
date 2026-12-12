@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The rules that look at one file at a time (the gebruikers for N16 and N17 excepted): N7-N13,
-//! N15-N17, N21 of the inventory, and the student-id half of N11. The exam rules are in
+//! The rules that look at one file at a time (the gebruikers for N16 and N17 excepted): N1, N3,
+//! N7-N13, N15-N17, N21 of the inventory, and the student-id half of N11. The exam rules are in
 //! `exams.rs`.
 
 use serde_json::{Map, Value, json};
@@ -13,7 +13,7 @@ pub(crate) const READ_STATE_DIR: &str = crate::berichten::READ_DIR;
 const READ_STATE_FIELD: &str = crate::berichten::READ_FIELD;
 
 /// `berichtenGelezen` in `gebruikers/<id>.json` before 0.47.
-const OLD_READ_FIELD: &str = "berichtenGelezen";
+const OLD_READ_FIELD: &str = crate::berichten::OLD_READ_FIELD;
 
 /// The wiskunde vak codes of an observatie (`ui/src/domain/vakken.ts`).
 const WIS_ONDERBOUW: &str = "wisob";
@@ -62,13 +62,19 @@ pub(super) fn apply(folder: &mut Folder, report: &mut NormaliseReport) {
             continue;
         };
         if is_students(&rel) {
+            // N1 (decision 211): the stamklas datafix again.
+            report.add("N1 stamklas", super::super::stamklas::upper(o));
             students(o, &rel, report);
         } else if rel.contains("/groups/") {
             if ids_to_text(o.get_mut("student_ids")) {
                 report.hit("N11 ids");
             }
-        } else if rel.contains("/scores/") && id_to_text(o.get_mut("student_id")) {
-            report.hit("N11 ids");
+        } else if rel.contains("/scores/") {
+            // N3 (decision 211): the score-text datafix again.
+            report.add("N3 scores", super::super::score_numbers::convert(o));
+            if id_to_text(o.get_mut("student_id")) {
+                report.hit("N11 ids");
+            }
         }
     }
     colleague_labels(folder, report);
@@ -118,32 +124,36 @@ fn observatie(
     rel: &str,
     report: &mut NormaliseReport,
 ) {
-    // N8: `subject` joins `subjects`.
+    // N8: a lone `subject` becomes `subjects`; next to a non-empty `subjects` it was ignored by
+    // every reader, so it only goes (review 54a m3).
     if let Some(old) = o.remove("subject") {
-        let mut subjects: Vec<Value> = o
+        let has_subjects = o
             .get("subjects")
             .and_then(Value::as_array)
-            .cloned()
-            .unwrap_or_default();
-        if let Some(code) = old.as_str().map(str::trim).filter(|s| !s.is_empty())
-            && !subjects.iter().any(|s| s.as_str() == Some(code))
-        {
-            subjects.push(Value::String(code.to_owned()));
+            .is_some_and(|s| !s.is_empty());
+        if !has_subjects {
+            let subjects: Vec<Value> = old
+                .as_str()
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(|code| Value::String(code.to_owned()))
+                .into_iter()
+                .collect();
+            o.insert("subjects".into(), Value::Array(subjects));
         }
-        o.insert("subjects".into(), Value::Array(subjects));
         report.hit("N8 subject");
     }
     // N9: a pre-step-30 `wi` becomes the wiskunde codes its jaarlagen cover.
     let has_wi = o
         .get("subjects")
         .and_then(Value::as_array)
-        .is_some_and(|s| s.iter().any(|c| c.as_str() == Some("wi")));
+        .is_some_and(|s| s.iter().any(is_wi));
     if has_wi {
         let codes = wi_codes(o.get("jaarlagen"));
         let old = o["subjects"].as_array().cloned().unwrap_or_default();
         let mut new: Vec<Value> = Vec::new();
         for code in old {
-            let add: Vec<Value> = if code.as_str() == Some("wi") {
+            let add: Vec<Value> = if is_wi(&code) {
                 codes
                     .iter()
                     .map(|c| Value::String((*c).to_owned()))
@@ -180,6 +190,12 @@ fn observatie(
         o.insert("schoolsoort".into(), Value::Array(schoolsoorten.to_vec()));
         report.hit("N10 schoolsoort");
     }
+}
+
+/// A pre-step-30 `wi` vak code (any case, as `vakkenFit`).
+fn is_wi(code: &Value) -> bool {
+    code.as_str()
+        .is_some_and(|c| c.trim().eq_ignore_ascii_case("wi"))
 }
 
 /// N9: jaarlagen 1-3 only -> `wisob`; 4-6 only -> `wisa`..`wisd`; both or none -> all five.
@@ -234,7 +250,8 @@ fn watermerk(school: &mut Map<String, Value>, report: &mut NormaliseReport) {
     let png = school
         .get("watermerk")
         .and_then(Value::as_str)
-        .is_some_and(|w| !w.to_ascii_lowercase().ends_with(".svg") && !w.trim().is_empty());
+        .map(str::trim)
+        .is_some_and(|w| !w.is_empty() && !w.to_ascii_lowercase().ends_with(".svg"));
     if png {
         let old = school.remove("watermerk").unwrap_or(Value::Null);
         report.note(format!(
@@ -273,15 +290,21 @@ fn students(o: &mut Map<String, Value>, rel: &str, report: &mut NormaliseReport)
     }
 }
 
-/// "voornaam tussenvoegsel achternaam" of a gebruiker, as the app names a colleague.
+/// "voornaam tussenvoegsel achternaam" of a gebruiker, as `fullName` (`ui/src/domain/ids.ts`)
+/// names a colleague: the non-empty parts as stored, when there is a voornaam or achternaam;
+/// else `None` (the stored label stays; review 54a n2).
 fn full_name(user: &Value) -> Option<String> {
+    let part = |k: &str| {
+        user.get(k)
+            .and_then(Value::as_str)
+            .filter(|s| !s.is_empty())
+    };
+    part("voornaam").or(part("achternaam"))?;
     let parts: Vec<&str> = ["voornaam", "tussenvoegsel", "achternaam"]
         .iter()
-        .filter_map(|k| user.get(*k).and_then(Value::as_str))
-        .map(str::trim)
-        .filter(|s| !s.is_empty())
+        .filter_map(|k| part(k))
         .collect();
-    (!parts.is_empty()).then(|| parts.join(" "))
+    Some(parts.join(" "))
 }
 
 /// N16 (decision 200): the label of a `collega` tag is the colleague's full name.

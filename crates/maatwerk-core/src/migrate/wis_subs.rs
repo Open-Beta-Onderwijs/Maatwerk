@@ -82,7 +82,22 @@ pub fn fill_wis_subs(
     who: &str,
     now: OffsetDateTime,
 ) -> Result<Option<WisSubsFix>> {
-    if storage.read_only().is_some() || wis_subs_done(storage)? {
+    if wis_subs_done(storage)? {
+        return Ok(None);
+    }
+    fill_wis_subs_again(storage, backup_dir, who, now)
+}
+
+/// [`fill_wis_subs`] whatever the marker says: the normalise run (step 54a, decision 211)
+/// redoes it, since the marker is set even when a family failed and an older copy may have
+/// written a test without a subcategory since. Changes only what is still missing.
+pub(super) fn fill_wis_subs_again(
+    storage: &Storage,
+    backup_dir: &Path,
+    who: &str,
+    now: OffsetDateTime,
+) -> Result<Option<WisSubsFix>> {
+    if storage.read_only().is_some() {
         return Ok(None);
     }
     if storage

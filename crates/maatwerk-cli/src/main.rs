@@ -75,7 +75,8 @@ in the current shape, so Maatwerk 1.0 can read it (docs/phase-2/step-54-normalis
 lists the changes per rule, with the renumbered exams, observaties and names, and writes nothing;
 run it on the offline copy first. --apply runs the start-up fixes and the run as the app does
 (backup zip into --backup-dir, which must be outside the data folder), then Gegevenscontrole.
-Exit code 1 when a file could not be changed or the result has errors.
+Exit code 1 when a file could not be changed or the result has errors. It opens the folder with
+the app's own key, so use the release build of maatwerk-cli for a school's folder.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).

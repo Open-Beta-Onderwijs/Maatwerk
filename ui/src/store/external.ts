@@ -46,6 +46,7 @@ export type ChangeType =
   | 'instellingen'
   | 'presence'
   | 'bericht'
+  | 'berichtGelezen'
   | 'other';
 
 /** Fields every change has; a type narrows some of them (`ChangePayload`). */
@@ -82,6 +83,8 @@ interface ChangePayload {
   presence: { id: string };
   /** Step 48: a message of thread `id`. Never read here (the berichten commands do that). */
   bericht: { id: string };
+  /** 0.47 (decision 199): user `id`'s Berichten read state. Never read here either. */
+  berichtGelezen: { id: string };
   gebruikers: { id: string; before: User | null; after: User | null };
   school: { before: School | null; after: School | null };
   instellingen: object;
@@ -108,6 +111,7 @@ const PATTERNS: [ChangeType, RegExp][] = [
   ['instellingen', /^instellingen\.json$/],
   ['presence', /^aanwezigheid\/([^/]+)\.json$/],
   ['bericht', /^berichten\/([^/]+)\/[^/]+\.json$/],
+  ['berichtGelezen', /^berichten-gelezen\/([^/]+)\.json$/],
 ];
 
 /**
@@ -270,6 +274,7 @@ export async function applyExternalChange({
         changed();
         break;
       case 'bericht':
+      case 'berichtGelezen':
         ev.id = m(1);
         break;
       case 'other':

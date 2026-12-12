@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-12 (step 54a built, version 0.47.0, review running)
+Last updated: 2026-12-12 (step 54a built, reviewed and fixed, version 0.47.0)
 Branch: `step/54-normalise` (from `main` at `8360d35`)
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
@@ -27,7 +27,10 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       licences, SPDX, notices unchanged, chromium e2e 592. Visual (local, gitignored win32
       baselines): 69 diffs = the 33 of 53e + the 12 views 53e changed afterwards x 3 themes;
       none from 54a.
-- [ ] Review of 54a (fresh reviewer, `docs/reviews/step-54a.md`) before the user runs it; fixes.
+- [x] Review of 54a (`docs/reviews/step-54a.md`): 0 B, 4 M, 8 m, 6 n. M3, M4, m8 decided by
+      the user (decisions 210-212); all fixed but n6 (backlog); resolution in the file. 23
+      normalise tests. Gate green again: clippy, cargo test (29 binaries), deny, lint,
+      typecheck, unit 1675, SPDX, chromium e2e 592.
 - [ ] Push for CI, exe, release 0.47 (ask the user).
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.

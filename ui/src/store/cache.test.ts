@@ -112,4 +112,14 @@ describe('Store: a message change (step 48)', () => {
     expect(ev).toMatchObject({ type: 'bericht', id: 'toets_2025-2026_t1', after: null });
     expect(fake.bridge.readJson).not.toHaveBeenCalled();
   });
+  it('a read-state file is a berichtGelezen change of its user and reads nothing (0.47)', async () => {
+    const { Store } = await import('./index');
+    const ev = await Store.applyExternalChange({
+      relPath: 'berichten-gelezen/gebr-a.json',
+      kind: 'changed',
+      meta: null,
+    });
+    expect(ev).toMatchObject({ type: 'berichtGelezen', id: 'gebr-a', after: null });
+    expect(fake.bridge.readJson).not.toHaveBeenCalled();
+  });
 });

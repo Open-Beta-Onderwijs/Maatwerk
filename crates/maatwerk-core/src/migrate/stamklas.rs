@@ -118,7 +118,7 @@ fn stamklas_changes(storage: &Storage, year: &str) -> Result<usize> {
 }
 
 /// Upper-cases the stamklas of every student in a students file; returns how many changed.
-fn upper(file: &mut serde_json::Map<String, Value>) -> usize {
+pub(super) fn upper(file: &mut serde_json::Map<String, Value>) -> usize {
     let Some(Value::Array(students)) = file.get_mut("students") else {
         return 0;
     };

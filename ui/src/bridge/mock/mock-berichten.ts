@@ -281,7 +281,16 @@ function sessionUser(files: BerichtenFiles): string {
 }
 
 function readState(files: BerichtenFiles, userId: string): Obj {
-  return obj(obj(files.json(`${READ_DIR}/${userId}.json`))[READ_FIELD]);
+  // As the core (decision 212): the old field in the user file until the normalise run moved
+  // it; a later time in the own file wins.
+  const state = { ...obj(user(files, userId)?.berichtenGelezen) };
+  for (const [thread, time] of Object.entries(
+    obj(obj(files.json(`${READ_DIR}/${userId}.json`))[READ_FIELD]),
+  )) {
+    const have = state[thread];
+    if (typeof time === 'string' && (typeof have !== 'string' || time > have)) state[thread] = time;
+  }
+  return state;
 }
 
 /** The core's grace window (review 48 m3): ten minutes before the read time, unseen here. */

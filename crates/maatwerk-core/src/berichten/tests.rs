@@ -951,3 +951,19 @@ fn mark_read_writes_its_own_file() {
     mark_read(&s, a.as_ref(), &t1(), at(1)).unwrap();
     assert_eq!(rev(state), 1);
 }
+
+/// Decision 212 (review 54a m8): before the normalise run has moved it, the read state in the
+/// user file still counts; a later mark in the own file wins.
+#[test]
+fn the_old_read_state_counts_until_it_has_moved() {
+    let (_t, s) = setup();
+    let a = Some(docent("gebr-a"));
+    post(&s, "gebr-v", &t1(), &text("Een"), 2);
+    assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 1);
+    let rel = RelPath::parse("gebruikers/gebr-a.json").unwrap();
+    let mut user = s.read_json(&rel).unwrap().unwrap();
+    // An hour after the message: outside the ten-minute grace window.
+    user[OLD_READ_FIELD] = json!({ t1().to_string(): "2025-12-05T11:20:00.000Z" });
+    crate::locks::unlocked(|| s.write_json(&rel, &user, crate::storage::Expect::Any)).unwrap();
+    assert_eq!(read_thread(&s, a.as_ref(), &t1()).unwrap().unread, 0);
+}

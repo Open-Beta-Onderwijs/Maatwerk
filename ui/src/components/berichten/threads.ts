@@ -44,7 +44,11 @@ export function onThreadsChanged(fn: () => void): () => void {
 }
 
 Sync.on('bericht', changed);
-// Only the user's own file holds their read state; colleagues' reads change nothing here.
+// Only the user's own read state matters here: a read mark on their other PC (0.47, decision
+// 199: `berichten-gelezen/<id>.json`; before the normalise run, the user file; review 54a m2).
+Sync.on('berichtGelezen', (ev) => {
+  if (ev.id === Store.getActiveUser()?.id) changed();
+});
 Sync.on('gebruikers', (ev) => {
   if (ev.id === Store.getActiveUser()?.id) changed();
 });

@@ -13,7 +13,7 @@ Sub-task 54.1, **for the user's approval** (STOP gate 1). Scope decisions 196-20
   rewritten in the current shape (only files that change; each through `Storage`, CAS) ->
   `genormaliseerd: true` in `config.json` **last** (`schema_version` stays 4, decision 209) -> report saved next to the other reports.
   Resumable: every rule below is idempotent, so a crash halfway is finished by the next start.
-- **Dry run:** `maatwerk-cli normalise --dry-run <folder> --kek-env …` prints the report (counts
+- **Dry run:** `maatwerk-cli normalise <folder> --dry-run` (release build: the app's key; review 54a m5) prints the report (counts
   per rule, the before/after lists: renumbered exams, `wi` observaties, renamed tags, student
   names) for the offline copy (STOP gate 3). The command ships in 0.47 (54a) for that check and goes in 54b.
 - **Folders older than v4** (plain v3, v2, v1) are **not** normalised by 0.47: they keep today's

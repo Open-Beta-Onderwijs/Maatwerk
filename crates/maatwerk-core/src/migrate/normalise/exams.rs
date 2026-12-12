@@ -29,6 +29,15 @@ pub(super) fn apply(folder: &mut Folder, report: &mut NormaliseReport) {
             if let Some(Value::Object(e)) = folder.get_mut(rel) {
                 shape(e, report);
             }
+            // N2 (decision 211): the run redoes the wiskunde datafix before it plans, so this
+            // lists what a dry run would fill, or a family the fix could not save.
+            if let Some(e) = folder.get(rel)
+                && crate::locks::wis_sub_problem(e).is_some()
+            {
+                report.note(format!(
+                    "{rel}: wiskunde zonder subcategorie (wordt ingevuld)"
+                ));
+            }
         }
         families(folder, &rels, report);
         renumber(folder, &year, &rels, report);
@@ -43,15 +52,19 @@ fn text<'a>(e: &'a Map<String, Value>, key: &str) -> Option<&'a str> {
 /// N5, N6, N11 on one exam.
 fn shape(e: &mut Map<String, Value>, report: &mut NormaliseReport) {
     if e.get("structureMode").is_none_or(Value::is_null) {
-        let first = e
+        // A number section is text to the UI's rule (`"1"`: alpha; review 54a n4).
+        let first = match e
             .get("questions")
             .and_then(|q| q.get(0))
             .and_then(|q| q.get("section"))
-            .and_then(Value::as_str)
-            .unwrap_or("");
+        {
+            Some(Value::String(s)) => s.clone(),
+            Some(Value::Number(n)) => n.to_string(),
+            _ => String::new(),
+        };
         e.insert(
             "structureMode".into(),
-            Value::String(guess_mode(first).into()),
+            Value::String(guess_mode(&first).into()),
         );
         report.hit("N5 structureMode");
     }
@@ -230,7 +243,9 @@ fn renumber(folder: &mut Folder, year: &str, rels: &[String], report: &mut Norma
             .unwrap_or(std::cmp::Ordering::Equal)
             .then_with(|| a.2.cmp(&b.2))
     });
-    let mut new_numbers: BTreeMap<String, u64> = BTreeMap::new();
+    // The final number of every original, changed or not: its resits follow it even when the
+    // original was written by an earlier, interrupted run (review 54a M2).
+    let mut finals: BTreeMap<String, u64> = BTreeMap::new();
     let mut done: Vec<(u64, &BTreeSet<String>, u64)> = Vec::new();
     for (jl, vol, id, variants) in &originals {
         let seq = done
@@ -242,8 +257,8 @@ fn renumber(folder: &mut Folder, year: &str, rels: &[String], report: &mut Norma
             + 1;
         done.push((*jl, variants, seq));
         let new = jl * 100 + seq;
+        finals.insert(id.clone(), new);
         if (new as f64 - vol).abs() > f64::EPSILON {
-            new_numbers.insert(id.clone(), new);
             let letters: String = variants
                 .iter()
                 .filter_map(|v| v.strip_prefix("wis"))
@@ -258,19 +273,19 @@ fn renumber(folder: &mut Folder, year: &str, rels: &[String], report: &mut Norma
         }
     }
     for rel in rels {
-        let Some(id) = folder
-            .get(rel)
-            .and_then(|e| e.get("id"))
-            .and_then(Value::as_str)
-            .map(str::to_owned)
-        else {
+        let Some(e) = folder.get(rel) else { continue };
+        let Some(id) = e.get("id").and_then(Value::as_str) else {
             continue;
         };
-        let Some(new) = roots.get(&id).and_then(|r| new_numbers.get(r)) else {
+        let Some(new) = roots.get(id).and_then(|r| finals.get(r)).copied() else {
             continue;
         };
-        if let Some(Value::Object(e)) = folder.get_mut(rel) {
-            e.insert("volgnummer".into(), Value::from(*new));
+        let same = e
+            .get("volgnummer")
+            .and_then(Value::as_f64)
+            .is_some_and(|v| (v - new as f64).abs() <= f64::EPSILON);
+        if !same && let Some(Value::Object(e)) = folder.get_mut(rel) {
+            e.insert("volgnummer".into(), Value::from(new));
             report.hit("N4 volgnummer");
         }
     }
@@ -318,23 +333,53 @@ fn po_groups(folder: &mut Folder, year: &str, rels: &[String], report: &mut Norm
                 .and_then(|f| f.strip_suffix(".json"))
                 .unwrap_or_default()
                 .to_owned();
-            let Some(Value::Object(po)) = folder
-                .get_mut(&score_rel)
-                .and_then(|r| r.get_mut("po"))
-                .and_then(|p| p.get_mut(&exam_id))
-            else {
+            let Some(Value::Object(record)) = folder.get_mut(&score_rel) else {
                 continue;
             };
-            if po
-                .get("projectgroep")
-                .and_then(Value::as_str)
-                .is_some_and(|g| !g.is_empty())
+            let filled = |key: &str| {
+                record
+                    .get(key)
+                    .and_then(|m| m.get(&exam_id))
+                    .is_some_and(|v| match v {
+                        Value::Object(m) => !m.is_empty(),
+                        Value::Array(a) => !a.is_empty(),
+                        Value::Null => false,
+                        _ => true,
+                    })
+            };
+            let entry = record.get("po").and_then(|p| p.get(&exam_id));
+            // A grading without a `po` entry (scores or observaties only) counts too, as
+            // `groupSource` (review 54a m4).
+            if !entry.is_some_and(Value::is_object) && !filled("scores") && !filled("observations")
             {
+                continue;
+            }
+            let named = entry
+                .and_then(|g| g.get("projectgroep"))
+                .and_then(Value::as_str)
+                .is_some_and(|g| !g.is_empty());
+            if named {
                 continue;
             }
             match groups.iter().find(|(_, s)| s.contains(&student)) {
                 Some((group, _)) => {
-                    po.insert("projectgroep".into(), Value::String(group.clone()));
+                    let po = record
+                        .entry("po")
+                        .or_insert_with(|| Value::Object(Map::new()));
+                    if !po.is_object() {
+                        *po = Value::Object(Map::new());
+                    }
+                    let entry = po
+                        .as_object_mut()
+                        .expect("just made an object")
+                        .entry(exam_id.clone())
+                        .or_insert_with(|| Value::Object(Map::new()));
+                    if !entry.is_object() {
+                        *entry = Value::Object(Map::new());
+                    }
+                    if let Value::Object(entry) = entry {
+                        entry.insert("projectgroep".into(), Value::String(group.clone()));
+                    }
                     report.hit("N14 projectgroep");
                 }
                 None => report.note(format!(

@@ -79,7 +79,7 @@ fn number_for(value: &Value) -> Option<Value> {
 }
 
 /// Converts the numeric texts under `scores` of one score file; returns how many.
-fn convert(record: &mut Map<String, Value>) -> usize {
+pub(super) fn convert(record: &mut Map<String, Value>) -> usize {
     let Some(Value::Object(exams)) = record.get_mut("scores") else {
         return 0;
     };

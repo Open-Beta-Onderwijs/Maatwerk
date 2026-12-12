@@ -95,6 +95,12 @@ impl Rig {
     fn run(&self) -> Option<NormaliseReport> {
         normalise(&self.storage(), &self.backups, "PC-1", now()).unwrap()
     }
+
+    /// A second run would change nothing (every rule is idempotent).
+    fn settled(&self) {
+        let again = dry_run(&self.storage()).unwrap();
+        assert!(again.files.is_empty(), "{:?}", again.files);
+    }
 }
 
 fn exam(id: &str, subject: &str, jaarlaag: &str, vol: u64, parent: Option<&str>) -> Value {
@@ -162,6 +168,7 @@ fn n5_n6_n11_exams_get_their_fields() {
         rig.json("school.json")["minAppVersion"],
         crate::app_version::APP_VERSION
     );
+    rig.settled();
 }
 
 #[test]
@@ -205,6 +212,7 @@ fn n7_to_n10_observaties() {
             .iter()
             .any(|n| n.contains("\"Oud\"") && n.contains("wisob"))
     );
+    rig.settled();
 }
 
 #[test]
@@ -244,6 +252,7 @@ fn n11_n12_students_and_groups() {
             .contains(&json!("2001"))
     );
     assert!(report.notes.iter().any(|n| n.contains("Piet Oud")));
+    rig.settled();
 }
 
 #[test]
@@ -265,6 +274,7 @@ fn n13_n15_n21_opdracht_template_watermark() {
     );
     assert!(rig.json("school.json").get("watermerk").is_none());
     assert!(report.notes.iter().any(|n| n.contains("SVG-watermerk")));
+    rig.settled();
 }
 
 #[test]
@@ -297,6 +307,7 @@ fn n16_n17_berichten() {
     assert_eq!(msg["tags"][0]["label"], "Beheer Synthetisch");
     // A removed colleague keeps the stored label.
     assert_eq!(msg["tags"][1]["label"], "X. Weg (WEG)");
+    rig.settled();
 }
 
 #[test]
@@ -315,6 +326,7 @@ fn n20_a_resits_own_observaties_go_to_the_family() {
         assert_eq!(rig.json(&rel_exam(id))["obs_ids"], all, "{id}");
     }
     assert!(report.notes.iter().any(|n| n.contains("obs-1756713600101")));
+    rig.settled();
 }
 
 #[test]
@@ -391,6 +403,7 @@ fn n14_a_po_grading_gets_its_projectgroep() {
             .iter()
             .any(|n| n.contains("1002") && n.contains("po1"))
     );
+    rig.settled();
 }
 
 #[test]
@@ -402,4 +415,204 @@ fn the_report_is_saved_next_to_the_backup() {
     let text = fs::read_to_string(zip.with_extension("normalise.txt")).unwrap();
     assert!(text.contains("N21 watermerk: 1"));
     assert!(!rig.data.join("migratie.json").exists());
+}
+
+/// Review 54a M1 and M4: on the real folder the datafix markers are set and `minAppVersion` is
+/// still 0.46: the run raises it (rewriting `school.json`) and still writes its own
+/// `school.json` change in the same run; N1 redoes the stamklas fix past its marker.
+#[test]
+fn m1_m4_one_run_on_a_folder_from_046() {
+    let rig = Rig::bare();
+    rig.edit("config.json", |c| {
+        c[crate::migrate::STAMKLAS_MARKER] = json!(true);
+        c[crate::migrate::WIS_SUBS_MARKER] = json!(true);
+        c[crate::migrate::SCORE_NUMBERS_MARKER] = json!(true);
+    });
+    rig.edit("school.json", |s| {
+        s["minAppVersion"] = json!("0.46.0");
+        s["watermerk"] = json!("afbeeldingen/school-watermerk.png");
+    });
+    let report = rig.run().unwrap();
+    assert!(report.retry.is_empty(), "{:?}", report.retry);
+    assert!(report.failed.is_empty(), "{:?}", report.failed);
+    assert!(normalised(&rig.storage()).unwrap());
+    let school = rig.json("school.json");
+    assert_eq!(school["minAppVersion"], NORMALISE_MIN_APP_VERSION);
+    assert!(school.get("watermerk").is_none());
+    // The golden folder's stamklassen are lower case; its marker said done.
+    let students = rig.json(&format!("{Y}/students-{Y}.json"));
+    assert_eq!(students["students"][0]["stamklas"], "3A");
+    assert!(report.rules.get("N1 stamklas").is_some_and(|n| *n > 0));
+    rig.settled();
+}
+
+/// Review 54a M4: a score text left after the datafix (or written since by an older copy).
+#[test]
+fn m4_n3_score_texts_again() {
+    let rig = Rig::new();
+    let rel = format!("{Y}/scores/nat/1001.json");
+    rig.edit(&rel, |r| {
+        r["scores"]["nat-toets-1-2025-2026"]["q1"] = json!("1,5")
+    });
+    let report = rig.run().unwrap();
+    assert_eq!(rig.json(&rel)["scores"]["nat-toets-1-2025-2026"]["q1"], 1.5);
+    assert_eq!(report.rules.get("N3 scores"), Some(&1));
+    rig.settled();
+}
+
+/// Review 54a M4 (N2): a wiskunde exam without a subcategory after the datafix's marker.
+#[test]
+fn m4_n2_the_wiskunde_fix_again() {
+    let rig = Rig::new();
+    rig.seed(&rel_exam("w9"), exam("w9", "wi", "2", 201, None));
+    let dry = dry_run(&rig.storage()).unwrap();
+    assert!(
+        dry.notes
+            .iter()
+            .any(|n| n.contains("w9") && n.contains("subcategorie"))
+    );
+    let report = rig.run().unwrap();
+    assert_eq!(rig.json(&rel_exam("w9"))["subcategory"], "onderbouw");
+    assert_eq!(report.rules.get("N2 subcategorie"), Some(&1));
+    rig.settled();
+}
+
+/// Review 54a M2: the original got its new number in an interrupted run, the resit did not.
+#[test]
+fn m2_a_resit_follows_its_original_after_a_partial_run() {
+    let rig = Rig::new();
+    let with = |mut e: Value| {
+        e["subcategory"] = json!("wisa");
+        e
+    };
+    rig.seed(&rel_exam("w1"), with(exam("w1", "wi", "4", 401, None)));
+    rig.seed(&rel_exam("w3"), with(exam("w3", "wi", "4", 402, None)));
+    rig.seed(
+        &rel_exam("w3h"),
+        with(exam("w3h", "wi", "4", 403, Some("w3"))),
+    );
+    rig.run().unwrap();
+    assert_eq!(rig.json(&rel_exam("w3h"))["volgnummer"], 402);
+    rig.settled();
+}
+
+/// Review 54a M3 (decision 210): a write that conflicts is retried (no marker), and the retry
+/// reuses the first backup zip.
+#[test]
+fn m3_a_conflict_is_retried_with_the_same_backup() {
+    let rig = Rig::new();
+    let rel = rel_exam("nat-toets-1-2025-2026");
+    rig.edit(&rel, |e| {
+        e.as_object_mut().unwrap().remove("kind");
+    });
+    let storage = rig.storage();
+    let (folder, mut report) = plan(&storage).unwrap();
+    // A colleague saves the exam between the plan and the write.
+    rig.edit(&rel, |e| e["title"] = json!("Toets 1 (collega)"));
+    folder.write(&storage, &mut report);
+    assert_eq!(report.retry, vec![rel.clone()]);
+    assert!(report.failed.is_empty());
+    let root = rig.data.clone();
+    let first = backup_once(&root, &rig.backups, now()).unwrap();
+    let second = backup_once(&root, &rig.backups, now()).unwrap();
+    assert_eq!(first, second, "one backup per PC and folder");
+    // The next start finishes it, the colleague's title kept.
+    rig.run().unwrap();
+    let e = rig.json(&rel);
+    assert_eq!(e["kind"], "toets");
+    assert_eq!(e["title"], "Toets 1 (collega)");
+    assert!(normalised(&rig.storage()).unwrap());
+}
+
+/// Review 54a M3 (decision 210): a file that does not open does not keep the marker off; it is
+/// listed in the report, which is saved.
+#[test]
+fn m3_an_unreadable_file_is_listed_not_blocking() {
+    let rig = Rig::new();
+    let rel = format!("{Y}/groups/3a-nat-2025-2026.json");
+    let physical = rig
+        .storage()
+        .physical_path(&RelPath::parse(&rel).unwrap())
+        .unwrap();
+    fs::write(&physical, b"not a sealed file").unwrap();
+    let report = rig.run().unwrap();
+    assert!(
+        report.failed.iter().any(|(p, _)| *p == rel),
+        "{:?}",
+        report.failed
+    );
+    assert!(report.retry.is_empty());
+    assert!(normalised(&rig.storage()).unwrap());
+    let saved: Vec<_> = fs::read_dir(&rig.backups)
+        .unwrap()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().contains("normalise"))
+        .collect();
+    assert!(!saved.is_empty(), "the report is saved");
+}
+
+/// Review 54a m1: when the read-state file cannot be written, the user file keeps its old
+/// read state until the next start.
+#[test]
+fn m1_the_user_file_waits_for_its_read_state_file() {
+    let rig = Rig::new();
+    let user = "gebruikers/gebr-1756713600000.json";
+    rig.edit(user, |u| {
+        u["berichtenGelezen"] = json!({ "toets_a": "2026-12-01T10:00:00.000Z" });
+    });
+    let storage = rig.storage();
+    let (folder, mut report) = plan(&storage).unwrap();
+    // A 0.47 PC marked a thread read meanwhile: the new file now exists.
+    rig.seed(
+        "berichten-gelezen/gebr-1756713600000.json",
+        json!({ "gelezen": { "toets_b": "2026-12-02T10:00:00.000Z" } }),
+    );
+    folder.write(&storage, &mut report);
+    assert!(
+        report.retry.contains(&user.to_owned()),
+        "{:?}",
+        report.retry
+    );
+    assert!(rig.json(user).get("berichtenGelezen").is_some());
+    rig.run().unwrap();
+    assert_eq!(
+        rig.json("berichten-gelezen/gebr-1756713600000.json")["gelezen"],
+        json!({ "toets_a": "2026-12-01T10:00:00.000Z", "toets_b": "2026-12-02T10:00:00.000Z" })
+    );
+    assert!(rig.json(user).get("berichtenGelezen").is_none());
+}
+
+/// Review 54a m3: a leftover `subject` next to a non-empty `subjects` only goes.
+#[test]
+fn m3_a_leftover_subject_does_not_add_a_vak() {
+    let rig = Rig::new();
+    rig.seed(
+        "observaties/obs-rest.json",
+        json!({ "id": "obs-rest", "naam": "Rest", "subjects": ["nat"], "subject": "bio",
+                "jaarlagen": ["3"], "schoolsoort": ["Havo"], "toetstypes": ["toets"] }),
+    );
+    rig.run().unwrap();
+    let o = rig.json("observaties/obs-rest.json");
+    assert_eq!(o["subjects"], json!(["nat"]));
+    assert!(o.get("subject").is_none());
+    rig.settled();
+}
+
+/// Review 54a m4: a PO grading with scores but no `po` entry gets its projectgroep too.
+#[test]
+fn m4_a_po_grading_without_po_entry() {
+    let rig = Rig::new();
+    let mut po = exam("po2", "nat", "3", 311, None);
+    po["kind"] = json!("po");
+    po["projectgroepen"] = json!([{ "id": "pg-2", "student_ids": ["1001"] }]);
+    rig.seed(&rel_exam("po2"), po);
+    rig.edit(&format!("{Y}/scores/nat/1001.json"), |r| {
+        r["scores"]["po2"] = json!({ "c1": 3 });
+    });
+    rig.run().unwrap();
+    assert_eq!(
+        rig.json(&format!("{Y}/scores/nat/1001.json"))["po"]["po2"]["projectgroep"],
+        "pg-2"
+    );
+    rig.settled();
 }

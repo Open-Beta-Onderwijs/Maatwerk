@@ -7,8 +7,9 @@
 //! per rubric (step 51). Every message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never
 //! write the same file (decision 102). Who reads and writes a thread is decided here (decision
 //! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).
-//! The read state is `berichtenGelezen { <thread-id>: <time> }` in the user's own
-//! `gebruikers/<id>.json` (decision 125).
+//! The read state is `{ gelezen: { <thread-id>: <time> } }` in `berichten-gelezen/<id>.json`
+//! (0.47, decision 199; before it was `berichtenGelezen` in the user's own `gebruikers/<id>.json`,
+//! decision 125, which 0.47 still reads until the normalise run has moved it, decision 212).
 
 mod access;
 mod ids;
@@ -56,6 +57,10 @@ pub const READ_DIR: &str = "berichten-gelezen";
 
 /// The field of the read-state file: `{ <thread-id>: <time> }`.
 pub const READ_FIELD: &str = "gelezen";
+
+/// The read state in `gebruikers/<id>.json` before 0.47; read as a fallback until the normalise
+/// run has moved it (decision 212). Goes in 54b.
+pub const OLD_READ_FIELD: &str = "berichtenGelezen";
 
 /// The read-state file of `user_id` (an id `auth::user_path` accepts).
 pub fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {

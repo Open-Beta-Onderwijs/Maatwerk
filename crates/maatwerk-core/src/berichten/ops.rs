@@ -150,11 +150,31 @@ fn session_of(session: Option<&Session>) -> Result<&Session> {
 }
 
 fn read_state(storage: &Storage, user_id: &str) -> Map<String, Value> {
-    super::read_state_path(user_id)
+    let own = super::read_state_path(user_id)
         .ok()
         .and_then(|rel| storage.read_json(&rel).ok().flatten())
-        .and_then(|state| state.get(READ_FIELD).and_then(Value::as_object).cloned())
-        .unwrap_or_default()
+        .and_then(|state| state.get(READ_FIELD).and_then(Value::as_object).cloned());
+    // Decision 212: before the normalise run moved it, the read state is in the user file; a
+    // thread marked read since (in the own file) keeps the later time.
+    let old = crate::auth::user_path(user_id)
+        .ok()
+        .and_then(|rel| storage.read_json(&rel).ok().flatten())
+        .and_then(|user| {
+            user.get(super::OLD_READ_FIELD)
+                .and_then(Value::as_object)
+                .cloned()
+        });
+    let mut state = old.unwrap_or_default();
+    for (thread, time) in own.unwrap_or_default() {
+        let later = match (state.get(&thread).and_then(Value::as_str), time.as_str()) {
+            (Some(have), Some(new)) => new > have,
+            _ => true,
+        };
+        if later {
+            state.insert(thread, time);
+        }
+    }
+    state
 }
 
 fn last_read_of(state: &Map<String, Value>, thread: &ThreadId) -> Option<String> {
