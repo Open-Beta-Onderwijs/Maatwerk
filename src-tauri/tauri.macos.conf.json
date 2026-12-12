@@ -8,6 +8,7 @@
     "copyright": "Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven",
     "macOS": {
       "signingIdentity": "-",
+      "entitlements": "entitlements.plist",
       "minimumSystemVersion": "12.0"
     }
   }

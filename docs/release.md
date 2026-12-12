@@ -62,7 +62,8 @@ manual checks the release notes promise (`docs/manual-test.md`).
    The macOS job uploads `maatwerk-macos-universal`: `Maatwerk-macos-universal.dmg` and `.zip`
    (the `.app`), `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`. The app is universal
    (`lipo` shows `x86_64 arm64`) and ad-hoc signed, not notarised (user decision 2026-11-06):
-   README "macOS" has the "Toch openen" steps.
+   README "macOS" has the "Toch openen" steps. With the signing secrets the tag build is signed
+   and notarised instead ("Code signing" below); the Windows exe likewise.
    The Linux job uploads `maatwerk-linux-x86_64`: `Maatwerk-linux-x86_64.AppImage`,
    `maatwerk-linux-amd64.deb`, `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.txt` (built
    on Ubuntu 24.04: glibc 2.39 or newer).
@@ -85,12 +86,17 @@ manual checks the release notes promise (`docs/manual-test.md`).
 4. Distribute as in `docs/cutover-runbook.md` section 4: the exe in the shared folder next to
    `data\`, replacing the previous one; teachers close the app first.
 
-## Code signing (to-do for the maintainer, decision 87)
+## Code signing (decisions 87 and 213)
 
-1.0 ships unsigned on Windows and ad-hoc signed on macOS. The build is being made signing-ready
-(step 55a): CI signs and notarises only when the secrets below exist, so turning signing on
-later means buying, applying and adding secrets, not changing code. Facts checked 2026-12-12;
-prices and rules change, so check the linked pages before paying.
+1.0 ships unsigned on Windows and ad-hoc signed on macOS. The build is signing-ready (step
+55a): CI signs and notarises only on a version tag whose run has the secrets below, so turning
+signing on is buying, applying and adding secrets, not changing code. Without the secrets the
+build is as before. Facts checked 2026-12-12; prices and rules change, so check the linked
+pages before paying.
+
+**Chosen (decision 213):** an individual Apple Developer account and Windows route B
+(SignPath Foundation). Switching later (to an organisation, or to route A or C) is new secrets
+and, for A or C, one more CI step; see "Switching" below.
 
 Two rules for everything below:
 
@@ -132,9 +138,13 @@ Two rules for everything below:
    | `APPLE_API_ISSUER`           | the Issuer ID                                                         |
    | `APPLE_API_KEY_P8`           | the `.p8` file as base64 (`base64 -i AuthKey_<KEYID>.p8 \| pbcopy`)   |
 
-   What the build then does: hardened runtime, an entitlements file, signing of the app and
-   the `.dmg`, `notarytool submit --wait`, `stapler staple`, and a `spctl --assess` check. The
-   "Toch openen" steps in the README go away for signed builds.
+   What the tag build then does (`.github/workflows/ci.yml`, macOS job): Tauri imports the
+   `.p12` into a temporary keychain, signs the app with the hardened runtime and
+   `src-tauri/entitlements.plist` (empty on purpose, see its comment), notarises it with the
+   API key and staples the ticket; the `.dmg` holds the stapled app. The job fails unless
+   `codesign --verify --deep --strict`, the Developer ID authority, the runtime flag,
+   `stapler validate` and `spctl --assess` all pass. The "Toch openen" steps in the README go
+   away for signed releases.
 
 ### Windows (choose a route first)
 
@@ -163,13 +173,62 @@ a secret is no longer possible.
   `AZURE_CLIENT_SECRET` (or set up GitHub OIDC federation instead of a secret: preferred),
   `AZURE_SIGNING_ENDPOINT` (for example `https://weu.codesigning.azure.net`),
   `AZURE_SIGNING_ACCOUNT`, `AZURE_SIGNING_PROFILE`.
-- **B:** apply at <https://signpath.org> with the repository link; add the code signing policy
-  page they ask for (Claude can draft it). Hand over `SIGNPATH_API_TOKEN`,
-  `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_SIGNING_POLICY_SLUG`.
+- **B (chosen):**
+  1. Turn on two-factor authentication on GitHub for every account with write access.
+  2. Apply at <https://signpath.org> with the repository link and the code signing policy,
+     `docs/code-signing-policy.md` (link it from the README when they ask).
+  3. Once accepted, in SignPath: connect the GitHub repository as a trusted build system,
+     create the project, and give it this artifact configuration (the CI artifact is a zip
+     with `maatwerk.exe` at its root):
+
+     ```xml
+     <?xml version="1.0" encoding="utf-8"?>
+     <artifact-configuration xmlns="http://signpath.io/artifact-configuration/v1">
+       <zip-file>
+         <pe-file path="maatwerk.exe">
+           <authenticode-sign />
+         </pe-file>
+       </zip-file>
+     </artifact-configuration>
+     ```
+
+     Use the `release-signing` policy (manual approval by you). Create an API token for a
+     CI user that may submit to that policy.
+
+  4. Hand over `SIGNPATH_API_TOKEN`, `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`,
+     `SIGNPATH_SIGNING_POLICY_SLUG`.
+
+  What the tag build then does (Windows job): uploads the unsigned exe as a one-day artifact,
+  submits it to SignPath, waits up to an hour for your approval in SignPath, puts the signed
+  exe in place, fails unless `Get-AuthenticodeSignature` says Valid with a timestamp, and only
+  then computes the checksum. Each release's notes carry the line "Free code signing provided
+  by SignPath.io, certificate by SignPath Foundation".
+
 - **C:** buy the certificate, pass the CA's identity check (passport, for an organisation the
   KvK extract), activate the cloud key. With an automatable cloud key, hand over the vendor's
   API credentials; otherwise signing is a manual step on your Windows machine before
   publishing (section 4), which the build preparation documents.
+
+### Switching
+
+- **Apple, individual to organisation:** Apple Developer Support converts the membership
+  (KvK registration and D-U-N-S number needed then). Create a new Developer ID Application
+  certificate and replace `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD` and
+  `APPLE_SIGNING_IDENTITY`. No code change; notarised apps already shipped stay valid.
+- **Windows, to route A or C:** add a signing step for the route (Azure's
+  `azure/artifact-signing-action`, or `signtool` with the vendor's cloud key) under its own
+  `WINDOWS_SIGNING` value, add its secrets and remove the SignPath ones. Exes already shipped
+  stay valid (timestamped). The publisher name changes and SmartScreen reputation starts again
+  for the new certificate.
+
+### Checking a signed release by hand
+
+- Windows (PowerShell): `Get-AuthenticodeSignature .\maatwerk.exe | Format-List` shows
+  Status Valid, the signer and the timestamper; Properties, Digital Signatures in Explorer
+  shows the same.
+- macOS: `codesign --verify --deep --strict --verbose=2 Maatwerk.app`,
+  `spctl --assess --type execute --verbose=2 Maatwerk.app` (says "Notarized Developer ID"),
+  `xcrun stapler validate Maatwerk.app`.
 
 ### Linux
 

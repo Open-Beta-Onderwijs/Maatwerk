@@ -8,11 +8,19 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - [x] 55a.1a Signing to-do list for the user: `docs/release.md` "Code signing" (macOS steps and
       secret names; Windows routes A Azure Artifact Signing (EU: organisations only), B SignPath
       Foundation, C OV certificate; Linux nothing). Facts checked on the web 2026-12-12.
-- [ ] 55a.1b Build preparation: waits for the user's choices (Apple individual or
-      organisation; Windows route A/B/C), since the Windows CI step depends on the route.
+- [x] 55a.1b Build preparation (decision 213: individual Apple account, Windows route B
+      SignPath). CI signs only on a `v*` tag with the master key and the route's secrets:
+      Windows uploads the unsigned exe, SignPath action (pinned `c92b958`, waits up to 1 h for
+      approval), signed exe in place, `Get-AuthenticodeSignature` Valid + timestamp, then the
+      checksum; macOS builds with the `.p12`/API-key env and a `--config` identity override,
+      then verifies codesign, Developer ID, runtime flag, stapler, spctl.
+      `src-tauri/entitlements.plist` (empty, reason in it) wired in `tauri.macos.conf.json`.
+      `docs/code-signing-policy.md` for the SignPath application. Not testable without the
+      secrets: the first signed tag build is the test (unsigned builds unchanged).
 - [ ] 55a.2 Dependencies. [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
 
-**Next action:** the user answers the two choices; then 55a.1b.
+**Next action:** 55a.2 dependencies. The user: Apple enrolment (individual) and the SignPath
+application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 

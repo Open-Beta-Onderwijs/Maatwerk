@@ -327,6 +327,7 @@ Normalise and removal (user, 2026-12-12, step 54 start, MC; inventory
 | 210 | (review 54a M3) A write conflict in the normalise run is retried at the next start (no marker yet, no second backup zip on that PC); an unreadable file or a write a safety check refuses does not block: the marker is set, the file is listed in the saved report and Gegevenscontrole shows it | user   |
 | 211 | (review 54a M4) The normalise run redoes the three datafixes (stamklas, wiskunde subcategories, score texts) regardless of their markers and lists what they changed, in the dry run too                                                                                                          | user   |
 | 212 | (review 54a m8) Until the read state has moved, 0.47 also reads the old `berichtenGelezen` field (removed in 54b)                                                                                                                                                                                 | user   |
+| 213 | (2026-12-12, step 55a) Code signing is prepared for an individual Apple Developer account and Windows route B (SignPath Foundation); CI signs only on a `v*` tag with the secrets. Organisation (Apple) or route A/C (Windows) later = new secrets, plus one CI step for A/C                      | user   |
 
 Choices made without the user (2026-12-09, step 53b design round; tell the user if they bite):
 "Standaardtekst invullen" fills only empty fields and leaves a field with the teacher's own text

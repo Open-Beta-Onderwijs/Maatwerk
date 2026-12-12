@@ -68,9 +68,16 @@ jobs:
     name: Build and test (Windows)
     if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
     runs-on: windows-latest
+    # actions: read lets SignPath fetch the unsigned exe artifact (code signing, docs/release.md).
+    permissions:
+      contents: read
+      actions: read
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
       HAS_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY != '' }}
+      # Signing route (docs/release.md "Code signing"): only on a version tag with the master key
+      # and the route's secrets; otherwise the exe stays unsigned, as before.
+      WINDOWS_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAATWERK_MASTER_KEY != '' && secrets.SIGNPATH_API_TOKEN != '' && 'signpath' || 'none' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust toolchain (from rust-toolchain.toml)
@@ -145,6 +152,44 @@ jobs:
       # Only upload an exe whose shipped npm dependencies pass the allowlist (review 3a M3).
       - name: npm licence allowlist (before upload)
         run: npm run licenses
+      # Route B, SignPath Foundation: upload the unsigned exe, SignPath signs it (Authenticode with
+      # a timestamp, artifact configuration in docs/release.md) and the signed exe replaces it.
+      - if: env.WINDOWS_SIGNING == 'signpath'
+        id: unsigned
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: maatwerk-windows-unsigned
+          path: target/release/maatwerk.exe
+          retention-days: 1
+          if-no-files-found: error
+      - if: env.WINDOWS_SIGNING == 'signpath'
+        uses: signpath/github-action-submit-signing-request@c92b958760219087e01f8d67a1669ed57afe2627 # v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ secrets.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ secrets.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ secrets.SIGNPATH_SIGNING_POLICY_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          # A release signing request waits for the maintainer's approval in SignPath.
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: signed
+      - if: env.WINDOWS_SIGNING == 'signpath'
+        name: Use the signed exe
+        shell: pwsh
+        run: |
+          $signed = Get-ChildItem signed -Recurse -Filter maatwerk.exe | Select-Object -First 1
+          if (-not $signed) { throw 'SignPath returned no maatwerk.exe' }
+          Copy-Item $signed.FullName target/release/maatwerk.exe -Force
+      # Any signed build: the signature must be valid and timestamped, or the job fails.
+      - if: env.WINDOWS_SIGNING != 'none'
+        name: Verify the signature
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature target/release/maatwerk.exe
+          if ($sig.Status -ne 'Valid') { throw "Signature: $($sig.Status) $($sig.StatusMessage)" }
+          if (-not $sig.TimeStamperCertificate) { throw 'Signature has no timestamp' }
+          "Signed by: $($sig.SignerCertificate.Subject)"
       - name: SHA-256 checksum
         shell: pwsh
         run: |
@@ -168,8 +213,9 @@ jobs:
         shell: bash
         run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
 
-  # Step 16a (X-04): the WebKit engine and a universal macOS app. Unsigned (user decision
-  # 2026-11-06): ad-hoc signed so it runs on Apple Silicon; README "macOS" explains "Open anyway".
+  # Step 16a (X-04): the WebKit engine and a universal macOS app. Ad-hoc signed (user decision
+  # 2026-11-06) so it runs on Apple Silicon; README "macOS" explains "Open anyway". Step 55: a
+  # version tag with the Apple secrets is Developer ID signed and notarised instead.
   macos:
     name: Build and test (macOS)
     if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
@@ -177,6 +223,9 @@ jobs:
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
       HAS_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY != '' }}
+      # Developer ID signing and notarisation (docs/release.md "Code signing"): only on a version
+      # tag with the master key and the Apple secrets; otherwise ad-hoc signed, as before.
+      MACOS_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAATWERK_MASTER_KEY != '' && secrets.APPLE_CERTIFICATE != '' && 'developer-id' || 'none' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust toolchain (from rust-toolchain.toml) and both Mac targets
@@ -226,12 +275,44 @@ jobs:
         env:
           MAATWERK_REAL_PDF: '1'
       - name: Universal app (Maatwerk.app and .dmg)
+        if: env.MACOS_SIGNING == 'none'
         run: npm run build:mac
         env:
           # The master key (ADR-0012), only in the packaging step. A fork PR gets no secrets: it
           # builds with the public test key and uploads nothing.
           MAATWERK_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY }}
           MAATWERK_RELEASE_TEST_KEY: ${{ env.HAS_MASTER_KEY != 'true' && '1' || '' }}
+      # Signed variant: Tauri imports the .p12 into a temporary keychain, signs with the hardened
+      # runtime and src-tauri/entitlements.plist, notarises with the API key and staples the app.
+      # The identity goes in as a config override, so it wins over the ad-hoc "-" in
+      # tauri.macos.conf.json whatever the CLI's precedence between config and environment.
+      - name: Universal app, signed and notarised
+        if: env.MACOS_SIGNING == 'developer-id'
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/AuthKey.p8"' EXIT
+          printf '%s' "$APPLE_API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+          jq -n --arg id "$APPLE_SIGNING_IDENTITY" '{bundle: {macOS: {signingIdentity: $id}}}' > "$RUNNER_TEMP/signing.conf.json"
+          APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" npm run build:mac -- --config "$RUNNER_TEMP/signing.conf.json"
+        env:
+          MAATWERK_MASTER_KEY: ${{ secrets.MAATWERK_MASTER_KEY }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+      - name: Verify signature and notarisation
+        if: env.MACOS_SIGNING == 'developer-id'
+        run: |
+          set -euo pipefail
+          app=target/universal-apple-darwin/release/bundle/macos/Maatwerk.app
+          codesign --verify --deep --strict --verbose=2 "$app"
+          info=$(codesign --display --verbose=2 "$app" 2>&1)
+          grep -q 'Authority=Developer ID Application' <<<"$info" || { echo 'Not signed with Developer ID'; exit 1; }
+          grep -q 'flags=.*runtime' <<<"$info" || { echo 'No hardened runtime'; exit 1; }
+          xcrun stapler validate "$app"
+          spctl --assess --type execute --verbose=2 "$app"
       - name: Zip the app, checksums
         run: |
           set -euo pipefail
