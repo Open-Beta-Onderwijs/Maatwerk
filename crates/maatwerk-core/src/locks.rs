@@ -9,7 +9,7 @@ use std::collections::BTreeSet;
 use serde_json::Value;
 
 use crate::paths::{RelPath, is_year_name};
-use crate::rights::scores::{WIS_SUBS, exam_wi_variants, exam_wis_subs, group_wis_sub};
+use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
@@ -507,24 +507,8 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
     }
 }
 
-/// The subcategories whose groups an exam takes: its own, or for a wiskunde 4-6 exam without one
-/// (older data: every group fits) all four (review 53d M1).
-fn wis_subs_in_effect(exam: &Value) -> Vec<String> {
-    let subs = exam_wis_subs(exam);
-    let jaarlaag = exam
-        .get("jaarlaag")
-        .and_then(id_text)
-        .and_then(|j| j.trim().parse::<u32>().ok())
-        .unwrap_or(0);
-    if subs.is_empty() && text_of(exam, "subject") == Some("wi") && jaarlaag >= 4 {
-        return WIS_SUBS.iter().map(|s| (*s).to_owned()).collect();
-    }
-    subs
-}
-
 /// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
-/// no student of its groups has data for the exam's family. An older 4-6 exam without one counts
-/// as all four, so choosing one is checked too (review 53d M1).
+/// no student of its groups has data for the exam's family.
 fn guard_wis_subs(
     storage: &Storage,
     rel: &RelPath,
@@ -534,8 +518,8 @@ fn guard_wis_subs(
     old: &Value,
     new: &Value,
 ) -> Result<()> {
-    let after = wis_subs_in_effect(new);
-    let removed: Vec<String> = wis_subs_in_effect(old)
+    let after = exam_wis_subs(new);
+    let removed: Vec<String> = exam_wis_subs(old)
         .into_iter()
         .filter(|s| !after.contains(s))
         .collect();

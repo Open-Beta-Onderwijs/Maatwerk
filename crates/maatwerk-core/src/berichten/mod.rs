@@ -8,8 +8,7 @@
 //! write the same file (decision 102). Who reads and writes a thread is decided here (decision
 //! 100), not in the UI: the generic file commands refuse `berichten/` ([`is_berichten_path`]).
 //! The read state is `{ gelezen: { <thread-id>: <time> } }` in `berichten-gelezen/<id>.json`
-//! (0.47, decision 199; before it was `berichtenGelezen` in the user's own `gebruikers/<id>.json`,
-//! decision 125, which 0.47 still reads until the normalise run has moved it, decision 212).
+//! (0.47, decision 199; the normalise run moved it out of the user file).
 
 mod access;
 mod ids;
@@ -51,16 +50,11 @@ pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
 /// it a stray).
 pub const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
 
-/// The read state of a gebruiker: `berichten-gelezen/<id>.json` (0.47, decision 199; before
-/// it was the field `berichtenGelezen` of `gebruikers/<id>.json`, moved by the normalise run).
+/// The read state of a gebruiker: `berichten-gelezen/<id>.json` (0.47, decision 199).
 pub const READ_DIR: &str = "berichten-gelezen";
 
 /// The field of the read-state file: `{ <thread-id>: <time> }`.
 pub const READ_FIELD: &str = "gelezen";
-
-/// The read state in `gebruikers/<id>.json` before 0.47; read as a fallback until the normalise
-/// run has moved it (decision 212). Goes in 54b.
-pub const OLD_READ_FIELD: &str = "berichtenGelezen";
 
 /// The read-state file of `user_id` (an id `auth::user_path` accepts).
 pub fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {

@@ -668,38 +668,9 @@ fn observaties_fit_a_wiskunde_test_by_its_subcategories() {
     ob["subcategory"] = json!("onderbouw");
     assert!(obs_misfits_test(&obs(&["wisob"]), &ob).is_empty());
     assert_eq!(obs_misfits_test(&obs(&["wisa"]), &ob), ["vak Wis OB"]);
-    // Older data: no subcategory, any wiskunde variant fits.
+    // No subcategory (another vak; a wiskunde exam is never written without one): any fits.
     ob["subcategory"] = serde_json::Value::Null;
     assert!(obs_misfits_test(&obs(&["wisd"]), &ob).is_empty());
-}
-
-/// Review 53d M1, decision 189: an older wiskunde 4-6 exam without a subcategory (seeded past the
-/// guards) counts every group, so choosing one narrows it: the others are removed, refused when
-/// their students have data. Keeping none is refused: every wiskunde exam has a subcategory.
-#[test]
-fn an_older_wiskunde_exam_without_a_subcategory_counts_as_all_four() {
-    let (_t, s) = setup();
-    put(
-        &s,
-        &format!("{Y}/groups/gb.json"),
-        json!({ "id": "gb", "name": "5wisB1", "subject": "wi", "jaarlaag": "5",
-                "student_ids": ["301"] }),
-    );
-    let mut old = exam("w2", None);
-    old["subject"] = json!("wi");
-    old["jaarlaag"] = json!("5");
-    unlocked(|| s.write_json(&exam_rel("w2"), &old, Expect::Any)).unwrap();
-    wi_score(&s, "301", "w2");
-    let write = |e: serde_json::Value| s.write_json(&exam_rel("w2"), &e, Expect::Any);
-    // Keeping none is refused; choosing every subcategory that has data is fine.
-    let mut title = old.clone();
-    title["title"] = json!("nieuw");
-    assert!(locked(write(title)).contains("minstens één subcategorie"));
-    write(wi_exam("w2", None, &["wisa", "wisb"])).unwrap();
-    // Back to the older state for the refusal.
-    unlocked(|| s.write_json(&exam_rel("w2"), &old, Expect::Any)).unwrap();
-    let msg = locked(write(wi_exam("w2", None, &["wisa"])));
-    assert!(msg.contains("subcategorie B"), "{msg}");
 }
 
 /// Decision 189: a wiskunde exam is written only with a subcategory: 1-3 `onderbouw`, 4-6 one or

@@ -327,7 +327,7 @@ pub(crate) fn exam_wis_subs(exam: &Value) -> Vec<String> {
 
 /// The wiskunde variant codes (`wisob`, `wisa`-`wisd`) an observatie or opdracht must name one of
 /// to fit `exam` (decision 188): a bovenbouw exam's subcategories, `wisob` for an onderbouw exam.
-/// Empty: any wiskunde variant fits (an exam without a subcategory, older data; another vak).
+/// Empty: any wiskunde variant fits (another vak).
 pub(crate) fn exam_wi_variants(exam: &Value) -> Vec<String> {
     let subs = exam_wis_subs(exam);
     if !subs.is_empty() {
