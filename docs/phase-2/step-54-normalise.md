@@ -6,18 +6,18 @@ Sub-task 54.1, **for the user's approval** (STOP gate 1). Scope decisions 196-20
 ## Shape of the run (0.47)
 
 - **When:** automatically at start on an encrypted v4 folder, like the datafixes: nothing to do
-  when `config.json` already says `schema_version: 5`, or the folder is not synced yet, or this
+  when `config.json` already has `genormaliseerd: true`, or the folder is not synced yet, or this
   app may not write (decision 202).
 - **Order:** claim `migratie.json` (another PC's fresh claim blocks) -> backup zip outside the
   folder -> `minAppVersion` 0.47.0 in `school.json` (older apps go read-only first) -> every file
   rewritten in the current shape (only files that change; each through `Storage`, CAS) ->
-  `schema_version: 5` in `config.json` **last** -> report saved next to the other reports.
+  `genormaliseerd: true` in `config.json` **last** (`schema_version` stays 4, decision 209) -> report saved next to the other reports.
   Resumable: every rule below is idempotent, so a crash halfway is finished by the next start.
 - **Dry run:** `maatwerk-cli normalise --dry-run <folder> --kek-env …` prints the report (counts
   per rule, the before/after lists: renumbered exams, `wi` observaties, renamed tags, student
   names) for the offline copy (STOP gate 3). The CLI command goes in 54b with the rest.
 - **Folders older than v4** (plain v3, v2, v1) are **not** normalised by 0.47: they keep today's
-  path (v3 -> v4 at start, then normalise at the same start). After 54b any `schema_version` < 5
+  path (v3 -> v4 at start, then normalise at the same start). After 54b a folder without the marker
   or a plain folder gets: "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet
   ondersteund. Open hem eerst met Maatwerk 0.47 om hem bij te werken." (decision 201).
 
@@ -85,5 +85,5 @@ failing test first, fixed in 54a so it ships in 0.47.
 ## Approved (user, 2026-12-12)
 
 The inventory is approved, with the proposals for N9 (`wi` mapping), N12 (`name` ->
-`achternaam`), N17 (`berichten-gelezen/<id>.json`) and the marker (`schema_version` 5,
-`minAppVersion` 0.47.0). N20 and N21 were added after the user's questions (decisions 207, 208).
+`achternaam`), N17 (`berichten-gelezen/<id>.json`) and the marker (decision 209: `genormaliseerd: true` in `config.json`, `schema_version`
+stays 4, `minAppVersion` 0.47.0, so a 0.46.x copy opens the folder read-only). N20 and N21 were added after the user's questions (decisions 207, 208).

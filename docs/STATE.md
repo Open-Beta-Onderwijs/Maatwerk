@@ -6,11 +6,12 @@ Branch: `step/54-normalise` (from `main` at `8360d35`)
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
 Baseline: `cargo test --workspace` green (21 test binaries). Scope asked as MC questions at the
-start (user's request); decisions 196-208 in `PLAN-2.md` section 1.
+start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
 
 - [x] 54.1 Inventory: `docs/phase-2/step-54-normalise.md` (rules N1-N19, what is kept, what 54b
       removes). **Approved by the user (2026-12-12)**, with the proposals for the open points
-      and decisions 207-208 (N20 resit observaties to the original, N21 PNG watermark cleared).
+      and decisions 207-208 (N20 resit observaties to the original, N21 PNG watermark cleared) and 209 (marker
+      `genormaliseerd`, not `schema_version` 5).
 - [ ] 54.2 Normalise run (0.47), fixture test per rule; read-only banner fix (decision 201).
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
