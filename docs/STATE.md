@@ -32,15 +32,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   becomes optional in the bindings, default error mode throws: UI-wide null handling);
   TypeScript 7 (typescript-eslint 8.75 supports < 6.1); cross-spawn 7.0.6 critical advisory,
   dev-only via eslint (`npm audit --omit=dev` clean).
-- [ ] 55a.2c `cargo deny` without ignores: RUSTSEC-2026-0194/0195 (quick-xml 0.38 via
-      typst 0.15.1 -> hayagriva 0.10.1 -> citationberg 0.7.0, newest). citationberg `main` has
-      quick-xml 0.41 but is unreleased (open PR #55: a Locator round-trip fix after that bump).
-      **Waits for the user:** git patch of citationberg `main`, or keep the ignores to After 1.0.
+- [x] 55a.2c Decision 214 (user): the two quick-xml ignores stay (After 1.0, re-check at 55b);
+      `deny.toml` reason updated. The user OK'd the pdf.js visual diff. Chromium e2e 592 green.
 - [ ] Full e2e (Chromium, WebKit) on the updated deps; push for CI (macOS entitlements check).
 - [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
 
-**Next action:** the user decides 55a.2c and looks at the pdf.js visual diff; then e2e, push,
-55a.3. The user: Apple enrolment (individual) and the SignPath application, then the secrets
+**Next action:** WebKit e2e, full local gate, push for CI; then 55a.3. The user: Apple
+enrolment (individual) and the SignPath application, then the secrets
 (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
