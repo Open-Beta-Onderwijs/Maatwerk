@@ -2,10 +2,11 @@
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` and `migrate` (Step 7a),
 //! `admin reset-pin` (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19),
-//! `decrypt`, `encrypt` and `rename-ids` (step 41b).
+//! `decrypt`, `encrypt` and `rename-ids` (step 41b), `normalise` (step 54a).
 
 mod assignment;
 mod data;
+mod normalise;
 mod rename;
 mod render_serve;
 mod rubric;
@@ -25,6 +26,7 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
                                   [--ignore-system-fonts]
        maatwerk-cli validate-data <data-folder> [--json]
        maatwerk-cli migrate <data-folder> (--dry-run | --apply --backup-dir <dir>) [--json] [-v]
+       maatwerk-cli normalise <data-folder> (--dry-run | --apply --backup-dir <dir>) [--json]
        maatwerk-cli admin reset-pin <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
@@ -67,6 +69,13 @@ folder written to <out-folder> (new or empty): the file names, the ids, the resi
 the score files' keys. Then checks the copy: the same Gegevenscontrole findings and the same
 numbers for every year and vak. Run it on the offline copy before Maatwerk 0.33 converts it; the
 source is never changed. --dry-run only lists the renames.
+
+normalise: the run Maatwerk 0.47 does once at its first start on a folder (step 54a): every file
+in the current shape, so Maatwerk 1.0 can read it (docs/phase-2/step-54-normalise.md). --dry-run
+lists the changes per rule, with the renumbered exams, observaties and names, and writes nothing;
+run it on the offline copy first. --apply runs the start-up fixes and the run as the app does
+(backup zip into --backup-dir, which must be outside the data folder), then Gegevenscontrole.
+Exit code 1 when a file could not be changed or the result has errors.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
@@ -137,6 +146,10 @@ fn main() -> ExitCode {
             Err(message) => usage_error(&message),
         },
         ["assignment", "export-lib", rest @ ..] => match assignment::ExportLibArgs::parse(rest) {
+            Ok(args) => args.run(),
+            Err(message) => usage_error(&message),
+        },
+        ["normalise", rest @ ..] => match normalise::NormaliseArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },
