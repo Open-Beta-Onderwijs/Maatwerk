@@ -321,6 +321,8 @@ Normalise and removal (user, 2026-12-12, step 54 start, MC; inventory
 | 204 | Observaties: `subject` becomes `subjects`, a pre-step-30 `wi` is replaced by wiskunde codes; their readers go                                                                                                                                  | user   |
 | 205 | Kept in 1.0: the crate's score reading (numeric text with a comma, null = N), an unknown wiskunde group variant fits every exam, a file without `_meta` is rev 0, old `lib.typ`/`main.typ` in opdracht folders                                 | user   |
 | 206 | The smaller old shapes (PO grading without projectgroep, observaties without jaarlagen/schoolsoorten, templates without grenswaarden, numeric ids, legacy `name`) are normalised where the current shape is clear; the rest is listed and kept | user   |
+| 207 | A resit's observaties that its original lacks (Electron era) are added to the original by the normalise run; the "attempt keeps its own" exception then goes. The current data has none                                                        | user   |
+| 208 | A PNG watermark in `school.json` (D29) is cleared by the normalise run (the report asks for an SVG); the PNG fallback goes                                                                                                                     | user   |
 
 Choices made without the user (2026-12-09, step 53b design round; tell the user if they bite):
 "Standaardtekst invullen" fills only empty fields and leaves a field with the teacher's own text

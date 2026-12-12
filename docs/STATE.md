@@ -6,15 +6,17 @@ Branch: `step/54-normalise` (from `main` at `8360d35`)
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
 Baseline: `cargo test --workspace` green (21 test binaries). Scope asked as MC questions at the
-start (user's request); decisions 196-206 in `PLAN-2.md` section 1.
+start (user's request); decisions 196-208 in `PLAN-2.md` section 1.
 
 - [x] 54.1 Inventory: `docs/phase-2/step-54-normalise.md` (rules N1-N19, what is kept, what 54b
-      removes, three open points). **STOP: waits for the user's approval.**
+      removes). **Approved by the user (2026-12-12)**, with the proposals for the open points
+      and decisions 207-208 (N20 resit observaties to the original, N21 PNG watermark cleared).
 - [ ] 54.2 Normalise run (0.47), fixture test per rule; read-only banner fix (decision 201).
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
 
-**Next action:** the user's answers on the inventory's open points; then 54.2.
+**Next action:** 54.2, the normalise run (module next to the datafixes, one rule per fixture
+test), then the read-only banner fix.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
