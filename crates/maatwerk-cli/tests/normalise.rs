@@ -35,6 +35,8 @@ fn dry_run_then_apply_on_an_encrypted_folder() {
     let data = tmp.path().join("shared/data");
     fs::create_dir_all(&data).unwrap();
     init_encrypted(&data).unwrap();
+    // A folder from before 0.47: encrypted, not normalised yet.
+    fs::write(data.join("config.json"), r#"{"schema_version":4}"#).unwrap();
     let locks = tmp.path().join("locks");
     let rel = |p: &str| RelPath::parse(p).unwrap();
     {

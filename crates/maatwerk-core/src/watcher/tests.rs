@@ -583,7 +583,7 @@ fn s39_polling_continues_without_os_notifications() {
 fn driver_reports_external_writes_but_not_own_writes() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tempfile::tempdir().unwrap();
-    let mut storage = Storage::open_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    let mut storage = Storage::create_with_lock_dir(tmp.path(), locks.path()).unwrap();
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start(
         storage.data_dir().clone(),
@@ -599,7 +599,11 @@ fn driver_reports_external_writes_but_not_own_writes() {
     storage
         .write_json(&own, &json!({"a": 1}), Expect::Any)
         .unwrap();
-    write_file(storage.data_dir().root(), "extern.json", "{}");
+    // Another app on the same folder (sealed as Maatwerk writes it).
+    let other = Storage::open_with_lock_dir(tmp.path(), locks.path()).unwrap();
+    other
+        .write_bytes(&RelPath::parse("extern.json").unwrap(), b"{}", Expect::Any)
+        .unwrap();
     let got = recv_changes(&rx, Duration::from_secs(3));
     watcher.close();
     assert_eq!(got, [change("extern.json", ChangeKind::Added, None)]);

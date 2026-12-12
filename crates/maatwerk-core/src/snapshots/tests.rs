@@ -11,7 +11,7 @@ use super::*;
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     (tmp, storage)
 }
 
@@ -24,10 +24,20 @@ fn rel(s: &str) -> RelPath {
     RelPath::parse(s).unwrap()
 }
 
+/// Writes `bytes` as the logical file `p` behind Storage's back (sealed as Maatwerk would).
 fn put(s: &Storage, p: &str, bytes: &[u8]) {
-    let path = s.data_dir().root().join(p);
+    let path = s.physical_path(&rel(p)).unwrap();
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(path, bytes).unwrap();
+    fs::write(path, s.codec().seal(&rel(p), bytes).unwrap()).unwrap();
+}
+
+/// [`contents`] by logical name.
+fn logical_contents(s: &Storage) -> Vec<String> {
+    contents(s.data_dir().root(), s.codec())
+        .unwrap()
+        .iter()
+        .map(|p| s.codec().logical_of(p).unwrap())
+        .collect()
 }
 
 fn names(s: &Storage) -> Vec<String> {
@@ -115,8 +125,10 @@ fn contents_are_json_typ_and_opdracht_images_only() {
     ] {
         put(&s, p, b"{}");
     }
+    let mut found = logical_contents(&s);
+    found.sort();
     assert_eq!(
-        contents(s.data_dir().root(), s.codec()).unwrap(),
+        found,
         [
             "2025-2026/exams/t.json",
             "berichten/opdracht_o1/m1.json", // step 48: messages are in every snapshot
@@ -125,6 +137,7 @@ fn contents_are_json_typ_and_opdracht_images_only() {
             "opdrachten/o1/images/a.png",
             "opdrachten/o1/opdracht.json",
             "opdrachten/o1/opdracht.typ",
+            "sleutels.json",
         ]
     );
 }
@@ -216,7 +229,6 @@ fn each_kept_snapshot_has_the_first_rule_that_keeps_it() {
 #[test]
 fn a_due_snapshot_is_written_once_and_holds_the_files() {
     let (_t, s) = setup();
-    put(&s, "config.json", br#"{"schema_version":3}"#);
     put(&s, "opdrachten/o1/opdracht.typ", b"= Hallo");
     let now = datetime!(2026-10-31 08:15 UTC);
     let out = run_if_due(&s, now, "PC-1").unwrap();
@@ -224,7 +236,7 @@ fn a_due_snapshot_is_written_once_and_holds_the_files() {
         panic!("{out:?}")
     };
     assert_eq!(name, "2026-10-31 0815.zip");
-    assert_eq!(files, 2);
+    assert_eq!(files, 3, "config, key file, opdracht source");
     let state = s.read_json(&rel(STATE_FILE)).unwrap().unwrap();
     assert_eq!(state["last"], "2026-10-31 0815.zip");
     assert_eq!(state["lastBy"], "PC-1");
@@ -246,13 +258,15 @@ fn a_due_snapshot_is_written_once_and_holds_the_files() {
         ZipArchive::new(File::open(s.data_dir().root().join(DIR).join(&name)).unwrap()).unwrap();
     let mut entries: Vec<String> = zip.file_names().map(|n| n.unwrap().into_owned()).collect();
     entries.sort();
-    assert_eq!(entries, ["config.json", "opdrachten/o1/opdracht.typ"]);
+    assert_eq!(
+        entries,
+        ["config.json", "opdrachten/o1/opdracht.typ", "sleutels.json"]
+    );
 }
 
 #[test]
 fn a_fresh_claim_by_another_app_means_busy_and_a_stale_one_is_taken_over() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     s.write_json(
         &rel(STATE_FILE),
@@ -272,7 +286,6 @@ fn a_fresh_claim_by_another_app_means_busy_and_a_stale_one_is_taken_over() {
 #[test]
 fn old_snapshots_are_pruned_after_writing() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     for n in [
         "2026-10-01 0800.zip",
         "2026-10-02 0800.zip",
@@ -293,7 +306,11 @@ fn old_snapshots_are_pruned_after_writing() {
     };
     assert_eq!(removed, ["2026-10-02 0700.zip", "2026-10-01 0800.zip"]);
     assert_eq!(names(&s), ["2026-10-31 0815.zip", "2026-10-02 0800.zip"]);
-    assert!(s.data_dir().root().join("snapshots/notes.txt").exists());
+    assert!(
+        s.physical_path(&rel("snapshots/notes.txt"))
+            .unwrap()
+            .exists()
+    );
 }
 
 #[test]
@@ -424,7 +441,6 @@ fn a_file_saved_through_maatwerk_since_the_check_is_not_restored() {
 #[test]
 fn a_snapshot_dated_far_ahead_does_not_block_new_ones() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     put(&s, "snapshots/2027-06-01 0800.zip", b"wrong clock");
     assert!(matches!(
         run_if_due(&s, datetime!(2026-10-31 08:15 UTC), "PC-1").unwrap(),
@@ -435,7 +451,6 @@ fn a_snapshot_dated_far_ahead_does_not_block_new_ones() {
 #[test]
 fn a_onedrive_conflict_copy_of_a_snapshot_is_pruned() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     put(&s, "snapshots/2026-10-01 0800.zip", b"a");
     put(&s, "snapshots/2026-10-01 0800-PC2.zip", b"b");
     s.write_json(
@@ -454,7 +469,6 @@ fn a_onedrive_conflict_copy_of_a_snapshot_is_pruned() {
 #[test]
 fn m1_a_claim_overwritten_while_settling_means_busy() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     let other = json!({ "claim": { "by": "PC-2", "atMs": ms(now) + 5_000 } });
     let out = run_if_due_with(&s, now, "PC-1", &|| {
@@ -472,7 +486,6 @@ fn m1_a_claim_overwritten_while_settling_means_busy() {
 #[test]
 fn m1_a_snapshot_written_elsewhere_while_settling_means_not_due() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     let out = run_if_due_with(&s, now, "PC-1", &|| {
         let done = json!({ "last": "2026-10-31 0815.zip", "lastAtMs": ms(now), "lastBy": "PC-2" });
@@ -487,7 +500,6 @@ fn m1_a_snapshot_written_elsewhere_while_settling_means_not_due() {
 #[test]
 fn m1_an_undisturbed_claim_is_kept_after_settling() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     let seen = std::cell::Cell::new(false);
     let out = run_if_due_with(&s, now, "PC-1", &|| {
@@ -506,7 +518,6 @@ fn m1_an_undisturbed_claim_is_kept_after_settling() {
 #[test]
 fn m3_stopping_while_settling_releases_the_claim() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     let out = run_if_due_with(&s, now, "PC-1", &|| false).unwrap();
     assert_eq!(out, Outcome::Stopped);
@@ -524,7 +535,6 @@ fn m3_stopping_while_settling_releases_the_claim() {
 #[test]
 fn m3_stopping_leaves_another_pcs_claim() {
     let (_t, s) = setup();
-    put(&s, "config.json", b"{}");
     let now = datetime!(2026-10-31 08:15 UTC);
     let other = json!({ "claim": { "by": "PC-2", "atMs": ms(now) + 5_000 } });
     let out = run_if_due_with(&s, now, "PC-1", &|| {

@@ -205,6 +205,14 @@ impl Storage {
         Storage::open_with_lock_dir(data_dir, &default_lock_dir())
     }
 
+    /// Makes the new folder `data_dir` encrypted and normalised ([`init_encrypted`]) and opens
+    /// it: for tests and tools that start from nothing. Refuses a folder that has a
+    /// `config.json` or key file.
+    pub fn create_with_lock_dir(data_dir: impl AsRef<Path>, lock_dir: &Path) -> Result<Storage> {
+        init_encrypted(data_dir.as_ref())?;
+        Storage::open_with_lock_dir(data_dir, lock_dir)
+    }
+
     pub fn open_with_lock_dir(data_dir: impl AsRef<Path>, lock_dir: &Path) -> Result<Storage> {
         let dir = DataDir::open(data_dir)?;
         let commit = commit::CommitLock::new(dir.root(), lock_dir)?;
@@ -900,7 +908,8 @@ pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
-/// with [`ENCRYPTED_VERSION`] (the marker last). Refuses a folder that already has either file.
+/// with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
+/// the marker last). Refuses a folder that already has either file.
 pub fn init_encrypted(root: &Path) -> Result<()> {
     let dir = DataDir::open(root)?;
     if dir.resolve(&RelPath::parse("config.json")?)?.exists() {
@@ -910,8 +919,10 @@ pub fn init_encrypted(root: &Path) -> Result<()> {
     }
     create_key_file(root)?;
     let config = RelPath::parse("config.json")?;
-    let (_, text) =
-        integrity::stamped_text(&serde_json::json!({ "schema_version": ENCRYPTED_VERSION }));
+    let (_, text) = integrity::stamped_text(&serde_json::json!({
+        "schema_version": ENCRYPTED_VERSION,
+        NORMALISED_MARKER: true,
+    }));
     atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())
         .map_err(|e| Error::io("config.json", e))
 }

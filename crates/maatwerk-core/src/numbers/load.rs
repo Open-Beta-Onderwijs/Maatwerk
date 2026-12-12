@@ -213,11 +213,17 @@ mod tests {
     #[test]
     fn students_only_from_the_students_list() {
         let tmp = tempfile::tempdir().unwrap();
-        let data = tmp.path().join("data");
-        let file = data.join("2025-2026/students-2025-2026.json");
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
-        let storage = Storage::open(&data).unwrap();
+        let storage =
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                .unwrap();
+        storage.ensure_year("2025-2026").unwrap();
+        let rel = RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
+        let file = storage.physical_path(&rel).unwrap();
+        // Written behind Storage's back, sealed as Maatwerk would.
+        let write = |text: &str| {
+            let sealed = storage.codec().seal(&rel, text.as_bytes()).unwrap();
+            std::fs::write(&file, sealed).unwrap();
+        };
         let ids = |s: &Storage| -> Vec<String> {
             load_students(s, "2025-2026")
                 .unwrap()
@@ -225,10 +231,10 @@ mod tests {
                 .map(|s| s.id)
                 .collect()
         };
-        std::fs::write(&file, r#"{"students": [{"id": 900001}, {"id": "s2"}]}"#).unwrap();
+        write(r#"{"students": [{"id": 900001}, {"id": "s2"}]}"#);
         assert_eq!(ids(&storage), ["900001", "s2"]);
         // The v1 bare array is no longer read (step 42, the user's OK).
-        std::fs::write(&file, r#"[{"id": "s1"}]"#).unwrap();
+        write(r#"[{"id": "s1"}]"#);
         assert!(ids(&storage).is_empty());
     }
 

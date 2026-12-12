@@ -161,7 +161,9 @@ mod tests {
 
     fn setup() -> (tempfile::TempDir, Storage) {
         let tmp = tempfile::tempdir().unwrap();
-        let storage = Storage::open(tmp.path().join("data")).unwrap();
+        let storage =
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                .unwrap();
         (tmp, storage)
     }
 
@@ -257,7 +259,12 @@ mod tests {
     fn cleanup_refuses_a_read_only_folder() {
         let (tmp, mut storage) = setup();
         storage.set_app_version("0.1.0");
-        put(&tmp, "data/school.json", br#"{"minAppVersion":"9.0.0"}"#);
+        let school = RelPath::parse("school.json").unwrap();
+        let sealed = storage
+            .codec()
+            .seal(&school, br#"{"minAppVersion":"9.0.0"}"#)
+            .unwrap();
+        fs::write(storage.physical_path(&school).unwrap(), sealed).unwrap();
         put(&tmp, "rapporten/2023-2024/a.pdf", b"1");
         assert!(matches!(
             cleanup(&storage, "2025-2026"),

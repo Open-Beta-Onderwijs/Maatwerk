@@ -8,7 +8,7 @@ use crate::storage::Expect;
 pub(super) fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     (tmp, storage)
 }
 
@@ -76,8 +76,7 @@ fn exam_and_student_data_come_from_the_score_folder() {
 fn an_unreadable_score_file_refuses_instead_of_counting_as_empty() {
     let (_t, s) = setup();
     let path = s
-        .data_dir()
-        .resolve(&RelPath::parse("2025-2026/scores/nat/101.json").unwrap())
+        .physical_path(&RelPath::parse("2025-2026/scores/nat/101.json").unwrap())
         .unwrap();
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, b"{ half").unwrap();
@@ -437,9 +436,10 @@ fn a_linked_observatie_is_not_deleted() {
     ] {
         put(&s, OBS, obs(&["3"], &[], &["nat"], &["toets", "po"]));
         // Written raw: a fixture, not a rubric the guard would check.
-        let path = s.data_dir().resolve(&rel(&file)).unwrap();
+        let path = s.physical_path(&rel(&file)).unwrap();
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
-        std::fs::write(&path, serde_json::to_vec(&link).unwrap()).unwrap();
+        let bytes = serde_json::to_vec(&link).unwrap();
+        std::fs::write(&path, s.codec().seal(&rel(&file), &bytes).unwrap()).unwrap();
         let msg = locked(s.delete(&rel(OBS)));
         let named = ["Toets 1", "Verslag", "Breuken"]
             .iter()

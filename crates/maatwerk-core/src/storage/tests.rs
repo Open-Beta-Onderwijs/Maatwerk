@@ -17,18 +17,23 @@ fn rel(s: &str) -> RelPath {
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     (tmp, storage)
 }
 
+/// The plain content of the logical file `p` as it is on disk (opened by the folder's codec).
 fn disk(s: &Storage, p: &str) -> Vec<u8> {
-    fs::read(s.data_dir().resolve(&rel(p)).unwrap()).unwrap()
+    let physical = s.codec().physical(&rel(p)).unwrap();
+    let stored = fs::read(s.data_dir().resolve(&physical).unwrap()).unwrap();
+    s.codec().open(&rel(p), stored).unwrap()
 }
 
+/// Writes `bytes` as the logical file `p` behind Storage's back (sealed as Maatwerk would).
 fn put(s: &Storage, p: &str, bytes: &[u8]) {
-    let path = s.data_dir().resolve(&rel(p)).unwrap();
+    let physical = s.codec().physical(&rel(p)).unwrap();
+    let path = s.data_dir().resolve(&physical).unwrap();
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(path, bytes).unwrap();
+    fs::write(path, s.codec().seal(&rel(p), bytes).unwrap()).unwrap();
 }
 
 #[derive(Default)]
@@ -125,11 +130,7 @@ fn s11_cas_writes_on_matching_hash_and_conflicts_otherwise() {
     assert_eq!(err.code(), "conflict");
     assert_eq!(disk(&s, "c.json"), b"2\n");
     // The temp file written before the check is removed on a conflict.
-    let names: Vec<_> = walk(s.data_dir().root())
-        .iter()
-        .map(|p| s.data_dir().rel_of(p).unwrap())
-        .collect();
-    assert_eq!(names, vec!["c.json"]);
+    assert_eq!(data_files(&s), vec!["c.json"]);
     assert_eq!(h2, hash_hex(b"2\n"));
 }
 
@@ -156,15 +157,27 @@ fn s13_s16_no_lock_files_in_the_data_folder() {
     s.write_json(&rel("2025-2026/scores/nat/1.json"), &json!({}), Expect::Any)
         .unwrap();
     s.delete(&rel("school.json")).unwrap();
-    let mut names = vec![];
-    for e in walk(s.data_dir().root()) {
-        names.push(s.data_dir().rel_of(&e).unwrap());
-    }
-    names.sort();
     assert_eq!(
-        names,
+        data_files(&s),
         vec!["2025-2026/scores/nat/1.json", "school.json.lock"]
     );
+}
+
+/// Every file of the folder by its logical name, sorted, without what a new folder starts
+/// with (`config.json`, the key file and its copy); a foreign file by its physical name.
+fn data_files(s: &Storage) -> Vec<String> {
+    let mut names: Vec<String> = walk(s.data_dir().root())
+        .iter()
+        .map(|p| {
+            let physical = s.data_dir().rel_of(p).unwrap();
+            s.codec().logical_of(&physical).unwrap_or(physical)
+        })
+        .filter(|n| {
+            n != "config.json" && n != crate::vault::KEY_FILE && !n.starts_with("snapshots/")
+        })
+        .collect();
+    names.sort();
+    names
 }
 
 fn walk(dir: &Path) -> Vec<PathBuf> {
@@ -487,7 +500,7 @@ fn s37_cas_is_atomic_across_handles() {
     // read-increment-CAS. Every successful CAS must be counted: no update is lost.
     let tmp = tempfile::tempdir().unwrap();
     let locks = tmp.path().join("locks");
-    let a = Storage::open_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
+    let a = Storage::create_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
     let b = Storage::open_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
     let counter = rel("2025-2026/scores/nat/1.json");
     a.write_json(&counter, &json!({"n": 0}), Expect::Any)
@@ -521,7 +534,7 @@ fn s37_cas_is_atomic_across_handles() {
 fn s38_updates_from_two_handles_lose_nothing() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tmp.path().join("locks");
-    let a = Storage::open_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
+    let a = Storage::create_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
     let b = Storage::open_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
     let file = rel("school.json");
     std::thread::scope(|scope| {
@@ -584,7 +597,7 @@ fn reads_during_concurrent_replaces_never_look_like_an_escape() {
 fn commit_lock_held_by_another_process_gives_locked() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tmp.path().join("locks");
-    let mut s = Storage::open_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
+    let mut s = Storage::create_with_lock_dir(tmp.path().join("d"), &locks).unwrap();
     s.set_lock_timeout(Duration::from_millis(50));
     // Simulate another process: hold the OS lock on the lock file from a separate handle.
     let lock_file = fs::read_dir(&locks)
@@ -878,16 +891,11 @@ fn c19_stamps_are_checked_on_read_and_can_be_accepted() {
     s.read_json(&rel("observaties/o.json")).unwrap();
     assert!(s.stamp_issues().is_empty());
     // A hand edit, and a file made outside Maatwerk.
-    let path = s.data_dir().root().join("observaties/o.json");
-    let text = fs::read_to_string(&path)
+    let text = String::from_utf8(disk(&s, "observaties/o.json"))
         .unwrap()
         .replace("\"o\"", "\"o2\"");
-    fs::write(&path, text).unwrap();
-    fs::write(
-        s.data_dir().root().join("observaties/p.json"),
-        "{\"id\":\"p\"}",
-    )
-    .unwrap();
+    put(&s, "observaties/o.json", text.as_bytes());
+    put(&s, "observaties/p.json", b"{\"id\":\"p\"}");
     let all = s.read_all_json(&rel("observaties")).unwrap();
     assert_eq!(all.len(), 2, "a bad stamp never blocks reading");
     assert_eq!(
@@ -1026,26 +1034,16 @@ fn n8_text_and_photo_writes_are_limited_to_their_folders() {
 
 // ── Minimum app version (PLAN-2 decision 5) ─────────────────────────────────
 
-fn copy_dir(from: &Path, to: &Path) {
-    fs::create_dir_all(to).unwrap();
-    for entry in fs::read_dir(from).unwrap() {
-        let entry = entry.unwrap();
-        let target = to.join(entry.file_name());
-        if entry.file_type().unwrap().is_dir() {
-            copy_dir(&entry.path(), &target);
-        } else {
-            fs::copy(entry.path(), target).unwrap();
-        }
-    }
-}
-
-/// The synthetic v3 fixture (`tests/fixtures/migrate/v3/data`, `minAppVersion` 0.9.0) in a temp folder, opened as `app`.
+/// A new folder with a school year and `school.json` (`minAppVersion` 0.9.0), opened as `app`.
 fn fixture_as(app: &str) -> (tempfile::TempDir, Storage) {
-    let tmp = tempfile::tempdir().unwrap();
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/migrate/v3/data");
-    copy_dir(&fixture, &tmp.path().join("data"));
-    let mut storage =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+    let (tmp, mut storage) = setup();
+    storage.ensure_year("2025-2026").unwrap();
+    let school = json!({ "naam": "Testschool", "minAppVersion": "0.9.0" });
+    put(
+        &storage,
+        "school.json",
+        serde_json::to_string_pretty(&school).unwrap().as_bytes(),
+    );
     storage.set_app_version(app);
     (tmp, storage)
 }
@@ -1143,7 +1141,8 @@ fn min_version_corrupt_school_json_sets_no_limit() {
 
 #[test]
 fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
-    let (_t, mut s) = setup();
+    let t = tempfile::tempdir().unwrap();
+    let mut s = Storage::open_with_lock_dir(t.path().join("d"), &t.path().join("l")).unwrap();
     s.write_json(
         &rel("gebruikers/jan.json"),
         &json!({"id": "jan"}),

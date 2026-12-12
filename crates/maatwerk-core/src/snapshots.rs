@@ -171,7 +171,7 @@ pub fn list(storage: &Storage) -> Result<Vec<Snapshot>> {
 /// and `.typ` files and opdracht images (in an encrypted folder also `sleutels.json`), not the
 /// skipped folders, temp files, conflict copies or foreign files. Sorted.
 pub fn contents(root: &Path, codec: &Codec) -> Result<Vec<String>> {
-    let all = crate::migrate::walk_all(root).map_err(|e| io_err(root, e))?;
+    let all = crate::storage::walk_all(root).map_err(|e| io_err(root, e))?;
     Ok(all
         .into_iter()
         .filter(|physical| {

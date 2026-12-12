@@ -43,7 +43,7 @@ fn mark_read(
 fn setup() -> (tempfile::TempDir, Storage) {
     let tmp = tempfile::tempdir().unwrap();
     let s =
-        Storage::open_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
     let put = |rel: &str, v: Value| {
         s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
             .unwrap();
@@ -746,11 +746,12 @@ fn a_colleague_who_leaves_the_sectie_stops_reading_unless_tagged() {
 /// Review 48 M2: one unreadable target (a corrupt opdracht.json) hides only its own thread.
 #[test]
 fn a_corrupt_target_hides_only_its_thread() {
-    let (tmp, s) = setup();
+    let (_tmp, s) = setup();
     post(&s, "gebr-a", &t1(), &text("Toets"), 1);
     post(&s, "gebr-b", &op1(), &text("Opdracht"), 2);
-    let path = tmp.path().join("data/opdrachten/opdracht_1/opdracht.json");
-    std::fs::write(&path, "{ kapot").unwrap();
+    let rel = RelPath::parse("opdrachten/opdracht_1/opdracht.json").unwrap();
+    let path = s.physical_path(&rel).unwrap();
+    std::fs::write(&path, s.codec().seal(&rel, b"{ kapot").unwrap()).unwrap();
     let list = list_threads(&s, Some(&docent("gebr-a"))).unwrap();
     let ids: Vec<&str> = list.iter().map(|t| t.thread.as_str()).collect();
     assert_eq!(ids, [t1().to_string()]);

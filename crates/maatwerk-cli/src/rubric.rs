@@ -173,7 +173,6 @@ mod tests {
         let data = tmp.path();
         std::fs::create_dir_all(data.join("rubrics")).unwrap();
         std::fs::create_dir_all(data.join("2025-2026/exams")).unwrap();
-        std::fs::write(data.join("config.json"), r#"{"schema_version":3}"#).unwrap();
         let rubric = |id: &str, max: u32| {
             serde_json::json!({"id": id, "naam": id, "subject": "nat", "schoolsoort": ["Havo"],
                 "jaarlagen": ["4"], "categories": [{"id": "a", "naam": "A", "max": max,
@@ -188,6 +187,8 @@ mod tests {
             r#"{"id":"p","kind":"po","rubric_id":"r1"}"#,
         )
         .unwrap();
+        maatwerk_core::devtools::seal_in_place(data, &maatwerk_core::vault::Kek::builtin())
+            .unwrap();
         let lines = check(data).unwrap();
         assert_eq!(lines.len(), 3);
         assert!(lines[0].check.valid);
@@ -196,7 +197,11 @@ mod tests {
         assert_eq!(lines[1].used_by, Some(0));
         assert!(!lines[2].check.valid);
         assert!(lines[2].check.errors[0].starts_with("Geen rubric"));
-        let one = check(&data.join("rubrics/r2.json")).unwrap();
+        // One rubric file outside a data folder (plain JSON).
+        let single = tempfile::tempdir().unwrap();
+        let file = single.path().join("r2.json");
+        std::fs::write(&file, rubric("r2", 4).to_string()).unwrap();
+        let one = check(&file).unwrap();
         assert_eq!(one[0].used_by, None);
         assert_eq!(one[0].check.categories[0].gaps, vec![(4, 4)]);
     }
