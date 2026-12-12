@@ -14,7 +14,6 @@
 //! runbook), so the migration writes without CAS.
 
 mod backup;
-pub mod devtools;
 pub mod legacy_ids;
 pub mod normalise;
 mod planner;

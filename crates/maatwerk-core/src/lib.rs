@@ -12,6 +12,7 @@ pub mod auth;
 pub mod berichten;
 pub mod copy_to_sectie;
 pub mod data_location;
+pub mod devtools;
 pub mod error;
 pub mod integrity;
 pub mod jsonfmt;

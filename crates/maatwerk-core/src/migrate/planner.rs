@@ -214,38 +214,7 @@ impl<'a> Planner<'a> {
     }
 }
 
-/// Every file below `root` as a sorted posix relative path; links are not followed.
-pub(crate) fn walk_all(root: &Path) -> io::Result<Vec<String>> {
-    fn rec(dir: &Path, prefix: &str, out: &mut Vec<String>) -> io::Result<()> {
-        let entries = match fs::read_dir(dir) {
-            Ok(e) => e,
-            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
-            Err(e) => return Err(e),
-        };
-        for entry in entries {
-            let entry = entry?;
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            let rel = if prefix.is_empty() {
-                name
-            } else {
-                format!("{prefix}/{name}")
-            };
-            let t = entry.file_type()?;
-            if t.is_dir() {
-                rec(&entry.path(), &rel, out)?;
-            } else if t.is_file() {
-                out.push(rel);
-            }
-        }
-        Ok(())
-    }
-    let mut out = Vec::new();
-    rec(root, "", &mut out)?;
-    out.sort();
-    Ok(out)
-}
+pub(crate) use crate::storage::walk_all;
 
 /// `name (2).ext`, `name (3).ext`, ... : the first that does not exist.
 fn free_name(path: &Path) -> PathBuf {

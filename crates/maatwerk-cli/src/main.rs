@@ -57,10 +57,10 @@ data folder, the shared folder and OneDrive, then migrates and validates. Nobody
 Maatwerk open on the folder meanwhile (docs/cutover-runbook.md).
 
 decrypt / encrypt: developer tools, never shipped to schools (ADR-0012 item 8). decrypt writes a
-plain v3 copy of an encrypted (v4) folder to <out-folder> (new or empty): every file under its
-name, without sleutels.json and snapshots/; files that do not open are listed and left out.
-encrypt copies a plain v3 folder (without snapshots/) and runs the app's v3 -> v4 migration on the
-copy. The key: MAATWERK_MASTER_KEY from the environment, else from .env in the current folder
+plain copy of an encrypted folder to <out-folder> (new or empty): every file under its name,
+without sleutels.json and snapshots/; files that do not open are listed and left out. encrypt
+copies a plain folder of the current shape (without snapshots/) and seals the copy: a new key
+file, every data file encrypted, config.json marked as normalised. The key: MAATWERK_MASTER_KEY from the environment, else from .env in the current folder
 (or --env <file>); --test-key for folders of a debug build. The source is never changed.
 
 rename-ids: gives every exam and group that still has an old id (a title slug such as

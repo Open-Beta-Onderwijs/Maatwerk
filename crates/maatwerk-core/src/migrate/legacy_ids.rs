@@ -5,7 +5,7 @@
 //! (`toets-<ms base 36>-<6 random>`, `groep-…`, ADR-0003 C10, `ui/src/domain/ids.ts`). An
 //! admin tool, run once on the plain offline copy before the cutover to format v4.
 //!
-//! Like [`super::devtools`] it writes a **new** folder and never changes the source. In the copy:
+//! Like [`crate::devtools`] it writes a **new** folder and never changes the source. In the copy:
 //!
 //! - `<year>/exams/<old>.json` -> `<year>/exams/<new>.json` with `id` = new; every exam's
 //!   `parent_id` that names a renamed exam of that year follows;
@@ -111,7 +111,7 @@ pub fn rename_legacy_ids(
     let Some(out) = out else {
         return Ok(report);
     };
-    super::devtools::check_out(out)?;
+    crate::devtools::check_out(out)?;
     for rel in &files {
         let bytes = fs::read(path_of(src, rel)).map_err(|e| Error::io(rel, e))?;
         let (to, bytes) = match rewrite(rel, &bytes, &maps)? {

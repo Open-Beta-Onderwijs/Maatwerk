@@ -46,8 +46,7 @@ use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::storage::{Expect, SUBJECTS, Storage, stamp_meta};
 
-/// `config.json` field set once every file has the current shape (decision 209).
-pub const NORMALISED_MARKER: &str = "genormaliseerd";
+pub use crate::storage::NORMALISED_MARKER;
 
 /// The `minAppVersion` the run sets (decision 209); a later 0.47.x keeps it.
 pub const NORMALISE_MIN_APP_VERSION: &str = "0.47.0";

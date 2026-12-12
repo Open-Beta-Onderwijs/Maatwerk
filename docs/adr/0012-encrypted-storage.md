@@ -39,7 +39,7 @@ user approved (proposed 2026-11-22).
 - **Key file copies (Q5):** `snapshots/sleutels.json`, every snapshot zip and a cache per PC
   (`<app_local_data>/sleutels/<schoolId>.json`); "Sleutel herstellen" on the start screen puts
   back the first copy that opens with the app's KEK and opens a file of the folder.
-- **Dev tools (item 8):** `maatwerk-cli decrypt` / `encrypt` (`migrate::devtools`).
+- **Dev tools (item 8):** `maatwerk-cli decrypt` / `encrypt` (`devtools`; since step 54b `encrypt` seals a plain folder of the current shape, no migration).
 
 ## Context
 

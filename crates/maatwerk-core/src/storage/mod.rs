@@ -59,6 +59,10 @@ pub const PLAIN_VERSION: u64 = 3;
 /// migrated to it (`migrate::v4`), a new folder is created encrypted.
 pub const ENCRYPTED_VERSION: u64 = crate::migrate::CURRENT_VERSION;
 
+/// `config.json` field of a folder whose files all have the current shape (step 54, decision
+/// 209): set by the 0.47 normalise run, by a new folder and by `maatwerk-cli encrypt`.
+pub const NORMALISED_MARKER: &str = "genormaliseerd";
+
 /// Entries that only exist in a v1 folder; with one of these and no `config.json` the folder is
 /// v1 (the reference only wrote `config.json` when the year was switched).
 const V1_MARKERS: [&str; 4] = [
@@ -860,6 +864,39 @@ impl Storage {
             Err(e) => Err(e),
         }
     }
+}
+
+/// Every file below `root` as a sorted posix relative path; links are not followed.
+pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
+    fn rec(dir: &Path, prefix: &str, out: &mut Vec<String>) -> io::Result<()> {
+        let entries = match fs::read_dir(dir) {
+            Ok(e) => e,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
+            Err(e) => return Err(e),
+        };
+        for entry in entries {
+            let entry = entry?;
+            let Ok(name) = entry.file_name().into_string() else {
+                continue;
+            };
+            let rel = if prefix.is_empty() {
+                name
+            } else {
+                format!("{prefix}/{name}")
+            };
+            let t = entry.file_type()?;
+            if t.is_dir() {
+                rec(&entry.path(), &rel, out)?;
+            } else if t.is_file() {
+                out.push(rel);
+            }
+        }
+        Ok(())
+    }
+    let mut out = Vec::new();
+    rec(root, "", &mut out)?;
+    out.sort();
+    Ok(out)
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
