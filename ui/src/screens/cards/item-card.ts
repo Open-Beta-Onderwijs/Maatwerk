@@ -7,8 +7,8 @@ import { esc } from '../../components/dialog';
 import { VAK_CHIPS } from '../../domain/vakken';
 import { hasClearableFilters } from '../../shell/filter-bar';
 
-/** Vak codes to UI labels; `wi` is an observatie made on the Wiskunde tab before step 30. */
-const VAK_LABEL: Record<string, string> = { wi: 'Wiskunde', ...Object.fromEntries(VAK_CHIPS) };
+/** Vak codes to UI labels. */
+const VAK_LABEL: Record<string, string> = Object.fromEntries(VAK_CHIPS);
 
 /** "Havo, Vwo · Natuurkunde, Scheikunde" above the footer; a missing part is left out. */
 export function metaLine(

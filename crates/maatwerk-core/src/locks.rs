@@ -782,16 +782,9 @@ pub fn save_exam_family(
                 "Een poging mist een observatie van het origineel.".into(),
             ));
         }
-        // An attempt keeps its own older observaties, never gains new ones (decision 5,
-        // review 41 m4): what neither the original nor its file on disk has is refused.
-        let id = text_of(e, "id").unwrap_or_default();
-        let had = read_exam(storage, year, id)?
-            .map(|old| ids_of(&old, "obs_ids"))
-            .unwrap_or_default();
-        if ids_of(e, "obs_ids")
-            .iter()
-            .any(|o| !root_obs.contains(o) && !had.contains(o))
-        {
+        // An attempt has exactly the original's observaties (decision 5; 0.47 gave the
+        // original those only a resit had, decision 207).
+        if ids_of(e, "obs_ids").iter().any(|o| !root_obs.contains(o)) {
             return Err(refuse(
                 &root_rel,
                 "De observaties van een herkansing of inhaaltoets zijn die van het origineel: pas \

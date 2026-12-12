@@ -50,9 +50,7 @@ export function getOpdrachten(): Promise<Opdracht[]> {
 export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
   const baseRev =
     opdracht._meta?.rev ?? getOpdrachtenSync().find((o) => o.id === opdracht.id)?._meta?.rev;
-  const clean = { ...opdracht };
-  delete clean.typFile; // v1 field; the text is always opdracht.typ
-  await saveEntity(ypOpdracht(opdracht.id), clean, baseRev);
+  await saveEntity(ypOpdracht(opdracht.id), opdracht, baseRev);
   await reloadOpdrachten();
 }
 

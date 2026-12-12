@@ -86,7 +86,7 @@ describe('obsCardHtml', () => {
   });
 
   it('says "nog niet gebruikt" when nothing links it', () => {
-    const html = obsCardHtml({ ...o, toetstypes: undefined }, { tests: 0, opdrachten: [] });
+    const html = obsCardHtml({ ...o, toetstypes: ['toets'] }, { tests: 0, opdrachten: [] });
     expect(all(html, 'icard-use')).toEqual(['nog niet gebruikt']);
     expect(all(html, 'icard-pill icard-pill--(?:toets|po)')).toEqual(['Toets']);
   });
@@ -95,8 +95,8 @@ describe('obsCardHtml', () => {
 describe('filterObservaties', () => {
   const list: ObsFields[] = [
     { id: '1', naam: 'beta', toetstypes: ['po'], schoolsoort: ['Havo'], jaarlagen: [4] },
-    { id: '2', naam: 'Alfa', schoolsoort: ['Vwo'], jaarlagen: [2] },
-    { id: '3', naam: 'gamma', subjects: ['nat'] },
+    { id: '2', naam: 'Alfa', toetstypes: ['toets'], schoolsoort: ['Vwo'], jaarlagen: [2] },
+    { id: '3', naam: 'gamma', toetstypes: ['toets'], subjects: ['nat'] },
   ];
   const base: ObsFilters = {
     toetstype: 'alle',

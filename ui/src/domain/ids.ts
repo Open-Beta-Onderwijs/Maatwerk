@@ -20,14 +20,13 @@ export interface NameParts {
   voornaam?: string;
   tussenvoegsel?: string;
   achternaam?: string;
-  name?: string;
 }
 
-/** "voornaam tussenvoegsel achternaam", else the legacy `name`, else `#id`. */
+/** "voornaam tussenvoegsel achternaam", else `#id`. */
 export function fullName(s: NameParts): string {
   if (s.voornaam || s.achternaam)
     return [s.voornaam, s.tussenvoegsel, s.achternaam].filter(Boolean).join(' ');
-  return s.name ?? `#${s.id}`;
+  return `#${s.id}`;
 }
 
 /** Leading digits of a stamklas ("3a" -> "3"), or ''. */

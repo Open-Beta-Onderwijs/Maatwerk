@@ -687,13 +687,8 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     expect((await readExam(page, resit.id)).obs_ids).toEqual(['eigen-obs']);
   });
 
-  test("the original's observaties reach its attempts; an attempt's own stays", async ({
-    page,
-  }) => {
+  test("the original's observaties reach its attempts", async ({ page }) => {
     const { original, resit } = await testWithResit(page);
-    await seedFiles(page, {
-      [examFile(resit.id)]: { ...resit, obs_ids: [...original.obs_ids!, 'eigen-obs'] },
-    });
     await login(page);
     await toetsen(page);
     await menu(page, original.id, 'attempt', 'Toets bewerken');
@@ -707,7 +702,7 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await expect(page.locator('.dlg-backdrop')).toHaveCount(0);
     await expect
       .poll(async () => (await readExam(page, resit.id)).obs_ids)
-      .toEqual([...original.obs_ids!.filter((id) => id !== first), 'eigen-obs']);
+      .toEqual(original.obs_ids!.filter((id) => id !== first));
   });
 
   test('Verzamelkaart: D goes to every attempt', async ({ page }) => {

@@ -253,7 +253,6 @@ fn add_version_with(
 
     let mut copy: Map<String, Value> = source;
     copy.remove("_meta");
-    copy.remove("typFile");
     copy.insert(VERSIE_FIELD.into(), Value::String(letter.to_string()));
     copy.insert(VERSIE_GROEP_FIELD.into(), Value::String(group));
     // `opdracht.json` first claims the id (as copy_to_sectie); a failure after it removes the

@@ -123,14 +123,10 @@ export function attemptLabel(e: AttemptFields): string {
 
 /**
  * A resit's observaties after its original's changed: what the original lost goes, what it gained
- * comes. Observaties only the resit has (from before format v3, migration "original's + own") stay.
- * Applying it twice gives the same result, so a save that failed halfway can be repeated.
+ * comes; a resit has exactly the original's (decision 207). Applying it twice gives the same
+ * result, so a save that failed halfway can be repeated.
  */
-export function resitObsIds(
-  resit: readonly string[],
-  before: readonly string[],
-  after: readonly string[],
-): string[] {
-  const kept = resit.filter((id) => !before.includes(id) || after.includes(id));
+export function resitObsIds(resit: readonly string[], after: readonly string[]): string[] {
+  const kept = resit.filter((id) => after.includes(id));
   return [...kept, ...after.filter((id) => !kept.includes(id))];
 }

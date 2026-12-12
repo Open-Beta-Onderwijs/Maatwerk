@@ -30,12 +30,12 @@ describe('mock sharing across vakken (step 50c)', () => {
     expect(rubricCopy(rubric, 'bio', true).copy.obs_ids).toEqual(['obs-1']);
   });
 
-  it('adds the vak codes to subjects once; a single subject becomes the list', () => {
+  it('adds the vak codes to subjects once', () => {
     expect(withVak({ id: 'o', subjects: ['nat'] }, ['bio'], 'gebr-bio').subjects).toEqual([
       'nat',
       'bio',
     ]);
-    expect(withVak({ id: 'o', subject: 'nat' }, ['wisob', 'wisb'], 't').subjects).toEqual([
+    expect(withVak({ id: 'o', subjects: ['nat'] }, ['wisob', 'wisb'], 't').subjects).toEqual([
       'nat',
       'wisob',
       'wisb',

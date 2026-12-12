@@ -156,7 +156,7 @@ function studentRow(ctx: PoContext, id: string, groupId: string | null): string 
   const own = poLinesSum(ownLines);
   const grade = res?.grade ?? null;
   const fill = gradeCellColor(grade);
-  // Graded in another projectgroep (moved by hand or by an older app): marked (review 23 m7).
+  // Graded in another projectgroep (the student moved since): marked (review 23 m7).
   const from = groupId ? gradedGroupOf(rec, ctx.exam.id) : null;
   const stale = from !== null && from !== groupId;
   return `<tr class="po-sc-row"${groupId ? ` data-group="${esc(groupId)}" title="Dubbelklik om de projectgroep te beoordelen"` : ''} data-student="${esc(id)}">

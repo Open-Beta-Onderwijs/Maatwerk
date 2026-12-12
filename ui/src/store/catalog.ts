@@ -19,10 +19,9 @@ import type { StoreError } from './types';
 import { examWiVariants } from '../domain/wis-subs';
 
 // ── Observaties ────────────────────────────────────────────────────────────
-/** An observatie's vakken: `subjects`, or the older single `subject`. */
+/** An observatie's vakken (`subjects`). */
 function obsSubjects(obs: Observatie): string[] {
-  if (Array.isArray(obs.subjects)) return obs.subjects;
-  return obs.subject ? [obs.subject] : [];
+  return Array.isArray(obs.subjects) ? obs.subjects : [];
 }
 
 /** Whether the observatie belongs to `subject` (`wi`: any wiskunde variant). */

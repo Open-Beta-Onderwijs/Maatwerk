@@ -235,8 +235,8 @@ interface Loaded {
 }
 
 /**
- * A stored file as the pane edits it: every block and category present (an older template may
- * lack the grenswaarden, rapport.ts T10), the grenswaarden whole numbers 0-100 (review 45 m3).
+ * A stored file as the pane edits it: every block and category present, the grenswaarden whole
+ * numbers 0-100 (review 45 m3); a value that is not a number shows the default.
  */
 export function normalTabData(data: Partial<AdviesData> | null): AdviesData {
   const base = defaultTabData();

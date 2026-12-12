@@ -108,13 +108,13 @@ describe('cells', () => {
 });
 
 describe('observaties (decision 34)', () => {
-  const obs = (id: string, naam: string, toetstypes?: string[]): Observatie => ({
+  const obs = (id: string, naam: string, toetstypes = ['toets']): Observatie => ({
     id,
     naam,
     toetstypes,
   });
 
-  it('fits by toetstypes; absent means toets', () => {
+  it('fits by toetstypes', () => {
     const [col] = columnsOf(group, [exam({ id: 'a', volgnummer: 301 })]);
     expect(obsFits(obs('o', 'x'), col!)).toBe(true);
     expect(obsFits(obs('o', 'x', ['po']), col!)).toBe(false);

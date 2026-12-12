@@ -96,7 +96,7 @@ export async function loadExamOverview(
   const groupOf = (s: Student) => groupsById.get(studentGroup(s.id, exam, allGroups) ?? '');
 
   const allObs = Store.getObservatiesSync() as Observatie[];
-  // The summary also lists what only an attempt has (migrated resits: original's + own).
+  // Every attempt has the original's observaties (decision 207); the union is kept as a guard.
   const allAttempts: Exam[] = isSummary
     ? [exam, ...(Store.getResitsSync(exam.id, year) as Exam[])]
     : [exam];

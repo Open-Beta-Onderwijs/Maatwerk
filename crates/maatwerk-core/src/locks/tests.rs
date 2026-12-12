@@ -258,11 +258,11 @@ fn a_family_save_refuses_gained_observaties_and_nested_ids() {
         None,
         now,
     ));
-    // What the attempt already had may stay (seeded past the guards, as older data).
+    // Decision 207: not even one it already had (0.47 gave the original those).
     let mut own = exam("e1h", Some("e1"));
     own["obs_ids"] = json!(["o1", "eigen"]);
     unlocked(|| s.write_json(&exam_rel("e1h"), &own, Expect::Any)).unwrap();
-    save_exam_family(&s, Y, &[own, exam("e1", None)], None, now).unwrap();
+    locked(save_exam_family(&s, Y, &[own, exam("e1", None)], None, now));
     let mut nested = exam("e1", None);
     nested["id"] = json!("x/e1");
     let err = save_exam_family(&s, Y, &[nested], None, now)
@@ -371,20 +371,19 @@ fn family_fields_change_only_for_the_whole_family() {
 fn attempts_follow_the_originals_observaties() {
     let (_t, s) = setup();
     put(&s, exam_rel("e1").as_str(), exam("e1", None));
-    let mut old_own = exam("e1h", Some("e1"));
-    old_own["obs_ids"] = json!(["o1", "eigen"]); // from before format v3: may stay
-    unlocked(|| s.write_json(&exam_rel("e1h"), &old_own, Expect::Any)).unwrap();
-    let mut gains = old_own.clone();
-    gains["obs_ids"] = json!(["o1", "eigen", "o9"]);
+    let attempt = exam("e1h", Some("e1"));
+    put(&s, exam_rel("e1h").as_str(), attempt.clone());
+    let mut gains = attempt.clone();
+    gains["obs_ids"] = json!(["o1", "o9"]);
     locked(s.write_json(&exam_rel("e1h"), &gains, Expect::Any));
-    let mut drops = old_own.clone();
-    drops["obs_ids"] = json!(["eigen"]);
+    let mut drops = attempt.clone();
+    drops["obs_ids"] = json!([]);
     locked(s.write_json(&exam_rel("e1h"), &drops, Expect::Any));
     let mut orig = exam("e1", None);
     orig["obs_ids"] = json!(["o1", "o2"]);
     locked(s.write_json(&exam_rel("e1"), &orig, Expect::Any));
-    let mut follows = old_own.clone();
-    follows["obs_ids"] = json!(["o1", "eigen", "o2"]);
+    let mut follows = attempt.clone();
+    follows["obs_ids"] = json!(["o1", "o2"]);
     save_exam_family(&s, Y, &[follows, orig], None, std::time::SystemTime::now()).unwrap();
     // A new attempt is a copy of its original.
     let mut new_att = exam("e1h2", Some("e1"));

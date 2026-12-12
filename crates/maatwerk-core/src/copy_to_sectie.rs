@@ -212,7 +212,6 @@ pub fn copy_opdracht_to_sectie(
             .map_or(0, Vec::len);
         let mut copy: Map<String, Value> = source;
         copy.remove("_meta");
-        copy.remove("typFile");
         copy.insert("vakken".into(), Value::from(vakken.clone()));
         copy.insert("observaties".into(), Value::Array(vec![]));
         copy.remove(versies::VERSIE_GROEP_FIELD);

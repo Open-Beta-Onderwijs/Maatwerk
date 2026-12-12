@@ -287,7 +287,7 @@ export function rttiColumns(
 
 /** Whether an observatie can be given on a column's test (decision 23: its toetstypes). */
 export function obsFits(o: Observatie, col: Column): boolean {
-  return (o.toetstypes?.length ? o.toetstypes : ['toets']).includes(col.po ? 'po' : 'toets');
+  return (o.toetstypes ?? []).includes(col.po ? 'po' : 'toets');
 }
 
 export interface ObsRow {

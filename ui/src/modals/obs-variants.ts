@@ -12,8 +12,7 @@ import { Store } from '../store';
 export const OBS_VARIANTS_TEXT =
   'Deze observaties zijn niet gekoppeld aan alle subcategorieën van deze toets. Met het opslaan van deze toets worden de observaties automatisch ook gekoppeld aan de subcategorieën van deze toets waaraan ze nog niet waren gekoppeld.';
 
-const subjectsOf = (o: Observatie): string[] =>
-  o.subjects?.length ? [...o.subjects] : o.subject ? [o.subject] : [];
+const subjectsOf = (o: Observatie): string[] => [...(o.subjects ?? [])];
 
 /**
  * Asks when an observatie of `obsIds` misses a subcategory of `exam`, then saves the observaties

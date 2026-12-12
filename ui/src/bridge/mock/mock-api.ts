@@ -790,7 +790,6 @@ export class MockApi implements MaatwerkApi {
       versieGroep: group,
     };
     delete copy._meta;
-    delete copy.typFile;
     const newRel = `opdrachten/${newId}/opdracht.json`;
     this.refuseWrite(newRel, copy as Json);
     const saved = this.putStamped(newRel, copy, null);
@@ -1794,7 +1793,6 @@ export class MockApi implements MaatwerkApi {
       dropped += Array.isArray(source.observaties) ? source.observaties.length : 0;
       const rest: Record<string, unknown> = { ...source };
       delete rest._meta;
-      delete rest.typFile;
       delete rest.versieGroep;
       if (sources.length > 1) rest.versieGroep = group ??= newId;
       const copy = stampMeta(

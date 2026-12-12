@@ -137,17 +137,17 @@ describe('attempts', () => {
 
 describe('observaties of a resit (F-12)', () => {
   it('follows what the original lost and gained', () => {
-    expect(resitObsIds(['a', 'b'], ['a', 'b'], ['b', 'c'])).toEqual(['b', 'c']);
+    expect(resitObsIds(['a', 'b'], ['b', 'c'])).toEqual(['b', 'c']);
   });
 
-  it('keeps an observatie only the resit has (migration: original + own)', () => {
-    expect(resitObsIds(['a', 'own'], ['a'], ['c'])).toEqual(['own', 'c']);
+  it('drops an observatie the original does not have (decision 207)', () => {
+    expect(resitObsIds(['a', 'own'], ['c'])).toEqual(['c']);
   });
 
   it('adds nothing twice and can be repeated after a failed save', () => {
-    const once = resitObsIds(['a'], ['a'], ['a', 'b']);
+    const once = resitObsIds(['a'], ['a', 'b']);
     expect(once).toEqual(['a', 'b']);
-    expect(resitObsIds(once, ['a'], ['a', 'b'])).toEqual(['a', 'b']);
+    expect(resitObsIds(once, ['a', 'b'])).toEqual(['a', 'b']);
   });
 });
 
