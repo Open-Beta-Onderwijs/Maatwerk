@@ -350,20 +350,30 @@ fn an_encrypted_folder_without_its_key_file_does_not_open() {
     );
 }
 
+/// Step 54b (decision 203): no plain codec. A new folder before seeding has no key: it maps the
+/// files that stay plain, refuses every other one and lists no plain data file.
 #[test]
-fn a_plain_folder_maps_every_path_to_itself() {
+fn a_new_folder_before_seeding_writes_nothing_plain() {
     let tmp = tempfile::tempdir().unwrap();
     let s = Storage::open_with_lock_dir(tmp.path().join("d"), &tmp.path().join("l")).unwrap();
     assert!(!s.codec().is_encrypted());
     let f = rel("2025-2026/scores/nat/900001.json");
-    s.write_json(&f, &json!({ "a": 1 }), Expect::Any).unwrap();
+    let err = s
+        .write_json(&f, &json!({ "a": 1 }), Expect::Any)
+        .unwrap_err();
+    assert!(matches!(err, Error::KeyFile { .. }), "{err}");
+    assert!(!s.data_dir().resolve(&f).unwrap().exists());
+    let typ = rel("opdrachten/o1/opdracht.typ");
     assert_eq!(
-        s.physical_path(&f).unwrap(),
-        s.data_dir().resolve(&f).unwrap()
+        s.physical_path(&typ).unwrap(),
+        s.data_dir().resolve(&typ).unwrap()
     );
-    assert_eq!(
-        s.codec().logical_of(f.as_str()).as_deref(),
-        Some(f.as_str())
+    // A plain data file put there by hand is not this folder's.
+    fs::create_dir_all(s.data_dir().root().join("gebruikers")).unwrap();
+    fs::write(s.data_dir().root().join("gebruikers/x.json"), "{}").unwrap();
+    assert!(
+        s.list_dir(&rel("gebruikers"), false).unwrap().is_empty(),
+        "not listed"
     );
 }
 

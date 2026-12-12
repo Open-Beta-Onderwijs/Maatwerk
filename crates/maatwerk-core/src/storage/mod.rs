@@ -165,7 +165,7 @@ pub trait WriteObserver: Send + Sync {
 /// folder in one process share the commit lock.
 pub struct Storage {
     dir: DataDir,
-    /// Logical to physical files: plain, or encrypted for an [`ENCRYPTED_VERSION`] folder.
+    /// Logical to physical files: encrypted, or a new folder without a key yet.
     codec: Codec,
     commit: commit::CommitLock,
     observer: Option<Arc<dyn WriteObserver>>,
@@ -214,7 +214,7 @@ impl Storage {
         let commit = commit::CommitLock::new(dir.root(), lock_dir)?;
         let mut storage = Storage {
             dir,
-            codec: Codec::plain(),
+            codec: Codec::new_folder(),
             commit,
             observer: None,
             update_locks: Mutex::new(HashMap::new()),

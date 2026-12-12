@@ -462,11 +462,7 @@ pub(crate) fn write_zip_of(
     let partial = dir.join(format!("{name}.partial"));
     let files = contents(root, codec)?;
     // The files go in as they are on disk; ciphertext does not compress (layout report 6).
-    let method = if codec.is_encrypted() {
-        CompressionMethod::Stored
-    } else {
-        CompressionMethod::Deflated
-    };
+    let method = CompressionMethod::Stored;
     let result = (|| {
         let file = File::create(&partial).map_err(|e| io_err(&partial, e))?;
         let mut zip = ZipWriter::new(file);
@@ -564,17 +560,14 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
     Ok(serde_json::from_slice(&plain).ok())
 }
 
-/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or in an
-/// encrypted folder a copy that opened without a stamp (the encryption authenticates it; a
-/// wrong stamp is never intact).
+/// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy
+/// that opened without a stamp (the encryption authenticates it; a wrong stamp is never intact).
 pub fn find_intact_copy(storage: &Storage, rel: &RelPath) -> Result<Option<Snapshot>> {
-    let encrypted = storage.codec().is_encrypted();
     for s in list(storage)? {
         // An unreadable zip (still syncing) is skipped.
         if let Ok(Some(v)) = read_entry(storage, &s.name, rel)
             && match integrity::check(&v) {
-                StampState::Ok => true,
-                StampState::Missing => encrypted,
+                StampState::Ok | StampState::Missing => true,
                 StampState::Mismatch => false,
             }
         {
