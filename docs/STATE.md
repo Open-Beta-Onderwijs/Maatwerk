@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-12 (step 54 started: scope decisions, inventory for the user)
+Last updated: 2026-12-12 (step 54a built, version 0.47.0, review running)
 Branch: `step/54-normalise` (from `main` at `8360d35`)
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
@@ -18,13 +18,22 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       CAS write past the guards via `locks::unlocked`, report `<zip>.normalise.txt`; `rules.rs`
       N7-N13, N15-N17, N21; `exams.rs` N4-N6, N11, N14, N20); waits for the three datafix
       markers; hooked in `state.rs` after them. 14 fixture tests.
-- [ ] 54.2b App side of N17: Berichten read state in `berichten-gelezen/<id>.json` (core, mock,
-      validate `place()`, docs); `maatwerk-cli normalise [--dry-run]`; version 0.47.0, Nieuw in
-      deze versie; gate.
+- [x] 54.2b N17 app side (`2a11c4c`): `berichten-gelezen/<id>.json` `{ gelezen }` in core
+      (`READ_DIR`, `read_state_path`; the generic file commands refuse the folder) and mock;
+      Gegevenscontrole knows it; the user-file rev bump and `Store.refreshOwnUser` (review 48 m2)
+      are gone; `data-files-v3.md`. `maatwerk-cli normalise (--dry-run | --apply --backup-dir)`
+      (`46f71df`), end-to-end test. Version 0.47.0, Nieuw in deze versie (`d44b843`).
+- [x] Gate on `d44b843`: fmt, clippy, cargo test (29 binaries), deny, lint, typecheck, unit 1674,
+      licences, SPDX, notices unchanged, chromium e2e 592. Visual (local, gitignored win32
+      baselines): 69 diffs = the 33 of 53e + the 12 views 53e changed afterwards x 3 themes;
+      none from 54a.
+- [ ] Review of 54a (fresh reviewer, `docs/reviews/step-54a.md`) before the user runs it; fixes.
+- [ ] Push for CI, exe, release 0.47 (ask the user).
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
 
-**Next action:** 54.2b (N17 app side, then the CLI command).
+**Next action:** the 54a review's findings; then ask the user to push/release 0.47 and run
+`maatwerk-cli normalise <copy> --dry-run` on an offline copy (STOP gate 3).
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
