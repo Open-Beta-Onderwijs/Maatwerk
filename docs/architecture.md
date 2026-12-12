@@ -14,13 +14,15 @@ crates/maatwerk-cli/  (headless tools on the same core)
 - **`maatwerk-core`** (no Tauri, CI checks it): `paths` (`RelPath`, `DataDir`: every path from
   the UI is checked against `..`, absolute paths and symlink/junction escapes), `storage`
   (atomic writes, CAS by content hash, `_meta` stamps), `watcher` (OS notifications plus a poll
-  of the active year; own writes suppressed; restarts after a panic), `migrate` and `validate`
-  (data format v2, Gegevenscontrole), `auth` (PINs, Argon2id), `snapshots` (zip snapshots in the
+  of the active year; own writes suppressed; restarts after a panic), `validate`
+  (Gegevenscontrole; an older folder is refused, step 54b), `devtools` (seal/decrypt a test
+  folder), `auth` (PINs, Argon2id), `snapshots` (zip snapshots in the
   shared folder), `presence`, `typst_svc` (Typst as a library: sandboxed World, rapport and
   opdracht PDFs, batch, live editor session, IDE queries), `pdf_merge`, `outputs`,
   `opdracht_images`, `assignment` (headless opdracht check/render), `assets` (embedded
   templates, fonts, Typst packages).
-- **`maatwerk-cli`**: `validate-data`, `migrate`, `admin reset-pin`, `typst compile`,
+- **`maatwerk-cli`**: `validate-data`, `encrypt`/`decrypt` (test folders), `admin reset-pin`,
+  `typst compile`,
   `assignment check | render | export-lib`.
 - **`src-tauri`** (`maatwerk-app`, binary `maatwerk`): commands in `commands.rs`, `data.rs`,
   `auth.rs`, `opdrachten.rs`, `render.rs`, `editor.rs`, `problems.rs`; shared state in

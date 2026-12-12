@@ -361,8 +361,8 @@ through OneDrive or a network share.
 
 ## Data format v2 (M-MIG)
 
-M-MIG-1..3 are for Maatwerk 0.29 (the v1 conversion went at 1.0, step 39a); in 1.0 a v1 folder
-shows "Zet de map eerst om met Maatwerk 0.29" (M-MIG-6).
+M-MIG-1..3 are for Maatwerk 0.29 (the v1 conversion went at 1.0, step 39a). From 1.0 (step 54b)
+no folder is converted: M-MIG-6 replaces them.
 
 - [ ] **M-MIG-1** Start the exe on a copy of the old app's folder: "Deze gegevensmap moet eenmalig
       worden omgezet". "Omzetten" stays grey until the box is ticked. After converting: the
@@ -380,10 +380,12 @@ shows "Zet de map eerst om met Maatwerk 0.29" (M-MIG-6).
       removes the line. At the next admin login a notice says so before you look.
 - [ ] **M-MIG-5** Put a copy of a group file next to it as `<naam> (1).json`: the check lists it as
       "OneDrive-conflictkopie".
-- [ ] **M-MIG-6** (1.0) Start the exe on a copy of the old app's folder: "Maatwerk kan de
-      gegevensmap niet openen" with "nog het formaat van de oude Maatwerk (versie 1) … Zet de map
-      eerst om met Maatwerk 0.29"; nothing in the folder changed.
-      `maatwerk-cli migrate <copy>\data --dry-run` refuses with the same text.
+- [ ] **M-MIG-6** (1.0, step 54b) Start the exe on a copy of a folder that 0.47 has not opened
+      (an old backup, or a folder without `genormaliseerd` in `config.json`): "Maatwerk kan de
+      gegevensmap niet openen" with "Deze gegevensmap is van een oudere Maatwerk-versie en wordt
+      niet ondersteund. Open hem eerst met Maatwerk 0.47 om hem bij te werken."; nothing in the
+      folder changed. `maatwerk-cli validate-data <copy>\data` reports the same text. A folder
+      0.47 opened starts normally.
 
 ## macOS (M-MAC, step 16a)
 

@@ -2,7 +2,7 @@
 
 // In-memory backend for `npm run dev:mock`, Vitest and Playwright. Emulates the
 // reference main process (docs/reference/ipc-api.md) on a virtual data folder
-// seeded from tools/fixtures (format v2, docs/reference/data-files-v2.md): CAS
+// seeded from tools/fixtures (plain JSON of the current format, data-files-v3.md): CAS
 // on the SHA-1 of the file bytes, own writes are not echoed, external writes
 // (test hooks below) emit `data:changed`. Typst calls return canned output.
 // Integrity stamps (C19) are not computed. PINs (Step 7b) are stored as

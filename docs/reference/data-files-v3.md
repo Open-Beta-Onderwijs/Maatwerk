@@ -1,9 +1,13 @@
-# Shared `data/` folder, format v3
+# Shared `data/` folder, the current format
 
-The format Maatwerk writes from 0.9 on (step 18; PLAN-2 decisions 5, 11, 13, 14; ADR-0010 item
-7). Only the differences from v2 ([data-files-v2.md](data-files-v2.md)) are listed. The migration
-(`maatwerk-core::migrate::v3`, `maatwerk-cli migrate`, the app's start screen) turns a v2 folder
-into v3, and a v1 folder through v2 into v3 after one backup.
+The format Maatwerk reads and writes: format v3 (step 18; PLAN-2 decisions 5, 11, 13, 14;
+ADR-0010 item 7), encrypted (`schema_version` 4, ADR-0012) and normalised (0.47, last section).
+Only the differences from v2 ([data-files-v2.md](data-files-v2.md)) are listed.
+
+**From step 54b (1.0) only a normalised folder opens.** Every other folder is refused with
+"Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. Open hem eerst met
+Maatwerk 0.47 om hem bij te werken." (decision 201); the migration code is gone. Notes below on
+what "the migration" did are history: they explain why the shapes are as they are.
 
 ## Layout
 
@@ -376,12 +380,18 @@ that names no rubric (warning).
 
 Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a diagnostic test
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
-question and opdracht references, the shape of a total exam (warning). Leftover v2 folders are strays with their own message. Nothing
-is ever removed by `validate-data`.
+question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
+errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
+observatie without `toetstypes`, a numeric question id. An older folder is refused with the 0.47
+advice. Nothing is ever removed by `validate-data`.
 
 ## Normalised folders (0.47, step 54a)
 
-`config.json` `genormaliseerd: true` (decision 209): the normalise run
-(`maatwerk_core::migrate::normalise`, at start after the datafixes) wrote every file in the
-current shape (rules N4-N21 of `docs/phase-2/step-54-normalise.md`) and raised `minAppVersion` to
-0.47.0. `schema_version` stays 4. From 1.0 a folder without the marker is refused.
+`config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
+the current shape (rules N1-N21 of `docs/phase-2/step-54-normalise.md`) and raised
+`minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
+the marker too. From 1.0 (step 54b) a folder without it is refused (`unsupported_folder`), and
+the app reads only the normalised shapes: e.g. every observatie has `subjects` and `toetstypes`,
+every exam `kind`, `diagnostic` and (a test) `structureMode`, a resit exactly its original's
+observaties, a PO grading its `projectgroep`, the read state of Berichten
+`berichten-gelezen/<id>.json`.

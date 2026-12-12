@@ -947,7 +947,6 @@ fn is_photo(rel: &RelPath) -> bool {
         .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(IMAGES_DIR))
 }
 
-/// A top-level `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/`, `aanwezigheid/`.
 /// C1 (step 54b): whether this build opens the data folder `root`, from what is on disk.
 ///
 /// - `config.json` with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`]: yes.

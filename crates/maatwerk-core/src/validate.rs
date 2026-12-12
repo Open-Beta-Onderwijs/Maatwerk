@@ -55,7 +55,7 @@ pub enum Severity {
 #[derive(Debug, Clone, Copy, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 #[serde(rename_all = "camelCase")]
 pub enum IssueKind {
-    /// The folder is not v2.
+    /// The folder is from an older or a newer Maatwerk.
     Version,
     /// Unreadable or not JSON.
     Corrupt,
