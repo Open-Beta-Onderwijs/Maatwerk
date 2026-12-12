@@ -295,6 +295,11 @@ let scrim: HTMLElement | null = null;
 let currentScreen: ScreenName | null = null;
 /** The screens whose preview panel is open: their sidebar folds into the drawer (step 51: per screen). */
 const previewFolded = new Set<string>();
+
+/** The preview panel's move in (item-cards.css `.opd-preview-panel`): the sidebar moves with it. */
+const PREVIEW_SHIFT = 60;
+const PREVIEW_MS = 240;
+const PREVIEW_MOVE_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 let drawerOpen = false;
 let wideQuery: MediaQueryList | null = null;
 /**
@@ -430,17 +435,29 @@ export function setFiltersFolded(screen: string, folded: boolean): void {
   if (folded) previewFolded.add(screen);
   else previewFolded.delete(screen);
   applyMode();
-  // Decision 169 (board 108): the sidebar slides and fades to the left while the preview slides
-  // in, together, 240 ms ease-out; the Filters button fades in after 120 ms; closing plays it
-  // backwards. Reduced motion: a 150 ms crossfade only.
+  // Decision 169 (board 108): the sidebar moves and fades to the left while the preview moves in
+  // and fades in, together; the Filters button fades in after 120 ms; closing plays it
+  // backwards. 0.47.1 (user): the sidebar moves as far and as fast as the preview (60 px, its
+  // curves in item-cards.css), no longer out of the window. Reduced motion: a 150 ms crossfade.
   const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const away = (w: number) => (reduced ? 'none' : `translateX(${-w}px)`);
-  const timing = { duration: reduced ? 150 : 240, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const ms = reduced ? 150 : PREVIEW_MS;
+  const slide = (el: HTMLElement, out: boolean) => {
+    const away = [{ transform: `translateX(${-PREVIEW_SHIFT}px)` }, { transform: 'none' }];
+    const fade = [{ opacity: 0 }, { opacity: 1 }];
+    if (out) {
+      away.reverse();
+      fade.reverse();
+    }
+    const fill = out ? 'forwards' : 'none';
+    const moves = reduced
+      ? []
+      : [el.animate(away, { duration: ms, easing: PREVIEW_MOVE_EASING, fill } as const)];
+    moves.push(el.animate(fade, { duration: ms, easing: 'ease', fill } as const));
+    return Promise.all(moves.map((a) => a.finished));
+  };
   if (ghost) {
-    const w = ghost.getBoundingClientRect().right;
-    ghost
-      .animate([{}, { transform: away(w), opacity: 0 }], timing)
-      .finished.catch(() => {})
+    slide(ghost, true)
+      .catch(() => {})
       .finally(() => ghost.remove());
     if (filtersBtn?.isConnected)
       filtersBtn.animate?.([{ opacity: 0 }, { opacity: 1 }], {
@@ -448,11 +465,8 @@ export function setFiltersFolded(screen: string, folded: boolean): void {
         delay: reduced ? 0 : 120,
         fill: 'backwards',
       });
-  } else if (!folded && aside && sidebarShown()) {
-    aside.animate?.(
-      [{ transform: away(aside.getBoundingClientRect().right), opacity: 0 }, {}],
-      timing,
-    );
+  } else if (!folded && aside && sidebarShown() && typeof aside.animate === 'function') {
+    void slide(aside, false).catch(() => {});
   }
 }
 

@@ -77,6 +77,9 @@ export interface PreviewConfig<T extends PreviewItem> {
 
 /** Filters, cards and panel move together (decision 169, board 108: 240 ms ease-out). */
 const MOVE_MS = 240;
+/** The panel's move in and out (item-cards.css `.opd-preview-panel`), and its curve. */
+const PANEL_SHIFT = 60;
+const MOVE_EASING = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -469,10 +472,13 @@ export class PreviewPanel<T extends PreviewItem> {
     this.cfg.closed?.(was);
     // The sidebar comes back while the cards move back (decision 169): they start where they are.
     const rects = this.cardRects();
+    const pv = this.panel()?.querySelector<HTMLElement>('.opd-preview-panel') ?? null;
+    const panelLeft = pv?.getBoundingClientRect().left;
     v.classList.remove('opd-view--open');
     setFiltersFolded(this.cfg.screen, false);
     this.pin(rects);
     this.place(false);
+    if (pv && panelLeft !== undefined) this.slideOut(pv, panelLeft);
     const done = () => {
       if (this.selected) return; // reopened meanwhile
       this.panel()?.remove();
@@ -481,6 +487,25 @@ export class PreviewPanel<T extends PreviewItem> {
     clearTimeout(this.closeTimer);
     if (reducedMotion()) done();
     else this.closeTimer = setTimeout(done, MOVE_MS);
+  }
+
+  /**
+   * The panel moves out from where it stood (0.47.1, user): the content column narrows at once
+   * when the sidebar comes back, which moved the panel to the right before it faded. Now it
+   * moves 60 px and fades, the opening played backwards, while the sidebar comes in.
+   */
+  private slideOut(pv: HTMLElement, from: number): void {
+    if (reducedMotion() || typeof pv.animate !== 'function') return;
+    pv.style.transition = 'none';
+    pv.style.visibility = 'visible';
+    // Without the transition the closed transform (60 px) applies at once: its place is that less.
+    const dx = from - (pv.getBoundingClientRect().left - PANEL_SHIFT);
+    const timing = { duration: MOVE_MS, fill: 'forwards' } as const;
+    pv.animate(
+      [{ transform: `translateX(${dx}px)` }, { transform: `translateX(${dx + PANEL_SHIFT}px)` }],
+      { ...timing, easing: MOVE_EASING },
+    );
+    pv.animate([{ opacity: 1 }, { opacity: 0 }], { ...timing, easing: 'ease' });
   }
 
   /**
