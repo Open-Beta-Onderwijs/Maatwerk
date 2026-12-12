@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-12 (step 54a pushed for CI; fixes for 0.47.1)
+Last updated: 2026-12-12 (54.3 closed by the user; step 54b started)
 Branch: `step/54-normalise` (from `main` at `8360d35`)
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
@@ -45,11 +45,28 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       raised `minAppVersion` to the running app's version (0.47.1), against decision 209. User
       (MC): fix in normalise only; `fill_wis_subs_again` takes the version, the run passes
       `NORMALISE_MIN_APP_VERSION`; the standalone start-up fixes keep `APP_VERSION`.
-- [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
-- [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
+- [x] 54.3 The user ran normalise on the real folder (0.47.0/0.47.1) and confirmed that no older
+      Maatwerk copies are in use (user, 2026-12-12). 54a is not merged into `main` yet (ask at
+      the end of 54b, or merge 54 whole).
 
-**Next action:** the 54a review's findings; then ask the user to push/release 0.47 and run
-`maatwerk-cli normalise <copy> --dry-run` on an offline copy (STOP gate 3).
+### 54b: removal (baseline `c3a805e`: `cargo test --workspace` green, 29 binaries)
+
+Sub-tasks, each green on its own commit:
+
+- [ ] 54b.1 Seal path: `maatwerk-core::seal` (a plain folder of the current shape -> encrypted,
+      `schema_version` 4 + `genormaliseerd`, under a given KEK), independent of `migrate`;
+      `maatwerk-cli encrypt` uses it; a test helper seals a temp folder in place.
+- [ ] 54b.2 Tests, fixtures and CI on sealed folders (Rust tests that write plain folders, the
+      school fixture in CI: `encrypt` instead of `migrate --apply`); plain still accepted here.
+- [ ] 54b.3 Refusal + removal: `Storage` refuses a plain or unmarked folder (`UnsupportedFolder`,
+      decision 201 text); new folders get the marker; `migrate` gone (`walk_all`,
+      `CURRENT_VERSION`, `folder_version` to `storage`); Tauri `auto_migrate`, datafix calls,
+      `migrate_data_folder`; UI migration screen; CLI `migrate`, `rename-ids`, `normalise`.
+- [ ] 54b.4 Plain codec out of `Storage`, `Codec::for_folder`, snapshots, validate.
+- [ ] 54b.5 Tolerances N1-N21 (inventory column "Then removed in 54b"), core and UI.
+- [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
+
+**Next action:** 54b.1.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
