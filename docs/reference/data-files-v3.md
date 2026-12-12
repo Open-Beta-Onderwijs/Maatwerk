@@ -38,12 +38,14 @@ data/
   cursor and `lastEditAt` go out with the next heartbeat. Offline after 150 s without a
   heartbeat, aanwezig with a score entered in the last 150 s (also a score file of theirs that
   arrives through sync, `_meta.updatedBy`), statuses evaluated once a minute.
-- A `fotos/` or `users/` folder in a v3 folder is a leftover: `validate-data` names it.
+- `fotos/` and `users/` (the v2 names) cannot exist in a normalised folder; from 1.0 they are not
+  treated specially (a plain folder with them is refused as an older one).
 
 ## `config.json`, `school.json`
 
-`schema_version` is **3**. Apps up to 0.8 refuse the folder at start (`unsupported_schema`, "een
-nieuwere versie van Maatwerk"). The migration raises `school.json` `minAppVersion` to `0.9.0`
+`schema_version` was **3** for plain v3 folders; an encrypted folder has **4** (ADR-0012), and 1.0
+opens only 4 with the 0.47 marker (last section). Apps up to 0.8 refuse the folder at start
+(`unsupported_schema`, "een nieuwere versie van Maatwerk"). The migration raised `school.json` `minAppVersion` to `0.9.0`
 when it is absent or lower (decision 5), so later additive changes can use the read-only guard.
 
 `config.json` `stamklasUpper: true` (step 44c, decision 108, additive): the one-time fix that
@@ -60,10 +62,12 @@ The import and Leerling bewerken write upper case from then on. Goes in step 49b
 | `obs_from_parent` | `bool`            | absent    | An inhaal/herkansing (`parent_id`) whose `obs_ids` are the original's, locked (decision 13, F-12)                                                        |
 | `opdrachtenVraag` | `VraagCard[]`     | absent    | F-14: `{ id, vraag, onder, opdrachten: [opdrachtId] }`: a student whose score on question `vraag` is below `onder` points, or `"N"`, gets the opdrachten |
 
-- The migration writes `kind` and `diagnostic` into every exam that lacks them; the app writes
-  them on every save (`Store.upsertExam`). Readers treat an absent field as the default.
-- A resit gets `obs_ids` = the original's, then any of its own that the original does not have
-  (kept, with a warning), and `obs_from_parent: true`. The migration lists every resit's
+- The migration wrote `kind` and `diagnostic` into every exam that lacked them; the app writes
+  them on every save (`Store.upsertExam`). From 1.0 Gegevenscontrole reports a missing one as an
+  error (the "Default" column is what a new exam gets).
+- A resit got `obs_ids` = the original's, then any of its own that the original did not have, and
+  `obs_from_parent: true`; the 0.47 normalise run gave the original those too (decision 207), so a
+  resit has exactly the original's. The migration lists every resit's
   observaties before and after (`notes`; the start screen and `migrate --dry-run` show them before
   anything changes). The app copies the original's observaties when it creates a resit; locking
   them in the edit screen is step 20.

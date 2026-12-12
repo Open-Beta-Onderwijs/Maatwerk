@@ -81,9 +81,14 @@ Sub-tasks, each green on its own commit:
       numbers), a numeric jaarlaag (never normalised), a rubric's single `subject` (current
       shape), `examStructureMode` reads `roman` for an exam without one (a PO). Golden
       `ids.json` `fullName` updated (N12). All checks green, e2e chromium 592.
-- [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
+- [x] 54b.6 Docs (`9bbaef7`). Gate on `9bbaef7` green: fmt, clippy, cargo test, deny, lint,
+      typecheck, unit 1670, licences, notices (unchanged), SPDX, e2e chromium 592. Not run:
+      webkit, visual. Review `docs/reviews/step-54b.md`: 0 blockers, 0 majors, 6 minors, 6 nits.
+      Fixed: m2 (N20 single-exam path), m3 (single `subject` in mock/Store), m5 (stale docs),
+      m6 (CLI `numbers` refusal test); checks green again, e2e 592. Open for the user: m1
+      (snapshot restore of a pre-0.47 copy), m4 (`encrypt` marks any plain folder normalised).
 
-**Next action:** 54b.6 (docs, gate, review).
+**Next action:** user decides m1/m4 and the merge of step/54-normalise into main (tag, push).
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 

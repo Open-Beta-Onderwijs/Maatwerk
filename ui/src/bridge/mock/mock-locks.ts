@@ -272,7 +272,7 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
     return {
       jaarlagen: ids(x.jaarlagen),
       schoolsoort: ids(x.schoolsoort),
-      subjects: subjects.length ? subjects : x.subject ? [String(x.subject)] : [],
+      subjects,
     };
   };
   const scopes: ObsLinkScopes = {

@@ -59,10 +59,8 @@ export async function upsertObservation(
   obs: Observatie,
   subject = getActiveSubject()!,
 ): Promise<void> {
-  // An empty `subjects` list falls back to the single `subject`, then to the active vak.
-  const given = obs.subjects?.length ? obs.subjects : null;
-  const { subject: single, ...rest } = obs;
-  const updated = { ...rest, subjects: given ?? (single ? [single] : [subject]) };
+  // An empty `subjects` list falls back to the active vak.
+  const updated = { ...obs, subjects: obs.subjects?.length ? obs.subjects : [subject] };
   await saveEntity(ypObs(updated.id), updated, updated._meta?.rev);
   await reloadObservaties(subject);
 }

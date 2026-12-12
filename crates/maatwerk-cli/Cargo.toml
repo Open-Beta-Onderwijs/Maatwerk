@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 [package]
 name = "maatwerk-cli"
-description = "Headless Maatwerk tools: validate-data, migrate, assignment check/render."
+description = "Headless Maatwerk tools: validate-data, encrypt/decrypt, assignment check/render."
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

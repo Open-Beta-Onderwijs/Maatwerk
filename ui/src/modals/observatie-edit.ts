@@ -93,7 +93,6 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         subjects: [vak],
         jaarlagen: [],
       };
-  // Legacy single-subject field.
   const subjects = obs.subjects?.length ? obs.subjects : [vak];
   obs.subjects = subjects;
   // Not every school year could be read (review 37 m2): fail closed, as if it were used.

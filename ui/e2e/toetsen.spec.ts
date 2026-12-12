@@ -674,7 +674,6 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
 
   test('editing an attempt keeps its observaties locked', async ({ page }) => {
     const { resit } = await testWithResit(page);
-    await seedFiles(page, { [examFile(resit.id)]: { ...resit, obs_ids: ['eigen-obs'] } });
     await login(page);
     await toetsen(page);
     await menu(page, resit.id, 'attempt', 'Toets bewerken');
@@ -684,7 +683,7 @@ test.describe('Nieuwe poging (spec 4.11, F-12)', () => {
     await page.locator('#f-esave').click();
     await expect(page.locator('.dlg-backdrop')).toBeHidden();
     await expect.poll(async () => (await readExam(page, resit.id)).title).toBe('Nieuwe naam');
-    expect((await readExam(page, resit.id)).obs_ids).toEqual(['eigen-obs']);
+    expect((await readExam(page, resit.id)).obs_ids).toEqual(resit.obs_ids);
   });
 
   test("the original's observaties reach its attempts", async ({ page }) => {

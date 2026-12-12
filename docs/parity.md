@@ -172,14 +172,13 @@ The goldens were captured on v1 folders. From Step 7a the Store reads and writes
 found were format-only: student ids as strings (C8), `"N"` instead of `null` (C9), `_meta` on
 `school.json` (C16), trailing newline (C13). New in the app, not in the reference:
 
-| Command                        | Bridge method                           | Tests                                                    |
-| ------------------------------ | --------------------------------------- | -------------------------------------------------------- |
-| `read_opdrachten`              | `readOpdrachten`                        | `opdracht_images::tests`, `mock-api.test.ts`             |
-| `read_text_file_versioned`     | `readTextFileVersioned`                 | `storage::tests::text_files_round_trip_with_cas`         |
-| `migrate_data_folder`          | `migrateDataFolder` (startup screen)    | `migrate::tests` (golden v1 -> v2 tree), CI `school` run |
-| `validate_data_folder`         | `validateDataFolder` (Gegevenscontrole) | `validate::tests`                                        |
-| `stamp_issues`, `accept_stamp` | `stampIssues`, `acceptStamp`            | `storage::tests::c19_stamps_*`                           |
-| CLI `validate-data`, `migrate` | —                                       | `maatwerk-cli` arg tests, CI step                        |
+| Command                        | Bridge method                           | Tests                                            |
+| ------------------------------ | --------------------------------------- | ------------------------------------------------ |
+| `read_opdrachten`              | `readOpdrachten`                        | `opdracht_images::tests`, `mock-api.test.ts`     |
+| `read_text_file_versioned`     | `readTextFileVersioned`                 | `storage::tests::text_files_round_trip_with_cas` |
+| `validate_data_folder`         | `validateDataFolder` (Gegevenscontrole) | `validate::tests`                                |
+| `stamp_issues`, `accept_stamp` | `stampIssues`, `acceptStamp`            | `storage::tests::c19_stamps_*`                   |
+| CLI `validate-data`            | —                                       | `maatwerk-cli` arg tests, CI step                |
 
 ## Accounts, roles, snapshots (Step 7b, ADR-0006)
 

@@ -28,7 +28,7 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 - [ ] **M-START-2** The startup screen shows the subjects; after picking one, the teachers of that
       subject and the admin badge (with photos). Picking a teacher asks the PIN (M-PIN) and then
       opens Leerlingen with the last-used year.
-- [ ] **M-START-3** Unusable data folder: on a converted copy (M-MIG-1) change `"schema_version": 2`
+- [ ] **M-START-3** Unusable data folder: on a copy of a 0.47 folder change `"schema_version": 4`
       in `config.json` to `99`. Expect the screen "Maatwerk kan de gegevensmap
       niet openen" with "nieuwere versie van Maatwerk (schemaversie 99)", the folder, and
       "Opnieuw proberen". Fix the file, click the button: the app restarts and opens normally.

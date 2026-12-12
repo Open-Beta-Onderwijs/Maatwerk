@@ -665,9 +665,8 @@ fn guard_family_member(
         let (root_obs, new_obs) = (ids_of(&root, "obs_ids"), ids_of(new, "obs_ids"));
         let had = old.map(|o| ids_of(o, "obs_ids")).unwrap_or_default();
         let dropped = root_obs.iter().any(|o| !new_obs.contains(o));
-        let gained = new_obs
-            .iter()
-            .any(|o| !root_obs.contains(o) && !had.contains(o));
+        // Decision 207: never one the original lacks, not even one the attempt had.
+        let gained = new_obs.iter().any(|o| !root_obs.contains(o));
         if (old.is_none() || had != new_obs) && (dropped || gained) {
             return Err(refuse(
                 rel,

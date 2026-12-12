@@ -205,6 +205,21 @@ fn an_encrypted_folder_gives_the_same_report() {
     // Step 54b: a plain folder is refused, not read as empty.
     let refused = run(&args, plain.path());
     assert!(!refused.status.success());
+    let numbers = Command::new(env!("CARGO_BIN_EXE_maatwerk-cli"))
+        .arg("numbers")
+        .arg(plain.path())
+        .args(["--year", "2025-2026", "--vak", "nat"])
+        .output()
+        .unwrap();
+    assert!(
+        !numbers.status.success(),
+        "numbers refuses a plain folder too"
+    );
+    assert!(
+        String::from_utf8_lossy(&numbers.stderr).contains("Maatwerk 0.47"),
+        "{}",
+        String::from_utf8_lossy(&numbers.stderr)
+    );
     assert!(b.status.success(), "{}", String::from_utf8_lossy(&b.stderr));
     assert_eq!(
         String::from_utf8(a.stdout).unwrap(),
