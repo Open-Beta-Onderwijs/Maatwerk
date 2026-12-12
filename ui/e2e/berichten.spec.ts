@@ -46,6 +46,11 @@ test.describe('Berichten in Scores invoeren', () => {
     await expect
       .poll(async () => (await page.locator('.dlg.modal-scores').boundingBox())!.width)
       .toBeGreaterThan(before!.width);
+    // 0.47.1: the dialog widens in an animation; measure where it ends.
+    await page.waitForFunction(
+      () =>
+        document.querySelector('.dlg.modal-scores')!.getAnimations({ subtree: true }).length === 0,
+    );
     // The panel sits beside the grids, never over a cell.
     const grid = (await page.locator('#sc-grid-container').boundingBox())!;
     const side = (await panel(page).boundingBox())!;
@@ -430,6 +435,13 @@ test.describe('The message button and menu (48b)', () => {
     // Opening the thread read it: the pills go.
     await expect(page.locator('#sc-berichten .ber-pill')).toHaveText('');
     await expect(btn.locator('.ber-pill')).toHaveText('');
+    // 0.47.1 (user): the panel opened before the grid was built and knew no observaties.
+    await page.locator('.sc-ber-side .ber-input').click();
+    await page.keyboard.type('#');
+    const sugg = page.locator('.sc-ber-side .ber-sugg');
+    await expect(sugg.locator('.ber-sugg-section', { hasText: 'Observaties' })).toBeVisible();
+    await page.keyboard.press('Escape'); // the suggestions
+    await page.keyboard.press('Backspace');
     // Closing the score modal shows the overview under it.
     await page.keyboard.press('Escape'); // the composer is empty: the panel closes
     await page.keyboard.press('Escape');

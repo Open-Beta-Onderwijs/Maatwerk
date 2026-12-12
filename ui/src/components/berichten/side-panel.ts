@@ -42,22 +42,53 @@ export interface SidePanel {
   close(): void;
 }
 
+/** How long the dialog takes to its new width (0.47.1, user). */
+const RESIZE_MS = 220;
+
+const widthOf = (el: HTMLElement): number => el.getBoundingClientRect().width;
+const reducedMotion = (): boolean =>
+  typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 /**
- * Opens or closes the panel space in one step (step 53b, 034): the dialog's width transition is
- * off for this change, so a large table next to the panel lays out once instead of on every
- * frame of a 300 ms width animation. The panel itself slides in with a transform (CSS).
+ * Sets or drops the open class. The dialog's CSS width transition is off for it (step 53b, 034):
+ * the width is animated by `resizeDialog` with the content pinned, never by the transition. A
+ * width the dialog grew to for a wide table (decision 122) is dropped: the dialog measures again
+ * (its grow observer sees the panel come or go), so it shrinks back when the panel closes
+ * (0.46.3, user).
  */
-function toggleOpenClass(dlg: HTMLElement, open: boolean): void {
+function setOpenClass(dlg: HTMLElement, open: boolean): void {
   // Inline, not a class: a class on the dialog would restyle everything in it twice.
   dlg.style.transition = 'none';
-  // A width the dialog grew to for a wide table (decision 122) is dropped: the dialog measures
-  // again (its grow observer sees the panel come or go), so it shrinks back when the panel
-  // closes (0.46.3, user).
   dlg.style.width = '';
   dlg.classList.toggle('ber-side-open', open);
-  void dlg.offsetWidth; // the new width, laid out now without a transition
-  // Two frames: the grow measure runs in the next one and must not animate either.
+}
+
+/** The transition back on, after the grow measure of the next frame (which must not animate). */
+function restoreTransition(dlg: HTMLElement): void {
   requestAnimationFrame(() => requestAnimationFrame(() => (dlg.style.transition = '')));
+}
+
+/**
+ * Pins the content beside the panel at `width` px, so animating the dialog's width lays out the
+ * dialog's frame only, never a large table inside it (034: a width animation relaid the whole
+ * grid on every frame). Returns the undo.
+ */
+function pinContent(dlg: HTMLElement, content: HTMLElement, aside: HTMLElement, width: number) {
+  content.style.flex = '0 0 auto';
+  content.style.width = `${width}px`;
+  // The PO and rubric dialogs are a grid while the panel is open: pin the content's column; the
+  // panel's column takes what is left, the panel (380 px) keeps its place and the dialog's edge
+  // passes over it, while the header and footer follow the edge.
+  if (getComputedStyle(dlg).display === 'grid') {
+    dlg.style.gridTemplateColumns = `${width}px minmax(0, 1fr)`;
+    aside.style.width = `${widthOf(aside)}px`;
+  }
+  return () => {
+    content.style.flex = '';
+    content.style.width = '';
+    dlg.style.gridTemplateColumns = '';
+    aside.style.width = '';
+  };
 }
 
 export function wireSidePanel(o: SidePanelOptions): SidePanel {
@@ -74,12 +105,76 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     if (!panel) setUnread(rows.find((r) => r.thread === o.thread)?.unread ?? 0);
   };
 
+  // The running width animation and what ends it (unpin, and on close remove the panel).
+  let resize: { anim: Animation; end(): void } | null = null;
+  const endResize = () => {
+    const r = resize;
+    resize = null;
+    if (!r) return;
+    r.anim.cancel();
+    r.end();
+  };
+  /**
+   * Animates the dialog from `from` to `to`, the content pinned meanwhile; resolves when it
+   * ended (or was cut short).
+   */
+  const animateWidth = (
+    from: number,
+    to: number,
+    unpin: () => void,
+    end: () => void,
+  ): Promise<void> => {
+    let resolve!: () => void;
+    const ended = new Promise<void>((r) => (resolve = r));
+    const done = () => {
+      unpin();
+      end();
+      // Something that scrolled the overflowing panel into view meanwhile is undone.
+      o.dlg.scrollLeft = 0;
+      if (o.after.parentElement) o.after.parentElement.scrollLeft = 0;
+      restoreTransition(o.dlg);
+      resolve();
+    };
+    if (reducedMotion() || Math.abs(to - from) < 2 || typeof o.dlg.animate !== 'function') {
+      done();
+      return ended;
+    }
+    const anim = o.dlg.animate([{ width: `${from}px` }, { width: `${to}px` }], {
+      duration: RESIZE_MS,
+      easing: 'ease-out',
+    });
+    resize = { anim, end: done };
+    anim.onfinish = () => {
+      if (resize?.anim === anim) endResize();
+    };
+    return ended;
+  };
+
   const close = () => {
     if (!panel) return;
-    panel.view.destroy();
-    panel.aside.remove();
+    endResize();
+    const { aside, view } = panel;
+    view.destroy();
     panel = null;
-    toggleOpenClass(o.dlg, false);
+    // The width it closes to, measured with the content pinned (one cheap layout); then back to
+    // the open layout, and the dialog narrows over the panel, which fades.
+    const from = widthOf(o.dlg);
+    const unpin = pinContent(o.dlg, o.after, aside, widthOf(o.after));
+    aside.style.display = 'none';
+    setOpenClass(o.dlg, false);
+    const to = widthOf(o.dlg);
+    aside.style.display = '';
+    o.dlg.classList.add('ber-side-open');
+    if (!reducedMotion())
+      aside.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(24px)' }], {
+        duration: RESIZE_MS,
+        easing: 'ease-in',
+        fill: 'forwards',
+      });
+    void animateWidth(from, to, unpin, () => {
+      aside.remove();
+      setOpenClass(o.dlg, false);
+    });
     o.btn.setAttribute('aria-expanded', 'false');
     o.btn.classList.remove('is-pressed');
     o.onClosed?.();
@@ -116,13 +211,26 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
     const aside = document.createElement('aside');
     aside.className = `ber-side ${o.className}`;
     aside.append(view.el);
+    endResize();
+    const from = widthOf(o.dlg);
     o.after.after(aside);
     panel = { aside, view };
-    toggleOpenClass(o.dlg, true);
+    // The open layout once (the content at its final width), then the dialog widens to it.
+    setOpenClass(o.dlg, true);
+    const to = widthOf(o.dlg);
+    const widened = animateWidth(
+      from,
+      to,
+      pinContent(o.dlg, o.after, aside, widthOf(o.after)),
+      () => {},
+    );
     o.btn.setAttribute('aria-expanded', 'true');
     o.btn.classList.add('is-pressed');
     await view.load();
-    if (focus) view.focus();
+    // After the animation: focusing the composer while the panel still overflows the dialog
+    // would scroll the content sideways.
+    await widened;
+    if (focus && panel?.view === view) view.focus();
   };
 
   o.btn.addEventListener('click', () => (panel ? close() : opening ? undefined : void open()));
@@ -131,6 +239,8 @@ export function wireSidePanel(o: SidePanelOptions): SidePanel {
   });
   onModalCleanup(() => {
     cleaned = true;
+    resize?.anim.cancel();
+    resize = null;
     panel?.view.destroy();
     panel = null;
   });

@@ -413,6 +413,12 @@ export class Dialog {
     const fit = () => {
       frame = 0;
       if (!el.isConnected) return;
+      // The Berichten panel animates the width (side-panel.ts): measure the width it ends at.
+      const running = typeof el.getAnimations === 'function' ? el.getAnimations() : [];
+      if (running.length) {
+        void Promise.allSettled(running.map((a) => a.finished)).then(later);
+        return;
+      }
       // What the scrolling part hides sideways, added to the dialog's width (12b: the body alone
       // missed a grid that scrolls in an element of its own).
       const sc = scroller();

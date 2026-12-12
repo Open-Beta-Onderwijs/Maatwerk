@@ -35,8 +35,8 @@
   width: 380px;
   min-height: 0;
   border-left: 1px solid var(--border);
-  /* 034 (step 53b): the dialog takes its new width at once (side-panel.ts); only the panel
-     moves, on the compositor. */
+  /* 034 (step 53b), 0.47.1: the dialog's width is animated with the content beside the panel
+     pinned (side-panel.ts), so a large table is not laid out on every frame. */
   animation: ber-side-in 200ms ease-out;
 }
 @keyframes ber-side-in {
