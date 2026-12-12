@@ -41,6 +41,10 @@ start (user's request); decisions 196-209 in `PLAN-2.md` section 1.
       pinned, so no grid layout per frame (034); focus after the animation; grow measure waits
       (`b2dbe33`). Opdrachten/Rubrics: the filter sidebar moves 60 px and fades with the
       preview's curves; closing anchors the preview and plays it backwards. Version 0.47.1.
+- [x] Found by the 0.47.1 bump (normalise test M1/M4): the run's N2 call of the wiskunde fix
+      raised `minAppVersion` to the running app's version (0.47.1), against decision 209. User
+      (MC): fix in normalise only; `fill_wis_subs_again` takes the version, the run passes
+      `NORMALISE_MIN_APP_VERSION`; the standalone start-up fixes keep `APP_VERSION`.
 - [ ] 54.3 User runs it on an offline copy, then the real folder (STOP).
 - [ ] 54b Removal (migrate, plain codec, fixtures encrypted, screen, CLI), gate, review.
 

@@ -85,17 +85,26 @@ pub fn fill_wis_subs(
     if wis_subs_done(storage)? {
         return Ok(None);
     }
-    fill_wis_subs_again(storage, backup_dir, who, now)
+    fill_wis_subs_again(
+        storage,
+        backup_dir,
+        who,
+        now,
+        crate::app_version::APP_VERSION,
+    )
 }
 
 /// [`fill_wis_subs`] whatever the marker says: the normalise run (step 54a, decision 211)
 /// redoes it, since the marker is set even when a family failed and an older copy may have
 /// written a test without a subcategory since. Changes only what is still missing.
+/// `min_app_version`: what `minAppVersion` rises to; the normalise run passes its own (decision
+/// 209), not the running app's, so a later 0.47.x does not lock out 0.47.0 (0.47.1, user).
 pub(super) fn fill_wis_subs_again(
     storage: &Storage,
     backup_dir: &Path,
     who: &str,
     now: OffsetDateTime,
+    min_app_version: &str,
 ) -> Result<Option<WisSubsFix>> {
     if storage.read_only().is_some() {
         return Ok(None);
@@ -118,7 +127,7 @@ pub(super) fn fill_wis_subs_again(
         let zip = super::backup::write(&root, backup_dir, version, now)?;
         fix.backup = Some(crate::paths::display_path(&zip));
     }
-    crate::rubrics::ensure_min_app_version(storage, crate::app_version::APP_VERSION)?;
+    crate::rubrics::ensure_min_app_version(storage, min_app_version)?;
     for plan in &plans {
         let path = format!("{}/exams/{}.json", plan.year, plan.root);
         match apply(storage, plan) {

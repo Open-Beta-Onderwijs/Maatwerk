@@ -315,7 +315,13 @@ pub fn normalise(
         return Ok(None);
     }
     // Step 2 (N2, decision 211): before the claim below, as it takes and removes its own.
-    let wis = super::wis_subs::fill_wis_subs_again(storage, backup_dir, who, now)?;
+    let wis = super::wis_subs::fill_wis_subs_again(
+        storage,
+        backup_dir,
+        who,
+        now,
+        NORMALISE_MIN_APP_VERSION,
+    )?;
     let (_, first) = plan(storage)?;
     let root = storage.data_dir().root().to_path_buf();
     claim(&root, who, now)?;
