@@ -14,13 +14,12 @@ describe('startup error screen (review 4b m5)', () => {
     expect(text.advice).toContain('nieuwere versie van Maatwerk (schemaversie 3)');
   });
 
-  it('says a v1 folder must be converted with an older Maatwerk first (decision 88)', () => {
-    const text = startupErrorText({
-      code: 'needs_migration',
-      message: 'x',
-      details: { found: '1' },
-    });
-    expect(text.advice).toContain('Zet de map eerst om met Maatwerk 0.29');
+  it('says a folder from before 0.47 must be opened with 0.47 first (decision 201)', () => {
+    const text = startupErrorText({ code: 'unsupported_folder', message: 'x', details: {} });
+    expect(text.advice).toBe(
+      'Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. ' +
+        'Open hem eerst met Maatwerk 0.47 om hem bij te werken.',
+    );
   });
 
   it('explains a missing or broken key file (step 41b)', () => {

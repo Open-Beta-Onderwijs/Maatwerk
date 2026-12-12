@@ -112,13 +112,6 @@ export const commands = {
 	addOpdrachtVersion: (id: string) => typedError<Value, CommandError>(__TAURI_INVOKE("add_opdracht_version", { id })),
 	/**  Deletes an opdracht folder; a folder OneDrive keeps locked is retried in the background. */
 	deleteOpdrachtFolder: (opdrachtId: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_opdracht_folder", { opdrachtId })),
-	/**
-	 *  Migrates the data folder to the current format after zipping it to the local backup folder,
-	 *  then checks it. Only while the folder could not be opened because it needs the migration; the
-	 *  UI restarts the app afterwards. `dry_run`: only what would change, nothing written (the
-	 *  screen shows it before the admin confirms).
-	 */
-	migrateDataFolder: (dryRun: boolean | null) => typedError<MigrationResult, CommandError>(__TAURI_INVOKE("migrate_data_folder", { dryRun })),
 	/**  `validate-data` on the open data folder (admin screen). */
 	validateDataFolder: () => typedError<DataCheck, CommandError>(__TAURI_INVOKE("validate_data_folder")),
 	/**
@@ -618,7 +611,9 @@ export type EditorVragen = {
  *  the diagnostics as text), plus `internal` for failures of the shell itself (a crashed blocking
  *  task).
  */
-export type ErrorCode = "invalid_path" | "not_found" | "corrupt_json" | "conflict" | "locked" | "unsupported_schema" | "needs_migration" | "migration_blocked" | "invalid_argument" | 
+export type ErrorCode = "invalid_path" | "not_found" | "corrupt_json" | "conflict" | "locked" | "unsupported_schema" | 
+/**  The folder is from before 0.47 (step 54b); the message is Dutch. */
+"unsupported_folder" | "invalid_argument" | 
 /**  `school.json` asks for a newer app (`minAppVersion`): writes are refused. */
 "read_only" | 
 /**  The session's role does not allow the write (step 35); the message is Dutch. */
@@ -639,7 +634,7 @@ export type ErrorDetails = {
 	/**  `conflict`: the colleague who wrote the file, from `_meta.updatedBy`, when known. */
 	updatedBy?: string | null,
 	/**
-	 *  `unsupported_schema`, `needs_migration`: the `schema_version` found; `read_only`: the
+	 *  `unsupported_schema`: the `schema_version` found; `read_only`: the
 	 *  `minAppVersion` from `school.json`; `corrupt_json`: the hash of the unreadable bytes.
 	 */
 	found?: string | null,
@@ -679,28 +674,6 @@ export type MessageInput = {
 	text: string,
 	tags?: Tag[],
 	quoteOf?: string | null,
-};
-
-export type MigrationResult = {
-	fromVersion: number,
-	toVersion: number,
-	applied: boolean,
-	/**  The backup zip. */
-	backup: string | null,
-	written: number,
-	moved: number,
-	deleted: number,
-	/**  Dutch, for the admin. */
-	warnings: string[],
-	/**
-	 *  Dutch: the observaties each inhaal and herkansing gets, before and after (decision 13);
-	 *  shown before the admin confirms (dry run) and in the report.
-	 */
-	notes: string[],
-	/**  The check right after the migration. */
-	validation: DataCheck | null,
-	/**  The Dutch report next to the backup zip (`None` when it could not be written). */
-	reportFile: string | null,
 };
 
 /**  A JSON file of a folder with its name (`readJsonDir`). */

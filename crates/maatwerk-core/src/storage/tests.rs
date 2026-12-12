@@ -916,55 +916,53 @@ fn c19_stamps_are_checked_on_read_and_can_be_accepted() {
     assert!(s.stamp_issues().len() == 1);
 }
 
+/// C1 since step 54b (decision 201): only an encrypted, normalised folder (or a new one) opens.
 #[test]
 fn schema_version_c1() {
     let tmp = tempfile::tempdir().unwrap();
     let locks = tmp.path().join("locks");
     let data = tmp.path().join("d");
     let open = || Storage::open_with_lock_dir(&data, &locks);
+    let code = || open().err().map(|e| e.code());
     open().unwrap(); // a new, empty folder
-    let needs = |what: &str| {
-        assert_eq!(
-            open().err().map(|e| e.code()),
-            Some("needs_migration"),
-            "{what}"
-        )
-    };
+    let older = |what: &str| assert_eq!(code(), Some("unsupported_folder"), "{what}");
+    // Plain folders whose config.json is missing.
     fs::write(data.join("gebruikers.json"), "[]").unwrap();
-    needs("v1 files without config.json");
-    fs::write(data.join("config.json"), "{\"activeYear\": \"2025-2026\"}").unwrap();
-    needs("reference format, no version");
-    fs::write(data.join("config.json"), "{\"schema_version\": 1}").unwrap();
-    needs("version 1");
-    fs::write(data.join("config.json"), "{\"schema_version\": 2}").unwrap();
-    needs("version 2 (step 18)");
-    fs::write(data.join("config.json"), "{\"schema_version\": 3}").unwrap();
-    open().unwrap();
-    fs::write(data.join("config.json"), "{\"half").unwrap();
-    open().unwrap(); // unreadable (still syncing?) does not block
-    fs::remove_file(data.join("config.json")).unwrap();
+    older("v1 files without config.json");
     fs::remove_file(data.join("gebruikers.json")).unwrap();
     fs::create_dir_all(data.join("2025-2026")).unwrap();
-    needs("a year folder without config.json");
+    older("a year folder without config.json");
+    fs::remove_dir(data.join("2025-2026")).unwrap();
     fs::create_dir_all(data.join("gebruikers")).unwrap();
-    open().unwrap(); // v3 whose config.json has not synced yet
-    fs::create_dir_all(data.join("users")).unwrap();
-    needs("review 18 M1: v2 (users/) whose config.json has not synced yet");
-    fs::remove_dir(data.join("users")).unwrap();
-    // 4 is the encrypted format (step 41b): without its key file it does not open.
-    fs::write(data.join("config.json"), "{\"schema_version\": 4}").unwrap();
-    assert_eq!(open().err().map(|e| e.code()), Some("key_file"));
+    older("plain gebruikers/ without config.json");
+    for config in [
+        "{\"activeYear\": \"2025-2026\"}",
+        "{\"schema_version\": 1}",
+        "{\"schema_version\": 2}",
+        "{\"schema_version\": 3}",
+        "{\"schema_version\": 4}",
+        "{\"schema_version\": 4, \"genormaliseerd\": false}",
+    ] {
+        fs::write(data.join("config.json"), config).unwrap();
+        older(config);
+    }
+    fs::remove_dir(data.join("gebruikers")).unwrap();
+    fs::write(data.join("config.json"), "{\"half").unwrap();
+    open().unwrap(); // unreadable (still syncing?) in a folder without data does not block
+    // Current, but without its key file it does not open.
+    fs::write(
+        data.join("config.json"),
+        "{\"schema_version\": 4, \"genormaliseerd\": true}",
+    )
+    .unwrap();
+    assert_eq!(code(), Some("key_file"));
     for v in ["5", "99", "\"1\"", "1.5"] {
         fs::write(
             data.join("config.json"),
             format!("{{\"schema_version\": {v}}}"),
         )
         .unwrap();
-        assert_eq!(
-            open().err().map(|e| e.code()),
-            Some("unsupported_schema"),
-            "{v}"
-        );
+        assert_eq!(code(), Some("unsupported_schema"), "{v}");
     }
 }
 
@@ -1139,18 +1137,26 @@ fn min_version_corrupt_school_json_sets_no_limit() {
     assert_eq!(s.read_only(), None);
 }
 
+/// Review 18 M1: an encrypted folder whose `config.json` has not synced yet opens, and seeding
+/// never writes a `config.json` into a folder that has data.
 #[test]
 fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
     let t = tempfile::tempdir().unwrap();
-    let mut s = Storage::open_with_lock_dir(t.path().join("d"), &t.path().join("l")).unwrap();
+    let (data, locks) = (t.path().join("d"), t.path().join("l"));
+    let s = Storage::create_with_lock_dir(&data, &locks).unwrap();
     s.write_json(
         &rel("gebruikers/jan.json"),
         &json!({"id": "jan"}),
         Expect::Any,
     )
     .unwrap();
+    drop(s);
+    fs::remove_file(data.join("config.json")).unwrap();
+    let mut s = Storage::open_with_lock_dir(&data, &locks).unwrap();
+    assert!(s.codec().is_encrypted());
     s.seed_initial_data().unwrap();
-    assert_eq!(s.read_json(&rel("config.json")).unwrap(), None);
+    assert!(!data.join("config.json").exists());
+    assert_eq!(s.read_json(&rel("gebruikers/admin.json")).unwrap(), None);
 }
 
 /// Folder listings come sorted by name on every platform: the order of the files feeds float

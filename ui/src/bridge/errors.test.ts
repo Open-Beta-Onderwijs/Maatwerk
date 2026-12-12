@@ -44,7 +44,7 @@ describe('orFallback', () => {
   });
 
   it('an unusable data folder still throws (review 4b m5)', async () => {
-    for (const code of ['unsupported_schema', 'needs_migration'] as const) {
+    for (const code of ['unsupported_schema', 'unsupported_folder'] as const) {
       const e = backendError(code, 'folder');
       expect(isUnusableFolder(e)).toBe(true);
       await expect(orFallback(Promise.reject(e), null, 't')).rejects.toBe(e);

@@ -2,7 +2,7 @@
 
 //! Maatwerk core. Pure Rust; must never depend on `tauri`.
 //!
-//! Modules follow ADR-0002 section 1; model and migrate are added in later steps.
+//! Modules follow ADR-0002 section 1.
 
 pub mod ai;
 pub mod app_version;
@@ -18,7 +18,6 @@ pub mod integrity;
 pub mod jsonfmt;
 pub mod locks;
 pub mod machine;
-pub mod migrate;
 pub mod numbers;
 pub mod opdracht_images;
 pub mod outputs;

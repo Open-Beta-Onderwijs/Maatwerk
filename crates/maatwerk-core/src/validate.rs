@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `validate-data`: checks a v2 data folder (`docs/reference/data-files-v2.md`) for corrupt or
+//! `validate-data`: checks a data folder (`docs/reference/data-files-v3.md`) for corrupt or
 //! misplaced files, broken stamps (C19), strays such as OneDrive conflict copies, and references
 //! that point nowhere. Reads only. Messages are Dutch: the admin sees them.
 
@@ -13,10 +13,9 @@ use serde_json::Value;
 
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
-use crate::migrate::{self, CURRENT_VERSION};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
-use crate::storage::{Codec, Entry, SUBJECTS, SUPPORTED_SCHEMA_VERSIONS};
+use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -76,24 +75,30 @@ pub enum IssueKind {
 
 /// Validates the data folder `root`.
 pub fn validate(root: &Path) -> Result<ValidationReport> {
-    let version = migrate::folder_version(root)?;
+    let version = fs::read(root.join("config.json"))
+        .ok()
+        .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
+        .and_then(|c| c.get("schema_version")?.as_u64())
+        .unwrap_or(0);
     let mut found = Found::default();
-    if !SUPPORTED_SCHEMA_VERSIONS.contains(&version) {
-        found.error(
-            IssueKind::Version,
-            "config.json",
-            format!(
-                "De gegevensmap heeft versie {version}; deze Maatwerk gebruikt versie \
-                 {CURRENT_VERSION}. Migreer eerst."
-            ),
-        );
+    let refused = match crate::storage::check_folder(root) {
+        Ok(()) => None,
+        Err(Error::UnsupportedFolder) => Some(OLDER_FOLDER.to_owned()),
+        Err(Error::UnsupportedSchema { found }) => Some(format!(
+            "De gegevensmap heeft versie {found}; deze Maatwerk gebruikt versie \
+             {ENCRYPTED_VERSION}. Gebruik de nieuwste versie van Maatwerk."
+        )),
+        Err(e) => return Err(e),
+    };
+    if let Some(message) = refused {
+        found.error(IssueKind::Version, "config.json", message);
         return Ok(found.finish(version, 0));
     }
     // Step 41b: in an encrypted folder the checks run on the logical files; conflict copies and
     // foreign files are reported by their physical name.
     let codec = Codec::for_folder(root)?;
     let mut files = vec![];
-    for physical in migrate::walk_all(root).map_err(|e| Error::io(".", e))? {
+    for physical in walk_all(root).map_err(|e| Error::io(".", e))? {
         let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical.as_str()));
         let join = |n: &str| {
             if parent.is_empty() {
@@ -178,15 +183,6 @@ fn place(rel: &str) -> Place<'_> {
     }
 }
 
-/// A file in `fotos/` or `users/` (any case): the v2 names of `afbeeldingen/` and
-/// `aanwezigheid/`. An old app on the folder would write there again.
-fn v2_leftover(rel: &str) -> bool {
-    let first = rel.split('/').next().unwrap_or("");
-    rel.contains('/')
-        && (first.eq_ignore_ascii_case(migrate::V2_IMAGES)
-            || first.eq_ignore_ascii_case(migrate::V2_PRESENCE))
-}
-
 /// A JSON file named after the id in `field`.
 fn named<'a>(field: &'static str, file: &'a str) -> Place<'a> {
     match file.strip_suffix(".json").filter(|s| !s.is_empty()) {
@@ -266,11 +262,6 @@ fn check_file(
                 }
                 None if rel.ends_with(".lock") || rel.ends_with(".tmp") => {
                     "Overgebleven tijdelijk bestand; mag weg".into()
-                }
-                None if v2_leftover(rel) => {
-                    "Overgebleven uit gegevensversie 2 (fotos/ heet nu afbeeldingen/, users/ \
-                     heet nu aanwezigheid/); mag weg na controle"
-                        .into()
                 }
                 None => "Bestand dat Maatwerk niet gebruikt".into(),
             };

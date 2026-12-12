@@ -17,7 +17,6 @@ import type {
   DataCheck,
   DataFolderStatus,
   ProblemInfo,
-  MigrationResult,
   PinCheck,
   RubricUse,
   RapportenYear,
@@ -251,37 +250,6 @@ export class MockApi implements MaatwerkApi {
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
   /** What `tamperedFiles` reports; tests fill it. */
   tampered: string[] = [];
-  /** What `migrateDataFolder` returns; tests may replace it. */
-  migration: MigrationResult = {
-    fromVersion: 2,
-    toVersion: 3,
-    applied: true,
-    backup: 'C:\\Users\\docent\\AppData\\Local\\maatwerk\\backups\\maatwerk-backup-v1.zip',
-    written: 12,
-    moved: 1,
-    deleted: 3,
-    warnings: ['Groep 4H1: leerling 1002 stond er dubbel in; de eerste is gehouden.'],
-    notes: ['2025-2026 Toets 1 — HERKANSING (van Toets 1): observaties vóór: geen; na: Rekenfout'],
-    validation: {
-      filesChecked: 12,
-      issues: [
-        {
-          severity: 'warning',
-          kind: 'stray',
-          path: 'nat/2025-2026/scores/toets-1 (1).json',
-          message: 'Conflictkopie van OneDrive; Maatwerk gebruikt dit bestand niet.',
-        },
-        {
-          severity: 'warning',
-          kind: 'reference',
-          path: 'nat/2025-2026/toetsen.json',
-          message: 'Toets toets-2 verwijst naar groep 4H9, die niet bestaat.',
-        },
-      ],
-    },
-    reportFile:
-      'C:\\Users\\docent\\AppData\\Local\\maatwerk\\backups\\maatwerk-backup-v1 verslag.txt',
-  };
   /** Logged-in user and wrong attempts (maatwerk-core::auth::Auth). */
   private authSession: string | null = null;
   /** The role of the login (step 35): `docent`, `bestuur:<vak>`, `beheer` or `gast:<vak>`. */
@@ -1132,13 +1100,6 @@ export class MockApi implements MaatwerkApi {
   async logUiError(message: string): Promise<void> {
     this.record('logUiError', [message]);
     this.uiErrors.push(message);
-  }
-
-  async migrateDataFolder(dryRun?: boolean): Promise<MigrationResult> {
-    this.record('migrateDataFolder', [dryRun]);
-    const result = structuredClone(this.migration);
-    if (!dryRun) return result;
-    return { ...result, applied: false, backup: null, validation: null, reportFile: null };
   }
 
   async vakNumbers(year: string, vak: string): Promise<VakNumbers> {

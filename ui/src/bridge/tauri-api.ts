@@ -266,7 +266,6 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     problemInfo: () => c.problemInfo(),
     openLogFolder: () => orThrow(c.openLogFolder()).then(() => undefined),
     logUiError: (message) => c.logUiError(message),
-    migrateDataFolder: (dryRun) => orThrow(c.migrateDataFolder(dryRun ?? null)),
     validateDataFolder: () => orThrow(c.validateDataFolder()),
     rubricUsage: () => orThrow(c.rubricUsage()),
     examHasData: (year, vak, examId) => orThrow(c.examHasData(year, vak, examId)),

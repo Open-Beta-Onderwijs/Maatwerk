@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `validate-data` on the migrated golden folder (`tests/fixtures/migrate/v3`) and on
-//! deliberately broken copies of it.
+//! `validate-data` on the golden folder (`tests/fixtures/folder`, kept plain in git) and on
+//! deliberately broken copies of it, each sealed before the check ([`check`]): validate only
+//! reads an encrypted, normalised folder (step 54b).
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -11,7 +12,21 @@ use tempfile::TempDir;
 use super::*;
 
 fn golden() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/migrate/v3/data")
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/folder")
+}
+
+/// A sealed copy of the plain folder `plain`, under this build's key.
+fn sealed(plain: &Path) -> (TempDir, PathBuf) {
+    let tmp = TempDir::new().unwrap();
+    let data = tmp.path().join("data");
+    crate::devtools::seal_folder(plain, &data, &crate::vault::Kek::builtin()).unwrap();
+    (tmp, data)
+}
+
+/// [`validate`] on a sealed copy of the plain folder `plain`.
+fn check(plain: &Path) -> Result<ValidationReport> {
+    let (_tmp, data) = sealed(plain);
+    validate(&data)
 }
 
 fn copy_tree(from: &Path, to: &Path) {
@@ -45,9 +60,9 @@ fn has(report: &ValidationReport, kind: IssueKind, path: &str, text: &str) -> bo
 }
 
 #[test]
-fn the_migrated_fixture_has_no_errors_only_its_known_strays() {
-    let report = validate(&golden()).unwrap();
-    assert_eq!(report.schema_version, 3);
+fn the_golden_folder_has_no_errors_only_its_known_strays() {
+    let report = check(&golden()).unwrap();
+    assert_eq!(report.schema_version, crate::storage::ENCRYPTED_VERSION);
     assert_eq!(report.errors(), 0, "{:#?}", report.issues);
     let paths: Vec<(&str, IssueKind)> = report
         .issues
@@ -70,15 +85,30 @@ fn the_migrated_fixture_has_no_errors_only_its_known_strays() {
     assert!(report.files_checked > 25);
 }
 
+/// Step 54b (decision 201): a folder from before 0.47 is refused with the 0.47 advice, nothing
+/// else is checked.
 #[test]
-fn a_v1_folder_needs_migration() {
+fn an_older_folder_is_refused_with_the_047_advice() {
     let tmp = tempfile::TempDir::new().unwrap();
-    let v1 = tmp.path();
+    let v1 = tmp.path().join("v1");
+    fs::create_dir_all(&v1).unwrap();
     fs::write(v1.join("gebruikers.json"), "[]").unwrap();
-    let report = validate(v1).unwrap();
-    assert_eq!(report.schema_version, 1);
-    assert_eq!(report.errors(), 1);
-    assert_eq!(report.issues[0].kind, IssueKind::Version);
+    let (_t, unmarked) = encrypted_copy();
+    let mut config: Value =
+        serde_json::from_slice(&fs::read(unmarked.join("config.json")).unwrap()).unwrap();
+    config
+        .as_object_mut()
+        .unwrap()
+        .remove(crate::storage::NORMALISED_MARKER);
+    fs::write(unmarked.join("config.json"), config.to_string()).unwrap();
+    for (folder, version) in [(v1, 0), (golden(), 3), (unmarked, 4)] {
+        let report = validate(&folder).unwrap();
+        assert_eq!(report.schema_version, version);
+        assert_eq!(report.errors(), 1, "{:#?}", report.issues);
+        assert_eq!(report.issues[0].kind, IssueKind::Version);
+        assert_eq!(report.issues[0].message, crate::storage::OLDER_FOLDER);
+        assert_eq!(report.files_checked, 0);
+    }
 }
 
 #[test]
@@ -87,7 +117,7 @@ fn an_edit_outside_maatwerk_breaks_the_stamp() {
     let rel = "2025-2026/groups/3a-nat-2025-2026.json";
     let text = fs::read_to_string(data.join(rel)).unwrap();
     fs::write(data.join(rel), text.replace("3a nat", "3a nat (hand)")).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(&report, IssueKind::Stamp, rel, "stempel klopt niet"));
     // A hand-made file has no stamp at all.
     fs::write(
@@ -95,7 +125,7 @@ fn an_edit_outside_maatwerk_breaks_the_stamp() {
         r#"{"id":"obs-9","naam":"x"}"#,
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(
         &report,
         IssueKind::Stamp,
@@ -115,10 +145,12 @@ fn conflict_copies_and_leftovers_are_strays() {
         // The Linux sync clients of the README (step 16b): OneDrive Client for Linux, rclone.
         "2025-2026/groups/3a-nat-2025-2026-lokaal12-safeBackup-0001.json",
         "2025-2026/groups/3a-nat-2025-2026.json.conflict1",
-        "school.json.4242-1.tmp",
     ] {
         fs::copy(data.join(group), data.join(name)).unwrap();
     }
+    // A temp file left by a crashed write (the sealing leaves temp files out).
+    let (_sealed, data) = sealed(&data);
+    fs::write(data.join("school.json.4242-1.tmp"), b"x").unwrap();
     let report = validate(&data).unwrap();
     assert!(
         has(
@@ -161,7 +193,7 @@ fn ids_must_match_their_path() {
         data.join("observaties/obs-2.json"),
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(
         &report,
         IssueKind::Placement,
@@ -177,7 +209,7 @@ fn broken_references_are_listed() {
     fs::remove_file(data.join("opdrachten/opdracht_1756713600201/lib.typ")).unwrap();
     fs::remove_file(data.join("gebruikers/gebr-1756713600000.json")).unwrap();
     fs::remove_file(data.join("2025-2026/exams/nat-toets-1-2025-2026.json")).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(
         &report,
         IssueKind::Reference,
@@ -218,7 +250,7 @@ fn an_image_in_other_case_is_a_warning_with_the_real_name() {
     let (_tmp, data) = copy();
     let images = data.join("opdrachten/opdracht_1756713600200/images");
     rename_case(&images.join("figuur.png"), &images.join("Figuur.PNG"));
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     let typ = "opdrachten/opdracht_1756713600200/opdracht.typ";
     assert!(has(
         &report,
@@ -239,7 +271,7 @@ fn corrupt_and_v1_shaped_content_is_reported() {
         r#"{"student_id":1002,"scores":{"nat-toets-1-2025-2026":{"q1":null}}}"#,
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(
         &report,
         IssueKind::Corrupt,
@@ -286,7 +318,7 @@ fn step_7b_files_and_sectie_references_are_checked() {
     });
     fs::write(&school_path, stamp(school)).unwrap();
 
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         issues_for(&report, "instellingen.json").is_empty(),
         "{report:#?}"
@@ -331,7 +363,7 @@ fn b24_a_repeated_question_id_is_reported() {
         text.replacen(r#""id": "q3""#, r#""id": "q2""#, 1),
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         has(
             &report,
@@ -363,7 +395,7 @@ fn a_diagnostic_test_may_keep_its_weging_se() {
         e.insert("weging".into(), 0.into());
         e.insert("weging_se".into(), 1.into());
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         !report
             .issues
@@ -386,7 +418,7 @@ fn step_46_the_opdrachten_filter_is_a_valid_exam_field() {
             serde_json::json!({ "negeerJaarlaag": true, "negeerObservatie": true }),
         );
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     let issues = issues_for(&report, rel);
     assert!(
         issues.iter().all(|i| i.kind == IssueKind::Stamp),
@@ -413,7 +445,7 @@ fn step_18_exam_fields_are_checked() {
             ]),
         );
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for (kind, text) in [
         (IssueKind::Shape, "Soort toets \"PO\" is niet"),
         (
@@ -441,31 +473,8 @@ fn step_18_exam_fields_are_checked() {
     assert!(!has(&report, IssueKind::Reference, rel, "vraag q2"));
 
     let resit = "2025-2026/exams/toets-herkansing-1.json";
-    let clean = validate(&copy().1).unwrap();
+    let clean = check(&copy().1).unwrap();
     assert!(issues_for(&clean, resit).is_empty(), "{:#?}", clean.issues);
-}
-
-#[test]
-fn step_18_v2_folders_left_in_a_v3_folder_are_named() {
-    let (_tmp, data) = copy();
-    for rel in ["fotos/oud.png", "Users/admin.json"] {
-        fs::create_dir_all(data.join(rel).parent().unwrap()).unwrap();
-        fs::write(data.join(rel), "{}").unwrap();
-    }
-    let report = validate(&data).unwrap();
-    for rel in ["fotos/oud.png", "Users/admin.json"] {
-        assert!(
-            has(
-                &report,
-                IssueKind::Stray,
-                rel,
-                "Overgebleven uit gegevensversie 2"
-            ),
-            "{rel}: {:#?}",
-            report.issues
-        );
-    }
-    assert_eq!(report.errors(), 0);
 }
 
 #[test]
@@ -473,7 +482,7 @@ fn review_18_m6_a_windows_made_images_folder_is_in_use() {
     let (_tmp, data) = copy();
     fs::rename(data.join("afbeeldingen"), data.join("tmp")).unwrap();
     fs::rename(data.join("tmp"), data.join("Afbeeldingen")).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         !report
             .issues
@@ -495,7 +504,7 @@ fn step_19_values_the_grade_rules_read_past_are_warnings() {
         questions[0]["rtti"] = "X".into();
         questions[1]["kind"] = "raar".into();
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for message in [
         "Negatieve weging -1: de toets telt niet mee",
         "weging_se \"x\" is geen getal: telt als 1",
@@ -529,7 +538,7 @@ fn po_grading_in_score_files_is_checked() {
         .to_string(),
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for (kind, message) in [
         (
             IssueKind::Reference,
@@ -564,7 +573,7 @@ fn po_grading_in_score_files_is_checked() {
         serde_json::json!({"student_id": "1001", "po": {t: 1}}).to_string(),
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(
         &report,
         IssueKind::Shape,
@@ -601,7 +610,7 @@ fn po_exams_and_their_projectgroepen_are_checked() {
         serde_json::json!({"id": "t-9", "kind": "toets", "subject": "nat", "questions": [],
             "projectgroepen": []}),
     );
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     let p1 = "2025-2026/exams/po-1.json";
     for (kind, message) in [
         (
@@ -694,7 +703,7 @@ fn rubrics_toetstypes_and_rubric_references_are_checked() {
         "2025-2026/exams/po-1.json",
         serde_json::json!({"id": "po-1", "kind": "po", "subject": "nat", "rubric_id": "r9"}),
     );
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     let r1 = "rubrics/r1.json";
     assert!(has(
         &report,
@@ -735,7 +744,7 @@ fn rubrics_toetstypes_and_rubric_references_are_checked() {
     ));
     // A rubric file named after another id is misplaced.
     write("rubrics/r3.json", serde_json::json!({"id": "r1"}));
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         issues_for(&report, "rubrics/r3.json")
             .iter()
@@ -783,7 +792,7 @@ fn po_leftovers_and_odd_references_are_warned_about() {
         .to_string(),
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for (path, message) in [
         (
             "2025-2026/exams/po-x.json",
@@ -845,7 +854,7 @@ fn a_misplaced_file_is_not_called_a_conflict_copy() {
     other["id"] = serde_json::json!("4b-bio-2025-2026");
     let name = "2025-2026/groups/3a-nat-2025-2026-b.json";
     fs::write(data.join(name), serde_json::to_vec_pretty(&other).unwrap()).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         !has(&report, IssueKind::Stray, name, "conflictkopie"),
         "{:#?}",
@@ -868,7 +877,7 @@ fn lock_violations_from_another_pc_are_reported() {
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, serde_json::to_string_pretty(&v).unwrap()).unwrap();
     };
-    let clean = validate(&data).unwrap();
+    let clean = check(&data).unwrap();
     let levels = serde_json::json!([
         {"min": 0, "max": 1, "uitleg": "a"}, {"min": 2, "max": 4, "uitleg": "b"}
     ]);
@@ -901,7 +910,7 @@ fn lock_violations_from_another_pc_are_reported() {
         let scores = r.entry("scores").or_insert(serde_json::json!({}));
         scores["nat-toets-1-2025-2026"]["q9"] = serde_json::json!(1);
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     let po = "2025-2026/exams/po-1.json";
     assert!(
         has(&report, IssueKind::Reference, po, "jaarlaag 3, Vwo"),
@@ -953,6 +962,7 @@ fn encrypted_copy() -> (TempDir, PathBuf) {
     let mut config: Value =
         serde_json::from_slice(&fs::read(golden.join("config.json")).unwrap()).unwrap();
     config["schema_version"] = crate::storage::ENCRYPTED_VERSION.into();
+    config[crate::storage::NORMALISED_MARKER] = true.into();
     storage
         .write_json(
             &RelPath::parse("config.json").unwrap(),
@@ -960,7 +970,7 @@ fn encrypted_copy() -> (TempDir, PathBuf) {
             crate::storage::Expect::Any,
         )
         .unwrap();
-    for rel in migrate::walk_all(&golden).unwrap() {
+    for rel in walk_all(&golden).unwrap() {
         if rel == "config.json" {
             continue;
         }
@@ -978,14 +988,14 @@ fn encrypted_copy() -> (TempDir, PathBuf) {
 
 #[test]
 fn an_encrypted_folder_is_checked_on_its_logical_files() {
-    let plain = validate(&golden()).unwrap();
+    let plain = check(&golden()).unwrap();
     let (_t, data) = encrypted_copy();
     let report = validate(&data).unwrap();
     assert_eq!(report.schema_version, crate::storage::ENCRYPTED_VERSION);
-    // The same findings as the plain folder; the key file is one file more.
+    // The same findings as the sealed golden folder.
     assert_eq!(report.issues, plain.issues);
-    // Two files more: the key file and its copy in `snapshots/`.
-    assert_eq!(report.files_checked, plain.files_checked + 2);
+    // Written through Storage or sealed by the developer tool: the same files.
+    assert_eq!(report.files_checked, plain.files_checked);
 
     // A conflict copy, a plain leftover and a swapped file.
     let codec = Codec::for_folder(&data).unwrap();
@@ -1037,7 +1047,7 @@ fn a_total_exam_has_no_rtti_warning_and_its_shape_is_checked() {
         e.insert("structureMode".into(), "total".into());
         e.insert("questions".into(), pbd.clone());
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         !has(&report, IssueKind::Shape, rel, "RTTI-categorie"),
         "{:#?}",
@@ -1051,7 +1061,7 @@ fn a_total_exam_has_no_rtti_warning_and_its_shape_is_checked() {
     edit_exam(&data, rel, |e| {
         e.get_mut("questions").unwrap()[1]["kind"] = "normal".into();
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         has(&report, IssueKind::Shape, rel, "alleen een puntentotaal"),
         "{:#?}",
@@ -1092,7 +1102,7 @@ fn berichten_are_checked() {
     put("berichten/rubric_weg/m1.json", msg("m1", "admin"));
     put("berichten/onzin/m1.json", msg("m1", "admin"));
 
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         issues_for(&report, &format!("{toets}/m1.json"))
             .iter()
@@ -1169,7 +1179,7 @@ fn step_50_an_opdracht_without_a_vak_is_listed() {
     edit_exam(&data, other, |o| {
         o.remove("vakken");
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for path in [rel, other] {
         assert!(
             has(&report, IssueKind::Shape, path, "Opdracht zonder vak"),
@@ -1202,7 +1212,7 @@ fn step_52_versie_values_and_duplicate_letters_are_errors() {
             .filter(|i| i.kind == IssueKind::Shape)
             .count()
     };
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert_eq!(
         shape(&report, a) + shape(&report, b),
         0,
@@ -1211,7 +1221,7 @@ fn step_52_versie_values_and_duplicate_letters_are_errors() {
     );
 
     edit_exam(&data, b, group("A"));
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     for path in [a, b] {
         assert!(
             has(
@@ -1233,7 +1243,7 @@ fn step_52_versie_values_and_duplicate_letters_are_errors() {
     edit_exam(&data, b, |o| {
         o.insert("versie".into(), serde_json::json!("b"));
     });
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(
         has(&report, IssueKind::Shape, b, "één hoofdletter"),
         "{:#?}",
@@ -1252,12 +1262,12 @@ fn an_active_user_without_afkorting_is_reported() {
     user["afkorting"] = serde_json::json!("  ");
     user["actief"] = serde_json::json!(true);
     fs::write(data.join(rel), user.to_string()).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(has(&report, IssueKind::Shape, rel, "Geen afkorting"));
     // Deactivated: not reported.
     user["actief"] = serde_json::json!(false);
     fs::write(data.join(rel), user.to_string()).unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     assert!(!has(&report, IssueKind::Shape, rel, "Geen afkorting"));
 }
 
@@ -1271,7 +1281,7 @@ fn a_berichten_read_state_file_is_known() {
         r#"{"gelezen":{"toets_2025-2026_t1":"2026-12-01T10:00:00.000Z"}}"#,
     )
     .unwrap();
-    let report = validate(&data).unwrap();
+    let report = check(&data).unwrap();
     // Written by hand here, so only its missing stamp is reported.
     assert!(
         issues_for(&report, "berichten-gelezen/admin.json")
