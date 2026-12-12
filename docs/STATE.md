@@ -57,8 +57,12 @@ Sub-tasks, each green on its own commit:
       (`maatwerk-cli encrypt`) and `seal_in_place` (test folders) seal a plain folder of the
       current shape under a KEK, `schema_version` 4 + `genormaliseerd`; `walk_all` and
       `NORMALISED_MARKER` in `storage`. Tests on a hand-built plain folder.
-- [ ] 54b.2 Tests, fixtures and CI on sealed folders (Rust tests that write plain folders, the
-      school fixture in CI: `encrypt` instead of `migrate --apply`); plain still accepted here.
+- [x] 54b.2 Tests and CI on sealed folders (`61b9f8b`): `Storage::create_with_lock_dir`
+      (`init_encrypted` + open; `init_encrypted` writes the marker too) in every test setup that
+      opened an empty folder; raw test writes seal at the physical path; numbers golden sealed
+      per case; CI seals the school fixture with `encrypt --test-key`. Found with a temporary
+      probe (plain open refused): 250 tests, now 0 outside the migration, refusal
+      (`schema_version_c1`, `review_18_m1`) and validate tests, which go with 54b.3/54b.4.
 - [ ] 54b.3 Refusal + removal: `Storage` refuses a plain or unmarked folder (`UnsupportedFolder`,
       decision 201 text); new folders get the marker; `migrate` gone (`walk_all`,
       `CURRENT_VERSION`, `folder_version` to `storage`); Tauri `auto_migrate`, datafix calls,
@@ -67,7 +71,7 @@ Sub-tasks, each green on its own commit:
 - [ ] 54b.5 Tolerances N1-N21 (inventory column "Then removed in 54b"), core and UI.
 - [ ] 54b.6 Docs (`data-files-v3.md` -> current, stale v2 comments), gate, review.
 
-**Next action:** 54b.2.
+**Next action:** 54b.3.
 
 ## Step 53e (2026-12-11, on `step/53e-onvoldoende`): onvoldoende counts, card warning
 
