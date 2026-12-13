@@ -59,6 +59,7 @@ impl Rig {
                 crate::opdrachten::list_opdracht_images,
                 crate::render::render_assignment_svg,
                 crate::commands::read_all_json,
+                crate::commands::read_opdrachten,
                 crate::commands::read_text_file,
                 crate::commands::read_json_versioned,
                 crate::commands::read_photo_as_data_url,
@@ -299,6 +300,7 @@ fn an_image_is_stored_under_a_clean_name_and_other_types_are_refused() {
 #[test]
 fn the_preview_renders_pages_and_a_typst_error_comes_back_as_one() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     rig.invoke("create_opdracht_folder", json!({ "opdrachtId": OPDRACHT }))
         .unwrap();
     let svg = rig
@@ -515,4 +517,43 @@ fn security_m2_reads_follow_the_rights_and_hide_the_pin_fields() {
         json!({ "relPath": "afbeeldingen/gebr-nat.png", "base64Data": PNG }),
     )
     .unwrap();
+}
+
+/// Step 55a.3: a gast previews only its own vak's opdrachten; a teacher previews every vak's
+/// (decision 136) but changes none of another vak.
+#[test]
+fn opdracht_reads_follow_the_vak_of_a_gast() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    storage
+        .write_json(
+            &RelPath::parse(&format!("opdrachten/{OPDRACHT}/opdracht.json")).unwrap(),
+            &json!({ "id": OPDRACHT, "naam": "Cellen", "vakken": ["bio"] }),
+            Expect::Any,
+        )
+        .unwrap();
+    maatwerk_core::typst_svc::create_opdracht_folder(storage, OPDRACHT).unwrap();
+    let preview = json!({ "opdrachtId": OPDRACHT, "title": "Cellen", "previewContent": null });
+    rig.login_teacher("nat");
+    rig.invoke("render_assignment_svg", preview.clone())
+        .unwrap();
+    assert_eq!(
+        rig.error_code(
+            "save_opdracht_image",
+            json!({ "opdrachtId": OPDRACHT, "name": "a", "ext": "png", "base64": PNG,
+                    "overwrite": false }),
+        ),
+        "forbidden"
+    );
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    assert_eq!(
+        rig.error_code("render_assignment_svg", preview),
+        "forbidden"
+    );
+    assert_eq!(
+        rig.error_code("list_opdracht_images", json!({ "opdrachtId": OPDRACHT })),
+        "forbidden"
+    );
+    let all = rig.invoke("read_opdrachten", json!({})).unwrap();
+    assert_eq!(all, json!([]), "{all}");
 }

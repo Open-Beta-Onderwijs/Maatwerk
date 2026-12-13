@@ -20,7 +20,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
-use crate::commands::{Res, blocking, rel};
+use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read, rel};
 use crate::error::CommandError;
 use crate::state::Shared;
 
@@ -255,7 +255,11 @@ pub async fn editor_open(
     let session = editors.next.fetch_add(1, Ordering::SeqCst) + 1;
     let (live, files, timeout) = blocking(state, move |c| {
         let storage = c.storage()?;
-        let files = typst_svc::check_project_files(storage, &opdracht_id)?;
+        // Step 55a.3: an opdracht the session may read; the silent update only in one it may
+        // change.
+        check_opdracht_read(c, &opdracht_id)?;
+        let may_update = check_opdracht_change(c, &opdracht_id).is_ok();
+        let files = typst_svc::project_files(storage, &opdracht_id, may_update)?;
         let settings = EditorSettings::read(storage);
         let fonts = c.fonts();
         let data_dir = storage.data_dir().clone();
@@ -551,7 +555,9 @@ pub async fn project_files_status(
     opdracht_id: String,
 ) -> Res<Vec<ProjectFileInfo>> {
     blocking(state, move |c| {
-        let files = typst_svc::check_project_files(c.storage()?, &opdracht_id)?;
+        check_opdracht_read(c, &opdracht_id)?;
+        let may_update = check_opdracht_change(c, &opdracht_id).is_ok();
+        let files = typst_svc::project_files(c.storage()?, &opdracht_id, may_update)?;
         Ok(files.into_iter().map(project_file).collect())
     })
     .await
@@ -568,6 +574,7 @@ pub async fn restore_project_file(
     expected_hash: Option<String>,
 ) -> Res<String> {
     blocking(state, move |c| {
+        check_opdracht_change(c, &opdracht_id)?;
         Ok(typst_svc::restore_project_file(
             c.storage()?,
             &opdracht_id,

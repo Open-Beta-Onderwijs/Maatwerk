@@ -91,6 +91,7 @@ pub async fn ai_commit_images(
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     blocking(state, move |c| {
+        check_opdracht_change(c, &opdracht_id)?;
         let p = proposal_of(&layout, &opdracht_id, &key)?;
         let undo = layout.run_dir(&opdracht_id, &key)?.join("undo");
         let saved: Vec<Value> =
@@ -125,6 +126,7 @@ pub async fn ai_undo_images(
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     blocking(state, move |c| {
+        check_opdracht_change(c, &opdracht_id)?;
         let undo = layout.run_dir(&opdracht_id, &key)?.join("undo");
         apply::undo_images(c.storage()?, &opdracht_id, &images, &undo)?;
         if keep_history.unwrap_or(false) {

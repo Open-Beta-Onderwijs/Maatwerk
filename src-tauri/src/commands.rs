@@ -51,6 +51,60 @@ pub(crate) fn access(c: &Core) -> Res<rights::Access> {
     Ok(rights::Access::of(c.storage()?, c.auth.current().as_ref())?)
 }
 
+fn forbidden(message: &str) -> CommandError {
+    maatwerk_core::Error::Forbidden {
+        message: message.to_owned(),
+    }
+    .into()
+}
+
+/// A command for any session whose role holds now (not the login screen, step 55a.3).
+pub(crate) fn require_login(c: &Core) -> Res<rights::Access> {
+    let access = access(c)?;
+    if access.logged_in() {
+        Ok(access)
+    } else {
+        Err(forbidden("Niet ingelogd."))
+    }
+}
+
+/// A command of the admin's screens (Gegevenscontrole, snapshots; step 55a.3).
+pub(crate) fn require_admin(c: &Core) -> Res<rights::Access> {
+    let access = access(c)?;
+    if access.is_admin() {
+        Ok(access)
+    } else {
+        Err(forbidden("Alleen de beheerder mag dit."))
+    }
+}
+
+/// A command about one vak's data (scores, numbers): the login vak, or the admin.
+pub(crate) fn require_vak(c: &Core, vak: &str) -> Res<rights::Access> {
+    let access = require_login(c)?;
+    if access.reads_vak(vak) {
+        Ok(access)
+    } else {
+        Err(forbidden("Dit vak hoort niet bij je inlog."))
+    }
+}
+
+/// The session may read opdracht `id` (preview, print, editor, copy-from; decision 136: every
+/// vak's, a gast only its own; step 55a.3).
+pub(crate) fn check_opdracht_read(c: &Core, id: &str) -> Res<()> {
+    maatwerk_core::opdracht_images::check_opdracht_id(id)?;
+    let storage = c.storage()?;
+    Ok(require_login(c)?.check_read(storage, &format!("opdrachten/{id}/opdracht.typ"), None)?)
+}
+
+/// The session may change opdracht `id` (decision 136, `rights::check_opdracht_folder`).
+pub(crate) fn check_opdracht_change(c: &Core, id: &str) -> Res<()> {
+    Ok(rights::check_opdracht_folder(
+        c.storage()?,
+        c.auth.current().as_ref(),
+        id,
+    )?)
+}
+
 /// Refuses a read the session may not do by its path alone, before anything is read (also
 /// what an unreadable file would say). A rule that needs the content passes here and is
 /// checked again with it ([`check_content`]).
@@ -176,6 +230,7 @@ pub async fn list_years(state: State<'_, Shared>) -> Res<Vec<String>> {
 #[specta::specta]
 pub async fn ensure_year(state: State<'_, Shared>, year: String) -> Res<String> {
     blocking(state, move |c| {
+        require_login(c)?;
         Ok(display_path(&c.storage()?.ensure_year(&year)?))
     })
     .await
@@ -247,6 +302,7 @@ pub async fn delete_file(state: State<'_, Shared>, rel_path: String) -> Res<()> 
 #[specta::specta]
 pub async fn ensure_dir(state: State<'_, Shared>, rel_path: String) -> Res<()> {
     blocking(state, move |c| {
+        require_login(c)?;
         c.storage()?.ensure_dir(&readable(&rel_path)?)?;
         Ok(())
     })

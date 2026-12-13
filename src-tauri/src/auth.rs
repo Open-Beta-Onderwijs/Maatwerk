@@ -15,7 +15,7 @@ use specta::Type;
 use tauri::{AppHandle, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::commands::{Res, blocking, rel};
+use crate::commands::{Res, blocking, rel, require_admin};
 use crate::error::CommandError;
 use crate::state::Shared;
 
@@ -484,6 +484,7 @@ pub struct SnapshotEntry {
 #[specta::specta]
 pub async fn list_snapshots(state: State<'_, Shared>) -> Res<Vec<SnapshotEntry>> {
     blocking(state, move |c| {
+        require_admin(c)?;
         let storage = c.storage()?;
         let all = snapshots::list(storage)?;
         let kinds = snapshots::kinds(&all, snapshots::Settings::read(storage));
@@ -510,6 +511,7 @@ pub async fn list_snapshots(state: State<'_, Shared>) -> Res<Vec<SnapshotEntry>>
 #[specta::specta]
 pub async fn snapshot_for_file(state: State<'_, Shared>, rel_path: String) -> Res<Option<String>> {
     blocking(state, move |c| {
+        require_admin(c)?;
         Ok(snapshots::find_intact_copy(c.storage()?, &rel(&rel_path)?)?.map(|s| s.name))
     })
     .await

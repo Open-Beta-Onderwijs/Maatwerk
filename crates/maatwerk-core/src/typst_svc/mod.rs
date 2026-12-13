@@ -39,7 +39,7 @@ pub use opdracht::{
 };
 pub use project::{
     ProjectFileState, ProjectFileStatus, TypstProject, bundled_project_file, check_project_files,
-    create_opdracht_folder, restore_project_file,
+    create_opdracht_folder, project_files, restore_project_file,
 };
 pub use rapport::{
     PoRapportData, RapportData, RubricPrintData, po_rapport_world, rapport_world,

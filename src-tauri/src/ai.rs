@@ -28,7 +28,7 @@ use serde_json::{Value, json};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
-use crate::commands::{Res, blocking};
+use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read};
 use crate::error::CommandError;
 use crate::render::open_with_os;
 use crate::state::Shared;
@@ -70,7 +70,20 @@ fn from_value<T: serde::de::DeserializeOwned>(v: Value, what: &str) -> Res<T> {
     serde_json::from_value(v).map_err(|e| bad(format!("{what}: {e}")))
 }
 
+/// The local AI folder of `gebruiker`, who must be the logged-in user (security review m5:
+/// the UI named the user; on a shared PC one teacher's app could open another's AI data).
 fn layout(app: &AppHandle, gebruiker: &str) -> Res<Layout> {
+    let own = app
+        .try_state::<Shared>()
+        .and_then(|slot| slot.get())
+        .and_then(|core| core.auth.current())
+        .is_some_and(|session| session.user_id == gebruiker);
+    if !own {
+        return Err(maatwerk_core::Error::Forbidden {
+            message: "Alleen je eigen AI-gegevens zijn te openen.".into(),
+        }
+        .into());
+    }
     let dir = app
         .path()
         .app_local_data_dir()

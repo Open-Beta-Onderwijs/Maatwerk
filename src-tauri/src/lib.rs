@@ -68,6 +68,57 @@ impl From<Change> for DataChange {
     }
 }
 
+/// The changes the session may read (step 55a.3): an event names the path and its `_meta`, so
+/// it follows the read rules (`docs/reference/rights.md`). An exam, group or rubric that still
+/// exists is judged by its vak; a deleted one by its path. Berichten: see below. Without an
+/// open core: none.
+fn visible_changes(handle: &tauri::AppHandle, batch: Vec<Change>) -> Vec<DataChange> {
+    use maatwerk_core::rights::{Access, Kind, kind_of};
+    let Some(core) = handle.try_state::<state::Shared>().and_then(|s| s.get()) else {
+        return vec![];
+    };
+    let Ok(storage) = core.storage() else {
+        return vec![];
+    };
+    let Ok(access) = Access::of(storage, core.auth.current().as_ref()) else {
+        return vec![];
+    };
+    batch
+        .into_iter()
+        .filter(|c| {
+            if kind_of(&c.rel_path) == Kind::Berichten {
+                // The panel re-reads through the berichten commands, which check the thread
+                // (`may_read`); the event itself only says "something changed". A gast has no
+                // Berichten; the read state is one's own file only.
+                let gast = matches!(access.role(), Some(maatwerk_core::rights::Role::Gast(_)));
+                return access.logged_in()
+                    && !gast
+                    && match c.rel_path.split_once('/') {
+                        Some((dir, file)) if dir.eq_ignore_ascii_case("berichten-gelezen") => {
+                            access
+                                .user_id()
+                                .is_some_and(|id| file.eq_ignore_ascii_case(&format!("{id}.json")))
+                        }
+                        _ => true,
+                    };
+            }
+            let content = match (kind_of(&c.rel_path), &c.kind) {
+                (
+                    Kind::Exam | Kind::Group | Kind::Rubric,
+                    ChangeKind::Added | ChangeKind::Changed,
+                ) => maatwerk_core::paths::RelPath::parse(&c.rel_path)
+                    .ok()
+                    .and_then(|rel| storage.read_json(&rel).ok().flatten()),
+                _ => None,
+            };
+            access
+                .may_read(storage, &c.rel_path, content.as_ref())
+                .unwrap_or(false)
+        })
+        .map(DataChange::from)
+        .collect()
+}
+
 /// Commands and events, for the invoke handler and the bindings export.
 pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
     tauri_specta::Builder::<tauri::Wry>::new()
@@ -322,7 +373,10 @@ pub fn run() {
                         output_dir,
                         backup_dir,
                         move |batch| {
-                            let batch = batch.into_iter().map(DataChange::from).collect();
+                            let batch = visible_changes(&handle, batch);
+                            if batch.is_empty() {
+                                return;
+                            }
                             if let Err(e) = DataChanged(batch).emit(&handle) {
                                 tracing::warn!("emitting data:changed failed: {e}");
                             }
@@ -539,6 +593,153 @@ mod tests {
             assert_eq!(n, 1, "command {name} must be in exactly one gast list");
         }
         for name in NO_DATA_WRITE.iter().chain(STORAGE_WRITE).chain(OWN_CHECK) {
+            assert!(listed.contains(name), "{name} is not a command any more");
+        }
+    }
+
+    /// Step 55a.3 (decision 216, `docs/reference/rights.md` "Commands"): every command is in
+    /// exactly one rights class, so a new command is classified on purpose.
+    #[test]
+    fn every_command_is_classified_for_the_rights() {
+        // Read through `rights::Access` (the read rules; folder reads filter).
+        const READ_RULES: &[&str] = &[
+            "read_json",
+            "read_json_versioned",
+            "read_all_json",
+            "read_json_dir",
+            "read_opdrachten",
+            "read_text_file",
+            "read_text_file_versioned",
+            "read_photo_as_data_url",
+            "list_opdracht_images",
+            "render_assignment_svg",
+            "render_assignment_batch",
+            "editor_open",
+            "project_files_status",
+            "rubric_usage",
+            "tampered_files",
+        ];
+        // Write through `rights::check_json_write`, `check_opdracht_folder` or a core check of
+        // their own (PIN flows, berichten, Kopieer naar, presence, admin-only core functions).
+        const WRITE_RULES: &[&str] = &[
+            "write_json",
+            "delete_file",
+            "write_text_file",
+            "save_photo",
+            "save_exam_family",
+            "create_opdracht_folder",
+            "save_opdracht_image",
+            "import_opdracht_image",
+            "copy_opdracht_folder",
+            "add_opdracht_version",
+            "delete_opdracht_folder",
+            "restore_project_file",
+            "update_presence",
+            "change_pin",
+            "reset_pin",
+            "renew_recovery_codes",
+            "copy_opdracht_to_sectie",
+            "copy_rubric_to_sectie",
+            "share_observatie_with_sectie",
+            "rapporten_cleanup",
+            "restore_from_snapshot",
+            "berichten_threads",
+            "berichten_thread",
+            "berichten_post",
+            "berichten_edit",
+            "berichten_delete",
+            "berichten_mark_read",
+            "ai_send",
+            "ai_commit_images",
+            "ai_undo_images",
+        ];
+        // `require_login`, `require_vak`, `require_admin`, or the AI data of the logged-in user
+        // only (`ai::layout`).
+        const SESSION_CHECKED: &[&str] = &[
+            "ensure_year",
+            "ensure_dir",
+            "vak_numbers",
+            "exam_has_data",
+            "students_with_data",
+            "validate_data_folder",
+            "accept_stamp",
+            "list_snapshots",
+            "snapshot_for_file",
+            "rapporten_usage",
+            "open_data_folder",
+            "open_path",
+            "print_pdf",
+            "render_rapport_pdf",
+            "render_po_rapport_pdf",
+            "render_rubric_pdf",
+            "render_rubric_svg",
+            "ai_detect",
+            "ai_save_settings",
+            "ai_conversations",
+            "ai_conversation",
+            "ai_new_conversation",
+            "ai_context",
+            "ai_save_context",
+            "ai_proposal",
+            "ai_apply",
+            "ai_proposal_image",
+        ];
+        // No data of the shared folder: the login flow itself, the start-up screens, this PC's
+        // files, an editor session `editor_open` checked, bundled assets, dialogs.
+        const NO_SHARED_DATA: &[&str] = &[
+            "list_years",
+            "get_data_dir",
+            "data_folder_status",
+            "restart_app",
+            "key_file_copy",
+            "restore_key_file",
+            "choose_data_folder",
+            "read_local_session",
+            "write_local_session",
+            "set_watch_year",
+            "pick_image_file",
+            "read_clipboard_image",
+            "verify_pin",
+            "set_first_pin",
+            "recover_with_code",
+            "logout",
+            "login_gast",
+            "save_text_as",
+            "editor_update",
+            "editor_unset",
+            "editor_refresh",
+            "editor_resend",
+            "editor_close",
+            "editor_complete",
+            "editor_hover",
+            "editor_definition",
+            "editor_jump_from_click",
+            "editor_jump_from_cursor",
+            "bundled_project_file",
+            "problem_info",
+            "open_log_folder",
+            "log_ui_error",
+            "ai_stop",
+            "ai_syllabus_list",
+            "ai_open_syllabus_folder",
+            "ai_presets",
+            "ai_pick_attachments",
+        ];
+        let lists = [READ_RULES, WRITE_RULES, SESSION_CHECKED, NO_SHARED_DATA];
+        let source = include_str!("lib.rs");
+        let start = source.find("collect_commands![").unwrap();
+        let end = start + source[start..].find("])").unwrap();
+        let listed: Vec<&str> = source[start..end]
+            .lines()
+            .skip(1)
+            .filter_map(|l| l.trim().trim_end_matches(',').rsplit("::").next())
+            .filter(|n| !n.is_empty())
+            .collect();
+        for name in &listed {
+            let n = lists.iter().filter(|l| l.contains(name)).count();
+            assert_eq!(n, 1, "command {name} must be in exactly one rights list");
+        }
+        for name in lists.iter().flat_map(|l| l.iter()) {
             assert!(listed.contains(name), "{name} is not a command any more");
         }
     }

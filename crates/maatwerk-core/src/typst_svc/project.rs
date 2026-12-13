@@ -139,11 +139,21 @@ const PROJECT_FILES: [(&str, assets::ProjectFile); 2] = [
 /// released version is replaced by the current one here, silently (ADR-0002 5a); a changed copy
 /// is never touched. A colleague writing the folder at the same moment wins (C17).
 pub fn check_project_files(storage: &Storage, id: &str) -> Result<Vec<ProjectFileStatus>> {
+    project_files(storage, id, true)
+}
+
+/// [`check_project_files`], with the silent update only when `may_update`: a session that may
+/// not change the opdracht (another vak's, step 55a.3) gets the states as a read-only app does.
+pub fn project_files(
+    storage: &Storage,
+    id: &str,
+    may_update: bool,
+) -> Result<Vec<ProjectFileStatus>> {
     crate::opdracht_images::check_opdracht_id(id)?;
     let mut out = Vec::new();
     for (name, file) in PROJECT_FILES {
         let rel = RelPath::parse(&format!("opdrachten/{id}/{name}"))?;
-        out.push(project_file_status(storage, &rel, name, file)?);
+        out.push(project_file_status(storage, &rel, name, file, may_update)?);
     }
     Ok(out)
 }
@@ -156,6 +166,7 @@ fn project_file_status(
     rel: &RelPath,
     name: &'static str,
     file: assets::ProjectFile,
+    may_update: bool,
 ) -> Result<ProjectFileStatus> {
     let bundled_version = file.current_version();
     let status = |state, version, hash| ProjectFileStatus {
@@ -176,7 +187,7 @@ fn project_file_status(
             Some(v) if v == bundled_version => {
                 status(ProjectFileState::Current, version, Some(hash))
             }
-            Some(_) if attempt == 0 => {
+            Some(_) if attempt == 0 && may_update => {
                 match storage.write_text(rel, file.bundled(), Expect::Hash(&hash)) {
                     Ok(new) => status(ProjectFileState::Updated, Some(bundled_version), Some(new)),
                     Err(Error::Conflict { .. }) => continue,
