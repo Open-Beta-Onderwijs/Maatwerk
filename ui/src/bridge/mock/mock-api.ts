@@ -59,6 +59,7 @@ import type {
 import { MockAi } from './mock-ai';
 import { vakNumbers as mockVakNumbers } from './mock-numbers';
 import { readFormats, type VakNumbers } from '../../domain/numbers';
+import { obsUsageOf, type ObsUsage } from '../../domain/obs-locks';
 import { MockEditor } from './mock-editor';
 import { cannedPdf } from './pdf';
 import { stampMeta } from '../../domain/ids';
@@ -1157,6 +1158,16 @@ export class MockApi implements MaatwerkApi {
           .reverse(),
     };
     return mockVakNumbers(files, year, vak, readFormats(read('instellingen.json')));
+  }
+
+  /** As `data::observatie_usage` (decision 217): scopes of every vak, after a login. */
+  async observatieUsage(): Promise<ObsUsage> {
+    this.record('observatieUsage', []);
+    if (!this.authSession) throw backendError('forbidden', 'Niet ingelogd.');
+    const years = this.list('').filter((n) => /^\d{4}-\d{4}$/.test(n));
+    const exams = years.flatMap((y) => this.jsonFilesIn(`${y}/exams`).map((f) => f.data));
+    const rubrics = this.jsonFilesIn('rubrics').map((f) => f.data);
+    return obsUsageOf(exams as never[], rubrics as never[]);
   }
 
   async rubricUsage(): Promise<Partial<Record<string, RubricUse[]>>> {

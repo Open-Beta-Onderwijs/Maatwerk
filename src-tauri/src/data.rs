@@ -233,6 +233,20 @@ pub async fn vak_numbers(
     .await
 }
 
+/// Where every observatie is used, in every vak and year (decision 217): only the scopes the
+/// Observaties tab's Toets/PO lock, delete guard and kept chips need, never another vak's exams
+/// or rubrics themselves. Typed in the UI as `ObsUsage` (`ui/src/domain/obs-locks.ts`).
+#[tauri::command]
+#[specta::specta]
+pub async fn observatie_usage(state: State<'_, Shared>) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        require_login(c)?;
+        let usage = maatwerk_core::locks::usage::observatie_usage(c.storage()?)?;
+        serde_json::to_value(usage).map_err(|e| CommandError::internal(e.to_string()))
+    })
+    .await
+}
+
 /// Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 /// listings skip them and writes to them are refused until the admin restores them.
 #[tauri::command]

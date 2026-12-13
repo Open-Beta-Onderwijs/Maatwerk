@@ -8,6 +8,7 @@ import { Channel, convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type * as Ai from './ai-api';
 import type { VakNumbers } from '../domain/numbers';
+import type { ObsUsage } from '../domain/obs-locks';
 import { normaliseForTypst } from '../domain/rapport';
 import type { DataChange, Json, MaatwerkApi, Unsubscribe } from './api';
 import {
@@ -275,6 +276,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     // The command returns JSON; its shape is `VakNumbers` (maatwerk_core::numbers).
     vakNumbers: async (year, vak) =>
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
+    // JSON of `maatwerk_core::locks::usage::ObsUsage`.
+    observatieUsage: async () => (await orThrow(c.observatieUsage())) as unknown as ObsUsage,
     tamperedFiles: () => orThrow(c.tamperedFiles()),
     acceptStamp: (relPath) => done(c.acceptStamp(relPath)),
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),

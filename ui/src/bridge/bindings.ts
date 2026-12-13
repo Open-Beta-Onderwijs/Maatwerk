@@ -139,6 +139,12 @@ export const commands = {
 	 */
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
 	/**
+	 *  Where every observatie is used, in every vak and year (decision 217): only the scopes the
+	 *  Observaties tab's Toets/PO lock, delete guard and kept chips need, never another vak's exams
+	 *  or rubrics themselves. Typed in the UI as `ObsUsage` (`ui/src/domain/obs-locks.ts`).
+	 */
+	observatieUsage: () => typedError<Value, CommandError>(__TAURI_INVOKE("observatie_usage")),
+	/**
 	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 	 *  listings skip them and writes to them are refused until the admin restores them.
 	 */

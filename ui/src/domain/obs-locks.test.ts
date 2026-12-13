@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { lockAll, obsLockedValues } from './obs-locks';
+import { lockAll, obsLockedValues, obsUsageOf } from './obs-locks';
 
 // The cases of maatwerk-core `locks::tests::a_linked_observatie_keeps_what_its_tests_and_rubrics_use`
 // and `a_wiskunde_test_keeps_one_wiskunde_variant`.
@@ -75,5 +75,45 @@ describe('unreadable data (review 37 m2)', () => {
       schoolsoort: ['Mavo'],
       vakken: ['nat', 'bio'],
     });
+  });
+});
+
+// As maatwerk-core `locks::usage::tests::decision_217_the_usage_names_scopes_of_every_vak_only`.
+describe('obsUsageOf (maatwerk-core::locks::usage, decision 217)', () => {
+  it('names the scopes of every linked test and rubric, nothing else', () => {
+    const u = obsUsageOf(
+      [
+        {
+          id: 't-bio',
+          title: 'Geheim',
+          subject: 'bio',
+          jaarlaag: 4,
+          schoolsoort: ['Havo'],
+          obs_ids: ['o1'],
+        },
+        { id: 't-nat', subject: 'nat', jaarlaag: '3', obs_ids: ['o1', 'o2', 'o2'] },
+      ] as never[],
+      [
+        {
+          id: 'r',
+          naam: 'Verslag',
+          subject: 'bio',
+          schoolsoort: ['Vwo'],
+          jaarlagen: ['5'],
+          obs_ids: [],
+          categories: [{ obs_ids: ['o3'] }],
+        },
+      ] as never[],
+    );
+    expect(u.complete).toBe(true);
+    expect(u.usage.o1?.tests).toHaveLength(2);
+    expect(u.usage.o2?.tests).toEqual([
+      { jaarlaag: '3', schoolsoort: [], subject: 'nat', variants: [] },
+    ]);
+    expect(u.usage.o3?.rubrics).toEqual([
+      { jaarlagen: ['5'], schoolsoort: ['Vwo'], subject: 'bio' },
+    ]);
+    const text = JSON.stringify(u);
+    for (const secret of ['Geheim', 't-bio', 'Verslag']) expect(text).not.toContain(secret);
   });
 });

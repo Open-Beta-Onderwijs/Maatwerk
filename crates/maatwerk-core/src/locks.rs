@@ -14,6 +14,8 @@ use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
 
+pub mod usage;
+
 /// Whether a score record holds anything for `exam` (decision 14): an entry in `scores[exam]`
 /// (`"N"`, niet gemaakt, counts: the teacher entered it), an override, a ticked observatie or
 /// PO grading.

@@ -138,6 +138,7 @@ export type { PinCheck, PinOutcome } from './bindings';
 
 import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';
+import type { ObsUsage } from '../domain/obs-locks';
 import type { AiApi } from './ai-api';
 
 export interface MaatwerkApi {
@@ -337,6 +338,8 @@ export interface MaatwerkApi {
    * cards, Verzamelkaarten, group statistics, shown r/SE under the school's Cijfergemiddelden.
    */
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
+  /** Where every observatie is used, in every vak (decision 217): scopes only. */
+  observatieUsage(): Promise<ObsUsage>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
   /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
   tamperedFiles(): Promise<string[]>;

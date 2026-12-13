@@ -6,6 +6,7 @@
 // link that already did not fit leaves the chips free (Gegevenscontrole reports it).
 
 import { WI_VARIANTS } from './opdrachten';
+import { examWiVariants, type WisSubFields } from './wis-subs';
 
 /** The scope of a test that links the observatie. */
 export interface TestScope {
@@ -29,6 +30,53 @@ export interface RubricScope {
 export interface ObsLinkScopes {
   tests: readonly TestScope[];
   rubrics: readonly RubricScope[];
+}
+
+/**
+ * Where every observatie is used, in every vak and year (`observatieUsage`, decision 217): only
+ * the scopes of the linked tests and rubrics, never another vak's exams or rubrics themselves.
+ * `complete` false: a year or the rubrics could not be read (the form fails closed).
+ */
+export interface ObsUsage {
+  usage: Partial<Record<string, ObsLinkScopes>>;
+  complete: boolean;
+}
+
+/** A test or rubric as `obsUsageOf` reads it. */
+type Linking = WisSubFields & {
+  obs_ids?: readonly string[] | null;
+  jaarlaag?: string | number | null;
+  jaarlagen?: readonly (string | number)[] | null;
+  schoolsoort?: readonly string[] | null;
+  subject?: string | null;
+  categories?: readonly { obs_ids?: readonly string[] | null }[] | null;
+};
+
+/** As `maatwerk_core::locks::usage::observatie_usage` (the mock backend). */
+export function obsUsageOf(exams: readonly Linking[], rubrics: readonly Linking[]): ObsUsage {
+  const usage: Record<string, { tests: TestScope[]; rubrics: RubricScope[] }> = {};
+  const of = (id: string) => (usage[id] ??= { tests: [], rubrics: [] });
+  for (const e of exams)
+    for (const id of new Set(e.obs_ids ?? []))
+      of(id).tests.push({
+        jaarlaag: e.jaarlaag == null ? '' : String(e.jaarlaag),
+        schoolsoort: [...(e.schoolsoort ?? [])],
+        subject: e.subject ?? '',
+        variants: examWiVariants(e),
+      });
+  for (const r of rubrics) {
+    const ids = new Set([
+      ...(r.obs_ids ?? []),
+      ...(r.categories ?? []).flatMap((c) => c.obs_ids ?? []),
+    ]);
+    for (const id of ids)
+      of(id).rubrics.push({
+        jaarlagen: (r.jaarlagen ?? []).map(String),
+        schoolsoort: [...(r.schoolsoort ?? [])],
+        subject: r.subject ?? '',
+      });
+  }
+  return { usage, complete: true };
 }
 
 /** The observatie's scope as the form holds it. */
