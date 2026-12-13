@@ -4,6 +4,8 @@
 //! async runtime use `spawn_blocking` (PLAN 2.5).
 
 use std::cell::Cell;
+use std::sync::mpsc;
+use std::time::Duration;
 
 use time::OffsetDateTime;
 use typst::diag::Warned;
@@ -80,6 +82,77 @@ pub(crate) fn evict() {
     typst::comemo::evict(10);
 }
 
+/// The time limit of a rapport, PO-rapport, rubric or opdracht render outside the editor
+/// (security review m3): a teacher text the template `eval`s, or an opdracht's code, can loop
+/// for ever (Typst bounds `while`, not nested `for`). Far above a real compile (a few seconds).
+pub const RENDER_TIME_LIMIT: Duration = Duration::from_secs(120);
+
+/// The Dutch message of a render given up on after [`RENDER_TIME_LIMIT`].
+pub fn render_timeout_message(what: &str) -> String {
+    format!(
+        "{what} duurde langer dan {} seconden en is afgebroken. Waarschijnlijk staat er een          lus in een tekst of in de opmaak (bijvoorbeeld een observatie, het leeradvies of de          opdracht).",
+        RENDER_TIME_LIMIT.as_secs()
+    )
+}
+
+/// The error of a render given up on after [`RENDER_TIME_LIMIT`].
+pub fn timed_out(what: &str) -> CompileError {
+    CompileError {
+        diagnostics: vec![Diagnostic::error(render_timeout_message(what))],
+    }
+}
+
+/// Whether `err` is a [`timed_out`] error.
+pub fn is_timed_out(err: &CompileError) -> bool {
+    let tail = render_timeout_message("");
+    err.diagnostics.len() == 1 && err.diagnostics[0].message.ends_with(&tail)
+}
+
+/// [`within_time_limit`] with [`RENDER_TIME_LIMIT`] for a compile; `what` names it in the error.
+pub fn limited<T: Send + 'static>(
+    what: &str,
+    f: impl FnOnce() -> Result<Compiled<T>, CompileError> + Send + 'static,
+) -> Result<Compiled<T>, CompileError> {
+    within_time_limit(RENDER_TIME_LIMIT, f).unwrap_or_else(|| Err(timed_out(what)))
+}
+
+/// Runs `f` on a thread of its own and waits at most `limit`: `None` after that. Typst cannot
+/// stop a compile, so a thread given up on runs on until it ends (as the editor's watchdog);
+/// the caller is free again and reports it. A panic in `f`, or no thread to run it on, is a
+/// panic here (the commands report it as an internal error). The thread defers eviction when the caller does ([`deferring_eviction`], the batch).
+pub fn within_time_limit<R: Send + 'static>(
+    limit: Duration,
+    f: impl FnOnce() -> R + Send + 'static,
+) -> Option<R> {
+    let defer = DEFER_EVICTION.get();
+    let (tx, rx) = mpsc::sync_channel(1);
+    let spawned = std::thread::Builder::new()
+        .name("maatwerk-render".into())
+        .spawn(move || {
+            DEFER_EVICTION.set(defer);
+            let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+            let _ = tx.send(result);
+        });
+    if let Err(e) = spawned {
+        // The OS has no thread to spare; `f` went with the failed spawn.
+        panic!("no render thread: {e}");
+    }
+    match rx.recv_timeout(limit) {
+        Ok(Ok(out)) => Some(out),
+        Ok(Err(payload)) => std::panic::resume_unwind(payload),
+        Err(mpsc::RecvTimeoutError::Timeout) => {
+            tracing::warn!(
+                "a render ran past {} s and was given up on",
+                limit.as_secs()
+            );
+            None
+        }
+        Err(mpsc::RecvTimeoutError::Disconnected) => {
+            panic!("the render thread ended without a result")
+        }
+    }
+}
+
 /// Runs `f` without an [`evict`] after each compile on this thread; the caller evicts itself.
 /// The cache is process-wide: a batch that evicted after every job aged an open editor's
 /// entries out (review 8a m2), so the batch evicts every few jobs instead.
@@ -145,6 +218,41 @@ pub(crate) fn svg_page(page: &typst_layout::Page) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn security_m3_a_render_past_the_limit_is_given_up_on() {
+        let quick = within_time_limit(Duration::from_secs(5), || 7);
+        assert_eq!(quick, Some(7));
+        let slow = within_time_limit(Duration::from_millis(50), || {
+            std::thread::sleep(Duration::from_secs(2));
+            7
+        });
+        assert_eq!(slow, None);
+        // A panic comes back as a panic.
+        let panicked = std::panic::catch_unwind(|| {
+            within_time_limit(Duration::from_secs(5), || -> u8 { panic!("kapot") })
+        });
+        assert!(panicked.is_err());
+        // The batch's deferral goes along to the render thread.
+        let deferred = deferring_eviction(|| {
+            within_time_limit(Duration::from_secs(5), || DEFER_EVICTION.get())
+        });
+        assert_eq!(deferred, Some(true));
+        assert_eq!(
+            within_time_limit(Duration::from_secs(5), || DEFER_EVICTION.get()),
+            Some(false)
+        );
+        let err = timed_out("Het rapport");
+        assert!(is_timed_out(&err), "{err}");
+        assert!(
+            err.diagnostics[0]
+                .message
+                .starts_with("Het rapport duurde langer dan 120")
+        );
+        assert!(!is_timed_out(&CompileError {
+            diagnostics: vec![Diagnostic::error("unknown variable")]
+        }));
+    }
 
     #[test]
     fn review_8a_m2_eviction_is_deferred_only_inside_and_restored_after_a_panic() {

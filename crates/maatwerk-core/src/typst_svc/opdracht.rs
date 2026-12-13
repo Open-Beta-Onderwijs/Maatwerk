@@ -9,7 +9,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use time::OffsetDateTime;
 use typst::foundations::{Dict, IntoValue};
 
-use super::compile::{CompileError, Compiled, compile_pdf, compile_svg_pages};
+use super::compile::{CompileError, Compiled, compile_pdf, compile_svg_pages, limited};
 use super::fonts::FontStore;
 use super::project::TypstProject;
 use super::world::MaatwerkWorld;
@@ -152,7 +152,8 @@ pub fn render_assignment_pdf(
     inputs: &OpdrachtInputs,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&opdracht_world(fonts, project, inputs, now))
+    let world = opdracht_world(fonts, project, inputs, now);
+    limited("De opdracht", move || compile_pdf(&world))
 }
 
 /// Compiles one opdracht to one SVG string per page, in memory (path C, the editor preview).
@@ -162,7 +163,8 @@ pub fn render_assignment_svg_pages(
     inputs: &OpdrachtInputs,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<String>>, CompileError> {
-    compile_svg_pages(&opdracht_world(fonts, project, inputs, now))
+    let world = opdracht_world(fonts, project, inputs, now);
+    limited("De opdracht", move || compile_svg_pages(&world))
 }
 
 #[cfg(test)]

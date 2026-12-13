@@ -113,7 +113,40 @@ fn rename_or_write(
 /// file at that moment) is retried with the rename backoff (review 4a m6); after the last
 /// attempt, or on any other error, the error is returned.
 pub(crate) fn read_retrying(path: &Path) -> io::Result<Vec<u8>> {
-    read_retrying_with(path, &|p| fs::read(p), &std::thread::sleep)
+    read_retrying_with(
+        path,
+        &|p| read_capped(p, MAX_READ_BYTES),
+        &std::thread::sleep,
+    )
+}
+
+/// The largest file the storage reads (security review m3): the vault's plain limit and room
+/// for its header. Nothing Maatwerk writes comes near it (images 25 MiB, photos 5 MiB); a
+/// planted multi-GB file is refused instead of read into memory on every PC.
+pub(crate) const MAX_READ_BYTES: u64 = crate::vault::MAX_PLAIN_BYTES as u64 + 1024 * 1024;
+
+/// The file's bytes, or `InvalidData` when it holds more than `cap` (also when it grows while
+/// being read: at most `cap + 1` bytes are read).
+pub(crate) fn read_capped(path: &Path, cap: u64) -> io::Result<Vec<u8>> {
+    use std::io::Read;
+    let file = fs::File::open(path)?;
+    let hint = file.metadata().map_or(0, |m| m.len());
+    if hint > cap {
+        return Err(too_large(cap));
+    }
+    let mut bytes = Vec::with_capacity(usize::try_from(hint).unwrap_or(0));
+    file.take(cap + 1).read_to_end(&mut bytes)?;
+    if bytes.len() as u64 > cap {
+        return Err(too_large(cap));
+    }
+    Ok(bytes)
+}
+
+fn too_large(cap: u64) -> io::Error {
+    io::Error::new(
+        io::ErrorKind::InvalidData,
+        format!("het bestand is groter dan {} MiB", cap / (1024 * 1024)),
+    )
 }
 
 /// [`read_retrying`] with the read and sleep injected, for failure tests.
@@ -163,6 +196,18 @@ fn is_sharing_error(e: &io::Error) -> bool {
 mod tests {
     use super::*;
     use std::cell::{Cell, RefCell};
+
+    #[test]
+    fn security_m3_a_file_over_the_cap_is_not_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("groot.json");
+        fs::write(&path, vec![b'x'; 11]).unwrap();
+        assert_eq!(read_capped(&path, 11).unwrap().len(), 11);
+        let err = read_capped(&path, 10).unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+        assert!(err.to_string().contains("groter dan"), "{err}");
+        assert!(MAX_READ_BYTES > crate::vault::MAX_PLAIN_BYTES as u64);
+    }
 
     fn names_in(dir: &Path) -> Vec<String> {
         let mut v: Vec<String> = fs::read_dir(dir)

@@ -16,7 +16,10 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use typst::foundations::Bytes;
 
-use super::compile::{CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages};
+use super::compile::{
+    CompileError, Compiled, RENDER_TIME_LIMIT, compile_document, compile_pdf, compile_svg_pages,
+    is_timed_out, limited, within_time_limit,
+};
 use super::fonts::FontStore;
 use super::world::{INTERNAL_DIR, MaatwerkWorld, Mount, WorldSpec};
 use crate::assets;
@@ -154,8 +157,9 @@ pub fn render_rapport_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&rapport_world(fonts.clone(), data, data_dir, now))
-        .map_err(|e| name_eval_field(e, &fonts, data_dir, now, &rapport_eval_fields(data)))
+    let world = rapport_world(fonts.clone(), data, data_dir, now);
+    limited("Het rapport", move || compile_pdf(&world))
+        .map_err(|e| name_eval_field_limited(e, &fonts, data_dir, now, rapport_eval_fields(data)))
 }
 
 /// Compiles the PO rapport to PDF.
@@ -165,8 +169,9 @@ pub fn render_po_rapport_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&po_rapport_world(fonts.clone(), data, data_dir, now))
-        .map_err(|e| name_eval_field(e, &fonts, data_dir, now, &po_eval_fields(data)))
+    let world = po_rapport_world(fonts.clone(), data, data_dir, now);
+    limited("Het PO-rapport", move || compile_pdf(&world))
+        .map_err(|e| name_eval_field_limited(e, &fonts, data_dir, now, po_eval_fields(data)))
 }
 
 /// Compiles the empty rubric to PDF. It evaluates no teacher markup (the levels are plain text).
@@ -176,7 +181,8 @@ pub fn render_rubric_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&rubric_print_world(fonts, data, data_dir, now))
+    let world = rubric_print_world(fonts, data, data_dir, now);
+    limited("De rubric", move || compile_pdf(&world))
 }
 
 /// The empty rubric as one SVG per page: the rubric preview panel (step 51b).
@@ -186,7 +192,8 @@ pub fn render_rubric_svg_pages(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<String>>, CompileError> {
-    compile_svg_pages(&rubric_print_world(fonts, data, data_dir, now))
+    let world = rubric_print_world(fonts, data, data_dir, now);
+    limited("De rubric", move || compile_svg_pages(&world))
 }
 
 /// A teacher text the template evaluates as markup (`eval` in `rapport.typ`), and where the
@@ -274,6 +281,25 @@ fn images_mount(data_dir: &DataDir) -> Mount {
 /// Review 5a m3: an error in an eval'd text points into `rapport.typ`, not at the text. After a
 /// failed rapport, each distinct text is compiled on its own; the first one that fails is named
 /// in a hint on the first error. Costs nothing when the rapport compiles.
+/// [`name_eval_field`] within the render time limit (it compiles every text again, one of which
+/// may be the loop): past it, or after a time-out of the render itself, `err` as it is.
+fn name_eval_field_limited(
+    err: CompileError,
+    fonts: &Arc<FontStore>,
+    data_dir: &DataDir,
+    now: OffsetDateTime,
+    fields: Vec<EvalField>,
+) -> CompileError {
+    if is_timed_out(&err) {
+        return err;
+    }
+    let (fonts, data_dir, plain) = (fonts.clone(), data_dir.clone(), err.clone());
+    within_time_limit(RENDER_TIME_LIMIT, move || {
+        name_eval_field(err, &fonts, &data_dir, now, &fields)
+    })
+    .unwrap_or(plain)
+}
+
 fn name_eval_field(
     mut err: CompileError,
     fonts: &Arc<FontStore>,
