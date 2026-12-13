@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-13 (55a.3a B1 fixed, rights plan 55a.3c-h)
+Last updated: 2026-12-13 (55a.3 triage recorded, 55a.4 chunk plan)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -93,9 +93,35 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       Open from the review, for the user (55a.4 triage): m1 (throttle across restarts, idle
       logout), m2 (AI web tools default), m4 (projectgroep policy; recorded as known limit),
       n1-n4.
-      **Next action:** report 55a.3 to the user (stop); then 55a.4. The user: Apple enrolment
-      (individual) and the SignPath application, then the secrets (`docs/release.md` "Code
-      signing").
+- [x] 55a.3 triage, the user's answers (2026-12-13), fixed together with the 55a.4 findings:
+  - m1: the PIN-attempt counter survives an app restart. No idle logout.
+  - m2: AI web search and fetch stay on; the AI notice gets one line that colleagues'
+    opdrachten are untrusted input.
+  - m4: no change, the known limit in ADR-0006 stays.
+  - n1-n4 all done: Linux target in `deny.toml`; no student ids in the plain local logs; CSV
+    exports guard text cells against Excel formulas (`=`, `+`, `-`, `@`); who holds the
+    production encryption key written down.
+- [ ] 55a.4 Whole-codebase review, in chunks (resumable). Each chunk is one fresh reviewer
+      subagent (Appendix C, extended per PLAN-2 55a.4) on one area, writing
+      `docs/reviews/review-1.0/NN-area.md`, committed on its own, then ticked here. A session
+      that stops resumes at the first unticked chunk; a chunk cut off mid-way is redone.
+  - [ ] 01 `maatwerk-grades` + `-wasm` + `maatwerk-cli` + `tools/` (~10k lines)
+  - [ ] 02 core: storage, vault, auth, rights, paths, locks, integrity, data_location (~13k)
+  - [ ] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k)
+  - [ ] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k)
+  - [ ] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k)
+  - [ ] 06 `src-tauri` + `ui/src/bridge` + services, store (~17k)
+  - [ ] 07 ui: domain, utils (~13k)
+  - [ ] 08 ui: screens, overview, shell (~18k)
+  - [ ] 09 ui: modals (~16k)
+  - [ ] 10 ui: components, editor, the remaining top-level files (~16k)
+  - [ ] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens)
+  - [ ] 12 Cross-cutting, tool-driven: layering (`cargo tree`, imports), files over ~500
+        lines, dead code, duplication across chunks, docs drift, test coverage per area
+  - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
+        report to the user with the fix list (55a.3 triage items included).
+        **Next action:** 55a.4 chunk 01. The user: Apple enrolment (individual) and the SignPath
+        application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
