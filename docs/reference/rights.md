@@ -23,7 +23,7 @@ A session is what the login screen started on this PC. Its role is checked again
 
 "The vak" below is the session's login vak. A teacher of two vakken logs in for each separately
 (**new**, decision 218: score files only of the login vak). A bare `docent` login without a vak
-has no rights (**new**). A deactivated user has none either. `wi` owns the wiskunde variants
+(older apps) reads only what every login reads and writes nothing (**new**). A deactivated user has none either. `wi` owns the wiskunde variants
 (`wisob`, `wisa`-`wisd`) of observaties and opdrachten (`rights::vakken_fit`).
 
 How a file belongs to a vak: exams, groups and rubrics by `subject`; observaties by

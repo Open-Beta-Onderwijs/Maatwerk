@@ -19,7 +19,9 @@ use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
+pub mod access;
 pub(crate) mod scores;
+pub use access::{Access, Kind, kind_of};
 use scores::str_list;
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app
@@ -221,64 +223,46 @@ pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
         .then_some((year, vak, stem))
 }
 
-/// Checks a JSON write from the UI against the session's rights. Guarded: score files (step 35),
-/// the Cijfergemiddelden in `instellingen.json` (step 38), what the admin sets of a gebruiker
-/// (step 44c) and the RTTI uitleg / leeradvies files (step 45); `new` = `None` is a delete.
+/// Checks a JSON write from the UI against the session's rights (`docs/reference/rights.md`
+/// "Changing"); `new` = `None` is a delete. Default deny (step 55a.3, decision 216): a path
+/// without a rule is refused, and every write needs a session whose role holds now.
 pub fn check_json_write(
     storage: &Storage,
     session: Option<&Session>,
     rel: &RelPath,
     new: Option<&Value>,
 ) -> Result<()> {
-    if crate::berichten::is_berichten_path(rel) {
-        return Err(forbidden(
+    let kind = kind_of(rel.as_str());
+    match &kind {
+        Kind::Berichten => Err(forbidden(
             "Berichten worden alleen via het berichtenpaneel geschreven.",
-        ));
-    }
-    // Presence goes through `update_presence` only, which keeps a gast to its own file (the
-    // storage lets a gast write presence; review 35-36 n2).
-    if rel
-        .as_str()
-        .split_once('/')
-        .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(crate::storage::PRESENCE_DIR))
-    {
-        return Err(forbidden(
+        )),
+        // Presence goes through `update_presence` only, which keeps everyone to their own file
+        // (the storage lets a gast write presence; review 35-36 n2).
+        Kind::Presence => Err(forbidden(
             "Aanwezigheid wordt alleen door Maatwerk zelf geschreven.",
-        ));
-    }
-    if rel
-        .as_str()
-        .eq_ignore_ascii_case(crate::snapshots::SETTINGS_FILE)
-    {
-        return check_settings_write(storage, session, rel, new);
-    }
-    if is_user_file(rel.as_str()) {
-        return check_user_write(storage, session, rel, new);
-    }
-    if let Some(vak) = rtti_template_vak(rel.as_str()) {
-        return check_rtti_write(storage, session, &vak);
-    }
-    if let Some(id) = opdracht_of(rel.as_str()) {
-        check_opdracht_folder(storage, session, id)?;
-        let is_json = rel
-            .as_str()
-            .rsplit('/')
-            .next()
-            .is_some_and(|f| f.eq_ignore_ascii_case("opdracht.json"));
-        if is_json
-            && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
-            && !vakken_fit(&str_list(new.get("vakken")), vak)
-        {
-            return Err(forbidden(
-                "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
-            ));
+        )),
+        Kind::Settings => check_settings_write(storage, session),
+        Kind::User => check_user_write(storage, session, rel, new),
+        Kind::Rtti(vak) => check_rtti_write(storage, session, vak),
+        Kind::Opdracht { id, json } => {
+            check_opdracht_folder(storage, session, id)?;
+            if *json
+                && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
+                && !vakken_fit(&str_list(new.get("vakken")), vak)
+            {
+                return Err(forbidden(
+                    "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
+                ));
+            }
+            Ok(())
         }
-        return Ok(());
+        Kind::Score(_) => {
+            let file = score_file(rel.as_str()).expect("a score kind is a score file");
+            scores::check_score_write(storage, session, rel, file, new)
+        }
+        _ => access::check_other_write(storage, session, rel, &kind, new),
     }
-    let Some((year, vak, student)) = score_file(rel.as_str()) else {
-        return Ok(());
-    };
-    scores::check_score_write(storage, session, rel, (year, vak, student), new)
 }
 
 /// The opdracht id of a file in its folder (`opdrachten/<id>/<file…>`), else `None`.
@@ -325,30 +309,15 @@ pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &
     }
 }
 
-/// Only the admin changes the school's Cijfergemiddelden (decision 91): a write that leaves
-/// `gemiddelden` as it is passes for everyone, as before step 38.
-fn check_settings_write(
-    storage: &Storage,
-    session: Option<&Session>,
-    rel: &RelPath,
-    new: Option<&Value>,
-) -> Result<()> {
-    let field = crate::numbers::format::SCHOOL_FIELD;
-    let old = storage.read_json(rel).ok().flatten();
-    let before = old.as_ref().and_then(|v| v.get(field));
-    let after = new.and_then(|v| v.get(field));
-    if before == after {
-        return Ok(());
-    }
-    let admin = match session {
-        Some(session) => effective_role(storage, session)? == Some(Role::Beheer),
-        None => false,
-    };
-    if admin {
+/// `instellingen.json` is the admin's (Instellingen; the Cijfergemiddelden of decision 91 too).
+/// Before step 55a.3 only `gemiddelden` was guarded; no other role's screen writes the file.
+fn check_settings_write(storage: &Storage, session: Option<&Session>) -> Result<()> {
+    if access::writer(storage, session)? == Role::Beheer {
         Ok(())
     } else {
         Err(forbidden(
-            "Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).",
+            "Alleen de beheerder mag de instellingen wijzigen (ook de cijfergemiddelden, \
+             Instellingen › Cijfergemiddelden).",
         ))
     }
 }
@@ -411,18 +380,6 @@ pub const ADMIN_USER_FIELDS: [&str; 9] = [
     "isAdmin",
     "kleur",
 ];
-
-/// `gebruikers/<id>.json` (one level, any case).
-fn is_user_file(rel: &str) -> bool {
-    let mut parts = rel.split('/');
-    matches!(
-        (parts.next(), parts.next(), parts.next()),
-        (Some(dir), Some(file), None)
-            if dir.eq_ignore_ascii_case("gebruikers")
-                && file.len() > 5
-                && file[file.len() - 5..].eq_ignore_ascii_case(".json")
-    )
-}
 
 /// The PIN fields of a gebruiker: set only by the core's own PIN flows (first PIN, change,
 /// reset, recovery codes in `auth`), never by a UI write (review 44c M2).

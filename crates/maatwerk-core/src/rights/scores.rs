@@ -30,9 +30,22 @@ pub(super) fn check_score_write(
         .ok_or_else(|| forbidden("Deze gebruiker is gedeactiveerd."))?;
     match role {
         Role::Beheer => return Ok(()),
-        Role::Bestuur(ref v) if v.eq_ignore_ascii_case(vak) => return Ok(()),
         Role::Gast(_) => return Err(Error::GuestReadOnly),
-        _ => {}
+        // Decision 218: only the login vak's score files (a teacher of two vakken logs in per
+        // vak); a bare `docent` login has none.
+        Role::Bestuur(ref v) | Role::Docent(Some(ref v)) if !v.eq_ignore_ascii_case(vak) => {
+            return Err(forbidden(format!(
+                "Je bent ingelogd voor een ander vak: log in voor {vak} om deze scores te \
+                 wijzigen."
+            )));
+        }
+        Role::Docent(None) => {
+            return Err(forbidden(
+                "Log opnieuw in en kies je vak: deze inlog kent je vak niet.",
+            ));
+        }
+        Role::Bestuur(_) => return Ok(()),
+        Role::Docent(Some(_)) => {}
     }
     // Fail closed: an unreadable file is not "empty" (review 35-36 m6). A colleague's change
     // between this read and the write is caught by the write's own compare-and-swap: the UI

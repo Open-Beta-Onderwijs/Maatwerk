@@ -124,7 +124,7 @@ fn score_paths_are_recognised() {
 #[test]
 fn a_teacher_changes_only_scores_of_own_students() {
     let (_t, s) = setup();
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     let new = json!({ "student_id": "x", "scores": { "t1": { "q1": 3 } } });
     assert!(check(&s, &a, "1", new.clone()).is_ok());
     assert!(is_forbidden(check(&s, &a, "3", new.clone())));
@@ -132,7 +132,7 @@ fn a_teacher_changes_only_scores_of_own_students() {
         is_forbidden(check(&s, &a, "5", new.clone())),
         "a group without teacher"
     );
-    let b = session("gebr-b", Role::Docent(None));
+    let b = session("gebr-b", Role::Docent(Some("nat".into())));
     assert!(check(&s, &b, "3", new.clone()).is_ok());
     assert!(is_forbidden(check(&s, &b, "1", new)));
 }
@@ -140,7 +140,7 @@ fn a_teacher_changes_only_scores_of_own_students() {
 #[test]
 fn overrides_observaties_and_other_keys_are_locked_too() {
     let (_t, s) = setup();
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     for new in [
         json!({ "overrides": { "t1": { "cijfer": 7.0, "berekend": null } } }),
         json!({ "observations": { "t1": ["o1"] } }),
@@ -159,7 +159,7 @@ fn bookkeeping_and_unchanged_writes_pass() {
         "3",
         json!({ "student_id": "3", "scores": { "t1": { "q1": 2 } } }),
     );
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     let same = json!({ "student_id": "3", "scores": { "t1": { "q1": 2 } },
                        "_meta": { "updatedBy": "gebr-a" } });
     assert!(check(&s, &a, "3", same).is_ok());
@@ -179,7 +179,7 @@ fn voorzitter_secretaris_and_admin_change_every_score_of_the_vak() {
         }
     }
     // Logged in as a plain teacher, the voorzitter has only their groups (none here).
-    let v = session("gebr-v", Role::Docent(None));
+    let v = session("gebr-v", Role::Docent(Some("nat".into())));
     assert!(is_forbidden(check(&s, &v, "1", new.clone())));
     // Bestuur of another vak gives nothing for nat.
     let other = session("gebr-v", Role::Bestuur("bio".into()));
@@ -224,7 +224,7 @@ fn a_deactivated_user_and_no_session_write_no_scores() {
     .unwrap();
     assert!(is_forbidden(check(
         &s,
-        &session("gebr-a", Role::Docent(None)),
+        &session("gebr-a", Role::Docent(Some("nat".into()))),
         "1",
         new
     )));
@@ -248,24 +248,30 @@ fn presence_files_are_not_written_through_the_json_commands() {
 }
 
 #[test]
-fn other_files_are_not_guarded() {
+fn security_m1_an_exam_needs_a_session_now() {
+    // Before step 55a.3 every file without a rule of its own was open, also before a login.
     let (_t, s) = setup();
     let rel = RelPath::parse(&format!("{Y}/exams/t1.json")).unwrap();
-    assert!(check_json_write(&s, None, &rel, Some(&json!({}))).is_ok());
+    assert!(is_forbidden(check_json_write(
+        &s,
+        None,
+        &rel,
+        Some(&json!({}))
+    )));
 }
 
 #[test]
 fn deleting_a_score_file_needs_the_right() {
     let (_t, s) = setup();
     put_scores(&s, "3", json!({ "scores": { "t1": { "q1": 2 } } }));
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     assert!(is_forbidden(check_json_write(
         &s,
         Some(&a),
         &score_rel("3"),
         None
     )));
-    let b = session("gebr-b", Role::Docent(None));
+    let b = session("gebr-b", Role::Docent(Some("nat".into())));
     assert!(check_json_write(&s, Some(&b), &score_rel("3"), None).is_ok());
 }
 
@@ -276,11 +282,11 @@ fn an_unreadable_score_file_fails_closed() {
     let (_t, s) = setup();
     s.write_text(&score_rel("3"), "{ niet geldig", Expect::Any)
         .unwrap();
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     assert!(check_json_write(&s, Some(&a), &score_rel("3"), None).is_err());
     assert!(check(&s, &a, "3", json!({})).is_err());
     // Missing is not unreadable: a new file is checked against nothing.
-    let b = session("gebr-b", Role::Docent(None));
+    let b = session("gebr-b", Role::Docent(Some("nat".into())));
     assert!(check(&s, &b, "4", json!({ "scores": { "t1": { "q1": 1 } } })).is_ok());
 }
 
@@ -288,7 +294,7 @@ fn an_unreadable_score_file_fails_closed() {
 fn removing_observaties_the_exam_dropped_is_an_exam_edit() {
     let (_t, s) = setup();
     put_scores(&s, "3", json!({ "observations": { "t1": ["o1", "o9"] } }));
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     // o9 is no longer on the exam: anyone editing the exam may drop it.
     assert!(check(&s, &a, "3", json!({ "observations": { "t1": ["o1"] } })).is_ok());
     // o1 is still on the exam: unticking it is a score change.
@@ -310,7 +316,7 @@ fn removing_observaties_the_exam_dropped_is_an_exam_edit() {
 fn entries_of_a_deleted_exam_may_only_be_removed() {
     let (_t, s) = setup();
     put_scores(&s, "3", json!({ "scores": { "gone": { "q1": 2 } } }));
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     assert!(check(&s, &a, "3", json!({ "scores": {} })).is_ok());
     assert!(is_forbidden(check(
         &s,
@@ -323,7 +329,7 @@ fn entries_of_a_deleted_exam_may_only_be_removed() {
 #[test]
 fn a_projectgroep_with_an_own_student_may_be_graded() {
     let (_t, s) = setup();
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     // Student 3 (B's) shares g1 with student 1 (A's).
     // `ownLines: []` where the file had none is no change of own lines.
     let graded = json!({ "scores": { "p1": { "c1": 4 } },
@@ -346,14 +352,14 @@ fn own_lines_only_by_the_students_teacher() {
                                        "ownLines": [{ "label": "x", "value": 1 }] } } });
     assert!(is_forbidden(check(
         &s,
-        &session("gebr-a", Role::Docent(None)),
+        &session("gebr-a", Role::Docent(Some("nat".into()))),
         "3",
         line.clone()
     )));
     assert!(
         check(
             &s,
-            &session("gebr-b", Role::Docent(None)),
+            &session("gebr-b", Role::Docent(Some("nat".into()))),
             "3",
             line.clone()
         )
@@ -398,7 +404,7 @@ fn moving_into_a_projectgroep_takes_its_grading() {
         "4",
         json!({ "po": { "p2": { "projectgroep": "old", "ownLines": lines } } }),
     );
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     let moved = json!({ "scores": { "p2": { "c1": 2 } },
                         "po": { "p2": { "projectgroep": "h1", "comment": "ok", "ownLines": lines } } });
     assert!(check(&s, &a, "4", moved.clone()).is_ok());
@@ -427,7 +433,7 @@ fn moving_into_a_projectgroep_takes_its_grading() {
 fn a_first_grading_of_a_foreign_projectgroep_is_no_move() {
     let (_t, s) = setup();
     // g2 = {4}, B's only; student 4 has nothing for p1 yet.
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     let first =
         json!({ "scores": { "p1": { "c1": 4 } }, "po": { "p1": { "projectgroep": "g2" } } });
     assert!(is_forbidden(check(&s, &a, "4", first)));
@@ -442,7 +448,7 @@ fn a_student_outside_every_projectgroep_may_only_lose_the_po() {
         "2",
         json!({ "scores": { "p1": { "c1": 2 } }, "po": { "p1": { "projectgroep": "g9" } } }),
     );
-    let b = session("gebr-b", Role::Docent(None));
+    let b = session("gebr-b", Role::Docent(Some("nat".into())));
     assert!(check(&s, &b, "2", json!({ "scores": {}, "po": {} })).is_ok());
     assert!(is_forbidden(check(
         &s,
@@ -469,7 +475,7 @@ fn review_m3_a_grading_without_projectgroep_is_not_cleared_by_another_teacher() 
     let (_t, s) = setup();
     // Student 4 (B's, alone in g2) has PO scores but no `po.projectgroep`.
     put_scores(&s, "4", json!({ "scores": { "p1": { "c1": 3 } } }));
-    let a = session("gebr-a", Role::Docent(None));
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
     assert!(is_forbidden(check(&s, &a, "4", json!({ "scores": {} }))));
     // Nothing there yet: an empty write is no change of grading.
     put_scores(
@@ -495,7 +501,7 @@ fn only_the_admin_adds_removes_or_changes_a_gebruiker() {
     let new_rel = RelPath::parse("gebruikers/gebr-new.json").unwrap();
     let old = s.read_json(&rel).unwrap().unwrap();
     let admin = session("admin", Role::Beheer);
-    let teacher = session("gebr-a", Role::Docent(None));
+    let teacher = session("gebr-a", Role::Docent(Some("nat".into())));
     let voorzitter = session("gebr-v", Role::Bestuur("nat".into()));
     let fake = session("gebr-a", Role::Beheer);
 
@@ -552,7 +558,7 @@ fn nobody_changes_the_pin_fields_through_a_write() {
     with_pin["recoveryCodeHashes"] = json!(["a"]);
     s.write_json(&rel, &with_pin, Expect::Any).unwrap();
     let admin = session("admin", Role::Beheer);
-    let teacher = session("gebr-a", Role::Docent(None));
+    let teacher = session("gebr-a", Role::Docent(Some("nat".into())));
     for field in PIN_USER_FIELDS {
         for value in [Value::Null, json!("other")] {
             let mut next = with_pin.clone();
@@ -585,7 +591,7 @@ fn nobody_changes_the_pin_fields_through_a_write() {
 }
 
 #[test]
-fn only_the_admin_changes_the_cijfergemiddelden() {
+fn only_the_admin_changes_the_settings_and_the_cijfergemiddelden() {
     let (_t, s) = setup();
     let rel = RelPath::parse("instellingen.json").unwrap();
     s.write_json(&rel, &json!({ "editor": { "timeout": 30 } }), Expect::Any)
@@ -593,7 +599,7 @@ fn only_the_admin_changes_the_cijfergemiddelden() {
     let k0 = json!({ "editor": { "timeout": 30 },
                      "gemiddelden": { "r": { "methode": "afkappen", "decimalen": 0 } } });
     let admin = session("admin", Role::Beheer);
-    let teacher = session("gebr-a", Role::Docent(None));
+    let teacher = session("gebr-a", Role::Docent(Some("nat".into())));
     let voorzitter = session("gebr-v", Role::Bestuur("nat".into()));
     assert!(check_json_write(&s, Some(&admin), &rel, Some(&k0)).is_ok());
     assert!(is_forbidden(check_json_write(
@@ -617,20 +623,16 @@ fn only_the_admin_changes_the_cijfergemiddelden() {
         &rel,
         Some(&k0)
     )));
-    // Other settings stay open, as before; so does a write that keeps the field.
+    // Step 55a.3: the other settings, and a write that keeps the field, are the admin's too
+    // (before, only `gemiddelden` was guarded).
     let other = json!({ "editor": { "timeout": 60 } });
-    assert!(check_json_write(&s, Some(&teacher), &rel, Some(&other)).is_ok());
-    s.write_json(&rel, &k0, Expect::Any).unwrap();
-    let mut kept = k0.clone();
-    kept["editor"]["timeout"] = json!(60);
-    assert!(check_json_write(&s, Some(&teacher), &rel, Some(&kept)).is_ok());
-    // Dropping the field, or deleting the file, is a change.
     assert!(is_forbidden(check_json_write(
         &s,
         Some(&teacher),
         &rel,
         Some(&other)
     )));
+    assert!(check_json_write(&s, Some(&admin), &rel, Some(&other)).is_ok());
     assert!(is_forbidden(check_json_write(
         &s,
         Some(&teacher),
@@ -678,7 +680,7 @@ fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
         &wi
     )));
     assert!(is_forbidden(ok(
-        &session("gebr-a", Role::Docent(None)),
+        &session("gebr-a", Role::Docent(Some("nat".into()))),
         &nat
     )));
     assert!(is_forbidden(ok(
@@ -693,7 +695,7 @@ fn only_the_sectiebestuur_of_the_vak_and_the_admin_change_the_rtti_uitleg() {
     // A delete needs the right too.
     assert!(is_forbidden(check_json_write(
         &s,
-        Some(&session("gebr-a", Role::Docent(None))),
+        Some(&session("gebr-a", Role::Docent(Some("nat".into())))),
         &nat,
         None
     )));
@@ -907,8 +909,8 @@ fn check_wi(s: &Storage, who: &Session, student: &str, new: Value) -> Result<()>
 fn wiskunde_the_lock_follows_the_exams_subcategory() {
     let (_t, s) = setup();
     wiskunde_setup(&s);
-    let t1 = session("t1", Role::Docent(None));
-    let t2 = session("t2", Role::Docent(None));
+    let t1 = session("t1", Role::Docent(Some("wi".into())));
+    let t2 = session("t2", Role::Docent(Some("wi".into())));
     let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
     // S1: T1 teaches them in wisD only.
     assert!(check_wi(&s, &t1, "s1", score("wd")).is_ok());
@@ -947,7 +949,7 @@ fn wiskunde_the_lock_follows_the_exams_subcategory() {
 fn wiskunde_the_refusal_names_the_exam_when_the_student_is_in_an_own_group() {
     let (_t, s) = setup();
     wiskunde_setup(&s);
-    let t1 = session("t1", Role::Docent(None));
+    let t1 = session("t1", Role::Docent(Some("wi".into())));
     let score = |exam: &str| json!({ "scores": { exam: { "q1": 3 } } });
     let text = |r: Result<()>| r.unwrap_err().to_string();
     assert!(text(check_wi(&s, &t1, "s1", score("wb"))).contains("je groepen voor deze toets"));
@@ -962,7 +964,7 @@ fn wiskunde_an_unreadable_exam_fails_closed() {
     let (t, s) = setup();
     wiskunde_setup(&s);
     std::fs::write(t.path().join(format!("data/{Y}/exams/wb.json")), "{ kapot").unwrap();
-    let t1 = session("t1", Role::Docent(None));
+    let t1 = session("t1", Role::Docent(Some("wi".into())));
     let r = check_wi(&s, &t1, "s1", json!({ "scores": { "wb": { "q1": 3 } } }));
     assert!(r.is_err());
     // A missing exam: any own group, as before.

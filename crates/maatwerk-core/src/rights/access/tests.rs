@@ -1,0 +1,567 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Step 55a.3: the read rules and the default-deny writes (`docs/reference/rights.md`).
+
+use serde_json::{Value, json};
+
+use super::*;
+use crate::rights::check_json_write;
+use crate::storage::Expect;
+
+const Y: &str = "2025-2026";
+
+/// Docent A (`gebr-a`, nat and bio), voorzitter V of nat (`gebr-v`), docent B of bio
+/// (`gebr-b`), the admin; a gast of nat is switched on. Exams, groups and rubrics of nat and bio,
+/// observaties of nat, of bio and of both, opdrachten of nat and of bio.
+fn setup() -> (tempfile::TempDir, Storage) {
+    let tmp = tempfile::tempdir().unwrap();
+    let s =
+        Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks")).unwrap();
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    for (id, admin, vakken) in [
+        ("admin", true, vec![]),
+        ("gebr-a", false, vec!["nat", "bio"]),
+        ("gebr-b", false, vec!["bio"]),
+        ("gebr-v", false, vec!["nat"]),
+    ] {
+        put(
+            &format!("gebruikers/{id}.json"),
+            json!({ "id": id, "isAdmin": admin, "actief": true, "vakken": vakken }),
+        );
+    }
+    put(
+        "school.json",
+        json!({ "naam": "S", "secties": { "nat": { "voorzitter": "gebr-v", "gast": true } } }),
+    );
+    put("instellingen.json", json!({ "ai": { "enabled": true } }));
+    put(&format!("{Y}/students-{Y}.json"), json!({ "students": [] }));
+    for vak in ["nat", "bio"] {
+        put(
+            &format!("{Y}/exams/t-{vak}.json"),
+            json!({ "id": format!("t-{vak}"), "subject": vak }),
+        );
+        put(
+            &format!("{Y}/groups/g-{vak}.json"),
+            json!({ "id": format!("g-{vak}"), "name": "4a", "subject": vak,
+                    "docenten": ["gebr-a"], "student_ids": ["1"] }),
+        );
+        put(
+            &format!("rubrics/r-{vak}.json"),
+            rubric(&format!("r-{vak}"), vak),
+        );
+        put(
+            &format!("observaties/o-{vak}.json"),
+            json!({ "id": format!("o-{vak}"), "subjects": [vak] }),
+        );
+        put(
+            &format!("opdrachten/op-{vak}/opdracht.json"),
+            json!({ "id": format!("op-{vak}"), "vakken": [vak] }),
+        );
+    }
+    put(
+        "observaties/o-both.json",
+        json!({ "id": "o-both", "subjects": ["nat", "bio"] }),
+    );
+    (tmp, s)
+}
+
+/// A rubric the storage accepts (`rubrics/tests.rs`).
+fn rubric(id: &str, vak: &str) -> Value {
+    json!({
+        "id": id, "naam": "Verslag", "subject": vak, "schoolsoort": ["Havo"], "jaarlagen": ["4"],
+        "obs_ids": [], "categories": [{ "id": "a", "naam": "Theorie", "max": 2,
+            "soort": "normaal", "obs_ids": [],
+            "niveaus": [{ "min": 0, "max": 1, "uitleg": "x" }, { "min": 2, "max": 2, "uitleg": "y" }] }]
+    })
+}
+
+fn session(user: &str, role: &str) -> Session {
+    Session {
+        user_id: user.to_owned(),
+        role: Role::parse(role).unwrap(),
+    }
+}
+
+fn access(s: &Storage, who: Option<&Session>) -> Access {
+    Access::of(s, who).unwrap()
+}
+
+/// Reads `rel` from disk and asks whether `who` may read it.
+fn reads(s: &Storage, who: Option<&Session>, rel: &str) -> bool {
+    let value = s.read_json(&RelPath::parse(rel).unwrap()).ok().flatten();
+    access(s, who).may_read(s, rel, value.as_ref()).unwrap()
+}
+
+fn write(s: &Storage, who: Option<&Session>, rel: &str, new: Option<Value>) -> Result<()> {
+    check_json_write(s, who, &RelPath::parse(rel).unwrap(), new.as_ref())
+}
+
+fn refused(r: Result<()>) -> bool {
+    matches!(r, Err(Error::Forbidden { .. } | Error::GuestReadOnly))
+}
+
+#[test]
+fn paths_are_classified() {
+    let cases = [
+        ("config.json", Kind::Config),
+        ("School.json", Kind::School),
+        ("instellingen.json", Kind::Settings),
+        ("gebruikers/a.json", Kind::User),
+        ("afbeeldingen/gebr-a.jpg", Kind::Photo("gebr-a".into())),
+        ("aanwezigheid/a.json", Kind::Presence),
+        (&format!("{Y}/students-{Y}.json"), Kind::Students),
+        (&format!("{Y}/groups/g.json"), Kind::Group),
+        (&format!("{Y}/Exams/t.JSON"), Kind::Exam),
+        (&format!("{Y}/scores/nat/1.json"), Kind::Score("nat".into())),
+        ("observaties/o.json", Kind::Observatie),
+        ("rubrics/r.json", Kind::Rubric),
+        (
+            "opdrachten/op/opdracht.json",
+            Kind::Opdracht {
+                id: "op".into(),
+                json: true,
+            },
+        ),
+        (
+            "opdrachten/op/images/a.png",
+            Kind::Opdracht {
+                id: "op".into(),
+                json: false,
+            },
+        ),
+        ("templates/rtti/wisb_5.json", Kind::Rtti("wi".into())),
+        ("berichten/t/m.json", Kind::Berichten),
+        ("berichten-gelezen/a.json", Kind::Berichten),
+        ("sleutels.json", Kind::Other),
+        ("snapshots/2026-01-01 1200.zip", Kind::Other),
+        ("snapshots/state.json", Kind::Other),
+        (&format!("{Y}/students-2024-2025.json"), Kind::Other),
+        ("gebruikers/x/y.json", Kind::Other),
+        ("a.json", Kind::Other),
+    ];
+    for (rel, kind) in cases {
+        assert_eq!(kind_of(rel), kind, "{rel}");
+    }
+}
+
+#[test]
+fn the_login_screen_reads_only_what_it_needs() {
+    let (_t, s) = setup();
+    for rel in [
+        "config.json",
+        "school.json",
+        "gebruikers/gebr-a.json",
+        "afbeeldingen/gebr-a.jpg",
+    ] {
+        assert!(reads(&s, None, rel), "{rel}");
+    }
+    for rel in [
+        "instellingen.json",
+        "aanwezigheid/gebr-a.json",
+        &format!("{Y}/students-{Y}.json"),
+        &format!("{Y}/exams/t-nat.json"),
+        &format!("{Y}/groups/g-nat.json"),
+        &format!("{Y}/scores/nat/1.json"),
+        "observaties/o-nat.json",
+        "rubrics/r-nat.json",
+        "opdrachten/op-nat/opdracht.json",
+        "templates/rtti/nat_1.json",
+        "sleutels.json",
+    ] {
+        assert!(!reads(&s, None, rel), "{rel}");
+    }
+}
+
+#[test]
+fn a_docent_reads_the_login_vak_and_what_every_teacher_shares() {
+    let (_t, s) = setup();
+    let a = session("gebr-a", "docent:nat");
+    let a = Some(&a);
+    for rel in [
+        format!("{Y}/students-{Y}.json"),
+        format!("{Y}/exams/t-nat.json"),
+        format!("{Y}/groups/g-nat.json"),
+        format!("{Y}/scores/nat/1.json"),
+        "rubrics/r-nat.json".into(),
+        "templates/rtti/nat_1.json".into(),
+        "aanwezigheid/gebr-b.json".into(),
+        // Observaties and opdrachten of every vak (decision 136, rights.md note 3).
+        "observaties/o-bio.json".into(),
+        "opdrachten/op-bio/opdracht.json".into(),
+        "opdrachten/op-bio/opdracht.typ".into(),
+    ] {
+        assert!(reads(&s, a, &rel), "{rel}");
+    }
+    // Decision 218: not bio, although A gives bio too and teaches g-bio.
+    for rel in [
+        format!("{Y}/exams/t-bio.json"),
+        format!("{Y}/groups/g-bio.json"),
+        format!("{Y}/scores/bio/1.json"),
+        "rubrics/r-bio.json".into(),
+        "templates/rtti/bio_1.json".into(),
+        "instellingen.json".into(),
+        "sleutels.json".into(),
+        "snapshots/state.json".into(),
+    ] {
+        assert!(!reads(&s, a, &rel), "{rel}");
+    }
+}
+
+#[test]
+fn the_admin_reads_every_vak_but_not_the_core_files() {
+    let (_t, s) = setup();
+    let admin = session("admin", "beheer");
+    let admin = Some(&admin);
+    for rel in [
+        format!("{Y}/exams/t-bio.json"),
+        format!("{Y}/scores/bio/1.json"),
+        "rubrics/r-bio.json".into(),
+        "instellingen.json".into(),
+        "templates/rtti/wisa_4.json".into(),
+    ] {
+        assert!(reads(&s, admin, &rel), "{rel}");
+    }
+    for rel in [
+        "sleutels.json",
+        "snapshots/state.json",
+        "berichten/t/m.json",
+    ] {
+        assert!(!reads(&s, admin, rel), "{rel}");
+    }
+}
+
+#[test]
+fn a_gast_reads_its_vak_and_only_its_vaks_opdrachten() {
+    let (_t, s) = setup();
+    let g = session("gast-nat", "gast:nat");
+    let g = Some(&g);
+    assert!(reads(&s, g, &format!("{Y}/scores/nat/1.json")));
+    assert!(reads(&s, g, "opdrachten/op-nat/opdracht.json"));
+    assert!(reads(&s, g, "opdrachten/op-nat/opdracht.typ"));
+    assert!(!reads(&s, g, &format!("{Y}/scores/bio/1.json")));
+    assert!(!reads(&s, g, "opdrachten/op-bio/opdracht.json"));
+    assert!(!reads(&s, g, "opdrachten/op-bio/images/a.png"));
+    // A folder without opdracht.json belongs to no vak.
+    assert!(!reads(&s, g, "opdrachten/op-none/opdracht.typ"));
+}
+
+#[test]
+fn a_deactivated_user_and_a_bare_docent_read_no_vak_data() {
+    let (_t, s) = setup();
+    let bare = session("gebr-a", "docent");
+    assert!(!reads(&s, Some(&bare), &format!("{Y}/exams/t-nat.json")));
+    assert!(!reads(&s, Some(&bare), &format!("{Y}/scores/nat/1.json")));
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-a.json").unwrap(),
+        &json!({ "id": "gebr-a", "actief": false, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let a = session("gebr-a", "docent:nat");
+    assert!(!reads(&s, Some(&a), &format!("{Y}/students-{Y}.json")));
+    assert!(reads(&s, Some(&a), "school.json"));
+}
+
+#[test]
+fn nothing_is_written_before_a_login() {
+    let (_t, s) = setup();
+    for rel in [
+        "school.json".to_owned(),
+        format!("{Y}/exams/t-nat.json"),
+        format!("{Y}/groups/g-nat.json"),
+        format!("{Y}/students-{Y}.json"),
+        "observaties/o-nat.json".into(),
+        "rubrics/r-nat.json".into(),
+        "instellingen.json".into(),
+        "afbeeldingen/gebr-a.jpg".into(),
+    ] {
+        assert!(refused(write(&s, None, &rel, Some(json!({})))), "{rel}");
+        assert!(refused(write(&s, None, &rel, None)), "delete {rel}");
+    }
+}
+
+#[test]
+fn the_core_files_are_written_by_nobody_through_the_ui() {
+    let (_t, s) = setup();
+    let admin = session("admin", "beheer");
+    for rel in [
+        "config.json",
+        "sleutels.json",
+        "snapshots/state.json",
+        "snapshots/sleutels.json",
+        "snapshots/2026-01-01 1200.zip",
+        "a.json",
+    ] {
+        assert!(
+            refused(write(&s, Some(&admin), rel, Some(json!({})))),
+            "{rel}"
+        );
+        assert!(refused(write(&s, Some(&admin), rel, None)), "delete {rel}");
+    }
+}
+
+#[test]
+fn school_students_and_settings_are_the_admins() {
+    let (_t, s) = setup();
+    let admin = session("admin", "beheer");
+    let v = session("gebr-v", "bestuur:nat");
+    let a = session("gebr-a", "docent:nat");
+    let students = format!("{Y}/students-{Y}.json");
+    for rel in ["school.json", students.as_str(), "instellingen.json"] {
+        write(&s, Some(&admin), rel, Some(json!({ "x": 1 }))).unwrap();
+        for who in [&v, &a] {
+            assert!(
+                refused(write(&s, Some(who), rel, Some(json!({ "x": 2 })))),
+                "{rel}"
+            );
+        }
+    }
+    // Before 55a.3 a teacher could change every field but `gemiddelden`.
+    assert!(refused(write(
+        &s,
+        Some(&a),
+        "instellingen.json",
+        Some(json!({ "ai": { "enabled": false } }))
+    )));
+}
+
+#[test]
+fn exams_and_rubrics_of_the_login_vak_only() {
+    let (_t, s) = setup();
+    let a = session("gebr-a", "docent:nat");
+    let a = Some(&a);
+    for (kind, dir) in [("t", format!("{Y}/exams")), ("r", "rubrics".to_owned())] {
+        let own = format!("{dir}/{kind}-nat.json");
+        let other = format!("{dir}/{kind}-bio.json");
+        let new = format!("{dir}/{kind}-new.json");
+        write(&s, a, &own, Some(json!({ "subject": "nat", "x": 1 }))).unwrap();
+        write(&s, a, &new, Some(json!({ "subject": "nat" }))).unwrap();
+        write(&s, a, &own, None).unwrap();
+        // Another vak's, moving one into another vak, or creating one there.
+        assert!(refused(write(
+            &s,
+            a,
+            &other,
+            Some(json!({ "subject": "bio", "x": 1 }))
+        )));
+        assert!(refused(write(
+            &s,
+            a,
+            &other,
+            Some(json!({ "subject": "nat" }))
+        )));
+        assert!(refused(write(
+            &s,
+            a,
+            &own,
+            Some(json!({ "subject": "bio" }))
+        )));
+        assert!(refused(write(
+            &s,
+            a,
+            &new,
+            Some(json!({ "subject": "bio" }))
+        )));
+        assert!(refused(write(&s, a, &other, None)));
+    }
+    let admin = session("admin", "beheer");
+    write(&s, Some(&admin), &format!("{Y}/exams/t-bio.json"), None).unwrap();
+}
+
+#[test]
+fn groups_the_admin_and_the_bestuur_of_the_vak_for_students_and_teachers() {
+    let (_t, s) = setup();
+    let rel = format!("{Y}/groups/g-nat.json");
+    let old = json!({ "id": "g-nat", "name": "4a", "subject": "nat",
+                      "docenten": ["gebr-a"], "student_ids": ["1"] });
+    let moved = json!({ "id": "g-nat", "name": "4a", "subject": "nat",
+                        "docenten": ["gebr-a", "gebr-v"], "student_ids": ["1", "2"],
+                        "_meta": { "rev": 2 } });
+    let renamed = json!({ "id": "g-nat", "name": "4b", "subject": "nat",
+                          "docenten": ["gebr-a"], "student_ids": ["1"] });
+    let v = session("gebr-v", "bestuur:nat");
+    write(&s, Some(&v), &rel, Some(moved.clone())).unwrap();
+    assert!(refused(write(&s, Some(&v), &rel, Some(renamed.clone()))));
+    assert!(refused(write(&s, Some(&v), &rel, None)));
+    assert!(refused(write(
+        &s,
+        Some(&v),
+        &format!("{Y}/groups/new.json"),
+        Some(old.clone())
+    )));
+    // Another vak's group, and a docent.
+    let bio = format!("{Y}/groups/g-bio.json");
+    assert!(refused(write(
+        &s,
+        Some(&v),
+        &bio,
+        Some(json!({ "id": "g-bio", "name": "4a", "subject": "bio",
+                     "docenten": [], "student_ids": [] }))
+    )));
+    let a = session("gebr-a", "docent:nat");
+    assert!(refused(write(&s, Some(&a), &rel, Some(moved))));
+    let admin = session("admin", "beheer");
+    write(&s, Some(&admin), &rel, Some(renamed)).unwrap();
+    write(&s, Some(&admin), &rel, None).unwrap();
+}
+
+#[test]
+fn decision_219_shared_observaties() {
+    let (_t, s) = setup();
+    let a = session("gebr-a", "docent:nat");
+    let a = Some(&a);
+    // A shared one: changed when nat stays in it, not deleted.
+    write(
+        &s,
+        a,
+        "observaties/o-both.json",
+        Some(json!({ "subjects": ["nat", "bio"], "naam": "x" })),
+    )
+    .unwrap();
+    assert!(refused(write(
+        &s,
+        a,
+        "observaties/o-both.json",
+        Some(json!({ "subjects": ["bio"] }))
+    )));
+    assert!(refused(write(&s, a, "observaties/o-both.json", None)));
+    // Taking nat out is not "keeping the own vak": the admin does that, or the bio teacher.
+    let b = session("gebr-b", "docent:bio");
+    write(
+        &s,
+        Some(&b),
+        "observaties/o-both.json",
+        Some(json!({ "subjects": ["bio"] })),
+    )
+    .unwrap();
+    // Own vak alone: deleted; another vak's: not touched; a new one must name nat.
+    write(&s, a, "observaties/o-nat.json", None).unwrap();
+    assert!(refused(write(
+        &s,
+        a,
+        "observaties/o-bio.json",
+        Some(json!({ "subjects": ["bio", "nat"] }))
+    )));
+    assert!(refused(write(&s, a, "observaties/o-bio.json", None)));
+    write(
+        &s,
+        a,
+        "observaties/o-new.json",
+        Some(json!({ "subjects": ["nat"] })),
+    )
+    .unwrap();
+    assert!(refused(write(
+        &s,
+        a,
+        "observaties/o-new2.json",
+        Some(json!({ "subjects": ["bio"] }))
+    )));
+}
+
+#[test]
+fn wiskunde_owns_the_observaties_of_its_variants() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-w.json").unwrap(),
+        &json!({ "id": "gebr-w", "actief": true, "vakken": ["wi"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let w = session("gebr-w", "docent:wi");
+    write(
+        &s,
+        Some(&w),
+        "observaties/o-wi.json",
+        Some(json!({ "subjects": ["wisa", "wisb"] })),
+    )
+    .unwrap();
+    write(&s, Some(&w), "observaties/o-wi.json", None).unwrap();
+}
+
+#[test]
+fn photos_own_or_the_admin() {
+    let (_t, s) = setup();
+    let a = session("gebr-a", "docent:nat");
+    write(&s, Some(&a), "afbeeldingen/gebr-a.jpg", Some(json!({}))).unwrap();
+    write(&s, Some(&a), "afbeeldingen/gebr-a.jpg", None).unwrap();
+    for rel in [
+        "afbeeldingen/gebr-b.jpg",
+        "afbeeldingen/school-logo.png",
+        "afbeeldingen/school-watermerk.svg",
+    ] {
+        assert!(refused(write(&s, Some(&a), rel, Some(json!({})))), "{rel}");
+    }
+    let admin = session("admin", "beheer");
+    write(&s, Some(&admin), "afbeeldingen/school-logo.png", None).unwrap();
+}
+
+#[test]
+fn a_gast_a_bare_docent_and_a_deactivated_user_write_nothing() {
+    let (_t, s) = setup();
+    let rel = format!("{Y}/exams/t-nat.json");
+    let g = session("gast-nat", "gast:nat");
+    assert!(matches!(
+        write(&s, Some(&g), &rel, Some(json!({ "subject": "nat" }))),
+        Err(Error::GuestReadOnly)
+    ));
+    let bare = session("gebr-a", "docent");
+    assert!(refused(write(
+        &s,
+        Some(&bare),
+        &rel,
+        Some(json!({ "subject": "nat" }))
+    )));
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-v.json").unwrap(),
+        &json!({ "id": "gebr-v", "actief": false, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let v = session("gebr-v", "bestuur:nat");
+    assert!(refused(write(
+        &s,
+        Some(&v),
+        &rel,
+        Some(json!({ "subject": "nat" }))
+    )));
+}
+
+#[test]
+fn decision_218_scores_of_the_login_vak_only() {
+    let (_t, s) = setup();
+    // A teaches student 1 in g-bio, but is logged in for nat.
+    let a = session("gebr-a", "docent:nat");
+    let rel = format!("{Y}/scores/bio/1.json");
+    assert!(refused(write(
+        &s,
+        Some(&a),
+        &rel,
+        Some(json!({ "scores": { "t-bio": { "1": 2 } } }))
+    )));
+    let a_bio = session("gebr-a", "docent:bio");
+    write(
+        &s,
+        Some(&a_bio),
+        &rel,
+        Some(json!({ "scores": { "t-bio": { "1": 2 } } })),
+    )
+    .unwrap();
+    // The voorzitter of nat writes every nat score file, no bio one.
+    let v = session("gebr-v", "bestuur:nat");
+    write(
+        &s,
+        Some(&v),
+        &format!("{Y}/scores/nat/9.json"),
+        Some(json!({ "scores": {} })),
+    )
+    .unwrap();
+    assert!(refused(write(
+        &s,
+        Some(&v),
+        &rel,
+        Some(json!({ "scores": {} }))
+    )));
+}

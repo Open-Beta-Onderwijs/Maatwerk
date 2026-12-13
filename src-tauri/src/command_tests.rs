@@ -112,7 +112,7 @@ impl Rig {
                 storage,
                 &id,
                 maatwerk_core::rights::Role::Docent(Some(vak.to_owned())),
-                "1234",
+                "12345",
                 std::time::SystemTime::now(),
             )
             .unwrap();
@@ -139,10 +139,11 @@ const PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z
 #[test]
 fn a_write_and_read_back_go_through_the_ipc_names() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     let hash = rig
         .invoke(
             "write_json",
-            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t" }, "cas": true,
+            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
                     "expectedHash": null }),
         )
         .unwrap();
@@ -184,9 +185,10 @@ fn paths_out_of_the_data_folder_are_refused() {
 #[test]
 fn a_gast_reads_but_writes_nothing() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     rig.invoke(
         "write_json",
-        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t" }, "cas": true,
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
                 "expectedHash": null }),
     )
     .unwrap();

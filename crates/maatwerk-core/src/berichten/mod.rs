@@ -133,6 +133,11 @@ pub enum TagKind {
 /// A path below `berichten/` or `berichten-gelezen/` (any ASCII case): the generic file
 /// commands refuse it, only the berichten commands read and write there.
 pub fn is_berichten_path(rel: &RelPath) -> bool {
-    let first = rel.as_str().split('/').next().unwrap_or_default();
+    is_berichten_path_str(rel.as_str())
+}
+
+/// [`is_berichten_path`] of a logical path string.
+pub fn is_berichten_path_str(rel: &str) -> bool {
+    let first = rel.split('/').next().unwrap_or_default();
     first.eq_ignore_ascii_case(DIR) || first.eq_ignore_ascii_case(READ_DIR)
 }

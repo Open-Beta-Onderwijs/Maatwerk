@@ -1,0 +1,399 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+//! Full rights checking (step 55a.3, PLAN-2 decisions 216-219, `docs/reference/rights.md`):
+//! which logical path is what ([`Kind`]), who may read it ([`Access::may_read`]) and the write
+//! rules for the files that had none before (school, students, groups, exams, rubrics,
+//! observaties, photos). Default deny: a path that is not one of the kinds is read and written
+//! by nobody through the UI.
+
+use serde_json::{Map, Value};
+
+use super::scores::str_list;
+use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file, vakken_fit};
+use crate::error::{Error, Result};
+use crate::paths::RelPath;
+use crate::storage::Storage;
+
+/// What a logical path is, for the rights.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Kind {
+    /// `config.json`.
+    Config,
+    /// `school.json`.
+    School,
+    /// `instellingen.json`.
+    Settings,
+    /// `gebruikers/<id>.json`.
+    User,
+    /// `afbeeldingen/<name>`: the file name without extension.
+    Photo(String),
+    /// `aanwezigheid/<id>.json`.
+    Presence,
+    /// `<year>/students-<year>.json`.
+    Students,
+    /// `<year>/groups/<id>.json`.
+    Group,
+    /// `<year>/exams/<id>.json`.
+    Exam,
+    /// `<year>/scores/<vak>/<id>.json`: the vak.
+    Score(String),
+    /// `observaties/<id>.json`.
+    Observatie,
+    /// `rubrics/<id>.json`.
+    Rubric,
+    /// A file in `opdrachten/<id>/`: the id, and whether it is `opdracht.json`.
+    Opdracht { id: String, json: bool },
+    /// `templates/rtti/<key>_<jaar>.json`: the vak.
+    Rtti(String),
+    /// Berichten and their read state: only through the berichten commands.
+    Berichten,
+    /// Anything else: `sleutels.json`, `snapshots/**`, unknown paths. Nobody through the UI.
+    Other,
+}
+
+fn is_year(s: &str) -> bool {
+    let b = s.as_bytes();
+    b.len() == 9
+        && b[4] == b'-'
+        && b[..4].iter().all(u8::is_ascii_digit)
+        && b[5..].iter().all(u8::is_ascii_digit)
+}
+
+/// `<stem>.json` (any ASCII case) -> the stem.
+fn json_stem(file: &str) -> Option<&str> {
+    let n = file.len().checked_sub(5)?;
+    (n > 0 && file.is_char_boundary(n) && file[n..].eq_ignore_ascii_case(".json"))
+        .then(|| &file[..n])
+}
+
+/// Classifies a logical path (folders in any ASCII case, as the other guards).
+pub fn kind_of(rel: &str) -> Kind {
+    if crate::berichten::is_berichten_path_str(rel) {
+        return Kind::Berichten;
+    }
+    let parts: Vec<&str> = rel.split('/').collect();
+    let eq = |a: &str, b: &str| a.eq_ignore_ascii_case(b);
+    match parts.as_slice() {
+        [f] if eq(f, "config.json") => Kind::Config,
+        [f] if eq(f, "school.json") => Kind::School,
+        [f] if eq(f, crate::snapshots::SETTINGS_FILE) => Kind::Settings,
+        [d, f] if eq(d, "gebruikers") && json_stem(f).is_some() => Kind::User,
+        [d, f] if eq(d, crate::storage::IMAGES_DIR) => {
+            let stem = f.rsplit_once('.').map_or(*f, |(s, _)| s);
+            Kind::Photo(stem.to_owned())
+        }
+        [d, f] if eq(d, crate::storage::PRESENCE_DIR) && json_stem(f).is_some() => Kind::Presence,
+        [d, f] if eq(d, "observaties") && json_stem(f).is_some() => Kind::Observatie,
+        [d, f] if eq(d, "rubrics") && json_stem(f).is_some() => Kind::Rubric,
+        [y, f] if is_year(y) && json_stem(f).is_some_and(|s| eq(s, &format!("students-{y}"))) => {
+            Kind::Students
+        }
+        [y, d, f] if is_year(y) && eq(d, "groups") && json_stem(f).is_some() => Kind::Group,
+        [y, d, f] if is_year(y) && eq(d, "exams") && json_stem(f).is_some() => Kind::Exam,
+        [d, id, rest @ ..] if eq(d, "opdrachten") && !id.is_empty() && !rest.is_empty() => {
+            Kind::Opdracht {
+                id: (*id).to_owned(),
+                json: rest.len() == 1 && eq(rest[0], "opdracht.json"),
+            }
+        }
+        _ => {
+            if let Some((_, vak, _)) = score_file(rel) {
+                return Kind::Score(vak.to_owned());
+            }
+            if let Some(vak) = rtti_template_vak(rel) {
+                return Kind::Rtti(vak);
+            }
+            Kind::Other
+        }
+    }
+}
+
+/// The rights of one session, worked out once per command (the role is checked against
+/// `school.json` and the user file, as at every guarded write).
+#[derive(Debug, Clone)]
+pub struct Access {
+    user_id: Option<String>,
+    /// `None`: no session, or a deactivated user.
+    role: Option<Role>,
+}
+
+impl Access {
+    /// The rights of `session` now.
+    pub fn of(storage: &Storage, session: Option<&Session>) -> Result<Access> {
+        let Some(session) = session else {
+            return Ok(Access::none());
+        };
+        Ok(Access {
+            user_id: Some(session.user_id.clone()),
+            role: effective_role(storage, session)?,
+        })
+    }
+
+    /// The login screen: no session.
+    pub fn none() -> Access {
+        Access {
+            user_id: None,
+            role: None,
+        }
+    }
+
+    /// The admin (tests and core-internal reads).
+    pub fn admin() -> Access {
+        Access {
+            user_id: None,
+            role: Some(Role::Beheer),
+        }
+    }
+
+    /// The logged-in user (also of a deactivated one); `None` on the login screen.
+    pub fn user_id(&self) -> Option<&str> {
+        self.user_id.as_deref()
+    }
+
+    pub fn role(&self) -> Option<&Role> {
+        self.role.as_ref()
+    }
+
+    pub fn is_admin(&self) -> bool {
+        self.role == Some(Role::Beheer)
+    }
+
+    /// Logged in with a role that holds now (a bare `docent` too).
+    pub fn logged_in(&self) -> bool {
+        self.role.is_some()
+    }
+
+    /// The vak whose data this session reads: the login vak of a docent, bestuur or gast. The
+    /// admin reads every vak ([`Access::reads_vak`]); a bare `docent` none.
+    pub fn vak(&self) -> Option<&str> {
+        match &self.role {
+            Some(Role::Docent(Some(v)) | Role::Bestuur(v) | Role::Gast(v)) => Some(v),
+            _ => None,
+        }
+    }
+
+    /// Whether the session reads the data of `vak` (scores, exams, groups, rubrics, RTTI).
+    pub fn reads_vak(&self, vak: &str) -> bool {
+        self.is_admin() || self.vak().is_some_and(|v| v.eq_ignore_ascii_case(vak))
+    }
+
+    /// Whether the session may read `rel`, whose content is `value` when the rule depends on
+    /// it (`None`: not read, or the file does not exist). A rule that needs the content and
+    /// gets none allows: a missing file reads as nothing anyway, and a caller that could not
+    /// read it has nothing to return. Opdracht files other than `opdracht.json` read the
+    /// folder's `opdracht.json` for a gast.
+    pub fn may_read(&self, storage: &Storage, rel: &str, value: Option<&Value>) -> Result<bool> {
+        let kind = kind_of(rel);
+        // What the login screen needs (rights.md "Reading").
+        match kind {
+            Kind::Config | Kind::School | Kind::User | Kind::Photo(_) => return Ok(true),
+            _ => {}
+        }
+        if !self.logged_in() {
+            return Ok(false);
+        }
+        let subject_fits = |v: Option<&Value>| match v {
+            None => true,
+            Some(v) => v
+                .get("subject")
+                .and_then(Value::as_str)
+                .is_some_and(|s| self.reads_vak(s)),
+        };
+        Ok(match kind {
+            Kind::Presence | Kind::Students | Kind::Observatie => true,
+            Kind::Group | Kind::Exam | Kind::Rubric => subject_fits(value),
+            Kind::Score(vak) | Kind::Rtti(vak) => self.reads_vak(&vak),
+            Kind::Settings => self.is_admin(),
+            Kind::Opdracht { id, json } => match &self.role {
+                Some(Role::Gast(vak)) => {
+                    let own = if json {
+                        value.cloned()
+                    } else {
+                        opdracht_json(storage, &id)?
+                    };
+                    // A folder without (readable) opdracht.json belongs to no vak.
+                    own.is_some_and(|o| vakken_fit(&str_list(o.get("vakken")), vak))
+                }
+                _ => true,
+            },
+            _ => false,
+        })
+    }
+
+    /// [`Access::may_read`] as an error, for a single-file read.
+    pub fn check_read(&self, storage: &Storage, rel: &str, value: Option<&Value>) -> Result<()> {
+        if self.may_read(storage, rel, value)? {
+            Ok(())
+        } else if self.logged_in() {
+            Err(forbidden("Dit mag je met je inlog niet lezen."))
+        } else {
+            Err(forbidden("Niet ingelogd."))
+        }
+    }
+}
+
+fn opdracht_json(storage: &Storage, id: &str) -> Result<Option<Value>> {
+    let rel = crate::opdracht_images::folder(id)?.join("opdracht.json")?;
+    // Unreadable (syncing, damaged) counts as no vak: fail closed.
+    Ok(storage.read_json(&rel).ok().flatten())
+}
+
+/// The role that may write: a session whose role holds now. A gast writes nothing, a bare
+/// `docent` (no login vak) neither.
+pub(super) fn writer(storage: &Storage, session: Option<&Session>) -> Result<Role> {
+    let session = session.ok_or_else(|| forbidden("Niet ingelogd."))?;
+    if matches!(session.role, Role::Gast(_)) {
+        return Err(Error::GuestReadOnly);
+    }
+    match effective_role(storage, session)? {
+        None => Err(forbidden("Deze gebruiker is gedeactiveerd.")),
+        Some(Role::Gast(_)) => Err(Error::GuestReadOnly),
+        Some(Role::Docent(None)) => Err(forbidden(
+            "Log opnieuw in en kies je vak: deze inlog kent je vak niet.",
+        )),
+        Some(role) => Ok(role),
+    }
+}
+
+/// The vak of a docent or bestuur role (`writer` never returns a bare docent or a gast).
+fn role_vak(role: &Role) -> Option<&str> {
+    match role {
+        Role::Docent(Some(v)) | Role::Bestuur(v) => Some(v),
+        _ => None,
+    }
+}
+
+fn subject(v: &Value) -> Option<&str> {
+    v.get("subject").and_then(Value::as_str)
+}
+
+/// The writes of the kinds without a rule of their own before step 55a.3 (rights.md
+/// "Changing"). `new` = `None` is a delete.
+pub(super) fn check_other_write(
+    storage: &Storage,
+    session: Option<&Session>,
+    rel: &RelPath,
+    kind: &Kind,
+    new: Option<&Value>,
+) -> Result<()> {
+    if matches!(kind, Kind::Config | Kind::Other) {
+        return Err(forbidden("Dit bestand wijzigt Maatwerk alleen zelf."));
+    }
+    let role = writer(storage, session)?;
+    if role == Role::Beheer {
+        return Ok(());
+    }
+    let user_id = session.map(|s| s.user_id.as_str()).unwrap_or_default();
+    let vak = role_vak(&role).unwrap_or_default();
+    match kind {
+        Kind::Photo(stem) if stem == user_id => Ok(()),
+        Kind::Photo(_) => Err(forbidden(
+            "Je mag alleen je eigen foto wijzigen; het logo, het watermerk en de foto's van \
+             anderen wijzigt de beheerder.",
+        )),
+        Kind::School | Kind::Students | Kind::Settings => {
+            Err(forbidden("Alleen de beheerder mag dit wijzigen."))
+        }
+        Kind::Group => check_group_write(storage, rel, &role, new),
+        Kind::Exam | Kind::Rubric => {
+            let old = storage.read_json(rel)?;
+            let fits = |v: &Value| subject(v).is_some_and(|s| s.eq_ignore_ascii_case(vak));
+            if old.as_ref().is_none_or(fits) && new.is_none_or(fits) {
+                Ok(())
+            } else if matches!(kind, Kind::Exam) {
+                Err(forbidden(
+                    "Deze toets hoort bij een ander vak: je wijzigt alleen toetsen van je eigen vak.",
+                ))
+            } else {
+                Err(forbidden(
+                    "Deze rubric hoort bij een ander vak: je wijzigt alleen rubrics van je eigen vak.",
+                ))
+            }
+        }
+        Kind::Observatie => check_observatie_write(storage, rel, vak, new),
+        _ => Err(forbidden("Dit mag je met je inlog niet wijzigen.")),
+    }
+}
+
+/// Decision 219: a docent or bestuur of one of the observatie's vakken changes it and keeps the
+/// own vak in `subjects`; a delete needs an observatie of the vak alone.
+fn check_observatie_write(
+    storage: &Storage,
+    rel: &RelPath,
+    vak: &str,
+    new: Option<&Value>,
+) -> Result<()> {
+    let old = storage.read_json(rel)?;
+    let subjects = |v: &Value| str_list(v.get("subjects"));
+    if let Some(old) = &old
+        && !vakken_fit(&subjects(old), vak)
+    {
+        return Err(forbidden(
+            "Deze observatie hoort bij een ander vak: je wijzigt alleen observaties van je eigen \
+             vak.",
+        ));
+    }
+    match new {
+        Some(new) if vakken_fit(&subjects(new), vak) => Ok(()),
+        Some(_) => Err(forbidden(
+            "Een observatie moet bij je eigen vak blijven horen: kies dat vak bij Vakken.",
+        )),
+        None => {
+            let alone = old.as_ref().is_none_or(|old| {
+                subjects(old)
+                    .iter()
+                    .all(|s| vakken_fit(std::slice::from_ref(s), vak))
+            });
+            if alone {
+                Ok(())
+            } else {
+                Err(forbidden(
+                    "Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of \
+                     vraag de beheerder hem te verwijderen.",
+                ))
+            }
+        }
+    }
+}
+
+/// ADR-0006: the bestuur of the group's vak changes `student_ids` and `docenten` of an existing
+/// group; creating, deleting and the other fields are the admin's. A docent changes no group.
+fn check_group_write(
+    storage: &Storage,
+    rel: &RelPath,
+    role: &Role,
+    new: Option<&Value>,
+) -> Result<()> {
+    const BESTUUR_FIELDS: [&str; 3] = ["docenten", "student_ids", "_meta"];
+    let refuse = || {
+        Err(forbidden(
+            "Alleen de beheerder maakt groepen en wijzigt hun gegevens; de sectievoorzitter of \
+             -secretaris wijzigt de leerlingen en docenten van een groep van het vak.",
+        ))
+    };
+    let Role::Bestuur(vak) = role else {
+        return refuse();
+    };
+    let (Some(old), Some(new)) = (storage.read_json(rel)?, new) else {
+        return refuse();
+    };
+    let rest = |v: &Value| -> Map<String, Value> {
+        v.as_object()
+            .map(|o| {
+                o.iter()
+                    .filter(|(k, _)| !BESTUUR_FIELDS.contains(&k.as_str()))
+                    .map(|(k, v)| (k.clone(), v.clone()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    };
+    let own = subject(&old).is_some_and(|s| s.eq_ignore_ascii_case(vak));
+    if own && rest(&old) == rest(new) {
+        Ok(())
+    } else {
+        refuse()
+    }
+}
+
+#[cfg(test)]
+mod tests;
