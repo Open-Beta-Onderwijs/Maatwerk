@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-13 (55a.3 triage recorded, 55a.4 chunk plan)
+Last updated: 2026-12-13 (55a.4 chunks 03-06 done, in parallel with the user's OK)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -127,7 +127,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         5 m, 8 n. M1: a rubric file that does not decrypt cannot be restored from a snapshot
         (`restore_file` -> `write_json` -> `rubrics::guard_under_lock` reads the old file,
         `Tampered`).
-  - [ ] 06 `src-tauri` + `ui/src/bridge` + services, store (~17k)
+  - [x] 06 `src-tauri` + `ui/src/bridge` + services, store (~17k): 0 B, 2 M, 7 m, 9 n.
+        M1: the `data:changed` rights filter (`visible_changes`, `src-tauri/src/lib.rs`) is
+        untested rights logic in the shell and lets changes through when it cannot read the
+        content; move it to core with tests. M2: the mock skips the session-checked rights
+        classes (vak, role, admin, deactivation, filtered reads, emit), so `rights.md`'s
+        "same rules after a login" is not true for the mock.
   - [ ] 07 ui: domain, utils (~13k)
   - [ ] 08 ui: screens, overview, shell (~18k)
   - [ ] 09 ui: modals (~16k)
@@ -137,7 +142,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 03, when the user says go. The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunk 07, when the user says go (one at a time again). The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
