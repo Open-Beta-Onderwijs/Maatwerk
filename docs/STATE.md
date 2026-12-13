@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-13 (55a.1 done, 55a.2 mostly done)
+Last updated: 2026-12-13 (55a.3a B1 fixed, rights plan 55a.3c-h)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -45,18 +45,42 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - [x] Linux CI on this branch: the app's own `rfd` 0.17.2 lost its gtk3 backend when the dialog
       plugin 2.9.0 moved to rfd 0.18; app rfd 0.18.0 (`3a382e2`). CI green on `3a382e2` (all
       four jobs, macOS with the entitlements file) and on `main` `9ee1ba5`.
-- [ ] 55a.3 Security review `docs/reviews/security-1.0.md` (`3819854`): 1 B, 2 M, 6 m, 4 n.
-      Verified: B1 (WebView2 remote debugging via `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` in the
-      release exe, no login needed; `tools/perf` relies on it) and M1/M2 (`check_json_write`
-      allows unknown paths; reads unchecked, `pinHash` readable). M1/M2 partly contradict
-      ADR-0006 ("writes not gated: the PIN guards the shared PC"); `PIN_MIN` 4 is the user's
-      choice (2026-11-02). **Waits for the user:** B1 fix incl. a perf-measurement build
-      option; M1/M2 option (a) cheap hardening, (b) full rights, (c) accept.
-- [ ] 55a.4 Whole-codebase review.
-
-**Next action:** the user's security decisions; fix B1 (+ M1/M2 per choice, m3, m5); 55a.4. The user: Apple
-enrolment (individual) and the SignPath application, then the secrets
-(`docs/release.md` "Code signing").
+- [x] 55a.3 Security review `docs/reviews/security-1.0.md` (`3819854`): 1 B, 2 M, 6 m, 4 n.
+      User (2026-12-13): fix B1 as described (decision 215); M1/M2 option (b), full rights
+      checking in Rust, default deny (decision 216); rules asked as MC: 217 observatie usage
+      command, 218 score files of the login vak only, 219 shared observaties, 220 PIN min 5
+      for new PINs. The user asked for a rights overview: `docs/reference/rights.md` (the
+      spec of 55a.3c-h, then the lookup page).
+- [x] 55a.3a B1 (`cd29afd`): `src-tauri/src/debug_env.rs`; a release exe with `WEBVIEW2_*` or
+      `WEBKIT_INSPECTOR*` set restarts itself without them (workspace forbids `unsafe`, so no
+      `remove_var`); perf build `npm run build:perf` (feature `perf-probe`,
+      `target/perf/release/maatwerk.exe`), perf tools default to it. Verified on the release
+      exe: port closed, child process started. Inventory of all 108 commands: scratchpad only
+      (summary in `rights.md` and below).
+- [x] 55a.3b `docs/reference/rights.md` + decisions 217-220.
+- [ ] 55a.3c Core: `rights` read rules (path -> who, folder reads filter), `check_json_write`
+      default deny (config, sleutels, snapshots, school, instellingen, students, groups
+      field-wise for bestuur, exams/rubrics/observaties of the vak, photos own/admin), score
+      vak = session vak, bare `docent` no rights. Failing tests first.
+- [ ] 55a.3d PIN fields: stripped from every read and `PinCheck.user`, `hasPin` instead;
+      user writes take them from disk; PIN min 5 for new PINs (verify keeps 4).
+- [ ] 55a.3e Commands: reads through the rules (`read_json*`, `read_all_json`,
+      `read_json_dir`, `read_opdrachten`, `read_text_file_versioned`, photo only
+      `afbeeldingen/`); writes outside `write_json` (`save_photo`, `save_exam_family`,
+      `accept_stamp`, `create_opdracht_folder`, `restore_project_file`, silent main/lib
+      update, `ai_commit_images`/`ai_undo_images`, `ai_send` + m5); admin-only commands
+      (`validate_data_folder`, `list_snapshots`, `snapshot_for_file`, `open_data_folder`);
+      vak from the UI checked (`vak_numbers`, `exam_has_data`), `students_with_data`
+      bestuur/admin, `rubric_usage`/`tampered_files` filtered; `update_presence` and AI
+      `gebruiker` = session user; remove unused `read_text_file`, `ensure_dir`; watcher
+      events filtered by the read rules; a test that classifies every command.
+- [ ] 55a.3f Observatie usage command (decision 217), UI `loadObsUsage` on it.
+- [ ] 55a.3g Mock backend parity (`ui/src/domain/rights.ts`, mock API), e2e.
+- [ ] 55a.3h ADR-0006 amendment, m3 (render watchdog, size check), review resolution in
+      `security-1.0.md`, gate.
+      **Next action:** 55a.3c (core read/write rules, tests first), then 55a.3d-h, then 55a.4. The
+      user: Apple enrolment (individual) and the SignPath application, then the secrets
+      (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
