@@ -58,12 +58,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       exe: port closed, child process started. Inventory of all 108 commands: scratchpad only
       (summary in `rights.md` and below).
 - [x] 55a.3b `docs/reference/rights.md` + decisions 217-220.
-- [ ] 55a.3c Core: `rights` read rules (path -> who, folder reads filter), `check_json_write`
-      default deny (config, sleutels, snapshots, school, instellingen, students, groups
-      field-wise for bestuur, exams/rubrics/observaties of the vak, photos own/admin), score
-      vak = session vak, bare `docent` no rights. Failing tests first.
-- [ ] 55a.3d PIN fields: stripped from every read and `PinCheck.user`, `hasPin` instead;
-      user writes take them from disk; PIN min 5 for new PINs (verify keeps 4).
+- [x] 55a.3c Core (`056589f`): `rights::access` (`kind_of`, `Access::may_read`,
+      `check_other_write`); `check_json_write` default deny; score files of the login vak
+      (decision 218); bare `docent` writes nothing; settings admin-only (was: only
+      `gemiddelden`). 15 new tests; old score-lock tests log in as `docent:nat`/`docent:wi`.
+- [x] 55a.3d + reads of 55a.3e (`a8ee207`): generic reads through `Access` (folder reads
+      filter), user records `hasPin` instead of the PIN fields (reads, `PinCheck.user`,
+      `reset_pin`), user writes take them from disk; text commands only opdracht files, photo
+      read only `afbeeldingen/`, `save_photo` own/admin, presence only own and logged in; PIN
+      min 5 for new PINs (stored 4-digit PINs still log in). UI `hasPin`; mock same (writes
+      without login unchanged, for seeding). e2e accounts/gast/login/photo green.
 - [ ] 55a.3e Commands: reads through the rules (`read_json*`, `read_all_json`,
       `read_json_dir`, `read_opdrachten`, `read_text_file_versioned`, photo only
       `afbeeldingen/`); writes outside `write_json` (`save_photo`, `save_exam_family`,
@@ -78,7 +82,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - [ ] 55a.3g Mock backend parity (`ui/src/domain/rights.ts`, mock API), e2e.
 - [ ] 55a.3h ADR-0006 amendment, m3 (render watchdog, size check), review resolution in
       `security-1.0.md`, gate.
-      **Next action:** 55a.3c (core read/write rules, tests first), then 55a.3d-h, then 55a.4. The
+      **Next action:** 55a.3e (the remaining commands), then 55a.3f-h, then 55a.4. The
       user: Apple enrolment (individual) and the SignPath application, then the secrets
       (`docs/release.md` "Code signing").
 
