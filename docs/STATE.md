@@ -110,7 +110,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [x] 01 `maatwerk-grades` + `-wasm` + `maatwerk-cli` + `tools/` (~10k lines): 0 B, 1 M,
         11 m, 7 n. M1 (trend arrow ignores the school's average format) is a crate and
         step-47 golden change: needs the user's OK at chunk 13.
-  - [ ] 02 core: storage, vault, auth, rights, paths, locks, integrity, data_location (~13k)
+  - [x] 02 core: storage, vault, auth, rights, paths, locks, integrity, data_location (~13k):
+        0 B, 2 M, 6 m, 7 n. M1: an empty or still-syncing chosen folder gets a new school key
+        without asking; M2: `seed_admin` on a new PC before `gebruikers/` synced writes a
+        PIN-less admin at the real encrypted name.
   - [ ] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k)
   - [ ] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k)
   - [ ] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k)
@@ -124,7 +127,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 02. The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunk 03, when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
