@@ -106,7 +106,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       `docs/reviews/review-1.0/NN-area.md`, committed on its own, then ticked here. A session
       that stops resumes at the first unticked chunk; a chunk cut off mid-way is redone.
       One chunk at a time (user, 2026-12-13): never two reviewers in parallel unless the
-      user says so; the main thread only orchestrates.
+      user says so; the main thread only orchestrates. How to run a chunk, with the reviewer
+      prompt: `docs/reviews/review-1.0/README.md`.
   - [x] 01 `maatwerk-grades` + `-wasm` + `maatwerk-cli` + `tools/` (~10k lines): 0 B, 1 M,
         11 m, 7 n. M1 (trend arrow ignores the school's average format) is a crate and
         step-47 golden change: needs the user's OK at chunk 13.
