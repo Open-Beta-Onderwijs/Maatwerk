@@ -116,7 +116,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         without asking; M2: `seed_admin` on a new PC before `gebruikers/` synced writes a
         PIN-less admin at the real encrypted name.
   - [ ] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k)
-  - [ ] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k)
+  - [x] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k): 0 B, 1 M, 10 m,
+        10 n. M1: `ai/turn.rs` saves the new Claude Code session UUID before any run, so a
+        refused/stopped first turn leaves `--resume` of a session that never existed (fails
+        until "Nieuw gesprek").
   - [x] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k): 0 B, 1 M,
         5 m, 8 n. M1: a rubric file that does not decrypt cannot be restored from a snapshot
         (`restore_file` -> `write_json` -> `rubrics::guard_under_lock` reads the old file,
