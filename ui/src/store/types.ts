@@ -20,7 +20,8 @@ export interface User {
   actief?: boolean;
   vakken?: string[];
   schoolsoort?: string[];
-  pinHash?: string | null;
+  /** Whether the user has a PIN; the PIN fields themselves never reach the UI (step 55a.3). */
+  hasPin?: boolean;
   _meta?: Meta;
 }
 

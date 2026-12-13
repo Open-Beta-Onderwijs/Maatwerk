@@ -46,6 +46,43 @@ pub(crate) fn readable(raw: &str) -> Res<RelPath> {
     Ok(rel)
 }
 
+/// The rights of the current session for a read (step 55a.3, `docs/reference/rights.md`).
+pub(crate) fn access(c: &Core) -> Res<rights::Access> {
+    Ok(rights::Access::of(c.storage()?, c.auth.current().as_ref())?)
+}
+
+/// Refuses a read the session may not do by its path alone, before anything is read (also
+/// what an unreadable file would say). A rule that needs the content passes here and is
+/// checked again with it ([`check_content`]).
+pub(crate) fn check_path(c: &Core, access: &rights::Access, rel: &RelPath) -> Res<()> {
+    Ok(access.check_read(c.storage()?, rel.as_str(), None)?)
+}
+
+/// The content rule of a single read (an exam, group or rubric of the vak).
+fn check_content(
+    c: &Core,
+    access: &rights::Access,
+    rel: &RelPath,
+    value: Option<&Value>,
+) -> Res<()> {
+    Ok(access.check_read(c.storage()?, rel.as_str(), value)?)
+}
+
+/// The JSON files of a folder the session may read, as the UI gets them (user records without
+/// the PIN fields). Never refused as a whole: what may not be read is left out.
+fn readable_files(c: &Core, dir: &RelPath) -> Res<Vec<(String, Value)>> {
+    let storage = c.storage()?;
+    let access = access(c)?;
+    let mut out = vec![];
+    for (name, value) in storage.read_all_json_named(dir)? {
+        let rel = format!("{}/{name}", dir.as_str());
+        if access.may_read(storage, &rel, Some(&value))? {
+            out.push((name, rights::outgoing(&rel, value)));
+        }
+    }
+    Ok(out)
+}
+
 /// A JSON file and the SHA-1 of its bytes, the CAS token for the next write.
 #[derive(Serialize, Type)]
 pub struct VersionedJson {
@@ -58,7 +95,12 @@ pub struct VersionedJson {
 #[specta::specta]
 pub async fn read_json(state: State<'_, Shared>, rel_path: String) -> Res<Option<Value>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_json(&readable(&rel_path)?)?)
+        let rel = readable(&rel_path)?;
+        let access = access(c)?;
+        check_path(c, &access, &rel)?;
+        let value = c.storage()?.read_json(&rel)?;
+        check_content(c, &access, &rel, value.as_ref())?;
+        Ok(value.map(|v| rights::outgoing(rel.as_str(), v)))
     })
     .await
 }
@@ -71,9 +113,15 @@ pub async fn read_json_versioned(
     rel_path: String,
 ) -> Res<Option<VersionedJson>> {
     blocking(state, move |c| {
-        let v = c.storage()?.read_json_versioned(&readable(&rel_path)?)?;
+        let rel = readable(&rel_path)?;
+        let access = access(c)?;
+        check_path(c, &access, &rel)?;
+        let v = c.storage()?.read_json_versioned(&rel)?;
+        check_content(c, &access, &rel, v.as_ref().map(|v| &v.data))?;
+        // The hash is of the stored bytes (PIN fields included): the CAS token of the next
+        // write, which takes the PIN fields from disk again.
         Ok(v.map(|v| VersionedJson {
-            data: v.data,
+            data: rights::outgoing(rel.as_str(), v.data),
             hash: v.hash,
         }))
     })
@@ -108,6 +156,8 @@ pub async fn write_json(
             Some(h) => Expect::Hash(h),
         };
         let (storage, rel) = (c.storage()?, rel(&rel_path)?);
+        // A user record comes back without PIN fields: they stay as stored (review M2).
+        let data = rights::with_stored_pin_fields(storage, &rel, data)?;
         rights::check_json_write(storage, c.auth.current().as_ref(), &rel, Some(&data))?;
         Ok(storage.write_json(&rel, &data, expect)?)
     })
@@ -136,7 +186,8 @@ pub async fn ensure_year(state: State<'_, Shared>, year: String) -> Res<String> 
 #[specta::specta]
 pub async fn read_all_json(state: State<'_, Shared>, dir_rel_path: String) -> Res<Vec<Value>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_all_json(&readable(&dir_rel_path)?)?)
+        let files = readable_files(c, &readable(&dir_rel_path)?)?;
+        Ok(files.into_iter().map(|(_, v)| v).collect())
     })
     .await
 }
@@ -154,9 +205,7 @@ pub struct NamedJson {
 #[specta::specta]
 pub async fn read_json_dir(state: State<'_, Shared>, dir_rel_path: String) -> Res<Vec<NamedJson>> {
     blocking(state, move |c| {
-        let files = c
-            .storage()?
-            .read_all_json_named(&readable(&dir_rel_path)?)?;
+        let files = readable_files(c, &readable(&dir_rel_path)?)?;
         Ok(files
             .into_iter()
             .map(|(name, data)| NamedJson { name, data })
@@ -170,7 +219,14 @@ pub async fn read_json_dir(state: State<'_, Shared>, dir_rel_path: String) -> Re
 #[specta::specta]
 pub async fn read_opdrachten(state: State<'_, Shared>) -> Res<Vec<Value>> {
     blocking(state, move |c| {
-        Ok(maatwerk_core::opdracht_images::read_all(c.storage()?)?)
+        let (storage, access) = (c.storage()?, access(c)?);
+        let mut out = vec![];
+        for (id, v) in maatwerk_core::opdracht_images::read_all_with_ids(storage)? {
+            if access.may_read(storage, &format!("opdrachten/{id}/opdracht.json"), Some(&v))? {
+                out.push(v);
+            }
+        }
+        Ok(out)
     })
     .await
 }
@@ -256,12 +312,31 @@ pub fn restart_app(app: tauri::AppHandle) {
     app.request_restart();
 }
 
+/// The text commands read the files of an opdracht folder other than `opdracht.json` (the
+/// editor's `.typ` files), as far as the session may read the opdracht (step 55a.3). Never a
+/// JSON record: a user file's text would hold the PIN fields.
+fn text_readable(c: &Core, raw: &str) -> Res<RelPath> {
+    let rel = readable(raw)?;
+    if !matches!(
+        rights::kind_of(rel.as_str()),
+        rights::Kind::Opdracht { json: false, .. }
+    ) {
+        return Err(maatwerk_core::Error::Forbidden {
+            message: "Alleen bestanden van een opdracht worden als tekst gelezen.".into(),
+        }
+        .into());
+    }
+    check_path(c, &access(c)?, &rel)?;
+    Ok(rel)
+}
+
 /// UTF-8 text; `null` if missing.
 #[tauri::command]
 #[specta::specta]
 pub async fn read_text_file(state: State<'_, Shared>, rel_path: String) -> Res<Option<String>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_text(&readable(&rel_path)?)?)
+        let rel = text_readable(c, &rel_path)?;
+        Ok(c.storage()?.read_text(&rel)?)
     })
     .await
 }
@@ -281,7 +356,8 @@ pub async fn read_text_file_versioned(
     rel_path: String,
 ) -> Res<Option<VersionedText>> {
     blocking(state, move |c| {
-        let bytes = c.storage()?.read_bytes(&readable(&rel_path)?)?;
+        let rel = text_readable(c, &rel_path)?;
+        let bytes = c.storage()?.read_bytes(&rel)?;
         Ok(bytes.map(|b| VersionedText {
             hash: maatwerk_core::storage::hash_hex(&b),
             text: String::from_utf8_lossy(&b).into_owned(),
@@ -367,12 +443,16 @@ pub async fn read_photo_as_data_url(
     rel_path: String,
 ) -> Res<Option<String>> {
     blocking(state, move |c| {
-        Ok(c.storage()?.read_photo_data_url(&readable(&rel_path)?)?)
+        // Only images in `afbeeldingen/` (step 55a.3: any decrypted file came back as base64).
+        let rel = readable(&rel_path)?;
+        check_photo_path(&rel)?;
+        check_path(c, &access(c)?, &rel)?;
+        Ok(c.storage()?.read_photo_data_url(&rel)?)
     })
     .await
 }
 
-/// Only `afbeeldingen/<name>` (backlog n8).
+/// Only `afbeeldingen/<name>` (backlog n8); the own photo, or the admin (step 55a.3).
 #[tauri::command]
 #[specta::specta]
 pub async fn save_photo(
@@ -383,7 +463,10 @@ pub async fn save_photo(
     blocking(state, move |c| {
         let rel = rel(&rel_path)?;
         check_photo_path(&rel)?;
-        Ok(c.storage()?.save_photo(&rel, &base64_data)?)
+        // The own photo, or the admin (logo, watermerk, anyone's photo; step 55a.3).
+        let storage = c.storage()?;
+        rights::check_json_write(storage, c.auth.current().as_ref(), &rel, Some(&Value::Null))?;
+        Ok(storage.save_photo(&rel, &base64_data)?)
     })
     .await
 }

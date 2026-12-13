@@ -42,7 +42,7 @@ function pinField(id: string, label: string, autocomplete: string): string {
 function fieldsHtml(first: boolean, isAdmin: boolean): string {
   if (first) {
     return `
-      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 4 tot 8 cijfers.</p>
+      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 5 tot 8 cijfers.</p>
       <div class="login-pin-field">${pinField('pin-new', 'Nieuwe pincode', 'new-password')}</div>
       <div class="login-pin-field">${pinField('pin-repeat', 'Herhaal pincode', 'new-password')}</div>`;
   }
@@ -61,7 +61,7 @@ function fieldsHtml(first: boolean, isAdmin: boolean): string {
 export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { focus: () => void } {
   const { user, api } = opts;
   const role = backendRole(opts.role, opts.vak);
-  let hasPin = Boolean(user.pinHash);
+  let hasPin = user.hasPin === true;
 
   form.noValidate = true;
   form.innerHTML = `

@@ -26,13 +26,43 @@ fn user(s: &Storage, id: &str) -> Value {
 }
 
 #[test]
-fn pin_format_is_four_to_eight_digits() {
-    for ok in ["1234", "12345", "12345678", "0000"] {
+fn a_new_pin_is_five_to_eight_digits() {
+    for ok in ["12345", "12345678", "00000"] {
         assert!(check_pin_format(ok).is_ok(), "{ok}");
     }
-    for bad in ["123", "123456789", "12a45", " 12345", "１２３４", ""] {
+    // Decision 220: 4 digits no longer for a new PIN.
+    for bad in [
+        "1234",
+        "0000",
+        "123",
+        "123456789",
+        "12a45",
+        " 12345",
+        "１２３４５",
+        "",
+    ] {
         assert!(check_pin_format(bad).is_err(), "{bad}");
     }
+}
+
+#[test]
+fn decision_220_a_stored_four_digit_pin_still_logs_in() {
+    let (_t, s) = setup();
+    let rel = user_path("gebr-1").unwrap();
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("1234").unwrap());
+    s.write_json(&rel, &u, Expect::Any).unwrap();
+    let auth = Auth::new();
+    assert_eq!(
+        auth.verify_pin(&s, "gebr-1", "1234", Instant::now())
+            .unwrap(),
+        Check::Ok
+    );
+    // A change to another 4-digit PIN is refused.
+    let err = auth
+        .change_pin(&s, "1234", "4321", Instant::now(), SystemTime::now())
+        .unwrap_err();
+    assert!(err.to_string().contains("5 tot 8"), "{err}");
 }
 
 #[test]

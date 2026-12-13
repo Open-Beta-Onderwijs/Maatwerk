@@ -23,8 +23,9 @@ use crate::paths::RelPath;
 use crate::rights::{Role, Session};
 use crate::storage::{Storage, stamp_meta};
 
-/// PIN length in digits.
-pub const PIN_MIN: usize = 4;
+/// PIN length in digits for a new or changed PIN (decision 220: 5; a stored 4-digit PIN of
+/// before 1.0 keeps working, the login does not check the length).
+pub const PIN_MIN: usize = 5;
 pub const PIN_MAX: usize = 8;
 /// Recovery codes made at the admin's PIN setup.
 pub const RECOVERY_CODES: usize = 10;
@@ -43,12 +44,12 @@ fn invalid(message: &str) -> Error {
     }
 }
 
-/// 4-8 digits, nothing else.
+/// 5-8 digits, nothing else (a new PIN).
 pub fn check_pin_format(pin: &str) -> Result<()> {
     if (PIN_MIN..=PIN_MAX).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit()) {
         Ok(())
     } else {
-        Err(invalid("Een pincode heeft 4 tot 8 cijfers."))
+        Err(invalid("Een pincode heeft 5 tot 8 cijfers."))
     }
 }
 

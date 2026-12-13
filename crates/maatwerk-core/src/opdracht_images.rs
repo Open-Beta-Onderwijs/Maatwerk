@@ -250,6 +250,14 @@ pub fn import_file(
 /// Every `opdrachten/<id>/opdracht.json` that parses and is not `null` (`readAllJson('opdrachten')`
 /// for the C14 layout). Folders without one, or with an unparsable one, are skipped.
 pub fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
+    Ok(read_all_with_ids(storage)?
+        .into_iter()
+        .map(|(_, v)| v)
+        .collect())
+}
+
+/// [`read_all`] with each folder's id (the rights filter by folder, step 55a.3).
+pub fn read_all_with_ids(storage: &Storage) -> Result<Vec<(String, serde_json::Value)>> {
     let mut out = Vec::new();
     for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
         if check_opdracht_id(&id).is_err() {
@@ -259,7 +267,7 @@ pub fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
         if let Ok(Some(v)) = storage.read_json(&rel)
             && !v.is_null()
         {
-            out.push(v);
+            out.push((id, v));
         }
     }
     Ok(out)

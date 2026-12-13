@@ -221,8 +221,8 @@ export async function openUserModal(
           setBusy(saveBtn, false);
           return;
         }
-        // Fields this form does not show (pinHash, recoveryCodeHashes, preferences)
-        // are kept from the record the form was opened with.
+        // Fields this form does not show (preferences) are kept from the record the form was
+        // opened with; the PIN fields stay as stored (the core keeps them, step 55a.3).
         const saved: EditableUser = {
           ...(user ?? {}),
           id,

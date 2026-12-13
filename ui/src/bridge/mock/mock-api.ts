@@ -9,7 +9,7 @@
 // `mock$<pin>`, not hashed: the rules (4-8 digits, delays, session, admin
 // checks) match maatwerk-core::auth. Nothing is persisted: a reload starts over.
 
-import { ADMIN_USER_FIELDS, PIN_USER_FIELDS } from '../../domain/gebruikers';
+import { ADMIN_USER_FIELDS, PIN_USER_FIELDS, USER_PATH, publicUser } from '../../domain/gebruikers';
 import type {
   BatchJob,
   BatchOptions,
@@ -210,9 +210,15 @@ export function pinDelayMs(failures: number): number {
   return failures < 2 ? 0 : Math.min(2 ** Math.min(failures - 1, 6), 60) * 1000;
 }
 
+/** A new PIN: 5-8 digits (decision 220; a stored 4-digit PIN still logs in). */
 function checkPinFormat(pin: string): void {
-  if (!/^\d{4,8}$/.test(pin))
-    throw backendError('invalid_argument', 'Een pincode heeft 4 tot 8 cijfers.');
+  if (!/^\d{5,8}$/.test(pin))
+    throw backendError('invalid_argument', 'Een pincode heeft 5 tot 8 cijfers.');
+}
+
+/** As `rights::outgoing`: a user record without its PIN fields (step 55a.3). */
+function outgoing<T>(relPath: string, data: T): T {
+  return USER_PATH.test(relPath) ? publicUser(data) : data;
 }
 
 type UserRecord = Record<string, unknown> & { id: string };
@@ -424,7 +430,7 @@ export class MockApi implements MaatwerkApi {
     this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     if (!bytes) return null;
-    return (await this.parsed(relPath, bytes)).data;
+    return outgoing(relPath, (await this.parsed(relPath, bytes)).data);
   }
 
   /** The parsed file and its hash; unparsable: `corrupt_json` with the hash (review 4a m4). */
@@ -442,7 +448,8 @@ export class MockApi implements MaatwerkApi {
     this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
     if (!bytes) return { data: null, hash: null };
-    return this.parsed(relPath, bytes);
+    const read = await this.parsed(relPath, bytes);
+    return { data: outgoing(relPath, read.data), hash: read.hash };
   }
 
   async writeJson(
@@ -456,6 +463,7 @@ export class MockApi implements MaatwerkApi {
     if (hook >= 0) this.writeHooks.splice(hook, 1)[0]!.run();
     const fault = this.faultFor('writeJson', [relPath]);
     if (fault) throw faultError(fault, [relPath]);
+    data = this.withStoredPinFields(relPath, data);
     this.refuseWrite(relPath, data);
     if (opts.cas) {
       const current = this.files.get(relPath);
@@ -519,13 +527,36 @@ export class MockApi implements MaatwerkApi {
   async readAllJson(dirRelPath: string): Promise<Json[]> {
     this.record('readAllJson', [dirRelPath]);
     this.refuseBerichten(dirRelPath);
-    return this.jsonFilesIn(dirRelPath).map((f) => f.data);
+    return this.jsonFilesIn(dirRelPath).map((f) => outgoing(`${dirRelPath}/${f.name}`, f.data));
   }
 
   async readJsonDir(dirRelPath: string): Promise<{ name: string; data: Json }[]> {
     this.record('readJsonDir', [dirRelPath]);
     this.refuseBerichten(dirRelPath);
-    return this.jsonFilesIn(dirRelPath);
+    return this.jsonFilesIn(dirRelPath).map((f) => ({
+      name: f.name,
+      data: outgoing(`${dirRelPath}/${f.name}`, f.data),
+    }));
+  }
+
+  /**
+   * As `rights::with_stored_pin_fields`: a user write keeps the stored PIN fields. As the
+   * rights, the mock lets a write without a login through unchanged (test seeding).
+   */
+  private withStoredPinFields(relPath: string, data: Json): Json {
+    if (!this.authSession) return data;
+    if (!USER_PATH.test(relPath) || !data || typeof data !== 'object' || Array.isArray(data))
+      return data;
+    const next = { ...(data as Record<string, unknown>) };
+    delete next.hasPin;
+    for (const f of PIN_USER_FIELDS) delete next[f];
+    try {
+      const old = JSON.parse(this.readText(relPath) ?? 'null') as Record<string, unknown> | null;
+      for (const f of PIN_USER_FIELDS) if (old && f in old) next[f] = old[f];
+    } catch {
+      // unreadable: the write is refused further on, as in the core
+    }
+    return next as Json;
   }
 
   /** What the edit-lock guard reads (`mock-locks.ts`). */
@@ -1586,7 +1617,8 @@ export class MockApi implements MaatwerkApi {
       `gebruikers/${userId}.json`,
       encoder.encode(JSON.stringify(saved, null, 2) + '\n'),
     );
-    return saved as unknown as Value;
+    // What the PIN commands return: without the PIN fields (step 55a.3).
+    return publicUser(saved) as unknown as Value;
   }
 
   private throttled(key: string, ok: () => boolean): PinCheck {

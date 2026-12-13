@@ -17,7 +17,8 @@ export interface LoginUser {
   isAdmin?: boolean;
   actief?: boolean;
   vakken?: string[];
-  pinHash?: string | null;
+  /** Whether the user has a PIN; the PIN fields themselves never reach the UI (step 55a.3). */
+  hasPin?: boolean;
 }
 
 /**

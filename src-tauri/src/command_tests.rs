@@ -60,6 +60,10 @@ impl Rig {
                 crate::render::render_assignment_svg,
                 crate::commands::read_all_json,
                 crate::commands::read_text_file,
+                crate::commands::read_json_versioned,
+                crate::commands::read_photo_as_data_url,
+                crate::commands::save_photo,
+                crate::commands::delete_file,
                 crate::berichten::berichten_post,
                 crate::berichten::berichten_thread,
                 crate::berichten::berichten_threads,
@@ -116,6 +120,22 @@ impl Rig {
                 std::time::SystemTime::now(),
             )
             .unwrap();
+    }
+
+    /// Logs the teacher of `vak` in again (after a logout; the PIN is set).
+    fn login_teacher_again(&self, vak: &str) {
+        let check = self
+            .core
+            .auth
+            .verify_pin_as(
+                self.core.storage().unwrap(),
+                &format!("gebr-{vak}"),
+                maatwerk_core::rights::Role::Docent(Some(vak.to_owned())),
+                "12345",
+                std::time::Instant::now(),
+            )
+            .unwrap();
+        assert_eq!(check, maatwerk_core::auth::Check::Ok);
     }
 
     fn error_code(&self, cmd: &str, args: Value) -> String {
@@ -333,7 +353,7 @@ fn berichten_go_only_through_their_own_commands() {
     );
     rig.core
         .auth
-        .set_first_pin(storage, "gebr-a", "1234", std::time::SystemTime::now())
+        .set_first_pin(storage, "gebr-a", "12345", std::time::SystemTime::now())
         .unwrap();
     let thread = format!("opdracht_{OPDRACHT}");
     let posted = rig
@@ -375,4 +395,124 @@ fn berichten_go_only_through_their_own_commands() {
         rig.error_code("berichten_thread", json!({ "thread": "../x" })),
         "invalid_argument"
     );
+}
+
+/// Step 55a.3 (security review M1, M2): the login screen reads only what it needs, user records
+/// never carry the PIN fields, and nothing is written before a login.
+#[test]
+fn security_m2_reads_follow_the_rights_and_hide_the_pin_fields() {
+    let rig = Rig::new();
+    rig.login_teacher("nat");
+    rig.invoke(
+        "write_json",
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" },
+                "cas": true, "expectedHash": null }),
+    )
+    .unwrap();
+    rig.core.auth.logout();
+
+    // Before a login: the user list without PIN fields, no exam, no writes.
+    let users = rig
+        .invoke("read_all_json", json!({ "dirRelPath": "gebruikers" }))
+        .unwrap();
+    let teacher = users
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["id"] == "gebr-nat")
+        .unwrap();
+    assert_eq!(teacher["hasPin"], true, "{users}");
+    assert!(
+        users
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|u| u.get("pinHash").is_none() && u.get("recoveryCodeHashes").is_none()),
+        "{users}"
+    );
+    let one = rig
+        .invoke(
+            "read_json",
+            json!({ "relPath": "gebruikers/gebr-nat.json" }),
+        )
+        .unwrap();
+    assert!(
+        one.get("pinHash").is_none() && one["hasPin"] == true,
+        "{one}"
+    );
+    assert_eq!(
+        rig.error_code("read_json", json!({ "relPath": "2025-2026/exams/t.json" })),
+        "forbidden"
+    );
+    let exams = rig
+        .invoke("read_all_json", json!({ "dirRelPath": "2025-2026/exams" }))
+        .unwrap();
+    assert_eq!(exams, json!([]));
+    assert_eq!(
+        rig.error_code(
+            "write_json",
+            json!({ "relPath": "school.json", "data": {}, "cas": true, "expectedHash": null }),
+        ),
+        "forbidden"
+    );
+    assert_eq!(
+        rig.error_code("delete_file", json!({ "relPath": "sleutels.json" })),
+        "forbidden"
+    );
+    // The text and photo commands no longer read any file.
+    for (cmd, path) in [
+        ("read_text_file", "gebruikers/gebr-nat.json"),
+        ("read_photo_as_data_url", "gebruikers/gebr-nat.json"),
+    ] {
+        assert_ne!(
+            rig.error_code(cmd, json!({ "relPath": path })),
+            "",
+            "{cmd} {path}"
+        );
+    }
+
+    // A teacher's own record comes back without PIN fields and keeps them on disk.
+    rig.login_teacher_again("nat");
+    let read = rig
+        .invoke(
+            "read_json_versioned",
+            json!({ "relPath": "gebruikers/gebr-nat.json" }),
+        )
+        .unwrap();
+    assert!(read["data"].get("pinHash").is_none(), "{read}");
+    let mut data = read["data"].clone();
+    data["preferences"] = json!({ "theme": "dark" });
+    rig.invoke(
+        "write_json",
+        json!({ "relPath": "gebruikers/gebr-nat.json", "data": data, "cas": true,
+                "expectedHash": read["hash"] }),
+    )
+    .unwrap();
+    let stored = rig
+        .core
+        .storage()
+        .unwrap()
+        .read_json(&RelPath::parse("gebruikers/gebr-nat.json").unwrap())
+        .unwrap()
+        .unwrap();
+    assert!(
+        stored["pinHash"]
+            .as_str()
+            .is_some_and(|h| h.starts_with("$argon2id$"))
+    );
+    assert!(stored.get("hasPin").is_none(), "{stored}");
+    assert_eq!(stored["preferences"]["theme"], "dark");
+    // Only the own photo.
+    assert_eq!(
+        rig.error_code(
+            "save_photo",
+            json!({ "relPath": "afbeeldingen/school-logo.png", "base64Data": PNG }),
+        ),
+        "forbidden"
+    );
+    rig.invoke(
+        "save_photo",
+        json!({ "relPath": "afbeeldingen/gebr-nat.png", "base64Data": PNG }),
+    )
+    .unwrap();
 }

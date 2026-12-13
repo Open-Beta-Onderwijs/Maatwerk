@@ -233,9 +233,17 @@ describe('MockApi accounts (Step 7b, rules of maatwerk-core::auth)', () => {
 
   it('sets a first PIN once and logs in', async () => {
     expect((await api.verifyPin(TEACHER, '12345')).outcome).toBe('noPin');
-    await expect(api.setFirstPin(TEACHER, '123')).rejects.toThrow('4 tot 8 cijfers');
+    await expect(api.setFirstPin(TEACHER, '1234')).rejects.toThrow('5 tot 8 cijfers');
     const set = await api.setFirstPin(TEACHER, '12345');
     expect(set.recoveryCodes).toBeNull();
+    // Step 55a.3: no PIN fields reach the UI, from a PIN command or a read.
+    expect(set.user).toMatchObject({ id: TEACHER, hasPin: true });
+    expect(set.user).not.toHaveProperty('pinHash');
+    const read = (await api.readJson(`gebruikers/${TEACHER}.json`)) as Record<string, unknown>;
+    expect(read).toMatchObject({ hasPin: true });
+    expect(read).not.toHaveProperty('pinHash');
+    const all = (await api.readAllJson('gebruikers')) as Record<string, unknown>[];
+    expect(all.some((u) => 'pinHash' in u || 'recoveryCodeHashes' in u)).toBe(false);
     expect(api.loggedIn).toBe(TEACHER);
     await expect(api.setFirstPin(TEACHER, '54321')).rejects.toThrow('al een pincode');
     await api.logout();

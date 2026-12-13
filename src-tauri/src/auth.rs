@@ -37,7 +37,8 @@ pub enum PinOutcome {
 pub struct PinCheck {
     pub outcome: PinOutcome,
     pub retry_after_ms: u32,
-    /// The user record as written, when the command changed it.
+    /// The user record as written, when the command changed it, without the PIN fields
+    /// (`hasPin` instead).
     pub user: Option<Value>,
     /// New recovery codes, shown once (the admin's first PIN, or renewed codes).
     pub recovery_codes: Option<Vec<String>>,
@@ -54,7 +55,8 @@ impl PinCheck {
         PinCheck {
             outcome,
             retry_after_ms: wait.map_or(0, |d| d.as_millis().min(u128::from(u32::MAX)) as u32),
-            user,
+            // Without the PIN fields, as every read (step 55a.3, review M2).
+            user: user.map(maatwerk_core::rights::public_user),
             recovery_codes: None,
         }
     }
@@ -137,8 +139,10 @@ pub async fn change_pin(
 #[specta::specta]
 pub async fn reset_pin(state: State<'_, Shared>, user_id: String) -> Res<Value> {
     blocking(state, move |c| {
-        Ok(c.auth
-            .reset_pin(c.storage()?, &user_id, SystemTime::now())?)
+        let user = c
+            .auth
+            .reset_pin(c.storage()?, &user_id, SystemTime::now())?;
+        Ok(maatwerk_core::rights::public_user(user))
     })
     .await
 }

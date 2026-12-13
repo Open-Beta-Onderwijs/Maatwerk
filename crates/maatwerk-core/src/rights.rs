@@ -385,6 +385,60 @@ pub const ADMIN_USER_FIELDS: [&str; 9] = [
 /// reset, recovery codes in `auth`), never by a UI write (review 44c M2).
 pub const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
 
+/// What a user record looks like to the UI (step 55a.3, security review M2): without the
+/// [`PIN_USER_FIELDS`], with `hasPin` (the login screen's "first PIN or PIN", the Gebruikers
+/// "Nog geen pincode"). A record that is not an object is returned as it is.
+pub fn public_user(mut user: Value) -> Value {
+    if let Value::Object(map) = &mut user {
+        let has_pin = map
+            .get(crate::auth::PIN_FIELD)
+            .and_then(Value::as_str)
+            .is_some_and(|h| !h.is_empty());
+        for field in PIN_USER_FIELDS {
+            map.remove(field);
+        }
+        map.insert(HAS_PIN_FIELD.to_owned(), Value::Bool(has_pin));
+    }
+    user
+}
+
+/// The flag [`public_user`] puts in place of the PIN fields; never stored.
+pub const HAS_PIN_FIELD: &str = "hasPin";
+
+/// What a read command returns for `rel`: user records through [`public_user`], the rest as
+/// read.
+pub fn outgoing(rel: &str, value: Value) -> Value {
+    if kind_of(rel) == Kind::User {
+        public_user(value)
+    } else {
+        value
+    }
+}
+
+/// A UI write of `gebruikers/<id>.json` carries no PIN fields (the UI never sees them): they
+/// come from the file on disk, and `hasPin` is dropped. Other paths pass unchanged.
+pub fn with_stored_pin_fields(storage: &Storage, rel: &RelPath, new: Value) -> Result<Value> {
+    if kind_of(rel.as_str()) != Kind::User {
+        return Ok(new);
+    }
+    let Value::Object(mut map) = new else {
+        return Ok(new);
+    };
+    map.remove(HAS_PIN_FIELD);
+    for field in PIN_USER_FIELDS {
+        map.remove(field);
+    }
+    // Unreadable: the write is refused further on (its CAS or the check), not stripped of PINs.
+    if let Some(Value::Object(old)) = storage.read_json(rel)? {
+        for field in PIN_USER_FIELDS {
+            if let Some(v) = old.get(field) {
+                map.insert(field.to_owned(), v.clone());
+            }
+        }
+    }
+    Ok(Value::Object(map))
+}
+
 /// Step 44c (review M2): a UI write to `gebruikers/<id>.json`.
 /// - The PIN fields never change through it, for anyone.
 /// - The admin creates, deletes and changes gebruikers (the screen and its CSV import).

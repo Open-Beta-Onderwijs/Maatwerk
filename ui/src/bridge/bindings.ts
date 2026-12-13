@@ -78,7 +78,7 @@ export const commands = {
 	writeLocalSession: (data: Value) => typedError<null, CommandError>(__TAURI_INVOKE("write_local_session", { data })),
 	/**  `data:<mime>;base64,...`; `null` if missing or unreadable. */
 	readPhotoAsDataUrl: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("read_photo_as_data_url", { relPath })),
-	/**  Only `afbeeldingen/<name>` (backlog n8). */
+	/**  Only `afbeeldingen/<name>` (backlog n8); the own photo, or the admin (step 55a.3). */
 	savePhoto: (relPath: string, base64Data: string) => typedError<null, CommandError>(__TAURI_INVOKE("save_photo", { relPath, base64Data })),
 	/**
 	 *  The school year whose folder the watcher polls (ADR-0003 C7); `null`: `config.json`
@@ -701,7 +701,10 @@ export type PickedImage = {
 export type PinCheck = {
 	outcome: PinOutcome,
 	retryAfterMs: number,
-	/**  The user record as written, when the command changed it. */
+	/**
+	 *  The user record as written, when the command changed it, without the PIN fields
+	 *  (`hasPin` instead).
+	 */
 	user: Value | null,
 	/**  New recovery codes, shown once (the admin's first PIN, or renewed codes). */
 	recoveryCodes: string[] | null,
