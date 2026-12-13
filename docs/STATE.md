@@ -83,11 +83,19 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       Verwijderen on a shared observatie (now greyed out, decision 219). Full chromium e2e: 590
       passed, then the 2 failures fixed (item-cards seeding; po-grading flaky under load, 54/54
       alone).
-- [ ] 55a.3h ADR-0006 amendment, m3 (render watchdog, size check), review resolution in
-      `security-1.0.md`, gate.
-      **Next action:** 55a.3h (ADR-0006 amendment, m3, review resolution, gate), then 55a.4. The
-      user: Apple enrolment (individual) and the SignPath application, then the secrets
-      (`docs/release.md` "Code signing").
+- [x] 55a.3h m3 (`1997591`): renders outside the editor (rapport, PO-rapport, rubric,
+      opdracht, each batch job) give up after 120 s (`compile::within_time_limit`); storage
+      reads at most 65 MiB. ADR-0006 amendment, review resolution, decision 217 worded as
+      built (`b7ea0aa`). Gate: fmt, clippy, `cargo test --workspace` (core 599), deny, SPDX,
+      licences, lint, typecheck, `npm test` 1685, e2e chromium 592/592, webkit 589/592: the 3
+      failures (PO projectgroep drag and drop: `po-grading:445`, `po:272`, `po:329`) fail the
+      same on the pre-55a.3 UI (`29aa11d`), so WebKit-on-Windows, not this work.
+      Open from the review, for the user (55a.4 triage): m1 (throttle across restarts, idle
+      logout), m2 (AI web tools default), m4 (projectgroep policy; recorded as known limit),
+      n1-n4.
+      **Next action:** report 55a.3 to the user (stop); then 55a.4. The user: Apple enrolment
+      (individual) and the SignPath application, then the secrets (`docs/release.md` "Code
+      signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
