@@ -68,21 +68,18 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       read only `afbeeldingen/`, `save_photo` own/admin, presence only own and logged in; PIN
       min 5 for new PINs (stored 4-digit PINs still log in). UI `hasPin`; mock same (writes
       without login unchanged, for seeding). e2e accounts/gast/login/photo green.
-- [ ] 55a.3e Commands: reads through the rules (`read_json*`, `read_all_json`,
-      `read_json_dir`, `read_opdrachten`, `read_text_file_versioned`, photo only
-      `afbeeldingen/`); writes outside `write_json` (`save_photo`, `save_exam_family`,
-      `accept_stamp`, `create_opdracht_folder`, `restore_project_file`, silent main/lib
-      update, `ai_commit_images`/`ai_undo_images`, `ai_send` + m5); admin-only commands
-      (`validate_data_folder`, `list_snapshots`, `snapshot_for_file`, `open_data_folder`);
-      vak from the UI checked (`vak_numbers`, `exam_has_data`), `students_with_data`
-      bestuur/admin, `rubric_usage`/`tampered_files` filtered; `update_presence` and AI
-      `gebruiker` = session user; remove unused `read_text_file`, `ensure_dir`; watcher
-      events filtered by the read rules; a test that classifies every command.
+- [x] 55a.3e Commands (`ef2ce51`): admin-only, login-vak, bestuur/admin and logged-in
+      commands; filtered `rubric_usage`/`tampered_files`; `save_exam_family` per exam;
+      opdracht reads/changes (preview, batch, editor, images, copy-from, AI); silent
+      main/lib update only where the session may change (`typst_svc::project_files`); AI data
+      only the logged-in user's; `ai_send` through Storage, title from `naam` (m5);
+      `data:changed` filtered by the read rules (berichten: logged-in non-gast, own read
+      state). `every_command_is_classified_for_the_rights` (4 classes).
 - [ ] 55a.3f Observatie usage command (decision 217), UI `loadObsUsage` on it.
 - [ ] 55a.3g Mock backend parity (`ui/src/domain/rights.ts`, mock API), e2e.
 - [ ] 55a.3h ADR-0006 amendment, m3 (render watchdog, size check), review resolution in
       `security-1.0.md`, gate.
-      **Next action:** 55a.3e (the remaining commands), then 55a.3f-h, then 55a.4. The
+      **Next action:** 55a.3f (observatie usage command), 55a.3g (mock parity), 55a.3h, then 55a.4. The
       user: Apple enrolment (individual) and the SignPath application, then the secrets
       (`docs/release.md` "Code signing").
 
