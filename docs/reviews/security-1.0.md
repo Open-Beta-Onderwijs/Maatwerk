@@ -290,3 +290,26 @@ runs only on version tags with secrets and verifies the signature and timestamp.
 **Not covered in depth:** the full list of ~150 `innerHTML` sinks (sampled), the edit-lock and
 watcher code paths beyond their use of `Storage`, the macOS signing/notarisation steps, and each
 third-party CLI's actual read confinement (needs the CLIs installed).
+
+## Resolution (2026-12-13)
+
+The user's decisions: B1 fixed as described (decision 215); M1 and M2 by option b, full rights
+in the core for every read and write, default deny (decision 216), with the open points asked as
+questions (decisions 217-220). The rights are written down in `docs/reference/rights.md`.
+
+| Finding | State    | Where                                                                                                                                                                                                                                                |
+| ------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1      | fixed    | `cd29afd`: a release exe started with a `WEBVIEW2_*`/`WEBKIT_INSPECTOR*` variable restarts itself without them; the perf tools use a separate `perf-probe` build. Checked on the release exe (port closed) and the perf exe (port open). M-START-11. |
+| M1      | fixed    | `056589f`, `ef2ce51`: `rights::access::check_other_write` for every file kind (default deny), every command checks the session (four classes, `every_command_is_classified_for_the_rights`).                                                         |
+| M2      | fixed    | `a8ee207`, `ef2ce51`, `5f17699`: reads through `Access::may_read` (folder reads filter, `data:changed` events too), user records without the PIN fields (`hasPin`), new PINs 5-8 digits; the observatie usage from a scopes-only command.            |
+| m1      | open     | PIN throttle across restarts and an idle logout: for the user (55a.4 triage).                                                                                                                                                                        |
+| m2      | open     | AI web tools off by default and the notice line: for the user (55a.4 triage).                                                                                                                                                                        |
+| m3      | fixed    | `1997591`: rapport, PO-rapport, rubric and opdracht renders (and each batch job) have a 120 s limit; the storage reads at most 65 MiB of a file.                                                                                                     |
+| m4      | recorded | ADR-0006 amendment (step 55a.3) names it a known limit; whether a projectgroep change needs the bestuur is for the user (55a.4 triage).                                                                                                              |
+| m5      | fixed    | `ef2ce51`: `ai_send` reads the other opdrachten through `Storage` and the read rights (title from `naam`); the AI commands only open the logged-in user's local data.                                                                                |
+| m6      | fixed    | `056589f`: writes need a session; a bare `docent` (no vak) writes nothing.                                                                                                                                                                           |
+| n1-n4   | open     | For the 55a.4 triage.                                                                                                                                                                                                                                |
+
+Found on the way (`f31e666`): the user menu read `instellingen.json` for the school's AI switch,
+which the read rules now refuse a teacher (new command `ai_school_allows`); the Observaties tab
+offered Verwijderen on a shared observatie the core refuses (greyed out now).

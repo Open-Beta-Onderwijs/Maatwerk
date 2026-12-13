@@ -105,3 +105,31 @@ left, and moving a student into a projectgroep (taking a staying member's gradin
 The mock backend has the same rule (`ui/src/domain/rights.ts`) but lets writes without a login
 through. Like the PIN, this guards the shared PC, not the files. Every login raises
 `minAppVersion` to 0.26.0, so an older app (which would ignore the lock) opens read-only.
+
+## Amendment (step 55a.3): every read and write checked in the core
+
+Security review 1.0 (B1, M1, M2; PLAN-2 decisions 215-220). The commands no longer trust the
+webview: `maatwerk-core::rights::access` decides every read (`Access::may_read`) and every write
+(`check_json_write`: default deny, one rule per file kind), and each Tauri command checks the
+session (`every_command_is_classified_for_the_rights`). The full table is
+`docs/reference/rights.md`; in short:
+
+- Before a login only `config.json`, `school.json`, the user records and the photos are read,
+  and nothing is written except the PIN flows.
+- Roles: `docent:<vak>`, `bestuur:<vak>`, `gast:<vak>`, `beheer`. A login without a vak reads
+  only what every login reads and writes nothing. Groups, exams, rubrics, scores and the RTTI
+  texts are read for the login vak only (decisions 217, 218); students, observaties and
+  opdrachten for every login (a gast: the opdrachten of its vak).
+- The user records leave the core without `pinHash` and `recoveryCodeHashes` (`hasPin`
+  instead); a write keeps the stored ones. New PINs have 5 to 8 digits (decision 220).
+- `instellingen.json`, `school.json`, the students and new groups are the admin's; the bestuur
+  changes the teachers and students of the vak's groups.
+- A shared observatie is changed by a teacher of one of its vakken, keeping the own vak; only an
+  observatie of the vak alone is deleted by a teacher (decision 219).
+
+A release exe ignores the WebView2/WebKit debug variables (B1, decision 215), so the IPC is not
+reachable from outside the app. Known limit (review m4): exams are open to every teacher of the
+vak, so a teacher can grade a projectgroep with a student they do not teach by putting an own
+student in it; the student's teacher sees the change and `_meta.updatedBy`. Like the PIN, all of
+this guards the shared PC and the app, not the files: whoever has the folder and the key reads
+everything (ADR-0012).
