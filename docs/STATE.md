@@ -117,7 +117,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         PIN-less admin at the real encrypted name.
   - [ ] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k)
   - [ ] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k)
-  - [ ] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k)
+  - [x] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k): 0 B, 1 M,
+        5 m, 8 n. M1: a rubric file that does not decrypt cannot be restored from a snapshot
+        (`restore_file` -> `write_json` -> `rubrics::guard_under_lock` reads the old file,
+        `Tampered`).
   - [ ] 06 `src-tauri` + `ui/src/bridge` + services, store (~17k)
   - [ ] 07 ui: domain, utils (~13k)
   - [ ] 08 ui: screens, overview, shell (~18k)
