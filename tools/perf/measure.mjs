@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Perceived-speed measurement on the real app (Step 7c, docs/perf.md).
 //
-// Starts the built exe on a data folder with WebView2's DevTools port open,
+// Starts the perf build (`npm run build:perf`; a release exe ignores the
+// DevTools switch, security review 1.0 B1) on a data folder with WebView2's DevTools port open,
 // logs in through the UI like a teacher, switches tabs and opens score modals,
 // and reports the `mw:*` spans the UI records (ui/src/utils/perf.ts) plus the
 // main thread's long tasks. Synthetic data only: use the `school` fixture
 // (migrated to v2) or a copy of real data outside the repo.
 //
-//   node tools/perf/measure.mjs --data <data folder> [--exe target/release/maatwerk.exe]
+//   node tools/perf/measure.mjs --data <data folder> [--exe target/perf/release/maatwerk.exe]
 //     [--subject nat] [--user <id> | --admin 1] [--pin 12345] [--runs 5] [--exams 4]
 //     [--tabs leerlingen,groepen,...] [--cpu 4] [--menu-ms 300] [--json out.json]
 //
@@ -26,7 +27,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const args = parseArgs(process.argv.slice(2));
-const exe = path.resolve(args.exe ?? 'target/release/maatwerk.exe');
+const exe = path.resolve(args.exe ?? 'target/perf/release/maatwerk.exe');
 const dataDir = path.resolve(required('data'));
 const subject = args.subject ?? 'nat';
 const pin = args.pin ?? '12345';

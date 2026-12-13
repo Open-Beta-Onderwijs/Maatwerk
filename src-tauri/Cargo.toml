@@ -16,6 +16,11 @@ crate-type = ["rlib"]
 name = "maatwerk"
 path = "src/main.rs"
 
+[features]
+# Perf build only (`npm run build:perf`, own target folder): keeps the WebView2 debug switches
+# that release builds remove (`src/debug_env.rs`, security review 1.0 B1). Never in a release.
+perf-probe = []
+
 [build-dependencies]
 tauri-build.workspace = true
 

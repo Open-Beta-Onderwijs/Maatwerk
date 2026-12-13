@@ -47,15 +47,25 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
       computer." with "Andere map kiezen…"; choosing another folder restarts on it. Rename the
       chosen folder while Maatwerk is closed: the next start shows the error screen (not an
       empty school) and nothing is created at the old place.
-- [ ] **M-START-4** No WebView2 (simulated), on the **release** exe:
+- [ ] **M-START-4** No WebView2 (simulated), on the **perf** exe (`npm run build:perf`; a
+      release exe removes the `WEBVIEW2_*` variables at start, security review 1.0 B1):
 
       ```powershell
-      $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = 'C:\bestaat-niet'; .\maatwerk.exe
+      $env:WEBVIEW2_BROWSER_EXECUTABLE_FOLDER = 'C:\bestaat-niet'; .\target\perf\release\maatwerk.exe
       ```
 
       Expect exactly one Windows message box, "Maatwerk kan niet starten", with WebView2 install
       advice and a technical line (no English Tauri box first); no silent exit. The log file of
       that day has a "cannot start" line.
+
+- [ ] **M-START-11** (security review 1.0 B1) On the **release** exe, DevTools stay closed:
+
+      ```powershell
+      $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9333'; .\maatwerk.exe
+      ```
+
+      The app starts normally; `http://127.0.0.1:9333/json/version` in a browser does not answer
+      (`node tools/perf/measure.mjs --exe <release exe> ...` cannot connect).
 
 - [ ] **M-START-5** Start without internet (Wi-Fi off): everything below still works (no CDN).
 - [ ] **M-START-6** "Over Maatwerk" (startup screen, bottom left; after login: the title "Maatwerk"

@@ -10,6 +10,7 @@ mod berichten;
 mod command_tests;
 mod commands;
 mod data;
+pub mod debug_env;
 mod editor;
 mod error;
 mod opdrachten;
@@ -266,6 +267,9 @@ pub fn run() {
         init_logging(early_logs);
     }
     start_error::install_panic_hook();
+    if cfg!(feature = "perf-probe") {
+        tracing::warn!("perf build: the WebView2 debug switches are kept; never ship this exe");
+    }
     // Before Tauri: without WebView2 a release build would first show Tauri's English box.
     if let Err(e) = start_error::check_webview() {
         tracing::error!("cannot start: {e}");

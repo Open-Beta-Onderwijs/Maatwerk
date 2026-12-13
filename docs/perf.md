@@ -45,8 +45,10 @@ a real copy (500+ students).
   group grid since the staged build, see below), `scores:read|compute|dom` per group grid,
   `menu:exam`, and the background fills after a render (`leerlingen:checks`, `groepen:stats`,
   `toetsen:stats`). They show in the DevTools Performance panel too.
-- `node tools/perf/measure.mjs --data <dir>/shared/data` (the data folder itself) starts the release exe on that folder with the
-  WebView2 DevTools port open, logs in through the UI, switches the tabs 5 times, opens 4 score
+- `node tools/perf/measure.mjs --data <dir>/shared/data` (the data folder itself) starts the perf build on that folder with the
+  WebView2 DevTools port open (build it first with `npm run build:perf`, which writes
+  `target/perf/release/maatwerk.exe`; a release exe removes the DevTools switch at start,
+  security review 1.0 B1), logs in through the UI, switches the tabs 5 times, opens 4 score
   modals 5 times, and prints median / p90 / max per span plus the main thread's long tasks.
   `--cpu 4` throttles the webview 4x (CDP), as a stand-in for a school laptop; `--admin 1`
   logs in as the admin.
