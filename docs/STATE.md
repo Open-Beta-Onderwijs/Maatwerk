@@ -115,7 +115,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         0 B, 2 M, 6 m, 7 n. M1: an empty or still-syncing chosen folder gets a new school key
         without asking; M2: `seed_admin` on a new PC before `gebruikers/` synced writes a
         PIN-less admin at the real encrypted name.
-  - [ ] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k)
+  - [x] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k):
+        0 B, 0 M, 8 m, 6 n. Notable: m1 the 55a.3h 120 s limit stops the wait but abandoned
+        renders keep a thread at full CPU, unbounded; m6 the ADR-0006 amendment does not
+        mention the render time limit (checked: true).
   - [x] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k): 0 B, 1 M, 10 m,
         10 n. M1: `ai/turn.rs` saves the new Claude Code session UUID before any run, so a
         refused/stopped first turn leaves `--resume` of a session that never existed (fails
