@@ -75,11 +75,17 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       only the logged-in user's; `ai_send` through Storage, title from `naam` (m5);
       `data:changed` filtered by the read rules (berichten: logged-in non-gast, own read
       state). `every_command_is_classified_for_the_rights` (4 classes).
-- [ ] 55a.3f Observatie usage command (decision 217), UI `loadObsUsage` on it.
-- [ ] 55a.3g Mock backend parity (`ui/src/domain/rights.ts`, mock API), e2e.
+- [x] 55a.3f (`5f17699`) `observatie_usage` (scopes only, decision 217); the store combines it
+      with the loaded exams/rubrics, fails closed on an error.
+- [x] 55a.3g (`f31e666`) Mock parity (`pathKind`, `mayReadPath`, `otherWriteRefusal` in
+      `domain/rights.ts`; reads and other writes after a login; settings admin-only). Found and
+      fixed: the user menu's AI switch read `instellingen.json` (now `ai_school_allows`);
+      Verwijderen on a shared observatie (now greyed out, decision 219). Full chromium e2e: 590
+      passed, then the 2 failures fixed (item-cards seeding; po-grading flaky under load, 54/54
+      alone).
 - [ ] 55a.3h ADR-0006 amendment, m3 (render watchdog, size check), review resolution in
       `security-1.0.md`, gate.
-      **Next action:** 55a.3f (observatie usage command), 55a.3g (mock parity), 55a.3h, then 55a.4. The
+      **Next action:** 55a.3h (ADR-0006 amendment, m3, review resolution, gate), then 55a.4. The
       user: Apple enrolment (individual) and the SignPath application, then the secrets
       (`docs/release.md` "Code signing").
 
