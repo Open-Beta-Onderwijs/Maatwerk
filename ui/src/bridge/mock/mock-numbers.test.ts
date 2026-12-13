@@ -50,22 +50,19 @@ describe('MockApi vakNumbers', () => {
 });
 
 describe('MockApi: only the admin changes the Cijfergemiddelden (rights, step 38)', () => {
-  it('refuses a teacher, lets other settings through', async () => {
+  it('refuses a teacher every settings change (step 55a.3)', async () => {
     const api = new MockApi(seed);
-    await api.setFirstPin('gebr-1756713600001', '12345');
     const inst = ((await api.readJson('instellingen.json')) ?? {}) as Record<string, unknown>;
-    await expect(
-      api.writeJson('instellingen.json', {
-        ...inst,
-        gemiddelden: { r: { methode: 'afkappen', decimalen: 0 } },
-      } as never),
-    ).rejects.toMatchObject({
-      code: 'forbidden',
-      message: expect.stringMatching(/Alleen de beheerder/),
-    });
-    await api.writeJson('instellingen.json', {
-      ...inst,
-      editor: { compileTimeoutSeconds: 60 },
-    } as never);
+    await api.setFirstPin('gebr-1756713600001', '12345');
+    for (const change of [
+      { gemiddelden: { r: { methode: 'afkappen', decimalen: 0 } } },
+      { editor: { compileTimeoutSeconds: 60 } },
+    ])
+      await expect(
+        api.writeJson('instellingen.json', { ...inst, ...change } as never),
+      ).rejects.toMatchObject({
+        code: 'forbidden',
+        message: expect.stringMatching(/Alleen de beheerder/),
+      });
   });
 });

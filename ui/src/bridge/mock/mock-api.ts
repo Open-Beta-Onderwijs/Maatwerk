@@ -85,7 +85,11 @@ import {
 import {
   bestuurOf,
   forbiddenMessage,
+  mayReadPath,
+  otherWriteRefusal,
   ownStudentIds,
+  pathKind,
+  type Login,
   rttiTemplateVak,
   scoreFile,
   teacherMayWrite,
@@ -409,12 +413,28 @@ export class MockApi implements MaatwerkApi {
     this.emit([{ relPath, kind: 'deleted', meta: null }]);
   }
 
+  /** Every `opdracht.json`, past the read rules (tests: a gast does not read other vakken's). */
+  allOpdrachten(): Json[] {
+    return this.opdrachtenNow();
+  }
+
   /** Current content of a file as text, or null. */
   peek(relPath: string): string | null {
     return this.readText(relPath);
   }
 
   /** As the shell's `readable`: the generic methods refuse `berichten/` (step 48). */
+  /** As the shell's `text_readable` (step 55a.3): only an opdracht's files, by the read rules. */
+  private refuseText(relPath: string): void {
+    const k = pathKind(relPath);
+    if (k.kind !== 'opdracht' || k.json)
+      throw backendError(
+        'forbidden',
+        'Alleen bestanden van een opdracht worden als tekst gelezen.',
+      );
+    this.refuseRead(relPath, null);
+  }
+
   private refuseBerichten(relPath: string): void {
     if (berichten.isBerichtenPath(relPath))
       throw backendError('forbidden', 'Berichten worden alleen via het berichtenpaneel gelezen.');
@@ -430,8 +450,13 @@ export class MockApi implements MaatwerkApi {
     this.record('readJson', [relPath]);
     this.refuseBerichten(relPath);
     const bytes = this.files.get(relPath);
-    if (!bytes) return null;
-    return outgoing(relPath, (await this.parsed(relPath, bytes)).data);
+    if (!bytes) {
+      this.refuseRead(relPath, null);
+      return null;
+    }
+    const data = (await this.parsed(relPath, bytes)).data;
+    this.refuseRead(relPath, data);
+    return outgoing(relPath, data);
   }
 
   /** The parsed file and its hash; unparsable: `corrupt_json` with the hash (review 4a m4). */
@@ -450,6 +475,7 @@ export class MockApi implements MaatwerkApi {
     const bytes = this.files.get(relPath);
     if (!bytes) return { data: null, hash: null };
     const read = await this.parsed(relPath, bytes);
+    this.refuseRead(relPath, read.data);
     return { data: outgoing(relPath, read.data), hash: read.hash };
   }
 
@@ -528,16 +554,20 @@ export class MockApi implements MaatwerkApi {
   async readAllJson(dirRelPath: string): Promise<Json[]> {
     this.record('readAllJson', [dirRelPath]);
     this.refuseBerichten(dirRelPath);
-    return this.jsonFilesIn(dirRelPath).map((f) => outgoing(`${dirRelPath}/${f.name}`, f.data));
+    return this.jsonFilesIn(dirRelPath)
+      .filter((f) => this.mayRead(`${dirRelPath}/${f.name}`, f.data))
+      .map((f) => outgoing(`${dirRelPath}/${f.name}`, f.data));
   }
 
   async readJsonDir(dirRelPath: string): Promise<{ name: string; data: Json }[]> {
     this.record('readJsonDir', [dirRelPath]);
     this.refuseBerichten(dirRelPath);
-    return this.jsonFilesIn(dirRelPath).map((f) => ({
-      name: f.name,
-      data: outgoing(`${dirRelPath}/${f.name}`, f.data),
-    }));
+    return this.jsonFilesIn(dirRelPath)
+      .filter((f) => this.mayRead(`${dirRelPath}/${f.name}`, f.data))
+      .map((f) => ({
+        name: f.name,
+        data: outgoing(`${dirRelPath}/${f.name}`, f.data),
+      }));
   }
 
   /**
@@ -601,7 +631,9 @@ export class MockApi implements MaatwerkApi {
 
   async readOpdrachten(): Promise<Json[]> {
     this.record('readOpdrachten', []);
-    return this.opdrachtenNow();
+    return this.opdrachtenNow().filter((o) =>
+      this.mayRead(`opdrachten/${(o as { id?: string }).id ?? ''}/opdracht.json`, o),
+    );
   }
 
   /** Every parsed `opdracht.json` (no call recorded). */
@@ -642,12 +674,14 @@ export class MockApi implements MaatwerkApi {
   async readTextFile(relPath: string): Promise<string | null> {
     this.record('readTextFile', [relPath]);
     this.refuseBerichten(relPath);
+    this.refuseText(relPath);
     return this.readText(relPath);
   }
 
   async readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null> {
     this.record('readTextFileVersioned', [relPath]);
     this.refuseBerichten(relPath);
+    this.refuseText(relPath);
     const bytes = this.files.get(relPath);
     return bytes ? { text: decoder.decode(bytes), hash: await sha1(bytes) } : null;
   }
@@ -893,7 +927,7 @@ export class MockApi implements MaatwerkApi {
 
   async savePhoto(relPath: string, base64Data: string): Promise<void> {
     this.record('savePhoto', [relPath, '<base64>']);
-    this.refuseIfReadOnly();
+    this.refuseWrite(relPath, null);
     this.putFile(relPath, fromBase64(base64Data));
   }
 
@@ -1334,7 +1368,7 @@ export class MockApi implements MaatwerkApi {
       return 'Berichten worden alleen via het berichtenpaneel geschreven.';
     if (/^aanwezigheid\//i.test(relPath))
       return 'Aanwezigheid wordt alleen door Maatwerk zelf geschreven.';
-    if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard(data);
+    if (relPath.toLowerCase() === 'instellingen.json') return this.settingsGuard();
     if (/^gebruikers\/[^/]+\.json$/i.test(relPath)) return this.userGuard(relPath, data);
     const rttiVak = rttiTemplateVak(relPath);
     if (rttiVak) return this.rttiGuard(rttiVak);
@@ -1342,7 +1376,8 @@ export class MockApi implements MaatwerkApi {
     if (opd) return this.opdrachtGuard(opd[1]!, /^opdracht\.json$/i.test(opd[2]!) ? data : null);
     const parts = scoreFile(relPath);
     const userId = this.authSession;
-    if (!parts || !userId) return null;
+    if (!parts) return this.otherWriteGuard(relPath, data);
+    if (!userId) return null;
     const [year, vak, student] = parts;
     let user: UserRecord;
     try {
@@ -1353,6 +1388,11 @@ export class MockApi implements MaatwerkApi {
     if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
     const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
     if (role === 'beheer' && user.isAdmin === true) return null;
+    // Step 55a.3: only scores of the login vak; a login without a vak changes none.
+    const loginVak = /^(?:docent|bestuur):(.+)$/.exec(role)?.[1];
+    if (!loginVak) return 'Log opnieuw in en kies je vak: deze inlog kent je vak niet.';
+    if (loginVak.toLowerCase() !== vak.toLowerCase())
+      return `Je bent ingelogd voor een ander vak: log in voor ${vak} om deze scores te wijzigen.`;
     // As the core: the role's vak, matching the path's in any case (review 35-36 n4); the
     // bestuur is looked up under the role's vak.
     const roleVak = /^bestuur:(.+)$/.exec(role)?.[1];
@@ -1384,6 +1424,73 @@ export class MockApi implements MaatwerkApi {
       },
     );
     return ok ? null : forbiddenMessage(student, ownStudentIds(groups, vak, userId).has(student));
+  }
+
+  /**
+   * As `rights::access::check_other_write` (step 55a.3): school, students, groups, exams,
+   * rubrics, observaties, photos, config. Without a login the mock lets it through (test
+   * seeding; the core refuses it).
+   */
+  private otherWriteGuard(relPath: string, next: Json | null): string | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    let user: UserRecord;
+    try {
+      user = this.readUser(userId);
+    } catch {
+      return 'Niet ingelogd.';
+    }
+    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
+    const role = this.authRole ?? (user.isAdmin === true ? 'beheer' : 'docent');
+    if (role === 'docent') return 'Log opnieuw in en kies je vak: deze inlog kent je vak niet.';
+    let old: unknown;
+    try {
+      old = JSON.parse(this.readText(relPath) ?? 'null');
+    } catch {
+      old = null;
+    }
+    return otherWriteRefusal({ userId, role }, pathKind(relPath), old, next);
+  }
+
+  /** The login for the read rules; null without one (the mock then reads everything: seeding). */
+  private readLogin(): Login | null {
+    const userId = this.authSession;
+    if (!userId) return null;
+    const role =
+      this.authRole ?? (this.readUserOrNull(userId)?.isAdmin === true ? 'beheer' : 'docent');
+    return { userId, role };
+  }
+
+  private readUserOrNull(userId: string): UserRecord | null {
+    try {
+      return this.readUser(userId);
+    } catch {
+      return null;
+    }
+  }
+
+  /** As `Access::may_read`, after a login. */
+  private mayRead(relPath: string, value: unknown): boolean {
+    const login = this.readLogin();
+    if (!login) return true;
+    return mayReadPath(login, relPath, value, () => {
+      const id = pathKind(relPath);
+      if (id.kind !== 'opdracht') return null;
+      try {
+        const o = JSON.parse(this.readText(`opdrachten/${id.id}/opdracht.json`) ?? 'null') as {
+          vakken?: unknown;
+        } | null;
+        return Array.isArray(o?.vakken) ? o.vakken.map(String) : null;
+      } catch {
+        return null;
+      }
+    });
+  }
+
+  /** `check_read`: the core's refusal of a read. */
+  private refuseRead(relPath: string, value: unknown): void {
+    if (!this.mayRead(relPath, value))
+      throw backendError('forbidden', 'Dit mag je met je inlog niet lezen.');
   }
 
   /**
@@ -1434,35 +1541,12 @@ export class MockApi implements MaatwerkApi {
   }
 
   /**
-   * `rights::check_settings_write` (step 38): only the admin changes `gemiddelden`; a write that
-   * keeps it passes. As the score lock, the mock lets a write without a login through.
+   * `rights::check_settings_write` (step 55a.3): only the admin changes `instellingen.json`.
+   * As the score lock, the mock lets a write without a login through.
    */
-  private settingsGuard(data: Json): string | null {
+  private settingsGuard(): string | null {
     const userId = this.authSession;
     if (!userId) return null;
-    // As the core's `Value` compare (review 38 m2): key order does not matter, and a missing
-    // field differs from `null`.
-    const canon = (x: unknown): string =>
-      Array.isArray(x)
-        ? `[${x.map(canon).join(',')}]`
-        : x && typeof x === 'object'
-          ? `{${Object.keys(x)
-              .sort()
-              .map((k) => `${JSON.stringify(k)}:${canon((x as Record<string, unknown>)[k])}`)
-              .join(',')}}`
-          : (JSON.stringify(x) ?? 'null');
-    const field = (v: unknown) => {
-      const g = (v as { gemiddelden?: unknown } | null)?.gemiddelden;
-      return g === undefined ? '(geen)' : canon(g);
-    };
-    const old = (() => {
-      try {
-        return JSON.parse(this.readText('instellingen.json') ?? 'null') as unknown;
-      } catch {
-        return null;
-      }
-    })();
-    if (field(old) === field(data)) return null;
     const admin = (() => {
       try {
         return this.authRole === 'beheer' && this.roleAllowed(userId, 'beheer');
@@ -1472,7 +1556,7 @@ export class MockApi implements MaatwerkApi {
     })();
     return admin
       ? null
-      : 'Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).';
+      : 'Alleen de beheerder mag de instellingen wijzigen (ook de cijfergemiddelden, Instellingen › Cijfergemiddelden).';
   }
 
   /**

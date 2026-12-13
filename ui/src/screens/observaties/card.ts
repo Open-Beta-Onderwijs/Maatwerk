@@ -8,6 +8,7 @@ import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
 import { obsToetstypes } from '../../domain/rubric';
 import type { Exam, Observatie, Opdracht } from '../../domain/types';
+import { vakkenFit } from '../../domain/vakken';
 import { versionName } from '../../domain/versies';
 import { countText, jaarlagenBoxes, metaLine } from '../cards/item-card';
 
@@ -47,6 +48,23 @@ export function obsUse(
   }
   for (const names of opd.values()) names.sort((a, b) => a.localeCompare(b, 'nl'));
   return (id) => ({ tests: tests.get(id) ?? 0, opdrachten: opd.get(id) ?? [] });
+}
+
+/**
+ * Decision 219 (step 55a.3): a teacher deletes only an observatie of the own vak alone; one that
+ * also names another vak is the admin's to delete (`rights::access`, the core refuses the same).
+ */
+export function obsSharedDeleteBlock(
+  subjects: readonly string[] | undefined,
+  vak: string | null,
+  admin: boolean,
+): string | null {
+  if (admin || !vak) return null;
+  if (!vakkenFit(subjects, vak))
+    return 'Deze observatie hoort bij een ander vak: je wijzigt alleen observaties van je eigen vak.';
+  return (subjects ?? []).every((s) => vakkenFit([s], vak))
+    ? null
+    : 'Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of vraag de beheerder hem te verwijderen.';
 }
 
 /**

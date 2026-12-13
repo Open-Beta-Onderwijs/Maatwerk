@@ -22,7 +22,13 @@ import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { obsUsedInRubric } from './observatie-toetstype';
 import { openObsDelen } from '../modals/kopieer-naar';
-import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './observaties/card';
+import {
+  obsCardHtml,
+  obsDeleteBlock,
+  obsSharedDeleteBlock,
+  obsUse,
+  type ObsFields,
+} from './observaties/card';
 import { filterObservaties, type ObsFilters } from './observaties/filter';
 
 /** Observatie bewerken (modals/observatie-edit.ts); the list re-renders after a save. */
@@ -49,6 +55,13 @@ function deleteReason(id: string): string | null {
   if (Store.obsUsageIncomplete())
     return 'Niet elk schooljaar kon gelezen worden, dus het is niet zeker dat deze observatie nergens gebruikt wordt. Herstel het bestand via Gegevenscontrole (beheerder) en probeer het opnieuw.';
   // The list's render loaded the opdrachten.
+  const obs = (Store.getObservatiesSync() as ObsFields[]).find((o) => o.id === id);
+  const shared = obsSharedDeleteBlock(
+    obs?.subjects,
+    Store.getActiveSubject() as string | null,
+    Store.isAdminActive() as boolean,
+  );
+  if (shared) return shared;
   const opdrachten = obsUse([], Store.getOpdrachtenSync() as Opdracht[])(id).opdrachten;
   return obsDeleteBlock(Store.obsIsUsedInAnyExam(id), obsUsedInRubric(id), opdrachten);
 }

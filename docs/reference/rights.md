@@ -48,7 +48,7 @@ berichten by their thread's exam, opdracht or rubric.
 | rubrics                                       | -      | the vak                    | the vak   | all         |
 | opdrachten (folders, preview, print)          | -      | all (decision 136)         | the vak   | all         |
 | RTTI uitleg and leeradvies (`templates/rtti`) | -      | the vak                    | the vak   | all         |
-| `instellingen.json`                           | -      | -                          | -         | yes         |
+| `instellingen.json`                           | -      | the AI switch only ⁶       | -         | yes         |
 | Berichten                                     | -      | threads they are part of ⁴ | -         | yes ⁴       |
 | snapshots, `sleutels.json`                    | -      | -                          | -         | list only ⁵ |
 | Gegevenscontrole (every file's state)         | -      | -                          | -         | yes         |
@@ -58,29 +58,34 @@ berichten by their thread's exam, opdracht or rubric.
 2. Every student of the vak, not only the own groups: statistics, rapport and profile compare
    with the whole vak (ADR-0006). Other vakken's scores: never.
 3. Observaties hold no student data; the Opdrachten tab names the observaties of every vak's
-   opdrachten. Where an observatie is used (the Toets/PO lock on the Observaties tab) comes from
-   a core command that answers only "used by a toets / PO / rubric", without another vak's exams
-   or rubrics (**new**, decision 217).
+   opdrachten. Where an observatie is used (the Toets/PO lock, the delete guard and the kept
+   chips on the Observaties tab) comes from `observatie_usage`: per observatie only the scope of
+   each linked test and rubric (jaarlaag, schoolsoorten, vak, wiskunde variants), no titles, ids
+   or students; never another vak's exams or rubrics themselves (**new**, decision 217).
 4. `berichten::access::may_read`: the teachers linked to the thread's exam, opdracht or rubric,
    who was tagged, the bestuur of the vak, the admin. Never through the generic file commands.
 5. Snapshot names and the newest intact copy of a file; restoring is a write (below).
+6. `ai_school_allows`: whether the school switched AI off (decision 73), for the user menu. The
+   AI commands read the switch themselves.
 
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
-files the session may read; it is never refused as a whole.
+files the session may read; it is never refused as a whole. The `data:changed` events of the
+file watcher follow the same rules (a Berichten event: to every login but a gast; the read
+state: only one's own).
 
 ## Changing
 
 | Data                                    | docent                                           | bestuur                                  | beheer    | gast         |
 | --------------------------------------- | ------------------------------------------------ | ---------------------------------------- | --------- | ------------ |
-| score files                             | the vak, students in own groups ⁶                | the vak, every student                   | all       | -            |
+| score files                             | the vak, students in own groups ⁷                | the vak, every student                   | all       | -            |
 | exams (incl. herkansing family)         | the vak                                          | the vak                                  | all       | -            |
-| observaties                             | of the vak, keeping the vak in it ⁷              | as docent                                | all       | -            |
+| observaties                             | of the vak, keeping the vak in it ⁸              | as docent                                | all       | -            |
 | rubrics                                 | the vak                                          | the vak                                  | all       | -            |
 | opdrachten (every file, images, AI)     | of the vak, keeping the vak in it (decision 136) | as docent                                | all       | -            |
-| groups                                  | -                                                | of the vak: students and teachers only ⁸ | all       | -            |
+| groups                                  | -                                                | of the vak: students and teachers only ⁹ | all       | -            |
 | RTTI uitleg and leeradvies              | -                                                | the vak (decision 96)                    | all       | -            |
-| own user file                           | preferences and photo ⁹                          | as docent                                | all       | -            |
-| other user files, new users             | -                                                | -                                        | yes ⁹     | -            |
+| own user file                           | preferences and photo ¹⁰                         | as docent                                | all       | -            |
+| other user files, new users             | -                                                | -                                        | yes ¹⁰    | -            |
 | own photo `afbeeldingen/<own id>.*`     | yes                                              | yes                                      | yes       | -            |
 | other photos, school logo and watermerk | -                                                | -                                        | yes       | -            |
 | students (`students-<year>.json`)       | -                                                | -                                        | yes       | -            |
@@ -97,17 +102,17 @@ someone else, the PIN fields. The core writes them itself (start-up, snapshots, 
 Before a login nothing is written, except the PIN flows (first PIN, recovery code) and a key
 file restore on the start-up error screen.
 
-6. The score lock (decisions 78-79): the student is in a group of the vak whose `docenten` name
+7. The score lock (decisions 78-79): the student is in a group of the vak whose `docenten` name
    the teacher. An exam edit's own consequences stay open to every teacher of the vak (dropping
    removed observaties, clearing a deleted exam, a PO projectgroep change; ADR-0006 amendment).
-7. Decision 219: a docent or bestuur of one of the observatie's vakken changes it but keeps their
+8. Decision 219: a docent or bestuur of one of the observatie's vakken changes it but keeps their
    own vak in `subjects`; deleting needs an observatie of the vak alone (a shared one: remove the
    own vak, or the admin deletes it). The gast's "Kopieer naar" shares through its own command,
    as the receiving teacher with their PIN (step 36).
-8. ADR-0006: the bestuur changes `student_ids` and `docenten` of the vak's groups; creating,
+9. ADR-0006: the bestuur changes `student_ids` and `docenten` of the vak's groups; creating,
    deleting and the other fields are the admin's.
-9. `rights::ADMIN_USER_FIELDS` (names, vakken, actief, isAdmin, colour, schoolsoort) only by the
-   admin; the PIN fields only by the PIN flows.
+10. `rights::ADMIN_USER_FIELDS` (names, vakken, actief, isAdmin, colour, schoolsoort) only by the
+    admin; the PIN fields only by the PIN flows.
 
 ## PIN and login
 
@@ -116,6 +121,20 @@ file restore on the start-up error screen.
 - Wrong tries in a row, per user: the next try waits 0, 2, 4, 8, 16, 32, then 60 s (in memory,
   per app instance; ADR-0006).
 - The gast logs in without a PIN, only when the admin switched it on for the vak.
+
+## Commands
+
+Every command is in one of four classes (`every_command_is_classified_for_the_rights` in
+`src-tauri/src/lib.rs` fails on a new command until it is placed): read through the read rules
+above; write through the write rules (or a core check of its own: PIN flows, Berichten, Kopieer
+naar, presence); a session check only (logged in, the login vak, or the admin: Gegevenscontrole,
+snapshots, the data folder, renders and printing of the session's own data, the AI data of the
+logged-in user); or no data of the shared folder (the login itself, start-up screens, this PC's
+files, dialogs).
+
+The mock backend of the UI tests (`ui/src/bridge/mock`) has the same rules after a login
+(`ui/src/domain/rights.ts`: `mayReadPath`, `otherWriteRefusal`); before a login it lets reads
+and writes through, so tests can seed data. The core refuses those.
 
 ## Outside the rights
 

@@ -77,6 +77,7 @@ function createAiApi(c: Commands): Ai.AiApi {
   const json = (v: unknown) => v as Value;
   return {
     detect: (gebruiker, refresh) => asJson(c.aiDetect(gebruiker, refresh)),
+    schoolAllows: () => orThrow(c.aiSchoolAllows()),
     saveSettings: (gebruiker, settings) => asJson(c.aiSaveSettings(gebruiker, json(settings))),
     send(gebruiker, opdrachtId, provider, request, onEvent) {
       const channel = new Channel<Value>();

@@ -28,7 +28,7 @@ use serde_json::{Value, json};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, State};
 
-use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read};
+use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read, require_login};
 use crate::error::CommandError;
 use crate::render::open_with_os;
 use crate::state::Shared;
@@ -127,6 +127,18 @@ fn syllabus_dir(app: &AppHandle) -> Res<PathBuf> {
             .map_err(|e| CommandError::internal(e.to_string()))?
             .join("syllabus"))
     }
+}
+
+/// The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
+/// to read (step 55a.3), so a teacher gets only this answer. Without a data folder: on.
+#[tauri::command]
+#[specta::specta]
+pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
+    blocking(state, move |c| {
+        require_login(c)?;
+        Ok(c.storage().map_or(true, school_allows_in))
+    })
+    .await
 }
 
 /// Every provider with its detection, defaults and install help, and the teacher's settings

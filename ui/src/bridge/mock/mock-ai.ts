@@ -105,6 +105,11 @@ export class MockAi implements AiApi {
     this.calls.push({ method, args });
   }
 
+  async schoolAllows(): Promise<boolean> {
+    this.record('schoolAllows', []);
+    return this.school();
+  }
+
   async detect(gebruiker: string, refresh: boolean): Promise<AiDetection> {
     this.record('detect', [gebruiker, refresh]);
     const settings = this.settings.get(gebruiker) ?? defaultSettings();

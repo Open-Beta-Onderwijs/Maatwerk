@@ -14,7 +14,6 @@ import * as Presence from '../presence';
 import { closeEditorForLogout } from '../modals/editor';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
-import { aiSchoolEnabled } from '../screens/instellingen/form';
 import { closePreview } from '../screens/opdrachten/preview';
 import { closeRubricPreview } from '../screens/rubrics/preview';
 import { logoutAfterSaves } from '../screens/scores/session';
@@ -190,7 +189,9 @@ function openUserMenu(): void {
     ai: gast
       ? undefined
       : {
-          school: Store.loadInstellingen().then(aiSchoolEnabled),
+          // The core answers (step 55a.3: a teacher does not read `instellingen.json`); a
+          // failed answer counts as on, as the core does for an unreadable file.
+          school: api.ai.schoolAllows().catch(() => true),
           onOpen: () =>
             void openAiSettings({ ai: api.ai, gebruiker: user.id }).catch((e: unknown) =>
               toast(e instanceof Error ? e.message : String(e), 'error'),

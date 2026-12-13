@@ -266,6 +266,8 @@ export interface SyllabusList {
 
 export interface AiApi {
   detect(gebruiker: string, refresh: boolean): Promise<AiDetection>;
+  /** The school's switch only (the user menu; `instellingen.json` is the admin's to read). */
+  schoolAllows(): Promise<boolean>;
   saveSettings(gebruiker: string, settings: AiSettings): Promise<AiSettings>;
   /** Runs one turn; events arrive through `onEvent` until the promise settles. */
   send(

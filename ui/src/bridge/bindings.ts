@@ -321,6 +321,11 @@ export const commands = {
 	 *  (AI-instellingen, the rail, the install help: decisions 49, 71, 72, 77).
 	 */
 	aiDetect: (gebruiker: string, refresh: boolean) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_detect", { gebruiker, refresh })),
+	/**
+	 *  The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
+	 *  to read (step 55a.3), so a teacher gets only this answer. Without a data folder: on.
+	 */
+	aiSchoolAllows: () => typedError<boolean, CommandError>(__TAURI_INVOKE("ai_school_allows")),
 	/**  Saves the teacher's AI settings (validated); returns them as stored. */
 	aiSaveSettings: (gebruiker: string, settings: Value) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_save_settings", { gebruiker, settings })),
 	/**

@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 import type { Exam, Opdracht } from '../../domain/types';
-import { obsCardHtml, obsDeleteBlock, obsUse, type ObsFields } from './card';
+import { obsCardHtml, obsDeleteBlock, obsSharedDeleteBlock, obsUse, type ObsFields } from './card';
 import { filterObservaties, type ObsFilters } from './filter';
 
 const exam = (id: string, obs: string[], parent?: string) =>
@@ -154,5 +154,16 @@ describe('filterObservaties', () => {
     expect(filterObservaties(withSubject, { ...base, ownGroups: own }).map((o) => o.id)).toEqual([
       '1',
     ]);
+  });
+});
+
+describe('obsSharedDeleteBlock (decision 219, as rights::access)', () => {
+  it('a teacher deletes an observatie of the own vak alone; the admin any', () => {
+    expect(obsSharedDeleteBlock(['nat'], 'nat', false)).toBeNull();
+    expect(obsSharedDeleteBlock(['wisb', 'wisob'], 'wi', false)).toBeNull();
+    expect(obsSharedDeleteBlock(['nat', 'schk'], 'nat', false)).toMatch(/ook bij een ander vak/);
+    expect(obsSharedDeleteBlock(['bio'], 'nat', false)).toMatch(/bij een ander vak/);
+    expect(obsSharedDeleteBlock([], 'nat', false)).toMatch(/bij een ander vak/);
+    expect(obsSharedDeleteBlock(['nat', 'schk'], null, true)).toBeNull();
   });
 });
