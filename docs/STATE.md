@@ -133,7 +133,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         content; move it to core with tests. M2: the mock skips the session-checked rights
         classes (vak, role, admin, deactivation, filtered reads, emit), so `rights.md`'s
         "same rules after a login" is not true for the mock.
-  - [ ] 07 ui: domain, utils (~13k)
+  - [x] 07 ui: domain, utils (~13k): 0 B, 0 M, 5 m, 10 n. Seen outside scope, checked by
+        the main session: `rights.rs` `score_file` does `split_at(len - 5)` without a
+        char-boundary check, so a UI path like `.../scores/nat/éééé` panics the core
+        (treat as a major at chunk 13).
   - [ ] 08 ui: screens, overview, shell (~18k)
   - [ ] 09 ui: modals (~16k)
   - [ ] 10 ui: components, editor, the remaining top-level files (~16k)
