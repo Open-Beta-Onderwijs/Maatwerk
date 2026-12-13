@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-13 (55a.4 chunks 03-06 done, in parallel with the user's OK)
+Last updated: 2026-12-13 (55a.4 chunks 03-08 done, in parallel with the user's OK)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -137,7 +137,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         the main session: `rights.rs` `score_file` does `split_at(len - 5)` without a
         char-boundary check, so a UI path like `.../scores/nat/éééé` panics the core
         (treat as a major at chunk 13).
-  - [ ] 08 ui: screens, overview, shell (~18k)
+  - [x] 08 ui: screens, overview, shell (~18k): 1 B, 1 M, 7 m, 8 n. B1 (checked by the
+        main session): `pin-panel.ts` adds submit/keydown listeners to the reused login
+        `<form>` on every user pick; "Andere gebruiker" only empties it, so a later submit runs
+        the earlier user's handler too (first PIN set on the wrong teacher, racing logins,
+        failed attempts counted on a colleague). M1: closing the window drops unsaved
+        Instellingen and modal input without asking (reference parity, not a regression).
   - [ ] 09 ui: modals (~16k)
   - [ ] 10 ui: components, editor, the remaining top-level files (~16k)
   - [ ] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens)
@@ -145,7 +150,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 07, when the user says go (one at a time again). The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunk 09, when the user says go (one at a time again). The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
