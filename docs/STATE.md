@@ -42,9 +42,19 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       `SAME_TICK` then counted as a change (the 54b sealed test folders write `config.json` and
       `sleutels.json` just before). Fix `1c5d1ff` (ignore Access except close-after-write, unit
       test), merged into `main` (`9ee1ba5`, pushed) and into this branch.
-- [ ] 55a.3 Security review. [ ] 55a.4 Whole-codebase review.
+- [x] Linux CI on this branch: the app's own `rfd` 0.17.2 lost its gtk3 backend when the dialog
+      plugin 2.9.0 moved to rfd 0.18; app rfd 0.18.0 (`3a382e2`). CI green on `3a382e2` (all
+      four jobs, macOS with the entitlements file) and on `main` `9ee1ba5`.
+- [ ] 55a.3 Security review `docs/reviews/security-1.0.md` (`3819854`): 1 B, 2 M, 6 m, 4 n.
+      Verified: B1 (WebView2 remote debugging via `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS` in the
+      release exe, no login needed; `tools/perf` relies on it) and M1/M2 (`check_json_write`
+      allows unknown paths; reads unchecked, `pinHash` readable). M1/M2 partly contradict
+      ADR-0006 ("writes not gated: the PIN guards the shared PC"); `PIN_MIN` 4 is the user's
+      choice (2026-11-02). **Waits for the user:** B1 fix incl. a perf-measurement build
+      option; M1/M2 option (a) cheap hardening, (b) full rights, (c) accept.
+- [ ] 55a.4 Whole-codebase review.
 
-**Next action:** check CI on `main` and this branch; then 55a.3. The user: Apple
+**Next action:** the user's security decisions; fix B1 (+ M1/M2 per choice, m3, m5); 55a.4. The user: Apple
 enrolment (individual) and the SignPath application, then the secrets
 (`docs/release.md` "Code signing").
 
