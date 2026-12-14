@@ -139,6 +139,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::key_file_copy,
             commands::restore_key_file,
             data::choose_data_folder,
+            data::start_new_data_folder,
             commands::read_text_file,
             commands::read_text_file_versioned,
             commands::write_text_file,
@@ -358,11 +359,11 @@ pub fn run() {
             let handle = app.handle().clone();
             let slot = Arc::new(state::CoreSlot::default());
             // Where `data::local_config_path` looks: local, not roaming (review 16 n6).
-            let location = state::locate_data_dir(
-                &app.path()
-                    .app_local_data_dir()?
-                    .join(maatwerk_core::data_location::LOCAL_CONFIG_FILE),
-            );
+            let local_config = app
+                .path()
+                .app_local_data_dir()?
+                .join(maatwerk_core::data_location::LOCAL_CONFIG_FILE);
+            let location = state::locate_data_dir(&local_config);
             let source = location.as_ref().map(|l| l.source);
             let failed_dir = location.as_ref().map(|l| l.dir.clone()).unwrap_or_default();
             let (failed_session, failed_output) = (session_file.clone(), output_dir.clone());
@@ -371,6 +372,7 @@ pub fn run() {
                 move || {
                     state::open_located(
                         location,
+                        &local_config,
                         session_file,
                         output_dir,
                         backup_dir,
@@ -393,6 +395,7 @@ pub fn run() {
             );
             app.manage::<state::Shared>(slot);
             app.manage(editor::Editors::default());
+            app.manage(data::PendingFolder::default());
             app.manage(std::sync::Arc::new(ai::AiState::default()));
             Ok(())
         })
@@ -466,6 +469,7 @@ mod tests {
             "restart_app",
             "key_file_copy",
             "choose_data_folder",
+            "start_new_data_folder",
             "read_text_file",
             "read_text_file_versioned",
             "read_local_session",
@@ -700,6 +704,7 @@ mod tests {
             "key_file_copy",
             "restore_key_file",
             "choose_data_folder",
+            "start_new_data_folder",
             "read_local_session",
             "write_local_session",
             "set_watch_year",

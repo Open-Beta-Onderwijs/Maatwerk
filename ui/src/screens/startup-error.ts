@@ -118,7 +118,10 @@ export function renderStartupError(
   container: HTMLElement,
   dataDir: string,
   error: FolderError,
-  api: Pick<MaatwerkApi, 'restartApp' | 'chooseDataFolder' | 'keyFileCopy' | 'restoreKeyFile'>,
+  api: Pick<
+    MaatwerkApi,
+    'restartApp' | 'chooseDataFolder' | 'startNewDataFolder' | 'keyFileCopy' | 'restoreKeyFile'
+  >,
   source?: DataFolderStatus['source'],
 ): void {
   const text = startupErrorText(error);

@@ -799,47 +799,47 @@ impl Storage {
         self.dir.resolve(&year_rel)
     }
 
-    /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format:
-    /// `config.json` with `schema_version` and the admin account if there are no users yet, plus
-    /// the `afbeeldingen/` and `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
+    /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format, for a new
+    /// folder only: the key file and `config.json` ([`init_encrypted`], step 41b), then the admin
+    /// account through the encrypted codec. Every open also makes the `afbeeldingen/` and
+    /// `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
     ///
-    /// A new folder is created encrypted (step 41b): the key file and the `config.json` marker
-    /// first ([`init_encrypted`]), then the admin through the encrypted codec.
+    /// New means nothing of a school is there: no `config.json`, no key file or its copy, no
+    /// encrypted names, no users and no years. A folder with any of these is one that is still
+    /// syncing (OneDrive downloads in no fixed order), so nothing is written into it: a local
+    /// `config.json` or admin would meet the real one as a conflict pair, and a seeded admin
+    /// has no PIN (review 1.0 M2). The shell calls this only for a folder the teacher confirmed
+    /// as new (review 1.0 M1, [`crate::data_location::may_seed`]).
     pub fn seed_initial_data(&mut self) -> Result<()> {
+        if self.is_new_folder()? && !self.codec.is_encrypted() && self.refuse_guest().is_ok() {
+            let root = self.dir.root();
+            init_encrypted(root)?;
+            self.codec = Codec::for_folder(root)?;
+            self.seed_admin()?;
+        }
+        self.ensure_folders()
+    }
+
+    /// The `afbeeldingen/` and `opdrachten/` folders, made on every open of a school's folder.
+    pub fn ensure_folders(&self) -> Result<()> {
+        self.ensure_dir(&RelPath::parse(IMAGES_DIR)?)?;
+        self.ensure_dir(&RelPath::parse("opdrachten")?)?;
+        Ok(())
+    }
+
+    /// Whether the folder holds nothing of a school yet ([`Self::seed_initial_data`]).
+    fn is_new_folder(&self) -> Result<bool> {
+        let root = self.dir.root();
         let has_users = self
             .list_dir(&RelPath::parse("gebruikers")?, false)?
             .iter()
             .any(|f| f.ends_with(".json"));
-        // Only a new folder gets a version: a folder with data whose `config.json` has not synced
-        // yet would otherwise be stamped current without its migration (review 18 M1).
-        let new = !has_users && self.list_years().is_empty();
-        let root = self.dir.root();
-        if new
-            && !self.codec.is_encrypted()
-            && self.refuse_guest().is_ok()
+        Ok(!has_users
+            && self.list_years().is_empty()
             && !root.join("config.json").exists()
             && !root.join(crate::vault::KEY_FILE).exists()
-        {
-            init_encrypted(root)?;
-            self.codec = Codec::for_folder(root)?;
-        }
-        if new {
-            let config = RelPath::parse("config.json")?;
-            let version = serde_json::json!({
-                "schema_version": ENCRYPTED_VERSION,
-                NORMALISED_MARKER: true,
-            });
-            match self.write_json(&config, &version, Expect::Missing) {
-                Ok(_) | Err(Error::Conflict { .. }) => {}
-                Err(e) => return Err(e),
-            }
-        }
-        if !has_users {
-            self.seed_admin()?;
-        }
-        self.ensure_dir(&RelPath::parse(IMAGES_DIR)?)?;
-        self.ensure_dir(&RelPath::parse("opdrachten")?)?;
-        Ok(())
+            && !root.join("snapshots").join(crate::vault::KEY_FILE).exists()
+            && !key_copies::has_vault_names(root))
     }
 
     fn seed_admin(&self) -> Result<()> {

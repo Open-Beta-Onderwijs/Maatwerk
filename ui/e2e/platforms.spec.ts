@@ -21,7 +21,7 @@ const FIRST_RUN = {
   error: { code: 'no_data_folder', message: 'no data folder chosen yet', details: {} },
 };
 
-function pick(page: Page, picked: string | null | { refused: string }) {
+function pick(page: Page, picked: string | null | { refused: string } | { empty: string }) {
   return withMock(page, (m, p) => void (m.pickedFolder = p), picked);
 }
 
@@ -52,6 +52,37 @@ test.describe('first run: choose the data folder', () => {
     expect(calls.filter((c) => c === 'chooseDataFolder')).toHaveLength(3);
     expect(calls).toContain('restartApp');
     expect(calls).not.toContain('listYears');
+  });
+
+  // Review 1.0 M1: an empty folder may be a shared folder that is still syncing.
+  test('an empty folder is used only after "Nieuwe gegevens beginnen"', async ({ page }) => {
+    await startWith(page, FIRST_RUN);
+    const region = page.getByRole('region', { name: 'Kies de gegevensmap' });
+    await expect(region).toContainText('Een map die nog synchroniseert, lijkt leeg.');
+    const button = region.getByRole('button', { name: 'Map kiezen…' });
+    await pick(page, { empty: 'E:/OneDrive/Maatwerk' });
+
+    await button.click();
+    let dialog = page.getByRole('alertdialog', { name: 'Lege map' });
+    await expect(dialog).toContainText('De map E:/OneDrive/Maatwerk is leeg.');
+    await dialog.getByRole('button', { name: 'Annuleren' }).click();
+    await expect(region.getByRole('status')).toHaveText(
+      'Er is niets opgeslagen. Wacht tot OneDrive klaar is met synchroniseren en kies de map ' +
+        'opnieuw.',
+    );
+    await expect(button).toBeEnabled();
+    let calls = await withMock(page, (m) => m.calls.map((c) => c[0]));
+    expect(calls).not.toContain('startNewDataFolder');
+    expect(calls).not.toContain('restartApp');
+
+    await button.click();
+    dialog = page.getByRole('alertdialog', { name: 'Lege map' });
+    await dialog.getByRole('button', { name: 'Nieuwe gegevens beginnen' }).click();
+    await expect(region.getByRole('status')).toHaveText(
+      'Gegevensmap: E:/OneDrive/Maatwerk. Maatwerk start opnieuw…',
+    );
+    calls = await withMock(page, (m) => m.calls.map((c) => c[0]));
+    expect(calls).toEqual(expect.arrayContaining(['startNewDataFolder', 'restartApp']));
   });
 
   test('a folder that cannot be opened offers another one when this PC chose it', async ({

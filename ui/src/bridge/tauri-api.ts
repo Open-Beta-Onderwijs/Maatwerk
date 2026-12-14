@@ -265,6 +265,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     keyFileCopy: () => orThrow(c.keyFileCopy()),
     restoreKeyFile: () => orThrow(c.restoreKeyFile()),
     chooseDataFolder: () => orThrow(c.chooseDataFolder()),
+    startNewDataFolder: () => orThrow(c.startNewDataFolder()),
     problemInfo: () => c.problemInfo(),
     openLogFolder: () => orThrow(c.openLogFolder()).then(() => undefined),
     logUiError: (message) => c.logUiError(message),

@@ -844,7 +844,9 @@ fn photos_as_data_urls() {
 
 #[test]
 fn seed_creates_an_encrypted_folder_with_the_admin_once() {
-    let (_t, mut s) = setup();
+    let t = tempfile::tempdir().unwrap();
+    let mut s = Storage::open_with_lock_dir(t.path().join("data"), &t.path().join("l")).unwrap();
+    assert!(!s.codec().is_encrypted());
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
@@ -1157,6 +1159,33 @@ fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
     s.seed_initial_data().unwrap();
     assert!(!data.join("config.json").exists());
     assert_eq!(s.read_json(&rel("gebruikers/admin.json")).unwrap(), None);
+}
+
+/// Review 1.0 M2: a folder with `config.json`, the key file and a year but no `gebruikers/` yet
+/// (OneDrive has not downloaded it) gets no admin: a PIN-less admin at the real admin's name
+/// could win the conflict pair.
+#[test]
+fn review_1_0_m2_a_folder_whose_users_have_not_synced_gets_no_admin() {
+    let t = tempfile::tempdir().unwrap();
+    let (data, locks) = (t.path().join("d"), t.path().join("l"));
+    let s = Storage::create_with_lock_dir(&data, &locks).unwrap();
+    s.ensure_year("2025-2026").unwrap();
+    drop(s);
+    assert!(!data.join("gebruikers").exists());
+    let mut s = Storage::open_with_lock_dir(&data, &locks).unwrap();
+    s.seed_initial_data().unwrap();
+    assert!(!data.join("gebruikers").exists(), "no admin file");
+    assert_eq!(s.read_json(&rel("gebruikers/admin.json")).unwrap(), None);
+
+    // Only the key file synced (no config.json, no year): still nothing is written.
+    let other = t.path().join("e");
+    let s = Storage::create_with_lock_dir(&other, &locks).unwrap();
+    drop(s);
+    fs::remove_file(other.join("config.json")).unwrap();
+    let mut s = Storage::open_with_lock_dir(&other, &locks).unwrap();
+    s.seed_initial_data().unwrap();
+    assert!(!other.join("config.json").exists());
+    assert!(!other.join("gebruikers").exists());
 }
 
 /// Folder listings come sorted by name on every platform: the order of the files feeds float

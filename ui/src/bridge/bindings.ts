@@ -58,9 +58,16 @@ export const commands = {
 	/**
 	 *  Opens the folder dialog and stores the chosen data folder on this PC (step 16a); `null` if
 	 *  cancelled. The UI restarts the app afterwards. Refused when `$MAATWERK_DATA_DIR` or a dev
-	 *  build fixes the folder.
+	 *  build fixes the folder. An empty folder is not stored but kept for `start_new_data_folder`:
+	 *  a shared folder that has not synced yet looks empty too (review 1.0 M1).
 	 */
-	chooseDataFolder: () => typedError<string | null, CommandError>(__TAURI_INVOKE("choose_data_folder")),
+	chooseDataFolder: () => typedError<ChosenFolder | null, CommandError>(__TAURI_INVOKE("choose_data_folder")),
+	/**
+	 *  "Nieuwe gegevens beginnen": stores the empty folder `choose_data_folder` picked last as this
+	 *  PC's data folder, confirmed as new, so the next start seeds it (review 1.0 M1). Refused when
+	 *  no empty folder was picked or it is no longer empty (it synced meanwhile).
+	 */
+	startNewDataFolder: () => typedError<string, CommandError>(__TAURI_INVOKE("start_new_data_folder")),
 	/**  UTF-8 text; `null` if missing. */
 	readTextFile: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("read_text_file", { relPath })),
 	/**  UTF-8 text with its hash; `null` if missing. */
@@ -430,6 +437,17 @@ export type BatchOptionsArg = {
 	duplex: boolean | null,
 	/**  Default `opdrachten.pdf`. */
 	outputName: string | null,
+};
+
+/**  The folder the teacher picked, as `choose_data_folder` reports it. */
+export type ChosenFolder = {
+	/**  The data folder, for display. */
+	dir: string,
+	/**
+	 *  The folder is empty: nothing is stored yet. The UI asks whether to start a new school
+	 *  there and then calls `start_new_data_folder` (review 1.0 M1).
+	 */
+	empty: boolean,
 };
 
 export type CommandError = {

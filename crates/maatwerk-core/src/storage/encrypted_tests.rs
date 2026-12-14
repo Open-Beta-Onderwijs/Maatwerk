@@ -381,7 +381,9 @@ fn a_new_folder_before_seeding_writes_nothing_plain() {
 /// does not fit its files (another school's, same build) is refused.
 #[test]
 fn an_encrypted_folder_is_never_taken_for_a_plain_or_new_one() {
-    let (t, mut s) = setup();
+    let t = tempfile::tempdir().unwrap();
+    let mut s =
+        Storage::open_with_lock_dir(t.path().join("data"), &t.path().join("locks")).unwrap();
     s.seed_initial_data().unwrap();
     let root = s.data_dir().root().to_path_buf();
     let locks = t.path().join("locks");

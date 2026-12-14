@@ -140,7 +140,10 @@ export const SOURCE_TEXT: Record<DataFolderStatus['source'] & string, string> = 
  */
 export function wireDataFolder(
   root: HTMLElement,
-  api: Pick<MaatwerkApi, 'dataFolderStatus' | 'chooseDataFolder' | 'restartApp'>,
+  api: Pick<
+    MaatwerkApi,
+    'dataFolderStatus' | 'chooseDataFolder' | 'startNewDataFolder' | 'restartApp'
+  >,
 ): void {
   const dir = root.querySelector<HTMLElement>('.about-datadir')!;
   const why = root.querySelector<HTMLElement>('.about-datasource')!;

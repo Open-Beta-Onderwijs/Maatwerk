@@ -35,6 +35,7 @@ impl Rig {
             tmp.path().join("session.json"),
             tmp.path().join("output"),
             tmp.path().join("backups"),
+            true,
             |_| {},
         );
         let slot = Arc::new(CoreSlot::default());

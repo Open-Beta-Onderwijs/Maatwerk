@@ -13,6 +13,7 @@ import { ADMIN_USER_FIELDS, PIN_USER_FIELDS, USER_PATH, publicUser } from '../..
 import type {
   BatchJob,
   BatchOptions,
+  ChosenFolder,
   DataChange,
   DataCheck,
   DataFolderStatus,
@@ -254,9 +255,11 @@ export class MockApi implements MaatwerkApi {
     readOnly: null,
     source: 'besideApp',
   };
-  /** What the folder dialog of `chooseDataFolder` picks: a folder, `null` (cancelled) or a
-   *  refusal; tests set it. */
-  pickedFolder: string | null | { refused: string } = null;
+  /** What the folder dialog of `chooseDataFolder` picks: a folder, `null` (cancelled), an
+   *  empty folder or a refusal; tests set it. */
+  pickedFolder: string | null | { refused: string } | { empty: string } = null;
+  /** The empty folder `chooseDataFolder` picked last, for `startNewDataFolder`. */
+  private pendingEmpty: string | null = null;
   /** What `validateDataFolder` reports; tests fill it. */
   dataCheck: DataCheck = { filesChecked: 0, issues: [] };
   /** What `tamperedFiles` reports; tests fill it. */
@@ -1150,13 +1153,23 @@ export class MockApi implements MaatwerkApi {
     return this.keyCopy;
   }
 
-  async chooseDataFolder(): Promise<string | null> {
+  async chooseDataFolder(): Promise<ChosenFolder | null> {
     this.record('chooseDataFolder', []);
+    this.pendingEmpty = null;
     const picked = this.pickedFolder;
-    if (picked !== null && typeof picked === 'object') {
-      throw backendError('invalid_argument', picked.refused);
-    }
-    return picked;
+    if (picked === null) return null;
+    if (typeof picked === 'string') return { dir: picked, empty: false };
+    if ('refused' in picked) throw backendError('invalid_argument', picked.refused);
+    this.pendingEmpty = picked.empty;
+    return { dir: picked.empty, empty: true };
+  }
+
+  async startNewDataFolder(): Promise<string> {
+    this.record('startNewDataFolder', []);
+    const dir = this.pendingEmpty;
+    this.pendingEmpty = null;
+    if (dir === null) throw backendError('invalid_argument', 'Kies eerst een lege map.');
+    return dir;
   }
 
   async problemInfo(): Promise<ProblemInfo> {

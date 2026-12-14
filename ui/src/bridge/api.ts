@@ -62,8 +62,8 @@ export interface DataChange {
  * when it cannot be used (e.g. `unsupported_schema`, `io`); the app then shows
  * the startup error screen instead of running on empty data (review 4b m5).
  */
-export type { DataFolderStatus, ProblemInfo } from './bindings';
-import type { ProblemInfo } from './bindings';
+export type { ChosenFolder, DataFolderStatus, ProblemInfo } from './bindings';
+import type { ChosenFolder, ProblemInfo } from './bindings';
 
 /** Live editor types (generated from Rust, Step 8b). */
 export type {
@@ -310,10 +310,17 @@ export interface MaatwerkApi {
   restoreKeyFile(): Promise<string>;
   /**
    * First run / "Andere map kiezen…" (step 16a): the folder dialog; stores the data folder on
-   * this PC and resolves to it, `null` if cancelled. Rejects with `invalid_argument` (Dutch
-   * message) for a folder that is not a data folder and not empty.
+   * this PC and resolves to it, `null` if cancelled. An empty folder is not stored yet
+   * (`empty: true`): the UI asks first, then calls `startNewDataFolder` (review 1.0 M1). Rejects
+   * with `invalid_argument` (Dutch message) for a folder that is not a data folder and not empty.
    */
-  chooseDataFolder(): Promise<string | null>;
+  chooseDataFolder(): Promise<ChosenFolder | null>;
+  /**
+   * "Nieuwe gegevens beginnen": stores the empty folder `chooseDataFolder` picked last as the
+   * start of a new school; resolves to it. Rejects with `invalid_argument` when it is no longer
+   * empty.
+   */
+  startNewDataFolder(): Promise<string>;
   /** "Over Maatwerk > Probleem melden": the log folder on this PC and the version. */
   problemInfo(): Promise<ProblemInfo>;
   /** Opens the log folder; rejects when there is none or it cannot be opened. */
