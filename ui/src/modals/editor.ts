@@ -278,7 +278,10 @@ function handleEditorMessage(
       // C17 "Mijn versie bewaren als kopie": copy the opdracht, then put the editor text in it.
       return answer(async () => {
         const copy = (await Store.copyOpdracht(opdracht.id)) as Opdracht;
-        await api.writeTextFile(`opdrachten/${copy.id}/opdracht.typ`, String(msg.content));
+        // Checked against the copied file (n32): a write without a hash is refused.
+        const copyPath = `opdrachten/${copy.id}/opdracht.typ`;
+        const copied = await api.readTextFileVersioned(copyPath);
+        await api.writeTextFile(copyPath, String(msg.content), copied?.hash ?? '');
         return { id: copy.id, naam: copy.naam };
       });
     case 'maatwerk-list-images':

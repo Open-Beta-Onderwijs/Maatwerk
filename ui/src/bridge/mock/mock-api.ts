@@ -433,7 +433,6 @@ export class MockApi implements MaatwerkApi {
     return this.readText(relPath);
   }
 
-  /** As the shell's `readable`: the generic methods refuse `berichten/` (step 48). */
   /** As the shell's `text_readable` (step 55a.3): only an opdracht's files, by the read rules. */
   private refuseText(relPath: string): void {
     const k = pathKind(relPath);
@@ -445,6 +444,7 @@ export class MockApi implements MaatwerkApi {
     this.refuseRead(relPath, null);
   }
 
+  /** As the shell's `readable`: the generic methods refuse `berichten/` (step 48). */
   private refuseBerichten(relPath: string): void {
     if (berichten.isBerichtenPath(relPath))
       throw backendError('forbidden', 'Berichten worden alleen via het berichtenpaneel gelezen.');
@@ -708,6 +708,12 @@ export class MockApi implements MaatwerkApi {
     if (!/^opdrachten\/[\w-]+\/[^/]+\.typ$/i.test(relPath))
       throw backendError('invalid_path', `invalid path ${JSON.stringify(relPath)}`);
     this.refuseOpdrachtFolder(relPath.split('/')[1]!);
+    // Like the app: no blind writes (review 1.0 n32).
+    if (expectedHash == null)
+      throw backendError(
+        'invalid_argument',
+        `Niet opgeslagen: ${relPath} werd zonder versiecontrole geschreven.`,
+      );
     const conflict = () => backendError('conflict', `conflict on ${relPath}`, { path: relPath });
     if (expectedHash === '') {
       if (this.files.has(relPath)) throw conflict();

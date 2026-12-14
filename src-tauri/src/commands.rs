@@ -424,7 +424,8 @@ pub async fn read_text_file_versioned(
 
 /// Atomic text write, only `opdrachten/<id>/<name>.typ` (backlog n8, C14). With
 /// `expectedHash` the file must still have that hash (`""`: must not exist), else error
-/// `conflict` (C17); without it the write is blind. Returns the new hash.
+/// `conflict` (C17); a write without it is refused, as in `write_json` (review 1.0 n32).
+/// Returns the new hash.
 #[tauri::command]
 #[specta::specta]
 pub async fn write_text_file(
@@ -443,7 +444,14 @@ pub async fn write_text_file(
             // "" = the editor loaded no file: it must still not exist (review 7a m1).
             Some(h) if h.is_empty() => Expect::Missing,
             Some(h) => Expect::Hash(h),
-            None => Expect::Any,
+            None => {
+                return Err(maatwerk_core::Error::InvalidArgument {
+                    message: format!(
+                        "Niet opgeslagen: {rel_path} werd zonder versiecontrole geschreven."
+                    ),
+                }
+                .into());
+            }
         };
         Ok(c.storage()?.write_text(&rel, &content, expect)?)
     })

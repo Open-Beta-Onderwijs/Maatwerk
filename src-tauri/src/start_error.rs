@@ -10,19 +10,35 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 pub const TITLE: &str = "Maatwerk kan niet starten";
 
-const WEBVIEW2_MISSING: &str = "Maatwerk heeft Microsoft Edge WebView2 nodig, maar dat kon niet \
+/// The advice when the webview runtime is missing: WebView2 on Windows, WebKitGTK on Linux
+/// (macOS always has WKWebView).
+#[cfg(windows)]
+const RUNTIME_MISSING: &str = "Maatwerk heeft Microsoft Edge WebView2 nodig, maar dat kon niet \
      worden gestart op deze computer.\n\nInstalleer de \"Evergreen\"-versie van WebView2 via \
      https://developer.microsoft.com/microsoft-edge/webview2/ of vraag de ICT-afdeling om het \
      te installeren. Start Maatwerk daarna opnieuw.";
+#[cfg(not(windows))]
+const RUNTIME_MISSING: &str = "Maatwerk heeft een webweergave nodig (op Linux: WebKitGTK, \
+     pakket webkit2gtk-4.1), maar die kon niet worden gestart op deze computer.\n\nInstalleer \
+     het pakket of vraag de ICT-afdeling erom. Start Maatwerk daarna opnieuw.";
+
+/// Where `early_log_dir` in `lib.rs` (Tauri's `app_log_dir`) puts the log files.
+#[cfg(windows)]
+const LOG_FOLDER: &str = "%LOCALAPPDATA%\\nl.openbetaonderwijs.maatwerk\\logs";
+#[cfg(target_os = "macos")]
+const LOG_FOLDER: &str = "~/Library/Logs/nl.openbetaonderwijs.maatwerk";
+#[cfg(not(any(windows, target_os = "macos")))]
+const LOG_FOLDER: &str = "~/.local/share/nl.openbetaonderwijs.maatwerk/logs";
 
 /// The Dutch text for a failed start; `error` is Tauri's (English) error, kept for support.
 pub fn start_error_text(error: &str) -> String {
     let advice = if is_webview_error(error) {
-        WEBVIEW2_MISSING
+        RUNTIME_MISSING.to_owned()
     } else {
-        "Er ging iets mis bij het starten van Maatwerk. Start Maatwerk opnieuw; lukt dat niet, \
-         stuur dan deze melding en het logbestand naar de beheerder (map \
-         %LOCALAPPDATA%\\nl.openbetaonderwijs.maatwerk\\logs)."
+        format!(
+            "Er ging iets mis bij het starten van Maatwerk. Start Maatwerk opnieuw; lukt dat \
+             niet, stuur dan deze melding en het logbestand naar de beheerder (map {LOG_FOLDER})."
+        )
     };
     format!("{advice}\n\nTechnische melding: {error}")
 }
@@ -47,7 +63,7 @@ pub fn mark_started() {
 pub fn check_webview() -> Result<(), String> {
     wry::webview_version()
         .map(|version| tracing::info!("webview runtime {version}"))
-        .map_err(|e| format!("WebView2 runtime not found: {e}"))
+        .map_err(|e| format!("webview runtime not found: {e}"))
 }
 
 /// Shows the message for a panic on the main thread before the app has started (setup and
@@ -109,14 +125,35 @@ mod tests {
         let error = "Failed to setup app: runtime error: Could not find the webview runtime, \
                      make sure it is installed";
         let text = start_error_text(error);
-        assert!(text.contains("Microsoft Edge WebView2 nodig"), "{text}");
+        assert!(text.starts_with(RUNTIME_MISSING), "{text}");
         assert!(text.ends_with(&format!("Technische melding: {error}")));
     }
 
     #[test]
     fn the_pre_check_reason_asks_for_webview2() {
-        let text = start_error_text("WebView2 runtime not found: WebView2 error: 0x80070002");
-        assert!(text.contains("Microsoft Edge WebView2 nodig"), "{text}");
+        let text = start_error_text("webview runtime not found: WebView2 error: 0x80070002");
+        assert!(text.starts_with(RUNTIME_MISSING), "{text}");
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn on_windows_the_texts_name_webview2_and_localappdata() {
+        assert!(RUNTIME_MISSING.contains("Microsoft Edge WebView2 nodig"));
+        let text = start_error_text("failed to setup app");
+        assert!(
+            text.contains(r"%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs"),
+            "{text}"
+        );
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn off_windows_the_texts_name_neither_webview2_nor_localappdata() {
+        let text = start_error_text("webview runtime not found: x");
+        assert!(
+            !text.contains("WebView2 nodig") && !text.contains("LOCALAPPDATA"),
+            "{text}"
+        );
     }
 
     /// CI and dev machines have WebView2; the pre-check must not stop the app there.
@@ -131,5 +168,6 @@ mod tests {
         let text = start_error_text("failed to setup app: no config dir");
         assert!(!text.contains("WebView2"), "{text}");
         assert!(text.contains("logbestand"), "{text}");
+        assert!(text.contains(LOG_FOLDER), "{text}");
     }
 }

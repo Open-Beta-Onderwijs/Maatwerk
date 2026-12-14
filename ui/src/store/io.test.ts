@@ -5,7 +5,8 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { backendError } from '../bridge/errors';
-import { loadVersioned, update } from './io';
+import { loadVersioned, queuedPathCount, serialize, update } from './io';
+import { saveFilterState, saveLastSession } from './users';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -40,6 +41,54 @@ describe('store reads before a save', () => {
     await expect(loadVersioned('rtti.json')).rejects.toMatchObject({
       message: 'Bestand rtti.json is onleesbaar: bad json',
       unreadableHash: 'f00d',
+    });
+  });
+});
+
+describe('serialised work per path', () => {
+  it('a settled queue is forgotten, also after a failure (review 1.0 n33)', async () => {
+    const order: string[] = [];
+    const first = serialize('a.json', async () => {
+      await new Promise((r) => setTimeout(r, 5));
+      order.push('first');
+    });
+    const second = serialize('a.json', async () => {
+      order.push('second');
+      throw new Error('x');
+    });
+    await first;
+    await expect(second).rejects.toThrow('x');
+    expect(order).toEqual(['first', 'second']);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(queuedPathCount()).toBe(0);
+  });
+
+  it('a login and a filter change at once both reach the session file (review 1.0 n34)', async () => {
+    let file: Record<string, unknown> = {};
+    vi.stubGlobal('window', {
+      maatwerk: {
+        readLocalSession: vi.fn(async () => {
+          await new Promise((r) => setTimeout(r, 5));
+          return structuredClone(file);
+        }),
+        writeLocalSession: vi.fn(async (data: Record<string, unknown>) => {
+          file = structuredClone(data);
+        }),
+      },
+    });
+    await Promise.all([
+      saveLastSession('nat', 'jan'),
+      saveFilterState('jan', {
+        schoolsoorten: new Set(['havo']),
+        jaarlagen: [],
+        jaarlagenKlas: [],
+        eigenOnly: true,
+      }),
+    ]);
+    expect(file).toMatchObject({
+      lastSubject: 'nat',
+      lastUserId: 'jan',
+      filtersByUser: { jan: { schoolsoorten: ['havo'], eigenOnly: true } },
     });
   });
 });

@@ -75,7 +75,8 @@ export const commands = {
 	/**
 	 *  Atomic text write, only `opdrachten/<id>/<name>.typ` (backlog n8, C14). With
 	 *  `expectedHash` the file must still have that hash (`""`: must not exist), else error
-	 *  `conflict` (C17); without it the write is blind. Returns the new hash.
+	 *  `conflict` (C17); a write without it is refused, as in `write_json` (review 1.0 n32).
+	 *  Returns the new hash.
 	 */
 	writeTextFile: (relPath: string, content: string, expectedHash: string | null) => typedError<string, CommandError>(__TAURI_INVOKE("write_text_file", { relPath, content, expectedHash })),
 	/**  Writes `users/<userId>.json`; `null` user = logged out. Write failures are only logged. */
@@ -452,7 +453,11 @@ export type ChosenFolder = {
 
 export type CommandError = {
 	code: ErrorCode,
-	/**  English, for logs and developers; the UI shows its own Dutch text per `code`. */
+	/**
+	 *  English, for logs and developers, and the UI shows its own Dutch text per `code`;
+	 *  except for `forbidden`, `invalid_argument`, `edit_locked`, `unsupported_folder` and
+	 *  `typst`, where it is the text the teacher sees (see `From<Error>` and `typst`).
+	 */
 	message: string,
 	details: ErrorDetails,
 };

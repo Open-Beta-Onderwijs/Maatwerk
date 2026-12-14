@@ -8,7 +8,7 @@ import { orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import { READ_ONLY_CODE, isReadOnly } from '../services/read-only';
 import { cache, cachedFile, changed, invalidate, load, readOrNull } from './cache';
-import { conflictError, saveEntity, stampMeta, update } from './io';
+import { conflictError, saveEntity, serialize, stampMeta, update } from './io';
 import { getActiveUser, replaceActiveUser, withActiveYear } from './session';
 import type { Config, FilterState, LocalSession, School, StoreError, User } from './types';
 
@@ -179,13 +179,25 @@ async function readSession(): Promise<LocalSession> {
   return (await readLocalSession()) ?? {};
 }
 
-export async function saveLastSession(subject: string, userId: string): Promise<void> {
-  const existing = await readSession();
-  await window.maatwerk.writeLocalSession({
+/** The `serialize` key of the local session file; no data-folder path looks like it. */
+const LOCAL_SESSION_QUEUE = '<local session>';
+
+/**
+ * Read-modify-write of the local session file, one at a time (review 1.0 n34): a login and a
+ * filter change at once would otherwise lose one update.
+ */
+function updateSession(change: (existing: LocalSession) => LocalSession): Promise<void> {
+  return serialize(LOCAL_SESSION_QUEUE, async () => {
+    await window.maatwerk.writeLocalSession(change(await readSession()));
+  });
+}
+
+export function saveLastSession(subject: string, userId: string): Promise<void> {
+  return updateSession((existing) => ({
     ...existing,
     lastSubject: subject,
     lastUserId: userId,
-  });
+  }));
 }
 
 export async function loadLastSession(): Promise<LocalSession | null> {
@@ -200,16 +212,18 @@ export interface FilterInput {
   eigenOnly: boolean;
 }
 
-export async function saveFilterState(userId: string, state: FilterInput): Promise<void> {
-  const existing = await readSession();
-  const filtersByUser = existing.filtersByUser ?? {};
-  filtersByUser[userId] = {
+export function saveFilterState(userId: string, state: FilterInput): Promise<void> {
+  // Copied now: the caller's Sets may change before the queued write runs.
+  const filters: FilterState = {
     schoolsoorten: [...state.schoolsoorten],
     jaarlagen: [...state.jaarlagen],
     jaarlagenKlas: [...state.jaarlagenKlas],
     eigenOnly: state.eigenOnly,
   };
-  await window.maatwerk.writeLocalSession({ ...existing, filtersByUser });
+  return updateSession((existing) => ({
+    ...existing,
+    filtersByUser: { ...existing.filtersByUser, [userId]: filters },
+  }));
 }
 
 export async function loadFilterState(userId: string): Promise<FilterState | null> {

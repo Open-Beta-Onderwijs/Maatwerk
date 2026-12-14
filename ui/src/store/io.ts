@@ -22,11 +22,18 @@ const writeQueues = new Map<string, Promise<unknown>>();
 /** Runs `fn` after all earlier queued work on `relPath` (own writes, external refreshes). */
 export function serialize<T>(relPath: string, fn: () => Promise<T>): Promise<T> {
   const queued = (writeQueues.get(relPath) ?? Promise.resolve()).then(fn, fn);
-  writeQueues.set(
-    relPath,
-    queued.catch(() => {}),
-  );
+  const tail: Promise<unknown> = queued.catch(() => {});
+  writeQueues.set(relPath, tail);
+  // Settled and still the last in line: forget the path (review 1.0 n33).
+  void tail.then(() => {
+    if (writeQueues.get(relPath) === tail) writeQueues.delete(relPath);
+  });
   return queued;
+}
+
+/** Paths with queued work; for tests. */
+export function queuedPathCount(): number {
+  return writeQueues.size;
 }
 
 /**

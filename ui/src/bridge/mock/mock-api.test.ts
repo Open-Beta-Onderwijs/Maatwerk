@@ -140,6 +140,11 @@ describe('MockApi', () => {
       code: 'conflict',
     });
     expect(api.peek(path)).toBe('= collega');
+    // No blind write (n32).
+    await expect(api.writeTextFile(path, '= blind')).rejects.toMatchObject({
+      code: 'invalid_argument',
+    });
+    expect(api.peek(path)).toBe('= collega');
     await expect(api.writeTextFile('opdrachten/x.typ', '')).rejects.toMatchObject({
       code: 'invalid_path',
     });

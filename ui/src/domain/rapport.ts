@@ -161,12 +161,6 @@ export function fmtNum(n: number): string {
 }
 
 /**
- * Guards a text that the template evaluates as Typst markup against an
- * unclosed math delimiter: with an odd number of `$` they are all escaped and
- * a red warning is put in front. T27: the warning's own `$` is escaped too;
- * in the reference it was not, so the guard itself broke the rapport.
- */
-/**
  * Prepares the rapport payload for JSON (review 5a M1). The reference serialised it with
  * `toTypst` (main.js:558-574): `undefined` became `none` and a non-finite number became `0`.
  * JSON would drop `undefined` keys (the template then fails on the missing key) and turn `NaN`
@@ -182,6 +176,12 @@ export function normaliseForTypst(value: unknown): unknown {
   return value;
 }
 
+/**
+ * Guards a text that the template evaluates as Typst markup against an
+ * unclosed math delimiter: with an odd number of `$` they are all escaped and
+ * a red warning is put in front. T27: the warning's own `$` is escaped too;
+ * in the reference it was not, so the guard itself broke the rapport.
+ */
 export function sanitizeTypstMarkup(text: string): string {
   // An escape (`\` plus any character, so `\$` and `\\`) is matched first and kept as it is;
   // only unescaped `$` count (review 5a M2). Same rule as `_guard_markup` in rapport.typ.
