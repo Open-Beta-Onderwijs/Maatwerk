@@ -503,3 +503,64 @@ fn the_default_login_role_is_beheer_for_the_admin() {
         .unwrap();
     assert_eq!(auth.current().unwrap().role, Role::Docent(None));
 }
+
+#[test]
+fn review_1_0_m4_the_attempt_counter_survives_a_restart() {
+    let (t, s) = setup();
+    let file = t.path().join("app").join("pin-pogingen.json");
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("12345").unwrap());
+    s.write_json(&user_path("gebr-1").unwrap(), &u, Expect::Any)
+        .unwrap();
+
+    let auth = Auth::persistent(file.clone());
+    let start = Instant::now();
+    for i in 0..3 {
+        // Ten seconds apart, past each delay: every attempt counts.
+        let at = start + Duration::from_secs(10 * i);
+        let wrong = auth.verify_pin(&s, "gebr-1", "00000", at).unwrap();
+        assert!(matches!(wrong, Check::Wrong { .. }), "{wrong:?}");
+    }
+    drop(auth);
+
+    // A restart: the third wrong attempt still makes the next one wait (4 s).
+    let restarted = Auth::persistent(file.clone());
+    let wait = restarted
+        .verify_pin(&s, "gebr-1", "12345", Instant::now())
+        .unwrap();
+    assert!(matches!(wait, Check::Wait { .. }), "{wait:?}");
+    let later = Instant::now() + Duration::from_secs(5);
+    assert_eq!(
+        restarted.verify_pin(&s, "gebr-1", "00000", later).unwrap(),
+        Check::Wrong {
+            retry_after: delay_after(4)
+        },
+        "the count went on from 3"
+    );
+
+    // A right PIN clears it, also for the next start.
+    let later = later + Duration::from_secs(10);
+    assert_eq!(
+        restarted.verify_pin(&s, "gebr-1", "12345", later).unwrap(),
+        Check::Ok
+    );
+    let again = Auth::persistent(file.clone());
+    assert_eq!(
+        again
+            .verify_pin(&s, "gebr-1", "00000", Instant::now())
+            .unwrap(),
+        Check::Wrong {
+            retry_after: delay_after(1)
+        }
+    );
+
+    // A damaged file starts empty instead of failing the login.
+    std::fs::write(&file, b"{ not json").unwrap();
+    let damaged = Auth::persistent(file);
+    assert_eq!(
+        damaged
+            .verify_pin(&s, "gebr-1", "12345", Instant::now())
+            .unwrap(),
+        Check::Ok
+    );
+}

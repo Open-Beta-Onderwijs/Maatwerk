@@ -285,11 +285,15 @@ impl Core {
         outputs: Result<OutputStore, CommandError>,
         watcher: Option<Watcher>,
     ) -> Core {
-        let seen = if session_file.as_os_str().is_empty() {
-            maatwerk_core::berichten::Seen::in_memory()
+        let (seen, auth) = if session_file.as_os_str().is_empty() {
+            (maatwerk_core::berichten::Seen::in_memory(), Auth::new())
         } else {
-            maatwerk_core::berichten::Seen::load(
-                session_file.with_file_name("berichten-gezien.json"),
+            (
+                maatwerk_core::berichten::Seen::load(
+                    session_file.with_file_name("berichten-gezien.json"),
+                ),
+                // Wrong PIN attempts outlive a restart (review 1.0 m4).
+                Auth::persistent(session_file.with_file_name("pin-pogingen.json")),
             )
         };
         Core {
@@ -299,7 +303,7 @@ impl Core {
             presence: Presence::new(),
             seen: Mutex::new(seen),
             session: LocalSession::new(session_file),
-            auth: Auth::new(),
+            auth,
             watcher: Mutex::new(watcher),
             outputs,
             picked: Picked::default(),

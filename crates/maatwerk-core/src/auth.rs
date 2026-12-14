@@ -6,12 +6,14 @@
 //!
 //! The PIN guards the shared PC, not the files (anyone with write access to the folder can edit
 //! them). [`Auth`] keeps who logged in on this machine, so the admin-only operations (resetting
-//! a teacher's PIN) do not trust the UI, and a growing delay per wrong attempt (local, in
-//! memory: a restart clears it, which takes longer than the first delays anyway).
+//! a teacher's PIN) do not trust the UI, and a growing delay per wrong attempt. The app keeps
+//! the wrong-attempt counts in a file on this PC ([`Auth::persistent`], never the shared
+//! folder), so a restart does not reset them (review 1.0 m4, user 2026-12-13).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+use std::path::PathBuf;
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use argon2::Argon2;
 use argon2::password_hash::rand_core::{OsRng, RngCore};
@@ -150,6 +152,16 @@ pub struct PinSet {
 struct Failures {
     count: u32,
     last: Option<Instant>,
+    /// Wall-clock time of `last`, for the file (an `Instant` does not outlive the process).
+    at: Option<SystemTime>,
+}
+
+/// One key's wrong attempts as saved: the count and the last one in ms since the epoch.
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct SavedFailures {
+    count: u32,
+    #[serde(rename = "lastMs")]
+    last_ms: u64,
 }
 
 /// Login state of this app instance.
@@ -157,6 +169,60 @@ struct Failures {
 pub struct Auth {
     failures: Mutex<HashMap<String, Failures>>,
     session: Mutex<Option<Session>>,
+    /// Where the wrong-attempt counts are kept; `None`: in memory only (tests, the CLI).
+    file: Option<PathBuf>,
+}
+
+/// The counts in `path`; empty when it is missing or unreadable. A last attempt in the future
+/// of this clock (the clock was set back) counts as just now.
+fn load_failures(path: &std::path::Path) -> HashMap<String, Failures> {
+    let saved: BTreeMap<String, SavedFailures> = std::fs::read(path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let (now, wall) = (Instant::now(), SystemTime::now());
+    saved
+        .into_iter()
+        .filter(|(_, f)| f.count > 0)
+        .map(|(key, f)| {
+            let at = UNIX_EPOCH + Duration::from_millis(f.last_ms);
+            let ago = wall.duration_since(at).unwrap_or(Duration::ZERO);
+            let failures = Failures {
+                count: f.count,
+                last: Some(now.checked_sub(ago).unwrap_or(now)),
+                at: Some(at),
+            };
+            (key, failures)
+        })
+        .collect()
+}
+
+/// Saves the counts; a failed save is logged (the delay then lasts until a restart only).
+fn save_failures(path: &std::path::Path, failures: &HashMap<String, Failures>) {
+    let saved: BTreeMap<&str, SavedFailures> = failures
+        .iter()
+        .map(|(key, f)| {
+            let last_ms =
+                f.at.and_then(|at| at.duration_since(UNIX_EPOCH).ok())
+                    .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
+            let saved = SavedFailures {
+                count: f.count,
+                last_ms,
+            };
+            (key.as_str(), saved)
+        })
+        .collect();
+    let written = serde_json::to_vec(&saved)
+        .map_err(std::io::Error::other)
+        .and_then(|bytes| {
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            crate::storage::atomic::write_atomic(path, &bytes)
+        });
+    if let Err(e) = written {
+        tracing::warn!("auth: wrong-attempt counts not saved: {e}");
+    }
 }
 
 pub fn user_path(user_id: &str) -> Result<RelPath> {
@@ -198,8 +264,25 @@ fn pin_hash(user: &Map<String, Value>) -> Option<&str> {
 }
 
 impl Auth {
+    /// Wrong-attempt counts in memory only: a restart clears them (tests, the CLI).
     pub fn new() -> Auth {
         Auth::default()
+    }
+
+    /// Wrong-attempt counts kept in `file` (a JSON file in the app's data on this PC), so they
+    /// survive a restart: starts from what the file holds.
+    pub fn persistent(file: PathBuf) -> Auth {
+        Auth {
+            failures: Mutex::new(load_failures(&file)),
+            file: Some(file),
+            ..Auth::default()
+        }
+    }
+
+    fn save(&self, failures: &HashMap<String, Failures>) {
+        if let Some(file) = &self.file {
+            save_failures(file, failures);
+        }
     }
 
     /// The user logged in on this machine, if any.
@@ -304,15 +387,18 @@ impl Auth {
             }
         }
         if check() {
-            failures.remove(key);
+            if failures.remove(key).is_some() {
+                self.save(&failures);
+            }
             return Check::Ok;
         }
         let f = failures.entry(key.to_owned()).or_default();
-        f.count += 1;
+        f.count = f.count.saturating_add(1);
         f.last = Some(now);
-        Check::Wrong {
-            retry_after: delay_after(f.count),
-        }
+        f.at = Some(SystemTime::now());
+        let retry_after = delay_after(f.count);
+        self.save(&failures);
+        Check::Wrong { retry_after }
     }
 
     /// Login: checks the user's PIN; on success the user is logged in on this machine (as the
