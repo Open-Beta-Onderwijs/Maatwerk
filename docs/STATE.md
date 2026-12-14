@@ -206,7 +206,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [x] 4. PIN counter across restarts (m4) (`01403e4`): `Auth::persistent` keeps counts and
         last wrong attempt in `pin-pogingen.json` in the app's local config dir (next to
         `session.json`); missing/damaged file starts empty; test.
-  - [ ] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring
+  - [x] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring (`2ad865d`):
+        `set_first_pin_as` -> `Error::Conflict`; pin panel checks `errorCode`, own Dutch
+        text; mock same; bindings unchanged. Core, unit and login e2e green.
   - [x] 5. AI notice line (m5) (`3808db3`): one Dutch line, colleagues' opdrachten unchecked;
         e2e asserts it.
   - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
