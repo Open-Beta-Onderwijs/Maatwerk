@@ -195,12 +195,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       so that gate is the baseline. Orchestrated: one subagent per item, at most two at a
       time (one Rust-only next to one UI-only); each commits its own files; the main thread
       ticks here after each item.
-  - [ ] 1. Login form listeners (B1, m52)
+  - [x] 1. Login form listeners (B1, m52) (`632d53d`): B1 fixed (`AbortController` per form,
+        `dispose`; jsdom + e2e test, e2e fails without the fix). m52 needs a Rust change in
+        `auth.rs` (busy with item 4): moved to item 4b, `set_first_pin` refuses with the
+        existing `conflict` code, the UI shows the Dutch text by code (no new type).
   - [ ] 2. First use of a syncing folder (M1, M2, m2)
   - [x] 3. Core crash and restore paths (M3, M4, m1) (`1d7e8f5`): `score_file`
         `split_at_checked`; rubric guard lets a restore replace an undecryptable rubric;
         `restore_file` refuses a file deleted since the check. Tests first; core green.
   - [ ] 4. PIN counter across restarts (m4)
+  - [ ] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring
   - [ ] 5. AI notice line (m5)
   - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
   - [ ] 7. No student ids in plain logs (m7)
