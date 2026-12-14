@@ -143,7 +143,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         the earlier user's handler too (first PIN set on the wrong teacher, racing logins,
         failed attempts counted on a colleague). M1: closing the window drops unsaved
         Instellingen and modal input without asking (reference parity, not a regression).
-  - [ ] 09 ui: modals (~16k)
+  - [x] 09 ui: modals (~16k): 0 B, 3 M, 7 m, 8 n. M1: Groep bewerken (`groep-edit.ts:437-496`)
+        rewrites every other group of the jaarlaag from checkboxes drawn at open, undoing a
+        colleague's membership change (reference does the same, not in `quirks.md`). M2: most
+        `footerHtml` Opslaan buttons have no double-click guard (two opdrachten from one
+        double click; self-conflict errors). M3: the exam overview's background refresh
+        (`exam-overview/index.ts:218-223`) keeps the old exam, so N-term/maximum changes
+        don't show until reopened.
   - [x] 10 ui: components, editor, the remaining top-level files (~16k): 0 B, 3 M, 5 m, 8 n.
         All majors in the editor save path. M1: "Mijn versie bewaren als kopie" sends the
         shown tab's text, not the conflicted file's (`editor/save.ts:194-199`). M2: unsaved /
@@ -159,7 +165,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunks 09, 12 (redo any that is unticked), then chunk 13
+        **Next action:** 55a.4 chunk 12 (redo any that is unticked), then chunk 13
         when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
