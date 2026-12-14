@@ -224,7 +224,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
   - [ ] 12. Save helper and Dutch messages (M9, n50-n52)
   - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
-  - [ ] 14. Exam overview refresh (M10)
+  - [x] 14. Exam overview refresh (M10) (`922bead`): `reloadExamOverview` reads the exam
+        again from the store; gone -> the deleted notice and close. Unit test.
   - [ ] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8)
   - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
   - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31)
