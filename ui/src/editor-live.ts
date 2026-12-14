@@ -277,6 +277,7 @@ export function showPoint(viewer: HTMLElement, point: EditorPoint, always = fals
 // ── Vragen ─────────────────────────────────────────────────────────────────
 
 // Rounded to hundredths: sums of halves and tenths carry float noise (review 8b n2).
+// Punten, not grades: the UI may round them (decision 224).
 const nl = (n: number | null) => formatNumber(Math.round((n ?? 0) * 100) / 100);
 
 /** The button text: "Vragen: 3 · 7 p", with a warning sign when there are checks. */

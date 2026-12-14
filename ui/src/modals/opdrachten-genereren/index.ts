@@ -167,6 +167,7 @@ function newVraagCard(exam: Exam): VraagCard {
   return {
     id: `vraag-${Date.now()}`,
     vraag: q.id,
+    // Punten, not a grade: the UI may round it (decision 224).
     onder: Math.max(1, Math.ceil(q.max_points / 2)),
     opdrachten: [],
   };
@@ -240,6 +241,7 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
         t.value = fmtPunten(card.onder);
         break;
       }
+      // Punten, not a grade: rounded to hundredths in the UI (decision 224).
       card.onder = Math.round(n * 100) / 100;
       t.value = fmtPunten(card.onder);
       t.blur();
