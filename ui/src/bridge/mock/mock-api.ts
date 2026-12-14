@@ -390,6 +390,13 @@ export class MockApi implements MaatwerkApi {
     this.writeDelayMs = ms;
   }
 
+  private slowRead: { pathPart: string; ms: number } | null = null;
+
+  /** Makes readTextFileVersioned of paths containing `pathPart` take `ms` (review 1.0 m54). */
+  slowReads(pathPart: string, ms: number): void {
+    this.slowRead = { pathPart, ms };
+  }
+
   private writeHooks: { pathPart: string; run: () => void }[] = [];
 
   /**
@@ -682,6 +689,8 @@ export class MockApi implements MaatwerkApi {
     this.record('readTextFileVersioned', [relPath]);
     this.refuseBerichten(relPath);
     this.refuseText(relPath);
+    const slow = this.slowRead;
+    if (slow && relPath.includes(slow.pathPart)) await new Promise((r) => setTimeout(r, slow.ms));
     const bytes = this.files.get(relPath);
     return bytes ? { text: decoder.decode(bytes), hash: await sha1(bytes) } : null;
   }

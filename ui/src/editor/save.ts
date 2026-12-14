@@ -2,11 +2,12 @@
 
 // Saving (split from editor-init.js in step 44b): an autosave 600 ms after the last edit, over
 // the version this editor loaded (C17). A colleague's save in between is a conflict: the bar
-// offers their version or a copy of this one. Closing waits for the writes (U9).
+// offers their version or a copy of this one. Closing waits for the writes (U9). Unsaved and
+// failed are kept per file (review 1.0 M7): a save of one file says nothing about another.
 
 import { ask, askConfirm, notifyParent } from './bridge';
 import { errorCode } from '../bridge/errors';
-import { MAIN_FILE, editor, entry, opdrachtId, stripBom, switchTo, textOf } from './files';
+import { MAIN_FILE, editor, entry, files, opdrachtId, stripBom, switchTo, textOf } from './files';
 import type { EditorFile } from './protocol';
 import { setDirty, setStatus } from './status';
 
@@ -17,8 +18,6 @@ export type MainWriter = (content: string, write: () => Promise<string>) => Prom
 
 let saving: Promise<boolean> = Promise.resolve(true); // the last write, so a close can wait
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
-let lastSaveFailed = false;
-let inConflict = false;
 let conflictFile: EditorFile | null = null; // the file whose save hit the conflict
 let replacingDoc = false; // "Hun versie laden" sets the text without saving it
 let dataDir: string | null = null;
@@ -49,8 +48,26 @@ export function isReplacing(): boolean {
 
 const canSave = () => !!editor.view && dataDir !== null && !!opdrachtId;
 
+/**
+ * Whether `file` (default: any file) has edits that are not on disk, or a save of it failed.
+ * The editor's close asks before such edits are lost.
+ */
+export function hasUnsavedEdits(file?: EditorFile): boolean {
+  if (file === undefined) return [...files.keys()].some((f) => hasUnsavedEdits(f));
+  const e = entry(file);
+  if (e.failed) return true;
+  const text = textOf(file);
+  return text !== null && e.saved !== null && text !== e.saved;
+}
+
+const anyFailed = () => [...files.values()].some((e) => e.failed);
+
+/** The pill's "Niet opgeslagen" follows every file, not only the one shown. */
+function refreshDirty(): void {
+  setDirty(hasUnsavedEdits());
+}
+
 function showConflict(on: boolean, file: EditorFile | null = null): void {
-  inConflict = on;
   conflictFile = on ? file : null;
   byId('conflict-bar').style.display = on ? '' : 'none';
   // A copy is a new opdracht with this text as its opdracht.typ.
@@ -62,7 +79,8 @@ export function saveNow(file: EditorFile = editor.current): Promise<boolean> {
   const e = entry(file);
   const content = textOf(file) ?? '';
   saving = saving.then(async () => {
-    if (inConflict) {
+    // Only the file in conflict waits for the teacher's choice; the others still save.
+    if (conflictFile === file) {
       setStatus('Niet opgeslagen: kies hierboven wat er moet gebeuren', null, true);
       return false;
     }
@@ -75,10 +93,12 @@ export function saveNow(file: EditorFile = editor.current): Promise<boolean> {
         });
       e.baseHash =
         file === MAIN_FILE && mainWriter ? await mainWriter(content, write) : await write();
-      // Saved: unless the text changed while it was written (then the next save follows).
-      setStatus('Opgeslagen');
-      if (textOf(file) === content && saveTimer === null) setDirty(false);
-      lastSaveFailed = false;
+      e.saved = content;
+      e.failed = false;
+      // A failed save of another file keeps its message.
+      if (!anyFailed()) setStatus('Opgeslagen');
+      // Still dirty when the text changed while it was written (then the next save follows).
+      refreshDirty();
       return true;
     } catch (err) {
       if (errorCode(err) === 'conflict') {
@@ -87,7 +107,8 @@ export function saveNow(file: EditorFile = editor.current): Promise<boolean> {
       } else {
         setStatus('Fout bij opslaan', (err as Error).message);
       }
-      lastSaveFailed = true;
+      e.failed = true;
+      refreshDirty();
       return false;
     }
   });
@@ -116,16 +137,18 @@ export function savePendingNow(): void {
 }
 
 /**
- * U9: saves a pending autosave right away and waits for writes in flight, so closing the
- * editor within the autosave delay loses nothing. False when the last write failed.
+ * U9: waits for writes in flight, then saves every file with unsaved edits right away (the
+ * pending autosave included), so closing the editor within the autosave delay loses nothing.
+ * A failed save is retried too, so a close after a passing hiccup saves. False when a file is
+ * still not saved.
  */
 export async function flushSave(): Promise<boolean> {
-  const pending = takePending();
-  // A failed save is retried too, so a close after a passing hiccup saves.
-  if ((pending || (await saving) === false || lastSaveFailed) && canSave() && dataDir) {
-    return saveNow();
-  }
-  return saving;
+  takePending();
+  const last = await saving;
+  if (!canSave()) return last;
+  const todo = [...files.keys()].filter((f) => hasUnsavedEdits(f));
+  const results = await Promise.all(todo.map((f) => saveNow(f)));
+  return results.every(Boolean);
 }
 
 /** Saves opdracht.typ now, also without a text change (pending AI images only). */
@@ -167,20 +190,32 @@ export function replaceDoc(text: string): void {
   }
 }
 
-/** Replaces the editor text with the version on disk (the colleague's). */
+/**
+ * Replaces the text of `file`, which the editor shows, with `text` that is on disk with `hash`
+ * (one undoable change, not saved again).
+ */
+export function replaceSaved(file: EditorFile, text: string, hash: string): void {
+  if (editor.current !== file) throw new Error(`${file} kan niet worden geopend`);
+  replaceDoc(text);
+  const e = entry(file);
+  e.baseHash = hash;
+  e.saved = textOf(file);
+  e.failed = false;
+  refreshDirty();
+}
+
+/** Replaces the text of the file in conflict with the version on disk (the colleague's). */
 async function loadTheirs(): Promise<void> {
   const file = conflictFile ?? editor.current;
   await switchTo(file);
+  if (editor.current !== file) throw new Error(`${file} kan niet worden geopend`);
   const read = await ask<{ text?: string; hash?: string } | null>('maatwerk-read-text-versioned', {
     file,
   });
   // The AI's images not stored yet belong to the text being replaced (review 40 M2).
   if (file === MAIN_FILE) onTheirsLoaded();
-  replaceDoc(read?.text ?? '');
-  entry(file).baseHash = read?.hash ?? '';
-  lastSaveFailed = false;
+  replaceSaved(file, read?.text ?? '', read?.hash ?? '');
   showConflict(false);
-  setDirty(false);
   setStatus('Versie van je collega geladen');
 }
 
@@ -189,12 +224,13 @@ export function wireConflictBar(): void {
   byId('btn-conflict-theirs').addEventListener('click', () => {
     loadTheirs().catch((err: Error) => setStatus('Fout bij laden', err.message));
   });
-  // "Mijn versie bewaren als kopie": a copy of the opdracht with this text; the editor then
+  // "Mijn versie bewaren als kopie": a copy of the opdracht with the text of the file in
+  // conflict (opdracht.typ), also while another tab is shown (review 1.0 M6); the editor then
   // shows the colleague's version of the original.
   byId('btn-conflict-copy').addEventListener('click', async () => {
     try {
       const copy = await ask<{ naam?: string } | null, 'maatwerk-save-copy'>('maatwerk-save-copy', {
-        content: editor.view?.state.doc.toString() ?? '',
+        content: textOf(conflictFile ?? editor.current) ?? '',
       });
       await loadTheirs();
       setStatus(`Jouw versie staat in "${copy?.naam ?? 'de kopie'}"`);

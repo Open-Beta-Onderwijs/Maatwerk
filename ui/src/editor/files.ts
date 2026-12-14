@@ -3,7 +3,8 @@
 // The opdracht's files in the editor (split from editor-init.js in step 44b). The editor edits
 // opdracht.typ and, with a warning, the opdracht's own main.typ and lib.typ (C14, ADR-0002 5a).
 // One EditorState per file (own undo history); the view shows the current one. `baseHash` is
-// C17's: the version this editor last loaded or saved.
+// C17's: the version this editor last loaded or saved; `saved` its text, so each file knows
+// whether it has unsaved edits (review 1.0 M7).
 
 import type { EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
@@ -23,11 +24,18 @@ export const naam = params.get('naam') ?? 'Opdracht';
 interface FileEntry {
   state: EditorState | null;
   baseHash: string | null;
+  /** The text last loaded from or written to disk (null: not loaded yet). */
+  saved: string | null;
+  /** The last save of this file failed (also a conflict); a close retries it. */
+  failed: boolean;
   info: ProjectFileInfo | null;
 }
 
 export const files = new Map<EditorFile, FileEntry>(
-  [MAIN_FILE, ...LAYOUT_FILES].map((f) => [f, { state: null, baseHash: null, info: null }]),
+  [MAIN_FILE, ...LAYOUT_FILES].map((f) => [
+    f,
+    { state: null, baseHash: null, saved: null, failed: false, info: null },
+  ]),
 );
 
 /** The editor view (null until the first file loaded) and the file it shows. */
@@ -75,7 +83,8 @@ export async function loadFile(file: EditorFile): Promise<EditorState> {
   });
   // No file yet: the first save must not overwrite one a colleague made meanwhile ('').
   e.baseHash = read?.hash ?? '';
-  e.state = makeState(stripBom(read?.text ?? ''));
+  e.saved = stripBom(read?.text ?? '');
+  e.state = makeState(e.saved);
   return e.state;
 }
 
@@ -100,8 +109,6 @@ export function fileShown(): void {
 export async function switchTo(file: EditorFile): Promise<void> {
   const view = editor.view;
   if (file === editor.current || !view) return;
-  for (const fn of beforeSwitch) fn();
-  entry(editor.current).state = view.state;
   let state: EditorState;
   try {
     state = await loadFile(file);
@@ -109,6 +116,11 @@ export async function switchTo(file: EditorFile): Promise<void> {
     setStatus('Fout bij laden', (err as Error).message);
     return;
   }
+  if (file === editor.current) return;
+  // After the load (review 1.0 m54): text typed in the outgoing file meanwhile is kept, and
+  // its pending autosave is written while it is still the current file.
+  for (const fn of beforeSwitch) fn();
+  entry(editor.current).state = view.state;
   editor.current = file;
   view.setState(state);
   fileShown();

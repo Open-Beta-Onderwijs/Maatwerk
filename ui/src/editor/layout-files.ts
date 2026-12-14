@@ -17,7 +17,7 @@ import {
 } from './files';
 import { forgetFile } from './preview';
 import type { EditorFile } from './protocol';
-import { flushSave, replaceDoc } from './save';
+import { flushSave, replaceSaved } from './save';
 import { setStatus } from './status';
 
 const BANNER_TEXT =
@@ -80,8 +80,7 @@ async function restoreFile(file: EditorFile): Promise<void> {
     const expected = e.info?.state === 'missing' ? null : e.baseHash || null;
     const hash = await callEditor<string>('restoreProjectFile', opdrachtId, file, expected);
     const text = await callEditor<string>('bundledProjectFile', file);
-    e.baseHash = hash;
-    replaceDoc(text);
+    replaceSaved(file, text, hash);
     forgetFile(file);
     applyFileStatus(await callEditor<ProjectFileInfo[]>('projectFilesStatus', opdrachtId));
     setStatus(`Standaardversie van ${file} hersteld`);

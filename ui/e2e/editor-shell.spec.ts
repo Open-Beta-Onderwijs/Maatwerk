@@ -71,6 +71,65 @@ test('a failed save stays in the pill after a good compile; "Opgeslagen" only on
   await expect(pill).toHaveAttribute('data-kind', 'ok');
 });
 
+// Review 1.0 M7: unsaved and failed are per file; a good save of one file does not clear another.
+test('a failed save of main.typ survives a good save of opdracht.typ; closing asks', async ({
+  page,
+}) => {
+  await login(page);
+  const { frame, id } = await openEditor(page);
+  const pill = frame.getByRole('status');
+  await expect(pill).toHaveAttribute('data-kind', 'ok');
+  const mainTab = frame.locator('.file-tab[data-file="main.typ"]');
+  await mainTab.click();
+  await expect(mainTab).toHaveClass(/active/);
+  await withMock(page, (m) => m.fail('writeTextFile', '/main.typ'));
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\n// opmaak-regel');
+  await expect(pill).toHaveText('Fout bij opslaan');
+
+  await frame.locator('.file-tab[data-file="opdracht.typ"]').click();
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\nNieuwe regel');
+  const peek = (file: string) =>
+    withMock(page, (m, f) => m.peek(f), `opdrachten/${id}/${file}`) as Promise<string | null>;
+  await expect.poll(() => peek('opdracht.typ')).toContain('Nieuwe regel');
+  await expect.poll(() => withMock(page, (m) => m.editor.idle())).toBe(true);
+  await expect(pill).not.toHaveText('Opgeslagen · PDF bijgewerkt');
+
+  // Closing retries main.typ; it still fails, so the teacher is asked.
+  await frame.locator('#btn-app-title').click();
+  const dialog = page.locator('.dlg--confirm');
+  await expect(dialog).toContainText('Toch sluiten?');
+  await dialog.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(dialog).toBeHidden();
+
+  // The hiccup passes: the close saves main.typ and closes.
+  await withMock(page, (m) => m.clearFaults());
+  await frame.locator('#btn-app-title').click();
+  await expect(page.locator('#editor-overlay')).toHaveClass(/hidden/);
+  expect(await peek('main.typ')).toContain('// opmaak-regel');
+});
+
+// Review 1.0 m54: text typed while another tab loads for the first time stays in its file.
+test('text typed while a tab loads for the first time is kept', async ({ page }) => {
+  await login(page);
+  const { frame, id } = await openEditor(page);
+  await withMock(page, (m) => m.slowReads('/main.typ', 1500));
+  await frame.locator('.file-tab[data-file="main.typ"]').click();
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\n// tijdens het laden');
+  await expect(frame.locator('.file-tab[data-file="main.typ"]')).toHaveClass(/active/);
+  await expect(frame.locator('.cm-content')).not.toContainText('// tijdens het laden');
+  await frame.locator('.file-tab[data-file="opdracht.typ"]').click();
+  await expect(frame.locator('.cm-content')).toContainText('// tijdens het laden');
+  await expect
+    .poll(() => withMock(page, (m, f) => m.peek(f), `opdrachten/${id}/opdracht.typ`))
+    .toContain('// tijdens het laden');
+});
+
 test('a slow compile shows "Compileren…" with a spinner', async ({ page }) => {
   await login(page);
   const { frame } = await openEditor(page);
