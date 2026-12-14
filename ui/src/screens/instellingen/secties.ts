@@ -5,6 +5,7 @@
 // in school.json `secties` (decision 13). Since step 53b one table (board 109) whose changes wait
 // for the save bar's Opslaan (decision 171).
 
+import { userMessage } from '../../bridge/errors';
 import type { SettingsPage } from '../../components/settings-menu';
 import { switchControl, type Switch } from '../../components/switch';
 import { VAK_EMOJI } from '../../domain/login';
@@ -170,9 +171,7 @@ export async function renderSectiebestuur(body: HTMLElement): Promise<SettingsPa
           (e as { code?: string }).code === 'conflict'
             ? 'De sectierollen zijn intussen door iemand anders gewijzigd. Kies Annuleren om ' +
                 'de nieuwste versie te laden.'
-            : e instanceof Error
-              ? e.message
-              : String(e),
+            : userMessage(e),
           'error',
         );
         return false;

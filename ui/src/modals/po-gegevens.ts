@@ -5,8 +5,9 @@
 // last row holds the Rubric (only rubrics of the vak with a shared schoolsoort and the jaarlaag)
 // and below it a preview with the categories and the grade formula. Step 2 is po-groepen.ts.
 
-import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
+import { runSave } from '../components/button';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';
@@ -426,7 +427,10 @@ export async function openPoEditModal(examId: string, year: string): Promise<voi
     size: 'form',
     key: 'exam-edit',
     className: 'dlg--po',
-    footerHtml: `
+    // A family locks every field: nothing to save, so only Sluiten (review 1.0 n51).
+    footerHtml: family
+      ? `<button class="btn btn--secondary" data-close-modal="1">Sluiten</button>`
+      : `
       <button class="btn btn--primary" id="po-save">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
@@ -435,17 +439,21 @@ export async function openPoEditModal(examId: string, year: string): Promise<voi
       (family
         ? `<p class="po-family-note">${esc(LOCKED_TITLE.replace('toetseigenschap', 'eigenschap'))} De rubric is die van het origineel.</p>`
         : ''),
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, d) => {
       const form = wireForm(el, exam, locks, year);
       const initial = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initial);
-      el.querySelector('#po-save')!.addEventListener('click', async () => {
-        const po = form.read();
-        if (!po) return;
-        await Store.upsertExam(po, year);
-        closeModal();
-        toast('PO opgeslagen.', 'success');
-        void renderToetsen();
+      // One save per click (review 1.0 M9).
+      const saveBtn = el.querySelector<HTMLButtonElement>('#po-save');
+      saveBtn?.addEventListener('click', () => {
+        void runSave(saveBtn, async () => {
+          const po = form.read();
+          if (!po) return;
+          await Store.upsertExam(po, year);
+          d.close();
+          toast('PO opgeslagen.', 'success');
+          void renderToetsen();
+        });
       });
     },
   });

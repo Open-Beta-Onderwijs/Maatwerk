@@ -11,7 +11,8 @@
 // too) as chips; a taken letter is refused on blur and on Opslaan. The group (`versieGroep`)
 // is kept from the opdracht as it is.
 
-import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { runSave } from '../components/button';
 import { esc } from '../utils/html';
 import { openEditor } from './editor';
 import { toast } from '../shell/toast';
@@ -149,7 +150,7 @@ export async function openOpdrachtModal(
     </div>
     <div id="op-ai-slot"></div>
     `,
-    onShow: (el) => {
+    onShow: (el, d) => {
       const group = el.querySelector<HTMLElement>('#op-obs-group')!;
       const chosen = () => ({
         ss: readChips(el, 'op-ss-group', 'ss'),
@@ -194,6 +195,9 @@ export async function openOpdrachtModal(
       });
       versieInput.addEventListener('blur', () => void checkVersie());
 
+      // Once per dialog: a repeated save (after a refusal) writes the same opdracht and folder,
+      // never a second one (review 1.0 M9).
+      const newId = `opdracht_${Date.now()}`;
       /** Validates and saves; the saved opdracht, or null when a field is missing. */
       const save = async (): Promise<OpdrachtForm | null> => {
         const naam = el.querySelector<HTMLInputElement>('#f-opnam')!.value.trim();
@@ -212,7 +216,7 @@ export async function openOpdrachtModal(
         const offered = new Set(
           allObs.filter((o) => obsFitsSelection(o, schoolsoort, vakken, jl)).map((o) => o.id),
         );
-        const id = existing?.id ?? `opdracht_${Date.now()}`;
+        const id = existing?.id ?? newId;
         // C14: a new opdracht gets its folder (main.typ, lib.typ, opdracht.typ).
         if (!existing) await window.maatwerk.createOpdrachtFolder(id);
         const saved: OpdrachtForm = {
@@ -245,16 +249,21 @@ export async function openOpdrachtModal(
         });
       }
 
+      const editorBtn = el.querySelector<HTMLButtonElement>('#f-opeditor')!;
+      // Both buttons save: one save at a time (review 1.0 M9).
+      const saving = () => [saveBtn, editorBtn].some((b) => b.getAttribute('aria-busy') === 'true');
       saveBtn.addEventListener('click', () => {
+        if (saving()) return;
         const ai = aiCard?.value() ?? null;
         if (ai && !ai.message) {
           toast('Beschrijf wat er in de opdracht moet staan.', 'error');
           el.querySelector<HTMLElement>('#op-ai-text')?.focus();
           return;
         }
-        void save().then((saved) => {
+        void runSave(saveBtn, async () => {
+          const saved = await save();
           if (!saved) return;
-          closeModal();
+          d.close();
           onSaved();
           if (ai) {
             // The opdracht holds the empty template until a proposal is applied.
@@ -266,15 +275,17 @@ export async function openOpdrachtModal(
       });
       // Saves first (a new opdracht needs its folder, a change must not be lost), then opens the
       // editor. An unchanged opdracht is not written again (review 30-31 m2).
-      el.querySelector('#f-opeditor')!.addEventListener('click', () => {
+      editorBtn.addEventListener('click', () => {
+        if (saving()) return;
         if (existing && snapshot() === initial) {
-          closeModal();
+          d.close();
           void openEditor(existing);
           return;
         }
-        void save().then((saved) => {
+        void runSave(editorBtn, async () => {
+          const saved = await save();
           if (!saved) return;
-          closeModal();
+          d.close();
           onSaved();
           void openEditor(saved);
         });

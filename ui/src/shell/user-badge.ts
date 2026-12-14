@@ -4,6 +4,7 @@
 // app.js in step 44b): the user menu (F-17), the tabs per role, the gast mode (step 36), the
 // filter bar, presence and the background checks.
 
+import { userMessage } from '../bridge/errors';
 import { readPhoto, renderAvatar } from '../components/avatar';
 import { closeUserMenu, toggleUserMenu } from '../components/user-menu';
 import { fullName } from '../domain/ids';
@@ -53,7 +54,7 @@ function drawAvatar(btn: HTMLElement, user: User, role: ActiveRole | null): void
 
 /** The look is on screen already; only the save failed (review 50 n6). */
 function lookNotSaved(e: unknown): void {
-  toast(`Je weergave is niet opgeslagen: ${e instanceof Error ? e.message : String(e)}`, 'error');
+  toast(`Je weergave is niet opgeslagen. ${userMessage(e)}`, 'error');
 }
 
 export function roleLabel(role: ActiveRole | null): string {
@@ -194,7 +195,7 @@ function openUserMenu(): void {
           school: api.ai.schoolAllows().catch(() => true),
           onOpen: () =>
             void openAiSettings({ ai: api.ai, gebruiker: user.id }).catch((e: unknown) =>
-              toast(e instanceof Error ? e.message : String(e), 'error'),
+              toast(userMessage(e), 'error'),
             ),
         },
     readPhoto,

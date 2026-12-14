@@ -7,6 +7,7 @@
 // F-14) too, shows which students receive which opdracht and compiles them into one PDF: one
 // block per student, ordered by group and name, each starting on an odd page.
 
+import { userMessage } from '../../bridge/errors';
 import { changedByName } from '../../sync';
 import {
   closeModal,
@@ -156,7 +157,7 @@ async function saveCoupling(state: OgState, year: string): Promise<void> {
     );
     state.savedJson = json;
   } catch (e) {
-    toast(`Koppeling kon niet worden opgeslagen: ${(e as Error).message}`, 'error');
+    toast(`Koppeling kon niet worden opgeslagen. ${userMessage(e)}`, 'error');
   }
 }
 

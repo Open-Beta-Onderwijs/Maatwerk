@@ -3,6 +3,7 @@
 // The open score modal's shared state (spec docs/specs/score-grid.md): the group grids, the save
 // queue, the undo history and the hooks for colleagues' changes. One modal at a time.
 
+import { userMessage } from '../../bridge/errors';
 import { persistentError, toast } from '../../shell/toast';
 import type { ScoreGrid } from '../../components/score-grid/score-grid';
 import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
@@ -121,8 +122,7 @@ export function saveCell(
       if (unsavedCells.delete(key)) renderAllGrids();
     } catch (err) {
       failedSinceQuitTask++;
-      const e = err as { code?: string; message?: string } | null;
-      if (e?.code === 'conflict') throw err;
+      if ((err as { code?: string } | null)?.code === 'conflict') throw err;
       if (isReadOnlyError(err)) noteReadOnly();
       // U3: any other failure (locked file, broken JSON, disk full) was silently lost.
       unsavedCells.add(key);
@@ -130,7 +130,7 @@ export function saveCell(
       persistentError(
         isReadOnlyError(err)
           ? READ_ONLY_SAVE_TEXT
-          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
+          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}). ${userMessage(err)} Controleer de gedeelde map en voer de score opnieuw in.`,
       );
     } finally {
       const n = (pendingSaves.get(key) ?? 1) - 1;

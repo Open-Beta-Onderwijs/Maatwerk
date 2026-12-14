@@ -13,6 +13,7 @@ import {
   openModal,
   showReloadNotice,
 } from '../shell/modals';
+import { runSave } from '../components/button';
 import { confirmDialog } from '../components/dialog';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
@@ -254,7 +255,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     }
     ${obsSection}
     `,
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, d) => {
       // Someone else changed or removed this exam while it is being edited
       // (saving would be refused anyway, so reload with their version).
       if (isEdit) {
@@ -419,91 +420,102 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
         renderQRows();
       });
 
-      el.querySelector('#f-esave')!.addEventListener('click', async () => {
-        if (total) {
-          const next = readTotalQuestions(el, questions);
-          // Decision 11: a changed maximum after scores asks first.
-          if (hasScores && totalMaximaChanged(questions, next) && !(await mayChange(questions[0]!)))
-            return;
-          questions.splice(0, questions.length, ...next);
-        }
-        cascadeStructure(questions, boundaries, mode);
-        const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
-        const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));
-        if (!title || isNaN(nterm) || questions.length === 0) {
-          toast('Vul alle velden in en zorg voor minstens één vraag.', 'error');
-          return;
-        }
-        // Locked top fields stay exactly as the exam has them (`...exam` below): rebuilt from
-        // defaults they could differ from the original's (no `weging_se` in older exams) and the
-        // core's family rule refuses that (review 41 M1).
-        const top = lockTopFields
-          ? {}
-          : {
-              ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-              weging_se: spinnerValue(wegingSeEl),
-              periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
+      // One save per click; a refusal keeps the dialog open (review 1.0 M9).
+      const saveBtn = el.querySelector<HTMLButtonElement>('#f-esave')!;
+      saveBtn.addEventListener(
+        'click',
+        () =>
+          void runSave(saveBtn, async () => {
+            if (total) {
+              const next = readTotalQuestions(el, questions);
+              // Decision 11: a changed maximum after scores asks first.
+              if (
+                hasScores &&
+                totalMaximaChanged(questions, next) &&
+                !(await mayChange(questions[0]!))
+              )
+                return;
+              questions.splice(0, questions.length, ...next);
+            }
+            cascadeStructure(questions, boundaries, mode);
+            const title = el.querySelector<HTMLInputElement>('#f-etitle2')!.value.trim();
+            const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm2'));
+            if (!title || isNaN(nterm) || questions.length === 0) {
+              toast('Vul alle velden in en zorg voor minstens één vraag.', 'error');
+              return;
+            }
+            // Locked top fields stay exactly as the exam has them (`...exam` below): rebuilt from
+            // defaults they could differ from the original's (no `weging_se` in older exams) and the
+            // core's family rule refuses that (review 41 M1).
+            const top = lockTopFields
+              ? {}
+              : {
+                  ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
+                  weging_se: spinnerValue(wegingSeEl),
+                  periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
+                };
+            const offered = new Set(availableObs.map((o) => o.id));
+            const obs_ids = obsLocked
+              ? obsBefore
+              : [
+                  ...[...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
+                    (b) => b.dataset.obsId ?? '',
+                  ),
+                  // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
+                  ...obsBefore.filter((id) => !offered.has(id)),
+                ];
+            let original: Exam = {
+              ...exam,
+              title,
+              n_term: nterm,
+              structureMode: mode,
+              obs_ids,
+              ...top,
             };
-        const offered = new Set(availableObs.map((o) => o.id));
-        const obs_ids = obsLocked
-          ? obsBefore
-          : [
-              ...[...el.querySelectorAll<HTMLElement>('.obs-sel-btn.selected')].map(
-                (b) => b.dataset.obsId ?? '',
-              ),
-              // Not on offer here (another jaarlaag since): not the teacher's choice to drop (T33).
-              ...obsBefore.filter((id) => !offered.has(id)),
-            ];
-        let original: Exam = {
-          ...exam,
-          title,
-          n_term: nterm,
-          structureMode: mode,
-          obs_ids,
-          ...top,
-        };
-        if (wisSubs) {
-          const chosen = wisSubs.read();
-          if (!chosen.length) {
-            toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
-            return;
-          }
-          original = { ...withWisSubs(original, chosen), volgnummer: wisSubs.volgnummer() };
-        }
-        // Decision 188: linked observaties get the test's missing subcategories, after asking.
-        if (!obsLocked && !(await addMissingVariants({ ...withVak, ...original }, obs_ids))) return;
-        const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
-        if (resits.length) {
-          // With attempts the family is saved at once (decision 5): the core checks every
-          // attempt keeps the original's observaties, then saves the attempts and the original
-          // last (resitObsIds can be repeated after a failure halfway).
-          await Store.saveExamFamily(
-            [
-              ...resits.map((r) => ({
-                ...r,
-                obs_ids: resitObsIds(r.obs_ids ?? [], obs_ids),
-                obs_from_parent: true,
-              })),
-              original,
-            ],
-            toetsYear,
-          );
-        } else {
-          await Store.upsertExam(original, toetsYear);
-        }
-        // Last: it cannot be undone, and a refused save above must not have cost any indication
-        // (review 20 M2). Only what the exam had: ticked on and off again changes nothing (m1).
-        for (const obsId of deselectedObs) {
-          if (!obsBefore.includes(obsId)) continue;
-          for (const e of [exam, ...resits]) {
-            await Store.removeObsFromExamScores(obsId, e.id, toetsYear);
-          }
-        }
-        closeModal();
-        toast('Toets opgeslagen.', 'success');
-        if (afterSave) afterSave();
-        else void renderToetsen();
-      });
+            if (wisSubs) {
+              const chosen = wisSubs.read();
+              if (!chosen.length) {
+                toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
+                return;
+              }
+              original = { ...withWisSubs(original, chosen), volgnummer: wisSubs.volgnummer() };
+            }
+            // Decision 188: linked observaties get the test's missing subcategories, after asking.
+            if (!obsLocked && !(await addMissingVariants({ ...withVak, ...original }, obs_ids)))
+              return;
+            const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
+            if (resits.length) {
+              // With attempts the family is saved at once (decision 5): the core checks every
+              // attempt keeps the original's observaties, then saves the attempts and the original
+              // last (resitObsIds can be repeated after a failure halfway).
+              await Store.saveExamFamily(
+                [
+                  ...resits.map((r) => ({
+                    ...r,
+                    obs_ids: resitObsIds(r.obs_ids ?? [], obs_ids),
+                    obs_from_parent: true,
+                  })),
+                  original,
+                ],
+                toetsYear,
+              );
+            } else {
+              await Store.upsertExam(original, toetsYear);
+            }
+            // Last: it cannot be undone, and a refused save above must not have cost any indication
+            // (review 20 M2). Only what the exam had: ticked on and off again changes nothing (m1).
+            for (const obsId of deselectedObs) {
+              if (!obsBefore.includes(obsId)) continue;
+              for (const e of [exam, ...resits]) {
+                await Store.removeObsFromExamScores(obsId, e.id, toetsYear);
+              }
+            }
+            d.close();
+            toast('Toets opgeslagen.', 'success');
+            if (afterSave) afterSave();
+            else void renderToetsen();
+          }),
+      );
       renderQRows();
 
       // A new exam (step 2) is unsaved as a whole; an existing one once its form changed.

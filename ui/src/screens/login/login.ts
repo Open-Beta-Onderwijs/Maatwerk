@@ -11,6 +11,7 @@
 //          rest fades out. "Andere gebruiker" plays it in reverse.
 // Under prefers-reduced-motion the movement becomes a fade.
 
+import { userMessage } from '../../bridge/errors';
 import { esc } from '../../utils/html';
 import { navigateTo } from '../../shell/nav';
 import { showUserBadge } from '../../shell/user-badge';
@@ -254,7 +255,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
         await window.maatwerk.loginGast(vak);
         await logIn(picked.user, 'gast');
       } catch (e) {
-        toast(e instanceof Error ? e.message : String(e), 'error');
+        toast(userMessage(e), 'error');
       } finally {
         busy = false;
       }

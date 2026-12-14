@@ -143,6 +143,30 @@ test('Kopieer naar… a rubric with "Koppelingen weglaten" leaves the observatie
   expect(obs.subjects).toEqual(['nat']);
 });
 
+test('Kopieer naar…: a right PIN that copies nothing says so (review 1.0 n50)', async ({
+  page,
+}) => {
+  await seed(page);
+  await loginGast(page);
+  // The backend accepted the PIN but made no copy.
+  await page.evaluate(() => {
+    window.maatwerk.copyRubricToSectie = (async () => ({
+      outcome: 'ok',
+      retryAfterMs: 0,
+      rubric: null,
+      sharedObservaties: 0,
+    })) as never;
+  });
+  await page.locator('.nav-btn[data-screen="rubrics"]').click();
+  await page.locator(`[data-action="rubric-menu"][data-id="${RUBRIC}"]`).click();
+  await page.getByRole('menuitem', { name: 'Kopieer naar…' }).click();
+  const d = page.locator('.dlg').last();
+  await fill(page, BIO_PIN);
+  await expect(d.locator('.pin-error')).toHaveText('Er is niets gekopieerd.');
+  // The PIN was right: it stays, and so does the dialog.
+  await expect(d.locator('#kn-pin')).toHaveValue(BIO_PIN);
+});
+
 test('Ook gebruiken in mijn vak…: the right PIN shares the observatie with that vak', async ({
   page,
 }) => {

@@ -6,6 +6,7 @@
 // deactivate) and GEDEACTIVEERDE GEBRUIKERS. PIN reset: Step 7b. The sectie roles
 // moved to Instellingen › Secties in step 45 (decision 114).
 
+import { userMessage } from '../bridge/errors';
 import { toast } from '../shell/toast';
 import { esc } from '../utils/html';
 import { getAdminSubjectFilter, refreshFilters } from '../shell/filter-bar';
@@ -136,7 +137,7 @@ async function renderUserList(): Promise<void> {
         Store.cacheUser((await window.maatwerk.resetPin(user.id)) as User);
         toast(`Pincode van ${user.voornaam} gereset.`, 'success');
       } catch (err) {
-        toast(err instanceof Error ? err.message : String(err), 'error');
+        toast(userMessage(err), 'error');
       }
       await renderUserList();
     } else if (btn.dataset.action === 'toggle-user') {
@@ -154,7 +155,7 @@ async function renderUserList(): Promise<void> {
         toast(
           conflict
             ? `${user.voornaam} is intussen door iemand anders gewijzigd. Probeer het opnieuw.`
-            : `Opslaan mislukt: ${err instanceof Error ? err.message : String(err)}`,
+            : `Opslaan mislukt. ${userMessage(err)}`,
           'error',
         );
         if (conflict) Store.forgetFile(`gebruikers/${user.id}.json`);

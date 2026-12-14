@@ -5,6 +5,7 @@
 // Bijgewerkt, Heractiveerd, Niet opnieuw geïmporteerd, Overgeslagen) and the opt-in deactivation.
 // Gebruikers are school-wide: no school year. One write per gebruiker through the normal save.
 
+import { userMessage } from '../bridge/errors';
 import { decodeCsv, parseCSV } from '../domain/csv';
 import { VAK_NAMES, type VakKey } from '../domain/csv-import';
 import {
@@ -262,7 +263,7 @@ async function runImport(
     } catch (e) {
       const conflict = (e as { code?: string } | null)?.code === 'conflict';
       failed.push(
-        `${nameOf(user)}: ${conflict ? 'intussen door iemand anders gewijzigd' : e instanceof Error ? e.message : String(e)}`,
+        `${nameOf(user)}: ${conflict ? 'intussen door iemand anders gewijzigd' : userMessage(e)}`,
       );
       if (conflict) Store.forgetFile(`gebruikers/${user.id}.json`);
       return false;

@@ -11,6 +11,7 @@
 // an opdracht or rubric the filters hide (the admin has no Rubrics tab). The admin has no Toetsen tab: the modals open over the current
 // screen.
 
+import { userMessage } from '../bridge/errors';
 import type { ThreadSummary } from '../bridge/api';
 import { opdrachtThreadContext, type OpdrachtLike } from '../components/berichten/opdracht';
 import { rubricThreadContext } from '../components/berichten/rubric';
@@ -64,7 +65,7 @@ export async function openThreadAt(row: ThreadSummary): Promise<void> {
     else await openOpdrachtThread(row, id.id);
   } catch (e) {
     clearThreadOpen();
-    toast(e instanceof Error ? e.message : String(e), 'error');
+    toast(userMessage(e), 'error');
   }
 }
 
@@ -180,5 +181,5 @@ export function openThreadDialog(row: ThreadSummary): void {
     });
     await view.load();
     view.focus();
-  })().catch((e: unknown) => toast(e instanceof Error ? e.message : String(e), 'error'));
+  })().catch((e: unknown) => toast(userMessage(e), 'error'));
 }

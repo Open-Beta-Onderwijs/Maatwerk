@@ -4,7 +4,8 @@
 // next to Naam, Korte uitleg, Leeradvies, Schoolsoort, Vakken, Jaarlagen, Toetstype), the icon
 // picker on the right (search, categories, 200+ emoji; F-15). Fixed height.
 
-import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
+import { runSave } from '../components/button';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import {
@@ -174,7 +175,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         <div class="obs-picker-foot" aria-live="polite"></div>
       </aside>
     </div>`,
-    onShow: (el) => {
+    onShow: (el, d) => {
       const form = el.querySelector<HTMLElement>('.obs-edit-form')!;
       const grid = el.querySelector<HTMLElement>('#obs-icon-grid')!;
       const foot = el.querySelector<HTMLElement>('.obs-picker-foot')!;
@@ -239,8 +240,10 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         });
       }
 
-      el.querySelector('#f-osave')!.addEventListener('click', () => {
-        void (async () => {
+      // One save per click (review 1.0 M9).
+      const saveBtn = el.querySelector<HTMLButtonElement>('#f-osave')!;
+      saveBtn.addEventListener('click', () => {
+        void runSave(saveBtn, async () => {
           const naam = el.querySelector<HTMLInputElement>('#f-onam')!.value.trim();
           const schoolsoort = readChips(form, 'obs-ss-group', 'ss');
           const subjects = readChips(form, 'obs-subj-group', 'vak');
@@ -261,10 +264,10 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
             toetstypes: readToetstypes(form),
           };
           await Store.upsertObservation(updated);
-          closeModal();
+          d.close();
           toast('Observatie opgeslagen.', 'success');
           onSaved();
-        })();
+        });
       });
 
       // The picker's own buttons are no form state: only the form and the chosen icon count.

@@ -10,7 +10,7 @@
 // editor frame count.
 
 import { forwardBerichtenChanges, handleEditorBerichten } from './editor-berichten';
-import { errorCode, orFallback } from '../bridge/errors';
+import { errorCode, orFallback, userMessage } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
 import { readPhoto } from '../components/avatar';
 import { editorSubtitle } from '../domain/editor-header';
@@ -191,7 +191,8 @@ function aiContext(frame: HTMLIFrameElement, opdracht: Opdracht) {
         const r = await window.maatwerk.renderAssignmentSvg(latest.id, versionName(latest), text);
         return { pages: r.pages };
       } catch (e) {
-        return { error: String((e as Error)?.message ?? e) };
+        // A Typst compile keeps its diagnostics (userMessage).
+        return { error: userMessage(e) };
       }
     },
     emit(runId: string, event: unknown) {
@@ -250,7 +251,7 @@ function handleEditorMessage(
         (result) => send({ result }),
         (err: unknown) =>
           send({
-            error: String((err as Error)?.message ?? err),
+            error: userMessage(err),
             code: errorCode(err) ?? undefined,
           }),
       );

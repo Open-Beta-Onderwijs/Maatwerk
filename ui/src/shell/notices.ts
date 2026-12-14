@@ -6,46 +6,19 @@
 
 import { ADMIN_SETTINGS, rememberSettingsItem } from '../components/settings-menu';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
+import { setSaveReporter } from '../components/button';
 import { showReadOnlyBanner } from '../components/read-only-banner';
 import { fullName } from '../domain/ids';
-import { isTamperedError, tamperedNotice } from '../domain/tampered';
 import type { Exam } from '../domain/types';
 import { needsAttention } from '../screens/instellingen/gegevens';
-import {
-  READ_ONLY_SAVE_TEXT,
-  isReadOnly,
-  isReadOnlyError,
-  noteReadOnly,
-  onReadOnly,
-} from '../services/read-only';
-import { Store, type StoreError } from '../store';
+import { isReadOnly, noteReadOnly, onReadOnly } from '../services/read-only';
+import { Store } from '../store';
 import * as Sync from '../sync';
 import { esc } from '../utils/html';
+import { reportSaveError, scheduleTamperedCheck, showRefusedSave } from './save-errors';
 import { persistentError } from './toast';
 
-const TAMPERED_CHECK_DELAY_MS = 2000;
-let tamperedTimer: ReturnType<typeof setTimeout> | undefined;
-
-/**
- * Afgeschermde files that do not open (ADR-0012 item 7): the core skips them in lists and
- * refuses saves to them; every user hears which, a moment after the screens that read them
- * (start, a background change, a refused read or save).
- */
-export function scheduleTamperedCheck(): void {
-  clearTimeout(tamperedTimer);
-  tamperedTimer = setTimeout(() => void checkTampered(), TAMPERED_CHECK_DELAY_MS);
-}
-
-async function checkTampered(): Promise<void> {
-  try {
-    const user = Store.getActiveUser();
-    if (!user) return;
-    const notice = tamperedNotice(await window.maatwerk.tamperedFiles(), !!user.isAdmin);
-    if (notice) persistentError(notice);
-  } catch (e) {
-    console.warn('[tampered]', e);
-  }
-}
+export { scheduleTamperedCheck };
 
 /**
  * validate-data at start (step 7a, C19): the admin hears about files changed outside Maatwerk
@@ -71,54 +44,9 @@ export async function checkDataInBackground(): Promise<void> {
   }
 }
 
-async function conflictText(updatedBy: string | null | undefined): Promise<string> {
-  const users = await Store.loadUsers();
-  const other = users.find((u) => u.id === updatedBy);
-  const door = other ? ` door ${fullName(other)}` : '';
-  return `Niet opgeslagen: dit is intussen${door} gewijzigd. Sluit het venster en open het opnieuw.`;
-}
-
-/**
- * The reason of a save the core refused that the teacher can act on (an edit lock, step 41; the
- * rubric lock; a score file of another teacher's student), else null.
- */
-function refusedSaveReason(err: StoreError): string | null {
-  const text =
-    err.code === 'edit_locked' ? err.message : err.code === 'save_failed' ? err.reason : null;
-  if (typeof text !== 'string' || !text || text === 'conflict' || text === 'read_only') {
-    return null;
-  }
-  return text;
-}
-
 /** Saves nobody handled: a Dutch message instead of "unexpected error". */
 function onUnhandledRejection(e: PromiseRejectionEvent): void {
-  const reason: unknown = e.reason;
-  if (isTamperedError(reason)) {
-    e.preventDefault();
-    scheduleTamperedCheck();
-    return;
-  }
-  const err = (reason ?? {}) as StoreError;
-  // The Store throws `conflict` when saving something another teacher changed after it was
-  // opened here. The save is aborted, so the open modal stays as it is.
-  if (err.code === 'conflict') {
-    e.preventDefault();
-    void conflictText(err.updatedBy).then(persistentError);
-    return;
-  }
-  // A save refused because school.json asks for a newer app (PLAN-2 decision 5).
-  if (isReadOnlyError(reason)) {
-    e.preventDefault();
-    noteReadOnly();
-    persistentError(READ_ONLY_SAVE_TEXT);
-    return;
-  }
-  const refused = refusedSaveReason(err);
-  if (refused) {
-    e.preventDefault();
-    persistentError(`Niet opgeslagen: ${refused}`);
-  }
+  if (showRefusedSave(e.reason)) e.preventDefault();
 }
 
 /** A colleague added an exam in the active subject and year: who added what, until clicked. */
@@ -163,6 +91,8 @@ export function installNotices(): void {
   if (installed) return;
   installed = true;
   window.addEventListener('unhandledrejection', onUnhandledRejection);
+  // runSave and the settings menu report a failed save here (review 1.0 M9).
+  setSaveReporter(reportSaveError);
 
   // The banner, also when a colleague's newer app raised the minimum while this app runs
   // (review 15 M1): the start status has the versions.

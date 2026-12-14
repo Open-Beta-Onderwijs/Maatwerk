@@ -10,6 +10,7 @@ import { closeModal, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import type { MaatwerkApi, PinCheck } from '../bridge/api';
+import { userMessage } from '../bridge/errors';
 import { setBusy } from '../components/button';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import type { User } from '../store';
@@ -78,10 +79,10 @@ export function holdOff(
   setTimeout(tick, Math.min(check.retryAfterMs, 1000));
 }
 
-/** The Dutch text for a failed PIN action (the backend's messages are Dutch, except read-only). */
+/** The Dutch text for a failed PIN action (`userMessage`; read-only as a refused save). */
 export function errorMessage(e: unknown): string {
   if (isReadOnlyError(e)) return READ_ONLY_SAVE_TEXT;
-  return e instanceof Error ? e.message : String(e);
+  return userMessage(e);
 }
 
 /** Runs `submit` on the button and on Enter in any input; errors go to the box. */

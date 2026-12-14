@@ -6,6 +6,7 @@
 // are checked live with the core's code (WebAssembly); Opslaan stays disabled while anything is
 // invalid. While a PO uses the rubric, categories, maxima and soort are locked (decision 20).
 
+import { userMessage } from '../bridge/errors';
 import { closeModal, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
@@ -491,8 +492,8 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
           await Store.upsertRubric(cleaned(draft));
         } catch (err) {
           if ((err as { code?: string }).code !== 'refused') throw err;
-          note.textContent = (err as Error).message;
-          toast((err as Error).message, 'error');
+          note.textContent = userMessage(err);
+          toast(userMessage(err), 'error');
           return;
         } finally {
           setBusy(saveBtn, false);

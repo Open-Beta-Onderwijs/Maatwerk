@@ -6,8 +6,10 @@
 // (class filter; click adds to the active group, or drag), right the groups. Empty groups are
 // dropped on save; a student who changes group takes the new group's scores (decision 19).
 
-import { closeModal, guardModalClose, openModal } from '../shell/modals';
+import { guardModalClose, openModal } from '../shell/modals';
 import { persistentError, toast } from '../shell/toast';
+import { userMessage } from '../bridge/errors';
+import { runSave } from '../components/button';
 import { confirmDialog, esc, openDialog } from '../components/dialog';
 import {
   classesByStudent,
@@ -151,7 +153,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
         </div>
         <div class="po-group-grid" id="po-group-grid"></div>
       </section>`,
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, d) => {
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       const freeList = $('#po-free-list');
       const grid = $('#po-group-grid');
@@ -380,58 +382,104 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
         openNewPoModal(year, { ...po, projectgroepen: state.groups });
       });
 
-      $('#po-groups-save').addEventListener('click', async () => {
-        const groups = groupsToSave(state.groups);
-        if (mode === 'edit') {
-          const moved = movedStudents(before, groups);
-          if (moved.length && (await poHasGrading(po, year))) {
-            const ok = await confirmDialog(
-              `${moved.length === 1 ? 'Eén leerling wisselt' : `${moved.length} leerlingen wisselen`} van projectgroep. ${moved.length === 1 ? 'Die krijgt' : 'Zij krijgen'} de scores, observaties en opmerkingen van de nieuwe groep; eigen bonus/malus blijft.`,
-              { title: 'Andere projectgroep', okLabel: 'Opslaan' },
-            );
-            if (!ok) return;
-          }
-        }
-        // A student in no group any more leaves the PO and loses its scores (user 2026-11-10).
-        const leaving: string[] = [];
-        if (mode === 'edit') {
-          for (const s of leftStudents(before, groups))
-            if (await Store.studentHasExamData(s, po.id, year)) leaving.push(s);
-          if (leaving.length) {
-            const one = leaving.length === 1;
-            const ok = await confirmDialog(
-              `${one ? 'Eén leerling zit' : `${leaving.length} leerlingen zitten`} in geen projectgroep meer. ${one ? 'Diens' : 'Hun'} scores, observaties en opmerkingen voor deze PO worden verwijderd.`,
-              {
-                title: 'Scores verwijderen',
-                okLabel: 'Verwijderen en opslaan',
-                danger: true,
-                detailsHtml: `<ul>${leaving.map((s) => `<li>${esc(name(s))}</li>`).join('')}</ul>`,
-              },
-            );
-            if (!ok) return;
-          }
-        }
-        const saved: Exam = { ...po, projectgroepen: groups };
-        await Store.upsertExam(saved, year);
-        for (const s of leaving) await Store.removeStudentExamData(s, po.id, year);
-        if (mode === 'edit') {
-          try {
-            await takeNewGroupGrading(saved, year, movedStudents(before, groups));
-          } catch (err) {
-            // The groups are saved; tell which part did not follow (review 23 m6).
-            persistentError(
-              `De projectgroepen zijn opgeslagen, maar de beoordeling van een verplaatste leerling niet: ${(err as Error)?.message ?? err}. Open Projectgroepen en sla opnieuw op.`,
-            );
-          }
-        }
-        closeModal();
-        toast(mode === 'resit' ? 'Herkansing toegevoegd.' : 'PO opgeslagen.', 'success');
-        void renderToetsen();
-      });
+      // One save per click (review 1.0 M9).
+      const saveBtn = $<HTMLButtonElement>('#po-groups-save');
+      saveBtn.addEventListener(
+        'click',
+        () =>
+          void runSave(saveBtn, async () => {
+            const groups = groupsToSave(state.groups);
+            if (mode === 'edit') {
+              const moved = movedStudents(before, groups);
+              if (moved.length && (await poHasGrading(po, year))) {
+                const ok = await confirmDialog(
+                  `${moved.length === 1 ? 'Eén leerling wisselt' : `${moved.length} leerlingen wisselen`} van projectgroep. ${moved.length === 1 ? 'Die krijgt' : 'Zij krijgen'} de scores, observaties en opmerkingen van de nieuwe groep; eigen bonus/malus blijft.`,
+                  { title: 'Andere projectgroep', okLabel: 'Opslaan' },
+                );
+                if (!ok) return;
+              }
+            }
+            // A student in no group any more leaves the PO and loses its scores (user 2026-11-10).
+            const leaving: string[] = [];
+            if (mode === 'edit') {
+              for (const s of leftStudents(before, groups))
+                if (await Store.studentHasExamData(s, po.id, year)) leaving.push(s);
+              if (leaving.length) {
+                const one = leaving.length === 1;
+                const ok = await confirmDialog(
+                  `${one ? 'Eén leerling zit' : `${leaving.length} leerlingen zitten`} in geen projectgroep meer. ${one ? 'Diens' : 'Hun'} scores, observaties en opmerkingen voor deze PO worden verwijderd.`,
+                  {
+                    title: 'Scores verwijderen',
+                    okLabel: 'Verwijderen en opslaan',
+                    danger: true,
+                    detailsHtml: `<ul>${leaving.map((s) => `<li>${esc(name(s))}</li>`).join('')}</ul>`,
+                  },
+                );
+                if (!ok) return;
+              }
+            }
+            const saved: Exam = { ...po, projectgroepen: groups };
+            await Store.upsertExam(saved, year);
+            // The groups are saved: from here on a failure is reported and the dialog closes, since
+            // a second Opslaan would be refused as a conflict (review 1.0 M9, 09 m2).
+            await removeLeavingData(leaving, po.id, year, name);
+            if (mode === 'edit') {
+              try {
+                await takeNewGroupGrading(saved, year, movedStudents(before, groups));
+              } catch (err) {
+                // The groups are saved; tell which part did not follow (review 23 m6).
+                persistentError(
+                  `De projectgroepen zijn opgeslagen, maar de beoordeling van een verplaatste leerling niet: ${userMessage(err)} Open Projectgroepen en sla opnieuw op.`,
+                );
+              }
+            }
+            d.close();
+            toast(mode === 'resit' ? 'Herkansing toegevoegd.' : 'PO opgeslagen.', 'success');
+            void renderToetsen();
+          }),
+      );
 
       render();
     },
   });
+}
+
+/**
+ * Removes the PO data of the students who left every group, after the groups were saved. What
+ * fails is offered again, and named if the teacher stops (review 1.0 M9, 09 m2).
+ */
+async function removeLeavingData(
+  leaving: readonly string[],
+  poId: string,
+  year: string,
+  name: (id: string) => string,
+): Promise<void> {
+  let todo = [...leaving];
+  while (todo.length) {
+    const failed: string[] = [];
+    let error: unknown = null;
+    for (const s of todo) {
+      try {
+        await Store.removeStudentExamData(s, poId, year);
+      } catch (e) {
+        failed.push(s);
+        error = e;
+      }
+    }
+    if (!failed.length) return;
+    const names = failed.map(name).join(', ');
+    const text = `De projectgroepen zijn opgeslagen, maar de scores, observaties en opmerkingen van ${names} zijn niet verwijderd. ${userMessage(error)}`;
+    const again = await confirmDialog(text, {
+      title: 'Niet alles verwijderd',
+      okLabel: 'Opnieuw proberen',
+      cancelLabel: 'Laten staan',
+    });
+    if (!again) {
+      persistentError(text);
+      return;
+    }
+    todo = failed;
+  }
 }
 
 /** "Willekeurig indelen…": the group size, then `apply(size)`. */

@@ -8,6 +8,7 @@
 // read-only Sectie page. Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
 
+import { userMessage } from '../bridge/errors';
 import type { MaatwerkApi } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
 import {
@@ -142,7 +143,7 @@ export async function renderInstellingen(
           try {
             latest = (await store.loadInstellingen()) ?? {};
           } catch (e) {
-            toast(e instanceof Error ? e.message : String(e), 'error');
+            toast(userMessage(e), 'error');
             return false;
           }
           if (own(latest) !== own(base)) {
@@ -163,9 +164,7 @@ export async function renderInstellingen(
               (e as { code?: string }).code === 'conflict'
                 ? 'De instellingen zijn intussen door iemand anders gewijzigd. Kies Annuleren ' +
                     'om de nieuwste versie te laden.'
-                : e instanceof Error
-                  ? e.message
-                  : String(e),
+                : userMessage(e),
               'error',
             );
             return false;

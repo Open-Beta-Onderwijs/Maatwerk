@@ -14,6 +14,7 @@
 // so the reload then starts from that colleague's version (review 23 m1). A member's own lines
 // are rewritten only when they were edited here (review 23 M2).
 
+import { userMessage } from '../bridge/errors';
 import { groupFitsExam } from '../domain/rights';
 import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
@@ -578,9 +579,9 @@ export function openPoGrading(
         const gone = err.text.startsWith('Deze PO is verwijderd');
         conflict(err.text, () => (gone ? closeModal() : reopenFresh(member)));
       } else {
-        const msg = (err as { message?: string })?.message ?? String(err);
-        setStatus(`Niet opgeslagen: ${msg}`, 'error');
-        if (closed) persistentError(`Beoordeling niet opgeslagen: ${msg}`);
+        const msg = userMessage(err);
+        setStatus(`Niet opgeslagen. ${msg}`, 'error');
+        if (closed) persistentError(`Beoordeling niet opgeslagen. ${msg}`);
       }
       return false;
     }

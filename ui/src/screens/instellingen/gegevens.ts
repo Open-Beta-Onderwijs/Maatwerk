@@ -5,6 +5,7 @@
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 
+import { userMessage } from '../../bridge/errors';
 import { cardButton, settingsCard } from './card';
 import { setBusy } from '../../components/button';
 import type { DataCheck, DataIssue, MaatwerkApi } from '../../bridge/api';
@@ -211,9 +212,7 @@ export async function renderGegevens(
         }),
       );
     } catch (e) {
-      result.replaceChildren(
-        el('p', 'hint', `Controleren mislukt: ${(e as Error)?.message ?? String(e)}`),
-      );
+      result.replaceChildren(el('p', 'hint', `Controleren mislukt. ${userMessage(e)}`));
     } finally {
       setBusy(run, false);
     }
@@ -221,9 +220,9 @@ export async function renderGegevens(
   const openFolder = async (path: string) => {
     const problem = await api.openDataFolder(folderOf(path)).then(
       () => '',
-      (e: unknown) => (e as Error)?.message ?? String(e),
+      (e: unknown) => userMessage(e),
     );
-    if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt: ${problem}`));
+    if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt. ${problem}`));
   };
   const restore = async (path: string, tampered: boolean) => {
     try {
@@ -258,7 +257,7 @@ export async function renderGegevens(
           'pin-error',
           conflict
             ? `${path} is intussen via Maatwerk opgeslagen en is niet teruggezet.`
-            : `Herstellen mislukt: ${(e as Error)?.message ?? e}`,
+            : `Herstellen mislukt. ${userMessage(e)}`,
         ),
       );
       if (conflict) await check();

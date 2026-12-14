@@ -19,7 +19,8 @@ import * as Presence from '../../presence';
 import { presenceUser } from '../../domain/login';
 import { Store } from '../../store';
 import { afterPaint, perfSpan } from '../../utils/perf';
-import { spinnerValue, wireSpinners } from '../../utils/spinners';
+import { wireSpinners } from '../../utils/spinners';
+import { saveNTerm } from './nterm';
 import { BERICHTEN_BUTTON_HTML, wireScoreBerichten } from './berichten';
 import { loadScoreGrid, modalState, takePrebuilt } from './build';
 import { onlyNTermDiffers, rosterSignature } from './roster';
@@ -143,13 +144,12 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
           .querySelectorAll<HTMLButtonElement>('.spin-btn')
           .forEach((b) => (b.disabled = true));
       }
+      // A refused save keeps the saved N-term, in the box and in the rows (review 1.0 M9).
       const handleNtermChange = async () => {
-        const val = spinnerValue(ntermSp);
         const active = session.activeExam;
-        if (isNaN(val) || !active || Store.isGast()) return;
-        active.n_term = val;
-        await Store.setExamNTerm(active.id, val, year);
-        recomputeAllRows();
+        if (!active || Store.isGast()) return;
+        if (await saveNTerm(ntermSp, active, (v) => Store.setExamNTerm(active.id, v, year)))
+          recomputeAllRows();
       };
       ntermSp
         .querySelectorAll('.spin-btn')
