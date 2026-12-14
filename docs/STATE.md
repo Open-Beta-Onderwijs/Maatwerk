@@ -197,7 +197,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
       ticks here after each item.
   - [ ] 1. Login form listeners (B1, m52)
   - [ ] 2. First use of a syncing folder (M1, M2, m2)
-  - [ ] 3. Core crash and restore paths (M3, M4, m1)
+  - [x] 3. Core crash and restore paths (M3, M4, m1) (`1d7e8f5`): `score_file`
+        `split_at_checked`; rubric guard lets a restore replace an undecryptable rubric;
+        `restore_file` refuses a file deleted since the check. Tests first; core green.
   - [ ] 4. PIN counter across restarts (m4)
   - [ ] 5. AI notice line (m5)
   - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
