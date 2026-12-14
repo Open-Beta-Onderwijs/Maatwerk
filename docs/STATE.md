@@ -171,11 +171,18 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         caller); ~60 raw `fs::read*` in 27 files; one capped reader plus a clippy
         `disallowed-methods` rule. Clean: no tauri in core/grades/cli, no `invoke` outside
         the bridge, all deps used, SPDX ok.
-  - [ ] 12b Cross-cutting pass 2 (user, 2026-12-14): input 01-11 and pass 1's
-        `12-cross-cutting.md`; only what is new, written to `12b-cross-cutting-pass2.md`.
+  - [x] 12b Cross-cutting pass 2 (user, 2026-12-14): input 01-11 and pass 1's
+        `12-cross-cutting.md`; only what is new, written to `12b-cross-cutting-pass2.md`:
+        0 B, 2 M (M3, M4), 5 m, 4 n, plus a dedup list for chunk 13. M3: no shared save
+        helper (double-click guard, recovery, error text per form; merges 09 M2, 08 m3,
+        09 m2, 10 n8, part of 08 m1; ~13 raw English error sites): one `runSave` next to
+        `setBusy` plus a Dutch `userMessage(error)`. M4: unsaved work guarded in four places,
+        window close checks one (merges 08 M1, 10 M2, 10 M3, 09 m3); 08 M1's fix via
+        `requestCloseModal` misses `openDialog` dialogs, and pass 1 m1 would delete it: one
+        registry in `quit-guard.ts` for close and logout.
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 12b, then stop; chunk 13 when the user says go. The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunk 13, when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
