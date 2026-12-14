@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
-//! (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19), `decrypt` and
+//! (Step 7b), `assignment check | render | export-lib` (Step 9), `numbers` (step 38), `decrypt` and
 //! `encrypt` (step 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in
 //! step 54b.
 
 mod assignment;
 mod data;
+mod numbers;
 mod render_serve;
 mod rubric;
-mod stats;
 mod vault;
 
 use std::path::{Path, PathBuf};
@@ -27,7 +27,6 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli admin reset-pin <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
-       maatwerk-cli stats <data-folder> --year <school-year> --vak <vak> [--json]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
        maatwerk-cli assignment check <opdracht> [--json] [--answers] [--ignore-system-fonts]
@@ -56,12 +55,9 @@ folders of a debug build. The source is never changed.
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
 
-stats: prints the numbers of one school year and vak, for checking them by hand: per test the
-mean, SD and % onvoldoende, per student (by number) the year average, SE average and trend. Reads
-only (docs/phase-2/step-19-grade-rules.md).
-
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
-Verzamelkaarten, group statistics, shown r/SE under the school's Cijfergemiddelden). Reads only.
+Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),
+for checking them by hand. Reads only.
 
 rubric check: checks the levels of one rubric file, or of every rubric in a data folder (with
 the number of PO's that use it): 2-5 levels per category, whole points, no two levels with the
@@ -137,12 +133,8 @@ fn main() -> ExitCode {
             Ok(args) => args.run_encrypt(),
             Err(message) => usage_error(&message),
         },
-        ["stats", rest @ ..] => match stats::StatsArgs::parse(rest) {
+        ["numbers", rest @ ..] => match numbers::NumbersArgs::parse(rest) {
             Ok(args) => args.run(),
-            Err(message) => usage_error(&message),
-        },
-        ["numbers", rest @ ..] => match stats::StatsArgs::parse(rest) {
-            Ok(args) => args.run_numbers(),
             Err(message) => usage_error(&message),
         },
         ["render-serve", rest @ ..] => match render_serve::ServeArgs::parse(rest) {

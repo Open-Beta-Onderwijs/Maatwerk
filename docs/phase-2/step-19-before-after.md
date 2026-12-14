@@ -1,7 +1,7 @@
 # Step 19: before and after
 
 The old code (`2542e41`) against the new core on the synthetic `school` fixture (`tools/fixtures`,
-fixed seed), both run by a one-off script. Real data can differ: run `maatwerk-cli stats` on a copy.
+fixed seed), both run by a one-off script. Real data can differ: run `maatwerk-cli numbers` on a copy.
 
 ## Summary
 
