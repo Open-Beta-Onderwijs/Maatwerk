@@ -220,13 +220,17 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         text; mock same; bindings unchanged. Core, unit and login e2e green.
   - [x] 5. AI notice line (m5) (`3808db3`): one Dutch line, colleagues' opdrachten unchecked;
         e2e asserts it.
-  - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
+  - [x] 6. Linux target, notices for all platforms (M14, m45, n4) (`da77dbe`): `deny.toml`
+        has Windows, both macOS and Linux targets and is the only allowlist (`generate.mjs`
+        builds the cargo-about config from it, `tools/deny-toml.mjs`); notices regenerated
+        for all three platforms; deny and npm licences ok, no new licence.
   - [x] 7. No student ids in plain logs (m7) (`218721e`): `Storage::log_path` (physical
         `.mwk` name, or a short hash before a key exists); listing warning drops the error
         text. Open, not in scope: `src-tauri/src/problems.rs` logs UI error lines verbatim.
   - [x] 8. CSV formula guard (m6) (`21b22b2`): `field()` prefixes `'` to cells starting with
         `=`, `+`, `-`, `@`; number-shaped cells (`-0,5`) unchanged; both exports; unit test.
-  - [ ] 9. Key custody docs (m8)
+  - [x] 9. Key custody docs (m8) (`82e52cb`): `docs/release.md` "Key custody" checklist;
+        names, places, dates are `<FILL IN: ...>` for the user.
   - [x] 10. Editor save path (M6, M7, m54, m55) (`e92246a`, `e81f9f4`): copy sends the
         conflicted file's text; per-file `saved`/`failed` in `files.ts`, `flushSave` saves
         every dirty file, `hasUnsavedEdits(file?)` exported for item 11; tab switch keeps
