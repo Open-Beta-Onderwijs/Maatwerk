@@ -205,10 +205,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `restore_file` refuses a file deleted since the check. Tests first; core green.
   - [ ] 4. PIN counter across restarts (m4)
   - [ ] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring
-  - [ ] 5. AI notice line (m5)
+  - [x] 5. AI notice line (m5) (`3808db3`): one Dutch line, colleagues' opdrachten unchecked;
+        e2e asserts it.
   - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
   - [ ] 7. No student ids in plain logs (m7)
-  - [ ] 8. CSV formula guard (m6)
+  - [x] 8. CSV formula guard (m6) (`21b22b2`): `field()` prefixes `'` to cells starting with
+        `=`, `+`, `-`, `@`; number-shaped cells (`-0,5`) unchanged; both exports; unit test.
   - [ ] 9. Key custody docs (m8)
   - [ ] 10. Editor save path (M6, M7, m54, m55)
   - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
