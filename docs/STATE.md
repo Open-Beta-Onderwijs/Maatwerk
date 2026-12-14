@@ -188,7 +188,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
-- **Next action:** 55b.1, the first unticked item below (the user said go, 2026-12-14).
+- **Next action:** 55b.1, small items one at a time (user, 2026-12-14: session limit near):
+  30, 27, 29, then the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -237,7 +238,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         every dirty file, `hasUnsavedEdits(file?)` exported for item 11; tab switch keeps
         text typed during first load; AI apply rolls back on a refused later file. e2e +
         unit tests (mock gained a `slowReads` test hook).
-  - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
+  - [x] 11. Unsaved-work registry and logout teardown (M8, m9) (`10dc462`, `72f88ed`):
+        `quit-guard.ts` is the one registry for close and logout (ask, flush incl. the
+        editor via `FLUSH_REQUEST`, dirty dialogs via `hasDirtyDialog()` reading the dialog
+        stack); four forms got a `formSnapshot` close guard; `endSession()` tears down store
+        user, toasts, presence, leave guard; Rust logout/login close editors, stop AI runs,
+        clear picks; `editor_open` replaces only after the rights check (untested). Full
+        chromium e2e 605 green.
   - [x] 12. Save helper and Dutch messages (M9, n50-n52) (`2b6f6dc`): `runSave` next to
         `setBusy` (busy guard, restore on refusal, one report), Dutch `userMessage(error)` in
         `bridge/errors.ts`, reporting in `shell/save-errors.ts`; all listed modals on it;
