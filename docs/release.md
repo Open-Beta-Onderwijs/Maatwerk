@@ -33,6 +33,36 @@ characters (32 bytes). Rules (`crates/maatwerk-core/src/vault/master_key.rs`, `b
   loses every school's data; a leaked key needs a new key and a re-encryption (sub-task 6 tools).
 - `target/release` holds the key in its build output: never share or upload `target/`.
 
+### Key custody (to fill in by the maintainer)
+
+The facts below are the maintainer's to decide; the blanks (`<FILL IN: ...>`) stay until they
+are filled in. Review them at every release and whenever someone joins or leaves.
+
+- [ ] **Holder:** the key is in `<FILL IN: password manager / vault entry name>`, held by
+      `<FILL IN: name of the maintainer>`.
+- [ ] **Second copy:** a second person can recover the key if the holder is unavailable:
+      `<FILL IN: name of the second key holder>`, kept in `<FILL IN: where>` (for example a
+      sealed envelope in a safe, or a shared vault). Checked readable on `<FILL IN: date>`.
+- [ ] **Who may build releases:** release packages come only from CI on a version tag (the
+      repository secret above). A local release build with the key is allowed only for
+      `<FILL IN: names>`, and only on `<FILL IN: which machine(s)>`. Everyone with access to the
+      repository secret (repository admins) is listed here: `<FILL IN: names>`.
+- [ ] **Rotation** (after a leak, or when a holder leaves), in this order:
+  1. Make a new key (the PowerShell snippet above) and store it as the holder and second copy
+     above; keep the old key until step 5.
+  2. For each school's data folder: a full backup, then `maatwerk-cli decrypt <data> <plain>`
+     with the old key and `maatwerk-cli encrypt <plain> <new-data>` with the new key
+     (`--env <file>` picks the key file). `validate-data` on the result. `snapshots/` is not
+     carried over (the backup keeps it, readable with the old key only). Delete `<plain>`
+     securely afterwards: it holds student data unencrypted.
+  3. Replace the repository secret `MAATWERK_MASTER_KEY` and the local `.env` files of the
+     people allowed to build.
+  4. Release a new version (sections 1-4); the school switches exe and data folder at the same
+     moment (teachers close the app first): an exe with the new key does not open data under
+     the old key, and the other way round.
+  5. Delete the old key everywhere once every school runs on the new key. Record the date:
+     `<FILL IN: date of the last rotation>`.
+
 ## 1. Bump the version
 
 The version lives in two places, kept equal:
