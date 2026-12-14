@@ -27,7 +27,12 @@ import { Store } from '../../store';
 import { examGroups, groupStudentsOf } from '../../screens/scores/roster';
 import { openProfielModal } from '../profile';
 import { allHistHtml, boxHtml, verdelingHtml, vraagHtml } from './charts';
-import { loadExamOverview, type BestEntry, type ExamOverviewData } from './data';
+import {
+  loadExamOverview,
+  reloadExamOverview,
+  type BestEntry,
+  type ExamOverviewData,
+} from './data';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
 import { fullName } from '../../domain/ids';
@@ -45,6 +50,7 @@ const ONLY_INDIVIDUAL =
 const SUMMARY_DISABLED = new Set<TabId>(['vraaganalyse', 'rtti-analyse']);
 const ONLY_QUESTIONS =
   'Dit tabblad is niet beschikbaar voor een toets met alleen een puntentotaal: die heeft geen losse vragen en geen RTTI.';
+const EXAM_DELETED = 'Deze toets is verwijderd door een collega.';
 
 export interface OverviewTab {
   id: TabId;
@@ -210,8 +216,10 @@ export async function openExamOverviewModal(
       if (!scoreOverride) {
         const currentTab = () => (dialog.activeTab ?? 'resultaten') as TabId;
         // Load first, then swap the window (review 29 m4); a failed load keeps the current one.
+        // The exam is read again: its N-term or maxima may have changed (review 1.0 M10).
         const refresh = modalRefresher(async () => {
-          const fresh = await loadExamOverview(exam, year, null, isSummary).catch(() => null);
+          const fresh = await reloadExamOverview(examId, year, isSummary).catch(() => null);
+          if (fresh === 'gone') return () => showReloadNotice(EXAM_DELETED, closeModal);
           return fresh
             ? () => openExamOverviewModal(examId, year, null, isSummary, currentTab(), fresh)
             : null;
@@ -222,7 +230,7 @@ export async function openExamOverviewModal(
         onModalSync('exam', (ev) => {
           if (ev.id !== examId || ev.year !== year) return;
           if (ev.after) refresh();
-          else showReloadNotice('Deze toets is verwijderd door een collega.', closeModal);
+          else showReloadNotice(EXAM_DELETED, closeModal);
         });
       }
     },
