@@ -12,6 +12,8 @@ use maatwerk_core::assignment::{self, Assignment, CheckReport, RenderOptions, wi
 use maatwerk_core::paths::display_path;
 use maatwerk_core::typst_svc::{DEFAULT_COMPILE_TIMEOUT, FontStore, Mode, local_now, to_text};
 
+use crate::plain;
+
 /// Options shared by `check` and `render`.
 #[derive(Debug, PartialEq)]
 struct Common {
@@ -122,7 +124,7 @@ impl CheckArgs {
                 serde_json::to_string_pretty(&report).expect("serialisable")
             );
         } else {
-            print_check(&report);
+            print!("{}", check_text(&report));
         }
         if report.ok {
             ExitCode::SUCCESS
@@ -132,44 +134,54 @@ impl CheckArgs {
     }
 }
 
-fn print_check(r: &CheckReport) {
+/// The text report. Messages, file names, labels and answers come from the opdracht, so they
+/// go through [`plain`] (review 1.0 m44).
+fn check_text(r: &CheckReport) -> String {
+    let mut out = String::new();
     for d in &r.diagnostics {
         let sev = match d.severity {
             maatwerk_core::typst_svc::Severity::Error => "error",
             maatwerk_core::typst_svc::Severity::Warning => "warning",
         };
         match &d.location {
-            Some(l) => println!("{sev}: {}:{}:{}: {}", l.file, l.line, l.column, d.message),
-            None => println!("{sev}: {}", d.message),
+            Some(l) => out.push_str(&format!(
+                "{sev}: {}:{}:{}: {}\n",
+                plain(&l.file),
+                l.line,
+                l.column,
+                plain(&d.message)
+            )),
+            None => out.push_str(&format!("{sev}: {}\n", plain(&d.message))),
         }
         for h in &d.hints {
-            println!("  hint: {h}");
+            out.push_str(&format!("  hint: {}\n", plain(h)));
         }
     }
     let Some(pages) = r.page_count else {
-        println!("{}: does not compile", r.entry);
-        return;
+        out.push_str(&format!("{}: does not compile\n", plain(&r.entry)));
+        return out;
     };
-    println!(
-        "{}: {pages} page(s), {} vraag/vragen, {} punten",
-        r.entry,
+    out.push_str(&format!(
+        "{}: {pages} page(s), {} vraag/vragen, {} punten\n",
+        plain(&r.entry),
         r.vragen.len(),
         r.total_punten.to_string().replace('.', ",")
-    );
+    ));
     for v in &r.vragen {
         let punten = v
             .punten
             .map_or("-".to_owned(), |p| p.to_string().replace('.', ","));
         let page = v.page.map_or(String::new(), |p| format!("p.{p}"));
-        println!(
-            "  {:<4} {punten:>4}p  {page:<4}  {}",
-            v.label,
-            v.antwoord.as_deref().unwrap_or("(geen antwoord)")
-        );
+        out.push_str(&format!(
+            "  {:<4} {punten:>4}p  {page:<4}  {}\n",
+            plain(&v.label),
+            plain(v.antwoord.as_deref().unwrap_or("(geen antwoord)"))
+        ));
     }
     for c in &r.checks {
-        println!("check: {c}");
+        out.push_str(&format!("check: {}\n", plain(c)));
     }
+    out
 }
 
 /// `assignment render <path> --pdf <out.pdf> [--answers | --no-answers]`. `--pdf` is required
@@ -321,5 +333,36 @@ mod tests {
         let e = ExportLibArgs::parse(&["d", "--overwrite"]).unwrap();
         assert_eq!((e.dir, e.overwrite), (PathBuf::from("d"), true));
         assert!(ExportLibArgs::parse(&["a", "b"]).is_err());
+    }
+
+    #[test]
+    fn check_text_escapes_control_characters_from_the_opdracht() {
+        let esc = "\u{1b}[2J";
+        let report = CheckReport {
+            schema: "x",
+            ok: true,
+            entry: "main.typ".into(),
+            mode: Mode::Student,
+            page_count: Some(1),
+            diagnostics: vec![assignment::CheckDiagnostic {
+                severity: maatwerk_core::typst_svc::Severity::Warning,
+                message: format!("w{esc}"),
+                hints: vec![format!("h{esc}")],
+                location: None,
+                trace: vec![],
+            }],
+            vragen: vec![assignment::CheckVraag {
+                opgave: 1,
+                label: format!("1{esc}"),
+                punten: Some(2.0),
+                antwoord: Some(format!("a{esc}")),
+                page: Some(1),
+            }],
+            total_punten: 2.0,
+            checks: vec![format!("c{esc}")],
+        };
+        let text = check_text(&report);
+        assert!(!text.contains('\u{1b}'), "{text}");
+        assert_eq!(text.matches("\\u{1b}").count(), 5, "{text}");
     }
 }

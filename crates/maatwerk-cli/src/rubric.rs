@@ -13,6 +13,8 @@ use maatwerk_core::storage::Storage;
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::plain;
+
 #[derive(Debug, PartialEq)]
 pub struct CheckArgs {
     target: PathBuf,
@@ -51,7 +53,7 @@ impl CheckArgs {
             );
         } else {
             for line in &lines {
-                print_line(line);
+                print!("{}", line_text(line));
             }
         }
         if lines.iter().all(|l| l.check.valid) {
@@ -120,33 +122,43 @@ fn check(target: &Path) -> Result<Vec<Line>, String> {
     Ok(lines)
 }
 
-fn print_line(l: &Line) {
+/// The text lines of one rubric. Names, file names, category ids and error texts come from the
+/// data, so they go through [`plain`] (review 1.0 m44).
+fn line_text(l: &Line) -> String {
     let t = &l.check.totals;
-    let mut head = format!(
+    let mut out = format!(
         "{} ({}): {} categorieën, {} punten",
-        l.naam, l.file, t.categories, t.normal
+        plain(&l.naam),
+        plain(&l.file),
+        t.categories,
+        t.normal
     );
     if t.bonus > 0.0 {
-        head.push_str(&format!(" + {} bonus", t.bonus));
+        out.push_str(&format!(" + {} bonus", t.bonus));
     }
     if t.diagnostic > 0.0 {
-        head.push_str(&format!(", {} diagnostisch", t.diagnostic));
+        out.push_str(&format!(", {} diagnostisch", t.diagnostic));
     }
     if let Some(n) = l.used_by {
-        head.push_str(&format!(", in gebruik bij {n} PO('s)"));
+        out.push_str(&format!(", in gebruik bij {n} PO('s)"));
     }
-    println!("{head}");
+    out.push('\n');
     if l.check.valid {
-        println!("  ok");
+        out.push_str("  ok\n");
     }
     for e in &l.check.errors {
-        println!("  fout: {e}");
+        out.push_str(&format!("  fout: {}\n", plain(e)));
     }
     for c in &l.check.categories {
         if !c.errors.is_empty() {
-            println!("  fout in categorie {}: {}", c.id, c.errors.join(" · "));
+            out.push_str(&format!(
+                "  fout in categorie {}: {}\n",
+                plain(&c.id),
+                plain(&c.errors.join(" · "))
+            ));
         }
     }
+    out
 }
 
 #[cfg(test)]
@@ -204,5 +216,23 @@ mod tests {
         let one = check(&file).unwrap();
         assert_eq!(one[0].used_by, None);
         assert_eq!(one[0].check.categories[0].gaps, vec![(4, 4)]);
+    }
+
+    #[test]
+    fn text_escapes_control_characters_from_the_data() {
+        let l = Line {
+            file: "rubrics/x\u{1b}[2J.json".into(),
+            id: "x".into(),
+            naam: "Naam\u{1b}[31m".into(),
+            used_by: None,
+            check: RubricCheck {
+                valid: false,
+                errors: vec!["fout in \u{1b}[1A".into()],
+                ..RubricCheck::default()
+            },
+        };
+        let text = line_text(&l);
+        assert!(!text.contains('\u{1b}'), "{text}");
+        assert!(text.contains("Naam\\u{1b}[31m"), "{text}");
     }
 }
