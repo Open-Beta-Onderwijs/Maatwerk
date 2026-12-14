@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1, small items one at a time (user, 2026-12-14: session limit near):
-  30, 27, 29, then the first unticked item below.
+  27, 29, then the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -280,7 +280,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [ ] 27. Shell/store small (n28, n29, n32-n35)
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
   - [ ] 29. Tests that depend on time (m61)
-  - [ ] 30. Points rounding (n49, decision 224)
+  - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
+        sites, one sentence in CLAUDE.md; no behaviour change.
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
