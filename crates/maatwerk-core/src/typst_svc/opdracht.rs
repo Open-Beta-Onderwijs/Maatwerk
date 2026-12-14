@@ -203,4 +203,38 @@ mod tests {
         assert_eq!(inputs.header.student, "", "no placeholder on a real sheet");
         assert!(inputs.include_answers);
     }
+
+    #[test]
+    fn review_1_0_m61_a_looping_opdracht_is_given_up_on_at_the_limit() {
+        use std::time::Duration;
+
+        use crate::paths::RelPath;
+        use crate::typst_svc::compile::{is_timed_out, with_render_limit};
+
+        let tmp = tempfile::tempdir().unwrap();
+        let main = RelPath::parse("main.typ").unwrap();
+        std::fs::write(
+            tmp.path().join("main.typ"),
+            "#for i in range(100000000) {}\nKlaar",
+        )
+        .unwrap();
+        let inputs: OpdrachtInputs = serde_json::from_str(r#"{"header": {}}"#).unwrap();
+        let now = OffsetDateTime::from_unix_timestamp(1_767_225_600).unwrap();
+        let err = with_render_limit(Duration::from_millis(200), || {
+            render_assignment_pdf(
+                Arc::new(FontStore::new(false)),
+                TypstProject::folder(tmp.path(), &main),
+                &inputs,
+                now,
+            )
+        })
+        .expect_err("the loop runs far past 200 ms");
+        assert!(is_timed_out(&err), "{err}");
+        assert!(
+            err.diagnostics[0]
+                .message
+                .starts_with("De opdracht duurde langer dan 120 seconden"),
+            "{err}"
+        );
+    }
 }

@@ -17,8 +17,8 @@ use time::OffsetDateTime;
 use typst::foundations::Bytes;
 
 use super::compile::{
-    CompileError, Compiled, RENDER_TIME_LIMIT, compile_document, compile_pdf, compile_svg_pages,
-    is_timed_out, limited, within_time_limit,
+    CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, is_timed_out,
+    limited, render_time_limit, within_time_limit,
 };
 use super::fonts::FontStore;
 use super::world::{INTERNAL_DIR, MaatwerkWorld, Mount, WorldSpec};
@@ -294,7 +294,7 @@ fn name_eval_field_limited(
         return err;
     }
     let (fonts, data_dir, plain) = (fonts.clone(), data_dir.clone(), err.clone());
-    within_time_limit(RENDER_TIME_LIMIT, move || {
+    within_time_limit(render_time_limit(), move || {
         name_eval_field(err, &fonts, &data_dir, now, &fields)
     })
     .unwrap_or(plain)
@@ -347,4 +347,44 @@ fn eval_world(
             now,
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+    use crate::typst_svc::compile::{timed_out, with_render_limit};
+    use crate::typst_svc::diagnostics::Diagnostic;
+
+    fn fixed_now() -> OffsetDateTime {
+        OffsetDateTime::from_unix_timestamp(1_767_225_600).unwrap()
+    }
+
+    #[test]
+    fn review_1_0_m61_a_looping_text_past_the_limit_leaves_the_error_as_it_is() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data_dir = DataDir::open(tmp.path()).unwrap();
+        let fonts = Arc::new(FontStore::new(false));
+        let err = CompileError {
+            diagnostics: vec![Diagnostic::error("unknown variable")],
+        };
+        let fields = || {
+            vec![EvalField {
+                place: "het leeradvies".to_owned(),
+                text: "#for i in range(100000000) {}".to_owned(),
+            }]
+        };
+        let named = with_render_limit(Duration::from_millis(200), || {
+            name_eval_field_limited(err.clone(), &fonts, &data_dir, fixed_now(), fields())
+        });
+        assert_eq!(
+            named.diagnostics, err.diagnostics,
+            "no hint after the limit"
+        );
+        // A render that already timed out is not compiled again.
+        let late = timed_out("Het rapport");
+        let kept = name_eval_field_limited(late.clone(), &fonts, &data_dir, fixed_now(), fields());
+        assert_eq!(kept.diagnostics, late.diagnostics);
+    }
 }

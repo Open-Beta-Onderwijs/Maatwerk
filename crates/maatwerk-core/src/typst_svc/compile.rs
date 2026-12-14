@@ -87,6 +87,36 @@ pub(crate) fn evict() {
 /// for ever (Typst bounds `while`, not nested `for`). Far above a real compile (a few seconds).
 pub const RENDER_TIME_LIMIT: Duration = Duration::from_secs(120);
 
+#[cfg(test)]
+thread_local! {
+    /// A shorter limit for this thread's renders in tests ([`with_render_limit`]).
+    static TEST_RENDER_LIMIT: Cell<Option<Duration>> = const { Cell::new(None) };
+}
+
+/// The limit of a render started on this thread: [`RENDER_TIME_LIMIT`], or in tests the one
+/// [`with_render_limit`] set, so a looping text is tested without a 120 s wait (review 1.0 m61).
+pub(crate) fn render_time_limit() -> Duration {
+    #[cfg(test)]
+    if let Some(limit) = TEST_RENDER_LIMIT.get() {
+        return limit;
+    }
+    RENDER_TIME_LIMIT
+}
+
+/// Runs `f` with `limit` as this thread's render time limit (tests only).
+#[cfg(test)]
+pub(crate) fn with_render_limit<R>(limit: Duration, f: impl FnOnce() -> R) -> R {
+    struct Reset;
+    impl Drop for Reset {
+        fn drop(&mut self) {
+            TEST_RENDER_LIMIT.set(None);
+        }
+    }
+    TEST_RENDER_LIMIT.set(Some(limit));
+    let _reset = Reset;
+    f()
+}
+
 /// The Dutch message of a render given up on after [`RENDER_TIME_LIMIT`].
 pub fn render_timeout_message(what: &str) -> String {
     format!(
@@ -108,12 +138,12 @@ pub fn is_timed_out(err: &CompileError) -> bool {
     err.diagnostics.len() == 1 && err.diagnostics[0].message.ends_with(&tail)
 }
 
-/// [`within_time_limit`] with [`RENDER_TIME_LIMIT`] for a compile; `what` names it in the error.
+/// [`within_time_limit`] with [`render_time_limit`] for a compile; `what` names it in the error.
 pub fn limited<T: Send + 'static>(
     what: &str,
     f: impl FnOnce() -> Result<Compiled<T>, CompileError> + Send + 'static,
 ) -> Result<Compiled<T>, CompileError> {
-    within_time_limit(RENDER_TIME_LIMIT, f).unwrap_or_else(|| Err(timed_out(what)))
+    within_time_limit(render_time_limit(), f).unwrap_or_else(|| Err(timed_out(what)))
 }
 
 /// Runs `f` on a thread of its own and waits at most `limit`: `None` after that. Typst cannot
@@ -223,11 +253,14 @@ mod tests {
     fn security_m3_a_render_past_the_limit_is_given_up_on() {
         let quick = within_time_limit(Duration::from_secs(5), || 7);
         assert_eq!(quick, Some(7));
-        let slow = within_time_limit(Duration::from_millis(50), || {
-            std::thread::sleep(Duration::from_secs(2));
+        // The closure is held until the limit has passed: no race with a sleep (review 1.0 m61).
+        let (release, held) = mpsc::channel::<()>();
+        let slow = within_time_limit(Duration::from_millis(50), move || {
+            let _ = held.recv();
             7
         });
         assert_eq!(slow, None);
+        release.send(()).unwrap();
         // A panic comes back as a panic.
         let panicked = std::panic::catch_unwind(|| {
             within_time_limit(Duration::from_secs(5), || -> u8 { panic!("kapot") })
