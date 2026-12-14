@@ -199,7 +199,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `dispose`; jsdom + e2e test, e2e fails without the fix). m52 needs a Rust change in
         `auth.rs` (busy with item 4): moved to item 4b, `set_first_pin` refuses with the
         existing `conflict` code, the UI shows the Dutch text by code (no new type).
-  - [ ] 2. First use of a syncing folder (M1, M2, m2)
+  - [x] 2. First use of a syncing folder (M1, M2, m2) (`e80b11f`): an empty chosen folder
+        is stored only after a Dutch confirm ("Lege map", `start_new_data_folder`,
+        `newDataDir` in `local-config.json`, re-checked empty); `Core::open` seeds a chosen
+        folder only when confirmed; a key fits only when most encrypted names decode;
+        seeding writes nothing into a folder with any school content; "Sleutel herstellen"
+        only restores a copy that decodes names. Bindings regenerated. Open for the user:
+        `data/` beside the exe and `$MAATWERK_DATA_DIR` still seed silently (no choose
+        screen); a crash between key file and admin leaves a folder that is not seeded
+        again. Seen: e2e `login.spec` "without WebAssembly" failed in the shared tree (not
+        from this item; check at the gate).
   - [x] 3. Core crash and restore paths (M3, M4, m1) (`1d7e8f5`): `score_file`
         `split_at_checked`; rubric guard lets a restore replace an undecryptable rubric;
         `restore_file` refuses a file deleted since the check. Tests first; core green.
