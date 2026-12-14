@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest';
-import { beforeQuit, installQuitGuard, runBeforeQuit } from './quit-guard';
+import { openDialog } from '../components/dialog';
+import {
+  askBeforeLeaving,
+  beforeQuit,
+  confirmUnsavedWork,
+  installQuitGuard,
+  runBeforeQuit,
+} from './quit-guard';
 
 /** Installs the guard with a fixed answer; returns the close handler and the asked count. */
 function install(answer: boolean, waitMs = 1000) {
@@ -79,5 +87,79 @@ describe('quit guard (step 37, review 23 m4)', () => {
     })();
     expect(await runBeforeQuit(30)).toBe(true);
     expect(ran).toBe(false);
+  });
+});
+
+describe('unsaved-work registry (review 1.0 M8)', () => {
+  /** The single question at the end, counted; answers `answer`. */
+  const counting = (answer: boolean) => {
+    const asked = { n: 0 };
+    const ask = async () => {
+      asked.n++;
+      return answer;
+    };
+    return { ask, asked };
+  };
+
+  it('the asks run first; one that says stay stops before any save', async () => {
+    const order: string[] = [];
+    const offAsk = askBeforeLeaving(async () => {
+      order.push('ask');
+      return false;
+    });
+    const offTask = beforeQuit(async () => void order.push('flush'));
+    const { ask, asked } = counting(true);
+    expect(await confirmUnsavedWork({ ask })).toBe(false);
+    expect(order).toEqual(['ask']);
+    expect(asked.n).toBe(0);
+    offAsk();
+    offTask();
+  });
+
+  it('an ask that lets go is followed by the flushes; all saved closes without a question', async () => {
+    const order: string[] = [];
+    const offAsk = askBeforeLeaving(async () => {
+      order.push('ask');
+      return true;
+    });
+    const offTask = beforeQuit(async () => void order.push('flush'));
+    const { ask, asked } = counting(false);
+    expect(await confirmUnsavedWork({ ask })).toBe(true);
+    expect(order).toEqual(['ask', 'flush']);
+    expect(asked.n).toBe(0);
+    offAsk();
+    offTask();
+  });
+
+  it('a dialog with unsaved input asks once, also one opened with openDialog', async () => {
+    let dirty = true;
+    const d = openDialog({ title: 'AI-instellingen', body: '<p>x</p>' });
+    d.setGuard(() => dirty);
+    const { ask, asked } = counting(false);
+    expect(await confirmUnsavedWork({ ask })).toBe(false);
+    expect(asked.n).toBe(1);
+    dirty = false;
+    expect(await confirmUnsavedWork({ ask })).toBe(true);
+    expect(asked.n).toBe(1);
+    d.close();
+  });
+
+  it('a failed flush and a dirty dialog together ask one question', async () => {
+    const off = beforeQuit(async () => false);
+    const d = openDialog({ title: 'Leerling', body: '<p>x</p>' });
+    d.setGuard(() => true);
+    const { ask, asked } = counting(true);
+    expect(await confirmUnsavedWork({ ask })).toBe(true);
+    expect(asked.n).toBe(1);
+    d.close();
+    off();
+  });
+
+  it('the window close goes through the registry', async () => {
+    const off = askBeforeLeaving(async () => false);
+    const { close, asked } = install(true);
+    expect(await close()).toBe(false);
+    expect(asked.n).toBe(0);
+    off();
   });
 });

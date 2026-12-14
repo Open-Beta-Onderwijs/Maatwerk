@@ -24,13 +24,14 @@ import {
 } from '../domain/preferences';
 import type { Observatie, Opdracht } from '../domain/types';
 import {
-  CLOSE_REQUEST,
+  FLUSH_REQUEST,
   isEditorFile,
   type EditorFile,
   type EditorInfo,
   type EditorMessage,
   type EditorResponse,
 } from '../editor/protocol';
+import { beforeQuit } from '../services/quit-guard';
 import { Store } from '../store';
 import type { AiStart } from '../editor/ai-protocol';
 import { handleAiRequest } from './editor-ai';
@@ -66,6 +67,10 @@ let session: number | null = null;
 let pendingStart: AiStart | null = null;
 /** The opdracht of the open editor: its AI run stops when the editor closes (review 32 M3). */
 let openOpdrachtId: string | null = null;
+/** Removes the editor's entry in the unsaved-work registry (review 1.0 M8). */
+let offQuit: (() => void) | null = null;
+/** Flush requests waiting for the iframe's `editor-flushed`. */
+const flushWaiters: ((ok: boolean) => void)[] = [];
 
 const overlay = () => document.getElementById('editor-overlay')!;
 const frameEl = () => document.getElementById('editor-frame') as HTMLIFrameElement;
@@ -92,6 +97,18 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
       { type: 'maatwerk-editor-update', update },
       window.location.origin,
     );
+  });
+  // The window close and the logout save the editor's files first (review 1.0 M3, M8): the
+  // last autosave and any text a failed save kept; a failure makes them ask.
+  offQuit?.();
+  offQuit = beforeQuit(() => flushEditor(frame));
+}
+
+/** Asks the editor to save every file now; resolves false when one is still not saved. */
+function flushEditor(frame: HTMLIFrameElement): Promise<boolean> {
+  return new Promise((resolve) => {
+    flushWaiters.push(resolve);
+    frame.contentWindow?.postMessage({ type: FLUSH_REQUEST }, window.location.origin);
   });
 }
 
@@ -126,30 +143,19 @@ function editorInfo(opdracht: Opdracht): EditorInfo {
 }
 
 /**
- * Before logging out from the user menu over the editor (086): the editor saves and closes.
- * True once it is closed (or was not open); false when the teacher stayed (a failed save they
- * did not want to drop) or it did not close within 30 s.
+ * Logging out from the user menu over the editor (086): the unsaved-work registry saved the
+ * editor (or the teacher chose to drop what failed), so it closes without asking again.
  */
-export function closeEditorForLogout(): Promise<boolean> {
-  const el = overlay();
-  if (el.classList.contains('hidden')) return Promise.resolve(true);
-  return new Promise((resolve) => {
-    const done = (closed: boolean) => {
-      mo.disconnect();
-      clearTimeout(timer);
-      resolve(closed);
-    };
-    const mo = new MutationObserver(() => {
-      if (el.classList.contains('hidden')) done(true);
-    });
-    mo.observe(el, { attributes: true, attributeFilter: ['class'] });
-    const timer = setTimeout(() => done(false), 30_000);
-    frameEl().contentWindow?.postMessage({ type: CLOSE_REQUEST }, window.location.origin);
-  });
+export function closeEditorAfterLogout(): void {
+  if (!overlay().classList.contains('hidden')) closeEditor();
 }
 
 function closeEditor(): void {
   pendingStart = null;
+  offQuit?.();
+  offQuit = null;
+  // Closed by the editor itself: it saved first, or the teacher chose to drop the rest.
+  for (const done of flushWaiters.splice(0)) done(true);
   // A run keeps nothing when stopped (decision 67); nobody would see its proposal.
   if (openOpdrachtId) void window.maatwerk.ai.stop(openOpdrachtId).catch(() => {});
   // The editor saved opdracht.typ without a new `_meta.rev`: the Opdrachten preview renders again.
@@ -226,6 +232,10 @@ function handleEditorMessage(
   const msg = evt.data as EditorMessage | null;
   if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string') return;
   if (msg.type === 'editor-close') return closeEditor();
+  if (msg.type === 'editor-flushed') {
+    for (const done of flushWaiters.splice(0)) done(msg.ok === true);
+    return;
+  }
   // The avatar (086): the user menu over the editor, which stays open.
   if (msg.type === 'editor-user-menu') {
     document.getElementById('user-badge-btn')?.click();

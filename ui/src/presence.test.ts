@@ -120,4 +120,27 @@ describe('presence (decisions 163, 164, 175)', () => {
       'Jan Jansen · inactief, 4 min',
     );
   });
+
+  // Review 1.0 m9 (10 m5).
+  it('a logout during the start-up read leaves the colleague list empty', async () => {
+    Presence.stop();
+    let answer: (v: unknown) => void = () => {};
+    (window as unknown as { maatwerk: { readAllJson: unknown } }).maatwerk.readAllJson = () =>
+      new Promise((resolve) => (answer = resolve));
+    const started = Presence.start('me');
+    Presence.stop();
+    answer([structuredClone(colleague)]);
+    await started;
+    expect(Presence.online()).toEqual([]);
+  });
+
+  it('a failed start-up read starts with an empty list, without a rejection', async () => {
+    Presence.stop();
+    (window as unknown as { maatwerk: { readAllJson: unknown } }).maatwerk.readAllJson = () =>
+      Promise.reject(new Error('offline share'));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await expect(Presence.start('me')).resolves.toBeUndefined();
+    expect(Presence.online()).toEqual([]);
+    warn.mockRestore();
+  });
 });

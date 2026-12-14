@@ -3,7 +3,7 @@
 // Nieuwe poging (inhaal, herkansing, anders; design spec 4.11, F-12), the
 // overview over the best attempts and the Verzamelkaart.
 
-import { openModal } from '../shell/modals';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { runSave } from '../components/button';
@@ -142,6 +142,13 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
       // A resit follows its original's structure; the teacher may pick another (decision 99).
       structSel.setValue(parent.structureMode ?? 'roman');
       showCountField(el, 'f-resit-num', 'f-resit-total', parent.structureMode ?? 'roman');
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8,
+      // 09 m3); the kind cards are radios by aria-checked, not form fields.
+      const state = () =>
+        formSnapshot(el) +
+        (kinds.find((k) => k.getAttribute('aria-checked') === 'true')?.dataset.kind ?? '');
+      const initial = state();
+      guardModalClose(() => state() !== initial);
 
       el.querySelector('#f-resit-next')!.addEventListener('click', () => {
         const description = descInput.value.trim();
@@ -246,6 +253,9 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
       const wisSubs = wisField ? wireWisSubs(el, withVak, outsideFamily) : null;
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      const initial = formSnapshot(el);
+      guardModalClose(() => formSnapshot(el) !== initial, null, d);
 
       // One save per click (review 1.0 M9).
       const saveBtn = el.querySelector<HTMLButtonElement>('#f-sum-save')!;

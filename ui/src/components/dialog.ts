@@ -493,6 +493,18 @@ export class Dialog {
     this.guardText = text;
   }
 
+  /** True while the dialog is open and its close guard says it holds unsaved input. */
+  get isDirty(): boolean {
+    if (this.closed || !this.guard) return false;
+    try {
+      return this.guard();
+    } catch (e) {
+      // A broken predicate must not hide the input: count it as unsaved.
+      console.error(e);
+      return true;
+    }
+  }
+
   /** Run fn when this dialog closes (also when it is replaced). */
   onCleanup(fn: () => void): void {
     if (this.closed) fn();
@@ -596,6 +608,15 @@ export function openDialog(opts: DialogOptions): Dialog {
   d.mount();
   opts.onShow?.(d.el, d);
   return d;
+}
+
+/**
+ * True when an open dialog holds unsaved input (its close guard says so): the window close and
+ * the logout ask first (services/quit-guard.ts, review 1.0 M8). Covers every dialog, also those
+ * opened with `openDialog` that are not on the modal stack (AI-instellingen).
+ */
+export function hasDirtyDialog(): boolean {
+  return stack.some((d) => d.isDirty);
 }
 
 /** The dialog on top, or null. */

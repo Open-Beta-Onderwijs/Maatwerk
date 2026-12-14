@@ -58,5 +58,13 @@ export function closePersistent(key: string): void {
     if (el.dataset.key === key) el.remove();
 }
 
+/**
+ * Closes every persistent toast (a logout, review 1.0 m9): a score save error names a student of
+ * the previous session.
+ */
+export function clearPersistent(): void {
+  for (const el of container().querySelectorAll('.toast-persistent')) el.remove();
+}
+
 /** `toast` as a parameter (modules that take it injected, for their tests). */
 export type Toast = (message: string, type?: ToastType) => void;

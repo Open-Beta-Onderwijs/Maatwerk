@@ -67,6 +67,8 @@ let tickTimer: ReturnType<typeof setInterval> | undefined;
 const remote = new Map<string, { state: PresenceFile; seenAt: number; editSeenAt: number }>();
 const listeners = new Set<() => void>();
 let lastSummary = '';
+/** Counts the starts and stops: a read that a logout overtook is dropped (review 1.0 m9). */
+let generation = 0;
 
 // ── Own state ──────────────────────────────────────────────────────────────
 
@@ -88,13 +90,24 @@ export async function start(userId: string): Promise<void> {
   heartbeatTimer = setInterval(write, HEARTBEAT_MS);
   // Statuses change with time alone (going idle or offline), so they are checked regularly.
   tickTimer = setInterval(notify, TICK_MS);
-  const all = ((await window.maatwerk.readAllJson('aanwezigheid')) ?? []) as PresenceFile[];
+  const started = generation;
+  let all: PresenceFile[];
+  try {
+    all = ((await window.maatwerk.readAllJson('aanwezigheid')) ?? []) as PresenceFile[];
+  } catch (e) {
+    // The colleagues show up with their next heartbeat.
+    console.warn('[presence] read', e);
+    all = [];
+  }
+  // Logged out (or in again) meanwhile: this list belongs to the session that ended.
+  if (started !== generation) return;
   for (const state of all) receive(state, true);
   notify();
 }
 
 /** Stops publishing (logout); the backend marks the user's file offline. */
 export function stop(): void {
+  generation++;
   clearInterval(heartbeatTimer);
   clearInterval(tickTimer);
   heartbeatTimer = tickTimer = undefined;

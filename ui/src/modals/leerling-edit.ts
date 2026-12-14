@@ -17,7 +17,14 @@ import {
   renderLeerlingen,
   renderStudentList,
 } from '../screens/leerlingen';
-import { closeModal, onModalSync, openModal, showReloadNotice } from '../shell/modals';
+import {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../shell/modals';
 import { toast } from '../shell/toast';
 import { Store } from '../store';
 import { studentChange } from '../sync';
@@ -174,6 +181,9 @@ export function openStudentModal(id: string | null): void {
       for (const btn of ssButtons) {
         btn.addEventListener('click', () => btn.classList.toggle('selected'));
       }
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      const initial = formSnapshot(el);
+      guardModalClose(() => formSnapshot(el) !== initial, null, d);
 
       // Busy from the click: the duplicate check awaits, and a double click must not pass twice
       // (review 44 n6, 1.0 M9).

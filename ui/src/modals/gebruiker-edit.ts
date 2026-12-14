@@ -6,7 +6,7 @@
 // components/photo-crop.ts). The user id is made once, so the photo's name and
 // the user file always match (D28).
 
-import { closeModal, openModal } from '../shell/modals';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/avatar';
@@ -193,6 +193,16 @@ export async function openUserModal(
           const on = btn.classList.toggle('selected');
           btn.setAttribute('aria-pressed', String(on));
         }),
+      );
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      // The ring colour and the photo are not form fields.
+      const initial = formSnapshot(content);
+      const initialKleur = kleur;
+      guardModalClose(
+        () =>
+          formSnapshot(content) !== initial ||
+          kleur !== initialKleur ||
+          crop.choice().kind !== 'unchanged',
       );
 
       const saveBtn = content.querySelector('#f-u-save') as HTMLButtonElement;

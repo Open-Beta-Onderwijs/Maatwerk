@@ -14,7 +14,7 @@
 import { userMessage } from '../../bridge/errors';
 import { esc } from '../../utils/html';
 import { navigateTo } from '../../shell/nav';
-import { showUserBadge } from '../../shell/user-badge';
+import { endSession, showUserBadge } from '../../shell/user-badge';
 import { toast } from '../../shell/toast';
 import { setGuest } from '../../services/read-only';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../../components/avatar';
@@ -364,6 +364,21 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     if (!gast) Store.cacheUser(fresh);
     // Score saves still queued belong to the previous user (review 3b M1).
     await scoreSavesDone();
+    try {
+      await startSession(fresh, role, subject);
+    } catch (e) {
+      // The backend accepted the login, a later step failed: no half session stays (review 1.0
+      // m9, 08 m4). The caller shows the message.
+      endSession();
+      throw new Error(`Inloggen is niet gelukt. ${userMessage(e)}`, { cause: e });
+    }
+    navigateTo('leerlingen');
+    // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
+    container.replaceChildren();
+  }
+
+  async function startSession(fresh: LoginUser, role: LoginRole, subject: string): Promise<void> {
+    const gast = role === 'gast';
     Store.setActiveUser(
       fresh,
       role === 'voorzitter' || role === 'secretaris'
@@ -375,11 +390,11 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     // The teacher's own look (F-18) before the main screen is shown.
     applyUserLook(fresh);
     await Store.initSubject(subject);
-    await Store.saveLastSession(subject, fresh.id);
+    // Only a convenience for the next start: it never fails the login (08 m4).
+    await Store.saveLastSession(subject, fresh.id).catch((e: unknown) =>
+      console.warn('[login] last session', e),
+    );
     await showUserBadge(fresh, subject);
-    navigateTo('leerlingen');
-    // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
-    container.replaceChildren();
   }
 
   root.querySelector('[data-action="about"]')!.addEventListener('click', () => showAbout());

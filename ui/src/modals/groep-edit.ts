@@ -10,7 +10,14 @@ import { fullName, jaarlaagFromStamklas, makeGroupId, parseGroupName } from '../
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import type { Group, Student } from '../domain/types';
 import { renderGroepen } from '../screens/groepen';
-import { closeModal, onModalSync, openModal, showReloadNotice } from '../shell/modals';
+import {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../shell/modals';
 import { toast } from '../shell/toast';
 import { groupsYear } from '../shell/year-selects';
 import { Store, type User } from '../store';
@@ -372,6 +379,11 @@ export async function openGroupModal(id: string | null): Promise<void> {
       }
     });
   }
+
+  // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3); the
+  // membership table's boxes count too.
+  const initial = formSnapshot(el);
+  guardModalClose(() => formSnapshot(el) !== initial, null, dialog);
 
   save = async () => {
     const nameInput = el.querySelector<HTMLInputElement>('#f-gname');
