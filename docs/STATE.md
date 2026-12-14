@@ -237,7 +237,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [ ] 21. CLI (m42-m44)
   - [ ] 22. Watcher and berichten load (m29, m30, n20, n21, n30)
   - [ ] 23. UI domain consistency (m46-m49, n37-n40, n60, n61)
-  - [ ] 24. Screens (m50, m51, n42-n47)
+  - [x] 24. Screens (m50, m51, n42-n47) (`db0775f`): filter rules in pure tested modules
+        (behaviour unchanged), exam warnings cached per store generation, rubric delete
+        blocked when usage fails, PO delete text by noun, cell menu keyboard + Shift+F10,
+        maps per render, ResizeObservers disconnected. For the user (not changed): the three
+        "eigen" filter rules differ (Toetsen jaarlaag + schoolsoort, Leerlingen membership,
+        Groepen docent of the group).
   - [ ] 25. Editor window misc (m56-m58, n48, n53-n56)
   - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
   - [ ] 27. Shell/store small (n28, n29, n32-n35)
