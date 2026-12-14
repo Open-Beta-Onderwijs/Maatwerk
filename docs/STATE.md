@@ -203,12 +203,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [x] 3. Core crash and restore paths (M3, M4, m1) (`1d7e8f5`): `score_file`
         `split_at_checked`; rubric guard lets a restore replace an undecryptable rubric;
         `restore_file` refuses a file deleted since the check. Tests first; core green.
-  - [ ] 4. PIN counter across restarts (m4)
+  - [x] 4. PIN counter across restarts (m4) (`01403e4`): `Auth::persistent` keeps counts and
+        last wrong attempt in `pin-pogingen.json` in the app's local config dir (next to
+        `session.json`); missing/damaged file starts empty; test.
   - [ ] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring
   - [x] 5. AI notice line (m5) (`3808db3`): one Dutch line, colleagues' opdrachten unchecked;
         e2e asserts it.
   - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
-  - [ ] 7. No student ids in plain logs (m7)
+  - [x] 7. No student ids in plain logs (m7) (`218721e`): `Storage::log_path` (physical
+        `.mwk` name, or a short hash before a key exists); listing warning drops the error
+        text. Open, not in scope: `src-tauri/src/problems.rs` logs UI error lines verbatim.
   - [x] 8. CSV formula guard (m6) (`21b22b2`): `field()` prefixes `'` to cells starting with
         `=`, `+`, `-`, `@`; number-shaped cells (`-0,5`) unchanged; both exports; unit test.
   - [ ] 9. Key custody docs (m8)
