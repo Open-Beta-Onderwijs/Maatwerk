@@ -144,7 +144,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         failed attempts counted on a colleague). M1: closing the window drops unsaved
         Instellingen and modal input without asking (reference parity, not a regression).
   - [ ] 09 ui: modals (~16k)
-  - [ ] 10 ui: components, editor, the remaining top-level files (~16k)
+  - [x] 10 ui: components, editor, the remaining top-level files (~16k): 0 B, 3 M, 5 m, 8 n.
+        All majors in the editor save path. M1: "Mijn versie bewaren als kopie" sends the
+        shown tab's text, not the conflicted file's (`editor/save.ts:194-199`). M2: unsaved /
+        failed-save state is per editor, not per file, so a save of one file marks another's
+        edits saved and close does not ask. M3: window close skips the editor flush (not
+        registered with `quit-guard.ts`), last ~600 ms of typing and kept text are lost.
   - [x] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens): 0 B,
         2 M, 8 m, 5 n. M1: the RTTI colours used as text (toets cards, exam overview headers)
         fail 4.5:1 contrast on the light surface (T2 2.52, T1 3.06, R 3.56, I 4.37; I dark
@@ -154,7 +159,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunks 09, 10, 12 (redo any that is unticked), then chunk 13
+        **Next action:** 55a.4 chunks 09, 12 (redo any that is unticked), then chunk 13
         when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
