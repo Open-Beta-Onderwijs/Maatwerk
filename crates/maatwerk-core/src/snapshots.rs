@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io::{self, Write};
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
@@ -23,6 +23,7 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
+use crate::storage::atomic::{MAX_READ_BYTES, is_too_large, read_all_capped, read_retrying};
 use crate::storage::{Codec, Expect, Storage, stamp_meta};
 
 pub const DIR: &str = "snapshots";
@@ -472,9 +473,15 @@ pub(crate) fn write_zip_of(
         let mut stored = 0;
         for rel in &files {
             // A file deleted since the listing (a colleague's change) is skipped.
-            let bytes = match fs::read(root.join(rel)) {
+            let bytes = match read_retrying(&root.join(rel)) {
                 Ok(b) => b,
                 Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                // Nothing Maatwerk writes is this big: a planted file stays out of the snapshot
+                // (review 1.0 M13, 05 m2). `rel` is the physical name, as on disk.
+                Err(e) if is_too_large(&e) => {
+                    tracing::warn!("{rel} left out of the snapshot: {e}");
+                    continue;
+                }
                 Err(e) => return Err(io_err(&root.join(rel), e)),
             };
             zip.start_file(rel.as_str(), options)
@@ -551,13 +558,12 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         return Ok(None);
     }
     let physical = storage.codec().physical(rel)?;
-    let mut entry = match zip.by_name(physical.as_str()) {
+    let entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
         Err(e) => return Err(io_err(&path, io::Error::other(e))),
     };
-    let mut buf = Vec::new();
-    entry.read_to_end(&mut buf).map_err(|e| io_err(&path, e))?;
+    let buf = read_all_capped(entry, MAX_READ_BYTES, 0).map_err(|e| io_err(&path, e))?;
     let Ok(plain) = storage.codec().open(rel, buf) else {
         return Ok(None);
     };
@@ -566,13 +572,14 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
 
 /// Whether the snapshot's `config.json` (stored plain) carries the 0.47 normalise marker.
 fn is_normalised(zip: &mut ZipArchive<File>) -> bool {
-    let Ok(mut entry) = zip.by_name("config.json") else {
+    let Ok(entry) = zip.by_name("config.json") else {
         return false;
     };
-    let mut buf = Vec::new();
-    entry.read_to_end(&mut buf).is_ok()
-        && serde_json::from_slice::<Value>(&buf)
+    // Its declared size may lie: a crafted entry inflates at most the cap (05 m2).
+    read_all_capped(entry, MAX_READ_BYTES, 0).is_ok_and(|buf| {
+        serde_json::from_slice::<Value>(&buf)
             .is_ok_and(|c| c.get(crate::storage::NORMALISED_MARKER) == Some(&Value::Bool(true)))
+    })
 }
 
 /// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy

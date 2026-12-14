@@ -5,7 +5,6 @@
 //! that point nowhere. Reads only. Messages are Dutch: the admin sees them.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 
 use serde::Serialize;
@@ -15,6 +14,7 @@ use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
+use crate::storage::atomic::{read_retrying, read_text_retrying};
 use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
@@ -75,7 +75,7 @@ pub enum IssueKind {
 
 /// Validates the data folder `root`.
 pub fn validate(root: &Path) -> Result<ValidationReport> {
-    let version = fs::read(root.join("config.json"))
+    let version = read_retrying(&root.join("config.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
         .and_then(|c| c.get("schema_version")?.as_u64())
@@ -241,7 +241,8 @@ fn read_logical(root: &Path, codec: &Codec, rel: &str) -> Result<Vec<u8>> {
     let physical = codec.physical(&logical)?;
     let mut path = root.to_path_buf();
     path.extend(physical.as_str().split('/'));
-    let bytes = fs::read(&path).map_err(|e| Error::io(rel, e))?;
+    // Capped (review 1.0 M13, 05 m2): an oversized file is reported as unreadable.
+    let bytes = read_retrying(&path).map_err(|e| Error::io(rel, e))?;
     codec.open(&logical, bytes)
 }
 
@@ -537,7 +538,7 @@ fn check_references(
                 }
             }
             let typ_rel = format!("opdrachten/{id}/opdracht.typ");
-            let typ = fs::read_to_string(root.join(&typ_rel)).unwrap_or_default();
+            let typ = read_text_retrying(&root.join(&typ_rel)).unwrap_or_default();
             for img in image_refs(&typ) {
                 if files.contains(format!("opdrachten/{id}/{img}").as_str()) {
                     continue;

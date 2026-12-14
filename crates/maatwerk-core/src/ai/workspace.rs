@@ -294,7 +294,7 @@ pub fn prepare(
             Some(t) => t.clone(),
             None => {
                 let path = input.opdracht_dir.join(name);
-                fs::read_to_string(&path).map_err(io(&path))?
+                crate::storage::atomic::read_text_retrying(&path).map_err(io(&path))?
             }
         };
         let path = workdir.join(name);

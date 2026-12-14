@@ -5,6 +5,11 @@
 //! pages and the sandbox of the opdracht World. The goldens were captured on the reference's v1
 //! layout (`opdrachten/<id>.typ`, `images/<id>/`); the cases are mapped onto the folder here.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 mod support;
 
 use std::path::Path;

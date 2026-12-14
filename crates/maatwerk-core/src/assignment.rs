@@ -374,6 +374,10 @@ const EXPORT_README_TEXT: &str = include_str!("../assets/export-readme.txt");
 /// Writes [`export_files`] into `dir` (created when missing) for an external editor such as
 /// tinymist, or the plain Typst CLI. A file that exists with other content is left alone and
 /// the export fails before writing anything, unless `overwrite`. Returns the written paths.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "local: the export folder the teacher picked, compared with small bundled files"
+)]
 pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
     let files = export_files();
     if !overwrite {

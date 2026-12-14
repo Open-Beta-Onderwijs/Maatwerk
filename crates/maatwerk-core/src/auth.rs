@@ -176,6 +176,10 @@ pub struct Auth {
 /// The counts in `path`; empty when it is missing or unreadable. A last attempt in the future
 /// of this clock (the clock was set back) counts as just now.
 fn load_failures(path: &std::path::Path) -> HashMap<String, Failures> {
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the wrong-attempt counts on this PC"
+    )]
     let saved: BTreeMap<String, SavedFailures> = std::fs::read(path)
         .ok()
         .and_then(|b| serde_json::from_slice(&b).ok())

@@ -420,6 +420,10 @@ pub fn run_turn(
 
 /// Vibe writes its session id into `export.json` in `--output-dir` (ADR-0009, Vibe table).
 fn vibe_session(run_dir: &std::path::Path) -> Option<String> {
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the AI run folder on this PC"
+    )]
     let bytes = fs::read(run_dir.join("export.json")).ok()?;
     let v: serde_json::Value = serde_json::from_slice(&bytes).ok()?;
     find_key(&v, "session_id")
@@ -443,6 +447,10 @@ pub fn saved_proposal(
     key: &super::ProviderKey,
 ) -> Option<Proposal> {
     let dir: PathBuf = layout.run_dir(opdracht, key).ok()?;
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the AI run folder on this PC"
+    )]
     let bytes = fs::read(dir.join("proposal.json")).ok()?;
     serde_json::from_slice(&bytes).ok()
 }

@@ -43,6 +43,10 @@ fn main() {
 
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let dir = DataDir::open(&fixtures).expect("fixture dir");
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "a benchmark reading the test fixtures"
+    )]
     let source =
         std::fs::read_to_string(fixtures.join("opdrachten").join(&file).join("opdracht.typ"))
             .expect("file");

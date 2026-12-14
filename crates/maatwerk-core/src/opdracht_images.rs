@@ -189,6 +189,13 @@ pub fn store(
             message: format!("Bestandstype .{ext} wordt niet ondersteund."),
         });
     }
+    // Every way in (a pasted image, the AI's, a picked file) gets the same limit (review 1.0 M13,
+    // 03 m3).
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+        return Ok(Stored::Rejected {
+            message: too_large_message(&format!("{name}.{ext}")),
+        });
+    }
     let dir = images_dir(id)?;
     storage.ensure_dir(&dir)?;
     let existing: Vec<String> = storage
@@ -234,17 +241,29 @@ pub fn import_file(
         });
     }
     let io = |e| Error::io(file_name, e);
+    let rejected = || {
+        Ok(Stored::Rejected {
+            message: too_large_message(file_name),
+        })
+    };
     let size = std::fs::metadata(path).map_err(io)?.len();
     if size > MAX_IMAGE_BYTES {
-        return Ok(Stored::Rejected {
-            message: format!(
-                "{file_name} is groter dan {} MB. Verklein de afbeelding en probeer het opnieuw.",
-                MAX_IMAGE_BYTES / (1024 * 1024)
-            ),
-        });
+        return rejected();
     }
-    let bytes = std::fs::read(path).map_err(io)?;
+    // Capped as well: the file may grow between the size check and the read.
+    let bytes = match crate::storage::atomic::read_capped(path, MAX_IMAGE_BYTES) {
+        Ok(bytes) => bytes,
+        Err(e) if crate::storage::atomic::is_too_large(&e) => return rejected(),
+        Err(e) => return Err(io(e)),
+    };
     store(storage, id, raw_name, &ext, &bytes, overwrite)
+}
+
+fn too_large_message(file_name: &str) -> String {
+    format!(
+        "{file_name} is groter dan {} MB. Verklein de afbeelding en probeer het opnieuw.",
+        MAX_IMAGE_BYTES / (1024 * 1024)
+    )
 }
 
 /// Every `opdrachten/<id>/opdracht.json` that parses and is not `null` (`readAllJson('opdrachten')`
@@ -505,6 +524,28 @@ mod tests {
                 "{bad}"
             );
         }
+    }
+
+    /// Review 1.0 M13 (03 m3): a pasted or AI image over the limit is refused by `store` itself.
+    #[test]
+    fn store_refuses_an_image_over_the_limit() {
+        let (_tmp, s) = storage();
+        let big = vec![0u8; MAX_IMAGE_BYTES as usize + 1];
+        match store(&s, "op_1", "groot", "png", &big, false).unwrap() {
+            Stored::Rejected { message } => {
+                assert!(
+                    message.starts_with("groot.png is groter dan 25 MB"),
+                    "{message}"
+                );
+            }
+            other => panic!("expected a refusal, got {other:?}"),
+        }
+        assert!(list(&s, "op_1").unwrap().is_empty());
+        let exact = vec![0u8; MAX_IMAGE_BYTES as usize];
+        assert!(matches!(
+            store(&s, "op_1", "net", "png", &exact, false).unwrap(),
+            Stored::Saved { .. }
+        ));
     }
 
     #[test]

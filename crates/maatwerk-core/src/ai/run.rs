@@ -418,6 +418,10 @@ pub fn quick_output(mut cmd: Command, timeout: Duration) -> Option<Output> {
 fn collect(mut stream: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
     thread::spawn(move || {
         let mut buf = Vec::new();
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "a child process output stream, not a file"
+        )]
         let _ = stream.read_to_end(&mut buf);
         buf
     })

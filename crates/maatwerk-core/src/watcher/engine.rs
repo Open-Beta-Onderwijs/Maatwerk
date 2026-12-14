@@ -15,6 +15,7 @@ use serde_json::Value;
 
 use super::{Change, ChangeKind};
 use crate::paths::{DataDir, RelPath, is_year_name};
+use crate::storage::atomic::{MAX_READ_BYTES, read_capped};
 use crate::storage::{Codec, hash_hex};
 
 pub(crate) const DEBOUNCE: Duration = Duration::from_millis(500);
@@ -323,7 +324,7 @@ impl Engine {
         if let Some(year) = &self.scope_year {
             return Some(year.clone());
         }
-        let bytes = fs::read(self.root().join("config.json")).ok()?;
+        let bytes = read_capped(&self.root().join("config.json"), MAX_READ_BYTES).ok()?;
         let config: Value = serde_json::from_slice(&bytes).ok()?;
         config.get("activeYear")?.as_str().map(str::to_owned)
     }
@@ -376,7 +377,8 @@ impl Engine {
         else {
             return Err(io::Error::other("path outside the data folder"));
         };
-        match fs::read(path) {
+        // Capped (review 1.0 M13); no sharing retry here: the next event or poll looks again.
+        match read_capped(&path, MAX_READ_BYTES) {
             Ok(bytes) => self
                 .codec
                 .open(&rel, bytes)

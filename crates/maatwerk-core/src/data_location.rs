@@ -43,6 +43,10 @@ impl LocalConfig {
     /// The config at `path`; empty when the file is missing or unreadable (a broken file must
     /// not stop the app: the teacher just chooses the folder again).
     pub fn load(path: &Path) -> LocalConfig {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the config file on this PC"
+        )]
         let Ok(bytes) = fs::read(path) else {
             return LocalConfig::default();
         };

@@ -115,6 +115,10 @@ pub fn login_state(succeeded: bool, stdout: &str, stderr: &str) -> Option<bool> 
 impl AiSettings {
     /// The settings at `path`; defaults when missing or unreadable.
     pub fn load(path: &Path) -> AiSettings {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the AI settings file on this PC"
+        )]
         let Ok(bytes) = fs::read(path) else {
             return AiSettings::default();
         };

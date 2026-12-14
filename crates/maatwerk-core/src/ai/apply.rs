@@ -136,6 +136,10 @@ pub fn apply_images(
                 }
             }
         }
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the AI run folder on this PC; store() caps what goes to the shared folder"
+        )]
         let bytes = fs::read(&img.source).map_err(io(&img.source))?;
         match opdracht_images::store(storage, opdracht_id, name, &ext, &bytes, true)? {
             Stored::Saved { file, .. } => saved.push(AppliedImage {
@@ -169,6 +173,10 @@ pub fn undo_images(
                 .and_then(|n| n.to_str())
                 .unwrap_or_default()
                 .to_owned();
+            #[allow(
+                clippy::disallowed_methods,
+                reason = "local: the undo folder on this PC"
+            )]
             let bytes = fs::read(&b).map_err(io(&b))?;
             match opdracht_images::store(
                 storage,

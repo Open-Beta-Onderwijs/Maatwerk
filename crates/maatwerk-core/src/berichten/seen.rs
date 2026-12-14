@@ -30,6 +30,10 @@ impl Seen {
     /// The set kept in `path` (a JSON file in the app's local data); empty when it is missing or
     /// unreadable.
     pub fn load(path: PathBuf) -> Seen {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the seen set in the app's local data"
+        )]
         let by_user = std::fs::read(&path)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())

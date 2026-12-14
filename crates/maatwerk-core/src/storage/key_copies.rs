@@ -8,10 +8,9 @@
 //! opens the folder's files.
 
 use std::fs;
-use std::io::Read as _;
 use std::path::{Path, PathBuf};
 
-use super::atomic::write_atomic;
+use super::atomic::{read_all_capped, read_retrying_capped, write_atomic};
 use super::codec::{Codec, Entry, is_vault_name};
 use crate::error::{Error, Result};
 use crate::vault::{KEY_FILE, Kek, KeyFile, Vault};
@@ -27,7 +26,7 @@ pub struct KeyCopy {
 /// Keeps this PC's copy of the folder's key file: `<cache>/<schoolId>.json`, written when it
 /// differs. A key file that does not open with this build's KEK is not cached.
 pub fn cache_key_file(root: &Path, cache: &Path) -> Result<()> {
-    let Ok(bytes) = fs::read(root.join(KEY_FILE)) else {
+    let Ok(bytes) = read_key(root.join(KEY_FILE)) else {
         return Ok(());
     };
     let Some(file) = opens(&bytes, &Kek::builtin()) else {
@@ -37,7 +36,7 @@ pub fn cache_key_file(root: &Path, cache: &Path) -> Result<()> {
         return Ok(());
     };
     let target = cache.join(name);
-    if fs::read(&target).is_ok_and(|old| old == bytes) {
+    if read_key(&target).is_ok_and(|old| old == bytes) {
         return Ok(());
     }
     write_atomic(&target, &bytes).map_err(|e| Error::io(KEY_FILE, e))
@@ -49,7 +48,7 @@ pub fn cache_key_file(root: &Path, cache: &Path) -> Result<()> {
 /// yet (not synced, review 1.0 m2) gets no copy, so no other school's cached key is put back.
 pub fn key_file_copy(root: &Path, cache: &Path) -> Option<KeyCopy> {
     let kek = Kek::builtin();
-    if fs::read(root.join(KEY_FILE))
+    if read_key(root.join(KEY_FILE))
         .is_ok_and(|b| opens(&b, &kek).is_some_and(|f| fits(&f, &kek, root) != Fit::No))
     {
         return None;
@@ -67,7 +66,7 @@ pub fn restore_key_file(root: &Path, cache: &Path) -> Result<String> {
     })?;
     let kek = Kek::builtin();
     let second = root.join("snapshots").join(KEY_FILE);
-    if !fs::read(&second)
+    if !read_key(&second)
         .is_ok_and(|b| opens(&b, &kek).is_some_and(|f| fits(&f, &kek, root) == Fit::Yes))
     {
         write_atomic(&second, &copy.bytes).map_err(|e| Error::io("snapshots", e))?;
@@ -81,7 +80,7 @@ pub fn restore_key_file(root: &Path, cache: &Path) -> Result<String> {
 /// folder's `schoolId` first, review 1.0 m2), the snapshot zips (newest first).
 fn candidates(root: &Path, cache: &Path) -> Vec<KeyCopy> {
     let mut out = vec![];
-    if let Ok(bytes) = fs::read(root.join("snapshots").join(KEY_FILE)) {
+    if let Ok(bytes) = read_key(root.join("snapshots").join(KEY_FILE)) {
         out.push(KeyCopy {
             source: "de reservekopie in snapshots".into(),
             bytes,
@@ -97,7 +96,7 @@ fn candidates(root: &Path, cache: &Path) -> Vec<KeyCopy> {
     // The school ids the folder's own copies name (they need not open to name it).
     let mut named = vec![];
     for copy in [root.join(KEY_FILE), root.join("snapshots").join(KEY_FILE)] {
-        if let Some(name) = fs::read(copy).ok().and_then(|b| school_cache_name(&b)) {
+        if let Some(name) = read_key(copy).ok().and_then(|b| school_cache_name(&b)) {
             named.push(name);
         }
     }
@@ -106,7 +105,7 @@ fn candidates(root: &Path, cache: &Path) -> Vec<KeyCopy> {
         (!named.iter().any(|n| n == name), p.clone())
     });
     for path in cached {
-        if let Ok(bytes) = fs::read(&path) {
+        if let Ok(bytes) = read_key(&path) {
             out.push(KeyCopy {
                 source: "de kopie op deze computer".into(),
                 bytes,
@@ -135,14 +134,21 @@ fn candidates(root: &Path, cache: &Path) -> Vec<KeyCopy> {
 
 fn zip_key_file(path: &Path) -> Option<Vec<u8>> {
     let mut zip = zip::ZipArchive::new(fs::File::open(path).ok()?).ok()?;
-    let mut entry = zip.by_name(KEY_FILE).ok()?;
-    // A key file is small; a bigger entry is not one.
-    if entry.size() > 64 * 1024 {
+    let entry = zip.by_name(KEY_FILE).ok()?;
+    // A key file is small; a bigger entry is not one (its declared size may lie: capped read).
+    if entry.size() > KEY_FILE_CAP {
         return None;
     }
-    let mut bytes = vec![];
-    entry.read_to_end(&mut bytes).ok()?;
-    Some(bytes)
+    read_all_capped(entry, KEY_FILE_CAP, 0).ok()
+}
+
+/// The largest key file read (review 1.0 M13): a key file is a few hundred bytes, one entry per
+/// key; a bigger file is not one.
+const KEY_FILE_CAP: u64 = 64 * 1024;
+
+/// A key file or a copy of it, through the capped reader.
+fn read_key(path: impl AsRef<Path>) -> std::io::Result<Vec<u8>> {
+    read_retrying_capped(path.as_ref(), KEY_FILE_CAP)
 }
 
 /// `<schoolId>.json` of a key file's bytes, read without opening it.

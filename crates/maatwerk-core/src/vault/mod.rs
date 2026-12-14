@@ -253,7 +253,12 @@ impl Vault {
         if flags & FLAG_DEFLATE == 0 {
             return Ok(plain);
         }
-        let mut out = Vec::with_capacity(plain.len() * 4);
+        // Review 1.0 n6: not four times the body up front; `read_to_end` grows the buffer.
+        let mut out = Vec::with_capacity(plain.len().min(cap));
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "capped by the take below, as storage::atomic::read_all_capped"
+        )]
         flate2::read::DeflateDecoder::new(plain.as_slice())
             .take(cap as u64 + 1)
             .read_to_end(&mut out)

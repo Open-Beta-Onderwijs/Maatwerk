@@ -3,6 +3,11 @@
 //! The AI runner against the scripted fake CLI (`src/bin/maatwerk-fake-ai.rs`, decision 61):
 //! streaming, time limit, Stop, the process-tree kill and start failures.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};

@@ -4,6 +4,9 @@
 //!
 //! Modules follow ADR-0002 section 1.
 
+// Tests read their own temp folders whole (clippy.toml, review 1.0 M13).
+#![cfg_attr(test, allow(clippy::disallowed_methods))]
+
 pub mod ai;
 pub mod app_version;
 pub mod assets;

@@ -109,15 +109,22 @@ fn rename_or_write(
     }
 }
 
-/// Reads a file. A sharing error (OneDrive, a virus scanner or a colleague's sync replacing the
-/// file at that moment) is retried with the rename backoff (review 4a m6); after the last
-/// attempt, or on any other error, the error is returned.
+/// The one reader for files in the shared data folder (review 1.0 M13): capped at
+/// [`MAX_READ_BYTES`], and a sharing error (OneDrive, a virus scanner or a colleague's sync
+/// replacing the file at that moment) is retried with the rename backoff (review 4a m6); after
+/// the last attempt, or on any other error, the error is returned.
 pub(crate) fn read_retrying(path: &Path) -> io::Result<Vec<u8>> {
-    read_retrying_with(
-        path,
-        &|p| read_capped(p, MAX_READ_BYTES),
-        &std::thread::sleep,
-    )
+    read_retrying_capped(path, MAX_READ_BYTES)
+}
+
+/// [`read_retrying`] with a smaller cap (a key file is a few hundred bytes).
+pub(crate) fn read_retrying_capped(path: &Path, cap: u64) -> io::Result<Vec<u8>> {
+    read_retrying_with(path, &|p| read_capped(p, cap), &std::thread::sleep)
+}
+
+/// [`read_retrying`] as text; invalid UTF-8 is replaced, as Node's `'utf8'` decoding does.
+pub(crate) fn read_text_retrying(path: &Path) -> io::Result<String> {
+    read_retrying(path).map(|b| String::from_utf8_lossy(&b).into_owned())
 }
 
 /// The largest file the storage reads (security review m3): the vault's plain limit and room
@@ -128,25 +135,45 @@ pub(crate) const MAX_READ_BYTES: u64 = crate::vault::MAX_PLAIN_BYTES as u64 + 10
 /// The file's bytes, or `InvalidData` when it holds more than `cap` (also when it grows while
 /// being read: at most `cap + 1` bytes are read).
 pub(crate) fn read_capped(path: &Path, cap: u64) -> io::Result<Vec<u8>> {
-    use std::io::Read;
     let file = fs::File::open(path)?;
     let hint = file.metadata().map_or(0, |m| m.len());
     if hint > cap {
         return Err(too_large(cap));
     }
-    let mut bytes = Vec::with_capacity(usize::try_from(hint).unwrap_or(0));
-    file.take(cap + 1).read_to_end(&mut bytes)?;
+    read_all_capped(file, cap, hint)
+}
+
+/// Everything `reader` gives, or `InvalidData` once it gives more than `cap` (a zip entry, whose
+/// declared size a crafted archive can lie about, inflates at most `cap + 1` bytes).
+pub(crate) fn read_all_capped(reader: impl io::Read, cap: u64, hint: u64) -> io::Result<Vec<u8>> {
+    let mut bytes = Vec::with_capacity(usize::try_from(hint.min(cap)).unwrap_or(0));
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "the capped reader itself: at most cap + 1 bytes"
+    )]
+    io::Read::read_to_end(&mut reader.take(cap + 1), &mut bytes)?;
     if bytes.len() as u64 > cap {
         return Err(too_large(cap));
     }
     Ok(bytes)
 }
 
+/// Whether `err` is the refusal of [`read_capped`] (a file over its cap).
+pub(crate) fn is_too_large(err: &io::Error) -> bool {
+    err.kind() == io::ErrorKind::InvalidData && err.to_string().starts_with(TOO_LARGE)
+}
+
+const TOO_LARGE: &str = "het bestand is groter dan";
+
 fn too_large(cap: u64) -> io::Error {
-    io::Error::new(
-        io::ErrorKind::InvalidData,
-        format!("het bestand is groter dan {} MiB", cap / (1024 * 1024)),
-    )
+    let size = if cap >= 1024 * 1024 {
+        format!("{} MiB", cap / (1024 * 1024))
+    } else if cap >= 1024 {
+        format!("{} KiB", cap / 1024)
+    } else {
+        format!("{cap} bytes")
+    };
+    io::Error::new(io::ErrorKind::InvalidData, format!("{TOO_LARGE} {size}"))
 }
 
 /// [`read_retrying`] with the read and sleep injected, for failure tests.
@@ -207,6 +234,32 @@ mod tests {
         assert_eq!(err.kind(), io::ErrorKind::InvalidData);
         assert!(err.to_string().contains("groter dan"), "{err}");
         assert!(MAX_READ_BYTES > crate::vault::MAX_PLAIN_BYTES as u64);
+        assert!(is_too_large(&err));
+        assert!(!is_too_large(&io::Error::from(io::ErrorKind::InvalidData)));
+    }
+
+    /// Review 1.0 M13: a reader that never ends (a crafted zip entry) gives at most `cap + 1`
+    /// bytes before the refusal.
+    #[test]
+    fn an_endless_reader_is_cut_at_the_cap() {
+        let err = read_all_capped(io::repeat(7), 1000, u64::MAX).unwrap_err();
+        assert!(is_too_large(&err), "{err}");
+        assert_eq!(
+            read_all_capped(&[1u8, 2, 3][..], 3, 0).unwrap(),
+            vec![1, 2, 3]
+        );
+    }
+
+    /// Review 1.0 M13 (02 m2): `config.json` goes through the capped reader too.
+    #[test]
+    fn check_folder_refuses_an_oversized_config_json() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::File::create(dir.path().join("config.json"))
+            .unwrap()
+            .set_len(MAX_READ_BYTES + 1)
+            .unwrap();
+        let err = super::super::check_folder(dir.path()).unwrap_err();
+        assert!(err.to_string().contains("groter dan"), "{err}");
     }
 
     fn names_in(dir: &Path) -> Vec<String> {

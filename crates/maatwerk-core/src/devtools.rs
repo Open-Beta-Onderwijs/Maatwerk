@@ -18,6 +18,11 @@
 //!   refused like the app refuses it.
 //! - [`seal_in_place`]: the same on a plain folder itself (the test folders, built plain).
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "developer tools, not shipped to schools: run by the developer on a test folder"
+)]
+
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};

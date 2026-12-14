@@ -234,6 +234,10 @@ pub fn collect(workdir: &Path, baseline: &Baseline) -> Result<Proposal> {
     let mut p = Proposal::default();
     for name in OPDRACHT_FILES {
         let path = workdir.join(name);
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the AI run folder on this PC"
+        )]
         let now = fs::read_to_string(&path).unwrap_or_default();
         let base = baseline.files.get(name).cloned().unwrap_or_default();
         if now == base {
@@ -272,6 +276,10 @@ pub fn collect(workdir: &Path, baseline: &Baseline) -> Result<Proposal> {
                 continue;
             }
             let source = dir.join(&name);
+            #[allow(
+                clippy::disallowed_methods,
+                reason = "local: the AI run folder on this PC"
+            )]
             let bytes = fs::read(&source).map_err(|e| Error::io(source.to_string_lossy(), e))?;
             let hash = sha256_hex(&bytes);
             match baseline.images.get(&key) {

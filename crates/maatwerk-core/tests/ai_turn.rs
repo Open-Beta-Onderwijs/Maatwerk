@@ -3,6 +3,11 @@
 //! Whole turns against the fake CLI (decision 61): proposal, Maatwerk's fix rounds, resume,
 //! not logged in, time-out, not found.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;

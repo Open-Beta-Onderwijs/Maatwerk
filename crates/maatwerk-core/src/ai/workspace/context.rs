@@ -95,6 +95,10 @@ pub(super) fn write_context(
     }
     if let Some(syllabus) = &c.syllabus {
         let name = file_name(syllabus);
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: a syllabus file the teacher picked on this PC"
+        )]
         let bytes = fs::read(syllabus).map_err(io(syllabus))?;
         write(&format!("syllabus/{name}"), &bytes)?;
         listed.push((

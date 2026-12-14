@@ -989,7 +989,9 @@ fn is_photo(rel: &RelPath) -> bool {
 ///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
 ///   encrypted is an older, plain one.
 pub fn check_folder(root: &Path) -> Result<()> {
-    let config = match fs::read(root.join("config.json")) {
+    // Through the capped reader, with the sharing retry (review 1.0 M13, 02 m2): OneDrive may be
+    // replacing it at this moment.
+    let config = match atomic::read_retrying(&root.join("config.json")) {
         Ok(bytes) => serde_json::from_slice::<Value>(&bytes).ok(),
         Err(e) if e.kind() == io::ErrorKind::NotFound => None,
         Err(e) => return Err(Error::io("config.json", e)),
@@ -1085,6 +1087,10 @@ impl LocalSession {
 
     /// `None` if missing or unparsable, as the reference.
     pub fn read(&self) -> Option<Value> {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: this PC's session file, outside the shared folder"
+        )]
         let bytes = fs::read(&self.path).ok()?;
         serde_json::from_slice(&bytes).ok()
     }

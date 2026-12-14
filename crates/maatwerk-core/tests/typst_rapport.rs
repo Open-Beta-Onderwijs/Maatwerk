@@ -3,6 +3,11 @@
 //! Rapport parity with the Step 2b goldens (`docs/parity.md`, Typst rows) and the quirk fixes
 //! of Step 5a (T26 template side, T11/T27 for `uitleg_rtti`).
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 mod support;
 
 use maatwerk_core::paths::DataDir;

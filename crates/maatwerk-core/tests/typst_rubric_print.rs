@@ -4,6 +4,11 @@
 //! `tests/golden/typst/rubric-blank`, whose data is `buildRubricPrintData` on the rubric of
 //! `ui/tests/domain/po-rapport.fixture.ts` (`rubric-print.test.ts` checks that).
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 mod support;
 
 use maatwerk_core::paths::DataDir;

@@ -294,6 +294,27 @@ fn corrupt_and_v1_shaped_content_is_reported() {
     assert!(has(&report, IssueKind::Placement, scores, "student_id"));
 }
 
+/// Review 1.0 M13 (05 m2): a file over the read cap is reported, not read into memory.
+#[test]
+fn a_file_over_the_read_cap_is_reported_unreadable() {
+    let (_tmp, data) = sealed(&golden());
+    let codec = Codec::for_folder(&data).unwrap();
+    let physical = codec
+        .physical(&RelPath::parse("school.json").unwrap())
+        .unwrap();
+    fs::File::create(data.join(physical.as_str()))
+        .unwrap()
+        .set_len(crate::storage::atomic::MAX_READ_BYTES + 1)
+        .unwrap();
+    let report = validate(&data).unwrap();
+    assert!(has(
+        &report,
+        IssueKind::Corrupt,
+        "school.json",
+        "groter dan"
+    ));
+}
+
 #[test]
 fn image_refs_are_found_in_typst_text() {
     let typ = r#"#image("images/a.png", width: 1cm) #image( "images/b c.svg") #image("https://x/y.png") #let image(x) = x"#;

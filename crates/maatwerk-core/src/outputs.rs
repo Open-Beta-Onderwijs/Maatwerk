@@ -92,6 +92,10 @@ impl OutputStore {
         }
     }
 
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: a PDF in the output cache of this PC"
+    )]
     pub fn read(&self, id: &str) -> Result<Vec<u8>> {
         let path = self.path(id)?;
         fs::read(&path).map_err(|e| Error::io(id, e))

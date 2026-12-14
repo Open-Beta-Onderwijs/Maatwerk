@@ -167,6 +167,10 @@ impl Conversation {
     }
 
     /// The stored conversation, or a new one when there is none or it is unreadable.
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the conversation file on this PC"
+    )]
     pub fn load(path: &Path, provider: &ProviderKey) -> Conversation {
         fs::read(path)
             .ok()
