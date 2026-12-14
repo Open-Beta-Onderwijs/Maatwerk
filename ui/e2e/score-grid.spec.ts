@@ -434,6 +434,20 @@ test.describe('grade override', () => {
     await cell(page, 0, E.cijfer).click({ button: 'right' });
     await expect(page.getByText('Berekend cijfer herstellen')).toBeVisible();
   });
+
+  test('G22b the menu opens by keyboard and its items are reachable (review 1.0 n45)', async ({
+    page,
+  }) => {
+    await openGrid(page, EXAMS.empty);
+    await typeInto(page, 0, E.cijfer, '6');
+    await cell(page, 0, E.cijfer).click();
+    await page.keyboard.press('Shift+F10');
+    const herstel = page.getByRole('menuitem', { name: 'Berekend cijfer herstellen' });
+    await expect(herstel).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(herstel).toBeHidden();
+    await expect(page.getByRole('dialog')).toBeVisible(); // the score modal stays open
+  });
 });
 
 test.describe('observaties', () => {

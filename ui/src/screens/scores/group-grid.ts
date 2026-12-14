@@ -393,7 +393,10 @@ export function createGroupGrid(
 
   // Right-click on an overwritten grade: "Berekend cijfer herstellen".
   container.addEventListener('contextmenu', (e) => {
-    const td = (e.target as Element).closest('td');
+    // Shift+F10 or the menu key on the focused grid: the current cell (review 1.0 n45).
+    const pointed = (e.target as Element).closest('td');
+    const selected = pointed || grid.isDestroyed ? null : grid.getSelected();
+    const td = pointed ?? (selected ? grid.getCell(selected[0], selected[1]) : null);
     if (!td || grid.isDestroyed) return;
     const coords = grid.getCoords(td);
     if (!coords || coords.col !== gradeCol || coords.row < 0 || coords.row >= summaryIdx) return;
@@ -416,7 +419,11 @@ export function createGroupGrid(
         run: () => setGradeOverride(coords.row, ov.cijfer),
       });
     }
-    showCellMenu(e.clientX, e.clientY, items);
+    if (pointed) showCellMenu(e.clientX, e.clientY, items);
+    else {
+      const r = td.getBoundingClientRect();
+      showCellMenu(r.left, r.bottom, items);
+    }
   });
 
   const columns = gridColumns({ exam, obs: obsArr, data: gridData, layout, rowStatus, decorate });

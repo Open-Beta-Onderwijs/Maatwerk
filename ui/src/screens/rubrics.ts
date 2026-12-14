@@ -33,6 +33,8 @@ import {
 
 /** The rubric's use, kept between renders; refreshed on every render. */
 let usage: Partial<Record<string, RubricUse[]>> = {};
+/** False when the last read of the use failed: Verwijderen then fails closed (review 1.0 n43). */
+let usageKnown = false;
 /** The rubrics of the last render, for the click handler. */
 let all: Rubric[] = [];
 
@@ -98,7 +100,7 @@ function toggleMenu(btn: HTMLElement): void {
     ]);
     return;
   }
-  const block = rubricDeleteBlock(usesOf(r.id).length);
+  const block = rubricDeleteBlock(usageKnown ? usesOf(r.id).length : null);
   void showCardMenu(btn, [
     writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) }),
     writeAction({ icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) }),
@@ -142,7 +144,9 @@ export async function renderRubrics(): Promise<void> {
   wireList(container);
   try {
     usage = await Store.rubricUsage();
+    usageKnown = true;
   } catch (e) {
+    usageKnown = false;
     console.warn('[rubrics] usage', e);
   }
   all = Store.getRubricsSync();

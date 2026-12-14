@@ -214,6 +214,8 @@ async function openOverview(
   let active: TabId = initialTab;
   let root: HTMLElement | null = null;
   const observaties = () => Store.getObservatiesSync() as Observatie[];
+  /** Fits the Observaties heat map to its pane; one at a time, gone with the modal (n47). */
+  let heatObserver: ResizeObserver | null = null;
 
   function render(tab: TabId) {
     if (!model || !root || rendered.has(tab)) return;
@@ -234,7 +236,12 @@ async function openOverview(
       if (sections) wireObsClasses(pane);
       fitHeat(pane);
       const wrap = pane.querySelector('.ov-heat-wrap');
-      if (wrap) new ResizeObserver(() => fitHeat(pane)).observe(wrap);
+      heatObserver?.disconnect();
+      heatObserver = null;
+      if (wrap) {
+        heatObserver = new ResizeObserver(() => fitHeat(pane));
+        heatObserver.observe(wrap);
+      }
     } else pane.innerHTML = rttiHtml(model, Math.max(400, pane.clientWidth - 38));
     applyStyleData(pane);
   }
@@ -328,6 +335,7 @@ async function openOverview(
         return cellTip(col, row.cells[j!]!, byId);
       });
       onModalCleanup(tips);
+      onModalCleanup(() => heatObserver?.disconnect());
     },
   });
 
