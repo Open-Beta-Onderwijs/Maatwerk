@@ -116,9 +116,17 @@ fn score_paths_are_recognised() {
         "2025-2026/scores/nat.json",
         "2025-2026/scores/nat/a/b.json",
         "school.json",
+        // Review 1.0 M3: a cut inside a multi-byte character is no score file, not a panic.
+        "2025-2026/scores/nat/éééé",
+        "2025-2026/scores/nat/aééé",
     ] {
         assert_eq!(score_file(other), None, "{other}");
+        assert!(!matches!(kind_of(other), Kind::Score(_)), "{other}");
     }
+    assert_eq!(
+        score_file("2025-2026/scores/nat/é.json"),
+        Some(("2025-2026", "nat", "é"))
+    );
 }
 
 #[test]

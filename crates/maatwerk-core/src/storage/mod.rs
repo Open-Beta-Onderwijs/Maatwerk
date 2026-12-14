@@ -583,7 +583,7 @@ impl Storage {
         // The rubric's lock and the edit locks (step 41) are checked under the commit lock
         // (review 21 m3).
         self.commit_bytes_checked(rel, text.as_bytes(), expect, true, || {
-            crate::rubrics::guard_under_lock(self, rel, value)?;
+            crate::rubrics::guard_under_lock(self, rel, value, expect)?;
             crate::locks::guard_write(self, rel, value)
         })?;
         let value = stamped;

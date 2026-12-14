@@ -218,7 +218,8 @@ pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
     if !dir.eq_ignore_ascii_case("scores") || vak.is_empty() || file.len() <= 5 {
         return None;
     }
-    let (stem, ext) = file.split_at(file.len() - 5);
+    // Total on any UI path: a cut inside a multi-byte character is no score file (review 1.0 M3).
+    let (stem, ext) = file.split_at_checked(file.len() - 5)?;
     ext.eq_ignore_ascii_case(".json")
         .then_some((year, vak, stem))
 }

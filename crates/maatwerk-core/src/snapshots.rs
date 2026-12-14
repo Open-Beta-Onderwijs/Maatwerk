@@ -598,7 +598,8 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 
 /// "Herstellen uit snapshot": writes the snapshot's copy of the JSON file `rel` back, as a
 /// compare-and-swap update that only goes ahead while the file on disk still has a missing or
-/// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`). An entity
+/// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`; a file
+/// deleted since is not recreated: error `not_found`). An entity
 /// file gets a fresh `_meta` (rev = disk + 1, `updatedBy` = `user_id`), so edits started from
 /// the old version are conflicts; user files keep their PIN fields from disk.
 ///
@@ -657,9 +658,14 @@ pub fn restore_file(
             rel,
             || Value::Null,
             |_current, on_disk| {
-                if let Some(disk) = on_disk
-                    && integrity::check(disk) == StampState::Ok
-                {
+                // Deleted since the check: not recreated (for a user, an account without a
+                // PIN; review 1.0 m1).
+                let Some(disk) = on_disk else {
+                    return Err(Error::NotFound {
+                        path: rel.to_string(),
+                    });
+                };
+                if integrity::check(disk) == StampState::Ok {
                     return Err(Error::Conflict {
                         path: rel.to_string(),
                         updated_by: disk
@@ -674,7 +680,7 @@ pub fn restore_file(
                 };
                 if is_user {
                     for key in KEPT_USER_FIELDS {
-                        match on_disk.and_then(|d| d.get(key)) {
+                        match disk.get(key) {
                             Some(v) => obj.insert(key.into(), v.clone()),
                             None => obj.remove(key),
                         };
@@ -682,7 +688,7 @@ pub fn restore_file(
                 }
                 let entity = obj.get("_meta").and_then(|m| m.get("rev")).is_some();
                 Ok(if entity {
-                    stamp_meta(obj, on_disk, user_id, at)
+                    stamp_meta(obj, Some(disk), user_id, at)
                 } else {
                     Value::Object(obj)
                 })

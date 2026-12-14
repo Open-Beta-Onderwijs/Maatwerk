@@ -414,6 +414,33 @@ fn a_restore_bumps_the_rev_names_the_admin_and_keeps_pin_fields() {
     assert_eq!(integrity::check(&back), StampState::Ok);
 }
 
+/// Review 1.0 m1: a file deleted since the check is not recreated (for a user file that would
+/// be an account without a PIN, open to a claim at the login screen).
+#[test]
+fn a_file_deleted_since_the_check_is_not_restored() {
+    let (_t, s) = setup();
+    let g = rel("gebruikers/gebr-1.json");
+    s.write_json(
+        &g,
+        &json!({ "id": "gebr-1", "voornaam": "Oud", "pinHash": "p",
+                 "_meta": { "rev": 1 } }),
+        Expect::Any,
+    )
+    .unwrap();
+    run_if_due(&s, datetime!(2026-10-30 08:00 UTC), "PC-1").unwrap();
+    s.delete(&g).unwrap();
+    let err = restore_file(
+        &s,
+        "2026-10-30 0800.zip",
+        &g,
+        Some("admin"),
+        SystemTime::now(),
+    )
+    .unwrap_err();
+    assert_eq!(err.code(), "not_found");
+    assert_eq!(s.read_json(&g).unwrap(), None);
+}
+
 #[test]
 fn a_file_saved_through_maatwerk_since_the_check_is_not_restored() {
     let (_t, s) = setup();
@@ -594,8 +621,12 @@ fn an_encrypted_folder_snapshots_its_physical_files() {
     }
     drop(zip);
 
-    // Deleted since: found in the snapshot by its logical path and restored.
-    s.delete(&g).unwrap();
+    // Edited by hand since (no stamp): found in the snapshot by its logical path and restored.
+    put(
+        &s,
+        "gebruikers/gebr-1.json",
+        br#"{"id":"gebr-1","voornaam":"Hand"}"#,
+    );
     let found = find_intact_copy(&s, &g).unwrap().unwrap();
     assert_eq!(found.name, name);
     restore_file(&s, &found.name, &g, Some("admin"), SystemTime::now()).unwrap();
@@ -622,14 +653,38 @@ fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
     // Unstamped plain-format data (written before C19): the encryption authenticates it.
     let n = rel("2025-2026/scores/nat/900001.json");
     s.write_bytes(&n, br#"{"score":1}"#, Expect::Any).unwrap();
+    // Review 1.0 M4: a rubric a PO uses (its guard reads the old version under the lock).
+    let r = rel("rubrics/r1.json");
+    let rubric = json!({
+        "id": "r1", "naam": "Verslag", "subject": "nat", "schoolsoort": ["Havo"],
+        "jaarlagen": ["4"], "obs_ids": [],
+        "categories": [{"id": "a", "naam": "Theorie", "max": 4, "soort": "normaal",
+            "obs_ids": [], "niveaus": [{"min": 0, "max": 2, "uitleg": "x"},
+                                       {"min": 3, "max": 4, "uitleg": "y"}]}]
+    });
+    s.write_json(&r, &rubric, Expect::Any).unwrap();
+    s.write_json(
+        &rel("2025-2026/exams/po1.json"),
+        &json!({ "id": "po1", "title": "PO", "subject": "nat", "kind": "po",
+                 "rubric_id": "r1" }),
+        Expect::Any,
+    )
+    .unwrap();
     let out = run_if_due(&s, datetime!(2026-10-31 08:15 UTC), "PC-1").unwrap();
     assert!(matches!(out, Outcome::Written { .. }), "{out:?}");
-    for f in [&g, &n] {
+    for f in [&g, &n, &r] {
         let path = s.physical_path(f).unwrap();
         let mut bytes = fs::read(&path).unwrap();
         bytes[40] ^= 1;
         fs::write(&path, bytes).unwrap();
         assert!(matches!(s.read_json(f), Err(Error::Tampered { .. })));
+        if f == &r {
+            // Outside a restore the rubric that does not open is still refused.
+            assert!(matches!(
+                s.write_json(f, &rubric, Expect::Any),
+                Err(Error::Tampered { .. })
+            ));
+        }
         let found = find_intact_copy(&s, f).unwrap().unwrap();
         restore_file(&s, &found.name, f, Some("admin"), SystemTime::now()).unwrap();
     }
@@ -640,6 +695,7 @@ fn an_encrypted_file_that_does_not_open_is_restored_from_a_snapshot() {
     assert_eq!(back["pinHash"], "p", "never an account without a PIN");
     assert_eq!(back["recoveryCodeHashes"], json!(["a"]));
     assert_eq!(s.read_json(&n).unwrap().unwrap()["score"], 1);
+    assert_eq!(s.read_json(&r).unwrap().unwrap()["naam"], "Verslag");
     assert!(s.tampered_files().is_empty());
     // Once it opens again, the ordinary rules hold (a good stamp is not overwritten).
     let found = find_intact_copy(&s, &g).unwrap().unwrap();

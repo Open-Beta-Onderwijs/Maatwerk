@@ -319,11 +319,24 @@ fn check_rubric_valid(id: &str, value: &Value) -> Result<()> {
 /// (review 21 m3): a rubric in use may not change what decision 20 locks. Under the lock no PO
 /// from this PC can start using the rubric between this check and the write. It only reads: the
 /// usage scan runs only when the change touches a locked field.
-pub(crate) fn guard_under_lock(storage: &Storage, rel: &RelPath, value: &Value) -> Result<()> {
+///
+/// A write with [`Expect::Unreadable`] (a restore from a snapshot, ADR-0012 item 7) replaces an
+/// encrypted file that does not open: there is no old version to compare, so `Tampered` counts
+/// as none (review 1.0 M4). Any other write keeps refusing it.
+pub(crate) fn guard_under_lock(
+    storage: &Storage,
+    rel: &RelPath,
+    value: &Value,
+    expect: Expect<'_>,
+) -> Result<()> {
     let Some(id) = rubric_id_of(rel.as_str()) else {
         return Ok(());
     };
-    let Some(old) = storage.read_json(rel)? else {
+    let old = match storage.read_json(rel) {
+        Err(Error::Tampered { .. }) if expect == Expect::Unreadable => return Ok(()),
+        other => other?,
+    };
+    let Some(old) = old else {
         return Ok(());
     };
     // Valid: guard_write checked it.
