@@ -193,7 +193,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
       so that gate is the baseline. Orchestrated: one subagent per item, at most two at a
-      time (one Rust-only next to one UI-only); each commits its own files; the main thread
+      time (one Rust-only next to one UI-only; from item 15 on one at a time, user
+      2026-12-14); each commits its own files; the main thread
       ticks here after each item.
   - [x] 1. Login form listeners (B1, m52) (`632d53d`): B1 fixed (`AbortController` per form,
         `dispose`; jsdom + e2e test, e2e fails without the fix). m52 needs a Rust change in
@@ -246,7 +247,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
   - [x] 14. Exam overview refresh (M10) (`922bead`): `reloadExamOverview` reads the exam
         again from the store; gone -> the deleted notice and close. Unit test.
-  - [ ] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8)
+  - [x] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8) (`617166e`,
+        `c5a2233`): `storage::atomic::read_retrying` is the one capped reader (key files
+        64 KiB, zip entries by real size), `crates/maatwerk-core/clippy.toml` bans raw reads
+        (justified `#[allow]`s; core only, `src-tauri` reads not covered); image size limit
+        in `opdracht_images::store`; fsync before rename, encrypted files never written in
+        place; `observatie_usage` incomplete on a skipped file; exam guard reads scores
+        once. 10 tests; workspace green.
   - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
   - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31)
   - [ ] 18. Typst render limits (m17-m20, n10-n14)
