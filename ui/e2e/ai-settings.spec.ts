@@ -50,6 +50,8 @@ test('first-use notice once; Begrepen opens the chat and is remembered', async (
   await expect(notice).toBeVisible();
   await expect(notice).toContainText('WORDT NOOIT VERSTUURD');
   await expect(notice).toContainText('Namen, cijfers en scores van leerlingen');
+  // Review 1.0 m5: colleagues' opdrachten are untrusted input.
+  await expect(notice).toContainText('Opdrachten van collega’s zijn niet gecontroleerd');
   await shot(page, '10-notice');
   // Closing without Begrepen: no chat.
   await page.keyboard.press('Escape');
