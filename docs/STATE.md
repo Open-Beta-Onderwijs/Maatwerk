@@ -237,7 +237,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         text typed during first load; AI apply rolls back on a refused later file. e2e +
         unit tests (mock gained a `slowReads` test hook).
   - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
-  - [ ] 12. Save helper and Dutch messages (M9, n50-n52)
+  - [x] 12. Save helper and Dutch messages (M9, n50-n52) (`2b6f6dc`): `runSave` next to
+        `setBusy` (busy guard, restore on refusal, one report), Dutch `userMessage(error)` in
+        `bridge/errors.ts`, reporting in `shell/save-errors.ts`; all listed modals on it;
+        N-term box restored after a refusal; n50 "Er is niets gekopieerd.", n51 family PO
+        only Sluiten, n52 own dialog closes. Full chromium e2e 601 passed (this also fixed
+        the "without WebAssembly" login e2e seen at item 2: it was this item's import chain).
   - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
   - [x] 14. Exam overview refresh (M10) (`922bead`): `reloadExamOverview` reads the exam
         again from the store; gone -> the deleted notice and close. Unit test.
