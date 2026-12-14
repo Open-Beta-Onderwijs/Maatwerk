@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-14 (55a.4 chunks 09-12 running in parallel with the user's OK)
+Last updated: 2026-12-14 (55b.1 fixes started)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -186,9 +186,45 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         triage: m1, m2, n1 (in M14), n2, n3; n4 partly (second key holder, who builds,
         rotation). Fix list for 55b and 8 questions (Q1-Q8) in the file.
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
-        **Next action:** the fixes per the fix list in `review-1.0.md` (55b.1), when the user
-        says go. The user: Apple enrolment (individual) and the SignPath
-        application, then the secrets (`docs/release.md` "Code signing").
+        The user: Apple enrolment (individual) and the SignPath application, then the
+        secrets (`docs/release.md` "Code signing").
+- **Next action:** 55b.1, the first unticked item below (the user said go, 2026-12-14).
+
+- [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
+      list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
+      so that gate is the baseline. Orchestrated: one subagent per item, at most two at a
+      time (one Rust-only next to one UI-only); each commits its own files; the main thread
+      ticks here after each item.
+  - [ ] 1. Login form listeners (B1, m52)
+  - [ ] 2. First use of a syncing folder (M1, M2, m2)
+  - [ ] 3. Core crash and restore paths (M3, M4, m1)
+  - [ ] 4. PIN counter across restarts (m4)
+  - [ ] 5. AI notice line (m5)
+  - [ ] 6. Linux target, notices for all platforms (M14, m45, n4)
+  - [ ] 7. No student ids in plain logs (m7)
+  - [ ] 8. CSV formula guard (m6)
+  - [ ] 9. Key custody docs (m8)
+  - [ ] 10. Editor save path (M6, M7, m54, m55)
+  - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
+  - [ ] 12. Save helper and Dutch messages (M9, n50-n52)
+  - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
+  - [ ] 14. Exam overview refresh (M10)
+  - [ ] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8)
+  - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
+  - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31)
+  - [ ] 18. Typst render limits (m17-m20, n10-n14)
+  - [ ] 19. Grade crate (M16, m36-m41, n1; decisions 221-223)
+  - [ ] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27)
+  - [ ] 21. CLI (m42-m44)
+  - [ ] 22. Watcher and berichten load (m29, m30, n20, n21, n30)
+  - [ ] 23. UI domain consistency (m46-m49, n37-n40, n60, n61)
+  - [ ] 24. Screens (m50, m51, n42-n47)
+  - [ ] 25. Editor window misc (m56-m58, n48, n53-n56)
+  - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
+  - [ ] 27. Shell/store small (n28, n29, n32-n35)
+  - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
+  - [ ] 29. Tests that depend on time (m61)
+  - [ ] 30. Points rounding (n49, decision 224)
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
