@@ -127,7 +127,12 @@ fn first_pin_then_login_and_no_second_first_pin() {
     let err = auth
         .set_first_pin(&s, "gebr-1", "99999", SystemTime::now())
         .unwrap_err();
-    assert!(err.to_string().contains("al een pincode"), "{err}");
+    // Set on another PC meanwhile: the UI recognises the code, not the text (review 1.0 m52).
+    assert!(
+        matches!(&err, Error::Conflict { path, .. } if path == "gebruikers/gebr-1.json"),
+        "{err:?}"
+    );
+    assert_eq!(err.code(), "conflict");
     assert_eq!(
         auth.verify_pin(&s, "gebr-1", "12345", now).unwrap(),
         Check::Ok

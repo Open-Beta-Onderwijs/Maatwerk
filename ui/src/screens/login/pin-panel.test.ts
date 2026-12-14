@@ -11,6 +11,7 @@ vi.mock('../scores/session', () => ({ backendLogoutDone: () => Promise.resolve()
 import { mountPinPanel } from './pin-panel';
 import type { PinApi } from '../pin';
 import type { LoginUser } from '../../domain/login';
+import { backendError } from '../../bridge/errors';
 
 const user = (id: string, voornaam: string): LoginUser =>
   ({ id, voornaam, achternaam: 'Test', hasPin: false }) as LoginUser;
@@ -51,6 +52,25 @@ describe('mountPinPanel', () => {
 
     form.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(backs).toEqual(['b']);
+    form.remove();
+  });
+
+  it('a PIN set on another PC meanwhile (code conflict) asks for that PIN (review 1.0 m52)', async () => {
+    const setFirstPin = vi.fn(() =>
+      Promise.reject(backendError('conflict', 'conflict on gebruikers/a.json')),
+    );
+    const api = { setFirstPin } as unknown as PinApi;
+    const form = document.createElement('form');
+    document.body.append(form);
+    mount(form, user('a', 'Anna'), api);
+
+    (form.querySelector('#pin-new') as HTMLInputElement).value = '54321';
+    (form.querySelector('#pin-repeat') as HTMLInputElement).value = '54321';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(form.querySelector('#pin-input')).not.toBeNull());
+    expect(form.querySelector('#pin-new')).toBeNull();
+    await vi.waitFor(() => expect(form.textContent).toContain('Log in met die pincode.'));
+    expect(form.textContent).not.toContain('conflict on');
     form.remove();
   });
 

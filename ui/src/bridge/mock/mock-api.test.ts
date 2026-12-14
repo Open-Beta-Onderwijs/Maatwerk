@@ -245,7 +245,8 @@ describe('MockApi accounts (Step 7b, rules of maatwerk-core::auth)', () => {
     const all = (await api.readAllJson('gebruikers')) as Record<string, unknown>[];
     expect(all.some((u) => 'pinHash' in u || 'recoveryCodeHashes' in u)).toBe(false);
     expect(api.loggedIn).toBe(TEACHER);
-    await expect(api.setFirstPin(TEACHER, '54321')).rejects.toThrow('al een pincode');
+    // Set on another PC meanwhile: refused with the core's code (review 1.0 m52).
+    await expect(api.setFirstPin(TEACHER, '54321')).rejects.toMatchObject({ code: 'conflict' });
     await api.logout();
     expect((await api.verifyPin(TEACHER, '12345')).outcome).toBe('ok');
   });

@@ -14,6 +14,9 @@ import { fullUserName, newPinProblem } from '../../domain/accounts';
 import { backendRole, roleLabel, type LoginRole, type LoginUser } from '../../domain/login';
 import { errorMessage, holdOff, recoverDialog, showRecoveryCodes, type PinApi } from '../pin';
 import { backendLogoutDone } from '../scores/session';
+import { errorCode } from '../../bridge/errors';
+
+const PIN_SET_ELSEWHERE = 'Er is intussen al een pincode ingesteld. Log in met die pincode.';
 
 export interface PinPanelOptions {
   user: LoginUser;
@@ -134,11 +137,12 @@ export function mountPinPanel(
     try {
       check = await api.setFirstPin(user.id, pin, role);
     } catch (e) {
-      // Set on another PC meanwhile: log in with that PIN instead.
-      if (String((e as Error)?.message).includes('al een pincode')) {
+      // Set on another PC meanwhile (core: `conflict`): log in with that PIN instead (m52).
+      if (errorCode(e) === 'conflict') {
         hasPin = true;
         showFields();
         focus();
+        throw new Error(PIN_SET_ELSEWHERE, { cause: e });
       }
       throw e;
     }

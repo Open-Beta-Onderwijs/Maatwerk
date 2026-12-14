@@ -493,9 +493,15 @@ impl Auth {
         };
         let written = self.write_user(storage, user_id, at, |user| {
             if pin_hash(user).is_some() {
-                return Err(invalid(
-                    "Er is intussen al een pincode ingesteld. Log in met die pincode.",
-                ));
+                // Set on another PC meanwhile: the UI asks for that PIN on `conflict` (m52).
+                return Err(Error::Conflict {
+                    path: user_path(user_id)?.to_string(),
+                    updated_by: user
+                        .get("_meta")
+                        .and_then(|m| m.get("updatedBy"))
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                });
             }
             user.insert(PIN_FIELD.into(), Value::String(pin_hash_new.clone()));
             if let Some(hashes) = &code_hashes {

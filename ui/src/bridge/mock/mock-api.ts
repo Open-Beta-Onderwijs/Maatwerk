@@ -1795,11 +1795,11 @@ export class MockApi implements MaatwerkApi {
     const user = this.readUser(userId);
     if (user.actief === false)
       throw backendError('invalid_argument', 'Deze gebruiker is gedeactiveerd.');
+    // Set on another PC meanwhile: the core's `conflict` (review 1.0 m52).
     if (user.pinHash) {
-      throw backendError(
-        'invalid_argument',
-        'Er is intussen al een pincode ingesteld. Log in met die pincode.',
-      );
+      throw backendError('conflict', `conflict on gebruikers/${userId}.json`, {
+        path: `gebruikers/${userId}.json`,
+      });
     }
     const r = role ?? (user.isAdmin === true ? 'beheer' : 'docent');
     if (!this.roleAllowed(userId, r)) this.login(userId, r); // throws the core's message
