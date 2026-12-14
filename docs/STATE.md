@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-13 (55a.4 chunks 03-08 done, in parallel with the user's OK)
+Last updated: 2026-12-14 (55a.4 chunks 09-12 running in parallel with the user's OK)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -145,12 +145,17 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Instellingen and modal input without asking (reference parity, not a regression).
   - [ ] 09 ui: modals (~16k)
   - [ ] 10 ui: components, editor, the remaining top-level files (~16k)
-  - [ ] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens)
+  - [x] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens): 0 B,
+        2 M, 8 m, 5 n. M1: the RTTI colours used as text (toets cards, exam overview headers)
+        fail 4.5:1 contrast on the light surface (T2 2.52, T1 3.06, R 3.56, I 4.37; I dark
+        3.70). M2: `editor.css`/`pdf-viewer.css` carry ~150 raw hex colours and the editor
+        window never sets `data-theme`/`data-accent`, so it is always light/blauw.
   - [ ] 12 Cross-cutting, tool-driven: layering (`cargo tree`, imports), files over ~500
         lines, dead code, duplication across chunks, docs drift, test coverage per area
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 09, when the user says go (one at a time again). The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunks 09, 10, 12 (redo any that is unticked), then chunk 13
+        when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
