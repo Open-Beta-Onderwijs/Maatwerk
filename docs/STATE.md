@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1, small items one at a time (user, 2026-12-14: session limit near):
-  29, then the first unticked item below.
+  21, then the rest of 29 (e2e waits), then the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -284,7 +284,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         queue cleanup; session/filter saves serialised; doc comments moved. Bindings
         regenerated (doc comments only).
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
-  - [ ] 29. Tests that depend on time (m61)
+  - [ ] 29. Tests that depend on time (m61), partly (`3d25a69`, `031e315`, `7072ae8`): fake
+        timers in quit-guard/one-at-a-time tests; gated compile in the editor close test;
+        `render_time_limit()` (120 s outside tests, `with_render_limit` in tests) with
+        looping-Typst timeout tests; watcher tests wait on signals. **Left:** the 7
+        `waitForTimeout` in the CI e2e specs (mock counter + positive markers) and the
+        watcher test near line 770 (fixed window).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
 
