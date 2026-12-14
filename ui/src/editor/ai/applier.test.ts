@@ -82,3 +82,40 @@ describe('Applier.saveWithImages', () => {
     expect(gemini.pending).toEqual(['images/ai-kaart.png']);
   });
 });
+
+describe('Applier.apply', () => {
+  it('a refused second file rolls the first back: never half applied (review 1.0 m55)', async () => {
+    const base: Record<string, string> = { 'opdracht.typ': 'a\n', 'main.typ': 'b\n' };
+    const buffers: Record<string, string> = { ...base };
+    const ai = {
+      apply: vi.fn(async () => ({
+        files: {
+          'opdracht.typ': { text: 'A\n', applied: [1], conflicts: [] },
+          'main.typ': { text: 'B\n', applied: [2], conflicts: [] },
+        },
+        images: [],
+      })),
+      undoImages: vi.fn(async () => {}),
+    };
+    const host = {
+      buffers: () => ({ ...buffers }),
+      // The teacher typed in main.typ while opdracht.typ was being changed.
+      applyText: vi.fn(async (file: string, text: string, expected?: string) => {
+        if (file === 'main.typ') return false;
+        if (expected !== undefined && buffers[file] !== expected) return false;
+        buffers[file] = text;
+        return true;
+      }),
+      save: vi.fn(async () => true),
+    };
+    const hooks = { markApplied: vi.fn(), changed: vi.fn() };
+    const applier = new Applier(ai as never, host as never, hooks as never);
+    await applier.apply('claude', { 'opdracht.typ': [1], 'main.typ': [2] }, []);
+    expect(buffers).toEqual(base);
+    expect(applier.cardState.get('claude')).toEqual({
+      kind: 'error',
+      message: 'Je typte tijdens het toepassen. Probeer het nog een keer.',
+    });
+    expect(ai.undoImages).toHaveBeenCalledWith('claude', []);
+  });
+});

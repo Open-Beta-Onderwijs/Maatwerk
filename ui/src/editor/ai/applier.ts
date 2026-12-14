@@ -90,8 +90,14 @@ export class Applier {
         applied += a.applied.length;
         conflicts += a.conflicts.length;
         if (a.text === base[file]) continue;
-        if (!(await this.host.applyText(file, a.text, base[file])))
+        if (!(await this.host.applyText(file, a.text, base[file]))) {
+          // Not half-way (review 1.0 m55): the files already changed go back to their base,
+          // so trying again applies onto the text the proposal was made for.
+          for (const [done, text] of Object.entries(after)) {
+            await this.host.applyText(done, base[done] ?? '', text).catch(() => false);
+          }
           throw new Error('Je typte tijdens het toepassen. Probeer het nog een keer.');
+        }
         after[file] = a.text;
       }
       const chosen = done.images.map((i) => i.path);
