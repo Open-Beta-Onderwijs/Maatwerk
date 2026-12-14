@@ -216,7 +216,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [x] 8. CSV formula guard (m6) (`21b22b2`): `field()` prefixes `'` to cells starting with
         `=`, `+`, `-`, `@`; number-shaped cells (`-0,5`) unchanged; both exports; unit test.
   - [ ] 9. Key custody docs (m8)
-  - [ ] 10. Editor save path (M6, M7, m54, m55)
+  - [x] 10. Editor save path (M6, M7, m54, m55) (`e92246a`, `e81f9f4`): copy sends the
+        conflicted file's text; per-file `saved`/`failed` in `files.ts`, `flushSave` saves
+        every dirty file, `hasUnsavedEdits(file?)` exported for item 11; tab switch keeps
+        text typed during first load; AI apply rolls back on a refused later file. e2e +
+        unit tests (mock gained a `slowReads` test hook).
   - [ ] 11. Unsaved-work registry and logout teardown (M8, m9)
   - [ ] 12. Save helper and Dutch messages (M9, n50-n52)
   - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
