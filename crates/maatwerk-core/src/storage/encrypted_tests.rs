@@ -427,3 +427,27 @@ fn an_encrypted_folder_is_never_taken_for_a_plain_or_new_one() {
     fs::write(root.join("sleutels.json"), &key).unwrap();
     assert!(open().is_ok());
 }
+
+#[test]
+fn review_1_0_m7_logs_name_encrypted_files_by_their_physical_name() {
+    let (_t, s) = setup();
+    let logical = "2025-2026/scores/nat/900001.json";
+    let logged = s.log_path(logical);
+    assert!(!logged.contains("900001"), "{logged}");
+    assert_eq!(
+        logged,
+        s.codec().physical(&rel(logical)).unwrap().to_string()
+    );
+    assert!(logged.starts_with("2025-2026/scores/nat/") && logged.ends_with(".mwk"));
+    // A plain file keeps its logical name.
+    assert_eq!(s.log_path("config.json"), "config.json");
+
+    // A folder without a key yet: a short hash of the name instead.
+    let tmp = tempfile::tempdir().unwrap();
+    let fresh = Storage::open_with_lock_dir(tmp.path().join("d"), &tmp.path().join("l")).unwrap();
+    assert!(!fresh.codec().is_encrypted());
+    let hashed = fresh.log_path(logical);
+    assert!(!hashed.contains("900001"), "{hashed}");
+    assert!(hashed.starts_with("2025-2026/scores/nat/#"), "{hashed}");
+    assert_eq!(hashed, fresh.log_path(logical), "the same name each time");
+}

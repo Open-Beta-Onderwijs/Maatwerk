@@ -320,6 +320,33 @@ impl Storage {
         check_folder(self.dir.root())
     }
 
+    /// How the plain log names the logical file `rel` (review 1.0 m7): an encrypted file by its
+    /// physical name as on disk, so no student id of a logical name (`scores/<vak>/<id>.json`)
+    /// lands in a log; without a key yet, by a short hash of the name. Folder names stay (they
+    /// are plain on disk too); a file that stays plain keeps its logical path.
+    pub(crate) fn log_path(&self, rel: &str) -> String {
+        if !encrypts(rel) {
+            return rel.to_owned();
+        }
+        if let Ok(logical) = RelPath::parse(rel)
+            && let Ok(physical) = self.codec.physical(&logical)
+        {
+            return physical.to_string();
+        }
+        use sha2::{Digest, Sha256};
+        let (parent, name) = rel.rsplit_once('/').unwrap_or(("", rel));
+        let short: String = Sha256::digest(name.as_bytes())
+            .iter()
+            .take(6)
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        if parent.is_empty() {
+            format!("#{short}")
+        } else {
+            format!("{parent}/#{short}")
+        }
+    }
+
     /// C19: remembers a JSON file whose stamp is missing or wrong (logged once), forgets it when
     /// the stamp is good.
     fn note_stamp(&self, rel: &str, value: &Value) {
@@ -328,7 +355,7 @@ impl Storage {
         if state == StampState::Ok {
             stamps.remove(rel);
         } else if stamps.insert(rel.to_owned(), state) != Some(state) {
-            tracing::warn!(path = rel, ?state, "changed outside Maatwerk");
+            tracing::warn!(path = %self.log_path(rel), ?state, "changed outside Maatwerk");
         }
     }
 
@@ -345,7 +372,7 @@ impl Storage {
             set.remove(rel);
         } else if set.insert(rel.to_owned()) {
             tracing::warn!(
-                path = rel,
+                path = %self.log_path(rel),
                 "encrypted file does not open: changed outside Maatwerk"
             );
         }
@@ -477,7 +504,12 @@ impl Storage {
                     continue;
                 }
                 Err(e) => {
-                    tracing::warn!("{e}");
+                    // `e` names the logical path: the log gets the physical one (m7).
+                    let kind = match e {
+                        Error::KeyFile { .. } => "the data folder has no key file yet",
+                        _ => "does not open",
+                    };
+                    tracing::warn!(path = %self.log_path(rel.as_str()), "{kind}");
                     continue;
                 }
             };
@@ -551,7 +583,8 @@ impl Storage {
         let too_big =
             fs::metadata(self.physical_path(rel)?).is_ok_and(|m| m.len() > MAX_PHOTO_BYTES);
         if too_big {
-            tracing::warn!("{rel}: larger than {MAX_PHOTO_BYTES} bytes, not shown");
+            let path = self.log_path(rel.as_str());
+            tracing::warn!("{path}: larger than {MAX_PHOTO_BYTES} bytes, not shown");
             return Ok(None);
         }
         let Ok(Some(bytes)) = self.read_bytes(rel) else {
