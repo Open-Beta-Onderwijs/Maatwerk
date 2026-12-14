@@ -161,12 +161,21 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         fail 4.5:1 contrast on the light surface (T2 2.52, T1 3.06, R 3.56, I 4.37; I dark
         3.70). M2: `editor.css`/`pdf-viewer.css` carry ~150 raw hex colours and the editor
         window never sets `data-theme`/`data-accent`, so it is always light/blauw.
-  - [ ] 12 Cross-cutting, tool-driven: layering (`cargo tree`, imports), files over ~500
-        lines, dead code, duplication across chunks, docs drift, test coverage per area
+  - [x] 12 Cross-cutting, tool-driven: layering (`cargo tree`, imports), files over ~500
+        lines, dead code, duplication across chunks, docs drift, test coverage per area.
+        Pass 1, run in parallel with 09-11 so it had only 01-08 as input: 0 B, 2 M, 8 m, 5 n.
+        M1: licence tooling covers Windows only (`tools/notices/about.toml:10`; notices miss
+        102 Linux-only and 25 macOS-only crates; `deny.toml` still has no Linux target, the
+        55a.3 n1 fix is not in yet; `about.toml` keeps a second allowlist, BlueOak-1.0.0
+        missing). M2: the 55a.3h read cap is per call site (`read_capped` has one production
+        caller); ~60 raw `fs::read*` in 27 files; one capped reader plus a clippy
+        `disallowed-methods` rule. Clean: no tauri in core/grades/cli, no `invoke` outside
+        the bridge, all deps used, SPDX ok.
+  - [ ] 12b Cross-cutting pass 2 (user, 2026-12-14): input 01-11 and pass 1's
+        `12-cross-cutting.md`; only what is new, written to `12b-cross-cutting-pass2.md`.
   - [ ] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
         report to the user with the fix list (55a.3 triage items included).
-        **Next action:** 55a.4 chunk 12 (redo any that is unticked), then chunk 13
-        when the user says go. The user: Apple enrolment (individual) and the SignPath
+        **Next action:** 55a.4 chunk 12b, then stop; chunk 13 when the user says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
