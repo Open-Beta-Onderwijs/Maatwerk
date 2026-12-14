@@ -106,6 +106,7 @@ fn check(target: &Path) -> Result<Vec<Line>, String> {
         let value: Value = serde_json::from_str(&text).map_err(|e| format!("not JSON: {e}"))?;
         return Ok(vec![line(target.display().to_string(), value, None)]);
     }
+    crate::existing_dir(target)?;
     let storage = Storage::open(target).map_err(|e| e.to_string())?;
     let used = usage(&storage).map_err(|e| e.to_string())?;
     let dir = RelPath::parse(RUBRICS_DIR).map_err(|e| e.to_string())?;

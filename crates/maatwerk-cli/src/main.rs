@@ -180,6 +180,17 @@ pub(crate) fn plain(text: &str) -> std::borrow::Cow<'_, str> {
     }
 }
 
+/// Refuses a data folder that is not an existing directory before storage is opened:
+/// `Storage::open` creates a missing folder, so a mistyped path would leave an empty folder
+/// behind, possibly in a synced location (review 1.0 m43).
+pub(crate) fn existing_dir(path: &Path) -> Result<(), String> {
+    if path.is_dir() {
+        Ok(())
+    } else {
+        Err(format!("{}: not an existing folder", path.display()))
+    }
+}
+
 fn usage_error(message: &str) -> ExitCode {
     eprintln!("error: {message}\n\n{USAGE}");
     ExitCode::from(2)
@@ -287,6 +298,18 @@ mod tests {
     use super::*;
 
     /// Review 18 n1: names from the data are printed with control characters escaped.
+    #[test]
+    fn existing_dir_refuses_a_missing_path_or_a_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert!(existing_dir(tmp.path()).is_ok());
+        let missing = tmp.path().join("dta");
+        assert!(existing_dir(&missing).is_err());
+        assert!(!missing.exists());
+        let file = tmp.path().join("f.json");
+        std::fs::write(&file, "{}").unwrap();
+        assert!(existing_dir(&file).is_err());
+    }
+
     #[test]
     fn plain_escapes_control_characters() {
         assert_eq!(plain("Toets 1"), "Toets 1");

@@ -35,6 +35,10 @@ impl NumbersArgs {
     }
 
     pub fn run(self) -> ExitCode {
+        if let Err(message) = crate::existing_dir(&self.data) {
+            eprintln!("error: {message}");
+            return ExitCode::FAILURE;
+        }
         let result = maatwerk_core::storage::Storage::open(&self.data).and_then(|storage| {
             maatwerk_core::numbers::vak_numbers(&storage, &self.year, &self.vak)
         });
