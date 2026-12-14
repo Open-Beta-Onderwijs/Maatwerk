@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1, small items one at a time (user, 2026-12-14: session limit near):
-  27, 29, then the first unticked item below.
+  29, then the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -277,7 +277,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Groepen docent of the group).
   - [ ] 25. Editor window misc (m56-m58, n48, n53-n56)
   - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
-  - [ ] 27. Shell/store small (n28, n29, n32-n35)
+  - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
+        start-error log folder/advice per platform; `write_text_file` refuses a write without
+        `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
+        never-loaded file is now refused: check new-file paths at the gate); `serialize`
+        queue cleanup; session/filter saves serialised; doc comments moved. Bindings
+        regenerated (doc comments only).
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
   - [ ] 29. Tests that depend on time (m61)
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
