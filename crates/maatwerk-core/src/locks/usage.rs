@@ -72,10 +72,14 @@ pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
     };
     for year in years {
         let dir = RelPath::parse(&format!("{year}/exams"))?;
-        let Ok(files) = storage.read_all_json_named(&dir) else {
+        let Ok((files, skipped)) = storage.read_all_json_counted(&dir) else {
             out.complete = false;
             continue;
         };
+        // An exam that does not read now may link an observatie (review 1.0 m16).
+        if skipped > 0 {
+            out.complete = false;
+        }
         for (_, exam) in files {
             for id in ids_of(&exam, "obs_ids") {
                 out.usage.entry(id).or_default().tests.push(TestScope {
@@ -91,8 +95,11 @@ pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
         }
     }
     let dir = RelPath::parse(crate::rubrics::RUBRICS_DIR)?;
-    match storage.read_all_json_named(&dir) {
-        Ok(files) => {
+    match storage.read_all_json_counted(&dir) {
+        Ok((files, skipped)) => {
+            if skipped > 0 {
+                out.complete = false;
+            }
             for (_, rubric) in files {
                 let mut ids = ids_of(&rubric, "obs_ids");
                 for c in rubric
@@ -168,5 +175,36 @@ mod tests {
         for secret in ["Geheim", "t-bio", "Verslag"] {
             assert!(!text.contains(secret), "{secret} in {text}");
         }
+    }
+
+    /// Review 1.0 m16: a skipped exam or rubric file (unreadable, tampered, unparsable) makes the
+    /// usage incomplete, so the UI fails closed.
+    #[test]
+    fn a_skipped_file_makes_the_usage_incomplete() {
+        let usage_with = |extra: &[(&str, &str)]| {
+            let tmp = tempfile::tempdir().unwrap();
+            let s =
+                Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                    .unwrap();
+            let base = [
+                (
+                    "2025-2026/exams/t.json",
+                    r#"{ "id": "t", "obs_ids": ["o1"] }"#,
+                ),
+                ("rubrics/r.json", r#"{ "id": "r", "obs_ids": [] }"#),
+            ];
+            for (rel, text) in base.iter().chain(extra) {
+                s.write_text(&RelPath::parse(rel).unwrap(), text, Expect::Any)
+                    .unwrap();
+            }
+            observatie_usage(&s).unwrap()
+        };
+        assert!(usage_with(&[]).complete);
+        assert!(!usage_with(&[("2025-2026/exams/half.json", "{ half")]).complete);
+        let u = usage_with(&[("rubrics/half.json", "{ half")]);
+        assert!(!u.complete);
+        assert_eq!(u.usage["o1"].tests.len(), 1, "what reads is still reported");
+        // A `null` file is an empty record, not a skipped one.
+        assert!(usage_with(&[("rubrics/leeg.json", "null")]).complete);
     }
 }

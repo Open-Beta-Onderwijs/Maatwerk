@@ -466,17 +466,50 @@ fn vak_of<'a>(old: Option<&'a Value>, new: &'a Value) -> &'a str {
         .unwrap_or("")
 }
 
-/// Whether any member of the family of `root` has data.
-fn family_has_data(storage: &Storage, year: &str, vak: &str, root: &str) -> Result<bool> {
-    if exam_has_data(storage, year, vak, root)? {
-        return Ok(true);
-    }
-    for id in attempts_of(storage, year, root)? {
-        if exam_has_data(storage, year, vak, &id)? {
-            return Ok(true);
+/// The score records of one year and vak, read at most once per guard call: each read decrypts
+/// every score file of the vak, under the commit lock (review 1.0 m34).
+struct Scores<'a> {
+    storage: &'a Storage,
+    year: &'a str,
+    vak: &'a str,
+    records: std::cell::OnceCell<Vec<(String, Value)>>,
+}
+
+impl<'a> Scores<'a> {
+    fn new(storage: &'a Storage, year: &'a str, vak: &'a str) -> Scores<'a> {
+        Scores {
+            storage,
+            year,
+            vak,
+            records: std::cell::OnceCell::new(),
         }
     }
-    Ok(false)
+
+    fn records(&self) -> Result<&[(String, Value)]> {
+        if let Some(records) = self.records.get() {
+            return Ok(records);
+        }
+        let records = score_records(self.storage, self.year, self.vak)?;
+        Ok(self.records.get_or_init(|| records))
+    }
+
+    /// Whether any student has data for one of `exams`.
+    fn any_data(&self, exams: &[&str]) -> Result<bool> {
+        Ok(self
+            .records()?
+            .iter()
+            .any(|(_, record)| exams.iter().any(|e| has_data(record, e))))
+    }
+}
+
+/// Whether any member of the family of `root` has data (one pass over the records).
+fn family_has_data(scores: &Scores<'_>, root: &str) -> Result<bool> {
+    if scores.any_data(&[root])? {
+        return Ok(true);
+    }
+    let attempts = attempts_of(scores.storage, scores.year, root)?;
+    let ids: Vec<&str> = attempts.iter().map(String::as_str).collect();
+    scores.any_data(&ids)
 }
 
 fn labels_changed(fields: &[(&str, &str)], old: &Value, new: &Value) -> Vec<String> {
@@ -517,10 +550,8 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
 /// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
 /// no student of its groups has data for the exam's family.
 fn guard_wis_subs(
-    storage: &Storage,
+    scores: &Scores<'_>,
     rel: &RelPath,
-    year: &str,
-    vak: &str,
     id: &str,
     old: &Value,
     new: &Value,
@@ -533,6 +564,7 @@ fn guard_wis_subs(
     if removed.is_empty() {
         return Ok(());
     }
+    let (storage, year, vak) = (scores.storage, scores.year, scores.vak);
     let mut students = BTreeSet::new();
     for g in groups_of(storage, year)? {
         let subject = text_of(&g, "subject").unwrap_or("");
@@ -548,9 +580,10 @@ fn guard_wis_subs(
     let root = parent_of(new).or(parent_of(old)).unwrap_or(id).to_owned();
     let mut family = attempts_of(storage, year, &root)?;
     family.push(root);
-    let scored = score_records(storage, year, vak)?
-        .into_iter()
-        .any(|(s, rec)| students.contains(&s) && family.iter().any(|e| has_data(&rec, e)));
+    let scored = scores
+        .records()?
+        .iter()
+        .any(|(s, rec)| students.contains(s) && family.iter().any(|e| has_data(rec, e)));
     if !scored {
         return Ok(());
     }
@@ -583,8 +616,9 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         .and_then(|o| text_of(o, "subject"))
         .unwrap_or_else(|| vak_of(None, new));
     if let Some(old) = &old {
+        let scores = Scores::new(storage, year, vak);
         // 2.3: a test with data keeps its vak (its scores stay under scores/<vak>/).
-        if !same(old.get("subject"), new.get("subject")) && exam_has_data(storage, year, vak, id)? {
+        if !same(old.get("subject"), new.get("subject")) && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: het vak ligt vast.".into(),
@@ -593,7 +627,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         // 2.3: a question of an exam with data stays.
         let kept = question_ids(new);
         let removed = question_ids(old).into_iter().any(|q| !kept.contains(&q));
-        if removed && exam_has_data(storage, year, vak, id)? {
+        if removed && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer \
@@ -602,7 +636,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
             ));
         }
         // Decision 99: "alleen puntentotaal" is chosen or dropped only while the exam has no data.
-        if is_total_exam(old) != is_total_exam(new) && exam_has_data(storage, year, vak, id)? {
+        if is_total_exam(old) != is_total_exam(new) && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: \"Alleen puntentotaal\" ligt vast."
@@ -610,12 +644,12 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
             ));
         }
         // Decision 188: a subcategory is removed only while none of its students has data.
-        guard_wis_subs(storage, rel, year, vak, id, old, new)?;
+        guard_wis_subs(&scores, rel, id, old, new)?;
         // Decision 8: a PO's scope and rubric stay once its family has data.
         if text_of(new, "kind") == Some("po") || text_of(old, "kind") == Some("po") {
             let changed = labels_changed(&PO_SCOPE_FIELDS, old, new);
             let root = parent_of(new).or(parent_of(old)).unwrap_or(id);
-            if !changed.is_empty() && family_has_data(storage, year, vak, root)? {
+            if !changed.is_empty() && family_has_data(&scores, root)? {
                 return Err(refuse(
                     rel,
                     format!(

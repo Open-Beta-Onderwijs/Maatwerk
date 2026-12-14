@@ -1107,6 +1107,33 @@ fn min_version_newer_than_the_app_refuses_every_write_but_reads() {
     assert!(!s.data_dir().resolve(&rel("notes.txt")).unwrap().exists());
 }
 
+/// Review 1.0 n8: an app that must be read-only creates no folders either.
+#[test]
+fn min_version_newer_than_the_app_creates_no_folders() {
+    let (_tmp, s) = fixture_as("0.6.0");
+    set_min_version(&s, "0.9.0");
+    let year = s.ensure_year("2026-2027").unwrap();
+    assert!(!year.exists());
+    assert!(!s.ensure_dir(&rel("nieuw")).unwrap().exists());
+    set_min_version(&s, "0.6.0");
+    assert!(s.ensure_dir(&rel("nieuw")).unwrap().exists());
+}
+
+/// Review 1.0 m35: a temp file of a save in flight (or left by a crash) is not a real file,
+/// also in a plain folder.
+#[test]
+fn temp_files_are_not_listed_in_plain_folders() {
+    let (_tmp, s) = setup();
+    s.write_text(&rel("opdrachten/op_1/main.typ"), "x", Expect::Any)
+        .unwrap();
+    let dir = s.ensure_dir(&rel("opdrachten/op_1")).unwrap();
+    fs::write(dir.join("main.typ.4242-7.tmp"), "half").unwrap();
+    assert_eq!(
+        s.list_dir(&rel("opdrachten/op_1"), false).unwrap(),
+        ["main.typ"]
+    );
+}
+
 #[test]
 fn min_version_equal_or_older_allows_writes() {
     let (_tmp, s) = fixture_as("0.9.0");

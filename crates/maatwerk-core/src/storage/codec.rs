@@ -197,6 +197,10 @@ impl Codec {
 
     /// What the physical entry `name` of the folder `parent` (`""` for the root) is.
     pub fn entry(&self, parent: &str, name: &str) -> Entry {
+        // A save in flight, or one a crash left behind (review 1.0 m35).
+        if super::atomic::is_temp_name(name) {
+            return Entry::Foreign;
+        }
         let join = |n: &str| {
             if parent.is_empty() {
                 n.to_owned()

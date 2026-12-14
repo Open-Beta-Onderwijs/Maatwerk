@@ -224,7 +224,7 @@ impl Storage {
             app_version: crate::app_version::APP_VERSION.to_owned(),
             guest: AtomicBool::new(false),
         };
-        storage.check_schema()?;
+        // `for_folder` runs `check_folder` first (review 1.0 n5: not twice per open).
         storage.codec = Codec::for_folder(storage.dir.root())?;
         Ok(storage)
     }
@@ -463,7 +463,23 @@ impl Storage {
         self.json_files(dir)
     }
 
+    /// [`Self::read_all_json_named`] and how many `*.json` files were skipped because they could
+    /// not be read, opened or parsed (a `null` file is not counted): a caller that must fail
+    /// closed sees what it missed (review 1.0 m16).
+    pub(crate) fn read_all_json_counted(
+        &self,
+        dir: &RelPath,
+    ) -> Result<(Vec<(String, Value)>, usize)> {
+        let skipped = std::cell::Cell::new(0);
+        let files = self.json_files_counting(dir, &|| skipped.set(skipped.get() + 1))?;
+        Ok((files, skipped.get()))
+    }
+
     fn json_files(&self, dir: &RelPath) -> Result<Vec<(String, Value)>> {
+        self.json_files_counting(dir, &|| {})
+    }
+
+    fn json_files_counting(&self, dir: &RelPath, skip: &dyn Fn()) -> Result<Vec<(String, Value)>> {
         let path = self.dir.resolve(dir)?;
         let entries = match fs::read_dir(&path) {
             Ok(entries) => entries,
@@ -489,9 +505,13 @@ impl Storage {
                 _ => continue,
             }
             let Ok(bytes) = atomic::read_retrying(&entry.path()) else {
+                skip();
                 continue;
             };
-            let Ok(rel) = dir.join(&name) else { continue };
+            let Ok(rel) = dir.join(&name) else {
+                skip();
+                continue;
+            };
             // Skipped like an unparsable file, and remembered for the "gewijzigd buiten
             // Maatwerk" notice (ADR-0012 item 7).
             let bytes = match self.codec.open(&rel, bytes) {
@@ -501,9 +521,11 @@ impl Storage {
                 }
                 Err(Error::Tampered { .. }) => {
                     self.note_tampered(rel.as_str(), true);
+                    skip();
                     continue;
                 }
                 Err(e) => {
+                    skip();
                     // `e` names the logical path: the log gets the physical one (m7).
                     let kind = match e {
                         Error::KeyFile { .. } => "the data folder has no key file yet",
@@ -515,7 +537,8 @@ impl Storage {
             };
             let text = String::from_utf8_lossy(&bytes);
             match serde_json::from_str::<Value>(&text) {
-                Ok(Value::Null) | Err(_) => {}
+                Ok(Value::Null) => {}
+                Err(_) => skip(),
                 Ok(v) => {
                     self.note_stamp(&format!("{}/{name}", dir.as_str()), &v);
                     out.push((name, v));
@@ -720,7 +743,9 @@ impl Storage {
         if let Some(observer) = observer {
             observer.will_change(rel);
         }
-        let result = tmp.commit(&path, &sealed);
+        // An encrypted file is never written in place (review 1.0 m3): torn, it would read as
+        // tampered on every PC.
+        let result = tmp.commit(&path, (!encrypted).then_some(sealed.as_slice()));
         if let Some(observer) = observer {
             match &result {
                 Ok(()) => observer.note_write(rel, bytes),
@@ -746,7 +771,7 @@ impl Storage {
         if let Some(observer) = &self.observer {
             observer.will_change(rel);
         }
-        let result = match fs::remove_file(&path) {
+        let result = match atomic::remove_retrying(&path) {
             Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         };
@@ -774,8 +799,9 @@ impl Storage {
     /// `mkdir -p` (`fs:ensureDir`).
     pub fn ensure_dir(&self, rel: &RelPath) -> Result<PathBuf> {
         let path = self.dir.resolve(rel)?;
-        // A gast creates nothing (step 36, review m1); a missing folder reads as empty anyway.
-        if self.refuse_guest().is_err() {
+        // A gast creates nothing (step 36, review m1), nor does an app that must be read-only
+        // (`minAppVersion`, review 1.0 n8); a missing folder reads as empty anyway.
+        if self.refuse_guest().is_err() || self.read_only().is_some() {
             return Ok(path);
         }
         fs::create_dir_all(&path).map_err(|e| Error::io(rel.as_str(), e))?;

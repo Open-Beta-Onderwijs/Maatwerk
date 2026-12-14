@@ -31,7 +31,7 @@ pub(crate) fn write_atomic_with(
     sleep: &dyn Fn(Duration),
 ) -> io::Result<()> {
     let tmp = TempFile::write(path, bytes)?;
-    tmp.commit_with(path, bytes, rename, sleep)
+    tmp.commit_with(path, Some(bytes), rename, sleep)
 }
 
 /// A temp file written next to its target, not yet renamed over it. Writing it is the slow
@@ -42,22 +42,30 @@ pub(crate) struct TempFile {
 }
 
 impl TempFile {
-    /// Creates missing parent folders and writes `bytes` to a fresh temp file.
+    /// Creates missing parent folders and writes `bytes` to a fresh temp file, flushed to the
+    /// disk before it is renamed over the target (review 1.0 m3: after a power loss the target
+    /// holds the old or the new content, never a torn or zero-filled file).
     pub(crate) fn write(target: &Path, bytes: &[u8]) -> io::Result<TempFile> {
+        use std::io::Write as _;
         if let Some(parent) = target.parent() {
             fs::create_dir_all(parent)?;
         }
         let path = temp_path(target);
         let tmp = TempFile { path: Some(path) };
-        fs::write(tmp.path.as_ref().unwrap(), bytes)?;
+        let mut file = fs::File::create(tmp.path.as_ref().unwrap())?;
+        file.write_all(bytes)?;
+        file.sync_all()?;
         Ok(tmp)
     }
 
-    /// Renames the temp file over `target` (with retries and the direct-write fallback).
-    pub(crate) fn commit(self, target: &Path, bytes: &[u8]) -> io::Result<()> {
+    /// Renames the temp file over `target`, with retries. `fallback`: the bytes to write in place
+    /// when the rename keeps failing (plain files only); `None` returns the error instead (an
+    /// encrypted file torn by an in-place write would read as tampered on every PC, review 1.0
+    /// m3; the caller keeps the change and the next save retries).
+    pub(crate) fn commit(self, target: &Path, fallback: Option<&[u8]>) -> io::Result<()> {
         self.commit_with(
             target,
-            bytes,
+            fallback,
             &|from, to| fs::rename(from, to),
             &std::thread::sleep,
         )
@@ -66,12 +74,12 @@ impl TempFile {
     fn commit_with(
         mut self,
         target: &Path,
-        bytes: &[u8],
+        fallback: Option<&[u8]>,
         rename: &dyn Fn(&Path, &Path) -> io::Result<()>,
         sleep: &dyn Fn(Duration),
     ) -> io::Result<()> {
         let tmp = self.path.take().expect("temp file committed twice");
-        rename_or_write(&tmp, target, bytes, rename, sleep)
+        rename_or_write(&tmp, target, fallback, rename, sleep)
     }
 }
 
@@ -86,7 +94,7 @@ impl Drop for TempFile {
 fn rename_or_write(
     tmp: &Path,
     path: &Path,
-    bytes: &[u8],
+    fallback: Option<&[u8]>,
     rename: &dyn Fn(&Path, &Path) -> io::Result<()>,
     sleep: &dyn Fn(Duration),
 ) -> io::Result<()> {
@@ -99,11 +107,14 @@ fn rename_or_write(
                 attempt += 1;
                 sleep(Duration::from_millis(30 * u64::from(attempt)));
             }
-            Err(_) => {
-                // Last resort (S04, S05): a direct write is better than losing the change. A
-                // crash here can leave a partial file; readers then refuse it (S24).
+            Err(e) => {
                 let _ = fs::remove_file(tmp);
-                return fs::write(path, bytes);
+                // Last resort (S04, S05), plain files only: a direct write is better than losing
+                // the change. A crash here can leave a partial file; readers then refuse it (S24).
+                return match fallback {
+                    Some(bytes) => fs::write(path, bytes),
+                    None => Err(e),
+                };
             }
         }
     }
@@ -176,6 +187,20 @@ fn too_large(cap: u64) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, format!("{TOO_LARGE} {size}"))
 }
 
+/// Removes a file; a sharing error (OneDrive holding it for a moment) is retried with the rename
+/// backoff, like reads and renames (review 1.0 n7). A missing file is an error for the caller.
+pub(crate) fn remove_retrying(path: &Path) -> io::Result<()> {
+    remove_retrying_with(path, &|p| fs::remove_file(p), &std::thread::sleep)
+}
+
+fn remove_retrying_with(
+    path: &Path,
+    remove: &dyn Fn(&Path) -> io::Result<()>,
+    sleep: &dyn Fn(Duration),
+) -> io::Result<()> {
+    read_retrying_with(path, &|p| remove(p).map(|()| vec![]), sleep).map(drop)
+}
+
 /// [`read_retrying`] with the read and sleep injected, for failure tests.
 pub(crate) fn read_retrying_with(
     path: &Path,
@@ -201,6 +226,22 @@ fn temp_path(path: &Path) -> PathBuf {
     let mut name = path.file_name().unwrap_or_default().to_os_string();
     name.push(format!(".{}-{n}.tmp", std::process::id()));
     path.with_file_name(name)
+}
+
+/// Whether `name` is a temp file name of [`temp_path`] (`<target>.<pid>-<n>.tmp`): never a
+/// real file, also not in a plain folder (review 1.0 m35).
+pub(crate) fn is_temp_name(name: &str) -> bool {
+    let Some(rest) = name.strip_suffix(".tmp") else {
+        return false;
+    };
+    let Some((target, tag)) = rest.rsplit_once('.') else {
+        return false;
+    };
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+    !target.is_empty()
+        && tag
+            .split_once('-')
+            .is_some_and(|(pid, n)| digits(pid) && digits(n))
 }
 
 /// `EPERM`, `EBUSY`, `EACCES`, and on Windows access denied, sharing and lock violations.
@@ -321,6 +362,39 @@ mod tests {
         assert_eq!(calls.get(), RENAME_ATTEMPTS);
     }
 
+    /// Review 1.0 n7: a delete retries a sharing error like a read; other errors at once.
+    #[test]
+    fn removes_retry_sharing_errors_only() {
+        let calls = Cell::new(0);
+        let sleeps = RefCell::new(vec![]);
+        let remove = |_: &Path| {
+            calls.set(calls.get() + 1);
+            if calls.get() < 3 {
+                Err(io::Error::from_raw_os_error(if cfg!(windows) {
+                    32
+                } else {
+                    16
+                }))
+            } else {
+                Ok(())
+            }
+        };
+        remove_retrying_with(Path::new("x"), &remove, &|d| {
+            sleeps.borrow_mut().push(d.as_millis())
+        })
+        .unwrap();
+        assert_eq!((calls.get(), sleeps.borrow().clone()), (3, vec![30, 60]));
+
+        let calls = Cell::new(0);
+        let missing = |_: &Path| {
+            calls.set(calls.get() + 1);
+            Err(io::Error::from(io::ErrorKind::NotFound))
+        };
+        let err =
+            remove_retrying_with(Path::new("x"), &missing, &|_| panic!("no sleep")).unwrap_err();
+        assert_eq!((err.kind(), calls.get()), (io::ErrorKind::NotFound, 1));
+    }
+
     #[test]
     fn s03_retries_sharing_errors_with_backoff() {
         let tmp = tempfile::tempdir().unwrap();
@@ -384,6 +458,40 @@ mod tests {
         assert_eq!(names_in(tmp.path()), vec!["x.json"]);
     }
 
+    /// Review 1.0 m3: an encrypted file is never written in place; the rename's error is
+    /// returned, the target keeps its content and no temp file is left.
+    #[test]
+    fn without_a_fallback_a_failed_rename_is_an_error_and_writes_nothing() {
+        let tmp = tempfile::tempdir().unwrap();
+        let target = tmp.path().join("x.mwk");
+        fs::write(&target, b"old").unwrap();
+        let calls = Cell::new(0);
+        let rename = |_: &Path, _: &Path| {
+            calls.set(calls.get() + 1);
+            Err(io::Error::from_raw_os_error(if cfg!(windows) {
+                32
+            } else {
+                16
+            }))
+        };
+        let err = TempFile::write(&target, b"new")
+            .unwrap()
+            .commit_with(&target, None, &rename, &|_| {})
+            .unwrap_err();
+        assert!(is_sharing_error(&err), "{err}");
+        assert_eq!(calls.get(), RENAME_ATTEMPTS);
+        assert_eq!(fs::read(&target).unwrap(), b"old");
+        assert_eq!(names_in(tmp.path()), vec!["x.mwk"]);
+
+        let other = |_: &Path, _: &Path| Err(io::Error::other("cross-device"));
+        TempFile::write(&target, b"new")
+            .unwrap()
+            .commit_with(&target, None, &other, &|_| panic!("no sleep expected"))
+            .unwrap_err();
+        assert_eq!(fs::read(&target).unwrap(), b"old");
+        assert_eq!(names_in(tmp.path()), vec!["x.mwk"]);
+    }
+
     #[test]
     fn s06_temp_file_sits_next_to_the_target() {
         let tmp = tempfile::tempdir().unwrap();
@@ -402,5 +510,22 @@ mod tests {
             "{name}"
         );
         assert!(name.ends_with(".tmp"));
+        assert!(is_temp_name(&name), "{name}");
+    }
+
+    #[test]
+    fn temp_names_are_recognised() {
+        assert!(is_temp_name("main.typ.4242-7.tmp"));
+        assert!(is_temp_name("x.4242-0.tmp"));
+        for name in [
+            "main.typ",
+            "notes.tmp",
+            "a.42.tmp",
+            "a.-1.tmp",
+            "a.1-.tmp",
+            ".1-2.tmp",
+        ] {
+            assert!(!is_temp_name(name), "{name}");
+        }
     }
 }
