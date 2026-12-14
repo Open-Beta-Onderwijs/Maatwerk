@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // @vitest-environment jsdom
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { openDialog } from '../components/dialog';
 import {
   askBeforeLeaving,
@@ -73,11 +73,19 @@ describe('quit guard (step 37, review 23 m4)', () => {
   });
 
   it('never keeps the window open longer than the wait; a late task counts as failed', async () => {
+    vi.useFakeTimers();
     const off = beforeQuit(() => new Promise(() => {}));
-    const t = Date.now();
-    expect(await runBeforeQuit(30)).toBe(false);
-    expect(Date.now() - t).toBeLessThan(1000);
-    off();
+    try {
+      let result: boolean | undefined;
+      void runBeforeQuit(30).then((ok) => (result = ok));
+      await vi.advanceTimersByTimeAsync(29);
+      expect(result).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(result).toBe(false);
+    } finally {
+      off();
+      vi.useRealTimers();
+    }
   });
 
   it('a removed task does not run', async () => {

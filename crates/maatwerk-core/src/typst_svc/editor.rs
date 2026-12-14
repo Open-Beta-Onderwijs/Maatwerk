@@ -1417,20 +1417,52 @@ mod tests {
 
     #[test]
     fn review_8a_m6_close_during_a_compile_returns_at_once_and_sends_nothing() {
-        let (_tmp, editor, rx) = live("A", Duration::ZERO);
+        // The session's clock runs at the start of every compile: once armed, it reports that
+        // the compile has started and then holds it until the gate opens. No fixed sleeps and
+        // no elapsed-time bound (review 1.0 m61): close must return while the compile is held.
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().to_owned();
+        let armed = Arc::new(AtomicBool::new(false));
+        let (started_tx, started) = mpsc::channel::<()>();
+        let (gate_tx, gate) = mpsc::channel::<()>();
+        let hook = Arc::new(Mutex::new((started_tx, gate)));
+        let factory = {
+            let armed = armed.clone();
+            move || {
+                let (armed, hook) = (armed.clone(), hook.clone());
+                Ok(session(&dir, "A").with_clock(move || {
+                    if armed.swap(false, Ordering::SeqCst) {
+                        let hook = hook.lock().unwrap();
+                        hook.0.send(()).unwrap();
+                        let _ = hook.1.recv_timeout(WAIT);
+                    }
+                    fixed_now()
+                }))
+            }
+        };
+        let (tx, rx) = mpsc::channel();
+        let editor = LiveEditor::start(factory, LiveOptions::default(), move |u| {
+            let _ = tx.send(u);
+        })
+        .unwrap();
         rx.recv_timeout(WAIT).unwrap();
-        editor.update_ok(main_typ(), SLOW.to_owned());
-        // The slow compile is running (the default time limit is far away).
-        std::thread::sleep(Duration::from_millis(200));
-        let started = Instant::now();
-        editor.close();
-        assert!(
-            started.elapsed() < Duration::from_secs(2),
-            "close waited for the compile: {:?}",
-            started.elapsed()
-        );
+
+        armed.store(true, Ordering::SeqCst);
+        editor.update_ok(main_typ(), pages_text("A", "B"));
+        started.recv_timeout(WAIT).unwrap();
+        let (closed_tx, closed) = mpsc::channel();
+        std::thread::spawn(move || {
+            editor.close();
+            closed_tx.send(()).unwrap();
+        });
+        let returned = closed.recv_timeout(WAIT);
+        let _ = gate_tx.send(());
+        assert!(returned.is_ok(), "close waited for the compile");
         // The sink is gone with the coordinator: no update for the abandoned compile.
-        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+        assert!(matches!(
+            rx.recv_timeout(WAIT),
+            Err(mpsc::RecvTimeoutError::Disconnected)
+        ));
     }
 
     #[test]
