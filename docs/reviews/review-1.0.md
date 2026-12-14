@@ -833,6 +833,10 @@ Not in 55b: n9 and n62 (`[after-1.0]`).
 
 ## Questions for the user
 
+**Answered (user, 2026-12-14, MC):** the recommended option A for all eight, Q1-Q8; recorded as
+decisions 221-228 in `PLAN-2.md` section 1. So M5, M16, M17 and M18 and the other `[ask]`
+findings are now `[fix]`.
+
 ### Grade numbers
 
 **Q1. Trend arrow under a non-default average format (M16).** The arrow compares the last

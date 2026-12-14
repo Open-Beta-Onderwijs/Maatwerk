@@ -185,8 +185,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         findings -> 151: 1 B, 18 M, 70 m, 62 n; every B/M re-checked at `36b4925`. Open 55a.3
         triage: m1, m2, n1 (in M14), n2, n3; n4 partly (second key holder, who builds,
         rotation). Fix list for 55b and 8 questions (Q1-Q8) in the file.
-        **Next action:** the user answers Q1-Q8 of `review-1.0.md` (asked as MC), record the
-        answers as decisions, then the fixes per the fix list. The user: Apple enrolment (individual) and the SignPath
+        Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
+        **Next action:** the fixes per the fix list in `review-1.0.md` (55b.1), when the user
+        says go. The user: Apple enrolment (individual) and the SignPath
         application, then the secrets (`docs/release.md` "Code signing").
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
