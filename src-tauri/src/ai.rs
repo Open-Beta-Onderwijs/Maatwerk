@@ -48,6 +48,16 @@ pub struct AiState {
     running: Mutex<HashMap<String, (ProviderKey, Arc<AtomicBool>)>>,
 }
 
+impl AiState {
+    /// Asks every run to stop (a logout or a new login, review 1.0 m9): a turn belongs to the
+    /// session that started it.
+    pub fn stop_all(&self) {
+        for (_, stop) in lock(&self.running).values() {
+            stop.store(true, Ordering::SeqCst);
+        }
+    }
+}
+
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
     m.lock().unwrap_or_else(PoisonError::into_inner)
 }
@@ -428,4 +438,24 @@ pub async fn ai_pick_attachments(
         Ok(Value::Array(files))
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stop_all_asks_every_run_to_stop() {
+        let ai = AiState::default();
+        let flags: Vec<_> = ["op-1", "op-2"]
+            .into_iter()
+            .map(|id| {
+                let stop = Arc::new(AtomicBool::new(false));
+                lock(&ai.running).insert(id.into(), (key("claude").unwrap(), stop.clone()));
+                stop
+            })
+            .collect();
+        ai.stop_all();
+        assert!(flags.iter().all(|f| f.load(Ordering::SeqCst)));
+    }
 }

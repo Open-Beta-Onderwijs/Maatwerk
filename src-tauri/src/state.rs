@@ -451,6 +451,11 @@ impl Picked {
     pub fn remove(&self, token: &str) {
         lock(&self.paths).remove(token);
     }
+
+    /// Forgets every token: a pick belongs to the session that made it (review 1.0 m9).
+    pub fn clear(&self) {
+        lock(&self.paths).clear();
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {

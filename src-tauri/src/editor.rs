@@ -251,7 +251,6 @@ pub async fn editor_open(
     opdracht_id: String,
     title: String,
 ) -> Res<EditorOpened> {
-    editors.close_all();
     let session = editors.next.fetch_add(1, Ordering::SeqCst) + 1;
     let (live, files, timeout) = blocking(state, move |c| {
         let storage = c.storage()?;
@@ -283,12 +282,17 @@ pub async fn editor_open(
         Ok((live, files, settings.compile_timeout))
     })
     .await?;
-    {
+    let closed = {
         let mut open = editors.open.lock().unwrap_or_else(PoisonError::into_inner);
-        // Another editor_open that finished meanwhile loses: one session at a time (review 8b m7).
-        open.clear();
+        // Only now, after the rights check: a refused open leaves the open editor alone (review
+        // 1.0 m9). Another editor_open that finished meanwhile loses too: one session at a time
+        // (review 8b m7).
+        let closed = std::mem::take(&mut *open);
         open.insert(session, Arc::new(live));
-    }
+        closed
+    };
+    // Stopped outside the lock, as `close_all` does.
+    drop(closed);
     Ok(EditorOpened {
         session,
         files: files.into_iter().map(project_file).collect(),

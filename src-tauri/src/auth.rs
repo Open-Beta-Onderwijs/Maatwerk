@@ -4,6 +4,7 @@
 //! restoring one file from a snapshot. Not reference methods. The logic is in
 //! `maatwerk_core::auth` and `maatwerk_core::snapshots`; the login state lives in [`Core`].
 
+use std::sync::Arc;
 use std::time::{Instant, SystemTime};
 
 use maatwerk_core::auth::Check;
@@ -15,9 +16,22 @@ use specta::Type;
 use tauri::{AppHandle, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
+use crate::ai::AiState;
 use crate::commands::{Res, blocking, rel, require_admin};
+use crate::editor::Editors;
 use crate::error::CommandError;
 use crate::state::Shared;
+
+/// What the backend holds for a session ends with it (review 1.0 m9): the live editor, running
+/// AI turns and picked files. Run on a logout and on every login, so nothing of the previous
+/// teacher is left for the next one, also when the UI skipped its own teardown.
+fn end_session_state(slot: &Shared, editors: &Editors, ai: &AiState) {
+    editors.close_all();
+    ai.stop_all();
+    if let Some(core) = slot.get() {
+        core.picked().clear();
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Type)]
 #[serde(rename_all = "camelCase")]
@@ -69,11 +83,14 @@ impl PinCheck {
 #[specta::specta]
 pub async fn verify_pin(
     state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
     user_id: String,
     pin: String,
     role: Option<String>,
 ) -> Res<PinCheck> {
-    blocking(state, move |c| {
+    let slot = Shared::clone(state.inner());
+    let check = blocking(state, move |c| {
         let now = Instant::now();
         let check = match role {
             Some(role) => {
@@ -84,7 +101,11 @@ pub async fn verify_pin(
         };
         Ok(PinCheck::from(check, None))
     })
-    .await
+    .await?;
+    if check.outcome == PinOutcome::Ok {
+        end_session_state(&slot, &editors, &ai);
+    }
+    Ok(check)
 }
 
 /// First login (or after a reset): sets the PIN of a user without one and logs them in.
@@ -92,11 +113,14 @@ pub async fn verify_pin(
 #[specta::specta]
 pub async fn set_first_pin(
     state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
     user_id: String,
     pin: String,
     role: Option<String>,
 ) -> Res<PinCheck> {
-    blocking(state, move |c| {
+    let slot = Shared::clone(state.inner());
+    let check = blocking(state, move |c| {
         let (storage, at) = (c.storage()?, SystemTime::now());
         let set = match role {
             Some(role) => {
@@ -110,7 +134,9 @@ pub async fn set_first_pin(
             ..PinCheck::from(Check::Ok, Some(set.user))
         })
     })
-    .await
+    .await?;
+    end_session_state(&slot, &editors, &ai);
+    Ok(check)
 }
 
 /// The logged-in user changes their PIN.
@@ -152,11 +178,14 @@ pub async fn reset_pin(state: State<'_, Shared>, user_id: String) -> Res<Value> 
 #[specta::specta]
 pub async fn recover_with_code(
     state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
     user_id: String,
     code: String,
     new_pin: String,
 ) -> Res<PinCheck> {
-    blocking(state, move |c| {
+    let slot = Shared::clone(state.inner());
+    let check = blocking(state, move |c| {
         let (check, user) = c.auth.recover(
             c.storage()?,
             &user_id,
@@ -167,7 +196,11 @@ pub async fn recover_with_code(
         )?;
         Ok(PinCheck::from(check, user))
     })
-    .await
+    .await?;
+    if check.outcome == PinOutcome::Ok {
+        end_session_state(&slot, &editors, &ai);
+    }
+    Ok(check)
 }
 
 /// Admin only, with the PIN: ten new recovery codes replace the old ones.
@@ -192,7 +225,12 @@ pub async fn renew_recovery_codes(state: State<'_, Shared>, pin: String) -> Res<
 /// Back to the login screen.
 #[tauri::command]
 #[specta::specta]
-pub async fn logout(state: State<'_, Shared>) -> Res<()> {
+pub async fn logout(
+    state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
+) -> Res<()> {
+    end_session_state(state.inner(), &editors, &ai);
     blocking(state, |c| {
         c.auth.logout_from(c.storage().ok());
         Ok(())
@@ -204,12 +242,20 @@ pub async fn logout(state: State<'_, Shared>) -> Res<()> {
 /// nothing to the data folder (presence excepted) until logout.
 #[tauri::command]
 #[specta::specta]
-pub async fn login_gast(state: State<'_, Shared>, vak: String) -> Res<()> {
+pub async fn login_gast(
+    state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
+    vak: String,
+) -> Res<()> {
+    let slot = Shared::clone(state.inner());
     blocking(state, move |c| {
         c.auth.login_gast(c.storage()?, &vak)?;
         Ok(())
     })
-    .await
+    .await?;
+    end_session_state(&slot, &editors, &ai);
+    Ok(())
 }
 
 /// What "Kopieer naar…" did (step 36).

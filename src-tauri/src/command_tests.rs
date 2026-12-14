@@ -51,10 +51,13 @@ impl Rig {
             .unwrap();
         let app = mock_builder()
             .manage(slot)
+            .manage(crate::editor::Editors::default())
+            .manage(Arc::new(crate::ai::AiState::default()))
             .invoke_handler(tauri::generate_handler![
                 crate::commands::read_json,
                 crate::commands::write_json,
                 crate::auth::login_gast,
+                crate::auth::logout,
                 crate::opdrachten::create_opdracht_folder,
                 crate::opdrachten::save_opdracht_image,
                 crate::opdrachten::list_opdracht_images,
@@ -557,4 +560,23 @@ fn opdracht_reads_follow_the_vak_of_a_gast() {
     );
     let all = rig.invoke("read_opdrachten", json!({})).unwrap();
     assert_eq!(all, json!([]), "{all}");
+}
+
+/// Review 1.0 m9: picked files belong to the session; a logout and a login forget them.
+#[test]
+fn a_logout_and_a_login_forget_the_picked_files() {
+    let rig = Rig::new();
+    rig.login_teacher("nat");
+    let picked = rig.core.picked();
+    let token = picked.add("C:/elders/foto.png".into());
+    rig.invoke("logout", json!({})).unwrap();
+    assert_eq!(picked.get(&token), None, "the logout forgets the pick");
+
+    let token = picked.add("C:/elders/foto.png".into());
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    assert_eq!(
+        picked.get(&token),
+        None,
+        "a login forgets the pick of the session before"
+    );
 }
