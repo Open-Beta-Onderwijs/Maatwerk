@@ -39,10 +39,17 @@ pub const IGNORED_DIRS: [&str; 6] = [
     "snapshots",
 ];
 
+/// Whether `name` (a top-level folder) is one of `IGNORED_DIRS`, ASCII-case-insensitively like
+/// the other top-folder checks: a `Snapshots/` made by hand on Windows is the same folder
+/// (review 1.0 n21).
+fn is_ignored_dir(name: &str) -> bool {
+    IGNORED_DIRS.iter().any(|d| d.eq_ignore_ascii_case(name))
+}
+
 /// Whether a change to `rel` (posix, relative to the data folder) is reported (S31).
 pub fn is_relevant(rel: &str) -> bool {
     let first = rel.split('/').next().unwrap_or("");
-    if IGNORED_DIRS.contains(&first) {
+    if is_ignored_dir(first) {
         return false;
     }
     let base = rel.rsplit('/').next().unwrap_or("");
@@ -428,9 +435,7 @@ pub(crate) fn scan_poll(root: &Path, codec: &Codec, year: Option<&str>) -> Scan 
             continue;
         };
         if file_type.is_dir() {
-            if IGNORED_DIRS.contains(&name.as_str())
-                || (is_year_name(&name) && Some(name.as_str()) != year)
-            {
+            if is_ignored_dir(&name) || (is_year_name(&name) && Some(name.as_str()) != year) {
                 continue;
             }
             walk(root, &name, &mut |rel| found.push(rel));
@@ -476,7 +481,7 @@ fn walk(root: &Path, rel_dir: &str, visit: &mut dyn FnMut(String)) {
             continue;
         };
         if file_type.is_dir() {
-            if rel_dir.is_empty() && IGNORED_DIRS.contains(&name.as_str()) {
+            if rel_dir.is_empty() && is_ignored_dir(&name) {
                 continue;
             }
             walk(root, &rel, visit);

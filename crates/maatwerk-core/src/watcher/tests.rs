@@ -230,6 +230,8 @@ fn s31_relevance() {
         "temp/a.json",
         "rapporten/a.json",
         "snapshots/state.json",
+        "Snapshots/state.json", // review 1.0 n21: top folders compare ASCII-case-insensitively
+        "TEMPLATES/a.typ",
         "opdrachten/_preview_x.typ",
         "_preview_x.json",
         "a.txt",
@@ -601,7 +603,7 @@ fn s39_after_a_notification_error_the_os_watch_is_restarted() {
     let options = WatchOptions {
         poll: Duration::from_secs(60),
         restart: Duration::from_millis(200),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
     wait_starts(&started, 2);
@@ -617,7 +619,7 @@ fn s39_polling_continues_without_os_notifications() {
     let options = WatchOptions {
         poll: Duration::from_millis(700),
         restart: Duration::from_secs(60),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
@@ -677,12 +679,37 @@ fn m1_review_os_notifications_are_started_afresh_periodically() {
     let options = WatchOptions {
         poll: Duration::from_secs(60),
         restart: Duration::from_secs(60),
-        refresh: Duration::from_millis(100),
+        refresh: Some(Duration::from_millis(100)),
     };
     let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
     wait_starts(&started, 3);
     watcher.close();
     assert!(starts.load(Ordering::SeqCst) >= 3);
+}
+
+/// Review 1.0 m29: a recursive inotify watch walks the whole data folder, so only Windows
+/// restarts it on a timer.
+#[test]
+fn m29_os_notifications_are_refreshed_on_windows_only() {
+    assert_eq!(WatchOptions::default().refresh.is_some(), cfg!(windows));
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = DataDir::open(tmp.path()).unwrap();
+    let starts = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&starts);
+    let start: Box<StartOsWatch> = Box::new(move |_root, _tx| {
+        counted.fetch_add(1, Ordering::SeqCst);
+        Ok(Box::new(()))
+    });
+    let options = WatchOptions {
+        poll: Duration::from_secs(60),
+        restart: Duration::from_millis(50),
+        refresh: None,
+    };
+    let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
+    watcher.wait_ready();
+    std::thread::sleep(Duration::from_millis(300));
+    watcher.close();
+    assert_eq!(starts.load(Ordering::SeqCst), 1);
 }
 
 #[test]
@@ -749,7 +776,7 @@ fn n6_a_panic_in_the_watcher_thread_restarts_it() {
     let options = WatchOptions {
         poll: Duration::from_millis(700),
         restart: Duration::from_millis(100),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
@@ -928,6 +955,19 @@ fn access_events_are_not_passed_on() {
     );
     assert_eq!(
         event_msg(event(EventKind::Modify(ModifyKind::Any))),
+        Some(vec![path.clone()])
+    );
+    // Review 1.0 n20: an attribute change (chmod, OneDrive) is no content change either.
+    assert_eq!(
+        event_msg(event(EventKind::Modify(ModifyKind::Metadata(
+            notify::event::MetadataKind::Any
+        )))),
+        None
+    );
+    assert_eq!(
+        event_msg(event(EventKind::Modify(ModifyKind::Data(
+            notify::event::DataChange::Any
+        )))),
         Some(vec![path.clone()])
     );
 }
