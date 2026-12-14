@@ -1,10 +1,18 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # cargo-deny: licence allowlist and supply-chain checks (PLAN.md 2.5).
 # Only AGPL-compatible licences may be shipped in the exe. The [licenses] allow list is the one
-# allowlist: tools/check-npm-licenses.mjs reads it for the npm packages too (backlog 0 n2).
+# allowlist: tools/check-npm-licenses.mjs reads it for the npm packages too (backlog 0 n2), and
+# tools/notices/generate.mjs passes it to cargo-about as `accepted` (review 1.0 M14).
 
 [graph]
-targets = ["x86_64-pc-windows-msvc", "aarch64-apple-darwin", "x86_64-apple-darwin"]
+# Every platform 1.0 ships (CI release jobs). tools/notices/generate.mjs reads this list for the
+# third-party notices too, so check and notices cover the same crates (review 1.0 M14).
+targets = [
+  "x86_64-pc-windows-msvc",
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "x86_64-unknown-linux-gnu",
+]
 all-features = true
 
 [licenses]
