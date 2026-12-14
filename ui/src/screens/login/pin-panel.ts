@@ -54,11 +54,27 @@ function fieldsHtml(first: boolean, isAdmin: boolean): string {
     ${help}`;
 }
 
+/** The listeners of the panel mounted on each form, removed by the next mount (review 1.0 B1). */
+const mounted = new WeakMap<HTMLFormElement, AbortController>();
+
 /**
  * Fills `form` with the PIN block and wires it. Returns `focus`, called once
- * the block is in place (after the avatar's flight).
+ * the block is in place (after the avatar's flight), and `dispose`, which
+ * removes the listeners on `form` (the form stays for the next pick). A new
+ * mount on the same form disposes the previous one first.
  */
-export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { focus: () => void } {
+export function mountPinPanel(
+  form: HTMLFormElement,
+  opts: PinPanelOptions,
+): { focus: () => void; dispose: () => void } {
+  mounted.get(form)?.abort();
+  const listeners = new AbortController();
+  mounted.set(form, listeners);
+  const { signal } = listeners;
+  const dispose = () => {
+    listeners.abort();
+    if (mounted.get(form) === listeners) mounted.delete(form);
+  };
   const { user, api } = opts;
   const role = backendRole(opts.role, opts.vak);
   let hasPin = user.hasPin === true;
@@ -169,22 +185,30 @@ export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { f
     }
   }
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    void submit();
-  });
+  form.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      void submit();
+    },
+    { signal },
+  );
   // Not while a PIN is checked or the session starts (review 26-28 m1).
   const back = () => {
     if (ok.getAttribute('aria-busy') !== 'true') opts.onBack();
   };
-  form.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      back();
-    }
-  });
+  form.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        back();
+      }
+    },
+    { signal },
+  );
   form.querySelector('[data-action="back"]')!.addEventListener('click', back);
   showFields();
-  return { focus };
+  return { focus, dispose };
 }

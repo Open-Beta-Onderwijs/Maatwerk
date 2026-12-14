@@ -189,6 +189,8 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   /** The badge the hero flew from, while a user is chosen. */
   let source: HTMLButtonElement | null = null;
   let busy = false;
+  /** Removes the chosen user's PIN listeners from the shared form (review 1.0 B1). */
+  let disposePanel: (() => void) | null = null;
 
   const setStage = (s: Stage) => (root.dataset.stage = s);
   const scroll = wireLoginScroll(panel);
@@ -269,6 +271,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       initials: loginInitials(picked.user, picked.role),
     });
     void loadAvatarPhotos(slot, readPhoto);
+    disposePanel?.();
     const panelApi = mountPinPanel(form, {
       user: picked.user,
       role: picked.role,
@@ -278,6 +281,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       onBack: () => void back(),
       onLoggedIn: (fresh) => logIn(fresh, picked.role),
     });
+    disposePanel = panelApi.dispose;
     pin.hidden = false;
     badge.classList.add('is-flying');
     setStage('user');
@@ -343,6 +347,8 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     pin.hidden = true;
     slot.replaceChildren();
     form.getAnimations().forEach((a) => a.cancel());
+    disposePanel?.();
+    disposePanel = null;
     form.replaceChildren();
     badge.classList.remove('is-flying');
     badge.focus({ preventScroll: true });
