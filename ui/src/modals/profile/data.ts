@@ -17,7 +17,7 @@ import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import type { Rubric } from '../../domain/rubric';
 import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
-import { jaarlaagFromStamklas } from '../../domain/ids';
+import { studentJaarlaag } from '../../domain/ids';
 import { calcResults } from '../../domain/grades';
 import { resolveBestAttempts } from '../../domain/attempts';
 
@@ -64,7 +64,7 @@ export interface ProfileData {
   /** Per school year: how often each observatie was given (only observaties of that test). */
   obsPerYear: Record<string, Record<string, number>>;
   observaties: Observatie[];
-  /** The student's jaarlaag now (from the stamklas). */
+  /** The student's jaarlaag now (from the stamklas, else `student.jaarlaag`, decision 225). */
   currentJaarlaag: number;
 }
 
@@ -102,7 +102,7 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
     jaarlaagByYear,
     obsPerYear,
     observaties: Store.getObservatiesSync() as Observatie[],
-    currentJaarlaag: parseInt(jaarlaagFromStamklas(student.stamklas ?? '') || '0', 10),
+    currentJaarlaag: parseInt(studentJaarlaag(student) || '0', 10),
   };
 }
 
@@ -142,9 +142,7 @@ export async function yearComparisons(d: ProfileData): Promise<YearComparison[]>
   const generation = Store.generation() as number;
   const numbersOf = (yr: string) => vakNumbers(yr, subject, generation);
   const peersOf = (yr: string, jl: string) =>
-    (Store.getStudentsSync(yr) as Student[]).filter(
-      (s) => jaarlaagFromStamklas(s.stamklas ?? '') === jl,
-    );
+    (Store.getStudentsSync(yr) as Student[]).filter((s) => studentJaarlaag(s) === jl);
   const out: YearComparison[] = [];
   for (const yr of d.years) {
     const n = await numbersOf(yr);

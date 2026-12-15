@@ -11,6 +11,7 @@ import {
   nextQuestionId,
   parseGroupName,
   sortStudents,
+  studentJaarlaag,
   subjectFromGroupName,
 } from '../../src/domain/ids';
 import type { Exam, Student } from '../../src/domain/types';
@@ -89,6 +90,16 @@ describe('ids golden', () => {
       );
     }
     expect(out).toEqual(c.output);
+  });
+});
+
+describe('studentJaarlaag (review 1.0 m46, decision 225)', () => {
+  it('reads the stamklas digits, else the jaarlaag field, else nothing', () => {
+    expect(studentJaarlaag({ stamklas: '4B', jaarlaag: '3' })).toBe('4');
+    expect(studentJaarlaag({ stamklas: 'H4A', jaarlaag: '4' })).toBe('4');
+    expect(studentJaarlaag({ stamklas: 'H4A', jaarlaag: '4 havo' })).toBe('4');
+    expect(studentJaarlaag({ stamklas: 'H4A' })).toBe('');
+    expect(studentJaarlaag({})).toBe('');
   });
 });
 

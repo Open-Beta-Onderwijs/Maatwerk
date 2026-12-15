@@ -21,7 +21,7 @@ import {
   pct,
   scorePoints,
 } from './statistics';
-import { fullName, jaarlaagFromStamklas } from './ids';
+import { fullName, studentJaarlaag } from './ids';
 import { examQuestionLabels } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
@@ -365,7 +365,7 @@ export function buildRapportData({
 }: RapportInput) {
   const examId = exam.id;
   const inJaarlaag = exam?.jaarlaag
-    ? students.filter((s) => jaarlaagFromStamklas(s.stamklas) === String(exam.jaarlaag))
+    ? students.filter((s) => studentJaarlaag(s) === String(exam.jaarlaag))
     : students;
 
   const entries = inJaarlaag

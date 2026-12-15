@@ -544,6 +544,18 @@ Paths in this section are relative to `_reference/renderer/`.
   can still hide a message from the unread count (the message itself is always shown), and a
   thread read on another PC can show a message from that window as unread once more here.
 
+### B36. A stamklas without a leading digit has no jaarlaag
+
+- **Where:** reference `modals/rapport.js:190` (the rapport keeps the students whose stamklas
+  starts with the exam's jaarlaag), the profile and Groep bewerken (same rule); port
+  `ui/src/domain/ids.ts` `studentJaarlaag`.
+- **Evidence:** a school that names its classes "H4a" or "V5b" got an empty toets rapport for
+  every exam, without a message, although the student's `jaarlaag` (the CSV `Jaarlaag` column)
+  holds the year; the profile compared the student with no peers (review 1.0 m46).
+- **Port (55b, decision 225):** the rapport, the profile and Groep bewerken fall back to the
+  leading digits of `student.jaarlaag` when the stamklas has none. A stamklas that starts with
+  a digit still decides, so those schools see no change.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

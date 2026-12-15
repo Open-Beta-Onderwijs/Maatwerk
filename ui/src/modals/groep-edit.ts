@@ -6,7 +6,7 @@
 
 import { confirmDialog } from '../components/dialog';
 import { removeWithDataText, removedWithData } from '../domain/group-membership';
-import { fullName, jaarlaagFromStamklas, makeGroupId, parseGroupName } from '../domain/ids';
+import { fullName, makeGroupId, parseGroupName, studentJaarlaag } from '../domain/ids';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import type { Group, Student } from '../domain/types';
 import { renderGroepen } from '../screens/groepen';
@@ -93,7 +93,7 @@ function studentsSectionHtml(group: Group, students: Student[], groupsInJaarlaag
     .join('');
   const rows = students
     .map((s) => {
-      const jl = jaarlaagFromStamklas(s.stamklas);
+      const jl = studentJaarlaag(s);
       const cols = groupsInJaarlaag
         .map((g) => {
           const checked = g.student_ids.includes(s.id) ? 'checked' : '';

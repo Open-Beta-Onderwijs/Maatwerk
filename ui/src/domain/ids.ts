@@ -35,6 +35,16 @@ export function jaarlaagFromStamklas(stamklas: unknown): string {
   return m ? m[1]! : '';
 }
 
+/**
+ * A student's jaarlaag: the leading digits of the stamklas, else those of `student.jaarlaag`
+ * (the CSV `Jaarlaag` column), else ''. The reference read only the stamklas, so an "H4a"
+ * student fell out of the rapport, the profile and Groep bewerken (review 1.0 m46, decision
+ * 225, quirk B36).
+ */
+export function studentJaarlaag(s: Pick<Student, 'stamklas' | 'jaarlaag'>): string {
+  return jaarlaagFromStamklas(s.stamklas) || jaarlaagFromStamklas(s.jaarlaag);
+}
+
 /** Sorts in place by jaarlaag (numeric), stamklas, achternaam; returns the list. */
 export function sortStudents<T extends Partial<Student>>(list: T[]): T[] {
   list.sort((a, b) => {

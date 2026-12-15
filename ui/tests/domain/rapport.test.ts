@@ -383,3 +383,28 @@ describe('C8: rapport group lookup compares ids as strings', () => {
     expect(studentData[0]!.group).toBe('3a nat'); // the reference showed '—'
   });
 });
+
+describe('review 1.0 m46 (decision 225): a stamklas without a leading digit', () => {
+  it('falls back to student.jaarlaag, so an "H4a" student gets a rapport', async () => {
+    const { buildRapportData } = await import('../../src/domain/rapport');
+    const exam = {
+      id: 'e',
+      jaarlaag: '4',
+      questions: [{ id: 'q1', max_points: 2, rtti: 'R', section: 'I', number: 1 }],
+    } as Exam;
+    const { studentData } = buildRapportData({
+      exam,
+      students: [
+        { id: '1', voornaam: 'A', achternaam: 'Een', stamklas: 'H4A', jaarlaag: '4' },
+        { id: '2', voornaam: 'B', achternaam: 'Twee', stamklas: 'H3A', jaarlaag: '3' },
+        { id: '3', voornaam: 'C', achternaam: 'Drie', stamklas: '4B', jaarlaag: '3' },
+      ],
+      groups: [],
+      recordOf: () => ({ scores: { e: { q1: 1 } } }),
+      observaties: [],
+      adviesData: defaultTabData(),
+    });
+    // The stamklas digit wins when there is one ("4B" with jaarlaag 3 stays in jaarlaag 4).
+    expect(studentData.map((d) => d.name).sort()).toEqual(['A Een', 'C Drie']);
+  });
+});
