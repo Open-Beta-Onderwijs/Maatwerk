@@ -12,6 +12,7 @@ import {
   type HistoryEntry,
 } from '../../domain/attempts';
 import { examResultsMany } from '../../domain/grades';
+import { studentJaarlaag } from '../../domain/ids';
 import {
   type ExamNumbers,
   type Formats,
@@ -169,7 +170,8 @@ export function vakNumbers(
   const students = list.flatMap((s) => {
     const id = idText(s?.id);
     if (!id) return [];
-    const j = s.jaarlaag ?? String(s.stamklas ?? '').match(/^\d*/)![0];
+    // As the core (decision 230): `jaarlaag` first, the stamklas digits when it has none.
+    const j = studentJaarlaag(s);
     return [{ id, upper: isUpper(j) }];
   });
   const groups = f
