@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): m30 of item 22, item 23, the rest of 29 (e2e waits), then
+  their files do not overlap): item 23, the rest of 29 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -272,9 +272,14 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `numbers` (breaking for that dev tool; end-to-end test against the a1-a1 golden;
         older STATE lines still say `stats`); a data folder that is not an existing
         directory is refused before storage opens.
-  - [ ] 22. Watcher and berichten load (m29, m30, n20, n21, n30), partly: m29, n20, n21
-        done (`5919956`, watcher refresh on Windows only, attribute events skipped); n30
-        (`8397a54`, seen set copied, not locked over the disk walk). Left: m30.
+  - [x] 22. Watcher and berichten load (m29, m30, n20, n21, n30): m29, n20, n21
+        (`5919956`, watcher refresh on Windows only, attribute events skipped); n30
+        (`8397a54`, seen set copied, not locked over the disk walk); m30 partly
+        (`74368c3`, a per-listing `Viewer` reads role, admin flag and `school.json` once;
+        test). **For the user:** the review's second half, caching decrypted messages per
+        thread across listings, is not done: edits/deletes rewrite the same file name, so a
+        cache keyed on the folder listing is not clearly safe with OneDrive writes. Every
+        listing still decrypts every message.
   - [ ] 23. UI domain consistency (m46-m49, n37-n40, n60, n61)
   - [x] 24. Screens (m50, m51, n42-n47) (`db0775f`): filter rules in pure tested modules
         (behaviour unchanged), exam warnings cached per store generation, rubric delete
