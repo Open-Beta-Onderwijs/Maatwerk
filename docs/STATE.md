@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): item 23, the rest of 29 (e2e waits), then
+  their files do not overlap): the m46 Rust side, items 17 and 25 (with m20), the rest of 29 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -288,7 +288,17 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         thread across listings, is not done: edits/deletes rewrite the same file name, so a
         cache keyed on the folder listing is not clearly safe with OneDrive writes. Every
         listing still decrypts every message.
-  - [ ] 23. UI domain consistency (m46-m49, n37-n40, n60, n61)
+  - [x] 23. UI domain consistency (m46-m49, n37-n40, n60, n61) (`94a63b0`, `bc815e8`,
+        `c2f03fb`, `b71dca6`, `ff43bab`): m46 `studentJaarlaag` (stamklas digits, else
+        `student.jaarlaag`; quirk B36); m47 `opdrachtFitsVak` on `vakkenFit`; m48 import key
+        folds accents; m49 one Dutch `compareStudents`/`compareNames`; n37-n40 (`opaqueId`,
+        `grades.calcResultsWithRubric`, `modals/po-rapport-notice.ts`); n61 one copy of DOM
+        helpers, month and vak names (the 48 inline plurals not done). Unit 1776, chromium
+        e2e 605/605. **For the user (n60, UI side only):** `parseDecimal` strict, so a typed
+        score `0x2` is now kept as text and marked instead of saved as 2 (quirk B37,
+        `normalizeScore` golden overridden in its test); `1e1` still accepted (the grade
+        crate parses it). Rust copies (CLI, grades crate) not changed. **Left (Rust):**
+        `numbers/load.rs` still takes the jaarlaag from the stamklas only (m46).
   - [x] 24. Screens (m50, m51, n42-n47) (`db0775f`): filter rules in pure tested modules
         (behaviour unchanged), exam warnings cached per store generation, rubric delete
         blocked when usage fails, PO delete text by noun, cell menu keyboard + Shift+F10,
