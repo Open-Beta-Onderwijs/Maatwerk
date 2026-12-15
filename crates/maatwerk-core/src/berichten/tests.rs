@@ -952,3 +952,45 @@ fn mark_read_writes_its_own_file() {
     mark_read(&s, a.as_ref(), &t1(), at(1)).unwrap();
     assert_eq!(rev(state), 1);
 }
+
+#[test]
+fn a_listing_reads_the_role_and_school_json_once() {
+    // Review 1.0 m30: one listing checks every thread against the role, the admin flag and
+    // `school.json` it read for the first thread; the next listing reads them again.
+    let (_t, s) = setup();
+    let p1 = ThreadId::parse("toets_2025-2026_p1").unwrap();
+    let t1_target = target_of(&s, &t1()).unwrap().unwrap();
+    let p1_target = target_of(&s, &p1).unwrap().unwrap();
+    let v = docent("gebr-v");
+    let mut viewer = super::access::Viewer::new(&s, Some(&v));
+    assert!(
+        viewer.may_read(&t1(), &t1_target, &[]).unwrap(),
+        "voorzitter"
+    );
+    // The voorzitter loses the sectie and is deactivated during the listing.
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &json!({ "naam": "S", "secties": {} }),
+        Expect::Any,
+    )
+    .unwrap();
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-v.json").unwrap(),
+        &json!({ "id": "gebr-v", "isAdmin": false, "actief": false, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert!(
+        viewer.may_read(&p1, &p1_target, &[]).unwrap(),
+        "the listing keeps what it read"
+    );
+    assert!(
+        !may_read(&s, Some(&v), &p1, &p1_target, &[]).unwrap(),
+        "the next listing sees the change"
+    );
+    // A teacher of another vak reads neither, whichever thread came first.
+    let c = docent("gebr-c");
+    let mut viewer = super::access::Viewer::new(&s, Some(&c));
+    assert!(!viewer.may_read(&t1(), &t1_target, &[]).unwrap());
+    assert!(!viewer.may_read(&p1, &p1_target, &[]).unwrap());
+}

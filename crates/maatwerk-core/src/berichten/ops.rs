@@ -8,7 +8,7 @@ use std::time::SystemTime;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
-use super::access::{Lookup, ThreadTarget, may_read};
+use super::access::{Lookup, ThreadTarget, Viewer, may_read};
 use super::ids::{ThreadId, new_message_id};
 use super::seen::{GRACE, Seen, iso_ms};
 use super::{MAX_TEXT_CHARS, Message, READ_FIELD, TAG_MARK, Tag, TagKind};
@@ -501,6 +501,7 @@ pub fn list_threads(
     let names = storage.list_dir(&dir, true)?;
     let state = read_state(storage, &sess.user_id);
     let mut lookup = Lookup::new(storage);
+    let mut viewer = Viewer::new(storage, session);
     let mut out = Vec::new();
     for name in names {
         let Ok(thread) = ThreadId::parse(&name) else {
@@ -520,7 +521,7 @@ pub fn list_threads(
         let Some(newest) = messages.last() else {
             continue;
         };
-        if !may_read(storage, session, &thread, &target, &messages)? {
+        if !viewer.may_read(&thread, &target, &messages)? {
             continue;
         }
         let last_read = last_read_of(&state, &thread);

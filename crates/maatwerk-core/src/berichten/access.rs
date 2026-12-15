@@ -289,33 +289,80 @@ pub fn may_read(
     target: &ThreadTarget,
     messages: &[Message],
 ) -> Result<bool> {
-    let Some(session) = session else {
-        return Ok(false);
-    };
-    let Some(role) = rights::effective_role(storage, session)? else {
-        return Ok(false); // deactivated
-    };
-    if matches!(role, Role::Gast(_)) {
-        return Ok(false);
+    Viewer::new(storage, session).may_read(thread, target, messages)
+}
+
+/// [`may_read`] for many threads: the session's role, its admin flag and `school.json` are read
+/// once, on first need, and then kept for the rest of one listing (review 1.0 m30). Made per
+/// call, so a change on disk (OneDrive) shows at the next listing.
+pub(super) struct Viewer<'a> {
+    storage: &'a Storage,
+    session: Option<&'a Session>,
+    /// The role holds and is not a Gast's.
+    role_reads: Option<bool>,
+    admin: Option<bool>,
+    school: Option<Value>,
+}
+
+impl<'a> Viewer<'a> {
+    pub(super) fn new(storage: &'a Storage, session: Option<&'a Session>) -> Viewer<'a> {
+        Viewer {
+            storage,
+            session,
+            role_reads: None,
+            admin: None,
+            school: None,
+        }
     }
-    let user = session.user_id.as_str();
-    if target.linked.contains(user) || is_tagged(messages, user) {
-        return Ok(true);
+
+    pub(super) fn may_read(
+        &mut self,
+        thread: &ThreadId,
+        target: &ThreadTarget,
+        messages: &[Message],
+    ) -> Result<bool> {
+        let Some(session) = self.session else {
+            return Ok(false);
+        };
+        let role_reads = match self.role_reads {
+            Some(r) => r,
+            // `None`: deactivated.
+            None => *self.role_reads.insert(
+                rights::effective_role(self.storage, session)?
+                    .is_some_and(|role| !matches!(role, Role::Gast(_))),
+            ),
+        };
+        if !role_reads {
+            return Ok(false);
+        }
+        let user = session.user_id.as_str();
+        if target.linked.contains(user) || is_tagged(messages, user) {
+            return Ok(true);
+        }
+        let admin = match self.admin {
+            Some(a) => a,
+            None => *self.admin.insert(is_admin(self.storage, user)?),
+        };
+        if admin {
+            return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
+        }
+        if let ThreadId::Opdracht { .. } | ThreadId::Rubric { .. } = thread {
+            return Ok(false);
+        }
+        let school = match &mut self.school {
+            Some(s) => s,
+            none => none.insert(
+                self.storage
+                    .read_json(&RelPath::parse("school.json")?)
+                    .ok()
+                    .flatten()
+                    .unwrap_or(Value::Null),
+            ),
+        };
+        Ok(rights::bestuur_of(school, &target.vak)
+            .iter()
+            .any(|id| id == user))
     }
-    if is_admin(storage, user)? {
-        return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
-    }
-    if let ThreadId::Opdracht { .. } | ThreadId::Rubric { .. } = thread {
-        return Ok(false);
-    }
-    let school = storage
-        .read_json(&RelPath::parse("school.json")?)
-        .ok()
-        .flatten()
-        .unwrap_or(Value::Null);
-    Ok(rights::bestuur_of(&school, &target.vak)
-        .iter()
-        .any(|id| id == user))
 }
 
 fn is_admin(storage: &Storage, user_id: &str) -> Result<bool> {
