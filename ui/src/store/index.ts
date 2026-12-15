@@ -145,6 +145,7 @@ export const Store = {
   getOpdrachten: opdrachten.getOpdrachten,
   getOpdrachtenSync: opdrachten.getOpdrachtenSync,
   upsertOpdracht: opdrachten.upsertOpdracht,
+  createOpdracht: opdrachten.createOpdracht,
   newOpdrachtId: opdrachten.newOpdrachtId,
   copyOpdracht: opdrachten.copyOpdracht,
   copyOpdrachtVersions: opdrachten.copyOpdrachtVersions,

@@ -52,7 +52,7 @@ import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets
 import { questionRow } from './toets-edit-row';
 import { isTotalExam } from '../domain/total-exam';
 import { fitsWiVariants, withWisSubs } from '../domain/wis-subs';
-import { addMissingVariants } from './obs-variants';
+import { askMissingVariants } from './obs-variants';
 import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
 interface Observatie {
@@ -480,9 +480,12 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
               }
               original = { ...withWisSubs(original, chosen), volgnummer: wisSubs.volgnummer() };
             }
-            // Decision 188: linked observaties get the test's missing subcategories, after asking.
-            if (!obsLocked && !(await addMissingVariants({ ...withVak, ...original }, obs_ids)))
-              return;
+            // Decision 188: linked observaties get the test's missing subcategories, after asking;
+            // written once the exam is saved (review 1.0 m10).
+            const widenObs = obsLocked
+              ? null
+              : await askMissingVariants({ ...withVak, ...original }, obs_ids);
+            if (!obsLocked && !widenObs) return;
             const resits: Exam[] = hasAttempts ? Store.getResitsSync(exam.id, toetsYear) : [];
             if (resits.length) {
               // With attempts the family is saved at once (decision 5): the core checks every
@@ -502,6 +505,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             } else {
               await Store.upsertExam(original, toetsYear);
             }
+            await widenObs?.();
             // Last: it cannot be undone, and a refused save above must not have cost any indication
             // (review 20 M2). Only what the exam had: ticked on and off again changes nothing (m1).
             for (const obsId of deselectedObs) {

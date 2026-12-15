@@ -209,11 +209,25 @@ pub fn store(
     if !existing.is_empty() && !overwrite {
         return Ok(Stored::Exists { name });
     }
-    for f in &existing {
-        storage.delete(&dir.join(f)?)?;
-    }
+    // The new file first, then the others of the same name (another extension or case): a failed
+    // write keeps the old image (review 1.0 m10, 03 m5).
     let file = format!("{name}.{ext}");
     storage.write_bytes(&dir.join(&file)?, bytes, Expect::Any)?;
+    if !existing.is_empty() {
+        let now = storage.list_dir(&dir, false)?;
+        let listed_as_written = now.contains(&file);
+        for f in now
+            .iter()
+            .filter(|f| stem_of(f).eq_ignore_ascii_case(&name))
+        {
+            // On a case-insensitive file system the new file can keep an old name's case
+            // (`Foto.png` for `foto.png`): that entry is the new image.
+            let is_new = f == &file || (!listed_as_written && f.eq_ignore_ascii_case(&file));
+            if !is_new {
+                storage.delete(&dir.join(f)?)?;
+            }
+        }
+    }
     Ok(Stored::Saved {
         file: format!("images/{file}"),
         name,
@@ -606,6 +620,43 @@ mod tests {
         // Missing source and missing folder are fine.
         copy(&s, "nope", "op_3").unwrap();
         assert_eq!(delete_all(&s, "nope").unwrap(), None);
+    }
+
+    /// Review 1.0 m10 (03 m5): the new image is written before the old one goes, so a failed
+    /// write keeps the old image.
+    #[test]
+    fn a_failed_overwrite_keeps_the_old_image() {
+        let (_tmp, s) = storage();
+        store(&s, "op_1", "foto", "jpg", b"oud", false).unwrap();
+        // A folder where the new file would go: its write fails.
+        let root = s.data_dir().root().to_path_buf();
+        std::fs::create_dir_all(root.join("opdrachten/op_1/images/foto.png")).unwrap();
+        assert!(store(&s, "op_1", "foto", "png", &png(4, 4), true).is_err());
+        assert_eq!(
+            std::fs::read(root.join("opdrachten/op_1/images/foto.jpg")).unwrap(),
+            b"oud"
+        );
+    }
+
+    /// An overwrite that differs only in case leaves one file, the new bytes (both on a
+    /// case-insensitive and a case-sensitive file system).
+    #[test]
+    fn an_overwrite_in_another_case_leaves_one_file() {
+        let (_tmp, s) = storage();
+        store(&s, "op_1", "Foto", "png", b"oud", false).unwrap();
+        let saved = store(&s, "op_1", "foto", "png", b"nieuw", true).unwrap();
+        assert_eq!(
+            saved,
+            Stored::Saved {
+                file: "images/foto.png".into(),
+                name: "foto".into()
+            }
+        );
+        let dir = images_dir("op_1").unwrap();
+        let files = s.list_dir(&dir, false).unwrap();
+        assert_eq!(files.len(), 1, "{files:?}");
+        let rel = dir.join(&files[0]).unwrap();
+        assert_eq!(s.read_bytes(&rel).unwrap().unwrap(), b"nieuw");
     }
 
     #[test]

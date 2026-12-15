@@ -217,8 +217,6 @@ export async function openOpdrachtModal(
           allObs.filter((o) => obsFitsSelection(o, schoolsoort, vakken, jl)).map((o) => o.id),
         );
         const id = existing?.id ?? newId;
-        // C14: a new opdracht gets its folder (main.typ, lib.typ, opdracht.typ).
-        if (!existing) await window.maatwerk.createOpdrachtFolder(id);
         const saved: OpdrachtForm = {
           id,
           naam,
@@ -231,7 +229,9 @@ export async function openOpdrachtModal(
           ...(versie ? { versie } : {}),
           ...(versieGroep ? { versieGroep } : {}),
         };
-        await Store.upsertOpdracht(saved);
+        // C14: a new opdracht gets its folder, after its record claimed the id (review 1.0 m10).
+        if (existing) await Store.upsertOpdracht(saved);
+        else await Store.createOpdracht(saved);
         return saved;
       };
 

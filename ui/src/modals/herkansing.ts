@@ -33,7 +33,7 @@ import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 import { isPo } from '../domain/po';
 import { sameWisSubs, withWisSubs } from '../domain/wis-subs';
-import { addMissingVariants } from './obs-variants';
+import { askMissingVariants } from './obs-variants';
 import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
@@ -268,6 +268,8 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               toast('Vul een naam in.', 'error');
               return;
             }
+            // Decision 188: written once the family is saved (review 1.0 m10).
+            let widenObs: (() => Promise<void>) | null = null;
             let shared: Partial<Exam> = {
               ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
               periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
@@ -284,7 +286,10 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               shared = withWisSubs(shared, chosen);
               if (!sameWisSubs(withVak, shared)) shared.volgnummer = wisSubs.volgnummer();
               const next = { ...withVak, ...shared } as Exam;
-              if (!isPo(parent) && !(await addMissingVariants(next, parent.obs_ids ?? []))) return;
+              if (!isPo(parent)) {
+                widenObs = await askMissingVariants(next, parent.obs_ids ?? []);
+                if (!widenObs) return;
+              }
             }
 
             // The whole family at once (decision 5): the core checks the members agree. Each
@@ -301,6 +306,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               ],
               year,
             );
+            await widenObs?.();
 
             d.close();
             toast('Verzamelkaart opgeslagen.', 'success');

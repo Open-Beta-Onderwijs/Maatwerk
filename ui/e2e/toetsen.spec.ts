@@ -1188,3 +1188,54 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
   const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa2.json');
   expect(obs.subjects).toEqual(['wisa']);
 });
+
+// Review 1.0 m10 (09 m1): the observaties are widened after the exam save, so a refused exam save
+// leaves them as they were.
+test('wiskunde: a refused exam save does not widen the observaties', async ({ page }) => {
+  const WI_TEACHER = 'gebr-1756713600003';
+  await page.goto('/');
+  const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+  const id = 'wi-e2e-refused';
+  await seedFiles(page, {
+    [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    'observaties/obs-e2e-wa3.json': {
+      id: 'obs-e2e-wa3',
+      naam: 'Nog eens alleen A',
+      icon: '🔢',
+      subjects: ['wisa'],
+      jaarlagen: ['5'],
+      schoolsoort: [],
+    },
+    [examFile(id)]: {
+      id,
+      title: 'Matrices',
+      subject: 'wi',
+      kind: 'toets',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      subcategory: 'wisa',
+      volgnummer: 503,
+      type: 'regular',
+      diagnostic: false,
+      weging: 1,
+      weging_se: 1,
+      n_term: 1,
+      structureMode: 'roman',
+      obs_ids: ['obs-e2e-wa3'],
+      questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, rtti: 'R' }],
+    },
+  });
+  await login(page, 'wi', WI_TEACHER);
+  await toetsen(page);
+  await menu(page, id, 'solo', 'Toets bewerken');
+  await page.locator('.wis-sub-field .sub-btn[data-sub="wisb"]').click();
+  await withMock(page, (m, p) => m.fail('writeJson', p), examFile(id));
+  await page.locator('#f-esave').click();
+  const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
+  await ask.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.locator('.toast').last()).toBeVisible();
+  await expect(page.locator('#f-esave')).toBeVisible();
+  expect((await readExam(page, id)).subcategory).toBe('wisa');
+  const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa3.json');
+  expect(obs.subjects).toEqual(['wisa']);
+});

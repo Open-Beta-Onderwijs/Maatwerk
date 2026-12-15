@@ -283,7 +283,7 @@ export async function removePhotoFile(path: string): Promise<void> {
  * Puts the photo at `written` back as it was before a save that was then refused: the previous
  * photo when it lived there, else nothing (review 26-28 m2). Failures are only logged.
  */
-async function undoPhoto(
+export async function undoPhoto(
   written: string,
   before: string | null,
   beforeDataUrl: string | null,

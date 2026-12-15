@@ -814,9 +814,10 @@ export class MockApi implements MaatwerkApi {
     this.mkdir(dir);
     const existing = this.list(dir).filter((f) => stem(f) === name);
     if (existing.length && !overwrite) return { status: 'exists', name };
-    for (const f of existing) this.files.delete(`${dir}/${f}`);
+    // As the core: the new file first, then the others of the same name (review 1.0 m10).
     const file = `${name}.${ext}`;
     this.putFile(`${dir}/${file}`, bytes);
+    for (const f of existing) if (f !== file) this.files.delete(`${dir}/${f}`);
     return { status: 'saved', file: `images/${file}`, name };
   }
 
