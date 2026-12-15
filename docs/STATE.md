@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): m28 UI and the rest of 29 (agent running) (e2e waits), then
+  their files do not overlap): item 20 (agent running), then one at a time: 13, 16, 19, 26, 28 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -272,9 +272,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         core fails closed ("De AI-instellingen van de school konden niet gelezen worden.");
         n22 only titel, vakken, schoolsoort, jaarlagen, observaties reach the CLI; n31
         atomic `ai_save_context`, syllabus folder off the runtime; m26, n15-n19 as proposed.
-        Workspace tests green. **Left:** m28 UI (`ui/src/shell/user-badge.ts:214`
-        `.catch(() => true)`); m22 (keep `undo/` backups across runs) needs UI work and a
-        rule for when old backups are cleared: ask the user.
+        Workspace tests green. m28 UI (`99cd86f`): user menu AI switch fails closed with the
+        same Dutch text, menu opens once the switch is known; mock like core (damaged file
+        = error, detect off, send refused; missing file = on); unit + e2e. **Left:** m22
+        (keep `undo/` backups across runs) needs UI work and a rule for when old backups
+        are cleared: ask the user.
   - [x] 18. Typst render limits (m17-m20, n10-n14) (`781ca91`; m20 `6ea53c5` UI, `150526f` Rust): renders given
         up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
         helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
@@ -333,12 +335,12 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         queue cleanup; session/filter saves serialised; doc comments moved. Bindings
         regenerated (doc comments only).
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
-  - [ ] 29. Tests that depend on time (m61), partly (`3d25a69`, `031e315`, `7072ae8`): fake
-        timers in quit-guard/one-at-a-time tests; gated compile in the editor close test;
-        `render_time_limit()` (120 s outside tests, `with_render_limit` in tests) with
-        looping-Typst timeout tests; watcher tests wait on signals. **Left:** the 7
-        `waitForTimeout` in the CI e2e specs (mock counter + positive markers) and the
-        watcher test near line 770 (fixed window): done (`09905f7`, waits on signals).
+  - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
+        `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
+        editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
+        tests) with looping-Typst timeout tests; watcher tests wait on signals; the 7
+        `waitForTimeout` in the CI e2e specs replaced by real conditions (each changed spec
+        3x green, `visual-ci-chromium` 186/186; `visual-ci-webkit` only checkable in CI).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
 
