@@ -384,8 +384,8 @@ describe('C8: rapport group lookup compares ids as strings', () => {
   });
 });
 
-describe('review 1.0 m46 (decision 225): a stamklas without a leading digit', () => {
-  it('falls back to student.jaarlaag, so an "H4a" student gets a rapport', async () => {
+describe('review 1.0 m46 (decision 230): student.jaarlaag first', () => {
+  it('reads student.jaarlaag first, so an "H4a" student gets a rapport', async () => {
     const { buildRapportData } = await import('../../src/domain/rapport');
     const exam = {
       id: 'e',
@@ -404,8 +404,8 @@ describe('review 1.0 m46 (decision 225): a stamklas without a leading digit', ()
       observaties: [],
       adviesData: defaultTabData(),
     });
-    // The stamklas digit wins when there is one ("4B" with jaarlaag 3 stays in jaarlaag 4).
-    expect(studentData.map((d) => d.name).sort()).toEqual(['A Een', 'C Drie']);
+    // The jaarlaag field wins over the stamklas digit ("4B" with jaarlaag 3 is in jaarlaag 3).
+    expect(studentData.map((d) => d.name).sort()).toEqual(['A Een']);
   });
 });
 

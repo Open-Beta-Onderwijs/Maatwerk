@@ -36,13 +36,13 @@ export function jaarlaagFromStamklas(stamklas: unknown): string {
 }
 
 /**
- * A student's jaarlaag: the leading digits of the stamklas, else those of `student.jaarlaag`
- * (the CSV `Jaarlaag` column), else ''. The reference read only the stamklas, so an "H4a"
- * student fell out of the rapport, the profile and Groep bewerken (review 1.0 m46, decision
- * 225, quirk B36).
+ * A student's jaarlaag: the leading digits of `student.jaarlaag` (the CSV `Jaarlaag` column),
+ * else, when it is missing or empty, those of the stamklas, else ''. Core reads it the same way
+ * (`numbers/load.rs`). The reference read only the stamklas, so an "H4a" student fell out of the
+ * rapport, the profile and Groep bewerken (review 1.0 m46, decision 230, quirk B36).
  */
 export function studentJaarlaag(s: Pick<Student, 'stamklas' | 'jaarlaag'>): string {
-  return jaarlaagFromStamklas(s.stamklas) || jaarlaagFromStamklas(s.jaarlaag);
+  return jaarlaagFromStamklas(s.jaarlaag) || jaarlaagFromStamklas(s.stamklas);
 }
 
 /** Dutch text order with digits as numbers ("4a2" before "4a10"); the shared files sort by it. */

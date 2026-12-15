@@ -552,9 +552,10 @@ Paths in this section are relative to `_reference/renderer/`.
 - **Evidence:** a school that names its classes "H4a" or "V5b" got an empty toets rapport for
   every exam, without a message, although the student's `jaarlaag` (the CSV `Jaarlaag` column)
   holds the year; the profile compared the student with no peers (review 1.0 m46).
-- **Port (55b, decision 225):** the rapport, the profile and Groep bewerken fall back to the
-  leading digits of `student.jaarlaag` when the stamklas has none. A stamklas that starts with
-  a digit still decides, so those schools see no change.
+- **Port (55b, decision 230, amends 225):** the rapport, the profile and Groep bewerken read the
+  leading digits of `student.jaarlaag` first and the stamklas digits only when the student has
+  no jaarlaag (missing or empty), as core's numbers do (`numbers/load.rs`). A student whose
+  jaarlaag field and stamklas disagree ("4B", jaarlaag 3) now counts in jaarlaag 3.
 
 ### B37. A typed number is read with `Number()`
 
