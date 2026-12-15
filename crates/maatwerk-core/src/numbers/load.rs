@@ -34,7 +34,7 @@ pub struct YearData {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Student {
     pub id: String,
-    /// Years 4-6 (`isUpperSchool` of the card: `jaarlaag`, else the stamklas's leading digits).
+    /// Years 4-6 (`isUpperSchool` of [`student_jaarlaag`]).
     pub upper: bool,
 }
 
@@ -69,6 +69,15 @@ pub fn is_upper(jaarlaag: Option<&Value>) -> bool {
 fn jaarlaag_from_stamklas(stamklas: Option<&Value>) -> Value {
     let text = stamklas.and_then(id_text).unwrap_or_default();
     Value::String(text.chars().take_while(char::is_ascii_digit).collect())
+}
+
+/// A student's jaarlaag (`studentJaarlaag`, decision 230): the leading digits of `jaarlaag`,
+/// else, when it has none (missing, null, empty, blank, " 5", "x"), those of the stamklas.
+fn student_jaarlaag(student: &Value) -> Value {
+    match jaarlaag_from_stamklas(student.get("jaarlaag")) {
+        Value::String(s) if s.is_empty() => jaarlaag_from_stamklas(student.get("stamklas")),
+        digits => digits,
+    }
 }
 
 fn rel(path: &str) -> Result<RelPath> {
@@ -154,13 +163,7 @@ pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
         .iter()
         .filter_map(|s| {
             let id = id_text(s.get("id")?)?;
-            // `s.jaarlaag ?? jaarlaagOf(s)`: only a missing or null jaarlaag falls back.
-            let upper = match s.get("jaarlaag") {
-                None | Some(Value::Null) => {
-                    is_upper(Some(&jaarlaag_from_stamklas(s.get("stamklas"))))
-                }
-                some => is_upper(some),
-            };
+            let upper = is_upper(Some(&student_jaarlaag(s)));
             Some(Student { id, upper })
         })
         .collect())
@@ -255,6 +258,14 @@ mod tests {
             { "id": "4h2", "stamklas": "4h2" },
             { "id": "3a", "stamklas": "3a", "jaarlaag": "3" },
             { "id": "h4b", "stamklas": "H4b" },
+            // Decision 230: a jaarlaag without leading digits (`studentJaarlaag`) is missing too,
+            // e.g. '' from a student CSV without the Jaarlaag column; the stamklas counts.
+            { "id": "empty", "stamklas": "4a", "jaarlaag": "" },
+            { "id": "blank", "stamklas": "5b", "jaarlaag": "  " },
+            { "id": "text", "stamklas": "6c", "jaarlaag": "x" },
+            { "id": "null", "stamklas": "4d", "jaarlaag": null },
+            { "id": "digits", "stamklas": "3b", "jaarlaag": "4a" },
+            { "id": "spaced", "stamklas": "3c", "jaarlaag": " 5" },
         ]});
         storage
             .write_json(&rel, &list, crate::storage::Expect::Any)
@@ -270,6 +281,12 @@ mod tests {
             ("4h2", true),
             ("3a", false),
             ("h4b", false),
+            ("empty", true),
+            ("blank", true),
+            ("text", true),
+            ("null", true),
+            ("digits", true),
+            ("spaced", false),
         ]
         .map(|(id, u)| (id.to_owned(), u));
         assert_eq!(upper, want);
