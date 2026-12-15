@@ -26,6 +26,22 @@ describe('MockApi', () => {
     expect(exams.length).toBeGreaterThan(0);
   });
 
+  it('a new folder gets school.json with the 0.47.0 floor, a seeded one keeps its own (m31)', async () => {
+    // As `Storage::seed_initial_data` (decision 228): only a folder with nothing of a school.
+    const fresh = new MockApi();
+    const school = (await fresh.readJson('school.json')) as Record<string, unknown> & {
+      _meta: { rev: number; updatedBy: unknown };
+    };
+    expect(school.minAppVersion).toBe('0.47.0');
+    expect(school._meta.rev).toBe(1);
+    expect(school._meta.updatedBy).toBeNull();
+    expect((await fresh.dataFolderStatus()).readOnly).toBeNull();
+    const before = await api.readJson('school.json');
+    expect(await new MockApi(seed).readJson('school.json')).toEqual(before);
+    const syncing = new MockApi({ files: { 'config.json': { text: '{}' } }, dirs: [] });
+    expect(await syncing.readJson('school.json')).toBeNull();
+  });
+
   it('readJson: null for a missing file, corrupt_json with the hash for an unparsable one', async () => {
     expect(await api.readJson('nope.json')).toBeNull();
     expect(await api.readJsonVersioned('nope.json')).toEqual({ data: null, hash: null });

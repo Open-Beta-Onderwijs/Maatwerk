@@ -128,6 +128,8 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
 export const MOCK_APP_VERSION = '0.47.1';
+/** `app_version::FOLDER_MIN_APP_VERSION`: the floor of a new folder (decision 228, m31). */
+export const FOLDER_MIN_APP_VERSION = '0.47.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -297,9 +299,35 @@ export class MockApi implements MaatwerkApi {
     }
     for (const dir of seed.dirs) this.mkdir(dir);
     // seed_initial_data() in maatwerk-core
+    if (this.isNewFolder()) this.seedSchool();
     this.mkdir('afbeeldingen');
     this.mkdir('opdrachten');
     this.tidyPresence();
+  }
+
+  /**
+   * `Storage::is_new_folder`: no users, no years, no `config.json` and no key file (or its
+   * copy). The mock has no encrypted names.
+   */
+  private isNewFolder(): boolean {
+    const paths = [...this.files.keys()];
+    return (
+      !paths.some((p) => /^gebruikers\/[^/]+\.json$/.test(p)) &&
+      ![...this.dirs].some((d) => /^\d{4}-\d{4}$/.test(d)) &&
+      !this.files.has('config.json') &&
+      !this.files.has('sleutels.json') &&
+      !this.files.has('snapshots/sleutels.json')
+    );
+  }
+
+  /**
+   * `Storage::seed_school` (decision 228, review 1.0 m31): a new folder gets `school.json` with
+   * the floor `minAppVersion`, before anything else is written.
+   */
+  private seedSchool(): void {
+    if (this.files.has('school.json')) return;
+    const school = stampMeta({ minAppVersion: FOLDER_MIN_APP_VERSION }, null, null);
+    this.putFile('school.json', encoder.encode(JSON.stringify(school, null, 2) + '\n'));
   }
 
   /** The `userId` in a presence file, or null when it does not read. */
