@@ -6,6 +6,7 @@
 
 // The legacy build: pdf.js 6's modern build uses JS (Math.sumPrecise, Map#getOrInsertComputed)
 // that older WebKit lacks (macOS 12+, WebKitGTK on Ubuntu 24.04); legacy carries the polyfills.
+import { byId } from './utils/dom';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
@@ -23,12 +24,6 @@ const FIT_MARGIN = 32;
 const WHEEL_STEP = 50;
 /** Pages this far outside the view are rendered ahead. */
 const RENDER_AHEAD = '500px 0px';
-
-function byId<T extends HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 const viewer = byId<HTMLElement>('viewer');
 const statusEl = byId<HTMLElement>('status');

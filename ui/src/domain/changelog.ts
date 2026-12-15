@@ -10,6 +10,9 @@
 // A bullet may continue on indented lines; `**vet**` is the only markup. Text before the first
 // section and any other line is ignored. Pure.
 
+import { esc } from '../utils/html';
+import { MONTHS } from './months';
+
 export interface ChangelogEntry {
   version: string;
   /** `YYYY-MM-DD`, or null when the heading has no readable date. */
@@ -18,21 +21,6 @@ export interface ChangelogEntry {
   dateText: string;
   items: string[];
 }
-
-const MONTHS = [
-  'januari',
-  'februari',
-  'maart',
-  'april',
-  'mei',
-  'juni',
-  'juli',
-  'augustus',
-  'september',
-  'oktober',
-  'november',
-  'december',
-];
 
 const HEADING = /^##\s+(\d+\.\d+\.\d+)\s*(?:\((.*)\))?\s*$/;
 
@@ -112,13 +100,7 @@ export function recentEntries(
     .sort((a, b) => compareVersions(b.version, a.version));
 }
 
-const escapeHtml = (s: string) =>
-  s.replace(
-    /[&<>"']/g,
-    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,
-  );
-
 /** One bullet as HTML: escaped, `**vet**` bold. */
 export function itemHtml(text: string): string {
-  return escapeHtml(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  return esc(text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }

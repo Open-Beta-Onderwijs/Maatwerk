@@ -3,6 +3,7 @@
 // main.typ and lib.typ in the editor (split from editor-init.js in step 44b): the warning
 // banner, "Bekijk verschillen" against the bundled version and "Herstel standaardversie".
 
+import { byId } from '../utils/dom';
 import type { ProjectFileInfo } from '../bridge/bindings';
 import { renderDiff } from '../editor-live';
 import { askConfirm, callEditor } from './bridge';
@@ -23,12 +24,6 @@ import { setStatus } from './status';
 const BANNER_TEXT =
   'Dit bestand bepaalt de opmaak van de opdracht. Wijzig het alleen als je weet wat je doet: ' +
   'een fout hier kan de opdracht onbruikbaar maken.';
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 function button(id: string, text: string, onClick: () => void): HTMLButtonElement {
   const btn = document.createElement('button');

@@ -5,6 +5,7 @@
 // school-wide in `instellingen.json` `gemiddelden`. A table with rows Methode, Decimalen and
 // Voorbeelden; the examples are the grade rules' (`shownAverage`), live.
 
+import { el } from '../../utils/dom';
 import { formatShown } from '../../domain/format';
 import { shownTextColor } from '../../domain/grade-colors';
 import { readFormats, type Formats } from '../../domain/numbers';
@@ -33,13 +34,6 @@ const COLUMNS: readonly [Key, string][] = [
   ['r', 'Jaargemiddelde (r)'],
   ['se', 'SE-gemiddelde'],
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-}
 
 /** The example cells of one format: "5,45 → 5,5", red when the shown value fails. */
 export function exampleRows(

@@ -5,6 +5,7 @@
 // offers their version or a copy of this one. Closing waits for the writes (U9). Unsaved and
 // failed are kept per file (review 1.0 M7): a save of one file says nothing about another.
 
+import { byId } from '../utils/dom';
 import { ask, askConfirm, notifyParent } from './bridge';
 import { errorCode } from '../bridge/errors';
 import { MAIN_FILE, editor, entry, files, opdrachtId, stripBom, switchTo, textOf } from './files';
@@ -23,12 +24,6 @@ let replacingDoc = false; // "Hun versie laden" sets the text without saving it
 let dataDir: string | null = null;
 let mainWriter: MainWriter | null = null;
 let onTheirsLoaded: () => void = () => {};
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 /** The data folder is known: saving can start. */
 export function setDataDir(dir: string): void {

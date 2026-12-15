@@ -6,6 +6,7 @@
 // cohort always counts every class of the year, not only the filtered ones. Pure: the grade
 // numbers of the card come from the crate (`cohortCardNumbers`).
 
+import { WI_VARIANT_NAMES } from './vakken';
 import { isUpperSchool, type GroupCardNumbers } from './cards';
 import { numbersInVariant, type VakNumbers } from './numbers';
 import { groupWisSub } from './rights';
@@ -39,12 +40,10 @@ export interface Cohort<G extends CohortGroup = CohortGroup> {
 }
 
 const VARIANTS = ['wisa', 'wisb', 'wisc', 'wisd'];
-const VARIANT_NAMES: Record<string, string> = {
-  wisa: 'wiskunde A',
-  wisb: 'wiskunde B',
-  wisc: 'wiskunde C',
-  wisd: 'wiskunde D',
-};
+/** "wiskunde A": the variant name inside a title ("4 wiskunde A"). */
+const VARIANT_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(WI_VARIANT_NAMES).map(([k, n]) => [k, n.charAt(0).toLowerCase() + n.slice(1)]),
+);
 
 /** The schoolsoorten of a class in display order. */
 function soorten(g: CohortGroup): string[] {

@@ -10,6 +10,7 @@
  * @codemirror/state, so the "multiple instances" error of separate CDN bundles cannot occur.
  */
 
+import { byId } from './utils/dom';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
@@ -75,12 +76,6 @@ import { wrapIndent } from './editor/wrap-indent';
 import { registerEmojiFont } from './utils/emoji-font';
 import { blockFileDrops } from './utils/no-file-drop';
 import { applyStyleData } from './utils/style-data';
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 blockFileDrops();
 // editor.html has no style="" (strict CSP): initial hidden states are data-display.

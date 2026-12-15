@@ -32,7 +32,8 @@ import {
 } from './cards';
 import type { EditorAi } from './client';
 import { Composer, type PendingAttachment } from './composer';
-import { append, h, icon, monogramEl } from './dom';
+import { append, h } from '../../utils/dom';
+import { icon, monogramEl } from './dom';
 import { installList } from './install';
 import { markdown } from './markdown';
 import {

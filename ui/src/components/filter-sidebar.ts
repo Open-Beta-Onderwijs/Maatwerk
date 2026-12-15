@@ -6,6 +6,7 @@
 // change does live in shell/filter-bar.ts, the rules in shell/filter-model.ts. A redraw keeps the
 // focused control, the search text and the scroll positions.
 
+import { el } from '../utils/dom';
 import {
   type Chip,
   type FilterGroup,
@@ -31,17 +32,6 @@ const queries = new Map<string, string>();
 
 export function clearFilterSearches(): void {
   queries.clear();
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  cls?: string,
-  text?: string,
-): HTMLElementTagNameMap[K] {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
 }
 
 function legendOf(g: FilterGroup): HTMLLegendElement {

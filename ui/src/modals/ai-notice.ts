@@ -6,7 +6,8 @@
 
 import type { AiApi } from '../bridge/ai-api';
 import { openDialog } from '../components/dialog';
-import { h, icon } from '../editor/ai/dom';
+import { icon } from '../editor/ai/dom';
+import { h } from '../utils/dom';
 
 const SENT = [
   'De tekst van deze opdracht (opdracht.typ) en de opmaakbestanden',

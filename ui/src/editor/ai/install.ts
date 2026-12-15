@@ -5,7 +5,8 @@
 // styles/ai-install.css (tokens only, so both documents can load it).
 
 import type { AiProvider, InstallHelp } from '../../bridge/ai-api';
-import { copyText, h, monogramEl } from './dom';
+import { copyText, h } from '../../utils/dom';
+import { monogramEl } from './dom';
 
 /** Who makes each CLI. */
 export const MAKER: Record<string, string> = {

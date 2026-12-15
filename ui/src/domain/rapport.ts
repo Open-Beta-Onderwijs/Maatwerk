@@ -6,6 +6,7 @@
 // port: T26 (non-numeric score), T27 (`$` guard) and B9 (wiskunde advice file).
 // The numbers come from the core (crates/maatwerk-grades, decisions 4, 5, 6, 15, 16, 17).
 
+import { VAK_NAMES, WI_VARIANT_NAMES } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
 import { RTTI_HEX } from './rtti-names';
@@ -123,20 +124,10 @@ export function assembleVragen(
   return total ? rows.filter((v) => v.kind === 'normal' || v.max > 0) : rows;
 }
 
-export const WI_SUB_DISPLAY: Record<string, string> = {
-  wisob: 'Wiskunde',
-  wisa: 'Wiskunde A',
-  wisb: 'Wiskunde B',
-  wisc: 'Wiskunde C',
-  wisd: 'Wiskunde D',
-};
+/** The rapport names wiskunde onderbouw plain "Wiskunde". */
+export const WI_SUB_DISPLAY: Record<string, string> = { wisob: VAK_NAMES.wi, ...WI_VARIANT_NAMES };
 
-export const SUBJECT_DISPLAY: Record<string, string> = {
-  nat: 'Natuurkunde',
-  bio: 'Biologie',
-  schk: 'Scheikunde',
-  wi: 'Wiskunde',
-};
+export const SUBJECT_DISPLAY: Record<string, string> = VAK_NAMES;
 
 export function subjectDisplayName<S extends string | undefined>(subject: S): string | S {
   if (subject === undefined) return subject;

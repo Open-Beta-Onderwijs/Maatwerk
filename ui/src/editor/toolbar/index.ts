@@ -3,6 +3,7 @@
 // The editor toolbar (split from editor-init.js in step 44b): buttons with `data-action` run an
 // action on the view, buttons with `data-popup` open a popup.
 
+import { byId } from '../../utils/dom';
 import type { EditorView } from '@codemirror/view';
 import { editor } from '../files';
 import { showFigureMenu } from './figures';
@@ -91,12 +92,6 @@ const ACTIONS: Record<string, Action> = {
   'math-variants': math('bb(A)'),
   'math-vec': math('vec(a, b)'),
 };
-
-function byId(id: string): HTMLElement {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el;
-}
 
 /** Builds the fixed panels and handles every toolbar click; called once. */
 export function wireToolbar(): void {

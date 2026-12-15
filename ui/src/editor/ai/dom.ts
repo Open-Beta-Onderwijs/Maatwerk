@@ -3,39 +3,6 @@
 // Small DOM helpers and the icons of the AI panel (boards 59-61). Text always goes in as text
 // nodes: AI answers, file names and CLI output are never parsed as HTML.
 
-type Child = Node | string | null | undefined | false;
-type Attrs = Record<string, string | number | boolean | null | undefined | EventListener>;
-
-/** `h('button', { class: 'x', onclick: fn, 'aria-label': 'y' }, 'text', child)` */
-export function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Attrs = {},
-  ...children: Child[]
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k.startsWith('on') && typeof v === 'function') {
-      el.addEventListener(k.slice(2), v);
-    } else if (k === 'class') {
-      el.className = String(v);
-    } else if (v === true) {
-      el.setAttribute(k, '');
-    } else {
-      el.setAttribute(k, String(v));
-    }
-  }
-  append(el, ...children);
-  return el;
-}
-
-export function append(el: Element, ...children: Child[]): void {
-  for (const c of children) {
-    if (c === null || c === undefined || c === false) continue;
-    el.append(typeof c === 'string' ? document.createTextNode(c) : c);
-  }
-}
-
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Icon paths (viewBox 0 0 24 24, stroke currentColor). */
@@ -121,14 +88,4 @@ export function monogramEl<T extends HTMLElement>(el: T, key: string, name: stri
   el.style.setProperty('--provider', m.colour);
   el.dataset.letters = String([...m.text].length);
   return el;
-}
-
-/** Copies text to the clipboard; false when the browser refuses. */
-export async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
 }

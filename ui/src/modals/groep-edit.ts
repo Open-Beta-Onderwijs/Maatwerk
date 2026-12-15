@@ -4,6 +4,7 @@
 // are in groep-import.ts). Editing shows the students of the jaarlaag against every group of
 // the same vak and jaarlaag, so a student moves between groups in one save.
 
+import { VAK_NAMES } from '../domain/vakken';
 import { confirmDialog } from '../components/dialog';
 import { removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
@@ -31,12 +32,7 @@ import { changedByName } from '../sync';
 import { esc } from '../utils/html';
 
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
-const VAKKEN = [
-  { code: 'bio', label: 'Biologie' },
-  { code: 'nat', label: 'Natuurkunde' },
-  { code: 'schk', label: 'Scheikunde' },
-  { code: 'wi', label: 'Wiskunde' },
-];
+const VAKKEN = Object.entries(VAK_NAMES).map(([code, label]) => ({ code, label }));
 
 const EMPTY_GROUP: Group = {
   id: '',

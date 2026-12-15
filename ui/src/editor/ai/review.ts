@@ -8,7 +8,8 @@
 
 import type { AiProvider, CheckReport, ProposalView } from '../../bridge/ai-api';
 import type { EditorAi } from './client';
-import { h, icon, monogramEl } from './dom';
+import { h } from '../../utils/dom';
+import { icon, monogramEl } from './dom';
 import { mountPreviewSplit, mountPreviewZoom } from './review-layout';
 import {
   applyHunks,

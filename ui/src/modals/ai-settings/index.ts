@@ -11,7 +11,8 @@ import { userMessage } from '../../bridge/errors';
 import type { AiApi, AiDetection, AiProvider, CustomCli } from '../../bridge/ai-api';
 import { openDialog, type Dialog } from '../../components/dialog';
 import { switchControl } from '../../components/switch';
-import { h, icon } from '../../editor/ai/dom';
+import { icon } from '../../editor/ai/dom';
+import { h } from '../../utils/dom';
 import { installList, logoTile } from '../../editor/ai/install';
 import {
   CUSTOM_DEFAULT_ARGS,

@@ -8,7 +8,7 @@
 
 import type { AiApi, AiProvider } from '../../bridge/ai-api';
 import type { BatchJob } from '../../bridge/api';
-import { h } from '../../editor/ai/dom';
+import { h } from '../../utils/dom';
 import { copyButton, logoTile } from '../../editor/ai/install';
 
 /** maatwerk_core::typst_svc::batch::FAILURE_SEPARATOR */

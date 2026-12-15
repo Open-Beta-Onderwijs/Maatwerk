@@ -3,25 +3,24 @@
 // The pure part of the filter bar (step 44b): its options, the button labels and the jaarlaag
 // match. No DOM, so it has unit tests (filter-labels.test.ts).
 
+import { VAK_NAMES, WI_VARIANT_NAMES } from '../domain/vakken';
+
 export interface FilterOption {
   key: string;
   label: string;
 }
 
-export const VAKKEN_OPTIONS: readonly FilterOption[] = [
-  { key: 'bio', label: 'Biologie' },
-  { key: 'nat', label: 'Natuurkunde' },
-  { key: 'schk', label: 'Scheikunde' },
-  { key: 'wi', label: 'Wiskunde' },
-];
+export const VAKKEN_OPTIONS: readonly FilterOption[] = Object.entries(VAK_NAMES).map(
+  ([key, label]) => ({ key, label }),
+);
 
 /** Wiskunde's jaarlaag filter: onderbouw and the four bovenbouw kinds. */
 export const WI_JAARLAAG_OPTIONS: readonly FilterOption[] = [
   { key: 'OB', label: 'Onderbouw' },
-  { key: 'WisA', label: 'Wiskunde A' },
-  { key: 'WisB', label: 'Wiskunde B' },
-  { key: 'WisC', label: 'Wiskunde C' },
-  { key: 'WisD', label: 'Wiskunde D' },
+  { key: 'WisA', label: WI_VARIANT_NAMES.wisa! },
+  { key: 'WisB', label: WI_VARIANT_NAMES.wisb! },
+  { key: 'WisC', label: WI_VARIANT_NAMES.wisc! },
+  { key: 'WisD', label: WI_VARIANT_NAMES.wisd! },
 ];
 const WIS_KEYS = ['WisA', 'WisB', 'WisC', 'WisD'];
 

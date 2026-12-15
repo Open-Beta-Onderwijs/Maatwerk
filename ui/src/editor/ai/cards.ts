@@ -5,7 +5,8 @@
 // after a run, the error and end-state cards, and the diff card with Bekijken and Toepassen.
 
 import type { CheckReport, ProposalView, RunSummary } from '../../bridge/ai-api';
-import { h, icon, copyText, type IconName } from './dom';
+import { copyText, h } from '../../utils/dom';
+import { icon, type IconName } from './dom';
 import {
   appliedText,
   changesPill,

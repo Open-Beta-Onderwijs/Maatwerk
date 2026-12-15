@@ -4,6 +4,8 @@
 // text and tags, Dutch day and time labels, the trigger under the caret, suggestion filtering,
 // the "Nieuw" divider and the unread pill. Design: docs/phase-2/design/step-48-berichten.md.
 
+import { MONTHS } from './months';
+
 /** The kinds of tag (as the bridge's `TagKind`; domain code does not import the bridge). */
 export type TagKind = 'collega' | 'vraag' | 'observatie' | 'categorie' | 'leerling';
 
@@ -99,20 +101,6 @@ export function firstLine(m: Pick<Message, 'text' | 'tags'>): string {
 }
 
 const DAYS = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
-const MONTHS = [
-  'januari',
-  'februari',
-  'maart',
-  'april',
-  'mei',
-  'juni',
-  'juli',
-  'augustus',
-  'september',
-  'oktober',
-  'november',
-  'december',
-];
 const MONTHS_SHORT = [
   'jan.',
   'feb.',

@@ -7,7 +7,8 @@
 import type { AiAttachmentRequest, Starter, SyllabusList } from '../../bridge/ai-api';
 import type { AiEditorInfo } from '../ai-protocol';
 import type { EditorAi } from './client';
-import { h, icon, type IconName } from './dom';
+import { h } from '../../utils/dom';
+import { icon, type IconName } from './dom';
 import {
   MAX_ATTACHMENTS,
   MAX_OTHERS,
