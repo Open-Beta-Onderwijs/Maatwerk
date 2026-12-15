@@ -5,7 +5,6 @@ import { MockApi } from '../../src/bridge/mock/mock-api';
 import {
   buildLeeradviesRows,
   defaultTabData,
-  fmtNum,
   getScoreBracket,
   rttiExplFileCandidates,
   normaliseForTypst,
@@ -13,6 +12,7 @@ import {
   scoreDotColor,
   subjectDisplayName,
 } from '../../src/domain/rapport';
+import { formatCompact } from '../../src/domain/format';
 import type { Exam, ScoreRecord } from '../../src/domain/types';
 import { compileRapport, loadAdviesData, type RapportStore } from '../../src/services/rapport';
 import { goldenCase, inputOf, loadGolden, run } from '../golden';
@@ -82,7 +82,7 @@ describe('rapport golden (domain)', () => {
     const { nums } = inputOf<{ nums: number[] }>(c);
     // Decision 3: an exact half rounds up; the reference showed 2,05 as 2,0.
     const decided = (c.output as string[]).map((s, i) => (nums[i] === 2.05 ? '2,1' : s));
-    expect(await run(() => nums.map(fmtNum))).toEqual(decided);
+    expect(await run(() => nums.map(formatCompact))).toEqual(decided);
   });
 
   it('subjectDisplayName', () =>

@@ -556,6 +556,17 @@ Paths in this section are relative to `_reference/renderer/`.
   leading digits of `student.jaarlaag` when the stamklas has none. A stamklas that starts with
   a digit still decides, so those schools see no change.
 
+### B37. A typed number is read with `Number()`
+
+- **Where:** reference `renderer/screens/scores.js` (`parseScoreNum`) and the port's
+  `parseDecimal` until 55b (`ui/src/domain/format.ts`).
+- **Evidence:** `Number()` reads `0x1F` as 31 and an empty text as 0, so a score typed as `0x2`
+  was stored as 2 (review 1.0 n60, chunk 07 n7).
+- **Port (55b, review 1.0 n60):** `parseDecimal` reads only a decimal with a comma or a dot (an
+  exponent too, as the grade rules' Rust `f64` parse does), so `0x2` is kept as the text typed
+  and marked, as any other text. Golden `normalizeScore` pins the reference; the test overrides
+  those inputs.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

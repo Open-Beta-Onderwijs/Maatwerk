@@ -40,6 +40,7 @@ import {
   soortSegmented,
 } from './rubric-levels';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { parseDecimal } from '../domain/format';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import {
   RUBRIC_BERICHTEN_BUTTON_HTML,
@@ -67,11 +68,9 @@ export interface RubricEditorOptions {
   onSaved?: () => unknown;
 }
 
-/** Whole numbers and decimal commas as typed; empty or not a number is null. */
+/** Whole numbers and decimal commas as typed (`parseDecimal`); empty or not a number is null. */
 function parseNum(text: string): number | null {
-  const t = text.trim().replace(',', '.');
-  if (!t) return null;
-  const n = Number(t);
+  const n = parseDecimal(text);
   return Number.isFinite(n) ? n : null;
 }
 

@@ -156,10 +156,6 @@ export function getScoreBracket(
   return adviceBracket(scored, max, grenzen);
 }
 
-export function fmtNum(n: number): string {
-  return formatCompact(n);
-}
-
 /**
  * Prepares the rapport payload for JSON (review 5a M1). The reference serialised it with
  * `toTypst` (main.js:558-574): `undefined` became `none` and a non-finite number became `0`.
@@ -229,7 +225,7 @@ export function buildLeeradviesRows(
     if (max === 0) continue;
 
     const share = pct(scored, max);
-    const score_str = `${fmtNum(scored)} / ${formatNumber(max)} (${share}%)`;
+    const score_str = `${formatCompact(scored)} / ${formatNumber(max)} (${share}%)`;
 
     let advies = '—';
     if (adviesData) {
