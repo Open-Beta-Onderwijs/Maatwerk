@@ -127,3 +127,74 @@ describe('Applier.apply', () => {
     expect(ai.undoImages).toHaveBeenCalledWith('claude', []);
   });
 });
+
+describe('Ongedaan maken after a new message (decision 229, review 1.0 m22)', () => {
+  function applied() {
+    const buffers: Record<string, string> = { 'opdracht.typ': 'a\n' };
+    const ai = {
+      apply: vi.fn(async () => ({
+        files: { 'opdracht.typ': { text: 'a\nb\n', applied: [0], conflicts: [] } },
+        images: [{ path: 'images/kring.svg', new: false }],
+      })),
+      commitImages: vi.fn(async (_p: string, images: string[]) =>
+        images.map((path) => ({ path, new: false })),
+      ),
+      undoImages: vi.fn(async () => {}),
+    };
+    const host = {
+      buffers: () => ({ ...buffers }),
+      applyText: vi.fn(async (file: string, text: string) => {
+        buffers[file] = text;
+        return true;
+      }),
+      save: vi.fn(async () => true),
+      refreshPreview: vi.fn(),
+    };
+    const hooks = { markApplied: vi.fn(), changed: vi.fn() };
+    const applier = new Applier(ai as never, host as never, hooks as never);
+    return { buffers, ai, host, hooks, applier };
+  }
+
+  it('a new run keeps the last applied change undoable; its undo restores text and images', async () => {
+    const { buffers, ai, hooks, applier } = applied();
+    await applier.apply('claude', { 'opdracht.typ': [0] }, ['images/kring.svg']);
+    await applier.saveWithImages(buffers['opdracht.typ']! + 'kring', async () => 'hash');
+    applier.newRun('claude');
+    // The new run's card starts fresh; the earlier change keeps Ongedaan maken.
+    expect(applier.cardState.get('claude')).toBeUndefined();
+    expect(applier.earlier('claude')).toEqual({ undoable: true });
+    hooks.markApplied.mockClear();
+    await applier.undo('claude');
+    expect(buffers['opdracht.typ']).toBe('a\n');
+    expect(ai.undoImages).toHaveBeenCalledWith('claude', ['images/kring.svg']);
+    expect(hooks.markApplied).toHaveBeenCalledWith('claude', false);
+    expect(applier.earlier('claude')).toBeNull();
+    expect(applier.cardState.get('claude')).toBeUndefined();
+  });
+
+  it('the earlier change is not undone over later typing, and goes when the next is applied', async () => {
+    const { buffers, ai, applier } = applied();
+    await applier.apply('claude', { 'opdracht.typ': [0] }, []);
+    applier.newRun('claude');
+    buffers['opdracht.typ'] = 'a\nb\nc\n';
+    await applier.undo('claude');
+    expect(buffers['opdracht.typ']).toBe('a\nb\nc\n');
+    expect(applier.earlier('claude')).toEqual({
+      undoable: true,
+      message:
+        'Je hebt de opdracht na het toepassen nog aangepast. Gebruik Ctrl+Z in de editor om terug te gaan.',
+    });
+    ai.undoImages.mockClear();
+    await applier.apply('claude', { 'opdracht.typ': [0] }, []);
+    expect(applier.earlier('claude')).toBeNull();
+    expect(applier.cardState.get('claude')).toMatchObject({ kind: 'applied' });
+  });
+
+  it('Nieuw gesprek forgets it', async () => {
+    const { applier } = applied();
+    await applier.apply('claude', { 'opdracht.typ': [0] }, []);
+    applier.newRun('claude');
+    applier.forget('claude');
+    expect(applier.earlier('claude')).toBeNull();
+  });
+});

@@ -4,8 +4,9 @@
 //! text goes back to the editor, which records it as one undo step; Toepassen only checks the
 //! chosen images ([`chosen_images`]). The editor stores them with its next save of the text
 //! (review 32 m4): they are written into the opdracht's `images/` here, and every image they
-//! replace is kept in an undo folder of the run (local app data) so Ongedaan maken can put it
-//! back.
+//! replace is kept in the conversation's undo folder (local app data, `Layout::undo_dir`) so
+//! Ongedaan maken can put it back. The backups stay until the next change is applied
+//! ([`start_change`]), also across new messages (decision 229, review 1.0 m22).
 //!
 //! The first backup of a name wins: applying the same proposal twice, then undoing, restores
 //! the teacher's original, not the AI's first copy. An undo removes the backups it used.
@@ -104,6 +105,15 @@ pub fn chosen_images<'a>(
                 .ok_or_else(|| invalid(format!("{path} hoort niet bij het voorstel.")))
         })
         .collect()
+}
+
+/// A new change is applied (Toepassen): the backups of the one before go, so Ongedaan maken
+/// only ever undoes the last applied change.
+pub fn start_change(undo: &Path) -> Result<()> {
+    match fs::remove_dir_all(undo) {
+        Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(io(undo)(e)),
+        _ => Ok(()),
+    }
 }
 
 /// Writes the chosen images of `proposal` (paths as in [`Proposal::images`]) into the opdracht,
@@ -255,6 +265,24 @@ mod tests {
         assert_eq!(read(&s, "kring.svg").unwrap(), svg("blue"));
         // The backup is used up: a second undo removes the image, it does not restore again.
         assert!(backups_of(&undo, "kring").is_empty());
+    }
+
+    /// Decision 229: the next applied change starts its own backups, so its undo puts back what
+    /// that change replaced (the first change's image), not the teacher's original.
+    #[test]
+    fn a_new_change_starts_its_own_backups() {
+        let (tmp, s) = storage();
+        let id = "opd-1";
+        opdracht_images::store(&s, id, "kring", "svg", &svg("blue"), true).unwrap();
+        let undo = tmp.path().join("claude.undo");
+        let chosen = ["images/kring.svg".to_owned()];
+        apply_images(&s, id, &proposal(tmp.path(), "red"), &chosen, &undo).unwrap();
+        start_change(&undo).unwrap();
+        assert!(backups_of(&undo, "kring").is_empty());
+        apply_images(&s, id, &proposal(tmp.path(), "green"), &chosen, &undo).unwrap();
+        undo_images(&s, id, &chosen, &undo).unwrap();
+        assert_eq!(read(&s, "kring.svg").unwrap(), svg("red"));
+        start_change(&undo).unwrap(); // no folder: fine
     }
 
     #[test]

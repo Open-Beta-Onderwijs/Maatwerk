@@ -361,8 +361,9 @@ export const commands = {
 	 *  "Toepassen" (decisions 56, 68): the chosen hunks onto the current text, returned for the
 	 *  editor, which records one undo step. Nothing is written into the opdracht: the chosen
 	 *  images (checked against the proposal) come back for the editor to store with its next save,
-	 *  [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history, so the
-	 *  editor may ask again when the teacher typed during the round trip (review 32 m3).
+	 *  [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history and the
+	 *  undo backups of the change applied before (decision 229), so the editor may ask again when
+	 *  the teacher typed during the round trip (review 32 m3).
 	 */
 	aiApply: (gebruiker: string, opdrachtId: string, provider: string, current: { [key in string]: string }, hunks: { [key in string]: number[] }, images: string[]) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_apply", { gebruiker, opdrachtId, provider, current, hunks, images })),
 	/**

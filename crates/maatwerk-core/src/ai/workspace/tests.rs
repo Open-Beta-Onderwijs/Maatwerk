@@ -292,6 +292,33 @@ fn layout_paths_and_forget() {
     l.forget("opd-1", &key).unwrap();
 }
 
+/// Decision 229 (review 1.0 m22): the backups Ongedaan maken needs are outside the per-turn
+/// folders, so the next message does not remove them; Nieuw gesprek does.
+#[test]
+fn undo_backups_outlive_the_next_turn() {
+    let src = tempfile::tempdir().unwrap();
+    opdracht_folder(src.path());
+    let dir = tempfile::tempdir().unwrap();
+    let l = Layout::new(dir.path(), "gebr-1").unwrap();
+    let key = ProviderKey::parse("claude").unwrap();
+    let (work, run) = (
+        l.workdir("opd-1", &key).unwrap(),
+        l.run_dir("opd-1", &key).unwrap(),
+    );
+    let undo = l.undo_dir("opd-1", &key).unwrap();
+    assert!(undo.ends_with("gebr-1/work/opd-1/claude.undo"));
+    assert!(!undo.starts_with(&work) && !undo.starts_with(&run));
+    fs::create_dir_all(&undo).unwrap();
+    fs::write(undo.join("kring.svg"), "<svg/>").unwrap();
+    prep(&work, &run, &provider("claude"), false, &input(src.path())).unwrap();
+    assert!(
+        undo.join("kring.svg").is_file(),
+        "a new message keeps the backups"
+    );
+    l.forget("opd-1", &key).unwrap();
+    assert!(!undo.exists(), "Nieuw gesprek removes them");
+}
+
 /// Review 32 m12 (ADR-0009 constraint 1): a workspace built inside a data folder that holds
 /// students, exams and scores contains only the opdracht, the chosen context and Maatwerk's own
 /// files, and no student data anywhere, with every chip but the images on.

@@ -17,7 +17,20 @@ interface Applied {
   pending: string[];
   hunks: number;
   conflicts: number;
+  /** Applied before the last run: no card any more, its status line offers Ongedaan maken. */
+  earlier?: boolean;
+  /** Why the earlier change was not undone. */
+  message?: string;
 }
+
+/** An earlier applied change (decision 229): whether its status line offers Ongedaan maken. */
+export interface EarlierChange {
+  undoable: boolean;
+  message?: string;
+}
+
+const TYPED_AFTER =
+  'Je hebt de opdracht na het toepassen nog aangepast. Gebruik Ctrl+Z in de editor om terug te gaan.';
 
 /** Rounds of Toepassen while the teacher keeps typing (review 32 m3). */
 const APPLY_TRIES = 3;
@@ -42,10 +55,41 @@ export class Applier {
     private readonly hooks: ApplierHooks,
   ) {}
 
-  /** A new run or conversation: the last proposal's state goes. */
+  /** The image undo of an earlier change failed: said on its status line. */
+  private earlierError = new Map<ProviderKey, string>();
+
+  /** Nieuw gesprek: the last proposal's state and the applied change go. */
   forget(key: ProviderKey): void {
     this.applied.delete(key);
     this.cardState.delete(key);
+    this.earlierError.delete(key);
+  }
+
+  /**
+   * A new run: the card's state goes, but the applied change stays undoable until the next
+   * change is applied (decision 229, review 1.0 m22). Its images not stored yet go: the new run
+   * replaces the proposal they came from.
+   */
+  newRun(key: ProviderKey): void {
+    this.cardState.delete(key);
+    this.earlierError.delete(key);
+    const a = this.applied.get(key);
+    if (!a) return;
+    if (!a.hunks && !a.images.length && !a.pending.length) {
+      this.applied.delete(key); // took nothing: nothing to undo
+      return;
+    }
+    a.pending = [];
+    a.earlier = true;
+  }
+
+  /** The earlier applied change of `key`, for its status line; null when there is none. */
+  earlier(key: ProviderKey): EarlierChange | null {
+    const error = this.earlierError.get(key);
+    if (error) return { undoable: false, message: error };
+    const a = this.applied.get(key);
+    if (!a?.earlier) return null;
+    return a.message ? { undoable: true, message: a.message } : { undoable: true };
   }
 
   /** Toepassen on the card: every hunk that still fits, and the new images. */
@@ -71,6 +115,9 @@ export class Applier {
    * of reverting it (review 32 m3).
    */
   async apply(key: ProviderKey, hunks: Record<string, number[]>, images: string[]): Promise<void> {
+    // The next change: the earlier one is no longer undone here (`ai_apply` drops its backups).
+    if (this.applied.get(key)?.earlier) this.applied.delete(key);
+    this.earlierError.delete(key);
     let asked = false;
     try {
       let done: ApplyResult | null = null;
@@ -110,7 +157,8 @@ export class Applier {
         hunks: applied,
         conflicts,
       });
-      this.hooks.markApplied(key, applied > 0 || chosen.length > 0);
+      // Nothing taken (only conflicts): the history stays as it was (`ai_apply` marks nothing).
+      if (applied > 0 || chosen.length > 0) this.hooks.markApplied(key, true);
       this.cardState.set(key, {
         kind: 'applied',
         hunks: applied,
@@ -181,20 +229,21 @@ export class Applier {
     for (const a of this.applied.values()) a.pending = [];
   }
 
-  /** Ongedaan maken: the texts from before Toepassen and the images removed or restored. */
+  /**
+   * Ongedaan maken: the texts from before Toepassen and the images removed or restored. Of the
+   * newest proposal's card, or of an earlier change on its status line (decision 229).
+   */
   async undo(key: ProviderKey): Promise<void> {
     const a = this.applied.get(key);
     const state = this.cardState.get(key);
-    if (!a || state?.kind !== 'applied') return;
+    if (!a || (!a.earlier && state?.kind !== 'applied')) return;
     const now = this.host.buffers();
     const changed = Object.keys(a.after).filter((f) => now[f] !== a.after[f]);
     if (changed.length) {
       // Still applied: the card keeps its state and says why it cannot undo.
-      this.cardState.set(key, {
-        ...state,
-        message:
-          'Je hebt de opdracht na het toepassen nog aangepast. Gebruik Ctrl+Z in de editor om terug te gaan.',
-      });
+      if (a.earlier) a.message = TYPED_AFTER;
+      else if (state?.kind === 'applied')
+        this.cardState.set(key, { ...state, message: TYPED_AFTER });
       this.hooks.changed(key);
       return;
     }
@@ -210,6 +259,12 @@ export class Applier {
     if (a.images.length) this.host.refreshPreview();
     this.hooks.markApplied(key, false);
     this.applied.delete(key);
+    if (a.earlier) {
+      if (imageError)
+        this.earlierError.set(key, `De tekst is teruggezet, de afbeeldingen niet: ${imageError}`);
+      this.hooks.changed(key);
+      return;
+    }
     this.cardState.set(
       key,
       imageError

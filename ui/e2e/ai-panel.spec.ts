@@ -323,7 +323,7 @@ test('diff card: applied keeps Bekijken (read-only); older proposals get a statu
     await expect(panel.locator('.ai-status-card')).toHaveCount(0);
   };
   const card = () => panel.locator('.ai-diff-card');
-  const statuses = () => panel.locator('.ai-proposal-status');
+  const statuses = () => panel.locator('.ai-proposal-status > span:first-of-type');
 
   // 1. Applied: files, Ongedaan maken and a read-only Bekijken.
   await send('Eerste');
@@ -374,6 +374,40 @@ test('diff card: applied keeps Bekijken (read-only); older proposals get a statu
   await expect(card().getByRole('button', { name: 'Toepassen' })).toBeVisible();
   await reopen();
   await expect(card().getByRole('button', { name: 'Toepassen' })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test('the last applied change keeps Ongedaan maken after a new message (decision 229, m22)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  const frame = await openClaude(page);
+  const panel = frame.getByRole('region', { name: 'AI-assistent' });
+  const send = async (text: string) => {
+    await panel.getByRole('textbox', { name: 'Bericht' }).fill(text);
+    await panel.getByRole('button', { name: 'Versturen' }).click();
+    await expect(panel.locator('.ai-status-card')).toHaveCount(0);
+  };
+  const card = panel.locator('.ai-diff-card');
+  const status = panel.locator('.ai-proposal-status');
+  const before = await frame.locator('.cm-content').innerText();
+  await send('Eerste');
+  await card.getByRole('button', { name: 'Toepassen' }).click();
+  await expect(frame.locator('.cm-content')).toContainText('Voorgesteld door de AI (mock)');
+
+  await send('Tweede');
+  await expect(status).toHaveCount(1);
+  await expect(status).toContainText('Voorstel toegepast');
+  await status.getByRole('button', { name: 'Ongedaan maken' }).click();
+  await expect(frame.locator('.cm-content')).not.toContainText('Voorgesteld door de AI');
+  expect(await frame.locator('.cm-content').innerText()).toBe(before);
+  await expect(status).toHaveText('Voorstel vervangen door een nieuwer voorstel');
+  await expect(card.getByRole('button', { name: 'Toepassen' })).toBeVisible();
+  const undos = await withMock(
+    page,
+    (m) => m.ai.calls.filter((c) => c.method === 'undoImages').length,
+  );
+  expect(undos).toBe(1);
   expect(errors).toEqual([]);
 });
 

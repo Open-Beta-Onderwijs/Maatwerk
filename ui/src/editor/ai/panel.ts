@@ -460,10 +460,12 @@ export class AiPanel {
     // replaces the saved proposal); older ones get a status line (user, 2026-11-20).
     let lastRun = -1;
     let lastProposal = -1;
+    let lastApplied = -1;
     msgs.forEach((m, i) => {
       if (m.fromTeacher || !m.run) return;
       lastRun = i;
       if (m.run.proposal) lastProposal = i;
+      if (m.run.proposal && m.run.applied) lastApplied = i;
     });
     const runningHere = busy && this.live?.provider === p.key;
     const current = !runningHere && lastProposal === lastRun ? lastProposal : -1;
@@ -480,7 +482,9 @@ export class AiPanel {
               ? 'replaced'
               : 'notApplied'
           : null;
-      children.push(this.aiMessage(p, m, i === current, fate, i === msgs.length - 1));
+      children.push(
+        this.aiMessage(p, m, i === current, fate, i === msgs.length - 1, i === lastApplied),
+      );
     });
     const live = this.live;
     if (live && live.provider === p.key) {
@@ -571,6 +575,7 @@ export class AiPanel {
     withProposal: boolean,
     fate: ProposalFate | null,
     last: boolean,
+    lastApplied = false,
   ): HTMLElement {
     const el = h('div', { class: 'ai-msg is-ai' });
     const run = m.run;
@@ -589,7 +594,17 @@ export class AiPanel {
       el.append(host);
       void this.fillDiffCard(p.key, host, run.applied);
     } else if (fate) {
-      el.append(proposalStatus(fate));
+      // The last applied change keeps Ongedaan maken across new messages (decision 229).
+      const earlier = fate === 'applied' && lastApplied ? this.proposals.earlier(p.key) : null;
+      el.append(
+        proposalStatus(
+          fate,
+          earlier && {
+            undo: earlier.undoable ? () => void this.proposals.undo(p.key) : null,
+            message: earlier.message,
+          },
+        ),
+      );
     } else if (run) {
       const ending = endingOf(run, this.limitMs());
       // Only the last message offers Opnieuw proberen; older ones keep their card.
@@ -670,7 +685,7 @@ export class AiPanel {
     if (!p || this.live) return;
     this.lastRequest.set(key, request);
     this.lastTurn.delete(key);
-    this.proposals.forget(key);
+    this.proposals.newRun(key);
     const run = newRun(Date.now());
     const card = new StatusCard(p.name, p.command, this.limitMs(), () => void this.stop());
     card.update(run, Date.now());
@@ -765,10 +780,16 @@ export class AiPanel {
     this.proposals.dropPending();
   }
 
-  /** The in-memory history follows `ai_apply` / `ai_undo_images` (the card and status lines). */
+  /**
+   * The in-memory history follows `ai_apply` / `ai_undo_images` (the card and status lines), as
+   * `Conversation::set_applied`: Toepassen marks the newest proposal, Ongedaan maken the last
+   * applied one, which may be older (decision 229).
+   */
   private markApplied(key: ProviderKey, applied: boolean): void {
     if (this.selected !== key || !this.conv) return;
-    const last = [...this.conv.messages].reverse().find((m) => !m.fromTeacher && m.run?.proposal);
+    const last = [...this.conv.messages]
+      .reverse()
+      .find((m) => !m.fromTeacher && m.run?.proposal && (applied || m.run.applied));
     if (last?.run) last.run.applied = applied;
   }
 

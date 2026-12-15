@@ -361,6 +361,19 @@
   background: var(--ok-soft);
   color: var(--ok);
 }
+/* The last applied change keeps Ongedaan maken after a new message (decision 229). */
+.ai-proposal-status {
+  flex-wrap: wrap;
+}
+.ai-proposal-status .ai-link {
+  margin-left: auto;
+  padding: 0;
+}
+.ai-proposal-note {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--warn);
+}
 .ai-diff-conflicts {
   flex: 1;
   font-size: 12px;

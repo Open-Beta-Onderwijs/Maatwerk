@@ -160,9 +160,25 @@ impl Layout {
             .join(format!("{key}.run")))
     }
 
-    /// "Nieuw gesprek": the conversation's history, workspace and run folder go.
+    /// The backups of the last applied change for Ongedaan maken ([`super::apply`]). Outside
+    /// the per-turn folders: they stay until the next change is applied, not until the next
+    /// message (decision 229, review 1.0 m22).
+    pub fn undo_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
+        check_segment(opdracht, "opdracht")?;
+        Ok(self
+            .root
+            .join("work")
+            .join(opdracht)
+            .join(format!("{key}.undo")))
+    }
+
+    /// "Nieuw gesprek": the conversation's history, workspace, run and undo folders go.
     pub fn forget(&self, opdracht: &str, key: &super::ProviderKey) -> Result<()> {
-        for dir in [self.workdir(opdracht, key)?, self.run_dir(opdracht, key)?] {
+        for dir in [
+            self.workdir(opdracht, key)?,
+            self.run_dir(opdracht, key)?,
+            self.undo_dir(opdracht, key)?,
+        ] {
             remove_dir(&dir)?;
         }
         let history = self.history_file(opdracht, key)?;

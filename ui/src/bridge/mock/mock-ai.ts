@@ -371,7 +371,10 @@ export class MockAi implements AiApi {
       .map((i) => ({ path: i.path, new: i.new }));
   }
 
-  /** Ongedaan maken: the proposal is not applied any more (nothing is written in the mock). */
+  /**
+   * Ongedaan maken: the last applied proposal, maybe older than the newest (decision 229), is
+   * not applied any more (nothing is written in the mock).
+   */
   async undoImages(
     gebruiker: string,
     opdrachtId: string,
@@ -382,7 +385,7 @@ export class MockAi implements AiApi {
     this.record('undoImages', [gebruiker, opdrachtId, provider, images]);
     if (keepHistory) return;
     const conv = this.conv(gebruiker, opdrachtId, provider);
-    const last = [...conv.messages].reverse().find((m) => m.run?.proposal);
+    const last = [...conv.messages].reverse().find((m) => m.run?.proposal && m.run.applied);
     if (last?.run) last.run.applied = false;
   }
 

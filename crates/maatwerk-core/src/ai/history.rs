@@ -211,14 +211,14 @@ impl Conversation {
     }
 
     /// Marks the last proposal as applied (the diff card's "Toegepast") or, after "Ongedaan
-    /// maken", as not applied again.
+    /// maken", the last applied one as not applied again: it may be older than the last
+    /// proposal (decision 229, review 1.0 m22).
     pub fn set_applied(&mut self, applied: bool) {
-        if let Some(run) = self
-            .messages
-            .iter_mut()
-            .rev()
-            .find_map(|m| m.run.as_mut().filter(|r| r.proposal))
-        {
+        if let Some(run) = self.messages.iter_mut().rev().find_map(|m| {
+            m.run
+                .as_mut()
+                .filter(|r| r.proposal && (applied || r.applied))
+        }) {
             run.applied = applied;
         }
     }
@@ -335,5 +335,45 @@ mod tests {
         // Another provider's file is not this conversation.
         let other = ProviderKey::parse("codex").unwrap();
         assert!(Conversation::load(&path, &other).messages.is_empty());
+    }
+
+    /// Decision 229 (review 1.0 m22): Ongedaan maken of the last applied proposal after a newer
+    /// run marks that proposal as not applied, not the newer one.
+    #[test]
+    fn undo_after_a_newer_run_marks_the_applied_proposal() {
+        let run = |applied| {
+            Some(RunSummary {
+                end: RunEndKind::Finished,
+                elapsed_ms: 1000,
+                steps: vec![],
+                lines: vec![],
+                error: None,
+                auth_failed: false,
+                fix_rounds: 0,
+                proposal: true,
+                applied,
+            })
+        };
+        let ai = |run| Message {
+            from_teacher: false,
+            text: String::new(),
+            at: "2026-12-15T10:00:00Z".into(),
+            attachments: vec![],
+            starter: None,
+            run,
+        };
+        let mut c = Conversation::new(ProviderKey::parse("claude").unwrap());
+        c.messages.push(ai(run(true)));
+        c.messages.push(ai(run(false)));
+        c.set_applied(false);
+        let applied: Vec<bool> = c
+            .messages
+            .iter()
+            .map(|m| m.run.as_ref().unwrap().applied)
+            .collect();
+        assert_eq!(applied, [false, false]);
+        // Toepassen marks the newest proposal.
+        c.set_applied(true);
+        assert!(c.messages[1].run.as_ref().unwrap().applied);
     }
 }
