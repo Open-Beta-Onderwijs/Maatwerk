@@ -154,13 +154,118 @@ fn errors_text(r: &CheckReport) -> String {
         .join("\n")
 }
 
+/// An answer of the AI side in the history.
+fn ai_message(text: String, run: Option<RunSummary>) -> Message {
+    Message {
+        from_teacher: false,
+        text,
+        at: now_iso(),
+        attachments: Vec::new(),
+        starter: None,
+        run,
+    }
+}
+
+/// The text of an error for the history: Dutch where the core has it.
+fn error_text(e: &Error) -> String {
+    match e {
+        Error::InvalidArgument { message } => message.clone(),
+        other => other.to_string(),
+    }
+}
+
 /// Runs one turn; `stop` ends it early (decision 55), `on_event` gets the stream.
+///
+/// Every turn leaves an answer in the history, also a missing CLI and an error after the
+/// teacher's message (review 1.0 m21): the history never has an unanswered message.
 pub fn run_turn(
     turn: Turn,
     stop: &Arc<AtomicBool>,
     mut on_event: impl FnMut(AiEvent),
 ) -> Result<TurnResult> {
     let started = Instant::now();
+    let history_path = turn
+        .layout
+        .history_file(&turn.opdracht, &turn.provider.key)?;
+    let mut conv = Conversation::load(&history_path, &turn.provider.key);
+    conv.messages.push(Message {
+        from_teacher: true,
+        text: turn.input.message.clone(),
+        at: now_iso(),
+        attachments: turn
+            .input
+            .attachments
+            .iter()
+            .map(|a| a.name.clone())
+            .collect(),
+        starter: turn.input.starter,
+        run: None,
+    });
+    let Some(program) = turn.search.find(&turn.provider.command) else {
+        let answer = format!("{} is niet gevonden.", turn.provider.command);
+        conv.messages.push(ai_message(answer.clone(), None));
+        conv.save(&history_path)?;
+        return Ok(TurnResult {
+            outcome: Outcome::NotFound,
+            answer: Some(answer),
+            proposal: None,
+            check: None,
+            tail: Vec::new(),
+            fix_rounds: 0,
+            elapsed_ms: 0,
+        });
+    };
+    // Shared between the runner's callback (moved to its thread) and the turn.
+    let transcript = Arc::new(std::sync::Mutex::new(Transcript::default()));
+    match converse(
+        turn,
+        &mut conv,
+        program,
+        stop,
+        started,
+        &transcript,
+        &mut on_event,
+    ) {
+        Ok((result, message)) => {
+            conv.messages.push(message);
+            conv.save(&history_path)?;
+            Ok(result)
+        }
+        Err(e) => {
+            let transcript =
+                std::mem::take(&mut *transcript.lock().unwrap_or_else(|p| p.into_inner()));
+            conv.messages.push(ai_message(
+                String::new(),
+                Some(RunSummary {
+                    end: RunEndKind::Failed,
+                    elapsed_ms: u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX),
+                    steps: transcript.steps,
+                    lines: transcript.lines,
+                    error: Some(error_text(&e)),
+                    auth_failed: false,
+                    fix_rounds: 0,
+                    proposal: false,
+                    applied: false,
+                }),
+            ));
+            if let Err(save) = conv.save(&history_path) {
+                tracing::warn!("saving the AI conversation after an error failed: {save}");
+            }
+            Err(e)
+        }
+    }
+}
+
+/// The turn after the teacher's message: the result and the AI's message for the history.
+fn converse(
+    turn: Turn,
+    conv: &mut Conversation,
+    program: PathBuf,
+    stop: &Arc<AtomicBool>,
+    started: Instant,
+    transcript: &Arc<std::sync::Mutex<Transcript>>,
+    on_event: &mut impl FnMut(AiEvent),
+) -> Result<(TurnResult, Message)> {
     let Turn {
         layout,
         opdracht,
@@ -172,28 +277,6 @@ pub fn run_turn(
     let guard = Guard {
         stop,
         deadline: started + time_limit,
-    };
-    let history_path = layout.history_file(&opdracht, &provider.key)?;
-    let mut conv = Conversation::load(&history_path, &provider.key);
-    conv.messages.push(Message {
-        from_teacher: true,
-        text: input.message.clone(),
-        at: now_iso(),
-        attachments: input.attachments.iter().map(|a| a.name.clone()).collect(),
-        starter: input.starter,
-        run: None,
-    });
-    let Some(program) = search.find(&provider.command) else {
-        conv.save(&history_path)?;
-        return Ok(TurnResult {
-            outcome: Outcome::NotFound,
-            answer: Some(format!("{} is niet gevonden.", provider.command)),
-            proposal: None,
-            check: None,
-            tail: Vec::new(),
-            fix_rounds: 0,
-            elapsed_ms: 0,
-        });
     };
     // Until the first run that worked, the CLI's own login status first (review 32 m8): the
     // not-logged-in card at once instead of after a failed run.
@@ -214,9 +297,11 @@ pub fn run_turn(
         input.past = conv.past();
         input.past.pop();
     }
-    if conv.session.is_none() && provider.session == SessionMode::Maatwerk {
-        conv.session = Some(uuid::Uuid::new_v4().to_string());
-    }
+    // A session id Maatwerk makes is kept only once a run started with it (review 1.0 M15):
+    // refused by the login check or stopped before the run, the next turn must not resume a
+    // session the CLI never created.
+    let mut made_session = (conv.session.is_none() && provider.session == SessionMode::Maatwerk)
+        .then(|| uuid::Uuid::new_v4().to_string());
     let workdir = layout.workdir(&opdracht, &provider.key)?;
     let run_dir = layout.run_dir(&opdracht, &provider.key)?;
     // Refused by the login check: nothing to prepare (review 40 m5).
@@ -226,12 +311,11 @@ pub fn run_turn(
             run_dir: run_dir.clone(),
             baseline: workspace::Baseline::default(),
             image_args: Vec::new(),
+            request: String::new(),
         }
     } else {
         workspace::prepare(&workdir, &run_dir, &provider, resumes, &input, &guard)?
     };
-    // Shared between the runner's callback (moved to its thread) and this function.
-    let transcript = Arc::new(std::sync::Mutex::new(Transcript::default()));
     let mut fix_rounds = 0;
     let mut use_next = resumes;
     let mut report: RunReport;
@@ -248,7 +332,7 @@ pub fn run_turn(
         let placeholders = Placeholders {
             workdir: workdir.clone(),
             run: run_dir.clone(),
-            session: conv.session.clone(),
+            session: conv.session.clone().or_else(|| made_session.clone()),
             images: prepared.image_args.clone(),
             image_flag: provider.image_flag.clone(),
             time_limit: remaining,
@@ -298,6 +382,11 @@ pub fn run_turn(
             conv.session = Some(s);
         } else if let Some(s) = vibe_session(&run_dir) {
             conv.session = Some(s);
+        } else if !matches!(report.end, RunEnd::StartFailed { .. })
+            && let Some(s) = made_session.take()
+        {
+            // The CLI started with it.
+            conv.session = Some(s);
         }
         if !report.succeeded() || provider.runs_check || fix_rounds >= MAX_FIX_ROUNDS {
             break;
@@ -327,13 +416,23 @@ pub fn run_turn(
             break;
         }
         fix_rounds += 1;
-        let request = format!(
-            "# Request from Maatwerk\n\nYour last change to `opdracht.typ` does not compile. Fix these errors, changing as little as possible, and reply in Dutch in one or two sentences:\n\n{}\n",
+        use_next = can_resume && conv.session.is_some();
+        let errors = format!(
+            "Your last change to `opdracht.typ` does not compile. Fix these errors, changing as little as possible, and reply in Dutch in one or two sentences:\n\n{}\n",
             errors_text(&check)
         );
+        // A CLI that resumes still has the first request; one that starts fresh gets it again,
+        // rules included, with the errors added (review 1.0 m23).
+        let request = if use_next {
+            format!("# Request from Maatwerk\n\n{errors}")
+        } else {
+            format!(
+                "{}\n## Errors in your last change\n\n{errors}",
+                prepared.request
+            )
+        };
         let path = workdir.join(REQUEST_FILE);
         fs::write(&path, request).map_err(|e| Error::io(path.to_string_lossy(), e))?;
-        use_next = can_resume && conv.session.is_some();
     }
     let collected = report.collected.clone();
     let outcome = match &report.end {
@@ -352,24 +451,22 @@ pub fn run_turn(
             let check = check_workspace(&workdir, &guard);
             // Stopped during the last check: nothing is kept (decision 67). The time limit
             // passing there keeps the finished proposal, without its check (review 40 m6).
-            let stopped = guard.interrupted() == Some(Interrupt::Stopped);
-            match stopped
-                .then_some(Interrupt::Stopped)
-                .filter(|_| check.is_none())
-            {
-                Some(i) => {
-                    report = interrupted(i, started);
-                    let outcome = match i {
-                        Interrupt::Stopped => Outcome::Stopped,
-                        Interrupt::TimedOut => Outcome::TimedOut,
-                    };
-                    (None, None, outcome)
+            if check.is_none() && guard.interrupted() == Some(Interrupt::Stopped) {
+                report = interrupted(Interrupt::Stopped, started);
+                (None, None, Outcome::Stopped)
+            } else {
+                // Toepassen reads it back; without it there is "geen voorstel (meer)", so the
+                // log says why (review 1.0 n18).
+                let path = run_dir.join("proposal.json");
+                match serde_json::to_vec(&p) {
+                    Ok(json) => {
+                        if let Err(e) = fs::write(&path, json) {
+                            tracing::warn!("saving the AI proposal {} failed: {e}", path.display());
+                        }
+                    }
+                    Err(e) => tracing::warn!("serialising the AI proposal failed: {e}"),
                 }
-                None => {
-                    let json = serde_json::to_vec(&p).unwrap_or_default();
-                    let _ = fs::write(run_dir.join("proposal.json"), json);
-                    (Some(p), check, Outcome::Proposal)
-                }
+                (Some(p), check, Outcome::Proposal)
             }
         }
     } else {
@@ -388,13 +485,9 @@ pub fn run_turn(
     };
     let elapsed_ms = u64::try_from(started.elapsed().as_millis()).unwrap_or(u64::MAX);
     let transcript = std::mem::take(&mut *transcript.lock().unwrap_or_else(|p| p.into_inner()));
-    conv.messages.push(Message {
-        from_teacher: false,
-        text: answer.clone().unwrap_or_default(),
-        at: now_iso(),
-        attachments: Vec::new(),
-        starter: None,
-        run: Some(RunSummary {
+    let message = ai_message(
+        answer.clone().unwrap_or_default(),
+        Some(RunSummary {
             end: RunEndKind::of(&report.end, report.succeeded()),
             elapsed_ms,
             steps: transcript.steps,
@@ -405,17 +498,19 @@ pub fn run_turn(
             proposal: proposal.is_some(),
             applied: false,
         }),
-    });
-    conv.save(&history_path)?;
-    Ok(TurnResult {
-        outcome,
-        answer,
-        proposal,
-        check,
-        tail: collected.tail,
-        fix_rounds,
-        elapsed_ms,
-    })
+    );
+    Ok((
+        TurnResult {
+            outcome,
+            answer,
+            proposal,
+            check,
+            tail: collected.tail,
+            fix_rounds,
+            elapsed_ms,
+        },
+        message,
+    ))
 }
 
 /// Vibe writes its session id into `export.json` in `--output-dir` (ADR-0009, Vibe table).

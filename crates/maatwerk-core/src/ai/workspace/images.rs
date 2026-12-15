@@ -11,6 +11,11 @@ pub(super) fn copy_images(
     baseline: &mut Baseline,
 ) -> Result<()> {
     let from = input.opdracht_dir.join(IMAGES_DIR);
+    // A linked `images` folder could lead out of the data folder (review 1.0 m27); linked
+    // files are skipped below.
+    if is_link(&from) {
+        return Ok(());
+    }
     let Ok(entries) = fs::read_dir(&from) else {
         return Ok(());
     };

@@ -8,6 +8,36 @@ use super::*;
 /// One line of the request's context list: path and description.
 pub(super) type Listed = (String, &'static str);
 
+/// The fields of Opdrachtgegevens (decision 51) and their shapes: text, or a list of texts.
+const METADATA_FIELDS: [(&str, bool); 5] = [
+    ("titel", false),
+    ("vakken", true),
+    ("schoolsoort", true),
+    ("jaarlagen", true),
+    ("observaties", true),
+];
+
+/// Only the listed opdracht fields, whatever else `metadata` carries: decision 54 (never
+/// student, toets or score data) holds in the core, not only in the UI (review 1.0 n22).
+fn opdracht_metadata(metadata: &serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+    let mut out = serde_json::Map::new();
+    for (field, list) in METADATA_FIELDS {
+        let Some(v) = metadata.get(field) else {
+            continue;
+        };
+        let fits = if list {
+            v.as_array().is_some_and(|a| a.iter().all(Value::is_string))
+        } else {
+            v.is_string()
+        };
+        if fits {
+            out.insert(field.to_owned(), v.clone());
+        }
+    }
+    Value::Object(out)
+}
+
 pub(super) fn write_context(
     input: &TurnInput,
     workdir: &Path,
@@ -40,7 +70,8 @@ pub(super) fn write_context(
         ));
     }
     if let Some(m) = &c.metadata {
-        let json = serde_json::to_string_pretty(m).map_err(|e| invalid(e.to_string()))?;
+        let json = serde_json::to_string_pretty(&opdracht_metadata(m))
+            .map_err(|e| invalid(e.to_string()))?;
         write("opdracht.json", json.as_bytes())?;
         listed.push((
             ".maatwerk/context/opdracht.json".into(),

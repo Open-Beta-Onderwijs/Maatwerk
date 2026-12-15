@@ -96,9 +96,10 @@ pub async fn ai_send(
         let storage = c.storage()?;
         // The AI proposes changes: an opdracht the session may change (step 55a.3).
         check_opdracht_change(c, &id)?;
-        let data_root = storage.data_dir().root().to_path_buf();
-        let opdracht_dir = data_root.join("opdrachten").join(&id);
-        if !school_allows_in(storage) {
+        // Resolved: a link out of the data folder is refused (review 1.0 m27).
+        let opdracht_dir = storage.data_dir().resolve(&opdracht_images::folder(&id)?)?;
+        // An unreadable switch refuses with its own message (decision 227).
+        if !school_allows_in(storage)? {
             return Err(bad("De AI-assistent is uitgeschakeld door je school."));
         }
         let settings = AiSettings::load(&layout.settings_file());

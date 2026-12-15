@@ -146,7 +146,11 @@ fn syllabus_dir(app: &AppHandle) -> Res<PathBuf> {
 pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
     blocking(state, move |c| {
         require_login(c)?;
-        Ok(c.storage().map_or(true, school_allows_in))
+        // An unreadable `instellingen.json` is an error, not "on" (decision 227).
+        Ok(match c.storage() {
+            Ok(s) => school_allows_in(s)?,
+            Err(_) => true,
+        })
     })
     .await
 }
@@ -165,8 +169,11 @@ pub async fn ai_detect(
     let layout = layout(&app, &gebruiker)?;
     let ai = Arc::clone(ai.inner());
     blocking(state, move |c| {
-        // The school's switch (decision 73); without a data folder there is none, so on.
-        let school = c.storage().map_or(true, school_allows_in);
+        // The school's switch (decision 73); without a data folder there is none, so on. An
+        // unreadable one is off (decision 227; `ai_school_allows` and `ai_send` say why).
+        let school = c
+            .storage()
+            .map_or(true, |s| school_allows_in(s).unwrap_or(false));
         let settings = AiSettings::load(&layout.settings_file());
         let search = search_path(&ai, refresh);
         let found = {
@@ -328,17 +335,7 @@ pub async fn ai_save_context(
     if let Some(m) = context.as_object_mut() {
         m.remove("images");
     }
-    off_thread(move || {
-        let path = layout.context_file(&opdracht_id)?;
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| io_err("context", e))?;
-        }
-        let json = serde_json::to_vec_pretty(&context)
-            .map_err(|e| CommandError::internal(e.to_string()))?;
-        std::fs::write(&path, json).map_err(|e| io_err("context", e))?;
-        Ok(())
-    })
-    .await
+    off_thread(move || Ok(layout.save_context(&opdracht_id, &context)?)).await
 }
 
 /// The syllabus PDFs (decision 52): `{ folder, files }`, file names sorted.
@@ -365,7 +362,9 @@ pub async fn ai_syllabus_list(app: AppHandle) -> Res<Value> {
 #[specta::specta]
 pub async fn ai_open_syllabus_folder(app: AppHandle) -> Res<()> {
     let dir = syllabus_dir(&app)?;
-    std::fs::create_dir_all(&dir).map_err(|e| io_err("syllabus", e))?;
+    // Off the async runtime (review 1.0 n31).
+    let made = dir.clone();
+    off_thread(move || std::fs::create_dir_all(&made).map_err(|e| io_err("syllabus", e))).await?;
     open_with_os(app, dir).await
 }
 

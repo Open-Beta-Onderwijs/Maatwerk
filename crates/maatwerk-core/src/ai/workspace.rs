@@ -133,6 +133,17 @@ impl Layout {
         Ok(self.opdracht_dir(opdracht)?.join("context.json"))
     }
 
+    /// Saves the chips of one opdracht ([`Layout::context_file`]), atomically: a crash leaves
+    /// the old file, not a truncated one (review 1.0 n31).
+    pub fn save_context(&self, opdracht: &str, context: &serde_json::Value) -> Result<()> {
+        let path = self.context_file(opdracht)?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(io(parent))?;
+        }
+        let json = serde_json::to_vec_pretty(context).map_err(|e| invalid(e.to_string()))?;
+        crate::storage::atomic::write_atomic(&path, &json).map_err(io(&path))
+    }
+
     /// The workspace of one conversation; its path stays the same.
     pub fn workdir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
         check_segment(opdracht, "opdracht")?;
@@ -160,6 +171,11 @@ impl Layout {
             _ => Ok(()),
         }
     }
+}
+
+/// A symlink or junction: never followed out of the opdracht folder (review 1.0 m27).
+fn is_link(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink())
 }
 
 fn remove_dir(dir: &Path) -> Result<()> {
@@ -234,7 +250,8 @@ pub struct PastMessage {
 /// Everything one turn needs.
 #[derive(Debug, Clone)]
 pub struct TurnInput {
-    /// The opdracht folder in the data folder (read only).
+    /// The opdracht folder in the data folder (read only), resolved by `DataDir::resolve` so
+    /// it is not a link out of the data folder (review 1.0 m27).
     pub opdracht_dir: PathBuf,
     /// Editor text by file name (`opdracht.typ`, ...), newer than the saved files.
     pub buffers: BTreeMap<String, String>,
@@ -268,6 +285,9 @@ pub struct Prepared {
     pub baseline: Baseline,
     /// Attached images, inside the workspace, for `{images}`.
     pub image_args: Vec<PathBuf>,
+    /// The request as written to [`REQUEST_FILE`] (a fix round of a CLI without resume repeats
+    /// it, review 1.0 m23).
+    pub request: String,
 }
 
 /// Rebuilds the workspace for one turn and writes the request.
@@ -294,6 +314,9 @@ pub fn prepare(
             Some(t) => t.clone(),
             None => {
                 let path = input.opdracht_dir.join(name);
+                if is_link(&path) {
+                    return Err(invalid(format!("{name} is een koppeling.")));
+                }
                 crate::storage::atomic::read_text_retrying(&path).map_err(io(&path))?
             }
         };
@@ -315,12 +338,13 @@ pub fn prepare(
     write_provider_files(provider, workdir, run_dir)?;
     let request = request_text(provider, resumes, input, &listed, &baseline);
     let path = workdir.join(REQUEST_FILE);
-    fs::write(&path, request).map_err(io(&path))?;
+    fs::write(&path, &request).map_err(io(&path))?;
     Ok(Prepared {
         workdir: workdir.to_path_buf(),
         run_dir: run_dir.to_path_buf(),
         baseline,
         image_args,
+        request,
     })
 }
 

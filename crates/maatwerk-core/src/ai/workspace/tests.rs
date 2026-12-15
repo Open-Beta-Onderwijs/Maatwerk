@@ -422,3 +422,79 @@ fn syllabus_names() {
         assert!(syllabus_file(dir, bad).is_err(), "{bad}");
     }
 }
+
+/// Review 1.0 n22: decision 54 holds in the core: only the listed opdracht fields reach the
+/// CLI, whatever else the metadata carries.
+#[test]
+fn metadata_keeps_only_the_listed_fields() {
+    let src = tempfile::tempdir().unwrap();
+    opdracht_folder(src.path());
+    let mut i = input(src.path());
+    i.context.metadata = Some(serde_json::json!({
+        "titel": "Dichtheid",
+        "vakken": ["Natuurkunde"],
+        "schoolsoort": ["havo"],
+        "jaarlagen": ["3"],
+        "observaties": ["Rekenen"],
+        "leerlingen": ["Anna de Vries"],
+        "cijfers": {"anna": 5.5},
+        "toetsen": "toets-1",
+    }));
+    let ws = tempfile::tempdir().unwrap();
+    let work = ws.path().join("w");
+    prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&fs::read(work.join(".maatwerk/context/opdracht.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        written,
+        serde_json::json!({
+            "titel": "Dichtheid",
+            "vakken": ["Natuurkunde"],
+            "schoolsoort": ["havo"],
+            "jaarlagen": ["3"],
+            "observaties": ["Rekenen"],
+        })
+    );
+
+    // A value of the wrong shape is left out too.
+    i.context.metadata = Some(serde_json::json!({"titel": {"leerling": "Anna"}, "vakken": [1]}));
+    prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&fs::read(work.join(".maatwerk/context/opdracht.json")).unwrap())
+            .unwrap();
+    assert_eq!(written, serde_json::json!({}));
+}
+
+/// Review 1.0 m27: an `images` folder that is a junction out of the opdracht is not read.
+#[cfg(windows)]
+#[test]
+fn a_linked_images_folder_is_not_read() {
+    let tmp = tempfile::tempdir().unwrap();
+    let outside = tmp.path().join("outside");
+    fs::create_dir_all(&outside).unwrap();
+    image::RgbImage::from_pixel(4, 4, image::Rgb([0, 0, 255]))
+        .save(outside.join("geheim.png"))
+        .unwrap();
+    let opdracht = tmp.path().join("opd");
+    fs::create_dir_all(&opdracht).unwrap();
+    for (name, bytes) in crate::assignment::export_files() {
+        if OPDRACHT_FILES.contains(&name.as_str()) {
+            fs::write(opdracht.join(&name), bytes).unwrap();
+        }
+    }
+    let status = std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(opdracht.join("images"))
+        .arg(&outside)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "mklink /J failed: {status:?}");
+    let mut i = input(&opdracht);
+    i.context.images = true;
+    let ws = tempfile::tempdir().unwrap();
+    let work = ws.path().join("w");
+    let p = prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    assert!(p.baseline.images.is_empty());
+    assert!(!work.join("images/geheim.png").exists());
+}
