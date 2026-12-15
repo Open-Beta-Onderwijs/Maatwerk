@@ -537,18 +537,6 @@ fn junction(target: &std::path::Path, link: &std::path::Path) -> std::io::Result
 
 // ── Driver ───────────────────────────────────────────────────────────────────
 
-fn recv_changes(rx: &mpsc::Receiver<Vec<Change>>, within: Duration) -> Vec<Change> {
-    let deadline = Instant::now() + within;
-    let mut out = vec![];
-    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
-        match rx.recv_timeout(left) {
-            Ok(batch) => out.extend(batch),
-            Err(_) => break,
-        }
-    }
-    out
-}
-
 /// Changes from `rx` until one for `path` arrives (at most [`WAIT`]): no fixed window that a
 /// loaded machine may miss (review 1.0 m61).
 fn recv_until(rx: &mpsc::Receiver<Vec<Change>>, path: &str) -> Vec<Change> {
@@ -781,20 +769,22 @@ fn n6_a_panic_in_the_watcher_thread_restarts_it() {
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let (tx, rx) = mpsc::channel();
+    let (panicking_tx, panicking) = mpsc::channel();
     let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
         if counted.fetch_add(1, Ordering::SeqCst) == 0 {
+            let _ = panicking_tx.send(());
             panic!("callback failed");
         }
         let _ = tx.send(b);
     });
     watcher.wait_ready();
     write_file(dir.root(), "a.json", "{}");
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while calls.load(Ordering::SeqCst) == 0 && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    // Signalled by the first call, just before it panics (review 1.0 m61: no fixed window).
+    panicking
+        .recv_timeout(WAIT)
+        .expect("the first change reaches the callback");
     write_file(dir.root(), "b.json", "{}");
-    let got = recv_changes(&rx, Duration::from_secs(4));
+    let got = recv_until(&rx, "b.json");
     watcher.close();
     assert_eq!(got, [change("b.json", ChangeKind::Added, None)]);
 }
