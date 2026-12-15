@@ -264,7 +264,15 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         once. 10 tests; workspace green.
   - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
   - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31)
-  - [ ] 18. Typst render limits (m17-m20, n10-n14)
+  - [ ] 18. Typst render limits (m17-m20, n10-n14), all but m20 (`781ca91`): renders given
+        up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
+        helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
+        lines above name them); panics re-raised, not a time-out; time-out text says the work
+        runs on until restart (two Dutch texts changed); thumbnails max 480 px; NaN/inf
+        punten = none; Typst cache cleared once per failing-text search; export temp
+        `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. **Left: m20**
+        (needs a `ProjectFileState` variant = bindings, or a text fix in
+        `ui/src/editor/files.ts`): do it with item 25 (editor window).
   - [ ] 19. Grade crate (M16, m36-m41, n1; decisions 221-223)
   - [ ] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27)
   - [x] 21. CLI (m42-m44) (`f97a80c`, `1d3c2b0`, `5dd377a`): `rubric check` and
