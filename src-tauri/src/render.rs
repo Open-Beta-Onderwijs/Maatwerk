@@ -296,9 +296,13 @@ pub async fn render_assignment_batch(
         let include_answers = opts.include_answers.unwrap_or(true);
         let mut batch = Vec::with_capacity(jobs.len());
         let mut notes = Vec::new();
+        // Once per opdracht, not per job (review 1.0 n14: a class batch read the same files
+        // 30 times).
+        let mut checked = std::collections::HashSet::new();
         for job in &jobs {
             let mode = job_mode(job.mode.as_deref());
             if mode == Mode::Plain
+                && checked.insert(job.opdracht_id.as_str())
                 && let Some(note) = plain_mode_note(c, &job.opdracht_id)?
             {
                 notes.push(note);

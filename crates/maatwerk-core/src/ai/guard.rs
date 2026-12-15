@@ -42,7 +42,7 @@ impl Guard<'_> {
         limit: Duration,
         work: impl FnOnce() -> T + Send + 'static,
     ) -> Option<T> {
-        crate::assignment::with_time_limit_or(limit, || self.interrupted().is_some(), work)
+        crate::typst_svc::run_limited(limit, || self.interrupted().is_some(), work).ok()
     }
 }
 

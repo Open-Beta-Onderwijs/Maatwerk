@@ -137,7 +137,8 @@ fn int(dict: &Dict, key: &str) -> Option<u64> {
 /// Punten as a number: also a string such as `"2"` or `"1,5"`, which `lib.typ` shows as it is
 /// (review 8b n1: it counted as missing).
 fn number(value: &Value) -> Option<f64> {
-    match value {
+    // Infinite or NaN (`calc.inf`) is no punten (review 1.0 n11): it made the total infinite.
+    let n = match value {
         Value::Int(n) => Some(*n as f64),
         Value::Float(f) => Some(*f),
         // Digits with one decimal comma or point only: not "1e3", "inf" or "-2".
@@ -148,7 +149,8 @@ fn number(value: &Value) -> Option<f64> {
             })
             .and_then(|t| t.replace(',', ".").parse::<f64>().ok()),
         _ => None,
-    }
+    };
+    n.filter(|n| n.is_finite())
 }
 
 /// Shown for an answer that has content but no text, such as only an image (review 8b n1: it
@@ -324,6 +326,24 @@ mod tests {
         assert_eq!(
             v.checks,
             ["Vraag 1b: de punten (\"twee\") zijn geen getal."]
+        );
+    }
+
+    /// Review 1.0 n11: infinite or NaN punten count as no punten, not as an infinite total.
+    #[test]
+    fn review_1_0_n11_infinite_or_nan_punten_are_no_punten() {
+        let v = vragen(&document(
+            assets::LIB_TYP,
+            "#opgave[\n#vraag(punten: calc.inf, antwoord: [A])[Een]\n\
+             #vraag(punten: float(\"nan\"), antwoord: [B])[Twee]\n\
+             #vraag(punten: 2, antwoord: [C])[Drie]]",
+        ));
+        assert_eq!(v.items[0].punten, None);
+        assert_eq!(v.items[1].punten, None);
+        assert_eq!(v.total_punten, 2.0);
+        assert_eq!(
+            v.checks,
+            ["Vraag 1a heeft geen punten.", "Vraag 1b heeft geen punten."]
         );
     }
 

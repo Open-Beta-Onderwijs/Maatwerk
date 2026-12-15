@@ -4,8 +4,9 @@
 //! async runtime use `spawn_blocking` (PLAN 2.5).
 
 use std::cell::Cell;
-use std::sync::mpsc;
-use std::time::Duration;
+use std::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
+use std::sync::{Arc, mpsc};
+use std::time::{Duration, Instant};
 
 use time::OffsetDateTime;
 use typst::diag::Warned;
@@ -117,11 +118,23 @@ pub(crate) fn with_render_limit<R>(limit: Duration, f: impl FnOnce() -> R) -> R 
     f()
 }
 
-/// The Dutch message of a render given up on after [`RENDER_TIME_LIMIT`].
+/// The Dutch message of a render given up on after [`RENDER_TIME_LIMIT`]. Typst cannot stop
+/// a compile, so the text does not claim it was stopped (review 1.0 m17).
 pub fn render_timeout_message(what: &str) -> String {
     format!(
-        "{what} duurde langer dan {} seconden en is afgebroken. Waarschijnlijk staat er een          lus in een tekst of in de opmaak (bijvoorbeeld een observatie, het leeradvies of de          opdracht).",
+        "{what} duurde langer dan {} seconden. Waarschijnlijk staat er een lus in een tekst of \
+         in de opmaak (bijvoorbeeld een observatie, het leeradvies of de opdracht). Maatwerk \
+         wacht er niet langer op, maar de berekening loopt door tot je Maatwerk opnieuw start.",
         RENDER_TIME_LIMIT.as_secs()
+    )
+}
+
+/// The Dutch message of a render refused because [`MAX_ABANDONED_RENDERS`] renders given up on
+/// still run (review 1.0 m17).
+pub fn render_busy_message(what: &str) -> String {
+    format!(
+        "{what} is niet gestart: eerdere berekeningen die te lang duurden lopen nog op de \
+         achtergrond. Start Maatwerk opnieuw om ze te stoppen."
     )
 }
 
@@ -138,49 +151,143 @@ pub fn is_timed_out(err: &CompileError) -> bool {
     err.diagnostics.len() == 1 && err.diagnostics[0].message.ends_with(&tail)
 }
 
-/// [`within_time_limit`] with [`render_time_limit`] for a compile; `what` names it in the error.
+/// [`run_limited`] with [`render_time_limit`] for a compile; `what` names it in the error.
 pub fn limited<T: Send + 'static>(
     what: &str,
     f: impl FnOnce() -> Result<Compiled<T>, CompileError> + Send + 'static,
 ) -> Result<Compiled<T>, CompileError> {
-    within_time_limit(render_time_limit(), f).unwrap_or_else(|| Err(timed_out(what)))
+    match run_limited(render_time_limit(), || false, f) {
+        Ok(out) => out,
+        Err(GaveUp::TimedOut | GaveUp::Stopped) => Err(timed_out(what)),
+        Err(GaveUp::Busy) => Err(CompileError {
+            diagnostics: vec![Diagnostic::error(render_busy_message(what))],
+        }),
+    }
 }
 
-/// Runs `f` on a thread of its own and waits at most `limit`: `None` after that. Typst cannot
-/// stop a compile, so a thread given up on runs on until it ends (as the editor's watchdog);
-/// the caller is free again and reports it. A panic in `f`, or no thread to run it on, is a
-/// panic here (the commands report it as an internal error). The thread defers eviction when the caller does ([`deferring_eviction`], the batch).
-pub fn within_time_limit<R: Send + 'static>(
+/// Why [`run_limited`] gave up on its work.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum GaveUp {
+    /// The time limit passed.
+    TimedOut,
+    /// The `stop` callback said so.
+    Stopped,
+    /// Not started: [`MAX_ABANDONED_RENDERS`] threads given up on still run.
+    Busy,
+}
+
+/// Threads given up on that may still run before new work is refused (review 1.0 m17): Typst
+/// cannot stop a compile, so each looping render keeps a core busy until Maatwerk ends. One
+/// class batch of a looping opdracht can leave one per worker ([`super::batch_workers`]).
+pub const MAX_ABANDONED_RENDERS: usize = 4;
+
+/// The count of threads given up on that still run: process-wide, in tests per test thread so
+/// parallel tests do not see each other's.
+fn abandoned_renders() -> Arc<AtomicUsize> {
+    #[cfg(test)]
+    {
+        thread_local! {
+            static COUNT: Arc<AtomicUsize> = Arc::new(AtomicUsize::new(0));
+        }
+        COUNT.with(Arc::clone)
+    }
+    #[cfg(not(test))]
+    {
+        static COUNT: std::sync::LazyLock<Arc<AtomicUsize>> =
+            std::sync::LazyLock::new(|| Arc::new(AtomicUsize::new(0)));
+        Arc::clone(&COUNT)
+    }
+}
+
+const RUNNING: u8 = 0;
+const FINISHED: u8 = 1;
+const ABANDONED: u8 = 2;
+
+/// The one time-limit helper of renders, checks and the AI's guarded steps (review 1.0 m18):
+/// runs `f` on a thread of its own and waits at most `limit`, giving up early when `stop` says
+/// so (checked every 50 ms). Typst cannot stop a compile, so a thread given up on runs on until
+/// it ends (as the editor's watchdog) and is counted meanwhile; while
+/// [`MAX_ABANDONED_RENDERS`] run, new work is refused at once (m17). A panic in `f`, or no
+/// thread to run it on, is a panic here (the commands report it as an internal error). The
+/// thread defers eviction when the caller does ([`deferring_eviction`], the batch).
+pub fn run_limited<R: Send + 'static>(
     limit: Duration,
+    stop: impl Fn() -> bool,
     f: impl FnOnce() -> R + Send + 'static,
-) -> Option<R> {
+) -> Result<R, GaveUp> {
+    const TICK: Duration = Duration::from_millis(50);
+    let abandoned = abandoned_renders();
+    if abandoned.load(Ordering::SeqCst) >= MAX_ABANDONED_RENDERS {
+        return Err(GaveUp::Busy);
+    }
+    if stop() {
+        return Err(GaveUp::Stopped);
+    }
     let defer = DEFER_EVICTION.get();
+    let state = Arc::new(AtomicU8::new(RUNNING));
+    let (thread_state, thread_count) = (Arc::clone(&state), Arc::clone(&abandoned));
     let (tx, rx) = mpsc::sync_channel(1);
     let spawned = std::thread::Builder::new()
         .name("maatwerk-render".into())
         .spawn(move || {
             DEFER_EVICTION.set(defer);
             let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+            let given_up = thread_state
+                .compare_exchange(RUNNING, FINISHED, Ordering::SeqCst, Ordering::SeqCst)
+                .is_err();
+            if given_up {
+                thread_count.fetch_sub(1, Ordering::SeqCst);
+            }
             let _ = tx.send(result);
         });
     if let Err(e) = spawned {
         // The OS has no thread to spare; `f` went with the failed spawn.
         panic!("no render thread: {e}");
     }
-    match rx.recv_timeout(limit) {
-        Ok(Ok(out)) => Some(out),
-        Ok(Err(payload)) => std::panic::resume_unwind(payload),
-        Err(mpsc::RecvTimeoutError::Timeout) => {
-            tracing::warn!(
-                "a render ran past {} s and was given up on",
-                limit.as_secs()
-            );
-            None
+    let until = Instant::now() + limit;
+    let gave_up = loop {
+        let left = until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            break GaveUp::TimedOut;
         }
-        Err(mpsc::RecvTimeoutError::Disconnected) => {
-            panic!("the render thread ended without a result")
+        match rx.recv_timeout(left.min(TICK)) {
+            Ok(Ok(out)) => return Ok(out),
+            Ok(Err(payload)) => std::panic::resume_unwind(payload),
+            Err(mpsc::RecvTimeoutError::Timeout) => {}
+            Err(mpsc::RecvTimeoutError::Disconnected) => {
+                panic!("the render thread ended without a result")
+            }
         }
+        if stop() {
+            break GaveUp::Stopped;
+        }
+    };
+    // Counted before the thread can see the state, so its decrement never comes first.
+    abandoned.fetch_add(1, Ordering::SeqCst);
+    if state
+        .compare_exchange(RUNNING, ABANDONED, Ordering::SeqCst, Ordering::SeqCst)
+        .is_err()
+    {
+        // It finished just now; its result is dropped, as it came too late.
+        abandoned.fetch_sub(1, Ordering::SeqCst);
+    } else if gave_up == GaveUp::TimedOut {
+        tracing::warn!(
+            "a render ran past {} s and was given up on",
+            limit.as_secs()
+        );
     }
+    Err(gave_up)
+}
+
+/// Runs `f` deferring eviction and evicts once afterwards, unless the caller defers itself:
+/// for work that compiles many small documents in a row (review 1.0 n12).
+pub(crate) fn evicting_once<R>(f: impl FnOnce() -> R) -> R {
+    let outer = DEFER_EVICTION.get();
+    let out = deferring_eviction(f);
+    if !outer {
+        evict();
+    }
+    out
 }
 
 /// Runs `f` without an [`evict`] after each compile on this thread; the caller evicts itself.
@@ -249,42 +356,132 @@ pub(crate) fn svg_page(page: &typst_layout::Page) -> String {
 mod tests {
     use super::*;
 
-    #[test]
-    fn security_m3_a_render_past_the_limit_is_given_up_on() {
-        let quick = within_time_limit(Duration::from_secs(5), || 7);
-        assert_eq!(quick, Some(7));
-        // The closure is held until the limit has passed: no race with a sleep (review 1.0 m61).
+    fn quick<R: Send + 'static>(f: impl FnOnce() -> R + Send + 'static) -> Result<R, GaveUp> {
+        run_limited(Duration::from_secs(5), || false, f)
+    }
+
+    /// Work held until the caller releases it: no race with a sleep (review 1.0 m61).
+    fn held() -> (mpsc::Sender<()>, impl FnOnce() -> u8 + Send + 'static) {
         let (release, held) = mpsc::channel::<()>();
-        let slow = within_time_limit(Duration::from_millis(50), move || {
+        (release, move || {
             let _ = held.recv();
             7
-        });
-        assert_eq!(slow, None);
+        })
+    }
+
+    #[test]
+    fn security_m3_a_render_past_the_limit_is_given_up_on() {
+        assert_eq!(quick(|| 7), Ok(7));
+        let (release, work) = held();
+        let slow = run_limited(Duration::from_millis(50), || false, work);
+        assert_eq!(slow, Err(GaveUp::TimedOut));
         release.send(()).unwrap();
         // A panic comes back as a panic.
-        let panicked = std::panic::catch_unwind(|| {
-            within_time_limit(Duration::from_secs(5), || -> u8 { panic!("kapot") })
-        });
+        let panicked = std::panic::catch_unwind(|| quick(|| -> u8 { panic!("kapot") }));
         assert!(panicked.is_err());
         // The batch's deferral goes along to the render thread.
-        let deferred = deferring_eviction(|| {
-            within_time_limit(Duration::from_secs(5), || DEFER_EVICTION.get())
-        });
-        assert_eq!(deferred, Some(true));
-        assert_eq!(
-            within_time_limit(Duration::from_secs(5), || DEFER_EVICTION.get()),
-            Some(false)
-        );
+        let deferred = deferring_eviction(|| quick(|| DEFER_EVICTION.get()));
+        assert_eq!(deferred, Ok(true));
+        assert_eq!(quick(|| DEFER_EVICTION.get()), Ok(false));
         let err = timed_out("Het rapport");
         assert!(is_timed_out(&err), "{err}");
-        assert!(
-            err.diagnostics[0]
-                .message
-                .starts_with("Het rapport duurde langer dan 120")
-        );
         assert!(!is_timed_out(&CompileError {
             diagnostics: vec![Diagnostic::error("unknown variable")]
         }));
+    }
+
+    /// Review 1.0 m19: the whole message, without runs of spaces from lost line continuations.
+    #[test]
+    fn review_1_0_m19_the_time_out_message_reads_as_one_sentence_run() {
+        assert_eq!(
+            render_timeout_message("Het rapport"),
+            "Het rapport duurde langer dan 120 seconden. Waarschijnlijk staat er een lus in een \
+             tekst of in de opmaak (bijvoorbeeld een observatie, het leeradvies of de opdracht). \
+             Maatwerk wacht er niet langer op, maar de berekening loopt door tot je Maatwerk \
+             opnieuw start."
+        );
+        assert_eq!(
+            render_busy_message("De opdracht"),
+            "De opdracht is niet gestart: eerdere berekeningen die te lang duurden lopen nog op \
+             de achtergrond. Start Maatwerk opnieuw om ze te stoppen."
+        );
+    }
+
+    /// Review 1.0 m18: a panic is a panic, also with a `stop` callback (it was a time-out).
+    #[test]
+    fn review_1_0_m18_a_panic_is_not_a_time_out() {
+        let panicked = std::panic::catch_unwind(|| {
+            run_limited(
+                Duration::from_secs(5),
+                || false,
+                || -> u8 { panic!("kapot") },
+            )
+        });
+        assert!(panicked.is_err());
+        let (release, work) = held();
+        assert_eq!(
+            run_limited(Duration::from_secs(5), || true, work),
+            Err(GaveUp::Stopped),
+            "a stop before the start"
+        );
+        drop(release);
+        let (release, work) = held();
+        let started = Instant::now();
+        let stopped = run_limited(
+            Duration::from_secs(30),
+            move || started.elapsed() > Duration::from_millis(100),
+            work,
+        );
+        assert_eq!(stopped, Err(GaveUp::Stopped));
+        assert!(started.elapsed() < Duration::from_secs(5));
+        release.send(()).unwrap();
+    }
+
+    /// Review 1.0 m17: renders given up on are counted; at the cap new work is refused at once,
+    /// and a thread that ends makes room again.
+    #[test]
+    fn review_1_0_m17_renders_given_up_on_are_capped() {
+        let count = abandoned_renders();
+        let mut releases = Vec::new();
+        for _ in 0..MAX_ABANDONED_RENDERS {
+            let (release, work) = held();
+            assert_eq!(
+                run_limited(Duration::from_millis(20), || false, work),
+                Err(GaveUp::TimedOut)
+            );
+            releases.push(release);
+        }
+        assert_eq!(count.load(Ordering::SeqCst), MAX_ABANDONED_RENDERS);
+        assert_eq!(quick(|| 1), Err(GaveUp::Busy));
+        let refused = limited("De opdracht", || -> Result<Compiled<()>, CompileError> {
+            unreachable!("not started")
+        })
+        .unwrap_err();
+        assert_eq!(
+            refused.diagnostics[0].message,
+            render_busy_message("De opdracht")
+        );
+        assert!(!is_timed_out(&refused));
+        // One ends: room for one more.
+        releases.pop().unwrap().send(()).unwrap();
+        let until = Instant::now() + Duration::from_secs(5);
+        while count.load(Ordering::SeqCst) == MAX_ABANDONED_RENDERS && Instant::now() < until {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        assert_eq!(quick(|| 1), Ok(1));
+        for release in releases {
+            release.send(()).unwrap();
+        }
+    }
+
+    #[test]
+    fn review_1_0_n12_evicting_once_defers_inside() {
+        assert!(evicting_once(|| DEFER_EVICTION.get()));
+        assert!(!DEFER_EVICTION.get());
+        deferring_eviction(|| {
+            evicting_once(|| ());
+            assert!(DEFER_EVICTION.get(), "the caller's deferral stays");
+        });
     }
 
     #[test]

@@ -21,6 +21,7 @@ pub use batch::{
     BatchError, BatchJob, BatchOptions, BatchOutput, BatchProgress, FAILURE_SEPARATOR, JobFailure,
     JobFailureKind, JobWarning, batch_workers, render_assignment_batch,
 };
+pub(crate) use compile::run_limited;
 pub use compile::{
     CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, local_now,
 };

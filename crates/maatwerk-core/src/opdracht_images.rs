@@ -26,6 +26,9 @@ pub const IMAGE_EXTS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "svg", "webp"];
 
 /// Height of the editor's thumbnails (`nativeImage.resize({ height: 48 })`).
 const THUMB_HEIGHT: u32 = 48;
+/// Widest thumbnail (review 1.0 n10): a 16 384 x 1 image would otherwise be scaled to about
+/// 786 432 x 48 px (150 MB) for a 48 px high picture. Wider images are squeezed.
+const MAX_THUMB_WIDTH: u32 = 10 * THUMB_HEIGHT;
 
 /// Largest image an opdracht takes (review 6b n10), as the AI attachments: a phone photo is
 /// well under it.
@@ -427,7 +430,7 @@ pub fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
         return None;
     }
     let width = ((u64::from(w) * u64::from(THUMB_HEIGHT) + u64::from(h) / 2) / u64::from(h))
-        .clamp(1, u64::from(u32::MAX)) as u32;
+        .clamp(1, u64::from(MAX_THUMB_WIDTH)) as u32;
     let thumb = img.resize_exact(width, THUMB_HEIGHT, FilterType::Triangle);
     let mut png = Vec::new();
     thumb
@@ -701,6 +704,17 @@ mod tests {
         );
         assert_eq!(thumbnail_data_url(&wide), None);
         assert!(thumbnail_data_url(&png(20, 10)).is_some());
+    }
+
+    /// Review 1.0 n10: a very wide image gets a thumbnail of bounded width.
+    #[test]
+    fn review_1_0_n10_a_very_wide_image_gets_a_bounded_thumbnail() {
+        let url = thumbnail_data_url(&png(MAX_DIMENSION, 1)).unwrap();
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(url.split_once(',').unwrap().1)
+            .unwrap();
+        let thumb = image::load_from_memory(&bytes).unwrap();
+        assert_eq!((thumb.width(), thumb.height()), (MAX_THUMB_WIDTH, 48));
     }
 
     /// Review 6a m4: listing again does not decode again (cached by content).

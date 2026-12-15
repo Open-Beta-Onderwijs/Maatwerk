@@ -17,8 +17,8 @@ use time::OffsetDateTime;
 use typst::foundations::Bytes;
 
 use super::compile::{
-    CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, is_timed_out,
-    limited, render_time_limit, within_time_limit,
+    CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, evicting_once,
+    is_timed_out, limited, render_time_limit, run_limited,
 };
 use super::fonts::FontStore;
 use super::world::{INTERNAL_DIR, MaatwerkWorld, Mount, WorldSpec};
@@ -294,9 +294,12 @@ fn name_eval_field_limited(
         return err;
     }
     let (fonts, data_dir, plain) = (fonts.clone(), data_dir.clone(), err.clone());
-    within_time_limit(render_time_limit(), move || {
-        name_eval_field(err, &fonts, &data_dir, now, &fields)
-    })
+    // One eviction for all texts, not one per text (review 1.0 n12: an open editor's cache).
+    run_limited(
+        render_time_limit(),
+        || false,
+        move || evicting_once(|| name_eval_field(err, &fonts, &data_dir, now, &fields)),
+    )
     .unwrap_or(plain)
 }
 
