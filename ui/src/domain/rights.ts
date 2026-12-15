@@ -340,8 +340,9 @@ export function pathKind(relPath: string): PathKind {
   if (parts.length === 2) {
     if (la === 'gebruikers' && isJson(b)) return { kind: 'user' };
     if (la === 'afbeeldingen') {
+      // As the core's `rsplit_once('.')`: ".png" has the stem "" (review 1.0 n40).
       const dot = b.lastIndexOf('.');
-      return { kind: 'photo', stem: dot > 0 ? b.slice(0, dot) : b };
+      return { kind: 'photo', stem: dot >= 0 ? b.slice(0, dot) : b };
     }
     if (la === 'aanwezigheid' && isJson(b)) return { kind: 'presence' };
     if (la === 'observaties' && isJson(b)) return { kind: 'observatie' };
@@ -426,13 +427,12 @@ export function mayReadPath(
 }
 
 const BESTUUR_GROUP_FIELDS = new Set(['docenten', 'student_ids', '_meta']);
+/** The group without the fields the bestuur may change, compared by value (review 1.0 n40). */
 const withoutBestuurFields = (v: unknown): string => {
   const o = isObj(v) ? v : {};
-  const rest = Object.keys(o)
-    .filter((k) => !BESTUUR_GROUP_FIELDS.has(k))
-    .sort()
-    .map((k) => [k, o[k]]);
-  return JSON.stringify(rest);
+  return sortedJson(
+    Object.fromEntries(Object.entries(o).filter(([k]) => !BESTUUR_GROUP_FIELDS.has(k))),
+  );
 };
 
 /**

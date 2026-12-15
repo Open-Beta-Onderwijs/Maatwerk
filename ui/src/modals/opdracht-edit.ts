@@ -198,7 +198,7 @@ export async function openOpdrachtModal(
 
       // Once per dialog: a repeated save (after a refusal) writes the same opdracht and folder,
       // never a second one (review 1.0 M9).
-      const newId = `opdracht_${Date.now()}`;
+      const newId = Store.newOpdrachtId();
       /** Validates and saves; the saved opdracht, or null when a field is missing. */
       const save = async (): Promise<OpdrachtForm | null> => {
         const naam = el.querySelector<HTMLInputElement>('#f-opnam')!.value.trim();

@@ -95,6 +95,16 @@ describe('otherWriteRefusal (check_other_write)', () => {
     expect(otherWriteRefusal(nat, group, old, { ...old, docenten: ['u2'] })).toMatch(/beheerder/);
   });
 
+  it('review 1.0 n40: nested group fields compare by value, as the core', () => {
+    const old = { subject: 'nat', extra: { a: 1, b: 2 }, docenten: [], student_ids: [] };
+    const next = { subject: 'nat', extra: { b: 2, a: 1 }, docenten: ['u2'], student_ids: [] };
+    expect(otherWriteRefusal(bestuur, group, old, next)).toBeNull();
+  });
+
+  it('review 1.0 n40: a photo name of only an extension has an empty stem, as the core', () => {
+    expect(pathKind('afbeeldingen/.png')).toEqual({ kind: 'photo', stem: '' });
+  });
+
   it('observaties: any of their vakken (decision 219); a shared one is not deleted', () => {
     expect(
       otherWriteRefusal(nat, obs, { subjects: ['nat', 'bio'] }, { subjects: ['nat', 'bio'] }),

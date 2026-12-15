@@ -88,10 +88,10 @@ export function cascadeStructure(
       q.section = '';
       q.number = i + 1;
     } else if (mode === 'roman') {
-      q.section = SEC_ROMAN[Math.min(currentSec - 1, 14)];
+      q.section = SEC_ROMAN[Math.min(currentSec - 1, SEC_ROMAN.length - 1)];
       q.number = i + 1;
     } else if (mode === 'alpha2') {
-      q.section = SEC_ALPHA2[Math.min(currentSec - 1, 14)];
+      q.section = SEC_ALPHA2[Math.min(currentSec - 1, SEC_ALPHA2.length - 1)];
       q.number = i + 1;
     } else {
       // alpha: 1a 1b 2a ...

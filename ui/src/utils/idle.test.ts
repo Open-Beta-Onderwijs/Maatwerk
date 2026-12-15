@@ -32,6 +32,27 @@ describe('inIdleSlices', () => {
   it('is done at once for no items', async () => {
     await expect(inIdleSlices([], () => {}).done).resolves.toBe(true);
   });
+
+  it('a throwing run stops the job and settles done (review 1.0 n40)', async () => {
+    vi.useFakeTimers();
+    try {
+      const seen: number[] = [];
+      const job = inIdleSlices(
+        [1, 2, 3],
+        (s) => {
+          seen.push(...s);
+          throw new Error('kapot');
+        },
+        1,
+      );
+      expect(() => vi.runAllTimers()).toThrow('kapot');
+      vi.runAllTimers();
+      await expect(job.done).resolves.toBe(false);
+      expect(seen).toEqual([1]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
 
 describe('yieldSlice', () => {

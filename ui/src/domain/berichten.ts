@@ -130,14 +130,23 @@ const MONTHS_SHORT = [
 
 const dayKey = (d: Date): string => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
+/**
+ * Whole local days from `a` to `b`. A time up to a day ahead (a colleague's clock running fast
+ * past midnight) counts as today, 0 (review 1.0 n40).
+ */
 function daysBetween(a: Date, b: Date): number {
   const start = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  return Math.round((start(b) - start(a)) / 86_400_000);
+  const diff = Math.round((start(b) - start(a)) / 86_400_000);
+  return diff === -1 ? 0 : diff;
 }
 
-/** The day separator: "vandaag", "gisteren", "woensdag 2 december" (with the year if not now's). */
+/**
+ * The day separator: "vandaag", "gisteren", "woensdag 2 december" (with the year if not now's);
+ * '' for a time that does not parse.
+ */
 export function dayLabel(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
   const diff = daysBetween(d, now);
   if (diff === 0) return 'vandaag';
   if (diff === 1) return 'gisteren';
@@ -158,6 +167,7 @@ export function timeLabel(iso: string): string {
 /** The menu's time: "10:42" today, "gisteren", else "3 dec." (with the year if not now's). */
 export function menuTimeLabel(iso: string, now: Date = new Date()): string {
   const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
   const diff = daysBetween(d, now);
   if (diff === 0) return timeLabel(iso);
   if (diff === 1) return 'gisteren';

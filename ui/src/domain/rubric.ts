@@ -5,6 +5,7 @@
 // the core uses to refuse a bad save. File format: docs/reference/data-files-v3.md "Rubrics".
 
 import { coreCall } from './core';
+import { opaqueId } from './v2';
 
 export type Soort = 'normaal' | 'bonus' | 'diagnostisch';
 export type Toetstype = 'toets' | 'po';
@@ -164,13 +165,6 @@ export function obsHasToetstype(obs: { toetstypes?: unknown }, type: Toetstype):
   return obsToetstypes(obs).includes(type);
 }
 
-let seq = 0;
-/** An opaque id with a prefix (C10): time plus a counter, so two in one millisecond differ. */
-export function makeId(prefix: string): string {
-  seq = (seq + 1) % 1000;
-  return `${prefix}-${Date.now().toString(36)}${seq.toString(36).padStart(2, '0')}`;
-}
-
 /** Two levels splitting 0..max; the editor's default for a new category. */
 export function defaultLevels(max: number): Niveau[] {
   const mid = Math.max(0, Math.floor(max / 2));
@@ -182,7 +176,7 @@ export function defaultLevels(max: number): Niveau[] {
 
 export function newCategory(): RubricCategory {
   return {
-    id: makeId('cat'),
+    id: opaqueId('cat'),
     naam: '',
     max: 4,
     soort: 'normaal',
@@ -193,7 +187,7 @@ export function newCategory(): RubricCategory {
 
 export function newRubric(subject: string, fields: Partial<Rubric> = {}): Rubric {
   return {
-    id: makeId('rubric'),
+    id: opaqueId('rubric'),
     naam: '',
     beschrijving: '',
     subject,
@@ -209,8 +203,8 @@ export function newRubric(subject: string, fields: Partial<Rubric> = {}): Rubric
 export function duplicateRubric(rubric: Rubric): Rubric {
   const copy = structuredClone(rubric);
   delete copy._meta;
-  copy.id = makeId('rubric');
+  copy.id = opaqueId('rubric');
   copy.naam = `${rubric.naam} (kopie)`;
-  copy.categories = copy.categories.map((c) => ({ ...c, id: makeId('cat') }));
+  copy.categories = copy.categories.map((c) => ({ ...c, id: opaqueId('cat') }));
   return copy;
 }

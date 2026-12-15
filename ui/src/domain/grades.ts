@@ -73,6 +73,20 @@ export function calcResults(
 }
 
 /**
+ * {@link calcResults} of a PO under the rubric given instead of the exam's own: the rubric the
+ * caller already resolved, or one category alone (the PO rapport, review 1.0 n39).
+ */
+export function calcResultsWithRubric(
+  exam: Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>,
+  rubric: unknown,
+  questionScores: QuestionScores,
+  override?: Override | null,
+  po?: PoGrading | null,
+): Results {
+  return coreCall('calcResults', { ...exam, rubric }, questionScores, override ?? null, po ?? null);
+}
+
+/**
  * Only what the rules need of a student's record for `exams`: a record holds every test of the
  * year, and this runs for every cell of the overviews.
  */

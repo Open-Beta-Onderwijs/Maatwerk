@@ -18,6 +18,7 @@ import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
 import { photoPathFor } from './foto-wijzigen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { opaqueId } from '../domain/v2';
 
 /** A user file as the Gebruikers screens edit it: every user has a voornaam. */
 export type EditableUser = User & { voornaam: string };
@@ -65,7 +66,7 @@ export async function openUserModal(
   const isNew = !user;
   const isAdmin = user?.isAdmin === true;
   // D28: one id, used for the file and for the photo.
-  const id = user?.id ?? `gebr-${Date.now()}`;
+  const id = user?.id ?? opaqueId('gebr');
   const title = isNew
     ? 'Gebruiker toevoegen'
     : isAdmin

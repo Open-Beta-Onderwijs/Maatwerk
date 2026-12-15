@@ -6,6 +6,7 @@
 
 import { compareNames } from './ids';
 import { groupFitsExam } from './rights';
+import { opaqueId } from './v2';
 import type { Rubric, RubricTotals } from './rubric';
 import type { Exam, Projectgroep, StudentId } from './types';
 
@@ -119,11 +120,9 @@ export function groupCountText(n: number): string {
   return `${n} ${n === 1 ? 'projectgroep' : 'projectgroepen'}`;
 }
 
-let seq = 0;
-/** An opaque projectgroep id. */
+/** An opaque projectgroep id (`opaqueId`, review 1.0 n38). */
 export function newGroupId(): string {
-  seq = (seq + 1) % 1000;
-  return `pg-${Date.now().toString(36)}${seq.toString(36).padStart(2, '0')}`;
+  return opaqueId('pg');
 }
 
 /** Moves a student into a group (out of any other), or out of every group with `to` null. */

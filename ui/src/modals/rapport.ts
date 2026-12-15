@@ -11,7 +11,7 @@ import { openModal } from '../shell/modals';
 import { esc, type Dialog } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import { isPo } from '../domain/po';
-import { skippedNoticeHtml } from '../domain/po-rapport';
+import { skippedNoticeHtml } from './po-rapport-notice';
 import { printName } from '../domain/print';
 import type { Exam, Observatie } from '../domain/types';
 import type { RenderedPdf } from '../bridge/api';

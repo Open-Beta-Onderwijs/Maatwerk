@@ -26,6 +26,7 @@ import { obsToetstypes } from '../domain/rubric';
 import type { Observatie } from '../domain/types';
 import { readToetstypes, toetstypeField } from '../screens/observatie-toetstype';
 import { Store } from '../store';
+import { opaqueId } from '../domain/v2';
 import {
   jaarlagenField,
   readChips,
@@ -85,7 +86,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const obs: ObsForm = found
     ? structuredClone(found)
     : {
-        id: `obs-${Date.now()}`,
+        id: opaqueId('obs'),
         naam: '',
         icon: DEFAULT_OBS_ICON,
         uitleg: '',

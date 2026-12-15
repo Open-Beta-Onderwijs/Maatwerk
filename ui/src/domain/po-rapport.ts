@@ -5,17 +5,23 @@
 // crates/maatwerk-core/assets/templates/rapport-po.typ. Every number comes from the core
 // (crates/maatwerk-grades through WebAssembly): grades, points, averages and their rounding.
 
-import { coreCall } from './core';
 import { formatGrade } from './format';
-import { poLineValid, type Results } from './grades';
+import { calcResultsWithRubric, poLineValid, type Results } from './grades';
 import { compareStudents, fullName } from './ids';
 import { groupName } from './po';
 import { gradedGroupOf, gradingOf, gradingStatus, ownLinesOf, signedPoints } from './po-grading';
 import { sanitizeTypstMarkup, scoreDotColor, subjectDisplayName } from './rapport';
 import type { Rubric, RubricCategory } from './rubric';
 import { classQuestions, pct } from './statistics';
-import type { Exam, Observatie, PoLine, Question, ScoreRecord, Student } from './types';
-import { esc } from '../utils/html';
+import type {
+  Exam,
+  Observatie,
+  PoLine,
+  Question,
+  QuestionScores,
+  ScoreRecord,
+  Student,
+} from './types';
 
 /** What the builder reads of one PO (a `PoContext` of the score table fits). */
 export interface PoRapportInput {
@@ -107,8 +113,9 @@ function coreCategory(
   raw?: unknown,
 ): { max: number; score: number | null } {
   const rubric = { categories: [{ ...cat, soort: 'normaal' }] };
-  const scores = raw === undefined ? {} : { [cat.id]: raw };
-  const r = coreCall<Results>('calcResults', { ...exam, rubric }, scores, null, null);
+  // A raw stored value, read by the rules as they read a stored score.
+  const scores = (raw === undefined ? {} : { [cat.id]: raw }) as QuestionScores;
+  const r = calcResultsWithRubric(exam, rubric, scores);
   return { max: r.normalMax, score: raw === undefined || raw === '' ? null : r.scored };
 }
 
@@ -137,7 +144,6 @@ export function buildPoRapportData(input: PoRapportInput): PoRapportData {
   const { exam, rubric, students, records, classTag, observaties } = input;
   const cats = rubric?.categories ?? [];
   const maxes = cats.map((c) => coreCategory(exam, c).max);
-  const graded = { ...exam, rubric };
   const nameOf = (id: string) => {
     const s = students.get(id);
     return s ? fullName(s) : `Leerling ${id}`;
@@ -157,9 +163,9 @@ export function buildPoRapportData(input: PoRapportInput): PoRapportData {
   const hasOriginalGrade = (id: string) => {
     if (!original) return false;
     const rec = records.get(id);
-    const r = coreCall<Results>(
-      'calcResults',
-      { ...original, rubric },
+    const r = calcResultsWithRubric(
+      original,
+      rubric,
       rec?.scores?.[original.id] ?? {},
       rec?.overrides?.[original.id] ?? null,
       rec?.po?.[original.id] ?? null,
@@ -192,9 +198,9 @@ export function buildPoRapportData(input: PoRapportInput): PoRapportData {
         otherGroup.push(id);
         continue;
       }
-      const res = coreCall<Results>(
-        'calcResults',
-        graded,
+      const res = calcResultsWithRubric(
+        exam,
+        rubric,
         rec?.scores?.[exam.id] ?? {},
         rec?.overrides?.[exam.id] ?? null,
         rec?.po?.[exam.id] ?? null,
@@ -303,29 +309,4 @@ export function buildPoRapportData(input: PoRapportInput): PoRapportData {
       partial,
     },
   };
-}
-
-/** "Lotte Bakker en Daan Jansen": names as one line. */
-function names(list: readonly string[]): string {
-  return list.length < 2 ? (list[0] ?? '') : `${list.slice(0, -1).join(', ')} en ${list.at(-1)}`;
-}
-
-/** The notice above the rapport: who gets none and why, and groups graded in part (24 n1). */
-export function skippedNoticeHtml(s: PoRapportSkipped): string {
-  const p = (text: string) => `<p class="rapport-skipped">${text}</p>`;
-  const none = (list: string[], why: string) =>
-    list.length ? p(`Geen rapport voor ${esc(names(list))}: ${why}`) : '';
-  return (
-    none(s.unplaced, 'niet ingedeeld in een projectgroep.') +
-    none(s.ungraded, 'nog geen cijfer.') +
-    none(
-      s.otherGroup,
-      'beoordeeld in een andere projectgroep. Beoordeel de eigen projectgroep opnieuw via Scores invoeren.',
-    ) +
-    (s.partial.length
-      ? p(
-          `Let op: ${esc(names(s.partial))} ${s.partial.length === 1 ? 'is' : 'zijn'} nog niet helemaal beoordeeld. Een categorie zonder score staat in het rapport als —.`,
-        )
-      : '')
-  );
 }

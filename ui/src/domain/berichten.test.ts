@@ -52,6 +52,14 @@ describe('berichten domain', () => {
     expect(firstLine({ text: '\n  \nTweede', tags: [] })).toBe('Tweede');
   });
 
+  it('a time just past midnight on a fast clock is today; a bad time shows nothing (review 1.0 n40)', () => {
+    const now = new Date(2026, 11, 5, 23, 58);
+    expect(dayLabel(local(2026, 12, 6, 0, 1), now)).toBe('vandaag');
+    expect(menuTimeLabel(local(2026, 12, 6, 0, 1), now)).toBe('00:01');
+    expect(dayLabel('geen datum', now)).toBe('');
+    expect(menuTimeLabel('geen datum', now)).toBe('');
+  });
+
   it('day and time labels in Dutch', () => {
     const now = new Date(2026, 11, 5, 15, 0);
     expect(dayLabel(local(2026, 12, 5, 8), now)).toBe('vandaag');

@@ -16,6 +16,7 @@ import {
   matchingRubrics,
   memberCount,
   movedStudents,
+  newGroupId,
   placeStudent,
   randomGroups,
   rubricFilterNote,
@@ -313,5 +314,11 @@ describe('a PO is graded with its rubric (step 22, decision 16)', () => {
       ]),
     ).toBe(0.3);
     expect(poWithLines(9.8, 0.5)).toBe(10);
+  });
+});
+
+describe('review 1.0 n38: a projectgroep id carries a random part', () => {
+  it('is an opaque id', () => {
+    expect(newGroupId()).toMatch(/^pg-[a-z0-9]+-[a-z0-9]{6}$/);
   });
 });

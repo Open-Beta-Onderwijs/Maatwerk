@@ -54,6 +54,14 @@ export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
   await reloadOpdrachten();
 }
 
+/**
+ * A new opdracht id (`opdracht_<ms>`, the id names the opdracht's folder), not used by an
+ * opdracht in the cache (review 1.0 n38).
+ */
+export function newOpdrachtId(): string {
+  return freshId(new Set());
+}
+
 /** A fresh opdracht id (`opdracht_<ms>`), not used yet and not in `taken`. */
 function freshId(taken: Set<string>): string {
   const used = new Set(getOpdrachtenSync().map((o) => o.id));
