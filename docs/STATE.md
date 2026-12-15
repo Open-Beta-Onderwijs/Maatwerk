@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): item 20 (agent running), then one at a time: 13, 16, 19, 26, 28 (e2e waits), then
+  their files do not overlap): one at a time (user, 2026-12-15): 31, 13, 16, 19, 26, 28 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -287,7 +287,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         without "jouw versie" (UI), `Outdated` doc comments fixed (bindings regenerated,
         comments only), `may_update = false` test.
   - [ ] 19. Grade crate (M16, m36-m41, n1; decisions 221-223)
-  - [ ] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27)
+  - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
+        `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
+        0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
+        at or below 0.47 are no-ops (no `school.json` read on save/login); data-files-v3
+        updated. m32/m33 Gegevenscontrole warns on bad `n_term` (not 0-3) and `max_points`,
+        value shortened. n26 non-Unicode names are strays, bad `gemiddelden`/`snapshots`
+        warned. n23 a snapshot claim >1 day ahead no longer blocks. n25 versie letter
+        refused when another `opdracht.json` is unreadable. n27 refused rubric save/delete
+        names "een PO van een ander vak", no title. **Left:** the UI mock's seeding does
+        not write that `school.json` (item 31).
   - [x] 21. CLI (m42-m44) (`f97a80c`, `1d3c2b0`, `5dd377a`): `rubric check` and
         `assignment check` escape control characters; CLI `stats` removed in favour of
         `numbers` (breaking for that dev tool; end-to-end test against the a1-a1 golden;
@@ -343,6 +352,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         3x green, `visual-ci-chromium` 186/186; `visual-ci-webkit` only checkable in CI).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
+  - [ ] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232): m22 keep the
+        last applied AI backups until the next apply (229, core + panel); m46 UI to
+        `student.jaarlaag` first, stamklas digits as fallback (230; quirk B36 updated);
+        mock seeding writes `school.json` `minAppVersion` 0.47.0 like core (m31). n60
+        strict parse OK (231); m30 no cache (232): nothing to do.
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
