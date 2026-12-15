@@ -15,7 +15,9 @@ use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::atomic::{read_retrying, read_text_retrying};
-use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all};
+use crate::storage::{
+    Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all_with_skipped,
+};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -98,7 +100,17 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
     // foreign files are reported by their physical name.
     let codec = Codec::for_folder(root)?;
     let mut files = vec![];
-    for physical in walk_all(root).map_err(|e| Error::io(".", e))? {
+    let (all, skipped) = walk_all_with_skipped(root).map_err(|e| Error::io(".", e))?;
+    for name in &skipped {
+        found.warn(
+            IssueKind::Stray,
+            name,
+            "Naam met tekens die Maatwerk niet kan lezen; Maatwerk slaat dit over. Hernoem of \
+             verwijder het"
+                .into(),
+        );
+    }
+    for physical in all {
         let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical.as_str()));
         let join = |n: &str| {
             if parent.is_empty() {
@@ -458,6 +470,14 @@ fn check_references(
             check_toetstypes(rel, value, out);
         } else if rel.starts_with("rubrics/") {
             check_rubric_file(rel, value, &observaties, &po_observaties, out);
+        } else if rel == crate::snapshots::SETTINGS_FILE {
+            // Review 1.0 n26: an unusable value silently counts as the default.
+            for problem in crate::numbers::format::problems(value)
+                .into_iter()
+                .chain(crate::snapshots::Settings::problems(value))
+            {
+                out.warn(IssueKind::Shape, rel, problem);
+            }
         } else if rel == "school.json" {
             for key in ["logo", "watermerk"] {
                 if let Some(f) = absent_file(key) {
@@ -866,7 +886,7 @@ fn check_po_exam(rel: &str, exam: &Value, students: &BTreeSet<String>, out: &mut
             out.error(
                 IssueKind::Shape,
                 rel,
-                format!("Projectgroep zonder id: {g}"),
+                format!("Projectgroep zonder id: {}", brief(g)),
             );
             continue;
         };
@@ -925,6 +945,17 @@ fn brief(value: &Value) -> String {
 
 const BRIEF_CHARS: usize = 60;
 
+/// A number as the grade rules read it (`maatwerk_grades::model`): a JSON number or a numeric
+/// string; `inf` and `NaN` are not numbers.
+fn number_of(value: &Value) -> Option<f64> {
+    match value {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.trim().parse::<f64>().ok(),
+        _ => None,
+    }
+    .filter(|n| n.is_finite())
+}
+
 /// Step 52: a letter taken twice in one versie group (the core refuses it; two PCs can still
 /// race). Every opdracht with the letter is reported.
 fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
@@ -948,7 +979,8 @@ fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
                 IssueKind::Shape,
                 rel,
                 format!(
-                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een eigen letter bij Bewerken",
+                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een \
+                     eigen letter bij Bewerken",
                     rels.len()
                 ),
             );
@@ -1167,6 +1199,24 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             },
         }
     }
+    // Review 1.0 m32: the n-term as the grade rules read it (a number or a numeric string;
+    // anything else counts as 1), within the UI's range 0-3.
+    match exam.get("n_term") {
+        None | Some(Value::Null) => {}
+        Some(value) => match number_of(value) {
+            None => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("n_term {} is geen getal: telt als 1", brief(value)),
+            ),
+            Some(n) if !(0.0..=3.0).contains(&n) => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("n_term {} ligt buiten 0 tot 3", brief(value)),
+            ),
+            Some(_) => {}
+        },
+    }
     // Decision 99: a total exam has P, B and D without RTTI.
     let total = is_total_exam(exam);
     if let Some(problem) = total_exam_problem(exam) {
@@ -1184,6 +1234,30 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             .unwrap_or("?")
             .to_owned();
         let diag = q.get("kind").and_then(Value::as_str) == Some("diag");
+        // Review 1.0 m32: a missing or non-numeric maximum counts as 0.
+        match q.get("max_points") {
+            None | Some(Value::Null) => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("Vraag {id}: geen max_points: telt als 0"),
+            ),
+            Some(value) => match number_of(value) {
+                None => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!(
+                        "Vraag {id}: max_points {} is geen getal: telt als 0",
+                        brief(value)
+                    ),
+                ),
+                Some(m) if m < 0.0 => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!("Vraag {id}: negatieve max_points {}", brief(value)),
+                ),
+                Some(_) => {}
+            },
+        }
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
             _ if total => {}
@@ -1375,7 +1449,10 @@ fn check_po_grading(rel: &str, exam_id: &str, grading: &Value, out: &mut Found) 
                 out.warn(
                     IssueKind::Shape,
                     rel,
-                    format!("PO-beoordeling van {exam_id}: bonus/malus {line} is geen regel"),
+                    format!(
+                        "PO-beoordeling van {exam_id}: bonus/malus {} is geen regel",
+                        brief(line)
+                    ),
                 );
                 continue;
             };

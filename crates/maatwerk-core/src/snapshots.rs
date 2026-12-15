@@ -59,22 +59,69 @@ impl Default for Settings {
     }
 }
 
+/// The fields of `snapshots` in `instellingen.json` and their ranges.
+const SETTING_RANGES: [(&str, u32, u32); 4] = [
+    ("intervalHours", 1, 24 * 31),
+    ("daily", 0, 366),
+    ("weekly", 0, 520),
+    ("monthly", 0, 1200),
+];
+
+/// `value` as a whole number within `min..=max`.
+fn setting_in(value: &Value, min: u32, max: u32) -> Option<u32> {
+    value
+        .as_f64()
+        .filter(|n| n.fract() == 0.0 && *n >= f64::from(min) && *n <= f64::from(max))
+        .map(|n| n as u32)
+}
+
 impl Settings {
     pub fn from_json(instellingen: Option<&Value>) -> Settings {
-        let d = Settings::default();
         let s = instellingen.and_then(|v| v.get("snapshots"));
-        let num = |key: &str, default: u32, min: u32, max: u32| {
-            s.and_then(|s| s.get(key))
-                .and_then(Value::as_f64)
-                .filter(|n| n.fract() == 0.0 && *n >= f64::from(min) && *n <= f64::from(max))
-                .map_or(default, |n| n as u32)
-        };
-        Settings {
-            interval_hours: num("intervalHours", d.interval_hours, 1, 24 * 31),
-            daily: num("daily", d.daily, 0, 366),
-            weekly: num("weekly", d.weekly, 0, 520),
-            monthly: num("monthly", d.monthly, 0, 1200),
+        let mut out = Settings::default();
+        for (key, min, max) in SETTING_RANGES {
+            if let Some(n) = s
+                .and_then(|s| s.get(key))
+                .and_then(|v| setting_in(v, min, max))
+            {
+                *out.field_mut(key) = n;
+            }
         }
+        out
+    }
+
+    fn field_mut(&mut self, key: &str) -> &mut u32 {
+        match key {
+            "intervalHours" => &mut self.interval_hours,
+            "daily" => &mut self.daily,
+            "weekly" => &mut self.weekly,
+            _ => &mut self.monthly,
+        }
+    }
+
+    /// What in `instellingen` (its parsed JSON) is unusable and silently counts as the default
+    /// (review 1.0 n26, for Gegevenscontrole): Dutch messages, empty when all is well.
+    pub fn problems(instellingen: &Value) -> Vec<String> {
+        let s = match instellingen.get("snapshots") {
+            None | Some(Value::Null) => return vec![],
+            Some(Value::Object(s)) => s,
+            Some(_) => {
+                return vec!["snapshots is geen object: de standaardinstellingen gelden".into()];
+            }
+        };
+        let mut defaults = Settings::default();
+        SETTING_RANGES
+            .into_iter()
+            .filter_map(|(key, min, max)| {
+                let value = s.get(key).filter(|v| !v.is_null())?;
+                setting_in(value, min, max).is_none().then(|| {
+                    format!(
+                        "snapshots.{key} is geen geheel getal van {min} tot {max}: telt als {}",
+                        *defaults.field_mut(key)
+                    )
+                })
+            })
+            .collect()
     }
 
     pub fn read(storage: &Storage) -> Settings {

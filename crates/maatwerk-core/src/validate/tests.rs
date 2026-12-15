@@ -547,6 +547,132 @@ fn step_19_values_the_grade_rules_read_past_are_warnings() {
     assert_eq!(report.errors(), 0, "{:#?}", report.issues);
 }
 
+/// Review 1.0 m32: the n-term and the question maxima as the grade rules read them.
+#[test]
+fn n_term_and_max_points_are_checked() {
+    let (_tmp, data) = copy();
+    let rel = "2025-2026/exams/nat-toets-1-2025-2026.json";
+    let set = |n_term: Value, maxima: [Option<Value>; 3]| {
+        edit_exam(&data, rel, |e| {
+            e.insert("n_term".into(), n_term);
+            let questions = e.get_mut("questions").unwrap().as_array_mut().unwrap();
+            for (q, max) in questions.iter_mut().zip(maxima) {
+                let q = q.as_object_mut().unwrap();
+                match max {
+                    Some(m) => q.insert("max_points".into(), m),
+                    None => q.remove("max_points"),
+                };
+            }
+        });
+        check(&data).unwrap()
+    };
+    let report = set(
+        serde_json::json!(7),
+        [
+            Some(serde_json::json!(-2)),
+            None,
+            Some(serde_json::json!("x")),
+        ],
+    );
+    for message in [
+        "n_term 7 ligt buiten 0 tot 3",
+        "Vraag q1: negatieve max_points -2",
+        "Vraag q2: geen max_points: telt als 0",
+        "Vraag q3: max_points \"x\" is geen getal: telt als 0",
+    ] {
+        assert!(
+            has(&report, IssueKind::Shape, rel, message),
+            "{message}: {:#?}",
+            report.issues
+        );
+    }
+    assert_eq!(report.errors(), 0, "{:#?}", report.issues);
+    let report = set(serde_json::json!("inf"), [None, None, None]);
+    assert!(has(
+        &report,
+        IssueKind::Shape,
+        rel,
+        "n_term \"inf\" is geen getal: telt als 1"
+    ));
+    // A numeric string reads as its number (as the grade rules read it); 0 and 3 are in range.
+    let numbers = || Some(serde_json::json!("2"));
+    for n in [
+        serde_json::json!("1.5"),
+        serde_json::json!(0),
+        serde_json::json!(3),
+    ] {
+        let report = set(n, [numbers(), numbers(), numbers()]);
+        assert!(
+            !issues_for(&report, rel)
+                .iter()
+                .any(|i| i.message.contains("n_term") || i.message.contains("max_points")),
+            "{:#?}",
+            report.issues
+        );
+    }
+}
+
+/// Review 1.0 n26: an unusable `gemiddelden` or `snapshots` value in `instellingen.json` is
+/// named, not silently the default.
+#[test]
+fn instellingen_values_that_fall_back_are_warnings() {
+    let (_tmp, data) = copy();
+    let rel = "instellingen.json";
+    fs::write(
+        data.join(rel),
+        serde_json::json!({
+            "gemiddelden": { "r": { "methode": "afkappen", "decimalen": 0 }, "se": "x" },
+            "snapshots": { "daily": 3, "monthly": -1 }
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let report = check(&data).unwrap();
+    let messages: Vec<&str> = issues_for(&report, rel)
+        .iter()
+        .filter(|i| i.kind == IssueKind::Shape)
+        .map(|i| i.message.as_str())
+        .collect();
+    assert_eq!(
+        messages,
+        [
+            "gemiddelden.se is onbruikbaar: telt als afronden op 1 decimaal",
+            "snapshots.monthly is geen geheel getal van 0 tot 1200: telt als 12"
+        ]
+    );
+}
+
+/// Review 1.0 n26: a name that is not valid Unicode is listed, not silently skipped. Skipped
+/// where the file system refuses such a name (macOS).
+#[test]
+fn a_name_that_is_not_unicode_is_a_stray() {
+    let (_tmp, data) = sealed(&golden());
+    #[cfg(windows)]
+    let name = {
+        use std::os::windows::ffi::OsStringExt;
+        std::ffi::OsString::from_wide(&[0x0062, 0xD800, 0x0061])
+    };
+    #[cfg(unix)]
+    let name = {
+        use std::os::unix::ffi::OsStrExt;
+        std::ffi::OsStr::from_bytes(b"b\xffa").to_owned()
+    };
+    if fs::write(data.join("opdrachten").join(&name), b"x").is_err() {
+        return;
+    }
+    let report = validate(&data).unwrap();
+    assert!(
+        has(
+            &report,
+            IssueKind::Stray,
+            "opdrachten/b\u{FFFD}a",
+            "niet kan lezen"
+        ),
+        "{:#?}",
+        report.issues
+    );
+}
+
 #[test]
 fn po_grading_in_score_files_is_checked() {
     // Step 23: `po[examId]` names an exam, is an object, its lines are lists of valid lines.
@@ -559,7 +685,7 @@ fn po_grading_in_score_files_is_checked() {
             "po-weg": {},
             t: {"groupLines": "x", "ownLines": [
                 {"label": "Goed", "value": 0.5}, {"label": "Te veel", "value": 0.25},
-                {"label": "Leeg"}, 3
+                {"label": "Leeg"}, 3, ["x".repeat(100)]
             ]}
         }})
         .to_string(),
@@ -595,6 +721,18 @@ fn po_grading_in_score_files_is_checked() {
         );
     }
     assert!(!report.issues.iter().any(|i| i.message.contains("\"Goed\"")));
+    // Review 1.0 m33: a long value is named briefly.
+    assert!(
+        has(&report, IssueKind::Shape, rel, "bonus/malus [\"xxx"),
+        "{:#?}",
+        report.issues
+    );
+    assert!(
+        !report
+            .issues
+            .iter()
+            .any(|i| i.message.contains(&"x".repeat(61)))
+    );
     fs::write(
         data.join(rel),
         serde_json::json!({"student_id": "1001", "po": {t: 1}}).to_string(),
@@ -997,7 +1135,7 @@ fn encrypted_copy() -> (TempDir, PathBuf) {
             crate::storage::Expect::Any,
         )
         .unwrap();
-    for rel in walk_all(&golden).unwrap() {
+    for rel in crate::storage::walk_all(&golden).unwrap() {
         if rel == "config.json" {
             continue;
         }

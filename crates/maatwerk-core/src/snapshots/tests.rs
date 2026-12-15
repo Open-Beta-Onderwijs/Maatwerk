@@ -102,6 +102,23 @@ fn settings_fall_back_to_the_defaults() {
     assert_eq!(zero.interval_hours, 24);
 }
 
+/// Review 1.0 n26: Gegevenscontrole names what falls back to the default.
+#[test]
+fn settings_problems_name_what_falls_back() {
+    assert!(Settings::problems(&json!({})).is_empty());
+    assert!(Settings::problems(&json!({ "snapshots": { "daily": 3, "weekly": null } })).is_empty());
+    assert_eq!(
+        Settings::problems(&json!({
+            "snapshots": { "intervalHours": 0, "daily": 3, "weekly": "x" }
+        })),
+        [
+            "snapshots.intervalHours is geen geheel getal van 1 tot 744: telt als 24",
+            "snapshots.weekly is geen geheel getal van 0 tot 520: telt als 4"
+        ]
+    );
+    assert_eq!(Settings::problems(&json!({ "snapshots": [] })).len(), 1);
+}
+
 #[test]
 fn contents_are_json_typ_and_opdracht_images_only() {
     let (_t, s) = setup();

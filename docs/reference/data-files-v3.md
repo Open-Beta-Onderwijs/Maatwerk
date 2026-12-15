@@ -368,6 +368,10 @@ Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; 
 
 ## `validate-data`
 
+Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a
+numeric `max_points` or with a negative one, unusable `gemiddelden` or `snapshots` values in
+`instellingen.json`, and file names that are not valid Unicode.
+
 Step 35 adds: `secties.<vak>.secretaris` naming no user (missing), the voorzitter (warning), or no
 active teacher of the vak (warning).
 

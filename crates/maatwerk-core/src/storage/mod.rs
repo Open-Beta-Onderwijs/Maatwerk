@@ -911,37 +911,57 @@ impl Storage {
     }
 }
 
-/// Every file below `root` as a sorted posix relative path; links are not followed.
+/// Every file below `root` as a sorted posix relative path; links are not followed. A file or
+/// folder whose name is not valid Unicode is skipped ([`walk_all_with_skipped`] names them).
 pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
-    fn rec(dir: &Path, prefix: &str, out: &mut Vec<String>) -> io::Result<()> {
+    Ok(walk_all_with_skipped(root)?.0)
+}
+
+/// [`walk_all`], and the entries it skipped because their name is not valid Unicode (with
+/// replacement characters, sorted): validate lists them (review 1.0 n26).
+pub fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec<String>)> {
+    fn rec(
+        dir: &Path,
+        prefix: &str,
+        out: &mut Vec<String>,
+        skipped: &mut Vec<String>,
+    ) -> io::Result<()> {
         let entries = match fs::read_dir(dir) {
             Ok(e) => e,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
             Err(e) => return Err(e),
         };
-        for entry in entries {
-            let entry = entry?;
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            let rel = if prefix.is_empty() {
-                name
+        let join = |name: &str| {
+            if prefix.is_empty() {
+                name.to_owned()
             } else {
                 format!("{prefix}/{name}")
+            }
+        };
+        for entry in entries {
+            let entry = entry?;
+            let name = match entry.file_name().into_string() {
+                Ok(name) => name,
+                Err(raw) => {
+                    skipped.push(join(&raw.to_string_lossy()));
+                    continue;
+                }
             };
+            let rel = join(&name);
             let t = entry.file_type()?;
             if t.is_dir() {
-                rec(&entry.path(), &rel, out)?;
+                rec(&entry.path(), &rel, out, skipped)?;
             } else if t.is_file() {
                 out.push(rel);
             }
         }
         Ok(())
     }
-    let mut out = Vec::new();
-    rec(root, "", &mut out)?;
+    let (mut out, mut skipped) = (Vec::new(), Vec::new());
+    rec(root, "", &mut out, &mut skipped)?;
     out.sort();
-    Ok(out)
+    skipped.sort();
+    Ok((out, skipped))
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
