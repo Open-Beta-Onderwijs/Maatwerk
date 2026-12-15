@@ -238,6 +238,43 @@ mod tests {
         assert!(ids(&storage).is_empty());
     }
 
+    /// Review 1.0 m46 (decision 225, quirk B36): an "H4a" stamklas has no leading digit, but the
+    /// student's `jaarlaag` (the CSV column) still makes the student a bovenbouw student here;
+    /// the stamklas digits count only when the student has no jaarlaag.
+    #[test]
+    fn a_stamklas_without_a_leading_digit_uses_the_students_jaarlaag() {
+        let tmp = tempfile::tempdir().unwrap();
+        let storage =
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                .unwrap();
+        storage.ensure_year("2025-2026").unwrap();
+        let rel = RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
+        let list = json!({ "students": [
+            { "id": "h4a", "stamklas": "H4a", "jaarlaag": "4" },
+            { "id": "v5b", "stamklas": "V5b", "jaarlaag": 5 },
+            { "id": "4h2", "stamklas": "4h2" },
+            { "id": "3a", "stamklas": "3a", "jaarlaag": "3" },
+            { "id": "h4b", "stamklas": "H4b" },
+        ]});
+        storage
+            .write_json(&rel, &list, crate::storage::Expect::Any)
+            .unwrap();
+        let upper: Vec<(String, bool)> = load_students(&storage, "2025-2026")
+            .unwrap()
+            .into_iter()
+            .map(|s| (s.id, s.upper))
+            .collect();
+        let want = [
+            ("h4a", true),
+            ("v5b", true),
+            ("4h2", true),
+            ("3a", false),
+            ("h4b", false),
+        ]
+        .map(|(id, u)| (id.to_owned(), u));
+        assert_eq!(upper, want);
+    }
+
     #[test]
     fn ids_as_the_ui_compares_them() {
         assert_eq!(id_text(&json!(900001)).as_deref(), Some("900001"));
