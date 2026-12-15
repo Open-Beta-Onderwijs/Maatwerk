@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): the m46 Rust side, items 17 and 25 (with m20), the rest of 29 (e2e waits), then
+  their files do not overlap): leftovers (m46 Rust, m20 Rust, m28 UI), the rest of 29 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -263,7 +263,18 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         place; `observatie_usage` incomplete on a skipped file; exam guard reads scores
         once. 10 tests; workspace green.
   - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
-  - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31)
+  - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31), all but m22 and the UI half of m28
+        (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
+        missing CLI answers "<cli> is niet gevonden.", later errors save a failed run; m23
+        fix round without resume repeats the request; m24 Codex `--` before the prompt
+        (ADR-0009 row; not checked against a real Codex); m25 probes as a process tree, pipes
+        inside the limit; m27 opdracht folder via `DataDir::resolve`, no links followed; m28
+        core fails closed ("De AI-instellingen van de school konden niet gelezen worden.");
+        n22 only titel, vakken, schoolsoort, jaarlagen, observaties reach the CLI; n31
+        atomic `ai_save_context`, syllabus folder off the runtime; m26, n15-n19 as proposed.
+        Workspace tests green. **Left:** m28 UI (`ui/src/shell/user-badge.ts:214`
+        `.catch(() => true)`); m22 (keep `undo/` backups across runs) needs UI work and a
+        rule for when old backups are cleared: ask the user.
   - [ ] 18. Typst render limits (m17-m20, n10-n14), all but m20 (`781ca91`): renders given
         up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
         helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
@@ -305,7 +316,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         maps per render, ResizeObservers disconnected. For the user (not changed): the three
         "eigen" filter rules differ (Toetsen jaarlaag + schoolsoort, Leerlingen membership,
         Groepen docent of the group).
-  - [ ] 25. Editor window misc (m56-m58, n48, n53-n56)
+  - [x] 25. Editor window misc (m56-m58, n48, n53-n56) (`6ea53c5`): m56 pdf-viewer jump
+        ends after 150 ms idle (WebKit has no `scrollend`), numbered renders, failed render
+        logged; m57 `restore()` closes the drawer; m58 `components/focus-trap.ts` (dialog
+        Tab code moved there) for the diff dialog and AI review; n48, n53-n56 done (unit
+        tests). m20 UI half: diff texts no longer say "jouw versie". Unit 1780, editor e2e
+        166 green. **Left (Rust):** m20 `Outdated` doc comment in `project.rs` and a test
+        with `may_update = false`.
   - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
