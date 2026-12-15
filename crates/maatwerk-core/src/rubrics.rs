@@ -117,9 +117,25 @@ fn text(v: &Value, key: &str) -> String {
     v.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
 }
 
-/// How many exams use rubric `id`, for the guards: fails closed (review 21 m2).
-fn uses_of(storage: &Storage, id: &str) -> Result<usize> {
-    Ok(pos_using(storage, id)?.len())
+/// Whether `po` is of another vak than its rubric (`subject`). Such a PO counts for the guards,
+/// but the session's rubric usage shows only its own vak's PO's (review 1.0 n27).
+fn of_other_vak(po: &Value, subject: Option<&str>) -> bool {
+    let po_subject = po.get("subject").and_then(Value::as_str);
+    matches!((po_subject, subject), (Some(a), Some(b)) if !a.is_empty() && !b.is_empty() && a != b)
+}
+
+/// "1 PO", "2 PO's", "1 PO van een ander vak", "3 PO's (waarvan 1 van een ander vak)": the PO's
+/// that use a rubric of vak `subject`, so a refusal makes sense next to the editor's "not in use"
+/// when they are all of another vak (review 1.0 n27). Empty for none.
+fn pos_text(pos: &[Value], subject: Option<&str>) -> String {
+    let n = pos.len();
+    let other = pos.iter().filter(|p| of_other_vak(p, subject)).count();
+    let pos = if n == 1 { "PO" } else { "PO's" };
+    match other {
+        0 => format!("{n} {pos}"),
+        k if k == n => format!("{n} {pos} van een ander vak"),
+        k => format!("{n} {pos} (waarvan {k} van een ander vak)"),
+    }
 }
 
 /// The exams that use rubric `id`, for the guards: fails closed (review 21 m2). A year folder
@@ -184,7 +200,12 @@ fn scope_in_use(storage: &Storage, id: &str, old: &Rubric, new: &Rubric) -> Resu
     }
     let mut out = Vec::new();
     for po in pos_using(storage, id)? {
-        let naam = po.get("title").and_then(Value::as_str).unwrap_or("een PO");
+        // A PO of another vak is not the session's to name (review 1.0 n27).
+        let naam = if of_other_vak(&po, Some(&old.subject)) {
+            "een PO van een ander vak"
+        } else {
+            po.get("title").and_then(Value::as_str).unwrap_or("een PO")
+        };
         if let Some(jl) = po.get("jaarlaag").and_then(plain_text)
             && dropped_jl.iter().any(|j| **j == jl)
         {
@@ -346,11 +367,13 @@ pub(crate) fn guard_under_lock(
     let new: Rubric = serde_json::from_value(value.clone())
         .map_err(|e| refuse(format!("Rubric niet opgeslagen: {e}")))?;
     let Ok(old) = serde_json::from_value::<Rubric>(old) else {
-        return match uses_of(storage, id)? {
+        let pos = pos_using(storage, id)?;
+        return match pos.len() {
             0 => Ok(()),
-            n => Err(refuse(format!(
-                "Rubric niet opgeslagen: de rubric op schijf is onleesbaar en in gebruik bij {n} \
-                 PO('s). Herstel het bestand via Gegevenscontrole."
+            _ => Err(refuse(format!(
+                "Rubric niet opgeslagen: de rubric op schijf is onleesbaar en in gebruik bij {}. \
+                 Herstel het bestand via Gegevenscontrole.",
+                pos_text(&pos, Some(&new.subject))
             ))),
         };
     };
@@ -368,13 +391,13 @@ pub(crate) fn guard_under_lock(
     if locked.is_empty() {
         return Ok(());
     }
-    let n = uses_of(storage, id)?;
-    if n == 0 {
+    let pos = pos_using(storage, id)?;
+    if pos.is_empty() {
         return Ok(());
     }
     Err(refuse(format!(
-        "Rubric niet opgeslagen: in gebruik bij {n} {}, dus maxima en soort liggen vast. {}",
-        if n == 1 { "PO" } else { "PO's" },
+        "Rubric niet opgeslagen: in gebruik bij {}, dus maxima en soort liggen vast. {}",
+        pos_text(&pos, Some(&old.subject)),
         locked.join("; ")
     )))
 }
@@ -384,13 +407,20 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     let Some(id) = rubric_id_of(rel.as_str()) else {
         return Ok(());
     };
-    match uses_of(storage, id)? {
-        0 => Ok(()),
-        n => Err(refuse(format!(
-            "Deze rubric is in gebruik bij {n} {} en kan niet verwijderd worden",
-            if n == 1 { "PO" } else { "PO's" }
-        ))),
+    let pos = pos_using(storage, id)?;
+    if pos.is_empty() {
+        return Ok(());
     }
+    // The rubric's vak, for naming PO's of another vak; an unreadable rubric names none.
+    let rubric = storage.read_json(rel).ok().flatten();
+    let subject = rubric
+        .as_ref()
+        .and_then(|r| r.get("subject"))
+        .and_then(Value::as_str);
+    Err(refuse(format!(
+        "Deze rubric is in gebruik bij {} en kan niet verwijderd worden",
+        pos_text(&pos, subject)
+    )))
 }
 
 /// Raises `school.json` `minAppVersion` to `min` when it is absent, empty or lower. A missing

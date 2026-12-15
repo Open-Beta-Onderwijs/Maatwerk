@@ -140,12 +140,36 @@ pub(crate) fn guard_opdracht_write(storage: &Storage, id: &str, value: &Value) -
         return Err(refuse(problem));
     }
     if group_of(value).is_some() {
-        let all = opdracht_images::read_all(storage)?;
+        let all = read_all_others(storage, id)?;
         if let Some(problem) = duplicate_problem(&all, id, value) {
             return Err(refuse(problem));
         }
     }
     Ok(has_versie(value))
+}
+
+/// Every `opdracht.json` but `except`'s, fail-closed (review 1.0 n25): one that does not read
+/// (tampered, corrupt) refuses, since its letter would be given out again. `except` itself is
+/// left out: its own letter never counts against it, and a restore may replace an unreadable one.
+fn read_all_others(storage: &Storage, except: &str) -> Result<Vec<Value>> {
+    let mut out = Vec::new();
+    for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
+        if id.eq_ignore_ascii_case(except) || check_opdracht_id(&id).is_err() {
+            continue;
+        }
+        match storage.read_json(&opdracht_json(&id)?) {
+            Ok(Some(v)) if !v.is_null() => out.push(v),
+            Ok(_) => {}
+            Err(Error::Tampered { .. } | Error::CorruptJson { .. }) => {
+                return Err(refuse(format!(
+                    "Opdracht {id} is onleesbaar, dus is niet te zien welke versieletters vrij \
+                     zijn. Herstel het bestand via Gegevenscontrole."
+                )));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
 }
 
 fn opdracht_json(id: &str) -> Result<RelPath> {
@@ -233,7 +257,7 @@ fn add_version_with(
         }
     };
 
-    let all = opdracht_images::read_all(storage)?;
+    let all = read_all_others(storage, id)?;
     let mut taken = group_letters(&all, &group, Some(id));
     taken.push(own);
     let Some(letter) = next_letter(taken.iter().copied()) else {

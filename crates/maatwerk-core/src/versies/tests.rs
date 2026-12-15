@@ -231,6 +231,32 @@ fn letters_of_versions_in_another_vak_stay_taken() {
     assert!(add_version(&s, Some(&nat()), "op-b", at(1)).is_err());
 }
 
+/// Review 1.0 n25: a version whose `opdracht.json` does not read keeps its letter: choosing one
+/// refuses instead of giving it out again. The file being saved may itself be unreadable.
+#[test]
+fn an_unreadable_version_refuses_choosing_a_letter() {
+    let (_t, s) = setup();
+    opdracht(&s, "op-a", json!({ "versie": "A", "versieGroep": "op-a" }));
+    opdracht(&s, "op-b", json!({ "versie": "B", "versieGroep": "op-a" }));
+    let b = rel("opdrachten/op-b/opdracht.json");
+    std::fs::write(s.physical_path(&b).unwrap(), b"tampered").unwrap();
+    let err = add_version(&s, Some(&nat()), "op-a", at(0)).unwrap_err();
+    assert!(
+        err.to_string().contains("Opdracht op-b is onleesbaar"),
+        "{err}"
+    );
+    let c = rel("opdrachten/op-c/opdracht.json");
+    let dup = json!({ "id": "op-c", "versie": "B", "versieGroep": "op-a" });
+    let err = s.write_json(&c, &dup, Expect::Any).unwrap_err();
+    assert!(err.to_string().contains("onleesbaar"), "{err}");
+    // An opdracht without a group checks nothing; op-b itself is restored over its bad file.
+    s.write_json(&c, &json!({ "id": "op-c" }), Expect::Any)
+        .unwrap();
+    let fixed = json!({ "id": "op-b", "versie": "B", "versieGroep": "op-a" });
+    s.write_json(&b, &fixed, Expect::Unreadable).unwrap();
+    assert!(add_version(&s, Some(&nat()), "op-a", at(0)).is_ok());
+}
+
 #[test]
 fn versie_toevoegen_refuses_after_z_a_gast_and_no_session() {
     let (_t, s) = setup();

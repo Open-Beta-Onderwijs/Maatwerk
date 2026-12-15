@@ -444,6 +444,49 @@ fn a_locked_change_to_a_rubric_in_use_is_still_refused() {
     );
 }
 
+/// Review 1.0 n27: the rubric editor lists only the login vak's PO's, so a refusal because of a
+/// PO of another vak says so instead of naming it.
+#[test]
+fn a_po_of_another_vak_is_named_as_such() {
+    let (_t, s) = setup();
+    let path = rel("rubrics/r1.json");
+    s.write_json(&path, &rubric("r1"), Expect::Missing).unwrap();
+    let (bio_path, mut bio) = po_exam("2025-2026", "p-bio", "r1");
+    bio["subject"] = json!("bio");
+    bio["title"] = json!("Geheim bio-PO");
+    bio["jaarlaag"] = json!("4");
+    s.write_json(&bio_path, &bio, Expect::Any).unwrap();
+    let err = message(s.delete(&path).unwrap_err());
+    assert_eq!(
+        err,
+        "Deze rubric is in gebruik bij 1 PO van een ander vak en kan niet verwijderd worden"
+    );
+    let err = message(
+        s.write_json(&path, &locked_change(), Expect::Any)
+            .unwrap_err(),
+    );
+    assert!(
+        err.contains("in gebruik bij 1 PO van een ander vak,"),
+        "{err}"
+    );
+    let mut narrower = rubric("r1");
+    narrower["jaarlagen"] = json!(["5"]);
+    let err = message(s.write_json(&path, &narrower, Expect::Any).unwrap_err());
+    assert!(
+        err.contains("gebruikt door een PO van een ander vak"),
+        "{err}"
+    );
+    assert!(!err.contains("Geheim"), "{err}");
+
+    let (nat_path, nat) = po_exam("2025-2026", "p-nat", "r1");
+    s.write_json(&nat_path, &nat, Expect::Any).unwrap();
+    let err = message(s.delete(&path).unwrap_err());
+    assert!(
+        err.contains("in gebruik bij 2 PO's (waarvan 1 van een ander vak)"),
+        "{err}"
+    );
+}
+
 /// Decision 9 (step 41): a jaarlaag or schoolsoort that a linked PO has stays in the rubric;
 /// adding one, or removing one no linked PO has, stays allowed.
 #[test]

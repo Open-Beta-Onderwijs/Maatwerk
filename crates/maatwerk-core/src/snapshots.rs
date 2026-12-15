@@ -392,7 +392,10 @@ pub(crate) fn run_if_due_with(
         .get("claim")
         .and_then(|c| c.get("atMs"))
         .and_then(Value::as_i64);
-    if claimed.is_some_and(|t| now_ms - t < CLAIM_STALE.as_millis() as i64) {
+    // A claim more than a day ahead (a PC with a wrong clock) does not count either, or it
+    // would block every other PC until that time (review 1.0 n23).
+    if claimed.is_some_and(|t| now_ms - t < CLAIM_STALE.as_millis() as i64 && t - now_ms < ahead_ms)
+    {
         return Ok(Outcome::Busy);
     }
     let mut next = match state {

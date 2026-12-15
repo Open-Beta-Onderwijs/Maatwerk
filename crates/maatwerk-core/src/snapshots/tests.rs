@@ -298,6 +298,25 @@ fn a_fresh_claim_by_another_app_means_busy_and_a_stale_one_is_taken_over() {
     ));
 }
 
+/// Review 1.0 n23: a claim from a PC whose clock is more than a day ahead does not block
+/// snapshots until that time (as `lastAtMs` and the zip names).
+#[test]
+fn a_claim_dated_far_ahead_is_taken_over() {
+    let (_t, s) = setup();
+    let now = datetime!(2026-10-31 08:15 UTC);
+    let days_ahead = ms(now) + 3 * 24 * 3_600_000;
+    s.write_json(
+        &rel(STATE_FILE),
+        &json!({ "claim": { "by": "PC-2", "atMs": days_ahead } }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert!(matches!(
+        run_if_due(&s, now, "PC-1").unwrap(),
+        Outcome::Written { .. }
+    ));
+}
+
 #[test]
 fn old_snapshots_are_pruned_after_writing() {
     let (_t, s) = setup();
