@@ -583,7 +583,8 @@ mod tests {
     /// exactly one rights class, so a new command is classified on purpose.
     #[test]
     fn every_command_is_classified_for_the_rights() {
-        // Read through `rights::Access` (the read rules; folder reads filter).
+        // Read through `rights::Access` (the read rules; folder reads filter), or a core read
+        // check of its own (the berichten threads: `berichten::access::may_read`).
         const READ_RULES: &[&str] = &[
             "read_json",
             "read_json_versioned",
@@ -600,6 +601,8 @@ mod tests {
             "project_files_status",
             "rubric_usage",
             "tampered_files",
+            "berichten_threads",
+            "berichten_thread",
         ];
         // Write through `rights::check_json_write`, `check_opdracht_folder` or a core check of
         // their own (PIN flows, berichten, Kopieer naar, presence, admin-only core functions).
@@ -625,8 +628,6 @@ mod tests {
             "share_observatie_with_sectie",
             "rapporten_cleanup",
             "restore_from_snapshot",
-            "berichten_threads",
-            "berichten_thread",
             "berichten_post",
             "berichten_edit",
             "berichten_delete",
