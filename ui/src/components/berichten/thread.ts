@@ -96,6 +96,8 @@ export class BerichtenThread {
   private editing: string | null = null;
   private readonly offSync: () => void;
   private destroyed = false;
+  /** Numbers the loads: only the latest may render (two sync events can answer out of order). */
+  private loadSeq = 0;
 
   constructor(
     private readonly ctx: ThreadContext,
@@ -162,11 +164,14 @@ export class BerichtenThread {
 
   /** Loads the thread, renders it and marks it read. */
   async load(): Promise<void> {
+    const seq = ++this.loadSeq;
     const atBottom = this.list.scrollHeight - this.list.scrollTop - this.list.clientHeight < 24;
+    let view: ThreadView;
     try {
-      this.view = await this.api.berichtenThread(this.ctx.thread);
+      view = await this.api.berichtenThread(this.ctx.thread);
     } catch (e) {
-      if (this.destroyed) return;
+      // A later load owns the list now (review 1.0 n55).
+      if (this.destroyed || seq !== this.loadSeq) return;
       const text =
         e instanceof BackendError && e.code === 'forbidden'
           ? 'Je kunt de berichten van deze toets of opdracht niet lezen.'
@@ -174,7 +179,8 @@ export class BerichtenThread {
       this.list.innerHTML = `<p class="ber-empty">${esc(text)}</p>`;
       return;
     }
-    if (this.destroyed) return;
+    if (this.destroyed || seq !== this.loadSeq) return;
+    this.view = view;
     this.ctx.onLinked?.(this.view.linked);
     const first = this.dividerId === undefined;
     if (first) {

@@ -39,6 +39,14 @@ describe('Applier.saveWithImages', () => {
     expect(host.refreshPreview).toHaveBeenCalled();
   });
 
+  it('an image is used only when the text names its whole stem (review 1.0 n54)', async () => {
+    const { ai, applier, applied } = setup();
+    applied.pending = ['images/grafiek-1.png', 'images/grafiek-10.png'];
+    await applier.saveWithImages('#image("images/grafiek-10.png")', async () => 'hash');
+    expect(ai.commitImages).toHaveBeenCalledWith('claude', ['images/grafiek-10.png']);
+    expect(applied.pending).toEqual(['images/grafiek-1.png']);
+  });
+
   it('a rejected text save takes the images out again; they stay pending', async () => {
     const { ai, applier, applied } = setup();
     const conflict = Object.assign(new Error('conflict'), { code: 'conflict' });

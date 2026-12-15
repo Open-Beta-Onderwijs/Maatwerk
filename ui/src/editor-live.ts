@@ -342,7 +342,7 @@ export function renderDiff(container: HTMLElement, copy: string, bundled: string
   if (lines.every((line) => line.kind === 'same')) {
     const none = document.createElement('p');
     none.className = 'diff-none';
-    none.textContent = 'Geen verschillen: jouw versie is gelijk aan de standaardversie.';
+    none.textContent = 'Geen verschillen: deze versie is gelijk aan de standaardversie.';
     container.appendChild(none);
   }
   const pre = document.createElement('pre');

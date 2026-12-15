@@ -73,6 +73,19 @@ describe('CustomSelect', () => {
     expect(host.classList.contains('csel--open')).toBe(false);
   });
 
+  it('opening a second select closes the first (review 1.0 n56)', () => {
+    const first = make();
+    const second = make();
+    first.trigger.click();
+    // Focus left the list without a target (the focusout rule does not close it then).
+    (document.activeElement as HTMLElement).blur();
+    second.trigger.click();
+    expect(first.host.classList.contains('csel--open')).toBe(false);
+    expect(second.host.classList.contains('csel--open')).toBe(true);
+    second.sel.destroy();
+    first.sel.destroy();
+  });
+
   it('listens on the document only while open (step 44: no listeners left behind)', () => {
     const add = vi.spyOn(document, 'addEventListener');
     const remove = vi.spyOn(document, 'removeEventListener');

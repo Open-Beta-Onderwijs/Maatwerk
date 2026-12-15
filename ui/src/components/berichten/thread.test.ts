@@ -348,4 +348,23 @@ describe('BerichtenThread', () => {
     expect(api.berichtenDelete).toHaveBeenCalledWith(T, 'b');
     expect(el.querySelector('.ber-msg--deleted')!.textContent).toContain('Bericht verwijderd');
   });
+
+  it('two quick reloads: an older answer that arrives last is not rendered (review 1.0 n55)', async () => {
+    const { el, api, thread } = await mount([msg('a', 'jan', '2026-12-04T09:00:00.000Z')]);
+    const view = await api.berichtenThread();
+    const older = { ...view, messages: [...view.messages] };
+    const newer = {
+      ...view,
+      messages: [...view.messages, msg('b', 'jan', '2026-12-05T09:00:00.000Z')],
+    };
+    let resolveOlder!: (v: ThreadView) => void;
+    api.berichtenThread
+      .mockImplementationOnce(() => new Promise<ThreadView>((r) => (resolveOlder = r)))
+      .mockImplementationOnce(async () => newer);
+    const first = thread.load();
+    await thread.load();
+    resolveOlder(older);
+    await first;
+    expect(el.querySelector('[data-id="b"]')).not.toBeNull();
+  });
 });

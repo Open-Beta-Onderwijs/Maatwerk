@@ -20,7 +20,6 @@ import { toast } from '../shell/toast';
 import type { Observatie, Opdracht } from '../domain/types';
 import { duplicateProblem, groupLetters, groupOf } from '../domain/versies';
 import { Store } from '../store';
-import { openEditor as openEditorWith } from './editor';
 import { aiStartCard, type AiStartCard } from './opdracht-ai';
 import {
   jaarlagenField,
@@ -268,7 +267,7 @@ export async function openOpdrachtModal(
           onSaved();
           if (ai) {
             // The opdracht holds the empty template until a proposal is applied.
-            openEditorWith(saved, { provider: ai.provider, message: ai.message, send: true });
+            openEditor(saved, { provider: ai.provider, message: ai.message, send: true });
             return;
           }
           toast(`Opdracht ${isEdit ? 'bijgewerkt' : 'toegevoegd'}.`, 'success');

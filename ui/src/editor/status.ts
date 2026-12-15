@@ -126,9 +126,17 @@ function render(): void {
   closePopover();
   pill.dataset.kind = s.kind;
   if (s.details !== null) detailsButton(pill, s.kind, s.text, s.details);
-  else if (s.kind === 'busy') pill.innerHTML = `${SPINNER}<span>${s.text}</span>`;
-  else if (s.kind === 'ok') pill.innerHTML = `${CHECK}<span>${s.text}</span>`;
+  else if (s.kind === 'busy') iconText(pill, SPINNER, s.text);
+  else if (s.kind === 'ok') iconText(pill, CHECK, s.text);
   else pill.textContent = s.text;
+}
+
+/** The fixed icon markup, then `text` as text (it can hold a provider's name; review 1.0 n53). */
+function iconText(el: HTMLElement, icon: string, text: string): void {
+  el.innerHTML = icon;
+  const span = document.createElement('span');
+  span.textContent = text;
+  el.append(span);
 }
 
 /**

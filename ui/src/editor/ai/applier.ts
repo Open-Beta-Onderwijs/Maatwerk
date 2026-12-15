@@ -139,7 +139,7 @@ export class Applier {
     const text = content.toLowerCase();
     const commits: { key: ProviderKey; a: Applied; used: string[]; stored: string[] }[] = [];
     for (const [key, a] of this.applied) {
-      const used = a.pending.filter((p) => text.includes(imageStem(p)));
+      const used = a.pending.filter((p) => namesImage(text, p));
       if (!used.length) continue;
       try {
         const stored = (await this.ai.commitImages(key, used)).map((i) => i.path);
@@ -229,4 +229,11 @@ function imageStem(path: string): string {
     .slice(path.lastIndexOf('/') + 1)
     .replace(/\.[^.]*$/, '')
     .toLowerCase();
+}
+
+/** Whether the lower-cased `text` names the image at `path` by its whole stem: `grafiek-1` is
+ *  not named by `grafiek-10` (review 1.0 n54). */
+function namesImage(text: string, path: string): boolean {
+  const stem = imageStem(path).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(`(?<![\\p{L}\\p{N}_-])${stem}(?![\\p{L}\\p{N}_-])`, 'u').test(text);
 }

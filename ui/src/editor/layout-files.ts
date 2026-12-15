@@ -4,6 +4,7 @@
 // banner, "Bekijk verschillen" against the bundled version and "Herstel standaardversie".
 
 import { byId } from '../utils/dom';
+import { trapModal } from '../components/focus-trap';
 import type { ProjectFileInfo } from '../bridge/bindings';
 import { renderDiff } from '../editor-live';
 import { askConfirm, callEditor } from './bridge';
@@ -65,8 +66,9 @@ function renderBanner(): void {
 async function restoreFile(file: EditorFile): Promise<void> {
   const e = entry(file);
   const ok = await askConfirm(
-    `De standaardversie van ${file} vervangt jouw versie. Met Ongedaan maken (Ctrl+Z) krijg ` +
-      'je je eigen versie terug. Doorgaan?',
+    // Not "jouw versie": an outdated copy can be an unchanged older release (review 1.0 m20).
+    `De standaardversie van ${file} vervangt de versie in deze opdracht. Met Ongedaan maken ` +
+      '(Ctrl+Z) krijg je die versie terug. Doorgaan?',
     { okLabel: 'Herstellen', danger: true },
   );
   if (!ok) return;
@@ -87,18 +89,29 @@ async function restoreFile(file: EditorFile): Promise<void> {
 async function showDiff(file: EditorFile): Promise<void> {
   try {
     const bundled = await callEditor<string>('bundledProjectFile', file);
-    byId('diff-title').textContent = `Verschillen: jouw ${file} (−) en de standaardversie (+)`;
+    byId('diff-title').textContent =
+      `Verschillen: ${file} van deze opdracht (−) en de standaardversie (+)`;
     renderDiff(byId('diff-body'), textOf(file) ?? '', bundled);
-    byId('diff-modal').style.display = '';
+    const modal = byId('diff-modal');
+    modal.style.display = '';
+    releaseDiff();
+    releaseDiff = trapModal(modal, closeDiff, byId('btn-diff-close'));
   } catch (err) {
     setStatus('Fout bij vergelijken', (err as Error).message);
   }
 }
 
+/** Ends the diff dialog's keyboard handling and gives focus back (review 1.0 m58). */
+let releaseDiff = () => {};
+
+function closeDiff(): void {
+  byId('diff-modal').style.display = 'none';
+  releaseDiff();
+  releaseDiff = () => {};
+}
+
 /** The banner follows the file shown; the diff dialog's close button. Called once. */
 export function wireLayoutFiles(): void {
   onFileShown(renderBanner);
-  byId('btn-diff-close').addEventListener('click', () => {
-    byId('diff-modal').style.display = 'none';
-  });
+  byId('btn-diff-close').addEventListener('click', closeDiff);
 }

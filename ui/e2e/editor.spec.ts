@@ -250,12 +250,24 @@ test('lib.typ: warning, Bekijk verschillen and Herstel standaardversie', async (
     '- // mijn aanpassing',
   ]);
   await expect(frame.locator('.diff-added')).toHaveText('+ // maatwerk-lib 2 (mock)');
-  await frame.getByRole('button', { name: 'Sluiten' }).click();
+  // The keyboard rules of a dialog (review 1.0 m58): focus in, Tab stays, Escape closes and
+  // focus returns to the button that opened it.
+  const closeDiff = frame.getByRole('button', { name: 'Sluiten' });
+  await expect(closeDiff).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(closeDiff).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(frame.locator('#diff-modal')).toBeHidden();
+  await expect(banner.getByRole('button', { name: 'Bekijk verschillen' })).toBeFocused();
+  await banner.getByRole('button', { name: 'Bekijk verschillen' }).click();
+  await closeDiff.click();
 
   // The app's own dialog asks first; "Annuleren" keeps my version (M-OPD-9).
   const dialog = page.locator('.dlg--confirm');
   await banner.getByRole('button', { name: 'Herstel standaardversie' }).click();
-  await expect(dialog).toContainText('De standaardversie van lib.typ vervangt jouw versie');
+  await expect(dialog).toContainText(
+    'De standaardversie van lib.typ vervangt de versie in deze opdracht',
+  );
   await dialog.getByRole('button', { name: 'Annuleren' }).click();
   await expect(dialog).toBeHidden();
   await expect(frame.locator('.cm-content')).toContainText('mijn aanpassing');

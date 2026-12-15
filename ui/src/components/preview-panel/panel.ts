@@ -520,6 +520,8 @@ export class PreviewPanel<T extends PreviewItem> {
     if (!v || !still || !o) {
       const p = this.panel();
       this.selected = null;
+      // Its sync subscriptions (and an open thread's) would outlive the panel (review 1.0 m57).
+      this.drawer.close();
       this.detach();
       v?.classList.remove('opd-view--open');
       setFiltersFolded(this.cfg.screen, false);

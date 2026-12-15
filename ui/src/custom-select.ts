@@ -37,6 +37,10 @@ const TYPE_AHEAD_MS = 700;
 
 let nextId = 0;
 
+/** Closes the select whose list is open: opening another calls it (its trigger stops the click
+ *  that would otherwise close it through the document listener; review 1.0 n56). */
+let closeOpenSelect: (() => void) | null = null;
+
 export class CustomSelect {
   /** The CustomSelect built on `host`, if any. */
   static of(host: Element): CustomSelect | undefined {
@@ -270,6 +274,8 @@ export class CustomSelect {
   }
 
   #openDropdown(): void {
+    if (closeOpenSelect !== this.#outsideClick) closeOpenSelect?.();
+    closeOpenSelect = this.#outsideClick;
     this.#open = true;
     this.#host.classList.add('csel--open');
     this.#trigger.setAttribute('aria-expanded', 'true');
@@ -297,6 +303,7 @@ export class CustomSelect {
   #close(): void {
     if (!this.#open) return;
     this.#open = false;
+    if (closeOpenSelect === this.#outsideClick) closeOpenSelect = null;
     this.#host.classList.remove('csel--open');
     this.#trigger.setAttribute('aria-expanded', 'false');
     document.removeEventListener('click', this.#outsideClick);

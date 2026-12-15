@@ -9,6 +9,7 @@
 import type { AiProvider, CheckReport, ProposalView } from '../../bridge/ai-api';
 import type { EditorAi } from './client';
 import { h } from '../../utils/dom';
+import { trapModal } from '../../components/focus-trap';
 import { icon, monogramEl } from './dom';
 import { mountPreviewSplit, mountPreviewZoom } from './review-layout';
 import {
@@ -32,10 +33,11 @@ export interface ReviewOptions {
   apply: ((hunks: Record<string, number[]>, images: string[]) => Promise<void>) | null;
 }
 
-let openDialog: HTMLElement | null = null;
+/** Closes the review that is open: its key handling, split handle and page URLs go too. */
+let closeOpen: (() => void) | null = null;
 
 export async function openReview(o: ReviewOptions): Promise<void> {
-  openDialog?.remove();
+  closeOpen?.();
   const { proposal, statuses } = o.view;
   const apply = o.apply;
   // Applied already: the hunks against today's text say nothing (they are in it).
@@ -103,17 +105,15 @@ export async function openReview(o: ReviewOptions): Promise<void> {
   );
 
   let unmountSplit = () => {};
+  let release = () => {};
   const close = () => {
     unmountSplit();
-    dialog.remove();
-    openDialog = null;
-    document.removeEventListener('keydown', onKey, true);
-  };
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      close();
+    for (const img of dialog.querySelectorAll('img')) {
+      if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
     }
+    dialog.remove();
+    if (closeOpen === close) closeOpen = null;
+    release();
   };
 
   const checkbox = (
@@ -555,8 +555,8 @@ export async function openReview(o: ReviewOptions): Promise<void> {
   document.body.append(dialog);
   unmountSplit = mountPreviewSplit(split.parentElement!, split);
   mountPreviewZoom(pages, { out: zoomOut, level: zoomLevel, in: zoomIn });
-  document.addEventListener('keydown', onKey, true);
-  openDialog = dialog;
+  closeOpen = close;
   render();
-  (readOnly ? closeBtn : applyBtn).focus();
+  // Escape, a Tab trap and focus back on close, like the shared dialog (review 1.0 m58).
+  release = trapModal(dialog, close, readOnly ? closeBtn : applyBtn);
 }
