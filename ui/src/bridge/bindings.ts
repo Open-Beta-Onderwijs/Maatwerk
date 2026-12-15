@@ -775,7 +775,8 @@ export type ProjectFileInfo = {
 	file: string,
 	/**
 	 *  `current`, `updated` (an unchanged older version, just replaced), `modified`,
-	 *  `outdated` (changed, and a newer bundled version exists) or `missing`.
+	 *  `outdated` (an older version left as it is: changed by the teacher, or unchanged but not
+	 *  replaced because this app or session may not write it) or `missing`.
 	 */
 	state: string,
 	version: number | null,
