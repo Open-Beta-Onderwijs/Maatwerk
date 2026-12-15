@@ -68,55 +68,29 @@ impl From<Change> for DataChange {
     }
 }
 
-/// The changes the session may read (step 55a.3): an event names the path and its `_meta`, so
-/// it follows the read rules (`docs/reference/rights.md`). An exam, group or rubric that still
-/// exists is judged by its vak; a deleted one by its path. Berichten: see below. Without an
-/// open core: none.
+/// The changes the session may read (step 55a.3, `Access::visible_changes`). Without an open
+/// core: none; a session that cannot be worked out drops the batch, with a log line.
 fn visible_changes(handle: &tauri::AppHandle, batch: Vec<Change>) -> Vec<DataChange> {
-    use maatwerk_core::rights::{Access, Kind, kind_of};
     let Some(core) = handle.try_state::<state::Shared>().and_then(|s| s.get()) else {
         return vec![];
     };
-    let Ok(storage) = core.storage() else {
-        return vec![];
-    };
-    let Ok(access) = Access::of(storage, core.auth.current().as_ref()) else {
-        return vec![];
-    };
-    batch
-        .into_iter()
-        .filter(|c| {
-            if kind_of(&c.rel_path) == Kind::Berichten {
-                // The panel re-reads through the berichten commands, which check the thread
-                // (`may_read`); the event itself only says "something changed". A gast has no
-                // Berichten; the read state is one's own file only.
-                let gast = matches!(access.role(), Some(maatwerk_core::rights::Role::Gast(_)));
-                return access.logged_in()
-                    && !gast
-                    && match c.rel_path.split_once('/') {
-                        Some((dir, file)) if dir.eq_ignore_ascii_case("berichten-gelezen") => {
-                            access
-                                .user_id()
-                                .is_some_and(|id| file.eq_ignore_ascii_case(&format!("{id}.json")))
-                        }
-                        _ => true,
-                    };
-            }
-            let content = match (kind_of(&c.rel_path), &c.kind) {
-                (
-                    Kind::Exam | Kind::Group | Kind::Rubric,
-                    ChangeKind::Added | ChangeKind::Changed,
-                ) => maatwerk_core::paths::RelPath::parse(&c.rel_path)
-                    .ok()
-                    .and_then(|rel| storage.read_json(&rel).ok().flatten()),
-                _ => None,
-            };
-            access
-                .may_read(storage, &c.rel_path, content.as_ref())
-                .unwrap_or(false)
-        })
-        .map(DataChange::from)
-        .collect()
+    let session = core.auth.current();
+    let access = core.storage().map_err(|e| e.message).and_then(|storage| {
+        maatwerk_core::rights::Access::of(storage, session.as_ref())
+            .map(|access| (storage, access))
+            .map_err(|e| e.to_string())
+    });
+    match access {
+        Ok((storage, access)) => access
+            .visible_changes(storage, batch)
+            .into_iter()
+            .map(DataChange::from)
+            .collect(),
+        Err(e) => {
+            tracing::warn!("data:changed: {} changes dropped: {e}", batch.len());
+            vec![]
+        }
+    }
 }
 
 /// Commands and events, for the invoke handler and the bindings export.

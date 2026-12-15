@@ -255,13 +255,7 @@ pub async fn tampered_files(state: State<'_, Shared>) -> Res<Vec<String>> {
     blocking(state, move |c| {
         // Only paths the session may read (step 55a.3; score paths hold student ids).
         let (storage, access) = (c.storage()?, require_login(c)?);
-        let mut out = vec![];
-        for path in storage.tampered_files() {
-            if access.may_read(storage, &path, None)? {
-                out.push(path);
-            }
-        }
-        Ok(out)
+        Ok(access.visible_unreadable(storage, storage.tampered_files())?)
     })
     .await
 }

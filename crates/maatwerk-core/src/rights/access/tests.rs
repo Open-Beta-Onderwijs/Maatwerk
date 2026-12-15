@@ -565,3 +565,165 @@ fn decision_218_scores_of_the_login_vak_only() {
         Some(json!({ "scores": {} }))
     )));
 }
+
+/// Writes `bytes` as the file's content, past the storage (a file that does not parse).
+fn put_raw(s: &Storage, rel: &str, bytes: &[u8]) {
+    let r = RelPath::parse(rel).unwrap();
+    let physical = s.codec().physical(&r).unwrap();
+    let path = s.data_dir().resolve(&physical).unwrap();
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, s.codec().seal(&r, bytes).unwrap()).unwrap();
+}
+
+fn change(rel: &str, kind: ChangeKind) -> Change {
+    Change {
+        rel_path: rel.to_owned(),
+        kind,
+        meta: None,
+    }
+}
+
+fn sees(s: &Storage, who: Option<&Session>, rel: &str, kind: ChangeKind) -> bool {
+    access(s, who).may_see_change(s, &change(rel, kind))
+}
+
+#[test]
+fn m11_events_follow_the_read_rules_per_role_and_kind() {
+    let (_t, s) = setup();
+    let docent = session("gebr-b", "docent:bio");
+    let admin = session("admin", "beheer");
+    let gast = session("gast-nat", "gast:nat");
+    let (d, a, g) = (Some(&docent), Some(&admin), Some(&gast));
+    use ChangeKind::{Added, Changed, Deleted};
+    for kind in [Added, Changed] {
+        assert!(sees(&s, d, &format!("{Y}/exams/t-bio.json"), kind));
+        assert!(!sees(&s, d, &format!("{Y}/exams/t-nat.json"), kind));
+        assert!(!sees(&s, d, &format!("{Y}/groups/g-nat.json"), kind));
+        assert!(!sees(&s, d, "rubrics/r-nat.json", kind));
+        assert!(sees(&s, a, &format!("{Y}/exams/t-nat.json"), kind));
+        assert!(sees(&s, d, &format!("{Y}/scores/bio/1.json"), kind));
+        assert!(!sees(&s, d, &format!("{Y}/scores/nat/1.json"), kind));
+        assert!(sees(&s, d, "opdrachten/op-nat/opdracht.json", kind));
+        assert!(sees(&s, g, "opdrachten/op-nat/opdracht.json", kind));
+        assert!(!sees(&s, g, "opdrachten/op-bio/opdracht.json", kind));
+        assert!(!sees(&s, d, "instellingen.json", kind));
+        assert!(!sees(&s, None, &format!("{Y}/exams/t-bio.json"), kind));
+        assert!(sees(&s, None, "school.json", kind));
+    }
+    // A delete has no content left: judged by the path.
+    assert!(sees(&s, d, &format!("{Y}/exams/t-nat.json"), Deleted));
+    assert!(!sees(&s, d, &format!("{Y}/scores/nat/1.json"), Deleted));
+    assert!(!sees(&s, None, &format!("{Y}/exams/t-nat.json"), Deleted));
+}
+
+#[test]
+fn m11_an_unreadable_exam_group_or_rubric_is_not_passed_on() {
+    let (_t, s) = setup();
+    for rel in [
+        format!("{Y}/exams/t-nat.json"),
+        format!("{Y}/groups/g-nat.json"),
+        "rubrics/r-nat.json".into(),
+    ] {
+        put_raw(&s, &rel, b"{\"subject\":");
+        for (user, role, seen) in [
+            ("gebr-b", "docent:bio", false),
+            ("gebr-a", "docent:nat", false),
+            ("gebr-v", "bestuur:nat", false),
+            ("admin", "beheer", true),
+        ] {
+            let who = session(user, role);
+            for kind in [ChangeKind::Added, ChangeKind::Changed] {
+                assert_eq!(sees(&s, Some(&who), &rel, kind), seen, "{rel} {user}");
+            }
+        }
+    }
+    // A missing file (gone before the event was judged) neither.
+    let docent = session("gebr-a", "docent:nat");
+    assert!(!sees(
+        &s,
+        Some(&docent),
+        &format!("{Y}/exams/gone.json"),
+        ChangeKind::Added
+    ));
+}
+
+#[test]
+fn m11_berichten_events_to_every_login_but_a_gast_read_state_own_only() {
+    let (_t, s) = setup();
+    let docent = session("gebr-b", "docent:bio");
+    let gast = session("gast-nat", "gast:nat");
+    let thread = "berichten/exam-2025-2026-t-nat/m1.json";
+    assert!(sees(&s, Some(&docent), thread, ChangeKind::Added));
+    assert!(!sees(&s, Some(&gast), thread, ChangeKind::Added));
+    assert!(!sees(&s, None, thread, ChangeKind::Added));
+    assert!(sees(
+        &s,
+        Some(&docent),
+        "berichten-gelezen/gebr-b.json",
+        ChangeKind::Changed
+    ));
+    assert!(!sees(
+        &s,
+        Some(&docent),
+        "berichten-gelezen/gebr-a.json",
+        ChangeKind::Changed
+    ));
+}
+
+#[test]
+fn m11_visible_changes_keeps_the_order_of_what_passes() {
+    let (_t, s) = setup();
+    let docent = session("gebr-b", "docent:bio");
+    let batch = vec![
+        change(&format!("{Y}/exams/t-bio.json"), ChangeKind::Changed),
+        change(&format!("{Y}/exams/t-nat.json"), ChangeKind::Changed),
+        change("school.json", ChangeKind::Changed),
+    ];
+    let kept: Vec<String> = access(&s, Some(&docent))
+        .visible_changes(&s, batch)
+        .into_iter()
+        .map(|c| c.rel_path)
+        .collect();
+    assert_eq!(
+        kept,
+        [format!("{Y}/exams/t-bio.json"), "school.json".into()]
+    );
+}
+
+#[test]
+fn m7_unreadable_paths_of_content_kinds_only_for_the_admin() {
+    let (_t, s) = setup();
+    let paths = || {
+        vec![
+            format!("{Y}/exams/t-nat.json"),
+            format!("{Y}/groups/g-bio.json"),
+            "rubrics/r-bio.json".to_owned(),
+            format!("{Y}/scores/bio/1.json"),
+            format!("{Y}/scores/nat/1.json"),
+            "observaties/o-nat.json".to_owned(),
+        ]
+    };
+    let docent = session("gebr-b", "docent:bio");
+    let admin = session("admin", "beheer");
+    assert_eq!(
+        access(&s, Some(&docent))
+            .visible_unreadable(&s, paths())
+            .unwrap(),
+        [
+            format!("{Y}/scores/bio/1.json"),
+            "observaties/o-nat.json".into()
+        ]
+    );
+    assert_eq!(
+        access(&s, Some(&admin))
+            .visible_unreadable(&s, paths())
+            .unwrap(),
+        paths()
+    );
+    assert!(
+        access(&s, None)
+            .visible_unreadable(&s, paths())
+            .unwrap()
+            .is_empty()
+    );
+}

@@ -13,6 +13,7 @@ use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_f
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::storage::Storage;
+use crate::watcher::{Change, ChangeKind};
 
 /// What a logical path is, for the rights.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -228,6 +229,86 @@ impl Access {
             Err(forbidden("Dit mag je met je inlog niet lezen."))
         } else {
             Err(forbidden("Niet ingelogd."))
+        }
+    }
+}
+
+impl Access {
+    /// Whether the session hears of `change` (a `data:changed` event names the path and its
+    /// `_meta`, so it follows the read rules; review 1.0 M11). A file whose rule needs its
+    /// content (exam, group, rubric; `opdracht.json` for a gast) is read now: added or changed
+    /// but not readable (syncing, damaged, tampered) reaches only the admin; a delete is judged
+    /// by the path alone.
+    /// Berichten: to every login but a gast (the panel re-reads through the berichten
+    /// commands, which check the thread); the read state only one's own.
+    pub fn may_see_change(&self, storage: &Storage, change: &Change) -> bool {
+        let rel = change.rel_path.as_str();
+        let kind = kind_of(rel);
+        if kind == Kind::Berichten {
+            return self.logged_in()
+                && !matches!(self.role, Some(Role::Gast(_)))
+                && match rel.split_once('/') {
+                    Some((dir, file)) if dir.eq_ignore_ascii_case("berichten-gelezen") => self
+                        .user_id()
+                        .is_some_and(|id| file.eq_ignore_ascii_case(&format!("{id}.json"))),
+                    _ => true,
+                };
+        }
+        let content = match change.kind {
+            ChangeKind::Deleted => None,
+            ChangeKind::Added | ChangeKind::Changed if self.needs_content(&kind) => {
+                match RelPath::parse(rel).map(|r| storage.read_json(&r)) {
+                    Ok(Ok(Some(v))) => Some(v),
+                    // No vak to judge by: only the admin, who reads every vak.
+                    _ => return self.is_admin(),
+                }
+            }
+            ChangeKind::Added | ChangeKind::Changed => None,
+        };
+        self.may_read(storage, rel, content.as_ref())
+            .unwrap_or(false)
+    }
+
+    /// The changes of `batch` the session hears of ([`Access::may_see_change`]).
+    pub fn visible_changes(&self, storage: &Storage, batch: Vec<Change>) -> Vec<Change> {
+        batch
+            .into_iter()
+            .filter(|c| self.may_see_change(storage, c))
+            .collect()
+    }
+
+    /// The paths of `paths` the session may hear of without their content (`tampered_files`:
+    /// files that do not open). An exam, group or rubric that cannot be read has no vak to
+    /// judge by: only the admin hears of it (review 1.0 M11, 06 m7); likewise an `opdracht.json`
+    /// for a gast.
+    pub fn visible_unreadable(
+        &self,
+        storage: &Storage,
+        paths: impl IntoIterator<Item = String>,
+    ) -> Result<Vec<String>> {
+        let mut out = vec![];
+        for path in paths {
+            let seen = if self.needs_content(&kind_of(&path)) {
+                self.is_admin()
+            } else {
+                self.may_read(storage, &path, None)?
+            };
+            if seen {
+                out.push(path);
+            }
+        }
+        Ok(out)
+    }
+}
+
+impl Access {
+    /// Whether the read rule of `kind` depends on the file's content for this session: the
+    /// `subject` of an exam, group or rubric; the `vakken` of `opdracht.json` for a gast.
+    fn needs_content(&self, kind: &Kind) -> bool {
+        match kind {
+            Kind::Exam | Kind::Group | Kind::Rubric => true,
+            Kind::Opdracht { json: true, .. } => matches!(self.role, Some(Role::Gast(_))),
+            _ => false,
         }
     }
 }

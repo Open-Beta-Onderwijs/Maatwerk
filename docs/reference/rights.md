@@ -71,7 +71,9 @@ berichten by their thread's exam, opdracht or rubric.
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
 files the session may read; it is never refused as a whole. The `data:changed` events of the
 file watcher follow the same rules (a Berichten event: to every login but a gast; the read
-state: only one's own).
+state: only one's own; an exam, group or rubric that cannot be read has no vak and reaches only
+the admin, a deleted one is judged by its path; `Access::may_see_change`). The same holds for
+the list of files that do not open (`tampered_files`).
 
 ## Changing
 
