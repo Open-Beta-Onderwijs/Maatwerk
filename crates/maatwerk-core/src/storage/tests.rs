@@ -854,6 +854,11 @@ fn seed_creates_an_encrypted_folder_with_the_admin_once() {
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
     assert_eq!(config["schema_version"], json!(4));
+    // Decision 228 (review 1.0 m31): the floor of a normalised folder, written by the app.
+    let school = s.read_json(&rel("school.json")).unwrap().unwrap();
+    assert_eq!(school["minAppVersion"], json!("0.47.0"));
+    assert_eq!(school["_meta"]["rev"], json!(1));
+    assert_eq!(school["_meta"]["updatedBy"], Value::Null);
     // Step 41b: a new folder is encrypted, the admin under an encrypted name.
     assert!(s.codec().is_encrypted());
     assert!(s.data_dir().root().join("sleutels.json").is_file());

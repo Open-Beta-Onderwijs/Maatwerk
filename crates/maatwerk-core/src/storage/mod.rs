@@ -841,6 +841,7 @@ impl Storage {
             let root = self.dir.root();
             init_encrypted(root)?;
             self.codec = Codec::for_folder(root)?;
+            self.seed_school()?;
             self.seed_admin()?;
         }
         self.ensure_folders()
@@ -866,6 +867,23 @@ impl Storage {
             && !root.join(crate::vault::KEY_FILE).exists()
             && !root.join("snapshots").join(crate::vault::KEY_FILE).exists()
             && !key_copies::has_vault_names(root))
+    }
+
+    /// `school.json` with the folder floor `minAppVersion` (decision 228, review 1.0 m31): an
+    /// app older than 0.47 may not write the pre-0.47 shapes into a new folder. First, so no
+    /// older app writes before the floor is there.
+    fn seed_school(&self) -> Result<()> {
+        let rel = RelPath::parse("school.json")?;
+        let mut school = serde_json::Map::new();
+        school.insert(
+            crate::app_version::MIN_APP_VERSION_FIELD.into(),
+            crate::app_version::FOLDER_MIN_APP_VERSION.into(),
+        );
+        let school = stamp_meta(school, None, None, std::time::SystemTime::now());
+        match self.write_json(&rel, &school, Expect::Missing) {
+            Ok(_) | Err(Error::Conflict { .. }) => Ok(()), // already there (maybe another PC)
+            Err(e) => Err(e),
+        }
     }
 
     fn seed_admin(&self) -> Result<()> {

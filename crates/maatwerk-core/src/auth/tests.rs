@@ -477,24 +477,22 @@ fn a_login_carries_the_role_chosen_and_checks_it() {
 }
 
 #[test]
-fn a_login_raises_min_app_version_for_the_score_lock() {
+fn a_login_leaves_min_app_version_at_the_folder_floor() {
+    // The score lock's raise to 0.26 is below the folder floor (decision 228, review 1.0 m31):
+    // a login no longer writes school.json.
     let (_t, s) = setup();
     let school = RelPath::parse("school.json").unwrap();
     s.write_json(
         &school,
-        &json!({ "naam": "S", "minAppVersion": "0.14.0" }),
+        &json!({ "naam": "S", "minAppVersion": "0.47.0" }),
         Expect::Any,
     )
     .unwrap();
+    let before = s.read_json(&school).unwrap().unwrap();
     let auth = Auth::new();
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
-    let after = s.read_json(&school).unwrap().unwrap();
-    assert_eq!(
-        after["minAppVersion"],
-        crate::rights::RIGHTS_MIN_APP_VERSION
-    );
-    assert_eq!(after["naam"], "S");
+    assert_eq!(s.read_json(&school).unwrap().unwrap(), before);
 }
 
 #[test]

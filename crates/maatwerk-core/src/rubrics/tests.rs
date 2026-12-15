@@ -48,8 +48,9 @@ fn po_exam(year: &str, id: &str, rubric_id: &str) -> (RelPath, Value) {
 }
 
 #[test]
-fn the_first_po_exam_raises_the_minimum_to_0_13() {
-    // Step 22: a test raises nothing, a PO (any case of the path) raises to 0.13.0.
+fn a_po_exam_raises_nothing_below_the_folder_floor() {
+    // Step 22 raised to 0.13.0 on the first PO; that is below the folder floor (decision 228,
+    // review 1.0 m31), so nothing is raised any more.
     let (_t, s) = setup();
     s.write_json(
         &rel("2026-2027/exams/t1.json"),
@@ -61,16 +62,15 @@ fn the_first_po_exam_raises_the_minimum_to_0_13() {
     let (_, exam) = po_exam("2026-2027", "p1", "r1");
     s.write_json(&rel("2026-2027/Exams/p1.JSON"), &exam, Expect::Missing)
         .unwrap();
-    assert_eq!(min_version(&s), PO_EXAM_MIN_APP_VERSION);
+    assert_eq!(min_version(&s), "0.9.0");
     assert!(!is_exam_path("exams/p1.json"));
     assert!(!is_exam_path("2026-2027/exams/a/p1.json"));
     assert!(!is_exam_path("2026-2027/scores/p1.json"));
 }
 
 #[test]
-fn the_first_po_grading_raises_the_minimum_to_0_14() {
-    // Step 23: a score file without `po`, or with an empty one, raises nothing; the first with
-    // a PO's grading (any case of the path) raises to 0.14.0.
+fn a_po_grading_raises_nothing_below_the_folder_floor() {
+    // Step 23 raised to 0.14.0 on the first PO grading; below the folder floor (decision 228).
     let (_t, mut s) = setup();
     s.set_app_version(PO_GRADING_MIN_APP_VERSION);
     let path = rel("2026-2027/scores/nat/s1.json");
@@ -87,26 +87,12 @@ fn the_first_po_grading_raises_the_minimum_to_0_14() {
         "groupLines": [], "ownLines": []}}});
     s.write_json(&rel("2026-2027/Scores/nat/s1.JSON"), &graded, Expect::Any)
         .unwrap();
-    assert_eq!(min_version(&s), PO_GRADING_MIN_APP_VERSION);
+    assert_eq!(min_version(&s), "0.9.0");
+    assert!(has_po_grading(&graded));
+    assert!(is_score_path("2026-2027/Scores/nat/s1.JSON"));
     assert!(!is_score_path("2026-2027/scores/s1.json"));
     assert!(!is_score_path("scores/nat/s1.json"));
     assert!(!is_score_path("2026-2027/exams/nat/s1.json"));
-    // An app of 0.13 is read-only from now on.
-    s.set_app_version(PO_EXAM_MIN_APP_VERSION);
-    let err = s.write_json(&path, &graded, Expect::Any).unwrap_err();
-    assert!(matches!(err, Error::ReadOnly { .. }), "{err:?}");
-}
-
-#[test]
-fn an_app_of_0_12_cannot_write_after_the_first_po() {
-    let (_t, mut s) = setup();
-    let (path, exam) = po_exam("2026-2027", "p1", "r1");
-    s.write_json(&path, &exam, Expect::Missing).unwrap();
-    s.set_app_version(PO_MIN_APP_VERSION);
-    let err = s
-        .write_json(&rel("rubrics/r1.json"), &rubric("r1"), Expect::Missing)
-        .unwrap_err();
-    assert!(matches!(err, Error::ReadOnly { .. }), "{err:?}");
 }
 
 fn min_version(s: &Storage) -> String {
@@ -162,7 +148,6 @@ fn case_variants_of_the_path_are_guarded_too() {
         Expect::Missing,
     )
     .unwrap();
-    assert_eq!(min_version(&s), PO_MIN_APP_VERSION);
 }
 
 #[test]
@@ -200,11 +185,17 @@ fn rubric_path_and_exam_reference() {
 }
 
 #[test]
-fn the_first_rubric_raises_the_minimum_app_version() {
+fn a_raise_above_the_floor_keeps_the_rest_of_school_json() {
+    // Every raise of today is at or below the folder floor (decision 228, review 1.0 m31) and
+    // does nothing; a later one above it still works.
     let (_t, s) = setup();
     s.write_json(&rel("rubrics/r1.json"), &rubric("r1"), Expect::Missing)
         .unwrap();
-    assert_eq!(min_version(&s), PO_MIN_APP_VERSION);
+    assert_eq!(min_version(&s), "0.9.0", "0.12 is below the floor");
+    ensure_min_app_version(&s, crate::app_version::FOLDER_MIN_APP_VERSION).unwrap();
+    assert_eq!(min_version(&s), "0.9.0", "the floor itself is not written");
+    ensure_min_app_version(&s, "0.48.0").unwrap();
+    assert_eq!(min_version(&s), "0.48.0");
     let school = s.read_json(&rel("school.json")).unwrap().unwrap();
     assert_eq!(school["_meta"]["rev"], json!(4));
     assert_eq!(school["_meta"]["updatedBy"], Value::Null);
@@ -214,20 +205,19 @@ fn the_first_rubric_raises_the_minimum_app_version() {
 #[test]
 fn a_higher_minimum_is_kept() {
     let (_t, mut s) = setup();
-    s.set_app_version("0.20.0");
+    s.set_app_version("0.60.0");
     s.write_json(
         &rel("school.json"),
-        &json!({"minAppVersion": "0.15.0"}),
+        &json!({"minAppVersion": "0.50.0"}),
         Expect::Any,
     )
     .unwrap();
-    s.write_json(&rel("rubrics/r1.json"), &rubric("r1"), Expect::Missing)
-        .unwrap();
-    assert_eq!(min_version(&s), "0.15.0");
+    ensure_min_app_version(&s, "0.48.0").unwrap();
+    assert_eq!(min_version(&s), "0.50.0");
 }
 
 #[test]
-fn only_po_observaties_raise_the_minimum() {
+fn po_observaties_raise_nothing_below_the_folder_floor() {
     let (_t, s) = setup();
     let obs = |t: Value| json!({"id": "o1", "naam": "x", "toetstypes": t});
     s.write_json(
@@ -249,15 +239,14 @@ fn only_po_observaties_raise_the_minimum() {
         Expect::Any,
     )
     .unwrap();
-    assert_eq!(min_version(&s), PO_MIN_APP_VERSION);
+    assert_eq!(min_version(&s), "0.9.0");
 }
 
 #[test]
 fn an_older_app_cannot_write_after_the_raise() {
     let (_t, mut s) = setup();
-    s.write_json(&rel("rubrics/r1.json"), &rubric("r1"), Expect::Missing)
-        .unwrap();
-    s.set_app_version("0.11.0");
+    ensure_min_app_version(&s, "0.48.0").unwrap();
+    s.set_app_version("0.47.0");
     let err = s
         .write_json(
             &rel("observaties/o1.json"),
@@ -493,9 +482,9 @@ fn a_rubric_keeps_the_jaarlagen_and_schoolsoorten_its_pos_have() {
 }
 
 #[test]
-fn the_first_total_exam_raises_the_minimum_to_0_40_and_must_be_well_formed() {
-    // Step 47 (decision 99): an ordinary test raises nothing; a total exam raises to 0.40.0; a
-    // malformed one is refused before anything is written or raised.
+fn a_total_exam_must_be_well_formed() {
+    // Step 47 (decision 99): a malformed total exam is refused before anything is written. Its
+    // raise to 0.40.0 is below the folder floor (decision 228), so nothing is raised.
     let (_t, mut s) = setup();
     s.set_app_version(crate::total_exam::TOTAL_EXAM_MIN_APP_VERSION);
     let path = rel("2026-2027/exams/t1.json");
@@ -510,8 +499,5 @@ fn the_first_total_exam_raises_the_minimum_to_0_40_and_must_be_well_formed() {
     assert_eq!(min_version(&s), "0.9.0");
     exam["questions"][0]["rtti"] = json!("");
     s.write_json(&path, &exam, Expect::Missing).unwrap();
-    assert_eq!(
-        min_version(&s),
-        crate::total_exam::TOTAL_EXAM_MIN_APP_VERSION
-    );
+    assert_eq!(min_version(&s), "0.9.0");
 }

@@ -135,7 +135,39 @@ pub fn seal_folder(src: &Path, out: &Path, kek: &Kek) -> Result<ToolReport> {
         let bytes = fs::read(path_of(src, &rel)).map_err(|e| Error::io(&rel, e))?;
         write(out, &rel, &bytes)?;
     }
+    raise_to_floor(out)?;
     seal_in_place(out, kek)
+}
+
+/// `school.json` of the plain folder `root` with `minAppVersion` at least the folder floor
+/// (decision 228, review 1.0 m31); made if missing. A file that is not a JSON object is left
+/// as it is (validate reports it).
+fn raise_to_floor(root: &Path) -> Result<()> {
+    use crate::app_version::{FOLDER_MIN_APP_VERSION, MIN_APP_VERSION_FIELD, below};
+    let old: Option<Value> = match fs::read(root.join("school.json")) {
+        Ok(bytes) => match serde_json::from_slice(&bytes) {
+            Ok(v @ Value::Object(_)) => Some(v),
+            _ => return Ok(()),
+        },
+        Err(e) if e.kind() == io::ErrorKind::NotFound => None,
+        Err(e) => return Err(Error::io("school.json", e)),
+    };
+    let mut school = match &old {
+        Some(Value::Object(map)) => map.clone(),
+        _ => Map::new(),
+    };
+    if !below(&school, FOLDER_MIN_APP_VERSION) {
+        return Ok(());
+    }
+    school.insert(MIN_APP_VERSION_FIELD.into(), FOLDER_MIN_APP_VERSION.into());
+    // `updatedBy` null: the tool did this, not a teacher.
+    let school =
+        crate::storage::stamp_meta(school, old.as_ref(), None, std::time::SystemTime::now());
+    write(
+        root,
+        "school.json",
+        integrity::stamped_text(&school).1.as_bytes(),
+    )
 }
 
 /// Seals the plain folder `root` itself under `kek`: the key file (and its copy in
@@ -384,6 +416,40 @@ mod tests {
         assert!(!dec.join(KEY_FILE).exists() && !dec.join("snapshots").exists());
         // The plain copy seals again.
         seal_folder(&dec, &tmp.path().join("again"), &kek).unwrap();
+    }
+
+    /// Decision 228 (review 1.0 m31): `encrypt` writes the folder floor into `school.json`, also
+    /// when it is lower or missing; a higher one is kept.
+    #[test]
+    fn encrypt_writes_the_folder_floor_into_school_json() {
+        let tmp = tempfile::tempdir().unwrap();
+        let kek = Kek::from_bytes([7; 32]);
+        let floor = |school: Option<&str>, name: &str| {
+            let src = tmp.path().join(format!("{name}-src"));
+            plain_folder(&src);
+            match school {
+                Some(text) => fs::write(src.join("school.json"), text).unwrap(),
+                None => fs::remove_file(src.join("school.json")).unwrap(),
+            }
+            let (enc, dec) = (
+                tmp.path().join(format!("{name}-enc")),
+                tmp.path().join(format!("{name}-dec")),
+            );
+            seal_folder(&src, &enc, &kek).unwrap();
+            decrypt_folder(&enc, &dec, &kek).unwrap();
+            serde_json::from_slice::<Value>(&fs::read(dec.join("school.json")).unwrap()).unwrap()
+        };
+        let stamped = |v: &Value| integrity::check(v) == integrity::StampState::Ok;
+        let low = floor(Some(r#"{"naam":"S","minAppVersion":"0.9.0"}"#), "low");
+        assert_eq!(low["minAppVersion"], "0.47.0");
+        assert_eq!(low["naam"], "S");
+        assert_eq!(low["_meta"]["updatedBy"], Value::Null);
+        assert!(stamped(&low));
+        let none = floor(None, "none");
+        assert_eq!(none["minAppVersion"], "0.47.0");
+        assert!(stamped(&none));
+        let high = floor(Some(r#"{"naam":"S","minAppVersion":"1.2.0"}"#), "high");
+        assert_eq!(high["minAppVersion"], "1.2.0");
     }
 
     #[test]

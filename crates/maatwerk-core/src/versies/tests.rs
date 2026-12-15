@@ -152,16 +152,13 @@ fn the_guard_refuses_a_taken_letter_and_a_bad_value() {
 }
 
 #[test]
-fn the_first_versie_raises_min_app_version_to_0_45() {
+fn a_versie_raises_nothing_below_the_folder_floor() {
+    // 0.45 is below the folder floor (decision 228, review 1.0 m31).
     let (_t, s) = setup();
     opdracht(&s, "op-1", json!({}));
-    assert_eq!(
-        min_app(&s),
-        None,
-        "an opdracht without a versie raises nothing"
-    );
     opdracht(&s, "op-2", json!({ "versie": "C" }));
-    assert_eq!(min_app(&s).as_deref(), Some(VERSIES_MIN_APP_VERSION));
+    assert_eq!(min_app(&s), None);
+    assert!(!crate::app_version::above_floor(VERSIES_MIN_APP_VERSION));
 }
 
 #[test]
@@ -192,7 +189,7 @@ fn versie_toevoegen_on_a_lone_opdracht_makes_a_and_b() {
             .unwrap()
             .is_some()
     );
-    assert_eq!(min_app(&s).as_deref(), Some(VERSIES_MIN_APP_VERSION));
+    assert_eq!(min_app(&s), None, "below the folder floor");
 }
 
 #[test]

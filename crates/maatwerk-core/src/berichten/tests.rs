@@ -435,14 +435,23 @@ fn the_message_file_shape_of_decision_125() {
 }
 
 #[test]
-fn the_first_message_raises_min_app_version() {
+fn messages_raise_nothing_below_the_folder_floor() {
+    // 0.41 and 0.44 are below the folder floor (decision 228, review 1.0 m31): no raise, also
+    // not on a school.json with a lower value.
     let (_t, s) = setup();
+    let school = || {
+        s.read_json(&RelPath::parse("school.json").unwrap())
+            .unwrap()
+            .unwrap()
+    };
+    let before = school();
     post(&s, "gebr-a", &t1(), &text("Hallo"), 1);
-    let school = s
-        .read_json(&RelPath::parse("school.json").unwrap())
-        .unwrap()
-        .unwrap();
-    assert_eq!(school["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
+    post(&s, "gebr-a", &rb1(), &text("Hallo"), 2);
+    assert_eq!(school(), before);
+    assert!(!crate::app_version::above_floor(BERICHTEN_MIN_APP_VERSION));
+    assert!(!crate::app_version::above_floor(
+        RUBRIC_BERICHTEN_MIN_APP_VERSION
+    ));
 }
 
 #[test]
@@ -865,20 +874,6 @@ fn a_rubric_thread_takes_colleagues_and_categorieen_only() {
     for kind in [TagKind::Observatie, TagKind::Leerling, TagKind::Vraag] {
         assert_eq!(code(one(kind)), "invalid_argument", "{kind:?}");
     }
-}
-
-#[test]
-fn the_first_rubric_message_raises_min_app_version_to_0_44() {
-    let (_t, s) = setup();
-    let school = || {
-        s.read_json(&RelPath::parse("school.json").unwrap())
-            .unwrap()
-            .unwrap()
-    };
-    post(&s, "gebr-a", &op1(), &text("Hallo"), 1);
-    assert_eq!(school()["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
-    post(&s, "gebr-a", &rb1(), &text("Hallo"), 2);
-    assert_eq!(school()["minAppVersion"], RUBRIC_BERICHTEN_MIN_APP_VERSION);
 }
 
 #[test]

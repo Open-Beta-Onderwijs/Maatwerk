@@ -394,7 +394,10 @@ advice. Nothing is ever removed by `validate-data`.
 `config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
 the current shape (rules N1-N21 of `docs/phase-2/step-54-normalise.md`) and raised
 `minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
-the marker too. From 1.0 (step 54b) a folder without it is refused (`unsupported_folder`), and
+the marker too, and `school.json` `minAppVersion` 0.47.0 (decision 228; seeding writes a
+`school.json` with only that field, `encrypt` raises a lower or missing one). The per-feature
+raises above (0.12-0.45) are below that floor and are skipped since 1.0.
+From 1.0 (step 54b) a folder without the marker is refused (`unsupported_folder`), and
 the app reads only the normalised shapes: e.g. every observatie has `subjects` and `toetstypes`,
 every exam `kind`, `diagnostic` and (a test) `structureMode`, a resit exactly its original's
 observaties, a PO grading its `projectgroep`, the read state of Berichten

@@ -9,11 +9,12 @@
 //!   decision 20 locks. The first rubric, or the first observatie of toetstype PO, raises
 //!   `school.json` `minAppVersion` to [`PO_MIN_APP_VERSION`] first (an additive change within v3:
 //!   an older app would list PO observaties in its test screens and know nothing of rubrics).
+//!   Since decision 228 every folder this app opens has `minAppVersion` 0.47.0 at least, so
+//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it.
 //! - [`guard_delete`]: a rubric in use cannot be deleted.
 //!
 //! The rules themselves are in `maatwerk_grades::rubric` (also compiled for the UI).
 
-use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::time::SystemTime;
 
@@ -246,7 +247,9 @@ pub(crate) fn guard_write(
     } else {
         None
     };
-    if let Some(min) = raise {
+    // Every raise here is below the folder floor (decision 228): no CAS check, no
+    // `school.json` read (review 1.0 m31). Kept for a later raise above it.
+    if let Some(min) = raise.filter(|min| app_version::above_floor(min)) {
         // A write that will fail its CAS raises nothing (review 21 m1); the commit checks again.
         if !storage.expect_holds(rel, expect)? {
             return Err(Error::Conflict {
@@ -391,8 +394,13 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
 }
 
 /// Raises `school.json` `minAppVersion` to `min` when it is absent, empty or lower. A missing
-/// `school.json` (not synced yet) is left alone. Retries on a concurrent write.
+/// `school.json` (not synced yet) is left alone. Retries on a concurrent write. A `min` at or
+/// below [`app_version::FOLDER_MIN_APP_VERSION`] does nothing: every folder this app opens has
+/// that floor (decision 228, review 1.0 m31).
 pub fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
+    if !app_version::above_floor(min) {
+        return Ok(());
+    }
     let rel = RelPath::parse("school.json")?;
     for _ in 0..5 {
         let Some(read) = storage.read_json_versioned(&rel)? else {
@@ -402,13 +410,7 @@ pub fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
         let Value::Object(mut school) = read.data.clone() else {
             return Ok(());
         };
-        let lower = match school.get(MIN_APP_VERSION_FIELD) {
-            Some(Value::String(v)) if !v.trim().is_empty() => {
-                app_version::compare(v.trim(), min) == Some(Ordering::Less)
-            }
-            _ => true,
-        };
-        if !lower {
+        if !app_version::below(&school, min) {
             return Ok(());
         }
         school.insert(MIN_APP_VERSION_FIELD.into(), min.into());

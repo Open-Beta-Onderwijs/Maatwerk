@@ -15,6 +15,28 @@ pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// The field in `school.json`.
 pub const MIN_APP_VERSION_FIELD: &str = "minAppVersion";
 
+/// The floor of every folder this app opens (decision 228): the 0.47 normalise run raised
+/// `minAppVersion` to it, and a new folder (seeding, `maatwerk-cli encrypt`) gets it at once. A
+/// raise to this version or lower can change nothing, so it is skipped.
+pub const FOLDER_MIN_APP_VERSION: &str = "0.47.0";
+
+/// Whether `school.json` (`school`) asks for less than `min`: the field is absent, empty, not a
+/// string, or a lower version. A field that does not parse as a version is not raised.
+pub fn below(school: &serde_json::Map<String, Value>, min: &str) -> bool {
+    match school.get(MIN_APP_VERSION_FIELD) {
+        Some(Value::String(v)) if !v.trim().is_empty() => {
+            compare(v.trim(), min) == Some(Ordering::Less)
+        }
+        _ => true,
+    }
+}
+
+/// Whether a raise to `min` can change anything in a folder this app opens: only above
+/// [`FOLDER_MIN_APP_VERSION`] (review 1.0 m31).
+pub fn above_floor(min: &str) -> bool {
+    compare(min, FOLDER_MIN_APP_VERSION) == Some(Ordering::Greater)
+}
+
 /// `major.minor.patch` as numbers; a pre-release or build suffix (`-rc.1`, `+abc`) is ignored, so
 /// `0.9.0-rc.1` counts as `0.9.0`. Missing parts are 0 (`"1.2"` = 1.2.0). `None` if a part is not
 /// a number.
