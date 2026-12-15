@@ -3,6 +3,7 @@
 // "Groepen importeren" and "Groepsindeling importeren" from CSV files (split from
 // groep-edit.js in step 44b).
 
+import { userMessage } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
 import { decodeCsv, parseCSV } from '../domain/csv';
 import { VAK_NAMES, type VakKey, candidateName } from '../domain/csv-import';
@@ -228,6 +229,7 @@ export async function openGroupCSVImport(): Promise<void> {
   if (!year) return;
   const users = await Store.loadUsers();
   let toImport: ReturnType<typeof groupsFromCsvRows>['groups'] = [];
+  let imported = 0;
 
   openImportModal({
     title: 'Groepen importeren',
@@ -246,7 +248,13 @@ export async function openGroupCSVImport(): Promise<void> {
       // show what changes and ask first. C10: matched by name, since new ids no longer follow
       // from it.
       const existing = await Store.getGroups(year, null);
-      const withIds = withImportIds(existing, toImport);
+      // Each overwritten group carries the version shown in the preview: a colleague's change
+      // while the question is open is refused, not overwritten (decision 225, no `force`).
+      const seen = new Map(existing.map((g) => [g.id, g._meta]));
+      const withIds = withImportIds(existing, toImport).map((g) => ({
+        ...g,
+        _meta: seen.get(g.id),
+      }));
       const overwrites = groupOverwrites(existing, withIds);
       if (
         overwrites.length > 0 &&
@@ -262,10 +270,18 @@ export async function openGroupCSVImport(): Promise<void> {
       ) {
         return false;
       }
-      await Store.upsertGroups(withIds, year);
-      return true;
+      const failed = await Store.upsertGroups(withIds, year);
+      imported = withIds.length - failed.length;
+      if (failed.length) {
+        const why = failed.map(
+          ({ group, error }) =>
+            `${group.name}: ${(error as { code?: string } | null)?.code === 'conflict' ? 'intussen door iemand anders gewijzigd' : userMessage(error)}`,
+        );
+        toast(`Niet geïmporteerd: ${why.join('; ')}`, 'error');
+      }
+      return imported > 0;
     },
-    done: () => `${toImport.length} groepen geïmporteerd voor ${year}.`,
+    done: () => `${imported} ${imported === 1 ? 'groep' : 'groepen'} geïmporteerd voor ${year}.`,
   });
 }
 

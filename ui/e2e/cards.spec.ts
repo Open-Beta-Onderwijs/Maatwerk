@@ -332,3 +332,39 @@ test('removing a student with scores from a group asks first; the scores stay (e
     expect(g.student_ids.map(String)).not.toContain(sid);
   }).toPass();
 });
+
+// Review 1.0 M5, decision 225: Groep bewerken writes only what the teacher changed; a
+// colleague's change to another group of the jaarlaag while the dialog is open stays.
+test('Groep bewerken keeps a colleague’s change to another group of the jaarlaag (decision 225)', async ({
+  page,
+}) => {
+  const group = `3a-nat-${YEAR}`;
+  await login(page, 'nat', 'admin');
+  await screen(page, 'groepen');
+  await cardMenu(page.locator(`[data-group-card="${group}"]`), 'Bewerken');
+  const sibling = await page
+    .locator('input[type="checkbox"][data-group-id]:checked')
+    .evaluateAll(
+      (els, g) => els.map((e) => (e as HTMLInputElement).dataset.groupId!).find((id) => id !== g),
+      group,
+    );
+  expect(sibling).toBeTruthy();
+  const rel = `${YEAR}/groups/${sibling}.json`;
+  const before = await readMockJson<{ student_ids: string[]; _meta: { rev: number } }>(page, rel);
+  const gone = String(before.student_ids[0]);
+  // Another PC takes a student out of the sibling group.
+  await withMock(page, (m, [path, g]) => m.externalWriteText(path, JSON.stringify(g)), [
+    rel,
+    {
+      ...before,
+      student_ids: before.student_ids.slice(1),
+      _meta: { ...before._meta, rev: before._meta.rev + 1 },
+    },
+  ] as const);
+  // This teacher changes only the docenten of the edited group.
+  await page.locator('.docent-toggle').first().click();
+  await page.getByRole('button', { name: 'Opslaan', exact: true }).click();
+  await expect(page.locator('.toast').last()).toHaveText('Groep opgeslagen.');
+  const after = await readMockJson<{ student_ids: string[] }>(page, rel);
+  expect(after.student_ids.map(String)).not.toContain(gone);
+});

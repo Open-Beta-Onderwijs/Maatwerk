@@ -6,7 +6,7 @@
 
 import { VAK_NAMES } from '../domain/vakken';
 import { confirmDialog } from '../components/dialog';
-import { removeWithDataText, removedWithData } from '../domain/group-membership';
+import { membershipChanges, removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
   compareStudents,
   fullName,
@@ -27,7 +27,7 @@ import {
 } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { groupsYear } from '../shell/year-selects';
-import { Store, type User } from '../store';
+import { Store, type GroupDelta, type User } from '../store';
 import { changedByName } from '../sync';
 import { esc } from '../utils/html';
 
@@ -43,8 +43,8 @@ const EMPTY_GROUP: Group = {
   student_ids: [],
 };
 
-const sameIds = (a: readonly string[], b: readonly string[]) =>
-  [...a].sort().join(',') === [...b].sort().join(',');
+const sameList = (a: readonly string[], b: readonly string[]) =>
+  JSON.stringify(a) === JSON.stringify(b);
 
 function toggleButtons(
   items: readonly { value: string; label: string }[],
@@ -421,16 +421,7 @@ export async function openGroupModal(id: string | null): Promise<void> {
     const fields = { name, jaarlaag, subject, subcategory: parsed.subcategory ?? undefined };
 
     if (isEdit) {
-      const saved = await saveMembership(
-        el,
-        year,
-        id,
-        groupsInJaarlaag,
-        locked,
-        schoolsoort,
-        docenten,
-        fields,
-      );
+      const saved = await saveMembership(el, year, group, locked, schoolsoort, docenten, fields);
       if (!saved) return;
     } else {
       await Store.upsertGroup(
@@ -445,39 +436,42 @@ export async function openGroupModal(id: string | null): Promise<void> {
 }
 
 /**
- * Saves the edited group and the membership of every group of its vak and jaarlaag. False when
- * the teacher cancelled (a student with scores would leave a group).
+ * Saves the edited group and the membership of the groups of its vak and jaarlaag: only what
+ * the teacher changed, as a delta on the groups as they are on disk now (decision 225), so a
+ * colleague's change since the dialog opened stays. A refusal half-way undoes the groups already
+ * written and throws (review 1.0 m10). False when the teacher cancelled (a student with scores
+ * would leave a group).
  */
 async function saveMembership(
   el: HTMLElement,
   year: string,
-  id: string,
-  groupsInJaarlaag: readonly Group[],
+  group: Group,
   locked: boolean,
   schoolsoort: string[],
   docenten: string[],
   fields: { name: string; jaarlaag: string; subject: string; subcategory: string | undefined },
 ): Promise<boolean> {
-  const byGroup = new Map<string, string[]>(groupsInJaarlaag.map((g) => [g.id, []]));
-  for (const cb of el.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]:checked')) {
-    byGroup.get(cb.dataset.groupId ?? '')?.push(cb.dataset.studentId ?? '');
-  }
-  const current = new Map((await Store.getGroups(year)).map((g) => [g.id, g]));
+  // A box as drawn at open is its `checked` attribute (`defaultChecked`).
+  const changes = membershipChanges(
+    [...el.querySelectorAll<HTMLInputElement>('tbody input[type="checkbox"]')].map((cb) => ({
+      groupId: cb.dataset.groupId ?? '',
+      studentId: cb.dataset.studentId ?? '',
+      was: cb.defaultChecked,
+      now: cb.checked,
+    })),
+  );
 
-  // edit-locks.md 2.2: a student with scores leaving a group is asked about first.
-  const changes = groupsInJaarlaag.flatMap((g) => {
-    const existing = current.get(g.id);
-    return existing ? [{ before: existing.student_ids, after: byGroup.get(g.id) ?? [] }] : [];
-  });
-  if (changes.some((c) => c.before.some((sid) => !c.after.includes(sid)))) {
+  // edit-locks.md 2.2: a student with scores the teacher takes out of a group is asked about.
+  const removals = changes.map((c) => ({ before: c.remove, after: [] }));
+  if (removals.some((c) => c.before.length)) {
     let withData: Set<string>;
     try {
       withData = new Set((await window.maatwerk.studentsWithData(year)).map(String));
     } catch (e) {
       console.warn('[groep] studentsWithData', e);
-      withData = new Set(changes.flatMap((c) => c.before)); // fail closed: ask
+      withData = new Set(removals.flatMap((c) => c.before)); // fail closed: ask
     }
-    const leaving = removedWithData(changes, withData);
+    const leaving = removedWithData(removals, withData);
     if (leaving.length) {
       const known = Store.getStudentsSync(year);
       const names = leaving.map((sid) => {
@@ -488,24 +482,23 @@ async function saveMembership(
     }
   }
 
-  for (const g of groupsInJaarlaag) {
-    const existing = current.get(g.id);
-    if (!existing) continue;
-    const newIds = byGroup.get(g.id) ?? [];
-    const isTarget = g.id === id;
-    const idsChanged = !sameIds(existing.student_ids, newIds);
-    const nameChanged = isTarget && !locked && fields.name !== existing.name;
-    const fieldsChanged =
-      isTarget &&
-      (JSON.stringify(existing.schoolsoort ?? []) !== JSON.stringify(schoolsoort) ||
-        JSON.stringify(existing.docenten ?? []) !== JSON.stringify(docenten) ||
-        (!locked && String(existing.jaarlaag) !== fields.jaarlaag));
-    if (!idsChanged && !nameChanged && !fieldsChanged) continue;
-
-    let updated: Group = { ...existing, student_ids: newIds };
-    if (isTarget) updated = { ...updated, schoolsoort, docenten, ...(locked ? {} : fields) };
-    await Store.upsertGroup(updated, year);
+  // The edited group's own fields: only those changed since the dialog opened.
+  const own: Partial<Group> = {};
+  if (!sameList((group.schoolsoort as string[] | undefined) ?? [], schoolsoort))
+    own.schoolsoort = schoolsoort;
+  if (!sameList(group.docenten ?? [], docenten)) own.docenten = docenten;
+  if (!locked) {
+    for (const key of ['name', 'jaarlaag', 'subject', 'subcategory'] as const) {
+      if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
+    }
   }
+  const deltas: GroupDelta[] = changes;
+  if (Object.keys(own).length) {
+    const target = deltas.find((d) => d.id === group.id);
+    if (target) target.fields = own;
+    else deltas.push({ id: group.id, fields: own });
+  }
+  if (deltas.length) await Store.saveGroupDeltas(year, deltas);
   return true;
 }
 

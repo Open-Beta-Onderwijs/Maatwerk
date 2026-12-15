@@ -568,6 +568,24 @@ Paths in this section are relative to `_reference/renderer/`.
   and marked, as any other text. Golden `normalizeScore` pins the reference; the test overrides
   those inputs.
 
+### B38. Groep bewerken and Groepen importeren overwrite other groups from a stale view
+
+- **Where:** reference `renderer/modals/groep-edit.js:355-391` (`saveMembership`) and the CSV
+  group import; port `ui/src/modals/groep-edit.ts` and `groep-import.ts` until 55b.
+- **Evidence:** Groep bewerken built every group of the vak and jaarlaag from the checkboxes
+  drawn when the dialog opened and wrote each group that differed from the file, over its
+  current version: a colleague's change to a sibling group meanwhile was undone without a word,
+  a student added to the year since was taken out of it. Each group was written on its own, so
+  a refusal half-way left a moved student in two groups or in none. Groepen importeren wrote with
+  `force` after a confirm that could be stale (review 1.0 M5, m10).
+- **Port (55b, decision 225):** Groep bewerken writes only the groups whose column the teacher
+  changed, as a delta (students ticked on and off, the edited group's changed fields) on the
+  group as it is on disk now (`Store.saveGroupDeltas`); a refusal half-way undoes the groups
+  already written. A colleague's change to the same or another group stays; a student a
+  colleague put in a sibling group while the teacher ticks them into this one ends up in both.
+  Groepen importeren writes each group over the version shown in the preview: a group changed
+  since is not imported and named in the message, the others are.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

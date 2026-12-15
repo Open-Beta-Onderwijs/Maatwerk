@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import { removeWithDataText, removedWithData } from './group-membership';
+import { membershipChanges, removeWithDataText, removedWithData } from './group-membership';
 
 describe('removedWithData', () => {
   it('lists the students with data that leave a group, once', () => {
@@ -27,5 +27,27 @@ describe('removeWithDataText', () => {
       'A, B, C, D, E en 1 ander.',
     );
     expect(removeWithDataText(['A', 'B', 'C', 'D', 'E', 'F', 'G'])).toContain('en 2 anderen.');
+  });
+});
+
+describe('membershipChanges (Groep bewerken, decision 225)', () => {
+  it('per group only the boxes the teacher changed; untouched groups are left out', () => {
+    const box = (groupId: string, studentId: string, was: boolean, now: boolean) => ({
+      groupId,
+      studentId,
+      was,
+      now,
+    });
+    const changes = membershipChanges([
+      box('a', '1', true, true),
+      box('a', '2', false, true), // moved from b to a
+      box('b', '2', true, false),
+      box('b', '3', true, true),
+      box('c', '4', false, false),
+    ]);
+    expect(changes).toEqual([
+      { id: 'a', add: ['2'], remove: [] },
+      { id: 'b', add: [], remove: ['2'] },
+    ]);
   });
 });
