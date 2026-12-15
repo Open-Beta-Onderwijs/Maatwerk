@@ -6,6 +6,7 @@
 // through `nextTurn`, or slow it down with `stepDelayMs` to try Stop.
 
 import type { Json } from '../api';
+import { backendError } from '../errors';
 import type {
   AiApi,
   AiConversations,
@@ -91,13 +92,31 @@ export class MockAi implements AiApi {
   /** `readSettingsFile` gives the data folder's `instellingen.json` text (the school switch). */
   constructor(private readonly readSettingsFile: () => string | null = () => null) {}
 
-  /** maatwerk_core::ai::school::school_allows: on unless `ai.enabled` is `false`. */
+  /**
+   * maatwerk_core::ai::school::school_allows_in: on unless `ai.enabled` is `false`; a missing
+   * file is on, an unreadable one fails closed (decision 227, review 1.0 m28).
+   */
   private school(): boolean {
+    const text = this.readSettingsFile();
+    if (text === null) return true;
+    let v: { ai?: { enabled?: unknown } } | null;
     try {
-      const v = JSON.parse(this.readSettingsFile() ?? 'null') as { ai?: { enabled?: unknown } };
-      return v?.ai?.enabled !== false;
+      v = JSON.parse(text) as typeof v;
     } catch {
-      return true;
+      throw backendError(
+        'invalid_argument',
+        'De AI-instellingen van de school konden niet gelezen worden.',
+      );
+    }
+    return v?.ai?.enabled !== false;
+  }
+
+  /** The switch as `ai_detect` reports it: an unreadable file counts as off. */
+  private schoolOrOff(): boolean {
+    try {
+      return this.school();
+    } catch {
+      return false;
     }
   }
 
@@ -143,7 +162,7 @@ export class MockAi implements AiApi {
         install: null,
       });
     }
-    return { providers, settings, school: this.school() };
+    return { providers, settings, school: this.schoolOrOff() };
   }
 
   async saveSettings(gebruiker: string, settings: AiSettings): Promise<AiSettings> {

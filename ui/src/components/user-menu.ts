@@ -38,10 +38,12 @@ export interface UserMenuOptions {
   /** A gast (step 36): no photo, PIN or AI items; the look is not saved. */
   gast?: boolean;
   /**
-   * "AI-instellingen…" (board 62, step 32c). `school` resolves false when the school switched
-   * the assistant off: the item then only says so ("Uitgeschakeld door je school").
+   * "AI-instellingen…" (board 62, step 32c). `off` resolves to why the assistant is off
+   * ("Uitgeschakeld door je school", or that the school's settings cannot be read: decision
+   * 227), null when on: the item then only says so. Until it resolves, and if it rejects, the
+   * item does not open.
    */
-  ai?: { school: Promise<boolean>; onOpen: () => void };
+  ai?: { off: Promise<string | null>; onOpen: () => void };
   readPhoto: (relPath: string) => Promise<string | null>;
 }
 
@@ -201,18 +203,21 @@ export function toggleUserMenu(opts: UserMenuOptions): void {
     el.querySelector('#acc-wat-is-nieuw')!.addEventListener('click', act(opts.onWatIsNieuw));
   if (opts.ai) {
     const item = el.querySelector<HTMLButtonElement>('#acc-ai')!;
-    let off = false;
+    // Fails closed (decision 227): the item opens only once the school's switch is known on.
+    let on = false;
     item.addEventListener('click', () => {
       // Off by the school: the item stays focusable and only explains (board 62).
-      if (!off) act(opts.ai!.onOpen)();
+      if (on) act(opts.ai!.onOpen)();
     });
-    void opts.ai.school.then(
-      (on) => {
-        off = !on;
-        item.setAttribute('aria-disabled', String(off));
-        item.querySelector<HTMLElement>('.user-menu__sub')!.hidden = on;
+    void opts.ai.off.then(
+      (why) => {
+        on = why === null;
+        item.setAttribute('aria-disabled', String(!on));
+        const sub = item.querySelector<HTMLElement>('.user-menu__sub')!;
+        if (why !== null) sub.textContent = why;
+        sub.hidden = on;
       },
-      () => {},
+      () => item.setAttribute('aria-disabled', 'true'),
     );
   }
 

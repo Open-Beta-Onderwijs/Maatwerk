@@ -209,9 +209,13 @@ function openUserMenu(): void {
     ai: gast
       ? undefined
       : {
-          // The core answers (step 55a.3: a teacher does not read `instellingen.json`); a
-          // failed answer counts as on, as the core does for an unreadable file.
-          school: api.ai.schoolAllows().catch(() => true),
+          // The core answers (step 55a.3: a teacher does not read `instellingen.json`). A failed
+          // answer counts as off, as the core does for an unreadable file (decision 227, review
+          // 1.0 m28); the item shows why.
+          off: api.ai.schoolAllows().then(
+            (on) => (on ? null : 'Uitgeschakeld door je school'),
+            (e: unknown) => userMessage(e),
+          ),
           onOpen: () =>
             void openAiSettings({ ai: api.ai, gebruiker: user.id }).catch((e: unknown) =>
               toast(userMessage(e), 'error'),
