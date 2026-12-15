@@ -209,7 +209,10 @@ test.describe('exam list (spec 4.7)', () => {
       expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(boxes.length);
     }).toPass();
     if (SHOTS) {
-      await page.waitForTimeout(700); // the spread animation
+      // The spread animation has ended (review 1.0 m61: no fixed wait).
+      await tray.evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      );
       await page.screenshot({ path: `${SHOTS}/stack-open.png`, fullPage: true });
       await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
       await page.screenshot({ path: `${SHOTS}/stack-open-dark.png`, fullPage: true });

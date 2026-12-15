@@ -99,9 +99,19 @@ test('a real rapport renders through the output scheme without CSP errors or war
     await pages.nth(i).scrollIntoViewIfNeeded();
     await expect(pages.nth(i).locator('canvas')).toBeVisible();
   }
-  // Proves "nothing more is logged": pdf.js reports late font and glyph problems on its own
-  // timers after the last page is drawn.
-  await page.waitForTimeout(600);
+  // Proves "nothing more is logged": pdf.js reports font and glyph problems while it draws and
+  // loads fonts. Every page's render has finished (the viewer marks its canvas with the scale)
+  // and the viewer's fonts are loaded (review 1.0 m61: positive markers, no fixed wait).
+  await expect(
+    viewer.locator('.page-wrap canvas:not([data-scale="stale"])[data-scale]'),
+  ).toHaveCount(count);
+  await viewer.locator('body').evaluate(async () => {
+    await document.fonts.ready;
+    // Then what is queued in the viewer has run (as helpers.ts flushTasks).
+    await new Promise<void>((r) =>
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 0))),
+    );
+  });
   expect(errors).toEqual([]);
   expect(warnings).toEqual([]);
 });

@@ -425,15 +425,31 @@ test('U20: a file dropped on the editor is ignored', async ({ page }) => {
   const frame = await openFirstOpdrachtInEditor(page);
   const content = frame.locator('.cm-content');
   const before = await content.textContent();
-  const editor = page.frames().find((f) => f.url().includes('editor.html'))!;
-  const dataTransfer = await editor.evaluateHandle(() => {
+  // CodeMirror would read a dropped file asynchronously. Positive marker in place of a fixed
+  // wait (review 1.0 m61): the guard refuses the drag and the drop before they reach
+  // CodeMirror, so no read can start.
+  const seen = await content.evaluate((el) => {
     const dt = new DataTransfer();
     dt.items.add(new File(['GEDROPT'], 'figuur.png', { type: 'image/png' }));
-    return dt;
+    let reached = 0;
+    const mark = () => (reached += 1);
+    el.addEventListener('dragover', mark, true);
+    el.addEventListener('drop', mark, true);
+    const prevented = ['dragover', 'drop'].map((type) => {
+      const ev = new DragEvent(type, {
+        dataTransfer: dt,
+        bubbles: true,
+        cancelable: true,
+        composed: true, // as a real drag: CodeMirror sits in a shadow root
+      });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    el.removeEventListener('dragover', mark, true);
+    el.removeEventListener('drop', mark, true);
+    return { prevented, reached };
   });
-  await content.dispatchEvent('dragover', { dataTransfer });
-  await content.dispatchEvent('drop', { dataTransfer });
-  await page.waitForTimeout(300); // CodeMirror reads a dropped file asynchronously
+  expect(seen).toEqual({ prevented: [true, true], reached: 0 });
   expect(await content.textContent()).toBe(before);
 });
 

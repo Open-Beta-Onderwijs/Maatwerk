@@ -4,7 +4,16 @@
 // version, once per version; again from the user menu. The mock build shows it only when a test sets `__maatwerkWatIsNieuw`.
 
 import { expect, test } from '@playwright/test';
-import { TEACHER, chooseVak, enterPin, login, logout, readMockJson, watchErrors } from './helpers';
+import {
+  TEACHER,
+  chooseVak,
+  enterPin,
+  flushTasks,
+  login,
+  logout,
+  readMockJson,
+  watchErrors,
+} from './helpers';
 
 test('after a login the changes show once, stored in the own file; the user menu opens them again', async ({
   page,
@@ -40,11 +49,15 @@ test('after a login the changes show once, stored in the own file; the user menu
   // The next login: not again.
   // Without a reload: the mock's files live in the page.
   await logout(page);
+  await expect(page.locator('#ber-btn')).toBeHidden();
   await chooseVak(page, 'nat');
   await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
   await enterPin(page);
   await expect(page.locator('#topbar')).toBeVisible();
-  await page.waitForTimeout(500); // the check runs right after the login
+  // The check runs right after the login, in the same task that shows the Berichten button
+  // (showUserBadge): once the button shows, the check has run (review 1.0 m61: no fixed wait).
+  await expect(page.locator('#ber-btn')).toBeVisible();
+  await flushTasks(page);
   await expect(dialog).toHaveCount(0);
   expect(errors).toEqual([]);
 });

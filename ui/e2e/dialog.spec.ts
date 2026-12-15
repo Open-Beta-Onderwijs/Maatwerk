@@ -140,11 +140,28 @@ test.describe('step 39: scrolling with a modal open', () => {
       });
       expect(area.content).toBeGreaterThan(area.shown);
       // Beside the dialog (backdrop), then over the dialog past the end of its body.
+      await page.evaluate(() => {
+        const w = window as unknown as { e2eWheels: number };
+        w.e2eWheels = 0;
+        window.addEventListener('wheel', () => (w.e2eWheels += 1), { capture: true });
+      });
       await page.mouse.move(20, 200);
       await page.mouse.wheel(0, 1500);
       await page.mouse.move(640, 200);
       await page.mouse.wheel(0, 4000);
-      await page.waitForTimeout(300);
+      // Both wheels reached the page, and the browser scrolled for the last one: the dialog's
+      // body moved (a positive marker in place of a fixed wait, review 1.0 m61).
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { e2eWheels: number }).e2eWheels))
+        .toBe(2);
+      await expect
+        .poll(() =>
+          topDialog(page)
+            .locator('.dlg-body')
+            .evaluate((el) => el.scrollTop),
+        )
+        .toBeGreaterThan(0);
+      await flushTasks(page);
       expect(await pageTop(page)).toBe(0);
       // Closed: the page scrolls again.
       await page.keyboard.press('Escape');
@@ -294,11 +311,18 @@ test.describe('review 14 fixes', () => {
     // A colleague edits the group while the profile covers the overview.
     const file = `${YEAR}/groups/${id}.json`;
     const group = await readMockJson<Record<string, unknown>>(page, file);
+    // The sync logs each change right before it hands it to the modals, in the same task: once
+    // logged, the covered overview has had it (review 1.0 m61: no fixed wait).
+    const handled = page.waitForEvent(
+      'console',
+      (m) => m.text().startsWith('[sync]') && m.text().includes(file),
+    );
     await withMock(page, (m, [p, d]) => m.externalWrite(p as string, d as never), [
       file,
       { ...group, docenten: [] },
     ]);
-    await page.waitForTimeout(500);
+    await handled;
+    await flushTasks(page);
     await expect(page.locator('#reload-notice')).toHaveCount(0);
 
     // Back on the overview: now the notice; Escape and the backdrop do not dismiss it.
