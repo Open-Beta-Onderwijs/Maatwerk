@@ -352,11 +352,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         3x green, `visual-ci-chromium` 186/186; `visual-ci-webkit` only checkable in CI).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
-  - [ ] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232): m22 keep the
-        last applied AI backups until the next apply (229, core + panel); m46 UI to
-        `student.jaarlaag` first, stamklas digits as fallback (230; quirk B36 updated);
-        mock seeding writes `school.json` `minAppVersion` 0.47.0 like core (m31). n60
-        strict parse OK (231); m30 no cache (232): nothing to do.
+  - [ ] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232):
+        m46/230 (`c765a2f`) UI `studentJaarlaag` = `student.jaarlaag` first, quirk B36
+        updated; m31 (`785a25d`) mock seeding of an empty folder writes `school.json`
+        `minAppVersion` 0.47.0; m22/229 (`6ba4664`) image backups in
+        `work/<opdracht>/<key>.undo`, cleared on the next apply and "Nieuw gesprek", the
+        applied line keeps "Ongedaan maken" (core, panel, mock, e2e; bindings comment).
+        Chromium e2e 606. n60, m30: nothing to do. **Left:** core `numbers` reads an empty
+        `jaarlaag: ''` (CSV without the column) as year 0, the UI as missing: core to treat
+        it as missing (230). Not changed: `sortStudents` orders the shared students file by
+        stamklas digits (changing it would reorder the file).
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 
