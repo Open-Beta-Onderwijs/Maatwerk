@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): leftovers (m46 Rust, m20 Rust, m28 UI), the rest of 29 (e2e waits), then
+  their files do not overlap): m28 UI and the rest of 29 (agent running) (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -275,15 +275,15 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Workspace tests green. **Left:** m28 UI (`ui/src/shell/user-badge.ts:214`
         `.catch(() => true)`); m22 (keep `undo/` backups across runs) needs UI work and a
         rule for when old backups are cleared: ask the user.
-  - [ ] 18. Typst render limits (m17-m20, n10-n14), all but m20 (`781ca91`): renders given
+  - [x] 18. Typst render limits (m17-m20, n10-n14) (`781ca91`; m20 `6ea53c5` UI, `150526f` Rust): renders given
         up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
         helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
         lines above name them); panics re-raised, not a time-out; time-out text says the work
         runs on until restart (two Dutch texts changed); thumbnails max 480 px; NaN/inf
         punten = none; Typst cache cleared once per failing-text search; export temp
-        `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. **Left: m20**
-        (needs a `ProjectFileState` variant = bindings, or a text fix in
-        `ui/src/editor/files.ts`): do it with item 25 (editor window).
+        `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. m20: diff texts
+        without "jouw versie" (UI), `Outdated` doc comments fixed (bindings regenerated,
+        comments only), `may_update = false` test.
   - [ ] 19. Grade crate (M16, m36-m41, n1; decisions 221-223)
   - [ ] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27)
   - [x] 21. CLI (m42-m44) (`f97a80c`, `1d3c2b0`, `5dd377a`): `rubric check` and
@@ -308,8 +308,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         e2e 605/605. **For the user (n60, UI side only):** `parseDecimal` strict, so a typed
         score `0x2` is now kept as text and marked instead of saved as 2 (quirk B37,
         `normalizeScore` golden overridden in its test); `1e1` still accepted (the grade
-        crate parses it). Rust copies (CLI, grades crate) not changed. **Left (Rust):**
-        `numbers/load.rs` still takes the jaarlaag from the stamklas only (m46).
+        crate parses it). Rust copies (CLI, grades crate) not changed. m46 Rust (`60b20fc`,
+        test only): `numbers/load.rs` takes `student.jaarlaag` first, the stamklas digits
+        only when it is missing. **For the user:** the UI takes the stamklas digits first
+        (decision 225 wording); the two differ only when both are set and disagree. Not
+        aligned (would change which cards show the SE); ask which order is wanted.
   - [x] 24. Screens (m50, m51, n42-n47) (`db0775f`): filter rules in pure tested modules
         (behaviour unchanged), exam warnings cached per store generation, rubric delete
         blocked when usage fails, PO delete text by noun, cell menu keyboard + Shift+F10,
@@ -321,8 +324,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         logged; m57 `restore()` closes the drawer; m58 `components/focus-trap.ts` (dialog
         Tab code moved there) for the diff dialog and AI review; n48, n53-n56 done (unit
         tests). m20 UI half: diff texts no longer say "jouw versie". Unit 1780, editor e2e
-        166 green. **Left (Rust):** m20 `Outdated` doc comment in `project.rs` and a test
-        with `may_update = false`.
+        166 green. (m20 Rust half: see item 18.)
   - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
@@ -336,7 +338,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `render_time_limit()` (120 s outside tests, `with_render_limit` in tests) with
         looping-Typst timeout tests; watcher tests wait on signals. **Left:** the 7
         `waitForTimeout` in the CI e2e specs (mock counter + positive markers) and the
-        watcher test near line 770 (fixed window).
+        watcher test near line 770 (fixed window): done (`09905f7`, waits on signals).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
 
