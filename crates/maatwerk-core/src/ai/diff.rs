@@ -229,6 +229,22 @@ pub fn apply(file: &FileProposal, current: &str, selected: &[usize]) -> Applied 
     }
 }
 
+/// `text` with the line endings of `base`: a CLI that rewrites the file with CRLF (PowerShell
+/// tools on Windows) proposes what it changed, not one hunk over the whole file (review 1.0
+/// n17).
+fn same_line_endings(base: &str, text: String) -> String {
+    let lf = if text.contains('\r') {
+        text.replace("\r\n", "\n")
+    } else {
+        text
+    };
+    if base.contains("\r\n") {
+        lf.replace('\n', "\r\n")
+    } else {
+        lf
+    }
+}
+
 /// Compares the workspace with its baseline after a run.
 pub fn collect(workdir: &Path, baseline: &Baseline) -> Result<Proposal> {
     let mut p = Proposal::default();
@@ -240,6 +256,7 @@ pub fn collect(workdir: &Path, baseline: &Baseline) -> Result<Proposal> {
         )]
         let now = fs::read_to_string(&path).unwrap_or_default();
         let base = baseline.files.get(name).cloned().unwrap_or_default();
+        let now = same_line_endings(&base, now);
         if now == base {
             continue;
         }
@@ -300,9 +317,15 @@ pub fn collect(workdir: &Path, baseline: &Baseline) -> Result<Proposal> {
                     let placeholder = baseline.placeholders.iter().any(|ph| {
                         stem_of(ph.trim_start_matches("images/")).to_lowercase() == lower
                     });
+                    // Stored, it replaces an image of the same name in any case or extension,
+                    // so it is new only when there is none (review 1.0 n17).
+                    let replaces = old.is_some()
+                        || baseline.images.keys().any(|k| {
+                            stem_of(k.trim_start_matches("images/")).to_lowercase() == lower
+                        });
                     p.images.push(ImageProposal {
                         path,
-                        new: old.is_none(),
+                        new: !replaces,
                         source,
                         placeholder,
                     });

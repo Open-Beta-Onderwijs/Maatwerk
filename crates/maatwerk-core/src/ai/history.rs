@@ -40,6 +40,9 @@ pub struct Transcript {
     pub steps: Vec<TranscriptStep>,
     /// Lines that are not part of a step (stderr, notices, plain output).
     pub lines: Vec<String>,
+    /// The last step was dropped ([`MAX_STEPS`]): its output goes too, instead of growing the
+    /// last kept step (review 1.0 m26).
+    dropping: bool,
 }
 
 impl Transcript {
@@ -49,14 +52,19 @@ impl Transcript {
                 step,
                 title,
                 detail,
-            } if self.steps.len() < MAX_STEPS => self.steps.push(TranscriptStep {
-                step: *step,
-                title: title.clone(),
-                detail: detail.clone(),
-                output: None,
-                error: false,
-            }),
-            AiEvent::StepOutput { text, error } => {
+            } => {
+                self.dropping = self.steps.len() >= MAX_STEPS;
+                if !self.dropping {
+                    self.steps.push(TranscriptStep {
+                        step: *step,
+                        title: title.clone(),
+                        detail: detail.clone(),
+                        output: None,
+                        error: false,
+                    });
+                }
+            }
+            AiEvent::StepOutput { text, error } if !self.dropping => {
                 if let Some(last) = self.steps.last_mut() {
                     let out = last.output.get_or_insert_with(String::new);
                     if !out.is_empty() {
@@ -248,6 +256,36 @@ mod tests {
         assert_eq!(t.steps[0].output.as_deref(), Some("a\nb"));
         assert!(t.steps[0].error);
         assert_eq!(t.lines, ["retry"]);
+    }
+
+    /// Review 1.0 m26: once a step is dropped, its output is dropped too; the last kept step
+    /// does not grow.
+    #[test]
+    fn output_of_a_dropped_step_is_dropped() {
+        let mut t = Transcript::default();
+        let step = AiEvent::Step {
+            step: StepKind::Read,
+            title: "Lezen".into(),
+            detail: None,
+        };
+        for _ in 0..MAX_STEPS {
+            t.push(&step);
+            t.push(&AiEvent::StepOutput {
+                text: "ok".into(),
+                error: false,
+            });
+        }
+        for _ in 0..10 {
+            t.push(&step);
+            t.push(&AiEvent::StepOutput {
+                text: "meer".into(),
+                error: true,
+            });
+        }
+        assert_eq!(t.steps.len(), MAX_STEPS);
+        let last = t.steps.last().unwrap();
+        assert_eq!(last.output.as_deref(), Some("ok"));
+        assert!(!last.error);
     }
 
     #[test]

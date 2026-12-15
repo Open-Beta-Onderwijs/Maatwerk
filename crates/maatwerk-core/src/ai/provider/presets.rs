@@ -44,8 +44,9 @@ const CLAUDE_ARGS: &str = "-p {prompt} --output-format stream-json --verbose --r
      \"Bash({check} *)\" \"PowerShell({check} *)\" \
      --permission-mode dontAsk --permission-prompts none --strict-mcp-config";
 
+/// `-i` takes one or more values, so `--` ends the images before the prompt (review 1.0 m24).
 const CODEX_ARGS: &str = "--json --skip-git-repo-check --sandbox workspace-write \
-     -c approval_policy=never -c web_search=live {images} {prompt}";
+     -c approval_policy=never -c web_search=live {images} -- {prompt}";
 
 const COPILOT_ARGS: &str = "-p {prompt} --output-format json --no-ask-user \
      --allow-tool write --allow-all-urls --session-id {session} {images}";
