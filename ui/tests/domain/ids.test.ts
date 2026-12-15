@@ -3,6 +3,8 @@
 import { describe, expect, it } from 'vitest';
 import { freezeClock, DEFAULT_NOW } from '../../../tests/support/environment.mjs';
 import {
+  compareNames,
+  compareStudents,
   currentSchoolYear,
   fullName,
   jaarlaagFromStamklas,
@@ -100,6 +102,25 @@ describe('studentJaarlaag (review 1.0 m46, decision 225)', () => {
     expect(studentJaarlaag({ stamklas: 'H4A', jaarlaag: '4 havo' })).toBe('4');
     expect(studentJaarlaag({ stamklas: 'H4A' })).toBe('');
     expect(studentJaarlaag({})).toBe('');
+  });
+});
+
+describe('one student order, one name order (review 1.0 m49)', () => {
+  it('sortStudents: jaarlaag, stamklas, then compareStudents (achternaam, voornaam, id)', () => {
+    const list = [
+      { id: '1', stamklas: '4A', voornaam: 'Mila', achternaam: 'Meijer' },
+      { id: '2', stamklas: '4A', voornaam: 'Anna', achternaam: 'Meijer' },
+      { id: '3', stamklas: '10A', voornaam: 'Bram', achternaam: 'Bakker' },
+      { id: '4', stamklas: '4A', voornaam: 'Éva', achternaam: 'Ölsen' },
+      { id: '5', stamklas: '4A', voornaam: 'Piet', achternaam: 'Olsen' },
+    ];
+    expect(sortStudents(list).map((x) => x.id)).toEqual(['2', '1', '4', '5', '3']);
+    expect(compareStudents(list[0], list[0])).toBe(0);
+  });
+  it('compareNames: Dutch, case and accents do not count', () => {
+    expect(compareNames('appel', 'Banaan')).toBeLessThan(0);
+    expect(compareNames('Één', 'een')).toBe(0);
+    expect(compareNames(undefined, 'a')).toBeLessThan(0);
   });
 });
 

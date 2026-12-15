@@ -52,7 +52,9 @@ function soorten(g: CohortGroup): string[] {
     const i = (SCHOOLSOORTEN as readonly string[]).indexOf(s);
     return i < 0 ? SCHOOLSOORTEN.length : i;
   };
-  return [...new Set(g.schoolsoort ?? [])].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return [...new Set(g.schoolsoort ?? [])].sort(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b, 'nl'),
+  );
 }
 
 /**
@@ -89,14 +91,14 @@ export function compareGroups(a: CohortGroup, b: CohortGroup): number {
     return i < 0 ? SCHOOLSOORTEN.length : i;
   };
   return (
-    String(a.jaarlaag ?? '').localeCompare(String(b.jaarlaag ?? ''), undefined, {
+    String(a.jaarlaag ?? '').localeCompare(String(b.jaarlaag ?? ''), 'nl', {
       numeric: true,
     }) ||
-    ka[0].localeCompare(kb[0]) ||
+    ka[0].localeCompare(kb[0], 'nl') ||
     ka[1] - kb[1] ||
     soortRank(ka[2]) - soortRank(kb[2]) ||
-    ka[2].localeCompare(kb[2]) ||
-    a.name.localeCompare(b.name, undefined, { numeric: true })
+    ka[2].localeCompare(kb[2], 'nl') ||
+    a.name.localeCompare(b.name, 'nl', { numeric: true })
   );
 }
 
@@ -130,9 +132,7 @@ export function cohortsOf<G extends CohortGroup>(all: readonly G[]): Map<string,
       subject: g0.subject ?? '',
       schoolsoort,
       variant,
-      groups: [...groups].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true }),
-      ),
+      groups: [...groups].sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true })),
       title,
       studentIds: [...new Set(groups.flatMap((g) => g.student_ids.map(String)))],
     });

@@ -7,7 +7,8 @@
 // grade and count in the charts; unplaced ones are listed in Resultaten without one.
 
 import { poLinesSum, type Results } from '../../domain/grades';
-import { compareStudents, groupName } from '../../domain/po';
+import { compareStudents } from '../../domain/ids';
+import { groupName } from '../../domain/po';
 import { gradingOf, ownLinesOf, type GroupGrading } from '../../domain/po-grading';
 import { checkRubric, type Rubric, type RubricCategory } from '../../domain/rubric';
 import type { Exam, Observatie, PoLine, ScoreRecord, Student } from '../../domain/types';

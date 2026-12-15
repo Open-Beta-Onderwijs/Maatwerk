@@ -21,7 +21,7 @@ import {
   pct,
   scorePoints,
 } from './statistics';
-import { fullName, studentJaarlaag } from './ids';
+import { compareStudents, fullName, studentJaarlaag } from './ids';
 import { examQuestionLabels } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
@@ -409,11 +409,11 @@ export function buildRapportData({
     })
     .filter((e): e is NonNullable<typeof e> => e !== null);
 
-  entries.sort((a, b) => {
-    const gCmp = (a.group?.name ?? '').localeCompare(b.group?.name ?? '', 'nl');
-    if (gCmp !== 0) return gCmp;
-    return (a.student.achternaam ?? '').localeCompare(b.student.achternaam ?? '', 'nl');
-  });
+  entries.sort(
+    (a, b) =>
+      (a.group?.name ?? '').localeCompare(b.group?.name ?? '', 'nl') ||
+      compareStudents(a.student, b.student),
+  );
 
   const allQuestionScores = entries.filter((e) => e.hasScores).map((e) => e.questionScores);
   const allGrades = entries.flatMap((e) => (e.grade === null ? [] : [e.grade]));

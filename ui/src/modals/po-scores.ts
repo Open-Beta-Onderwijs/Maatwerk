@@ -22,7 +22,6 @@ import { gradeCellColor } from '../domain/grade-colors';
 import { poLinesSum, type Results } from '../domain/grades';
 import {
   classesByStudent,
-  compareStudents,
   groupName,
   matchingClasses,
   rubricOf,
@@ -46,7 +45,7 @@ import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
-import { fullName } from '../domain/ids';
+import { compareStudents, fullName } from '../domain/ids';
 import { examNumber } from '../domain/exam-info';
 import type { PoCsvRow } from '../screens/scores/csv-export';
 

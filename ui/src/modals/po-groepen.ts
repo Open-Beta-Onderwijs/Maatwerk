@@ -13,7 +13,6 @@ import { runSave } from '../components/button';
 import { confirmDialog, esc, openDialog } from '../components/dialog';
 import {
   classesByStudent,
-  compareStudents,
   copyGroups,
   groupName,
   groupsToSave,
@@ -38,7 +37,7 @@ import { ICONS } from '../utils/icons';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import { stepper } from './exam-fields';
 import { openNewPoModal, poSteps, type PoDraft } from './po-gegevens';
-import { fullName as studentName, makeExamId } from '../domain/ids';
+import { compareStudents, fullName as studentName, makeExamId } from '../domain/ids';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 
 export interface GroupsOptions {

@@ -11,6 +11,7 @@
 // the preview switches between the versions. Only versions in the vak scope count (decision 155);
 // a group shows when any of its versions matches the filters and counts once (section 8).
 
+import { compareNames } from '../domain/ids';
 import { userMessage } from '../bridge/errors';
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
@@ -404,7 +405,7 @@ export async function renderOpdrachten(): Promise<void> {
         matchesSchoolsoort(obs, schoolsoortFilter) &&
         matchesJaarlaagFilter(obs.jaarlagen, obsVakken(obs)),
     )
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   setObservatieFilterOptions(obsOptions);
   const obsFilter: Set<string> | null = getObservatieFilter();
 

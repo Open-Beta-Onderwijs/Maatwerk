@@ -4,6 +4,7 @@
 // (wiskunde: klas 1-6 and the subcategory chips, which match the vak codes since step 50), and "eigen groepen". An observatie without
 // schoolsoort or jaarlagen passes that filter.
 
+import { compareNames } from '../../domain/ids';
 import { obsToetstypes, type Toetstype } from '../../domain/rubric';
 import { matchesWiskunde } from '../../shell/filter-labels';
 import type { ObsFields } from './card';
@@ -47,7 +48,5 @@ export function filterObservaties<T extends ObsFields>(list: readonly T[], f: Ob
       ),
     );
   }
-  return obs.sort((a, b) =>
-    (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }),
-  );
+  return obs.sort((a, b) => compareNames(a.naam, b.naam));
 }

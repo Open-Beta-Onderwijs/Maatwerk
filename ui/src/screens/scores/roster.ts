@@ -6,7 +6,7 @@
 import { groupFitsExam } from '../../domain/rights';
 import type { Exam, Group, Observatie, Student } from '../../domain/types';
 import { Store } from '../../store';
-import { fullName } from '../../domain/ids';
+import { compareStudents, compareNames, fullName } from '../../domain/ids';
 
 /** Groups (in display order) whose students take this exam. */
 export function examGroups(
@@ -29,9 +29,7 @@ export function examGroups(
 }
 
 export function groupStudentsOf(group: Group, allStudents: Student[]): Student[] {
-  return allStudents
-    .filter((s) => group.student_ids.includes(s.id))
-    .sort((a, b) => (a.achternaam ?? '').localeCompare(b.achternaam ?? ''));
+  return allStudents.filter((s) => group.student_ids.includes(s.id)).sort(compareStudents);
 }
 
 /** The exam's observaties, by name, from `allObs` (the vak's list in the Store cache). */
@@ -42,7 +40,7 @@ export function examObservaties(
   return (exam.obs_ids ?? [])
     .map((id) => allObs.find((o) => o.id === id))
     .filter((o): o is Observatie => !!o)
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl'));
+    .sort((a, b) => compareNames(a.naam, b.naam));
 }
 
 /** JSON with sorted keys, so two versions of an object compare regardless of key order. */

@@ -14,11 +14,12 @@ import { round1 } from './core';
 import { formatFixed, formatNumber, parseDecimal } from './format';
 import { examQuestionLabels } from './question-structure';
 import { examResults } from './grades';
-import { fullName } from './ids';
+import { compareStudents } from './ids';
 import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
 import { isTotalExam } from './total-exam';
+import { vakkenFit, WI_VARIANT_CODES } from './vakken';
 import {
   type CijferCard,
   type Exam,
@@ -34,17 +35,19 @@ import {
 import { examWiVariants } from './wis-subs';
 
 /** Wiskunde sub-variants: wisob = onderbouw (jaarlaag 1-3), wisa/b/c/d = bovenbouw. */
-export const WI_VARIANTS = new Set(['wisob', 'wisa', 'wisb', 'wisc', 'wisd']);
+export const WI_VARIANTS: ReadonlySet<string> = new Set(WI_VARIANT_CODES);
 
 /**
- * The opdracht belongs to `subject` (`wi`: any wiskunde variant, not the bare `wi`). An opdracht
- * without vakken fits no vak (user, step 50.0b; the reference let it fit every exam, T35): only
- * the admin sees it on the Opdrachten tab, and Gegevenscontrole lists it.
+ * The opdracht belongs to `subject` (`vakkenFit`, the core's `vakken_fit`: any case, `wi` owns
+ * the wiskunde variants), except that the bare `wi` fits nothing: a wiskunde opdracht names a
+ * variant (step 50.0b, review 1.0 m47). An opdracht without vakken fits no vak (user, step
+ * 50.0b; the reference let it fit every exam, T35): only the admin sees it on the Opdrachten
+ * tab, and Gegevenscontrole lists it.
  */
 export function opdrachtFitsVak(opdracht: Opdracht, subject: string | null | undefined): boolean {
-  return (opdracht.vakken ?? []).some((v) =>
-    subject === 'wi' ? WI_VARIANTS.has(v) : v === subject,
-  );
+  if (!subject) return false;
+  const vakken = (opdracht.vakken ?? []).filter((v) => v.toLowerCase() !== 'wi');
+  return vakkenFit(vakken, subject);
 }
 
 /**
@@ -285,9 +288,7 @@ export function assignOpdrachten({
     (a, b) =>
       Number(!a.group) - Number(!b.group) ||
       cmp(a.group?.name, b.group?.name) ||
-      cmp(a.student.achternaam, b.student.achternaam) ||
-      cmp(a.student.voornaam, b.student.voornaam) ||
-      cmp(fullName(a.student), fullName(b.student)),
+      compareStudents(a.student, b.student),
   );
   return { students: result, obsStudents, cijferStudents, vraagStudents };
 }

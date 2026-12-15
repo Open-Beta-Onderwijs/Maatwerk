@@ -21,7 +21,7 @@ import { toast } from '../shell/toast';
 import { isTicked } from '../components/form';
 import { attemptCode, questionSummary, resitObsIds } from '../domain/exam-info';
 import { formatNTerm } from '../domain/format';
-import { nextQuestionId } from '../domain/ids';
+import { compareNames, nextQuestionId } from '../domain/ids';
 import { isPo } from '../domain/po';
 import { CHANGE_AFTER_SCORES } from '../domain/question-locks';
 import { obsHasToetstype } from '../domain/rubric';
@@ -170,7 +170,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
           if (obsSS.length === 0) return true;
           return (exam.schoolsoort ?? []).some((ss) => obsSS.includes(ss));
         })
-        .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+        .sort((a, b) => compareNames(a.naam, b.naam));
 
   const context = `Jaarlaag ${exam.jaarlaag} · ${(exam.schoolsoort ?? []).join(' / ') || '—'} · ${toetsYear}`;
   const isPta = exam.type === 'pta';

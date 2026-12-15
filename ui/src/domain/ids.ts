@@ -45,17 +45,46 @@ export function studentJaarlaag(s: Pick<Student, 'stamklas' | 'jaarlaag'>): stri
   return jaarlaagFromStamklas(s.stamklas) || jaarlaagFromStamklas(s.jaarlaag);
 }
 
-/** Sorts in place by jaarlaag (numeric), stamklas, achternaam; returns the list. */
+/** Dutch text order with digits as numbers ("4a2" before "4a10"); the shared files sort by it. */
+const nlNumeric = (a: string, b: string): number => a.localeCompare(b, 'nl', { numeric: true });
+
+/**
+ * Names of observaties, opdrachten, rubrics, ... in one Dutch order: case and accents do not
+ * count (review 1.0 m49).
+ */
+export function compareNames(a: string | undefined, b: string | undefined): number {
+  return (a ?? '').localeCompare(b ?? '', 'nl', { sensitivity: 'base' });
+}
+
+/**
+ * Students by achternaam, then voornaam (user 2026-11-10); the tussenvoegsel does not count, as
+ * in a class list ("de Meijer" under M). Unknown students last, by id. Every student list uses it
+ * (after its own grouping), so two lists never disagree and the order does not depend on the
+ * PC's locale (review 1.0 m49).
+ */
+export function compareStudents(
+  a: Pick<Partial<Student>, 'id' | 'voornaam' | 'achternaam'> | undefined,
+  b: Pick<Partial<Student>, 'id' | 'voornaam' | 'achternaam'> | undefined,
+): number {
+  if (!a || !b) return a ? -1 : b ? 1 : 0;
+  return (
+    compareNames(a.achternaam, b.achternaam) ||
+    compareNames(a.voornaam, b.voornaam) ||
+    String(a.id ?? '').localeCompare(String(b.id ?? ''))
+  );
+}
+
+/**
+ * Sorts in place by jaarlaag (numeric), stamklas, then {@link compareStudents}; returns the
+ * list. The shared students file is written in this order, so it is the same on every PC.
+ */
 export function sortStudents<T extends Partial<Student>>(list: T[]): T[] {
-  list.sort((a, b) => {
-    const ja = jaarlaagFromStamklas(a.stamklas),
-      jb = jaarlaagFromStamklas(b.stamklas);
-    const jcmp = ja.localeCompare(jb, undefined, { numeric: true });
-    if (jcmp !== 0) return jcmp;
-    const scmp = (a.stamklas ?? '').localeCompare(b.stamklas ?? '');
-    if (scmp !== 0) return scmp;
-    return (a.achternaam ?? '').localeCompare(b.achternaam ?? '');
-  });
+  list.sort(
+    (a, b) =>
+      nlNumeric(jaarlaagFromStamklas(a.stamklas), jaarlaagFromStamklas(b.stamklas)) ||
+      nlNumeric(a.stamklas ?? '', b.stamklas ?? '') ||
+      compareStudents(a, b),
+  );
   return list;
 }
 

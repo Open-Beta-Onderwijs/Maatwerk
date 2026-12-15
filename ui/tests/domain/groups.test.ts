@@ -114,3 +114,20 @@ describe('withImportIds (C10)', () => {
     expect(out[3]!.id).toBe('groep-x-aaaaaa');
   });
 });
+
+describe('withImportIds: names beyond ASCII (review 1.0 m48)', () => {
+  it('folds accents but keeps other letters apart; an empty key gets its own id', () => {
+    const existing = [group({ id: 'groep-e-aaaaaa', name: '3É nat' })];
+    const out = withImportIds(existing, [
+      { name: '3e nat' },
+      { name: 'Δ nat' },
+      { name: 'Ж nat' },
+      { name: '!!' },
+      { name: '??' },
+    ]);
+    expect(out[0]!.id).toBe('groep-e-aaaaaa');
+    expect(out[1]!.id).not.toBe(out[2]!.id);
+    expect(out[3]!.id).not.toBe(out[4]!.id);
+    expect(new Set(out.map((g) => g.id)).size).toBe(5);
+  });
+});

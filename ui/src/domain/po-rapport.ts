@@ -8,8 +8,8 @@
 import { coreCall } from './core';
 import { formatGrade } from './format';
 import { poLineValid, type Results } from './grades';
-import { fullName } from './ids';
-import { compareStudents, groupName } from './po';
+import { compareStudents, fullName } from './ids';
+import { groupName } from './po';
 import { gradedGroupOf, gradingOf, gradingStatus, ownLinesOf, signedPoints } from './po-grading';
 import { sanitizeTypstMarkup, scoreDotColor, subjectDisplayName } from './rapport';
 import type { Rubric, RubricCategory } from './rubric';

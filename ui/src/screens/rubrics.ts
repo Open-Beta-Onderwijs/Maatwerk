@@ -6,6 +6,7 @@
 // (decision 25); a Gast reads and copies them to another sectie (step 50c). Rubrics are shared per
 // vak, like observaties.
 
+import { compareNames } from '../domain/ids';
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
@@ -47,7 +48,7 @@ function visible(rubrics: Rubric[]): Rubric[] {
   return rubrics
     .filter((r) => !r.schoolsoort.length || r.schoolsoort.some((s) => ss.has(s)))
     .filter((r) => matchesJaarlaagFilter(r.jaarlagen))
-    .sort((a, b) => a.naam.localeCompare(b.naam, 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
 }
 
 function edit(r: Rubric): void {

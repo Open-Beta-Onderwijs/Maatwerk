@@ -408,3 +408,25 @@ describe('review 1.0 m46 (decision 225): a stamklas without a leading digit', ()
     expect(studentData.map((d) => d.name).sort()).toEqual(['A Een', 'C Drie']);
   });
 });
+
+describe('review 1.0 m49: the rapport orders students as every other list', () => {
+  it('group, then achternaam, voornaam', async () => {
+    const { buildRapportData } = await import('../../src/domain/rapport');
+    const exam = {
+      id: 'e',
+      questions: [{ id: 'q1', max_points: 2, rtti: 'R', section: 'I', number: 1 }],
+    } as Exam;
+    const { studentData } = buildRapportData({
+      exam,
+      students: [
+        { id: '1', voornaam: 'Mila', achternaam: 'Meijer' },
+        { id: '2', voornaam: 'Anna', achternaam: 'Meijer' },
+      ],
+      groups: [],
+      recordOf: () => ({ scores: { e: { q1: 1 } } }),
+      observaties: [],
+      adviesData: defaultTabData(),
+    });
+    expect(studentData.map((d) => d.name)).toEqual(['Anna Meijer', 'Mila Meijer']);
+  });
+});

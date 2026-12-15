@@ -4,6 +4,7 @@
 // "n (p%)"; alphabetical unless the caller groups them (per category in the PO overview).
 // `obsGroupBarsHtml` adds a thin bar per group under each observatie (exam overview).
 
+import { compareNames } from '../domain/ids';
 import type { Observatie } from '../domain/types';
 import { esc } from '../utils/html';
 import { pctOf } from './common';
@@ -17,7 +18,7 @@ export interface ObsBarRow {
 
 /** Observaties by name, as the overviews list them. */
 export function byObsName(a: Observatie, b: Observatie): number {
-  return (a.naam ?? '').localeCompare(b.naam ?? '', 'nl');
+  return compareNames(a.naam, b.naam);
 }
 
 function bar(n: number, of: number, color?: string): string {

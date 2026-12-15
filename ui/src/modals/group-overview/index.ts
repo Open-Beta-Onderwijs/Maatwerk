@@ -30,7 +30,7 @@ import { fitHeat, observatiesHtml } from './observaties';
 import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
 import { cohortsOf, type Cohort } from '../../domain/cohorts';
 import { cellTip, resultatenHtml } from './resultaten';
-import { fullName } from '../../domain/ids';
+import { compareStudents, fullName } from '../../domain/ids';
 import { studentChange } from '../../sync';
 
 type TabId = 'resultaten' | 'cijferverdeling' | 'boxplot' | 'rtti' | 'observaties';
@@ -124,7 +124,7 @@ export async function openGroupStudentsModal(
   if (!group) return;
   const students = (Store.getStudentsSync(year) as Student[])
     .filter((s) => group.student_ids.some((id) => String(id) === String(s.id)))
-    .sort(byAchternaam);
+    .sort(compareStudents);
   await openOverview(
     {
       group,
@@ -138,9 +138,6 @@ export async function openGroupStudentsModal(
     prefetched,
   );
 }
-
-const byAchternaam = (a: Student, b: Student) =>
-  (a.achternaam ?? '').localeCompare(b.achternaam ?? '', 'nl');
 
 /**
  * Opens the jaarlaag overview of a cohort (decision 162): its students per class (a student in
@@ -161,7 +158,7 @@ export async function openJaarlaagOverview(
     all
       .filter((s) => g.student_ids.some((id) => String(id) === String(s.id)))
       .filter((s) => !seen.has(String(s.id)) && seen.add(String(s.id)))
-      .sort(byAchternaam),
+      .sort(compareStudents),
   );
   await openOverview(
     {

@@ -6,7 +6,13 @@
 
 import { confirmDialog } from '../components/dialog';
 import { removeWithDataText, removedWithData } from '../domain/group-membership';
-import { fullName, makeGroupId, parseGroupName, studentJaarlaag } from '../domain/ids';
+import {
+  compareStudents,
+  fullName,
+  makeGroupId,
+  parseGroupName,
+  studentJaarlaag,
+} from '../domain/ids';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import type { Group, Student } from '../domain/types';
 import { renderGroepen } from '../screens/groepen';
@@ -197,8 +203,8 @@ export async function openGroupModal(id: string | null): Promise<void> {
   // A sorted copy: the Store's cached list keeps its own order.
   const students = [...allStudents].sort(
     (a, b) =>
-      (a.stamklas ?? '').localeCompare(b.stamklas ?? '') ||
-      (a.achternaam ?? '').localeCompare(b.achternaam ?? ''),
+      (a.stamklas ?? '').localeCompare(b.stamklas ?? '', 'nl', { numeric: true }) ||
+      compareStudents(a, b),
   );
 
   let group: Group = structuredClone(EMPTY_GROUP);

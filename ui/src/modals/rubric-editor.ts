@@ -6,6 +6,7 @@
 // are checked live with the core's code (WebAssembly); Opslaan stays disabled while anything is
 // invalid. While a PO uses the rubric, categories, maxima and soort are locked (decision 20).
 
+import { compareNames } from '../domain/ids';
 import { userMessage } from '../bridge/errors';
 import { closeModal, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
@@ -124,7 +125,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
   const locked = uses > 0;
   const poObs: Obs[] = (Store.getObservatiesSync() as Obs[])
     .filter((o) => obsHasToetstype(o, 'po'))
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   const obsById = new Map((Store.getObservatiesSync() as Obs[]).map((o) => [o.id, o]));
   // The school's own schoolsoorten (board 16 shows three), plus any the rubric already has.
   const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];

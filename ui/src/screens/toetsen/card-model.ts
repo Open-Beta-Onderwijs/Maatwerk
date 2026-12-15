@@ -4,6 +4,7 @@
 // (points, wegingen), line 2 (points per RTTI category), the mini histogram, the most given
 // observaties and the average block. Pure; cards.ts makes the HTML.
 
+import { compareNames } from '../../domain/ids';
 import { pointTotals } from '../../domain/exam-info';
 import { isFail } from '../../domain/core';
 import { examFailCountText, formatFixed, formatNumber } from '../../domain/format';
@@ -95,7 +96,7 @@ export function topObservaties(
       const o = byId.get(id);
       return o && count > 0 ? [{ o, count }] : [];
     })
-    .sort((a, b) => b.count - a.count || (a.o.naam ?? '').localeCompare(b.o.naam ?? '', 'nl'))
+    .sort((a, b) => b.count - a.count || compareNames(a.o.naam, b.o.naam))
     .slice(0, limit)
     .map(({ o, count }) => ({
       icon: o.icon || '•',

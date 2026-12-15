@@ -3,9 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { bestAttempt, resolveBestAttempts } from './attempts';
 import { calcResults, examResults, poLineValid, poLinesSum, poWithLines } from './grades';
+import { compareStudents } from './ids';
 import {
   classesByStudent,
-  compareStudents,
   copyGroups,
   forGrading,
   gradeFormula,

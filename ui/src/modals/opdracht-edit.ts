@@ -11,6 +11,7 @@
 // too) as chips; a taken letter is refused on blur and on Opslaan. The group (`versieGroep`)
 // is kept from the opdracht as it is.
 
+import { compareNames } from '../domain/ids';
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { runSave } from '../components/button';
 import { esc } from '../utils/html';
@@ -101,7 +102,7 @@ export async function openOpdrachtModal(
   // Every observatie, of every vak.
   const allObs = ((await window.maatwerk.readAllJson('observaties')) as ObsLike[])
     .filter((o) => o?.id)
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   const existing = existingId
     ? ((Store.getOpdrachtenSync() as OpdrachtForm[]).find((o) => o.id === existingId) ?? null)
     : null;

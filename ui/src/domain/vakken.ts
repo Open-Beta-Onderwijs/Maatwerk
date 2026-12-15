@@ -13,7 +13,8 @@ export const VAK_CHIPS: readonly [code: string, label: string][] = [
   ['wisd', 'WisD'],
 ];
 
-const WI_VARIANT_CODES = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
+/** The wiskunde variant codes (`wisob` onderbouw, `wisa`-`wisd` bovenbouw), in chip order. */
+export const WI_VARIANT_CODES: readonly string[] = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
 
 /** The wiskunde variant chips (code, label), for a copy to wiskunde (step 50.0b). */
 export const WI_VARIANT_CHIPS = VAK_CHIPS.filter(([code]) => WI_VARIANT_CODES.includes(code));
