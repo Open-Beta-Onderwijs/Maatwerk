@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): one at a time (user, 2026-12-15): 13, 16, 19, 26, 28 (e2e waits), then
+  their files do not overlap): one at a time (user, 2026-12-15): 16, 19, 26, 28 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -252,7 +252,18 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         N-term box restored after a refusal; n50 "Er is niets gekopieerd.", n51 family PO
         only Sluiten, n52 own dialog closes. Full chromium e2e 601 passed (this also fixed
         the "without WebAssembly" login e2e seen at item 2: it was this item's import chain).
-  - [ ] 13. Stale-snapshot writes and write order (M5, m10, m53)
+  - [x] 13. Stale-snapshot writes and write order (M5, m10, m53) (`1bc8eb6`, `18a7d4f`,
+        `58ba8f4`): M5 (decision 225) Groep bewerken saves only changed groups as deltas on
+        the groups as on disk (`Store.saveGroupDeltas`, undone if refused half-way);
+        Groepen importeren without `force`, writes over the previewed version, skips and
+        names groups a colleague changed; quirk B38. m10 observaties widened after the exam
+        save; Foto wijzigen restores the old photo (`undoPhoto`) if the user record fails;
+        Opdracht toevoegen writes the record first, removes it if the folder fails
+        (`Store.createOpdracht`); `opdracht_images.rs` writes the new image before deleting
+        the old (mock same). m53 "Deze toets bestaat niet meer." Unit 1798, chromium e2e
+        610, workspace green. **For the user:** with deltas, a student a colleague adds to
+        a sibling group while this teacher ticks them here ends up in both (B38). Not done:
+        the import does not mark removed students that have scores (review 09 m7 part).
   - [x] 14. Exam overview refresh (M10) (`922bead`): `reloadExamOverview` reads the exam
         again from the store; gone -> the deleted notice and close. Unit test.
   - [x] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8) (`617166e`,
