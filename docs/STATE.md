@@ -189,7 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): one at a time (user, 2026-12-15): 31, 13, 16, 19, 26, 28 (e2e waits), then
+  their files do not overlap): one at a time (user, 2026-12-15): 13, 16, 19, 26, 28 (e2e waits), then
   the first unticked item below.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
@@ -352,15 +352,15 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         3x green, `visual-ci-chromium` 186/186; `visual-ci-webkit` only checkable in CI).
   - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
         sites, one sentence in CLAUDE.md; no behaviour change.
-  - [ ] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232):
+  - [x] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232):
         m46/230 (`c765a2f`) UI `studentJaarlaag` = `student.jaarlaag` first, quirk B36
         updated; m31 (`785a25d`) mock seeding of an empty folder writes `school.json`
         `minAppVersion` 0.47.0; m22/229 (`6ba4664`) image backups in
         `work/<opdracht>/<key>.undo`, cleared on the next apply and "Nieuw gesprek", the
         applied line keeps "Ongedaan maken" (core, panel, mock, e2e; bindings comment).
-        Chromium e2e 606. n60, m30: nothing to do. **Left:** core `numbers` reads an empty
-        `jaarlaag: ''` (CSV without the column) as year 0, the UI as missing: core to treat
-        it as missing (230). Not changed: `sortStudents` orders the shared students file by
+        Chromium e2e 606. n60, m30: nothing to do. Empty/non-digit `jaarlaag` falls back to
+        the stamklas in core numbers (`82e72d5`, `student_jaarlaag` as the UI; no golden
+        changed) and the mock numbers. Not changed: `sortStudents` orders the shared students file by
         stamklas digits (changing it would reorder the file).
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
