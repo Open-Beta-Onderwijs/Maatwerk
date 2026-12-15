@@ -378,13 +378,14 @@ pub fn delete_message(
 
 /// Marks `thread` read for the session's user: the later of `now` and the newest message (a
 /// writer's clock ahead of ours must not leave its message unread). A Gast keeps no read state.
-/// Returns the stored time.
+/// Returns the stored time. `seen` is locked only to add the ids, not over the disk work (review
+/// 1.0 n30).
 pub fn mark_read(
     storage: &Storage,
     session: Option<&Session>,
     thread: &ThreadId,
     now: SystemTime,
-    seen: &mut Seen,
+    seen: &std::sync::Mutex<Seen>,
 ) -> Result<Option<String>> {
     if storage.is_guest() {
         return Ok(None);
@@ -432,7 +433,9 @@ pub fn mark_read(
             Ok(stamp_meta(obj, on_disk.map(|_| &before), Some(&uid), now))
         },
     )?;
-    seen.add(&uid, messages.iter().map(|m| m.id.as_str()), now);
+    seen.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .add(&uid, messages.iter().map(|m| m.id.as_str()), now);
     Ok(Some(at))
 }
 

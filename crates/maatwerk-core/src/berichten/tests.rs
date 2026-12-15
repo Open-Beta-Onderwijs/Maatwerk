@@ -13,7 +13,7 @@ const Y: &str = "2025-2026";
 
 // The operations with one per-test "seen on this PC" set (a test runs on its own thread).
 thread_local! {
-    static SEEN: std::cell::RefCell<Seen> = std::cell::RefCell::new(Seen::in_memory());
+    static SEEN: std::sync::Mutex<Seen> = std::sync::Mutex::new(Seen::in_memory());
 }
 
 fn read_thread(
@@ -21,11 +21,11 @@ fn read_thread(
     who: Option<&Session>,
     t: &ThreadId,
 ) -> crate::error::Result<ThreadView> {
-    SEEN.with(|seen| super::ops::read_thread(s, who, t, &seen.borrow()))
+    SEEN.with(|seen| super::ops::read_thread(s, who, t, &seen.lock().unwrap()))
 }
 
 fn list_threads(s: &Storage, who: Option<&Session>) -> crate::error::Result<Vec<ThreadSummary>> {
-    SEEN.with(|seen| super::ops::list_threads(s, who, &seen.borrow()))
+    SEEN.with(|seen| super::ops::list_threads(s, who, &seen.lock().unwrap()))
 }
 
 fn mark_read(
@@ -34,7 +34,7 @@ fn mark_read(
     t: &ThreadId,
     now: SystemTime,
 ) -> crate::error::Result<Option<String>> {
-    SEEN.with(|seen| super::ops::mark_read(s, who, t, now, &mut seen.borrow_mut()))
+    SEEN.with(|seen| super::ops::mark_read(s, who, t, now, seen))
 }
 
 /// Teachers A (`gebr-a`, group 3a: jaarlaag 3 Havo) and B (`gebr-b`, group 4a: jaarlaag 4) of nat,

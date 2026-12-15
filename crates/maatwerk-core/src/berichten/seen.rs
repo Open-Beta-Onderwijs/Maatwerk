@@ -20,7 +20,7 @@ pub const GRACE: Duration = Duration::from_secs(10 * 60);
 const KEEP: Duration = Duration::from_secs(30 * 24 * 3600);
 
 /// Per user, the message ids shown on this PC.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Seen {
     path: Option<PathBuf>,
     by_user: BTreeMap<String, BTreeSet<String>>,
