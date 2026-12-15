@@ -82,8 +82,13 @@ export async function openExamModal(
     return;
   }
 
-  const all: Exam[] = await Store.getExams(year);
-  const exam: Exam = JSON.parse(JSON.stringify(all.find((e) => e.id === existingId)));
+  const found = (await Store.getExams(year)).find((e) => e.id === existingId);
+  // A colleague deleted it before the list redrew (review 1.0 m53).
+  if (!found) {
+    toast('Deze toets bestaat niet meer.', 'info');
+    return;
+  }
+  const exam: Exam = structuredClone(found);
   const hasScores: boolean = await Store.examHasScores(exam.id, year);
   const resits: Exam[] = Store.getResitsSync(exam.id, year);
   // Removing an observatie from the original also removes it from its attempts' scores.
