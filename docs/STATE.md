@@ -372,6 +372,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           reduced motion.
     - [x] m68 (`d45d20a`): keyboard focus ring on the rows of the editor's Vragen table, e2e
           check.
+    - [x] n59 (`c9322e6`): dark leerling chip border `#6b4d30` (1.6:1 on its fill, as the vraag
+          chip).
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
