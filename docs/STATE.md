@@ -454,6 +454,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         queue cleanup; session/filter saves serialised; doc comments moved. Bindings
         regenerated (doc comments only).
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
+    - [x] Item 16 leftover (`fa19e3e`): a gast reads one `opdracht.json` of its own vak (was
+          always refused); judged by its content as an exam is, a delete by its path; mock, rights.md.
+    - [x] n2 (`300c3fc`): golden built in a temp folder, replaced only after a full run;
+          `tools/build-cli.mjs` asks cargo for the target folder; a run changes no byte.
+    - [x] n3 (`15ceaf1`): comment on the previous year's students says what they share.
   - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
         `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
         editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
