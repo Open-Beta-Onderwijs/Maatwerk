@@ -52,6 +52,7 @@ import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets
 import { questionRow } from './toets-edit-row';
 import { isTotalExam } from '../domain/total-exam';
 import { fitsWiVariants, withWisSubs } from '../domain/wis-subs';
+import { removeObsIndications } from './obs-removal';
 import { askMissingVariants } from './obs-variants';
 import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
@@ -513,12 +514,12 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
             await widenObs?.();
             // Last: it cannot be undone, and a refused save above must not have cost any indication
             // (review 20 M2). Only what the exam had: ticked on and off again changes nothing (m1).
-            for (const obsId of deselectedObs) {
-              if (!obsBefore.includes(obsId)) continue;
-              for (const e of [exam, ...resits]) {
-                await Store.removeObsFromExamScores(obsId, e.id, toetsYear);
-              }
-            }
+            // The exam is saved: from here on a failure is reported and the dialog closes.
+            await removeObsIndications(
+              [...deselectedObs].filter((id) => obsBefore.includes(id)),
+              [exam, ...resits].map((e) => e.id),
+              toetsYear,
+            );
             d.close();
             toast('Toets opgeslagen.', 'success');
             if (afterSave) afterSave();
