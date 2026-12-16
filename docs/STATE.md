@@ -190,24 +190,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         secrets (`docs/release.md` "Code signing").
 - **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
   a. Item 28 is done (2026-12-16): see its sub-bullets. Next is b.
-  b. M17, answers 1 and 2 below. Patch (temporary folder):
-  `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
-  If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
-  `tokens.css`; letters and percentages use them (`toetsen.css`, `overview-exam.css`,
-  `overview-charts.css`, `rtti-line.ts`, `rtti-obs.ts`); print colours split off in
-  `domain/rapport.ts`, unchanged; `GRADE_GROUP_COLORS` from `GRADE_BAR`; contrast test in
-  `ui/tests/theme.test.ts`; design README. Commit, tick 26.
+  b. M17 is done (2026-12-16): all fixes of 55b.1 are in. Next is c.
   c. On the final commit: every local check (fmt, clippy, cargo test, lint, typecheck, npm
   test, licences, notices, deny, SPDX, knip, build:ui, full chromium e2e, local visual).
   d. Stop and report (user): no new item.
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
   baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
-  1. M17 (234): light T1 and T2 keep the old colour as text (#2a9fc4, #e0922f; the user
-     prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731, dark I #d96662. To
-     do: apply the patch with that change; the contrast test excepts light T1 and T2.
-  2. RTTI-verloop (234): adjust the highlighted band, lighter in light, darker in dark, so the
-     percentages on it reach 4.5:1 (not light T1, T2). **The user sees it before the commit.**
+  1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
+     #307e3d and I #cc3731, dark I #d96662.
+  2. RTTI-verloop (234): the user saw a lighter/darker band and keeps the old one in both themes.
   3. n1 `line_valid` (235): the tolerance stays, 0,50000005 counts as +0,5. No code change.
   4. Loop of resits (236): as now (year 4,0, SE 6,0), Gegevenscontrole reports it.
   5. Diagnostic resit of a normal test (237): as now, the original's flag decides (7,0).
@@ -413,7 +405,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Tab code moved there) for the diff dialog and AI review; n48, n53-n56 done (unit
         tests). m20 UI half: diff texts no longer say "jouw versie". Unit 1780, editor e2e
         166 green. (m20 Rust half: see item 18.)
-  - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
+  - [x] 26. Look (M17, M18, m63-m70, n57-n59)
     - [x] m63 (`55596fd`): dead selectors deleted, also three that only exist as an id; local
           visual project (light, dark, geel) identical.
     - [x] n57 (`4277559`): unused `--tree-line`, `--fs-title`, undefined `--presence-ring` and
@@ -446,10 +438,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] M18 step 2 (`95a6935`): both frames take theme and accent from the main window, also
           live (`utils/frame-look.ts`); preview pages stay white; unit and e2e check. No Rust
           change.
-    - [ ] M17: ready but NOT committed, the user must see the shades first. Patch
-          `m17-rtti-text.patch` and page `m17-shades.html` in the session scratchpad (temporary
-          folder). Text shades light: R #307e3d, T1 #207894, T2 #9c6117, I #cc3731; dark: only I
-          changes, #d96662. No CI baseline should change (at most 107 pixels per view).
+    - [x] M17 (`8f46cd6`): `--rtti-*-text` tokens for letters and percentages (decision 234), the
+          rapport has its own unchanged colour list, the cijfergroep colours come from the grade
+          gradient (three shades shift slightly, user OK).
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
