@@ -191,9 +191,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
   a. Item 28 is done (2026-12-16): see its sub-bullets. Next is b.
   b. M17 is done (2026-12-16): all fixes of 55b.1 are in. Next is c.
-  c. On the final commit: every local check (fmt, clippy, cargo test, lint, typecheck, npm
-  test, licences, notices, deny, SPDX, knip, build:ui, full chromium e2e, local visual).
-  d. Stop and report (user): no new item.
+  c. Done on `1c8878b` (2026-12-16): fmt, clippy, cargo test 1015, lint, typecheck, npm test,
+  licences, notices, deny, npm audit, SPDX, knip, build:ui, chromium e2e 612, local visual 186:
+  all green. `visual-ci-chromium` 61 green, 1 red as expected: `modal-rapport` has no baseline
+  until CI writes it (M18).
+  d. Stopped and reported. The user may run an ultrareview first, in two parts because of its
+  size limit: temporary local branches `review/rust` and `review/ui` (bases `-base`), same code
+  as `1c8878b`; never merge them, delete them afterwards. Triage the findings with the user.
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
   baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
@@ -205,7 +209,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   5. Diagnostic resit of a normal test (237): as now, the original's flag decides (7,0).
   6. Trend with two decimals (238): `d` stays exact (0,45 is level).
 
-- [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
+- [x] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
       so that gate is the baseline. Orchestrated: one subagent per item, at most two at a
       time (one Rust-only next to one UI-only; from item 15 on one at a time, user
