@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCli } from './build-cli.mjs';
 import { generate } from './fixtures/generate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -27,14 +28,18 @@ export const CASES = [
 ];
 const fmt = (f) => ({ methode: f[0] === 'a' ? 'afronden' : 'afkappen', decimalen: Number(f[1]) });
 
+const cli = buildCli(ROOT);
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'numbers-golden-'));
+// Also after a failure (an uncaught error ends the process here too).
+process.on('exit', () => fs.rmSync(tmp, { recursive: true, force: true }));
 const full = path.join(tmp, 'data');
 fs.mkdirSync(full, { recursive: true });
 generate('tiny', full);
 
 // Keep what the numbers read: settings, the school years and the rubrics.
-fs.rmSync(GOLDEN, { recursive: true, force: true });
-const data = path.join(GOLDEN, 'data');
+// Built in the temp folder: the committed golden is replaced only when everything worked.
+const fresh = path.join(tmp, 'golden');
+const data = path.join(fresh, 'data');
 fs.mkdirSync(data, { recursive: true });
 for (const name of fs.readdirSync(full)) {
   const keep =
@@ -67,14 +72,6 @@ for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) 
   }
 }
 
-execFileSync('cargo', ['build', '-q', '-p', 'maatwerk-cli'], { cwd: ROOT, stdio: 'inherit' });
-const cli = path.join(
-  ROOT,
-  'target',
-  'debug',
-  process.platform === 'win32' ? 'maatwerk-cli.exe' : 'maatwerk-cli',
-);
-
 const years = fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n));
 for (const [r, se] of CASES) {
   // The CLI reads the format from the data folder: run it on a copy with the format set.
@@ -87,7 +84,7 @@ for (const [r, se] of CASES) {
   // The CLI opens only an encrypted folder (step 54b); the golden folder stays plain.
   const sealed = `${work}-sealed`;
   execFileSync(cli, ['encrypt', work, sealed, '--test-key'], { stdio: 'ignore' });
-  const out = path.join(GOLDEN, 'expected', `${r}-${se}`);
+  const out = path.join(fresh, 'expected', `${r}-${se}`);
   fs.mkdirSync(out, { recursive: true });
   for (const year of years) {
     const vakken = new Set();
@@ -102,5 +99,11 @@ for (const [r, se] of CASES) {
     }
   }
 }
-fs.rmSync(tmp, { recursive: true, force: true });
+// The encrypt above needs the marker of the 0.47 format; nothing reads it in the golden, which
+// stays without it, so a run that changes no number changes no file.
+const config = path.join(data, 'config.json');
+const { genormaliseerd: _, ...rest } = JSON.parse(fs.readFileSync(config, 'utf8'));
+fs.writeFileSync(config, `${JSON.stringify(rest, null, 2)}\n`);
+fs.rmSync(GOLDEN, { recursive: true, force: true });
+fs.cpSync(fresh, GOLDEN, { recursive: true });
 console.log(`golden written to ${path.relative(ROOT, GOLDEN)}`);
