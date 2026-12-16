@@ -94,22 +94,25 @@ describe('MockApi', () => {
   it('own writes are not echoed; external writes emit data:changed with _meta', async () => {
     const seen: DataChange[][] = [];
     const off = api.onDataChanged((c) => seen.push(c));
-    await api.writeJson('own.json', { a: 1 });
+    // A gebruiker file: without a login only the login screen's files are announced.
+    const x = 'gebruikers/x.json';
+    await api.writeJson('gebruikers/own.json', { a: 1 });
     expect(seen).toEqual([]);
-    api.externalWrite('x.json', { _meta: { rev: 2 } });
-    api.externalWrite('x.json', [1]);
-    api.externalDelete('x.json');
+    api.externalWrite(x, { _meta: { rev: 2 } });
+    api.externalWrite(x, [1]);
+    api.externalDelete(x);
     expect(seen).toEqual([
-      [{ relPath: 'x.json', kind: 'added', meta: { rev: 2 } }],
-      [{ relPath: 'x.json', kind: 'changed', meta: null }],
-      [{ relPath: 'x.json', kind: 'deleted', meta: null }],
+      [{ relPath: x, kind: 'added', meta: { rev: 2 } }],
+      [{ relPath: x, kind: 'changed', meta: null }],
+      [{ relPath: x, kind: 'deleted', meta: null }],
     ]);
     off();
-    api.externalWrite('y.json', {});
+    api.externalWrite('gebruikers/y.json', {});
     expect(seen).toHaveLength(3);
   });
 
   it('ensureYear creates the folder skeleton', async () => {
+    await api.setFirstPin('admin', '12345', 'beheer');
     await api.ensureYear('2026-2027');
     expect(await api.listYears()).toEqual(['2026-2027', '2025-2026']);
   });
@@ -203,6 +206,7 @@ describe('MockApi', () => {
         { severity: 'warning', kind: 'stray', path: 'rubrics/r (2).json', message: 'y' },
       ],
     };
+    await fresh.setFirstPin('admin', '12345', 'beheer');
     const check = await fresh.validateDataFolder();
     expect(check.issues.map((i) => i.path)).toEqual(['rubrics/r (2).json']);
     expect(fresh.peek('aanwezigheid/jan.json')).toBeNull();
@@ -242,6 +246,7 @@ describe('MockApi', () => {
   });
 
   it('render output is a real PDF reachable through pdfUrl', async () => {
+    await api.setFirstPin('admin', '12345', 'beheer');
     const res = await api.renderRapportPdf('e1', [{ name: 'Test' }], { title: 'Toets' });
     const url = api.pdfUrl(res.pdfPath);
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());

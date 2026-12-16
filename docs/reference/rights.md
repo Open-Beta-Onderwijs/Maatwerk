@@ -140,7 +140,8 @@ folder it needs) and `cases` of `{ command, args, allowed, then? }`. A role that
 `allowed` is refused with `forbidden`, a gast also with `read_only`; `then` is the error code an
 allowed call ends in in the app (nothing is opened); `$own` stands for the logged-in user's id.
 `src-tauri/src/command_tests.rs` runs every case through the IPC and fails when a command of the
-class is missing. The mock's parity test is to read the same file.
+class is missing. `ui/src/bridge/mock/mock-session-commands.test.ts` runs the same cases for every
+login against the mock backend and fails when a command of the table has no mock method.
 
 The shell handlers hold no rule of their own (review 1.0 m12): they ask the core's `Access`
 (`require_login`, `require_admin`, `require_vak`, `require_bestuur_or_admin`, `require_ai`,
@@ -150,9 +151,13 @@ admin rule, `Access::require_admin` (`Auth::require_admin` asks it too): the log
 `beheer` and the user file still says active and `isAdmin`. Every refusal has code `forbidden`,
 except that a write by a gast is `read_only`.
 
-The mock backend of the UI tests (`ui/src/bridge/mock`) has the same rules after a login
-(`ui/src/domain/rights.ts`: `mayReadPath`, `otherWriteRefusal`); before a login it lets reads
-and writes through, so tests can seed data. The core refuses those.
+The mock backend of the UI tests (`ui/src/bridge/mock`) has the same rules, in
+`mock-rights.ts` (on `ui/src/domain/rights.ts`: `mayReadPath`, `otherWriteRefusal`): the session
+checks with the core's codes and texts, the role as it holds at each call (a deactivated user, a
+bestuur or beheer role taken away) and the filter on `data:changed`. One difference: before a
+login it lets the plain reads and writes through, so tests can seed data. The core refuses those.
+The session-checked commands and the events are strict in the mock too: a test that needs them
+logs in (`setFirstPin`, `loginGast`).
 
 ## Outside the rights
 

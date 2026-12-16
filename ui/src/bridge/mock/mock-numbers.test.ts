@@ -15,12 +15,14 @@ const YEAR = '2025-2026';
 describe('MockApi vakNumbers', () => {
   it('refuses a year or vak that is not a plain name', async () => {
     const api = new MockApi(seed);
+    await api.setFirstPin('admin', '12345', 'beheer');
     await expect(api.vakNumbers('../x', 'nat')).rejects.toThrow(/Geen geldig/);
     await expect(api.vakNumbers(YEAR, 'a/b')).rejects.toThrow(/Geen geldig/);
   });
 
   it('gives every student of the year, the exams and the groups of the vak', async () => {
     const api = new MockApi(seed);
+    await api.setFirstPin('admin', '12345', 'beheer');
     const n = await api.vakNumbers(YEAR, 'nat');
     expect(n.formats.r).toEqual({ methode: 'afronden', decimalen: 1 });
     expect(Object.keys(n.students).length).toBeGreaterThan(0);
@@ -33,6 +35,7 @@ describe('MockApi vakNumbers', () => {
 
   it('shows the averages under the school setting', async () => {
     const api = new MockApi(seed);
+    await api.setFirstPin('admin', '12345', 'beheer');
     const inst = ((await api.readJson('instellingen.json')) ?? {}) as Record<string, unknown>;
     await api.writeJson('instellingen.json', {
       ...inst,
@@ -135,7 +138,7 @@ describe('MockApi: only the admin changes the Cijfergemiddelden (rights, step 38
   it('refuses a teacher every settings change (step 55a.3)', async () => {
     const api = new MockApi(seed);
     const inst = ((await api.readJson('instellingen.json')) ?? {}) as Record<string, unknown>;
-    await api.setFirstPin('gebr-1756713600001', '12345');
+    await api.setFirstPin('gebr-1756713600001', '12345', 'docent:nat');
     for (const change of [
       { gemiddelden: { r: { methode: 'afkappen', decimalen: 0 } } },
       { editor: { compileTimeoutSeconds: 60 } },

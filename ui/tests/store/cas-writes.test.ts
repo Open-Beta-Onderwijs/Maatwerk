@@ -11,7 +11,8 @@ import { openStore } from '../store-session';
 const YEAR = '2025-2026';
 
 async function session(files: Record<string, string>) {
-  const s = await openStore({ files, subject: null });
+  // The admin: these tests are about the write itself, not about who may write.
+  const s = await openStore({ files, subject: null, user: 'admin' });
   const writes = vi.spyOn(s.api, 'writeJson');
   return { ...s, writes };
 }
@@ -132,7 +133,7 @@ describe('CAS for the formerly blind writes (S38, C6)', () => {
   });
 
   it('saveVersioned writes over the loaded version and conflicts after a foreign change', async () => {
-    const rel = 'templates/x.json';
+    const rel = 'templates/rtti/nat_3.json';
     const { Store, api } = await session({
       'config.json': JSON.stringify({ activeYear: YEAR }),
       [rel]: JSON.stringify({ v: 1 }),
@@ -154,22 +155,25 @@ describe('CAS for the formerly blind writes (S38, C6)', () => {
   });
 
   it('saveVersioned with a null hash only creates a new file', async () => {
+    const rel = 'templates/rtti/nat_3.json';
     const { Store, api } = await session({ 'config.json': JSON.stringify({ activeYear: YEAR }) });
-    const { data, hash } = await Store.loadVersioned!('t/new.json');
+    const { data, hash } = await Store.loadVersioned!(rel);
     expect([data, hash]).toEqual([null, null]);
-    await Store.saveVersioned!('t/new.json', { a: 1 }, hash);
-    await expect(Store.saveVersioned!('t/new.json', { a: 2 }, null)).rejects.toMatchObject({
+    await Store.saveVersioned!(rel, { a: 1 }, hash);
+    await expect(Store.saveVersioned!(rel, { a: 2 }, null)).rejects.toMatchObject({
       code: 'conflict',
     });
-    expect(await disk(api, 't/new.json')).toEqual({ a: 1 });
+    expect(await disk(api, rel)).toEqual({ a: 1 });
   });
 
   it('loadVersioned refuses an unreadable file', async () => {
     const { Store } = await session({
       'config.json': JSON.stringify({ activeYear: YEAR }),
-      't/bad.json': '{"half',
+      'templates/rtti/nat_3.json': '{"half',
     });
-    await expect(Store.loadVersioned!('t/bad.json')).rejects.toThrow(/onleesbaar/);
+    await expect(Store.loadVersioned!('templates/rtti/nat_3.json')).rejects.toThrow(
+      /^Bestand templates\/rtti\/nat_3\.json is onleesbaar(?!.*inlog)/,
+    );
   });
 
   it('the blind helpers are gone', async () => {

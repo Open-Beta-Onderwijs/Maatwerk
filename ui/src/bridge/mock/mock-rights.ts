@@ -3,10 +3,13 @@
 // The mock backend's rights (split out of `mock-api.ts`, review 1.0 M12): the read rules, the
 // write guards and the session checks of `maatwerk_core::rights` and the shell, on the mock's
 // virtual data folder. `MockApi` owns the files and the login; this class reads them through
-// `RightsHost`.
+// `RightsHost`. Two rules for a call without a login:
+// - the plain reads and writes pass, so a test can seed its data (the core refuses them);
+// - the session-checked commands (`require…`, `docs/reference/rights.md` "Commands") and the
+//   `data:changed` events follow the core: `mock-session-commands.test.ts` runs the core's table.
 
 import { ADMIN_USER_FIELDS, PIN_USER_FIELDS } from '../../domain/gebruikers';
-import type { Json } from '../api';
+import type { DataChange, Json } from '../api';
 import { backendError } from '../errors';
 import * as berichten from './mock-berichten';
 import { vakkenFit } from '../../domain/vakken';
@@ -17,45 +20,175 @@ import {
   otherWriteRefusal,
   ownStudentIds,
   pathKind,
+  roleVak,
   type Login,
+  type PathKind,
   rttiTemplateVak,
   scoreFile,
+  strList,
   teacherMayWrite,
   type ExamLike,
   type GroupLike,
 } from '../../domain/rights';
+
+const NO_GAST_AI = 'Een gast kan de AI-assistent niet gebruiken.';
+
+/** As `Access::needs_content`: the read rule of `kind` depends on what is in the file. */
+const needsContent = (kind: PathKind, role: string | null): boolean =>
+  kind.kind === 'exam' ||
+  kind.kind === 'group' ||
+  kind.kind === 'rubric' ||
+  (kind.kind === 'opdracht' && kind.json && role?.startsWith('gast:') === true);
 
 /** A user record as the mock stores it. */
 export type UserRecord = Record<string, unknown> & { id: string };
 
 /** What the rights read of the mock backend: the login and the virtual files. */
 export interface RightsHost {
-  /** The logged-in user, or null. */
-  userId(): string | null;
-  /** The role of the login (step 35): `docent`, `bestuur:<vak>`, `beheer` or `gast:<vak>`. */
-  role(): string | null;
+  /** The login and its role: `docent`, `docent:<vak>`, `bestuur:<vak>`, `beheer`, `gast:<vak>`. */
+  session(): Login | null;
   readText(relPath: string): string | null;
   jsonFilesIn(dirRelPath: string): { name: string; data: Json }[];
 }
 
+const forbidden = (message: string) => backendError('forbidden', message);
+const guestReadOnly = () =>
+  backendError('read_only', 'Een gast kan niets wijzigen.', { found: 'gast' });
+const isGast = (role: string | null) => role?.startsWith('gast:') === true;
+const DEACTIVATED = 'Deze gebruiker is gedeactiveerd.';
+const NO_VAK = 'Log opnieuw in en kies je vak: deze inlog kent je vak niet.';
+
 export class MockRights {
   constructor(private readonly host: RightsHost) {}
+
+  // ── The session (`Access`, `rights::effective_role`) ──────────────────────
+
+  /**
+   * As `rights::effective_role`, worked out per call: a bestuur or beheer role the user lost
+   * since the login falls back to docent; null for a deactivated user, or without a login.
+   */
+  role(): string | null {
+    const session = this.host.session();
+    if (!session) return null;
+    const vak = roleVak(session.role);
+    const roles = [session.role, ...(vak ? [`docent:${vak}`] : []), 'docent'];
+    return roles.find((r) => this.roleAllowed(session.userId, r)) ?? null;
+  }
+
+  /** As `Access::require_login`: any login whose role holds now. Returns the login. */
+  requireLogin(): Login {
+    const session = this.host.session();
+    const role = this.role();
+    if (!session || role === null) throw forbidden('Niet ingelogd.');
+    return { userId: session.userId, role };
+  }
+
+  /** As `Access::require_admin`: the login's role is `beheer` and still holds. Returns the id. */
+  requireAdmin(): string {
+    const { userId, role } = this.requireLogin();
+    if (role !== 'beheer') throw forbidden('Alleen de beheerder mag dit.');
+    return userId;
+  }
+
+  /** As `Access::require_vak`: the login vak, or the admin. */
+  requireVak(vak: string): void {
+    const { role } = this.requireLogin();
+    if (role !== 'beheer' && roleVak(role)?.toLowerCase() !== vak.toLowerCase())
+      throw forbidden('Dit vak hoort niet bij je inlog.');
+  }
+
+  /** As `Access::require_bestuur_or_admin`. */
+  requireBestuurOrAdmin(): void {
+    const { role } = this.requireLogin();
+    if (role !== 'beheer' && !role.startsWith('bestuur:'))
+      throw forbidden('Alleen de sectievoorzitter, de sectiesecretaris of de beheerder mag dit.');
+  }
+
+  /** As `Access::require_ai`: any login but a gast. */
+  requireAi(): void {
+    if (isGast(this.requireLogin().role)) throw forbidden(NO_GAST_AI);
+  }
+
+  /** As `rights::check_own_ai_data` (decision 233: a gast has none). */
+  requireOwnAi(gebruiker: string): void {
+    const session = this.host.session();
+    if (isGast(session?.role ?? null)) throw forbidden(NO_GAST_AI);
+    if (session?.userId !== gebruiker)
+      throw forbidden('Alleen je eigen AI-gegevens zijn te openen.');
+  }
+
+  /**
+   * As `Access::may_see_change`: whether the login hears of `change` (`data:changed`). A file
+   * whose rule needs its content is read now; not readable: only the admin.
+   */
+  maySeeChange(change: DataChange): boolean {
+    const session = this.host.session();
+    const role = this.role();
+    const login = session && role !== null ? { userId: session.userId, role } : null;
+    const kind = pathKind(change.relPath);
+    if (kind.kind === 'berichten') {
+      if (!login || isGast(role)) return false;
+      const [dir = '', file] = change.relPath.toLowerCase().split('/');
+      return dir !== 'berichten-gelezen' || file === `${login.userId}.json`.toLowerCase();
+    }
+    let content: unknown = null;
+    if (change.kind !== 'deleted' && needsContent(kind, role)) {
+      content = this.json(change.relPath);
+      if (content === null) return role === 'beheer';
+    }
+    return mayReadPath(login, change.relPath, content, () => this.vakkenOf(change.relPath));
+  }
+
+  /** As `Access::visible_unreadable`: the paths of files that do not open, for this login. */
+  visibleUnreadable(paths: readonly string[]): string[] {
+    const login = this.requireLogin();
+    return paths.filter((p) =>
+      needsContent(pathKind(p), login.role)
+        ? login.role === 'beheer'
+        : mayReadPath(login, p, null, () => this.vakkenOf(p)),
+    );
+  }
+
+  // ── Reads and writes ──────────────────────────────────────────────────────
+
+  private json(relPath: string): unknown {
+    try {
+      return JSON.parse(this.host.readText(relPath) ?? 'null') as unknown;
+    } catch {
+      return null;
+    }
+  }
+
+  /** The `vakken` of the opdracht a file belongs to; null without a readable `opdracht.json`. */
+  private vakkenOf(relPath: string): string[] | null {
+    const k = pathKind(relPath);
+    const o = k.kind === 'opdracht' ? this.json(`opdrachten/${k.id}/opdracht.json`) : null;
+    return o === null ? null : strList((o as { vakken?: unknown }).vakken);
+  }
+
+  /**
+   * The role that may write, as the core's `writer` for a login: a refusal, or the role. A gast
+   * is refused before (`read_only`).
+   */
+  private writer(): { role: string; refusal: null } | { role: null; refusal: string } {
+    const role = this.role();
+    if (role === null) return { role, refusal: DEACTIVATED };
+    if (role === 'docent') return { role: null, refusal: NO_VAK };
+    return { role, refusal: null };
+  }
 
   /** As the shell's `text_readable` (step 55a.3): only an opdracht's files, by the read rules. */
   refuseText(relPath: string): void {
     const k = pathKind(relPath);
     if (k.kind !== 'opdracht' || k.json)
-      throw backendError(
-        'forbidden',
-        'Alleen bestanden van een opdracht worden als tekst gelezen.',
-      );
+      throw forbidden('Alleen bestanden van een opdracht worden als tekst gelezen.');
     this.refuseRead(relPath, null);
   }
 
   /** As the shell's `readable`: the generic methods refuse `berichten/` (step 48). */
   refuseBerichten(relPath: string): void {
     if (berichten.isBerichtenPath(relPath))
-      throw backendError('forbidden', 'Berichten worden alleen via het berichtenpaneel gelezen.');
+      throw forbidden('Berichten worden alleen via het berichtenpaneel gelezen.');
   }
 
   /**
@@ -75,42 +208,18 @@ export class MockRights {
     const opd = /^opdrachten\/([^/]+)\/(.+)$/i.exec(relPath);
     if (opd) return this.opdrachtGuard(opd[1]!, /^opdracht\.json$/i.test(opd[2]!) ? data : null);
     const parts = scoreFile(relPath);
-    const userId = this.host.userId();
     if (!parts) return this.otherWriteGuard(relPath, data);
+    const userId = this.host.session()?.userId;
     if (!userId) return null;
     const [year, vak, student] = parts;
-    let user: UserRecord;
-    try {
-      user = this.readUser(userId);
-    } catch {
-      return 'Niet ingelogd.';
-    }
-    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
-    const role = this.host.role() ?? (user.isAdmin === true ? 'beheer' : 'docent');
-    if (role === 'beheer' && user.isAdmin === true) return null;
-    // Step 55a.3: only scores of the login vak; a login without a vak changes none.
-    const loginVak = /^(?:docent|bestuur):(.+)$/.exec(role)?.[1];
-    if (!loginVak) return 'Log opnieuw in en kies je vak: deze inlog kent je vak niet.';
-    if (loginVak.toLowerCase() !== vak.toLowerCase())
+    const { role, refusal } = this.writer();
+    if (refusal !== null) return refusal;
+    if (role === 'beheer') return null;
+    // Step 55a.3: only scores of the login vak (any case, review 35-36 n4).
+    if (roleVak(role)?.toLowerCase() !== vak.toLowerCase())
       return `Je bent ingelogd voor een ander vak: log in voor ${vak} om deze scores te wijzigen.`;
-    // As the core: the role's vak, matching the path's in any case (review 35-36 n4); the
-    // bestuur is looked up under the role's vak.
-    const roleVak = /^bestuur:(.+)$/.exec(role)?.[1];
-    if (
-      roleVak !== undefined &&
-      roleVak.toLowerCase() === vak.toLowerCase() &&
-      bestuurOf(this.schoolJson(), roleVak).includes(userId)
-    )
-      return null;
-    const readJson = (rel: string): Record<string, unknown> | null => {
-      const text = this.host.readText(rel);
-      if (text === null) return null;
-      try {
-        return JSON.parse(text) as Record<string, unknown>;
-      } catch {
-        return null;
-      }
-    };
+    if (role.startsWith('bestuur:')) return null;
+    const readJson = (rel: string) => this.json(rel) as Record<string, unknown> | null;
     const groups = this.host.jsonFilesIn(`${year}/groups`).map((f) => f.data as GroupLike);
     const ok = teacherMayWrite(
       student,
@@ -132,33 +241,11 @@ export class MockRights {
    * seeding; the core refuses it).
    */
   private otherWriteGuard(relPath: string, next: Json | null): string | null {
-    const userId = this.host.userId();
+    const userId = this.host.session()?.userId;
     if (!userId) return null;
-    let user: UserRecord;
-    try {
-      user = this.readUser(userId);
-    } catch {
-      return 'Niet ingelogd.';
-    }
-    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
-    const role = this.host.role() ?? (user.isAdmin === true ? 'beheer' : 'docent');
-    if (role === 'docent') return 'Log opnieuw in en kies je vak: deze inlog kent je vak niet.';
-    let old: unknown;
-    try {
-      old = JSON.parse(this.host.readText(relPath) ?? 'null');
-    } catch {
-      old = null;
-    }
-    return otherWriteRefusal({ userId, role }, pathKind(relPath), old, next);
-  }
-
-  /** The login for the read rules; null without one (the mock then reads everything: seeding). */
-  readLogin(): Login | null {
-    const userId = this.host.userId();
-    if (!userId) return null;
-    const role =
-      this.host.role() ?? (this.readUserOrNull(userId)?.isAdmin === true ? 'beheer' : 'docent');
-    return { userId, role };
+    const { role, refusal } = this.writer();
+    if (refusal !== null) return refusal;
+    return otherWriteRefusal({ userId, role }, pathKind(relPath), this.json(relPath), next);
   }
 
   readUserOrNull(userId: string): UserRecord | null {
@@ -169,28 +256,26 @@ export class MockRights {
     }
   }
 
-  /** As `Access::may_read`, after a login. */
+  /** As `Access::may_read`, after a login (also of a user deactivated since). */
   mayRead(relPath: string, value: unknown): boolean {
-    const login = this.readLogin();
-    if (!login) return true;
-    return mayReadPath(login, relPath, value, () => {
-      const id = pathKind(relPath);
-      if (id.kind !== 'opdracht') return null;
-      try {
-        const o = JSON.parse(this.host.readText(`opdrachten/${id.id}/opdracht.json`) ?? 'null') as {
-          vakken?: unknown;
-        } | null;
-        return Array.isArray(o?.vakken) ? o.vakken.map(String) : null;
-      } catch {
-        return null;
-      }
-    });
+    const session = this.host.session();
+    if (!session) return true;
+    const role = this.role();
+    const login = role === null ? null : { userId: session.userId, role };
+    return mayReadPath(login, relPath, value, () => this.vakkenOf(relPath));
   }
 
   /** `check_read`: the core's refusal of a read. */
   refuseRead(relPath: string, value: unknown): void {
     if (!this.mayRead(relPath, value))
-      throw backendError('forbidden', 'Dit mag je met je inlog niet lezen.');
+      throw forbidden(
+        this.role() === null ? 'Niet ingelogd.' : 'Dit mag je met je inlog niet lezen.',
+      );
+  }
+
+  /** As `Access::check_opdracht_read`: every vak's, for a gast only its own (decision 136). */
+  refuseOpdrachtRead(id: string): void {
+    this.refuseRead(`opdrachten/${id}/opdracht.typ`, null);
   }
 
   /**
@@ -200,35 +285,16 @@ export class MockRights {
    * the score lock, the mock lets a write without a login through.
    */
   opdrachtGuard(id: string, next: Json | null): string | null {
-    const userId = this.host.userId();
-    if (!userId) return null;
-    let user: UserRecord;
-    try {
-      user = this.readUser(userId);
-    } catch {
-      return 'Niet ingelogd.';
-    }
-    if (user.actief === false) return 'Deze gebruiker is gedeactiveerd.';
-    const role = this.host.role() ?? (user.isAdmin === true ? 'beheer' : 'docent');
-    if (role === 'beheer' && user.isAdmin === true) return null;
-    const vak = /^(?:docent|bestuur):(.+)$/.exec(role)?.[1];
+    if (!this.host.session()) return null;
+    const role = this.role();
+    if (role === null) return DEACTIVATED;
+    if (role === 'beheer') return null;
+    const vak = roleVak(role);
     if (!vak) return 'Log opnieuw in om opdrachten te wijzigen (de inlog kent je vak niet).';
-    const vakken = (v: unknown) =>
-      Array.isArray((v as { vakken?: unknown } | null)?.vakken)
-        ? ((v as { vakken: unknown[] }).vakken.map(String) as string[])
-        : [];
-    const text = this.host.readText(`opdrachten/${id}/opdracht.json`);
-    if (text !== null) {
-      const old = (() => {
-        try {
-          return JSON.parse(text) as unknown;
-        } catch {
-          return null;
-        }
-      })();
-      if (!vakkenFit(vakken(old), vak))
-        return 'Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te wijzigen.';
-    }
+    const vakken = (v: unknown) => strList((v as { vakken?: unknown } | null)?.vakken);
+    const old = this.json(`opdrachten/${id}/opdracht.json`);
+    if (old !== null && !vakkenFit(vakken(old), vak))
+      return 'Deze opdracht hoort bij een ander vak. Kopieer hem naar je eigen vak om hem te wijzigen.';
     if (next !== null && !vakkenFit(vakken(next), vak))
       return 'Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.';
     return null;
@@ -236,8 +302,9 @@ export class MockRights {
 
   /** The folder guard of the opdracht commands (writes into `opdrachten/<id>/`). */
   refuseOpdrachtFolder(id: string): void {
-    const forbidden = this.opdrachtGuard(id, null);
-    if (forbidden) throw backendError('forbidden', forbidden);
+    if (isGast(this.role())) throw guestReadOnly();
+    const refusal = this.opdrachtGuard(id, null);
+    if (refusal) throw forbidden(refusal);
   }
 
   /**
@@ -245,16 +312,10 @@ export class MockRights {
    * As the score lock, the mock lets a write without a login through.
    */
   private settingsGuard(): string | null {
-    const userId = this.host.userId();
-    if (!userId) return null;
-    const admin = (() => {
-      try {
-        return this.host.role() === 'beheer' && this.roleAllowed(userId, 'beheer');
-      } catch {
-        return false;
-      }
-    })();
-    return admin
+    if (!this.host.session()) return null;
+    const { role, refusal } = this.writer();
+    if (refusal !== null) return refusal;
+    return role === 'beheer'
       ? null
       : 'Alleen de beheerder mag de instellingen wijzigen (ook de cijfergemiddelden, Instellingen › Cijfergemiddelden).';
   }
@@ -264,17 +325,9 @@ export class MockRights {
    * sectievoorzitter or -secretaris or the admin. As the score lock, no login lets it through.
    */
   private rttiGuard(vak: string): string | null {
-    const userId = this.host.userId();
-    if (!userId) return null;
-    const allowed = (() => {
-      try {
-        const role = this.host.role() ?? 'docent';
-        if (role === 'beheer') return this.roleAllowed(userId, 'beheer');
-        return role === `bestuur:${vak}` && this.roleAllowed(userId, role);
-      } catch {
-        return false;
-      }
-    })();
+    if (!this.host.session()) return null;
+    const role = this.role();
+    const allowed = role === 'beheer' || role?.toLowerCase() === `bestuur:${vak}`;
     return allowed
       ? null
       : 'Alleen de sectievoorzitter, de sectiesecretaris of de beheerder wijzigt de RTTI ' +
@@ -286,33 +339,21 @@ export class MockRights {
    * the admin sets. As the score lock, the mock lets a write without a login through.
    */
   private userGuard(relPath: string, data: Json): string | null {
-    const userId = this.host.userId();
+    const userId = this.host.session()?.userId;
     if (!userId) return null;
-    const old = (() => {
-      try {
-        return JSON.parse(this.host.readText(relPath) ?? 'null') as Record<string, unknown> | null;
-      } catch {
-        return null;
-      }
-    })();
+    const old = this.json(relPath) as Record<string, unknown> | null;
     const next = data as Record<string, unknown> | null;
     const value = (o: Record<string, unknown> | null, f: string) => JSON.stringify(o?.[f] ?? null);
     // Review 44c M2: the PIN fields change only through the PIN flows, for anyone.
-    if (PIN_USER_FIELDS.some((f) => value(old, f) !== value(next, f)))
+    if (next !== null && PIN_USER_FIELDS.some((f) => value(old, f) !== value(next, f)))
       return 'De pincode wijzig je alleen via het inlogscherm of met Pincode resetten.';
-    const admin = (() => {
-      try {
-        return this.host.role() === 'beheer' && this.roleAllowed(userId, 'beheer');
-      } catch {
-        return false;
-      }
-    })();
-    if (admin) return null;
+    const role = this.role();
+    if (role === 'beheer') return null;
     const own = relPath.replace(/^gebruikers\//i, '').replace(/\.json$/i, '') === userId;
     const same =
       old !== null &&
       ADMIN_USER_FIELDS.every((f) => JSON.stringify(old[f]) === JSON.stringify(next?.[f]));
-    return own && same && this.host.role() !== 'gast' && !this.host.role()?.startsWith('gast')
+    return own && same && role !== null && !isGast(role)
       ? null
       : 'Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen (Beheer › Gebruikers).';
   }
@@ -329,17 +370,15 @@ export class MockRights {
 
   /** As `rights::role_allowed`. */
   roleAllowed(userId: string, role: string): boolean {
-    const user = this.readUser(userId);
-    if (user.actief === false) return false;
-    if (role === 'docent') return true;
+    const [kind, vak] = role.split(':');
+    if (kind === 'gast')
+      return userId === `gast-${vak}` && this.schoolJson().secties?.[vak ?? '']?.gast === true;
+    const user = this.readUserOrNull(userId);
+    if (!user || user.actief === false) return false;
     if (role === 'beheer') return user.isAdmin === true;
-    const docentVak = /^docent:([\w-]+)$/.exec(role)?.[1]?.toLowerCase();
-    if (docentVak)
-      return (Array.isArray(user.vakken) ? user.vakken : []).some(
-        (v) => String(v).toLowerCase() === docentVak,
-      );
-    const vak = /^bestuur:([\w-]+)$/.exec(role)?.[1];
-    return !!vak && bestuurOf(this.schoolJson(), vak).includes(userId);
+    if (kind === 'bestuur') return !!vak && bestuurOf(this.schoolJson(), vak).includes(userId);
+    if (kind !== 'docent') return false;
+    return !vak || strList(user.vakken).some((v) => v.toLowerCase() === vak.toLowerCase());
   }
 
   readUser(userId: string): UserRecord {
@@ -348,15 +387,5 @@ export class MockRights {
     const text = this.host.readText(`gebruikers/${userId}.json`);
     if (text === null) throw backendError('not_found', `not found: gebruikers/${userId}.json`);
     return JSON.parse(text) as UserRecord;
-  }
-
-  requireAdmin(): string {
-    const id = this.host.userId();
-    if (!id) throw backendError('forbidden', 'Niet ingelogd.');
-    const user = this.readUser(id);
-    if (user.isAdmin !== true || user.actief === false) {
-      throw backendError('forbidden', 'Alleen de beheerder mag dit.');
-    }
-    return id;
   }
 }

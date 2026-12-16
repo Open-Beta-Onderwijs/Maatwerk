@@ -35,9 +35,11 @@ describe('MockApi rubric guard', () => {
 
   it('a rubric in use keeps max and soort and cannot be deleted', async () => {
     const api = new MockApi(seed);
+    await api.setFirstPin('admin', '12345', 'beheer');
     const r = await fixtureRubric(api);
     await api.writeJson('2025-2026/exams/po-1.json', {
       id: 'po-1',
+      subject: 'nat',
       title: 'PO verslag', // an exam's name is its title (step 22)
       kind: 'po',
       rubric_id: r.id,

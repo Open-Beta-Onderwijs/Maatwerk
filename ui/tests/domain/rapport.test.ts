@@ -226,7 +226,8 @@ describe('rapport golden (compileRapport on the Store)', () => {
 
   beforeAll(async () => {
     const { files } = inputOf<{ files: Record<string, string> }>(goldenCase(golden, 'data'));
-    session = await openStore({ files, subject: 'nat' });
+    // The admin: the cases are of nat and wi.
+    session = await openStore({ files, subject: 'nat', user: 'admin' });
     calls = [];
     session.api.renderRapportPdf = async (examId, studentData, examInfo) => {
       calls.push({

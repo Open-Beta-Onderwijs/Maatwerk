@@ -25,16 +25,31 @@ export async function openStore({
   files,
   subject = 'nat',
   user = 'gebr-1756713600001',
+  bestuur = false,
 }: {
   files: Record<string, string>;
   subject?: string | null;
   user?: string;
+  /** Logs in as sectievoorzitter of `subject`: may write the scores of every student. */
+  bestuur?: boolean;
 }): Promise<StoreSession> {
   const seed: MockSeed = {
     files: Object.fromEntries(Object.entries(files).map(([rel, text]) => [rel, { text }])),
     dirs: [],
   };
+  const admin = user === 'admin';
+  const userFile = `gebruikers/${user}.json`;
+  // The school's own user when the case has none: the login needs one.
+  seed.files[userFile] ??= {
+    text: JSON.stringify({ id: user, isAdmin: admin, vakken: subject ? [subject] : [] }),
+  };
+  if (bestuur && subject)
+    seed.files['school.json'] ??= {
+      text: JSON.stringify({ secties: { [subject]: { voorzitter: user } } }),
+    };
   const api = new MockApi(seed);
+  const teacher = subject ? `${bestuur ? 'bestuur' : 'docent'}:${subject}` : 'docent';
+  await api.setFirstPin(user, '12345', admin ? 'beheer' : teacher);
   const g = globalThis as unknown as { window?: { maatwerk?: MockApi } };
   g.window ??= {};
   g.window.maatwerk = api;

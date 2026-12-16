@@ -384,8 +384,8 @@ test.describe('read-only while running (review 15 M1, M2)', () => {
   }) => {
     // A second year, so the choice below is a real change (step 42: `.first()` was the shown
     // year, a no-op).
+    await seedFiles(page, { '2024-2025/students-2024-2025.json': { students: [] } });
     await page.goto('/');
-    await withMock(page, (m) => m.ensureYear('2024-2025'));
     await chooseVak(page, 'nat');
     await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
     await enterPin(page);

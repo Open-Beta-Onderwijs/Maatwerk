@@ -222,8 +222,6 @@ function checkOpdrachtId(id: string): void {
 }
 
 export class MockApi implements MaatwerkApi {
-  /** The AI assistant against a scripted fake (`mock-ai.ts`). */
-  readonly ai = new MockAi(() => this.readText('instellingen.json'));
   /** Opdracht ids whose jobs fail in `renderAssignmentBatch` (step 32c tests). */
   batchFailures: string[] = [];
   private files = new Map<string, Uint8Array>();
@@ -257,11 +255,13 @@ export class MockApi implements MaatwerkApi {
   private authRole: string | null = null;
   /** The rights of the core and the shell, on this folder and login (`mock-rights.ts`). */
   private readonly rights = new MockRights({
-    userId: () => this.authSession,
-    role: () => this.authRole,
+    session: () =>
+      this.authSession && this.authRole ? { userId: this.authSession, role: this.authRole } : null,
     readText: (p) => this.readText(p),
     jsonFilesIn: (d) => this.jsonFilesIn(d),
   });
+  /** The AI assistant against a scripted fake (`mock-ai.ts`), for this login. */
+  readonly ai = new MockAi(() => this.readText('instellingen.json'), this.rights);
 
   /** A gast is logged in (step 36): every write is refused, presence excepted. */
   private get guest(): boolean {
@@ -453,7 +453,10 @@ export class MockApi implements MaatwerkApi {
     return this.readText(relPath);
   }
 
-  private emit(changes: DataChange[]): void {
+  /** As the shell's `visible_changes`: only what the login may hear of, without one too. */
+  private emit(batch: DataChange[]): void {
+    const changes = batch.filter((c) => this.rights.maySeeChange(c));
+    if (!changes.length) return;
     for (const cb of this.dataListeners) cb(changes);
   }
 
@@ -462,11 +465,10 @@ export class MockApi implements MaatwerkApi {
   async readJson(relPath: string): Promise<Json | null> {
     this.record('readJson', [relPath]);
     this.rights.refuseBerichten(relPath);
+    // As the shell: by the path alone first (also for an unreadable file), then by the content.
+    this.rights.refuseRead(relPath, null);
     const bytes = this.files.get(relPath);
-    if (!bytes) {
-      this.rights.refuseRead(relPath, null);
-      return null;
-    }
+    if (!bytes) return null;
     const data = (await this.parsed(relPath, bytes)).data;
     this.rights.refuseRead(relPath, data);
     return outgoing(relPath, data);
@@ -485,6 +487,7 @@ export class MockApi implements MaatwerkApi {
   async readJsonVersioned(relPath: string): Promise<{ data: Json; hash: string | null }> {
     this.record('readJsonVersioned', [relPath]);
     this.rights.refuseBerichten(relPath);
+    this.rights.refuseRead(relPath, null);
     const bytes = this.files.get(relPath);
     if (!bytes) return { data: null, hash: null };
     const read = await this.parsed(relPath, bytes);
@@ -558,6 +561,7 @@ export class MockApi implements MaatwerkApi {
 
   async ensureYear(year: string): Promise<string> {
     this.record('ensureYear', [year]);
+    this.rights.requireLogin();
     this.mkdir(`${year}/exams`);
     this.mkdir(`${year}/groups`);
     for (const subject of SUBJECTS) this.mkdir(`${year}/scores/${subject}`);
@@ -673,6 +677,7 @@ export class MockApi implements MaatwerkApi {
 
   async ensureDir(relPath: string): Promise<void> {
     this.record('ensureDir', [relPath]);
+    this.rights.requireLogin();
     this.rights.refuseBerichten(relPath);
     this.mkdir(relPath);
   }
@@ -739,6 +744,7 @@ export class MockApi implements MaatwerkApi {
   async createOpdrachtFolder(opdrachtId: string): Promise<void> {
     this.record('createOpdrachtFolder', [opdrachtId]);
     checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtFolder(opdrachtId);
     this.fillOpdrachtFolder(opdrachtId);
   }
 
@@ -759,6 +765,7 @@ export class MockApi implements MaatwerkApi {
   async listOpdrachtImages(opdrachtId: string): Promise<OpdrachtImage[]> {
     this.record('listOpdrachtImages', [opdrachtId]);
     checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtRead(opdrachtId);
     const dir = `opdrachten/${opdrachtId}/images`;
     return this.list(dir)
       .filter((f) => IMAGE_EXTS.includes(extOf(f)) && this.files.has(`${dir}/${f}`))
@@ -833,6 +840,7 @@ export class MockApi implements MaatwerkApi {
     this.record('copyOpdrachtFolder', [fromId, toId]);
     checkOpdrachtId(fromId);
     checkOpdrachtId(toId);
+    this.rights.refuseOpdrachtRead(fromId);
     this.rights.refuseOpdrachtFolder(toId);
     const from = `opdrachten/${fromId}/`;
     for (const [path, bytes] of [...this.files]) {
@@ -915,6 +923,9 @@ export class MockApi implements MaatwerkApi {
     // As the shell: a gast writes only its own presence file (review 35-36 n2).
     if (this.guest && userId && userId !== this.authSession)
       throw backendError('read_only', 'Een gast kan niets wijzigen.', { found: 'gast' });
+    // Anyone else too, after a login (step 55a.3).
+    if (this.authSession && userId && userId !== this.authSession)
+      throw backendError('forbidden', 'Je werkt alleen je eigen aanwezigheid bij.');
     if (this.presence && this.presence.userId !== userId) {
       this.writePresence(this.presence.userId, {
         ...this.presence.state,
@@ -977,6 +988,7 @@ export class MockApi implements MaatwerkApi {
     examInfo: Record<string, unknown>,
   ): Promise<RenderedPdf> {
     this.record('renderRapportPdf', [examId, students, examInfo]);
+    this.rights.requireLogin();
     const title = String(examInfo?.name ?? examId); // payload field is name (domain/rapport.ts)
     const pages = students.map((s, i) => {
       const name = (s as { name?: unknown })?.name;
@@ -994,6 +1006,7 @@ export class MockApi implements MaatwerkApi {
     poInfo: Record<string, unknown>,
   ): Promise<RenderedPdf> {
     this.record('renderPoRapportPdf', [examId, students, poInfo]);
+    this.rights.requireLogin();
     const title = String(poInfo?.name ?? examId);
     const pages = students.map((s, i) => {
       const name = (s as { name?: unknown })?.name;
@@ -1007,6 +1020,7 @@ export class MockApi implements MaatwerkApi {
 
   async renderRubricPdf(rubricInfo: Record<string, unknown>): Promise<RenderedPdf> {
     this.record('renderRubricPdf', [rubricInfo]);
+    this.rights.requireLogin();
     return {
       pdfPath: this.storePdf('rubric_preview.pdf', [
         ['Rubric (mock)', String(rubricInfo?.name ?? '')],
@@ -1017,6 +1031,7 @@ export class MockApi implements MaatwerkApi {
 
   async renderRubricSvg(rubricInfo: Record<string, unknown>): Promise<RenderedSvg> {
     this.record('renderRubricSvg', [rubricInfo]);
+    this.rights.requireLogin();
     const name = String(rubricInfo?.name ?? '').replace(
       /[&<>"]/g,
       (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!,
@@ -1034,7 +1049,8 @@ export class MockApi implements MaatwerkApi {
     previewContent?: string,
   ): Promise<RenderedSvg> {
     this.record('renderAssignmentSvg', [opdrachtId, title, previewContent]);
-    if (!/^[\w-]+$/.test(opdrachtId)) throw backendError('invalid_argument', 'Ongeldige opdracht.');
+    checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtRead(opdrachtId);
     const lines = (previewContent ?? '').split('\n').length;
     const escape = (s: string) =>
       s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -1055,6 +1071,7 @@ export class MockApi implements MaatwerkApi {
       throw invalid('Ongeldige opdracht.');
     if (baseName(outputName) !== outputName || outputName.includes('\\'))
       throw invalid(`Ongeldige bestandsnaam: ${outputName}`);
+    for (const j of jobs) this.rights.refuseOpdrachtRead(j.opdrachtId);
     // T23's text (maatwerk_core::typst_svc::batch): every failed opdracht once, in job order.
     const failed = [
       ...new Set(
@@ -1097,10 +1114,12 @@ export class MockApi implements MaatwerkApi {
 
   async openPath(target: string): Promise<void> {
     this.record('openPath', [target]);
+    this.rights.requireLogin();
   }
 
   async openDataFolder(relPath: string): Promise<void> {
     this.record('openDataFolder', [relPath]);
+    this.rights.requireAdmin();
     // As maatwerk-core::outputs::openable_folder: folders inside the data folder only.
     if (relPath.split('/').includes('..') || /^([a-z]:|\/)/i.test(relPath))
       throw backendError('invalid_path', 'Ongeldig pad.');
@@ -1108,6 +1127,7 @@ export class MockApi implements MaatwerkApi {
 
   async printPdf(pdfPath: string, name: PrintName): Promise<string> {
     this.record('printPdf', [pdfPath, name]);
+    this.rights.requireLogin();
     this.refuseIfReadOnly();
     const bytes = this.pdfs.get(pdfPath);
     if (!bytes) throw backendError('not_found', `not found: ${pdfPath}`);
@@ -1201,6 +1221,7 @@ export class MockApi implements MaatwerkApi {
 
   async vakNumbers(year: string, vak: string): Promise<VakNumbers> {
     this.record('vakNumbers', [year, vak]);
+    this.rights.requireVak(vak);
     // As the core: at most 64 bytes of UTF-8, not 64 characters (review 38 m2).
     const plain = /^[\p{L}\p{N}_-]+$/u.test(vak) && new TextEncoder().encode(vak).length <= 64;
     if (!/^\d{4}-\d{4}$/.test(year) || !plain)
@@ -1229,7 +1250,7 @@ export class MockApi implements MaatwerkApi {
   /** As `data::observatie_usage` (decision 217): scopes of every vak, after a login. */
   async observatieUsage(): Promise<ObsUsage> {
     this.record('observatieUsage', []);
-    if (!this.authSession) throw backendError('forbidden', 'Niet ingelogd.');
+    this.rights.requireLogin();
     const years = this.list('').filter((n) => /^\d{4}-\d{4}$/.test(n));
     const exams = years.flatMap((y) => this.jsonFilesIn(`${y}/exams`).map((f) => f.data));
     const rubrics = this.jsonFilesIn('rubrics').map((f) => f.data);
@@ -1238,13 +1259,20 @@ export class MockApi implements MaatwerkApi {
 
   async rubricUsage(): Promise<Partial<Record<string, RubricUse[]>>> {
     this.record('rubricUsage', []);
-    return this.rubricUses();
+    this.rights.requireLogin();
+    return this.rubricUses((rel, exam) => this.rights.mayRead(rel, exam));
   }
 
   /** As `locks::save_exam_family`, without the family checks (the core tests them). */
   async saveExamFamily(year: string, exams: Json[]): Promise<Json[]> {
     this.record('saveExamFamily', [year, exams]);
     this.refuseIfReadOnly();
+    // As `save_exam_family_as`: each member by the write rights.
+    for (const exam of exams) {
+      const rel = `${year}/exams/${String((exam as { id?: unknown }).id)}.json`;
+      const refusal = this.rights.writeGuard(rel, exam);
+      if (refusal) throw backendError('forbidden', refusal);
+    }
     const ordered = [
       ...exams.filter((e) => (e as { parent_id?: string | null }).parent_id),
       ...exams.filter((e) => !(e as { parent_id?: string | null }).parent_id),
@@ -1269,6 +1297,7 @@ export class MockApi implements MaatwerkApi {
 
   async examHasData(year: string, vak: string, examId: string): Promise<boolean> {
     this.record('examHasData', [year, vak, examId]);
+    this.rights.requireVak(vak);
     return this.jsonFilesIn(`${year}/scores/${vak}`).some(({ data }) =>
       hasData(data as Record<string, unknown>, examId),
     );
@@ -1276,6 +1305,7 @@ export class MockApi implements MaatwerkApi {
 
   async studentsWithData(year: string): Promise<string[]> {
     this.record('studentsWithData', [year]);
+    this.rights.requireBestuurOrAdmin();
     const out = new Set<string>();
     for (const vak of this.list(`${year}/scores`)) {
       for (const { name, data } of this.jsonFilesIn(`${year}/scores/${vak}`)) {
@@ -1291,15 +1321,21 @@ export class MockApi implements MaatwerkApi {
     return [...out].sort();
   }
 
-  /** As `maatwerk_core::rubrics::usage`: exams with a `rubric_id`, newest year first. */
-  private rubricUses(): Partial<Record<string, RubricUse[]>> {
+  /**
+   * As `maatwerk_core::rubrics::usage`: exams with a `rubric_id`, newest year first; `keep` as
+   * `usage_for`: only the exams the login reads.
+   */
+  private rubricUses(
+    keep: (relPath: string, exam: Json) => boolean = () => true,
+  ): Partial<Record<string, RubricUse[]>> {
     const out: Partial<Record<string, RubricUse[]>> = {};
     const years = this.list('')
       .filter((n) => /^\d{4}-\d{4}$/.test(n))
       .sort()
       .reverse();
     for (const year of years) {
-      for (const { data } of this.jsonFilesIn(`${year}/exams`)) {
+      for (const { name, data } of this.jsonFilesIn(`${year}/exams`)) {
+        if (!keep(`${year}/exams/${name}`, data)) continue;
         const exam = data as {
           id?: string;
           title?: string;
@@ -1417,6 +1453,7 @@ export class MockApi implements MaatwerkApi {
 
   async validateDataFolder(): Promise<DataCheck> {
     this.record('validateDataFolder', []);
+    this.rights.requireAdmin();
     // `presence::tidy_report` (decision 180): problem files in aanwezigheid/ are deleted (not
     // in a read-only folder) and left out.
     const presence = (p: string) => /^aanwezigheid\/[^/]+$/.test(p);
@@ -1430,11 +1467,12 @@ export class MockApi implements MaatwerkApi {
 
   async tamperedFiles(): Promise<string[]> {
     this.record('tamperedFiles', []);
-    return [...this.tampered];
+    return this.rights.visibleUnreadable(this.tampered);
   }
 
   async acceptStamp(relPath: string): Promise<void> {
     this.record('acceptStamp', [relPath]);
+    this.rights.requireAdmin();
     this.dataCheck.issues = this.dataCheck.issues.filter(
       (i) => !(i.kind === 'stamp' && i.path === relPath),
     );
@@ -1805,6 +1843,7 @@ export class MockApi implements MaatwerkApi {
 
   async listSnapshots(): Promise<SnapshotEntry[]> {
     this.record('listSnapshots', []);
+    this.rights.requireAdmin();
     const names = this.snapshots.map((s) => s.name);
     const settings = snapshotSettings(JSON.parse(this.readText('instellingen.json') ?? 'null'));
     const kinds = snapshotKinds(names, settings);
@@ -1813,6 +1852,7 @@ export class MockApi implements MaatwerkApi {
 
   async snapshotForFile(relPath: string): Promise<string | null> {
     this.record('snapshotForFile', [relPath]);
+    this.rights.requireAdmin();
     return this.snapshots.find((s) => relPath in s.files)?.name ?? null;
   }
 
@@ -1885,18 +1925,10 @@ export class MockApi implements MaatwerkApi {
       dir: (d) => this.jsonFilesIn(d),
       folders: (d) => this.list(d).filter((n) => this.dirs.has(`${d}/${n}`)),
       put: (rel, data) => this.putFile(rel, encoder.encode(JSON.stringify(data, null, 2) + '\n')),
-      session: () =>
-        this.authSession
-          ? {
-              userId: this.authSession,
-              role:
-                this.authRole ??
-                ((json(`gebruikers/${this.authSession}.json`) as { isAdmin?: unknown } | null)
-                  ?.isAdmin === true
-                  ? 'beheer'
-                  : 'docent'),
-            }
-          : null,
+      session: () => {
+        const role = this.rights.role();
+        return this.authSession && role !== null ? { userId: this.authSession, role } : null;
+      },
       refuseReadOnly: () => this.refuseIfReadOnly(),
       raiseMinAppVersion: (min) => this.raiseMinAppVersion(min),
       now: () => new Date(),
@@ -1958,6 +1990,7 @@ export class MockApi implements MaatwerkApi {
   async editorOpen(opdrachtId: string, title: string): Promise<EditorOpened> {
     this.record('editorOpen', [opdrachtId, title]);
     checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtRead(opdrachtId);
     const files = await this.projectFilesStatus(opdrachtId);
     // EditorSettings::read: whole seconds 2-300 in instellingen.json, else 30.
     const instellingen = JSON.parse(this.readText('instellingen.json') ?? 'null') as {
@@ -2047,6 +2080,7 @@ export class MockApi implements MaatwerkApi {
 
   async projectFilesStatus(opdrachtId: string): Promise<ProjectFileInfo[]> {
     checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtRead(opdrachtId);
     const out: ProjectFileInfo[] = [];
     for (const [file, bundled] of Object.entries(BUNDLED)) {
       const bytes = this.files.get(`opdrachten/${opdrachtId}/${file}`);
@@ -2076,6 +2110,7 @@ export class MockApi implements MaatwerkApi {
   ): Promise<string> {
     this.record('restoreProjectFile', [opdrachtId, file, expectedHash]);
     checkOpdrachtId(opdrachtId);
+    this.rights.refuseOpdrachtFolder(opdrachtId);
     const bundled = BUNDLED[file];
     if (!bundled) throw backendError('invalid_argument', `not a bundled project file: ${file}`);
     const rel = `opdrachten/${opdrachtId}/${file}`;

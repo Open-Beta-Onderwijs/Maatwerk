@@ -34,6 +34,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   const files = Object.entries(FILES).map(([p, v]) => [p, { text: JSON.stringify(v) }]);
   mock = new MockApi({ files: Object.fromEntries(files), dirs: [] });
+  await mock.setFirstPin('gebr-a', '12345', 'docent:nat');
   vi.stubGlobal('window', { maatwerk: mock });
   ({ Store } = await import('./index'));
   await Store.preload();
