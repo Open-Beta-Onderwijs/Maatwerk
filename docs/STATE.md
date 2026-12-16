@@ -188,9 +188,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
-- **Next action:** 55b.1 (user, 2026-12-16: orchestrate, at most two subagents at a time, only
-  when their files do not overlap). Order: 16 Rust half next to 26 (CSS); then 16 UI half next
-  to 19; then 28 alone. M17 (item 26): the user sees the shades before the commit.
+- **Next action:** 55b.1: finish 16 (UI half) and 19, both running on 2026-12-16; after those
+  one item at a time (user, 2026-12-16): 28, then every local check on the final commit.
+  **Open questions for the user** (asked 2026-12-16, answer comes later):
+  1. M17: may the RTTI text shades be committed as shown (values at item 26)?
+  2. RTTI-verloop: percentages on the highlighted band stay under 4.5:1 with the new shades
+     (light about 3.8, dark R 3.7, T1 4.3, I 3.8). Proposal: band lighter in light, darker in
+     dark; the user sees it before the commit.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
