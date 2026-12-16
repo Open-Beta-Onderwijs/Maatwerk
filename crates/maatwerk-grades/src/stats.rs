@@ -3,7 +3,7 @@
 //! Class statistics, histograms, grade groups and boxplots (decisions 2, 11, 14). All take
 //! rounded grades, as `Results::grade` gives them.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::round::is_fail;
 
@@ -51,10 +51,36 @@ pub struct Histogram {
     pub pass_bin: usize,
 }
 
-/// Half-open bins of width `step` (0,5: from 1,0, 18 bins; 1: from 0,5, 10 bins).
-pub fn histogram(grades: &[f64], step: f64) -> Histogram {
-    let half_steps = step == 0.5;
-    let (start, count) = if half_steps { (1.0, 18) } else { (0.5, 10) };
+/// The width of a histogram's bins: 0,5 or 1. Any other number does not read (review 1.0 m38,
+/// decision 223).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "f64")]
+pub enum BinStep {
+    /// 0,5: from 1,0, 18 bins.
+    Half,
+    /// 1: from 0,5, 10 bins.
+    Whole,
+}
+
+impl TryFrom<f64> for BinStep {
+    type Error = String;
+    fn try_from(step: f64) -> Result<Self, String> {
+        if step == 0.5 {
+            Ok(Self::Half)
+        } else if step == 1.0 {
+            Ok(Self::Whole)
+        } else {
+            Err(format!("a histogram's step must be 0.5 or 1, not {step}"))
+        }
+    }
+}
+
+/// Half-open bins of width `step`.
+pub fn histogram(grades: &[f64], step: BinStep) -> Histogram {
+    let (step, start, count) = match step {
+        BinStep::Half => (0.5, 1.0, 18),
+        BinStep::Whole => (1.0, 0.5, 10),
+    };
     let mut bins = vec![0; count];
     for &g in grades {
         // Whole tenths, so the bin of a rounded grade does not depend on its binary value.
@@ -165,7 +191,7 @@ mod tests {
 
     #[test]
     fn histogram_half_steps_are_half_open() {
-        let h = histogram(&[1.0, 5.4, 5.5, 5.9, 6.0, 9.9, 10.0], 0.5);
+        let h = histogram(&[1.0, 5.4, 5.5, 5.9, 6.0, 9.9, 10.0], BinStep::Half);
         assert_eq!(h.bins.len(), 18);
         assert_eq!(h.pass_bin, 9);
         assert_eq!(h.bins[0], 1); // 1,0 to below 1,5
@@ -179,13 +205,22 @@ mod tests {
 
     #[test]
     fn histogram_whole_steps() {
-        let h = histogram(&[1.0, 5.4, 5.5, 10.0], 1.0);
+        let h = histogram(&[1.0, 5.4, 5.5, 10.0], BinStep::Whole);
         assert_eq!(h.bins.len(), 10);
         assert_eq!(h.pass_bin, 5);
         assert_eq!(h.bins[0], 1);
         assert_eq!(h.bins[4], 1); // 4,5 to below 5,5
         assert_eq!(h.bins[5], 1); // 5,5 to below 6,5
         assert_eq!(h.bins[9], 1);
+    }
+
+    #[test]
+    fn a_histogram_has_steps_of_a_half_or_one_only() {
+        assert_eq!(BinStep::try_from(0.5), Ok(BinStep::Half));
+        assert_eq!(BinStep::try_from(1.0), Ok(BinStep::Whole));
+        for step in [0.0, 0.05, 0.25, 2.0, -1.0, f64::NAN] {
+            assert!(BinStep::try_from(step).is_err(), "{step}");
+        }
     }
 
     #[test]

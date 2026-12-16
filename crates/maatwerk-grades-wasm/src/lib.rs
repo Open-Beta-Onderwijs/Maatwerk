@@ -178,7 +178,7 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::stats::mean(&values))
         }
         "histogram" => {
-            let (grades, step): (Vec<f64>, f64) = parse(args)?;
+            let (grades, step): (Vec<f64>, g::BinStep) = parse(args)?;
             json(g::histogram(&grades, step))
         }
         "gradeGroup" => {
@@ -418,6 +418,7 @@ mod tests {
             ("scorePoints", json!([null, 8])),
             ("scorePoints", json!([[1], 8])),
             ("histogram", json!([[5.0], 0.5])),
+            ("histogram", json!([[5.0], 1])),
             ("gradeGroup", json!([5.0])),
             ("boxStats", json!([[5.0]])),
             ("pooledRtti", json!([history])),
@@ -519,6 +520,10 @@ mod tests {
         bad(call("nope", "[]"));
         bad(call("calcGrade", "not json"));
         bad(call("calcGrade", "[1]"));
+        // Review 1.0 m38: a step other than 0,5 and 1 (0,05 divided by zero, and panicked).
+        for step in ["0.05", "0", "0.25", "2", "-1", "null", "\"1\""] {
+            bad(call("histogram", &format!("[[5.0], {step}]")));
+        }
     }
 
     #[test]

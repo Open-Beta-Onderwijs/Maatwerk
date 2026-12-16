@@ -77,4 +77,10 @@ describe('coreCall', () => {
     expect(() => coreCall('nope')).toThrow(/unknown function/);
     expect(() => coreCall('calcGrade', 1)).toThrow(/bad arguments/);
   });
+
+  // Review 1.0 m38: 0.05 divided by zero, a trap that left the module unusable.
+  it('refuses a histogram step other than 0,5 and 1, and goes on', () => {
+    expect(() => coreCall('histogram', [5], 0.05)).toThrow(/step must be 0.5 or 1/);
+    expect(coreCall<{ passBin: number }>('histogram', [5], 1).passBin).toBe(5);
+  });
 });

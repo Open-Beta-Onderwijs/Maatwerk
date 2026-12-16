@@ -15,8 +15,8 @@ use super::load::{Student, YearData, is_upper};
 use crate::grades::attempts::families;
 use crate::grades::stats::Histogram;
 use crate::grades::{
-    AverageFormat, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats, Trend,
-    best_attempt, exam_results, histogram, histogram_of_averages, is_fail_shown, se_average,
+    AverageFormat, BinStep, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats,
+    Trend, best_attempt, exam_results, histogram, histogram_of_averages, is_fail_shown, se_average,
     shown_average, stats, stats_of_averages, trend, year_average,
 };
 
@@ -239,7 +239,7 @@ impl Card {
     fn finish(self) -> ExamNumbers {
         ExamNumbers {
             stats: stats(&self.grades),
-            histogram: histogram(&self.grades, 1.0),
+            histogram: histogram(&self.grades, BinStep::Whole),
             grades: self.grades,
             obs: self.obs,
         }

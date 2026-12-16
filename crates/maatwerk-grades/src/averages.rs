@@ -5,7 +5,7 @@
 use crate::attempts::{HistoryEntry, best_attempt, families, resolve_best_attempts};
 use crate::model::{Exam, ScoreRecord};
 use crate::round::{AverageFormat, is_fail_shown, round0, shown_average};
-use crate::stats::{Histogram, Stats, histogram, mean, stats};
+use crate::stats::{BinStep, Histogram, Stats, histogram, mean, stats};
 
 /// `sum(weight x grade) / sum(weight)`; a weight of 0 or less falls out; `None` when nothing counts.
 fn weighted(pairs: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
@@ -82,7 +82,7 @@ pub fn stats_of_averages(averages: &[f64], fmt: AverageFormat) -> Option<Stats> 
 /// (afkappen 2: 5,47 sits in the "5" bin, left of the pass line). At 0 or 1 decimals this is
 /// `histogram` of the shown values.
 pub fn histogram_of_averages(averages: &[f64], fmt: AverageFormat) -> Histogram {
-    let mut out = histogram(&[], 1.0);
+    let mut out = histogram(&[], BinStep::Whole);
     let count = out.bins.len() as i64;
     for a in averages {
         let hundredths = (shown_average(*a, fmt) * 100.0).round() as i64;
@@ -332,7 +332,7 @@ mod tests {
         assert_eq!(stats_of_averages(&raws, k2).unwrap().fails, 25.0);
         // The tenths-based histogram would put 5,47 in the "6" bin.
         let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, k2)).collect();
-        assert_eq!(histogram(&shown, 1.0).bins[4], 0);
+        assert_eq!(histogram(&shown, BinStep::Whole).bins[4], 0);
         // At 0 or 1 decimals it is the histogram of the shown values.
         for f in [
             fmt(Afronden, 1),
@@ -342,7 +342,10 @@ mod tests {
         ] {
             let raws = [0.2, 1.04, 4.449, 5.45, 5.95, 6.5, 7.49, 9.96, 10.0];
             let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, f)).collect();
-            assert_eq!(histogram_of_averages(&raws, f), histogram(&shown, 1.0));
+            assert_eq!(
+                histogram_of_averages(&raws, f),
+                histogram(&shown, BinStep::Whole)
+            );
         }
         // Edges: 5,50 is in the pass bin, 10,0 in the last, nothing gives empty bins.
         let a2 = fmt(Afronden, 2);

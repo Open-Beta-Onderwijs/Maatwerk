@@ -11,9 +11,9 @@ use maatwerk_grades::attempts::families;
 use maatwerk_grades::grade::RttiPct;
 use maatwerk_grades::rtti::{Attempt, question_stats};
 use maatwerk_grades::{
-    Exam, HistoryEntry, Override, ScoreRecord, best_attempt, box_stats, calc_grade, calc_results,
-    clean, exam_results, grade_group, histogram, resolve_best_attempts, round1, se_average, stats,
-    year_average,
+    BinStep, Exam, HistoryEntry, Override, ScoreRecord, best_attempt, box_stats, calc_grade,
+    calc_results, clean, exam_results, grade_group, histogram, resolve_best_attempts, round1,
+    se_average, stats, year_average,
 };
 use serde_json::Value;
 
@@ -444,13 +444,13 @@ fn histogram_counts_every_grade_once_with_the_same_shape() {
         .map(|v| round1(v.as_f64().unwrap()))
         .collect();
     // The bins decision 2 gives; the reference binned the unrounded grades (review 19 m9).
-    let decided: [(&str, f64, &[usize]); 2] = [
+    let decided: [(&str, BinStep, &[usize]); 2] = [
         (
             "step05",
-            0.5,
+            BinStep::Half,
             &[2, 1, 0, 0, 2, 0, 0, 0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 2],
         ),
-        ("step1", 1.0, &[2, 1, 2, 0, 1, 3, 0, 0, 0, 2]),
+        ("step1", BinStep::Whole, &[2, 1, 2, 0, 1, 3, 0, 0, 0, 2]),
     ];
     for (key, step, bins) in decided {
         let h = histogram(&grades, step);
