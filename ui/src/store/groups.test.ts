@@ -110,6 +110,28 @@ describe('Store.saveGroupDeltas (Groep bewerken, decision 225)', () => {
     expect(bridge.disk.get(path('b'))?.student_ids).toEqual(['2']);
   });
 
+  it('names the groups that stayed changed when the undo fails too (U6)', async () => {
+    const refuse = new Set([path('b')]);
+    const a = { ...group('a', ['1']), name: '4a nat' };
+    const bridge = fakeBridge({ [path('a')]: a, [path('b')]: group('b', ['2']) }, refuse);
+    const { Store } = await import('./index');
+    await Store.getGroups(YEAR, null);
+    const write = bridge.writeJson.getMockImplementation()!;
+    bridge.writeJson.mockImplementation(async (rel, data, opts) => {
+      const hash = await write(rel, data, opts);
+      refuse.add(rel); // written once; the undo is refused
+      return hash;
+    });
+    const save = Store.saveGroupDeltas(YEAR, [
+      { id: 'a', add: ['2'] },
+      { id: 'b', remove: ['2'] },
+    ]);
+    await expect(save).rejects.toThrow(
+      /^Bewerkt door een collega Een deel van de wijziging .* van 4a nat\.$/,
+    );
+    expect(bridge.disk.get(path('a'))?.student_ids).toEqual(['1', '2']);
+  });
+
   it('a group deleted meanwhile is a conflict, not a new file', async () => {
     const bridge = fakeBridge({ [path('a')]: group('a', ['1']) });
     const { Store } = await import('./index');

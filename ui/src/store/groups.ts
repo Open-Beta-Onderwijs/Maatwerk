@@ -2,10 +2,11 @@
 
 /** A year's students (one shared file) and groups (one file each). */
 
+import { userMessage } from '../bridge/errors';
 import { sortStudents, subjectFromGroupName } from '../domain/ids';
 import type { Group, Student } from '../domain/types';
 import { studentId as asStudentId } from '../domain/v2';
-import { cache, cachedFile, listKey, load, refreshOutdated } from './cache';
+import { cache, cachedFile, listKey, load, refreshOutdated, yearOfKey } from './cache';
 import { conflictError, deleteFile, saveEntity, stampMeta, update } from './io';
 import { getActiveSubject, isAdminActive, ypGroup, ypStudents } from './session';
 
@@ -151,24 +152,41 @@ export interface GroupDelta {
  * Applies each delta to its group as it is on disk now (decision 225): only the students the
  * teacher added or removed and the fields they changed, so a colleague's change to the same or
  * another group since the dialog opened stays. A group deleted meanwhile is a conflict. When a
- * write is refused half-way, the deltas already written are undone (in reverse order; a failed
- * undo is logged) and the error is thrown, so a moved student does not end up in two groups or
- * none (review 1.0 m10).
+ * write is refused half-way, the deltas already written are undone (in reverse order) and the
+ * error is thrown, so a moved student does not end up in two groups or none (review 1.0 m10).
+ * When an undo fails too, the error names the groups that stayed changed (ultrareview 1.0 U6).
  */
 export async function saveGroupDeltas(year: string, deltas: readonly GroupDelta[]): Promise<void> {
   const undos: GroupDelta[] = [];
   try {
     for (const delta of deltas) undos.push(await applyGroupDelta(year, delta));
   } catch (e) {
+    const stuck: string[] = [];
     for (const undo of undos.reverse()) {
       try {
         await applyGroupDelta(year, undo);
       } catch (u) {
         console.warn(`[groepen] ${undo.id} not undone after a refused save`, u);
+        stuck.push(groupName(year, undo.id));
       }
     }
-    throw e;
+    if (!stuck.length) throw e;
+    throw new Error(
+      `${userMessage(e)} Een deel van de wijziging is wel opgeslagen en kon niet worden ` +
+        `teruggezet: controleer de leerlingen en gegevens van ${stuck.reverse().join(', ')}.`,
+      { cause: e },
+    );
   }
+}
+
+/** A group's name from the loaded lists, else its id. */
+function groupName(year: string, id: string): string {
+  for (const [key, list] of cache.groups) {
+    if (yearOfKey(key) !== year) continue;
+    const name = list.find((g) => g.id === id)?.name;
+    if (name) return name;
+  }
+  return id;
 }
 
 /** Writes one delta over the group on disk; returns the delta that undoes exactly that write. */
