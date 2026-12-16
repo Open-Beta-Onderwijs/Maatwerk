@@ -138,11 +138,6 @@ function later(ms: number, run: () => void): void {
   timer = setTimeout(run, ms);
 }
 
-/** The open group, or null. */
-export function openVersionGroup(): string | null {
-  return openGroup;
-}
-
 /** Closes the open tray (at once with `instant`, e.g. before the preview opens). */
 export function closeVersions(container: HTMLElement, instant = false): void {
   if (!openGroup) return;

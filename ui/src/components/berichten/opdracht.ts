@@ -29,7 +29,7 @@ const vakLabel = (code: string): string =>
   VAK_CHIPS.find(([c]) => c === code)?.[1]?.toLowerCase() ?? code;
 
 /** "Docenten natuurkunde en scheikunde en wie getagd is". */
-export function opdrachtAudience(vakken: readonly string[]): string {
+function opdrachtAudience(vakken: readonly string[]): string {
   return vakken.length
     ? `Docenten ${joinNl(vakken.map(vakLabel))} en wie getagd is`
     : 'Wie getagd is';

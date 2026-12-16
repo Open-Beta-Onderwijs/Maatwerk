@@ -50,7 +50,7 @@ export function entry(file: EditorFile): FileEntry {
   return e;
 }
 
-export function isEditorFileName(file: string): file is EditorFile {
+function isEditorFileName(file: string): file is EditorFile {
   return files.has(file as EditorFile);
 }
 

@@ -41,7 +41,7 @@ const RING_NAMES = [
 ];
 
 /** The swatches: the 12, plus the user's own colour first when it is none of them. */
-export function ringChoices(current: string | null | undefined): { c: string; name: string }[] {
+function ringChoices(current: string | null | undefined): { c: string; name: string }[] {
   const list = RING_COLOURS.map((c, i) => ({ c, name: RING_NAMES[i]! }));
   const own = (current ?? '').trim();
   if (own && !RING_COLOURS.some((c) => c.toLowerCase() === own.toLowerCase()))

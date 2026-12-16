@@ -51,7 +51,7 @@ export type { ObservatieOption } from './filter-labels';
 export type ToetstypeFilter = 'alle' | 'toets' | 'po';
 
 /** From this window width the filters are a sidebar; below it a drawer (spec 3). */
-export const SIDEBAR_MIN_WIDTH = 1200;
+const SIDEBAR_MIN_WIDTH = 1200;
 
 // ── State ─────────────────────────────────────────────────────────────────────
 const state = {
@@ -383,7 +383,7 @@ function openDrawer(): void {
   aside.querySelector<HTMLElement>('.fs-close')?.focus();
 }
 
-export function closeDrawer(): void {
+function closeDrawer(): void {
   if (!aside || !drawerOpen) return;
   drawerOpen = false;
   aside.classList.remove('fs--open');

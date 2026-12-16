@@ -28,7 +28,7 @@ export interface SeedOptions {
 }
 
 /** The step 23 grading of Valtoren (`grading: true`). */
-export const VALTOREN_GRADING = {
+const VALTOREN_GRADING = {
   scores: { 'cat-theorie': 6, 'cat-uitvoering': 7, 'cat-extra': 2, 'cat-samen': 3 },
   observations: ['obs-po-netjes'],
   po: {

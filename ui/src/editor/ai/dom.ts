@@ -74,7 +74,7 @@ const MONOGRAMS: Record<string, string> = {
   copilot: 'CP',
 };
 
-export function monogram(key: string, name: string): { text: string; colour: string } {
+function monogram(key: string, name: string): { text: string; colour: string } {
   const m = MONOGRAMS[key];
   if (m) return { text: m, colour: `var(--provider-${key})` };
   const text = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2) || '?';

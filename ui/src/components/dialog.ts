@@ -20,9 +20,9 @@ import { esc } from '../utils/html';
 import { setBusy } from './button';
 import { tabWithin } from './focus-trap';
 
-export type DialogSize = 'sm' | 'md' | 'form' | 'lg' | 'xl' | 'full';
+type DialogSize = 'sm' | 'md' | 'form' | 'lg' | 'xl' | 'full';
 
-export interface DialogTab {
+interface DialogTab {
   id: string;
   label: string;
   disabled?: boolean;
@@ -592,7 +592,7 @@ export function hasDirtyDialog(): boolean {
 }
 
 /** The dialog on top, or null. */
-export function topDialog(): Dialog | null {
+function topDialog(): Dialog | null {
   return stack[stack.length - 1] ?? null;
 }
 

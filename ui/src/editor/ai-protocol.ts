@@ -10,7 +10,7 @@ import type { Json } from '../bridge/api';
 import type { AiEvent, ProviderKey, Starter } from '../bridge/ai-api';
 
 /** The methods the editor may call, with the arguments it passes (no gebruiker, no opdracht). */
-export const AI_METHODS = [
+const AI_METHODS = [
   'info',
   'detect',
   'send',

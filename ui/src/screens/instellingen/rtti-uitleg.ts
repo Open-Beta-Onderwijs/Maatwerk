@@ -191,7 +191,7 @@ function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string 
 }
 
 /** "Bijvoorbeeld: X" -> "X": the example text that "Standaardtekst invullen" puts in a field. */
-export function exampleText(placeholder: string): string {
+function exampleText(placeholder: string): string {
   return placeholder.replace(/^Bijvoorbeeld: /, '');
 }
 

@@ -29,7 +29,7 @@ export function wrapWithFunction(v: EditorView, fn: string): void {
 }
 
 /** True when the cursor is inside $…$ (as the syntax colouring reads it). */
-export function isCursorInMath(v: EditorView): boolean {
+function isCursorInMath(v: EditorView): boolean {
   return inMathAt(v.state.doc.toString(), v.state.selection.main.head);
 }
 
@@ -163,7 +163,7 @@ export function genGrid(cols: readonly number[]): string {
 
 // ── Figures ───────────────────────────────────────────────────────────────────
 
-export const FIGURE_CAPTION = 'Onderschrift hier';
+const FIGURE_CAPTION = 'Onderschrift hier';
 
 /** Label for a new figure: `name` made a valid label, unique within the document. */
 export function figureLabel(v: EditorView, name: string): string {

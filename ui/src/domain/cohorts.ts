@@ -81,7 +81,7 @@ function orderKey(g: CohortGroup): [string, number, string] {
   return [g.subject ?? '', vRank, soorten(g).join(',')];
 }
 
-export function compareGroups(a: CohortGroup, b: CohortGroup): number {
+function compareGroups(a: CohortGroup, b: CohortGroup): number {
   const ka = orderKey(a);
   const kb = orderKey(b);
   const soortRank = (key: string) => {

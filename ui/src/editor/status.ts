@@ -11,7 +11,7 @@
 // Warnings of a good compile that the text does not mark (`setRenderWarnings`: a box for a
 // missing glyph in lib.typ, a warning without a place) turn that state into a warning button.
 
-export type PillKind = 'busy' | 'ok' | 'info' | 'warning' | 'error';
+type PillKind = 'busy' | 'ok' | 'info' | 'warning' | 'error';
 
 interface Message {
   text: string;
@@ -167,11 +167,6 @@ export function setRenderError(details: string | null): void {
 export function setRenderWarnings(warnings: { count: number; details: string } | null): void {
   renderWarnings = warnings;
   render();
-}
-
-/** Whether a compile error is shown. */
-export function hasRenderError(): boolean {
-  return renderError !== null;
 }
 
 /** "<naam> is bezig" while an AI run works on a copy (step 32b, board 59); null when done. */

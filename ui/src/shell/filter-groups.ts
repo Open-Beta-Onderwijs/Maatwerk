@@ -17,7 +17,7 @@ import type { FilterGroup, MultiGroup, MultiGroupId } from './filter-model';
 import type { ScreenName } from './nav';
 
 /** The filter state the groups show (`filter-bar.ts` owns it). */
-export interface GroupState {
+interface GroupState {
   adminSubject: string | null;
   schoolsoorten: ReadonlySet<string>;
   jaarlagen: ReadonlySet<string>;

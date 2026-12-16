@@ -18,7 +18,7 @@ const LABELS: Record<string, string> = {
 };
 
 /** What each number does and how its scores count (user 2026-12-04, backlog 47). */
-export const TOTAL_EXPLAINED: Record<string, string> = {
+const TOTAL_EXPLAINED: Record<string, string> = {
   P: 'De punten waaruit het cijfer berekend wordt, met de N-term. Per leerling voer je het behaalde aantal in.',
   B: 'Bonuspunten tellen op bij de behaalde punten, maar niet bij het maximum. Een cijfer komt nooit boven de 10.',
   D: 'Diagnostische punten voer je wel in, maar ze tellen in geen enkel cijfer mee.',

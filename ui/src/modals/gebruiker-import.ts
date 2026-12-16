@@ -85,7 +85,7 @@ function changeTable(items: readonly UserImportItem[], reactivated: boolean): st
 }
 
 /** The whole plan as the preview (decision 113). */
-export function userPlanHtml(plan: UserImportPlan): string {
+function userPlanHtml(plan: UserImportPlan): string {
   const writes = plan.nieuw.length + plan.bijgewerkt.length + plan.heractiveerd.length;
   const stripped = [...plan.nieuw, ...plan.bijgewerkt, ...plan.heractiveerd].filter(
     (i) => i.achternaamWas !== undefined,

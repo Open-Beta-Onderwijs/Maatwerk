@@ -32,7 +32,7 @@ function setCount(btn: HTMLButtonElement, n: number): void {
 }
 
 /** Reads the threads again and sets the pill. */
-export async function refreshBerichtenButton(): Promise<void> {
+async function refreshBerichtenButton(): Promise<void> {
   const btn = button();
   if (!btn || btn.classList.contains('hidden')) return;
   const mine = ++seq;

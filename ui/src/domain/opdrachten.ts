@@ -184,7 +184,7 @@ export function vraagCardReason(
 }
 
 /** A reason for an opdracht: an observatie, a grade card or a question card. */
-export type Reason = Observatie | { icon: string; naam: string };
+type Reason = Observatie | { icon: string; naam: string };
 
 export interface Assignment {
   student: Student;

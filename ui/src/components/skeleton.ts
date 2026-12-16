@@ -10,11 +10,6 @@ function size(v: number | string): string {
   return typeof v === 'number' ? `${v}px` : v;
 }
 
-/** A grade pill placeholder (44×24, radius 6). */
-export function skelPill(): string {
-  return '<span class="skel skel--pill" aria-hidden="true"></span>';
-}
-
 /** A text line placeholder (one line of body text high). */
 export function skelLine(width: number | string = '100%'): string {
   return `<span class="skel skel--line" aria-hidden="true" data-w="${size(width)}"></span>`;

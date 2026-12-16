@@ -55,10 +55,6 @@ const THEMES: [Theme, string][] = [
 
 let open: { el: HTMLElement; close: (focusAnchor: boolean) => void } | null = null;
 
-export function isUserMenuOpen(): boolean {
-  return open !== null;
-}
-
 export function closeUserMenu(focusAnchor = false): void {
   open?.close(focusAnchor);
 }

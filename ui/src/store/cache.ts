@@ -58,7 +58,7 @@ class TrackedSlot<V> {
 }
 
 /** The key of a year's list per vak; `ALL` is the admin's list of every vak's groups. */
-export const ALL = '*';
+const ALL = '*';
 export const listKey = (year: string, subject: string | null): string =>
   `${year}/${subject ?? ALL}`;
 /** The year of a list key. */

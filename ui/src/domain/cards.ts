@@ -13,7 +13,7 @@ import type { Exam } from './types';
 import { examNumber } from './exam-info';
 
 /** One bar of a student card: one test (its best attempt), in volgnummer order. */
-export interface CardBar {
+interface CardBar {
   grade: number;
   /** "3 · Elektriciteit: 6,8" (the bar's tooltip). */
   title: string;

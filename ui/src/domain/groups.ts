@@ -10,7 +10,7 @@ import type { Group, StudentId } from './types';
 import { opaqueId } from './v2';
 
 /** Group fields shown in the overview, in display order. */
-export const GROUP_FIELDS = [
+const GROUP_FIELDS = [
   'name',
   'jaarlaag',
   'subject',
@@ -19,9 +19,9 @@ export const GROUP_FIELDS = [
   'docenten',
 ] as const;
 
-export type GroupField = (typeof GROUP_FIELDS)[number];
+type GroupField = (typeof GROUP_FIELDS)[number];
 
-export interface GroupFieldChange {
+interface GroupFieldChange {
   field: GroupField;
   before: unknown;
   after: unknown;

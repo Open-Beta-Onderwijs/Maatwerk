@@ -17,7 +17,7 @@ const pending = new Map<number, Pending>();
  * Not by `evt.source`: WebKit reports answers that the main window posts from a promise
  * callback with this frame itself as the source (seen on CI, Linux and macOS, and in WebKit).
  */
-export function fromApp(evt: MessageEvent): boolean {
+function fromApp(evt: MessageEvent): boolean {
   return evt.origin === window.location.origin;
 }
 

@@ -26,7 +26,7 @@ export interface User {
 }
 
 /** `school.json` `secties.<vak>`: who leads the sectie, and whether it has a gast (step 36). */
-export interface Sectie {
+interface Sectie {
   voorzitter?: string | null;
   secretaris?: string | null;
   gast?: boolean;

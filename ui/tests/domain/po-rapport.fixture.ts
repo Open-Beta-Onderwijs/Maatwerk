@@ -144,7 +144,7 @@ export const RUBRIC: Rubric = {
   ],
 };
 
-export const OBSERVATIES: Observatie[] = [
+const OBSERVATIES: Observatie[] = [
   {
     id: 'obs-po-formule',
     icon: '➗',
@@ -176,7 +176,7 @@ export const OBSERVATIES: Observatie[] = [
 const student = (id: string, voornaam: string, achternaam: string, tussenvoegsel = ''): Student =>
   ({ id, voornaam, tussenvoegsel, achternaam, stamklas: '5' }) as Student;
 
-export const STUDENTS: Student[] = [
+const STUDENTS: Student[] = [
   student('900101', 'Sem', 'Dijkstra'),
   student('900102', 'Emma', 'Kok'),
   student('900103', 'Bas', 'Vos'),
@@ -185,7 +185,7 @@ export const STUDENTS: Student[] = [
   student('900106', 'Lotte', 'Bakker'),
 ];
 
-export const CLASSES: Record<string, string> = {
+const CLASSES: Record<string, string> = {
   '900101': '5A',
   '900102': '5A',
   '900103': '5B',

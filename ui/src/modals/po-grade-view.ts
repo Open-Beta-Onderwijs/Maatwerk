@@ -49,7 +49,7 @@ export function ticks(max: number): number[] {
 }
 
 /** Half the slider thumb: the track's first and last positions lie this far inside the input. */
-export const THUMB_HALF = 8;
+const THUMB_HALF = 8;
 
 /**
  * Where tick `t` of `max` sits under the slider, as a CSS `left` (applied as style data): the

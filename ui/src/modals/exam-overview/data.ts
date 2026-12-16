@@ -43,7 +43,7 @@ export interface StudentData {
   obs: string[];
 }
 
-export interface ObsCount {
+interface ObsCount {
   count: number;
   byGroup: Record<string, number>;
   byGradeGroup: number[];
@@ -54,7 +54,7 @@ export interface Graded {
   grade: number;
 }
 
-export interface GroupStats {
+interface GroupStats {
   group: Group;
   grades: number[];
   attempts: StatAttempt[];

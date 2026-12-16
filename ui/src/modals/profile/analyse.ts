@@ -20,7 +20,7 @@ import type { ProfileData, ProfileTest } from './data';
 import { byObsName } from '../../overview/obs-bars';
 
 /** The attempts of a school year, or of the examendossier (`se`). */
-export function rttiTests(d: ProfileData, key: string): ProfileTest[] {
+function rttiTests(d: ProfileData, key: string): ProfileTest[] {
   return d.attempts.filter((t) =>
     key === 'se' ? t.exam.type === 'pta' : t.exam.academic_year === key,
   );

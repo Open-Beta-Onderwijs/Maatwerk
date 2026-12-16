@@ -45,7 +45,7 @@ export interface LiveHost {
 // ── Diagnostics ────────────────────────────────────────────────────────────
 
 /** The diagnostics of `file` for CodeMirror, ranges clamped to the document. */
-export function cmDiagnostics(
+function cmDiagnostics(
   diagnostics: EditorDiagnostic[],
   file: string,
   docLength: number,
@@ -112,7 +112,7 @@ const COMPLETION_TYPES: Record<string, string> = {
   syntax: 'keyword',
 };
 
-export function toCompletion(item: EditorCompletions['items'][number]): Completion {
+function toCompletion(item: EditorCompletions['items'][number]): Completion {
   return {
     label: item.label,
     type: COMPLETION_TYPES[item.kind] ?? 'text',

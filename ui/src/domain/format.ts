@@ -7,7 +7,7 @@ import { round0, round1 } from './core';
 import type { AverageFormat } from './statistics';
 
 /** Shown for a missing grade. */
-export const NO_GRADE = '—';
+const NO_GRADE = '—';
 
 function comma(s: string): string {
   return s.replace('.', ',');

@@ -22,7 +22,7 @@ export function qKind(q: Pick<Question, 'kind'>): QuestionKind {
 }
 
 /** RTTI percentage per category, or 'NVT' when the category has no points. */
-export type RttiPct = number | 'NVT';
+type RttiPct = number | 'NVT';
 
 /** Points scored and possible. */
 export interface Points {

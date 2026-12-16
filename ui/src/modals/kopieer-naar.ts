@@ -33,7 +33,7 @@ interface TeacherLike {
 }
 
 /** The active teachers of `vak` (not the admin), by name. */
-export function teachersOf(users: readonly TeacherLike[], vak: string): TeacherLike[] {
+function teachersOf(users: readonly TeacherLike[], vak: string): TeacherLike[] {
   return users
     .filter((u) => u.actief !== false && !u.isAdmin && (u.vakken ?? []).includes(vak))
     .sort((a, b) => (fullName(a) as string).localeCompare(fullName(b) as string, 'nl'));
@@ -69,7 +69,7 @@ interface SectieDialog {
 }
 
 /** An accepted pincode, but the copy made nothing (review 1.0 n50). */
-export const NOTHING_COPIED = 'Er is niets gekopieerd.';
+const NOTHING_COPIED = 'Er is niets gekopieerd.';
 
 function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
   const display = SUBJECT_DISPLAY;
@@ -256,7 +256,7 @@ export async function openKopieerNaar(
 }
 
 /** The observaties a rubric links (at the top and per category), once each. */
-export function rubricObsIds(r: Pick<Rubric, 'obs_ids' | 'categories'>): string[] {
+function rubricObsIds(r: Pick<Rubric, 'obs_ids' | 'categories'>): string[] {
   const ids = [...(r.obs_ids ?? []), ...r.categories.flatMap((c) => c.obs_ids ?? [])];
   return [...new Set(ids)];
 }

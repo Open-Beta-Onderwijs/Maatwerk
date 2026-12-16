@@ -76,11 +76,6 @@ export function closeModal(): void {
   currentModal()?.close();
 }
 
-/** Close the current modal through its close guard (like ✕). */
-export function requestCloseModal(): Promise<boolean> {
-  return currentModal()?.requestClose() ?? Promise.resolve(false);
-}
-
 // ── Unsaved changes ───────────────────────────────────────────────────────────
 // A modal with a form registers guardModalClose(isDirty); closing it with ✕, Escape or a click
 // next to it then asks for confirmation while isDirty() is true. Annuleren and closing after

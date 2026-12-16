@@ -31,7 +31,7 @@ import { RenderCache } from './cache';
 import { cardSlots, gridHeight, pageInView } from './layout';
 import { PreviewDrawer, previewBerichtenButtonHtml, type PreviewThread } from './berichten';
 
-export type { PreviewButton, PreviewVersion, PreviewVersions } from './header';
+export type { PreviewButton, PreviewVersions } from './header';
 export { previewButtonHtml } from './header';
 
 export interface PreviewItem {

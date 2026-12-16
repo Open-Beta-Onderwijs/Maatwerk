@@ -38,24 +38,13 @@ const KIND_LABEL: Record<string, string> = {
   stray: 'Los bestand',
 };
 
-/** "3 fouten, 1 waarschuwing" (Dutch counts). */
-export function issueCounts(issues: Pick<DataIssue, 'severity'>[]): string {
-  const errors = issues.filter((i) => i.severity === 'error').length;
-  const warnings = issues.length - errors;
-  if (!issues.length) return 'Geen fouten of waarschuwingen.';
-  return [
-    `${errors} ${errors === 1 ? 'fout' : 'fouten'}`,
-    `${warnings} ${warnings === 1 ? 'waarschuwing' : 'waarschuwingen'}`,
-  ].join(', ');
-}
-
 /** True when the admin should be told at login: an error or a changed file. */
 export function needsAttention(check: DataCheck): boolean {
   return check.issues.some((i) => i.severity === 'error' || i.kind === 'stamp');
 }
 
 /** Errors before warnings, otherwise in the order of the check. */
-export function sortedIssues<T extends Pick<DataIssue, 'severity'>>(issues: T[]): T[] {
+function sortedIssues<T extends Pick<DataIssue, 'severity'>>(issues: T[]): T[] {
   const rank = (i: T) => (i.severity === 'error' ? 0 : 1);
   return [...issues].sort((a, b) => rank(a) - rank(b));
 }
@@ -85,7 +74,7 @@ interface CardActions {
  * Maatwerk: "Accepteren" and "Herstellen uit snapshot" (an afgeschermd file that does not open:
  * only the restore); every finding: "Map openen".
  */
-export function issueCards(check: DataCheck, at: Date, actions: CardActions): HTMLElement {
+function issueCards(check: DataCheck, at: Date, actions: CardActions): HTMLElement {
   const wrap = el('div', 'gegevens-cards');
   const errors = check.issues.filter((i) => i.severity === 'error').length;
   const warnings = check.issues.length - errors;

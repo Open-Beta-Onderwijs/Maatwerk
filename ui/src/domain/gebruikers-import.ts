@@ -25,7 +25,7 @@ export interface ImportUser {
 }
 
 /** The fields an import sets, in preview order. */
-export const IMPORT_FIELDS = [
+const IMPORT_FIELDS = [
   'voornaam',
   'tussenvoegsel',
   'achternaam',
@@ -55,7 +55,7 @@ export interface UserImportItem {
   achternaamWas?: string;
 }
 
-export interface SkippedRow {
+interface SkippedRow {
   row: number;
   /** What identifies the row: its Afkorting, else its name. */
   label: string;
@@ -82,7 +82,7 @@ export interface UserImportOptions {
 }
 
 /** The columns a gebruikers CSV must have (decision 111), any case. */
-export const USER_COLUMNS = [
+const USER_COLUMNS = [
   'Voornaam',
   'Tussenvoegsel',
   'Achternaam',

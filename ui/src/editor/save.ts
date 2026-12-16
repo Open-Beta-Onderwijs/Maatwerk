@@ -70,7 +70,7 @@ function showConflict(on: boolean, file: EditorFile | null = null): void {
 }
 
 /** Writes the text of `file` (default: the one shown); resolves to true when saved. */
-export function saveNow(file: EditorFile = editor.current): Promise<boolean> {
+function saveNow(file: EditorFile = editor.current): Promise<boolean> {
   const e = entry(file);
   const content = textOf(file) ?? '';
   saving = saving.then(async () => {
@@ -174,7 +174,7 @@ export async function closeAfterSave(type: 'editor-close' | 'editor-berichten'):
 }
 
 /** Replaces the editor text without saving it (one undoable change). */
-export function replaceDoc(text: string): void {
+function replaceDoc(text: string): void {
   const view = editor.view;
   if (!view) return;
   replacingDoc = true;

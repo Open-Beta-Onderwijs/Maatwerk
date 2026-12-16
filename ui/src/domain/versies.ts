@@ -53,7 +53,7 @@ export function nextLetter(taken: Iterable<string>): string | null {
 }
 
 /** A free letter to suggest after `taken`: the next one, else the first gap. */
-export function suggestLetter(taken: string[]): string | null {
+function suggestLetter(taken: string[]): string | null {
   return (
     nextLetter(taken) ?? [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].find((c) => !taken.includes(c)) ?? null
   );

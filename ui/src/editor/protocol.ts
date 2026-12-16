@@ -8,7 +8,7 @@ import type { Suggestion } from '../domain/berichten';
 import type { AiRequestMessage } from './ai-protocol';
 
 /** The files of an opdracht folder the editor may read and write (C14, ADR-0002 5a). */
-export const EDITOR_FILES = ['opdracht.typ', 'main.typ', 'lib.typ'] as const;
+const EDITOR_FILES = ['opdracht.typ', 'main.typ', 'lib.typ'] as const;
 export type EditorFile = (typeof EDITOR_FILES)[number];
 
 export function isEditorFile(v: unknown): v is EditorFile {

@@ -44,7 +44,7 @@ export function obsCounts(
   return counts;
 }
 
-export type YearExam = Exam & { academic_year?: string };
+type YearExam = Exam & { academic_year?: string };
 
 export interface ProfileTest extends HistoryEntry {
   exam: YearExam;

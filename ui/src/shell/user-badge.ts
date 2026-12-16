@@ -58,7 +58,7 @@ function lookNotSaved(e: unknown): void {
   toast(`Je weergave is niet opgeslagen. ${userMessage(e)}`, 'error');
 }
 
-export function roleLabel(role: ActiveRole | null): string {
+function roleLabel(role: ActiveRole | null): string {
   if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
   if (!role?.bestuur) return '';
   const name = role.kind === 'secretaris' ? 'Sectiesecretaris' : 'Sectievoorzitter';

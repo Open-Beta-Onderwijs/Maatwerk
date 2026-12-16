@@ -36,7 +36,7 @@ export function compareOpdrachten(a: OpdFields, b: OpdFields): number {
 }
 
 /** The letter badge before the name (spec 3); "" without a letter. */
-export function versionBadge(o: OpdFields): string {
+function versionBadge(o: OpdFields): string {
   const l = letterOf(o);
   return l
     ? `<span class="vbadge" title="Versie ${esc(l)}"><span class="skel-sr">Versie </span>${esc(l)}</span>`

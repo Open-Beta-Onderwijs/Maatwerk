@@ -103,7 +103,7 @@ function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolea
 }
 
 /** " · 3 onvoldoendes (25%)" over the graded rows of a group, empty without grades (decision 195). */
-export function failsExtra(list: readonly StudentData[]): string {
+function failsExtra(list: readonly StudentData[]): string {
   const text = examFailsText(list.flatMap((d) => (d.grade === null ? [] : [d.grade])));
   return text ? ` · ${esc(text)}` : '';
 }

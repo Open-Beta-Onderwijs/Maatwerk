@@ -18,7 +18,7 @@ const VARIANT_TO_FILTER: Record<string, string> = {
   wisd: 'WisD',
 };
 
-export interface ExamGroup {
+interface ExamGroup {
   docenten?: string[];
   jaarlaag?: unknown;
   schoolsoort?: string[];

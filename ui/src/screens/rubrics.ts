@@ -39,7 +39,7 @@ let usageKnown = false;
 /** The rubrics of the last render, for the click handler. */
 let all: Rubric[] = [];
 
-export function usesOf(id: string): RubricUse[] {
+function usesOf(id: string): RubricUse[] {
   return usage[id] ?? [];
 }
 

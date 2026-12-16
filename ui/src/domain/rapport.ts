@@ -40,11 +40,11 @@ import { examWisSubs } from './wis-subs';
  * The RTTI colours in the rapport: the app's (design spec 2.6, `RTTI_HEX`), user 2026-11-30.
  * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
  */
-export const RTTI_COLORS: Record<string, string> = Object.fromEntries(
+const RTTI_COLORS: Record<string, string> = Object.fromEntries(
   Object.entries(RTTI_HEX).map(([cat, hex]) => [cat, hex.toLowerCase()]),
 );
 
-export function lerpHex(hex1: string, hex2: string, t: number): string {
+function lerpHex(hex1: string, hex2: string, t: number): string {
   const h = (hex: string) => [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
@@ -93,7 +93,7 @@ const isNotEntered = (v: unknown) =>
  * from `classQuestions`. An "alleen puntentotaal" exam (decision 99) has the rows P, B, D,
  * labelled by id, without the bonus or diag. row when its maximum is 0.
  */
-export function assembleVragen(
+function assembleVragen(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
   classResults: ClassQuestion[],
@@ -125,7 +125,7 @@ export function assembleVragen(
 }
 
 /** The rapport names wiskunde onderbouw plain "Wiskunde". */
-export const WI_SUB_DISPLAY: Record<string, string> = { wisob: VAK_NAMES.wi, ...WI_VARIANT_NAMES };
+const WI_SUB_DISPLAY: Record<string, string> = { wisob: VAK_NAMES.wi, ...WI_VARIANT_NAMES };
 
 export const SUBJECT_DISPLAY: Record<string, string> = VAK_NAMES;
 
@@ -244,7 +244,7 @@ export function buildLeeradviesRows(
 }
 
 /** The v1 folder `templates/RTTI explanations and advices/` became this (ADR-0003 C11). */
-export const RTTI_EXPL_DIR = 'templates/rtti';
+const RTTI_EXPL_DIR = 'templates/rtti';
 
 /** Path of an explanation/advice file; the editor uses fileKey `wisa`..`wisd` for wiskunde 4-6. */
 export function rttiExplFilePath(fileKey: string | undefined, jaar: string | number | undefined) {

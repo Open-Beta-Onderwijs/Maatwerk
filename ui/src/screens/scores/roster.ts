@@ -44,7 +44,7 @@ export function examObservaties(
 }
 
 /** JSON with sorted keys, so two versions of an object compare regardless of key order. */
-export function stableStringify(v: unknown): string {
+function stableStringify(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
   if (v && typeof v === 'object') {
     const o = v as Record<string, unknown>;

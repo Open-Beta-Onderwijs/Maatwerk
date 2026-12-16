@@ -32,7 +32,7 @@ import type { Exam, Override, Question, QuestionScores } from './types';
 export type GridCell = string | boolean | number | null | undefined;
 
 /** What recomputeRow derived for a row's Cijfer cell (look and tooltip). */
-export interface GradeInfo {
+interface GradeInfo {
   calculatedGrade: number | null;
   overridden: boolean;
   stale: boolean;

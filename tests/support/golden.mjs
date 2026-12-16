@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The reference commit every logic golden and reference Typst golden was captured at. */
 export const REFERENCE_COMMIT = '0e30a70cbe4e9286bd54efa5722fb7532c1be308';
 export const LOGIC_DIR = path.join(REPO_ROOT, 'tests', 'golden', 'logic');
@@ -62,5 +62,5 @@ export async function capture(fn) {
   }
 }
 
-export const goldenPath = (name) => path.join(LOGIC_DIR, `${name}.json`);
+const goldenPath = (name) => path.join(LOGIC_DIR, `${name}.json`);
 export const readGolden = (name) => JSON.parse(fs.readFileSync(goldenPath(name), 'utf8'));

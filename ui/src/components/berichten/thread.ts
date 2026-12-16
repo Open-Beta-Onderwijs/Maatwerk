@@ -34,7 +34,7 @@ export type ThreadApi = Pick<
   'berichtenThread' | 'berichtenPost' | 'berichtenEdit' | 'berichtenDelete' | 'berichtenMarkRead'
 >;
 
-export type ThreadUser = User;
+type ThreadUser = User;
 
 /** What a tag's target looks like now (decision 121, 124). */
 export interface TagState {

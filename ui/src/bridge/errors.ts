@@ -33,7 +33,7 @@ export function backendError(
 }
 
 /** Framework failures (bad arguments, unknown command) reject with a string, not our shape. */
-export function asCommandError(error: unknown): CommandError | null {
+function asCommandError(error: unknown): CommandError | null {
   if (typeof error === 'object' && error !== null && 'code' in error && 'message' in error) {
     return error as CommandError;
   }

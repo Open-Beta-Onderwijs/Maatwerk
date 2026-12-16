@@ -16,7 +16,7 @@ import type { RenderedBatch } from '../bridge/api';
 import { versionName } from '../domain/versies';
 
 /** The batch job for one plain copy of `opdracht`. */
-export function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam' | 'versie'>) {
+function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam' | 'versie'>) {
   return {
     key: opdracht.id,
     opdrachtId: opdracht.id,

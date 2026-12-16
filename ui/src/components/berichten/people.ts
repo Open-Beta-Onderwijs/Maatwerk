@@ -67,7 +67,7 @@ export function audienceLine(p: People): string {
 }
 
 /** The linked teachers: group docenten, voorzitter, secretaris and the admins (decision 100). */
-export function linkedIds(p: People): Set<string> {
+function linkedIds(p: People): Set<string> {
   if (p.linked) return p.linked;
   const ids = new Set(p.groups.flatMap((g) => g.docenten ?? []));
   for (const id of [Store.voorzitterOf(p.vak), Store.secretarisOf(p.vak)]) if (id) ids.add(id);

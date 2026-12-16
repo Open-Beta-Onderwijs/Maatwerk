@@ -59,10 +59,10 @@ export function exam(id, questions, extra = {}) {
 }
 
 /** Points that give `grade` on a 100-point, n = 1 exam: S = (grade - 1) / 9 * 100. */
-export const pointsFor = (grade) => Math.round(((grade - 1) / 9) * 100 * 100) / 100;
+const pointsFor = (grade) => Math.round(((grade - 1) / 9) * 100 * 100) / 100;
 
 /** Ten 10-point questions; spreads `total` greedily. */
-export function tenByTen(total) {
+function tenByTen(total) {
   const qs = {};
   let left = total;
   for (let i = 1; i <= 10 && left > 0; i++) {
@@ -72,7 +72,7 @@ export function tenByTen(total) {
   }
   return qs;
 }
-export const TEN_BY_TEN = Array.from({ length: 10 }, (_, i) => [10, ['R', 'T1', 'T2', 'I'][i % 4]]);
+const TEN_BY_TEN = Array.from({ length: 10 }, (_, i) => [10, ['R', 'T1', 'T2', 'I'][i % 4]]);
 
 /**
  * Writes a data folder. spec: { years: { [year]: { students, exams, groups,

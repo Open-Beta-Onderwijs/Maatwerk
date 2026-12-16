@@ -90,7 +90,7 @@ function gradeGroupCard(
  * category with the pooled percentage of each grade group, laid out as "Observaties per
  * cijfergroep". `rttiByGradeGroup` is the core's (pooled points of the normal questions).
  */
-export function rttiGradeGroupsHtml(data: ExamOverviewData): string {
+function rttiGradeGroupsHtml(data: ExamOverviewData): string {
   const graded = data.attempts.filter((a) => a.grade !== null);
   if (!graded.length) return '';
   const pcts = rttiByGradeGroup(graded).map((p) => rttiPercents(p, [...RTTI_CATS]));
@@ -149,14 +149,7 @@ export function verloopHtml(points: RttiLinePoint[], width: number, currentId: s
 }
 
 /** Colours of the six grade groups (spec 4.6.6). */
-export const GRADE_GROUP_COLORS = [
-  '#C62828',
-  '#E5736B',
-  '#F2C94C',
-  '#CFC255',
-  '#A6C266',
-  '#6DBE77',
-];
+const GRADE_GROUP_COLORS = ['#C62828', '#E5736B', '#F2C94C', '#CFC255', '#A6C266', '#6DBE77'];
 
 export function observatiesHtml(data: ExamOverviewData): string {
   const { observaties, obs } = data;

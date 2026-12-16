@@ -11,7 +11,7 @@ import type { TestKind } from '../domain/test-type';
 import { esc } from '../utils/html';
 import { axisPct, kindClass } from './common';
 
-export interface BoxPoint {
+interface BoxPoint {
   name: string;
   grade: number;
 }

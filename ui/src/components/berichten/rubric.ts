@@ -18,7 +18,7 @@ export type RubricLike = Pick<Rubric, 'id' | 'naam' | 'subject'> & {
 };
 
 /** The `#` suggestions: the rubric's categorieën in order. */
-export function categorieSuggestions(r: RubricLike): Suggestion[] {
+function categorieSuggestions(r: RubricLike): Suggestion[] {
   return (r.categories ?? []).map((c) => ({
     kind: 'categorie',
     id: c.id,
@@ -29,7 +29,7 @@ export function categorieSuggestions(r: RubricLike): Suggestion[] {
 }
 
 /** "Docenten natuurkunde en wie getagd is" (`wi`: wiskunde). */
-export function rubricAudience(vak: string): string {
+function rubricAudience(vak: string): string {
   return vak
     ? `Docenten ${subjectDisplayName(vak).toLowerCase()} en wie getagd is`
     : 'Wie getagd is';

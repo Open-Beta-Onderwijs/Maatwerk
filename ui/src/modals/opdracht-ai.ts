@@ -9,7 +9,7 @@ import type { AiApi, ProviderKey } from '../bridge/ai-api';
 import { switchControl } from '../components/switch';
 import { h } from '../utils/dom';
 
-export interface AiStartChoice {
+interface AiStartChoice {
   provider: ProviderKey;
   message: string;
 }

@@ -14,12 +14,12 @@ import { ICONS } from '../../utils/icons';
 import { threadList } from './threads';
 
 /** "@ 2" tagged, "2" else (board 68). */
-export function markerText(s: Pick<ThreadSummary, 'unread' | 'tagged'>): string {
+function markerText(s: Pick<ThreadSummary, 'unread' | 'tagged'>): string {
   return `${s.tagged > 0 ? '@ ' : ''}${s.unread}`;
 }
 
 /** "Berichten: 2 ongelezen, je bent getagd". */
-export function markerAria(s: Pick<ThreadSummary, 'unread' | 'tagged'>): string {
+function markerAria(s: Pick<ThreadSummary, 'unread' | 'tagged'>): string {
   return `Berichten: ${s.unread} ongelezen${s.tagged > 0 ? ', je bent getagd' : ''}`;
 }
 
@@ -40,8 +40,7 @@ export interface MarkerOptions {
 }
 
 /** The Verzamelkaart's tooltip: where the messages are. */
-export const FAMILY_TITLE =
-  'Berichten bij een van de pogingen: klap de pogingen uit om te zien bij welke';
+const FAMILY_TITLE = 'Berichten bij een van de pogingen: klap de pogingen uit om te zien bij welke';
 
 function pillEl(counts: Pick<ThreadSummary, 'unread' | 'tagged'>, title: string): HTMLElement {
   const pill = document.createElement('button');
@@ -54,7 +53,7 @@ function pillEl(counts: Pick<ThreadSummary, 'unread' | 'tagged'>, title: string)
 }
 
 /** Draws the markers of `rows` (the user's threads) on the cards in `o.container`. */
-export function drawMarkers(o: MarkerOptions, rows: readonly ThreadSummary[]): void {
+function drawMarkers(o: MarkerOptions, rows: readonly ThreadSummary[]): void {
   const byThread = new Map(rows.map((r) => [r.thread, r]));
   for (const old of o.container.querySelectorAll('.ber-card-pill')) old.remove();
   for (const menu of o.container.querySelectorAll<HTMLElement>(o.menuSelector)) {

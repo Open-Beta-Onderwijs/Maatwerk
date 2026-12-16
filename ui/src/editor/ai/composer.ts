@@ -84,7 +84,7 @@ const IMAGES_CHIP: ChipDef = {
 
 const IMAGES_WARNING =
   'Afbeeldingen kunnen leerlingen tonen (foto’s van werk, uit de klas). Zet dit alleen aan als er geen leerlingen op staan. Geldt alleen voor het volgende bericht.';
-export const FOOTER_TEXT =
+const FOOTER_TEXT =
   'Alleen deze opdracht en de gekozen context worden verstuurd, via jouw eigen abonnement.';
 const PLACEHOLDER = 'Vraag iets over deze opdracht… (sleep of plak een bestand)';
 

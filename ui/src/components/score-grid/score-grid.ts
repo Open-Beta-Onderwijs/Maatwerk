@@ -28,7 +28,7 @@ export interface CellChange {
 }
 
 /** `edit`: the editor or a checkbox; `paste`: Ctrl+V; `clear`: Delete/Backspace or Ctrl+X. */
-export type ChangeSource = 'edit' | 'paste' | 'clear';
+type ChangeSource = 'edit' | 'paste' | 'clear';
 
 export interface KeyContext {
   row: number;
@@ -74,7 +74,7 @@ export interface ScoreGrid {
   destroy(): void;
 }
 
-export interface RenderRegion {
+interface RenderRegion {
   rows?: number[];
   cols?: number[];
 }

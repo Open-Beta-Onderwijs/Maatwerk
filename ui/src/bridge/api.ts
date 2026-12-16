@@ -67,20 +67,13 @@ import type { ChosenFolder, ProblemInfo } from './bindings';
 
 /** Live editor types (generated from Rust, Step 8b). */
 export type {
-  EditorClickJump,
-  EditorCompletion,
   EditorCompletions,
-  EditorCursorJump,
   EditorDiagnostic,
   EditorHover,
-  EditorOpened,
-  EditorPage,
   EditorPoint,
   EditorRange,
   EditorUpdateEvent,
-  EditorVraag,
   EditorVragen,
-  ProjectFileInfo,
 } from './bindings';
 
 export interface BatchJob {
@@ -134,7 +127,7 @@ import type {
   SnapshotEntry,
 } from './bindings';
 /** Result of the PIN methods (Step 7b). */
-export type { PinCheck, PinOutcome } from './bindings';
+export type { PinCheck } from './bindings';
 
 import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';

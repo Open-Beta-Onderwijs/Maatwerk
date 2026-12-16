@@ -16,7 +16,7 @@ export interface Question {
 }
 
 /** Format v3 (step 18, decision 14): a test or a practical assignment (PO). */
-export type ExamKind = 'toets' | 'po';
+type ExamKind = 'toets' | 'po';
 
 export interface Exam {
   id: string;
@@ -212,9 +212,4 @@ export interface Opdracht {
   versieGroep?: string;
   _meta?: Meta;
   [key: string]: unknown;
-}
-
-/** Same student id, whether stored as number or string (ADR-0003 C8). */
-export function sameId(a: StudentId | null | undefined, b: StudentId | null | undefined): boolean {
-  return a !== null && a !== undefined && b !== null && b !== undefined && String(a) === String(b);
 }

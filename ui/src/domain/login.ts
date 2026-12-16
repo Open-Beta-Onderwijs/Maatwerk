@@ -33,7 +33,7 @@ export interface LoginTile {
   role: LoginRole;
 }
 
-export type LoginGroupKey = 'docenten' | 'bestuur' | 'gast' | 'beheer';
+type LoginGroupKey = 'docenten' | 'bestuur' | 'gast' | 'beheer';
 
 export interface LoginGroup {
   key: LoginGroupKey;

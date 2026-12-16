@@ -116,7 +116,7 @@ export interface AiSendRequest {
   buffers: Record<string, string>;
 }
 
-export type Outcome =
+type Outcome =
   'proposal' | 'noChanges' | 'notLoggedIn' | 'cliError' | 'timedOut' | 'stopped' | 'notFound';
 
 export interface Hunk {
@@ -149,7 +149,7 @@ export interface Proposal {
   skipped: string[];
 }
 
-export interface CheckLocation {
+interface CheckLocation {
   file: string;
   line: number;
   column: number;
@@ -191,7 +191,7 @@ export interface ProposalView {
   statuses: Record<string, HunkStatus[]>;
 }
 
-export interface Applied {
+interface Applied {
   text: string;
   applied: number[];
   conflicts: number[];

@@ -7,9 +7,6 @@
 import { vakkenFit } from './vakken';
 import { examWisSubs, type WisSubFields } from './wis-subs';
 
-/** The role string the backend gets at login. */
-export type BackendRole = 'docent' | 'beheer' | `bestuur:${string}`;
-
 export interface GroupLike {
   subject?: string;
   name?: string;
@@ -151,7 +148,7 @@ function clean(v: unknown): unknown {
 }
 
 /** The projectgroep's part of a PO entry, empty values left out (as the core). */
-export function groupGrading(rec: Rec, exam: string): Record<string, unknown> {
+function groupGrading(rec: Rec, exam: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const scores = clean(entry(rec, 'scores', exam));
   if (keep(scores)) out.scores = scores;

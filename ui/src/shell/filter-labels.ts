@@ -30,7 +30,7 @@ export const KLAS_OPTIONS: readonly FilterOption[] = ['1', '2', '3', '4', '5', '
 }));
 
 /** The Toetsen Periode filter (user, 2026-12-10): the periodes a test can have, and none. */
-export const GEEN_PERIODE = 'geen';
+const GEEN_PERIODE = 'geen';
 export const PERIODE_OPTIONS: readonly FilterOption[] = [
   ...['1', '2', '3', '4', '5'].map((k) => ({ key: k, label: `Periode ${k}` })),
   { key: GEEN_PERIODE, label: 'Zonder periode' },
@@ -49,49 +49,6 @@ export function matchesPeriode(
 /** The jaarlaag options of a vak (null: the admin without a vak filter). */
 export function jaarlaagOptions(subject: string | null): readonly FilterOption[] {
   return subject === 'wi' ? WI_JAARLAAG_OPTIONS : KLAS_OPTIONS;
-}
-
-/** "a", "a & b", "a, b & c", with an optional prefix ("Wis A & B"). */
-export function listLabel(items: readonly string[], prefix = ''): string {
-  if (items.length === 1) return prefix + items[0];
-  return prefix + items.slice(0, -1).join(', ') + ' & ' + items[items.length - 1];
-}
-
-export function schoolsoortLabel(selected: ReadonlySet<string>, all: readonly string[]): string {
-  if (selected.size === all.length) return 'Alle schoolsoorten';
-  const arr = all.filter((s) => selected.has(s));
-  if (arr.length === 0) return 'Geen schoolsoorten';
-  if (arr.length === 1) return arr[0]!;
-  if (arr.length === 2) return `${arr[0]} & ${arr[1]}`;
-  return `${arr[0]}, ${arr[1]} +${arr.length - 2}`;
-}
-
-export function jaarlaagLabel(
-  selected: ReadonlySet<string>,
-  options: readonly FilterOption[],
-): string {
-  const wi = options === WI_JAARLAAG_OPTIONS;
-  if (selected.size === options.length && options.every((o) => selected.has(o.key))) {
-    return wi ? 'Onder- & bovenbouw' : 'Alle jaarlagen';
-  }
-  if (wi) {
-    if (selected.size === 0) return 'Geen';
-    const hasOB = selected.has('OB');
-    const selWis = WIS_KEYS.filter((k) => selected.has(k));
-    if (!hasOB && selWis.length === WIS_KEYS.length) return 'Bovenbouw';
-    if (hasOB && selWis.length === 0) return 'Onderbouw';
-    const wisStr =
-      selWis.length === 0
-        ? ''
-        : listLabel(
-            selWis.map((k) => k.replace('Wis', '')),
-            'Wis ',
-          );
-    return hasOB ? `OB & ${wisStr}` : wisStr;
-  }
-  const klassen = [...selected].sort((a, b) => Number(a) - Number(b));
-  if (klassen.length === 0) return 'Geen klassen';
-  return 'Klas ' + listLabel(klassen);
 }
 
 /**
@@ -154,17 +111,4 @@ export interface ObservatieOption {
   id: string;
   naam?: string;
   icon?: string;
-}
-
-export function observatieLabel(
-  selected: ReadonlySet<string> | null,
-  options: readonly ObservatieOption[],
-): string {
-  if (!selected) return 'Alle observaties';
-  if (selected.size === 0) return 'Geen observaties';
-  if (selected.size === 1) {
-    const obs = options.find((o) => selected.has(o.id));
-    return `${obs?.icon ?? ''} ${obs?.naam ?? ''}`.trim();
-  }
-  return `${selected.size} observaties`;
 }

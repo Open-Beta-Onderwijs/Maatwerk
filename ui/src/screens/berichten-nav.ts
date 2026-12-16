@@ -113,7 +113,7 @@ async function openRubricThread(row: ThreadSummary, rubricId: string): Promise<v
  * groups at hand, so an exam thread here offers `@` (colleagues) only; an opdracht thread has its
  * full context. Existing tags show as they were stored.
  */
-export function openThreadDialog(row: ThreadSummary): void {
+function openThreadDialog(row: ThreadSummary): void {
   const me = Store.getActiveUser()?.id;
   const id = parseThreadId(row.thread);
   if (!me || !id) return;

@@ -13,14 +13,14 @@ import { examNumber, type AttemptFields } from '../../domain/exam-info';
 
 type Obj = Record<string, unknown>;
 
-export const BERICHTEN_DIR = 'berichten';
-export const BERICHTEN_MIN_APP_VERSION = '0.41.0';
+const BERICHTEN_DIR = 'berichten';
+const BERICHTEN_MIN_APP_VERSION = '0.41.0';
 /** The first rubric message raises it further (step 51, as core `RUBRIC_BERICHTEN_MIN_APP_VERSION`). */
-export const RUBRIC_BERICHTEN_MIN_APP_VERSION = '0.44.0';
+const RUBRIC_BERICHTEN_MIN_APP_VERSION = '0.44.0';
 /** The read state, one file per user (0.47, decision 199; as core `READ_DIR`/`READ_FIELD`). */
-export const READ_DIR = 'berichten-gelezen';
-export const READ_FIELD = 'gelezen';
-export const TAG_MARK = '\uFFFC';
+const READ_DIR = 'berichten-gelezen';
+const READ_FIELD = 'gelezen';
+const TAG_MARK = '\uFFFC';
 const MAX_TEXT_CHARS = 10_000;
 const MAX_LABEL_CHARS = 200;
 const MAX_CHAIN = 16;
@@ -124,13 +124,6 @@ function rootOf(exams: Map<string, Obj>, examId: string): string | null {
     id = parent;
   }
   return null;
-}
-
-/** The thread of exam `examId` of `year`: its own, one per attempt (as `exam_thread_id`). */
-export function examThreadId(files: BerichtenFiles, year: string, examId: string): string {
-  if (!isYear(year) || !isSegment(examId)) throw invalid(`Onbekende toets: ${examId}`);
-  if (!yearExams(files, year).has(examId)) throw invalid(`Onbekende toets: ${examId}`);
-  return `toets_${year}_${examId}`;
 }
 
 /** The attempt's code as the cards show it (`attemptCode`): `302`, a resit `302-H`. */

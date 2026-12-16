@@ -15,7 +15,7 @@ import { isTotalExam } from '../../domain/total-exam';
 import { histogram, stats, type Histogram, type Stats } from '../../domain/statistics';
 import { miniBars, type MiniBar } from '../cards/mini-hist';
 
-export { MINI_HIST_H, miniBars, type MiniBar } from '../cards/mini-hist';
+export { MINI_HIST_H, type MiniBar } from '../cards/mini-hist';
 import type { Exam, Observatie } from '../../domain/types';
 
 const RTTI: readonly RttiCategory[] = ['R', 'T1', 'T2', 'I'];

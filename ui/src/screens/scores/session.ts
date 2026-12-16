@@ -89,7 +89,7 @@ export function clearUnsaved(student: Student | undefined, col: number): boolean
   return cleared;
 }
 
-export function renderAllGrids(): void {
+function renderAllGrids(): void {
   session.gridInstances.forEach((g) => g.render());
 }
 
@@ -230,7 +230,7 @@ export function asOneStep(fn: () => void): void {
   }
 }
 
-export async function undoLast(): Promise<void> {
+async function undoLast(): Promise<void> {
   const entry = scoreHistory.pop();
   if (!entry) return;
   redoHistory.push(entry);
@@ -240,7 +240,7 @@ export async function undoLast(): Promise<void> {
   updateUndoRedoBtns();
 }
 
-export async function redoLast(): Promise<void> {
+async function redoLast(): Promise<void> {
   const entry = redoHistory.pop();
   if (!entry) return;
   scoreHistory.push(entry);

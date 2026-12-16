@@ -32,7 +32,7 @@ import {
 import { filterObservaties, type ObsFilters } from './observaties/filter';
 
 /** Observatie bewerken (modals/observatie-edit.ts); the list re-renders after a save. */
-export function openObsModal(existingId: string | null): void {
+function openObsModal(existingId: string | null): void {
   // The Toets/PO lock needs every year's tests and every vak's rubrics (review 21 m6).
   void (Store.loadObsUsage() as Promise<void>).then(() =>
     openObsModalTs(existingId, () => void renderObservaties()),

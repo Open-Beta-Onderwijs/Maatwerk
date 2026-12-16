@@ -13,8 +13,8 @@ import { chooseAndRestart } from './choose-folder';
 import { canChooseOther } from './startup-error';
 import { showRecentChanges } from '../modals/wat-is-nieuw';
 
-export const SOURCE_URL = 'https://github.com/Open-Beta-Onderwijs/Maatwerk';
-export const COPYRIGHT = 'Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven';
+const SOURCE_URL = 'https://github.com/Open-Beta-Onderwijs/Maatwerk';
+const COPYRIGHT = 'Copyright © 2026 Open Beta Onderwijs - Matthias Kortleven';
 
 // Loaded on demand: THIRD_PARTY_NOTICES.txt is about 0,5 MB.
 const TEXTS = {
@@ -22,7 +22,7 @@ const TEXTS = {
   notices: () => import('../../../THIRD_PARTY_NOTICES.txt?raw'),
 } as const;
 
-export function aboutHtml(version: string, build: string): string {
+function aboutHtml(version: string, build: string): string {
   return `
     <div class="about-modal">
     <p class="about-version"><strong>Maatwerk</strong> versie ${esc(version)} (build ${esc(build)})</p>
@@ -104,7 +104,7 @@ function wireAbout(root: HTMLElement): void {
 }
 
 /** "Probleem melden": the log folder on this PC and a button that opens it. */
-export function wireProblemReport(
+function wireProblemReport(
   root: HTMLElement,
   api: Pick<MaatwerkApi, 'problemInfo' | 'openLogFolder'>,
 ): void {
@@ -126,7 +126,7 @@ export function wireProblemReport(
 }
 
 /** Where the data folder came from, for "Over Maatwerk" (review 16 M2). */
-export const SOURCE_TEXT: Record<DataFolderStatus['source'] & string, string> = {
+const SOURCE_TEXT: Record<DataFolderStatus['source'] & string, string> = {
   env: 'Ingesteld met MAATWERK_DATA_DIR.',
   dev: 'De projectmap (ontwikkelversie).',
   chosen: 'Gekozen op deze computer.',
@@ -138,7 +138,7 @@ export const SOURCE_TEXT: Record<DataFolderStatus['source'] & string, string> = 
  * screen offers it too (a choice on this PC, or the folder beside the program). A wrong choice
  * is then visible and can be undone without deleting files by hand (review 16 M2).
  */
-export function wireDataFolder(
+function wireDataFolder(
   root: HTMLElement,
   api: Pick<
     MaatwerkApi,

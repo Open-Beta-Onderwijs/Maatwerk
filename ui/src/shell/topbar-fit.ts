@@ -23,7 +23,7 @@ function setTooltips(nav: HTMLElement, on: boolean): void {
 }
 
 /** Takes the steps one by one, as far as needed for every tab to fit. */
-export function fitTopbar(): void {
+function fitTopbar(): void {
   const bar = document.getElementById('topbar');
   const nav = document.getElementById('main-nav');
   if (!bar || !nav || bar.classList.contains('hidden')) return;

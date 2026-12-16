@@ -37,14 +37,14 @@ export interface PoRapportInput {
   original?: Exam;
 }
 
-export interface PoRapportObservatie {
+interface PoRapportObservatie {
   icon: string;
   naam: string;
   uitleg: string;
   leeradvies: string;
 }
 
-export interface PoRapportCategory {
+interface PoRapportCategory {
   name: string;
   soort: string;
   max: number;
@@ -57,14 +57,14 @@ export interface PoRapportCategory {
   observaties: PoRapportObservatie[];
 }
 
-export interface PoRapportLine {
+interface PoRapportLine {
   voor: 'Projectgroep' | 'Persoonlijk';
   label: string;
   value: number;
   text: string;
 }
 
-export interface PoRapportStudent {
+interface PoRapportStudent {
   name: string;
   student_nr: string;
   klas: string;

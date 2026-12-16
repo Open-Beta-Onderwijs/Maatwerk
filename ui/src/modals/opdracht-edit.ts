@@ -41,7 +41,7 @@ interface ObsLike extends Observatie {
 }
 
 /** The observatie fits the chosen values; an empty choice or an empty list always fits. */
-export function obsFitsSelection(
+function obsFitsSelection(
   obs: ObsLike,
   ss: readonly string[],
   vak: readonly string[],

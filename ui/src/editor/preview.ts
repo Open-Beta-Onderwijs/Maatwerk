@@ -93,10 +93,6 @@ let errorTimer: ReturnType<typeof setTimeout> | undefined;
 let lastEditAt = 0;
 let cursorTimer: ReturnType<typeof setTimeout> | undefined;
 
-export function currentSession(): number | null {
-  return session;
-}
-
 export function setSession(id: number): void {
   session = id;
 }

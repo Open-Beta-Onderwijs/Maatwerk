@@ -11,7 +11,7 @@ import { readFormats, type Formats } from '../src/domain/numbers';
 import { setRubricLookup } from '../src/domain/po';
 import { normaliseRubric } from '../src/domain/rubric';
 
-export interface Case {
+interface Case {
   year: string;
   vak: string;
   rust: string;

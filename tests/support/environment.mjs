@@ -32,7 +32,7 @@ export function freezeClock(iso = DEFAULT_NOW) {
  * without a locale collates as Dutch there. Node's default locale depends on the
  * host, so pin it (docs/testing.md, "Harness assumptions").
  */
-export function pinDefaultLocale(locale = 'nl-NL') {
+function pinDefaultLocale(locale = 'nl-NL') {
   const orig = String.prototype.localeCompare;
   String.prototype.localeCompare = function (that, locales, options) {
     return orig.call(this, that, locales ?? locale, options);

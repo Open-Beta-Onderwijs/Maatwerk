@@ -125,7 +125,7 @@ function guardGroup(files: LockFiles, rel: string, next: unknown): string | null
  * Decision 189, as the core's `wis_sub_problem`: a wiskunde test or PO has a subcategory (1-3
  * `onderbouw`, 4-6 one or more of A-D). Not checked without a jaarlaag.
  */
-export function wisSubProblem(e: Obj): string | null {
+function wisSubProblem(e: Obj): string | null {
   if (text(e.subject) !== 'wi') return null;
   const jl = parseInt(String(e.jaarlaag ?? '').trim(), 10);
   if (isNaN(jl)) return null;

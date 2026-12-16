@@ -18,12 +18,12 @@ import type { MaatwerkApi } from '../bridge/api';
 import { showBusy } from '../components/busy-overlay';
 import { confirmDialog, hasDirtyDialog } from '../components/dialog';
 
-export const QUIT_WAIT_MS = 8000;
-export const QUIT_TEXT = 'Gegevens opslaan, dan afsluiten…';
-export const QUIT_UNSAVED_TEXT =
+const QUIT_WAIT_MS = 8000;
+const QUIT_TEXT = 'Gegevens opslaan, dan afsluiten…';
+const QUIT_UNSAVED_TEXT =
   'Niet alles is opgeslagen. Sluit je de app nu, dan gaan de laatste wijzigingen verloren.';
-export const LOGOUT_TEXT = 'Gegevens opslaan, dan uitloggen…';
-export const LOGOUT_UNSAVED_TEXT =
+const LOGOUT_TEXT = 'Gegevens opslaan, dan uitloggen…';
+const LOGOUT_UNSAVED_TEXT =
   'Niet alles is opgeslagen. Log je nu uit, dan gaan de laatste wijzigingen verloren.';
 
 /** A task resolves `false` (or throws) when its save did not succeed. */

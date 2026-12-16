@@ -25,7 +25,7 @@ import {
 const AREA: Size = { width: 300, height: 190 };
 const PREVIEW = 72;
 
-export type PhotoChoice =
+type PhotoChoice =
   | { kind: 'unchanged' }
   | { kind: 'removed' }
   /** A new square photo, JPEG, base64 without the data: prefix. */

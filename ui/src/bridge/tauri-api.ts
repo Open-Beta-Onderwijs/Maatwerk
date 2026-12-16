@@ -27,9 +27,9 @@ type Result<T> = { status: 'ok'; data: T } | { status: 'error'; error: CommandEr
 type Progress = { done: number; total: number };
 
 /** The URI scheme that serves render outputs (src-tauri/src/scheme.rs). */
-export const OUTPUT_SCHEME = 'maatwerk-out';
+const OUTPUT_SCHEME = 'maatwerk-out';
 /** The emoji font on the output scheme (`EMOJI_FONT_PATH` in src-tauri/src/scheme.rs). */
-export const EMOJI_FONT_PATH = 'maatwerk-emoji.ttf';
+const EMOJI_FONT_PATH = 'maatwerk-emoji.ttf';
 
 /** What the API needs from Tauri; tests pass a fake. */
 export interface Backend {

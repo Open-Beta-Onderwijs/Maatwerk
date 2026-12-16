@@ -24,13 +24,13 @@ import * as Sync from './sync';
 import { esc } from './utils/html';
 
 /** Decisions 163 and 175 (user, 2026-12-09). */
-export const HEARTBEAT_MS = 60_000;
+const HEARTBEAT_MS = 60_000;
 export const OFFLINE_AFTER_MS = 150_000;
 export const ACTIVE_EDIT_MS = 150_000;
 const TICK_MS = 60_000;
 
 /** Where in the score modal a teacher is. */
-export interface ScoreModalPresence {
+interface ScoreModalPresence {
   year: string;
   subject: string;
   examId: string;

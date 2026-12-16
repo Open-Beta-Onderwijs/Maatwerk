@@ -11,7 +11,7 @@ export const KEEP_FREE_PX = 260 + 8 + 360;
 const KEY_STEP = 20;
 
 /** The zoom steps in percent; 100 = the page as wide as the preview. */
-export const ZOOM_STEPS = [50, 75, 100, 125, 150, 200, 300] as const;
+const ZOOM_STEPS = [50, 75, 100, 125, 150, 200, 300] as const;
 
 let previewWidth: number = PREVIEW_WIDTH.initial;
 let zoom = 100;
@@ -118,10 +118,4 @@ export function mountPreviewZoom(
     { passive: false },
   );
   apply(zoom);
-}
-
-/** Back to the defaults (tests). */
-export function resetReviewLayout(): void {
-  previewWidth = PREVIEW_WIDTH.initial;
-  zoom = 100;
 }

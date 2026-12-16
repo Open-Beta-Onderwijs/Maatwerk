@@ -9,7 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { formatGrade } from '../../src/domain/format';
 import { isFail } from '../../src/domain/grade-colors';
-import { GRADE_GROUP_LABELS, GRADE_GROUP_MIDPOINTS, gradeGroupIdx } from '../../src/utils/grades';
+import { GRADE_GROUP_LABELS, gradeGroupIdx } from '../../src/utils/grades';
 import { goldenCase, inputOf, loadGolden } from '../golden';
 
 const golden = loadGolden('display');
@@ -53,12 +53,8 @@ describe('display golden', () => {
     expect([...used]).toEqual(Object.keys(CHANGED));
   });
 
-  it('grade group labels and midpoints as the reference, with ≥8 for >8 (step 19)', () => {
-    const { labels, midpoints } = goldenCase(golden, 'grade-groups').output as {
-      labels: string[];
-      midpoints: number[];
-    };
+  it('grade group labels as the reference, with ≥8 for >8 (step 19)', () => {
+    const { labels } = goldenCase(golden, 'grade-groups').output as { labels: string[] };
     expect(GRADE_GROUP_LABELS).toEqual(labels.map((l) => (l === '>8' ? '≥8' : l)));
-    expect(GRADE_GROUP_MIDPOINTS).toEqual(midpoints);
   });
 });

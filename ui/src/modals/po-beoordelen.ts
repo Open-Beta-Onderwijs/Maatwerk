@@ -61,7 +61,7 @@ import {
 import { loadPoContext, sortedIds, type PoContext } from './po-scores';
 
 /** How often a changed grading is saved (decision 24). */
-export const AUTOSAVE_MS = 10_000;
+const AUTOSAVE_MS = 10_000;
 
 /** What one member file holds for this PO, to notice a colleague's change. */
 const memberKey = (rec: ScoreRecord | null | undefined, examId: string) =>

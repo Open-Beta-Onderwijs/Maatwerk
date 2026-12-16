@@ -13,7 +13,7 @@ import { examScoresCsv, poScoresCsv, type CsvGroup } from './csv-export';
 import { examGroups, examObservaties, groupStudentsOf } from './roster';
 
 /** "4A01 Mechanica.csv": the badge code and title, without characters a file name refuses. */
-export function csvFileName(
+function csvFileName(
   exam: Pick<
     Exam,
     | 'title'

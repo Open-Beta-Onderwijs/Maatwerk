@@ -42,7 +42,7 @@ export function spreadLabels(ys: readonly number[], bottom: number, gap = LABEL_
   return out;
 }
 
-export interface RttiLineDot {
+interface RttiLineDot {
   cat: RttiCategory;
   cx: number;
   cy: number;

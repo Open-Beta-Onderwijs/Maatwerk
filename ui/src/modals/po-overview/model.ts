@@ -18,7 +18,7 @@ import { byObsName } from '../../overview/obs-bars';
 /** "Herkansing (poging 2)": a resit's projectgroepen carry it in the verzameloverzicht. */
 const resitLabel = (a: Exam) => resitInfo(a)?.title ?? `poging ${a.attempt ?? 2}`;
 
-export interface PoGroupRef {
+interface PoGroupRef {
   id: string;
   name: string;
 }
@@ -42,7 +42,7 @@ export interface PoRow {
   rubricGrade: number | null;
 }
 
-export interface PoGroup extends PoGroupRef {
+interface PoGroup extends PoGroupRef {
   members: PoRow[];
   rubricGrade: number | null;
   groupLines: PoLine[];
@@ -172,11 +172,11 @@ export const gradesOf = (rows: readonly PoRow[]): number[] =>
   rows.map((r) => r.grade).filter((g): g is number => g !== null);
 
 /** A category's scores of the rows that have one. */
-export const catScores = (rows: readonly PoRow[], catId: string): number[] =>
+const catScores = (rows: readonly PoRow[], catId: string): number[] =>
   rows.map((r) => r.grading.scores[catId]).filter((v): v is number => typeof v === 'number');
 
 /** The levels a score falls in (overlapping levels: more than one). */
-export function levelsOf(c: RubricCategory, score: number): number[] {
+function levelsOf(c: RubricCategory, score: number): number[] {
   return c.niveaus
     .map((n, i) => ({ i, min: n.min ?? 0, max: n.max ?? 0 }))
     .filter((l) => l.min <= score && score <= l.max)

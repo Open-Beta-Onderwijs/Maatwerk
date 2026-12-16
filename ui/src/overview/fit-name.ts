@@ -18,7 +18,7 @@ export function nameColumnWidth(avail: number, rest: number, natural: number): n
 }
 
 /** Sizes the name column of the table in `pane`; does nothing while the pane is hidden. */
-export function fitNameColumn(pane: HTMLElement): void {
+function fitNameColumn(pane: HTMLElement): void {
   const table = pane.querySelector<HTMLElement>(TABLE);
   const th = table?.querySelector<HTMLElement>('thead th.ov-name-th');
   if (!table || !th || !pane.clientWidth) return;

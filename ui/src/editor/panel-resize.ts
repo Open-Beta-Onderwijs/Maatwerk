@@ -22,10 +22,10 @@ export interface PanelResizeOptions {
 const KEY_STEP = 20;
 const KEY_SAVE_DELAY_MS = 500;
 /** What the editor, the divider, the preview and the rail keep at least next to the panel. */
-export const KEEP_FREE_PX = 560;
+const KEEP_FREE_PX = 560;
 
 /** The widest the panel may be in a row `hostWidth` wide (never under the minimum). */
-export function maxPanelWidth(hostWidth: number): number {
+function maxPanelWidth(hostWidth: number): number {
   return Math.max(AI_PANEL_WIDTH.min, Math.min(AI_PANEL_WIDTH.max, hostWidth - KEEP_FREE_PX));
 }
 

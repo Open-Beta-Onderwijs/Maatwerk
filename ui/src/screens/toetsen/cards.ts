@@ -43,7 +43,7 @@ function badge(e: Exam): string {
 }
 
 /** What a click on the card (or its title) opens; a Verzamelkaart's is over the best attempts. */
-export function cardAction(e: Exam, kind: CardKind): string {
+function cardAction(e: Exam, kind: CardKind): string {
   if (kind === 'summary') return isPo(e) ? 'po-overview-best' : 'exam-overview-best';
   return isPo(e) ? 'po-overview' : 'exam-overview';
 }
@@ -80,7 +80,7 @@ function line1Title(e: Exam): string {
  * One card: a test without resits (`solo`), the Verzamelkaart of a stack (`summary`, numbers over
  * the best attempt per student) or an attempt in the tray (`attempt`, `original` is its stack).
  */
-export function examCardHtml(
+function examCardHtml(
   e: Exam,
   kind: CardKind,
   original: Exam = e,
@@ -153,7 +153,7 @@ function periodeLabel(e: Exam): string {
 }
 
 /** The attempts of a stack in tray order: the original, then its resits. */
-export interface Stack {
+interface Stack {
   original: Exam;
   resits: readonly Exam[];
 }
