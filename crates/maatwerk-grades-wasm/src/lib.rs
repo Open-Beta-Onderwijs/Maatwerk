@@ -4,7 +4,10 @@
 //! `maatwerk-grades`; it holds no rules of its own. Only `abi.rs` is wasm-specific, so everything
 //! else is tested natively.
 
+#![deny(unsafe_code)]
+
 #[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code, reason = "the memory interface of the wasm module")]
 mod abi;
 
 use maatwerk_grades as g;

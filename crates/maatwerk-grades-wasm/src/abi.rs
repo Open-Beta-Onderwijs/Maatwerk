@@ -7,16 +7,23 @@
 //! The only `unsafe` in the grade code. Each pointer is one this module handed out with exactly
 //! that length, and only the single-threaded JS side calls these.
 
-use std::alloc::{Layout, alloc as std_alloc, dealloc as std_dealloc};
+use std::alloc::{Layout, alloc as std_alloc, dealloc as std_dealloc, handle_alloc_error};
 
 fn layout(len: usize) -> Layout {
     Layout::from_size_align(len.max(1), 1).expect("a small buffer")
 }
 
+/// Never null: out of memory stops the module (a trap the UI sees as an error) instead of letting
+/// the JS side write at address 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn alloc(len: usize) -> *mut u8 {
+    let layout = layout(len);
     // SAFETY: the layout has a non-zero size.
-    unsafe { std_alloc(layout(len)) }
+    let ptr = unsafe { std_alloc(layout) };
+    if ptr.is_null() {
+        handle_alloc_error(layout);
+    }
+    ptr
 }
 
 /// # Safety

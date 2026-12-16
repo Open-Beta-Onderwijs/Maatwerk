@@ -16,7 +16,7 @@ maatwerk-grades.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true, features = ["float_roundtrip", "raw_value"] }
 
-# Not `workspace = true`: this is the only crate that needs `unsafe`, for the memory interface in
-# `abi.rs`, which exists only in the wasm build.
+# Not `workspace = true` (it forbids `unsafe`): this is the only crate that needs it, for the memory
+# interface in `abi.rs`, which exists only in the wasm build. `lib.rs` denies it everywhere else.
 [lints.clippy]
 all = { level = "warn", priority = -1 }
