@@ -350,7 +350,7 @@ pub fn compute(
                 results,
                 bars,
                 average: Shown::of(year_average(exams, &rec), formats.r),
-                trend: trend(exams, &rec),
+                trend: trend(exams, &rec, formats.r),
                 se: Shown::of(se_raw, formats.se),
             },
         );
@@ -398,7 +398,7 @@ pub fn compute(
                     s.id.clone(),
                     VariantNumbers {
                         average: Shown::of(year_average(&exams_v, &rec), formats.r),
-                        trend: trend(&exams_v, &rec),
+                        trend: trend(&exams_v, &rec, formats.r),
                         se: Shown::of(se_raw, formats.se),
                     },
                 );

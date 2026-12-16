@@ -45,6 +45,10 @@ const cli = path.join(
   process.platform === 'win32' ? 'maatwerk-cli.exe' : 'maatwerk-cli',
 );
 
+// The CLI opens only an encrypted folder (step 54b); the mock reads the plain one.
+const sealed = path.join(work, 'sealed');
+execFileSync(cli, ['encrypt', data, sealed, '--test-key'], { stdio: 'ignore' });
+
 const cases = [];
 for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) {
   const vakken = new Set();
@@ -54,7 +58,7 @@ for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) 
     if (e.subject) vakken.add(e.subject);
   }
   for (const vak of vakken) {
-    const out = execFileSync(cli, ['numbers', data, '--year', year, '--vak', vak], {
+    const out = execFileSync(cli, ['numbers', sealed, '--year', year, '--vak', vak], {
       maxBuffer: 1 << 28,
     });
     const rust = path.join(work, `${year}-${vak}.json`);

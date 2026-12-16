@@ -146,7 +146,8 @@ decimal comma and one decimal, also for whole grades: `7,0`, `4,0`.
 
 ### 2.4 Trend arrow (F-08)
 
-One arrow icon (→) rotated by level. `d = last grade − year average`:
+One arrow icon (→) rotated by level. `d = last grade − year average` (as the card shows it, PLAN-2
+decision 221):
 
 | `d`            | Level        | Rotation | Colour light / dark   |
 | -------------- | ------------ | -------- | --------------------- |

@@ -159,7 +159,8 @@ affected (always afronden 1).
 - **Ranking (T9):** the text says "beste 33%" but is about the top 10%; "beste 67%" is about the
   next 10%. 25 grades: 2 and 3 students. 30 grades: 3 and 3. Shown from 10 grades (the comment says 3).
 - **Trend (decision 12, spec 2.4):** best attempt of the most recent counted test minus the
-  weighted year average; `|d| < 0,5` level, `0,5..1,0` slight, above 1,0 strong.
+  weighted year average as shown (decision 33); `|d| < 0,5` level, `0,5..1,0` slight, above 1,0
+  strong.
 
 ## 5. Architecture
 
@@ -193,7 +194,8 @@ Filled in as the user answers (2026-11-08).
     normal questions (B4); jaarlaag SE peers come from the student's own last year (B16).
 13. **Trend:** most recent = highest volgnummer in the selected year among the student's tests
     with a grade and weging above 0; d = the two rounded numbers on screen; levels from spec 2.4
-    (+0,4 level, +0,5 and +1,0 slight, +1,1 strong). One test: level. No grade: no arrow.
+    (+0,4 level, +0,5 and +1,0 slight, +1,1 strong). One test: level. No grade: no arrow. Until
+    55b the average in `d` was always at one decimal; decision 33 takes the shown one.
 14. **Charts:** rounded grades; half-open bins; boxplot as Excel QUARTILE.INC; last grade-group
     label becomes `≥8`.
 15. **Rapport numbers:** class % from the unrounded average (B12); advice level from the rounded %
@@ -268,3 +270,14 @@ Filled in as the user answers (2026-11-08).
     before 4,5, now **6,0**. As the weging, the flag is the original's, also for its resits. A
     grade by hand outside 1,0-10,0 still counts as stored (65 next to 6,0: 35,5);
     Gegevenscontrole warns.
+33. **Trend against the shown average (user, 2026-12-14, PLAN-2 decision 221; review 1.0 M16):**
+    `d` = the last grade (one decimal) minus the year average as the card shows it, under the
+    school's Cijfergemiddelden format; not rounded again, so under two decimals `d` is in
+    hundredths (last 7,8, average 7,35: 0,45, level). Under afronden 1 nothing changes.
+
+    | Last grade | Raw average | Format     | Shown | `d` before      | `d` now      |
+    | ---------- | ----------- | ---------- | ----- | --------------- | ------------ |
+    | 5,6        | 4,8         | afkappen 0 | 4     | 0,8 slightUp    | 1,6 strongUp |
+    | 7,8        | 7,45        | afronden 0 | 7     | 0,3 level       | 0,8 slightUp |
+    | 5,0        | 5,49        | afronden 0 | 5     | −0,5 slightDown | 0,0 level    |
+    | 8,0        | 7,25        | afronden 1 | 7,3   | 0,7 slightUp    | 0,7 slightUp |

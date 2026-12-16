@@ -84,6 +84,9 @@ for (const [r, se] of CASES) {
     path.join(work, 'instellingen.json'),
     `${JSON.stringify({ ...inst, gemiddelden: { r: fmt(r), se: fmt(se) } }, null, 2)}\n`,
   );
+  // The CLI opens only an encrypted folder (step 54b); the golden folder stays plain.
+  const sealed = `${work}-sealed`;
+  execFileSync(cli, ['encrypt', work, sealed, '--test-key'], { stdio: 'ignore' });
   const out = path.join(GOLDEN, 'expected', `${r}-${se}`);
   fs.mkdirSync(out, { recursive: true });
   for (const year of years) {
@@ -94,7 +97,7 @@ for (const [r, se] of CASES) {
       if (subject) vakken.add(subject);
     }
     for (const vak of [...vakken].sort()) {
-      const json = execFileSync(cli, ['numbers', work, '--year', year, '--vak', vak]).toString();
+      const json = execFileSync(cli, ['numbers', sealed, '--year', year, '--vak', vak]).toString();
       fs.writeFileSync(path.join(out, `${year}-${vak}.json`), json.replace(/\r\n/g, '\n'));
     }
   }

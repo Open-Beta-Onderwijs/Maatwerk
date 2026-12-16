@@ -258,7 +258,7 @@ export function vakNumbers(
       results: byKey(new Map(Object.entries(res))),
       bars,
       average: shown(yearAverage(exams, rec), formats.r),
-      trend: trend(exams, rec),
+      trend: trend(exams, rec, formats.r),
       se: shown(se, formats.se),
     });
   });
@@ -292,7 +292,7 @@ export function vakNumbers(
             : null;
         out.set(s.id, {
           average: shown(yearAverage(examsV, rec), formats.r),
-          trend: trend(examsV, rec),
+          trend: trend(examsV, rec, formats.r),
           se: shown(se, formats.se),
         });
       });

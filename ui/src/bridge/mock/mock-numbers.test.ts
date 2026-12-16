@@ -102,6 +102,24 @@ describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
     expect(n.summaries.a?.grades).toEqual([7, 7]);
   });
 
+  it('the trend compares with the average as shown (M16)', () => {
+    const exams = [test('a', 1), test('b', 2)];
+    const trendOf = (r?: object) =>
+      vakNumbers(
+        folder(exams, { x: { a: 4, b: 5.6 } }),
+        YEAR,
+        'nat',
+        readFormats({ gemiddelden: { r } }),
+      ).students.x!.trend;
+    expect(trendOf()).toEqual({ last: 5.6, average: 4.8, d: 0.8, level: 'slightUp' });
+    expect(trendOf({ methode: 'afkappen', decimalen: 0 })).toEqual({
+      last: 5.6,
+      average: 4,
+      d: 1.6,
+      level: 'strongUp',
+    });
+  });
+
   it('a diagnostic test with a weging does not count, an override outside 1-10 does (m36)', () => {
     const exams = [test('a', 1), test('d', 2, { diagnostic: true }), test('o', 3)];
     const grades = { x: { a: 6, d: 3 }, y: { a: 6, o: 65 } };

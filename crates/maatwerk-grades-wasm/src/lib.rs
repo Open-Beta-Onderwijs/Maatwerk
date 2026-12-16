@@ -267,8 +267,14 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::student_group(&student, &exam, &groups).map(|group| group.id.clone()))
         }
         "trend" => {
-            let (exams, rec): (Vec<Exam>, Option<ScoreRecord>) = parse(args)?;
-            json(g::trend(&exams, &rec.unwrap_or_default()))
+            // The r average's format is optional: missing is afronden 1.
+            let (exams, rec, fmt): (Vec<Exam>, Option<ScoreRecord>, Option<g::AverageFormat>) =
+                parse(pad(args, 3))?;
+            json(g::trend(
+                &exams,
+                &rec.unwrap_or_default(),
+                fmt.unwrap_or_default(),
+            ))
         }
         "checkRubric" => {
             let (rubric,): (g::rubric::Rubric,) = parse(args)?;
@@ -464,6 +470,10 @@ mod tests {
             ("ranking", json!([5.0, [5.0]])),
             ("studentGroup", json!(["1", exam(), []])),
             ("trend", json!([[exam()], null])),
+            (
+                "trend",
+                json!([[exam()], null, {"methode": "afkappen", "decimalen": 0}]),
+            ),
             ("checkRubric", json!([{}])),
             (
                 "checkRubric",
@@ -528,6 +538,18 @@ mod tests {
         let h = run("histogramOfAverages", json!([[5.478, 7.96], k2]));
         assert_eq!(h["bins"], json!([0, 0, 0, 0, 1, 0, 0, 1, 0, 0]));
         assert!(dispatch("shownAverage", r#"[5.0, {"decimalen": 3}]"#).is_err());
+        // Decision 221: the trend compares with the shown average (Q1, 4,8 under afkappen 0).
+        let exams = json!([{"id": "a", "volgnummer": 1}, {"id": "b", "volgnummer": 2}]);
+        let rec = json!({"overrides": {"a": {"cijfer": 4.0}, "b": {"cijfer": 5.6}}});
+        let k0 = json!({"methode": "afkappen", "decimalen": 0});
+        assert_eq!(
+            run("trend", json!([exams, rec, k0])),
+            json!({"last": 5.6, "average": 4.0, "d": 1.6, "level": "strongUp"})
+        );
+        assert_eq!(
+            run("trend", json!([exams, rec])),
+            json!({"last": 5.6, "average": 4.8, "d": 0.8, "level": "slightUp"})
+        );
     }
 
     #[test]

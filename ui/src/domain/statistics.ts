@@ -204,11 +204,20 @@ export type TrendLevel = 'strongUp' | 'slightUp' | 'level' | 'slightDown' | 'str
 
 export interface Trend {
   last: number;
+  /** The year average as shown under the school's format. */
   average: number;
+  /** `last` minus `average`: the two numbers on screen. */
   d: number;
   level: TrendLevel;
 }
 
-/** The trend arrow of one student in one year (decision 13). */
-export const trend = (exams: Exam[], rec: ScoreRecord | null | undefined): Trend | null =>
-  coreCall('trend', exams.map(forGrading), recordFor(rec, exams));
+/**
+ * The trend arrow of one student in one year (decision 13): the last grade against the year
+ * average as shown under `fmt`, the school's format for it (PLAN-2 decision 221; default
+ * afronden 1).
+ */
+export const trend = (
+  exams: Exam[],
+  rec: ScoreRecord | null | undefined,
+  fmt?: AverageFormat,
+): Trend | null => coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null);
