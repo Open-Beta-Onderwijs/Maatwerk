@@ -370,6 +370,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           tokens; dark: filter scrim as dark as a dialog's, no light shadow left.
     - [x] m67 (`31d21ce`): rapport and AI spinners slow down, the notice does not slide with
           reduced motion.
+    - [x] m68 (`d45d20a`): keyboard focus ring on the rows of the editor's Vragen table, e2e
+          check.
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
