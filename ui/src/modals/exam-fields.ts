@@ -60,7 +60,7 @@ export function segmented(
   return `<div class="btn-toggle-group exam-seg"${locked ? ` title="${esc(LOCKED_TITLE)}"` : ''}>${values
     .map(
       (n) =>
-        `<button type="button" class="tog-btn ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${locked ? ' disabled' : ''}>${n}</button>`,
+        `<button type="button" class="tog-btn tog-btn--square ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${locked ? ' disabled' : ''}>${n}</button>`,
     )
     .join('')}</div>`;
 }

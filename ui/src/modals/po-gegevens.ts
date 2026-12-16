@@ -100,7 +100,7 @@ function subcategoryField(d: PoDraft, why: string | null): string {
           ${SUBCATEGORIES.map(([v, l]) => {
             const on = upper && chosen.includes(v);
             const dis = locked || !upper;
-            return `<button type="button" class="tog-btn sub-btn${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${l}</button>`;
+            return `<button type="button" class="tog-btn tog-btn--square sub-btn${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${l}</button>`;
           }).join('')}
         </div>
         <p class="wis-sub-note" aria-live="polite" hidden></p>
@@ -130,7 +130,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
           ${SCHOOLSOORTEN.map((ss) => {
             const dis = !!scopeWhy || (schoolSS.length > 0 && !schoolSS.includes(ss));
             const on = (d.schoolsoort ?? []).includes(ss);
-            return `<button type="button" class="tog-btn ss-btn exam-chip${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-ss="${esc(ss)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(ss)}</button>`;
+            return `<button type="button" class="tog-btn tog-btn--control ss-btn exam-chip${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-ss="${esc(ss)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(ss)}</button>`;
           }).join('')}
         </div>
       </div>

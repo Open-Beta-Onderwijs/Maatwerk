@@ -450,35 +450,6 @@ body::after {
   gap: 2px;
 }
 
-/* Jaarlaag, periode and wiskunde subcategorie buttons: square, control height */
-.jl-btn,
-.per-btn,
-.sub-btn {
-  width: var(--h-control) !important;
-  height: var(--h-control) !important;
-  padding: 0 !important;
-  font-size: var(--fs-secondary) !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-/* ── Schoolsoort + Vakken toggle buttons (all contexts): control height ─── */
-.ss-toggle,
-.ss-s-toggle,
-.ss-btn,
-.school-ss-btn,
-.vak-toggle,
-.vak-g-btn,
-.docent-toggle {
-  height: var(--h-control) !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  display: inline-flex !important;
-  align-items: center !important;
-}
-
 /* ── School screen ────────────────────────────────────────────────────────── */
 .school-hint {
   font-size: 12px;
@@ -584,12 +555,9 @@ body::after {
   opacity: 0.6;
 }
 /* seq mode: empty placeholder buttons, fully inactive */
-.sec-btn-inactive {
+.sec-btn.sec-btn-inactive {
   pointer-events: none;
-  min-width: 22px;
-  background: var(--bg) !important;
-  border-color: var(--border) !important;
-  opacity: 1 !important;
+  opacity: 1;
 }
 
 /* Equal-width RTTI buttons in questions table */
@@ -740,8 +708,8 @@ body::after {
   z-index: 1;
   white-space: nowrap;
 }
-.gst-group-th {
-  text-align: center !important;
+.gst-table .gst-group-th {
+  text-align: center;
   min-width: 72px;
 }
 .gst-table td {

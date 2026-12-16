@@ -39,13 +39,13 @@ const GESLACHT_OPTIONS = [
 function bodyHtml(id: string | null): string {
   const jaarlaagHtml = JAARLAGEN.map(
     (jl) =>
-      `<button type="button" class="tog-btn jl-btn jl-s-toggle" data-jl="${jl}">${jl}</button>`,
+      `<button type="button" class="tog-btn tog-btn--square jl-btn jl-s-toggle" data-jl="${jl}">${jl}</button>`,
   ).join('');
   // Only the school's own schoolsoorten can be chosen (all when it has set none).
   const schoolSS = Store.getSchoolSync().schoolsoort ?? [];
   const schoolsoortHtml = SCHOOLSOORTEN.map((ss) => {
     const disabled = schoolSS.length > 0 && !schoolSS.includes(ss);
-    return `<button type="button" class="tog-btn ss-s-toggle${disabled ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${disabled ? ' disabled' : ''}>${ss}</button>`;
+    return `<button type="button" class="tog-btn tog-btn--control ss-s-toggle${disabled ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${disabled ? ' disabled' : ''}>${ss}</button>`;
   }).join('');
   return `
     <div class="form-row">

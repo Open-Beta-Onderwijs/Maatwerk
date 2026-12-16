@@ -87,7 +87,11 @@ export async function renderSchool(
   const toggles = el('div', 'vak-toggle-group');
   const chosen = new Set(school.schoolsoort ?? []);
   for (const ss of SCHOOLSOORTEN) {
-    const b = el('button', `tog-btn school-ss-btn${chosen.has(ss) ? ' selected' : ''}`, ss);
+    const b = el(
+      'button',
+      `tog-btn tog-btn--control school-ss-btn${chosen.has(ss) ? ' selected' : ''}`,
+      ss,
+    );
     (b as HTMLButtonElement).type = 'button';
     b.dataset.ss = ss;
     b.setAttribute('aria-pressed', String(chosen.has(ss)));

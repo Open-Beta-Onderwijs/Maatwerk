@@ -53,7 +53,7 @@ function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off:
   return items
     .map(([key, label]) => {
       const disabled = off.includes(key);
-      return `<button type="button" class="tog-btn ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
+      return `<button type="button" class="tog-btn tog-btn--control ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
         data-${kind}="${esc(key)}" aria-pressed="${on.includes(key)}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
     })
     .join('');

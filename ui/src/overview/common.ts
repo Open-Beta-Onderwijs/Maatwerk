@@ -43,10 +43,12 @@ export function kindClass(kind: TestKind): string {
  * A grade pill of the overviews (board 45): `—` muted for no grade, grey italic for a diagnostic
  * test (it counts for nothing), bold below 5,5.
  */
-export function ovPillHtml(g: number | null, diagnostic = false): string {
+export function ovPillHtml(g: number | null, diagnostic = false, overridden = false): string {
   if (g === null) return '<span class="ov-pill ov-pill--none">—</span>';
   if (diagnostic) return `<span class="ov-pill ov-pill--diag">${formatGrade(g)}</span>`;
   const fail = isFail(g) ? ' ov-pill--fail' : '';
+  // Written over by hand: the accent of `.xo-grade--override`, not the grade's colours.
+  if (overridden) return `<span class="ov-pill ov-pill--tip${fail}">${formatGrade(g)}</span>`;
   return `<span class="ov-pill${fail}" data-border-color="${gradeBarColor(g)}" data-color="${gradeTextColor(g)}">${formatGrade(g)}</span>`;
 }
 

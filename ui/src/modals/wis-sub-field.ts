@@ -29,7 +29,7 @@ export function wisSubFieldHtml(exam: Exam, locked: string | null = null): strin
         <div class="btn-toggle-group">
           ${WIS_SUBS.map((v) => {
             const on = chosen.includes(v);
-            return `<button type="button" class="tog-btn sub-btn${on ? ' selected' : ''}${locked ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${locked ? ' disabled' : ''}>${LETTERS[v]}</button>`;
+            return `<button type="button" class="tog-btn tog-btn--square sub-btn${on ? ' selected' : ''}${locked ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${locked ? ' disabled' : ''}>${LETTERS[v]}</button>`;
           }).join('')}
         </div>
         <p class="wis-sub-note" aria-live="polite" hidden></p>

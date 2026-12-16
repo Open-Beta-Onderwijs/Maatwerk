@@ -83,7 +83,7 @@ function docentHtml(
   return offered
     .map((u) => {
       const sel = selectedIds.includes(u.id);
-      return `<button type="button" class="tog-btn docent-toggle${sel ? ' selected' : ''}" data-docent-id="${esc(u.id)}">${esc(fullName(u))}</button>`;
+      return `<button type="button" class="tog-btn tog-btn--control docent-toggle${sel ? ' selected' : ''}" data-docent-id="${esc(u.id)}">${esc(fullName(u))}</button>`;
     })
     .join('');
 }
@@ -232,21 +232,21 @@ export async function openGroupModal(id: string | null): Promise<void> {
     group,
     jaarlaagHtml: toggleButtons(
       JAARLAGEN.map((jl) => ({ value: jl, label: jl })),
-      'jl-btn jl-toggle',
+      'tog-btn--square jl-btn jl-toggle',
       'jl',
       (jl) => String(group.jaarlaag) === jl,
       () => fieldsLocked,
     ),
     schoolsoortHtml: toggleButtons(
       SCHOOLSOORTEN.map((ss) => ({ value: ss, label: ss })),
-      'ss-toggle',
+      'tog-btn--control ss-toggle',
       'ss',
       (ss) => groupSS.includes(ss),
       (ss) => fieldsLocked || (schoolSS.length > 0 && !schoolSS.includes(ss)),
     ),
     vakHtml: toggleButtons(
       VAKKEN.map(({ code, label }) => ({ value: code, label })),
-      'vak-g-btn',
+      'tog-btn--control vak-g-btn',
       'vak',
       (code) => group.subject === code,
       () => fieldsLocked,

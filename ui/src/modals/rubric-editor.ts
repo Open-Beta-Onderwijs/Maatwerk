@@ -149,7 +149,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
         </div>
         <div class="form-group">
           <label>Schoolsoort</label>
-          <div class="exam-chips" id="rubric-ss">${toggles('ss-btn exam-chip', 'ss', ssOptions, draft.schoolsoort, usedSs)}</div>
+          <div class="exam-chips" id="rubric-ss">${toggles('tog-btn--control ss-btn exam-chip', 'ss', ssOptions, draft.schoolsoort, usedSs)}</div>
         </div>
         <div class="form-group">
           <label>Vak</label>
@@ -157,7 +157,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
         </div>
         <div class="form-group">
           <label>Jaarlagen</label>
-          <div class="btn-toggle-group" id="rubric-jl">${toggles('jl-btn', 'jl', JAARLAGEN, draft.jaarlagen, usedJl)}</div>
+          <div class="btn-toggle-group" id="rubric-jl">${toggles('tog-btn--square jl-btn', 'jl', JAARLAGEN, draft.jaarlagen, usedJl)}</div>
         </div>
         <div class="form-group rubric-f-total">
           <label>Totaal</label>
