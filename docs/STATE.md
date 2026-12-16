@@ -191,7 +191,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
 - **Next action:** 55b.1: finish 16 (UI half, running on 2026-12-16); after that
   one item at a time (user, 2026-12-16): 28, then every local check on the final commit.
   **Open questions for the user** (asked 2026-12-16, answer comes later):
-  1. M17: may the RTTI text shades be committed as shown (values at item 26)?
+  1. M17 ANSWERED (user, 2026-12-16): light T1 and T2 keep the old colour as text (#2a9fc4,
+     #e0922f; the user prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731,
+     dark I #d96662 as shown. To do after item 28: apply the patch with that change, the
+     contrast test excepts light T1 and T2, decision 234 in PLAN-2. Then stop and report
+     (user): no new item.
   2. RTTI-verloop: percentages on the highlighted band stay under 4.5:1 with the new shades
      (light about 3.8, dark R 3.7, T1 4.3, I 3.8). Proposal: band lighter in light, darker in
      dark; the user sees it before the commit.
