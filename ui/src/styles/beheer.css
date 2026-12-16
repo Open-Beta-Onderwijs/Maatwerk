@@ -44,7 +44,7 @@
   color: var(--warn);
 }
 .pill--danger {
-  background: var(--danger-soft, color-mix(in srgb, var(--danger) 12%, transparent));
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
@@ -70,7 +70,7 @@
 /* The swatches are centred on the field's height (spec 3.7) and start under
    their title, like every other field (V-13). */
 .ring-swatches {
-  height: var(--h-control, 36px);
+  height: var(--h-control);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -169,7 +169,7 @@
   display: inline-flex;
   align-items: center;
   width: 180px;
-  height: var(--h-control, 36px);
+  height: var(--h-control);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-btn);
   background: var(--surface);

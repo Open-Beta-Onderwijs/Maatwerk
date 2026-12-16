@@ -853,7 +853,7 @@ body::after {
   width: var(--dot);
   height: var(--dot);
   box-sizing: content-box;
-  border: 2px solid var(--presence-ring, var(--surface));
+  border: 2px solid var(--surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -928,7 +928,7 @@ body::after {
   gap: 8px;
   height: 36px;
   padding: 0 12px;
-  border: 1px solid var(--border-strong, var(--border));
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   font-size: 13px;
   cursor: pointer;

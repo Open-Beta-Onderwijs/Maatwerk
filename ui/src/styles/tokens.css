@@ -21,7 +21,6 @@ html[data-theme='dark'] .po-sc-table {
   --surface-hover: #e6e9ee;
   --border: #e1e4ea;
   --border-strong: #c9ced8;
-  --tree-line: #d5dae1;
   --line: #eef0f3;
   /* Table footers and JAAR columns of the overviews (spec 3.10). */
   --foot: #f7f8fa;
@@ -67,7 +66,6 @@ html[data-theme='dark'] .po-sc-table {
     'Maatwerk Emoji', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; /* SF on macOS, the desktop font on Linux */
   --font-code:
     'Maatwerk Emoji', Consolas, 'Cascadia Mono', ui-monospace, Menlo, 'DejaVu Sans Mono', monospace;
-  --fs-title: 24px;
   --fs-modal-title: 22px;
   --fs-body: 14px;
   --fs-secondary: 13px;
@@ -123,7 +121,6 @@ html[data-theme='dark'] {
   --surface-hover: #2e343e;
   --border: #30363f;
   --border-strong: #434a57;
-  --tree-line: #434a57;
   --line: #262b33;
   --foot: #22272f;
   --text: #e7eaf0;

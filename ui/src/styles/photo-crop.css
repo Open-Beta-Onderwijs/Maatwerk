@@ -83,7 +83,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border: 3px solid var(--badge-color, #888888);
+  border: 3px solid var(--badge-color);
   border-radius: 50%;
   background: var(--surface);
   color: var(--text);
@@ -91,7 +91,7 @@
   font-size: 22px;
 }
 :root[data-theme='dark'] .photo-crop__preview {
-  border-color: var(--badge-color-dark, var(--badge-color, #888888));
+  border-color: var(--badge-color-dark, var(--badge-color));
 }
 .photo-crop__preview canvas {
   position: absolute;

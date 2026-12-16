@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* One avatar (components/avatar.ts; B-04, B-08, spec 3.6). Self-contained:
-   the editor iframe imports it without the app's tokens, hence the fallbacks. */
+/* One avatar (components/avatar.ts; B-04, B-08, spec 3.6).
+   The main window and the editor iframe both load tokens.css. */
 .avatar {
   --av: 38px;
   position: relative;
@@ -15,8 +15,8 @@
   overflow: hidden;
   padding: 0;
   border: 2px solid var(--badge-color, #888);
-  background: var(--surface, #fff);
-  color: var(--text, #1b2230);
+  background: var(--surface);
+  color: var(--text);
   font-family: inherit;
   font-weight: 700;
   font-size: calc(var(--av) * 0.36);
@@ -75,7 +75,7 @@
   border-color: var(--badge-color-dark, var(--badge-color, #888));
 }
 .avatar--ring-accent {
-  border-color: var(--accent, #2f6fd6);
+  border-color: var(--accent);
 }
 .avatar--ring-none {
   border-color: transparent;
@@ -105,6 +105,6 @@ button.avatar {
   cursor: pointer;
 }
 button.avatar:focus-visible {
-  outline: 2px solid var(--accent, #2f6fd6);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
