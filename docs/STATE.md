@@ -304,7 +304,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m11 (`7f3f28e`): a changed file that cannot be read keeps its last known version in
           the store and is read again at the next load (not dropped: the sync getters).
     - [ ] M12: mock session checks; parity test on `session-commands.json`; rights.md.
-    - [ ] Intermittent e2e `po-grading.spec.ts:202` (footer "Alles opgeslagen"): root cause.
+    - [x] Intermittent e2e `po-grading.spec.ts:202` (`a58a4dc`): a product bug. The table's
+          refresh after the save reset the footer to "Alles opgeslagen", also after a failed
+          save; the status now stays. Deterministic tests.
   - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
         (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
         missing CLI answers "<cli> is niet gevonden.", later errors save a failed run; m23
