@@ -280,17 +280,6 @@ pub async fn delete_file(state: State<'_, Shared>, rel_path: String) -> Res<()> 
     .await
 }
 
-#[tauri::command]
-#[specta::specta]
-pub async fn ensure_dir(state: State<'_, Shared>, rel_path: String) -> Res<()> {
-    blocking(state, move |c| {
-        require_login(c)?;
-        c.storage()?.ensure_dir(&readable(&rel_path)?)?;
-        Ok(())
-    })
-    .await
-}
-
 /// Absolute data folder.
 #[tauri::command]
 #[specta::specta]
@@ -350,7 +339,7 @@ pub fn restart_app(app: tauri::AppHandle) {
     app.request_restart();
 }
 
-/// The text commands read the files of an opdracht folder other than `opdracht.json` (the
+/// [`read_text_file_versioned`] reads the files of an opdracht folder other than `opdracht.json` (the
 /// editor's `.typ` files), as far as the session may read the opdracht (step 55a.3). Never a
 /// JSON record: a user file's text would hold the PIN fields.
 fn text_readable(c: &Core, raw: &str) -> Res<RelPath> {
@@ -366,17 +355,6 @@ fn text_readable(c: &Core, raw: &str) -> Res<RelPath> {
     }
     check_path(c, &access(c)?, &rel)?;
     Ok(rel)
-}
-
-/// UTF-8 text; `null` if missing.
-#[tauri::command]
-#[specta::specta]
-pub async fn read_text_file(state: State<'_, Shared>, rel_path: String) -> Res<Option<String>> {
-    blocking(state, move |c| {
-        let rel = text_readable(c, &rel_path)?;
-        Ok(c.storage()?.read_text(&rel)?)
-    })
-    .await
 }
 
 /// A text file and the SHA-1 of its bytes, the CAS token for [`write_text_file`] (C17).

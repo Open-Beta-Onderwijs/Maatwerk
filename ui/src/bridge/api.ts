@@ -176,12 +176,10 @@ export interface MaatwerkApi {
   readOpdrachten(): Promise<Json[]>;
   /** Refused like writeJson; a missing file is no error. */
   deleteFile(relPath: string): Promise<void>;
-  ensureDir(relPath: string): Promise<void>;
   /** Absolute data folder; the editor only uses it as a "ready" flag. */
   getDataDir(): Promise<string>;
 
   // ── Text files (opdracht .typ) ────────────────────────────────────────────
-  readTextFile(relPath: string): Promise<string | null>;
   /** The text and its hash for a later checked write (C17); null when missing. */
   readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null>;
   /**

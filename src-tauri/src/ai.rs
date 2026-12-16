@@ -15,7 +15,7 @@ use maatwerk_core::ai::apply;
 use maatwerk_core::ai::detect::{self, SearchPath};
 use maatwerk_core::ai::diff::{self, Proposal};
 use maatwerk_core::ai::history::Conversation;
-use maatwerk_core::ai::provider::{AiSettings, ProviderKey, is_beta, preset, presets};
+use maatwerk_core::ai::provider::{AiSettings, ProviderKey, is_beta, preset};
 use maatwerk_core::ai::school::school_allows_in;
 use maatwerk_core::ai::turn::{self, Turn};
 use maatwerk_core::ai::workspace::{
@@ -373,28 +373,6 @@ pub async fn ai_open_syllabus_folder(app: AppHandle) -> Res<()> {
     let made = dir.clone();
     off_thread(move || std::fs::create_dir_all(&made).map_err(|e| io_err("syllabus", e))).await?;
     open_with_os(app, dir).await
-}
-
-/// The preset defaults and install help without detection (install help when nothing is
-/// found, decision 72).
-#[tauri::command]
-#[specta::specta]
-pub fn ai_presets() -> Value {
-    Value::Array(
-        presets()
-            .iter()
-            .map(|p| {
-                json!({
-                    "builtin": p.builtin,
-                    "name": p.name,
-                    "command": p.command,
-                    "args": p.args,
-                    "argsNext": p.args_next,
-                    "install": p.install,
-                })
-            })
-            .collect(),
-    )
 }
 
 /// File types the paperclip offers (spec 4.8.1): the opdracht image types, PDFs and plain text.

@@ -106,7 +106,6 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::read_json_dir,
             commands::read_opdrachten,
             commands::delete_file,
-            commands::ensure_dir,
             commands::get_data_dir,
             commands::data_folder_status,
             commands::restart_app,
@@ -114,7 +113,6 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             commands::restore_key_file,
             data::choose_data_folder,
             data::start_new_data_folder,
-            commands::read_text_file,
             commands::read_text_file_versioned,
             commands::write_text_file,
             commands::update_presence,
@@ -207,7 +205,6 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             ai::ai_save_context::<tauri::Wry>,
             ai::ai_syllabus_list,
             ai::ai_open_syllabus_folder,
-            ai::ai_presets,
             ai::ai_pick_attachments,
         ])
         .events(collect_events![
@@ -428,7 +425,6 @@ pub(crate) mod tests {
     /// (`ai::layout`). `command_tests` calls each one with every kind of login.
     pub(crate) const SESSION_CHECKED: &[&str] = &[
         "ensure_year",
-        "ensure_dir",
         "vak_numbers",
         "observatie_usage",
         "exam_has_data",
@@ -497,7 +493,6 @@ pub(crate) mod tests {
             "key_file_copy",
             "choose_data_folder",
             "start_new_data_folder",
-            "read_text_file",
             "read_text_file_versioned",
             "read_local_session",
             "write_local_session",
@@ -556,7 +551,6 @@ pub(crate) mod tests {
             "ai_save_context",
             "ai_syllabus_list",
             "ai_open_syllabus_folder",
-            "ai_presets",
             "ai_pick_attachments",
             "berichten_threads",
             "berichten_thread",
@@ -594,7 +588,6 @@ pub(crate) mod tests {
             "renew_recovery_codes",
             "project_files_status",
             "ensure_year",
-            "ensure_dir",
         ];
         // Check the gast themselves: `ai_send` refuses; `copy_opdracht_to_sectie` and the rubric
         // copy and observatie share of step 50c are the gast's writes, as the teacher who gave
@@ -636,7 +629,6 @@ pub(crate) mod tests {
             "read_all_json",
             "read_json_dir",
             "read_opdrachten",
-            "read_text_file",
             "read_text_file_versioned",
             "read_photo_as_data_url",
             "list_opdracht_images",
@@ -720,7 +712,6 @@ pub(crate) mod tests {
             "ai_stop",
             "ai_syllabus_list",
             "ai_open_syllabus_folder",
-            "ai_presets",
             "ai_pick_attachments",
         ];
         let lists = [READ_RULES, WRITE_RULES, SESSION_CHECKED, NO_SHARED_DATA];

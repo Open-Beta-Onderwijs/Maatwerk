@@ -70,7 +70,7 @@ impl Rig {
                 crate::render::render_assignment_svg,
                 crate::commands::read_all_json,
                 crate::commands::read_opdrachten,
-                crate::commands::read_text_file,
+                crate::commands::read_text_file_versioned,
                 crate::commands::read_json_versioned,
                 crate::commands::read_photo_as_data_url,
                 crate::commands::save_photo,
@@ -80,7 +80,6 @@ impl Rig {
                 crate::berichten::berichten_threads,
                 crate::berichten::berichten_mark_read,
                 crate::commands::ensure_year,
-                crate::commands::ensure_dir,
                 crate::data::vak_numbers,
                 crate::data::observatie_usage,
                 crate::data::exam_has_data,
@@ -417,7 +416,7 @@ fn berichten_go_only_through_their_own_commands() {
     let file = format!("berichten/{thread}/{}.json", posted["id"].as_str().unwrap());
     for (cmd, args) in [
         ("read_json", json!({ "relPath": file })),
-        ("read_text_file", json!({ "relPath": file })),
+        ("read_text_file_versioned", json!({ "relPath": file })),
         (
             "read_all_json",
             json!({ "dirRelPath": format!("Berichten/{thread}") }),
@@ -502,7 +501,7 @@ fn security_m2_reads_follow_the_rights_and_hide_the_pin_fields() {
     );
     // The text and photo commands no longer read any file.
     for (cmd, path) in [
-        ("read_text_file", "gebruikers/gebr-nat.json"),
+        ("read_text_file_versioned", "gebruikers/gebr-nat.json"),
         ("read_photo_as_data_url", "gebruikers/gebr-nat.json"),
     ] {
         assert_ne!(

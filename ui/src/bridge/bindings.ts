@@ -35,7 +35,6 @@ export const commands = {
 	readOpdrachten: () => typedError<Value[], CommandError>(__TAURI_INVOKE("read_opdrachten")),
 	/**  Deletes the file; a missing file is fine. Score files as [`write_json`]. */
 	deleteFile: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_file", { relPath })),
-	ensureDir: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("ensure_dir", { relPath })),
 	/**  Absolute data folder. */
 	getDataDir: () => typedError<string, CommandError>(__TAURI_INVOKE("get_data_dir")),
 	/**
@@ -68,8 +67,6 @@ export const commands = {
 	 *  no empty folder was picked or it is no longer empty (it synced meanwhile).
 	 */
 	startNewDataFolder: () => typedError<string, CommandError>(__TAURI_INVOKE("start_new_data_folder")),
-	/**  UTF-8 text; `null` if missing. */
-	readTextFile: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("read_text_file", { relPath })),
 	/**  UTF-8 text with its hash; `null` if missing. */
 	readTextFileVersioned: (relPath: string) => typedError<VersionedText | null, CommandError>(__TAURI_INVOKE("read_text_file_versioned", { relPath })),
 	/**
@@ -391,11 +388,6 @@ export const commands = {
 	aiSyllabusList: () => typedError<Value, CommandError>(__TAURI_INVOKE("ai_syllabus_list")),
 	/**  "Map openen" for the syllabus folder (made when missing). */
 	aiOpenSyllabusFolder: () => typedError<null, CommandError>(__TAURI_INVOKE("ai_open_syllabus_folder")),
-	/**
-	 *  The preset defaults and install help without detection (install help when nothing is
-	 *  found, decision 72).
-	 */
-	aiPresets: () => __TAURI_INVOKE<Value>("ai_presets"),
 	/**
 	 *  The paperclip (decision 53): picks one or more files; per file a token for `ai_send`, the
 	 *  name and the size in bytes (the UI refuses files over 25 MB before sending).

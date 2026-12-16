@@ -675,26 +675,12 @@ export class MockApi implements MaatwerkApi {
     this.files.delete(relPath);
   }
 
-  async ensureDir(relPath: string): Promise<void> {
-    this.record('ensureDir', [relPath]);
-    this.rights.requireLogin();
-    this.rights.refuseBerichten(relPath);
-    this.mkdir(relPath);
-  }
-
   async getDataDir(): Promise<string> {
     this.record('getDataDir', []);
     return MOCK_DATA_DIR;
   }
 
   // ── Text files ────────────────────────────────────────────────────────────
-
-  async readTextFile(relPath: string): Promise<string | null> {
-    this.record('readTextFile', [relPath]);
-    this.rights.refuseBerichten(relPath);
-    this.rights.refuseText(relPath);
-    return this.readText(relPath);
-  }
 
   async readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null> {
     this.record('readTextFileVersioned', [relPath]);

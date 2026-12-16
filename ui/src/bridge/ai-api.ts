@@ -41,12 +41,6 @@ export interface AiProvider extends CommandPreset {
   install: InstallHelp | null;
 }
 
-export interface AiPreset extends CommandPreset {
-  builtin: Builtin;
-  name: string;
-  install: InstallHelp;
-}
-
 export interface CustomCli {
   key: `custom-${string}`;
   name: string;
@@ -330,7 +324,6 @@ export interface AiApi {
   saveContext(gebruiker: string, opdrachtId: string, context: Json): Promise<void>;
   syllabusList(): Promise<SyllabusList>;
   openSyllabusFolder(): Promise<void>;
-  presets(): Promise<AiPreset[]>;
   /** The paperclip's file dialog (images, PDF, text); empty when cancelled. */
   pickAttachments(): Promise<PickedAttachment[]>;
 }

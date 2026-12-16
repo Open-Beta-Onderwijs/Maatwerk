@@ -124,9 +124,8 @@ describe('TauriApi', () => {
       api.listYears(),
       api.ensureYear('x'),
       api.readAllJson('../x'),
-      api.ensureDir('../x'),
       api.getDataDir(),
-      api.readTextFile('../x'),
+      api.readTextFileVersioned('../x'),
       api.writeTextFile('../x', ''),
       api.readLocalSession(),
       api.writeLocalSession({}),
@@ -146,7 +145,6 @@ describe('TauriApi', () => {
 
   it('the void methods resolve to undefined', async () => {
     const { api } = fakeBackend(() => null);
-    expect(await api.ensureDir('a')).toBeUndefined();
     expect(await api.writeLocalSession({ a: 1 })).toBeUndefined();
     expect(await api.savePhoto('afbeeldingen/a.png', 'AA==')).toBeUndefined();
     expect(await api.updatePresence('jan', { online: true })).toBeUndefined();

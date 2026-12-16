@@ -110,7 +110,6 @@ function createAiApi(c: Commands): Ai.AiApi {
     async openSyllabusFolder() {
       await orThrow(c.aiOpenSyllabusFolder());
     },
-    presets: async () => (await c.aiPresets()) as unknown as Ai.AiPreset[],
     pickAttachments: () => asJson(c.aiPickAttachments()),
   };
 }
@@ -167,11 +166,9 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     readJsonDir: (dir) => orThrow(c.readJsonDir(dir)) as Promise<{ name: string; data: Json }[]>,
     readOpdrachten: () => orThrow(c.readOpdrachten()) as Promise<Json[]>,
     deleteFile: (relPath) => done(c.deleteFile(relPath)),
-    ensureDir: (relPath) => done(c.ensureDir(relPath)),
     getDataDir: () => orThrow(c.getDataDir()),
 
     // ── Text files ──────────────────────────────────────────────────────────
-    readTextFile: (relPath) => orThrow(c.readTextFile(relPath)),
     readTextFileVersioned: (relPath) => orThrow(c.readTextFileVersioned(relPath)),
     writeTextFile: (relPath, content, expectedHash) =>
       orThrow(c.writeTextFile(relPath, content, expectedHash ?? null)),

@@ -32,8 +32,8 @@ describe('MockApi opdracht versions', () => {
       versieGroep: lone.id,
     });
     // The folder came along.
-    expect(await api.readTextFile(`opdrachten/${b.id}/opdracht.typ`)).toBe(
-      await api.readTextFile(`opdrachten/${lone.id}/opdracht.typ`),
+    expect(await api.readTextFileVersioned(`opdrachten/${b.id}/opdracht.typ`)).toEqual(
+      await api.readTextFileVersioned(`opdrachten/${lone.id}/opdracht.typ`),
     );
     expect(await minAppVersion(api)).toBe(VERSIES_MIN_APP_VERSION);
     // From B: the next letter after the highest (C), in the same group.

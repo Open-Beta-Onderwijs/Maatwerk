@@ -32,7 +32,6 @@ const key = (a: Case['args']) => [s(a.gebruiker), s(a.opdrachtId), 'claude'] as 
 /** The command's bridge method; a command of the table without one here fails the test. */
 const CALLS: Record<string, (m: MockApi, a: Case['args']) => Promise<unknown>> = {
   ensure_year: (m, a) => m.ensureYear(s(a.year)),
-  ensure_dir: (m, a) => m.ensureDir(s(a.relPath)),
   observatie_usage: (m) => m.observatieUsage(),
   vak_numbers: (m, a) => m.vakNumbers(s(a.year), s(a.vak)),
   exam_has_data: (m, a) => m.examHasData(s(a.year), s(a.vak), s(a.examId)),

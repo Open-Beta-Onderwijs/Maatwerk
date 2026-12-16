@@ -440,7 +440,7 @@ impl Storage {
         }))
     }
 
-    /// UTF-8 text, `None` if missing (`fs:readTextFile`). Invalid UTF-8 is replaced, as Node's
+    /// UTF-8 text, `None` if missing. Invalid UTF-8 is replaced, as Node's
     /// `'utf8'` decoding does.
     pub fn read_text(&self, rel: &RelPath) -> Result<Option<String>> {
         Ok(self

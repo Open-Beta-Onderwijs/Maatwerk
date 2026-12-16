@@ -12,15 +12,16 @@ import type {
   AiConversations,
   AiDetection,
   AiEvent,
-  AiPreset,
   AiProvider,
   AiSendRequest,
   AiSettings,
   ApplyResult,
   Builtin,
+  CommandPreset,
   Conversation,
   HunkStatus,
   ImageProposal,
+  InstallHelp,
   Proposal,
   ProposalView,
   PickedAttachment,
@@ -28,6 +29,12 @@ import type {
   SyllabusList,
   TurnResult,
 } from '../ai-api';
+
+interface AiPreset extends CommandPreset {
+  builtin: Builtin;
+  name: string;
+  install: InstallHelp;
+}
 
 const PRESETS: AiPreset[] = (
   [
@@ -449,10 +456,6 @@ export class MockAi implements AiApi {
 
   async openSyllabusFolder(): Promise<void> {
     this.record('openSyllabusFolder', []);
-  }
-
-  async presets(): Promise<AiPreset[]> {
-    return structuredClone(PRESETS);
   }
 
   async pickAttachments(): Promise<PickedAttachment[]> {

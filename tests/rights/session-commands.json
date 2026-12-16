@@ -69,14 +69,6 @@
       "note": "a gast gets the path, nothing is made"
     },
     {
-      "command": "ensure_dir",
-      "args": {
-        "relPath": "2025-2026/exams"
-      },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
-      "note": "as ensure_year"
-    },
-    {
       "command": "observatie_usage",
       "args": {},
       "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
