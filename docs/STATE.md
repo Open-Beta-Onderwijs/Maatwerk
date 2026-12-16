@@ -376,6 +376,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           check.
     - [x] n59 (`c9322e6`): dark leerling chip border `#6b4d30` (1.6:1 on its fill, as the vraag
           chip).
+    - [x] m69 (`1125dcc`): `--z-*` layers in `tokens.css`; menus and open selects now under the
+          busy overlay (were at 9999, with the toasts).
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
