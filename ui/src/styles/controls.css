@@ -294,10 +294,6 @@ table.questions-table .rtti-btn {
   width: 14px;
   height: 14px;
 }
-.filter-btn-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
 
 /* ── Test-type badge (2.5, V-11) ───────────────────────────────────────────── */
 /* toets = accent, SE = anti, PO = striped, diagnostic = grey outline. Until

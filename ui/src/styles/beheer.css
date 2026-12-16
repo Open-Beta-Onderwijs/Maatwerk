@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* Beheer screens (design spec 4.9, board 12): Gebruikers and Gebruiker
-   bewerken, School, Gegevenscontrole, Instellingen. */
+   bewerken, Gegevenscontrole, Instellingen (the pages' layout: instellingen.css). */
 
 /* ── Gebruikers ───────────────────────────────────────────────────────────── */
 .gebruiker-card {
@@ -48,47 +48,12 @@
   color: var(--danger);
 }
 
-.voorzitter-list.card {
-  max-width: 760px;
-  display: block;
-  padding: 4px 16px;
-}
-.voorzitter-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-.voorzitter-row:first-child {
-  border-top: 0;
-}
 .voorzitter-vak {
   flex: 0 0 150px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 600;
-}
-.voorzitter-field {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.voorzitter-gast {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-end;
-  padding-bottom: 8px;
-  white-space: nowrap;
-}
-.voorzitter-field-label {
-  font-size: 12px;
-  color: var(--muted);
 }
 
 /* ── Gebruiker bewerken ───────────────────────────────────────────────────── */
@@ -130,21 +95,7 @@
   outline-offset: 5px;
 }
 
-/* ── School ───────────────────────────────────────────────────────────────── */
-/* (style.css: .school-card and its fields; the logo panel and the watermark
-   explanation follow board 12.) */
-
 /* ── Gegevenscontrole ─────────────────────────────────────────────────────── */
-.gegevens-intro {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.gegevens-intro .hint {
-  flex: 1;
-  margin: 0;
-}
 .gegevens-cards {
   display: flex;
   flex-direction: column;
@@ -213,15 +164,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-}
-.inst-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
-  margin-top: 12px;
-}
-.inst-grid .inst-field:first-child {
-  grid-column: 1 / -1;
 }
 .unit-input {
   display: inline-flex;
@@ -393,10 +335,6 @@
   flex-wrap: wrap;
   gap: 4px;
 }
-.rtti-pane__footer {
-  display: flex;
-  justify-content: flex-end;
-}
 /* Sectie (step 45): read-only. */
 .sectie-overview__list {
   display: grid;
@@ -531,19 +469,6 @@
 /* AI-assistent card (board 62, step 32c). */
 .inst-ai .inst-card__head {
   margin-bottom: 12px;
-}
-.inst-ai__tag {
-  flex: none;
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-}
-.inst-ai__tag.is-on {
-  background: var(--ok-soft);
-  color: var(--ok);
 }
 
 /* ── Cijfergemiddelden (step 38, board 64) ───────────────────────────────── */
