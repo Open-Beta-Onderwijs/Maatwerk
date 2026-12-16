@@ -213,6 +213,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
     `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line
     (`editor/`, `editor-init.ts`) and `pdf-viewer.ts`. Ask the user.
+  - Gate before the push: WebKit e2e showed two bugs from 55b.1 (its gate ran Chromium only):
+    Shift+F10 in the score grid and the focus return of the diff dialog; fixed. No yanked crates
+    (750 checked against the live index). Local WebKit keeps the 3 known drag failures.
   - Still to do: delete the local branches `review/rust`, `review/ui` and their `-base`.
 
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
