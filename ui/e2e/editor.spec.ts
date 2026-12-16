@@ -398,3 +398,24 @@ test('the user badge in the editor opens the user menu in the editor', async ({ 
   await expect(page.locator('#editor-overlay')).toBeHidden();
   await expect(page.locator('#topbar')).toBeHidden();
 });
+
+// Review 1.0 M18: the editor has the teacher's theme and accent, also when they change in the user
+// menu while it is open. The page in the preview stays white paper.
+test('the editor follows the theme and accent of the main window', async ({ page }) => {
+  const { frame } = await openEditor(page);
+  const look = (name: string) => frame.locator('html').getAttribute(name);
+  expect([await look('data-theme'), await look('data-accent')]).toEqual(['light', 'blauw']);
+  await expect(page.locator('#editor-frame')).toHaveCSS('opacity', '1');
+
+  await frame.locator('#editor-badge-btn').click();
+  await page.locator('#user-menu [data-theme-choice="dark"]').click();
+  await page.locator('#user-menu [data-accent-choice="geel"]').click();
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(frame.locator('html')).toHaveAttribute('data-accent', 'geel');
+  // --surface in dark, through the shadow root of CodeMirror too.
+  await expect(frame.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(29, 33, 40)');
+  await expect(frame.locator('.svg-page').first()).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+});

@@ -82,6 +82,7 @@ export function openEditor(opdracht: Opdracht, aiStart: AiStart | null = null): 
   // The title names the version ("Vallen · Versie B", decision 151): the editor's header, the
   // window title and the page title of its preview.
   const params = new URLSearchParams({ id: opdracht.id, naam: versionName(opdracht) });
+  delete frame.dataset.loaded; // see-through until it has the teacher's look (utils/frame-look.ts)
   frame.src = `editor.html?${params}`;
   overlay().classList.remove('hidden');
 

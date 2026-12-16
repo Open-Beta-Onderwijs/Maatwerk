@@ -74,9 +74,11 @@ import { wireToolbar } from './editor/toolbar';
 import { typstHighlightStyle, typstLanguage } from './editor/typst-language';
 import { wrapIndent } from './editor/wrap-indent';
 import { registerEmojiFont } from './utils/emoji-font';
+import { followParentLook } from './utils/frame-look';
 import { blockFileDrops } from './utils/no-file-drop';
 import { applyStyleData } from './utils/style-data';
 
+followParentLook();
 blockFileDrops();
 // editor.html has no style="" (strict CSP): initial hidden states are data-display.
 applyStyleData(document);

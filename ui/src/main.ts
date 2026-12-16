@@ -10,12 +10,14 @@ import { watchStyleData } from './utils/style-data';
 import { blockFileDrops } from './utils/no-file-drop';
 import { installScrollbarGutter } from './utils/scrollbar-gutter';
 import { installLook } from './theme';
+import { revealLoadedFrames } from './utils/frame-look';
 import { registerEmojiFont } from './utils/emoji-font';
 import { showSplashError, startFailureText } from './shell/splash';
 import { persistentError } from './shell/toast';
 
 // Dev and mock builds get the theme menu (Ctrl+Alt+T) until step 15.
 installLook(import.meta.env.DEV || import.meta.env.MODE === 'mock');
+revealLoadedFrames();
 blockFileDrops();
 installScrollbarGutter();
 watchStyleData();

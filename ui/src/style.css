@@ -1425,6 +1425,10 @@ code {
 #editor-overlay.hidden {
   display: none;
 }
+/* The app's frames show once they took the look (utils/frame-look.ts). */
+iframe:not([data-loaded]) {
+  opacity: 0;
+}
 #editor-frame {
   width: 100%;
   flex: 1;

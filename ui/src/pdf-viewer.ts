@@ -10,10 +10,12 @@ import { byId } from './utils/dom';
 import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type { PDFDocumentProxy, PDFPageProxy, RenderTask } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+import { followParentLook } from './utils/frame-look';
 import { blockFileDrops } from './utils/no-file-drop';
 import { PRINT_PDF } from './utils/pdf-frame';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+followParentLook();
 blockFileDrops();
 
 const INITIAL_SCALE = 1.25;
