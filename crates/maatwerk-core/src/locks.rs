@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use crate::paths::{RelPath, is_year_name};
 use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
+use crate::rights::{self, Access, Session};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
@@ -87,8 +88,19 @@ pub fn exam_has_data(storage: &Storage, year: &str, vak: &str, exam: &str) -> Re
         .any(|(_, record)| has_data(record, exam)))
 }
 
+/// [`students_with_data`] for the bestuur's group edit and the admin's student delete (step
+/// 55a.3, review 1.0 m12): ids of every vak, so a docent or gast is refused.
+pub fn students_with_data_for(
+    storage: &Storage,
+    access: &Access,
+    year: &str,
+) -> Result<BTreeSet<String>> {
+    access.require_bestuur_or_admin()?;
+    students_with_data(storage, year)
+}
+
 /// The students with data in `year`, in any vak.
-pub fn students_with_data(storage: &Storage, year: &str) -> Result<BTreeSet<String>> {
+pub(crate) fn students_with_data(storage: &Storage, year: &str) -> Result<BTreeSet<String>> {
     if !is_year_name(year) {
         return Err(Error::InvalidArgument {
             message: format!("Geen schooljaar: {year:?}"),
@@ -757,13 +769,32 @@ fn guard_exam_delete(storage: &Storage, rel: &RelPath, year: &str, id: &str) -> 
     Ok(())
 }
 
+/// [`save_exam_family`] for a session (review 1.0 m12): every exam of the family must be a write
+/// the session may do on its own (step 55a.3: the login vak's). Nothing is saved when one is
+/// refused.
+pub fn save_exam_family_as(
+    storage: &Storage,
+    session: Option<&Session>,
+    year: &str,
+    exams: &[Value],
+    now: std::time::SystemTime,
+) -> Result<Vec<Value>> {
+    for exam in exams {
+        let id = text_of(exam, "id").unwrap_or_default();
+        let rel = RelPath::parse(&format!("{year}/exams/{id}.json"))?;
+        rights::check_json_write(storage, session, &rel, Some(exam))?;
+    }
+    let user = session.map(|s| s.user_id.as_str());
+    save_exam_family(storage, year, exams, user, now)
+}
+
 /// Saves a whole herkansing family at once (decision 5): the original and every attempt, as
 /// the verzamelkaart and the test editor change them. Checks that the members agree on the
 /// family fields and that every attempt keeps the original's observaties, then saves the
 /// attempts and the original last (a failure halfway leaves the original as it was, so saving
 /// again repeats it), each with its own `_meta.rev` check (`Storage::save_entity`). The other
 /// locks still apply to each member.
-pub fn save_exam_family(
+pub(crate) fn save_exam_family(
     storage: &Storage,
     year: &str,
     exams: &[Value],

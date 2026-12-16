@@ -70,13 +70,6 @@ pub async fn ai_send(
     request: Value,
     on_event: Channel<Value>,
 ) -> Res<Value> {
-    // A gast has no AI assistant (step 36); the UI shows none.
-    if state
-        .get()
-        .is_some_and(|c| c.storage().is_ok_and(|s| s.is_guest()))
-    {
-        return Err(bad("Een gast kan de AI-assistent niet gebruiken."));
-    }
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     opdracht_images::check_opdracht_id(&opdracht_id)?;
@@ -94,6 +87,7 @@ pub async fn ai_send(
     let id = opdracht_id.clone();
     let result = blocking(state, move |c| {
         let storage = c.storage()?;
+        access(c)?.require_ai()?;
         // The AI proposes changes: an opdracht the session may change (step 55a.3).
         check_opdracht_change(c, &id)?;
         // Resolved: a link out of the data folder is refused (review 1.0 m27).

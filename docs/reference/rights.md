@@ -134,6 +134,14 @@ snapshots, the data folder, renders and printing of the session's own data, the 
 logged-in user); or no data of the shared folder (the login itself, start-up screens, this PC's
 files, dialogs).
 
+The shell handlers hold no rule of their own (review 1.0 m12): they ask the core's `Access`
+(`require_login`, `require_admin`, `require_vak`, `require_bestuur_or_admin`, `require_ai`,
+`check_opdracht_read`), `rights::check_own_ai_data`, or a core function that takes the session
+(`locks::students_with_data_for`, `locks::save_exam_family_as`, `rubrics::usage_for`). There is one
+admin rule, `Access::require_admin` (`Auth::require_admin` asks it too): the login's role is
+`beheer` and the user file still says active and `isAdmin`. Every refusal has code `forbidden`,
+except that a write by a gast is `read_only`.
+
 The mock backend of the UI tests (`ui/src/bridge/mock`) has the same rules after a login
 (`ui/src/domain/rights.ts`: `mayReadPath`, `otherWriteRefusal`); before a login it lets reads
 and writes through, so tests can seed data. The core refuses those.

@@ -24,6 +24,7 @@ use serde_json::Value;
 
 use crate::app_version::{self, MIN_APP_VERSION_FIELD};
 use crate::paths::RelPath;
+use crate::rights::Access;
 use crate::storage::{Expect, Storage, stamp_meta};
 use crate::total_exam;
 use crate::{Error, Result};
@@ -83,13 +84,31 @@ pub fn exam_rubric_id(exam: &Value) -> Option<&str> {
 /// Every exam in every year that names a rubric, per rubric id. Unreadable exam files are skipped
 /// (they show up in Gegevenscontrole).
 pub fn usage(storage: &Storage) -> Result<BTreeMap<String, Vec<RubricUse>>> {
+    usage_where(storage, |_, _| Ok(true))
+}
+
+/// [`usage`] with only the PO's `access` may read (the login vak's; step 55a.3, review 1.0
+/// m12): what the Rubrics tab shows.
+pub fn usage_for(storage: &Storage, access: &Access) -> Result<BTreeMap<String, Vec<RubricUse>>> {
+    usage_where(storage, |rel, exam| {
+        access.may_read(storage, rel, Some(exam))
+    })
+}
+
+fn usage_where(
+    storage: &Storage,
+    keep: impl Fn(&str, &Value) -> Result<bool>,
+) -> Result<BTreeMap<String, Vec<RubricUse>>> {
     let mut out: BTreeMap<String, Vec<RubricUse>> = BTreeMap::new();
     for year in storage.list_years() {
         let dir = RelPath::parse(&format!("{year}/exams"))?;
-        for (_, exam) in storage.read_all_json_named(&dir)? {
+        for (name, exam) in storage.read_all_json_named(&dir)? {
             let Some(id) = exam_rubric_id(&exam) else {
                 continue;
             };
+            if !keep(&format!("{dir}/{name}"), &exam)? {
+                continue;
+            }
             out.entry(id.to_owned()).or_default().push(RubricUse {
                 year: year.clone(),
                 exam_id: text(&exam, "id"),

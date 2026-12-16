@@ -233,6 +233,79 @@ impl Access {
     }
 }
 
+/// What a command asks before it does anything (rights.md "Commands", review 1.0 m12): the shell
+/// has no rule of its own. Every refusal is `forbidden`.
+impl Access {
+    /// Any session whose role holds now (not the login screen, not a deactivated user).
+    pub fn require_login(&self) -> Result<()> {
+        if self.logged_in() {
+            Ok(())
+        } else {
+            Err(forbidden("Niet ingelogd."))
+        }
+    }
+
+    /// The one admin rule: the login's **role** is `beheer` and still holds (the user file:
+    /// active and `isAdmin`), not merely an admin flag behind another login role.
+    pub fn require_admin(&self) -> Result<()> {
+        self.require_login()?;
+        if self.is_admin() {
+            Ok(())
+        } else {
+            Err(forbidden("Alleen de beheerder mag dit."))
+        }
+    }
+
+    /// One vak's data (scores, numbers): the login vak, or the admin.
+    pub fn require_vak(&self, vak: &str) -> Result<()> {
+        self.require_login()?;
+        if self.reads_vak(vak) {
+            Ok(())
+        } else {
+            Err(forbidden("Dit vak hoort niet bij je inlog."))
+        }
+    }
+
+    /// Student ids of every vak (`locks::students_with_data_for`): the group edit of a
+    /// bestuur, the student delete of the admin.
+    pub fn require_bestuur_or_admin(&self) -> Result<()> {
+        self.require_login()?;
+        match self.role {
+            Some(Role::Beheer | Role::Bestuur(_)) => Ok(()),
+            _ => Err(forbidden(
+                "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder mag dit.",
+            )),
+        }
+    }
+
+    /// The AI assistant: any login but a gast (step 36).
+    pub fn require_ai(&self) -> Result<()> {
+        self.require_login()?;
+        match self.role {
+            Some(Role::Gast(_)) => Err(forbidden("Een gast kan de AI-assistent niet gebruiken.")),
+            _ => Ok(()),
+        }
+    }
+
+    /// Opdracht `id` as a whole (preview, print, editor, copy-from): every vak's (decision
+    /// 136), for a gast only its own.
+    pub fn check_opdracht_read(&self, storage: &Storage, id: &str) -> Result<()> {
+        crate::opdracht_images::check_opdracht_id(id)?;
+        self.check_read(storage, &format!("opdrachten/{id}/opdracht.typ"), None)
+    }
+}
+
+/// The AI data on this PC (conversations, settings, proposals) is the logged-in user's own
+/// (security review m5: the UI names the user; on a shared PC one teacher's app could open
+/// another's).
+pub fn check_own_ai_data(session: Option<&Session>, gebruiker: &str) -> Result<()> {
+    if session.is_some_and(|s| s.user_id == gebruiker) {
+        Ok(())
+    } else {
+        Err(forbidden("Alleen je eigen AI-gegevens zijn te openen."))
+    }
+}
+
 impl Access {
     /// Whether the session hears of `change` (a `data:changed` event names the path and its
     /// `_meta`, so it follows the read rules; review 1.0 M11). A file whose rule needs its

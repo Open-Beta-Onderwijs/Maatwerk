@@ -727,3 +727,121 @@ fn m7_unreadable_paths_of_content_kinds_only_for_the_admin() {
             .is_empty()
     );
 }
+
+/// `ok`, or the error code.
+fn code(r: Result<()>) -> &'static str {
+    r.map_or_else(|e| e.code(), |()| "ok")
+}
+
+/// Review 1.0 m12: the rules the shell's handlers ask are the core's, one code (`forbidden`).
+#[test]
+fn m12_the_command_rules_per_role() {
+    let (_t, s) = setup();
+    const NO: &str = "forbidden";
+    // login, admin, vak nat, every vak's student ids, AI
+    for (who, want) in [
+        (None, [NO, NO, NO, NO, NO]),
+        (Some(("gebr-a", "docent")), ["ok", NO, NO, NO, "ok"]),
+        (Some(("gebr-a", "docent:nat")), ["ok", NO, "ok", NO, "ok"]),
+        (Some(("gebr-a", "docent:bio")), ["ok", NO, NO, NO, "ok"]),
+        (
+            Some(("gebr-v", "bestuur:nat")),
+            ["ok", NO, "ok", "ok", "ok"],
+        ),
+        // No voorzitter of nat: the role falls back to docent of nat, who she is not.
+        (Some(("gebr-b", "bestuur:nat")), ["ok", NO, NO, NO, "ok"]),
+        (Some(("gast-nat", "gast:nat")), ["ok", NO, "ok", NO, NO]),
+        // No gast account for bio: no role holds.
+        (Some(("gast-bio", "gast:bio")), [NO, NO, NO, NO, NO]),
+        (Some(("admin", "beheer")), ["ok"; 5]),
+        // The admin rule is the login's role, not the flag; and the flag must back the role.
+        (Some(("admin", "docent")), ["ok", NO, NO, NO, "ok"]),
+        (Some(("gebr-a", "beheer")), ["ok", NO, NO, NO, "ok"]),
+    ] {
+        let session = who.map(|(user, role)| session(user, role));
+        let a = access(&s, session.as_ref());
+        let got = [
+            code(a.require_login()),
+            code(a.require_admin()),
+            code(a.require_vak("nat")),
+            code(a.require_bestuur_or_admin()),
+            code(a.require_ai()),
+        ];
+        assert_eq!(got, want, "{who:?}");
+    }
+}
+
+#[test]
+fn m12_opdracht_reads_and_the_own_ai_data() {
+    let (_t, s) = setup();
+    let teacher = session("gebr-a", "docent:nat");
+    let gast = session("gast-nat", "gast:nat");
+    let read = |who: Option<&Session>, id: &str| code(access(&s, who).check_opdracht_read(&s, id));
+    assert_eq!(read(None, "op-nat"), "forbidden");
+    assert_eq!(read(Some(&teacher), "op-bio"), "ok", "decision 136");
+    assert_eq!(read(Some(&gast), "op-nat"), "ok");
+    assert_eq!(read(Some(&gast), "op-bio"), "forbidden");
+    assert_eq!(read(Some(&teacher), "../x"), "invalid_argument");
+
+    assert_eq!(code(check_own_ai_data(Some(&teacher), "gebr-a")), "ok");
+    assert_eq!(
+        code(check_own_ai_data(Some(&teacher), "gebr-b")),
+        "forbidden"
+    );
+    assert_eq!(code(check_own_ai_data(None, "gebr-a")), "forbidden");
+}
+
+/// Review 1.0 m12: `students_with_data`, `rubric_usage` and `save_exam_family` take the session.
+#[test]
+fn m12_the_list_functions_follow_the_session() {
+    let (_t, s) = setup();
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    put(
+        &format!("{Y}/scores/bio/7.json"),
+        json!({ "scores": { "t-bio": { "q1": 1 } } }),
+    );
+    let students = |who: &Session| {
+        crate::locks::students_with_data_for(&s, &access(&s, Some(who)), Y)
+            .map(|ids| ids.into_iter().collect::<Vec<_>>())
+    };
+    // The bestuur of nat also gets the ids of bio: a student with any data stays in the year.
+    assert_eq!(students(&session("gebr-v", "bestuur:nat")).unwrap(), ["7"]);
+    assert_eq!(students(&session("admin", "beheer")).unwrap(), ["7"]);
+    let err = students(&session("gebr-a", "docent:nat")).unwrap_err();
+    assert_eq!(err.code(), "forbidden");
+
+    for vak in ["nat", "bio"] {
+        put(
+            &format!("{Y}/exams/po-{vak}.json"),
+            json!({ "id": format!("po-{vak}"), "subject": vak, "kind": "po",
+                    "rubric_id": format!("r-{vak}"), "jaarlaag": "4", "schoolsoort": ["Havo"] }),
+        );
+    }
+    let used = |who: Option<&Session>| -> Vec<String> {
+        crate::rubrics::usage_for(&s, &access(&s, who))
+            .unwrap()
+            .into_keys()
+            .collect()
+    };
+    assert_eq!(used(Some(&session("gebr-a", "docent:nat"))), ["r-nat"]);
+    assert_eq!(used(Some(&session("admin", "beheer"))), ["r-bio", "r-nat"]);
+    assert!(used(None).is_empty());
+
+    let save = |who: Option<&Session>, vak: &str| {
+        crate::locks::save_exam_family_as(
+            &s,
+            who,
+            Y,
+            &[json!({ "id": format!("new-{vak}"), "subject": vak })],
+            std::time::SystemTime::now(),
+        )
+    };
+    let teacher = session("gebr-a", "docent:nat");
+    assert_eq!(save(None, "nat").unwrap_err().code(), "forbidden");
+    assert_eq!(save(Some(&teacher), "bio").unwrap_err().code(), "forbidden");
+    let saved = save(Some(&teacher), "nat").unwrap();
+    assert_eq!(saved[0]["_meta"]["updatedBy"], "gebr-a");
+}

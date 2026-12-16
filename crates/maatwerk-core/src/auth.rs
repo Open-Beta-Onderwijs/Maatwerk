@@ -22,7 +22,7 @@ use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
-use crate::rights::{Role, Session};
+use crate::rights::{Access, Role, Session};
 use crate::storage::{Storage, stamp_meta};
 
 /// PIN length in digits for a new or changed PIN (decision 220: 5; a stored 4-digit PIN of
@@ -545,15 +545,12 @@ impl Auth {
         Ok((Check::Ok, Some(written)))
     }
 
-    /// The logged-in admin (active, re-read from disk), or an error for anyone else.
+    /// The logged-in admin's id, or `forbidden` for anyone else: the one admin rule,
+    /// [`Access::require_admin`] (review 1.0 m12).
     pub fn require_admin(&self, storage: &Storage) -> Result<String> {
-        let id = self.session().ok_or_else(|| invalid("Niet ingelogd."))?;
-        let user = read_user(storage, &id)?;
-        if is_admin(&user) && is_active(&user) {
-            Ok(id)
-        } else {
-            Err(invalid("Alleen de beheerder mag dit."))
-        }
+        let session = self.current();
+        Access::of(storage, session.as_ref())?.require_admin()?;
+        Ok(session.map(|s| s.user_id).unwrap_or_default())
     }
 
     /// Admin only: removes a teacher's PIN; they set a new one at their next login.

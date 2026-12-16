@@ -51,49 +51,31 @@ pub(crate) fn access(c: &Core) -> Res<rights::Access> {
     Ok(rights::Access::of(c.storage()?, c.auth.current().as_ref())?)
 }
 
-fn forbidden(message: &str) -> CommandError {
-    maatwerk_core::Error::Forbidden {
-        message: message.to_owned(),
-    }
-    .into()
-}
-
 /// A command for any session whose role holds now (not the login screen, step 55a.3).
 pub(crate) fn require_login(c: &Core) -> Res<rights::Access> {
     let access = access(c)?;
-    if access.logged_in() {
-        Ok(access)
-    } else {
-        Err(forbidden("Niet ingelogd."))
-    }
+    access.require_login()?;
+    Ok(access)
 }
 
 /// A command of the admin's screens (Gegevenscontrole, snapshots; step 55a.3).
 pub(crate) fn require_admin(c: &Core) -> Res<rights::Access> {
     let access = access(c)?;
-    if access.is_admin() {
-        Ok(access)
-    } else {
-        Err(forbidden("Alleen de beheerder mag dit."))
-    }
+    access.require_admin()?;
+    Ok(access)
 }
 
 /// A command about one vak's data (scores, numbers): the login vak, or the admin.
 pub(crate) fn require_vak(c: &Core, vak: &str) -> Res<rights::Access> {
-    let access = require_login(c)?;
-    if access.reads_vak(vak) {
-        Ok(access)
-    } else {
-        Err(forbidden("Dit vak hoort niet bij je inlog."))
-    }
+    let access = access(c)?;
+    access.require_vak(vak)?;
+    Ok(access)
 }
 
 /// The session may read opdracht `id` (preview, print, editor, copy-from; decision 136: every
 /// vak's, a gast only its own; step 55a.3).
 pub(crate) fn check_opdracht_read(c: &Core, id: &str) -> Res<()> {
-    maatwerk_core::opdracht_images::check_opdracht_id(id)?;
-    let storage = c.storage()?;
-    Ok(require_login(c)?.check_read(storage, &format!("opdrachten/{id}/opdracht.typ"), None)?)
+    Ok(access(c)?.check_opdracht_read(c.storage()?, id)?)
 }
 
 /// The session may change opdracht `id` (decision 136, `rights::check_opdracht_folder`).

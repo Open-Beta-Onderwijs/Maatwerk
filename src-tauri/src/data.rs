@@ -14,7 +14,7 @@ use specta::Type;
 use tauri::{AppHandle, Manager, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::commands::{Res, blocking, rel, require_admin, require_login, require_vak};
+use crate::commands::{Res, access, blocking, rel, require_admin, require_login, require_vak};
 use crate::error::CommandError;
 use crate::state::{DataFolderSource, Shared};
 
@@ -134,22 +134,11 @@ pub async fn save_exam_family(
     exams: Vec<serde_json::Value>,
 ) -> Res<Vec<serde_json::Value>> {
     blocking(state, move |c| {
-        // Every exam of the family as a write of its own (step 55a.3: the login vak's).
-        let (storage, session) = (c.storage()?, c.auth.current());
-        for exam in &exams {
-            let id = exam
-                .get("id")
-                .and_then(serde_json::Value::as_str)
-                .unwrap_or("");
-            let rel = rel(&format!("{year}/exams/{id}.json"))?;
-            maatwerk_core::rights::check_json_write(storage, session.as_ref(), &rel, Some(exam))?;
-        }
-        let user = session.map(|s| s.user_id);
-        Ok(maatwerk_core::locks::save_exam_family(
+        Ok(maatwerk_core::locks::save_exam_family_as(
             c.storage()?,
+            c.auth.current().as_ref(),
             &year,
             &exams,
-            user.as_deref(),
             std::time::SystemTime::now(),
         )?)
     })
@@ -161,25 +150,8 @@ pub async fn save_exam_family(
 #[specta::specta]
 pub async fn students_with_data(state: State<'_, Shared>, year: String) -> Res<Vec<String>> {
     blocking(state, move |c| {
-        // Every vak's score folders (ids only): the group edit of the bestuur, the admin's
-        // student delete (step 55a.3).
-        let access = require_login(c)?;
-        if !matches!(
-            access.role(),
-            Some(maatwerk_core::rights::Role::Beheer | maatwerk_core::rights::Role::Bestuur(_))
-        ) {
-            return Err(maatwerk_core::Error::Forbidden {
-                message: "Alleen de sectievoorzitter, de sectiesecretaris of de beheerder mag \
-                          dit."
-                    .into(),
-            }
-            .into());
-        }
-        Ok(
-            maatwerk_core::locks::students_with_data(c.storage()?, &year)?
-                .into_iter()
-                .collect(),
-        )
+        let ids = maatwerk_core::locks::students_with_data_for(c.storage()?, &access(c)?, &year)?;
+        Ok(ids.into_iter().collect())
     })
     .await
 }
@@ -192,25 +164,11 @@ pub async fn rubric_usage(
     state: State<'_, Shared>,
 ) -> Res<std::collections::BTreeMap<String, Vec<RubricUse>>> {
     blocking(state, move |c| {
-        // Only the PO's the session may read (step 55a.3: the login vak's).
-        let (storage, access) = (c.storage()?, require_login(c)?);
-        let mut out = std::collections::BTreeMap::new();
-        for (id, uses) in maatwerk_core::rubrics::usage(storage)? {
-            let mut kept = vec![];
-            for u in uses {
-                let path = format!("{}/exams/{}.json", u.year, u.exam_id);
-                let exam = rel(&path)
-                    .ok()
-                    .and_then(|r| storage.read_json(&r).ok().flatten());
-                if exam.is_some() && access.may_read(storage, &path, exam.as_ref())? {
-                    kept.push(RubricUse::from(u));
-                }
-            }
-            if !kept.is_empty() {
-                out.insert(id, kept);
-            }
-        }
-        Ok(out)
+        let used = maatwerk_core::rubrics::usage_for(c.storage()?, &require_login(c)?)?;
+        Ok(used
+            .into_iter()
+            .map(|(id, uses)| (id, uses.into_iter().map(RubricUse::from).collect()))
+            .collect())
     })
     .await
 }

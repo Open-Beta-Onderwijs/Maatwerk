@@ -567,3 +567,32 @@ fn review_1_0_m4_the_attempt_counter_survives_a_restart() {
         Check::Ok
     );
 }
+
+/// Review 1.0 m12: one admin rule, the login's role (`beheer`, still holding), and one code,
+/// `forbidden`. An admin who logged in as a docent of a vak is not the admin for that login.
+#[test]
+fn require_admin_checks_the_login_role_and_refuses_with_forbidden() {
+    let (_t, s) = setup();
+    let mut admin = user(&s, "admin");
+    admin["vakken"] = json!(["nat"]);
+    s.write_json(&user_path("admin").unwrap(), &admin, Expect::Any)
+        .unwrap();
+    let auth = Auth::new();
+    assert_eq!(auth.require_admin(&s).unwrap_err().code(), "forbidden");
+    auth.set_first_pin(&s, "admin", "12345", SystemTime::now())
+        .unwrap();
+    assert_eq!(auth.require_admin(&s).unwrap(), "admin");
+    auth.logout();
+    let now = Instant::now();
+    auth.verify_pin_as(&s, "admin", Role::Docent(Some("nat".into())), "12345", now)
+        .unwrap();
+    let err = auth.require_admin(&s).unwrap_err();
+    assert_eq!(err.code(), "forbidden", "{err}");
+    let err = auth.reset_pin(&s, "gebr-1", SystemTime::now()).unwrap_err();
+    assert_eq!(err.code(), "forbidden", "{err}");
+    // A docent is refused with the same code.
+    auth.logout();
+    auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
+        .unwrap();
+    assert_eq!(auth.require_admin(&s).unwrap_err().code(), "forbidden");
+}

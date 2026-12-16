@@ -21,7 +21,7 @@ use crate::storage::Storage;
 
 pub mod access;
 pub(crate) mod scores;
-pub use access::{Access, Kind, kind_of};
+pub use access::{Access, Kind, check_own_ai_data, kind_of};
 use scores::str_list;
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app
