@@ -245,6 +245,8 @@ html[data-theme='dark'][data-accent='zwart'] .po-sc-table {
   /* Skeleton placeholders (components/skeleton.ts, spec 3.4). */
   --skel-a: #eef0f3;
   --skel-b: #f7f8fa;
+  /* The border of the chosen vak at login (step 49 design 6). */
+  --login-picked: var(--brand);
   /* Presence rings: a colleague active or idle in the same exam. */
   --presence-active: #1f8a3b; /* decision 164 */
   --presence-idle: #d9720b;
@@ -261,6 +263,7 @@ html[data-theme='dark'] {
   --trend-slight-down: #e6a08f;
   --trend-strong-down: #ff6b5e;
   --segment-pressed: #3a404b;
+  --login-picked: #c9ced8;
   --skel-a: #262b33;
   --skel-b: #323843;
 }
