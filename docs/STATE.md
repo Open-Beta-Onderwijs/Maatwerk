@@ -198,6 +198,21 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   d. Stopped and reported. The user may run an ultrareview first, in two parts because of its
   size limit: temporary local branches `review/rust` and `review/ui` (bases `-base`), same code
   as `1c8878b`; never merge them, delete them afterwards. Triage the findings with the user.
+  Rust part done (2026-12-16): 9 findings, all confirmed in the code. The user: fix 1-7 below,
+  decisions 239 and 240 for the other two. Not started; then every local check again:
+  (1) `storage/atomic.rs`: no in-place write for encrypted files any more, so the rename
+  gives up after 0.45 s and nothing retries. Retry about 3 s there; correct the comment.
+  (2) `auth.rs` `load_failures`: an attempt older than the uptime (Windows, macOS) counts as
+  just now, so the full delay starts again after a reboot. It must count as expired.
+  (3) `validate.rs` `check_resit_chain`: a chain that ends at a missing test names that test;
+  name the last one that exists, as `attempts::origin` takes the weight from.
+  (4) `locks/usage.rs`: a rubric's `jaarlagen` as numbers are dropped; `text_or_number`.
+  Check the other readers of `jaarlagen` through `texts` (`links_of`).
+  (5) `src-tauri` `commands.rs` `text_readable`: move the rule to `rights::Access`.
+  (6) `src-tauri` `ai.rs` `ai_school_allows`: unreachable "no folder: on", wrong comment.
+  (7) `rights/access.rs` `is_year`: use `paths::is_year_name`.
+  (8) Decision 239: README and `docs/release.md` name the Evergreen runtime.
+  UI part: `/ultrareview review/ui-base` on `review/ui`.
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
   baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
