@@ -329,6 +329,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           Gegevenscontrole reports chains (quirk B39). **For the user:** a loop of resits counts
           as before. **Left:** the UI's own joins (`resitsOf`, Groepsoverzicht columns) know
           direct resits only.
+    - [x] m36 (`ae7b5c8`): a diagnostic test weighs 0 in both averages and the trend (4,5
+          becomes 6,0 in Q2's example); Gegevenscontrole warns about an override outside 1-10
+          (quirk B40).
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
