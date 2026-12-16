@@ -141,6 +141,16 @@ mod tests {
     }
 
     #[test]
+    fn a_diagnostic_last_test_is_ignored_also_with_a_weging() {
+        // Review 1.0 m36 (decision 222).
+        let mut d = exam("d", 103, 1.0);
+        d.diagnostic = true;
+        let exams = [exam("a", 101, 1.0), exam("b", 102, 1.0), d];
+        let t = trend(&exams, &record(&[("a", 6.0), ("b", 8.0), ("d", 2.0)])).unwrap();
+        assert_eq!((t.last, t.average, t.d), (8.0, 7.0, 1.0));
+    }
+
+    #[test]
     fn the_last_test_is_the_last_the_student_has_a_grade_for() {
         let exams = [
             exam("a", 101, 1.0),

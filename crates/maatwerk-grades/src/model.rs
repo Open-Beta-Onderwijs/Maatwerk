@@ -60,6 +60,10 @@ fn number<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
     Ok(number_of(&Value::deserialize(d)?).unwrap_or(0.0))
 }
 
+fn is_true<'de, D: Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
+    Ok(Value::deserialize(d)? == Value::Bool(true))
+}
+
 fn opt_text<'de, D: Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
     Ok(match Value::deserialize(d)? {
         Value::String(s) => Some(s),
@@ -149,6 +153,9 @@ pub struct Exam {
     /// `pta` or `regular`.
     #[serde(default, rename = "type", deserialize_with = "opt_text")]
     pub exam_type: Option<String>,
+    /// Grey, counts for nothing (PLAN-2 decision 6); only a JSON `true` is.
+    #[serde(default, deserialize_with = "is_true")]
+    pub diagnostic: bool,
     /// `toets` or `po`; absent means `toets`.
     #[serde(default, deserialize_with = "opt_text")]
     pub kind: Option<String>,
@@ -208,13 +215,20 @@ impl Exam {
         self.exam_type.as_deref() == Some("pta")
     }
 
-    /// The year-average weight: 1 when absent.
+    /// The year-average weight: 1 when absent, 0 for a diagnostic test whatever its weging
+    /// (decision 222).
     pub fn weight(&self) -> f64 {
+        if self.diagnostic {
+            return 0.0;
+        }
         self.weging.unwrap_or(1.0)
     }
 
-    /// The SE-average weight: `weging_se`, else `weging`, else 1.
+    /// The SE-average weight: `weging_se`, else `weging`, else 1; 0 for a diagnostic test.
     pub fn weight_se(&self) -> f64 {
+        if self.diagnostic {
+            return 0.0;
+        }
         self.weging_se.or(self.weging).unwrap_or(1.0)
     }
 }
@@ -395,6 +409,15 @@ mod tests {
         assert_eq!(exam(json!({"weging": 2})).weight_se(), 2.0);
         assert_eq!(exam(json!({"weging": 2, "weging_se": 3})).weight_se(), 3.0);
         assert_eq!(exam(json!({"weging": 2, "weging_se": 0})).weight_se(), 0.0);
+        // Decision 222: a diagnostic test weighs nothing; only a JSON `true` makes one.
+        let d = |v: Value| exam(json!({"weging": 2, "weging_se": 3, "diagnostic": v}));
+        assert_eq!(
+            (d(json!(true)).weight(), d(json!(true)).weight_se()),
+            (0.0, 0.0)
+        );
+        for v in [json!(false), json!(null), json!("true"), json!(1)] {
+            assert_eq!((d(v.clone()).weight(), d(v).weight_se()), (2.0, 3.0));
+        }
     }
 
     #[test]

@@ -598,6 +598,16 @@ Paths in this section are relative to `_reference/renderer/`.
   A loop (A resit of B, B resit of A) still counts as before: the decision does not cover it. The
   cards of Toetsen, Groepsoverzicht and the dialogs still show only direct resits of an original.
 
+### B40. A diagnostic test with a weging counted; an override outside 1-10 counts
+
+- **Where:** port `crates/maatwerk-grades/src/model.rs` until 55b: the rules did not read
+  `diagnostic`, only the weging 0 the app writes with it. Override: `grade.rs` `finish`.
+- **Evidence:** Gegevenscontrole said "telt niet mee" of a diagnostic test with a weging, while
+  its grade counted; a stored override of 65 was used without a word (review 1.0 m36). Only in
+  edited or older files.
+- **Port (55b, decision 222):** a diagnostic test weighs 0 in both averages and the trend (grade
+  rules decision 32). The override still counts as stored; Gegevenscontrole warns.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

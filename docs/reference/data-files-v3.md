@@ -390,8 +390,9 @@ Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a 
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
 question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
 errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
-observatie without `toetstypes`, a numeric question id. An older folder is refused with the 0.47
-advice. Nothing is ever removed by `validate-data`.
+observatie without `toetstypes`, a numeric question id. As warnings (decisions 222, 223): an
+overwritten grade outside 1,0-10,0 (it counts), and a resit of a resit, of itself or in a loop. An
+older folder is refused with the 0.47 advice. Nothing is ever removed by `validate-data`.
 
 ## Normalised folders (0.47, step 54a)
 

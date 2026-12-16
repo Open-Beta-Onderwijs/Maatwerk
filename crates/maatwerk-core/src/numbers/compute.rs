@@ -316,7 +316,7 @@ pub fn compute(
                 bars.push(Bar {
                     exam_id: fam.head.id.clone(),
                     grade: b.grade,
-                    diagnostic: current.diagnostic.contains(&fam.head.id),
+                    diagnostic: fam.head.diagnostic,
                 });
             }
             if fam.attempts.len() > 1 {
@@ -475,11 +475,6 @@ mod tests {
     }
 
     fn year(exams: Vec<Value>, records: Vec<(&str, Value)>) -> YearData {
-        let diagnostic = exams
-            .iter()
-            .filter(|e| e["diagnostic"] == json!(true))
-            .map(|e| e["id"].as_str().unwrap().to_owned())
-            .collect();
         let wis_sub = exams
             .iter()
             .filter_map(|e| {
@@ -494,7 +489,6 @@ mod tests {
                 .into_iter()
                 .map(|(id, v)| (id.to_owned(), v))
                 .collect(),
-            diagnostic,
             wis_sub,
         }
     }
@@ -634,6 +628,44 @@ mod tests {
         let y = &n.students["y"];
         assert_eq!((y.average.unwrap().raw, y.se.unwrap().raw), (6.0, 6.0));
         assert_eq!(n.summaries["a"].grades, [7.0, 7.0]);
+    }
+
+    /// Review 1.0 Q2 (m36, decision 222); the mock has the same case.
+    #[test]
+    fn a_diagnostic_test_with_a_weging_does_not_count() {
+        let t = |id: &str, nr: u32, diagnostic: bool| {
+            json!({"id": id, "volgnummer": nr, "weging": 1, "n_term": 1, "type": "pta",
+                   "diagnostic": diagnostic, "questions": q(10)})
+        };
+        let data = year(
+            vec![t("a", 1, false), t("d", 2, true), t("o", 3, false)],
+            vec![
+                (
+                    "x",
+                    json!({"overrides": {"a": {"cijfer": 6}, "d": {"cijfer": 3}}}),
+                ),
+                (
+                    "y",
+                    json!({"overrides": {"a": {"cijfer": 6}, "o": {"cijfer": 65}}}),
+                ),
+            ],
+        );
+        let n = compute(
+            "nat",
+            &data,
+            std::slice::from_ref(&data),
+            &[student("x", true), student("y", true)],
+            &[],
+            &HashMap::new(),
+            Formats::default(),
+        );
+        let x = &n.students["x"];
+        assert_eq!((x.average.unwrap().raw, x.se.unwrap().raw), (6.0, 6.0));
+        assert_eq!(x.trend.unwrap().last, 6.0);
+        let diagnostic: Vec<bool> = x.bars.iter().map(|b| b.diagnostic).collect();
+        assert_eq!(diagnostic, [false, true]);
+        // A grade by hand outside 1-10 still counts.
+        assert_eq!(n.students["y"].average.unwrap().raw, 35.5);
     }
 
     #[test]

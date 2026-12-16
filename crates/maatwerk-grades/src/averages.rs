@@ -317,6 +317,40 @@ mod tests {
         assert_eq!(se_average(&history, &exams), Some(7.0));
     }
 
+    #[test]
+    fn a_diagnostic_test_never_counts_also_with_a_weging() {
+        // Review 1.0 Q2 (m36, decision 222): 6,0 (w1) and a diagnostic 3,0 (w1): 6,0, not 4,5.
+        let d = json!({"weging": 1, "weging_se": 1, "type": "pta", "diagnostic": true});
+        let exams = vec![
+            exam("a", json!({"weging": 1, "type": "pta"})),
+            exam("d", d.clone()),
+        ];
+        let rec = record(&[("a", 6.0), ("d", 3.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(6.0));
+        let history = vec![entry(exams[0].clone(), 6.0), entry(exams[1].clone(), 3.0)];
+        assert_eq!(se_average(&history, &exams), Some(6.0));
+        // Its resits neither: the original decides, as for the weging (decision 9).
+        let mut resit = exam("d-h", d);
+        resit.parent_id = Some("d".into());
+        let exams = [exams, vec![resit]].concat();
+        let rec = record(&[("a", 6.0), ("d", 3.0), ("d-h", 9.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(6.0));
+        assert_eq!(year_average(&exams[1..], &rec), None);
+    }
+
+    #[test]
+    fn an_override_outside_1_to_10_still_counts() {
+        // Review 1.0 Q2 (decision 222): a stored 65 next to 6,0 gives 35,5; Gegevenscontrole warns.
+        let exams = vec![
+            exam("a", json!({"weging": 1})),
+            exam("b", json!({"weging": 1})),
+        ];
+        assert_eq!(
+            year_average(&exams, &record(&[("a", 6.0), ("b", 65.0)])),
+            Some(35.5)
+        );
+    }
+
     /// Review 1.0 Q3 (m37, decision 223): B is a resit of A, C a resit of B.
     fn chain() -> (Vec<Exam>, ScoreRecord, Vec<HistoryEntry>) {
         let pta = |id: &str, parent: Option<&str>, attempt: u32, w: u32| {

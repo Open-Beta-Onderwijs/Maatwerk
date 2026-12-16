@@ -5,7 +5,7 @@
 //! the groups. A damaged exam, score or group file is skipped, as the UI does; an unreadable
 //! students file (one per year, which every number needs) fails the call (review 38 n1).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
@@ -24,8 +24,6 @@ pub struct YearData {
     pub exams: Vec<Exam>,
     /// Student id -> score file, as stored (key order kept: the history order depends on it).
     pub records: HashMap<String, Value>,
-    /// Ids of the diagnostic tests (`diagnostic: true`; the crate's `Exam` has no such field).
-    pub diagnostic: HashSet<String>,
     /// Exam id -> wiskunde bovenbouw variants (`wisa`-`wisd`, lower case, A-D order), for the
     /// exams that have any (the crate's `Exam` has no `subcategory`; decision 188: several).
     pub wis_sub: HashMap<String, Vec<String>>,
@@ -103,18 +101,12 @@ fn attach_rubric(exam: &mut Map<String, Value>, rubrics: &[Value]) {
 
 /// One year of one vak.
 pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) -> Result<YearData> {
-    let mut diagnostic = HashSet::new();
     let mut wis_sub = HashMap::new();
     let exams = storage
         .read_all_json(&rel(&format!("{year}/exams"))?)?
         .into_iter()
         .filter(|e| e.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|e| {
-            if e.get("diagnostic") == Some(&Value::Bool(true))
-                && let Some(id) = text_of(&e, "id")
-            {
-                diagnostic.insert(id.to_owned());
-            }
             let subs = exam_wis_subs(&e);
             if let (false, Some(id)) = (subs.is_empty(), text_of(&e, "id")) {
                 wis_sub.insert(id.to_owned(), subs);
@@ -139,7 +131,6 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
         year: year.into(),
         exams,
         records,
-        diagnostic,
         wis_sub,
     })
 }

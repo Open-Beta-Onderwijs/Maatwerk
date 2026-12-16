@@ -434,6 +434,45 @@ fn a_diagnostic_test_may_keep_its_weging_se() {
 }
 
 #[test]
+fn an_overwritten_grade_outside_1_to_10_is_reported() {
+    // Review 1.0 m36 (decision 222): it counts as stored, so it must be found.
+    let (_tmp, data) = copy();
+    let dir = data.join("2025-2026/scores/nat");
+    let file = fs::read_dir(&dir).unwrap().next().unwrap().unwrap().path();
+    let mut rec: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    rec["overrides"] = serde_json::json!({
+        "nat-toets-1-2025-2026": {"cijfer": 65},
+        "x1": {"cijfer": 0.9}, "x2": {"cijfer": 1}, "x3": {"cijfer": 10.0},
+        "x4": {"cijfer": "65"}, "x5": {"cijfer": null}
+    });
+    fs::write(&file, rec.to_string()).unwrap();
+    let report = check(&data).unwrap();
+    let texts: Vec<&str> = report
+        .issues
+        .iter()
+        .map(|i| i.message.as_str())
+        .filter(|m| m.starts_with("Overschreven cijfer"))
+        .collect();
+    assert_eq!(
+        texts,
+        [
+            "Overschreven cijfer 65 van toets nat-toets-1-2025-2026 ligt buiten 1,0 tot 10,0: \
+             het telt wel mee",
+            "Overschreven cijfer 0,9 van toets x1 ligt buiten 1,0 tot 10,0: het telt wel mee",
+        ]
+    );
+    assert_eq!(
+        report
+            .issues
+            .iter()
+            .filter(|i| i.message.starts_with("Overschreven"))
+            .map(|i| i.severity)
+            .collect::<Vec<_>>(),
+        [Severity::Warning; 2]
+    );
+}
+
+#[test]
 fn resits_of_resits_are_reported() {
     // Review 1.0 m37 (decision 223): the app writes only resits of an original.
     const DIR: &str = "2025-2026/exams";

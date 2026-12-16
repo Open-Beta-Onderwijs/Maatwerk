@@ -262,3 +262,9 @@ Filled in as the user answers (2026-11-08).
     each on its own, with its direct parent's weging). The app writes none of these;
     Gegevenscontrole reports them. One helper (`attempts::origin`) for the families, the year and
     SE average, the trend and the student's history.
+32. **A diagnostic test with a weging (user, 2026-12-14, PLAN-2 decision 222; review 1.0 m36):** a
+    test with `diagnostic: true` weighs 0 in the year and SE average and is never the trend's last
+    test, whatever weging its file has (the app writes 0). 6,0 (w1) and a diagnostic 3,0 (w1):
+    before 4,5, now **6,0**. As the weging, the flag is the original's, also for its resits. A
+    grade by hand outside 1,0-10,0 still counts as stored (65 next to 6,0: 35,5);
+    Gegevenscontrole warns.

@@ -1453,6 +1453,23 @@ fn check_scores(
     for e in orphans {
         out.missing(rel, format!("Scores voor toets {e}, die niet bestaat"));
     }
+    // Review 1.0 m36 (decision 222): a grade by hand outside the range counts as it is stored.
+    if let Some(Value::Object(overrides)) = record.get("overrides") {
+        for (exam_id, over) in overrides {
+            let cijfer = over.get("cijfer").and_then(Value::as_f64);
+            if let Some(c) = cijfer.filter(|c| !(1.0..=10.0).contains(c)) {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!(
+                        "Overschreven cijfer {} van toets {exam_id} ligt buiten 1,0 tot 10,0: het \
+                         telt wel mee",
+                        c.to_string().replace('.', ",")
+                    ),
+                );
+            }
+        }
+    }
     if let Some(Value::Object(po)) = record.get("po") {
         for (exam_id, grading) in po {
             check_po_grading(rel, exam_id, grading, out);

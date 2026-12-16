@@ -101,6 +101,16 @@ describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
     expect([y!.average?.raw, y!.se?.raw]).toEqual([6, 6]);
     expect(n.summaries.a?.grades).toEqual([7, 7]);
   });
+
+  it('a diagnostic test with a weging does not count, an override outside 1-10 does (m36)', () => {
+    const exams = [test('a', 1), test('d', 2, { diagnostic: true }), test('o', 3)];
+    const grades = { x: { a: 6, d: 3 }, y: { a: 6, o: 65 } };
+    const n = vakNumbers(folder(exams, grades), YEAR, 'nat', readFormats(null));
+    const { x, y } = n.students;
+    expect([x!.average?.raw, x!.se?.raw, x!.trend?.last]).toEqual([6, 6, 6]);
+    expect(x!.bars.map((b) => b.diagnostic)).toEqual([false, true]);
+    expect(y!.average?.raw).toBe(35.5);
+  });
 });
 
 describe('MockApi: only the admin changes the Cijfergemiddelden (rights, step 38)', () => {
