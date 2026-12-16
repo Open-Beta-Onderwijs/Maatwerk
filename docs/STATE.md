@@ -188,14 +188,26 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
-- **Next action:** 55b.1: finish 16 (UI half, running on 2026-12-16); after that
-  one item at a time (user, 2026-12-16): 28, then every local check on the final commit.
-  **Open questions for the user** (asked 2026-12-16, answer comes later):
+- **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
+  a. Item 28, running on 2026-12-16: see its sub-bullets. If it was cut off, look at
+     `git status` first; left then: m62 (CI and lint policy), m60 (docs sweep).
+  b. M17, question 1 below. Patch (temporary folder):
+     `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
+     If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
+     `tokens.css`; letters and percentages use them (`toetsen.css`, `overview-exam.css`,
+     `overview-charts.css`, `rtti-line.ts`, `rtti-obs.ts`); print colours split off in
+     `domain/rapport.ts`, unchanged; `GRADE_GROUP_COLORS` from `GRADE_BAR`; contrast test in
+     `ui/tests/theme.test.ts`; design README. Commit, tick 26.
+  c. On the final commit: every local check (fmt, clippy, cargo test, lint, typecheck, npm
+     test, licences, notices, deny, SPDX, knip, build:ui, full chromium e2e, local visual).
+  d. Stop and report (user): no new item.
+  e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
+     baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
+  **Open questions for the user** (2 to 6; asked 2026-12-16, answer comes later):
   1. M17 ANSWERED (user, 2026-12-16): light T1 and T2 keep the old colour as text (#2a9fc4,
      #e0922f; the user prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731,
-     dark I #d96662 as shown. To do after item 28: apply the patch with that change, the
-     contrast test excepts light T1 and T2, decision 234 in PLAN-2. Then stop and report
-     (user): no new item.
+     dark I #d96662 as shown. To do: apply the patch with that change, the contrast
+     test excepts light T1 and T2, decision 234 in PLAN-2.
   2. RTTI-verloop: percentages on the highlighted band stay under 4.5:1 with the new shades
      (light about 3.8, dark R 3.7, T1 4.3, I 3.8). Proposal: band lighter in light, darker in
      dark; the user sees it before the commit.
