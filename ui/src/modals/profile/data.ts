@@ -75,7 +75,12 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const student = students.find((s) => s.id === studentId);
   if (!student) return null;
   const raw = (await Store.getStudentHistory(studentId)) as HistoryEntry[];
-  const history = resolveBestAttempts(raw) as HistoryEntry[];
+  // The tests of every year (loaded with the history): a resit of a resit the student did not
+  // make still leads to its original (decision 223, ultrareview 1.0 U7).
+  const allExams = (Store.listYearsSync() as string[]).flatMap((yr) =>
+    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
+  );
+  const history = resolveBestAttempts(raw, allExams) as HistoryEntry[];
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,
     res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
