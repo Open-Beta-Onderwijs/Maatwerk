@@ -122,6 +122,42 @@ describe('neutral tokens (spec 2.1)', () => {
   });
 });
 
+/**
+ * Review 1.0 M17: an RTTI letter or percentage passes 4.5:1 on the surface and the background.
+ * Decision 234 (user) accepts less for light T1 and T2, which keep their fill colour as text, and
+ * on the band of the RTTI-verloop, which stays as visible as it was.
+ */
+describe('RTTI text shades (spec 2.6)', () => {
+  const CATS = ['r', 't1', 't2', 'i'];
+  const LOOKS = {
+    light: {
+      tokens: rule(
+        ":root,\nhtml[data-theme='dark'] .score-grid,\nhtml[data-theme='dark'] .po-sc-table",
+      ),
+      grounds: LIGHT_GROUNDS,
+      except: ['t1', 't2'],
+    },
+    dark: {
+      tokens: rule("html[data-theme='dark']"),
+      grounds: DARK_GROUNDS,
+      except: [] as string[],
+    },
+  };
+  const THEMES = ['light', 'dark'] as const;
+
+  it.each(THEMES)('%s: on --surface and --bg', (theme) => {
+    const { tokens, grounds, except } = LOOKS[theme];
+    for (const cat of CATS.filter((c) => !except.includes(c)))
+      for (const ground of grounds)
+        expect(contrast(tokens[`--rtti-${cat}-text`]!, ground), cat).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('light T1 and T2 keep the fill colour (decision 234)', () => {
+    for (const cat of LOOKS.light.except)
+      expect(LOOKS.light.tokens[`--rtti-${cat}-text`]).toBe(rule(':root')[`--rtti-${cat}`]);
+  });
+});
+
 describe('normaliseLook', () => {
   it('keeps valid values', () => {
     expect(normaliseLook({ theme: 'dark', accent: 'geel' })).toEqual({

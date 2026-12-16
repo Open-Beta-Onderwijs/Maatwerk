@@ -9,7 +9,6 @@
 import { VAK_NAMES, WI_VARIANT_NAMES } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
-import { RTTI_HEX } from './rtti-names';
 import {
   adviceBracket,
   classQuestions,
@@ -37,12 +36,16 @@ import { groupWisSub } from './rights';
 import { examWisSubs } from './wis-subs';
 
 /**
- * The RTTI colours in the rapport: the app's (design spec 2.6, `RTTI_HEX`), user 2026-11-30.
+ * The RTTI colours in the printed rapport (user 2026-11-30). The same shades as the app's fills
+ * (`RTTI_HEX`), but a list of its own: a change of look in the app never changes a rapport.
  * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
  */
-const RTTI_COLORS: Record<string, string> = Object.fromEntries(
-  Object.entries(RTTI_HEX).map(([cat, hex]) => [cat, hex.toLowerCase()]),
-);
+const RAPPORT_RTTI: Readonly<Record<string, string>> = {
+  R: '#3a9a4a',
+  T1: '#2a9fc4',
+  T2: '#e0922f',
+  I: '#d24a45',
+};
 
 function lerpHex(hex1: string, hex2: string, t: number): string {
   const h = (hex: string) => [
@@ -113,7 +116,7 @@ function assembleVragen(
       label,
       rtti: q.rtti,
       kind: qKind(q),
-      rtti_color: RTTI_COLORS[q.rtti] ?? '#888888',
+      rtti_color: RAPPORT_RTTI[q.rtti] ?? '#888888',
       score,
       max: q.max_points,
       class_avg: classAvg,

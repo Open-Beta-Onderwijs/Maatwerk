@@ -49,12 +49,18 @@ html[data-theme='dark'] .po-sc-table {
   --grade-pass-hi-text: #1e7b3c;
   --grade-none-text: var(--disabled);
   --grade-diagnostic-border: #9aa1ad;
+  /* An RTTI category as text: letters and percentages (2.6). The fills are below. T1 and T2 keep
+     the fill colour and stay under 4.5:1, the user's choice (decision 234). */
+  --rtti-r-text: #307e3d;
+  --rtti-t1-text: #2a9fc4;
+  --rtti-t2-text: #e0922f;
+  --rtti-i-text: #cc3731;
   --accent-text: var(--accent-text-light);
   --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235d6675' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
 }
 
 :root {
-  /* RTTI (2.6), UI only; the rapport keeps its own colours. */
+  /* RTTI (2.6): bars, dots and lines, UI only; the rapport has its own list. */
   --rtti-r: #3a9a4a;
   --rtti-t1: #2a9fc4;
   --rtti-t2: #e0922f;
@@ -162,6 +168,10 @@ html[data-theme='dark'] {
   --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.5);
   --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.6);
 
+  --rtti-r-text: #3a9a4a;
+  --rtti-t1-text: #2a9fc4;
+  --rtti-t2-text: #e0922f;
+  --rtti-i-text: #d96662;
   --accent-text: var(--accent-text-dark);
   --icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3abb8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
   --accent-hover: color-mix(in srgb, var(--accent) 84%, #fff);

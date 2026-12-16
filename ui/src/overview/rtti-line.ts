@@ -170,7 +170,7 @@ export function rttiLineHtml(m: RttiLineModel, label: string): string {
     .map(
       (d) =>
         `<circle class="ov-rline__dot" cx="${f1(d.cx)}" cy="${f1(d.cy)}" r="${d.r}" fill="${RTTI_HEX[d.cat]}"><title>${esc(d.tip)}</title></circle>` +
-        `<text class="ov-rline__value" x="${d.lx}" y="${d.ly + 11}" fill="${RTTI_HEX[d.cat]}">${d.value}%</text>`,
+        `<text class="ov-rline__value ov-rline__value--${d.cat.toLowerCase()}" x="${d.lx}" y="${d.ly + 11}">${d.value}%</text>`,
     )
     .join('');
   const codes = m.codes

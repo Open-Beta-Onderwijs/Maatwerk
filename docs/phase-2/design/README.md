@@ -187,9 +187,14 @@ A test's badge (the `201`-style code) shows its type. Same rule everywhere a tes
 
 ### 2.6 RTTI colours
 
-UI: R `#3A9A4A`, T1 `#2A9FC4`, T2 `#E0922F`, I `#D24A45` (the existing `#5cb85c/#5bc0de/#f0ad4e/
-#d9534f`, deepened for contrast on white). Since step 43 the rapport uses these colours too (user
-2026-11-30; it kept the old ones until then).
+UI fills: R `#3A9A4A`, T1 `#2A9FC4`, T2 `#E0922F`, I `#D24A45` (the existing `#5cb85c/#5bc0de/
+#f0ad4e/#d9534f`, deepened). Since step 43 the rapport uses these colours too, from a list of its
+own (user 2026-11-30; it kept the old ones until then).
+
+Text (letters, percentages) uses `--rtti-*-text` (decision 234): light `#307E3D #2A9FC4 #E0922F
+#CC3731`, dark `#3A9A4A #2A9FC4 #E0922F #D96662`. At least 4.5:1 on `--surface` and `--bg`,
+except T1 and T2 in the light theme (the user prefers the fill colour). On the band of the
+RTTI-verloop (3.10) they stay under it: the user keeps the visible band.
 
 **Names (user, 2026-11-14, F-26):** R = reproductie, T1 = training, T2 = transfer, I = inzicht,
 everywhere in the UI (legends, tooltips, headings, help text), as the rapport already does
@@ -342,7 +347,7 @@ HTML/CSS; the app may use Chart.js where it gives the same result.
   tooltip name and grade), dashed 5,5 line, axis 1-10 below, "mediaan X,X" right.
 - **RTTI-verloop:** one point per test in date order (PO's skipped, with a note; diagnostic
   tests included), the test badges (2.5) on the x-axis, a y-axis 0/25/50/75/100%, lines dashed
-  (5 5, 75% opacity), a dot per value and **its percentage always shown** in the line colour,
+  (5 5, 75% opacity), a dot per value and **its percentage always shown** in the text shade (2.6),
   right of the dot. Per test the four labels are sorted and pushed apart to at least 14 px (the
   stack moves up if it would cross the axis). Legend with the names of 2.6. The current test
   gets an accent-tint band where the chart sits in that test's overview.
@@ -472,7 +477,7 @@ cijfers, Vraaganalyse, RTTI-analyse, Observaties.
    "n (p%)" of that group, group legend. "Observaties per cijfergroep": legend <4, 4-5, 5-6,
    6-7, 7-8, ≥8 (as `maatwerk-grades::grade_group`) with the group sizes, then a card per
    observatie (three per row) with a vertical histogram of the six grade groups, counts above,
-   one shared scale; colours `#C62828 #E5736B #F2C94C #CFC255 #A6C266 #6DBE77`.
+   one shared scale; colours: the bar colour (2.3) halfway each group, below 4 `#C62828`.
 
 **Verzameloverzicht** (best attempt over the original and its resits): the same modal; Cijfer
 shows the resit dot directly right of the grade, an empty column keeps space before the

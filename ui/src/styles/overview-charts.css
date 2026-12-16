@@ -262,6 +262,18 @@ html[data-theme='dark'] .ov-box__box {
   font-variant-numeric: tabular-nums;
   pointer-events: none;
 }
+.ov-rline__value--r {
+  fill: var(--rtti-r-text);
+}
+.ov-rline__value--t1 {
+  fill: var(--rtti-t1-text);
+}
+.ov-rline__value--t2 {
+  fill: var(--rtti-t2-text);
+}
+.ov-rline__value--i {
+  fill: var(--rtti-i-text);
+}
 .ov-rline__codes {
   position: absolute;
   right: 0;

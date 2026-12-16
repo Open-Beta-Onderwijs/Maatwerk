@@ -7,6 +7,7 @@
 // vertical histogram of the six grade groups (`maatwerk-grades::grade_group`), one shared scale.
 
 import type { HistoryEntry } from '../../domain/attempts';
+import { GRADE_BAR, gradeBarColor } from '../../domain/grade-colors';
 import { isPo } from '../../domain/po';
 import { RTTI_CATS, RTTI_NAMES } from '../../domain/rtti-names';
 import { isTotalExam } from '../../domain/total-exam';
@@ -148,8 +149,12 @@ export function verloopHtml(points: RttiLinePoint[], width: number, currentId: s
   );
 }
 
-/** Colours of the six grade groups (spec 4.6.6). */
-const GRADE_GROUP_COLORS = ['#C62828', '#E5736B', '#F2C94C', '#CFC255', '#A6C266', '#6DBE77'];
+/** Colours of the six grade groups (spec 4.6.6): below 4 a darker red, else the bar colour of a
+ * grade halfway the group. */
+const GRADE_GROUP_COLORS: readonly string[] = [
+  GRADE_BAR.deepFail,
+  ...[4.5, 5.5, 6.5, 7.5, 9].map(gradeBarColor),
+];
 
 export function observatiesHtml(data: ExamOverviewData): string {
   const { observaties, obs } = data;

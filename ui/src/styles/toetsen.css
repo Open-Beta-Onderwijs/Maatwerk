@@ -223,16 +223,16 @@ button.tcard-title:hover {
   color: var(--border-strong);
 }
 .tcard-rtti .rtti-r {
-  color: var(--rtti-r);
+  color: var(--rtti-r-text);
 }
 .tcard-rtti .rtti-t1 {
-  color: var(--rtti-t1);
+  color: var(--rtti-t1-text);
 }
 .tcard-rtti .rtti-t2 {
-  color: var(--rtti-t2);
+  color: var(--rtti-t2-text);
 }
 .tcard-rtti .rtti-i {
-  color: var(--rtti-i);
+  color: var(--rtti-i-text);
 }
 /* Mini histogram, 104 × 46: bins of spec 3.10 with step 1, the dashed 5,5 line */
 .tcard-hist {

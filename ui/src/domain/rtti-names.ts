@@ -17,7 +17,10 @@ export const RTTI_NAMES: Readonly<Record<RttiCategory, string>> = {
   I: 'inzicht',
 };
 
-/** The UI colours as hex, for SVG attributes (same values as the tokens, both themes). */
+/**
+ * The UI fills as hex, for SVG attributes (same values as the `--rtti-*` tokens, both themes).
+ * Text in a category's colour uses the `--rtti-*-text` tokens.
+ */
 export const RTTI_HEX: Readonly<Record<RttiCategory, string>> = {
   R: '#3A9A4A',
   T1: '#2A9FC4',

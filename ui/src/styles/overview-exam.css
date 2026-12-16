@@ -72,16 +72,16 @@
   width: 54px;
 }
 .xo-rtti--r {
-  color: var(--rtti-r);
+  color: var(--rtti-r-text);
 }
 .xo-rtti--t1 {
-  color: var(--rtti-t1);
+  color: var(--rtti-t1-text);
 }
 .xo-rtti--t2 {
-  color: var(--rtti-t2);
+  color: var(--rtti-t2-text);
 }
 .xo-rtti--i {
-  color: var(--rtti-i);
+  color: var(--rtti-i-text);
 }
 .xo-table td.xo-obs {
   font-size: 15px;
