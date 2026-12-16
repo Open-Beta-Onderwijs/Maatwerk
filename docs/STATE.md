@@ -357,6 +357,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   - [ ] 26. Look (M17, M18, m63-m70, n57-n59)
     - [x] m63 (`55596fd`): dead selectors deleted, also three that only exist as an id; local
           visual project (light, dark, geel) identical.
+    - [x] n57 (`4277559`): unused `--tree-line`, `--fs-title`, undefined `--presence-ring` and
+          masking fallbacks gone.
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
