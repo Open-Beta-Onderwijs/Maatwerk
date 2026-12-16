@@ -278,9 +278,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           unreadable content reaches only the admin; tests per role and kind.
     - [x] n36 (`13c47ca`): the berichten reads classified under `READ_RULES`.
     - [x] Mock split (`1ee0fdb`): guards in `mock/mock-rights.ts`, behaviour unchanged.
-    - [ ] m12 core: handler rules into core functions taking `Access`, one admin rule and
-          code (`require_admin`, `students_with_data_for`, `rubrics::usage_for` written,
-          uncommitted on 2026-12-16; the handlers do not call them yet).
+    - [x] m12 core (`2a2d513`): the handlers ask `Access::require_*` or a core function with
+          the session; one admin rule (login role, still holding), one code `forbidden`.
     - [ ] m13 command-level table test; m14 and n41, Rust half.
     - [ ] UI: M12 mock session checks and parity table, m11, m14 TS half.
   - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
