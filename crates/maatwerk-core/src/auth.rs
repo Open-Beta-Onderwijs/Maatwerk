@@ -174,7 +174,8 @@ pub struct Auth {
 }
 
 /// The counts in `path`; empty when it is missing or unreadable. A last attempt in the future
-/// of this clock (the clock was set back) counts as just now.
+/// of this clock (the clock was set back) counts as just now. One from before this PC started
+/// may have no `Instant` (Windows, macOS): its delay is long over, so only the count stays.
 fn load_failures(path: &std::path::Path) -> HashMap<String, Failures> {
     #[allow(
         clippy::disallowed_methods,
@@ -193,7 +194,7 @@ fn load_failures(path: &std::path::Path) -> HashMap<String, Failures> {
             let ago = wall.duration_since(at).unwrap_or(Duration::ZERO);
             let failures = Failures {
                 count: f.count,
-                last: Some(now.checked_sub(ago).unwrap_or(now)),
+                last: now.checked_sub(ago),
                 at: Some(at),
             };
             (key, failures)

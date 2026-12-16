@@ -568,6 +568,33 @@ fn review_1_0_m4_the_attempt_counter_survives_a_restart() {
     );
 }
 
+/// Ultrareview 1.0 (2): an attempt from before this PC started (`Instant` cannot go back that
+/// far on Windows and macOS) is long past its delay; only the count goes on.
+#[test]
+fn an_attempt_older_than_the_uptime_is_expired() {
+    let (t, s) = setup();
+    let file = t.path().join("pin-pogingen.json");
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("12345").unwrap());
+    s.write_json(&user_path("gebr-1").unwrap(), &u, Expect::Any)
+        .unwrap();
+    // 1970: before any PC's start.
+    std::fs::write(&file, r#"{ "pin:gebr-1": { "count": 9, "lastMs": 1 } }"#).unwrap();
+    let verify = |pin: &str| {
+        Auth::persistent(file.clone())
+            .verify_pin(&s, "gebr-1", pin, Instant::now())
+            .unwrap()
+    };
+    assert_eq!(
+        verify("00000"),
+        Check::Wrong {
+            retry_after: delay_after(10)
+        }
+    );
+    std::fs::write(&file, r#"{ "pin:gebr-1": { "count": 9, "lastMs": 1 } }"#).unwrap();
+    assert_eq!(verify("12345"), Check::Ok);
+}
+
 /// Review 1.0 m12: one admin rule, the login's role (`beheer`, still holding), and one code,
 /// `forbidden`. An admin who logged in as a docent of a vak is not the admin for that login.
 #[test]
