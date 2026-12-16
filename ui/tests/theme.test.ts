@@ -45,7 +45,10 @@ function contrast(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-const DARK_SURFACE = '#1d2128';
+/** What text sits on: cards and modals, and the window background. */
+const LIGHT_GROUNDS = ['#ffffff', '#f5f6f8'];
+const DARK_GROUNDS = ['#1d2128', '#14171c'];
+const DARK_SURFACE = DARK_GROUNDS[0]!;
 
 describe('accent tokens', () => {
   it('has 21 accents, blauw included', () => {
@@ -59,7 +62,11 @@ describe('accent tokens', () => {
     expect(rule['--accent']).toBe(ACCENT_FILL[name]);
     const onAccent = rule['--on-accent'] ?? '#ffffff';
     expect(contrast(get('--accent'), onAccent)).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(get('--accent-text-dark'), DARK_SURFACE)).toBeGreaterThanOrEqual(4.5);
+    // On the window background too (review 1.0 m70).
+    for (const ground of LIGHT_GROUNDS)
+      expect(contrast(get('--accent-text-light'), ground)).toBeGreaterThanOrEqual(4.5);
+    for (const ground of DARK_GROUNDS)
+      expect(contrast(get('--accent-text-dark'), ground)).toBeGreaterThanOrEqual(4.5);
     const onAnti = rule['--on-anti'] ?? '#ffffff';
     expect(contrast(get('--anti'), onAnti)).toBeGreaterThanOrEqual(4.5);
   });
