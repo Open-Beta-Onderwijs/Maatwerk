@@ -505,6 +505,19 @@ fn resits_of_resits_are_reported() {
             )]
         );
     }
+    // Ultrareview 1.0 (3): the original is gone; weight and type come from the oldest test that
+    // is there (`maatwerk_grades::attempts`), so that one is named too.
+    let cut = report_with(&[("r1", "weg"), ("r2", "r1"), ("r3", "r2")]);
+    assert!(texts(&cut, "r1").is_empty());
+    for (id, parent) in [("r2", "r1"), ("r3", "r2")] {
+        assert_eq!(
+            texts(&cut, id),
+            [format!(
+                "Herkansing of inhaal van {parent}, die zelf een herkansing of inhaal is: de \
+                 oorspronkelijke toets weg bestaat niet, dus weging en type komen van toets r1"
+            )]
+        );
+    }
     let odd = report_with(&[("s", "s"), ("a", "b"), ("b", "a"), ("c", "a")]);
     assert_eq!(
         texts(&odd, "s"),

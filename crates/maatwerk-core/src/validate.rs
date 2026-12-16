@@ -782,7 +782,8 @@ fn check_exam_rubric_refs(
 
 /// A resit of a resit, of itself, or of a test that leads back to it (review 1.0 m37, decision
 /// 223): the app writes none of these. The text says how the grade rules count it
-/// (`maatwerk_grades::attempts`). A parent that is missing is reported with the references.
+/// (`maatwerk_grades::attempts`): when the original is gone, weight and type come from the oldest
+/// test of the chain that is there. A parent that is missing is reported with the references.
 fn check_resit_chain(
     rel: &str,
     year: &str,
@@ -807,17 +808,30 @@ fn check_resit_chain(
     }
     let mut seen = BTreeSet::from([id]);
     let mut root = direct;
+    let mut last_there = direct;
     while seen.insert(root) {
-        match exam_by.get(&(year, root)).copied().and_then(parent_of) {
+        let found = exam_by.get(&(year, root)).copied();
+        if found.is_some() {
+            last_there = root;
+        }
+        match found.and_then(parent_of) {
             Some(next) if next != root => root = next,
-            _ if root == direct => return, // a resit of an original
+            _ if root == direct => return, // a resit of an original, or of a missing test
             _ => {
+                let counts = if found.is_some() {
+                    format!("telt mee bij de oorspronkelijke toets {root}")
+                } else {
+                    format!(
+                        "de oorspronkelijke toets {root} bestaat niet, dus weging en type komen \
+                         van toets {last_there}"
+                    )
+                };
                 out.warn(
                     IssueKind::Reference,
                     rel,
                     format!(
                         "Herkansing of inhaal van {direct}, die zelf een herkansing of inhaal is: \
-                         telt mee bij de oorspronkelijke toets {root}"
+                         {counts}"
                     ),
                 );
                 return;
