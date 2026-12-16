@@ -248,7 +248,7 @@ impl Card {
 /// The numbers of `current` (one year and vak). `all_years`: every year of the vak (the current
 /// one included) for the SE averages; may be empty when no student or group is upper school.
 /// `group_subs`: group id -> wiskunde variant, for the groups that have one.
-pub fn compute(
+pub(crate) fn compute(
     vak: &str,
     current: &YearData,
     all_years: &[YearData],

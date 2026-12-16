@@ -48,7 +48,7 @@ fn js_number(v: &Value) -> Option<f64> {
 }
 
 /// Years 4-6 (`isUpperSchool`).
-pub fn is_upper(jaarlaag: Option<&Value>) -> bool {
+pub(crate) fn is_upper(jaarlaag: Option<&Value>) -> bool {
     jaarlaag
         .and_then(js_number)
         .is_some_and(|n| (4.0..=6.0).contains(&n))
@@ -75,7 +75,7 @@ fn rel(path: &str) -> Result<RelPath> {
 }
 
 /// Every rubric file, as stored.
-pub fn load_rubrics(storage: &Storage) -> Result<Vec<Value>> {
+pub(crate) fn load_rubrics(storage: &Storage) -> Result<Vec<Value>> {
     storage.read_all_json(&rel("rubrics")?)
 }
 
@@ -100,7 +100,12 @@ fn attach_rubric(exam: &mut Map<String, Value>, rubrics: &[Value]) {
 }
 
 /// One year of one vak.
-pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) -> Result<YearData> {
+pub(crate) fn load_year(
+    storage: &Storage,
+    year: &str,
+    vak: &str,
+    rubrics: &[Value],
+) -> Result<YearData> {
     let mut wis_sub = HashMap::new();
     let exams = storage
         .read_all_json(&rel(&format!("{year}/exams"))?)?
@@ -136,7 +141,7 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
 }
 
 /// The year's students (`students-<year>.json`), in file order.
-pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
+pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
     let list = storage.read_json(&rel(&format!("{year}/students-{year}.json"))?)?;
     // `{ "students": [...] }`; any other shape (the v1 bare array too) has no students.
     let Some(Value::Array(items)) = list.as_ref().and_then(|v| v.get("students")) else {
@@ -154,7 +159,7 @@ pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
 
 /// The vak's groups of the year (`subject` = `vak`) that have students, and per group id its
 /// wiskunde bovenbouw variant (`wisa`-`wisd`) when it has one (field or name, as the rights).
-pub fn load_groups(
+pub(crate) fn load_groups(
     storage: &Storage,
     year: &str,
     vak: &str,

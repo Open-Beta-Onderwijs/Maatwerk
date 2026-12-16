@@ -11,8 +11,9 @@
 use lopdf::{Dictionary, Document, Object, ObjectId, dictionary};
 
 /// One document to merge and the key it belongs to (`job.key`: student id or opdracht id).
+#[cfg(test)]
 #[derive(Debug, Clone, Copy)]
-pub struct MergePart<'a> {
+pub(crate) struct MergePart<'a> {
     pub key: &'a str,
     pub pdf: &'a [u8],
 }
@@ -41,8 +42,9 @@ pub enum MergeError {
 /// Page attributes a page may inherit from its page tree (PDF 32000-1, 7.7.3.4).
 const INHERITABLE: [&[u8]; 4] = [b"MediaBox", b"CropBox", b"Resources", b"Rotate"];
 
-/// Merges `parts` in order. An empty list gives a valid PDF without pages.
-pub fn pdf_merge(parts: &[MergePart<'_>], duplex: bool) -> Result<Merged, MergeError> {
+/// Merges `parts` in order: what the batch's [`PdfMerger`] is compared with.
+#[cfg(test)]
+pub(crate) fn pdf_merge(parts: &[MergePart<'_>], duplex: bool) -> Result<Merged, MergeError> {
     let mut merger = PdfMerger::new(duplex);
     for part in parts {
         merger.push(part.key, part.pdf)?;
@@ -50,10 +52,10 @@ pub fn pdf_merge(parts: &[MergePart<'_>], duplex: bool) -> Result<Merged, MergeE
     merger.finish()
 }
 
-/// [`pdf_merge`] one document at a time, so a caller can drop each PDF once it is merged
-/// (backlog 5b n2: a batch no longer holds every job's PDF until the end). Pushing the same
-/// parts gives the same bytes as `pdf_merge`.
-pub struct PdfMerger {
+/// Merges one document at a time, so a caller can drop each PDF once it is merged (backlog 5b
+/// n2: a batch no longer holds every job's PDF until the end). Without a document it gives a
+/// valid PDF without pages.
+pub(crate) struct PdfMerger {
     out: Document,
     pages_id: ObjectId,
     kids: Vec<Object>,
@@ -65,7 +67,7 @@ pub struct PdfMerger {
 }
 
 impl PdfMerger {
-    pub fn new(duplex: bool) -> PdfMerger {
+    pub(crate) fn new(duplex: bool) -> PdfMerger {
         let mut out = Document::with_version("1.7");
         let pages_id = out.new_object_id();
         PdfMerger {
@@ -80,7 +82,7 @@ impl PdfMerger {
     }
 
     /// Appends the pages of `pdf`, which belongs to `key`.
-    pub fn push(&mut self, key: &str, pdf: &[u8]) -> Result<(), MergeError> {
+    pub(crate) fn push(&mut self, key: &str, pdf: &[u8]) -> Result<(), MergeError> {
         let index = self.index;
         // Read and check the part before any state changes (review 39 n2): a part that cannot
         // be read leaves the merger as it was.
@@ -134,7 +136,7 @@ impl PdfMerger {
     }
 
     /// The merged PDF.
-    pub fn finish(self) -> Result<Merged, MergeError> {
+    pub(crate) fn finish(self) -> Result<Merged, MergeError> {
         let PdfMerger {
             mut out,
             pages_id,

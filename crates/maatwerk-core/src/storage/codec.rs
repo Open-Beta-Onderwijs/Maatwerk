@@ -29,7 +29,7 @@ const PLAIN_AT_ROOT: [&str; 2] = ["config.json", crate::vault::KEY_FILE];
 ///   and the editor open by name), and the school logo and watermark in `afbeeldingen/`;
 /// - encrypted: every other file (the data files, `opdracht.json`, the gebruiker photos, the
 ///   claim file `snapshots/state.json`).
-pub fn encrypts(rel: &str) -> bool {
+pub(crate) fn encrypts(rel: &str) -> bool {
     let (parent, name) = rel.rsplit_once('/').unwrap_or(("", rel));
     let top = rel.split('/').next().unwrap_or("");
     let lower = name.to_ascii_lowercase();
@@ -84,7 +84,7 @@ impl std::fmt::Debug for Codec {
 impl Codec {
     /// A new folder without a key yet: the files that stay plain map to themselves, every other
     /// file is refused ([`Error::KeyFile`]) and not listed. Seeding makes the key.
-    pub fn new_folder() -> Self {
+    pub(crate) fn new_folder() -> Self {
         Self { vault: None }
     }
 
@@ -118,7 +118,7 @@ impl Codec {
     /// but the folder shows it is encrypted (a key file, its copy in `snapshots/`, or encrypted
     /// names): it must never be read or seeded as plain (review 41b M1). And the key file must
     /// fit the folder: another school's key file decodes none of its names ([`Error::KeyFile`]).
-    pub fn for_folder(root: &Path) -> Result<Codec> {
+    pub(crate) fn for_folder(root: &Path) -> Result<Codec> {
         use crate::vault::KEY_FILE;
         // Every reader by path gets the same refusal of an older folder as `Storage::open`.
         super::check_folder(root)?;
@@ -239,7 +239,7 @@ impl Codec {
 
     /// The logical path of the physical file `physical` (relative to the data root), when it is
     /// an original (not a conflict copy or a foreign file).
-    pub fn logical_of(&self, physical: &str) -> Option<String> {
+    pub(crate) fn logical_of(&self, physical: &str) -> Option<String> {
         let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical));
         match self.entry(parent, name) {
             Entry::File(n) if parent.is_empty() => Some(n),

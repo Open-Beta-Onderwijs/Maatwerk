@@ -140,13 +140,9 @@ const PROJECT_FILES: [(&str, assets::ProjectFile); 2] = [
 
 /// The state of `main.typ` and `lib.typ` in `opdrachten/<id>/`. An unchanged copy of an older
 /// released version is replaced by the current one here, silently (ADR-0002 5a); a changed copy
-/// is never touched. A colleague writing the folder at the same moment wins (C17).
-pub fn check_project_files(storage: &Storage, id: &str) -> Result<Vec<ProjectFileStatus>> {
-    project_files(storage, id, true)
-}
-
-/// [`check_project_files`], with the silent update only when `may_update`: a session that may
-/// not change the opdracht (another vak's, step 55a.3) gets the states as a read-only app does.
+/// is never touched. A colleague writing the folder at the same moment wins (C17). The update
+/// only when `may_update`: a session that may not change the opdracht (another vak's, step
+/// 55a.3) gets the states as a read-only app does.
 pub fn project_files(
     storage: &Storage,
     id: &str,
@@ -244,6 +240,11 @@ pub fn bundled_project_file(name: &str) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The states as a session that may change the opdracht gets them.
+    fn check_project_files(storage: &Storage, id: &str) -> Result<Vec<ProjectFileStatus>> {
+        project_files(storage, id, true)
+    }
 
     #[test]
     fn create_fills_a_new_folder_keeps_existing_files_and_checks_the_id() {

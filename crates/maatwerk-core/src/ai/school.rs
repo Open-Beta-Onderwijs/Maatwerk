@@ -22,10 +22,10 @@ use crate::snapshots::SETTINGS_FILE;
 use crate::storage::Storage;
 
 /// The object in `instellingen.json` that holds the switch.
-pub const SCHOOL_FIELD: &str = "ai";
+pub(crate) const SCHOOL_FIELD: &str = "ai";
 
 /// Whether the school allows the AI assistant (`ai.enabled` is not `false`).
-pub fn school_allows(instellingen: Option<&Value>) -> bool {
+pub(crate) fn school_allows(instellingen: Option<&Value>) -> bool {
     instellingen
         .and_then(|v| v.get(SCHOOL_FIELD))
         .and_then(|ai| ai.get("enabled"))
@@ -34,7 +34,7 @@ pub fn school_allows(instellingen: Option<&Value>) -> bool {
 }
 
 /// The teacher's message when `instellingen.json` cannot be read.
-pub const UNREADABLE: &str = "De AI-instellingen van de school konden niet gelezen worden.";
+pub(crate) const UNREADABLE: &str = "De AI-instellingen van de school konden niet gelezen worden.";
 
 /// [`school_allows`] for the data folder: a missing file is on, an unreadable one an error
 /// ([`UNREADABLE`], decision 227; Gegevenscontrole reports the file).

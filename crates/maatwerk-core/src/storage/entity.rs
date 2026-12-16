@@ -73,7 +73,7 @@ impl Storage {
     /// Saves a single-object file with a fresh `_meta` (S26). `base_rev` is the `_meta.rev` the
     /// edit started from (`None` = 0); if the file has moved on, nothing is written and the
     /// conflict names the other user (S27). `force` overwrites regardless.
-    pub fn save_entity(
+    pub(crate) fn save_entity(
         &self,
         rel: &RelPath,
         entity: &Value,
@@ -141,7 +141,7 @@ impl Drop for QueueSlot<'_> {
 /// Sets `_meta` on `obj` (`domain/ids.ts` `stampMeta`): `rev` = disk rev + 1 (missing or
 /// non-numeric counts as 0), `createdBy/At` kept from disk (`null` there stays `null`) or set
 /// now for a new file, `updatedBy/At` = now. An existing `_meta` key keeps its position.
-pub fn stamp_meta(
+pub(crate) fn stamp_meta(
     mut obj: Map<String, Value>,
     on_disk: Option<&Value>,
     user_id: Option<&str>,
@@ -189,7 +189,7 @@ pub fn stamp_meta(
 }
 
 /// `Date.prototype.toISOString()`: `2026-10-27T09:05:03.042Z`.
-pub fn iso_utc(t: SystemTime) -> String {
+pub(crate) fn iso_utc(t: SystemTime) -> String {
     let ms = match t.duration_since(UNIX_EPOCH) {
         Ok(d) => d.as_millis() as i64,
         Err(e) => -(e.duration().as_millis() as i64),

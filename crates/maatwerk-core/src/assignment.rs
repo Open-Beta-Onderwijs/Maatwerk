@@ -25,7 +25,7 @@ use crate::typst_svc::{
 };
 
 /// The `schema` value of a [`CheckReport`]; bump the number on an incompatible change.
-pub const CHECK_SCHEMA: &str = "maatwerk-assignment-check/1";
+pub(crate) const CHECK_SCHEMA: &str = "maatwerk-assignment-check/1";
 
 /// The entry file of an opdracht folder.
 const MAIN: &str = "main.typ";
@@ -112,7 +112,7 @@ impl Assignment {
 
 /// True for a folder with `main.typ` and `opdracht.typ` and without a data folder's
 /// `config.json`.
-pub fn is_opdracht_folder(dir: &Path) -> bool {
+pub(crate) fn is_opdracht_folder(dir: &Path) -> bool {
     dir.join(MAIN).is_file()
         && dir.join("opdracht.typ").is_file()
         && !dir.join("config.json").exists()

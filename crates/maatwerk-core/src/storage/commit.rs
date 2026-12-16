@@ -32,7 +32,7 @@ const LOCK_LABEL: &str = "(lokale vergrendeling)";
 /// writable for the next, whose saves would then fail. Linux: `~/.cache` (`$XDG_CACHE_HOME`);
 /// not `$XDG_RUNTIME_DIR`, which a CLI run from cron or sudo lacks, so it would lock another
 /// file than the app (review 16 m5). macOS: `~/Library/Caches`.
-pub fn default_lock_dir() -> PathBuf {
+pub(crate) fn default_lock_dir() -> PathBuf {
     lock_dir_from(|name| std::env::var_os(name), std::env::temp_dir)
 }
 

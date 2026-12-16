@@ -8,7 +8,7 @@
 use serde_json::{Number, Value};
 
 /// `JSON.stringify(value, null, 2)`.
-pub fn to_js_json(value: &Value) -> String {
+pub(crate) fn to_js_json(value: &Value) -> String {
     let mut out = String::new();
     write_value(&mut out, value, 0);
     out

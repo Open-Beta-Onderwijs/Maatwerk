@@ -19,7 +19,7 @@ use crate::storage::Storage;
 use crate::{Error, Result};
 
 /// The folder of the printed copies, in the shared folder.
-pub const DIR: &str = "rapporten";
+pub(crate) const DIR: &str = "rapporten";
 
 /// The printed copies of one school year.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]

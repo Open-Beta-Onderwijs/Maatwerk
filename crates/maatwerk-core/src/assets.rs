@@ -4,19 +4,20 @@
 //! packages and the fonts the templates use. Licences: `THIRD_PARTY_LICENSES.md`.
 
 /// The rapport template (the reference's `include/templates/rtti_export.typ`).
-pub const RAPPORT_TYP: &str = include_str!("../assets/templates/rapport.typ");
+pub(crate) const RAPPORT_TYP: &str = include_str!("../assets/templates/rapport.typ");
 
 /// Entry point of the rapport World: imports `rapport.typ` and reads `data.json`.
-pub const RAPPORT_MAIN_TYP: &str = include_str!("../assets/templates/rapport-main.typ");
+pub(crate) const RAPPORT_MAIN_TYP: &str = include_str!("../assets/templates/rapport-main.typ");
 
 /// The PO rapport template (step 24); imports the shared parts of `rapport.typ`.
-pub const RAPPORT_PO_TYP: &str = include_str!("../assets/templates/rapport-po.typ");
+pub(crate) const RAPPORT_PO_TYP: &str = include_str!("../assets/templates/rapport-po.typ");
 
 /// Entry point of the PO rapport World: imports `rapport-po.typ` and reads `data.json`.
-pub const RAPPORT_PO_MAIN_TYP: &str = include_str!("../assets/templates/rapport-po-main.typ");
+pub(crate) const RAPPORT_PO_MAIN_TYP: &str =
+    include_str!("../assets/templates/rapport-po-main.typ");
 
 /// Entry point of the empty rubric World (step 51): `render_rubric` of `rapport-po.typ`.
-pub const RAPPORT_RUBRIC_MAIN_TYP: &str =
+pub(crate) const RAPPORT_RUBRIC_MAIN_TYP: &str =
     include_str!("../assets/templates/rapport-rubric-main.typ");
 
 /// Entry point of an opdracht (`main.typ`): the old generated wrapper, driven by `sys.inputs`.
@@ -82,12 +83,12 @@ impl ProjectFile {
     }
 
     /// The version the bundled file has now.
-    pub fn current_version(self) -> u32 {
+    pub(crate) fn current_version(self) -> u32 {
         self.releases().last().expect("at least one release").0
     }
 
     /// The version a copy claims in its version line (within the first lines), if any.
-    pub fn version_line(self, text: &str) -> Option<u32> {
+    pub(crate) fn version_line(self, text: &str) -> Option<u32> {
         text.lines()
             .take(5)
             .find_map(|l| l.trim().strip_prefix(self.marker()))
@@ -96,7 +97,7 @@ impl ProjectFile {
 
     /// `Some(version)` when `text` is exactly a released version (a BOM, line endings, spaces
     /// and tabs at line ends and trailing empty lines aside), `None` when the teacher changed it.
-    pub fn released_version(self, text: &str) -> Option<u32> {
+    pub(crate) fn released_version(self, text: &str) -> Option<u32> {
         let hash = normalised_sha1(text);
         self.releases()
             .iter()

@@ -27,18 +27,18 @@ use crate::storage::{Storage, stamp_meta};
 
 /// PIN length in digits for a new or changed PIN (decision 220: 5; a stored 4-digit PIN of
 /// before 1.0 keeps working, the login does not check the length).
-pub const PIN_MIN: usize = 5;
-pub const PIN_MAX: usize = 8;
+pub(crate) const PIN_MIN: usize = 5;
+pub(crate) const PIN_MAX: usize = 8;
 /// Recovery codes made at the admin's PIN setup.
-pub const RECOVERY_CODES: usize = 10;
+pub(crate) const RECOVERY_CODES: usize = 10;
 /// Characters of a recovery code: no `0/O`, `1/I/L` to misread.
 const CODE_ALPHABET: &[u8] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_LEN: usize = 8;
 /// The longest wait after wrong attempts.
 const MAX_DELAY: Duration = Duration::from_secs(60);
 
-pub const PIN_FIELD: &str = "pinHash";
-pub const RECOVERY_FIELD: &str = "recoveryCodeHashes";
+pub(crate) const PIN_FIELD: &str = "pinHash";
+pub(crate) const RECOVERY_FIELD: &str = "recoveryCodeHashes";
 
 fn invalid(message: &str) -> Error {
     Error::InvalidArgument {
@@ -47,7 +47,7 @@ fn invalid(message: &str) -> Error {
 }
 
 /// 5-8 digits, nothing else (a new PIN).
-pub fn check_pin_format(pin: &str) -> Result<()> {
+pub(crate) fn check_pin_format(pin: &str) -> Result<()> {
     if (PIN_MIN..=PIN_MAX).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit()) {
         Ok(())
     } else {
@@ -56,7 +56,7 @@ pub fn check_pin_format(pin: &str) -> Result<()> {
 }
 
 /// Argon2id (default parameters) with a random salt, as a PHC string.
-pub fn hash_secret(secret: &str) -> Result<String> {
+pub(crate) fn hash_secret(secret: &str) -> Result<String> {
     let salt = SaltString::generate(&mut OsRng);
     Argon2::default()
         .hash_password(secret.as_bytes(), &salt)
@@ -65,7 +65,7 @@ pub fn hash_secret(secret: &str) -> Result<String> {
 }
 
 /// False also for a hash that does not parse.
-pub fn verify_secret(secret: &str, phc: &str) -> bool {
+pub(crate) fn verify_secret(secret: &str, phc: &str) -> bool {
     PasswordHash::new(phc).is_ok_and(|h| {
         Argon2::default()
             .verify_password(secret.as_bytes(), &h)
@@ -74,7 +74,7 @@ pub fn verify_secret(secret: &str, phc: &str) -> bool {
 }
 
 /// Ten fresh codes, `ABCD-EFGH` (40 random bits each).
-pub fn new_recovery_codes() -> Vec<String> {
+pub(crate) fn new_recovery_codes() -> Vec<String> {
     (0..RECOVERY_CODES)
         .map(|_| {
             let mut code = String::with_capacity(CODE_LEN + 1);
@@ -116,7 +116,7 @@ fn canonical_code(code: &str) -> String {
 
 /// The wait after `failures` wrong attempts in a row: none after the first, then 2, 4, 8 ...
 /// seconds, at most a minute.
-pub fn delay_after(failures: u32) -> Duration {
+pub(crate) fn delay_after(failures: u32) -> Duration {
     if failures < 2 {
         Duration::ZERO
     } else {
@@ -229,7 +229,7 @@ fn save_failures(path: &std::path::Path, failures: &HashMap<String, Failures>) {
     }
 }
 
-pub fn user_path(user_id: &str) -> Result<RelPath> {
+pub(crate) fn user_path(user_id: &str) -> Result<RelPath> {
     let ok = !user_id.is_empty()
         && user_id
             .chars()

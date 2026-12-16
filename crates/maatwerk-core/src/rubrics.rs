@@ -34,18 +34,18 @@ use crate::{Error, Result};
 pub const RUBRICS_DIR: &str = "rubrics";
 
 /// The first app version that knows rubrics and observatie toetstypes.
-pub const PO_MIN_APP_VERSION: &str = "0.12.0";
+pub(crate) const PO_MIN_APP_VERSION: &str = "0.12.0";
 
 /// The first app version that knows PO exams (`kind: "po"`, `rubric_id`, `projectgroepen`; step
 /// 22): an older one would show a PO as a test without questions and could save it as one.
-pub const PO_EXAM_MIN_APP_VERSION: &str = "0.13.0";
+pub(crate) const PO_EXAM_MIN_APP_VERSION: &str = "0.13.0";
 
 /// The first app version that grades PO's (`po[examId]` in a score file, step 23): an older one
 /// would show PO grades without the bonus/malus lines and regroup without copying the grading.
-pub const PO_GRADING_MIN_APP_VERSION: &str = "0.14.0";
+pub(crate) const PO_GRADING_MIN_APP_VERSION: &str = "0.14.0";
 
 /// The observatie field that says where an observatie is offered (decision 23).
-pub const TOETSTYPES_FIELD: &str = "toetstypes";
+pub(crate) const TOETSTYPES_FIELD: &str = "toetstypes";
 
 /// One exam that uses a rubric.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -71,12 +71,12 @@ fn json_in<'a>(rel: &'a str, dir: &str) -> Option<&'a str> {
 }
 
 /// The id of a rubric file path (`rubrics/<id>.json`).
-pub fn rubric_id_of(rel: &str) -> Option<&str> {
+pub(crate) fn rubric_id_of(rel: &str) -> Option<&str> {
     json_in(rel, RUBRICS_DIR)
 }
 
 /// The rubric an exam uses, if any (`rubric_id`, step 22).
-pub fn exam_rubric_id(exam: &Value) -> Option<&str> {
+pub(crate) fn exam_rubric_id(exam: &Value) -> Option<&str> {
     exam.get("rubric_id")
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
@@ -240,7 +240,7 @@ fn refuse(message: String) -> Error {
 }
 
 /// Whether an observatie is offered for PO's (`toetstypes` contains `po`).
-pub fn is_po_observatie(obs: &Value) -> bool {
+pub(crate) fn is_po_observatie(obs: &Value) -> bool {
     obs.get(TOETSTYPES_FIELD)
         .and_then(Value::as_array)
         .is_some_and(|a| a.iter().any(|t| t.as_str() == Some("po")))
@@ -309,7 +309,7 @@ fn is_score_path(rel: &str) -> bool {
 }
 
 /// A score file that holds a PO's grading (a non-empty `po` object, step 23).
-pub fn has_po_grading(record: &Value) -> bool {
+pub(crate) fn has_po_grading(record: &Value) -> bool {
     record
         .get("po")
         .and_then(Value::as_object)
@@ -317,7 +317,7 @@ pub fn has_po_grading(record: &Value) -> bool {
 }
 
 /// A practical assignment (`kind: "po"`, step 22).
-pub fn is_po_exam(exam: &Value) -> bool {
+pub(crate) fn is_po_exam(exam: &Value) -> bool {
     exam.get("kind").and_then(Value::as_str) == Some("po")
 }
 
@@ -434,7 +434,7 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
 /// `school.json` (not synced yet) is left alone. Retries on a concurrent write. A `min` at or
 /// below [`app_version::FOLDER_MIN_APP_VERSION`] does nothing: every folder this app opens has
 /// that floor (decision 228, review 1.0 m31).
-pub fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
+pub(crate) fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
     if !app_version::above_floor(min) {
         return Ok(());
     }

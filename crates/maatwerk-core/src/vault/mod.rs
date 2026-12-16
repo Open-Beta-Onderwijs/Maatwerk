@@ -33,26 +33,27 @@ use hkdf::Hkdf;
 use sha2::Sha256;
 use zeroize::Zeroizing;
 
-pub use keys::{KEY_FILE, Kek, KeyFile, KeyId, SchoolKeys};
+pub(crate) use keys::KEY_FILE;
+pub use keys::{Kek, KeyFile, KeyId, SchoolKeys};
 
 /// First bytes of every encrypted file.
-pub const MAGIC: [u8; 4] = *b"MWK1";
+pub(crate) const MAGIC: [u8; 4] = *b"MWK1";
 /// The file format version in the header (and so in the associated data).
-pub const FORMAT_VERSION: u8 = 1;
+pub(crate) const FORMAT_VERSION: u8 = 1;
 /// Extension of an encrypted file name (without the dot).
-pub const EXTENSION: &str = "mwk";
+pub(crate) const EXTENSION: &str = "mwk";
 /// Longest logical file name, in UTF-8 bytes (layout report section 8: 132 encoded characters).
-pub const MAX_NAME_BYTES: usize = 64;
+pub(crate) const MAX_NAME_BYTES: usize = 64;
 /// Largest plain content a deflated file may expand to (a data file is far smaller; a photo is
 /// stored, not deflated).
-pub const MAX_PLAIN_BYTES: usize = 64 * 1024 * 1024;
+pub(crate) const MAX_PLAIN_BYTES: usize = 64 * 1024 * 1024;
 
 const FLAG_DEFLATE: u8 = 1;
 const HEADER_LEN: usize = 4 + 1 + 1 + 4;
 const NONCE_LEN: usize = 24;
 const TAG_LEN: usize = 16;
 /// Smallest valid file: header, nonce, empty ciphertext, tag.
-pub const MIN_SEALED_LEN: usize = HEADER_LEN + NONCE_LEN + TAG_LEN;
+pub(crate) const MIN_SEALED_LEN: usize = HEADER_LEN + NONCE_LEN + TAG_LEN;
 
 const CONTENT_INFO: &[u8] = b"maatwerk content key v1";
 const NAME_INFO: &[u8] = b"maatwerk name key v1";
@@ -272,7 +273,7 @@ impl Vault {
 
     /// The physical name (`<base32>.mwk`) of the logical file `name` in the folder `parent`
     /// (logical, forward slashes, `""` for the data root).
-    pub fn encrypt_name(&self, parent: &str, name: &str) -> Result<String, VaultError> {
+    pub(crate) fn encrypt_name(&self, parent: &str, name: &str) -> Result<String, VaultError> {
         check_name(name)?;
         let mut siv = Aes256Siv::new_from_slice(&self.names[..]).expect("64-byte key");
         let sealed = siv
@@ -284,7 +285,11 @@ impl Vault {
     /// The logical name behind a physical name in `parent`. A name that is not
     /// `<base32>[suffix].mwk`, or that does not authenticate for this folder, is
     /// [`VaultError::BadName`].
-    pub fn decrypt_name(&self, parent: &str, physical: &str) -> Result<DecodedName, VaultError> {
+    pub(crate) fn decrypt_name(
+        &self,
+        parent: &str,
+        physical: &str,
+    ) -> Result<DecodedName, VaultError> {
         let bad = || VaultError::BadName(physical.to_owned());
         let stem = physical
             .len()

@@ -10,11 +10,11 @@
 const ALPHABET: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
 
 /// Whether `c` is a base32 character (either case).
-pub fn is_alphabet(c: char) -> bool {
+pub(super) fn is_alphabet(c: char) -> bool {
     c.is_ascii_alphabetic() || ('2'..='7').contains(&c)
 }
 
-pub fn encode(bytes: &[u8]) -> String {
+pub(super) fn encode(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len().div_ceil(5) * 8);
     let mut buffer: u32 = 0;
     let mut bits = 0;
@@ -33,7 +33,7 @@ pub fn encode(bytes: &[u8]) -> String {
 }
 
 /// `None` for a character outside the alphabet or a non-canonical encoding.
-pub fn decode(text: &str) -> Option<Vec<u8>> {
+pub(super) fn decode(text: &str) -> Option<Vec<u8>> {
     // Lengths mod 8 that a whole number of bytes produces: 0, 2, 4, 5, 7.
     if matches!(text.len() % 8, 1 | 3 | 6) {
         return None;

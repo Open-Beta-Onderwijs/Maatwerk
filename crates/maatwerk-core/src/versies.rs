@@ -28,10 +28,10 @@ use crate::paths::RelPath;
 use crate::rights::{self, Session};
 use crate::storage::{Expect, Storage, stamp_meta};
 
-pub const VERSIE_FIELD: &str = "versie";
-pub const VERSIE_GROEP_FIELD: &str = "versieGroep";
+pub(crate) const VERSIE_FIELD: &str = "versie";
+pub(crate) const VERSIE_GROEP_FIELD: &str = "versieGroep";
 /// The first opdracht with a `versie` raises `minAppVersion` to this (decision 156).
-pub const VERSIES_MIN_APP_VERSION: &str = "0.45.0";
+pub(crate) const VERSIES_MIN_APP_VERSION: &str = "0.45.0";
 
 fn refuse(message: String) -> Error {
     Error::InvalidArgument { message }
@@ -43,7 +43,7 @@ fn field<'a>(value: &'a Value, field: &str) -> Option<&'a Value> {
 }
 
 /// The opdracht's letter when it is a valid one.
-pub fn letter_of(value: &Value) -> Option<char> {
+pub(crate) fn letter_of(value: &Value) -> Option<char> {
     let s = field(value, VERSIE_FIELD)?.as_str()?;
     let mut chars = s.chars();
     match (chars.next(), chars.next()) {
@@ -53,17 +53,17 @@ pub fn letter_of(value: &Value) -> Option<char> {
 }
 
 /// The opdracht's group id, when it has one (not checked).
-pub fn group_of(value: &Value) -> Option<&str> {
+pub(crate) fn group_of(value: &Value) -> Option<&str> {
     field(value, VERSIE_GROEP_FIELD)?.as_str()
 }
 
 /// Whether the opdracht carries a `versie` at all (valid or not).
-pub fn has_versie(value: &Value) -> bool {
+pub(crate) fn has_versie(value: &Value) -> bool {
     field(value, VERSIE_FIELD).is_some()
 }
 
 /// What is wrong with the opdracht's `versie` and `versieGroep` on their own, in Dutch.
-pub fn versie_problem(value: &Value) -> Option<String> {
+pub(crate) fn versie_problem(value: &Value) -> Option<String> {
     if let Some(v) = field(value, VERSIE_FIELD)
         && letter_of(value).is_none()
     {
@@ -85,7 +85,7 @@ pub fn versie_problem(value: &Value) -> Option<String> {
 
 /// The letter "Versie toevoegen" gives after `taken`: the one after the highest, `A` when none
 /// is taken, `None` after `Z` (decision 152).
-pub fn next_letter(taken: impl IntoIterator<Item = char>) -> Option<char> {
+pub(crate) fn next_letter(taken: impl IntoIterator<Item = char>) -> Option<char> {
     match taken.into_iter().max() {
         None => Some('A'),
         Some('Z') => None,
@@ -99,7 +99,7 @@ fn suggest(taken: &[char]) -> Option<char> {
 }
 
 /// The letters of group `group` among `all` (every `opdracht.json`), without opdracht `skip`.
-pub fn group_letters(all: &[Value], group: &str, skip: Option<&str>) -> Vec<char> {
+pub(crate) fn group_letters(all: &[Value], group: &str, skip: Option<&str>) -> Vec<char> {
     let mut out: Vec<char> = all
         .iter()
         .filter(|o| group_of(o) == Some(group))
@@ -126,7 +126,7 @@ fn duplicate_problem(all: &[Value], id: &str, value: &Value) -> Option<String> {
 }
 
 /// `opdrachten/<id>/opdracht.json` (folder and file name in any ASCII case): the id.
-pub fn opdracht_json_id(rel: &str) -> Option<&str> {
+pub(crate) fn opdracht_json_id(rel: &str) -> Option<&str> {
     let id = rights::opdracht_of(rel)?;
     let file = rel.rsplit('/').next()?;
     (rel.matches('/').count() == 2 && file.eq_ignore_ascii_case("opdracht.json")).then_some(id)

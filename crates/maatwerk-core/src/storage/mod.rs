@@ -23,9 +23,10 @@ use base64::Engine as _;
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
-pub use codec::{Codec, Entry, encrypts};
-pub use commit::default_lock_dir;
-pub use entity::{iso_utc, stamp_meta};
+pub(crate) use codec::encrypts;
+pub use codec::{Codec, Entry};
+pub(crate) use commit::default_lock_dir;
+pub(crate) use entity::{iso_utc, stamp_meta};
 pub use key_copies::{KeyCopy, cache_key_file, key_file_copy, restore_key_file};
 
 use crate::error::{Error, Result};
@@ -34,17 +35,17 @@ use crate::jsonfmt::to_js_json;
 use crate::paths::{DataDir, RelPath, is_year_name};
 
 /// Photos, the school logo and the watermark (format v3, step 18; `fotos/` in v2).
-pub const IMAGES_DIR: &str = "afbeeldingen";
+pub(crate) const IMAGES_DIR: &str = "afbeeldingen";
 
 /// Presence files `<userId>.json`: who is online (format v3; `users/` in v2).
-pub const PRESENCE_DIR: &str = "aanwezigheid";
+pub(crate) const PRESENCE_DIR: &str = "aanwezigheid";
 
 /// Subject folders created per year (`main.js:141`).
-pub const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
+pub(crate) const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
 
 /// The `schema_version` of a data folder (ADR-0012, layout report Q1): encrypted, since step
 /// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
-pub const ENCRYPTED_VERSION: u64 = 4;
+pub(crate) const ENCRYPTED_VERSION: u64 = 4;
 
 /// Why a folder from before 0.47 does not open (decision 201): no migration code is left
 /// (step 54b); Maatwerk 0.47 normalises such a folder.
@@ -53,7 +54,7 @@ pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-vers
 
 /// `config.json` field of a folder whose files all have the current shape (step 54, decision
 /// 209): set by the 0.47 normalise run, by a new folder and by `maatwerk-cli encrypt`.
-pub const NORMALISED_MARKER: &str = "genormaliseerd";
+pub(crate) const NORMALISED_MARKER: &str = "genormaliseerd";
 
 /// Entries of a folder with data: with one of these (or a year folder) and neither
 /// `config.json` nor anything encrypted, the folder is from an older Maatwerk (plain; `fotos`
@@ -71,7 +72,7 @@ const DATA_MARKERS: [&str; 8] = [
 
 /// The largest photo, logo or watermark [`Storage::read_photo_data_url`] reads (review 18 m4;
 /// the rapport takes a watermark up to the same 5 MB).
-pub const MAX_PHOTO_BYTES: u64 = 5 * 1024 * 1024;
+pub(crate) const MAX_PHOTO_BYTES: u64 = 5 * 1024 * 1024;
 
 /// SHA-1 hex of the bytes (`hashContent`, S07). The CAS token; it is never stored.
 pub fn hash_hex(bytes: &[u8]) -> String {
@@ -243,7 +244,8 @@ impl Storage {
     }
 
     /// The version compared with `minAppVersion` (tests pretend to be an older or newer app).
-    pub fn set_app_version(&mut self, version: impl Into<String>) {
+    #[cfg(test)]
+    pub(crate) fn set_app_version(&mut self, version: impl Into<String>) {
         self.app_version = version.into();
     }
 
@@ -266,7 +268,7 @@ impl Storage {
     /// login and clears it at logout or another login).
     ///
     /// [`Auth`]: crate::auth::Auth
-    pub fn set_guest(&self, guest: bool) {
+    pub(crate) fn set_guest(&self, guest: bool) {
         self.guest.store(guest, Ordering::SeqCst);
     }
 
@@ -315,11 +317,6 @@ impl Storage {
         self.commit.timeout = timeout;
     }
 
-    /// C1: [`check_folder`] on this folder.
-    pub fn check_schema(&self) -> Result<()> {
-        check_folder(self.dir.root())
-    }
-
     /// How the plain log names the logical file `rel` (review 1.0 m7): an encrypted file by its
     /// physical name as on disk, so no student id of a logical name (`scores/<vak>/<id>.json`)
     /// lands in a log; without a key yet, by a short hash of the name. Folder names stay (they
@@ -360,7 +357,8 @@ impl Storage {
     }
 
     /// JSON files read with a missing or wrong stamp since start (C19), sorted by path.
-    pub fn stamp_issues(&self) -> Vec<(String, StampState)> {
+    #[cfg(test)]
+    pub(crate) fn stamp_issues(&self) -> Vec<(String, StampState)> {
         let stamps = self.stamps.lock().unwrap_or_else(|p| p.into_inner());
         stamps.iter().map(|(k, v)| (k.clone(), *v)).collect()
     }
@@ -417,7 +415,7 @@ impl Storage {
     }
 
     /// The absolute path of the physical file behind the logical `rel`, through the path guard.
-    pub fn physical_path(&self, rel: &RelPath) -> Result<PathBuf> {
+    pub(crate) fn physical_path(&self, rel: &RelPath) -> Result<PathBuf> {
         self.dir.resolve(&self.codec.physical(rel)?)
     }
 
@@ -554,7 +552,7 @@ impl Storage {
     /// Names of the entries directly in `dir` that are files (`dirs: false`) or folders
     /// (`dirs: true`), sorted by name (the same on every platform). Links and non-UTF-8 names are skipped; a missing
     /// folder gives an empty list.
-    pub fn list_dir(&self, dir: &RelPath, dirs: bool) -> Result<Vec<String>> {
+    pub(crate) fn list_dir(&self, dir: &RelPath, dirs: bool) -> Result<Vec<String>> {
         let path = self.dir.resolve(dir)?;
         let entries = match fs::read_dir(&path) {
             Ok(entries) => entries,
@@ -587,7 +585,7 @@ impl Storage {
 
     /// [`Self::list_years`], but an unreadable data folder is an error: for checks that must
     /// fail closed (the rubric guard, review 21 m2).
-    pub fn try_list_years(&self) -> Result<Vec<String>> {
+    pub(crate) fn try_list_years(&self) -> Result<Vec<String>> {
         let entries =
             fs::read_dir(self.dir.root()).map_err(|e| Error::io("(de gegevensmap)", e))?;
         let mut years: Vec<String> = entries
@@ -655,7 +653,12 @@ impl Storage {
     }
 
     /// Writes bytes atomically if the file matches `expect` (opdracht images, printed PDFs).
-    pub fn write_bytes(&self, rel: &RelPath, bytes: &[u8], expect: Expect<'_>) -> Result<()> {
+    pub(crate) fn write_bytes(
+        &self,
+        rel: &RelPath,
+        bytes: &[u8],
+        expect: Expect<'_>,
+    ) -> Result<()> {
         self.commit_bytes(rel, bytes, expect, true)
     }
 
@@ -786,7 +789,7 @@ impl Storage {
 
     /// Removes the folder if it is empty. `Ok(false)` if it is missing; an error if it is not
     /// empty or locked.
-    pub fn remove_empty_dir(&self, rel: &RelPath) -> Result<bool> {
+    pub(crate) fn remove_empty_dir(&self, rel: &RelPath) -> Result<bool> {
         let path = self.dir.resolve(rel)?;
         self.check_writable(rel)?;
         match fs::remove_dir(&path) {
@@ -797,7 +800,7 @@ impl Storage {
     }
 
     /// `mkdir -p` (`fs:ensureDir`).
-    pub fn ensure_dir(&self, rel: &RelPath) -> Result<PathBuf> {
+    pub(crate) fn ensure_dir(&self, rel: &RelPath) -> Result<PathBuf> {
         let path = self.dir.resolve(rel)?;
         // A gast creates nothing (step 36, review m1), nor does an app that must be read-only
         // (`minAppVersion`, review 1.0 n8); a missing folder reads as empty anyway.
@@ -913,13 +916,13 @@ impl Storage {
 
 /// Every file below `root` as a sorted posix relative path; links are not followed. A file or
 /// folder whose name is not valid Unicode is skipped ([`walk_all_with_skipped`] names them).
-pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
+pub(crate) fn walk_all(root: &Path) -> io::Result<Vec<String>> {
     Ok(walk_all_with_skipped(root)?.0)
 }
 
 /// [`walk_all`], and the entries it skipped because their name is not valid Unicode (with
 /// replacement characters, sorted): validate lists them (review 1.0 n26).
-pub fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec<String>)> {
+pub(crate) fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec<String>)> {
     fn rec(
         dir: &Path,
         prefix: &str,
@@ -1052,7 +1055,7 @@ fn is_photo(rel: &RelPath) -> bool {
 /// - No readable `config.json`: an encrypted folder that has not synced it yet (a key file, its
 ///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
 ///   encrypted is an older, plain one.
-pub fn check_folder(root: &Path) -> Result<()> {
+pub(crate) fn check_folder(root: &Path) -> Result<()> {
     // Through the capped reader, with the sharing retry (review 1.0 M13, 02 m2): OneDrive may be
     // replacing it at this moment.
     let config = match atomic::read_retrying(&root.join("config.json")) {

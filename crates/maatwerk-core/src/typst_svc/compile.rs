@@ -86,7 +86,7 @@ pub(crate) fn evict() {
 /// The time limit of a rapport, PO-rapport, rubric or opdracht render outside the editor
 /// (security review m3): a teacher text the template `eval`s, or an opdracht's code, can loop
 /// for ever (Typst bounds `while`, not nested `for`). Far above a real compile (a few seconds).
-pub const RENDER_TIME_LIMIT: Duration = Duration::from_secs(120);
+pub(super) const RENDER_TIME_LIMIT: Duration = Duration::from_secs(120);
 
 #[cfg(test)]
 thread_local! {
@@ -120,7 +120,7 @@ pub(crate) fn with_render_limit<R>(limit: Duration, f: impl FnOnce() -> R) -> R 
 
 /// The Dutch message of a render given up on after [`RENDER_TIME_LIMIT`]. Typst cannot stop
 /// a compile, so the text does not claim it was stopped (review 1.0 m17).
-pub fn render_timeout_message(what: &str) -> String {
+pub(super) fn render_timeout_message(what: &str) -> String {
     format!(
         "{what} duurde langer dan {} seconden. Waarschijnlijk staat er een lus in een tekst of \
          in de opmaak (bijvoorbeeld een observatie, het leeradvies of de opdracht). Maatwerk \
@@ -131,7 +131,7 @@ pub fn render_timeout_message(what: &str) -> String {
 
 /// The Dutch message of a render refused because [`MAX_ABANDONED_RENDERS`] renders given up on
 /// still run (review 1.0 m17).
-pub fn render_busy_message(what: &str) -> String {
+pub(super) fn render_busy_message(what: &str) -> String {
     format!(
         "{what} is niet gestart: eerdere berekeningen die te lang duurden lopen nog op de \
          achtergrond. Start Maatwerk opnieuw om ze te stoppen."
@@ -139,20 +139,20 @@ pub fn render_busy_message(what: &str) -> String {
 }
 
 /// The error of a render given up on after [`RENDER_TIME_LIMIT`].
-pub fn timed_out(what: &str) -> CompileError {
+pub(super) fn timed_out(what: &str) -> CompileError {
     CompileError {
         diagnostics: vec![Diagnostic::error(render_timeout_message(what))],
     }
 }
 
 /// Whether `err` is a [`timed_out`] error.
-pub fn is_timed_out(err: &CompileError) -> bool {
+pub(super) fn is_timed_out(err: &CompileError) -> bool {
     let tail = render_timeout_message("");
     err.diagnostics.len() == 1 && err.diagnostics[0].message.ends_with(&tail)
 }
 
 /// [`run_limited`] with [`render_time_limit`] for a compile; `what` names it in the error.
-pub fn limited<T: Send + 'static>(
+pub(super) fn limited<T: Send + 'static>(
     what: &str,
     f: impl FnOnce() -> Result<Compiled<T>, CompileError> + Send + 'static,
 ) -> Result<Compiled<T>, CompileError> {
@@ -167,7 +167,7 @@ pub fn limited<T: Send + 'static>(
 
 /// Why [`run_limited`] gave up on its work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum GaveUp {
+pub(crate) enum GaveUp {
     /// The time limit passed.
     TimedOut,
     /// The `stop` callback said so.
@@ -179,7 +179,7 @@ pub enum GaveUp {
 /// Threads given up on that may still run before new work is refused (review 1.0 m17): Typst
 /// cannot stop a compile, so each looping render keeps a core busy until Maatwerk ends. One
 /// class batch of a looping opdracht can leave one per worker ([`super::batch_workers`]).
-pub const MAX_ABANDONED_RENDERS: usize = 4;
+pub(super) const MAX_ABANDONED_RENDERS: usize = 4;
 
 /// The count of threads given up on that still run: process-wide, in tests per test thread so
 /// parallel tests do not see each other's.
@@ -210,7 +210,7 @@ const ABANDONED: u8 = 2;
 /// [`MAX_ABANDONED_RENDERS`] run, new work is refused at once (m17). A panic in `f`, or no
 /// thread to run it on, is a panic here (the commands report it as an internal error). The
 /// thread defers eviction when the caller does ([`deferring_eviction`], the batch).
-pub fn run_limited<R: Send + 'static>(
+pub(crate) fn run_limited<R: Send + 'static>(
     limit: Duration,
     stop: impl Fn() -> bool,
     f: impl FnOnce() -> R + Send + 'static,
@@ -327,7 +327,9 @@ pub fn compile_pdf(world: &MaatwerkWorld) -> Result<Compiled<Vec<u8>>, CompileEr
 
 /// Compiles to one SVG string per page (`typst_svg::svg`, as the CLI's `--format svg`). Images
 /// are embedded as data URIs, which the editor's CSP (`img-src data: blob:`) needs.
-pub fn compile_svg_pages(world: &MaatwerkWorld) -> Result<Compiled<Vec<String>>, CompileError> {
+pub(crate) fn compile_svg_pages(
+    world: &MaatwerkWorld,
+) -> Result<Compiled<Vec<String>>, CompileError> {
     let Compiled { output, warnings } = compile_document(world)?;
     Ok(Compiled {
         output: output.pages().iter().map(svg_page).collect(),

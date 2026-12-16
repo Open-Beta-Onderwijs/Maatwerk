@@ -14,7 +14,7 @@ use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// How far before `lastRead` an unseen message still counts as unread.
-pub const GRACE: Duration = Duration::from_secs(10 * 60);
+pub(super) const GRACE: Duration = Duration::from_secs(10 * 60);
 
 /// Ids whose time stamp is older than this are forgotten when the set is saved.
 const KEEP: Duration = Duration::from_secs(30 * 24 * 3600);

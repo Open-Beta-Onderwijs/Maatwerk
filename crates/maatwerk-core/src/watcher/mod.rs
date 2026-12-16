@@ -19,11 +19,11 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
-pub use engine::{IGNORED_DIRS, is_relevant};
-
 use crate::paths::{DataDir, RelPath};
 use crate::storage::{Codec, WriteObserver};
 use engine::Engine;
+#[cfg(test)]
+use engine::is_relevant;
 
 /// One reported change (`data:changed` payload item).
 #[derive(Debug, Clone, PartialEq, Serialize)]

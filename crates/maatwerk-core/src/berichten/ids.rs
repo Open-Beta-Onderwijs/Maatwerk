@@ -79,7 +79,7 @@ impl ThreadId {
     }
 
     /// The file of message `message_id` in this thread.
-    pub fn message_path(&self, message_id: &str) -> Result<RelPath> {
+    pub(crate) fn message_path(&self, message_id: &str) -> Result<RelPath> {
         if !is_segment(message_id) {
             return Err(invalid(format!("Onbekend bericht: {message_id}")));
         }
@@ -146,7 +146,7 @@ pub(crate) fn exam_thread_id(storage: &Storage, year: &str, exam_id: &str) -> Re
 }
 
 /// `20261205T104200123Z-1a2b3c4d`: the time `now` (UTC, milliseconds) and 8 random hex digits.
-pub fn new_message_id(now: SystemTime) -> Result<String> {
+pub(crate) fn new_message_id(now: SystemTime) -> Result<String> {
     let stamp: String = iso_utc(now)
         .chars()
         .filter(|c| !matches!(c, '-' | ':' | '.'))

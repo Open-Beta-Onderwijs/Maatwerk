@@ -34,13 +34,13 @@ use crate::opdracht_images::{IMAGE_EXTS, clean_image_name, extension_of, stem_of
 use crate::typst_svc::{FontStore, local_now};
 
 /// The files of an opdracht a CLI may see. Only `opdracht.typ` (and `images/`) may change.
-pub const OPDRACHT_FILES: [&str; 3] = ["opdracht.typ", "main.typ", "lib.typ"];
-pub const WRITABLE_FILE: &str = "opdracht.typ";
-pub const IMAGES_DIR: &str = "images";
+pub(crate) const OPDRACHT_FILES: [&str; 3] = ["opdracht.typ", "main.typ", "lib.typ"];
+pub(crate) const WRITABLE_FILE: &str = "opdracht.typ";
+pub(crate) const IMAGES_DIR: &str = "images";
 
 /// Limits on the teacher's own attachments (decision 53).
-pub const MAX_ATTACHMENT_BYTES: u64 = 25 * 1024 * 1024;
-pub const MAX_ATTACHMENTS: usize = 10;
+pub(crate) const MAX_ATTACHMENT_BYTES: u64 = 25 * 1024 * 1024;
+pub(crate) const MAX_ATTACHMENTS: usize = 10;
 
 /// How long the context's check and PDF render may take.
 const CONTEXT_COMPILE_LIMIT: Duration = Duration::from_secs(30);
@@ -151,7 +151,7 @@ impl Layout {
     }
 
     /// The per-turn folder next to the workspace (`{run}`).
-    pub fn run_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
+    pub(crate) fn run_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
         check_segment(opdracht, "opdracht")?;
         Ok(self
             .root
@@ -307,7 +307,7 @@ pub struct Prepared {
 }
 
 /// Rebuilds the workspace for one turn and writes the request.
-pub fn prepare(
+pub(crate) fn prepare(
     workdir: &Path,
     run_dir: &Path,
     provider: &Resolved,
@@ -386,7 +386,7 @@ fn check_attachments(attachments: &[Attachment]) -> Result<()> {
     Ok(())
 }
 
-pub fn sha256_hex(bytes: &[u8]) -> String {
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))

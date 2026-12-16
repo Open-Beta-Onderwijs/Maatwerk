@@ -20,7 +20,7 @@ use crate::snapshots::SETTINGS_FILE;
 use crate::storage::Storage;
 
 /// The object in `instellingen.json` that holds the formats.
-pub const SCHOOL_FIELD: &str = "gemiddelden";
+pub(crate) const SCHOOL_FIELD: &str = "gemiddelden";
 
 /// The formats of a student's year average (r) and SE average.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -74,7 +74,7 @@ fn whole_decimalen(v: &Value) -> Value {
 }
 
 /// The formats in `instellingen` (its parsed JSON); each one afronden 1 when missing or unusable.
-pub fn school_formats(instellingen: Option<&Value>) -> Formats {
+pub(crate) fn school_formats(instellingen: Option<&Value>) -> Formats {
     let field = instellingen.and_then(|v| v.get(SCHOOL_FIELD));
     Formats {
         r: one(field, "r"),
@@ -83,7 +83,7 @@ pub fn school_formats(instellingen: Option<&Value>) -> Formats {
 }
 
 /// [`school_formats`] for the data folder; an unreadable file counts as the default.
-pub fn school_formats_in(storage: &Storage) -> Formats {
+pub(crate) fn school_formats_in(storage: &Storage) -> Formats {
     let value = RelPath::parse(SETTINGS_FILE)
         .ok()
         .and_then(|rel| storage.read_json(&rel).ok().flatten());

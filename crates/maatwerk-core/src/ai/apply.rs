@@ -91,7 +91,7 @@ pub fn apply_proposal<'a>(
 
 /// The chosen images of `proposal` (paths as in [`Proposal::images`]), checked, without
 /// writing anything; an unknown path is refused.
-pub fn chosen_images<'a>(
+pub(crate) fn chosen_images<'a>(
     proposal: &'a Proposal,
     images: &[String],
 ) -> Result<Vec<&'a ImageProposal>> {

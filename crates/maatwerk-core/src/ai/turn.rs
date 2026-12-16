@@ -30,7 +30,7 @@ use crate::error::{Error, Result};
 use crate::typst_svc::{FontStore, Severity, local_now};
 
 /// Fix rounds Maatwerk adds at most (ADR-0009 constraint 3).
-pub const MAX_FIX_ROUNDS: u32 = 3;
+pub(crate) const MAX_FIX_ROUNDS: u32 = 3;
 const CHECK_LIMIT: Duration = Duration::from_secs(30);
 /// How long the login status command may take.
 const LOGIN_LIMIT: Duration = Duration::from_secs(15);
@@ -84,7 +84,7 @@ fn now_iso() -> String {
 
 /// The check of the workspace, `None` if it is no opdracht folder, took too long, or Stop or
 /// the deadline came first.
-pub fn check_workspace(dir: &std::path::Path, guard: &Guard) -> Option<CheckReport> {
+pub(crate) fn check_workspace(dir: &std::path::Path, guard: &Guard) -> Option<CheckReport> {
     let a = Assignment::open(dir).ok()?;
     guard.wait(CHECK_LIMIT, move || {
         assignment::check(

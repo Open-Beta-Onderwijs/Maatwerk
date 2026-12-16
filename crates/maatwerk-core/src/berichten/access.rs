@@ -23,7 +23,7 @@ use crate::storage::Storage;
 /// What a thread's target says about its audience. `None` from [`target_of`]: the exam or
 /// opdracht is gone (the thread stays on disk but is not shown).
 #[derive(Debug, Clone, PartialEq)]
-pub struct ThreadTarget {
+pub(crate) struct ThreadTarget {
     /// The vak (exam `subject`; an opdracht's first vak).
     pub vak: String,
     /// Every vak of an opdracht; the exam's vak for an exam.
@@ -41,7 +41,7 @@ pub struct ThreadTarget {
 
 /// What an exam's badge shows: its code and its test type.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ExamBadge {
+pub(crate) struct ExamBadge {
     pub code: String,
     /// The exam's `type` (`pta` is an SE test).
     pub exam_type: String,
@@ -259,7 +259,7 @@ pub(super) fn is_tagged(messages: &[Message], user_id: &str) -> bool {
 
 impl Message {
     /// This message is not deleted and tags `user_id` with `@`.
-    pub fn tags_user(&self, user_id: &str) -> bool {
+    pub(crate) fn tags_user(&self, user_id: &str) -> bool {
         !self.deleted
             && self
                 .tags
@@ -269,7 +269,7 @@ impl Message {
 }
 
 /// Whether the session reads (and so writes in) `thread` (decision 100).
-pub fn may_read(
+pub(crate) fn may_read(
     storage: &Storage,
     session: Option<&Session>,
     thread: &ThreadId,

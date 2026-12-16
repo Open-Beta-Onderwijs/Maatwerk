@@ -32,7 +32,7 @@ const MAX_THUMB_WIDTH: u32 = 10 * THUMB_HEIGHT;
 
 /// Largest image an opdracht takes (review 6b n10), as the AI attachments: a phone photo is
 /// well under it.
-pub const MAX_IMAGE_BYTES: u64 = 25 * 1024 * 1024;
+pub(crate) const MAX_IMAGE_BYTES: u64 = 25 * 1024 * 1024;
 
 /// Decode limits for thumbnails (review 6a m4): a file claiming a huge size is refused before
 /// its pixels are allocated.
@@ -285,7 +285,7 @@ fn too_large_message(file_name: &str) -> String {
 
 /// Every `opdrachten/<id>/opdracht.json` that parses and is not `null` (`readAllJson('opdrachten')`
 /// for the C14 layout). Folders without one, or with an unparsable one, are skipped.
-pub fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
+pub(crate) fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
     Ok(read_all_with_ids(storage)?
         .into_iter()
         .map(|(_, v)| v)
@@ -427,7 +427,7 @@ fn cached_thumbnail(bytes: &[u8]) -> Option<String> {
 
 /// A 48 px high PNG data URL of an image, or `None` if it does not decode or exceeds the
 /// decode limits (review 6a m4).
-pub fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
+pub(crate) fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
     #[cfg(test)]
     THUMB_DECODES.set(THUMB_DECODES.get() + 1);
     let mut limits = Limits::default();

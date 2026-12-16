@@ -30,7 +30,7 @@ const SAME_TICK: Duration = Duration::from_secs(3);
 /// Top-level folders that never hold shared app data (`sync.js` `IGNORED_DIRS`), plus the
 /// port's `rapporten/` output folder (ADR-0002 section 4), `snapshots/` (Step 7b) and the
 /// images folder (step 18).
-pub const IGNORED_DIRS: [&str; 6] = [
+pub(crate) const IGNORED_DIRS: [&str; 6] = [
     "afbeeldingen",
     "bak",
     "templates",
@@ -47,7 +47,7 @@ fn is_ignored_dir(name: &str) -> bool {
 }
 
 /// Whether a change to `rel` (posix, relative to the data folder) is reported (S31).
-pub fn is_relevant(rel: &str) -> bool {
+pub(crate) fn is_relevant(rel: &str) -> bool {
     let first = rel.split('/').next().unwrap_or("");
     if is_ignored_dir(first) {
         return false;

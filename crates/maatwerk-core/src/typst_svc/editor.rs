@@ -44,7 +44,7 @@ use crate::storage::Storage;
 /// per incremental compile. Work stays bounded without a wait: updates that arrive during a
 /// compile are merged into the next one, and an overtaken compile is dropped before its pages
 /// are rendered. The editor UI delays showing new errors instead (`editor-init.js`).
-pub const DEFAULT_DEBOUNCE: Duration = Duration::ZERO;
+pub(crate) const DEFAULT_DEBOUNCE: Duration = Duration::ZERO;
 
 /// The compile time limit when `instellingen.json` sets none (user, 2026-11-01).
 pub const DEFAULT_COMPILE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -73,9 +73,9 @@ impl Default for EditorSettings {
 
 impl EditorSettings {
     /// Allowed `compileTimeoutSeconds`: whole seconds in this range.
-    pub const TIMEOUT_RANGE: (u64, u64) = (2, 300);
+    pub(crate) const TIMEOUT_RANGE: (u64, u64) = (2, 300);
 
-    pub fn from_json(instellingen: Option<&Value>) -> EditorSettings {
+    pub(crate) fn from_json(instellingen: Option<&Value>) -> EditorSettings {
         let (min, max) = EditorSettings::TIMEOUT_RANGE;
         let seconds = instellingen
             .and_then(|v| v.get("editor"))
@@ -231,7 +231,7 @@ impl EditorSession {
 
     /// Drops the buffer of `path`: the file is read from the project again (e.g. after
     /// "Herstel standaardversie" wrote the bundled `lib.typ`, review 8a n4).
-    pub fn unset_file(&mut self, path: &RelPath) -> Result<()> {
+    pub(crate) fn unset_file(&mut self, path: &RelPath) -> Result<()> {
         check_editable(path)?;
         if self.world.unset_file(&format!("/{}", path.as_str())) {
             self.current = false;
@@ -256,7 +256,7 @@ impl EditorSession {
     /// The next compile reads every disk file again, also one the fingerprint (modification
     /// time and length) would miss, e.g. an image the app just overwrote with one of the same
     /// size (review 8a m3).
-    pub fn reload_disk_files(&mut self) {
+    pub(crate) fn reload_disk_files(&mut self) {
         self.world.forget_disk_files();
     }
 
@@ -267,7 +267,7 @@ impl EditorSession {
 
     /// The last good document if it was compiled from the sources as they are now, so its
     /// spans point to the right places (jumps, review 8a n7), with its generation.
-    pub fn current_document(&self) -> Option<(&PagedDocument, u64)> {
+    pub(crate) fn current_document(&self) -> Option<(&PagedDocument, u64)> {
         let document = self.document.as_ref().filter(|_| self.current)?;
         Some((document, self.preview_generation?))
     }
@@ -404,7 +404,7 @@ fn millis(d: Duration) -> u64 {
 }
 
 /// The Dutch message of the watchdog's error update.
-pub fn timeout_message(timeout: Duration) -> String {
+pub(crate) fn timeout_message(timeout: Duration) -> String {
     format!(
         "Het compileren duurde langer dan {} seconden en is afgebroken. Maak de opdracht \
          kleiner of vraag de beheerder om de tijdslimiet (Instellingen) te verhogen.",

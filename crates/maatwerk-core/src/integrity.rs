@@ -11,7 +11,7 @@ use sha2::{Digest, Sha256};
 /// What the stamp of a value says.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
-pub enum StampState {
+pub(crate) enum StampState {
     /// `_meta.hash` matches the content.
     Ok,
     /// No `_meta.hash` (or the value is not an object with `_meta`).
@@ -22,7 +22,7 @@ pub enum StampState {
 
 /// Compact JSON with object keys sorted by byte order; numbers and strings as `serde_json`
 /// prints them.
-pub fn canonical_json(value: &Value) -> String {
+pub(crate) fn canonical_json(value: &Value) -> String {
     let mut out = String::new();
     write_canonical(&mut out, value);
     out
@@ -59,7 +59,7 @@ fn write_canonical(out: &mut String, value: &Value) {
 }
 
 /// The stamp `value` should carry: SHA-256 hex of its canonical JSON without `_meta.hash`.
-pub fn content_hash(value: &Value) -> String {
+pub(crate) fn content_hash(value: &Value) -> String {
     let text = match value {
         Value::Object(map) if meta_hash(map).is_some() => {
             let mut copy = map.clone();
@@ -82,7 +82,7 @@ fn meta_hash(map: &Map<String, Value>) -> Option<&Value> {
 
 /// Sets `_meta.hash` on an object (creating `_meta` as the last key if needed). Other values
 /// are left alone: only objects can carry a stamp.
-pub fn stamp(value: &mut Value) {
+pub(crate) fn stamp(value: &mut Value) {
     let Value::Object(map) = value else { return };
     let meta = map
         .entry("_meta")
@@ -104,7 +104,7 @@ pub fn stamp(value: &mut Value) {
 /// with a stamp that matches that text when it is read back. The JS number format can change a
 /// value (`2.0` and `1e2` are written as `2` and `100`), so the stamp is taken from the value as
 /// written (review 7a M2). Returns the value as written and the text.
-pub fn stamped_text(value: &Value) -> (Value, String) {
+pub(crate) fn stamped_text(value: &Value) -> (Value, String) {
     let mut v = value.clone();
     stamp(&mut v);
     let mut text = crate::jsonfmt::to_js_json(&v);
@@ -120,7 +120,7 @@ pub fn stamped_text(value: &Value) -> (Value, String) {
 }
 
 /// Checks the stamp of `value`.
-pub fn check(value: &Value) -> StampState {
+pub(crate) fn check(value: &Value) -> StampState {
     let Value::Object(map) = value else {
         return StampState::Missing;
     };

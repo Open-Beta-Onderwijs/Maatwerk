@@ -122,7 +122,7 @@ pub fn locate(inputs: &Inputs<'_>) -> Option<Location> {
 }
 
 /// `data/` beside the program; `None` inside a macOS app bundle.
-pub fn beside_app(exe: &Path) -> Option<PathBuf> {
+pub(crate) fn beside_app(exe: &Path) -> Option<PathBuf> {
     if in_app_bundle(exe) {
         return None;
     }
@@ -130,7 +130,7 @@ pub fn beside_app(exe: &Path) -> Option<PathBuf> {
 }
 
 /// True for a path inside a macOS `.app` bundle (`Maatwerk.app/Contents/...`).
-pub fn in_app_bundle(path: &Path) -> bool {
+pub(crate) fn in_app_bundle(path: &Path) -> bool {
     let names: Vec<_> = path
         .components()
         .filter_map(|c| match c {

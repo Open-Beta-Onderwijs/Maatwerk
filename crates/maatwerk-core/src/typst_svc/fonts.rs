@@ -62,7 +62,7 @@ impl FontStore {
         FontStore { kit, len }
     }
 
-    pub fn book(&self) -> &LazyHash<FontBook> {
+    pub(crate) fn book(&self) -> &LazyHash<FontBook> {
         self.kit.book()
     }
 

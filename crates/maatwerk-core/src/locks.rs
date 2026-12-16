@@ -37,7 +37,7 @@ pub fn has_data(record: &Value, exam: &str) -> bool {
 }
 
 /// Whether a score record holds data for any exam.
-pub fn has_any_data(record: &Value) -> bool {
+pub(crate) fn has_any_data(record: &Value) -> bool {
     ["scores", "overrides", "observations", "po"]
         .iter()
         .filter_map(|key| record.get(*key).and_then(Value::as_object))
@@ -134,7 +134,7 @@ thread_local! {
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
 /// (it puts back a version that existed), not an edit. Nothing else may call it (tests set up
 /// older shapes with it).
-pub fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
         fn drop(&mut self) {

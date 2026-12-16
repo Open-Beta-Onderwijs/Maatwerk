@@ -26,9 +26,9 @@ use crate::paths::{RelPath, display_path};
 use crate::storage::atomic::{MAX_READ_BYTES, is_too_large, read_all_capped, read_retrying};
 use crate::storage::{Codec, Expect, Storage, stamp_meta};
 
-pub const DIR: &str = "snapshots";
-pub const STATE_FILE: &str = "snapshots/state.json";
-pub const SETTINGS_FILE: &str = "instellingen.json";
+pub(crate) const DIR: &str = "snapshots";
+pub(crate) const STATE_FILE: &str = "snapshots/state.json";
+pub(crate) const SETTINGS_FILE: &str = "instellingen.json";
 /// A claim older than this is from an app that stopped while zipping.
 const CLAIM_STALE: Duration = Duration::from_secs(30 * 60);
 /// How long a claim waits for OneDrive to bring in a competing one (review 7b m1).
@@ -76,7 +76,7 @@ fn setting_in(value: &Value, min: u32, max: u32) -> Option<u32> {
 }
 
 impl Settings {
-    pub fn from_json(instellingen: Option<&Value>) -> Settings {
+    pub(crate) fn from_json(instellingen: Option<&Value>) -> Settings {
         let s = instellingen.and_then(|v| v.get("snapshots"));
         let mut out = Settings::default();
         for (key, min, max) in SETTING_RANGES {
@@ -302,7 +302,7 @@ pub fn kinds(snapshots: &[Snapshot], settings: Settings) -> BTreeMap<String, Kin
 
 /// Which snapshots to keep (`list` order, newest first): the newest one, and every one with a
 /// [`kinds`] entry.
-pub fn keep(snapshots: &[Snapshot], settings: Settings) -> BTreeSet<String> {
+pub(crate) fn keep(snapshots: &[Snapshot], settings: Settings) -> BTreeSet<String> {
     let mut out: BTreeSet<String> = kinds(snapshots, settings).into_keys().collect();
     if let Some(first) = snapshots.first() {
         out.insert(first.name.clone());

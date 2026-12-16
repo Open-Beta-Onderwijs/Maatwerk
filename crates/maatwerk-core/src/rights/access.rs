@@ -155,12 +155,12 @@ impl Access {
         self.role.as_ref()
     }
 
-    pub fn is_admin(&self) -> bool {
+    pub(crate) fn is_admin(&self) -> bool {
         self.role == Some(Role::Beheer)
     }
 
     /// Logged in with a role that holds now (a bare `docent` too).
-    pub fn logged_in(&self) -> bool {
+    pub(crate) fn logged_in(&self) -> bool {
         self.role.is_some()
     }
 
@@ -174,7 +174,7 @@ impl Access {
     }
 
     /// Whether the session reads the data of `vak` (scores, exams, groups, rubrics, RTTI).
-    pub fn reads_vak(&self, vak: &str) -> bool {
+    pub(crate) fn reads_vak(&self, vak: &str) -> bool {
         self.is_admin() || self.vak().is_some_and(|v| v.eq_ignore_ascii_case(vak))
     }
 
@@ -269,7 +269,7 @@ impl Access {
 
     /// Student ids of every vak (`locks::students_with_data_for`): the group edit of a
     /// bestuur, the student delete of the admin.
-    pub fn require_bestuur_or_admin(&self) -> Result<()> {
+    pub(crate) fn require_bestuur_or_admin(&self) -> Result<()> {
         self.require_login()?;
         match self.role {
             Some(Role::Beheer | Role::Bestuur(_)) => Ok(()),
@@ -321,7 +321,7 @@ impl Access {
     /// by the path alone.
     /// Berichten: to every login but a gast (the panel re-reads through the berichten
     /// commands, which check the thread); the read state only one's own.
-    pub fn may_see_change(&self, storage: &Storage, change: &Change) -> bool {
+    pub(crate) fn may_see_change(&self, storage: &Storage, change: &Change) -> bool {
         let rel = change.rel_path.as_str();
         let kind = kind_of(rel);
         if kind == Kind::Berichten {

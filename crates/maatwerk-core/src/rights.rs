@@ -26,11 +26,11 @@ pub use access::{Access, Kind, check_own_ai_data, kind_of};
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app
 /// would ignore the score lock, so it opens read-only (step 35).
-pub const RIGHTS_MIN_APP_VERSION: &str = "0.26.0";
+pub(crate) const RIGHTS_MIN_APP_VERSION: &str = "0.26.0";
 
 /// After every login: raise `minAppVersion` (see [`RIGHTS_MIN_APP_VERSION`]). A failure (a
 /// read-only folder, a conflict) is logged; the next login tries again.
-pub fn after_login(storage: &Storage) {
+pub(crate) fn after_login(storage: &Storage) {
     if let Err(e) = crate::rubrics::ensure_min_app_version(storage, RIGHTS_MIN_APP_VERSION) {
         tracing::warn!("minAppVersion not raised to {RIGHTS_MIN_APP_VERSION}: {e}");
     }
@@ -93,11 +93,11 @@ impl Session {
 
 /// The wiskunde variants an opdracht or observatie can name (`domain/opdrachten.ts`
 /// `WI_VARIANTS`); a session of vak `wi` owns them all.
-pub const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
+pub(crate) const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
 
 /// Whether an item with these `vakken` belongs to `vak` (decision 136): `wi` also owns the
 /// wiskunde variants. An item without vakken belongs to no vak (the admin's, decision 137).
-pub fn vakken_fit(vakken: &[String], vak: &str) -> bool {
+pub(crate) fn vakken_fit(vakken: &[String], vak: &str) -> bool {
     vakken.iter().any(|v| {
         v.eq_ignore_ascii_case(vak)
             || (vak.eq_ignore_ascii_case("wi")
@@ -138,7 +138,7 @@ fn is_active(user: &Map<String, Value>) -> bool {
 }
 
 /// The voorzitter and the secretaris of `vak` in `school.json` (`secties.<vak>`).
-pub fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
+pub(crate) fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
     let Some(sectie) = school.pointer(&format!("/secties/{vak}")) else {
         return vec![];
     };
@@ -152,7 +152,7 @@ pub fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
 
 /// Whether `user_id` may log in with `role` now: a bestuur role needs `school.json` to name the
 /// user for that vak, beheer needs an active admin. Every role needs an active user.
-pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<bool> {
+pub(crate) fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<bool> {
     if let Role::Gast(vak) = role {
         return Ok(user_id == gast_id(vak) && gast_enabled(storage, vak)?);
     }
@@ -175,12 +175,12 @@ pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<boo
 }
 
 /// The session id of a gast of `vak` (no user file; also the presence file name).
-pub fn gast_id(vak: &str) -> String {
+pub(crate) fn gast_id(vak: &str) -> String {
     format!("gast-{vak}")
 }
 
 /// `school.json` `secties.<vak>.gast` is `true` (step 36): the vak's login list shows a Gast.
-pub fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
+pub(crate) fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
     Ok(read_school(storage)?.is_some_and(|school| {
         school.pointer(&format!("/secties/{vak}/gast")) == Some(&Value::Bool(true))
     }))
@@ -188,7 +188,7 @@ pub fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
 
 /// The role as it holds now: a bestuur or beheer role the user lost since the login falls back
 /// to docent (7b n4). A deactivated user keeps no rights at all (`None`).
-pub fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Role>> {
+pub(crate) fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Role>> {
     if role_allowed(storage, &session.user_id, &session.role)? {
         return Ok(Some(session.role.clone()));
     }
@@ -204,7 +204,7 @@ pub fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Rol
 
 /// `(year, vak, student id)` of `<year>/scores/<vak>/<id>.json` (folders and extension in any
 /// ASCII case, as the rubric guard).
-pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
+pub(crate) fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
     let mut parts = rel.split('/');
     let (Some(year), Some(dir), Some(vak), Some(file), None) = (
         parts.next(),
@@ -325,7 +325,7 @@ fn check_settings_write(storage: &Storage, session: Option<&Session>) -> Result<
 
 /// The vak of `templates/rtti/<key>_<jaar>.json` (the RTTI uitleg and leeradvies per jaarlaag,
 /// C11; any ASCII case): the key itself, or `wi` for the bovenbouw variants `wisa`..`wisd`.
-pub fn rtti_template_vak(rel: &str) -> Option<String> {
+pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     let mut parts = rel.split('/');
     let (Some(dir), Some(sub), Some(file), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())
@@ -370,7 +370,7 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
 
 /// The fields of a gebruiker that only the admin sets (Beheer › Gebruikers and its CSV import,
 /// decisions 111-113). A teacher's own file keeps changing the rest (preferences, photo).
-pub const ADMIN_USER_FIELDS: [&str; 9] = [
+pub(crate) const ADMIN_USER_FIELDS: [&str; 9] = [
     "voornaam",
     "tussenvoegsel",
     "achternaam",
@@ -384,7 +384,7 @@ pub const ADMIN_USER_FIELDS: [&str; 9] = [
 
 /// The PIN fields of a gebruiker: set only by the core's own PIN flows (first PIN, change,
 /// reset, recovery codes in `auth`), never by a UI write (review 44c M2).
-pub const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
+pub(crate) const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
 
 /// What a user record looks like to the UI (step 55a.3, security review M2): without the
 /// [`PIN_USER_FIELDS`], with `hasPin` (the login screen's "first PIN or PIN", the Gebruikers
@@ -404,7 +404,7 @@ pub fn public_user(mut user: Value) -> Value {
 }
 
 /// The flag [`public_user`] puts in place of the PIN fields; never stored.
-pub const HAS_PIN_FIELD: &str = "hasPin";
+pub(crate) const HAS_PIN_FIELD: &str = "hasPin";
 
 /// What a read command returns for `rel`: user records through [`public_user`], the rest as
 /// read.

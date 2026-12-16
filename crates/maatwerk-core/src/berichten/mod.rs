@@ -39,35 +39,35 @@ use serde::{Deserialize, Serialize};
 use crate::paths::RelPath;
 
 /// The folder of every thread.
-pub const DIR: &str = "berichten";
+pub(crate) const DIR: &str = "berichten";
 
 /// The first message raises `school.json` `minAppVersion` to this (decision 125): an older app
 /// would show no threads and could not keep the read state, so it opens read-only.
-pub const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
+pub(crate) const BERICHTEN_MIN_APP_VERSION: &str = "0.41.0";
 
 /// The first message in a rubric thread raises `minAppVersion` to this (step 51): a 0.41-0.43 app
 /// does not know the thread kind (its message menu skips the folder, its Gegevenscontrole calls
 /// it a stray).
-pub const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
+pub(crate) const RUBRIC_BERICHTEN_MIN_APP_VERSION: &str = "0.44.0";
 
 /// The read state of a gebruiker: `berichten-gelezen/<id>.json` (0.47, decision 199).
-pub const READ_DIR: &str = "berichten-gelezen";
+pub(crate) const READ_DIR: &str = "berichten-gelezen";
 
 /// The field of the read-state file: `{ <thread-id>: <time> }`.
-pub const READ_FIELD: &str = "gelezen";
+pub(crate) const READ_FIELD: &str = "gelezen";
 
 /// The read-state file of `user_id` (an id `auth::user_path` accepts).
-pub fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {
+pub(crate) fn read_state_path(user_id: &str) -> crate::Result<crate::paths::RelPath> {
     crate::auth::user_path(user_id)?;
     crate::paths::RelPath::parse(&format!("{READ_DIR}/{user_id}.json"))
 }
 
 /// Where a tag sits in a message's text: one per tag, in the order of `tags` (U+FFFC, the
 /// object replacement character; typed text never holds it, the input strips it).
-pub const TAG_MARK: char = '\u{FFFC}';
+pub(crate) const TAG_MARK: char = '\u{FFFC}';
 
 /// The longest message text, in characters.
-pub const MAX_TEXT_CHARS: usize = 10_000;
+pub(crate) const MAX_TEXT_CHARS: usize = 10_000;
 
 /// One message file.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -137,7 +137,7 @@ pub fn is_berichten_path(rel: &RelPath) -> bool {
 }
 
 /// [`is_berichten_path`] of a logical path string.
-pub fn is_berichten_path_str(rel: &str) -> bool {
+pub(crate) fn is_berichten_path_str(rel: &str) -> bool {
     let first = rel.split('/').next().unwrap_or_default();
     first.eq_ignore_ascii_case(DIR) || first.eq_ignore_ascii_case(READ_DIR)
 }

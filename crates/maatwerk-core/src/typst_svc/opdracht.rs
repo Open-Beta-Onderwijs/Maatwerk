@@ -15,7 +15,7 @@ use super::project::TypstProject;
 use super::world::MaatwerkWorld;
 
 /// The `sys.inputs` key `main.typ` reads.
-pub const INPUTS_KEY: &str = "maatwerk-data";
+pub(crate) const INPUTS_KEY: &str = "maatwerk-data";
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -108,7 +108,7 @@ impl OpdrachtInputs {
     }
 
     /// `sys.inputs` with the JSON under [`INPUTS_KEY`].
-    pub fn to_sys_inputs(&self) -> Dict {
+    pub(crate) fn to_sys_inputs(&self) -> Dict {
         let json = serde_json::to_string(self).expect("plain data always serialises");
         let mut dict = Dict::new();
         dict.insert(INPUTS_KEY.into(), json.into_value());
@@ -146,7 +146,7 @@ pub fn opdracht_world(
 }
 
 /// Compiles one opdracht to PDF (paths B and D).
-pub fn render_assignment_pdf(
+pub(crate) fn render_assignment_pdf(
     fonts: Arc<FontStore>,
     project: TypstProject,
     inputs: &OpdrachtInputs,
