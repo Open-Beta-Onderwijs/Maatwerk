@@ -789,6 +789,10 @@ fn m12_opdracht_reads_and_the_own_ai_data() {
         "forbidden"
     );
     assert_eq!(code(check_own_ai_data(None, "gebr-a")), "forbidden");
+    // Decision 233: no AI for a gast, its own id included.
+    let err = check_own_ai_data(Some(&gast), "gast-nat").unwrap_err();
+    assert_eq!(err.code(), "forbidden");
+    assert!(err.to_string().contains("Een gast"), "{err}");
 }
 
 /// Review 1.0 m12: `students_with_data`, `rubric_usage` and `save_exam_family` take the session.

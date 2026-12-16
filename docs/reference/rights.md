@@ -131,8 +131,8 @@ Every command is in one of four classes (`every_command_is_classified_for_the_ri
 above; write through the write rules (or a core check of its own: PIN flows, Berichten, Kopieer
 naar, presence); a session check only (logged in, the login vak, or the admin: Gegevenscontrole,
 snapshots, the data folder, renders and printing of the session's own data, the AI data of the
-logged-in user); or no data of the shared folder (the login itself, start-up screens, this PC's
-files, dialogs).
+logged-in user, never of a gast (decision 233)); or no data of the shared folder (the login
+itself, start-up screens, this PC's files, dialogs).
 
 The session-checked class has a table of who may call what, `tests/rights/session-commands.json`
 (synthetic data, review 1.0 m13): `logins` (a role, or `none`, to a user id), `files` (the data

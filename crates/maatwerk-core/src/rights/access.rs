@@ -281,10 +281,7 @@ impl Access {
     /// The AI assistant: any login but a gast (step 36).
     pub fn require_ai(&self) -> Result<()> {
         self.require_login()?;
-        match self.role {
-            Some(Role::Gast(_)) => Err(forbidden("Een gast kan de AI-assistent niet gebruiken.")),
-            _ => Ok(()),
-        }
+        refuse_gast_ai(self.role.as_ref())
     }
 
     /// Opdracht `id` as a whole (preview, print, editor, copy-from): every vak's (decision
@@ -295,10 +292,19 @@ impl Access {
     }
 }
 
+/// One refusal for every AI command: the assistant is not for a gast (step 36, decision 233).
+fn refuse_gast_ai(role: Option<&Role>) -> Result<()> {
+    match role {
+        Some(Role::Gast(_)) => Err(forbidden("Een gast kan de AI-assistent niet gebruiken.")),
+        _ => Ok(()),
+    }
+}
+
 /// The AI data on this PC (conversations, settings, proposals) is the logged-in user's own
 /// (security review m5: the UI names the user; on a shared PC one teacher's app could open
-/// another's).
+/// another's). A gast has none (decision 233).
 pub fn check_own_ai_data(session: Option<&Session>, gebruiker: &str) -> Result<()> {
+    refuse_gast_ai(session.map(|s| &s.role))?;
     if session.is_some_and(|s| s.user_id == gebruiker) {
         Ok(())
     } else {

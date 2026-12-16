@@ -28,9 +28,7 @@ use serde_json::{Value, json};
 use tauri::ipc::Channel;
 use tauri::{AppHandle, Manager, Runtime, State};
 
-use crate::commands::{
-    Res, access, blocking, check_opdracht_change, check_opdracht_read, require_login,
-};
+use crate::commands::{Res, access, blocking, check_opdracht_change, check_opdracht_read};
 use crate::error::CommandError;
 use crate::render::open_with_os;
 use crate::state::Shared;
@@ -91,7 +89,7 @@ fn from_value<T: serde::de::DeserializeOwned>(v: Value, what: &str) -> Res<T> {
     serde_json::from_value(v).map_err(|e| bad(format!("{what}: {e}")))
 }
 
-/// The local AI folder of `gebruiker`, who must be the logged-in user
+/// The local AI folder of `gebruiker`, who must be the logged-in user and no gast
 /// (`rights::check_own_ai_data`).
 fn layout<R: Runtime>(app: &AppHandle<R>, gebruiker: &str) -> Res<Layout> {
     let session = app
@@ -150,7 +148,7 @@ fn syllabus_dir(app: &AppHandle) -> Res<PathBuf> {
 #[specta::specta]
 pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
     blocking(state, move |c| {
-        require_login(c)?;
+        access(c)?.require_ai()?;
         // An unreadable `instellingen.json` is an error, not "on" (decision 227).
         Ok(match c.storage() {
             Ok(s) => school_allows_in(s)?,

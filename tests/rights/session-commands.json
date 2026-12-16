@@ -204,7 +204,7 @@
     {
       "command": "ai_school_allows",
       "args": {},
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_detect",
@@ -212,7 +212,7 @@
         "gebruiker": "$own",
         "refresh": false
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_detect",
@@ -228,7 +228,7 @@
         "gebruiker": "$own",
         "settings": {}
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_save_settings",
@@ -244,7 +244,7 @@
         "gebruiker": "$own",
         "opdrachtId": "opdracht_1756713600200"
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_conversations",
@@ -261,7 +261,7 @@
         "opdrachtId": "opdracht_1756713600200",
         "provider": "claude"
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_conversation",
@@ -279,7 +279,7 @@
         "opdrachtId": "opdracht_1756713600200",
         "provider": "claude"
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_new_conversation",
@@ -296,7 +296,7 @@
         "gebruiker": "$own",
         "opdrachtId": "opdracht_1756713600200"
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_context",
@@ -313,7 +313,7 @@
         "opdrachtId": "opdracht_1756713600200",
         "context": {}
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
     },
     {
       "command": "ai_save_context",
@@ -332,7 +332,7 @@
         "provider": "claude",
         "current": {}
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
       "then": "invalid_argument"
     },
     {
@@ -356,7 +356,7 @@
         "hunks": {},
         "images": []
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
       "then": "invalid_argument"
     },
     {
@@ -380,7 +380,7 @@
         "provider": "claude",
         "path": "images/a.png"
       },
-      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
       "then": "invalid_argument"
     },
     {
