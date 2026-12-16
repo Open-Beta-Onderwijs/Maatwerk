@@ -164,8 +164,24 @@ describe('the role holds per call (rights::effective_role)', () => {
   it('an admin flag behind a teacher login is no admin', async () => {
     mock = await rig('docent:nat');
     set('gebruikers/gebr-nat.json', { isAdmin: true });
-    await expect(mock.listSnapshots()).rejects.toMatchObject(forbidden);
-    await expect(mock.rapportenUsage()).rejects.toMatchObject(forbidden);
+    await expect(mock.listSnapshots()).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(mock.rapportenUsage()).rejects.toMatchObject({ code: 'forbidden' });
+  });
+});
+
+describe('one opdracht.json (read_json)', () => {
+  it('a gast reads its own vak, not another one; as the folder read', async () => {
+    const mock = await rig('gast:nat');
+    for (const vak of ['nat', 'bio'])
+      mock.externalWrite(`opdrachten/o-${vak}/opdracht.json`, { id: `o-${vak}`, vakken: [vak] });
+    mock.externalWriteText('opdrachten/o-stuk/opdracht.json', '{');
+    const rel = (id: string): string => `opdrachten/${id}/opdracht.json`;
+    expect(await mock.readJson(rel('o-nat'))).toMatchObject({ id: 'o-nat' });
+    expect((await mock.readJsonVersioned(rel('o-nat'))).data).toMatchObject({ id: 'o-nat' });
+    await expect(mock.readJson(rel('o-bio'))).rejects.toMatchObject({ code: 'forbidden' });
+    await expect(mock.readJsonVersioned(rel('o-bio'))).rejects.toMatchObject({ code: 'forbidden' });
+    expect(await mock.readJson(rel('o-weg'))).toBeNull();
+    await expect(mock.readJson(rel('o-stuk'))).rejects.toMatchObject({ code: 'corrupt_json' });
   });
 });
 

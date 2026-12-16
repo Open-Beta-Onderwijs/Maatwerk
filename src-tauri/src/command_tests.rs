@@ -597,6 +597,36 @@ fn opdracht_reads_follow_the_vak_of_a_gast() {
     assert_eq!(all, json!([]), "{all}");
 }
 
+/// Step 55b.1 item 28: a gast reads one `opdracht.json` by the rule of the folder read, judged as
+/// an exam is: its own vak's yes, another vak's no, a missing file is `null`, a damaged one says
+/// what is wrong with it.
+#[test]
+fn a_gast_reads_one_opdracht_json_of_its_own_vak() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    let rel = |id: &str| RelPath::parse(&format!("opdrachten/{id}/opdracht.json")).unwrap();
+    for (id, vak) in [("op-nat", "nat"), ("op-bio", "bio"), ("op-stuk", "nat")] {
+        let o = json!({ "id": id, "naam": "Kracht", "vakken": [vak] });
+        storage.write_json(&rel(id), &o, Expect::Any).unwrap();
+    }
+    let physical = storage.codec().physical(&rel("op-stuk")).unwrap();
+    let damaged = storage
+        .codec()
+        .seal(&rel("op-stuk"), b"{\"vakken\":")
+        .unwrap();
+    std::fs::write(storage.data_dir().resolve(&physical).unwrap(), damaged).unwrap();
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    for cmd in ["read_json", "read_json_versioned"] {
+        let args = |id: &str| json!({ "relPath": rel(id).as_str() });
+        let own = rig.invoke(cmd, args("op-nat")).unwrap();
+        let own = own.get("data").unwrap_or(&own);
+        assert_eq!(own["id"], "op-nat", "{cmd} {own}");
+        assert_eq!(rig.error_code(cmd, args("op-bio")), "forbidden", "{cmd}");
+        assert_eq!(rig.invoke(cmd, args("op-weg")).unwrap(), Value::Null);
+        assert_eq!(rig.error_code(cmd, args("op-stuk")), "corrupt_json");
+    }
+}
+
 /// Review 1.0 m9: picked files belong to the session; a logout and a login forget them.
 #[test]
 fn a_logout_and_a_login_forget_the_picked_files() {

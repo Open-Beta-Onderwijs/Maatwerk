@@ -207,13 +207,14 @@ impl Access {
             Kind::Settings => self.is_admin(),
             Kind::Opdracht { id, json } => match &self.role {
                 Some(Role::Gast(vak)) => {
-                    let own = if json {
-                        value.cloned()
+                    let fits = |o: &Value| vakken_fit(&text_list(o.get("vakken")), vak);
+                    if json {
+                        // As an exam: judged by its content once that is read.
+                        value.is_none_or(fits)
                     } else {
-                        opdracht_json(storage, &id)?
-                    };
-                    // A folder without (readable) opdracht.json belongs to no vak.
-                    own.is_some_and(|o| vakken_fit(&text_list(o.get("vakken")), vak))
+                        // A folder without (readable) opdracht.json belongs to no vak.
+                        opdracht_json(storage, &id)?.as_ref().is_some_and(fits)
+                    }
                 }
                 _ => true,
             },

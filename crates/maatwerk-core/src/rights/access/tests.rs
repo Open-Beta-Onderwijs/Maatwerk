@@ -612,6 +612,8 @@ fn m11_events_follow_the_read_rules_per_role_and_kind() {
     }
     // A delete has no content left: judged by the path.
     assert!(sees(&s, d, &format!("{Y}/exams/t-nat.json"), Deleted));
+    assert!(sees(&s, g, "opdrachten/op-bio/opdracht.json", Deleted));
+    assert!(!sees(&s, g, "opdrachten/op-none/opdracht.typ", Deleted));
     assert!(!sees(&s, d, &format!("{Y}/scores/nat/1.json"), Deleted));
     assert!(!sees(&s, None, &format!("{Y}/exams/t-nat.json"), Deleted));
 }

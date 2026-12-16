@@ -69,10 +69,14 @@ berichten by their thread's exam, opdracht or rubric.
    AI commands read the switch themselves.
 
 A folder read (all exams of a year, all groups, all rubrics, all opdrachten) returns only the
-files the session may read; it is never refused as a whole. The `data:changed` events of the
-file watcher follow the same rules (a Berichten event: to every login but a gast; the read
+files the session may read; it is never refused as a whole. A single read is refused by the path
+alone where that decides (a score file of another vak), else by the content: an exam, group or
+rubric, and an `opdracht.json` for a gast, of another vak is `forbidden`, a missing one reads as
+nothing, a damaged one gives its error (`corrupt_json`). The `data:changed` events of the file
+watcher follow the same rules (a Berichten event: to every login but a gast; the read
 state: only one's own; an exam, group or rubric that cannot be read has no vak and reaches only
-the admin, a deleted one is judged by its path; `Access::may_see_change`). The same holds for
+the admin, a deleted one is judged by its path; so is an `opdracht.json` for a gast;
+`Access::may_see_change`). The same holds for
 the list of files that do not open (`tampered_files`).
 
 ## Changing

@@ -417,9 +417,9 @@ export function mayReadPath(
       return role === 'beheer';
     case 'opdracht': {
       if (!role.startsWith('gast:')) return true;
-      const vakken = k.json
-        ? strList((value as { vakken?: unknown } | null)?.vakken)
-        : opdrachtVakken();
+      // As an exam: `opdracht.json` is judged by its content once that is read.
+      if (k.json && (value === null || value === undefined)) return true;
+      const vakken = k.json ? strList((value as { vakken?: unknown }).vakken) : opdrachtVakken();
       return vakken !== null && vakkenFit(vakken, roleVak(role)!);
     }
     default:

@@ -54,6 +54,10 @@ describe('mayReadPath (Access::may_read)', () => {
   it('a gast reads only the opdrachten of its vak (wiskunde variants included)', () => {
     expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['wisb'] })).toBe(true);
     expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['bio'] })).toBe(false);
+    // By its path alone, before the content is read (as an exam).
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', null)).toBe(true);
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', {})).toBe(false);
+    expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => null)).toBe(false);
     expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(false);
     expect(mayReadPath(nat, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(true);
   });
