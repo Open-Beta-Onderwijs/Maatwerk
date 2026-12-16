@@ -556,6 +556,8 @@ Paths in this section are relative to `_reference/renderer/`.
   leading digits of `student.jaarlaag` first and the stamklas digits only when the student has
   no jaarlaag (missing or empty), as core's numbers do (`numbers/load.rs`). A student whose
   jaarlaag field and stamklas disagree ("4B", jaarlaag 3) now counts in jaarlaag 3.
+  The Leerlingen screen groups and orders by it too (ultrareview U8, `studentsForScreen`); the
+  order of the shared students file (`sortStudents`) stays by stamklas.
 
 ### B37. A typed number is read with `Number()`
 

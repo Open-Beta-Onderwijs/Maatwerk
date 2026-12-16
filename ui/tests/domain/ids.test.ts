@@ -13,6 +13,7 @@ import {
   nextQuestionId,
   parseGroupName,
   sortStudents,
+  studentsForScreen,
   studentJaarlaag,
   subjectFromGroupName,
 } from '../../src/domain/ids';
@@ -121,6 +122,17 @@ describe('one student order, one name order (review 1.0 m49)', () => {
     ];
     expect(sortStudents(list).map((x) => x.id)).toEqual(['2', '1', '4', '5', '3']);
     expect(compareStudents(list[0], list[0])).toBe(0);
+  });
+  it('studentsForScreen: by studentJaarlaag, the shared list untouched (ultrareview 1.0 U8)', () => {
+    const list = [
+      { id: '1', stamklas: 'H4a', jaarlaag: '4', achternaam: 'Aal' },
+      { id: '2', stamklas: '3a', jaarlaag: '3', achternaam: 'Bos' },
+      { id: '3', stamklas: '4b', jaarlaag: '4', achternaam: 'Cas' },
+      { id: '4', stamklas: '5a', jaarlaag: '4', achternaam: 'Dek' }, // the field goes first
+    ];
+    expect(studentsForScreen(list).map((x) => x.id)).toEqual(['2', '3', '4', '1']);
+    expect(list.map((x) => x.id)).toEqual(['1', '2', '3', '4']);
+    expect(sortStudents([...list]).map((x) => x.id)).toEqual(['1', '2', '3', '4']);
   });
   it('compareNames: Dutch, case and accents do not count', () => {
     expect(compareNames('appel', 'Banaan')).toBeLessThan(0);

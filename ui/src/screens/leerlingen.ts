@@ -23,7 +23,7 @@ import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
-import { fullName, jaarlaagFromStamklas } from '../domain/ids';
+import { fullName, studentJaarlaag, studentsForScreen } from '../domain/ids';
 import { filterStudents, groupedStudentIds, type StudentGroup } from './leerlingen/filter';
 
 interface Student {
@@ -84,11 +84,11 @@ export function renderLeerlingen(): void {
   renderStudentList();
 }
 
-/** The students the filters, the eigen toggle and the search leave, in list order. */
+/** The students the filters, the eigen toggle and the search leave, by jaarlaag and stamklas. */
 function filteredStudents(year: string, query: string): Student[] {
   const activeUser = Store.getActiveUser() as { id: string } | null;
   const eigen = filters.eigen() && activeUser && !Store.isAdminActive();
-  return filterStudents(Store.getStudentsSync(year) as Student[], {
+  const students = filterStudents(Store.getStudentsSync(year) as Student[], {
     subject: Store.getActiveSubject() as string | null,
     schoolsoort: filters.schoolsoort(),
     jaarlagen: filters.jaarlaag(),
@@ -98,6 +98,7 @@ function filteredStudents(year: string, query: string): Student[] {
       : null,
     query,
   });
+  return studentsForScreen(students);
 }
 
 function teacherCardHtml(s: Student): string {
@@ -170,7 +171,7 @@ export function renderStudentList({ staged = true } = {}): void {
   for (const s of students) {
     let html = '';
     const stamklas = s.stamklas || '—';
-    const jl = (jaarlaagFromStamklas(stamklas) as string) || '—';
+    const jl = studentJaarlaag(s) || '—';
     if (jl !== lastJl) {
       html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
       lastJl = jl;

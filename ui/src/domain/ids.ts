@@ -41,7 +41,7 @@ export function jaarlaagFromStamklas(stamklas: unknown): string {
  * (`numbers/load.rs`). The reference read only the stamklas, so an "H4a" student fell out of the
  * rapport, the profile and Groep bewerken (review 1.0 m46, decision 230, quirk B36).
  */
-export function studentJaarlaag(s: Pick<Student, 'stamklas' | 'jaarlaag'>): string {
+export function studentJaarlaag(s: { stamklas?: string; jaarlaag?: string | number }): string {
   return jaarlaagFromStamklas(s.jaarlaag) || jaarlaagFromStamklas(s.stamklas);
 }
 
@@ -86,6 +86,23 @@ export function sortStudents<T extends Partial<Student>>(list: T[]): T[] {
       compareStudents(a, b),
   );
   return list;
+}
+
+/**
+ * The same order for the screen, as a new list, with the jaarlaag of {@link studentJaarlaag}: an
+ * "H4a" student stands under jaarlaag 4. The shared file keeps the order of {@link sortStudents}.
+ */
+export function studentsForScreen<
+  T extends NameParts & { stamklas?: string; jaarlaag?: string | number },
+>(list: readonly T[]): T[] {
+  const keyed = list.map((s) => ({ s, jaarlaag: studentJaarlaag(s) }));
+  keyed.sort(
+    (a, b) =>
+      nlNumeric(a.jaarlaag, b.jaarlaag) ||
+      nlNumeric(a.s.stamklas ?? '', b.s.stamklas ?? '') ||
+      compareStudents(a.s, b.s),
+  );
+  return keyed.map(({ s }) => s);
 }
 
 /**
