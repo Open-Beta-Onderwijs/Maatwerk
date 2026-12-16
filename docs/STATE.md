@@ -189,8 +189,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
 - **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
-  a. Item 28, running on 2026-12-16: see its sub-bullets. If it was cut off, look at
-  `git status` first; left then: m62 (CI and lint policy), m60 (docs sweep).
+  a. Item 28 is done (2026-12-16): see its sub-bullets. Next is b.
   b. M17, question 1 below. Patch (temporary folder):
   `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
   If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
@@ -465,7 +464,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         never-loaded file is now refused: check new-file paths at the gate); `serialize`
         queue cleanup; session/filter saves serialised; doc comments moved. Bindings
         regenerated (doc comments only).
-  - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
+  - [x] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
     - [x] Item 16 leftover (`fa19e3e`): a gast reads one `opdracht.json` of its own vak (was
           always refused); judged by its content as an exam is, a delete by its path.
     - [x] n2 (`300c3fc`): golden built in a temp folder, replaced only after a full run;
@@ -483,6 +482,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           `.hbs`, `.ps1`, `.py`, `.jsonc`, `.xml`, `.plist`, ESLint import rules for
           `@tauri-apps`, `components/`, `editor/`. Not enforced (would need a refactor): shell,
           screens and modals import each other; three components import the shell.
+    - [x] m60 (`ce574cd`): docs sweep (README, architecture, release, licence list, ADR-0002 with the
+          120 s render limit, ADR-0009, manual test list, module docs); no behaviour change.
   - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
         `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
         editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
