@@ -339,6 +339,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m36 (`ae7b5c8`): a diagnostic test weighs 0 in both averages and the trend (4,5
           becomes 6,0 in Q2's example); Gegevenscontrole warns about an override outside 1-10
           (quirk B40).
+    - [x] M16 (`c3c9880`): the trend compares with the shown average; golden: only `trend` in
+          the three other formats, a1-a1 the same bytes, four arrows change (k0). `d` is exact,
+          so hundredths under two decimals (0,45 is level). Golden and parity tools work again
+          (they encrypt their work folder, step 54b).
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
