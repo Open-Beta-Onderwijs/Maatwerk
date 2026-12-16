@@ -30,25 +30,22 @@ pub fn year_average(exams: &[Exam], rec: &ScoreRecord) -> Option<f64> {
 }
 
 /// The SE average: PTA tests over all years, best attempt per test, weight of the original
-/// (`exams`: the student's tests of all years; a resit without its original there uses its own).
+/// (`exams`: the student's tests of all years; a resit without its original in its own school year
+/// uses its own, decision 223).
 pub fn se_average(history: &[HistoryEntry], exams: &[Exam]) -> Option<f64> {
     weighted(resolve_best_attempts(history).into_iter().filter_map(|i| {
         let entry = &history[i];
-        // The parent in the same school year: an id can occur in two years.
+        // The parent in the same school year: an id can occur in two years, and the other year's
+        // is another test.
         let original = entry
             .exam
             .parent_id
             .as_deref()
             .and_then(|parent| {
-                let mut parents = exams.iter().filter(|e| e.id == parent);
-                let first = parents.next()?;
                 let year = &entry.exam.academic_year;
-                Some(
-                    std::iter::once(first)
-                        .chain(parents)
-                        .find(|e| &e.academic_year == year)
-                        .unwrap_or(first),
-                )
+                exams
+                    .iter()
+                    .find(|e| e.id == parent && &e.academic_year == year)
             })
             .unwrap_or(&entry.exam);
         original
@@ -313,6 +310,24 @@ mod tests {
             entry(none, 1.0),
         ];
         // Resit 8,0 with the original's weight 1, plus 6,0: 7,0; with weight 9 it would be 7,8.
+        assert_eq!(se_average(&history, &exams), Some(7.0));
+    }
+
+    #[test]
+    fn se_weight_never_comes_from_another_year() {
+        // Review 1.0 Q3 (m39, decision 223): an orphan resit 8,0 (own weging SE 1); its parent id
+        // exists only in another year, with weging SE 3. Next to 6,0 (w1): 7,0, not 7,5.
+        let pta = |id: &str, year: &str, se: u32, parent: Option<&str>| {
+            exam(
+                id,
+                json!({"type": "pta", "weging_se": se, "academic_year": year, "parent_id": parent}),
+            )
+        };
+        let other_year = pta("p", "2024-2025", 3, None);
+        let orphan = pta("p-h", "2025-2026", 1, Some("p"));
+        let normal = pta("q", "2025-2026", 1, None);
+        let exams = vec![other_year, orphan.clone(), normal.clone()];
+        let history = vec![entry(orphan, 8.0), entry(normal, 6.0)];
         assert_eq!(se_average(&history, &exams), Some(7.0));
     }
 

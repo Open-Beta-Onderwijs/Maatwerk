@@ -246,3 +246,8 @@ Filled in as the user answers (2026-11-08).
     the grid shows the columns by name); Totaal 7,1 / 16 and Cijfer 5,4 as before; R 40%, T1 48%,
     T2 52%, I 23%. (Step 53.10: the text said Cijfer 5,0, which leaves out one student's override
     8,8; the grid has always shown 5,4. e2e `score-grid.spec.ts` "decision 29".)
+30. **No SE weight from another school year (user, 2026-12-14, PLAN-2 decision 223; review 1.0
+    m39):** the original that gives the weight (decision 10) is a test of the same school year. A
+    resit whose original is missing there uses its own weging SE, also when its parent id exists in
+    another year: that is another test. Orphan resit 8,0 (own weging SE 1), the parent id only in
+    another year with weging SE 3, next to 6,0 (w1): before (6,0 + 3 × 8,0) / 4 = 7,5, now **7,0**.
