@@ -11,6 +11,10 @@ use std::time::Duration;
 /// Renames tried before the last-resort direct write (S03, S04).
 const RENAME_ATTEMPTS: u32 = 6;
 
+/// Renames tried when there is no direct write to fall back on (encrypted files): with the same
+/// backoff about 3 s, well within the time another writer waits for the commit lock.
+const RENAME_ATTEMPTS_NO_FALLBACK: u32 = 15;
+
 static TEMP_COUNTER: AtomicU64 = AtomicU64::new(0);
 
 /// Writes `bytes` to `path` so readers never see a half-written file (S01, S02).
@@ -61,7 +65,8 @@ impl TempFile {
     /// Renames the temp file over `target`, with retries. `fallback`: the bytes to write in place
     /// when the rename keeps failing (plain files only); `None` returns the error instead (an
     /// encrypted file torn by an in-place write would read as tampered on every PC, review 1.0
-    /// m3; the caller keeps the change and the next save retries).
+    /// m3). Nothing retries after that error, so without a fallback the rename is tried for
+    /// longer ([`RENAME_ATTEMPTS_NO_FALLBACK`]).
     pub(crate) fn commit(self, target: &Path, fallback: Option<&[u8]>) -> io::Result<()> {
         self.commit_with(
             target,
@@ -99,11 +104,16 @@ fn rename_or_write(
     sleep: &dyn Fn(Duration),
 ) -> io::Result<()> {
     // OneDrive or a virus scanner can briefly hold the target open; retry the rename.
+    let attempts = if fallback.is_some() {
+        RENAME_ATTEMPTS
+    } else {
+        RENAME_ATTEMPTS_NO_FALLBACK
+    };
     let mut attempt = 0;
     loop {
         match rename(tmp, path) {
             Ok(()) => return Ok(()),
-            Err(e) if attempt + 1 < RENAME_ATTEMPTS && is_sharing_error(&e) => {
+            Err(e) if attempt + 1 < attempts && is_sharing_error(&e) => {
                 attempt += 1;
                 sleep(Duration::from_millis(30 * u64::from(attempt)));
             }
@@ -479,7 +489,7 @@ mod tests {
             .commit_with(&target, None, &rename, &|_| {})
             .unwrap_err();
         assert!(is_sharing_error(&err), "{err}");
-        assert_eq!(calls.get(), RENAME_ATTEMPTS);
+        assert_eq!(calls.get(), RENAME_ATTEMPTS_NO_FALLBACK);
         assert_eq!(fs::read(&target).unwrap(), b"old");
         assert_eq!(names_in(tmp.path()), vec!["x.mwk"]);
 
@@ -490,6 +500,40 @@ mod tests {
             .unwrap_err();
         assert_eq!(fs::read(&target).unwrap(), b"old");
         assert_eq!(names_in(tmp.path()), vec!["x.mwk"]);
+    }
+
+    /// Ultrareview 1.0 (1): without the in-place write nothing else saves the change, so the
+    /// rename is retried for about 3 s: a file held for longer than 0,45 s is still replaced.
+    #[test]
+    fn without_a_fallback_the_rename_is_retried_for_about_three_seconds() {
+        let tmp = tempfile::tempdir().unwrap();
+        let target = tmp.path().join("x.mwk");
+        fs::write(&target, b"old").unwrap();
+        let waited = Cell::new(0);
+        let sleep = |d: Duration| waited.set(waited.get() + d.as_millis());
+        let held_for = |ms: u128| {
+            let waited = &waited;
+            move |from: &Path, to: &Path| {
+                if waited.get() < ms {
+                    Err(io::Error::from(io::ErrorKind::PermissionDenied))
+                } else {
+                    fs::rename(from, to)
+                }
+            }
+        };
+        TempFile::write(&target, b"new")
+            .unwrap()
+            .commit_with(&target, None, &held_for(2500), &sleep)
+            .unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"new");
+
+        waited.set(0);
+        TempFile::write(&target, b"newer")
+            .unwrap()
+            .commit_with(&target, None, &held_for(u128::MAX), &sleep)
+            .unwrap_err();
+        assert!((2800..=3500).contains(&waited.get()), "{}", waited.get());
+        assert_eq!(fs::read(&target).unwrap(), b"new");
     }
 
     #[test]
