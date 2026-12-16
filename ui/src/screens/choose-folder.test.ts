@@ -2,6 +2,7 @@
 
 import { describe, expect, it, vi } from 'vitest';
 import type { ChosenFolder } from '../bridge/api';
+import { backendError } from '../bridge/errors';
 import { CHOOSE_TEXT, chooseAndRestart } from './choose-folder';
 import { canChooseOther } from './startup-error';
 
@@ -63,10 +64,9 @@ describe('choose the data folder (step 16a)', () => {
 
     // It synced meanwhile: the Dutch refusal, no restart.
     const synced = api(empty);
-    synced.startNewDataFolder.mockRejectedValue({
-      code: 'invalid_argument',
-      message: 'Deze map is niet meer leeg. Kies de map opnieuw.',
-    });
+    synced.startNewDataFolder.mockRejectedValue(
+      backendError('invalid_argument', 'Deze map is niet meer leeg. Kies de map opnieuw.'),
+    );
     expect(await chooseAndRestart(synced, status, async () => true)).toBe(false);
     expect(status.textContent).toBe('Deze map is niet meer leeg. Kies de map opnieuw.');
     expect(synced.restartApp).not.toHaveBeenCalled();
@@ -80,17 +80,18 @@ describe('choose the data folder (step 16a)', () => {
     expect(a.restartApp).not.toHaveBeenCalled();
   });
 
-  it('shows the Dutch reason of a refused folder, a technical one otherwise', async () => {
+  it('shows the Dutch reason of a refused folder, never the English message (U2)', async () => {
     const status = statusEl();
     const refused = api(() =>
-      Promise.reject({ code: 'invalid_argument', message: 'Kies een lege map.' }),
+      Promise.reject(backendError('invalid_argument', 'Kies een lege map.')),
     );
     expect(await chooseAndRestart(refused, status)).toBe(false);
     expect(status.textContent).toBe('Kies een lege map.');
     expect(status.classList.contains('is-error')).toBe(true);
-    const broken = api(() => Promise.reject({ code: 'io', message: 'denied' }));
+    const broken = api(() => Promise.reject(backendError('io', 'denied')));
     await chooseAndRestart(broken, status);
-    expect(status.textContent).toBe('Technische melding: denied');
+    expect(status.textContent).toMatch(/^Het bestand kon niet worden gelezen of opgeslagen/);
+    expect(status.textContent).not.toContain('denied');
     expect(refused.restartApp).not.toHaveBeenCalled();
   });
 

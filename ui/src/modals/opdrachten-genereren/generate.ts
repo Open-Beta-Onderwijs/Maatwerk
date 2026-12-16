@@ -7,6 +7,7 @@ import type { Dialog } from '../../components/dialog';
 import { esc } from '../../utils/html';
 import { toast } from '../../shell/toast';
 import type { BatchJob, RenderedBatch } from '../../bridge/api';
+import { userMessage } from '../../bridge/errors';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
 import { renderWarningsHtml } from '../../components/render-warnings';
@@ -133,7 +134,7 @@ export async function generate(
       outputName: kind === 'key' ? 'antwoordsleutel.pdf' : 'opdrachten.pdf',
     });
   } catch (e) {
-    error = String((e as Error)?.message ?? e);
+    error = userMessage(e);
   } finally {
     offProgress();
     state.busy = false;

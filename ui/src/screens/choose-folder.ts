@@ -6,6 +6,7 @@
 // how every PC starts. Not in the reference (it always used data/ beside the exe).
 
 import type { MaatwerkApi } from '../bridge/api';
+import { userMessage } from '../bridge/errors';
 import { confirmDialog } from '../components/dialog';
 import { el } from '../utils/dom';
 
@@ -46,11 +47,7 @@ function confirmNewFolder(dir: string): Promise<boolean> {
 }
 
 function showError(status: HTMLElement, e: unknown): void {
-  // Not `asFolderError`: startup-error.ts imports this module.
-  const err = e as { code?: unknown; message?: unknown } | null;
-  const message = typeof err?.message === 'string' ? err.message : String(e);
-  status.textContent =
-    err?.code === 'invalid_argument' ? message : `Technische melding: ${message}`;
+  status.textContent = userMessage(e);
   status.classList.add('is-error');
 }
 

@@ -172,7 +172,7 @@ describe('CAS for the formerly blind writes (S38, C6)', () => {
       'templates/rtti/nat_3.json': '{"half',
     });
     await expect(Store.loadVersioned!('templates/rtti/nat_3.json')).rejects.toThrow(
-      /^Bestand templates\/rtti\/nat_3\.json is onleesbaar(?!.*inlog)/,
+      /^Het bestand is onleesbaar\.$/,
     );
   });
 

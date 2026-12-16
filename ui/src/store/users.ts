@@ -46,7 +46,7 @@ export function cacheUser(user: User): void {
 /** The latest file of user `id` with `edit` applied, without a rev check (own settings). */
 async function updateOwnFile(id: string, edit: (current: User) => User): Promise<User> {
   const saved = await update<User>(`gebruikers/${id}.json`, (current, onDisk) => {
-    if (!onDisk) throw new Error(`gebruikers/${id}.json ontbreekt`);
+    if (!onDisk) throw new Error('Je gebruikersgegevens bestaan niet meer. Vraag de beheerder.');
     // The id captured by the caller: a logout during the write must not stamp the next user.
     return stampMetaBy(edit(current), onDisk, id);
   });

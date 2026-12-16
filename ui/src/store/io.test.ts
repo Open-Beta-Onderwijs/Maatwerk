@@ -24,13 +24,14 @@ function bridgeReading(error: ReturnType<typeof backendError>) {
 }
 
 describe('store reads before a save', () => {
-  it('a tampered file: a plain "onleesbaar" error without a code; nothing is written', async () => {
+  it('a tampered file: a plain Dutch error without a code or path; nothing is written', async () => {
     const bridge = bridgeReading(
       backendError('tampered', 'file does not open', { path: 'groups/a.json' }),
     );
     const e = await update('groups/a.json', (x) => x).catch((e: unknown) => e);
     expect(e).toBeInstanceOf(Error);
-    expect((e as Error).message).toBe('Bestand groups/a.json is onleesbaar: file does not open');
+    expect((e as Error).message).toMatch(/^Dit bestand is gewijzigd buiten Maatwerk/);
+    expect((e as Error).message).not.toMatch(/groups|does not open/);
     expect((e as { code?: unknown }).code).toBeUndefined();
     expect((e as { unreadableHash?: unknown }).unreadableHash).toBeNull();
     expect(bridge.writeJson).not.toHaveBeenCalled();
@@ -39,7 +40,7 @@ describe('store reads before a save', () => {
   it('corrupt JSON: the hash of the unreadable bytes for a confirmed overwrite (4a m4)', async () => {
     bridgeReading(backendError('corrupt_json', 'bad json', { found: 'f00d' }));
     await expect(loadVersioned('rtti.json')).rejects.toMatchObject({
-      message: 'Bestand rtti.json is onleesbaar: bad json',
+      message: 'Het bestand is onleesbaar.',
       unreadableHash: 'f00d',
     });
   });

@@ -2,6 +2,7 @@
 
 /** A year's exams per vak (one file each), herkansing families and per-field updates. */
 
+import { refusalReason } from '../bridge/errors';
 import { resitsOf } from '../domain/attempts';
 import { nextVolgnummer } from '../domain/ids';
 import { savedOpdrachtenFilter } from '../domain/opdrachten-filter';
@@ -111,7 +112,7 @@ export async function saveExamFamily(exams: Partial<Exam>[], year: string): Prom
       throw readOnlyError();
     }
     if (err?.code === 'edit_locked') throw e;
-    throw saveFailed(err?.details?.path ?? `${year}/exams`, err?.message ?? String(e));
+    throw saveFailed(err?.details?.path ?? `${year}/exams`, refusalReason(e));
   }
   for (const exam of saved) putCachedExam(year, exam);
   changed();

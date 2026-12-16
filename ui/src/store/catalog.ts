@@ -9,7 +9,7 @@ import { WI_VARIANTS } from '../domain/opdrachten';
 import { setRubricLookup } from '../domain/po';
 import { type Rubric, type RubricUse, normaliseRubric } from '../domain/rubric';
 import type { Exam, Observatie } from '../domain/types';
-import { refusalReason } from '../bridge/errors';
+import { refusalReason, userMessage } from '../bridge/errors';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
 import { cache, changed, refreshOutdated } from './cache';
 import { SAVE_FAILED, deleteFile, saveEntity } from './io';
@@ -116,7 +116,7 @@ export async function upsertRubric(rubric: Rubric, subject = getActiveSubject()!
     // By code, not by the message's prefix (review 21 n7).
     const err = e as StoreError;
     if (err?.code === SAVE_FAILED && err.relPath === rel && err.reason !== 'conflict') {
-      throw refused(String(err.reason));
+      throw refused(userMessage(err));
     }
     throw e;
   }
@@ -127,12 +127,11 @@ export async function deleteRubric(id: string, subject = getActiveSubject()!): P
   try {
     await window.maatwerk.deleteFile(ypRubric(id));
   } catch (e) {
-    const reason = refusalReason(e);
-    if (reason === READ_ONLY_CODE) {
+    if (refusalReason(e) === READ_ONLY_CODE) {
       noteReadOnly();
       throw readOnlyError();
     }
-    throw refused(reason);
+    throw refused(userMessage(e));
   }
   changed();
   await reloadRubrics(subject);

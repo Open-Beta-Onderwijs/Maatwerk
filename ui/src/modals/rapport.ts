@@ -15,6 +15,7 @@ import { skippedNoticeHtml } from './po-rapport-notice';
 import { printName } from '../domain/print';
 import type { Exam, Observatie } from '../domain/types';
 import type { RenderedPdf } from '../bridge/api';
+import { userMessage } from '../bridge/errors';
 import { compilePoRapport, compileRapport } from '../services/rapport';
 import { Store } from '../store';
 import { loadPoContext } from './po-scores';
@@ -45,7 +46,7 @@ export async function printOutput(outputId: string, name: unknown): Promise<void
     try {
       await window.maatwerk.openPath(outputId);
     } catch (err) {
-      toast(`Openen mislukt: ${(err as Error)?.message ?? err}`, 'error');
+      toast(`Openen mislukt: ${userMessage(err)}`, 'error');
     }
     return;
   }
@@ -55,7 +56,7 @@ export async function printOutput(outputId: string, name: unknown): Promise<void
       name as Parameters<typeof window.maatwerk.printPdf>[1],
     );
   } catch (err) {
-    toast(`Afdrukken mislukt: ${(err as Error)?.message ?? err}`, 'error');
+    toast(`Afdrukken mislukt: ${userMessage(err)}`, 'error');
   }
 }
 
@@ -139,7 +140,7 @@ async function showRapportPdf(
   try {
     outcome = isPo(exam) ? await poOutcome(exam, year) : await toetsOutcome(exam, year, histogram);
   } catch (err) {
-    outcome = { result: null, error: String((err as Error)?.message ?? err), groupNames: [] };
+    outcome = { result: null, error: userMessage(err), groupNames: [] };
   }
   // The user may have navigated away / closed the modal, or asked for another render meanwhile.
   if (!content.isConnected || run !== renderRun) return;
