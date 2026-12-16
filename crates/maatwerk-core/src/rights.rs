@@ -16,13 +16,13 @@
 use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
 pub mod access;
 pub(crate) mod scores;
 pub use access::{Access, Kind, check_own_ai_data, kind_of};
-use scores::str_list;
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app
 /// would ignore the score lock, so it opens read-only (step 35).
@@ -164,7 +164,7 @@ pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<boo
     }
     Ok(match role {
         Role::Docent(None) => true,
-        Role::Docent(Some(vak)) => str_list(user.get("vakken"))
+        Role::Docent(Some(vak)) => text_list(user.get("vakken"))
             .iter()
             .any(|v| v.eq_ignore_ascii_case(vak)),
         Role::Beheer => user.get("isAdmin") == Some(&Value::Bool(true)),
@@ -250,7 +250,7 @@ pub fn check_json_write(
             check_opdracht_folder(storage, session, id)?;
             if *json
                 && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
-                && !vakken_fit(&str_list(new.get("vakken")), vak)
+                && !vakken_fit(&text_list(new.get("vakken")), vak)
             {
                 return Err(forbidden(
                     "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
@@ -300,7 +300,7 @@ pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &
     let Some(old) = storage.read_json(&json)? else {
         return Ok(());
     };
-    if vakken_fit(&str_list(old.get("vakken")), vak) {
+    if vakken_fit(&text_list(old.get("vakken")), vak) {
         Ok(())
     } else {
         Err(forbidden(

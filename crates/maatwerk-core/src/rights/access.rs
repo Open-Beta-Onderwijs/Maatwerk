@@ -8,9 +8,9 @@
 
 use serde_json::{Map, Value};
 
-use super::scores::str_list;
 use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file, vakken_fit};
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 use crate::watcher::{Change, ChangeKind};
@@ -213,7 +213,7 @@ impl Access {
                         opdracht_json(storage, &id)?
                     };
                     // A folder without (readable) opdracht.json belongs to no vak.
-                    own.is_some_and(|o| vakken_fit(&str_list(o.get("vakken")), vak))
+                    own.is_some_and(|o| vakken_fit(&text_list(o.get("vakken")), vak))
                 }
                 _ => true,
             },
@@ -478,7 +478,7 @@ fn check_observatie_write(
     new: Option<&Value>,
 ) -> Result<()> {
     let old = storage.read_json(rel)?;
-    let subjects = |v: &Value| str_list(v.get("subjects"));
+    let subjects = |v: &Value| text_list(v.get("subjects"));
     if let Some(old) = &old
         && !vakken_fit(&subjects(old), vak)
     {

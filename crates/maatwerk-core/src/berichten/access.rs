@@ -15,6 +15,7 @@ use serde_json::Value;
 use super::ids::{ThreadId, root_of, year_exams};
 use super::{Message, TagKind};
 use crate::error::Result;
+use crate::ids::{text, text_list, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
 use crate::storage::Storage;
@@ -47,23 +48,9 @@ pub struct ExamBadge {
     pub diagnostic: bool,
 }
 
-fn str_list(v: Option<&Value>) -> Vec<String> {
-    v.and_then(Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-fn text(v: &Value, key: &str) -> String {
-    match v.get(key) {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Number(n)) => n.to_string(),
-        _ => String::new(),
-    }
+/// A jaarlaag or volgnummer, which may be a number.
+fn plain(v: &Value, key: &str) -> String {
+    v.get(key).and_then(text_or_number).unwrap_or_default()
 }
 
 /// The target of `thread` and who is linked to it (tests; the app goes through `Lookup`).
@@ -140,15 +127,15 @@ fn exam_target(
         if !subject.eq_ignore_ascii_case(&vak) {
             continue;
         }
-        let jaarlaag = text(group, "jaarlaag");
-        let soorten = str_list(group.get("schoolsoort"));
+        let jaarlaag = plain(group, "jaarlaag");
+        let soorten = text_list(group.get("schoolsoort"));
         let matches = family.iter().any(|e| {
-            let exam_soorten = str_list(e.get("schoolsoort"));
-            text(e, "jaarlaag") == jaarlaag
+            let exam_soorten = text_list(e.get("schoolsoort"));
+            plain(e, "jaarlaag") == jaarlaag
                 && (exam_soorten.is_empty() || soorten.iter().any(|s| exam_soorten.contains(s)))
         });
         if matches {
-            linked.extend(str_list(group.get("docenten")));
+            linked.extend(text_list(group.get("docenten")));
         }
     }
     Some(ThreadTarget {
@@ -169,7 +156,7 @@ fn exam_target(
 /// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10),
 /// of several variants their letters in A-D order, `5AC03` (decision 188).
 fn exam_number(exam: &Value) -> String {
-    let nr = text(exam, "volgnummer");
+    let nr = plain(exam, "volgnummer");
     let letters: String = rights::scores::exam_wis_subs(exam)
         .iter()
         .filter_map(|s| s.chars().last())
@@ -180,7 +167,7 @@ fn exam_number(exam: &Value) -> String {
     }
     let (Ok(n), Ok(jl)) = (
         nr.parse::<i64>(),
-        text(exam, "jaarlaag").trim().parse::<i64>(),
+        plain(exam, "jaarlaag").trim().parse::<i64>(),
     ) else {
         return nr;
     };
@@ -213,7 +200,7 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
     let Some(opdracht) = storage.read_json(&folder.join("opdracht.json")?)? else {
         return Ok(None);
     };
-    let vakken = str_list(opdracht.get("vakken"));
+    let vakken = text_list(opdracht.get("vakken"));
     Ok(Some(ThreadTarget {
         vak: vakken.first().cloned().unwrap_or_default(),
         linked: teachers_of(users, &vakken),
@@ -235,7 +222,7 @@ fn teachers_of(users: &[Value], vakken: &[String]) -> BTreeSet<String> {
         if user.get("actief") == Some(&Value::Bool(false)) {
             continue;
         }
-        let teaches = str_list(user.get("vakken"))
+        let teaches = text_list(user.get("vakken"))
             .iter()
             .any(|v| vakken.iter().any(|o| o.eq_ignore_ascii_case(v)));
         if teaches && let Some(uid) = user.get("id").and_then(Value::as_str) {

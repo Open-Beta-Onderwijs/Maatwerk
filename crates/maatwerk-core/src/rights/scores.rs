@@ -9,6 +9,7 @@ use serde_json::{Map, Value};
 
 use super::{Role, Session, effective_role, forbidden};
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
@@ -125,7 +126,7 @@ fn changed_entries(old: &Value, new: &Value) -> BTreeSet<Changed> {
         }
         let (a, b) = (o.get(key.as_str()), n.get(key.as_str()));
         if !EXAM_KEYS.contains(&key.as_str()) {
-            if a != b {
+            if !same(a, b) {
                 out.insert(Changed::Other);
             }
             continue;
@@ -135,13 +136,13 @@ fn changed_entries(old: &Value, new: &Value) -> BTreeSet<Changed> {
             b.and_then(obj).unwrap_or(&empty),
         );
         if a.is_some_and(|v| !v.is_object()) || b.is_some_and(|v| !v.is_object()) {
-            if a != b {
+            if !same(a, b) {
                 out.insert(Changed::Other);
             }
             continue;
         }
         for exam in am.keys().chain(bm.keys()) {
-            if am.get(exam) != bm.get(exam) {
+            if !same(am.get(exam), bm.get(exam)) {
                 out.insert(Changed::Exam(exam.clone()));
             }
         }
@@ -161,15 +162,31 @@ fn own_lines<'a>(rec: &'a Value, exam: &str) -> Option<&'a Value> {
         .filter(|v| !v.is_null() && v.as_array().is_none_or(|a| !a.is_empty()))
 }
 
-pub(super) fn str_list(v: Option<&Value>) -> Vec<String> {
-    v.and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(id_string).collect())
-        .unwrap_or_default()
+/// Equal as the UI compares JSON (`same` in `ui/src/domain/rights.ts`): `7` and `7.0` are one
+/// number, the key order does not matter (review 1.0 n41).
+fn same_json(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::Number(x), Value::Number(y)) => x == y || x.as_f64() == y.as_f64(),
+        (Value::Array(x), Value::Array(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same_json(p, q))
+        }
+        (Value::Object(x), Value::Object(y)) => same_map(x, y),
+        _ => a == b,
+    }
 }
 
-/// A student or user id (strings; 0.47 turned older numbers into text).
-fn id_string(v: &Value) -> Option<String> {
-    v.as_str().map(str::to_owned)
+fn same_map(a: &Map<String, Value>, b: &Map<String, Value>) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .all(|(k, v)| b.get(k).is_some_and(|w| same_json(v, w)))
+}
+
+/// [`same_json`] of two entries; a missing one is only like a missing one.
+fn same(a: Option<&Value>, b: Option<&Value>) -> bool {
+    match (a, b) {
+        (Some(a), Some(b)) => same_json(a, b),
+        (a, b) => a.is_none() && b.is_none(),
+    }
 }
 
 /// A change to one exam's entries of a student the user does not teach. Allowed only as the
@@ -194,13 +211,13 @@ fn exam_change_allowed(
         return Ok(nothing_for(new, exam_id));
     };
     if exam.get("kind").and_then(Value::as_str) != Some("po") {
-        let same = |k| entry(old, k, exam_id) == entry(new, k, exam_id);
-        if !(same("scores") && same("overrides") && same("po")) {
+        let kept = |k| same(entry(old, k, exam_id), entry(new, k, exam_id));
+        if !(kept("scores") && kept("overrides") && kept("po")) {
             return Ok(false);
         }
-        let before = str_list(entry(old, "observations", exam_id));
-        let after = str_list(entry(new, "observations", exam_id));
-        let listed = str_list(exam.get("obs_ids"));
+        let before = text_list(entry(old, "observations", exam_id));
+        let after = text_list(entry(new, "observations", exam_id));
+        let listed = text_list(exam.get("obs_ids"));
         return Ok(after.iter().all(|o| before.contains(o))
             && before
                 .iter()
@@ -212,14 +229,14 @@ fn exam_change_allowed(
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .find(|g| str_list(g.get("student_ids")).iter().any(|s| s == student));
+        .find(|g| text_list(g.get("student_ids")).iter().any(|s| s == student));
     let Some(group) = group else {
         return Ok(nothing_for(new, exam_id));
     };
-    if own_lines(old, exam_id) != own_lines(new, exam_id) {
+    if !same(own_lines(old, exam_id), own_lines(new, exam_id)) {
         return Ok(false);
     }
-    if str_list(group.get("student_ids"))
+    if text_list(group.get("student_ids"))
         .iter()
         .any(|m| groups.teaches(m, Some(exam)))
     {
@@ -248,7 +265,7 @@ fn exam_change_allowed(
     if pg(new).as_deref() != Some(group_id) {
         return Ok(false);
     }
-    for member in str_list(group.get("student_ids")) {
+    for member in text_list(group.get("student_ids")) {
         if member == student {
             continue;
         }
@@ -256,7 +273,7 @@ fn exam_change_allowed(
             continue;
         };
         if let Some(rec) = storage.read_json(&rel).ok().flatten()
-            && group_grading(&rec, exam_id) == grading
+            && same_map(&group_grading(&rec, exam_id), &grading)
         {
             return Ok(true);
         }
@@ -389,10 +406,13 @@ impl YearGroups {
             if !subject.is_some_and(|s| s.eq_ignore_ascii_case(vak)) {
                 continue;
             }
-            if !str_list(group.get("docenten")).iter().any(|d| d == user_id) {
+            if !text_list(group.get("docenten"))
+                .iter()
+                .any(|d| d == user_id)
+            {
                 continue;
             }
-            let students = str_list(group.get("student_ids")).into_iter().collect();
+            let students = text_list(group.get("student_ids")).into_iter().collect();
             groups.push((group_wis_sub(&group), students));
         }
         Ok(YearGroups { groups })

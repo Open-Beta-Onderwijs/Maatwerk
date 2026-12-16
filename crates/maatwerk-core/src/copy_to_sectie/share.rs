@@ -20,6 +20,7 @@ use serde_json::{Map, Value};
 use super::{Target, authorize, check_own_sectie, invalid, vak_codes};
 use crate::auth::{Auth, Check};
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::rubrics::RUBRICS_DIR;
 use crate::storage::{Expect, Storage, stamp_meta};
@@ -63,26 +64,16 @@ fn obs_json(id: &str) -> Result<RelPath> {
     RelPath::parse("observaties")?.join(&format!("{}.json", segment(id)?))
 }
 
-/// The ids in `v[key]` (strings only).
-fn ids(v: &Value, key: &str) -> Vec<String> {
-    v.get(key)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(|x| x.as_str().map(str::to_owned))
-        .collect()
-}
-
 /// Every observatie a rubric links (`obs_ids` at the top and per category), once each, in order.
 fn rubric_obs_ids(rubric: &Value) -> Vec<String> {
-    let mut out = ids(rubric, "obs_ids");
+    let mut out = text_list(rubric.get("obs_ids"));
     for c in rubric
         .get("categories")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
     {
-        out.extend(ids(c, "obs_ids"));
+        out.extend(text_list(c.get("obs_ids")));
     }
     let mut seen = std::collections::BTreeSet::new();
     out.retain(|id| seen.insert(id.clone()));
@@ -159,7 +150,7 @@ fn add_vak(
     let Value::Object(mut obs) = read.data.clone() else {
         return Err(invalid("Deze observatie is geen geldig bestand."));
     };
-    let mut subjects = ids(&read.data, "subjects");
+    let mut subjects = text_list(read.data.get("subjects"));
     let before = subjects.len();
     for c in codes {
         if !subjects.iter().any(|s| s.eq_ignore_ascii_case(c)) {

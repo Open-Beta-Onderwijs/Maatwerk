@@ -23,6 +23,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::app_version::{self, MIN_APP_VERSION_FIELD};
+use crate::ids::{text, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::Access;
 use crate::storage::{Expect, Storage, stamp_meta};
@@ -116,7 +117,7 @@ fn usage_where(
                 naam: text(&exam, "title"),
                 jaarlaag: exam
                     .get("jaarlaag")
-                    .and_then(plain_text)
+                    .and_then(text_or_number)
                     .unwrap_or_default(),
                 schoolsoort: exam
                     .get("schoolsoort")
@@ -130,10 +131,6 @@ fn usage_where(
         }
     }
     Ok(out)
-}
-
-fn text(v: &Value, key: &str) -> String {
-    v.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
 }
 
 /// Whether `po` is of another vak than its rubric (`subject`). Such a PO counts for the guards,
@@ -192,15 +189,6 @@ fn pos_using(storage: &Storage, id: &str) -> Result<Vec<Value>> {
     Ok(out)
 }
 
-/// A JSON value as text (`4` and `"4"` are the same jaarlaag).
-fn plain_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
 /// Decision 9 (step 41): the jaarlagen and schoolsoorten that `new` drops but a PO using the
 /// rubric has. Adding, and dropping values no PO has, is free.
 fn scope_in_use(storage: &Storage, id: &str, old: &Rubric, new: &Rubric) -> Result<Vec<String>> {
@@ -225,7 +213,7 @@ fn scope_in_use(storage: &Storage, id: &str, old: &Rubric, new: &Rubric) -> Resu
         } else {
             po.get("title").and_then(Value::as_str).unwrap_or("een PO")
         };
-        if let Some(jl) = po.get("jaarlaag").and_then(plain_text)
+        if let Some(jl) = po.get("jaarlaag").and_then(text_or_number)
             && dropped_jl.iter().any(|j| **j == jl)
         {
             out.push(format!("jaarlaag {jl} (gebruikt door {naam})"));

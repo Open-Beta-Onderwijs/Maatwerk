@@ -11,6 +11,7 @@ use serde_json::{Map, Value};
 
 use crate::error::Result;
 use crate::grades::{Exam, Group};
+use crate::ids::{text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::scores::{WIS_SUBS, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
@@ -38,15 +39,6 @@ pub struct Student {
     pub upper: bool,
 }
 
-/// An id as the UI compares it (`String(id)`).
-pub fn id_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) if !s.is_empty() => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
 /// `Number(x)` of the UI for a jaarlaag: a number, or a trimmed numeric string; empty is 0.
 fn js_number(v: &Value) -> Option<f64> {
     match v {
@@ -67,7 +59,7 @@ pub fn is_upper(jaarlaag: Option<&Value>) -> bool {
 /// The leading digits of a stamklas (`jaarlaagFromStamklas`): "4h2" is "4"; a number counts as
 /// its text, as the UI's `String(stamklas)`.
 fn jaarlaag_from_stamklas(stamklas: Option<&Value>) -> Value {
-    let text = stamklas.and_then(id_text).unwrap_or_default();
+    let text = stamklas.and_then(text_or_number).unwrap_or_default();
     Value::String(text.chars().take_while(char::is_ascii_digit).collect())
 }
 
@@ -119,13 +111,13 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
         .filter(|e| e.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|e| {
             if e.get("diagnostic") == Some(&Value::Bool(true))
-                && let Some(id) = e.get("id").and_then(id_text)
+                && let Some(id) = text_of(&e, "id")
             {
-                diagnostic.insert(id);
+                diagnostic.insert(id.to_owned());
             }
             let subs = exam_wis_subs(&e);
-            if let (false, Some(id)) = (subs.is_empty(), e.get("id").and_then(id_text)) {
-                wis_sub.insert(id, subs);
+            if let (false, Some(id)) = (subs.is_empty(), text_of(&e, "id")) {
+                wis_sub.insert(id.to_owned(), subs);
             }
             let Value::Object(mut map) = e else {
                 return None;
@@ -162,7 +154,7 @@ pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
     Ok(items
         .iter()
         .filter_map(|s| {
-            let id = id_text(s.get("id")?)?;
+            let id = text_of(s, "id")?.to_owned();
             let upper = is_upper(Some(&student_jaarlaag(s)));
             Some(Student { id, upper })
         })
@@ -234,8 +226,9 @@ mod tests {
                 .map(|s| s.id)
                 .collect()
         };
-        write(r#"{"students": [{"id": 900001}, {"id": "s2"}]}"#);
-        assert_eq!(ids(&storage), ["900001", "s2"]);
+        // Review 1.0 m14: an id is a text (0.47), not a number and not empty.
+        write(r#"{"students": [{"id": 900001}, {"id": ""}, {"id": "s2"}]}"#);
+        assert_eq!(ids(&storage), ["s2"]);
         // The v1 bare array is no longer read (step 42, the user's OK).
         write(r#"[{"id": "s1"}]"#);
         assert!(ids(&storage).is_empty());
@@ -290,14 +283,6 @@ mod tests {
         ]
         .map(|(id, u)| (id.to_owned(), u));
         assert_eq!(upper, want);
-    }
-
-    #[test]
-    fn ids_as_the_ui_compares_them() {
-        assert_eq!(id_text(&json!(900001)).as_deref(), Some("900001"));
-        assert_eq!(id_text(&json!("s1")).as_deref(), Some("s1"));
-        assert_eq!(id_text(&json!("")), None);
-        assert_eq!(id_text(&json!(null)), None);
     }
 
     #[test]

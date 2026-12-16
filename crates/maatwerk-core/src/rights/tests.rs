@@ -978,3 +978,53 @@ fn wiskunde_an_unreadable_exam_fails_closed() {
     // A missing exam: any own group, as before.
     assert!(check_wi(&s, &t1, "s1", json!({ "scores": { "weg": { "q1": 3 } } })).is_ok());
 }
+
+/// Review 1.0 n41: `7` and `7.0` are the same number, as in `ui/src/domain/rights.ts`
+/// (`same`): no change that needs the right to the student's scores. A text is not a number.
+#[test]
+fn n41_an_equal_number_is_no_change() {
+    let (_t, s) = setup();
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
+    put_scores(
+        &s,
+        "3",
+        json!({ "student_id": "3", "scores": { "t1": { "q1": 7.0, "q2": [1, { "x": 2 }] } },
+                "overrides": { "t1": { "cijfer": 6 } }, "extra": 3 }),
+    );
+    let with = |q1: Value| {
+        json!({ "student_id": "3", "scores": { "t1": { "q2": [1.0, { "x": 2.0 }], "q1": q1 } },
+                "overrides": { "t1": { "cijfer": 6.0 } }, "extra": 3.0 })
+    };
+    assert!(check(&s, &a, "3", with(json!(7))).is_ok());
+    for other in [json!(7.5), json!("7"), json!(null)] {
+        assert!(
+            is_forbidden(check(&s, &a, "3", with(other.clone()))),
+            "{other}"
+        );
+    }
+    // The own lines and the grading of a projectgroep compare the same way.
+    put_scores(
+        &s,
+        "3",
+        json!({ "scores": { "p1": { "c1": 2 } },
+                "po": { "p1": { "projectgroep": "g1", "ownLines": [{ "label": "x", "value": 1 }] } } }),
+    );
+    let graded = json!({ "scores": { "p1": { "c1": 4 } },
+        "po": { "p1": { "projectgroep": "g1", "ownLines": [{ "label": "x", "value": 1.0 }] } } });
+    assert!(check(&s, &a, "3", graded).is_ok());
+}
+
+/// Review 1.0 m14: an id is a text; a number in a list of ids (0.47 left none) names nothing.
+#[test]
+fn m14_a_number_in_a_list_is_no_id() {
+    let (_t, s) = setup();
+    s.write_json(
+        &RelPath::parse(&format!("{Y}/groups/4d.json")).unwrap(),
+        &json!({ "id": "4d", "subject": "nat", "docenten": ["gebr-a"], "student_ids": [6] }),
+        Expect::Any,
+    )
+    .unwrap();
+    let a = session("gebr-a", Role::Docent(Some("nat".into())));
+    let new = json!({ "scores": { "t1": { "q1": 3 } } });
+    assert!(is_forbidden(check(&s, &a, "6", new)));
+}

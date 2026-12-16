@@ -8,6 +8,7 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use crate::ids::{id_text, text_list, text_of, text_or_number};
 use crate::paths::{RelPath, is_year_name};
 use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
 use crate::rights::{self, Access, Session};
@@ -210,26 +211,13 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     }
 }
 
-/// An id as text (student and question ids are strings; 0.47 turned older numbers into text).
-fn id_text(v: &Value) -> Option<String> {
-    v.as_str().map(str::to_owned)
-}
-
-/// A jaarlaag as text: `"3"` and `3` are the same jaarlaag (see [`same`]).
-fn jaarlaag_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
 fn student_ids(file: &Value) -> BTreeSet<String> {
     file.get("students")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .filter_map(|s| s.get("id").and_then(id_text))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -240,7 +228,7 @@ fn student_label(file: &Value, id: &str) -> String {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .find(|s| s.get("id").and_then(id_text).as_deref() == Some(id))
+        .find(|s| s.get("id").and_then(id_text) == Some(id))
         .map(|r| {
             ["voornaam", "tussenvoegsel", "achternaam"]
                 .iter()
@@ -321,13 +309,7 @@ pub(crate) fn groups_of(storage: &Storage, year: &str) -> Result<Vec<Value>> {
 }
 
 pub(crate) fn group_students(group: &Value) -> Vec<String> {
-    group
-        .get("student_ids")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(id_text)
-        .collect()
+    text_list(group.get("student_ids"))
 }
 
 /// The group fields that stay while a group has students (2.2).
@@ -415,21 +397,12 @@ const PO_SCOPE_FIELDS: [(&str, &str); 3] = [
     ("rubric_id", "rubric"),
 ];
 
-fn text_of<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
-    v.get(key).and_then(Value::as_str).filter(|s| !s.is_empty())
-}
-
 fn parent_of(exam: &Value) -> Option<&str> {
     text_of(exam, "parent_id")
 }
 
 fn ids_of(v: &Value, key: &str) -> BTreeSet<String> {
-    v.get(key)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(id_text)
-        .collect()
+    text_list(v.get(key)).into_iter().collect()
 }
 
 fn question_ids(exam: &Value) -> BTreeSet<String> {
@@ -438,6 +411,7 @@ fn question_ids(exam: &Value) -> BTreeSet<String> {
         .into_iter()
         .flatten()
         .filter_map(|q| q.get("id").and_then(id_text))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -543,7 +517,7 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
     }
     let jaarlaag: u32 = exam
         .get("jaarlaag")
-        .and_then(jaarlaag_text)
+        .and_then(text_or_number)
         .and_then(|j| j.trim().parse().ok())?;
     if jaarlaag >= 4 {
         exam_wis_subs(exam).is_empty().then_some(
@@ -904,12 +878,7 @@ struct ObsLinks {
 }
 
 fn texts(v: &Value, key: &str) -> Vec<String> {
-    v.get(key)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(id_text)
-        .collect()
+    text_list(v.get(key))
 }
 
 fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
@@ -935,7 +904,7 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
                     title: format!("{} ({year})", label(&exam, "title")),
                     jaarlaag: exam
                         .get("jaarlaag")
-                        .and_then(jaarlaag_text)
+                        .and_then(text_or_number)
                         .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: label(&exam, "subject"),
@@ -1131,7 +1100,7 @@ fn shares(a: &[String], b: &[String]) -> bool {
 pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
     let jaarlaag = exam
         .get("jaarlaag")
-        .and_then(jaarlaag_text)
+        .and_then(text_or_number)
         .unwrap_or_default();
     let (ss, mine) = (texts(exam, "schoolsoort"), texts(obs, "schoolsoort"));
     let subject = text_of(exam, "subject").unwrap_or("?");
@@ -1159,7 +1128,7 @@ pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
 pub(crate) fn po_misfits_rubric(po: &Value, rubric: &Value) -> Vec<String> {
     let (ss, theirs) = (texts(po, "schoolsoort"), texts(rubric, "schoolsoort"));
     let mut out = Vec::new();
-    if let Some(j) = po.get("jaarlaag").and_then(jaarlaag_text)
+    if let Some(j) = po.get("jaarlaag").and_then(text_or_number)
         && !texts(rubric, "jaarlagen").contains(&j)
     {
         out.push(format!("jaarlaag {j}"));

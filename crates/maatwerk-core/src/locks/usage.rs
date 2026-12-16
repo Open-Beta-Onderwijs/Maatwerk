@@ -12,8 +12,9 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{exam_wi_variants, ids_of, jaarlaag_text, texts};
+use super::{exam_wi_variants, ids_of, texts};
 use crate::Result;
+use crate::ids::{text, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
@@ -50,13 +51,6 @@ pub struct ObsUsage {
     pub complete: bool,
 }
 
-fn text(v: &Value, key: &str) -> String {
-    v.get(key)
-        .and_then(Value::as_str)
-        .unwrap_or_default()
-        .to_owned()
-}
-
 /// One pass over every year's exams and the rubrics.
 pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
     let mut out = ObsUsage {
@@ -85,7 +79,7 @@ pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
                 out.usage.entry(id).or_default().tests.push(TestScope {
                     jaarlaag: exam
                         .get("jaarlaag")
-                        .and_then(jaarlaag_text)
+                        .and_then(text_or_number)
                         .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: text(&exam, "subject"),
