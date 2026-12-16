@@ -29,6 +29,10 @@ fn write_kek() {
         println!("cargo:rerun-if-env-changed={}", master_key::TEST_KEY_ENV);
         println!("cargo:rerun-if-changed={}", dotenv_path.display());
         let env = std::env::var(master_key::ENV_VAR).ok();
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "the developer's own .env, read at build time"
+        )]
         let dotenv = fs::read_to_string(&dotenv_path).ok();
         let allow_test = std::env::var(master_key::TEST_KEY_ENV).as_deref() == Ok("1");
         match master_key::release_key(env.as_deref(), dotenv.as_deref(), allow_test) {
