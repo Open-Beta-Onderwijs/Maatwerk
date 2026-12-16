@@ -170,9 +170,9 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             render::render_rubric_svg,
             render::render_assignment_svg,
             render::render_assignment_batch,
-            render::open_path,
-            render::open_data_folder,
-            render::print_pdf,
+            render::open_path::<tauri::Wry>,
+            render::open_data_folder::<tauri::Wry>,
+            render::print_pdf::<tauri::Wry>,
             editor::editor_open,
             editor::editor_update,
             editor::editor_unset,
@@ -190,21 +190,21 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             problems::problem_info,
             problems::open_log_folder,
             problems::log_ui_error,
-            ai::ai_detect,
+            ai::ai_detect::<tauri::Wry>,
             ai::ai_school_allows,
-            ai::ai_save_settings,
+            ai::ai_save_settings::<tauri::Wry>,
             ai::ai_send,
             ai::ai_stop,
-            ai::ai_conversations,
-            ai::ai_conversation,
-            ai::ai_new_conversation,
-            ai::ai_proposal,
-            ai::ai_apply,
+            ai::ai_conversations::<tauri::Wry>,
+            ai::ai_conversation::<tauri::Wry>,
+            ai::ai_new_conversation::<tauri::Wry>,
+            ai::ai_proposal::<tauri::Wry>,
+            ai::ai_apply::<tauri::Wry>,
             ai::ai_commit_images,
             ai::ai_undo_images,
-            ai::ai_proposal_image,
-            ai::ai_context,
-            ai::ai_save_context,
+            ai::ai_proposal_image::<tauri::Wry>,
+            ai::ai_context::<tauri::Wry>,
+            ai::ai_save_context::<tauri::Wry>,
             ai::ai_syllabus_list,
             ai::ai_open_syllabus_folder,
             ai::ai_presets,
@@ -418,10 +418,63 @@ pub fn run() {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use std::path::Path;
 
     use super::*;
+
+    /// The commands that check only the session (`every_command_is_classified_for_the_rights`):
+    /// `require_login`, `require_vak`, `require_admin`, or the AI data of the logged-in user only
+    /// (`ai::layout`). `command_tests` calls each one with every kind of login.
+    pub(crate) const SESSION_CHECKED: &[&str] = &[
+        "ensure_year",
+        "ensure_dir",
+        "vak_numbers",
+        "observatie_usage",
+        "exam_has_data",
+        "students_with_data",
+        "validate_data_folder",
+        "accept_stamp",
+        "list_snapshots",
+        "snapshot_for_file",
+        "rapporten_usage",
+        "open_data_folder",
+        "open_path",
+        "print_pdf",
+        "render_rapport_pdf",
+        "render_po_rapport_pdf",
+        "render_rubric_pdf",
+        "render_rubric_svg",
+        "ai_detect",
+        "ai_school_allows",
+        "ai_save_settings",
+        "ai_conversations",
+        "ai_conversation",
+        "ai_new_conversation",
+        "ai_context",
+        "ai_save_context",
+        "ai_proposal",
+        "ai_apply",
+        "ai_proposal_image",
+    ];
+
+    /// The command names in `specta_builder` (without the runtime of a generic one).
+    fn listed_commands() -> Vec<&'static str> {
+        let source = include_str!("lib.rs");
+        let start = source.find("collect_commands![").unwrap();
+        let end = start + source[start..].find("])").unwrap();
+        source[start..end]
+            .lines()
+            .skip(1)
+            .map(|l| {
+                l.trim()
+                    .trim_end_matches(',')
+                    .trim_end_matches("::<tauri::Wry>")
+            })
+            .filter_map(|l| l.rsplit("::").next())
+            .filter(|n| !n.is_empty())
+            .collect()
+    }
 
     /// Step 36 (decision 81): a gast writes nothing. Every command is listed here by what it
     /// writes, so a new command must be placed: data-folder writes go through `Storage`, which
@@ -557,15 +610,7 @@ mod tests {
             "berichten_mark_read",
         ];
 
-        let source = include_str!("lib.rs");
-        let start = source.find("collect_commands![").unwrap();
-        let end = start + source[start..].find("])").unwrap();
-        let listed: Vec<&str> = source[start..end]
-            .lines()
-            .skip(1)
-            .filter_map(|l| l.trim().trim_end_matches(',').rsplit("::").next())
-            .filter(|n| !n.is_empty())
-            .collect();
+        let listed = listed_commands();
         assert!(listed.len() > 80, "{listed:?}");
         for name in &listed {
             let n = [NO_DATA_WRITE, STORAGE_WRITE, OWN_CHECK]
@@ -636,39 +681,6 @@ mod tests {
             "ai_commit_images",
             "ai_undo_images",
         ];
-        // `require_login`, `require_vak`, `require_admin`, or the AI data of the logged-in user
-        // only (`ai::layout`).
-        const SESSION_CHECKED: &[&str] = &[
-            "ensure_year",
-            "ensure_dir",
-            "vak_numbers",
-            "observatie_usage",
-            "exam_has_data",
-            "students_with_data",
-            "validate_data_folder",
-            "accept_stamp",
-            "list_snapshots",
-            "snapshot_for_file",
-            "rapporten_usage",
-            "open_data_folder",
-            "open_path",
-            "print_pdf",
-            "render_rapport_pdf",
-            "render_po_rapport_pdf",
-            "render_rubric_pdf",
-            "render_rubric_svg",
-            "ai_detect",
-            "ai_school_allows",
-            "ai_save_settings",
-            "ai_conversations",
-            "ai_conversation",
-            "ai_new_conversation",
-            "ai_context",
-            "ai_save_context",
-            "ai_proposal",
-            "ai_apply",
-            "ai_proposal_image",
-        ];
         // No data of the shared folder: the login flow itself, the start-up screens, this PC's
         // files, an editor session `editor_open` checked, bundled assets, dialogs.
         const NO_SHARED_DATA: &[&str] = &[
@@ -712,15 +724,7 @@ mod tests {
             "ai_pick_attachments",
         ];
         let lists = [READ_RULES, WRITE_RULES, SESSION_CHECKED, NO_SHARED_DATA];
-        let source = include_str!("lib.rs");
-        let start = source.find("collect_commands![").unwrap();
-        let end = start + source[start..].find("])").unwrap();
-        let listed: Vec<&str> = source[start..end]
-            .lines()
-            .skip(1)
-            .filter_map(|l| l.trim().trim_end_matches(',').rsplit("::").next())
-            .filter(|n| !n.is_empty())
-            .collect();
+        let listed = listed_commands();
         for name in &listed {
             let n = lists.iter().filter(|l| l.contains(name)).count();
             assert_eq!(n, 1, "command {name} must be in exactly one rights list");

@@ -6,6 +6,7 @@
 //! them have their own tests; these check the shell. Commands that take the real `AppHandle`
 //! (`print_pdf`, opening files) stay with the manual checklist.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use maatwerk_core::paths::RelPath;
@@ -13,6 +14,7 @@ use maatwerk_core::storage::Expect;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context};
+use tauri::utils::config::AppDirectoriesOverride;
 use tauri::webview::InvokeRequest;
 use tauri::{App, WebviewWindow, WebviewWindowBuilder};
 use tempfile::TempDir;
@@ -49,10 +51,14 @@ impl Rig {
                 Expect::Any,
             )
             .unwrap();
+        // The app's own folders (the AI data) in the test's folder, never this PC's.
+        let mut context = mock_context(tauri::test::noop_assets());
+        context.config_mut().app.app_directories_override =
+            Some(AppDirectoriesOverride::Root(tmp.path().join("local")));
         let app = mock_builder()
             .manage(slot)
             .manage(crate::editor::Editors::default())
-            .manage(Arc::new(crate::ai::AiState::default()))
+            .manage(Arc::new(crate::ai::AiState::without_clis()))
             .invoke_handler(tauri::generate_handler![
                 crate::commands::read_json,
                 crate::commands::write_json,
@@ -73,8 +79,37 @@ impl Rig {
                 crate::berichten::berichten_thread,
                 crate::berichten::berichten_threads,
                 crate::berichten::berichten_mark_read,
+                crate::commands::ensure_year,
+                crate::commands::ensure_dir,
+                crate::data::vak_numbers,
+                crate::data::observatie_usage,
+                crate::data::exam_has_data,
+                crate::data::students_with_data,
+                crate::data::validate_data_folder,
+                crate::data::accept_stamp,
+                crate::auth::list_snapshots,
+                crate::auth::snapshot_for_file,
+                crate::auth::rapporten_usage,
+                crate::render::open_data_folder,
+                crate::render::open_path,
+                crate::render::print_pdf,
+                crate::render::render_rapport_pdf,
+                crate::render::render_po_rapport_pdf,
+                crate::render::render_rubric_pdf,
+                crate::render::render_rubric_svg,
+                crate::ai::ai_detect,
+                crate::ai::ai_school_allows,
+                crate::ai::ai_save_settings,
+                crate::ai::ai_conversations,
+                crate::ai::ai_conversation,
+                crate::ai::ai_new_conversation,
+                crate::ai::ai_context,
+                crate::ai::ai_save_context,
+                crate::ai::ai_proposal,
+                crate::ai::ai_apply,
+                crate::ai::ai_proposal_image,
             ])
-            .build(mock_context(tauri::test::noop_assets()))
+            .build(context)
             .unwrap();
         let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
@@ -579,4 +614,105 @@ fn a_logout_and_a_login_forget_the_picked_files() {
         None,
         "a login forgets the pick of the session before"
     );
+}
+
+/// Which login may call which session-checked command: `tests/rights/session-commands.json`,
+/// shared with the mock backend of the UI tests (`docs/reference/rights.md` "Commands").
+#[derive(serde::Deserialize)]
+struct SessionCommands {
+    /// Role (or `none`) to user id.
+    logins: BTreeMap<String, Option<String>>,
+    files: BTreeMap<String, Value>,
+    cases: Vec<SessionCase>,
+}
+
+#[derive(serde::Deserialize)]
+struct SessionCase {
+    command: String,
+    args: Value,
+    allowed: Vec<String>,
+    /// The error code an allowed call ends in (nothing opened, nothing rendered).
+    then: Option<String>,
+}
+
+fn session_commands() -> SessionCommands {
+    serde_json::from_str(include_str!("../../tests/rights/session-commands.json")).unwrap()
+}
+
+/// Review 1.0 m13: every command of the class is in the table, let through for some login and
+/// refused without one.
+#[test]
+fn m13_the_session_command_table_is_complete() {
+    let table = session_commands();
+    let listed: BTreeSet<&str> = table.cases.iter().map(|c| c.command.as_str()).collect();
+    let class: BTreeSet<&str> = crate::tests::SESSION_CHECKED.iter().copied().collect();
+    assert_eq!(listed, class);
+    for case in &table.cases {
+        let name = &case.command;
+        assert!(!case.allowed.is_empty(), "{name}: nobody may call it");
+        assert!(!case.allowed.contains(&"none".to_owned()), "{name}");
+        for role in &case.allowed {
+            assert!(table.logins.contains_key(role), "{name}: {role}");
+        }
+    }
+}
+
+/// Review 1.0 m13: each session-checked command through the IPC, without a login, for another
+/// vak, as bestuur, gast and admin. An allowed call must end as the table says, so a guard that
+/// refuses with something else, or a command that is not registered, fails too.
+#[test]
+fn m13_session_checked_commands_follow_the_login() {
+    let table = session_commands();
+    for (role, user) in &table.logins {
+        let rig = Rig::new();
+        let storage = rig.core.storage().unwrap();
+        for (rel, value) in &table.files {
+            storage
+                .write_json(&RelPath::parse(rel).unwrap(), value, Expect::Any)
+                .unwrap();
+        }
+        // What `print_pdf` prints: output 1.
+        rig.core
+            .outputs()
+            .unwrap()
+            .put("afdruk.pdf", b"%PDF-1.7")
+            .unwrap();
+        match (user, role.split_once(':')) {
+            (None, _) => {}
+            (Some(_), Some(("gast", vak))) => {
+                rig.invoke("login_gast", json!({ "vak": vak })).unwrap();
+            }
+            (Some(user), _) => {
+                let role = maatwerk_core::rights::Role::parse(role).unwrap();
+                let now = std::time::SystemTime::now();
+                rig.core
+                    .auth
+                    .set_first_pin_as(storage, user, role, "12345", now)
+                    .unwrap();
+            }
+        }
+        assert_eq!(&rig.core.auth.session(), user, "{role}");
+        for case in &table.cases {
+            let mut args = case.args.clone();
+            if args["gebruiker"] == "$own" {
+                args["gebruiker"] = json!(user.as_deref().unwrap_or_default());
+            }
+            let what = format!("{} {} as {role}", case.command, case.args);
+            let got = rig.invoke(&case.command, args);
+            let code = got
+                .as_ref()
+                .err()
+                .map(|e| e["code"].as_str().unwrap_or("?"));
+            if case.allowed.contains(role) {
+                assert_eq!(code, case.then.as_deref(), "{what}: {got:?}");
+            } else if role.starts_with("gast:") {
+                assert!(
+                    matches!(code, Some("forbidden" | "read_only")),
+                    "{what}: {got:?}"
+                );
+            } else {
+                assert_eq!(code, Some("forbidden"), "{what}: {got:?}");
+            }
+        }
+    }
 }

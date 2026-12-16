@@ -15,7 +15,7 @@ use maatwerk_core::typst_svc::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_opener::OpenerExt;
 use tauri_specta::Event;
 
@@ -399,7 +399,11 @@ fn header(value: Option<Value>) -> Res<OpdrachtHeader> {
 /// shared folder (ADR-0002 section 7, review 6a M1).
 #[tauri::command]
 #[specta::specta]
-pub async fn open_path(state: State<'_, Shared>, app: AppHandle, target: String) -> Res<()> {
+pub async fn open_path<R: Runtime>(
+    state: State<'_, Shared>,
+    app: AppHandle<R>,
+    target: String,
+) -> Res<()> {
     let path = blocking(state, move |c| {
         require_login(c)?;
         Ok(outputs::openable_path(c.storage()?, c.outputs()?, &target)?)
@@ -412,9 +416,9 @@ pub async fn open_path(state: State<'_, Shared>, app: AppHandle, target: String)
 /// path-checked in the core (`outputs::openable_folder`).
 #[tauri::command]
 #[specta::specta]
-pub async fn open_data_folder(
+pub async fn open_data_folder<R: Runtime>(
     state: State<'_, Shared>,
-    app: AppHandle,
+    app: AppHandle<R>,
     rel_path: String,
 ) -> Res<()> {
     let path = blocking(state, move |c| {
@@ -431,9 +435,9 @@ pub async fn open_data_folder(
 /// says where the copy was saved.
 #[tauri::command]
 #[specta::specta]
-pub async fn print_pdf(
+pub async fn print_pdf<R: Runtime>(
     state: State<'_, Shared>,
-    app: AppHandle,
+    app: AppHandle<R>,
     pdf_path: String,
     name: PrintNameArg,
 ) -> Res<String> {
@@ -463,7 +467,10 @@ pub async fn print_pdf(
 
 /// ShellExecute can block (file associations, a slow share): off the async runtime (m5).
 /// ShellExecute does not take `\\?\` paths, so the prefix goes (0.4.1).
-pub(crate) async fn open_with_os(app: AppHandle, path: std::path::PathBuf) -> Res<()> {
+pub(crate) async fn open_with_os<R: Runtime>(
+    app: AppHandle<R>,
+    path: std::path::PathBuf,
+) -> Res<()> {
     let path = maatwerk_core::paths::os_path(&path);
     tauri::async_runtime::spawn_blocking(move || {
         app.opener()

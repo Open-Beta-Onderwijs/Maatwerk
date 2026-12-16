@@ -13,8 +13,8 @@ pub(super) fn proposal_of(layout: &Layout, opdracht: &str, key: &ProviderKey) ->
 /// (`{ proposal, statuses: { [file]: HunkStatus[] } }`).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_proposal(
-    app: AppHandle,
+pub async fn ai_proposal<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -46,8 +46,8 @@ pub async fn ai_proposal(
 #[tauri::command]
 #[specta::specta]
 #[allow(clippy::too_many_arguments)]
-pub async fn ai_apply(
-    app: AppHandle,
+pub async fn ai_apply<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -147,8 +147,8 @@ pub async fn ai_undo_images(
 /// An image of the proposal as a data URL (Voorstel bekijken).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_proposal_image(
-    app: AppHandle,
+pub async fn ai_proposal_image<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,

@@ -26,7 +26,7 @@ use maatwerk_core::storage::decode_base64_lenient;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, Runtime, State};
 
 use crate::commands::{
     Res, access, blocking, check_opdracht_change, check_opdracht_read, require_login,
@@ -51,6 +51,15 @@ pub struct AiState {
 }
 
 impl AiState {
+    /// Finds no CLI: a test asks no login shell and starts no program of this PC.
+    #[cfg(test)]
+    pub(crate) fn without_clis() -> AiState {
+        AiState {
+            search: Mutex::new(Some(SearchPath::default())),
+            ..AiState::default()
+        }
+    }
+
     /// Asks every run to stop (a logout or a new login, review 1.0 m9): a turn belongs to the
     /// session that started it.
     pub fn stop_all(&self) {
@@ -84,7 +93,7 @@ fn from_value<T: serde::de::DeserializeOwned>(v: Value, what: &str) -> Res<T> {
 
 /// The local AI folder of `gebruiker`, who must be the logged-in user
 /// (`rights::check_own_ai_data`).
-fn layout(app: &AppHandle, gebruiker: &str) -> Res<Layout> {
+fn layout<R: Runtime>(app: &AppHandle<R>, gebruiker: &str) -> Res<Layout> {
     let session = app
         .try_state::<Shared>()
         .and_then(|slot| slot.get())
@@ -155,8 +164,8 @@ pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
 /// (AI-instellingen, the rail, the install help: decisions 49, 71, 72, 77).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_detect(
-    app: AppHandle,
+pub async fn ai_detect<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, Shared>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
@@ -213,7 +222,11 @@ pub async fn ai_detect(
 /// Saves the teacher's AI settings (validated); returns them as stored.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_save_settings(app: AppHandle, gebruiker: String, settings: Value) -> Res<Value> {
+pub async fn ai_save_settings<R: Runtime>(
+    app: AppHandle<R>,
+    gebruiker: String,
+    settings: Value,
+) -> Res<Value> {
     let layout = layout(&app, &gebruiker)?;
     let settings: AiSettings = from_value(settings, "AI-instellingen")?;
     off_thread(move || {
@@ -236,8 +249,8 @@ pub fn ai_stop(ai: State<'_, Arc<AiState>>, opdracht_id: String) {
 /// one that runs now.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_conversations(
-    app: AppHandle,
+pub async fn ai_conversations<R: Runtime>(
+    app: AppHandle<R>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
     opdracht_id: String,
@@ -263,8 +276,8 @@ pub async fn ai_conversations(
 /// The conversation with one provider about the opdracht (`history::Conversation`).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_conversation(
-    app: AppHandle,
+pub async fn ai_conversation<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -281,8 +294,8 @@ pub async fn ai_conversation(
 /// "Nieuw gesprek": forgets the conversation and its workspace.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_new_conversation(
-    app: AppHandle,
+pub async fn ai_new_conversation<R: Runtime>(
+    app: AppHandle<R>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
     opdracht_id: String,
@@ -303,8 +316,8 @@ pub async fn ai_new_conversation(
 /// chip is never remembered (decision 64).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_context(
-    app: AppHandle,
+pub async fn ai_context<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
 ) -> Res<Option<Value>> {
@@ -320,8 +333,8 @@ pub async fn ai_context(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_save_context(
-    app: AppHandle,
+pub async fn ai_save_context<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     context: Value,

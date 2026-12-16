@@ -134,6 +134,14 @@ snapshots, the data folder, renders and printing of the session's own data, the 
 logged-in user); or no data of the shared folder (the login itself, start-up screens, this PC's
 files, dialogs).
 
+The session-checked class has a table of who may call what, `tests/rights/session-commands.json`
+(synthetic data, review 1.0 m13): `logins` (a role, or `none`, to a user id), `files` (the data
+folder it needs) and `cases` of `{ command, args, allowed, then? }`. A role that is not in
+`allowed` is refused with `forbidden`, a gast also with `read_only`; `then` is the error code an
+allowed call ends in in the app (nothing is opened); `$own` stands for the logged-in user's id.
+`src-tauri/src/command_tests.rs` runs every case through the IPC and fails when a command of the
+class is missing. The mock's parity test is to read the same file.
+
 The shell handlers hold no rule of their own (review 1.0 m12): they ask the core's `Access`
 (`require_login`, `require_admin`, `require_vak`, `require_bestuur_or_admin`, `require_ai`,
 `check_opdracht_read`), `rights::check_own_ai_data`, or a core function that takes the session
