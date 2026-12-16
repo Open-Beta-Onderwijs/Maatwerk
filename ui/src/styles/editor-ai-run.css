@@ -348,6 +348,7 @@
 /* An older proposal's one-line status (Toegepast, Vervangen, Niet toegepast). */
 .ai-proposal-status {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
@@ -362,9 +363,6 @@
   color: var(--ok);
 }
 /* The last applied change keeps Ongedaan maken after a new message (decision 229). */
-.ai-proposal-status {
-  flex-wrap: wrap;
-}
 .ai-proposal-status .ai-link {
   margin-left: auto;
   padding: 0;

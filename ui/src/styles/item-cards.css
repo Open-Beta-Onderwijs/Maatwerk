@@ -238,6 +238,8 @@
 /* ── Preview panel (spec 4.17, board 58; components/preview-panel, Opdrachten and Rubrics) ── */
 #opdracht-list,
 #rubric-list {
+  --opd-preview-h: calc(100vh - 200px); /* panel.ts sets both from the screen head */
+  --opd-sticky-top: 180px;
   position: relative;
 }
 /* Pinned: the cards stand where preview.ts puts them, and move there. */
@@ -278,11 +280,6 @@
 }
 .opd-view--open {
   min-height: var(--opd-preview-h);
-}
-#opdracht-list,
-#rubric-list {
-  --opd-preview-h: calc(100vh - 200px); /* panel.ts sets both from the screen head */
-  --opd-sticky-top: 180px;
 }
 .opd-preview-panel {
   position: sticky;
