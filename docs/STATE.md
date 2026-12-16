@@ -313,6 +313,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m41 (`d75207f`): `alloc` never returns null (`handle_alloc_error`); `unsafe` denied
           outside `abi.rs`. Checked with clippy on the wasm target; out of memory itself has no
           test.
+    - [x] m66 rest (`8145472`): white text on the accent takes `--on-accent` (version badge,
+          Docent/Leerling switch, AI check mark, level bars, heat map): readable with geel;
+          blauw unchanged.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
