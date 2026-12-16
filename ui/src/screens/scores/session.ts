@@ -122,6 +122,12 @@ export function saveCell(
       if (unsavedCells.delete(key)) renderAllGrids();
     } catch (err) {
       failedSinceQuitTask++;
+      if (loggingOut) {
+        // The teacher is gone: the next one on a shared PC sees no name (ultrareview 1.0 U5).
+        console.warn('[scores] a save failed after the logout', err);
+        persistentError(SAVE_AFTER_LOGOUT_TEXT);
+        return;
+      }
       if ((err as { code?: string } | null)?.code === 'conflict') throw err;
       if (isReadOnlyError(err)) noteReadOnly();
       // U3: any other failure (locked file, broken JSON, disk full) was silently lost.
@@ -153,6 +159,11 @@ export function scoreSavesDone(): Promise<unknown> {
 }
 
 let backendLogout: Promise<unknown> = Promise.resolve();
+/** Logouts that still wait for queued saves. */
+let loggingOut = 0;
+const SAVE_AFTER_LOGOUT_TEXT =
+  'Een score van de vorige gebruiker is bij het uitloggen niet opgeslagen. Was jij dat? Log ' +
+  'opnieuw in en controleer de laatst ingevoerde scores.';
 
 /**
  * Logs out in the backend once the queued score saves have run: the core checks every score
@@ -160,7 +171,11 @@ let backendLogout: Promise<unknown> = Promise.resolve();
  * (backlog 3b "queued saves").
  */
 export function logoutAfterSaves(logout: () => Promise<unknown>): void {
-  backendLogout = saveChain.then(logout).catch((e: unknown) => console.warn('[pin] logout', e));
+  loggingOut++;
+  backendLogout = saveChain
+    .then(logout)
+    .catch((e: unknown) => console.warn('[pin] logout', e))
+    .finally(() => loggingOut--);
 }
 
 /** Resolves when a logout started by [`logoutAfterSaves`] is done: a new login waits for it. */
