@@ -301,7 +301,8 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           parity test is to read the same file (shape: `docs/reference/rights.md`).
     - [x] Decision 233 (`5e3ac7e`): every session-checked AI command refuses a gast (shared table too).
     - [x] m14, n41 TS half (`0ad4a47`): ids are texts only in `domain/rights.ts`, test flipped.
-    - [ ] m11: a failed read for a changed file invalidates the cache.
+    - [x] m11 (`7f3f28e`): a changed file that cannot be read keeps its last known version in
+          the store and is read again at the next load (not dropped: the sync getters).
     - [ ] M12: mock session checks; parity test on `session-commands.json`; rights.md.
     - [ ] Intermittent e2e `po-grading.spec.ts:202` (footer "Alles opgeslagen"): root cause.
   - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
