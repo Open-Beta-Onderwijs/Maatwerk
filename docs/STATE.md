@@ -324,6 +324,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           example).
     - [x] m40 (`1c3a7fb`): best attempts and SE average grouped with a map, each grade
           calculated once; same results as the old loops on 400 random histories.
+    - [x] m37 (`1c25ae0`): one helper (`attempts::origin`) follows resit chains to the original;
+          a self-parent is an original; `families` through the WASM for the mock;
+          Gegevenscontrole reports chains (quirk B39). **For the user:** a loop of resits counts
+          as before. **Left:** the UI's own joins (`resitsOf`, Groepsoverzicht columns) know
+          direct resits only.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
