@@ -62,7 +62,7 @@ export function openModal({ onShow, ...opts }: ModalOptions): Dialog {
   });
   modals.push(d);
   if (replaced) replaced.replacedBy = d;
-  // Before any measuring: see src/legacy/style-data.ts.
+  // Before any measuring: see utils/style-data.ts.
   applyStyleData(d.el);
   // Toggle buttons expose their state (review 20 m5, 43 m5).
   d.onCleanup(mirrorPressed(d.el));

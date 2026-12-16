@@ -451,7 +451,7 @@ pub(crate) fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()>
             return Ok(());
         }
         school.insert(MIN_APP_VERSION_FIELD.into(), min.into());
-        // `updatedBy` null: the app did this, not a teacher (as the migration).
+        // `updatedBy` null: the app did this, not a teacher.
         let school = stamp_meta(school, Some(&read.data), None, SystemTime::now());
         match storage.write_json(&rel, &school, Expect::Hash(&read.hash)) {
             Ok(_) => {

@@ -4,8 +4,10 @@
 //! and Windows ignore case, so the alphabet has one case and no `-`, which splits off a
 //! conflict-copy suffix).
 //!
-//! Decoding accepts either case but only the **canonical** encoding (unused trailing bits zero,
-//! no impossible lengths): two physical names must never decode to the same logical name.
+//! Maatwerk writes lowercase. Decoding accepts either case, but only the **canonical** encoding
+//! (unused trailing bits zero, no impossible lengths), so two physical names that decode to the
+//! same logical name differ in case only. That takes a case-sensitive file system (Linux) and a
+//! name something else wrote.
 
 const ALPHABET: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz234567";
 

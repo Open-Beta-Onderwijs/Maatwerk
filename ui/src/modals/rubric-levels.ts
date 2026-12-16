@@ -59,7 +59,7 @@ export function levelDisplay(cat: RubricCategory, check: CategoryCheck | undefin
 
 /**
  * Sets the display's geometry as CSS variables. The CSP blocks style="" attributes, so the
- * markup carries numbers and this writes them through the CSSOM (as legacy/style-data.ts).
+ * markup carries numbers and this writes them through the CSSOM (as utils/style-data.ts).
  */
 export function applyLevelDisplay(root: ParentNode): void {
   root.querySelectorAll<HTMLElement>('.rubric-display[data-cells]').forEach((d) => {

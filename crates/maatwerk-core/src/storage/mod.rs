@@ -550,8 +550,8 @@ impl Storage {
     }
 
     /// Names of the entries directly in `dir` that are files (`dirs: false`) or folders
-    /// (`dirs: true`), sorted by name (the same on every platform). Links and non-UTF-8 names are skipped; a missing
-    /// folder gives an empty list.
+    /// (`dirs: true`), sorted by name (the same on every platform). Links and non-UTF-8 names are
+    /// skipped; a missing folder gives an empty list.
     pub(crate) fn list_dir(&self, dir: &RelPath, dirs: bool) -> Result<Vec<String>> {
         let path = self.dir.resolve(dir)?;
         let entries = match fs::read_dir(&path) {

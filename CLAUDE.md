@@ -35,7 +35,7 @@ npm run build:exe                        # target/release/maatwerk.exe (portable
 - `crates/maatwerk-cli`: headless tools on top of core.
 - `src-tauri/` (`maatwerk-app`, binary `maatwerk`): thin shell. Command handlers parse args, call
   core, map errors. No business logic.
-- `ui/`: Vite + TypeScript (JS UI migrates gradually). Layering:
+- `ui/`: Vite + TypeScript. Layering:
   `ui -> bridge -> Tauri -> commands -> maatwerk-core`; the grade rules are the exception
   (WebAssembly, no I/O).
 - `tools/`: fixture/golden generators, policy scripts. `docs/`: STATE, ADRs, reviews, reference.

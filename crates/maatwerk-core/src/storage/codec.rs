@@ -147,8 +147,7 @@ impl Codec {
         Ok(codec)
     }
 
-    /// The codec of `root/sleutels.json`, whatever `config.json` says (the migration opens the
-    /// key file before the marker is written).
+    /// The codec of `root/sleutels.json`, whatever `config.json` says.
     pub(crate) fn from_key_file(root: &Path) -> Result<Codec> {
         Codec::from_key_file_with(root, &crate::vault::Kek::builtin())
     }

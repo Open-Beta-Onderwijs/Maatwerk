@@ -3,7 +3,7 @@
 // Small parts shared by the overview charts and tables (design spec 3.10, step 29): the test
 // badge, the grade pill of the overviews, the axis position of a grade and the "gem. ± SD"
 // line. Values computed at render time go through the style data attributes (the CSP forbids
-// style="", legacy/style-data.ts).
+// style="", utils/style-data.ts).
 
 import { attemptCode } from '../domain/exam-info';
 import { signedPoints } from '../domain/po-grading';

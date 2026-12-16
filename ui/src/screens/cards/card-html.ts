@@ -2,7 +2,7 @@
 
 // Markup of the grade parts of the student and group cards (F-07, F-08, F-09;
 // design spec 4.3, 4.4, board 1). Colours go through data attributes
-// (legacy/style-data.ts): strict CSP, no style attributes.
+// (utils/style-data.ts): strict CSP, no style attributes.
 
 import {
   FAILS_ALARM,

@@ -89,8 +89,9 @@ external changes, as the reference does (own writes are suppressed, not flagged)
 
 ### 5. Typst service
 
-- **`typst` crates 0.14.x** behind a `World` implementation in `typst_svc`. Compiles run in
-  `spawn_blocking`; batch jobs in parallel (the reference runs 2-4), output order = job order.
+- **`typst` crates 0.14.x** (0.15.1 since step 39b) behind a `World` implementation in
+  `typst_svc`. Compiles run in `spawn_blocking`; batch jobs in parallel (the reference runs 2-4),
+  output order = job order.
 - **Two kinds of compile, each with its own sandboxed World** (nothing written to disk):
   1. **Rapport:** `/__maatwerk/rapport.typ` (embedded report template, `rtti_export.typ` in the
      reference, renamed per the naming map), its data as a virtual JSON file
@@ -159,9 +160,10 @@ opdrachten/<id>/
 - **Diagnostics:** structured (`severity`, message, file, span, hints) instead of raw stderr; the
   compat layer can still produce the old text for unmigrated screens. Warnings are kept, not
   dropped.
-- **Limits:** a compile timeout and cancellation for live preview (Step 8). Batch memory: a class
-  batch (~30 students) holds every compiled document until the merge; Step 5 measures it and caps
-  parallelism if needed (`docs/perf.md`).
+- **Limits:** a compile timeout and cancellation for live preview (Step 8). Batch memory: the
+  jobs of a class batch (~30 students) run on 2-4 workers and their PDFs are merged as they
+  arrive, so the batch does not hold every document until the end (backlog 5b n2,
+  `docs/perf.md`).
 - **PDF merge:** `lopdf` (MIT) in `pdf_merge`: job order, grouping by `key`, odd-page padding per
   key with a blank page the size of the previous page; answer keys without padding (as the
   reference).
@@ -303,6 +305,12 @@ These record what was built; none changes a decided behaviour.
   the Instellingen tab, stored in `instellingen.json` as `editor.compileTimeoutSeconds`
   (default 30, range 2-300; additive field, an unusable value counts as the default, as the
   snapshot settings; user, 2026-11-01).
+- **The limit outside the editor is fixed: 120 s** (`typst_svc::compile::RENDER_TIME_LIMIT`,
+  security review m3). It covers the rapport, PO-rapport, rubric and opdracht renders: preview,
+  PDF, and each job of a batch. It does not follow the admin setting, so an opdracht that needs
+  150 s under a raised editor limit shows in the editor but cannot be printed. A render given up
+  on keeps running, as in the editor; while four of them do, new renders are refused
+  (`MAX_ABANDONED_RENDERS`, review 1.0 m17).
 - **No cursor marker in the live session (review 8a M1).** The old preview inserted
   `<__maatwerk_cursor>` into the buffer and compiled again without it when that failed. The live
   session compiles the buffer exactly as typed, so every diagnostic position matches the

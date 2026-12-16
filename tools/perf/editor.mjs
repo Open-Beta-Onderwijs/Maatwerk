@@ -8,7 +8,8 @@
 // logs in, opens the first opdracht in the editor and types into opdracht.typ.
 // Every edit is timed from the keystroke to the `editor:update` that carries
 // its generation (or a newer one). The working set of the app process is
-// sampled along the way. Synthetic data only (the `school` fixture, migrated).
+// sampled along the way. Synthetic data only (the `school` fixture,
+// sealed with `maatwerk-cli encrypt`, docs/perf.md).
 //
 //   node tools/perf/editor.mjs --data <dir> [--exe target/perf/release/maatwerk.exe]
 //     [--edits 300] [--burst 20] [--cpu 1] [--json out.json]

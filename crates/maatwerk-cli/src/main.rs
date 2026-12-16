@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
-//! (Step 7b), `assignment check | render | export-lib` (Step 9), `numbers` (step 38), `decrypt` and
-//! `encrypt` (step 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in
-//! step 54b.
+//! (Step 7b), `assignment check | render | export-lib` (Step 9), `numbers` (step 38),
+//! `rubric check`, `render-serve` (the screen catalogue), `decrypt` and `encrypt` (step 41b). The
+//! migration commands (`migrate`, `rename-ids`, `normalise`) went in step 54b.
 
 mod assignment;
 mod data;
@@ -42,7 +42,8 @@ folder of <file.typ> is the project root; nothing outside it is readable. In an 
 `--input maatwerk-data=<json>` sets the header and mode that main.typ reads.
 
 validate-data: checks a data folder and lists errors and warnings; exit code 1 when there are
-errors. A folder from before Maatwerk 0.47 is refused (open it with Maatwerk 0.47 first). Files Maatwerk does not use (leftovers) are warnings; nothing is removed.
+errors. A folder from before Maatwerk 0.47 is refused (open it with Maatwerk 0.47 first). Files
+Maatwerk does not use (leftovers) are warnings; nothing is removed.
 
 decrypt / encrypt: developer tools, never shipped to schools (ADR-0012 item 8). decrypt writes a
 plain copy of an encrypted folder to <out-folder> (new or empty): every file under its name,
@@ -66,8 +67,8 @@ same minimum or maximum, every score from 0 to the max covered. Exit code 1 when
 
 assignment: works on one opdracht folder (main.typ, opdracht.typ, lib.typ, images/) and reads
 nothing outside it (docs/assignment-format.md). <opdracht> is the folder, or a .typ file in it
-(opdracht.typ means the main.typ next to it); any other folder is refused. No student data is used: the header is main.typ's
-placeholder.
+(opdracht.typ means the main.typ next to it); any other folder is refused. No student data is
+used: the header is main.typ's placeholder.
   check: compiles and lists errors and warnings with file:line:column, the page count, the vragen
   with punten and answers, and the editor's checks. --json prints
   docs/schemas/assignment-check.schema.json. Exit code 1 when it does not compile, 2 when the

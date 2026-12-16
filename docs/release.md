@@ -1,8 +1,8 @@
 # Release process
 
-Maatwerk ships as one portable Windows exe (`tauri build --no-bundle`), no installer. Versions
-follow SemVer below 1.0 with release candidates (PLAN section 9, item 9): `0.3.0-rc.1`, then
-`0.3.0` at the cutover.
+Maatwerk ships as a portable Windows exe (`tauri build --no-bundle`, no installer), a universal
+macOS app (`.dmg` and `.zip`) and Linux packages (AppImage and `.deb`). Versions follow SemVer; a
+release candidate is `X.Y.Z-rc.1`.
 
 ## 0. The master key
 
@@ -76,9 +76,10 @@ Then `npm install` (updates `package-lock.json`), `npm run bindings` if commands
 
 ## 2. Gate
 
-The commands in `CLAUDE.md` (fmt, clippy, tests, lint, typecheck, Vitest, `npm run test:e2e`,
-`cargo deny`, `npm run licenses`, SPDX). Plus `npm audit --omit=dev` (must be clean) and the
-manual checks the release notes promise (`docs/manual-test.md`).
+The commands in `CLAUDE.md` (fmt, clippy, tests, lint, typecheck, Vitest, `cargo deny`,
+`npm run licenses`, `npm run notices`, SPDX). Plus `npm run test:e2e`, `npm run knip`,
+`npm audit --omit=dev` (must be clean; CI runs these too) and the manual checks the release
+notes promise (`docs/manual-test.md`).
 
 ## 3. Merge, tag, build
 

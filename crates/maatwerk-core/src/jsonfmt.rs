@@ -3,7 +3,8 @@
 //! JSON text exactly as the reference writes it: `JSON.stringify(value, null, 2)`, no trailing
 //! newline (S10). `serde_json`'s pretty printer differs in number formatting (`1.0`, `1e21`,
 //! `1e-6`), so numbers follow ECMAScript `Number.prototype.toString` here. Key order is the
-//! insertion order (`serde_json` with `preserve_order`).
+//! insertion order (`serde_json` with `preserve_order`). One difference: an integer above 2^53 is
+//! written exactly, where JavaScript rounds it.
 
 use serde_json::{Number, Value};
 

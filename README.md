@@ -1,14 +1,14 @@
 # Maatwerk
 
 Desktop app for Dutch secondary-school teachers (the app is in Dutch): enter exam scores, analyse
-them with the RTTI framework (Reproductie, Toepassen 1, Toepassen 2, Inzicht), and produce
+them with the RTTI framework (Reproductie, Training, Transfer, Inzicht), and produce
 per-student reports and remedial assignments (opdrachten) written in Typst. Several teachers of a
 school share one data folder, for example through OneDrive. Built with Rust and Tauri 2; a port of
 an earlier Electron app.
 
 ## Install
 
-Maatwerk is one portable Windows exe, no installer.
+On Windows, Maatwerk is one portable exe, no installer. macOS and Linux: below.
 
 1. Download `maatwerk.exe` (and `maatwerk.exe.sha256`) from the release, or the CI artifact
    `maatwerk-windows-x64`. Check the checksum:
@@ -21,8 +21,9 @@ Maatwerk is one portable Windows exe, no installer.
 
 ### macOS (from 0.7)
 
-Maatwerk for macOS is one universal app (Apple Silicon and Intel, macOS 12 or newer). It is not
-signed with an Apple Developer ID, so macOS blocks the first start; it is safe to allow it once:
+Maatwerk for macOS is one universal app (Apple Silicon and Intel, macOS 12 or newer). It is
+not signed with an Apple Developer ID yet (the build can sign it once there is a certificate:
+`docs/release.md`, "Code signing"), so macOS blocks the first start; it is safe to allow it once:
 
 1. Download `Maatwerk-macos-universal.dmg` from the release (or the CI artifact
    `maatwerk-macos-universal`). Check it in Terminal: `shasum -a 256 Maatwerk-macos-universal.dmg`
@@ -82,7 +83,8 @@ them, as it does OneDrive's.
 
 - The data folder holds everything: school settings, users, groups, students, exams,
   scores, observaties, opdrachten (JSON files and Typst folders, format v3 from 0.9:
-  `docs/reference/data-files-v3.md`, on top of `data-files-v2.md`). Printed PDFs go to `rapporten\` next to it.
+  `docs/reference/data-files-v3.md`, on top of `data-files-v2.md`). Printed PDFs go to
+  `rapporten\` next to it.
 - From 0.33 (format v4) the files are **afgeschermd**: names and contents encrypted with the
   app's key, so they cannot be read or changed outside Maatwerk. Not a security boundary (the
   app holds the key); deleting files and rolling back through OneDrive are not prevented. See
@@ -100,8 +102,9 @@ them, as it does OneDrive's.
   the error screen when the folder cannot be opened. A chosen folder that is gone (OneDrive
   signed out, renamed) is never created again: the error screen asks to check it or choose
   another.
-- A folder from the old Electron app is converted once, after a backup; see
-  `docs/cutover-runbook.md`.
+- Maatwerk converts no older folder: one that Maatwerk 0.47 has not brought up to date is refused
+  at the start, with the advice to open it with 0.47 first. How the folder of the old Electron
+  app was converted is in `docs/cutover-runbook.md`.
 
 ## Backup
 
@@ -110,7 +113,6 @@ them, as it does OneDrive's.
   Beheer > Instellingen). Single files can be restored in Beheer > Gegevenscontrole; restoring
   the whole folder is in `docs/cutover-runbook.md` section 7.
 - **OneDrive version history** is the last resort; keep it on.
-- The conversion from the old app writes a verified backup zip outside the shared folder.
 
 ## Problems
 
@@ -121,8 +123,7 @@ the log of that day with a description to the admin or the developer.
 ## Development
 
 `docs/dev-setup.md` (prerequisites), `CLAUDE.md` (commands), `docs/architecture.md` (map),
-`docs/release.md` (release process), `PLAN.md` and `docs/STATE.md` (status), `ROADMAP.md`
-(phase 2).
+`docs/release.md` (release process), `PLAN-2.md` and `docs/STATE.md` (plan and status).
 
 ## Licence and source
 

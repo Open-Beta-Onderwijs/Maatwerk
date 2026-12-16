@@ -5,8 +5,8 @@
 // DevTools switch, security review 1.0 B1) on a data folder with WebView2's DevTools port open,
 // logs in through the UI like a teacher, switches tabs and opens score modals,
 // and reports the `mw:*` spans the UI records (ui/src/utils/perf.ts) plus the
-// main thread's long tasks. Synthetic data only: use the `school` fixture
-// (migrated to v2) or a copy of real data outside the repo.
+// main thread's long tasks. Synthetic data only: use the `school` fixture,
+// sealed with `maatwerk-cli encrypt` (docs/perf.md).
 //
 //   node tools/perf/measure.mjs --data <data folder> [--exe target/perf/release/maatwerk.exe]
 //     [--subject nat] [--user <id> | --admin 1] [--pin 12345] [--runs 5] [--exams 4]

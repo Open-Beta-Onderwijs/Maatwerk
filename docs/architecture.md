@@ -1,34 +1,52 @@
 # Architecture (short)
 
-The decisions and their reasons are in `docs/adr/` (ADR-0002 is the main one). This page is the
-map.
+The decisions and their reasons are in `docs/adr/` (ADR-0002 is the main one; the numbers 0007 and
+0008 were never used). This page is the map.
 
 ```
-ui/  (Vite, JS + TypeScript)  ->  bridge (window.maatwerk)  ->  Tauri IPC
+ui/  (Vite, TypeScript)  ->  bridge (window.maatwerk)  ->  Tauri IPC
   -> src-tauri/ (commands: parse args, call core, map errors)  ->  crates/maatwerk-core/
 crates/maatwerk-cli/  (headless tools on the same core)
+crates/maatwerk-grades/  (the grade rules: used by the core, and by ui/ as WebAssembly)
 ```
 
 ## Crates
 
-- **`maatwerk-core`** (no Tauri, CI checks it): `paths` (`RelPath`, `DataDir`: every path from
-  the UI is checked against `..`, absolute paths and symlink/junction escapes), `storage`
-  (atomic writes, CAS by content hash, `_meta` stamps), `watcher` (OS notifications plus a poll
-  of the active year; own writes suppressed; restarts after a panic), `validate`
-  (Gegevenscontrole; an older folder is refused, step 54b), `devtools` (seal/decrypt a test
-  folder), `auth` (PINs, Argon2id), `snapshots` (zip snapshots in the
-  shared folder), `presence`, `typst_svc` (Typst as a library: sandboxed World, rapport and
-  opdracht PDFs, batch, live editor session, IDE queries), `pdf_merge`, `outputs`,
-  `opdracht_images`, `assignment` (headless opdracht check/render), `assets` (embedded
-  templates, fonts, Typst packages).
-- **`maatwerk-cli`**: `validate-data`, `encrypt`/`decrypt` (test folders), `admin reset-pin`,
-  `typst compile`,
-  `assignment check | render | export-lib`.
+- **`maatwerk-grades`**: the one implementation of the grade rules (grades, attempts, averages,
+  statistics; ADR-0011). Pure: no I/O. Every grade number in the app, the CLI and the rapport
+  comes from it.
+- **`maatwerk-grades-wasm`**: the same rules for the UI, behind a small WebAssembly interface.
+- **`maatwerk-core`** (CI checks that no crate but the app itself depends on Tauri). `pub` is what
+  the shell, the CLI or the tests use. Its modules:
+  - Files: `paths` (`RelPath`, `DataDir`: every path from the UI is checked against `..`, absolute
+    paths and symlink/junction escapes), `data_location` (where the data folder is), `storage`
+    (atomic writes, CAS by content hash, `_meta` stamps), `vault` (encryption of names and
+    contents, ADR-0012), `integrity` (the stamp's hash), `jsonfmt` (JSON text as the reference
+    wrote it), `ids` (ids and short texts read from JSON), `watcher` (OS notifications plus a poll
+    of the active year; own writes suppressed; restarts after a panic), `snapshots` (zip snapshots
+    in the shared folder), `app_version` (the folder's `minAppVersion`), `validate`
+    (Gegevenscontrole; an older folder is refused, step 54b), `devtools` (seal/decrypt a test
+    folder), `machine` (this PC's name).
+  - People: `auth` (PINs, Argon2id), `rights` (who may read and change what,
+    `docs/reference/rights.md`), `presence`, `berichten`, `copy_to_sectie` ("Kopieer naar…").
+  - Exams: `numbers` (the grade numbers of the list screens, on `maatwerk-grades`), `locks` (what
+    may no longer change once there are scores, `docs/reference/edit-locks.md`), `rubrics`,
+    `total_exam` ("alleen puntentotaal").
+  - Opdrachten and PDFs: `typst_svc` (Typst as a library: sandboxed World, rapport and opdracht
+    PDFs, batch, live editor session, IDE queries), `assignment` (headless opdracht check/render),
+    `opdracht_images`, `versies` (opdracht versions), `pdf_merge`, `outputs` (the compiled PDFs in
+    the local cache), `rapporten` (the printed copies next to the data folder), `assets` (embedded
+    templates, fonts, Typst packages).
+  - `ai`: the bridge to the teacher's own AI CLI (ADR-0009).
+- **`maatwerk-cli`**: `validate-data`, `admin reset-pin`, `numbers`, `rubric check`,
+  `assignment check | render | export-lib`, `typst compile`; for developers `encrypt`/`decrypt`
+  (test folders) and `render-serve` (the screen catalogue).
 - **`src-tauri`** (`maatwerk-app`, binary `maatwerk`): commands in `commands.rs`, `data.rs`,
-  `auth.rs`, `opdrachten.rs`, `render.rs`, `editor.rs`, `problems.rs`; shared state in
-  `state.rs` (the core is opened on a background thread; commands wait for it on their blocking
-  thread); the `maatwerk-out` URI scheme serves render outputs; `start_error.rs` shows a Dutch box
-  when the app cannot start.
+  `auth.rs`, `opdrachten.rs`, `render.rs`, `editor.rs`, `berichten.rs`, `ai.rs`, `problems.rs`;
+  shared state in `state.rs` (the core is opened on a background thread; commands wait for it on
+  their blocking thread); `scheme.rs` is the `maatwerk-out` URI scheme that serves render outputs;
+  `error.rs` the error every command returns; `start_error.rs` shows a Dutch box when the app
+  cannot start; `debug_env.rs` removes the webview's debug switches in a release build.
 
 ## UI
 
@@ -36,16 +54,17 @@ crates/maatwerk-cli/  (headless tools on the same core)
 (`npm run bindings`), `tauri-api.ts` resolves each command to its data and rejects with a
 `BackendError` (`errors.ts`, Rust's `{ code, message, details }`; the reference's result shapes
 went in step 44b), `mock/` is an in-memory backend for e2e tests and the mock build that throws
-the same errors. `domain/` is pure TypeScript (grades, RTTI, ids, v2 codec) with unit tests;
-`screens/`, `modals/`, `components/` are the screens (all TypeScript since step 44b). The Typst editor runs in an
-iframe (`editor.html`) on a core live session.
+the same errors. `domain/` is pure TypeScript with unit tests; its grade numbers come from the
+WebAssembly build of `maatwerk-grades` (`domain/core.ts`). `screens/`, `modals/`, `components/`
+are the screens (all TypeScript since step 44b). The Typst editor runs in an iframe
+(`editor.html`) on a core live session.
 
 ## Data
 
-One shared `data/` folder (OneDrive) per school, JSON files, format v3
-(`docs/reference/data-files-v3.md`, the changes on top of `data-files-v2.md`); from format v4
-afgeschermd (ADR-0012: `maatwerk-core::vault`, mapped under `Storage` by `storage::codec`; the UI
-and bridge see logical paths only). Every write is a CAS on the hash of the plain content; a colleague's
+One shared `data/` folder (OneDrive) per school, JSON files, format v4: the records of v3
+(`docs/reference/data-files-v3.md`, the changes on top of `data-files-v2.md`), afgeschermd
+(ADR-0012: `maatwerk-core::vault`, mapped under `Storage` by `storage::codec`; the UI and bridge
+see logical paths only). Every write is a CAS on the hash of the plain content; a colleague's
 change in between is a conflict, never a silent overwrite. Printed PDFs go to `rapporten/` next
 to `data/`; render outputs to the local cache; logs to
 `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs` (14 days, no student data).

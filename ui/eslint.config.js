@@ -57,14 +57,14 @@ export default defineConfig(
         ...['alert', 'confirm', 'prompt'].map((property) => ({
           object: 'window',
           property,
-          message: 'Use confirmDialog (app.js) or askConfirm (editor-init.js).',
+          message: 'Use confirmDialog (components/dialog.ts) or askConfirm (editor/bridge.ts).',
         })),
       ],
       'no-restricted-globals': [
         'error',
         ...['alert', 'confirm', 'prompt'].map((name) => ({
           name,
-          message: 'Use confirmDialog (app.js) or askConfirm (editor-init.js).',
+          message: 'Use confirmDialog (components/dialog.ts) or askConfirm (editor/bridge.ts).',
         })),
       ],
     },

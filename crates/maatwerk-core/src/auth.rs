@@ -4,11 +4,11 @@
 //! recovery codes, stored in `gebruikers/<id>.json` as `pinHash` and `recoveryCodeHashes`. An
 //! absent `pinHash` means "no PIN yet": that user sets one at the next login.
 //!
-//! The PIN guards the shared PC, not the files (anyone with write access to the folder can edit
-//! them). [`Auth`] keeps who logged in on this machine, so the admin-only operations (resetting
-//! a teacher's PIN) do not trust the UI, and a growing delay per wrong attempt. The app keeps
-//! the wrong-attempt counts in a file on this PC ([`Auth::persistent`], never the shared
-//! folder), so a restart does not reset them (review 1.0 m4, user 2026-12-13).
+//! The PIN guards the app on a shared PC, not the files: those are encrypted with the app's key
+//! (ADR-0012), not with a PIN. [`Auth`] keeps who logged in on this machine, so the admin-only
+//! operations (resetting a teacher's PIN) do not trust the UI, and a growing delay per wrong
+//! attempt. The app keeps the wrong-attempt counts in a file on this PC ([`Auth::persistent`],
+//! never the shared folder), so a restart does not reset them (review 1.0 m4, user 2026-12-13).
 
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;

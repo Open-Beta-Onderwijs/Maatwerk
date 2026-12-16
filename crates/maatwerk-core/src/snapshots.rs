@@ -492,8 +492,7 @@ fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize,
     write_zip_of(storage.data_dir().root(), storage.codec(), at)
 }
 
-/// [`write_zip`] for the folder `root` read through `codec` (the migration writes the first
-/// encrypted snapshot before its marker, without a `Storage`).
+/// [`write_zip`] for the folder `root` read through `codec`, without a `Storage`.
 pub(crate) fn write_zip_of(
     root: &Path,
     codec: &Codec,

@@ -74,8 +74,9 @@ decision on provider, cost and privacy. The seams of Step 9 serve both.
    (e.g. 3). The teacher sees the remaining diagnostics if it does not converge.
 4. **Sandbox.** The model's output is only ever Typst source compiled in the sandboxed World
    (one folder, embedded packages only, no network, no file access outside the folder, compile
-   time limit of `instellingen.json`; the headless `check`/`render` of Step 9 have no time limit
-   yet, so an in-app assistant must run them under the editor's watchdog or add one). Model output is never run as anything else.
+   time limit of `instellingen.json`; the headless `check`/`render` of Step 9 have their own,
+   `assignment::with_time_limit`, which the assistant's check uses too). Model output is never
+   run as anything else.
 5. **Cost.** Per-request cost on the teacher's or school's key; show nothing that implies it is
    free. A monthly cap or a confirmation for long requests may be needed (option A).
 6. **Offline.** Maatwerk works fully without network; the assistant is the only part that needs

@@ -18,7 +18,7 @@ and in the macOS and Linux packages; "Over Maatwerk" in the app shows it.
 | serde, serde_json                                | MIT OR Apache-2.0     |
 | sha1                                             | MIT OR Apache-2.0     |
 | sha2 (integrity stamp)                           | MIT OR Apache-2.0     |
-| zip (migration backup, snapshots)                | MIT                   |
+| zip (snapshots)                                  | MIT                   |
 | argon2, password-hash (PIN hashes)               | MIT OR Apache-2.0     |
 | thiserror                                        | MIT OR Apache-2.0     |
 | base64                                           | MIT OR Apache-2.0     |
@@ -27,7 +27,7 @@ and in the macOS and Linux packages; "Over Maatwerk" in the app shows it.
 | tracing                                          | MIT                   |
 | tracing-subscriber                               | MIT                   |
 | specta, specta-typescript, tauri-specta          | MIT                   |
-| typst, typst-pdf, -svg, -kit, -ide (0.14.2)      | Apache-2.0            |
+| typst, typst-layout, -pdf, -svg, -kit, -ide      | Apache-2.0            |
 | time                                             | MIT OR Apache-2.0     |
 | lopdf (PDF merge)                                | MIT                   |
 | image (thumbnails, clipboard PNG)                | MIT OR Apache-2.0     |
@@ -84,10 +84,10 @@ the vendor's permission, recorded here.
 | Source Serif 4 (12 static styles)                               | `crates/maatwerk-core/assets/fonts/` (from the reference) | OFL-1.1 (`OFL-SourceSerif4.md`)                              |
 | STIX Two Math                                                   | `crates/maatwerk-core/assets/fonts/` (from the reference) | OFL-1.1 (`OFL-STIXTwo.txt`)                                  |
 | Noto Color Emoji (COLRv1, `NotoColorEmoji-COLRv1.ttf`)          | `crates/maatwerk-core/assets/fonts/` (see below)          | OFL-1.1 (`OFL-NotoColorEmoji.txt`)                           |
-| Libertinus Serif                                                | `typst-assets` 0.14.2 (`fonts` feature, via `typst-kit`)  | OFL-1.1                                                      |
-| New Computer Modern 10, New Computer Modern Math                | `typst-assets` 0.14.2                                     | GUST Font License                                            |
-| DejaVu Sans Mono                                                | `typst-assets` 0.14.2                                     | Bitstream Vera Fonts licence (DejaVu changes: public domain) |
-| Foxit standard PDF fonts (Sans, Serif, Fixed, Symbol, Dingbats) | `typst-assets` 0.14.2 (used by Typst for PDF images)      | BSD-3-Clause (PDFium)                                        |
+| Libertinus Serif                                                | `typst-assets` 0.15.1 (`fonts` feature, via `typst-kit`)  | OFL-1.1                                                      |
+| New Computer Modern 10, New Computer Modern Math                | `typst-assets` 0.15.1                                     | GUST Font License                                            |
+| DejaVu Sans Mono                                                | `typst-assets` 0.15.1                                     | Bitstream Vera Fonts licence (DejaVu changes: public domain) |
+| Foxit standard PDF fonts (Sans, Serif, Fixed, Symbol, Dingbats) | `typst-assets` 0.15.1 (used by Typst for PDF images)      | BSD-3-Clause (PDFium)                                        |
 
 The Typst-embedded fonts are kept for parity: the reference CLI had them too (raw text uses DejaVu
 Sans Mono, the rapport's bold table header uses Libertinus Serif for `●`/`◇`). Emoji come from the

@@ -52,9 +52,10 @@ a real copy (500+ students).
   modals 5 times, and prints median / p90 / max per span plus the main thread's long tasks.
   `--cpu 4` throttles the webview 4x (CDP), as a stand-in for a school laptop; `--admin 1`
   logs in as the admin.
-- Data: `node tools/fixtures/generate.mjs school <dir>/shared/data`, then
-  `maatwerk-cli migrate --apply --backup-dir <dir>/backups <dir>/shared/data` (600 students,
-  4 vakken, 2 years). The real copy is measured by the user, outside the repo.
+- Data: `node tools/fixtures/generate.mjs school <dir>/plain`, then
+  `maatwerk-cli encrypt <dir>/plain <dir>/shared/data` with the key of the exe (600 students,
+  4 vakken, 2 years; until 0.29 the fixture was migrated instead). The real copy is measured by
+  the user, outside the repo.
 - Machine: Windows 11, 16 logical CPUs, release build, 2026-10-31. Times in ms.
 
 ### Baseline (before any change)

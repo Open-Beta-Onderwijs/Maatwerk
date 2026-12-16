@@ -2,8 +2,8 @@
 
 //! Developer tools for encrypted folders (ADR-0012 item 8): `maatwerk-cli decrypt` and
 //! `encrypt`, with the KEK the developer passes (from `.env`), never the app's. Both write a new
-//! folder and never change the source. Not shipped to schools. Independent of the migrations
-//! (step 54b, decision 196): the plain format lives on only here.
+//! folder and never change the source. Nothing in the app calls them, only the CLI; the plain
+//! format lives on only here (step 54b, decision 196).
 //!
 //! - [`decrypt_folder`]: an encrypted folder to a plain folder (`schema_version` 3), every file
 //!   under its logical name. `sleutels.json`, a leftover claim file and `snapshots/` are left out
@@ -20,7 +20,7 @@
 
 #![allow(
     clippy::disallowed_methods,
-    reason = "developer tools, not shipped to schools: run by the developer on a test folder"
+    reason = "developer tools, not called by the app: run by the developer on a test folder"
 )]
 
 use std::fs;

@@ -1472,7 +1472,7 @@ td.grade-override-stale::after {
 
 /* ══ Former inline styles (Step 3a, strict CSP) ═══════════════════════════════
    The reference set these with style="" attributes, which the CSP blocks.
-   Values computed at render time use data attributes (src/legacy/style-data.ts).
+   Values computed at render time use data attributes (src/utils/style-data.ts).
    Small utilities first, then per component. Pixel-identical to the reference. */
 
 .screen-header--h32 {

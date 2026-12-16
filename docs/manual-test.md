@@ -17,9 +17,8 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
    `D:\maatwerk-test\` (it uses `data\` next to the exe), or set `MAATWERK_DATA_DIR`:
    `$env:MAATWERK_DATA_DIR = 'D:\maatwerk-test\data'; .\maatwerk.exe` (PowerShell).
 3. Keep the old app closed while testing on the same copy (old and new never share a folder).
-4. Since 1.0 (step 39a) the app does not convert the old app's (v1) folder any more: convert a
-   copy with Maatwerk 0.29 first (M-MIG-1 there), then test the rest on it. A v2 folder still gets
-   the conversion screen.
+4. The app converts no older folder any more (step 54b, M-MIG-6): open the copy with Maatwerk 0.47
+   first, and a folder of the old app (v1) with 0.29 before that (`docs/cutover-runbook.md`).
 
 ## Start (M-START)
 
@@ -242,7 +241,7 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 - [ ] **M-OPD-1** "+ Opdracht toevoegen" creates the folder `opdrachten\<id>\` with
       `opdracht.json`, `opdracht.typ` (base template), `main.typ` and `lib.typ` (C14). "Kopiëren"
       copies the folder, images included ("Opdracht gekopieerd als …"); delete removes the folder.
-      `typst compile main.typ` (plain Typst CLI 0.14) in an opdracht folder makes a PDF.
+      `typst compile main.typ` (plain Typst CLI 0.15) in an opdracht folder makes a PDF.
 - [ ] **M-OPD-2** Opening an opdracht shows the editor with the preview. Typing updates the
       preview within a moment (only the changed pages redraw; the scroll position stays);
       toolbar buttons insert their markup; Ctrl+scroll zooms the preview. A Typst error is

@@ -6,7 +6,7 @@
 //! cargo run --release -p maatwerk-core --example editor_latency -- <typ file> <edits>
 //! ```
 //!
-//! One `EditorSession` on the v1 opdracht with the preview inputs; every edit types one more
+//! One `EditorSession` on the opdracht with the preview inputs; every edit types one more
 //! character into the second paragraph and compiles. Prints the cold compile, then median / p90
 //! / max of layout and SVG time per edit and the pages sent, and the same edits as one-shot
 //! renders (a fresh World and every page, as the old preview did per compile). Peak memory is
