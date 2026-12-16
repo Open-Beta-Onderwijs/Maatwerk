@@ -1064,6 +1064,8 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   await page.locator('#f-esave').click();
   await expect(page.locator('.toast-persistent')).toBeVisible();
   await withMock(page, (m) => m.clearFaults());
+  // The message stays until dismissed and lies over the footer.
+  await page.locator('.toast-persistent .toast-dismiss').click();
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg--exam-edit')).toHaveCount(0);
   await expect(async () => {

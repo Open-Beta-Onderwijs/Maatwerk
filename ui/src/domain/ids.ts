@@ -89,8 +89,9 @@ export function sortStudents<T extends Partial<Student>>(list: T[]): T[] {
 }
 
 /**
- * The same order for the screen, as a new list, with the jaarlaag of {@link studentJaarlaag}: an
- * "H4a" student stands under jaarlaag 4. The shared file keeps the order of {@link sortStudents}.
+ * The list for the screen, as a new list: by the jaarlaag of {@link studentJaarlaag} (an "H4a"
+ * student stands under jaarlaag 4), then stamklas; within a class in the order of the shared
+ * file, which {@link sortStudents} writes.
  */
 export function studentsForScreen<
   T extends NameParts & { stamklas?: string; jaarlaag?: string | number },
@@ -98,9 +99,7 @@ export function studentsForScreen<
   const keyed = list.map((s) => ({ s, jaarlaag: studentJaarlaag(s) }));
   keyed.sort(
     (a, b) =>
-      nlNumeric(a.jaarlaag, b.jaarlaag) ||
-      nlNumeric(a.s.stamklas ?? '', b.s.stamklas ?? '') ||
-      compareStudents(a.s, b.s),
+      nlNumeric(a.jaarlaag, b.jaarlaag) || nlNumeric(a.s.stamklas ?? '', b.s.stamklas ?? ''),
   );
   return keyed.map(({ s }) => s);
 }
