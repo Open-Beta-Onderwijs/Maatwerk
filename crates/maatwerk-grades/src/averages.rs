@@ -2,7 +2,9 @@
 
 //! The weighted year average and the SE average of one student (decisions 9, 10).
 
-use crate::attempts::{HistoryEntry, best_attempt, families, resolve_best_attempts};
+use std::collections::HashMap;
+
+use crate::attempts::{HistoryEntry, best_attempt, best_of_history, families};
 use crate::model::{Exam, ScoreRecord};
 use crate::round::{AverageFormat, is_fail_shown, round0, shown_average};
 use crate::stats::{BinStep, Histogram, Stats, histogram, mean, stats};
@@ -33,26 +35,26 @@ pub fn year_average(exams: &[Exam], rec: &ScoreRecord) -> Option<f64> {
 /// (`exams`: the student's tests of all years; a resit without its original in its own school year
 /// uses its own, decision 223).
 pub fn se_average(history: &[HistoryEntry], exams: &[Exam]) -> Option<f64> {
-    weighted(resolve_best_attempts(history).into_iter().filter_map(|i| {
-        let entry = &history[i];
-        // The parent in the same school year: an id can occur in two years, and the other year's
-        // is another test.
-        let original = entry
-            .exam
-            .parent_id
-            .as_deref()
-            .and_then(|parent| {
-                let year = &entry.exam.academic_year;
-                exams
-                    .iter()
-                    .find(|e| e.id == parent && &e.academic_year == year)
-            })
-            .unwrap_or(&entry.exam);
-        original
-            .is_pta()
-            .then(|| entry.grade().map(|g| (original.weight_se(), g)))
-            .flatten()
-    }))
+    // By school year and id: an id can occur in two years, and the other year's is another test.
+    let mut by_id: HashMap<(Option<&str>, &str), &Exam> = HashMap::new();
+    for exam in exams {
+        by_id
+            .entry((exam.academic_year.as_deref(), &exam.id))
+            .or_insert(exam);
+    }
+    weighted(
+        best_of_history(history)
+            .into_iter()
+            .filter_map(|(i, grade)| {
+                let exam = &history[i].exam;
+                let original = exam
+                    .parent_id
+                    .as_deref()
+                    .and_then(|parent| by_id.get(&(exam.academic_year.as_deref(), parent)).copied())
+                    .unwrap_or(exam);
+                Some((original.is_pta().then(|| original.weight_se())?, grade?))
+            }),
+    )
 }
 
 /// The mean of students' averages as shown under `fmt` (decisions 21, 92): the jaarlaag average,
@@ -329,6 +331,41 @@ mod tests {
         let exams = vec![other_year, orphan.clone(), normal.clone()];
         let history = vec![entry(orphan, 8.0), entry(normal, 6.0)];
         assert_eq!(se_average(&history, &exams), Some(7.0));
+    }
+
+    /// The SE average as it was written before review 1.0 m40 (a scan of `exams` per attempt).
+    fn slow_se_average(history: &[HistoryEntry], exams: &[Exam]) -> Option<f64> {
+        use crate::attempts::resolve_best_attempts;
+        weighted(resolve_best_attempts(history).into_iter().filter_map(|i| {
+            let entry = &history[i];
+            let original = entry
+                .exam
+                .parent_id
+                .as_deref()
+                .and_then(|parent| {
+                    let year = &entry.exam.academic_year;
+                    exams
+                        .iter()
+                        .find(|e| e.id == parent && &e.academic_year == year)
+                })
+                .unwrap_or(&entry.exam);
+            original
+                .is_pta()
+                .then(|| entry.grade().map(|g| (original.weight_se(), g)))
+                .flatten()
+        }))
+    }
+
+    #[test]
+    fn the_grouped_rewrite_gives_the_same_se_average() {
+        let mut graded = 0;
+        for history in crate::attempts::tests::histories() {
+            let exams: Vec<Exam> = history.iter().map(|e| e.exam.clone()).collect();
+            let got = se_average(&history, &exams);
+            assert_eq!(got, slow_se_average(&history, &exams));
+            graded += usize::from(got.is_some());
+        }
+        assert!(graded > 200, "{graded} histories with an SE average");
     }
 
     fn fmt(method: crate::round::Method, decimals: u8) -> AverageFormat {

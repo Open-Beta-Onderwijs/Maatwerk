@@ -3,7 +3,7 @@
 //! Attempts: an original test with its inhaal and herkansing (decision 8).
 
 use std::cmp::Ordering;
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 use serde::Deserialize;
 
@@ -111,51 +111,64 @@ impl HistoryEntry {
 }
 
 fn compare_history(a: &HistoryEntry, b: &HistoryEntry) -> Ordering {
-    let year = |e: &HistoryEntry| e.exam.academic_year.clone().unwrap_or_default();
     let number = |e: &HistoryEntry| e.exam.volgnummer.unwrap_or(0.0);
-    year(a)
-        .cmp(&year(b))
+    year_of(&a.exam)
+        .cmp(year_of(&b.exam))
         .then(number(a).partial_cmp(&number(b)).unwrap_or(Ordering::Equal))
+}
+
+/// The school year, empty when the exam has none.
+fn year_of(exam: &Exam) -> &str {
+    exam.academic_year.as_deref().unwrap_or("")
 }
 
 /// Indexes into `history` of the attempt that counts per family, in history order (school year,
 /// then volgnummer). A family in which nothing has a grade keeps its earliest attempt, so the
 /// test stays visible in the student's list.
 pub fn resolve_best_attempts(history: &[HistoryEntry]) -> Vec<usize> {
+    best_of_history(history)
+        .into_iter()
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// As [`resolve_best_attempts`], with the grade of each: every grade is calculated once.
+pub(crate) fn best_of_history(history: &[HistoryEntry]) -> Vec<(usize, Option<f64>)> {
     // The school year too: an id can occur in two years, and those are different tests.
-    let family_key = |e: &HistoryEntry| {
-        let id = e.exam.parent_id.as_deref().unwrap_or(&e.exam.id);
-        format!("{}/{id}", e.exam.academic_year.as_deref().unwrap_or(""))
-    };
-    let mut keys: Vec<String> = Vec::new();
-    for entry in history {
-        let key = family_key(entry);
-        if !keys.contains(&key) {
-            keys.push(key);
-        }
+    let mut index: HashMap<(&str, &str), usize> = HashMap::new();
+    let mut families: Vec<Vec<usize>> = Vec::new();
+    for (i, entry) in history.iter().enumerate() {
+        let exam = &entry.exam;
+        let key = (
+            year_of(exam),
+            exam.parent_id.as_deref().unwrap_or(exam.id.as_str()),
+        );
+        let family = *index.entry(key).or_insert_with(|| {
+            families.push(Vec::new());
+            families.len() - 1
+        });
+        families[family].push(i);
     }
-    let mut chosen: Vec<usize> = keys
-        .iter()
-        .map(|key| {
-            let mut members: Vec<usize> = (0..history.len())
-                .filter(|&i| family_key(&history[i]) == *key)
-                .collect();
+    let mut chosen: Vec<(usize, Option<f64>)> = families
+        .into_iter()
+        .map(|mut members| {
             members.sort_by(|&a, &b| by_attempt(&&history[a].exam, &&history[b].exam));
-            let mut best = members[0];
-            for &i in &members {
-                if history[i].grade().unwrap_or(-1.0) > history[best].grade().unwrap_or(-1.0) {
-                    best = i;
+            let mut best = (members[0], history[members[0]].grade());
+            for &i in &members[1..] {
+                let grade = history[i].grade();
+                if grade.unwrap_or(-1.0) > best.1.unwrap_or(-1.0) {
+                    best = (i, grade);
                 }
             }
             best
         })
         .collect();
-    chosen.sort_by(|&a, &b| compare_history(&history[a], &history[b]));
+    chosen.sort_by(|a, b| compare_history(&history[a.0], &history[b.0]));
     chosen
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use serde_json::{Value, json};
 
     use super::*;
@@ -293,6 +306,88 @@ mod tests {
             entry("a", None, 1, "2025-2026", 1, Some(6.0)),
         ];
         assert_eq!(resolve_best_attempts(&history), vec![1]);
+    }
+
+    /// The rules as they were written before review 1.0 m40 (quadratic), for histories without
+    /// resit chains (`histories` below).
+    fn slow_resolve(history: &[HistoryEntry]) -> Vec<usize> {
+        let key = |e: &HistoryEntry| {
+            let id = e.exam.parent_id.as_deref().unwrap_or(&e.exam.id);
+            format!("{}/{id}", e.exam.academic_year.as_deref().unwrap_or(""))
+        };
+        let mut keys: Vec<String> = Vec::new();
+        for e in history {
+            if !keys.contains(&key(e)) {
+                keys.push(key(e));
+            }
+        }
+        let mut chosen: Vec<usize> = keys
+            .iter()
+            .map(|k| {
+                let mut members: Vec<usize> = (0..history.len())
+                    .filter(|&i| key(&history[i]) == *k)
+                    .collect();
+                members.sort_by(|&a, &b| by_attempt(&&history[a].exam, &&history[b].exam));
+                let mut best = members[0];
+                for &i in &members {
+                    if history[i].grade().unwrap_or(-1.0) > history[best].grade().unwrap_or(-1.0) {
+                        best = i;
+                    }
+                }
+                best
+            })
+            .collect();
+        chosen.sort_by(|&a, &b| compare_history(&history[a], &history[b]));
+        chosen
+    }
+
+    /// 400 pseudo-random histories (fixed seed): originals, their resits and orphans, in two
+    /// school years with the same ids, with ties, equal attempt numbers and missing grades.
+    pub(crate) fn histories() -> Vec<Vec<HistoryEntry>> {
+        let mut state = 20_261_214_u64;
+        let mut below = |n: u64| {
+            state = state
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1);
+            (state >> 33) % n
+        };
+        (0..400)
+            .map(|_| {
+                (0..below(14))
+                    .map(|_| {
+                        let parent = match below(5) {
+                            0 | 1 => Some(format!("t{}", below(4))),
+                            2 => Some(format!("gone{}", below(2))),
+                            _ => None,
+                        };
+                        let id = match parent {
+                            Some(_) => format!("r{}", below(1000)),
+                            None => format!("t{}", below(4)),
+                        };
+                        let year = ["2024-2025", "2025-2026"][below(2) as usize];
+                        let score = (below(4) > 0).then(|| below(5) as f64);
+                        let mut e = entry(
+                            &id,
+                            parent.as_deref(),
+                            1 + below(3) as u32,
+                            year,
+                            below(3) as u32,
+                            score,
+                        );
+                        e.exam.exam_type = (below(4) > 0).then(|| "pta".to_owned());
+                        e.exam.weging_se = Some(below(4) as f64);
+                        e
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_grouped_rewrite_chooses_the_same_attempts() {
+        for history in histories() {
+            assert_eq!(resolve_best_attempts(&history), slow_resolve(&history));
+        }
     }
 
     #[test]
