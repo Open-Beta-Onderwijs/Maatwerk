@@ -112,7 +112,7 @@ html[data-theme='dark'] .po-sc-table {
 
   /* Accent: blauw unless data-accent says otherwise (2.2). */
   --accent: #2f6fd6;
-  --accent-text-light: #2f6fd6;
+  --accent-text-light: #2f6ed5;
   --accent-text-dark: #598cde;
   --on-accent: #ffffff;
   --anti: #c2540f;
@@ -172,30 +172,31 @@ html[data-theme='dark'] {
 }
 
 /* ── Accents (2.2): fill, text light, text dark, on-accent, anti ───────────── */
+/* The text shades pass 4.5:1 on --surface and --bg of their theme (tests/contrast.test.ts). */
 /* prettier-ignore */
 html[data-accent='rood']      { --accent: #c93636; --accent-text-light: #c93636; --accent-text-dark: #d66868; --anti: #0f7f86; }
 /* prettier-ignore */
-html[data-accent='oranje']    { --accent: #c2540f; --accent-text-light: #c2540f; --accent-text-dark: #ce763f; --anti: #2f6fd6; }
+html[data-accent='oranje']    { --accent: #c2540f; --accent-text-light: #bb510e; --accent-text-dark: #ce763f; --anti: #2f6fd6; }
 /* prettier-ignore */
-html[data-accent='geel']      { --accent: #e5ae0b; --accent-text-light: #916e0a; --accent-text-dark: #e5ae0b; --anti: #4f46c8; --on-accent: #2a2000; }
+html[data-accent='geel']      { --accent: #e5ae0b; --accent-text-light: #8e6c0a; --accent-text-dark: #e5ae0b; --anti: #4f46c8; --on-accent: #2a2000; }
 /* prettier-ignore */
 html[data-accent='groen']     { --accent: #24804e; --accent-text-light: #24804e; --accent-text-dark: #509971; --anti: #c2387a; }
 /* prettier-ignore */
-html[data-accent='blauw']     { --accent: #2f6fd6; --accent-text-light: #2f6fd6; --accent-text-dark: #598cde; --anti: #c2540f; }
+html[data-accent='blauw']     { --accent: #2f6fd6; --accent-text-light: #2f6ed5; --accent-text-dark: #598cde; --anti: #c2540f; }
 /* prettier-ignore */
 html[data-accent='indigo']    { --accent: #4f46c8; --accent-text-light: #4f46c8; --accent-text-dark: #847ed8; --anti: #e5ae0b; --on-anti: #2a2000; }
 /* prettier-ignore */
 html[data-accent='paars']     { --accent: #8a3fc2; --accent-text-light: #8a3fc2; --accent-text-dark: #ad79d4; --anti: #5a7a12; }
 /* prettier-ignore */
-html[data-accent='koraal']    { --accent: #c8492f; --accent-text-light: #c8492f; --accent-text-dark: #d36d59; --anti: #1f3a93; }
+html[data-accent='koraal']    { --accent: #c8492f; --accent-text-light: #c4482e; --accent-text-dark: #d36d59; --anti: #1f3a93; }
 /* prettier-ignore */
-html[data-accent='koper']     { --accent: #ae611c; --accent-text-light: #ae611c; --accent-text-dark: #ba793e; --anti: #0f7f86; }
+html[data-accent='koper']     { --accent: #ae611c; --accent-text-light: #a95e1b; --accent-text-dark: #ba793e; --anti: #0f7f86; }
 /* prettier-ignore */
-html[data-accent='oker']      { --accent: #9a6a12; --accent-text-light: #9a6a12; --accent-text-dark: #ae8841; --anti: #4f46c8; }
+html[data-accent='oker']      { --accent: #9a6a12; --accent-text-light: #976812; --accent-text-dark: #ae8841; --anti: #4f46c8; }
 /* prettier-ignore */
-html[data-accent='mint']      { --accent: #13866e; --accent-text-light: #13866e; --accent-text-dark: #369884; --anti: #a3248f; }
+html[data-accent='mint']      { --accent: #13866e; --accent-text-light: #127f69; --accent-text-dark: #369884; --anti: #a3248f; }
 /* prettier-ignore */
-html[data-accent='turquoise'] { --accent: #0f7f86; --accent-text-light: #0f7f86; --accent-text-dark: #3f999e; --anti: #c93636; }
+html[data-accent='turquoise'] { --accent: #0f7f86; --accent-text-light: #0f7d84; --accent-text-dark: #3f999e; --anti: #c93636; }
 /* prettier-ignore */
 html[data-accent='leisteen']  { --accent: #4a5568; --accent-text-light: #4a5568; --accent-text-dark: #b8c2d1; --anti: #c2540f; }
 /* prettier-ignore */

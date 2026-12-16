@@ -95,23 +95,24 @@ school's SVG), and the logo diamond gets a `#5B6B80` outline.
 colours near that rainbow colour (rood: koraal, bordeaux; oranje: koper, bruin; geel: oker, olijf;
 groen: mint, bos; blauw: turquoise, marine; indigo: leisteen, zwart; paars: roze, magenta).
 Default `blauw`, default theme light. Both are remembered per user (decision 7.7 in ROADMAP).
-Every fill passes 4.5:1 against its `--on-accent` text, and every dark `--accent-text` passes
-4.5:1 on the dark surface.
+Every fill passes 4.5:1 against its `--on-accent` text, and every `--accent-text` passes
+4.5:1 on the surface and the window background of its theme (eight light shades slightly darker
+than the fill since review 1.0 m70).
 
 | Name      | `--accent` (fill) | `--accent-text` light | `--accent-text` dark | `--on-accent` | `--anti` (SE colour) |
 | --------- | ----------------- | --------------------- | -------------------- | ------------- | -------------------- |
 | rood      | `#C93636`         | `#C93636`             | `#D66868`            | `#FFFFFF`     | `#0F7F86`            |
-| oranje    | `#C2540F`         | `#C2540F`             | `#CE763F`            | `#FFFFFF`     | `#2F6FD6`            |
-| geel      | `#E5AE0B`         | `#916E0A`             | `#E5AE0B`            | `#2A2000`     | `#4F46C8`            |
+| oranje    | `#C2540F`         | `#BB510E`             | `#CE763F`            | `#FFFFFF`     | `#2F6FD6`            |
+| geel      | `#E5AE0B`         | `#8E6C0A`             | `#E5AE0B`            | `#2A2000`     | `#4F46C8`            |
 | groen     | `#24804E`         | `#24804E`             | `#509971`            | `#FFFFFF`     | `#C2387A`            |
-| blauw     | `#2F6FD6`         | `#2F6FD6`             | `#598CDE`            | `#FFFFFF`     | `#C2540F`            |
+| blauw     | `#2F6FD6`         | `#2F6ED5`             | `#598CDE`            | `#FFFFFF`     | `#C2540F`            |
 | indigo    | `#4F46C8`         | `#4F46C8`             | `#847ED8`            | `#FFFFFF`     | `#E5AE0B`            |
 | paars     | `#8A3FC2`         | `#8A3FC2`             | `#AD79D4`            | `#FFFFFF`     | `#5A7A12`            |
-| koraal    | `#C8492F`         | `#C8492F`             | `#D36D59`            | `#FFFFFF`     | `#1F3A93`            |
-| koper     | `#AE611C`         | `#AE611C`             | `#BA793E`            | `#FFFFFF`     | `#0F7F86`            |
-| oker      | `#9A6A12`         | `#9A6A12`             | `#AE8841`            | `#FFFFFF`     | `#4F46C8`            |
-| mint      | `#13866E`         | `#13866E`             | `#369884`            | `#FFFFFF`     | `#A3248F`            |
-| turquoise | `#0F7F86`         | `#0F7F86`             | `#3F999E`            | `#FFFFFF`     | `#C93636`            |
+| koraal    | `#C8492F`         | `#C4482E`             | `#D36D59`            | `#FFFFFF`     | `#1F3A93`            |
+| koper     | `#AE611C`         | `#A95E1B`             | `#BA793E`            | `#FFFFFF`     | `#0F7F86`            |
+| oker      | `#9A6A12`         | `#976812`             | `#AE8841`            | `#FFFFFF`     | `#4F46C8`            |
+| mint      | `#13866E`         | `#127F69`             | `#369884`            | `#FFFFFF`     | `#A3248F`            |
+| turquoise | `#0F7F86`         | `#0F7D84`             | `#3F999E`            | `#FFFFFF`     | `#C93636`            |
 | leisteen  | `#4A5568`         | `#4A5568`             | `#B8C2D1`            | `#FFFFFF`     | `#C2540F`            |
 | roze      | `#C2387A`         | `#C2387A`             | `#D16A9B`            | `#FFFFFF`     | `#24804E`            |
 | bordeaux  | `#8E2340`         | `#8E2340`             | `#BB7B8C`            | `#FFFFFF`     | `#13866E`            |
