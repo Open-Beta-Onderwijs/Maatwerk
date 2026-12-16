@@ -17,6 +17,7 @@ import {
   scoreFile,
   teacherMayWrite,
   type ExamLike,
+  type GroupLike,
   type ScoreWriteContext,
 } from './rights';
 
@@ -55,7 +56,7 @@ function ctx(records: Record<string, Record<string, unknown>> = {}): ScoreWriteC
 describe('rights', () => {
   it('finds the own students of a vak and the bestuur', () => {
     const groups = [
-      { subject: 'nat', docenten: ['a'], student_ids: [1, '2'] },
+      { subject: 'nat', docenten: ['a'], student_ids: ['1', '2'] },
       { subject: 'nat', docenten: ['b'], student_ids: ['3'] },
       { subject: 'bio', docenten: ['a'], student_ids: ['4'] },
     ];
@@ -134,11 +135,18 @@ describe('rights', () => {
     expect(teacherMayWrite('4', old, { scores: {} }, ctx())).toBe(false);
   });
 
-  // Review 35-36 n4: the same reading of odd ids as the core (`str_list`, `as_str`).
-  it('reads listed observatie ids as text and projectgroep ids only as text', () => {
+  // Review 1.0 m14: an id is a text, a number is no id, as the core's `ids.rs`.
+  it('reads observatie, projectgroep, teacher and student ids only as text', () => {
     exams.t3 = { kind: 'toets', obs_ids: [7] as unknown as string[] };
     const old = { observations: { t3: ['7'] } };
-    expect(teacherMayWrite('3', old, { observations: { t3: [] } }, ctx())).toBe(false);
+    // The exam lists no observatie '7', so dropping it is allowed.
+    expect(teacherMayWrite('3', old, { observations: { t3: [] } }, ctx())).toBe(true);
+
+    const numeric = [
+      { subject: 'nat', docenten: [5], student_ids: ['1'] },
+      { subject: 'nat', docenten: ['5'], student_ids: [2, '3'] },
+    ] as unknown as GroupLike[];
+    expect([...ownStudentIds(numeric, 'nat', '5')]).toEqual(['3']);
 
     exams.p3 = {
       kind: 'po',
@@ -147,6 +155,24 @@ describe('rights', () => {
     const grading = { scores: { p3: { c1: 2 } }, po: { p3: { projectgroep: 5 } } };
     // The core sees no group id, so no move into the group.
     expect(teacherMayWrite('4', null, grading, ctx({ '6': grading }))).toBe(false);
+
+    // A numeric member is no member: no own student in the projectgroep.
+    exams.p4 = {
+      kind: 'po',
+      projectgroepen: [{ id: 'g', student_ids: [1, '3'] as unknown as string[] }],
+    };
+    const p4 = { scores: { p4: { c1: 2 } }, po: { p4: { projectgroep: 'g' } } };
+    expect(teacherMayWrite('3', null, p4, ctx())).toBe(false);
+  });
+
+  // Review 1.0 n41: as the core's `same_json`.
+  it('takes 7 and 7.0 as one number', () => {
+    const rec = (text: string) => JSON.parse(text) as Record<string, unknown>;
+    const changed = changedExams(
+      rec('{"scores":{"t1":{"q1":7}},"x":[1]}'),
+      rec('{"scores":{"t1":{"q1":7.0}},"x":[1.0]}'),
+    );
+    expect([...changed]).toEqual([]);
   });
 });
 

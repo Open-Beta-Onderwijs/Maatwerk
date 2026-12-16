@@ -14,8 +14,8 @@ export interface GroupLike {
   subject?: string;
   name?: string;
   subcategory?: string | null;
-  docenten?: readonly (string | number)[];
-  student_ids?: readonly (string | number)[];
+  docenten?: readonly string[];
+  student_ids?: readonly string[];
 }
 
 export interface ExamLike {
@@ -23,7 +23,7 @@ export interface ExamLike {
   subcategory?: string | null;
   subcategories?: readonly string[] | null;
   obs_ids?: readonly string[];
-  projectgroepen?: readonly { id: string; student_ids: readonly (string | number)[] }[];
+  projectgroepen?: readonly { id: string; student_ids: readonly string[] }[];
 }
 
 type Rec = Record<string, unknown> | null | undefined;
@@ -78,8 +78,8 @@ export function ownStudentIds(
   for (const g of groups) {
     if (g.subject?.toLowerCase() !== vak.toLowerCase()) continue;
     if (!groupFitsExam(g, exam)) continue;
-    if (!(g.docenten ?? []).some((d) => String(d) === userId)) continue;
-    for (const s of g.student_ids ?? []) out.add(String(s));
+    if (!strList(g.docenten).includes(userId)) continue;
+    for (const s of strList(g.student_ids)) out.add(s);
   }
   return out;
 }
@@ -107,10 +107,9 @@ const entry = (rec: Rec, key: string, exam: string): unknown => {
   const m = rec?.[key];
   return isObj(m) ? m[exam] : undefined;
 };
-const strList = (v: unknown): string[] =>
-  Array.isArray(v)
-    ? v.filter((x) => typeof x === 'string' || typeof x === 'number').map(String)
-    : [];
+/** The ids (or texts) in a list: an id is a text, a number is none (as the core's `ids.rs`). */
+export const strList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 /** Per exam id the entries that differ; `'*'` for any other key. */
 export function changedExams(old: Rec, next: Rec): Set<string> {
@@ -171,7 +170,10 @@ const sortedJson = (v: unknown): string =>
     isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x,
   );
 
-/** Equal as JSON values (key order does not matter, as in the core). */
+/**
+ * Equal as JSON values, as the core's `same_json`: the key order does not matter, `7` and `7.0`
+ * are one number (review 1.0 n41).
+ */
 const same = (a: unknown, b: unknown) => sortedJson(a) === sortedJson(b);
 
 export interface ScoreWriteContext {
@@ -219,7 +221,6 @@ function examChangeAllowed(
       if (!same(entry(old, k, examId), entry(next, k, examId))) return false;
     const before = strList(entry(old, 'observations', examId));
     const after = strList(entry(next, 'observations', examId));
-    // As the core's `str_list`: numbers count as their text (review 35-36 n4).
     const listed = strList(exam.obs_ids);
     return (
       after.every((o) => before.includes(o)) &&
@@ -235,7 +236,8 @@ function examChangeAllowed(
   };
   if (!same(own(old), own(next))) return false;
   const mine = ctx.own(exam);
-  if (group.student_ids.some((m) => mine.has(String(m)))) return true;
+  const members = strList(group.student_ids);
+  if (members.some((m) => mine.has(m))) return true;
   // Ids only as text, as the core's `as_str` (review 35-36 n4).
   if (typeof group.id !== 'string') return false;
   const pg = (r: Rec): string | undefined => {
@@ -249,8 +251,7 @@ function examChangeAllowed(
     return pg(old) !== undefined || !Object.keys(groupGrading(old, examId)).length;
   if (pg(next) !== group.id) return false;
   const want = sortedJson(grading);
-  return group.student_ids
-    .map(String)
+  return members
     .filter((m) => m !== student)
     .some((m) => sortedJson(groupGrading(ctx.record(m), examId)) === want);
 }
