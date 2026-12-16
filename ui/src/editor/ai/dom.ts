@@ -62,23 +62,26 @@ export function icon(name: IconName, size = 16, stroke = 2): SVGSVGElement {
 }
 
 /**
- * Letters and colour per provider (decision 62, board 59). No vendor logos: letter buttons
- * (user, 2026-11-26).
+ * Letters per provider (decision 62, board 59); the colours are the --provider-* tokens
+ * (tokens.css). No vendor logos: letter buttons (user, 2026-11-26).
  */
-const MONOGRAMS: Record<string, [string, string]> = {
-  claude: ['CC', '#c2540f'],
-  codex: ['GPT', '#1f7045'],
-  gemini: ['G', '#2560bf'],
-  antigravity: ['AG', '#0f7f86'],
-  vibe: ['V', '#c93636'],
-  copilot: ['CP', '#7a33b0'],
+const MONOGRAMS: Record<string, string> = {
+  claude: 'CC',
+  codex: 'GPT',
+  gemini: 'G',
+  antigravity: 'AG',
+  vibe: 'V',
+  copilot: 'CP',
 };
 
 export function monogram(key: string, name: string): { text: string; colour: string } {
   const m = MONOGRAMS[key];
-  if (m) return { text: m[0], colour: m[1] };
+  if (m) return { text: m, colour: `var(--provider-${key})` };
   const text = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2) || '?';
-  return { text: text[0]!.toUpperCase() + text.slice(1).toLowerCase(), colour: '#5d6675' };
+  return {
+    text: text[0]!.toUpperCase() + text.slice(1).toLowerCase(),
+    colour: 'var(--provider-other)',
+  };
 }
 
 /** `el` shows the monogram of `key`: its letters, its colour, a smaller font for three. */

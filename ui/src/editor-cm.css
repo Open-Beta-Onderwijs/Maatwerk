@@ -5,12 +5,13 @@
    <style> element. This sheet is adopted into that shadow root. :host(#cm-container)
    keeps the specificity of the former #cm-container rules. */
 
-/* ── CodeMirror light theme ──────────────────────────────────────────────── */
+/* ── CodeMirror on the app's tokens, light and dark ─────────────────────────
+   Custom properties reach into the shadow root; the --code-* colours are in editor.css. */
 :host(#cm-container) .cm-editor {
   height: 100%;
   font-size: 14px;
-  background: #ffffff;
-  color: #24292e;
+  background: var(--surface);
+  color: var(--text);
 }
 
 :host(#cm-container) .cm-scroller {
@@ -21,17 +22,17 @@
 }
 
 :host(#cm-container) .cm-content {
-  caret-color: #24292e;
+  caret-color: var(--text);
 }
 
 :host(#cm-container) .cm-cursor {
-  border-left-color: #24292e;
+  border-left-color: var(--text);
 }
 
 :host(#cm-container) .cm-gutters {
-  background: #f6f8fa;
-  color: #8b949e;
-  border-right: 1px solid #d0d7de;
+  background: var(--foot);
+  color: var(--muted);
+  border-right: 1px solid var(--border);
 }
 
 :host(#cm-container) .cm-lineNumbers .cm-gutterElement {
@@ -40,46 +41,47 @@
 
 :host(#cm-container) .cm-activeLine {
   background: transparent;
-  box-shadow: inset 3px 0 0 #4a90d9;
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 :host(#cm-container) .cm-activeLineGutter {
-  background: #e8edf4;
-  color: #24292e;
+  background: var(--surface-2);
+  color: var(--text);
 }
 
 :host(#cm-container) .cm-selectionBackground {
-  background: #b3d7ff !important;
+  /* !important: CodeMirror's own rule for a focused editor is more specific. */
+  background: color-mix(in srgb, var(--accent) 35%, var(--surface)) !important;
 }
 
 /* Typst syntax token colours */
 :host(#cm-container) .cm-comment {
-  color: #6a737d;
+  color: var(--code-comment);
   font-style: italic;
 }
 :host(#cm-container) .cm-keyword {
-  color: #6f42c1;
+  color: var(--code-keyword);
 }
 :host(#cm-container) .cm-string {
-  color: #22863a;
+  color: var(--code-string);
 }
 :host(#cm-container) .cm-number {
-  color: #e36209;
+  color: var(--code-number);
 }
 :host(#cm-container) .cm-heading {
-  color: #0550ae;
+  color: var(--code-heading);
   font-weight: bold;
 }
 :host(#cm-container) .cm-strong {
-  color: #b31d28;
+  color: var(--code-strong);
   font-weight: bold;
 }
 :host(#cm-container) .cm-em {
-  color: #735c0f;
+  color: var(--code-em);
   font-style: italic;
 }
 :host(#cm-container) .cm-meta {
-  color: #d73a49;
+  color: var(--code-meta);
 }
 :host(#cm-container) .cm-underline {
   text-decoration: underline;
@@ -102,8 +104,14 @@
 }
 
 :host(#cm-container) .cm-tooltip {
-  border: 1px solid #d0d7de;
+  border: 1px solid var(--border);
   border-radius: 4px;
-  background: #fff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+}
+
+:host(#cm-container) .cm-tooltip-autocomplete > ul > li[aria-selected] {
+  background: var(--accent);
+  color: var(--on-accent);
 }

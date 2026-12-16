@@ -172,7 +172,7 @@ html[data-theme='dark'] {
 }
 
 /* ── Accents (2.2): fill, text light, text dark, on-accent, anti ───────────── */
-/* The text shades pass 4.5:1 on --surface and --bg of their theme (tests/contrast.test.ts). */
+/* The text shades pass 4.5:1 on --surface and --bg of their theme (tests/theme.test.ts). */
 /* prettier-ignore */
 html[data-accent='rood']      { --accent: #c93636; --accent-text-light: #c93636; --accent-text-dark: #d66868; --anti: #0f7f86; }
 /* prettier-ignore */
@@ -259,6 +259,18 @@ html[data-theme='dark'][data-accent='zwart'] .po-sc-table {
   --trend-strong-down: #d92d20;
   /* The pressed option of a segmented control. */
   --segment-pressed: var(--surface);
+  /* A rendered page: white paper in both themes. */
+  --paper: #ffffff;
+  /* The AI providers' monograms (editor/ai/dom.ts): a tile with white letters. The letters alone
+     on a surface: --provider-text-mix of the colour, the rest --text (4.5:1 in both themes). */
+  --provider-claude: #c2540f;
+  --provider-codex: #1f7045;
+  --provider-gemini: #2560bf;
+  --provider-antigravity: #0f7f86;
+  --provider-vibe: #c93636;
+  --provider-copilot: #7a33b0;
+  --provider-other: #5d6675;
+  --provider-text-mix: 100%;
   /* Skeleton placeholders (components/skeleton.ts, spec 3.4). */
   --skel-a: #eef0f3;
   --skel-b: #f7f8fa;
@@ -281,6 +293,7 @@ html[data-theme='dark'] {
   --trend-strong-down: #ff6b5e;
   --segment-pressed: #3a404b;
   --login-picked: #c9ced8;
+  --provider-text-mix: 60%;
   --skel-a: #262b33;
   --skel-b: #323843;
 }
