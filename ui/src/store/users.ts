@@ -7,13 +7,14 @@ import { type Preferences, withPreferences } from '../domain/preferences';
 import { orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import { READ_ONLY_CODE, isReadOnly } from '../services/read-only';
-import { cache, cachedFile, changed, invalidate, load, readOrNull } from './cache';
+import { cache, cachedFile, changed, invalidate, load, readOrNull, refreshOutdated } from './cache';
 import { conflictError, saveEntity, serialize, stampMeta, update } from './io';
 import { getActiveUser, replaceActiveUser, withActiveYear } from './session';
 import type { Config, FilterState, LocalSession, School, StoreError, User } from './types';
 
 // ── Users ──────────────────────────────────────────────────────────────────
 export async function loadUsers(): Promise<User[]> {
+  await refreshOutdated('gebruikers/');
   let users = cache.users.get();
   if (users === undefined) {
     const all = (await window.maatwerk.readAllJson('gebruikers')) as (User | null)[];

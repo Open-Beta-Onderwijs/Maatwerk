@@ -12,7 +12,7 @@
 
 import type { Exam, Group, Observatie, Opdracht } from '../domain/types';
 import type { Rubric } from '../domain/rubric';
-import { orFallback } from '../bridge/errors';
+import { errorCode, isUnusableFolder, orFallback } from '../bridge/errors';
 import { decode } from '../domain/v2';
 import type { User } from './types';
 
@@ -121,8 +121,52 @@ export function readOrNull(relPath: string): Promise<unknown> {
   return orFallback(window.maatwerk.readJson(relPath), null, 'store');
 }
 
+/** What `readChanged` gives for a file that exists but could not be read now. */
+export const UNREADABLE = Symbol('unreadable');
+
+/**
+ * Re-reads a file that changed: null when it is gone (or no longer for this login), `UNREADABLE`
+ * when the read failed (OneDrive still syncing, damaged). That is not a deleted file: the caller
+ * keeps what it has (review 1.0 m11).
+ */
+export async function readChanged(relPath: string): Promise<unknown> {
+  try {
+    return decode(relPath, await window.maatwerk.readJson(relPath));
+  } catch (e) {
+    if (isUnusableFolder(e)) throw e;
+    if (errorCode(e) === 'forbidden') return null;
+    console.warn('[store]', e instanceof Error ? e.message : e);
+    return UNREADABLE;
+  }
+}
+
+/**
+ * Cached data that is out of date because the changed file could not be read: path -> reading it
+ * again. The screens keep the last known version; the next load of the data tries once more.
+ */
+const outdated = new Map<string, () => Promise<unknown>>();
+
+export function markOutdated(relPath: string, reread: () => Promise<unknown>): void {
+  outdated.set(relPath, reread);
+}
+
+/** The file changed again: that read decides. */
+export function clearOutdated(relPath: string): void {
+  outdated.delete(relPath);
+}
+
+/** Reads the outdated files whose path starts with `prefix` again; for the loads below. */
+export async function refreshOutdated(prefix: string): Promise<void> {
+  for (const [path, reread] of [...outdated]) {
+    if (!path.startsWith(prefix)) continue;
+    outdated.delete(path);
+    await reread();
+  }
+}
+
 /** A file from the cache or disk (decoded); a newer cached version wins over the read. */
 export async function load<T>(relPath: string): Promise<T | null> {
+  if (outdated.size) await refreshOutdated(relPath);
   const hit = cache.files.get(relPath);
   if (hit !== undefined) return hit as T | null;
   for (let attempt = 0; ; attempt++) {

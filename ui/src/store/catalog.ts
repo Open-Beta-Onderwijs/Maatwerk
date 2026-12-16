@@ -11,7 +11,7 @@ import { type Rubric, type RubricUse, normaliseRubric } from '../domain/rubric';
 import type { Exam, Observatie } from '../domain/types';
 import { refusalReason } from '../bridge/errors';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
-import { cache, changed } from './cache';
+import { cache, changed, refreshOutdated } from './cache';
 import { SAVE_FAILED, deleteFile, saveEntity } from './io';
 import { getActiveSubject, ypObs, ypRubric } from './session';
 import type { StoreError } from './types';
@@ -46,6 +46,7 @@ export function getObservatiesSync(subject = getActiveSubject()): Observatie[] {
 }
 
 export async function getObservaties(subject = getActiveSubject()!): Promise<Observatie[]> {
+  await refreshOutdated('observaties/');
   return loadObservaties(subject);
 }
 
@@ -92,6 +93,7 @@ export function getRubricsSync(subject = getActiveSubject()): Rubric[] {
 }
 
 export async function getRubrics(subject = getActiveSubject()!): Promise<Rubric[]> {
+  await refreshOutdated('rubrics/');
   return loadRubrics(subject);
 }
 

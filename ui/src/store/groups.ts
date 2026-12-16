@@ -5,7 +5,7 @@
 import { sortStudents, subjectFromGroupName } from '../domain/ids';
 import type { Group, Student } from '../domain/types';
 import { studentId as asStudentId } from '../domain/v2';
-import { cache, cachedFile, listKey, load } from './cache';
+import { cache, cachedFile, listKey, load, refreshOutdated } from './cache';
 import { conflictError, deleteFile, saveEntity, stampMeta, update } from './io';
 import { getActiveSubject, isAdminActive, ypGroup, ypStudents } from './session';
 
@@ -71,6 +71,7 @@ const defaultGroupSubject = () => (isAdminActive() ? null : getActiveSubject());
 
 /** A year's groups of `subject`, or of every vak when it is null (the admin). */
 export async function loadGroups(year: string, subject: string | null): Promise<Group[]> {
+  await refreshOutdated(`${year}/groups/`);
   const key = listKey(year, subject);
   let groups = cache.groups.get(key);
   if (groups === undefined) {

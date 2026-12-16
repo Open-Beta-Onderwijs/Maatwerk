@@ -15,7 +15,7 @@ import {
   opdrachtVraagCards,
 } from '../domain/opdrachten';
 import type { CijferCard, Exam, Opdracht, ScoreRecord, VraagCard } from '../domain/types';
-import { cache, changed } from './cache';
+import { cache, changed, refreshOutdated } from './cache';
 import { getObservaties, getObservatiesSync } from './catalog';
 import { getGroupsSync, getStudentsSync } from './groups';
 import { deleteFile, saveEntity } from './io';
@@ -43,7 +43,8 @@ export function getOpdrachtenSync(): Opdracht[] {
   return cache.opdrachten.get() ?? [];
 }
 
-export function getOpdrachten(): Promise<Opdracht[]> {
+export async function getOpdrachten(): Promise<Opdracht[]> {
+  await refreshOutdated('opdrachten/');
   return loadOpdrachten();
 }
 
