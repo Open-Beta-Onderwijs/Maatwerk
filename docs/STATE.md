@@ -190,7 +190,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         secrets (`docs/release.md` "Code signing").
 - **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
   a. Item 28 is done (2026-12-16): see its sub-bullets. Next is b.
-  b. M17, question 1 below. Patch (temporary folder):
+  b. M17, answers 1 and 2 below. Patch (temporary folder):
   `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
   If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
   `tokens.css`; letters and percentages use them (`toetsen.css`, `overview-exam.css`,
@@ -202,24 +202,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   d. Stop and report (user): no new item.
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
   baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
-  **Open questions for the user** (2 to 6; asked 2026-12-16, answer comes later):
-  1. M17 ANSWERED (user, 2026-12-16): light T1 and T2 keep the old colour as text (#2a9fc4,
-     #e0922f; the user prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731,
-     dark I #d96662 as shown. To do: apply the patch with that change, the contrast
-     test excepts light T1 and T2, decision 234 in PLAN-2.
-  2. RTTI-verloop: percentages on the highlighted band stay under 4.5:1 with the new shades
-     (light about 3.8, dark R 3.7, T1 4.3, I 3.8). Proposal: band lighter in light, darker in
-     dark; the user sees it before the commit.
-  3. n1 `line_valid`: a typed bonus of 0,50000005 is stored. Rubric grade 7,0: A as now it
-     counts (7,5); B strict, it counts for nothing (7,0) and Gegevenscontrole warns; C refuse
-     only when typed, stored values keep counting (7,5). Code now: A.
-  4. Loop of resits, hand-edited only (A resit of B, B of A; A 6,0 w1, B 8,0 w2, C 4,0 w1):
-     A as now (year 4,0, SE 6,0); B one test, weight of the lowest attempt (6,0 both); C two
-     own tests (6,5 both); D never count (4,0 both). Code now: A, Gegevenscontrole reports it.
-  5. Diagnostic resit of a normal test, hand-edited only (5,0 w1, resit 8,0, other 6,0 w1):
-     A as now the original's flag decides (7,0); B the resit is ignored (5,5). Code now: A.
-  6. M16 with two decimals: `d` is exact (7,8 against 7,35 is 0,45, level); rounded to a tenth
-     it would be 0,5, slightUp. Code now: exact.
+  **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
+  1. M17 (234): light T1 and T2 keep the old colour as text (#2a9fc4, #e0922f; the user
+     prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731, dark I #d96662. To
+     do: apply the patch with that change; the contrast test excepts light T1 and T2.
+  2. RTTI-verloop (234): adjust the highlighted band, lighter in light, darker in dark, so the
+     percentages on it reach 4.5:1 (not light T1, T2). **The user sees it before the commit.**
+  3. n1 `line_valid` (235): the tolerance stays, 0,50000005 counts as +0,5. No code change.
+  4. Loop of resits (236): as now (year 4,0, SE 6,0), Gegevenscontrole reports it.
+  5. Diagnostic resit of a normal test (237): as now, the original's flag decides (7,0).
+  6. Trend with two decimals (238): `d` stays exact (0,45 is level).
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -346,7 +338,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. m20: diff texts
         without "jouw versie" (UI), `Outdated` doc comments fixed (bindings regenerated,
         comments only), `may_update = false` test.
-  - [x] 19. Grade crate (M16, m36-m41, n1; decisions 221-223). Open questions 3-6 above keep
+  - [x] 19. Grade crate (M16, m36-m41, n1; decisions 221-223). Answers 3-6 above keep
         today's behaviour. Full e2e not run for this item: at the end of 55b.1.
     - [x] m38 (`59f7d11`): `histogram` takes `BinStep` (0,5 or 1); another step is an error
           reply, no trap.
@@ -354,7 +346,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           outside `abi.rs`. Checked with clippy on the wasm target; out of memory itself has no
           test.
     - [x] n1 (`dcf4182`), two of three parts: `advice_bracket` of 0 points is none (the rapport
-          never asks), dead PO check gone. **Left, for the user:** the `line_valid` tolerance,
+          never asks), dead PO check gone. **Kept (decision 235):** the `line_valid` tolerance,
           since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
     - [x] m39 (`5bbaf49`): no cross-year fallback for the SE weight (7,5 becomes 7,0 in Q3's
           example).
@@ -362,7 +354,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           calculated once; same results as the old loops on 400 random histories.
     - [x] m37 (`1c25ae0`): one helper (`attempts::origin`) follows resit chains to the original;
           a self-parent is an original; `families` through the WASM for the mock;
-          Gegevenscontrole reports chains (quirk B39). **For the user:** a loop of resits counts
+          Gegevenscontrole reports chains (quirk B39). **Kept (decision 236):** a loop of resits counts
           as before. **Left:** the UI's own joins (`resitsOf`, Groepsoverzicht columns) know
           direct resits only.
     - [x] m36 (`ae7b5c8`): a diagnostic test weighs 0 in both averages and the trend (4,5
