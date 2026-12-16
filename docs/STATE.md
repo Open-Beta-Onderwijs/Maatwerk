@@ -287,7 +287,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         in `opdracht_images::store`; fsync before rename, encrypted files never written in
         place; `observatie_usage` incomplete on a skipped file; exam guard reads scores
         once. 10 tests; workspace green.
-  - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
+  - [x] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
     - [x] M11 (`ef5bfc3`): event and `tampered_files` filters in `rights/access.rs`,
           unreadable content reaches only the admin; tests per role and kind.
     - [x] n36 (`13c47ca`): the berichten reads classified under `READ_RULES`.
@@ -303,7 +303,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m14, n41 TS half (`0ad4a47`): ids are texts only in `domain/rights.ts`, test flipped.
     - [x] m11 (`7f3f28e`): a changed file that cannot be read keeps its last known version in
           the store and is read again at the next load (not dropped: the sync getters).
-    - [ ] M12: mock session checks; parity test on `session-commands.json`; rights.md.
+    - [x] M12 (`55489ca`): the core's session checks, role per call and event filter in
+          `mock-rights.ts`; `mock-session-commands.test.ts` runs the shared table.
+    - Open, needs Rust: a gast's single `read_json` of `opdracht.json` is always refused, also
+      of its own vak (`check_path` asks `may_read` without the content). Folder reads work.
     - [x] Intermittent e2e `po-grading.spec.ts:202` (`a58a4dc`): a product bug. The table's
           refresh after the save reset the footer to "Alles opgeslagen", also after a failed
           save; the status now stays. Deterministic tests.
