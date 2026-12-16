@@ -479,6 +479,10 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m59 UI (`62ef6ef`, `5580106`): dead exports deleted (`requestCloseModal` too), 200 no
           longer exported; `npm run knip` (`knip.jsonc`) in the CI policy job; root dev
           dependencies `pdf-lib`, `pdfjs-dist` had no user and are gone.
+    - [x] m62 (`13c177e`): tauri check on all four crates, `npm audit --omit=dev` in CI, SPDX also in
+          `.hbs`, `.ps1`, `.py`, `.jsonc`, `.xml`, `.plist`, ESLint import rules for
+          `@tauri-apps`, `components/`, `editor/`. Not enforced (would need a refactor): shell,
+          screens and modals import each other; three components import the shell.
   - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
         `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
         editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
