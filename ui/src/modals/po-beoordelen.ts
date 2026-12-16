@@ -43,7 +43,7 @@ import {
 } from '../domain/po-grading';
 import type { Exam, PoLine, ScoreRecord } from '../domain/types';
 import { applyStyleData } from '../utils/style-data';
-import { reportPoSave } from '../services/po-save-status';
+import { ALL_SAVED, reportPoSave, type SaveKind } from '../services/po-save-status';
 import { beforeQuit } from '../services/quit-guard';
 import { oneAtATime } from '../utils/one-at-a-time';
 import { LOCK_ICON, scoreLock } from '../services/score-lock';
@@ -171,7 +171,8 @@ export function openPoGrading(
   let stopped = false;
   let closed = false;
   // Set by onShow (it runs inside openModal); save() reports through it.
-  let setStatus: (text: string, kind: 'ok' | 'busy' | 'error') => void = () => {};
+  let setStatus: (text: string, kind: SaveKind) => void = () => {};
+  let lastKind: SaveKind = 'ok';
 
   const reopenFresh = async (prefer?: string) => {
     const fresh = await loadPoContext(exam.id, year);
@@ -182,11 +183,11 @@ export function openPoGrading(
   /** Stops saving and tells the teacher why; OK reloads (or closes when the PO is gone). */
   const conflict = (text: string, reload: () => unknown) => {
     stopped = true;
+    setStatus('Niet opgeslagen: gewijzigd door een collega', 'error');
     if (closed) {
       persistentError(`Niet opgeslagen: ${text}`);
       return;
     }
-    setStatus('Niet opgeslagen: gewijzigd door een collega', 'error');
     showReloadNotice(text, reload);
   };
 
@@ -234,7 +235,11 @@ export function openPoGrading(
     onClose: () => {
       // Closing (✕, Escape, Klaar) saves what is left, then the table refreshes.
       closed = true;
-      void save().finally(() => onChanged?.());
+      void save().finally(() => {
+        // Nothing was left to save (a change put back, a reload that was coming).
+        if (lastKind === 'busy') setStatus(ALL_SAVED.text, ALL_SAVED.kind);
+        onChanged?.();
+      });
     },
     onShow: (el: HTMLElement) => {
       // The slider ticks' positions (style data: the CSP allows no inline styles).
@@ -243,13 +248,14 @@ export function openPoGrading(
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       const status = $('#po-gr-status');
       setStatus = (text, kind) => {
+        lastKind = kind;
         // The table's footer follows, also after this dialog closed (review 23 n3).
         if (text) reportPoSave(text, kind);
         if (closed) return;
         status.textContent = text;
         status.dataset.kind = kind;
       };
-      setStatus(readOnly ? '' : '● Alles opgeslagen', 'ok');
+      setStatus(readOnly ? '' : ALL_SAVED.text, 'ok');
       if (readOnly) el.classList.add('po-gr--readonly');
 
       /** Disables what this session may not change (step 35); again after the lines redraw. */
