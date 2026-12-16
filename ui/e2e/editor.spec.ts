@@ -143,6 +143,11 @@ test('the vragen panel lists labels, points and checks', async ({ page }) => {
   await expect(panel.locator('.vragen-row')).toHaveText([/^1\s*2\s*Veertig/, /^2a/, /^2b/]);
   await expect(panel.locator('.vragen-checks')).toContainText('Vraag 2b heeft geen punten.');
   await expect(panel.locator('.vragen-checks')).toContainText('Vraag 2b heeft geen antwoord.');
+  // A row reached with the keyboard shows a focus ring (review 1.0 m68).
+  await button.press('Tab');
+  const first = panel.locator('.vragen-row').first();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS('outline-style', 'solid');
 
   await setText(page, frame, 'Alleen uitleg.');
   await expect(button).toHaveText('⚠ Vragen: 0 · 0 p');
