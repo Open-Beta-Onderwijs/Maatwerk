@@ -190,19 +190,19 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         secrets (`docs/release.md` "Code signing").
 - **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
   a. Item 28, running on 2026-12-16: see its sub-bullets. If it was cut off, look at
-     `git status` first; left then: m62 (CI and lint policy), m60 (docs sweep).
+  `git status` first; left then: m62 (CI and lint policy), m60 (docs sweep).
   b. M17, question 1 below. Patch (temporary folder):
-     `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
-     If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
-     `tokens.css`; letters and percentages use them (`toetsen.css`, `overview-exam.css`,
-     `overview-charts.css`, `rtti-line.ts`, `rtti-obs.ts`); print colours split off in
-     `domain/rapport.ts`, unchanged; `GRADE_GROUP_COLORS` from `GRADE_BAR`; contrast test in
-     `ui/tests/theme.test.ts`; design README. Commit, tick 26.
+  `C:\Users\Matthias\AppData\Local\Temp\claude\s\926945450899\scratchpad\m17-rtti-text.patch`.
+  If it is gone or no longer applies, rebuild: `--rtti-*-text` tokens per theme in
+  `tokens.css`; letters and percentages use them (`toetsen.css`, `overview-exam.css`,
+  `overview-charts.css`, `rtti-line.ts`, `rtti-obs.ts`); print colours split off in
+  `domain/rapport.ts`, unchanged; `GRADE_GROUP_COLORS` from `GRADE_BAR`; contrast test in
+  `ui/tests/theme.test.ts`; design README. Commit, tick 26.
   c. On the final commit: every local check (fmt, clippy, cargo test, lint, typecheck, npm
-     test, licences, notices, deny, SPDX, knip, build:ui, full chromium e2e, local visual).
+  test, licences, notices, deny, SPDX, knip, build:ui, full chromium e2e, local visual).
   d. Stop and report (user): no new item.
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
-     baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
+  baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
   **Open questions for the user** (2 to 6; asked 2026-12-16, answer comes later):
   1. M17 ANSWERED (user, 2026-12-16): light T1 and T2 keep the old colour as text (#2a9fc4,
      #e0922f; the user prefers them, knowingly under 4.5:1); light R #307e3d and I #cc3731,
