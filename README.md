@@ -16,8 +16,9 @@ On Windows, Maatwerk is one portable exe, no installer. macOS and Linux: below.
 2. Put it in the shared folder of the school, next to the `data\` folder. Without a `data\`
    folder beside it, the first start asks for the data folder ("Kies de gegevensmap"; see
    below).
-3. Start it. It needs Microsoft Edge WebView2 (standard on Windows 10 and 11); without it,
-   Maatwerk says so in a message box.
+3. Start it. It needs the Microsoft Edge WebView2 **Evergreen** Runtime (standard on Windows 10
+   and 11); without it, Maatwerk says so in a message box. A fixed-version runtime in a folder of
+   its own does not work: for safety Maatwerk ignores every `WEBVIEW2_*` environment variable.
 
 ### macOS (from 0.7)
 

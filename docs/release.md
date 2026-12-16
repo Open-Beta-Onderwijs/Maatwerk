@@ -4,6 +4,11 @@ Maatwerk ships as a portable Windows exe (`tauri build --no-bundle`, no installe
 macOS app (`.dmg` and `.zip`) and Linux packages (AppImage and `.deb`). Versions follow SemVer; a
 release candidate is `X.Y.Z-rc.1`.
 
+Windows PCs need the WebView2 **Evergreen** Runtime (standard on Windows 10 and 11). A release
+exe ignores every `WEBVIEW2_*` variable (decisions 215 and 239, `src-tauri/src/debug_env.rs`),
+also `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`: a school with a fixed-version runtime in its own
+folder must install the Evergreen one.
+
 ## 0. The master key
 
 Release builds embed the master key (KEK, ADR-0012 item 4), `MAATWERK_MASTER_KEY`: 64 hex
