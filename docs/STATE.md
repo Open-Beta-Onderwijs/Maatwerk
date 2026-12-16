@@ -280,7 +280,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] Mock split (`1ee0fdb`): guards in `mock/mock-rights.ts`, behaviour unchanged.
     - [x] m12 core (`2a2d513`): the handlers ask `Access::require_*` or a core function with
           the session; one admin rule (login role, still holding), one code `forbidden`.
-    - [ ] m13 command-level table test; m14 and n41, Rust half.
+    - [x] m14, n41 Rust half (`6bc38e5`): `core/ids.rs`, an id is a text only; the score lock
+          takes `7` and `7.0` as equal. No change for a normalised folder.
+    - [ ] m13 command-level table test.
     - [ ] UI: M12 mock session checks and parity table, m11, m14 TS half.
   - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
         (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
