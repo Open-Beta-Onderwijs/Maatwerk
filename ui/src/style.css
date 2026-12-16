@@ -114,7 +114,7 @@ body::after {
   color: var(--text);
   flex: none;
   position: relative;
-  z-index: 100;
+  z-index: var(--z-topbar);
 }
 .app-brand {
   display: flex;
@@ -227,7 +227,7 @@ body::after {
 .screen-head {
   position: sticky;
   top: 0; /* the top of #scroller, under the top bar */
-  z-index: 50;
+  z-index: var(--z-sticky);
   margin: -24px -24px 0;
   padding: 24px 24px 0;
   background: var(--bg);
@@ -746,7 +746,7 @@ body::after {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  z-index: 9998;
+  z-index: var(--z-toast);
   max-width: 360px;
 }
 .bg-notice {
@@ -965,7 +965,7 @@ body::after {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  z-index: 9999;
+  z-index: var(--z-toast);
   max-width: 380px;
 }
 .toast {
@@ -1105,7 +1105,7 @@ code {
   display: none;
   position: absolute; /* overridden to fixed by JS on open */
   left: 0;
-  z-index: 9999;
+  z-index: var(--z-popup);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -1417,7 +1417,7 @@ code {
 #editor-overlay {
   position: fixed;
   inset: 0;
-  z-index: 500;
+  z-index: var(--z-editor);
   display: flex;
   flex-direction: column;
   background: var(--bg);

@@ -361,7 +361,7 @@ export class Dialog {
   mount(): void {
     if (!stack.length) lockPageScroll(true);
     stack.push(this);
-    this.backdrop.style.zIndex = String(1000 + stack.length * 10);
+    this.backdrop.style.setProperty('--dlg-level', String(stack.length));
     document.body.append(this.backdrop);
     if (this.opts.tabs?.length) {
       this.selectTab(this.opts.activeTab ?? this.opts.tabs[0]!.id);

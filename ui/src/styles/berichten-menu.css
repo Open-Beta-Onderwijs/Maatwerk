@@ -57,7 +57,7 @@
   position: fixed;
   top: calc(var(--topbar-h) + 4px);
   right: 12px;
-  z-index: 900; /* above the screens, under dialogs (1000+), like the user menu */
+  z-index: var(--z-menu); /* like the user menu */
   width: min(440px, calc(100vw - 24px));
   max-height: min(560px, calc(100vh - var(--topbar-h) - 16px));
   display: flex;

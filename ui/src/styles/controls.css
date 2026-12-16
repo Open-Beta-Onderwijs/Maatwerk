@@ -57,7 +57,7 @@
   position: fixed;
   left: 16px;
   bottom: 16px;
-  z-index: 10000;
+  z-index: var(--z-splash);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -398,7 +398,7 @@ html[data-gast] [data-write] {
   position: fixed;
   top: calc(var(--topbar-h) + 4px);
   right: 16px;
-  z-index: 900; /* above the screens, under dialogs (1000+) */
+  z-index: var(--z-menu);
   width: 280px;
   max-height: calc(100vh - var(--topbar-h) - 16px);
   overflow-y: auto;

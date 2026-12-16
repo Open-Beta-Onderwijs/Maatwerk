@@ -18,7 +18,7 @@ html.dlg-open.sg-fallback #scroller {
 .dlg-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: calc(var(--z-dialog) + var(--dlg-level, 0) * 10); /* level: components/dialog.ts */
   background: var(--scrim);
   display: flex;
   justify-content: center;

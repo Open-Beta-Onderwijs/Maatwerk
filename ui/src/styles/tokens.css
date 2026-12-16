@@ -94,6 +94,22 @@ html[data-theme='dark'] .po-sc-table {
   --h-chip: 32px;
   --s-icon-btn: 32px;
 
+  /* Layers of the window, low to high. Only what sits on the page itself uses these; parts of one
+     component (sticky heads, handles) stack with small numbers in their own file. A popup (card
+     menu, open select) lies over the dialog it opens from, and under the busy overlay, which
+     blocks everything but a message. */
+  --z-sticky: 50;
+  --z-drawer: 90;
+  --z-topbar: 100;
+  --z-editor: 500;
+  --z-menu: 900;
+  --z-dialog: 1000; /* a stack: components/dialog.ts adds 10 per open dialog */
+  --z-tooltip: 3000;
+  --z-popup: 4000;
+  --z-busy: 5000;
+  --z-toast: 9000;
+  --z-splash: 10000;
+
   /* Accent: blauw unless data-accent says otherwise (2.2). */
   --accent: #2f6fd6;
   --accent-text-light: #2f6fd6;
