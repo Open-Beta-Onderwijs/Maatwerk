@@ -177,7 +177,6 @@ pub fn calc_results_with(
         let earned = points.unwrap_or(0.0);
         scored = clean(scored + earned);
         if kind == QuestionKind::Normal
-            && !exam.is_po()
             && let Some(cat) = cats.category(&q.rtti)
         {
             cat.add(earned, q.max_points);

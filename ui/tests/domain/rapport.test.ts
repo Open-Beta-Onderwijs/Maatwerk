@@ -71,9 +71,11 @@ describe('rapport golden (domain)', () => {
     const c = goldenCase(golden, 'getScoreBracket');
     const { brackets, grenzen } = inputOf<{ brackets: [number, number][]; grenzen: never }>(c);
     // Decision 15: from the whole percentage the student reads: 3,99/10 shows 40%, 6,99/10 70%.
-    const decided = [...(c.output as string[])];
+    const decided: (string | null)[] = [...(c.output as string[])];
     decided[2] = 'midden';
     decided[3] = 'hoog';
+    // Decision 223 (review 1.0 n1): a maximum of 0 has no level; the rapport never asks for it.
+    decided[6] = null;
     expect(brackets.map(([a, b]) => getScoreBracket(a, b, grenzen))).toEqual(decided);
   });
 

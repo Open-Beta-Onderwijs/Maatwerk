@@ -463,6 +463,15 @@ mod tests {
         );
     }
 
+    /// Review 1.0 n1: 0 of 0 points is no level, not `hoog`.
+    #[test]
+    fn no_advice_level_without_points() {
+        assert_eq!(run("adviceBracket", json!([0, 0, null])), Value::Null);
+        assert_eq!(run("adviceBracket", json!([1, 0, null])), Value::Null);
+        assert_eq!(run("adviceBracket", json!([0, 5, null])), json!("laag"));
+        assert_eq!(run("adviceBracket", json!([5, 5, null])), json!("hoog"));
+    }
+
     #[test]
     fn the_average_format_reaches_the_ui() {
         let k0 = json!({"methode": "afkappen", "decimalen": 0});

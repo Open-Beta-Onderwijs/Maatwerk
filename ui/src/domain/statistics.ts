@@ -168,6 +168,10 @@ export const rapportTotals = (
 export const rapportBins = (grades: number[]): number[] | null => coreCall('rapportBins', grades);
 export const rapportBin = (grade: number): number => coreCall('rapportBin', grade);
 
+/**
+ * The advice level of `scored` out of `max` points. Only for a `max` other than 0: a category with
+ * nothing to measure has no level (the rules answer null), and the rapport skips it.
+ */
 export const adviceBracket = (
   scored: number,
   max: number,
