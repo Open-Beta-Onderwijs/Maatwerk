@@ -54,6 +54,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Unused files, exports and dependencies (knip.jsonc)
+        run: npm run knip
       - name: npm licence allowlist
         run: npm run licenses
       - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2.90.11
