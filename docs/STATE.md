@@ -358,6 +358,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           visual project (light, dark, geel) identical.
     - [x] n57 (`4277559`): unused `--tree-line`, `--fs-title`, undefined `--presence-ring` and
           masking fallbacks gone.
+    - [x] n58 (`9445e7b`): avatar sizes 56, 64 and ring `none` removed from type and CSS.
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
