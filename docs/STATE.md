@@ -1,6 +1,6 @@
 # State
 
-Last updated: 2026-12-15 (55b.1 fixes)
+Last updated: 2026-12-16 (55b.1 fixes)
 Branch: `step/55-release` (from `main` at `8f699b1`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
@@ -188,9 +188,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
-- **Next action:** 55b.1 (user, 2026-12-15: orchestrate, at most two subagents at a time when
-  their files do not overlap): one at a time (user, 2026-12-15): 16, 19, 26, 28 (e2e waits), then
-  the first unticked item below.
+- **Next action:** 55b.1 (user, 2026-12-16: orchestrate, at most two subagents at a time, only
+  when their files do not overlap). Order: 16 Rust half next to 26 (CSS); then 16 UI half next
+  to 19; then 28 alone. M17 (item 26): the user sees the shades before the commit.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -274,7 +274,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         place; `observatie_usage` incomplete on a skipped file; exam guard reads scores
         once. 10 tests; workspace green.
   - [ ] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
-  - [ ] 17. AI turn (M15, m21-m28, n15-n19, n22, n31), all but m22 and the UI half of m28
+    - [x] M11 (`ef5bfc3`): event and `tampered_files` filters in `rights/access.rs`,
+          unreadable content reaches only the admin; tests per role and kind.
+    - [x] n36 (`13c47ca`): the berichten reads classified under `READ_RULES`.
+    - [x] Mock split (`1ee0fdb`): guards in `mock/mock-rights.ts`, behaviour unchanged.
+    - [ ] m12 core: handler rules into core functions taking `Access`, one admin rule and
+          code (`require_admin`, `students_with_data_for`, `rubrics::usage_for` written,
+          uncommitted on 2026-12-16; the handlers do not call them yet).
+    - [ ] m13 command-level table test; m14 and n41, Rust half.
+    - [ ] UI: M12 mock session checks and parity table, m11, m14 TS half.
+  - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
         (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
         missing CLI answers "<cli> is niet gevonden.", later errors save a failed run; m23
         fix round without resume repeats the request; m24 Codex `--` before the prompt
@@ -285,9 +294,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         atomic `ai_save_context`, syllabus folder off the runtime; m26, n15-n19 as proposed.
         Workspace tests green. m28 UI (`99cd86f`): user menu AI switch fails closed with the
         same Dutch text, menu opens once the switch is known; mock like core (damaged file
-        = error, detect off, send refused; missing file = on); unit + e2e. **Left:** m22
-        (keep `undo/` backups across runs) needs UI work and a rule for when old backups
-        are cleared: ask the user.
+        = error, detect off, send refused; missing file = on); unit + e2e.
   - [x] 18. Typst render limits (m17-m20, n10-n14) (`781ca91`; m20 `6ea53c5` UI, `150526f` Rust): renders given
         up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
         helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
