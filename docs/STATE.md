@@ -199,7 +199,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   size limit: temporary local branches `review/rust` and `review/ui` (bases `-base`), same code
   as `1c8878b`; never merge them, delete them afterwards. Triage the findings with the user.
   Rust part done (2026-12-16): 9 findings, all confirmed in the code. The user: fix 1-7 below,
-  decisions 239 and 240 for the other two. Not started; then every local check again:
+  decisions 239 and 240 for the other two. Not started. After all fixes every local check again:
   (1) `storage/atomic.rs`: no in-place write for encrypted files any more, so the rename
   gives up after 0.45 s and nothing retries. Retry about 3 s there; correct the comment.
   (2) `auth.rs` `load_failures`: an attempt older than the uptime (Windows, macOS) counts as
@@ -212,7 +212,21 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
   (6) `src-tauri` `ai.rs` `ai_school_allows`: unreachable "no folder: on", wrong comment.
   (7) `rights/access.rs` `is_year`: use `paths::is_year_name`.
   (8) Decision 239: README and `docs/release.md` name the Evergreen runtime.
-  UI part: `/ultrareview review/ui-base` on `review/ui`.
+  UI part done (2026-12-16): 8 findings, all confirmed in the code; the user: fix all.
+  (U1) `store/io.ts` `readVersioned`, `store/users.ts` `updateOwnFile`: plain `Error`s with a
+  data path and English text, which `userMessage` shows as they are.
+  (U2) Raw `err.message` shown: `modals/rapport.ts` `printOutput`, `modals/opdracht-print.ts`
+  (toast and `<pre>`), `screens/choose-folder.ts` `showError`.
+  (U3) `store/catalog.ts` `upsertRubric`, `deleteRubric`: the bare code (`locked`) as message.
+  (U4) `modals/toets-edit.ts`: a step that fails after the exam is saved leaves the dialog open
+  with the old `_meta.rev`, so saving again conflicts; do as `po-groepen.ts`.
+  (U5) `shell/user-badge.ts` `endSession`: a queued score save that fails after the logout
+  leaves a toast with a student's name for the next user.
+  (U6) `store/groups.ts` `saveGroupDeltas`: a failed undo is only logged; name the groups.
+  (U7) `modals/profile/data.ts`: pass the tests of all years to `resolveBestAttempts`.
+  (U8) `screens/leerlingen.ts`: group and order the screen by `studentJaarlaag`; the order of
+  the shared students file (`sortStudents`) stays.
+  **Start none of these fixes, Rust or UI, before the user says so** (user, 2026-12-16).
   e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
   baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
