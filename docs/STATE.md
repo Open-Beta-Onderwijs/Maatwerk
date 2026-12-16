@@ -378,6 +378,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           chip).
     - [x] m69 (`1125dcc`): `--z-*` layers in `tokens.css`; menus and open selects now under the
           busy overlay (were at 9999, with the toasts).
+    - [x] m70 (`a368cc5`): eight light accent text shades 1-4% darker, all 21 at least 4.5:1 on
+          `--bg` and `--surface`; `ui/tests/contrast.test.ts` computes it from `tokens.css`. At
+          most 4/255 per channel, so no baseline changes.
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
