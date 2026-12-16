@@ -30,7 +30,7 @@ html[data-theme='dark'] #opdracht-list {
   padding: 0 6px;
   border-radius: 6px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;

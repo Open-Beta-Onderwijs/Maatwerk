@@ -379,7 +379,7 @@
 }
 .pv-switch-opt[aria-checked='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pv-add-version {
   display: inline-flex;

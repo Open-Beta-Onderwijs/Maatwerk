@@ -201,7 +201,7 @@
   border: 1.5px solid var(--border-strong);
   border-radius: 4px;
   background: var(--surface);
-  color: #fff;
+  color: var(--on-accent);
   cursor: pointer;
 }
 .ai-cb.is-on,

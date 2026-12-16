@@ -214,7 +214,7 @@
   color: var(--muted);
 }
 .ov-heat__cell--strong {
-  color: #fff;
+  color: var(--on-accent);
 }
 .ov-heat__tot {
   color: var(--muted);
