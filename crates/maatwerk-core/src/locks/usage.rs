@@ -12,7 +12,7 @@ use std::collections::BTreeMap;
 use serde::Serialize;
 use serde_json::Value;
 
-use super::{exam_wi_variants, ids_of, texts};
+use super::{exam_wi_variants, ids_of, jaarlagen_of, texts};
 use crate::Result;
 use crate::ids::{text, text_or_number};
 use crate::paths::RelPath;
@@ -106,7 +106,7 @@ pub fn observatie_usage(storage: &Storage) -> Result<ObsUsage> {
                 }
                 for id in ids {
                     out.usage.entry(id).or_default().rubrics.push(RubricScope {
-                        jaarlagen: texts(&rubric, "jaarlagen"),
+                        jaarlagen: jaarlagen_of(&rubric),
                         schoolsoort: texts(&rubric, "schoolsoort"),
                         subject: text(&rubric, "subject"),
                     });
@@ -163,6 +163,17 @@ mod tests {
                 schoolsoort: vec!["Vwo".into()],
                 subject: "bio".into(),
             }]
+        );
+        // Ultrareview 1.0 (4): a jaarlaag may be a number, as in a test.
+        s.write_text(
+            &RelPath::parse("rubrics/r4.json").unwrap(),
+            r#"{ "id": "r4", "subject": "bio", "jaarlagen": [4, "5"], "obs_ids": ["o4"] }"#,
+            Expect::Any,
+        )
+        .unwrap();
+        assert_eq!(
+            observatie_usage(&s).unwrap().usage["o4"].rubrics[0].jaarlagen,
+            ["4", "5"]
         );
         // Nothing but scopes: no title, no exam id, no rubric name.
         let text = serde_json::to_string(&u).unwrap();

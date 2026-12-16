@@ -503,6 +503,26 @@ fn a_linked_observatie_keeps_what_its_tests_and_rubrics_use() {
     locked(write(obs(&["4"], &[], &["nat"], &["toets"])));
 }
 
+/// Ultrareview 1.0 (4): a jaarlaag in a list may be a number (`3` is `"3"`), in the observatie
+/// and in the rubric that links it.
+#[test]
+fn numeric_jaarlagen_lock_as_texts_do() {
+    let (_t, s) = setup();
+    let mut numbers = obs(&[], &[], &["nat"], &["po"]);
+    numbers["jaarlagen"] = json!([3, 4]);
+    put(&s, OBS, numbers);
+    s.write_text(
+        &rel("rubrics/r1.json"),
+        r#"{ "id": "r1", "naam": "Verslag", "subject": "nat", "jaarlagen": [3], "obs_ids": ["o1"] }"#,
+        Expect::Any,
+    )
+    .unwrap();
+    let write = |v: serde_json::Value| s.write_json(&rel(OBS), &v, Expect::Any);
+    let msg = locked(write(obs(&["4"], &[], &["nat"], &["po"])));
+    assert!(msg.contains("jaarlaag 3"), "{msg}");
+    write(obs(&["3"], &[], &["nat"], &["po"])).unwrap();
+}
+
 /// A wiskunde test (`subject: "wi"`) fits an observatie with any wiskunde variant, as the test
 /// editor offers it (`obsMatchesSubject`): one variant may go, not the last one.
 #[test]

@@ -881,6 +881,16 @@ fn texts(v: &Value, key: &str) -> Vec<String> {
     text_list(v.get(key))
 }
 
+/// The `jaarlagen` of a rubric or an observatie; a number counts as its text.
+fn jaarlagen_of(v: &Value) -> Vec<String> {
+    v.get("jaarlagen")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(text_or_number)
+        .collect()
+}
+
 fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
     let mut out = ObsLinks::default();
     let label = |v: &Value, key: &str| text_of(v, key).unwrap_or("?").to_owned();
@@ -937,7 +947,7 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
         if ids_of(&rubric, "obs_ids").contains(id) || in_categories {
             out.rubrics.push((
                 label(&rubric, "naam"),
-                texts(&rubric, "jaarlagen"),
+                jaarlagen_of(&rubric),
                 texts(&rubric, "schoolsoort"),
                 label(&rubric, "subject"),
             ));
@@ -1039,7 +1049,7 @@ fn test_misfits(
     variants: &[String],
 ) -> Vec<String> {
     let (jl, ss, vak) = (
-        texts(obs, "jaarlagen"),
+        jaarlagen_of(obs),
         texts(obs, "schoolsoort"),
         obs_vakken(obs),
     );
@@ -1071,7 +1081,7 @@ fn rubric_misfits(
     subject: &str,
 ) -> Vec<String> {
     let (jl, ss, vak) = (
-        texts(obs, "jaarlagen"),
+        jaarlagen_of(obs),
         texts(obs, "schoolsoort"),
         obs_vakken(obs),
     );
@@ -1105,7 +1115,7 @@ pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
     let (ss, mine) = (texts(exam, "schoolsoort"), texts(obs, "schoolsoort"));
     let subject = text_of(exam, "subject").unwrap_or("?");
     let mut out = Vec::new();
-    if !allows(&texts(obs, "jaarlagen"), &jaarlaag) {
+    if !allows(&jaarlagen_of(obs), &jaarlaag) {
         out.push(format!("jaarlaag {jaarlaag}"));
     }
     if !shares(&ss, &mine) {
@@ -1129,7 +1139,7 @@ pub(crate) fn po_misfits_rubric(po: &Value, rubric: &Value) -> Vec<String> {
     let (ss, theirs) = (texts(po, "schoolsoort"), texts(rubric, "schoolsoort"));
     let mut out = Vec::new();
     if let Some(j) = po.get("jaarlaag").and_then(text_or_number)
-        && !texts(rubric, "jaarlagen").contains(&j)
+        && !jaarlagen_of(rubric).contains(&j)
     {
         out.push(format!("jaarlaag {j}"));
     }
