@@ -26,6 +26,11 @@
     transform: rotate(360deg);
   }
 }
+@media (prefers-reduced-motion: reduce) {
+  .ai-spinner {
+    animation-duration: 2.4s;
+  }
+}
 .ai-status-text {
   flex: 1;
   min-width: 0;

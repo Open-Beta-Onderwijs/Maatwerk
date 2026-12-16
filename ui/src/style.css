@@ -420,6 +420,12 @@ body::after {
     transform: rotate(360deg);
   }
 }
+/* As the other spinners (busy-overlay.css): slow, not stopped. */
+@media (prefers-reduced-motion: reduce) {
+  .rapport-spinner::before {
+    animation-duration: 2.4s;
+  }
+}
 
 .rapport-pdf-frame {
   display: block;
@@ -864,6 +870,11 @@ body::after {
   from {
     opacity: 0;
     transform: translateX(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-notice {
+    animation: none;
   }
 }
 /* Legacy size classes on the dialog component (styles/dialog.css): all open at
