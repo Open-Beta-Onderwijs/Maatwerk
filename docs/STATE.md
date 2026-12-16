@@ -188,13 +188,23 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
         The user: Apple enrolment (individual) and the SignPath application, then the
         secrets (`docs/release.md` "Code signing").
-- **Next action:** 55b.1: finish 16 (UI half) and 19, both running on 2026-12-16; after those
+- **Next action:** 55b.1: finish 16 (UI half, running on 2026-12-16); after that
   one item at a time (user, 2026-12-16): 28, then every local check on the final commit.
   **Open questions for the user** (asked 2026-12-16, answer comes later):
   1. M17: may the RTTI text shades be committed as shown (values at item 26)?
   2. RTTI-verloop: percentages on the highlighted band stay under 4.5:1 with the new shades
      (light about 3.8, dark R 3.7, T1 4.3, I 3.8). Proposal: band lighter in light, darker in
      dark; the user sees it before the commit.
+  3. n1 `line_valid`: a typed bonus of 0,50000005 is stored. Rubric grade 7,0: A as now it
+     counts (7,5); B strict, it counts for nothing (7,0) and Gegevenscontrole warns; C refuse
+     only when typed, stored values keep counting (7,5). Code now: A.
+  4. Loop of resits, hand-edited only (A resit of B, B of A; A 6,0 w1, B 8,0 w2, C 4,0 w1):
+     A as now (year 4,0, SE 6,0); B one test, weight of the lowest attempt (6,0 both); C two
+     own tests (6,5 both); D never count (4,0 both). Code now: A, Gegevenscontrole reports it.
+  5. Diagnostic resit of a normal test, hand-edited only (5,0 w1, resit 8,0, other 6,0 w1):
+     A as now the original's flag decides (7,0); B the resit is ignored (5,5). Code now: A.
+  6. M16 with two decimals: `d` is exact (7,8 against 7,35 is 0,45, level); rounded to a tenth
+     it would be 0,5, slightUp. Code now: exact.
 
 - [ ] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
       list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
@@ -315,15 +325,13 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. m20: diff texts
         without "jouw versie" (UI), `Outdated` doc comments fixed (bindings regenerated,
         comments only), `may_update = false` test.
-  - [ ] 19. Grade crate (M16, m36-m41, n1; decisions 221-223)
+  - [x] 19. Grade crate (M16, m36-m41, n1; decisions 221-223). Open questions 3-6 above keep
+        today's behaviour. Full e2e not run for this item: at the end of 55b.1.
     - [x] m38 (`59f7d11`): `histogram` takes `BinStep` (0,5 or 1); another step is an error
           reply, no trap.
     - [x] m41 (`d75207f`): `alloc` never returns null (`handle_alloc_error`); `unsafe` denied
           outside `abi.rs`. Checked with clippy on the wasm target; out of memory itself has no
           test.
-    - [x] m66 rest (`8145472`): white text on the accent takes `--on-accent` (version badge,
-          Docent/Leerling switch, AI check mark, level bars, heat map): readable with geel;
-          blauw unchanged.
     - [x] n1 (`dcf4182`), two of three parts: `advice_bracket` of 0 points is none (the rapport
           never asks), dead PO check gone. **Left, for the user:** the `line_valid` tolerance,
           since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
@@ -405,6 +413,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           `!important` are gone (utilities and reduced-motion ones stay); no visual change.
     - [x] m66 (`6c86d14`): scrim, drawer and AI shadows, login band and tile, PO grade pill on the
           tokens; dark: filter scrim as dark as a dialog's, no light shadow left.
+    - [x] m66 rest (`8145472`): white text on the accent takes `--on-accent` (version badge,
+          Docent/Leerling switch, AI check mark, level bars, heat map): readable with geel;
+          blauw unchanged.
     - [x] m67 (`31d21ce`): rapport and AI spinners slow down, the notice does not slide with
           reduced motion.
     - [x] m68 (`d45d20a`): keyboard focus ring on the rows of the editor's Vragen table, e2e
