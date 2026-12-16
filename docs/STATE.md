@@ -285,6 +285,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m13 (`eeebe79`): `tests/rights/session-commands.json` (who may call each of the
           29 session-checked commands), run through the IPC in `command_tests.rs`; the mock's
           parity test is to read the same file (shape: `docs/reference/rights.md`).
+    - [x] Decision 233 (`5e3ac7e`): every session-checked AI command refuses a gast (shared table too).
     - [ ] UI: M12 mock session checks and parity table, m11, m14 TS half.
   - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
         (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
@@ -321,12 +322,6 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
     - [x] m39 (`5bbaf49`): no cross-year fallback for the SE weight (7,5 becomes 7,0 in Q3's
           example).
-    - [x] M18 step 1 (`f60c918`): `editor.css`, `editor-cm.css`, `pdf-viewer.css` and the AI
-          monograms on tokens; new `--paper`, `--provider-*`. CI baseline `modal-rapport.png`
-          dropped for all three platforms (PDF viewer toolbar now light): needs a CI run.
-    - [x] M18 step 2 (`95a6935`): both frames take theme and accent from the main window, also
-          live (`utils/frame-look.ts`); preview pages stay white; unit and e2e check. No Rust
-          change.
     - [x] m40 (`1c3a7fb`): best attempts and SE average grouped with a map, each grade
           calculated once; same results as the old loops on 400 random histories.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
@@ -402,6 +397,16 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m70 (`a368cc5`): eight light accent text shades 1-4% darker, all 21 at least 4.5:1 on
           `--bg` and `--surface`; `ui/tests/theme.test.ts` computes it from `tokens.css`. Blauw
           differs by 1/255, so no CI baseline changes.
+    - [x] M18 step 1 (`f60c918`): `editor.css`, `editor-cm.css`, `pdf-viewer.css` and the AI
+          monograms on tokens; new `--paper`, `--provider-*`. CI baseline `modal-rapport.png`
+          dropped for all three platforms (PDF viewer toolbar now light): needs a CI run.
+    - [x] M18 step 2 (`95a6935`): both frames take theme and accent from the main window, also
+          live (`utils/frame-look.ts`); preview pages stay white; unit and e2e check. No Rust
+          change.
+    - [ ] M17: ready but NOT committed, the user must see the shades first. Patch
+          `m17-rtti-text.patch` and page `m17-shades.html` in the session scratchpad (temporary
+          folder). Text shades light: R #307e3d, T1 #207894, T2 #9c6117, I #cc3731; dark: only I
+          changes, #d96662. No CI baseline should change (at most 107 pixels per view).
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
         `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
