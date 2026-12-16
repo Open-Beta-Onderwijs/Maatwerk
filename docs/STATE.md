@@ -324,6 +324,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] M18 step 1 (`f60c918`): `editor.css`, `editor-cm.css`, `pdf-viewer.css` and the AI
           monograms on tokens; new `--paper`, `--provider-*`. CI baseline `modal-rapport.png`
           dropped for all three platforms (PDF viewer toolbar now light): needs a CI run.
+    - [x] M18 step 2 (`95a6935`): both frames take theme and accent from the main window, also
+          live (`utils/frame-look.ts`); preview pages stay white; unit and e2e check. No Rust
+          change.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
