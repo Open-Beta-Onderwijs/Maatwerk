@@ -392,9 +392,9 @@ export function createGroupGrid(
   }
 
   // Right-click on an overwritten grade: "Berekend cijfer herstellen".
-  container.addEventListener('contextmenu', (e) => {
-    // Shift+F10 or the menu key on the focused grid: the current cell (review 1.0 n45).
-    const pointed = (e.target as Element).closest('td');
+  // Shift+F10 or the menu key on the focused grid: the current cell (review 1.0 n45).
+  const onMenuRequest = (e: MouseEvent | KeyboardEvent): void => {
+    const pointed = e instanceof MouseEvent ? (e.target as Element).closest('td') : null;
     const selected = pointed || grid.isDestroyed ? null : grid.getSelected();
     const td = pointed ?? (selected ? grid.getCell(selected[0], selected[1]) : null);
     if (!td || grid.isDestroyed) return;
@@ -419,11 +419,16 @@ export function createGroupGrid(
         run: () => setGradeOverride(coords.row, ov.cijfer),
       });
     }
-    if (pointed) showCellMenu(e.clientX, e.clientY, items);
+    if (pointed && e instanceof MouseEvent) showCellMenu(e.clientX, e.clientY, items);
     else {
       const r = td.getBoundingClientRect();
       showCellMenu(r.left, r.bottom, items);
     }
+  };
+  container.addEventListener('contextmenu', onMenuRequest);
+  // WebKit (macOS) sends no `contextmenu` for Shift+F10.
+  container.addEventListener('keydown', (e) => {
+    if (e.key === 'F10' && e.shiftKey) onMenuRequest(e);
   });
 
   const columns = gridColumns({ exam, obs: obsArr, data: gridData, layout, rowStatus, decorate });

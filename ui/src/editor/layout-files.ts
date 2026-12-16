@@ -87,6 +87,8 @@ async function restoreFile(file: EditorFile): Promise<void> {
 }
 
 async function showDiff(file: EditorFile): Promise<void> {
+  // WebKit (macOS, Linux) does not focus a clicked button: the dialog gives focus back to it.
+  document.getElementById('btn-file-diff')?.focus();
   try {
     const bundled = await callEditor<string>('bundledProjectFile', file);
     byId('diff-title').textContent =
