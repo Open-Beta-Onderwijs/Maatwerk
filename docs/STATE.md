@@ -316,6 +316,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m66 rest (`8145472`): white text on the accent takes `--on-accent` (version badge,
           Docent/Leerling switch, AI check mark, level bars, heat map): readable with geel;
           blauw unchanged.
+    - [x] n1 (`dcf4182`), two of three parts: `advice_bracket` of 0 points is none (the rapport
+          never asks), dead PO check gone. **Left, for the user:** the `line_valid` tolerance,
+          since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
