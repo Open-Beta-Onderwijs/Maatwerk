@@ -586,6 +586,18 @@ Paths in this section are relative to `_reference/renderer/`.
   Groepen importeren writes each group over the version shown in the preview: a group changed
   since is not imported and named in the message, the others are.
 
+### B39. A resit of a resit was left out of the year average, not of the SE
+
+- **Where:** port `crates/maatwerk-grades/src/attempts.rs` until 55b (`families` against
+  `resolve_best_attempts`).
+- **Evidence:** the year average takes the attempts whose `parent_id` is an original, so C (resit
+  of B, resit of A) and a test that names itself fell out; the SE average grouped by the direct
+  parent and counted them as tests of their own (review 1.0 m37). Only in edited files.
+- **Port (55b, decision 223):** one helper follows the chain to the original, everywhere; grade
+  rules decision 31 has the numbers. Gegevenscontrole reports a chain, a self-parent and a loop.
+  A loop (A resit of B, B resit of A) still counts as before: the decision does not cover it. The
+  cards of Toetsen, Groepsoverzicht and the dialogs still show only direct resits of an original.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

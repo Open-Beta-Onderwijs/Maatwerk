@@ -6,6 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import seed from 'virtual:maatwerk-fixtures';
 import { MockApi } from './mock-api';
+import { vakNumbers, type NumbersFiles } from './mock-numbers';
+import { readFormats } from '../../domain/numbers';
 import { shownAverage } from '../../domain/statistics';
 
 const YEAR = '2025-2026';
@@ -46,6 +48,58 @@ describe('MockApi vakNumbers', () => {
       expect(Number.isInteger(s.average.shown)).toBe(true);
       expect(s.average.fails).toBe(s.average.shown < 5.5);
     }
+  });
+});
+
+/** A data folder of one year of nat: `exams`, and per student the grades as overrides. */
+function folder(exams: object[], grades: Record<string, Record<string, number>>): NumbersFiles {
+  const students = Object.keys(grades).map((id) => ({ id, stamklas: '5h1' }));
+  const lists: Record<string, { name: string; data: unknown }[]> = {
+    [`${YEAR}/exams`]: exams.map((e, i) => ({ name: `${i}.json`, data: { subject: 'nat', ...e } })),
+    [`${YEAR}/scores/nat`]: Object.entries(grades).map(([id, g]) => ({
+      name: `${id}.json`,
+      data: {
+        overrides: Object.fromEntries(Object.entries(g).map(([e, cijfer]) => [e, { cijfer }])),
+      },
+    })),
+  };
+  return {
+    read: (rel) => (rel === `${YEAR}/students-${YEAR}.json` ? { students } : null),
+    readAll: (dir) => lists[dir] ?? [],
+    years: () => [YEAR],
+  };
+}
+
+// The same cases as the unit tests of crates/maatwerk-core/src/numbers/compute.rs.
+describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
+  const test = (id: string, volgnummer: number, more: object = {}) => ({
+    id,
+    volgnummer,
+    weging: 1,
+    n_term: 1,
+    type: 'pta',
+    questions: [{ id: 'q1', max_points: 10, rtti: 'R' }],
+    ...more,
+  });
+
+  it('a resit of a resit counts for the original (m37)', () => {
+    const exams = [
+      test('a', 1),
+      test('b', 1, { parent_id: 'a', attempt: 2 }),
+      test('c', 1, { parent_id: 'b', attempt: 3 }),
+      test('d', 2),
+      test('self', 3, { parent_id: 'self' }),
+    ];
+    const grades = { x: { a: 6, b: 5, c: 7, d: 8 }, y: { a: 6, c: 7, d: 8, self: 3 } };
+    const n = vakNumbers(folder(exams, grades), YEAR, 'nat', readFormats(null));
+    const { x, y } = n.students;
+    expect([x!.average?.raw, x!.se?.raw]).toEqual([7.5, 7.5]);
+    expect(x!.bars.map((b) => [b.examId, b.grade])).toEqual([
+      ['a', 7],
+      ['d', 8],
+    ]);
+    expect([y!.average?.raw, y!.se?.raw]).toEqual([6, 6]);
+    expect(n.summaries.a?.grades).toEqual([7, 7]);
   });
 });
 

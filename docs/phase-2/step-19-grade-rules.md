@@ -102,6 +102,7 @@ Bonus and diagnostic questions (normal 10 + 10, bonus 5, diag 5):
 - **Best attempt:** highest grade over original and resits (override included); the earliest wins
   a tie; attempts without a grade are skipped. Original 4,8, herkansing 6,2: 6,2 counts. Herkansing
   3,5: 4,8 counts.
+  A resit of a resit counts for the original (decision 31).
 - **Year average:** `sum(weging x best grade) / sum(weging)` over the year's tests with a grade;
   missing tests are not 0; `weging` of the original, default 1; PTA tests included; weging 0 falls
   out. Grades 6,0 (w1), 8,0 (w2), diagnostic 3,0 (w0): **7,3**.
@@ -251,3 +252,13 @@ Filled in as the user answers (2026-11-08).
     resit whose original is missing there uses its own weging SE, also when its parent id exists in
     another year: that is another test. Orphan resit 8,0 (own weging SE 1), the parent id only in
     another year with weging SE 3, next to 6,0 (w1): before (6,0 + 3 × 8,0) / 4 = 7,5, now **7,0**.
+31. **Resits of resits (user, 2026-12-14, PLAN-2 decision 223; review 1.0 m37):** a resit of a
+    resit belongs to the original at the start of the chain: one family, best attempt, the
+    original's weging. A 6,0 (w1), B resit of A 5,0, C resit of B 7,0, D 8,0 (w1): year average
+    before (6,0 + 8,0) / 2 = 7,0 (C left out), now (7,0 + 8,0) / 2 = **7,5**, and the SE the same.
+    A test that names itself as its parent is an original. The original is gone: the chain is one
+    orphan family with the weging of its oldest test. Tests that are each other's resit (a loop)
+    have no original: **not decided**, so they count as before (not in the year average; in the SE
+    each on its own, with its direct parent's weging). The app writes none of these;
+    Gegevenscontrole reports them. One helper (`attempts::origin`) for the families, the year and
+    SE average, the trend and the student's history.

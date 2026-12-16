@@ -8,7 +8,7 @@
 import {
   bestAttemptMany,
   compareHistory,
-  resitsOf,
+  families,
   type HistoryEntry,
 } from '../../domain/attempts';
 import { examResultsMany } from '../../domain/grades';
@@ -193,13 +193,17 @@ export function vakNumbers(
   const allExams = all.flatMap((y) => y.exams);
 
   const exams = current.exams;
-  const originals = exams
-    .filter((e) => !e.parent_id)
+  const examById = new Map(exams.map((e) => [e.id, e]));
+  const originals = families(exams)
+    .filter((f) => !f.orphan)
+    .map((f) => ({
+      head: examById.get(f.head)!,
+      attempts: f.attempts.map((id) => examById.get(id)!),
+    }))
     .sort(
-      (a, b) =>
+      ({ head: a }, { head: b }) =>
         (a.volgnummer ?? 0) - (b.volgnummer ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    )
-    .map((head) => ({ head, attempts: [head, ...resitsOf(exams, head.id)] }));
+    );
 
   const recs = students.map((s) => (current.records.get(s.id) ?? null) as ScoreRecord | null);
   const results = examResultsMany(recs, exams);

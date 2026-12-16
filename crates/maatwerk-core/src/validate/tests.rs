@@ -434,6 +434,61 @@ fn a_diagnostic_test_may_keep_its_weging_se() {
 }
 
 #[test]
+fn resits_of_resits_are_reported() {
+    // Review 1.0 m37 (decision 223): the app writes only resits of an original.
+    const DIR: &str = "2025-2026/exams";
+    let report_with = |parents: &[(&str, &str)]| {
+        let (_tmp, data) = copy();
+        let original = fs::read(data.join(DIR).join("nat-toets-1-2025-2026.json")).unwrap();
+        for (id, parent) in parents {
+            let mut exam: Value = serde_json::from_slice(&original).unwrap();
+            exam["id"] = (*id).into();
+            exam["parent_id"] = (*parent).into();
+            fs::write(data.join(DIR).join(format!("{id}.json")), exam.to_string()).unwrap();
+        }
+        check(&data).unwrap()
+    };
+    let chain = report_with(&[("r1", "nat-toets-1-2025-2026"), ("r2", "r1"), ("r3", "r2")]);
+    let texts = |report: &ValidationReport, id: &str| -> Vec<String> {
+        issues_for(report, &format!("{DIR}/{id}.json"))
+            .iter()
+            .filter(|i| i.message.contains("erkansing of inhaal"))
+            .map(|i| i.message.clone())
+            .collect()
+    };
+    assert!(texts(&chain, "r1").is_empty());
+    for (id, parent) in [("r2", "r1"), ("r3", "r2")] {
+        assert_eq!(
+            texts(&chain, id),
+            [format!(
+                "Herkansing of inhaal van {parent}, die zelf een herkansing of inhaal is: telt mee \
+                 bij de oorspronkelijke toets nat-toets-1-2025-2026"
+            )]
+        );
+    }
+    let odd = report_with(&[("s", "s"), ("a", "b"), ("b", "a"), ("c", "a")]);
+    assert_eq!(
+        texts(&odd, "s"),
+        ["Herkansing of inhaal van zichzelf: telt als een gewone toets"]
+    );
+    for (id, parent) in [("a", "b"), ("b", "a"), ("c", "a")] {
+        assert_eq!(
+            texts(&odd, id),
+            [format!(
+                "Herkansing of inhaal van {parent}, maar zonder oorspronkelijke toets (een kring): \
+                 telt niet mee in het jaargemiddelde"
+            )]
+        );
+    }
+    assert!(
+        chain
+            .issues
+            .iter()
+            .all(|i| !i.message.contains("bestaat niet"))
+    );
+}
+
+#[test]
 fn step_46_the_opdrachten_filter_is_a_valid_exam_field() {
     // F-36 (review 46 m5): the additive `opdrachtenFilter` of Opdrachten genereren. Editing the
     // file here breaks its stamp; nothing else may be reported for it.

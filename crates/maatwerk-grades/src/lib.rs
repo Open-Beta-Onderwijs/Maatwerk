@@ -19,7 +19,9 @@ pub mod rubric;
 pub mod stats;
 pub mod trend;
 
-pub use attempts::{BestEntry, HistoryEntry, best_attempt, resolve_best_attempts};
+pub use attempts::{
+    BestEntry, Family, HistoryEntry, best_attempt, families, resolve_best_attempts,
+};
 pub use averages::{
     histogram_of_averages, mean_of_averages, se_average, stats_of_averages, year_average,
 };

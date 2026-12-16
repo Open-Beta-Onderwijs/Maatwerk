@@ -235,7 +235,7 @@ fn the_same_attempts_count_as_in_the_reference() {
         }
         let student = input["studentId"].to_string();
         let history = d.history(&student);
-        let got: Vec<&str> = resolve_best_attempts(&history)
+        let got: Vec<&str> = resolve_best_attempts(&history, &d.all_exams())
             .into_iter()
             .map(|i| history[i].exam.id.as_str())
             .collect();

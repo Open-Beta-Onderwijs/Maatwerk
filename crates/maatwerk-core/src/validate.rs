@@ -611,6 +611,7 @@ fn check_references(
             }
             check_po_exam(rel, value, students, out);
             check_exam_rubric_refs(rel, year, value, &exam_by, out);
+            check_resit_chain(rel, year, value, &exam_by, out);
             check_exam_lock_fits(rel, value, json, out);
         } else if rest.starts_with("scores/") {
             check_scores(rel, year, value, students, exams, out);
@@ -777,6 +778,60 @@ fn check_exam_rubric_refs(
             ),
         );
     }
+}
+
+/// A resit of a resit, of itself, or of a test that leads back to it (review 1.0 m37, decision
+/// 223): the app writes none of these. The text says how the grade rules count it
+/// (`maatwerk_grades::attempts`). A parent that is missing is reported with the references.
+fn check_resit_chain(
+    rel: &str,
+    year: &str,
+    exam: &Value,
+    exam_by: &ExamsById<'_>,
+    out: &mut Found,
+) {
+    fn parent_of(exam: &Value) -> Option<&str> {
+        exam.get("parent_id")?.as_str().filter(|p| !p.is_empty())
+    }
+    let Some(direct) = parent_of(exam) else {
+        return;
+    };
+    let id = exam.get("id").and_then(Value::as_str).unwrap_or_default();
+    if direct == id {
+        out.warn(
+            IssueKind::Reference,
+            rel,
+            "Herkansing of inhaal van zichzelf: telt als een gewone toets".into(),
+        );
+        return;
+    }
+    let mut seen = BTreeSet::from([id]);
+    let mut root = direct;
+    while seen.insert(root) {
+        match exam_by.get(&(year, root)).copied().and_then(parent_of) {
+            Some(next) if next != root => root = next,
+            _ if root == direct => return, // a resit of an original
+            _ => {
+                out.warn(
+                    IssueKind::Reference,
+                    rel,
+                    format!(
+                        "Herkansing of inhaal van {direct}, die zelf een herkansing of inhaal is: \
+                         telt mee bij de oorspronkelijke toets {root}"
+                    ),
+                );
+                return;
+            }
+        }
+    }
+    out.warn(
+        IssueKind::Reference,
+        rel,
+        format!(
+            "Herkansing of inhaal van {direct}, maar zonder oorspronkelijke toets (een kring): \
+             telt niet mee in het jaargemiddelde"
+        ),
+    );
 }
 
 /// A score file's PO parts (step 37): a `po` grading under a test's id (review 23 n4), and PO

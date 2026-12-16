@@ -186,6 +186,14 @@ impl Exam {
         }
     }
 
+    /// The test this one is a resit of; `None` for an original, also for a test that names itself
+    /// as its parent (decision 223).
+    pub fn parent(&self) -> Option<&str> {
+        self.parent_id
+            .as_deref()
+            .filter(|parent| *parent != self.id)
+    }
+
     /// The n-term; 1 when absent.
     pub fn n(&self) -> f64 {
         self.n_term.unwrap_or(1.0)

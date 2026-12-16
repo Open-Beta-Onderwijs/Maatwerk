@@ -58,6 +58,24 @@ fn best_arg(rec: &ScoreRecord, exams: &[&Exam]) -> Option<BestArg> {
     })
 }
 
+/// A test with its resits, as the UI reads it: ids.
+#[derive(Serialize)]
+struct FamilyReply<'a> {
+    head: &'a str,
+    /// The head first.
+    attempts: Vec<&'a str>,
+    /// The original is gone: the head is a resit.
+    orphan: bool,
+}
+
+fn family_reply<'a>(family: &g::Family<'a>) -> FamilyReply<'a> {
+    FamilyReply {
+        head: &family.head.id,
+        attempts: family.attempts.iter().map(|e| e.id.as_str()).collect(),
+        orphan: family.head.parent().is_some(),
+    }
+}
+
 /// Decodes the JSON argument list (text) straight into a tuple: one pass, no `Value` tree in
 /// between (step 38, backlog "Grade cache" smaller wins).
 fn parse<T: DeserializeOwned>(args: impl AsRef<str>) -> Result<T, String> {
@@ -132,8 +150,15 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(out)
         }
         "resolveBestAttempts" => {
-            let (history,): (Vec<HistoryEntry>,) = parse(args)?;
-            json(g::resolve_best_attempts(&history))
+            // The 2nd argument, the exams of all years, is optional.
+            let (history, exams): (Vec<HistoryEntry>, Option<Vec<Exam>>) = parse(pad(args, 2))?;
+            let exams = exams.unwrap_or_default();
+            json(g::resolve_best_attempts(&history, &exams))
+        }
+        "families" => {
+            let (exams,): (Vec<Exam>,) = parse(args)?;
+            let out: Vec<_> = g::families(&exams).iter().map(family_reply).collect();
+            json(out)
         }
         "yearAverage" => {
             let (exams, rec): (Vec<Exam>, Option<ScoreRecord>) = parse(args)?;
@@ -404,6 +429,8 @@ mod tests {
                 json!([[null, {"overrides": {"e": 6.5}}], [exam()]]),
             ),
             ("resolveBestAttempts", json!([history])),
+            ("resolveBestAttempts", json!([history, [exam()]])),
+            ("families", json!([[]])),
             ("yearAverage", json!([[exam()], null])),
             ("seAverage", json!([history, [exam()]])),
             ("stats", json!([[5.0, 6.0]])),
@@ -460,6 +487,21 @@ mod tests {
         assert_eq!(
             run("gradeGroupLabels", json!([])),
             json!(["<4", "4–5", "5–6", "6–7", "7–8", "≥8"])
+        );
+    }
+
+    #[test]
+    fn the_families_reach_the_ui_as_ids() {
+        let exams = json!([
+            {"id": "a"}, {"id": "b", "parent_id": "a", "attempt": 2},
+            {"id": "c", "parent_id": "b", "attempt": 3}, {"id": "o", "parent_id": "gone"}
+        ]);
+        assert_eq!(
+            run("families", json!([exams])),
+            json!([
+                {"head": "a", "attempts": ["a", "b", "c"], "orphan": false},
+                {"head": "o", "attempts": ["o"], "orphan": true}
+            ])
         );
     }
 

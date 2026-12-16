@@ -34,6 +34,22 @@ export function resitsOf<E extends Exam>(exams: E[], parentId: string): E[] {
     .sort((a, b) => (a.attempt ?? 1) - (b.attempt ?? 1));
 }
 
+/** A test with every attempt, by id (the rules' `families`). */
+export interface Family {
+  head: string;
+  /** The head first, then by attempt number; a resit of a resit too (decision 223). */
+  attempts: string[];
+  /** The original is gone: the head is a resit. */
+  orphan: boolean;
+}
+
+/** The families of one year's exams: the originals in order, orphan resits last. */
+export const families = (exams: readonly Exam[]): Family[] =>
+  coreCall(
+    'families',
+    exams.map(({ id, parent_id, attempt }) => ({ id, parent_id, attempt })),
+  );
+
 /** The attempt that counts, of one student in a batch (bestAttemptMany). */
 export interface BestGrade {
   exam: Exam;
@@ -111,9 +127,15 @@ export function compareHistory(a: HistoryEntry, b: HistoryEntry): number {
 
 /**
  * The attempt that counts per test, in history order. A test in which nothing has a grade keeps
- * its earliest attempt, so it stays in the student's list.
+ * its earliest attempt, so it stays in the student's list. `exams`: the tests of all years (with
+ * their `academic_year`), only needed to follow a resit of a resit that is not in the history.
  */
-export function resolveBestAttempts<H extends HistoryEntry>(history: H[]): H[] {
+export function resolveBestAttempts<H extends HistoryEntry>(
+  history: H[],
+  exams: HistoryEntry['exam'][] = [],
+): H[] {
   const graded = history.map((h) => ({ ...h, exam: forGrading(h.exam) }));
-  return coreCall<number[]>('resolveBestAttempts', graded).map((i) => history[i]!);
+  return coreCall<number[]>('resolveBestAttempts', graded, exams.map(forGrading)).map(
+    (i) => history[i]!,
+  );
 }
