@@ -6,6 +6,29 @@ import globals from 'globals';
 import { defineConfig } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
+/** Only `src/bridge` talks to Tauri (ADR-0002 section 6). */
+const NO_TAURI = {
+  group: ['@tauri-apps/*'],
+  message: 'Go through the bridge (src/bridge).',
+};
+
+/** Forbids imports from these folders of `src`; a type (no code) may come from anywhere. */
+const notFrom = (folders, message) => ({
+  '@typescript-eslint/no-restricted-imports': [
+    'error',
+    {
+      patterns: [
+        {
+          // `shell/modals` is a file of the shell, not of `src/modals`.
+          group: [...folders.flatMap((f) => [`**/${f}`, `**/${f}/**`]), '!**/shell/modals'],
+          allowTypeImports: true,
+          message,
+        },
+      ],
+    },
+  ],
+});
+
 export default defineConfig(
   {
     ignores: [
@@ -47,6 +70,25 @@ export default defineConfig(
     },
   },
   {
+    files: ['src/**/*.ts'],
+    ignores: ['src/bridge/**'],
+    rules: { 'no-restricted-imports': ['error', { patterns: [NO_TAURI] }] },
+  },
+  {
+    // The layers (review 1.0 m62). What holds today: the shell, the screens and the modals still
+    // import each other, and three components the shell (`08 n4`, `12b n9`).
+    files: ['src/components/**/*.ts'],
+    rules: notFrom(['screens', 'modals', 'editor'], 'A component does not know who shows it.'),
+  },
+  {
+    // The editor window is a page of its own: what it loads runs a second time there.
+    files: ['src/editor/**/*.ts', 'src/editor-init.ts', 'src/editor-live.ts'],
+    rules: notFrom(
+      ['store', 'shell', 'screens', 'modals'],
+      'The editor window has no store, shell or screens: ask the main window (editor/bridge.ts).',
+    ),
+  },
+  {
     // Domain modules are pure (ADR-0002 section 6): no window/DOM, no I/O.
     files: ['src/domain/**/*.ts'],
     rules: {
@@ -60,6 +102,7 @@ export default defineConfig(
         'error',
         {
           patterns: [
+            NO_TAURI,
             {
               group: ['../bridge*', '../store*', '../app*', '../screens*', '../modals*'],
               message: 'Domain code does not depend on the bridge or the UI.',

@@ -39,11 +39,11 @@ jobs:
           command: check licenses bans sources advisories
       - name: Rust toolchain (from rust-toolchain.toml)
         run: rustup toolchain install
-      - name: maatwerk-core and maatwerk-grades must not depend on tauri
+      - name: Every crate but the app itself must not depend on tauri
         shell: bash
         run: |
           set -euo pipefail
-          for crate in maatwerk-core maatwerk-grades; do
+          for crate in maatwerk-core maatwerk-grades maatwerk-grades-wasm maatwerk-cli; do
             tree="$(cargo tree -p "$crate" --target all -e normal,build --prefix none)"
             if grep -E '^tauri' <<<"$tree"; then
               echo "$crate depends on tauri"; exit 1
@@ -54,6 +54,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # What ships in the app (docs/release.md "Gate").
+      - name: npm audit of the shipped dependencies
+        run: npm audit --omit=dev --audit-level=moderate
       - name: Unused files, exports and dependencies (knip.jsonc)
         run: npm run knip
       - name: npm licence allowlist
