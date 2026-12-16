@@ -321,6 +321,9 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
           since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
     - [x] m39 (`5bbaf49`): no cross-year fallback for the SE weight (7,5 becomes 7,0 in Q3's
           example).
+    - [x] M18 step 1 (`f60c918`): `editor.css`, `editor-cm.css`, `pdf-viewer.css` and the AI
+          monograms on tokens; new `--paper`, `--provider-*`. CI baseline `modal-rapport.png`
+          dropped for all three platforms (PDF viewer toolbar now light): needs a CI run.
   - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
         `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
         0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
@@ -392,7 +395,7 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     - [x] m69 (`1125dcc`): `--z-*` layers in `tokens.css`; menus and open selects now under the
           busy overlay (were at 9999, with the toasts).
     - [x] m70 (`a368cc5`): eight light accent text shades 1-4% darker, all 21 at least 4.5:1 on
-          `--bg` and `--surface`; `ui/tests/contrast.test.ts` computes it from `tokens.css`. Blauw
+          `--bg` and `--surface`; `ui/tests/theme.test.ts` computes it from `tokens.css`. Blauw
           differs by 1/255, so no CI baseline changes.
   - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
         start-error log folder/advice per platform; `write_text_file` refuses a write without
