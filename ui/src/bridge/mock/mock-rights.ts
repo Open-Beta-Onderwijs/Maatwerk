@@ -177,7 +177,7 @@ export class MockRights {
     return { role, refusal: null };
   }
 
-  /** As the shell's `text_readable` (step 55a.3): only an opdracht's files, by the read rules. */
+  /** As `Access::check_text_read` (step 55a.3): only an opdracht's files, by the read rules. */
   refuseText(relPath: string): void {
     const k = pathKind(relPath);
     if (k.kind !== 'opdracht' || k.json)

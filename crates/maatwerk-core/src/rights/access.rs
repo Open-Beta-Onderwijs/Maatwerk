@@ -11,7 +11,7 @@ use serde_json::{Map, Value};
 use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file, vakken_fit};
 use crate::error::{Error, Result};
 use crate::ids::text_list;
-use crate::paths::RelPath;
+use crate::paths::{RelPath, is_year_name as is_year};
 use crate::storage::Storage;
 use crate::watcher::{Change, ChangeKind};
 
@@ -50,14 +50,6 @@ pub enum Kind {
     Berichten,
     /// Anything else: `sleutels.json`, `snapshots/**`, unknown paths. Nobody through the UI.
     Other,
-}
-
-fn is_year(s: &str) -> bool {
-    let b = s.as_bytes();
-    b.len() == 9
-        && b[4] == b'-'
-        && b[..4].iter().all(u8::is_ascii_digit)
-        && b[5..].iter().all(u8::is_ascii_digit)
 }
 
 /// `<stem>.json` (any ASCII case) -> the stem.
@@ -283,6 +275,18 @@ impl Access {
     pub fn require_ai(&self) -> Result<()> {
         self.require_login()?;
         refuse_gast_ai(self.role.as_ref())
+    }
+
+    /// A file read as text (the editor's `.typ` files): only the files of an opdracht folder
+    /// other than `opdracht.json`, as far as the session may read the opdracht (step 55a.3).
+    /// Never a JSON record: a user file's text would hold the PIN fields.
+    pub fn check_text_read(&self, storage: &Storage, rel: &str) -> Result<()> {
+        if !matches!(kind_of(rel), Kind::Opdracht { json: false, .. }) {
+            return Err(forbidden(
+                "Alleen bestanden van een opdracht worden als tekst gelezen.",
+            ));
+        }
+        self.check_read(storage, rel, None)
     }
 
     /// Opdracht `id` as a whole (preview, print, editor, copy-from): every vak's (decision

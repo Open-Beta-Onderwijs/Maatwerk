@@ -328,7 +328,8 @@ export const commands = {
 	aiDetect: (gebruiker: string, refresh: boolean) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_detect", { gebruiker, refresh })),
 	/**
 	 *  The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
-	 *  to read (step 55a.3), so a teacher gets only this answer. Without a data folder: on.
+	 *  to read (step 55a.3), so a teacher gets only this answer.
+	 *  Without a data folder there is no session either: refused, as every command.
 	 */
 	aiSchoolAllows: () => typedError<boolean, CommandError>(__TAURI_INVOKE("ai_school_allows")),
 	/**  Saves the teacher's AI settings (validated); returns them as stored. */

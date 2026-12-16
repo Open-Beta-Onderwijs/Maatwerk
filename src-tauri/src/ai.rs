@@ -143,17 +143,15 @@ fn syllabus_dir(app: &AppHandle) -> Res<PathBuf> {
 }
 
 /// The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
-/// to read (step 55a.3), so a teacher gets only this answer. Without a data folder: on.
+/// to read (step 55a.3), so a teacher gets only this answer.
+/// Without a data folder there is no session either: refused, as every command.
 #[tauri::command]
 #[specta::specta]
 pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
     blocking(state, move |c| {
         access(c)?.require_ai()?;
         // An unreadable `instellingen.json` is an error, not "on" (decision 227).
-        Ok(match c.storage() {
-            Ok(s) => school_allows_in(s)?,
-            Err(_) => true,
-        })
+        Ok(school_allows_in(c.storage()?)?)
     })
     .await
 }

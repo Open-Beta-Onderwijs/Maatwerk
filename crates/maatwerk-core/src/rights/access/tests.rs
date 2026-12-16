@@ -785,6 +785,21 @@ fn m12_opdracht_reads_and_the_own_ai_data() {
     assert_eq!(read(Some(&gast), "op-bio"), "forbidden");
     assert_eq!(read(Some(&teacher), "../x"), "invalid_argument");
 
+    // As text (ultrareview 1.0, 5): the same opdrachten, and no JSON record for anyone.
+    let text = |who: Option<&Session>, rel: &str| code(access(&s, who).check_text_read(&s, rel));
+    assert_eq!(text(None, "opdrachten/op-nat/main.typ"), "forbidden");
+    assert_eq!(text(Some(&teacher), "opdrachten/op-bio/main.typ"), "ok");
+    assert_eq!(text(Some(&gast), "opdrachten/op-nat/main.typ"), "ok");
+    assert_eq!(text(Some(&gast), "opdrachten/op-bio/main.typ"), "forbidden");
+    let admin = session("admin", "beheer");
+    for rel in [
+        "gebruikers/gebr-a.json",
+        "opdrachten/op-nat/opdracht.json",
+        "config.json",
+    ] {
+        assert_eq!(text(Some(&admin), rel), "forbidden", "{rel}");
+    }
+
     assert_eq!(code(check_own_ai_data(Some(&teacher), "gebr-a")), "ok");
     assert_eq!(
         code(check_own_ai_data(Some(&teacher), "gebr-b")),

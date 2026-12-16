@@ -339,24 +339,6 @@ pub fn restart_app(app: tauri::AppHandle) {
     app.request_restart();
 }
 
-/// [`read_text_file_versioned`] reads the files of an opdracht folder other than `opdracht.json` (the
-/// editor's `.typ` files), as far as the session may read the opdracht (step 55a.3). Never a
-/// JSON record: a user file's text would hold the PIN fields.
-fn text_readable(c: &Core, raw: &str) -> Res<RelPath> {
-    let rel = readable(raw)?;
-    if !matches!(
-        rights::kind_of(rel.as_str()),
-        rights::Kind::Opdracht { json: false, .. }
-    ) {
-        return Err(maatwerk_core::Error::Forbidden {
-            message: "Alleen bestanden van een opdracht worden als tekst gelezen.".into(),
-        }
-        .into());
-    }
-    check_path(c, &access(c)?, &rel)?;
-    Ok(rel)
-}
-
 /// A text file and the SHA-1 of its bytes, the CAS token for [`write_text_file`] (C17).
 #[derive(Serialize, Type)]
 pub struct VersionedText {
@@ -372,7 +354,8 @@ pub async fn read_text_file_versioned(
     rel_path: String,
 ) -> Res<Option<VersionedText>> {
     blocking(state, move |c| {
-        let rel = text_readable(c, &rel_path)?;
+        let rel = readable(&rel_path)?;
+        access(c)?.check_text_read(c.storage()?, rel.as_str())?;
         let bytes = c.storage()?.read_bytes(&rel)?;
         Ok(bytes.map(|b| VersionedText {
             hash: maatwerk_core::storage::hash_hex(&b),
