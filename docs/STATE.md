@@ -455,10 +455,18 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
         regenerated (doc comments only).
   - [ ] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
     - [x] Item 16 leftover (`fa19e3e`): a gast reads one `opdracht.json` of its own vak (was
-          always refused); judged by its content as an exam is, a delete by its path; mock, rights.md.
+          always refused); judged by its content as an exam is, a delete by its path.
     - [x] n2 (`300c3fc`): golden built in a temp folder, replaced only after a full run;
           `tools/build-cli.mjs` asks cargo for the target folder; a run changes no byte.
     - [x] n3 (`15ceaf1`): comment on the previous year's students says what they share.
+    - [x] m59 commands (`f06d772`): `ensure_dir`, `read_text_file`, `ai_presets` removed everywhere;
+          tests use `read_text_file_versioned`.
+    - [x] m59 core (`b665f98`, `f90e5c7`): 5 modules and 200 items `pub(crate)`,
+          `#![warn(unreachable_pub)]`; `check_schema` gone, test helpers `cfg(test)`;
+          `KeyFile::rotate` kept (planned). Clippy failed on `build.rs` in a clean build: fixed.
+    - [x] m59 UI (`62ef6ef`, `5580106`): dead exports deleted (`requestCloseModal` too), 200 no
+          longer exported; `npm run knip` (`knip.jsonc`) in the CI policy job; root dev
+          dependencies `pdf-lib`, `pdfjs-dist` had no user and are gone.
   - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
         `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
         editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
