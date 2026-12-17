@@ -8,7 +8,7 @@ import type { Suggestion } from '../domain/berichten';
 import type { AiRequestMessage } from './ai-protocol';
 
 /** The files of an opdracht folder the editor may read and write (C14, ADR-0002 5a). */
-export const EDITOR_FILES = ['opdracht.typ', 'main.typ', 'lib.typ'] as const;
+const EDITOR_FILES = ['opdracht.typ', 'main.typ', 'lib.typ'] as const;
 export type EditorFile = (typeof EDITOR_FILES)[number];
 
 export function isEditorFile(v: unknown): v is EditorFile {
@@ -59,13 +59,20 @@ export type BerichtenMethod =
 /**
  * A notice from the iframe (no answer). `editor-berichten`: the header's message button (step
  * 48b): close (after saving) and open the main window's message menu. `editor-user-menu`: the
- * avatar (step 53b, 086): the user menu opens over the editor.
+ * avatar (step 53b, 086): the user menu opens over the editor. `editor-flushed`: the answer to
+ * [`FLUSH_REQUEST`]; `ok` is false when a file is still not saved.
  */
 export type EditorNotice =
-  { type: 'editor-close' } | { type: 'editor-user-menu' } | { type: 'editor-berichten' };
+  | { type: 'editor-close' }
+  | { type: 'editor-user-menu' }
+  | { type: 'editor-berichten' }
+  | { type: 'editor-flushed'; ok: boolean };
 
-/** The main window asks the editor to save and close (Uitloggen from the user menu, 086). */
-export const CLOSE_REQUEST = 'maatwerk-close-request';
+/**
+ * The main window asks the editor to save every file now, without asking or closing (the
+ * window close and the logout, review 1.0 M8); it answers with `editor-flushed`.
+ */
+export const FLUSH_REQUEST = 'maatwerk-flush-request';
 
 export type EditorMessage = (EditorRequest & { id: number }) | EditorNotice;
 

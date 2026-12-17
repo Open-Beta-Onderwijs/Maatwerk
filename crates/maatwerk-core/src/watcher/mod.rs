@@ -19,11 +19,11 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
-pub use engine::{IGNORED_DIRS, is_relevant};
-
 use crate::paths::{DataDir, RelPath};
 use crate::storage::{Codec, WriteObserver};
 use engine::Engine;
+#[cfg(test)]
+use engine::is_relevant;
 
 /// One reported change (`data:changed` payload item).
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -63,8 +63,10 @@ pub struct WatchOptions {
     pub restart: Duration,
     /// OS notifications are also started afresh this often. On Windows `notify` stops a watch
     /// on an unknown `ReadDirectoryChangesW` error without telling anyone (review 4b M1), and
-    /// the poll covers only the active year.
-    pub refresh: Duration,
+    /// the poll covers only the active year. `None` (the default elsewhere): never, since a
+    /// recursive inotify watch walks the whole tree and adds one watch per folder (review
+    /// 1.0 m29).
+    pub refresh: Option<Duration>,
 }
 
 impl Default for WatchOptions {
@@ -72,7 +74,7 @@ impl Default for WatchOptions {
         WatchOptions {
             poll: Duration::from_secs(20),
             restart: Duration::from_secs(30),
-            refresh: Duration::from_secs(60),
+            refresh: cfg!(windows).then(|| Duration::from_secs(60)),
         }
     }
 }
@@ -264,7 +266,7 @@ impl Driver {
             snapshot_done.set(true);
         }
         let mut os_watch = None;
-        let mut next_start = Instant::now();
+        let mut next_start = None;
         self.start_os_watch(&root, &mut os_watch, &mut next_start);
         {
             let (flag, cv) = &**ready;
@@ -280,7 +282,7 @@ impl Driver {
             let now = Instant::now();
             let wake = [
                 Some(next_poll),
-                Some(next_start),
+                next_start,
                 lock(&self.engine).next_deadline(),
             ]
             .into_iter()
@@ -299,12 +301,12 @@ impl Driver {
                     // S39: close it, keep polling, try again later.
                     tracing::warn!("file notifications failed, polling only: {e}");
                     os_watch = None;
-                    next_start = Instant::now() + self.options.restart;
+                    next_start = Some(Instant::now() + self.options.restart);
                 }
                 Ok(Msg::Stop) | Err(RecvTimeoutError::Disconnected) => break,
                 Err(RecvTimeoutError::Timeout) => {}
             }
-            if next_start <= Instant::now() {
+            if next_start.is_some_and(|t| t <= Instant::now()) {
                 self.start_os_watch(&root, &mut os_watch, &mut next_start);
             }
             if next_poll <= Instant::now() {
@@ -326,16 +328,16 @@ impl Driver {
         &self,
         root: &Path,
         os_watch: &mut Option<Box<dyn Send>>,
-        next_start: &mut Instant,
+        next_start: &mut Option<Instant>,
     ) {
         match (self.start_os_watch)(root, self.tx.clone()) {
             Ok(w) => {
                 *os_watch = Some(w);
-                *next_start = Instant::now() + self.options.refresh;
+                *next_start = self.options.refresh.map(|r| Instant::now() + r);
             }
             Err(e) => {
                 tracing::warn!("file notifications unavailable, polling only: {e}");
-                *next_start = Instant::now() + self.options.restart;
+                *next_start = Some(Instant::now() + self.options.restart);
             }
         }
     }
@@ -389,12 +391,14 @@ fn start_notify(root: &Path, tx: Sender<Msg>) -> Result<Box<dyn Send>, String> {
 
 /// The paths an OS event asks the engine to check; `None` for a read. inotify reports opens and
 /// closes after reading as `Access` events: they change nothing, and passed on they made a file
-/// written within `SAME_TICK` look changed (step 55). A close after writing does count.
+/// written within `SAME_TICK` look changed (step 55). A close after writing does count. An
+/// attribute change (`chmod`, OneDrive) changes no content either (review 1.0 n20); the poll
+/// still catches anything missed.
 fn event_msg(event: notify::Event) -> Option<Vec<std::path::PathBuf>> {
-    use notify::event::{AccessKind, AccessMode, EventKind};
+    use notify::event::{AccessKind, AccessMode, EventKind, ModifyKind};
     match event.kind {
         EventKind::Access(AccessKind::Close(AccessMode::Write)) => Some(event.paths),
-        EventKind::Access(_) => None,
+        EventKind::Access(_) | EventKind::Modify(ModifyKind::Metadata(_)) => None,
         _ => Some(event.paths),
     }
 }

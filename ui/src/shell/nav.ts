@@ -9,6 +9,7 @@
 // changes), the filter bar (`invalidateViews`), or who is logged in. The other screens (forms,
 // checks, the startup screen) render on every visit.
 
+import { askBeforeLeaving } from '../services/quit-guard';
 import { Store } from '../store';
 import { afterPaint, perfSpan } from '../utils/perf';
 import { pageScroller } from '../utils/scrollbar-gutter';
@@ -130,14 +131,19 @@ export function screenReady(): Promise<void> {
 }
 
 let leaveGuard: (() => Promise<boolean>) | null = null;
+let offQuit: (() => void) | null = null;
 
 /**
  * A screen with unsaved input that a visit rebuilds (Instellingen, step 45; the save bar, step
- * 53b): leaving it (a tab click, also on its own tab) asks first. `guard` asks (and saves or
+ * 53b): leaving it (a tab click, also on its own tab) asks first, and so do the window close and
+ * the logout (the registry in services/quit-guard.ts, review 1.0 M8). `guard` asks (and saves or
  * drops the changes) and resolves true when the teacher may leave.
  */
 export function setLeaveGuard(guard: (() => Promise<boolean>) | null): void {
   leaveGuard = guard;
+  offQuit?.();
+  // Asked, not cleared: when the close is called off later, the screen still guards its input.
+  offQuit = guard ? askBeforeLeaving(guard) : null;
 }
 
 /**
@@ -146,7 +152,7 @@ export function setLeaveGuard(guard: (() => Promise<boolean>) | null): void {
  */
 export async function confirmLeave(): Promise<boolean> {
   if (leaveGuard && !(await leaveGuard())) return false;
-  leaveGuard = null;
+  setLeaveGuard(null);
   return true;
 }
 

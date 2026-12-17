@@ -7,7 +7,7 @@ import { round0, round1 } from './core';
 import type { AverageFormat } from './statistics';
 
 /** Shown for a missing grade. */
-export const NO_GRADE = '—';
+const NO_GRADE = '—';
 
 function comma(s: string): string {
   return s.replace('.', ',');
@@ -64,9 +64,20 @@ export function formatHint(fmt: AverageFormat): string {
 /** The hover text of a group mean of shown averages (decision 93). */
 export const GROUP_MEAN_HINT = 'Gemiddelde van de getoonde cijfers, afgerond op 1 decimaal';
 
-/** A stored value (weging, n-term, score) as written, with a comma: `0,5`, `2`. */
+/** A number as written, never with an exponent (`1e-7` is `0.0000001`). */
+function plain(x: number): string {
+  const s = String(x);
+  return /e/i.test(s) && Number.isFinite(x)
+    ? x.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: 20 })
+    : s;
+}
+
+/**
+ * A stored value (weging, n-term, score) as written, with a comma: `0,5`, `2`. The one
+ * decimal-comma writer besides the rounded ones above (review 1.0 n60).
+ */
 export function formatNumber(x: number | string): string {
-  return comma(String(x));
+  return comma(typeof x === 'number' ? plain(x) : x);
 }
 
 /** "412 kB", "31,4 MB", "2,1 GB" (decimal comma). */
@@ -82,9 +93,17 @@ export function formatCompact(n: number): string {
   return Number.isInteger(n) ? String(n) : formatFixed(n, 1);
 }
 
-/** Strict parse of a typed number with a comma or a dot; NaN when it is not one. */
+/** A plain decimal with a comma or a dot, as the grade rules read a stored score (Rust `f64`). */
+const DECIMAL = /^[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?$/;
+
+/**
+ * Strict parse of a typed number with a comma or a dot; NaN when it is not one. The one decimal
+ * parser (review 1.0 n60): unlike `Number()` it refuses an empty text, `0x1F` and `Infinity`.
+ */
 export function parseDecimal(s: unknown): number {
-  return Number(String(s).trim().replace(',', '.'));
+  if (typeof s === 'number') return s;
+  const t = String(s).trim();
+  return DECIMAL.test(t) ? Number(t.replace(',', '.')) : NaN;
 }
 
 /** Lenient parse (`parseFloat`): reads the leading number, `7,5 p` gives 7.5. */

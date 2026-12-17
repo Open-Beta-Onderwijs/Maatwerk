@@ -21,7 +21,7 @@ export interface TipContent {
   rows?: [string, string][];
 }
 
-export function tipHtml(t: TipContent): string {
+function tipHtml(t: TipContent): string {
   const obs =
     t.obs === null
       ? ''

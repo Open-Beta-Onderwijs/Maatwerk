@@ -713,7 +713,9 @@ export function generate(name, root) {
   const years = p.prevYear ? [PREV_YEAR, YEAR] : [YEAR];
   for (const year of years) {
     const students = makeStudents(p, r);
-    // The previous year has the same students one jaarlaag lower (history across years).
+    // The previous year has the same student numbers one jaarlaag lower (history across years).
+    // Names and geslacht are drawn again and so differ per year; drawing them once would move
+    // the manifest and the goldens.
     if (year === PREV_YEAR)
       for (const s of students) s.jaarlaag = String(Math.max(1, Number(s.jaarlaag) - 1));
     const groups = makeGroups(p, students).map((g) => ({ ...g, id: g.id.replace(YEAR, year) }));

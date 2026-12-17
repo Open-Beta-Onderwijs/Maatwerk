@@ -27,16 +27,16 @@ export interface AvatarUser {
 
 /**
  * Sizes in px used by the design: presence 24, notices 30, top bar 38, menu 40,
- * lists 56, Gebruikers 52 (spec 4.9), login 80 and the chosen user at login 152 (spec 4.2).
+ * Gebruikers 52 (spec 4.9), login 80 and the chosen user at login 152 (spec 4.2).
  */
-export type AvatarSize = 24 | 26 | 30 | 32 | 38 | 40 | 52 | 56 | 64 | 80 | 152;
+type AvatarSize = 24 | 26 | 30 | 32 | 38 | 40 | 52 | 80 | 152;
 
 export interface AvatarOptions {
   size: AvatarSize;
   /** Square instead of round (admin, sectievoorzitter); default: square for an admin. */
   square?: boolean;
-  /** Ring colour: the user's own (default), the accent, or none (presence sets its own). */
-  ring?: 'user' | 'accent' | 'none';
+  /** Ring colour: the user's own (default), or the accent. */
+  ring?: 'user' | 'accent';
   /** Extra classes on the avatar element. */
   className?: string;
   /** Tooltip. */

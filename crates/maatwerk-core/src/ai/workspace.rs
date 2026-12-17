@@ -34,13 +34,13 @@ use crate::opdracht_images::{IMAGE_EXTS, clean_image_name, extension_of, stem_of
 use crate::typst_svc::{FontStore, local_now};
 
 /// The files of an opdracht a CLI may see. Only `opdracht.typ` (and `images/`) may change.
-pub const OPDRACHT_FILES: [&str; 3] = ["opdracht.typ", "main.typ", "lib.typ"];
-pub const WRITABLE_FILE: &str = "opdracht.typ";
-pub const IMAGES_DIR: &str = "images";
+pub(crate) const OPDRACHT_FILES: [&str; 3] = ["opdracht.typ", "main.typ", "lib.typ"];
+pub(crate) const WRITABLE_FILE: &str = "opdracht.typ";
+pub(crate) const IMAGES_DIR: &str = "images";
 
 /// Limits on the teacher's own attachments (decision 53).
-pub const MAX_ATTACHMENT_BYTES: u64 = 25 * 1024 * 1024;
-pub const MAX_ATTACHMENTS: usize = 10;
+pub(crate) const MAX_ATTACHMENT_BYTES: u64 = 25 * 1024 * 1024;
+pub(crate) const MAX_ATTACHMENTS: usize = 10;
 
 /// How long the context's check and PDF render may take.
 const CONTEXT_COMPILE_LIMIT: Duration = Duration::from_secs(30);
@@ -133,6 +133,17 @@ impl Layout {
         Ok(self.opdracht_dir(opdracht)?.join("context.json"))
     }
 
+    /// Saves the chips of one opdracht ([`Layout::context_file`]), atomically: a crash leaves
+    /// the old file, not a truncated one (review 1.0 n31).
+    pub fn save_context(&self, opdracht: &str, context: &serde_json::Value) -> Result<()> {
+        let path = self.context_file(opdracht)?;
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent).map_err(io(parent))?;
+        }
+        let json = serde_json::to_vec_pretty(context).map_err(|e| invalid(e.to_string()))?;
+        crate::storage::atomic::write_atomic(&path, &json).map_err(io(&path))
+    }
+
     /// The workspace of one conversation; its path stays the same.
     pub fn workdir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
         check_segment(opdracht, "opdracht")?;
@@ -140,7 +151,7 @@ impl Layout {
     }
 
     /// The per-turn folder next to the workspace (`{run}`).
-    pub fn run_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
+    pub(crate) fn run_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
         check_segment(opdracht, "opdracht")?;
         Ok(self
             .root
@@ -149,9 +160,25 @@ impl Layout {
             .join(format!("{key}.run")))
     }
 
-    /// "Nieuw gesprek": the conversation's history, workspace and run folder go.
+    /// The backups of the last applied change for Ongedaan maken ([`super::apply`]). Outside
+    /// the per-turn folders: they stay until the next change is applied, not until the next
+    /// message (decision 229, review 1.0 m22).
+    pub fn undo_dir(&self, opdracht: &str, key: &super::ProviderKey) -> Result<PathBuf> {
+        check_segment(opdracht, "opdracht")?;
+        Ok(self
+            .root
+            .join("work")
+            .join(opdracht)
+            .join(format!("{key}.undo")))
+    }
+
+    /// "Nieuw gesprek": the conversation's history, workspace, run and undo folders go.
     pub fn forget(&self, opdracht: &str, key: &super::ProviderKey) -> Result<()> {
-        for dir in [self.workdir(opdracht, key)?, self.run_dir(opdracht, key)?] {
+        for dir in [
+            self.workdir(opdracht, key)?,
+            self.run_dir(opdracht, key)?,
+            self.undo_dir(opdracht, key)?,
+        ] {
             remove_dir(&dir)?;
         }
         let history = self.history_file(opdracht, key)?;
@@ -160,6 +187,11 @@ impl Layout {
             _ => Ok(()),
         }
     }
+}
+
+/// A symlink or junction: never followed out of the opdracht folder (review 1.0 m27).
+fn is_link(path: &Path) -> bool {
+    fs::symlink_metadata(path).is_ok_and(|m| m.file_type().is_symlink())
 }
 
 fn remove_dir(dir: &Path) -> Result<()> {
@@ -234,7 +266,8 @@ pub struct PastMessage {
 /// Everything one turn needs.
 #[derive(Debug, Clone)]
 pub struct TurnInput {
-    /// The opdracht folder in the data folder (read only).
+    /// The opdracht folder in the data folder (read only), resolved by `DataDir::resolve` so
+    /// it is not a link out of the data folder (review 1.0 m27).
     pub opdracht_dir: PathBuf,
     /// Editor text by file name (`opdracht.typ`, ...), newer than the saved files.
     pub buffers: BTreeMap<String, String>,
@@ -268,10 +301,13 @@ pub struct Prepared {
     pub baseline: Baseline,
     /// Attached images, inside the workspace, for `{images}`.
     pub image_args: Vec<PathBuf>,
+    /// The request as written to [`REQUEST_FILE`] (a fix round of a CLI without resume repeats
+    /// it, review 1.0 m23).
+    pub request: String,
 }
 
 /// Rebuilds the workspace for one turn and writes the request.
-pub fn prepare(
+pub(crate) fn prepare(
     workdir: &Path,
     run_dir: &Path,
     provider: &Resolved,
@@ -294,7 +330,10 @@ pub fn prepare(
             Some(t) => t.clone(),
             None => {
                 let path = input.opdracht_dir.join(name);
-                fs::read_to_string(&path).map_err(io(&path))?
+                if is_link(&path) {
+                    return Err(invalid(format!("{name} is een koppeling.")));
+                }
+                crate::storage::atomic::read_text_retrying(&path).map_err(io(&path))?
             }
         };
         let path = workdir.join(name);
@@ -315,12 +354,13 @@ pub fn prepare(
     write_provider_files(provider, workdir, run_dir)?;
     let request = request_text(provider, resumes, input, &listed, &baseline);
     let path = workdir.join(REQUEST_FILE);
-    fs::write(&path, request).map_err(io(&path))?;
+    fs::write(&path, &request).map_err(io(&path))?;
     Ok(Prepared {
         workdir: workdir.to_path_buf(),
         run_dir: run_dir.to_path_buf(),
         baseline,
         image_args,
+        request,
     })
 }
 
@@ -346,7 +386,7 @@ fn check_attachments(attachments: &[Attachment]) -> Result<()> {
     Ok(())
 }
 
-pub fn sha256_hex(bytes: &[u8]) -> String {
+pub(crate) fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
         .map(|b| format!("{b:02x}"))

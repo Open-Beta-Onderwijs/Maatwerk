@@ -49,8 +49,8 @@ function gradeCell(d: StudentData | undefined, isSummary: boolean): string {
     : '';
   const cls = `xo-grade${overridden ? ' xo-grade--override' : ''}${r?.overrideStale ? ' grade-override-stale' : ''}`;
   const dot = isSummary ? resitInfo(d?.attempt) : null;
-  const pill = ovPillHtml(grade);
-  return `<td class="${cls}"${title}>${gradeWithDotHtml(overridden ? pill.replace('class="ov-pill', 'class="ov-pill ov-pill--tip') : pill, dot)}</td>`;
+  const pill = ovPillHtml(grade, false, overridden);
+  return `<td class="${cls}"${title}>${gradeWithDotHtml(pill, dot)}</td>`;
 }
 
 type RttiCat = (typeof RTTI_CATS)[number];
@@ -103,7 +103,7 @@ function footHtml(data: ExamOverviewData, list: StudentData[], isSummary: boolea
 }
 
 /** " · 3 onvoldoendes (25%)" over the graded rows of a group, empty without grades (decision 195). */
-export function failsExtra(list: readonly StudentData[]): string {
+function failsExtra(list: readonly StudentData[]): string {
   const text = examFailsText(list.flatMap((d) => (d.grade === null ? [] : [d.grade])));
   return text ? ` · ${esc(text)}` : '';
 }

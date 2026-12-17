@@ -192,22 +192,32 @@ impl CoreSlot {
 }
 
 impl Core {
-    /// Opens the data folder, seeds it on first run (a new folder is created encrypted), starts
-    /// the watcher (which hands each batch of external changes to `on_changes`) and empties the
-    /// PDF output folder. A folder from before 0.47 is refused (`unsupported_folder`, step 54b);
-    /// `backup_dir` names this PC's local folder beside the key file copy.
+    /// Opens the data folder, seeds it on first run when `seed` allows it (a new folder is
+    /// created encrypted; `data_location::may_seed`, review 1.0 M1), starts the watcher (which
+    /// hands each batch of external changes to `on_changes`) and empties the PDF output folder.
+    /// A folder from before 0.47 is refused (`unsupported_folder`, step 54b); `backup_dir` names
+    /// this PC's local folder beside the key file copy.
     pub fn open(
         data_dir: PathBuf,
         session_file: PathBuf,
         output_dir: PathBuf,
         backup_dir: PathBuf,
+        seed: bool,
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
     ) -> Core {
         let mut watcher = None;
         let storage = Storage::open(&data_dir)
             .map(|mut storage| {
                 // Before the watcher: seeding a new folder switches it to the encrypted codec.
-                if let Err(e) = storage.seed_initial_data() {
+                // Not seeded: a school's folder still gets its folders, an empty one nothing.
+                let seeded = if seed {
+                    storage.seed_initial_data()
+                } else if storage.codec().is_encrypted() {
+                    storage.ensure_folders()
+                } else {
+                    Ok(())
+                };
+                if let Err(e) = seeded {
                     tracing::warn!("seeding the data folder failed: {e}");
                 }
                 // This PC's copy of the key file ("Sleutel herstellen", layout report Q5).
@@ -285,11 +295,15 @@ impl Core {
         outputs: Result<OutputStore, CommandError>,
         watcher: Option<Watcher>,
     ) -> Core {
-        let seen = if session_file.as_os_str().is_empty() {
-            maatwerk_core::berichten::Seen::in_memory()
+        let (seen, auth) = if session_file.as_os_str().is_empty() {
+            (maatwerk_core::berichten::Seen::in_memory(), Auth::new())
         } else {
-            maatwerk_core::berichten::Seen::load(
-                session_file.with_file_name("berichten-gezien.json"),
+            (
+                maatwerk_core::berichten::Seen::load(
+                    session_file.with_file_name("berichten-gezien.json"),
+                ),
+                // Wrong PIN attempts outlive a restart (review 1.0 m4).
+                Auth::persistent(session_file.with_file_name("pin-pogingen.json")),
             )
         };
         Core {
@@ -299,7 +313,7 @@ impl Core {
             presence: Presence::new(),
             seen: Mutex::new(seen),
             session: LocalSession::new(session_file),
-            auth: Auth::new(),
+            auth,
             watcher: Mutex::new(watcher),
             outputs,
             picked: Picked::default(),
@@ -437,6 +451,11 @@ impl Picked {
     pub fn remove(&self, token: &str) {
         lock(&self.paths).remove(token);
     }
+
+    /// Forgets every token: a pick belongs to the session that made it (review 1.0 m9).
+    pub fn clear(&self) {
+        lock(&self.paths).clear();
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -451,9 +470,12 @@ pub(crate) fn key_cache_dir(backup_dir: &std::path::Path) -> PathBuf {
 /// Opens the located data folder (setup, off the main thread). Nothing located: first run, the
 /// UI asks for the folder. A folder chosen on this PC must exist: creating it would start an
 /// empty school while OneDrive is signed out or a sync has not run yet (review 16 M1). The
-/// folder beside the program and `$MAATWERK_DATA_DIR` are created as before.
+/// folder beside the program and `$MAATWERK_DATA_DIR` are created as before. An empty chosen
+/// folder is seeded only when the teacher confirmed it as new in `local_config` (review 1.0
+/// M1); the confirmation is dropped once the folder has its `config.json`.
 pub fn open_located(
     location: Option<Location>,
+    local_config: &std::path::Path,
     session_file: PathBuf,
     output_dir: PathBuf,
     backup_dir: PathBuf,
@@ -470,7 +492,31 @@ pub fn open_located(
         });
         return Core::failed(dir, session_file, output_dir, missing).located(Some(source));
     }
-    Core::open(dir, session_file, output_dir, backup_dir, on_changes).located(Some(source))
+    let mut config = LocalConfig::load(local_config);
+    let seed = data_location::may_seed(
+        &Location {
+            dir: dir.clone(),
+            source,
+        },
+        &config,
+    );
+    let core = Core::open(
+        dir.clone(),
+        session_file,
+        output_dir,
+        backup_dir,
+        seed,
+        on_changes,
+    );
+    if let Some(new) = &config.new_data_dir
+        && (*new != dir || dir.join("config.json").is_file())
+    {
+        config.new_data_dir = None;
+        if let Err(e) = config.save(local_config) {
+            tracing::warn!("clearing the new data folder in the local config failed: {e}");
+        }
+    }
+    core.located(Some(source))
 }
 
 /// The data folder and why (`data_location::locate`): `$MAATWERK_DATA_DIR`, `data/` in the
@@ -503,6 +549,7 @@ mod tests {
             tmp.join("session.json"),
             tmp.join("output"),
             tmp.join("backups"),
+            true,
             |_| {},
         )
     }
@@ -526,6 +573,7 @@ mod tests {
         };
         let core = open_located(
             Some(location),
+            &tmp.path().join("local-config.json"),
             tmp.path().join("session.json"),
             tmp.path().join("output"),
             tmp.path().join("backups"),
@@ -536,6 +584,58 @@ mod tests {
         assert_eq!(status.source, Some(DataFolderSource::Chosen));
         assert!(!gone.exists(), "nothing created");
         assert!(!tmp.path().join("OneDrive").exists());
+    }
+
+    /// Review 1.0 M1: an empty folder chosen on this PC is seeded only when the teacher
+    /// confirmed it as new; the confirmation is dropped once the folder is a school.
+    #[test]
+    fn review_1_0_m1_an_empty_chosen_folder_is_seeded_only_when_confirmed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("OneDrive").join("Maatwerk");
+        std::fs::create_dir_all(&dir).unwrap();
+        let config_file = tmp.path().join("local-config.json");
+        let location = || {
+            Some(Location {
+                dir: dir.clone(),
+                source: Source::Chosen,
+            })
+        };
+        let open = || {
+            open_located(
+                location(),
+                &config_file,
+                tmp.path().join("session.json"),
+                tmp.path().join("output"),
+                tmp.path().join("backups"),
+                |_| {},
+            )
+        };
+        let core = open();
+        assert!(core.data_folder_status().error.is_none());
+        core.shutdown();
+        assert_eq!(
+            std::fs::read_dir(&dir).unwrap().count(),
+            0,
+            "nothing written into a folder that may still be syncing"
+        );
+
+        let config = LocalConfig {
+            data_dir: Some(dir.clone()),
+            new_data_dir: Some(dir.clone()),
+            ..LocalConfig::default()
+        };
+        config.save(&config_file).unwrap();
+        let core = open();
+        assert!(core.storage().unwrap().codec().is_encrypted());
+        core.shutdown();
+        assert!(dir.join("sleutels.json").is_file());
+        assert_eq!(
+            std::fs::read_dir(dir.join("gebruikers")).unwrap().count(),
+            1
+        );
+        let after = LocalConfig::load(&config_file);
+        assert_eq!(after.data_dir, Some(dir.clone()));
+        assert_eq!(after.new_data_dir, None, "the confirmation is used once");
     }
 
     #[test]

@@ -148,15 +148,19 @@ pub enum Bracket {
 }
 
 /// The advice level from the whole percentage the student reads, so 39,6% shown as 40% is `midden`.
-pub fn advice_bracket(scored: f64, max: f64, grenzen: Grenzen) -> Bracket {
+/// `None` for a maximum of 0: there is nothing to judge (decision 223; it used to be `hoog`).
+pub fn advice_bracket(scored: f64, max: f64, grenzen: Grenzen) -> Option<Bracket> {
+    if max == 0.0 {
+        return None;
+    }
     let pct = round0(100.0 * scored / max);
-    if pct < grenzen.laag_midden {
+    Some(if pct < grenzen.laag_midden {
         Bracket::Laag
     } else if pct < grenzen.midden_hoog {
         Bracket::Midden
     } else {
         Bracket::Hoog
-    }
+    })
 }
 
 /// The rapport shows the histogram and the ranking line from this many grades on.
@@ -267,7 +271,7 @@ mod tests {
         assert_eq!((t.i.scored, t.i.max, t.i.pct), (0.0, 30.0, Some(0.0)));
         assert_eq!(
             advice_bracket(t.t1.scored, t.t1.max, Grenzen::default()),
-            Bracket::Laag
+            Some(Bracket::Laag)
         );
         // Not in this test: no percentage, no slice.
         assert_eq!((t.r.pct, t.r.share), (None, None));
@@ -344,11 +348,12 @@ mod tests {
     #[test]
     fn the_approved_advice_levels() {
         let g = Grenzen::default();
-        assert_eq!(advice_bracket(39.0, 100.0, g), Bracket::Laag);
-        assert_eq!(advice_bracket(39.6, 100.0, g), Bracket::Midden); // shown as 40%
-        assert_eq!(advice_bracket(69.0, 100.0, g), Bracket::Midden);
-        assert_eq!(advice_bracket(70.0, 100.0, g), Bracket::Hoog);
-        assert_eq!(advice_bracket(12.0, 20.0, g), Bracket::Midden); // I: 12/20
+        assert_eq!(advice_bracket(39.0, 100.0, g), Some(Bracket::Laag));
+        assert_eq!(advice_bracket(39.6, 100.0, g), Some(Bracket::Midden)); // shown as 40%
+        assert_eq!(advice_bracket(69.0, 100.0, g), Some(Bracket::Midden));
+        assert_eq!(advice_bracket(70.0, 100.0, g), Some(Bracket::Hoog));
+        assert_eq!(advice_bracket(12.0, 20.0, g), Some(Bracket::Midden)); // I: 12/20
+        assert_eq!(advice_bracket(0.0, 0.0, g), None);
     }
 
     /// The ranking of ranks 1..=n in a class of n different grades.

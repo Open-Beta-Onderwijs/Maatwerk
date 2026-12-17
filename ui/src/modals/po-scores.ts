@@ -22,7 +22,6 @@ import { gradeCellColor } from '../domain/grade-colors';
 import { poLinesSum, type Results } from '../domain/grades';
 import {
   classesByStudent,
-  compareStudents,
   groupName,
   matchingClasses,
   rubricOf,
@@ -41,12 +40,12 @@ import {
 import type { Rubric } from '../domain/rubric';
 import { testBadgeClass } from '../domain/test-type';
 import type { Exam, PoLine, ScoreRecord, Student } from '../domain/types';
-import { onPoSave } from '../services/po-save-status';
+import { ALL_SAVED, onPoSave, type SaveStatus } from '../services/po-save-status';
 import { Store } from '../store';
 import { ICONS } from '../utils/icons';
 import { openPoEditModal } from './po-gegevens';
 import { openProjectgroepenModal } from './po-groepen';
-import { fullName } from '../domain/ids';
+import { compareStudents, fullName } from '../domain/ids';
 import { examNumber } from '../domain/exam-info';
 import type { PoCsvRow } from '../screens/scores/csv-export';
 
@@ -271,12 +270,16 @@ const HELP =
   'De scores van een PO gelden per projectgroep. Klik op Beoordelen bij een projectgroep, of dubbelklik op een rij, om de categorieën te scoren, observaties aan te vinken en bonus of malus te geven. ' +
   'Groep ± is de bonus/malus van de hele projectgroep, Eigen ± die van de leerling zelf. Cijfer = 10 × punten ÷ maximum, plus de bonus/malus, tussen 1,0 en 10,0.';
 
-/** Opens the PO score table; `grade` opens the grading modal of a projectgroep. */
+/**
+ * Opens the PO score table; `grade` opens the grading modal of a projectgroep. A refresh passes
+ * the fresh data and the footer's save status, which the new footer goes on with.
+ */
 export async function openPoScoresModal(
   examId: string,
   year: string,
   grade?: (ctx: PoContext, groupId: string, refresh: () => void) => void,
   prefetched?: PoContext,
+  saveStatus: SaveStatus = ALL_SAVED,
 ): Promise<void> {
   // With prefetched data (a refresh) nothing is awaited before openModal (review 43 M1).
   const ctx = prefetched ?? (await loadPoContext(examId, year));
@@ -305,19 +308,22 @@ export async function openPoScoresModal(
     body: tableHtml(ctx),
     footerHtml: `
       <span class="po-sc-hint">Scores per categorie wijzig je via <b>Beoordelen</b> of door dubbel te klikken op een rij; ze gelden voor de hele projectgroep.</span>
-      <span class="po-sc-saved" role="status">● Alles opgeslagen</span>`,
+      <span class="po-sc-saved" role="status" data-kind="${saveStatus.kind}">${esc(saveStatus.text)}</span>`,
     onShow: (el: HTMLElement) => {
-      // The footer follows the grading's saves (review 23 n3).
+      // The footer follows the grading's saves (review 23 n3), also over the refresh after them:
+      // it said "Alles opgeslagen" again 200 ms later, even after a failed save.
+      let status = saveStatus;
       const saved = el.querySelector<HTMLElement>('.po-sc-saved')!;
       onModalCleanup(
         onPoSave((text, kind) => {
+          status = { text, kind };
           saved.textContent = text;
           saved.dataset.kind = kind;
         }),
       );
       const refresh = modalRefresher(async () => {
         const fresh = await loadPoContext(examId, year);
-        return fresh ? () => openPoScoresModal(examId, year, grade, fresh) : null;
+        return fresh ? () => openPoScoresModal(examId, year, grade, fresh, status) : null;
       }, 200);
       let generation = Store.generation();
       // Back from a stacked dialog (Projectgroepen, PO bewerken): refresh what it changed.

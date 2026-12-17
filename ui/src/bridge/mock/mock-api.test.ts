@@ -26,6 +26,22 @@ describe('MockApi', () => {
     expect(exams.length).toBeGreaterThan(0);
   });
 
+  it('a new folder gets school.json with the 0.47.0 floor, a seeded one keeps its own (m31)', async () => {
+    // As `Storage::seed_initial_data` (decision 228): only a folder with nothing of a school.
+    const fresh = new MockApi();
+    const school = (await fresh.readJson('school.json')) as Record<string, unknown> & {
+      _meta: { rev: number; updatedBy: unknown };
+    };
+    expect(school.minAppVersion).toBe('0.47.0');
+    expect(school._meta.rev).toBe(1);
+    expect(school._meta.updatedBy).toBeNull();
+    expect((await fresh.dataFolderStatus()).readOnly).toBeNull();
+    const before = await api.readJson('school.json');
+    expect(await new MockApi(seed).readJson('school.json')).toEqual(before);
+    const syncing = new MockApi({ files: { 'config.json': { text: '{}' } }, dirs: [] });
+    expect(await syncing.readJson('school.json')).toBeNull();
+  });
+
   it('readJson: null for a missing file, corrupt_json with the hash for an unparsable one', async () => {
     expect(await api.readJson('nope.json')).toBeNull();
     expect(await api.readJsonVersioned('nope.json')).toEqual({ data: null, hash: null });
@@ -78,22 +94,25 @@ describe('MockApi', () => {
   it('own writes are not echoed; external writes emit data:changed with _meta', async () => {
     const seen: DataChange[][] = [];
     const off = api.onDataChanged((c) => seen.push(c));
-    await api.writeJson('own.json', { a: 1 });
+    // A gebruiker file: without a login only the login screen's files are announced.
+    const x = 'gebruikers/x.json';
+    await api.writeJson('gebruikers/own.json', { a: 1 });
     expect(seen).toEqual([]);
-    api.externalWrite('x.json', { _meta: { rev: 2 } });
-    api.externalWrite('x.json', [1]);
-    api.externalDelete('x.json');
+    api.externalWrite(x, { _meta: { rev: 2 } });
+    api.externalWrite(x, [1]);
+    api.externalDelete(x);
     expect(seen).toEqual([
-      [{ relPath: 'x.json', kind: 'added', meta: { rev: 2 } }],
-      [{ relPath: 'x.json', kind: 'changed', meta: null }],
-      [{ relPath: 'x.json', kind: 'deleted', meta: null }],
+      [{ relPath: x, kind: 'added', meta: { rev: 2 } }],
+      [{ relPath: x, kind: 'changed', meta: null }],
+      [{ relPath: x, kind: 'deleted', meta: null }],
     ]);
     off();
-    api.externalWrite('y.json', {});
+    api.externalWrite('gebruikers/y.json', {});
     expect(seen).toHaveLength(3);
   });
 
   it('ensureYear creates the folder skeleton', async () => {
+    await api.setFirstPin('admin', '12345', 'beheer');
     await api.ensureYear('2026-2027');
     expect(await api.listYears()).toEqual(['2026-2027', '2025-2026']);
   });
@@ -140,6 +159,11 @@ describe('MockApi', () => {
       code: 'conflict',
     });
     expect(api.peek(path)).toBe('= collega');
+    // No blind write (n32).
+    await expect(api.writeTextFile(path, '= blind')).rejects.toMatchObject({
+      code: 'invalid_argument',
+    });
+    expect(api.peek(path)).toBe('= collega');
     await expect(api.writeTextFile('opdrachten/x.typ', '')).rejects.toMatchObject({
       code: 'invalid_path',
     });
@@ -182,6 +206,7 @@ describe('MockApi', () => {
         { severity: 'warning', kind: 'stray', path: 'rubrics/r (2).json', message: 'y' },
       ],
     };
+    await fresh.setFirstPin('admin', '12345', 'beheer');
     const check = await fresh.validateDataFolder();
     expect(check.issues.map((i) => i.path)).toEqual(['rubrics/r (2).json']);
     expect(fresh.peek('aanwezigheid/jan.json')).toBeNull();
@@ -221,6 +246,7 @@ describe('MockApi', () => {
   });
 
   it('render output is a real PDF reachable through pdfUrl', async () => {
+    await api.setFirstPin('admin', '12345', 'beheer');
     const res = await api.renderRapportPdf('e1', [{ name: 'Test' }], { title: 'Toets' });
     const url = api.pdfUrl(res.pdfPath);
     const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
@@ -233,11 +259,20 @@ describe('MockApi accounts (Step 7b, rules of maatwerk-core::auth)', () => {
 
   it('sets a first PIN once and logs in', async () => {
     expect((await api.verifyPin(TEACHER, '12345')).outcome).toBe('noPin');
-    await expect(api.setFirstPin(TEACHER, '123')).rejects.toThrow('4 tot 8 cijfers');
+    await expect(api.setFirstPin(TEACHER, '1234')).rejects.toThrow('5 tot 8 cijfers');
     const set = await api.setFirstPin(TEACHER, '12345');
     expect(set.recoveryCodes).toBeNull();
+    // Step 55a.3: no PIN fields reach the UI, from a PIN command or a read.
+    expect(set.user).toMatchObject({ id: TEACHER, hasPin: true });
+    expect(set.user).not.toHaveProperty('pinHash');
+    const read = (await api.readJson(`gebruikers/${TEACHER}.json`)) as Record<string, unknown>;
+    expect(read).toMatchObject({ hasPin: true });
+    expect(read).not.toHaveProperty('pinHash');
+    const all = (await api.readAllJson('gebruikers')) as Record<string, unknown>[];
+    expect(all.some((u) => 'pinHash' in u || 'recoveryCodeHashes' in u)).toBe(false);
     expect(api.loggedIn).toBe(TEACHER);
-    await expect(api.setFirstPin(TEACHER, '54321')).rejects.toThrow('al een pincode');
+    // Set on another PC meanwhile: refused with the core's code (review 1.0 m52).
+    await expect(api.setFirstPin(TEACHER, '54321')).rejects.toMatchObject({ code: 'conflict' });
     await api.logout();
     expect((await api.verifyPin(TEACHER, '12345')).outcome).toBe('ok');
   });

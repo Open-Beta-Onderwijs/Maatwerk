@@ -5,7 +5,7 @@
 // save to them (error code `tampered`) until the admin restores them from a
 // snapshot in Instellingen › Gegevenscontrole. Never a silent fallback.
 
-export const TAMPERED_CODE = 'tampered';
+const TAMPERED_CODE = 'tampered';
 
 /** Why a save to such a file was refused (after "Niet opgeslagen: "). */
 export const TAMPERED_SAVE_REASON =

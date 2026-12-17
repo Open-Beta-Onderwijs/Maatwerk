@@ -223,16 +223,16 @@ button.tcard-title:hover {
   color: var(--border-strong);
 }
 .tcard-rtti .rtti-r {
-  color: var(--rtti-r);
+  color: var(--rtti-r-text);
 }
 .tcard-rtti .rtti-t1 {
-  color: var(--rtti-t1);
+  color: var(--rtti-t1-text);
 }
 .tcard-rtti .rtti-t2 {
-  color: var(--rtti-t2);
+  color: var(--rtti-t2-text);
 }
 .tcard-rtti .rtti-i {
-  color: var(--rtti-i);
+  color: var(--rtti-i-text);
 }
 /* Mini histogram, 104 × 46: bins of spec 3.10 with step 1, the dashed 5,5 line */
 .tcard-hist {
@@ -437,8 +437,6 @@ button.tcard-title:hover {
 }
 .form-group .exam-chip,
 .exam-chip {
-  height: 30px;
-  min-height: 0;
   padding: 0 12px;
   border-radius: 999px;
   font-weight: 400;
@@ -600,8 +598,8 @@ button.tcard-title:hover {
   color: var(--on-accent);
   font-weight: 700;
 }
-.exam-edit-body .sec-btn-inactive {
-  background: transparent !important;
+.exam-edit-body .sec-btn.sec-btn-inactive {
+  background: transparent;
 }
 .exam-edit-body .kind-sel {
   width: 116px;

@@ -5,7 +5,6 @@ import { MockApi } from '../../src/bridge/mock/mock-api';
 import {
   buildLeeradviesRows,
   defaultTabData,
-  fmtNum,
   getScoreBracket,
   rttiExplFileCandidates,
   normaliseForTypst,
@@ -13,6 +12,7 @@ import {
   scoreDotColor,
   subjectDisplayName,
 } from '../../src/domain/rapport';
+import { formatCompact } from '../../src/domain/format';
 import type { Exam, ScoreRecord } from '../../src/domain/types';
 import { compileRapport, loadAdviesData, type RapportStore } from '../../src/services/rapport';
 import { goldenCase, inputOf, loadGolden, run } from '../golden';
@@ -71,9 +71,11 @@ describe('rapport golden (domain)', () => {
     const c = goldenCase(golden, 'getScoreBracket');
     const { brackets, grenzen } = inputOf<{ brackets: [number, number][]; grenzen: never }>(c);
     // Decision 15: from the whole percentage the student reads: 3,99/10 shows 40%, 6,99/10 70%.
-    const decided = [...(c.output as string[])];
+    const decided: (string | null)[] = [...(c.output as string[])];
     decided[2] = 'midden';
     decided[3] = 'hoog';
+    // Decision 223 (review 1.0 n1): a maximum of 0 has no level; the rapport never asks for it.
+    decided[6] = null;
     expect(brackets.map(([a, b]) => getScoreBracket(a, b, grenzen))).toEqual(decided);
   });
 
@@ -82,7 +84,7 @@ describe('rapport golden (domain)', () => {
     const { nums } = inputOf<{ nums: number[] }>(c);
     // Decision 3: an exact half rounds up; the reference showed 2,05 as 2,0.
     const decided = (c.output as string[]).map((s, i) => (nums[i] === 2.05 ? '2,1' : s));
-    expect(await run(() => nums.map(fmtNum))).toEqual(decided);
+    expect(await run(() => nums.map(formatCompact))).toEqual(decided);
   });
 
   it('subjectDisplayName', () =>
@@ -224,7 +226,8 @@ describe('rapport golden (compileRapport on the Store)', () => {
 
   beforeAll(async () => {
     const { files } = inputOf<{ files: Record<string, string> }>(goldenCase(golden, 'data'));
-    session = await openStore({ files, subject: 'nat' });
+    // The admin: the cases are of nat and wi.
+    session = await openStore({ files, subject: 'nat', user: 'admin' });
     calls = [];
     session.api.renderRapportPdf = async (examId, studentData, examInfo) => {
       calls.push({
@@ -381,5 +384,52 @@ describe('C8: rapport group lookup compares ids as strings', () => {
       adviesData: defaultTabData(),
     });
     expect(studentData[0]!.group).toBe('3a nat'); // the reference showed '—'
+  });
+});
+
+describe('review 1.0 m46 (decision 230): student.jaarlaag first', () => {
+  it('reads student.jaarlaag first, so an "H4a" student gets a rapport', async () => {
+    const { buildRapportData } = await import('../../src/domain/rapport');
+    const exam = {
+      id: 'e',
+      jaarlaag: '4',
+      questions: [{ id: 'q1', max_points: 2, rtti: 'R', section: 'I', number: 1 }],
+    } as Exam;
+    const { studentData } = buildRapportData({
+      exam,
+      students: [
+        { id: '1', voornaam: 'A', achternaam: 'Een', stamklas: 'H4A', jaarlaag: '4' },
+        { id: '2', voornaam: 'B', achternaam: 'Twee', stamklas: 'H3A', jaarlaag: '3' },
+        { id: '3', voornaam: 'C', achternaam: 'Drie', stamklas: '4B', jaarlaag: '3' },
+      ],
+      groups: [],
+      recordOf: () => ({ scores: { e: { q1: 1 } } }),
+      observaties: [],
+      adviesData: defaultTabData(),
+    });
+    // The jaarlaag field wins over the stamklas digit ("4B" with jaarlaag 3 is in jaarlaag 3).
+    expect(studentData.map((d) => d.name).sort()).toEqual(['A Een']);
+  });
+});
+
+describe('review 1.0 m49: the rapport orders students as every other list', () => {
+  it('group, then achternaam, voornaam', async () => {
+    const { buildRapportData } = await import('../../src/domain/rapport');
+    const exam = {
+      id: 'e',
+      questions: [{ id: 'q1', max_points: 2, rtti: 'R', section: 'I', number: 1 }],
+    } as Exam;
+    const { studentData } = buildRapportData({
+      exam,
+      students: [
+        { id: '1', voornaam: 'Mila', achternaam: 'Meijer' },
+        { id: '2', voornaam: 'Anna', achternaam: 'Meijer' },
+      ],
+      groups: [],
+      recordOf: () => ({ scores: { e: { q1: 1 } } }),
+      observaties: [],
+      adviesData: defaultTabData(),
+    });
+    expect(studentData.map((d) => d.name)).toEqual(['Anna Meijer', 'Mila Meijer']);
   });
 });

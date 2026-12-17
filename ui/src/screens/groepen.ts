@@ -33,6 +33,7 @@ import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { skelLine } from '../components/skeleton';
+import { filterGroups } from './groepen/filter';
 
 import { deleteGroup, openGroupModal } from '../modals/groep-edit';
 import { openGroupAssignmentCSVImport, openGroupCSVImport } from '../modals/groep-import';
@@ -81,70 +82,47 @@ export function renderGroepen(): Promise<void> {
   return renderGroepenForYear(groupsYear()); // the tab span ends when the list is in (review 7c n4)
 }
 
-const SUBCATEGORY_TO_FILTER: Record<string, string> = {
-  onderbouw: 'OB',
-  wisa: 'WisA',
-  wisb: 'WisB',
-  wisc: 'WisC',
-  wisd: 'WisD',
-};
-
 function filteredGroups(year: string): Group[] {
-  let groups = [...(Store.getGroupsSync(year) as Group[])];
   const isAdmin = Store.isAdminActive() as boolean;
-  const adminSubj = isAdmin ? getAdminSubjectFilter() : null;
-  // Admin: filter by selected subject in the topbar filter bar
-  if (adminSubj) groups = groups.filter((g) => g.subject === adminSubj);
-
-  const activeSubject = isAdmin ? adminSubj : (Store.getActiveSubject() as string | null);
-  const schoolsoortFilter = getSchoolsoortFilter();
-  const jaarlagFilter = getJaarlagFilter();
-  const jaarlagKlasFilter = getJaarlagKlasFilter();
+  const adminSubject = isAdmin ? getAdminSubjectFilter() : null;
   const activeUser = Store.getActiveUser() as { id: string } | null;
+  return filterGroups(Store.getGroupsSync(year) as Group[], {
+    adminSubject,
+    subject: isAdmin ? adminSubject : (Store.getActiveSubject() as string | null),
+    schoolsoort: getSchoolsoortFilter(),
+    jaarlagen: getJaarlagFilter(),
+    klassen: getJaarlagKlasFilter(),
+    eigenUser: getEigenOnly() && activeUser && !isAdmin ? activeUser.id : null,
+  });
+}
 
-  // Schoolsoort filter — always applied (empty set = show nothing)
-  groups = groups.filter((g) => (g.schoolsoort ?? []).some((ss) => schoolsoortFilter.has(ss)));
+/** People by id, built once per render (review 1.0 n46: was a `find` per member and teacher). */
+type People = ReadonlyMap<string, Person>;
 
-  if (activeSubject === 'wi') {
-    // Klas 1-6 filter (by numeric jaarlaag)
-    groups = groups.filter((g) => jaarlagKlasFilter.has(String(g.jaarlaag)));
-    // Subcategory filter (OB / WisA / WisB / WisC / WisD)
-    groups = groups.filter((g) => {
-      const filterKey = SUBCATEGORY_TO_FILTER[g.subcategory ?? ''];
-      return filterKey ? jaarlagFilter.has(filterKey) : true;
-    });
-  } else {
-    groups = groups.filter((g) => jaarlagFilter.has(String(g.jaarlaag)));
-  }
-
-  if (getEigenOnly() && activeUser && !isAdmin) {
-    groups = groups.filter((g) => (g.docenten ?? []).includes(activeUser.id));
-  }
-
-  return groups.sort(
-    (a, b) =>
-      String(a.jaarlaag).localeCompare(String(b.jaarlaag), undefined, { numeric: true }) ||
-      a.name.localeCompare(b.name),
-  );
+function byId(people: readonly Person[]): People {
+  const map = new Map<string, Person>();
+  // The first of a doubled id wins, as `find` did.
+  for (const p of people) if (!map.has(p.id)) map.set(p.id, p);
+  return map;
 }
 
 function personName(u: Person): string {
   return [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
 }
 
-function groupCardHtml(g: Group, students: Person[], users: Person[]): string {
+function groupCardHtml(g: Group, students: People, users: People): string {
   const isAdmin = Store.isAdminActive() as boolean;
   const id = esc(g.id);
   const firstNames = g.student_ids
     .map((sid) => {
-      const s = students.find((s) => s.id === sid);
+      const s = students.get(sid);
       return s ? s.voornaam || personName(s) : `#${sid}`;
     })
     .sort((a, b) => a.localeCompare(b))
     .join(', ');
   const docenten =
     (g.docenten ?? [])
-      .map((did) => users.find((u) => u.id === did))
+      .map((did) => users.get(did))
       .filter((u): u is Person => !!u)
       .map(personName)
       .join(', ') || 'Geen docent';
@@ -197,13 +175,13 @@ function cohortCardHtml(c: Cohort<Group>): string {
 }
 
 export async function renderGroepenForYear(year: string): Promise<void> {
-  const students = Store.getStudentsSync(year) as Person[];
-  const users = (await Store.loadUsers()) as Person[];
+  const students = byId(Store.getStudentsSync(year) as Person[]);
+  const users = byId((await Store.loadUsers()) as Person[]);
   // The search (step 53): the group's name or one of its teachers.
   const query = searchQuery('group-search', () => renderGroepenForYear(groupsYear()));
   const teacherNames = (g: Group) =>
     (g.docenten ?? []).map((d) => {
-      const u = users.find((x) => x.id === String(d));
+      const u = users.get(String(d));
       return u ? personName(u) : '';
     });
   const unsearched = filteredGroups(year);

@@ -91,8 +91,10 @@ function randomPart(): string {
 
 /**
  * An id that does not depend on a title (C10): `<prefix>-<ms in base 36>-<random>`,
- * e.g. `toets-mhd2k1x0-a8f3k2`. Fits `^[A-Za-z0-9_-]+$`.
+ * e.g. `toets-mhd2k1x0-a8f3k2`. Fits `^[A-Za-z0-9_-]+$` for a prefix of those characters. The
+ * one generator for new ids (review 1.0 n38): the random part keeps two PCs apart in the same
+ * millisecond.
  */
-export function opaqueId(prefix: 'toets' | 'groep', now: number = Date.now()): string {
+export function opaqueId(prefix: string, now: number = Date.now()): string {
   return `${prefix}-${now.toString(36)}-${randomPart()}`;
 }

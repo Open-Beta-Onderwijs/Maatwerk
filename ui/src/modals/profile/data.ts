@@ -17,7 +17,7 @@ import { poObsIds, poStudentObs } from '../../domain/po-grading';
 import type { Rubric } from '../../domain/rubric';
 import { vakNumbers } from '../../services/vak-numbers';
 import { Store } from '../../store';
-import { jaarlaagFromStamklas } from '../../domain/ids';
+import { studentJaarlaag } from '../../domain/ids';
 import { calcResults } from '../../domain/grades';
 import { resolveBestAttempts } from '../../domain/attempts';
 
@@ -44,7 +44,7 @@ export function obsCounts(
   return counts;
 }
 
-export type YearExam = Exam & { academic_year?: string };
+type YearExam = Exam & { academic_year?: string };
 
 export interface ProfileTest extends HistoryEntry {
   exam: YearExam;
@@ -64,7 +64,7 @@ export interface ProfileData {
   /** Per school year: how often each observatie was given (only observaties of that test). */
   obsPerYear: Record<string, Record<string, number>>;
   observaties: Observatie[];
-  /** The student's jaarlaag now (from the stamklas). */
+  /** The student's jaarlaag now (from the stamklas, else `student.jaarlaag`, decision 225). */
   currentJaarlaag: number;
 }
 
@@ -75,7 +75,12 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
   const student = students.find((s) => s.id === studentId);
   if (!student) return null;
   const raw = (await Store.getStudentHistory(studentId)) as HistoryEntry[];
-  const history = resolveBestAttempts(raw) as HistoryEntry[];
+  // The tests of every year (loaded with the history): a resit of a resit the student did not
+  // make still leads to its original (decision 223, ultrareview 1.0 U7).
+  const allExams = (Store.listYearsSync() as string[]).flatMap((yr) =>
+    (Store.getExamsSync(yr) as Exam[]).map((e) => ({ ...e, academic_year: yr })),
+  );
+  const history = resolveBestAttempts(raw, allExams) as HistoryEntry[];
   const withRes = (h: HistoryEntry): ProfileTest => ({
     ...h,
     res: calcResults(h.exam, h.questionScores, h.override, h.po) as Results,
@@ -102,7 +107,7 @@ export async function loadProfile(studentId: string, year: string): Promise<Prof
     jaarlaagByYear,
     obsPerYear,
     observaties: Store.getObservatiesSync() as Observatie[],
-    currentJaarlaag: parseInt(jaarlaagFromStamklas(student.stamklas ?? '') || '0', 10),
+    currentJaarlaag: parseInt(studentJaarlaag(student) || '0', 10),
   };
 }
 
@@ -142,9 +147,7 @@ export async function yearComparisons(d: ProfileData): Promise<YearComparison[]>
   const generation = Store.generation() as number;
   const numbersOf = (yr: string) => vakNumbers(yr, subject, generation);
   const peersOf = (yr: string, jl: string) =>
-    (Store.getStudentsSync(yr) as Student[]).filter(
-      (s) => jaarlaagFromStamklas(s.stamklas ?? '') === jl,
-    );
+    (Store.getStudentsSync(yr) as Student[]).filter((s) => studentJaarlaag(s) === jl);
   const out: YearComparison[] = [];
   for (const yr of d.years) {
     const n = await numbersOf(yr);

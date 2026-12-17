@@ -124,7 +124,10 @@ pub enum ProjectFileState {
     Updated,
     /// Changed by the teacher; no newer bundled version than the one it started from.
     Modified,
-    /// Changed by the teacher, and a newer bundled version exists ("Bekijk verschillen").
+    /// An older version than the bundled one that stays as it is: changed by the teacher, or
+    /// unchanged but not replaced here (a read-only app, a lost race twice, or a session that
+    /// may not change the opdracht, `may_update = false`). Not a claim that the teacher changed
+    /// it (review 1.0 m20).
     Outdated,
     /// Not there: the opdracht does not compile until it is restored.
     Missing,
@@ -137,13 +140,19 @@ const PROJECT_FILES: [(&str, assets::ProjectFile); 2] = [
 
 /// The state of `main.typ` and `lib.typ` in `opdrachten/<id>/`. An unchanged copy of an older
 /// released version is replaced by the current one here, silently (ADR-0002 5a); a changed copy
-/// is never touched. A colleague writing the folder at the same moment wins (C17).
-pub fn check_project_files(storage: &Storage, id: &str) -> Result<Vec<ProjectFileStatus>> {
+/// is never touched. A colleague writing the folder at the same moment wins (C17). The update
+/// only when `may_update`: a session that may not change the opdracht (another vak's, step
+/// 55a.3) gets the states as a read-only app does.
+pub fn project_files(
+    storage: &Storage,
+    id: &str,
+    may_update: bool,
+) -> Result<Vec<ProjectFileStatus>> {
     crate::opdracht_images::check_opdracht_id(id)?;
     let mut out = Vec::new();
     for (name, file) in PROJECT_FILES {
         let rel = RelPath::parse(&format!("opdrachten/{id}/{name}"))?;
-        out.push(project_file_status(storage, &rel, name, file)?);
+        out.push(project_file_status(storage, &rel, name, file, may_update)?);
     }
     Ok(out)
 }
@@ -156,6 +165,7 @@ fn project_file_status(
     rel: &RelPath,
     name: &'static str,
     file: assets::ProjectFile,
+    may_update: bool,
 ) -> Result<ProjectFileStatus> {
     let bundled_version = file.current_version();
     let status = |state, version, hash| ProjectFileStatus {
@@ -176,7 +186,7 @@ fn project_file_status(
             Some(v) if v == bundled_version => {
                 status(ProjectFileState::Current, version, Some(hash))
             }
-            Some(_) if attempt == 0 => {
+            Some(_) if attempt == 0 && may_update => {
                 match storage.write_text(rel, file.bundled(), Expect::Hash(&hash)) {
                     Ok(new) => status(ProjectFileState::Updated, Some(bundled_version), Some(new)),
                     Err(Error::Conflict { .. }) => continue,
@@ -230,6 +240,11 @@ pub fn bundled_project_file(name: &str) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The states as a session that may change the opdracht gets them.
+    fn check_project_files(storage: &Storage, id: &str) -> Result<Vec<ProjectFileStatus>> {
+        project_files(storage, id, true)
+    }
 
     #[test]
     fn create_fills_a_new_folder_keeps_existing_files_and_checks_the_id() {
@@ -354,5 +369,32 @@ mod tests {
             .unwrap();
         assert_eq!(lib_state.state, ProjectFileState::Outdated);
         assert_eq!(storage.read_text(&lib).unwrap().unwrap(), lib_v1);
+    }
+
+    /// Review 1.0 m20: a session that may not change the opdracht (`may_update = false`) reports
+    /// an unchanged old copy as outdated, writes nothing, and still sees the current and changed
+    /// copies as they are; the next session that may update it does.
+    #[test]
+    fn a_session_without_update_rights_leaves_an_unchanged_old_copy() {
+        let tmp = tempfile::tempdir().unwrap();
+        let storage =
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                .unwrap();
+        create_opdracht_folder(&storage, "opdracht_1").unwrap();
+        let lib = RelPath::parse("opdrachten/opdracht_1/lib.typ").unwrap();
+        let lib_v1 = include_str!("../../tests/fixtures/project-files/lib-v1.typ");
+        storage.write_text(&lib, lib_v1, Expect::Any).unwrap();
+        let before = crate::storage::hash_hex(lib_v1.as_bytes());
+
+        let status = project_files(&storage, "opdracht_1", false).unwrap();
+        assert_eq!(status[0].state, ProjectFileState::Current);
+        assert_eq!(status[1].state, ProjectFileState::Outdated);
+        assert_eq!(status[1].version, Some(1));
+        assert_eq!(status[1].hash.as_deref(), Some(before.as_str()));
+        assert_eq!(storage.read_text(&lib).unwrap().unwrap(), lib_v1);
+
+        let status = project_files(&storage, "opdracht_1", true).unwrap();
+        assert_eq!(status[1].state, ProjectFileState::Updated);
+        assert_eq!(storage.read_text(&lib).unwrap().unwrap(), assets::LIB_TYP);
     }
 }

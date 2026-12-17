@@ -18,8 +18,16 @@ import { scoreGridData } from './grid-data';
 const SEP = ';';
 const BOM = String.fromCharCode(0xfeff);
 
-/** One field: quoted when it holds the separator, a quote or a line break. */
-function field(v: string): string {
+/** A number cell as `formatNumber`/`formatFixed` write it: "-0,5", "12", "1e-7". */
+const NUMBER = /^[-+]?\d+(,\d+)?(e[-+]?\d+)?$/i;
+
+/**
+ * One field. A text cell starting with `=`, `+`, `-` or `@` gets a `'` in front, so Excel does
+ * not run it as a formula (review 1.0 m6); a number cell ("-0,5") is no formula and stays as it
+ * is. Then quoted when it holds the separator, a quote or a line break.
+ */
+function field(raw: string): string {
+  const v = /^[=+\-@]/.test(raw) && !NUMBER.test(raw) ? `'${raw}` : raw;
   return /[;"\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 

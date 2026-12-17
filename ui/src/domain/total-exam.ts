@@ -7,7 +7,7 @@
 
 import type { Exam, Question, QuestionKind } from './types';
 
-export const TOTAL_MODE = 'total';
+const TOTAL_MODE = 'total';
 
 /** The first app version that knows total exams (core `TOTAL_EXAM_MIN_APP_VERSION`). */
 export const TOTAL_EXAM_MIN_APP_VERSION = '0.40.0';
@@ -30,7 +30,7 @@ export function isTotalExam(exam: unknown): boolean {
  * Whether a question must be entered for a student's scores to be complete. Every question of an
  * ordinary exam; only P of a total exam: bonus and diag. points are often left empty.
  */
-export function isRequiredQuestion(exam: unknown, q: Pick<Question, 'id'>): boolean {
+function isRequiredQuestion(exam: unknown, q: Pick<Question, 'id'>): boolean {
   return !isTotalExam(exam) || q.id === 'P';
 }
 

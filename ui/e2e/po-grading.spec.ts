@@ -212,7 +212,43 @@ test.describe('projectgroep beoordelen (step 23b, board 18)', () => {
     await d.locator('#po-gr-done').click();
     await expect(footer).toHaveText('Opslaan…');
     await expect(footer).toHaveAttribute('data-kind', 'busy');
+    // The table is drawn again after the save (the new score shows); the footer stays. It went
+    // back to "Alles opgeslagen" then, so this test passed only when it looked in time.
+    await expect(row(page, '900002').locator('.po-sc-cell').nth(1)).toHaveText('6');
     await expect(footer).toContainText('● Automatisch opgeslagen');
+    await expect(footer).toHaveAttribute('data-kind', 'ok');
+  });
+
+  test('the table keeps saying that the grading was not saved', async ({ page }) => {
+    await seedFiles(page, await poSeed(page, { grading: true }));
+    await login(page);
+    await openTable(page);
+    const footer = page.locator('.dlg--po-scores .po-sc-saved');
+    const before = await footer.elementHandle();
+    await page.locator('[data-grade-group="pg-2"]').click();
+    const d = page.locator('.dlg--po-grade');
+    await d.locator('.po-gr-cat[data-cat="cat-uitvoering"] input[type=range]').fill('6');
+    await withMock(page, (m) => m.fail('writeJson', '/scores/'));
+    await d.locator('#po-gr-done').click();
+    // The refresh after the save replaces the table and its footer.
+    await expect.poll(() => before!.evaluate((x) => x.isConnected)).toBe(false);
+    await expect(footer).toContainText('Niet opgeslagen');
+    await expect(footer).toHaveAttribute('data-kind', 'error');
+  });
+
+  test('a change put back before closing leaves "Alles opgeslagen"', async ({ page }) => {
+    await seedFiles(page, await poSeed(page, { grading: true }));
+    await login(page);
+    await openTable(page);
+    const footer = page.locator('.dlg--po-scores .po-sc-saved');
+    await page.locator('[data-grade-group="pg-2"]').click();
+    const overall = page.locator('#po-gr-overall');
+    const was = await overall.inputValue();
+    await overall.fill(`${was} x`);
+    await expect(footer).toHaveAttribute('data-kind', 'busy');
+    await overall.fill(was);
+    await page.locator('.dlg--po-grade #po-gr-done').click();
+    await expect(footer).toHaveText('● Alles opgeslagen');
     await expect(footer).toHaveAttribute('data-kind', 'ok');
   });
 

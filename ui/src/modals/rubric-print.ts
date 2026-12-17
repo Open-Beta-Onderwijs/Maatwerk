@@ -5,6 +5,7 @@
 // the PDF viewer. The viewer's "Afdrukken" saves a named copy in rapporten/<schooljaar>/ and opens
 // it, as for a rapport (`printOutput`; a gast only opens it).
 
+import { userMessage } from '../bridge/errors';
 import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Rubric } from '../domain/rubric';
@@ -51,7 +52,7 @@ export function openRubricPrintModal(rubric: Rubric): void {
     } catch (err) {
       if (!content.isConnected) return;
       dialog.setLoading(false);
-      content.innerHTML = `<pre class="hint rapport-error">${esc(String((err as Error)?.message ?? err))}</pre>`;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(userMessage(err))}</pre>`;
       toast('Compilatiefout bij het genereren van de rubric.', 'error');
     }
   })();

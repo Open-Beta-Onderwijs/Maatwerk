@@ -27,3 +27,23 @@ export function removeWithDataText(names: readonly string[]): string {
       : `Deze ${names.length} leerlingen hebben scores`;
   return `${lead} en gaat uit de groep: ${who}. De scores blijven bewaard; wie ze mag bewerken, volgt de groep. Doorgaan?`;
 }
+
+/**
+ * Per group, the students ticked on (`add`) and off (`remove`) since the dialog was drawn: `was`
+ * is a box as drawn, `now` as it is. Groups without a change are left out (decision 225: Groep
+ * bewerken writes only the columns the teacher changed). Groups with an addition come first, so
+ * a move that stops half-way leaves the student in both groups, not in none.
+ */
+export function membershipChanges(
+  boxes: readonly { groupId: string; studentId: string; was: boolean; now: boolean }[],
+): { id: string; add: string[]; remove: string[] }[] {
+  const byGroup = new Map<string, { id: string; add: string[]; remove: string[] }>();
+  for (const { groupId, studentId, was, now } of boxes) {
+    if (was === now || !groupId || !studentId) continue;
+    let change = byGroup.get(groupId);
+    if (!change) byGroup.set(groupId, (change = { id: groupId, add: [], remove: [] }));
+    (now ? change.add : change.remove).push(studentId);
+  }
+  const changes = [...byGroup.values()];
+  return [...changes.filter((c) => c.add.length), ...changes.filter((c) => !c.add.length)];
+}

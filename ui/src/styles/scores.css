@@ -13,6 +13,7 @@
   --sc-gutter: 26px;
   width: min(100%, 1320px);
   height: var(--dlg-max-h);
+  transition: width 300ms ease; /* the Berichten side panel (berichten-placement.css) */
 }
 .dlg.modal-scores .dlg-head-row {
   align-items: center;

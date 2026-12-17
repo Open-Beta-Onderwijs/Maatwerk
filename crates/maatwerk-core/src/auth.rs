@@ -4,14 +4,16 @@
 //! recovery codes, stored in `gebruikers/<id>.json` as `pinHash` and `recoveryCodeHashes`. An
 //! absent `pinHash` means "no PIN yet": that user sets one at the next login.
 //!
-//! The PIN guards the shared PC, not the files (anyone with write access to the folder can edit
-//! them). [`Auth`] keeps who logged in on this machine, so the admin-only operations (resetting
-//! a teacher's PIN) do not trust the UI, and a growing delay per wrong attempt (local, in
-//! memory: a restart clears it, which takes longer than the first delays anyway).
+//! The PIN guards the app on a shared PC, not the files: those are encrypted with the app's key
+//! (ADR-0012), not with a PIN. [`Auth`] keeps who logged in on this machine, so the admin-only
+//! operations (resetting a teacher's PIN) do not trust the UI, and a growing delay per wrong
+//! attempt. The app keeps the wrong-attempt counts in a file on this PC ([`Auth::persistent`],
+//! never the shared folder), so a restart does not reset them (review 1.0 m4, user 2026-12-13).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
+use std::path::PathBuf;
 use std::sync::Mutex;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use argon2::Argon2;
 use argon2::password_hash::rand_core::{OsRng, RngCore};
@@ -20,22 +22,23 @@ use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
-use crate::rights::{Role, Session};
+use crate::rights::{Access, Role, Session};
 use crate::storage::{Storage, stamp_meta};
 
-/// PIN length in digits.
-pub const PIN_MIN: usize = 4;
-pub const PIN_MAX: usize = 8;
+/// PIN length in digits for a new or changed PIN (decision 220: 5; a stored 4-digit PIN of
+/// before 1.0 keeps working, the login does not check the length).
+pub(crate) const PIN_MIN: usize = 5;
+pub(crate) const PIN_MAX: usize = 8;
 /// Recovery codes made at the admin's PIN setup.
-pub const RECOVERY_CODES: usize = 10;
+pub(crate) const RECOVERY_CODES: usize = 10;
 /// Characters of a recovery code: no `0/O`, `1/I/L` to misread.
 const CODE_ALPHABET: &[u8] = b"23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 const CODE_LEN: usize = 8;
 /// The longest wait after wrong attempts.
 const MAX_DELAY: Duration = Duration::from_secs(60);
 
-pub const PIN_FIELD: &str = "pinHash";
-pub const RECOVERY_FIELD: &str = "recoveryCodeHashes";
+pub(crate) const PIN_FIELD: &str = "pinHash";
+pub(crate) const RECOVERY_FIELD: &str = "recoveryCodeHashes";
 
 fn invalid(message: &str) -> Error {
     Error::InvalidArgument {
@@ -43,17 +46,17 @@ fn invalid(message: &str) -> Error {
     }
 }
 
-/// 4-8 digits, nothing else.
-pub fn check_pin_format(pin: &str) -> Result<()> {
+/// 5-8 digits, nothing else (a new PIN).
+pub(crate) fn check_pin_format(pin: &str) -> Result<()> {
     if (PIN_MIN..=PIN_MAX).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit()) {
         Ok(())
     } else {
-        Err(invalid("Een pincode heeft 4 tot 8 cijfers."))
+        Err(invalid("Een pincode heeft 5 tot 8 cijfers."))
     }
 }
 
 /// Argon2id (default parameters) with a random salt, as a PHC string.
-pub fn hash_secret(secret: &str) -> Result<String> {
+pub(crate) fn hash_secret(secret: &str) -> Result<String> {
     let salt = SaltString::generate(&mut OsRng);
     Argon2::default()
         .hash_password(secret.as_bytes(), &salt)
@@ -62,7 +65,7 @@ pub fn hash_secret(secret: &str) -> Result<String> {
 }
 
 /// False also for a hash that does not parse.
-pub fn verify_secret(secret: &str, phc: &str) -> bool {
+pub(crate) fn verify_secret(secret: &str, phc: &str) -> bool {
     PasswordHash::new(phc).is_ok_and(|h| {
         Argon2::default()
             .verify_password(secret.as_bytes(), &h)
@@ -71,7 +74,7 @@ pub fn verify_secret(secret: &str, phc: &str) -> bool {
 }
 
 /// Ten fresh codes, `ABCD-EFGH` (40 random bits each).
-pub fn new_recovery_codes() -> Vec<String> {
+pub(crate) fn new_recovery_codes() -> Vec<String> {
     (0..RECOVERY_CODES)
         .map(|_| {
             let mut code = String::with_capacity(CODE_LEN + 1);
@@ -113,7 +116,7 @@ fn canonical_code(code: &str) -> String {
 
 /// The wait after `failures` wrong attempts in a row: none after the first, then 2, 4, 8 ...
 /// seconds, at most a minute.
-pub fn delay_after(failures: u32) -> Duration {
+pub(crate) fn delay_after(failures: u32) -> Duration {
     if failures < 2 {
         Duration::ZERO
     } else {
@@ -149,6 +152,16 @@ pub struct PinSet {
 struct Failures {
     count: u32,
     last: Option<Instant>,
+    /// Wall-clock time of `last`, for the file (an `Instant` does not outlive the process).
+    at: Option<SystemTime>,
+}
+
+/// One key's wrong attempts as saved: the count and the last one in ms since the epoch.
+#[derive(Debug, serde::Serialize, serde::Deserialize)]
+struct SavedFailures {
+    count: u32,
+    #[serde(rename = "lastMs")]
+    last_ms: u64,
 }
 
 /// Login state of this app instance.
@@ -156,9 +169,68 @@ struct Failures {
 pub struct Auth {
     failures: Mutex<HashMap<String, Failures>>,
     session: Mutex<Option<Session>>,
+    /// Where the wrong-attempt counts are kept; `None`: in memory only (tests, the CLI).
+    file: Option<PathBuf>,
 }
 
-pub fn user_path(user_id: &str) -> Result<RelPath> {
+/// The counts in `path`; empty when it is missing or unreadable. A last attempt in the future
+/// of this clock (the clock was set back) counts as just now. One from before this PC started
+/// may have no `Instant` (Windows, macOS): its delay is long over, so only the count stays.
+fn load_failures(path: &std::path::Path) -> HashMap<String, Failures> {
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the wrong-attempt counts on this PC"
+    )]
+    let saved: BTreeMap<String, SavedFailures> = std::fs::read(path)
+        .ok()
+        .and_then(|b| serde_json::from_slice(&b).ok())
+        .unwrap_or_default();
+    let (now, wall) = (Instant::now(), SystemTime::now());
+    saved
+        .into_iter()
+        .filter(|(_, f)| f.count > 0)
+        .map(|(key, f)| {
+            let at = UNIX_EPOCH + Duration::from_millis(f.last_ms);
+            let ago = wall.duration_since(at).unwrap_or(Duration::ZERO);
+            let failures = Failures {
+                count: f.count,
+                last: now.checked_sub(ago),
+                at: Some(at),
+            };
+            (key, failures)
+        })
+        .collect()
+}
+
+/// Saves the counts; a failed save is logged (the delay then lasts until a restart only).
+fn save_failures(path: &std::path::Path, failures: &HashMap<String, Failures>) {
+    let saved: BTreeMap<&str, SavedFailures> = failures
+        .iter()
+        .map(|(key, f)| {
+            let last_ms =
+                f.at.and_then(|at| at.duration_since(UNIX_EPOCH).ok())
+                    .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
+            let saved = SavedFailures {
+                count: f.count,
+                last_ms,
+            };
+            (key.as_str(), saved)
+        })
+        .collect();
+    let written = serde_json::to_vec(&saved)
+        .map_err(std::io::Error::other)
+        .and_then(|bytes| {
+            if let Some(dir) = path.parent() {
+                std::fs::create_dir_all(dir)?;
+            }
+            crate::storage::atomic::write_atomic(path, &bytes)
+        });
+    if let Err(e) = written {
+        tracing::warn!("auth: wrong-attempt counts not saved: {e}");
+    }
+}
+
+pub(crate) fn user_path(user_id: &str) -> Result<RelPath> {
     let ok = !user_id.is_empty()
         && user_id
             .chars()
@@ -197,8 +269,25 @@ fn pin_hash(user: &Map<String, Value>) -> Option<&str> {
 }
 
 impl Auth {
+    /// Wrong-attempt counts in memory only: a restart clears them (tests, the CLI).
     pub fn new() -> Auth {
         Auth::default()
+    }
+
+    /// Wrong-attempt counts kept in `file` (a JSON file in the app's data on this PC), so they
+    /// survive a restart: starts from what the file holds.
+    pub fn persistent(file: PathBuf) -> Auth {
+        Auth {
+            failures: Mutex::new(load_failures(&file)),
+            file: Some(file),
+            ..Auth::default()
+        }
+    }
+
+    fn save(&self, failures: &HashMap<String, Failures>) {
+        if let Some(file) = &self.file {
+            save_failures(file, failures);
+        }
     }
 
     /// The user logged in on this machine, if any.
@@ -303,15 +392,18 @@ impl Auth {
             }
         }
         if check() {
-            failures.remove(key);
+            if failures.remove(key).is_some() {
+                self.save(&failures);
+            }
             return Check::Ok;
         }
         let f = failures.entry(key.to_owned()).or_default();
-        f.count += 1;
+        f.count = f.count.saturating_add(1);
         f.last = Some(now);
-        Check::Wrong {
-            retry_after: delay_after(f.count),
-        }
+        f.at = Some(SystemTime::now());
+        let retry_after = delay_after(f.count);
+        self.save(&failures);
+        Check::Wrong { retry_after }
     }
 
     /// Login: checks the user's PIN; on success the user is logged in on this machine (as the
@@ -406,9 +498,15 @@ impl Auth {
         };
         let written = self.write_user(storage, user_id, at, |user| {
             if pin_hash(user).is_some() {
-                return Err(invalid(
-                    "Er is intussen al een pincode ingesteld. Log in met die pincode.",
-                ));
+                // Set on another PC meanwhile: the UI asks for that PIN on `conflict` (m52).
+                return Err(Error::Conflict {
+                    path: user_path(user_id)?.to_string(),
+                    updated_by: user
+                        .get("_meta")
+                        .and_then(|m| m.get("updatedBy"))
+                        .and_then(Value::as_str)
+                        .map(str::to_owned),
+                });
             }
             user.insert(PIN_FIELD.into(), Value::String(pin_hash_new.clone()));
             if let Some(hashes) = &code_hashes {
@@ -448,15 +546,12 @@ impl Auth {
         Ok((Check::Ok, Some(written)))
     }
 
-    /// The logged-in admin (active, re-read from disk), or an error for anyone else.
+    /// The logged-in admin's id, or `forbidden` for anyone else: the one admin rule,
+    /// [`Access::require_admin`] (review 1.0 m12).
     pub fn require_admin(&self, storage: &Storage) -> Result<String> {
-        let id = self.session().ok_or_else(|| invalid("Niet ingelogd."))?;
-        let user = read_user(storage, &id)?;
-        if is_admin(&user) && is_active(&user) {
-            Ok(id)
-        } else {
-            Err(invalid("Alleen de beheerder mag dit."))
-        }
+        let session = self.current();
+        Access::of(storage, session.as_ref())?.require_admin()?;
+        Ok(session.map(|s| s.user_id).unwrap_or_default())
     }
 
     /// Admin only: removes a teacher's PIN; they set a new one at their next login.

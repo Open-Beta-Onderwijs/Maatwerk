@@ -3,39 +3,6 @@
 // Small DOM helpers and the icons of the AI panel (boards 59-61). Text always goes in as text
 // nodes: AI answers, file names and CLI output are never parsed as HTML.
 
-type Child = Node | string | null | undefined | false;
-type Attrs = Record<string, string | number | boolean | null | undefined | EventListener>;
-
-/** `h('button', { class: 'x', onclick: fn, 'aria-label': 'y' }, 'text', child)` */
-export function h<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  attrs: Attrs = {},
-  ...children: Child[]
-): HTMLElementTagNameMap[K] {
-  const el = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k.startsWith('on') && typeof v === 'function') {
-      el.addEventListener(k.slice(2), v);
-    } else if (k === 'class') {
-      el.className = String(v);
-    } else if (v === true) {
-      el.setAttribute(k, '');
-    } else {
-      el.setAttribute(k, String(v));
-    }
-  }
-  append(el, ...children);
-  return el;
-}
-
-export function append(el: Element, ...children: Child[]): void {
-  for (const c of children) {
-    if (c === null || c === undefined || c === false) continue;
-    el.append(typeof c === 'string' ? document.createTextNode(c) : c);
-  }
-}
-
 const SVG = 'http://www.w3.org/2000/svg';
 
 /** Icon paths (viewBox 0 0 24 24, stroke currentColor). */
@@ -95,23 +62,26 @@ export function icon(name: IconName, size = 16, stroke = 2): SVGSVGElement {
 }
 
 /**
- * Letters and colour per provider (decision 62, board 59). No vendor logos: letter buttons
- * (user, 2026-11-26).
+ * Letters per provider (decision 62, board 59); the colours are the --provider-* tokens
+ * (tokens.css). No vendor logos: letter buttons (user, 2026-11-26).
  */
-const MONOGRAMS: Record<string, [string, string]> = {
-  claude: ['CC', '#c2540f'],
-  codex: ['GPT', '#1f7045'],
-  gemini: ['G', '#2560bf'],
-  antigravity: ['AG', '#0f7f86'],
-  vibe: ['V', '#c93636'],
-  copilot: ['CP', '#7a33b0'],
+const MONOGRAMS: Record<string, string> = {
+  claude: 'CC',
+  codex: 'GPT',
+  gemini: 'G',
+  antigravity: 'AG',
+  vibe: 'V',
+  copilot: 'CP',
 };
 
-export function monogram(key: string, name: string): { text: string; colour: string } {
+function monogram(key: string, name: string): { text: string; colour: string } {
   const m = MONOGRAMS[key];
-  if (m) return { text: m[0], colour: m[1] };
+  if (m) return { text: m, colour: `var(--provider-${key})` };
   const text = name.replace(/[^\p{L}\p{N}]/gu, '').slice(0, 2) || '?';
-  return { text: text[0]!.toUpperCase() + text.slice(1).toLowerCase(), colour: '#5d6675' };
+  return {
+    text: text[0]!.toUpperCase() + text.slice(1).toLowerCase(),
+    colour: 'var(--provider-other)',
+  };
 }
 
 /** `el` shows the monogram of `key`: its letters, its colour, a smaller font for three. */
@@ -121,14 +91,4 @@ export function monogramEl<T extends HTMLElement>(el: T, key: string, name: stri
   el.style.setProperty('--provider', m.colour);
   el.dataset.letters = String([...m.text].length);
   return el;
-}
-
-/** Copies text to the clipboard; false when the browser refuses. */
-export async function copyText(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
 }

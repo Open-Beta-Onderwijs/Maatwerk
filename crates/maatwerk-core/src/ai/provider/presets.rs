@@ -44,8 +44,9 @@ const CLAUDE_ARGS: &str = "-p {prompt} --output-format stream-json --verbose --r
      \"Bash({check} *)\" \"PowerShell({check} *)\" \
      --permission-mode dontAsk --permission-prompts none --strict-mcp-config";
 
+/// `-i` takes one or more values, so `--` ends the images before the prompt (review 1.0 m24).
 const CODEX_ARGS: &str = "--json --skip-git-repo-check --sandbox workspace-write \
-     -c approval_policy=never -c web_search=live {images} {prompt}";
+     -c approval_policy=never -c web_search=live {images} -- {prompt}";
 
 const COPILOT_ARGS: &str = "-p {prompt} --output-format json --no-ask-user \
      --allow-tool write --allow-all-urls --session-id {session} {images}";
@@ -54,7 +55,7 @@ const VIBE_ARGS: &str = "--prompt-file {request} --workdir {workdir} --trust --a
      --output streaming --output-dir {run} --time-limit {secs}";
 
 /// The six presets, in rail order.
-pub fn presets() -> &'static [Preset] {
+pub(crate) fn presets() -> &'static [Preset] {
     static PRESETS: OnceLock<Vec<Preset>> = OnceLock::new();
     PRESETS.get_or_init(build_presets)
 }
@@ -186,7 +187,7 @@ fn concat_static(a: &str, b: &str) -> &'static str {
 
 /// The CLIs whose manual check against the real program passed (ADR-0009, "Manual check"
 /// rows). The others carry a "bèta" tag in the rail and AI-instellingen (decision 89).
-pub const VERIFIED: &[Builtin] = &[Builtin::Claude, Builtin::Vibe];
+pub(crate) const VERIFIED: &[Builtin] = &[Builtin::Claude, Builtin::Vibe];
 
 /// True for a CLI of the launch set that has not passed its manual check (decision 89).
 pub fn is_beta(builtin: Builtin) -> bool {

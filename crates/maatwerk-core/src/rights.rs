@@ -16,19 +16,21 @@
 use serde_json::{Map, Value};
 
 use crate::error::{Error, Result};
+use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
+pub mod access;
 pub(crate) mod scores;
-use scores::str_list;
+pub use access::{Access, Kind, check_own_ai_data, kind_of};
 
 /// The first login with this app raises `school.json` `minAppVersion` to this: an older app
 /// would ignore the score lock, so it opens read-only (step 35).
-pub const RIGHTS_MIN_APP_VERSION: &str = "0.26.0";
+pub(crate) const RIGHTS_MIN_APP_VERSION: &str = "0.26.0";
 
 /// After every login: raise `minAppVersion` (see [`RIGHTS_MIN_APP_VERSION`]). A failure (a
 /// read-only folder, a conflict) is logged; the next login tries again.
-pub fn after_login(storage: &Storage) {
+pub(crate) fn after_login(storage: &Storage) {
     if let Err(e) = crate::rubrics::ensure_min_app_version(storage, RIGHTS_MIN_APP_VERSION) {
         tracing::warn!("minAppVersion not raised to {RIGHTS_MIN_APP_VERSION}: {e}");
     }
@@ -91,11 +93,11 @@ impl Session {
 
 /// The wiskunde variants an opdracht or observatie can name (`domain/opdrachten.ts`
 /// `WI_VARIANTS`); a session of vak `wi` owns them all.
-pub const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
+pub(crate) const WI_VARIANTS: [&str; 5] = ["wisob", "wisa", "wisb", "wisc", "wisd"];
 
 /// Whether an item with these `vakken` belongs to `vak` (decision 136): `wi` also owns the
 /// wiskunde variants. An item without vakken belongs to no vak (the admin's, decision 137).
-pub fn vakken_fit(vakken: &[String], vak: &str) -> bool {
+pub(crate) fn vakken_fit(vakken: &[String], vak: &str) -> bool {
     vakken.iter().any(|v| {
         v.eq_ignore_ascii_case(vak)
             || (vak.eq_ignore_ascii_case("wi")
@@ -136,7 +138,7 @@ fn is_active(user: &Map<String, Value>) -> bool {
 }
 
 /// The voorzitter and the secretaris of `vak` in `school.json` (`secties.<vak>`).
-pub fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
+pub(crate) fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
     let Some(sectie) = school.pointer(&format!("/secties/{vak}")) else {
         return vec![];
     };
@@ -150,7 +152,7 @@ pub fn bestuur_of(school: &Value, vak: &str) -> Vec<String> {
 
 /// Whether `user_id` may log in with `role` now: a bestuur role needs `school.json` to name the
 /// user for that vak, beheer needs an active admin. Every role needs an active user.
-pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<bool> {
+pub(crate) fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<bool> {
     if let Role::Gast(vak) = role {
         return Ok(user_id == gast_id(vak) && gast_enabled(storage, vak)?);
     }
@@ -162,7 +164,7 @@ pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<boo
     }
     Ok(match role {
         Role::Docent(None) => true,
-        Role::Docent(Some(vak)) => str_list(user.get("vakken"))
+        Role::Docent(Some(vak)) => text_list(user.get("vakken"))
             .iter()
             .any(|v| v.eq_ignore_ascii_case(vak)),
         Role::Beheer => user.get("isAdmin") == Some(&Value::Bool(true)),
@@ -173,12 +175,12 @@ pub fn role_allowed(storage: &Storage, user_id: &str, role: &Role) -> Result<boo
 }
 
 /// The session id of a gast of `vak` (no user file; also the presence file name).
-pub fn gast_id(vak: &str) -> String {
+pub(crate) fn gast_id(vak: &str) -> String {
     format!("gast-{vak}")
 }
 
 /// `school.json` `secties.<vak>.gast` is `true` (step 36): the vak's login list shows a Gast.
-pub fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
+pub(crate) fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
     Ok(read_school(storage)?.is_some_and(|school| {
         school.pointer(&format!("/secties/{vak}/gast")) == Some(&Value::Bool(true))
     }))
@@ -186,7 +188,7 @@ pub fn gast_enabled(storage: &Storage, vak: &str) -> Result<bool> {
 
 /// The role as it holds now: a bestuur or beheer role the user lost since the login falls back
 /// to docent (7b n4). A deactivated user keeps no rights at all (`None`).
-pub fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Role>> {
+pub(crate) fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Role>> {
     if role_allowed(storage, &session.user_id, &session.role)? {
         return Ok(Some(session.role.clone()));
     }
@@ -202,7 +204,7 @@ pub fn effective_role(storage: &Storage, session: &Session) -> Result<Option<Rol
 
 /// `(year, vak, student id)` of `<year>/scores/<vak>/<id>.json` (folders and extension in any
 /// ASCII case, as the rubric guard).
-pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
+pub(crate) fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
     let mut parts = rel.split('/');
     let (Some(year), Some(dir), Some(vak), Some(file), None) = (
         parts.next(),
@@ -216,69 +218,52 @@ pub fn score_file(rel: &str) -> Option<(&str, &str, &str)> {
     if !dir.eq_ignore_ascii_case("scores") || vak.is_empty() || file.len() <= 5 {
         return None;
     }
-    let (stem, ext) = file.split_at(file.len() - 5);
+    // Total on any UI path: a cut inside a multi-byte character is no score file (review 1.0 M3).
+    let (stem, ext) = file.split_at_checked(file.len() - 5)?;
     ext.eq_ignore_ascii_case(".json")
         .then_some((year, vak, stem))
 }
 
-/// Checks a JSON write from the UI against the session's rights. Guarded: score files (step 35),
-/// the Cijfergemiddelden in `instellingen.json` (step 38), what the admin sets of a gebruiker
-/// (step 44c) and the RTTI uitleg / leeradvies files (step 45); `new` = `None` is a delete.
+/// Checks a JSON write from the UI against the session's rights (`docs/reference/rights.md`
+/// "Changing"); `new` = `None` is a delete. Default deny (step 55a.3, decision 216): a path
+/// without a rule is refused, and every write needs a session whose role holds now.
 pub fn check_json_write(
     storage: &Storage,
     session: Option<&Session>,
     rel: &RelPath,
     new: Option<&Value>,
 ) -> Result<()> {
-    if crate::berichten::is_berichten_path(rel) {
-        return Err(forbidden(
+    let kind = kind_of(rel.as_str());
+    match &kind {
+        Kind::Berichten => Err(forbidden(
             "Berichten worden alleen via het berichtenpaneel geschreven.",
-        ));
-    }
-    // Presence goes through `update_presence` only, which keeps a gast to its own file (the
-    // storage lets a gast write presence; review 35-36 n2).
-    if rel
-        .as_str()
-        .split_once('/')
-        .is_some_and(|(dir, _)| dir.eq_ignore_ascii_case(crate::storage::PRESENCE_DIR))
-    {
-        return Err(forbidden(
+        )),
+        // Presence goes through `update_presence` only, which keeps everyone to their own file
+        // (the storage lets a gast write presence; review 35-36 n2).
+        Kind::Presence => Err(forbidden(
             "Aanwezigheid wordt alleen door Maatwerk zelf geschreven.",
-        ));
-    }
-    if rel
-        .as_str()
-        .eq_ignore_ascii_case(crate::snapshots::SETTINGS_FILE)
-    {
-        return check_settings_write(storage, session, rel, new);
-    }
-    if is_user_file(rel.as_str()) {
-        return check_user_write(storage, session, rel, new);
-    }
-    if let Some(vak) = rtti_template_vak(rel.as_str()) {
-        return check_rtti_write(storage, session, &vak);
-    }
-    if let Some(id) = opdracht_of(rel.as_str()) {
-        check_opdracht_folder(storage, session, id)?;
-        let is_json = rel
-            .as_str()
-            .rsplit('/')
-            .next()
-            .is_some_and(|f| f.eq_ignore_ascii_case("opdracht.json"));
-        if is_json
-            && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
-            && !vakken_fit(&str_list(new.get("vakken")), vak)
-        {
-            return Err(forbidden(
-                "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
-            ));
+        )),
+        Kind::Settings => check_settings_write(storage, session),
+        Kind::User => check_user_write(storage, session, rel, new),
+        Kind::Rtti(vak) => check_rtti_write(storage, session, vak),
+        Kind::Opdracht { id, json } => {
+            check_opdracht_folder(storage, session, id)?;
+            if *json
+                && let (Some(new), Some(vak)) = (new, session.and_then(Session::vak))
+                && !vakken_fit(&text_list(new.get("vakken")), vak)
+            {
+                return Err(forbidden(
+                    "Een opdracht moet bij je eigen vak horen: kies dat vak bij Vakken.",
+                ));
+            }
+            Ok(())
         }
-        return Ok(());
+        Kind::Score(_) => {
+            let file = score_file(rel.as_str()).expect("a score kind is a score file");
+            scores::check_score_write(storage, session, rel, file, new)
+        }
+        _ => access::check_other_write(storage, session, rel, &kind, new),
     }
-    let Some((year, vak, student)) = score_file(rel.as_str()) else {
-        return Ok(());
-    };
-    scores::check_score_write(storage, session, rel, (year, vak, student), new)
 }
 
 /// The opdracht id of a file in its folder (`opdrachten/<id>/<file…>`), else `None`.
@@ -315,7 +300,7 @@ pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &
     let Some(old) = storage.read_json(&json)? else {
         return Ok(());
     };
-    if vakken_fit(&str_list(old.get("vakken")), vak) {
+    if vakken_fit(&text_list(old.get("vakken")), vak) {
         Ok(())
     } else {
         Err(forbidden(
@@ -325,37 +310,22 @@ pub fn check_opdracht_folder(storage: &Storage, session: Option<&Session>, id: &
     }
 }
 
-/// Only the admin changes the school's Cijfergemiddelden (decision 91): a write that leaves
-/// `gemiddelden` as it is passes for everyone, as before step 38.
-fn check_settings_write(
-    storage: &Storage,
-    session: Option<&Session>,
-    rel: &RelPath,
-    new: Option<&Value>,
-) -> Result<()> {
-    let field = crate::numbers::format::SCHOOL_FIELD;
-    let old = storage.read_json(rel).ok().flatten();
-    let before = old.as_ref().and_then(|v| v.get(field));
-    let after = new.and_then(|v| v.get(field));
-    if before == after {
-        return Ok(());
-    }
-    let admin = match session {
-        Some(session) => effective_role(storage, session)? == Some(Role::Beheer),
-        None => false,
-    };
-    if admin {
+/// `instellingen.json` is the admin's (Instellingen; the Cijfergemiddelden of decision 91 too).
+/// Before step 55a.3 only `gemiddelden` was guarded; no other role's screen writes the file.
+fn check_settings_write(storage: &Storage, session: Option<&Session>) -> Result<()> {
+    if access::writer(storage, session)? == Role::Beheer {
         Ok(())
     } else {
         Err(forbidden(
-            "Alleen de beheerder mag de cijfergemiddelden wijzigen (Instellingen › Cijfergemiddelden).",
+            "Alleen de beheerder mag de instellingen wijzigen (ook de cijfergemiddelden, \
+             Instellingen › Cijfergemiddelden).",
         ))
     }
 }
 
 /// The vak of `templates/rtti/<key>_<jaar>.json` (the RTTI uitleg and leeradvies per jaarlaag,
 /// C11; any ASCII case): the key itself, or `wi` for the bovenbouw variants `wisa`..`wisd`.
-pub fn rtti_template_vak(rel: &str) -> Option<String> {
+pub(crate) fn rtti_template_vak(rel: &str) -> Option<String> {
     let mut parts = rel.split('/');
     let (Some(dir), Some(sub), Some(file), None) =
         (parts.next(), parts.next(), parts.next(), parts.next())
@@ -400,7 +370,7 @@ fn check_rtti_write(storage: &Storage, session: Option<&Session>, vak: &str) -> 
 
 /// The fields of a gebruiker that only the admin sets (Beheer › Gebruikers and its CSV import,
 /// decisions 111-113). A teacher's own file keeps changing the rest (preferences, photo).
-pub const ADMIN_USER_FIELDS: [&str; 9] = [
+pub(crate) const ADMIN_USER_FIELDS: [&str; 9] = [
     "voornaam",
     "tussenvoegsel",
     "achternaam",
@@ -412,21 +382,63 @@ pub const ADMIN_USER_FIELDS: [&str; 9] = [
     "kleur",
 ];
 
-/// `gebruikers/<id>.json` (one level, any case).
-fn is_user_file(rel: &str) -> bool {
-    let mut parts = rel.split('/');
-    matches!(
-        (parts.next(), parts.next(), parts.next()),
-        (Some(dir), Some(file), None)
-            if dir.eq_ignore_ascii_case("gebruikers")
-                && file.len() > 5
-                && file[file.len() - 5..].eq_ignore_ascii_case(".json")
-    )
-}
-
 /// The PIN fields of a gebruiker: set only by the core's own PIN flows (first PIN, change,
 /// reset, recovery codes in `auth`), never by a UI write (review 44c M2).
-pub const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
+pub(crate) const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
+
+/// What a user record looks like to the UI (step 55a.3, security review M2): without the
+/// [`PIN_USER_FIELDS`], with `hasPin` (the login screen's "first PIN or PIN", the Gebruikers
+/// "Nog geen pincode"). A record that is not an object is returned as it is.
+pub fn public_user(mut user: Value) -> Value {
+    if let Value::Object(map) = &mut user {
+        let has_pin = map
+            .get(crate::auth::PIN_FIELD)
+            .and_then(Value::as_str)
+            .is_some_and(|h| !h.is_empty());
+        for field in PIN_USER_FIELDS {
+            map.remove(field);
+        }
+        map.insert(HAS_PIN_FIELD.to_owned(), Value::Bool(has_pin));
+    }
+    user
+}
+
+/// The flag [`public_user`] puts in place of the PIN fields; never stored.
+pub(crate) const HAS_PIN_FIELD: &str = "hasPin";
+
+/// What a read command returns for `rel`: user records through [`public_user`], the rest as
+/// read.
+pub fn outgoing(rel: &str, value: Value) -> Value {
+    if kind_of(rel) == Kind::User {
+        public_user(value)
+    } else {
+        value
+    }
+}
+
+/// A UI write of `gebruikers/<id>.json` carries no PIN fields (the UI never sees them): they
+/// come from the file on disk, and `hasPin` is dropped. Other paths pass unchanged.
+pub fn with_stored_pin_fields(storage: &Storage, rel: &RelPath, new: Value) -> Result<Value> {
+    if kind_of(rel.as_str()) != Kind::User {
+        return Ok(new);
+    }
+    let Value::Object(mut map) = new else {
+        return Ok(new);
+    };
+    map.remove(HAS_PIN_FIELD);
+    for field in PIN_USER_FIELDS {
+        map.remove(field);
+    }
+    // Unreadable: the write is refused further on (its CAS or the check), not stripped of PINs.
+    if let Some(Value::Object(old)) = storage.read_json(rel)? {
+        for field in PIN_USER_FIELDS {
+            if let Some(v) = old.get(field) {
+                map.insert(field.to_owned(), v.clone());
+            }
+        }
+    }
+    Ok(Value::Object(map))
+}
 
 /// Step 44c (review M2): a UI write to `gebruikers/<id>.json`.
 /// - The PIN fields never change through it, for anyone.

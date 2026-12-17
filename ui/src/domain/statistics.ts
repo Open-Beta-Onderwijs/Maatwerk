@@ -168,6 +168,10 @@ export const rapportTotals = (
 export const rapportBins = (grades: number[]): number[] | null => coreCall('rapportBins', grades);
 export const rapportBin = (grade: number): number => coreCall('rapportBin', grade);
 
+/**
+ * The advice level of `scored` out of `max` points. Only for a `max` other than 0: a category with
+ * nothing to measure has no level (the rules answer null), and the rapport skips it.
+ */
 export const adviceBracket = (
   scored: number,
   max: number,
@@ -200,11 +204,20 @@ export type TrendLevel = 'strongUp' | 'slightUp' | 'level' | 'slightDown' | 'str
 
 export interface Trend {
   last: number;
+  /** The year average as shown under the school's format. */
   average: number;
+  /** `last` minus `average`: the two numbers on screen. */
   d: number;
   level: TrendLevel;
 }
 
-/** The trend arrow of one student in one year (decision 13). */
-export const trend = (exams: Exam[], rec: ScoreRecord | null | undefined): Trend | null =>
-  coreCall('trend', exams.map(forGrading), recordFor(rec, exams));
+/**
+ * The trend arrow of one student in one year (decision 13): the last grade against the year
+ * average as shown under `fmt`, the school's format for it (PLAN-2 decision 221; default
+ * afronden 1).
+ */
+export const trend = (
+  exams: Exam[],
+  rec: ScoreRecord | null | undefined,
+  fmt?: AverageFormat,
+): Trend | null => coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null);

@@ -7,8 +7,10 @@ pub mod compute;
 pub mod format;
 pub mod load;
 
-pub use compute::{VakNumbers, compute};
-pub use format::{Formats, school_formats, school_formats_in};
+pub use compute::VakNumbers;
+pub(crate) use compute::compute;
+pub use format::Formats;
+pub(crate) use format::school_formats_in;
 
 use crate::error::{Error, Result};
 use crate::paths::is_year_name;

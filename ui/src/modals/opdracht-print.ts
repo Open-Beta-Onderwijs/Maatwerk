@@ -13,10 +13,11 @@ import { esc } from '../components/dialog';
 import { renderWarningsHtml } from '../components/render-warnings';
 import type { Opdracht } from '../domain/types';
 import type { RenderedBatch } from '../bridge/api';
+import { userMessage } from '../bridge/errors';
 import { versionName } from '../domain/versies';
 
 /** The batch job for one plain copy of `opdracht`. */
-export function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam' | 'versie'>) {
+function plainJob(opdracht: Pick<Opdracht, 'id' | 'naam' | 'versie'>) {
   return {
     key: opdracht.id,
     opdrachtId: opdracht.id,
@@ -36,7 +37,7 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
     if (!isPrintRequest(e) || !pdfPath) return;
     window.maatwerk
       .openPath(pdfPath)
-      .catch((err) => toast(`Openen mislukt: ${(err as Error)?.message ?? err}`, 'error'));
+      .catch((err) => toast(`Openen mislukt: ${userMessage(err)}`, 'error'));
   };
   window.addEventListener('message', onMessage);
 
@@ -70,7 +71,7 @@ export function openOpdrachtPrintModal(opdracht: Opdracht): void {
     } catch (e) {
       if (mine !== run || !content.isConnected) return;
       dialog.setLoading(false);
-      content.innerHTML = `<pre class="hint rapport-error">${esc(String((e as Error)?.message ?? e))}</pre>`;
+      content.innerHTML = `<pre class="hint rapport-error">${esc(userMessage(e))}</pre>`;
       toast('Fout bij het genereren van de opdracht.', 'error');
       return;
     }

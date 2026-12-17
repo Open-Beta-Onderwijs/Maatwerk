@@ -200,3 +200,44 @@ fn collect_proposes_one_image_per_clean_path() {
     assert_eq!(paths, ["images/Fig-1.png"]);
     assert_eq!(p.skipped, ["images/fig-1.svg (dubbele naam)"]);
 }
+
+/// Review 1.0 n17: a CLI that rewrites `opdracht.typ` with CRLF line endings proposes only
+/// what it changed, not one hunk over the whole file.
+#[test]
+fn collect_ignores_a_line_ending_rewrite() {
+    let dir = tempfile::tempdir().unwrap();
+    let w = dir.path();
+    let base = "een\ntwee\ndrie\nvier\n";
+    let mut baseline = Baseline::default();
+    baseline.files.insert("opdracht.typ".into(), base.into());
+    fs::write(w.join("opdracht.typ"), base.replace('\n', "\r\n")).unwrap();
+    assert!(collect(w, &baseline).unwrap().is_empty());
+
+    fs::write(w.join("opdracht.typ"), "een\r\ntwee\r\nDRIE\r\nvier\r\n").unwrap();
+    let p = collect(w, &baseline).unwrap();
+    assert_eq!(p.files[0].proposed, "een\ntwee\nDRIE\nvier\n");
+    assert_eq!(p.files[0].hunks.len(), 1);
+    assert_eq!(p.files[0].hunks[0].base_lines, ["drie\n"]);
+}
+
+/// Review 1.0 n17: an image that takes the name (stem) of an existing one in another case or
+/// extension replaces it when stored, so it is not "new".
+#[test]
+fn collect_an_image_with_an_existing_stem_is_not_new() {
+    let dir = tempfile::tempdir().unwrap();
+    let w = dir.path();
+    let mut baseline = Baseline::default();
+    fs::create_dir_all(w.join("images")).unwrap();
+    fs::write(w.join("images/foto.jpg"), b"old").unwrap();
+    baseline
+        .images
+        .insert("images/foto.jpg".into(), sha256_hex(b"old"));
+    fs::write(w.join("images/Foto.png"), b"ai").unwrap();
+    fs::write(w.join("images/ander.png"), b"ai2").unwrap();
+    let p = collect(w, &baseline).unwrap();
+    let images: Vec<(&str, bool)> = p.images.iter().map(|i| (i.path.as_str(), i.new)).collect();
+    assert_eq!(
+        images,
+        [("images/Foto.png", false), ("images/ander.png", true)]
+    );
+}

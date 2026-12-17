@@ -109,7 +109,7 @@ pub enum BatchError {
 }
 
 /// Separates the failures of several opdrachten in the error text.
-pub const FAILURE_SEPARATOR: &str = "\n\n────────\n\n";
+pub(crate) const FAILURE_SEPARATOR: &str = "\n\n────────\n\n";
 
 /// One failure as the reference wrote it; several under a count line.
 fn failures_text(failures: &[JobFailure]) -> String {
@@ -127,7 +127,7 @@ fn failures_text(failures: &[JobFailure]) -> String {
 }
 
 /// `BATCH_PARALLEL = max(2, min(4, cpus - 1))` (`main.js:813-917`).
-pub fn batch_workers() -> usize {
+pub(crate) fn batch_workers() -> usize {
     let cpus = std::thread::available_parallelism().map_or(1, usize::from);
     cpus.saturating_sub(1).clamp(2, 4)
 }

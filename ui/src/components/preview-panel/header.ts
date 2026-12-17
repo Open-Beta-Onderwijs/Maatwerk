@@ -17,7 +17,7 @@ export interface PreviewButton {
 }
 
 /** One version of a group in the top bar's switch. */
-export interface PreviewVersion {
+interface PreviewVersion {
   id: string;
   letter: string;
 }
@@ -33,7 +33,7 @@ export interface PreviewVersions {
 }
 
 /** The tooltip of "+ Versie" after Z (as the ⋮ menu and the tray tile say). */
-export const VERSIONS_FULL = 'Er kan geen versie meer bij: Versie Z bestaat al.';
+const VERSIONS_FULL = 'Er kan geen versie meer bij: Versie Z bestaat al.';
 
 const PLUS_ICON =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';

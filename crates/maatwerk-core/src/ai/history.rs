@@ -40,6 +40,9 @@ pub struct Transcript {
     pub steps: Vec<TranscriptStep>,
     /// Lines that are not part of a step (stderr, notices, plain output).
     pub lines: Vec<String>,
+    /// The last step was dropped ([`MAX_STEPS`]): its output goes too, instead of growing the
+    /// last kept step (review 1.0 m26).
+    dropping: bool,
 }
 
 impl Transcript {
@@ -49,14 +52,19 @@ impl Transcript {
                 step,
                 title,
                 detail,
-            } if self.steps.len() < MAX_STEPS => self.steps.push(TranscriptStep {
-                step: *step,
-                title: title.clone(),
-                detail: detail.clone(),
-                output: None,
-                error: false,
-            }),
-            AiEvent::StepOutput { text, error } => {
+            } => {
+                self.dropping = self.steps.len() >= MAX_STEPS;
+                if !self.dropping {
+                    self.steps.push(TranscriptStep {
+                        step: *step,
+                        title: title.clone(),
+                        detail: detail.clone(),
+                        output: None,
+                        error: false,
+                    });
+                }
+            }
+            AiEvent::StepOutput { text, error } if !self.dropping => {
                 if let Some(last) = self.steps.last_mut() {
                     let out = last.output.get_or_insert_with(String::new);
                     if !out.is_empty() {
@@ -167,6 +175,10 @@ impl Conversation {
     }
 
     /// The stored conversation, or a new one when there is none or it is unreadable.
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: the conversation file on this PC"
+    )]
     pub fn load(path: &Path, provider: &ProviderKey) -> Conversation {
         fs::read(path)
             .ok()
@@ -199,14 +211,14 @@ impl Conversation {
     }
 
     /// Marks the last proposal as applied (the diff card's "Toegepast") or, after "Ongedaan
-    /// maken", as not applied again.
+    /// maken", the last applied one as not applied again: it may be older than the last
+    /// proposal (decision 229, review 1.0 m22).
     pub fn set_applied(&mut self, applied: bool) {
-        if let Some(run) = self
-            .messages
-            .iter_mut()
-            .rev()
-            .find_map(|m| m.run.as_mut().filter(|r| r.proposal))
-        {
+        if let Some(run) = self.messages.iter_mut().rev().find_map(|m| {
+            m.run
+                .as_mut()
+                .filter(|r| r.proposal && (applied || r.applied))
+        }) {
             run.applied = applied;
         }
     }
@@ -244,6 +256,36 @@ mod tests {
         assert_eq!(t.steps[0].output.as_deref(), Some("a\nb"));
         assert!(t.steps[0].error);
         assert_eq!(t.lines, ["retry"]);
+    }
+
+    /// Review 1.0 m26: once a step is dropped, its output is dropped too; the last kept step
+    /// does not grow.
+    #[test]
+    fn output_of_a_dropped_step_is_dropped() {
+        let mut t = Transcript::default();
+        let step = AiEvent::Step {
+            step: StepKind::Read,
+            title: "Lezen".into(),
+            detail: None,
+        };
+        for _ in 0..MAX_STEPS {
+            t.push(&step);
+            t.push(&AiEvent::StepOutput {
+                text: "ok".into(),
+                error: false,
+            });
+        }
+        for _ in 0..10 {
+            t.push(&step);
+            t.push(&AiEvent::StepOutput {
+                text: "meer".into(),
+                error: true,
+            });
+        }
+        assert_eq!(t.steps.len(), MAX_STEPS);
+        let last = t.steps.last().unwrap();
+        assert_eq!(last.output.as_deref(), Some("ok"));
+        assert!(!last.error);
     }
 
     #[test]
@@ -293,5 +335,45 @@ mod tests {
         // Another provider's file is not this conversation.
         let other = ProviderKey::parse("codex").unwrap();
         assert!(Conversation::load(&path, &other).messages.is_empty());
+    }
+
+    /// Decision 229 (review 1.0 m22): Ongedaan maken of the last applied proposal after a newer
+    /// run marks that proposal as not applied, not the newer one.
+    #[test]
+    fn undo_after_a_newer_run_marks_the_applied_proposal() {
+        let run = |applied| {
+            Some(RunSummary {
+                end: RunEndKind::Finished,
+                elapsed_ms: 1000,
+                steps: vec![],
+                lines: vec![],
+                error: None,
+                auth_failed: false,
+                fix_rounds: 0,
+                proposal: true,
+                applied,
+            })
+        };
+        let ai = |run| Message {
+            from_teacher: false,
+            text: String::new(),
+            at: "2026-12-15T10:00:00Z".into(),
+            attachments: vec![],
+            starter: None,
+            run,
+        };
+        let mut c = Conversation::new(ProviderKey::parse("claude").unwrap());
+        c.messages.push(ai(run(true)));
+        c.messages.push(ai(run(false)));
+        c.set_applied(false);
+        let applied: Vec<bool> = c
+            .messages
+            .iter()
+            .map(|m| m.run.as_ref().unwrap().applied)
+            .collect();
+        assert_eq!(applied, [false, false]);
+        // Toepassen marks the newest proposal.
+        c.set_applied(true);
+        assert!(c.messages[1].run.as_ref().unwrap().applied);
     }
 }

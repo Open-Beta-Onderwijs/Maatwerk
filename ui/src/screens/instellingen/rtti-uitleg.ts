@@ -5,6 +5,7 @@
 // in the pane; a sectievoorzitter or -secretaris edits their own vak. The core refuses everyone
 // else's write (`rights::check_rtti_write`).
 
+import { userMessage } from '../../bridge/errors';
 import { confirmDialog } from '../../components/dialog';
 import { CustomSelect } from '../../custom-select';
 import { GRADE_BAR } from '../../domain/grade-colors';
@@ -190,7 +191,7 @@ function buildTabHtml(data: AdviesData, tabs: Tab[], activeTab: number): string 
 }
 
 /** "Bijvoorbeeld: X" -> "X": the example text that "Standaardtekst invullen" puts in a field. */
-export function exampleText(placeholder: string): string {
+function exampleText(placeholder: string): string {
   return placeholder.replace(/^Bijvoorbeeld: /, '');
 }
 
@@ -532,10 +533,7 @@ export async function renderRttiUitleg(
       );
     } else {
       const reason = reasons[0];
-      toast(
-        reason instanceof Error ? `Niet opgeslagen: ${reason.message}` : 'Fout bij opslaan.',
-        'error',
-      );
+      toast(`Niet opgeslagen. ${userMessage(reason)}`, 'error');
     }
     return false;
   }

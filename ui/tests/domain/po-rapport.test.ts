@@ -3,7 +3,8 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { buildPoRapportData, skippedNoticeHtml } from '../../src/domain/po-rapport';
+import { buildPoRapportData } from '../../src/domain/po-rapport';
+import { skippedNoticeHtml } from '../../src/modals/po-rapport-notice';
 import { normaliseForTypst } from '../../src/domain/rapport';
 import type { Exam, ScoreRecord } from '../../src/domain/types';
 import { EXAM, EXAM_ID, fixtureInput, RECORDS } from './po-rapport.fixture';

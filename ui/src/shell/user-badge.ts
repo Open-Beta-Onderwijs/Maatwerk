@@ -4,6 +4,7 @@
 // app.js in step 44b): the user menu (F-17), the tabs per role, the gast mode (step 36), the
 // filter bar, presence and the background checks.
 
+import { userMessage } from '../bridge/errors';
 import { readPhoto, renderAvatar } from '../components/avatar';
 import { closeUserMenu, toggleUserMenu } from '../components/user-menu';
 import { fullName } from '../domain/ids';
@@ -11,22 +12,22 @@ import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { openAiSettings } from '../modals/ai-settings';
 import { openFotoWijzigen } from '../modals/foto-wijzigen';
 import * as Presence from '../presence';
-import { closeEditorForLogout } from '../modals/editor';
+import { closeEditorAfterLogout } from '../modals/editor';
 import { showAbout } from '../screens/about';
 import { changePinFlow, renewCodesFlow } from '../screens/pin';
-import { aiSchoolEnabled } from '../screens/instellingen/form';
 import { closePreview } from '../screens/opdrachten/preview';
 import { closeRubricPreview } from '../screens/rubrics/preview';
 import { logoutAfterSaves } from '../screens/scores/session';
+import { confirmLogout } from '../services/quit-guard';
 import { setGuest } from '../services/read-only';
 import { type ActiveRole, Store, type User } from '../store';
 import { forgetSettingsItems } from '../components/settings-menu';
 import { applyCompact, applyLook, baseLook, currentLook, isCompact } from '../theme';
 import { hideBerichtenButton, showBerichtenButton, wireBerichtenButton } from './berichten-button';
 import { initFilterBar, resetFilterBar } from './filter-bar';
-import { confirmLeave, navigateTo, setLeaveGuard } from './nav';
+import { navigateTo, setLeaveGuard } from './nav';
 import { checkDataInBackground, scheduleTamperedCheck } from './notices';
-import { toast } from './toast';
+import { clearPersistent, toast } from './toast';
 import { forgetYear } from './year-selects';
 import { showChangesAfterLogin, showRecentChanges } from '../modals/wat-is-nieuw';
 
@@ -54,10 +55,10 @@ function drawAvatar(btn: HTMLElement, user: User, role: ActiveRole | null): void
 
 /** The look is on screen already; only the save failed (review 50 n6). */
 function lookNotSaved(e: unknown): void {
-  toast(`Je weergave is niet opgeslagen: ${e instanceof Error ? e.message : String(e)}`, 'error');
+  toast(`Je weergave is niet opgeslagen. ${userMessage(e)}`, 'error');
 }
 
-export function roleLabel(role: ActiveRole | null): string {
+function roleLabel(role: ActiveRole | null): string {
   if (role?.gast) return `Gast · ${SUBJECT_DISPLAY[role.gast] ?? role.gast} · alleen lezen`;
   if (!role?.bestuur) return '';
   const name = role.kind === 'secretaris' ? 'Sectiesecretaris' : 'Sectievoorzitter';
@@ -122,8 +123,16 @@ export async function showUserBadge(user: User, subject: string | null): Promise
   void showChangesAfterLogin(user, gast);
 }
 
-function logOut(): void {
+/**
+ * Ends this user's session (review 1.0 m9): the logout, and a login that failed after the
+ * backend accepted it. Nothing of this user stays for the next one on a shared PC: the editor,
+ * the previews, presence, persistent toasts (a score error names a student), the leave guard,
+ * the look and filters, the store's active user and the backend session (which also closes the
+ * backend's editor, AI turns and picked files).
+ */
+export function endSession(): void {
   closeUserMenu();
+  closeEditorAfterLogout();
   // The previews belong to this user (their buttons, rights and Berichten; review 51 m2).
   closePreview();
   closeRubricPreview();
@@ -139,9 +148,20 @@ function logOut(): void {
   forgetYear();
   forgetSettingsItems(); // the next user's Instellingen start at the top
   setLeaveGuard(null); // nothing of this user's screens may ask the next one
+  clearPersistent();
   applyLook(baseLook());
   applyCompact(false);
   resetFilterBar();
+  const user = Store.getActiveUser();
+  logoutAfterSaves(async () => {
+    // After the queued score saves, which are stamped with the user who typed them.
+    if (Store.getActiveUser()?.id === user?.id) Store.setActiveUser(null);
+    await window.maatwerk.logout();
+  });
+}
+
+function logOut(): void {
+  endSession();
   navigateTo('startup');
 }
 
@@ -178,11 +198,10 @@ function openUserMenu(): void {
       void openFotoWijzigen(user, api, (saved) => drawAvatar(btn, saved, role)),
     onRenewCodes: user.isAdmin ? () => void renewCodesFlow(user, api, onUserChanged) : undefined,
     onLogout: async () => {
-      // From the menu over the editor (086): the editor saves and closes first.
-      if (!(await closeEditorForLogout())) return;
-      // Unsaved Instellingen changes ask first (review 45 M2, step 53b).
-      if (!(await confirmLeave())) return;
-      logoutAfterSaves(() => api.logout());
+      // The unsaved-work registry, as the window close (review 1.0 M8): Instellingen asks, the
+      // editor (also from the menu over it, 086) and the queued saves flush, and what is still
+      // not saved asks once.
+      if (!(await confirmLogout())) return;
       logOut();
     },
     gast,
@@ -190,10 +209,16 @@ function openUserMenu(): void {
     ai: gast
       ? undefined
       : {
-          school: Store.loadInstellingen().then(aiSchoolEnabled),
+          // The core answers (step 55a.3: a teacher does not read `instellingen.json`). A failed
+          // answer counts as off, as the core does for an unreadable file (decision 227, review
+          // 1.0 m28); the item shows why.
+          off: api.ai.schoolAllows().then(
+            (on) => (on ? null : 'Uitgeschakeld door je school'),
+            (e: unknown) => userMessage(e),
+          ),
           onOpen: () =>
             void openAiSettings({ ai: api.ai, gebruiker: user.id }).catch((e: unknown) =>
-              toast(e instanceof Error ? e.message : String(e), 'error'),
+              toast(userMessage(e), 'error'),
             ),
         },
     readPhoto,

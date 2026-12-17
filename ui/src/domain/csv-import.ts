@@ -3,16 +3,10 @@
 // Shared rules of the CSV imports (step 44c, decisions 106-110): vak aliases, the tussenvoegsel
 // strip, Geslacht and Stamklas, and the docent matcher. Pure; the import modals only render.
 
-/** The vak keys a group or gebruiker can have. */
-export type VakKey = 'nat' | 'bio' | 'schk' | 'wi';
+import type { VakKey } from './vakken';
 
-/** UI names of the vak keys (the preview shows "na -> Natuurkunde"). */
-export const VAK_NAMES: Record<VakKey, string> = {
-  nat: 'Natuurkunde',
-  bio: 'Biologie',
-  schk: 'Scheikunde',
-  wi: 'Wiskunde',
-};
+/** The vak keys and their UI names (the preview shows "na -> Natuurkunde"). */
+export { VAK_NAMES, type VakKey } from './vakken';
 
 /**
  * The vak values the Groepen and Gebruikers imports accept, lower case (decision 109). Wiskunde

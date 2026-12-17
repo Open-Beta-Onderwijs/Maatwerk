@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* Beheer screens (design spec 4.9, board 12): Gebruikers and Gebruiker
-   bewerken, School, Gegevenscontrole, Instellingen. */
+   bewerken, Gegevenscontrole, CSV import. Instellingen: instellingen.css. */
 
 /* ── Gebruikers ───────────────────────────────────────────────────────────── */
 .gebruiker-card {
@@ -44,51 +44,16 @@
   color: var(--warn);
 }
 .pill--danger {
-  background: var(--danger-soft, color-mix(in srgb, var(--danger) 12%, transparent));
+  background: var(--danger-soft);
   color: var(--danger);
 }
 
-.voorzitter-list.card {
-  max-width: 760px;
-  display: block;
-  padding: 4px 16px;
-}
-.voorzitter-row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
-.voorzitter-row:first-child {
-  border-top: 0;
-}
 .voorzitter-vak {
   flex: 0 0 150px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 600;
-}
-.voorzitter-field {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.voorzitter-gast {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  align-self: flex-end;
-  padding-bottom: 8px;
-  white-space: nowrap;
-}
-.voorzitter-field-label {
-  font-size: 12px;
-  color: var(--muted);
 }
 
 /* ── Gebruiker bewerken ───────────────────────────────────────────────────── */
@@ -105,7 +70,7 @@
 /* The swatches are centred on the field's height (spec 3.7) and start under
    their title, like every other field (V-13). */
 .ring-swatches {
-  height: var(--h-control, 36px);
+  height: var(--h-control);
   display: flex;
   align-items: center;
   justify-content: flex-start;
@@ -130,21 +95,7 @@
   outline-offset: 5px;
 }
 
-/* ── School ───────────────────────────────────────────────────────────────── */
-/* (style.css: .school-card and its fields; the logo panel and the watermark
-   explanation follow board 12.) */
-
 /* ── Gegevenscontrole ─────────────────────────────────────────────────────── */
-.gegevens-intro {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.gegevens-intro .hint {
-  flex: 1;
-  margin: 0;
-}
 .gegevens-cards {
   display: flex;
   flex-direction: column;
@@ -201,234 +152,6 @@
 .gegevens-clean-text span {
   font-size: 13px;
   color: var(--muted);
-}
-
-/* ── Instellingen ─────────────────────────────────────────────────────────── */
-.card.inst-card {
-  display: block;
-  padding: 18px 20px;
-}
-.inst-card__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.inst-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 16px;
-  margin-top: 12px;
-}
-.inst-grid .inst-field:first-child {
-  grid-column: 1 / -1;
-}
-.unit-input {
-  display: inline-flex;
-  align-items: center;
-  width: 180px;
-  height: var(--h-control, 36px);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--r-btn);
-  background: var(--surface);
-  overflow: hidden;
-}
-.unit-input:focus-within {
-  border-color: var(--accent);
-  outline: 3px solid var(--accent-ring);
-}
-.unit-input input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  padding: 0 10px;
-  border: 0;
-  outline: none;
-  background: transparent;
-  font-variant-numeric: tabular-nums;
-}
-.unit-input__unit {
-  padding: 0 10px;
-  color: var(--muted);
-  font-size: 13px;
-}
-.snapshot-list {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13px;
-}
-.snapshot-list li {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--border);
-  font-variant-numeric: tabular-nums;
-}
-.snapshot-date {
-  flex: 1;
-}
-.snapshot-kind {
-  font-size: 12px;
-  color: var(--muted);
-}
-.inst-rapporten__total {
-  margin: 8px 0 0;
-  font-size: 13px;
-  font-weight: 600;
-}
-.inst-rapporten__clean {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 14px;
-}
-.inst-rapporten__clean .form-group {
-  flex: 1;
-}
-
-/* ── Settings menu (step 45, components/settings-menu.ts) ──────────────────── */
-.settings-menu {
-  display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  grid-template-areas: 'nav panes';
-  align-items: start;
-  gap: 24px;
-  max-width: 1100px;
-}
-.settings-menu__picker {
-  display: none;
-  grid-area: picker;
-}
-.settings-menu__nav {
-  grid-area: nav;
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.settings-menu__group {
-  margin: 14px 0 4px;
-  padding: 0 12px;
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.settings-menu__group:first-child {
-  margin-top: 0;
-}
-.settings-menu__item {
-  position: relative;
-  padding: 7px 12px;
-  border: 0;
-  border-radius: var(--r-btn);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 14px;
-  text-align: left;
-  cursor: pointer;
-}
-.settings-menu__item:hover {
-  background: var(--surface-hover);
-}
-.settings-menu__item.active {
-  background: var(--accent-soft);
-  font-weight: 600;
-}
-.settings-menu__item.active::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-.settings-menu__item:focus-visible {
-  outline: 3px solid var(--accent-ring);
-  outline-offset: 0;
-}
-.settings-menu__panes {
-  grid-area: panes;
-  min-width: 0;
-}
-.settings-menu__pane {
-  max-width: 760px;
-}
-.settings-menu__title {
-  margin: 0 0 12px;
-  font-size: 18px;
-  font-weight: 650;
-}
-.settings-menu__body {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-.settings-menu__pane[hidden] {
-  display: none;
-}
-/* RTTI uitleg (step 45): the advice table needs the room. */
-.settings-menu__pane[data-item='rtti'] {
-  max-width: 1100px;
-}
-.rtti-pane__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px;
-}
-.rtti-pane__vak {
-  width: 200px;
-  margin: 0;
-}
-.rtti-pane__tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.rtti-pane__footer {
-  display: flex;
-  justify-content: flex-end;
-}
-/* Sectie (step 45): read-only. */
-.sectie-overview__list {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 8px 24px;
-  margin: 0;
-  font-size: 14px;
-}
-.sectie-overview__list dt {
-  color: var(--muted);
-}
-.sectie-overview__list dd {
-  margin: 0;
-}
-.sectie-overview__docenten {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-@media (max-width: 900px) {
-  .settings-menu {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'picker' 'panes';
-    gap: 16px;
-  }
-  .settings-menu__picker {
-    display: block;
-    max-width: 360px;
-  }
-  .settings-menu__nav {
-    display: none;
-  }
 }
 
 /* ── CSV import: the example (F-02) ───────────────────────────────────────── */
@@ -526,67 +249,4 @@
   background: var(--surface-2);
   font-size: 12px;
   line-height: 1.5;
-}
-
-/* AI-assistent card (board 62, step 32c). */
-.inst-ai .inst-card__head {
-  margin-bottom: 12px;
-}
-.inst-ai__tag {
-  flex: none;
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--muted);
-  font-size: var(--fs-caption);
-  font-weight: 600;
-}
-.inst-ai__tag.is-on {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-
-/* ── Cijfergemiddelden (step 38, board 64) ───────────────────────────────── */
-.inst-gem__table {
-  width: 100%;
-  border-collapse: collapse;
-  margin: 8px 0 10px;
-  font-variant-numeric: tabular-nums;
-}
-.inst-gem__table th,
-.inst-gem__table td {
-  padding: 10px 12px 10px 0;
-  text-align: left;
-  vertical-align: top;
-}
-.inst-gem__table tbody tr {
-  border-top: 1px solid var(--border);
-}
-.inst-gem__col {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.6px;
-  color: var(--muted);
-}
-.inst-gem__row {
-  width: 110px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.inst-gem__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 13px;
-}
-.inst-gem__list li {
-  display: flex;
-  gap: 8px;
-}
-.inst-gem__from {
-  min-width: 90px;
-  color: var(--muted);
 }

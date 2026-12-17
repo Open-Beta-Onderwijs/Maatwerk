@@ -15,9 +15,6 @@
   background: var(--accent-soft);
   border-color: var(--accent);
 }
-.dlg.modal-scores {
-  transition: width 300ms ease;
-}
 /* Decision 122: the modal grows by the panel when the window allows; else the grids narrow. */
 .dlg.modal-scores.ber-side-open {
   width: min(100%, 1700px);

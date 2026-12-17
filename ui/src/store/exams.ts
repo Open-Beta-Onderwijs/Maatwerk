@@ -2,6 +2,7 @@
 
 /** A year's exams per vak (one file each), herkansing families and per-field updates. */
 
+import { refusalReason } from '../bridge/errors';
 import { resitsOf } from '../domain/attempts';
 import { nextVolgnummer } from '../domain/ids';
 import { savedOpdrachtenFilter } from '../domain/opdrachten-filter';
@@ -12,9 +13,8 @@ import {
   type VraagCard,
   withExamDefaults,
 } from '../domain/types';
-import { decode } from '../domain/v2';
 import { isReadOnlyError, noteReadOnly, readOnlyError } from '../services/read-only';
-import { cache, changed, listKey, readOrNull } from './cache';
+import { UNREADABLE, cache, changed, listKey, readChanged, refreshOutdated } from './cache';
 import {
   conflictDetails,
   conflictError,
@@ -30,6 +30,7 @@ import type { StoreError } from './types';
 const subjectOr = (subject: string | null | undefined) => subject ?? getActiveSubject();
 
 export async function loadExams(year: string, subject: string | null): Promise<Exam[]> {
+  await refreshOutdated(`${year}/exams/`);
   const key = listKey(year, subject);
   let exams = cache.exams.get(key);
   if (exams === undefined) {
@@ -111,7 +112,7 @@ export async function saveExamFamily(exams: Partial<Exam>[], year: string): Prom
       throw readOnlyError();
     }
     if (err?.code === 'edit_locked') throw e;
-    throw saveFailed(err?.details?.path ?? `${year}/exams`, err?.message ?? String(e));
+    throw saveFailed(err?.details?.path ?? `${year}/exams`, refusalReason(e));
   }
   for (const exam of saved) putCachedExam(year, exam);
   changed();
@@ -123,8 +124,10 @@ async function refreshExams(year: string, exams: Exam[]): Promise<void> {
   for (const exam of exams) {
     const rel = ypExam(year, exam.id);
     try {
-      const fresh = decode(rel, await readOrNull(rel)) as Exam | null;
-      if (fresh) putCachedExam(year, fresh, exam.subject);
+      const fresh = await readChanged(rel);
+      // Not readable now: keep the cached one, its rev still guards a save (review 1.0 m11).
+      if (fresh === UNREADABLE) continue;
+      if (fresh) putCachedExam(year, fresh as Exam, exam.subject);
       else {
         const key = listKey(year, subjectOr(exam.subject));
         cache.exams.set(

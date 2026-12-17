@@ -2,6 +2,7 @@
 // @vitest-environment jsdom
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import {
   forgetSettingsItems,
   rememberSettingsItem,
@@ -9,6 +10,10 @@ import {
   settingsMenu,
   type SettingsItem,
 } from './settings-menu';
+import { setSaveReporter } from './button';
+
+const reported: unknown[] = [];
+setSaveReporter((e) => reported.push(e));
 
 Element.prototype.scrollIntoView ??= () => {};
 
@@ -171,6 +176,18 @@ describe('settingsMenu', () => {
       (menu.element.querySelector('#settings-save') as HTMLElement).click();
       await new Promise((r) => setTimeout(r, 0));
       expect(bar(menu).hidden).toBe(false);
+    });
+
+    it('a save that throws keeps the bar and is reported (review 1.0 M9)', async () => {
+      reported.length = 0;
+      const refusal = Object.assign(new Error('x'), { code: 'locked' });
+      const menu = settingsMenu('t', pages(vi.fn(() => Promise.reject(refusal))));
+      await menu.ready;
+      edit(menu, 'a');
+      (menu.element.querySelector('#settings-save') as HTMLElement).click();
+      await vi.waitFor(() => expect(reported).toEqual([refusal]));
+      expect(bar(menu).hidden).toBe(false);
+      expect(menu.isDirty()).toBe(true);
     });
 
     it('Annuleren builds the page again', async () => {

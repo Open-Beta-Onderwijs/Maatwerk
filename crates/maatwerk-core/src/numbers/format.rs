@@ -20,7 +20,7 @@ use crate::snapshots::SETTINGS_FILE;
 use crate::storage::Storage;
 
 /// The object in `instellingen.json` that holds the formats.
-pub const SCHOOL_FIELD: &str = "gemiddelden";
+pub(crate) const SCHOOL_FIELD: &str = "gemiddelden";
 
 /// The formats of a student's year average (r) and SE average.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -32,9 +32,31 @@ pub struct Formats {
 fn one(field: Option<&Value>, key: &str) -> AverageFormat {
     field
         .and_then(|g| g.get(key))
-        .map(whole_decimalen)
-        .and_then(|v| serde_json::from_value(v).ok())
+        .and_then(parse)
         .unwrap_or_default()
+}
+
+fn parse(v: &Value) -> Option<AverageFormat> {
+    serde_json::from_value(whole_decimalen(v)).ok()
+}
+
+/// What in `instellingen` (its parsed JSON) is unusable and silently counts as afronden 1
+/// (review 1.0 n26, for Gegevenscontrole): Dutch messages, empty when all is well.
+pub fn problems(instellingen: &Value) -> Vec<String> {
+    const DEFAULT: &str = "telt als afronden op 1 decimaal";
+    match instellingen.get(SCHOOL_FIELD) {
+        None | Some(Value::Null) => vec![],
+        Some(Value::Object(field)) => ["r", "se"]
+            .into_iter()
+            .filter_map(|key| match field.get(key) {
+                Some(v) if !v.is_null() && parse(v).is_none() => {
+                    Some(format!("{SCHOOL_FIELD}.{key} is onbruikbaar: {DEFAULT}"))
+                }
+                _ => None,
+            })
+            .collect(),
+        Some(_) => vec![format!("{SCHOOL_FIELD} is geen object: {DEFAULT}")],
+    }
 }
 
 /// `decimalen: 2.0` is the number 2 for the UI (JavaScript has one number type), so it is 2
@@ -52,7 +74,7 @@ fn whole_decimalen(v: &Value) -> Value {
 }
 
 /// The formats in `instellingen` (its parsed JSON); each one afronden 1 when missing or unusable.
-pub fn school_formats(instellingen: Option<&Value>) -> Formats {
+pub(crate) fn school_formats(instellingen: Option<&Value>) -> Formats {
     let field = instellingen.and_then(|v| v.get(SCHOOL_FIELD));
     Formats {
         r: one(field, "r"),
@@ -61,7 +83,7 @@ pub fn school_formats(instellingen: Option<&Value>) -> Formats {
 }
 
 /// [`school_formats`] for the data folder; an unreadable file counts as the default.
-pub fn school_formats_in(storage: &Storage) -> Formats {
+pub(crate) fn school_formats_in(storage: &Storage) -> Formats {
     let value = RelPath::parse(SETTINGS_FILE)
         .ok()
         .and_then(|rel| storage.read_json(&rel).ok().flatten());
@@ -111,6 +133,25 @@ mod tests {
         assert_eq!(got.se, f(Method::Afkappen, 1));
         let bad = json!({ "gemiddelden": "afkappen" });
         assert_eq!(school_formats(Some(&bad)), Formats::default());
+    }
+
+    #[test]
+    fn problems_name_what_counts_as_the_default() {
+        assert!(problems(&json!({})).is_empty());
+        let ok = json!({ "gemiddelden": { "r": { "methode": "afkappen", "decimalen": 2.0 } } });
+        assert!(problems(&ok).is_empty());
+        let bad = json!({ "gemiddelden": {
+            "r": { "methode": "afkappen", "decimalen": 7 },
+            "se": "afronden"
+        }});
+        assert_eq!(
+            problems(&bad),
+            [
+                "gemiddelden.r is onbruikbaar: telt als afronden op 1 decimaal",
+                "gemiddelden.se is onbruikbaar: telt als afronden op 1 decimaal"
+            ]
+        );
+        assert_eq!(problems(&json!({ "gemiddelden": 3 })).len(), 1);
     }
 
     /// Review 38 m2: `2.0` is 2, as the UI reads it; `1.5` stays unusable.

@@ -56,3 +56,55 @@ describe('Store.deleteOpdracht', () => {
     expect(Store.getOpdrachtenSync()).toEqual([]);
   });
 });
+
+// Review 1.0 m10 (09 m6): a new opdracht's record claims the id before its folder is made; a
+// folder that fails removes the record again, so no orphan folder or record stays.
+describe('Store.createOpdracht', () => {
+  function createBridge(folderFails: boolean, recordFails = false) {
+    const calls: string[] = [];
+    const bridge = {
+      readOpdrachten: vi.fn(async () => []),
+      readJsonVersioned: vi.fn(async () => ({ data: null, hash: null })),
+      writeJson: vi.fn(async (rel: string) => {
+        calls.push(`write ${rel}`);
+        if (recordFails) throw backendError('read_only', 'alleen lezen');
+        return 'h1';
+      }),
+      createOpdrachtFolder: vi.fn(async (id: string) => {
+        calls.push(`folder ${id}`);
+        if (folderFails) throw new Error('disk full');
+      }),
+      deleteFile: vi.fn(async (rel: string) => void calls.push(`delete ${rel}`)),
+      deleteOpdrachtFolder: vi.fn(async (id: string) => void calls.push(`rmdir ${id}`)),
+    };
+    vi.stubGlobal('window', { maatwerk: bridge });
+    return { bridge, calls };
+  }
+  const NEW = { id: 'opdracht_1', naam: 'Nieuw' };
+
+  it('writes the record first, then the folder', async () => {
+    const { calls } = createBridge(false);
+    const { Store } = await import('./index');
+    await Store.createOpdracht(NEW);
+    expect(calls).toEqual(['write opdrachten/opdracht_1/opdracht.json', 'folder opdracht_1']);
+  });
+
+  it('a failed folder removes the record again and throws', async () => {
+    const { calls } = createBridge(true);
+    const { Store } = await import('./index');
+    await expect(Store.createOpdracht(NEW)).rejects.toThrow('disk full');
+    expect(calls).toEqual([
+      'write opdrachten/opdracht_1/opdracht.json',
+      'folder opdracht_1',
+      'delete opdrachten/opdracht_1/opdracht.json',
+      'rmdir opdracht_1',
+    ]);
+  });
+
+  it('a refused record makes no folder', async () => {
+    const { bridge } = createBridge(false, true);
+    const { Store } = await import('./index');
+    await expect(Store.createOpdracht(NEW)).rejects.toBeTruthy();
+    expect(bridge.createOpdrachtFolder).not.toHaveBeenCalled();
+  });
+});

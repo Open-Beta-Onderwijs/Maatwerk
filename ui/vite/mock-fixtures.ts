@@ -15,7 +15,7 @@ import { generate } from '../../tools/fixtures/generate.mjs';
 const ID = 'virtual:maatwerk-fixtures';
 const BINARY = /\.(png|jpe?g|gif|webp)$/i;
 
-export function snapshotFixture(name: string) {
+function snapshotFixture(name: string) {
   const root = mkdtempSync(join(tmpdir(), 'maatwerk-fixture-'));
   try {
     generate(name, root);

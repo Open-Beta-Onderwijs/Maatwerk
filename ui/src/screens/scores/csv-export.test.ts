@@ -153,4 +153,30 @@ describe('Scores exporteren naar CSV (user, 2026-12-10)', () => {
     expect(po[2]).toEqual(['3a', '1', 'A', 'Valtoren', '6', '6', '-0,5', '0', '7,2']);
     expect(po.slice(5).map((r) => `${r[0]}/${r[2]}`)).toContain('Alle groepen/Gemiddelde');
   });
+
+  it('guards text cells against Excel formulas, not number cells (review 1.0 m6)', () => {
+    const po = parse(
+      poScoresCsv(
+        [{ naam: '=SUM(A1)', max: 8 }],
+        [
+          {
+            klas: '+3a',
+            id: '-1',
+            naam: '@HYPERLINK("x")',
+            projectgroep: '-Valtoren',
+            scores: [-2],
+            punten: 6,
+            groep: -0.5,
+            eigen: -1,
+            cijfer: 7.2,
+          },
+        ],
+      ),
+    );
+    expect(po[0]![4]).toBe("'=SUM(A1)");
+    // The quote prefix goes inside the CSV quotes the `"` needs. A plain number ("-1") is no
+    // formula and stays as it is.
+    expect(po[2]!.slice(0, 4)).toEqual(["'+3a", '-1', `"'@HYPERLINK(""x"")"`, "'-Valtoren"]);
+    expect(po[2]!.slice(4, 8)).toEqual(['-2', '6', '-0,5', '-1']);
+  });
 });

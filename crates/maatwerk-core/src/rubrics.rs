@@ -9,11 +9,12 @@
 //!   decision 20 locks. The first rubric, or the first observatie of toetstype PO, raises
 //!   `school.json` `minAppVersion` to [`PO_MIN_APP_VERSION`] first (an additive change within v3:
 //!   an older app would list PO observaties in its test screens and know nothing of rubrics).
+//!   Since decision 228 every folder this app opens has `minAppVersion` 0.47.0 at least, so
+//!   these raises (0.12-0.45) are skipped: [`ensure_min_app_version`] acts only above it.
 //! - [`guard_delete`]: a rubric in use cannot be deleted.
 //!
 //! The rules themselves are in `maatwerk_grades::rubric` (also compiled for the UI).
 
-use std::cmp::Ordering;
 use std::collections::BTreeMap;
 use std::time::SystemTime;
 
@@ -22,7 +23,9 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::app_version::{self, MIN_APP_VERSION_FIELD};
+use crate::ids::{text, text_or_number};
 use crate::paths::RelPath;
+use crate::rights::Access;
 use crate::storage::{Expect, Storage, stamp_meta};
 use crate::total_exam;
 use crate::{Error, Result};
@@ -31,18 +34,18 @@ use crate::{Error, Result};
 pub const RUBRICS_DIR: &str = "rubrics";
 
 /// The first app version that knows rubrics and observatie toetstypes.
-pub const PO_MIN_APP_VERSION: &str = "0.12.0";
+pub(crate) const PO_MIN_APP_VERSION: &str = "0.12.0";
 
 /// The first app version that knows PO exams (`kind: "po"`, `rubric_id`, `projectgroepen`; step
 /// 22): an older one would show a PO as a test without questions and could save it as one.
-pub const PO_EXAM_MIN_APP_VERSION: &str = "0.13.0";
+pub(crate) const PO_EXAM_MIN_APP_VERSION: &str = "0.13.0";
 
 /// The first app version that grades PO's (`po[examId]` in a score file, step 23): an older one
 /// would show PO grades without the bonus/malus lines and regroup without copying the grading.
-pub const PO_GRADING_MIN_APP_VERSION: &str = "0.14.0";
+pub(crate) const PO_GRADING_MIN_APP_VERSION: &str = "0.14.0";
 
 /// The observatie field that says where an observatie is offered (decision 23).
-pub const TOETSTYPES_FIELD: &str = "toetstypes";
+pub(crate) const TOETSTYPES_FIELD: &str = "toetstypes";
 
 /// One exam that uses a rubric.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -68,12 +71,12 @@ fn json_in<'a>(rel: &'a str, dir: &str) -> Option<&'a str> {
 }
 
 /// The id of a rubric file path (`rubrics/<id>.json`).
-pub fn rubric_id_of(rel: &str) -> Option<&str> {
+pub(crate) fn rubric_id_of(rel: &str) -> Option<&str> {
     json_in(rel, RUBRICS_DIR)
 }
 
 /// The rubric an exam uses, if any (`rubric_id`, step 22).
-pub fn exam_rubric_id(exam: &Value) -> Option<&str> {
+pub(crate) fn exam_rubric_id(exam: &Value) -> Option<&str> {
     exam.get("rubric_id")
         .and_then(Value::as_str)
         .filter(|id| !id.is_empty())
@@ -82,13 +85,31 @@ pub fn exam_rubric_id(exam: &Value) -> Option<&str> {
 /// Every exam in every year that names a rubric, per rubric id. Unreadable exam files are skipped
 /// (they show up in Gegevenscontrole).
 pub fn usage(storage: &Storage) -> Result<BTreeMap<String, Vec<RubricUse>>> {
+    usage_where(storage, |_, _| Ok(true))
+}
+
+/// [`usage`] with only the PO's `access` may read (the login vak's; step 55a.3, review 1.0
+/// m12): what the Rubrics tab shows.
+pub fn usage_for(storage: &Storage, access: &Access) -> Result<BTreeMap<String, Vec<RubricUse>>> {
+    usage_where(storage, |rel, exam| {
+        access.may_read(storage, rel, Some(exam))
+    })
+}
+
+fn usage_where(
+    storage: &Storage,
+    keep: impl Fn(&str, &Value) -> Result<bool>,
+) -> Result<BTreeMap<String, Vec<RubricUse>>> {
     let mut out: BTreeMap<String, Vec<RubricUse>> = BTreeMap::new();
     for year in storage.list_years() {
         let dir = RelPath::parse(&format!("{year}/exams"))?;
-        for (_, exam) in storage.read_all_json_named(&dir)? {
+        for (name, exam) in storage.read_all_json_named(&dir)? {
             let Some(id) = exam_rubric_id(&exam) else {
                 continue;
             };
+            if !keep(&format!("{dir}/{name}"), &exam)? {
+                continue;
+            }
             out.entry(id.to_owned()).or_default().push(RubricUse {
                 year: year.clone(),
                 exam_id: text(&exam, "id"),
@@ -96,7 +117,7 @@ pub fn usage(storage: &Storage) -> Result<BTreeMap<String, Vec<RubricUse>>> {
                 naam: text(&exam, "title"),
                 jaarlaag: exam
                     .get("jaarlaag")
-                    .and_then(plain_text)
+                    .and_then(text_or_number)
                     .unwrap_or_default(),
                 schoolsoort: exam
                     .get("schoolsoort")
@@ -112,13 +133,25 @@ pub fn usage(storage: &Storage) -> Result<BTreeMap<String, Vec<RubricUse>>> {
     Ok(out)
 }
 
-fn text(v: &Value, key: &str) -> String {
-    v.get(key).and_then(Value::as_str).unwrap_or("").to_owned()
+/// Whether `po` is of another vak than its rubric (`subject`). Such a PO counts for the guards,
+/// but the session's rubric usage shows only its own vak's PO's (review 1.0 n27).
+fn of_other_vak(po: &Value, subject: Option<&str>) -> bool {
+    let po_subject = po.get("subject").and_then(Value::as_str);
+    matches!((po_subject, subject), (Some(a), Some(b)) if !a.is_empty() && !b.is_empty() && a != b)
 }
 
-/// How many exams use rubric `id`, for the guards: fails closed (review 21 m2).
-fn uses_of(storage: &Storage, id: &str) -> Result<usize> {
-    Ok(pos_using(storage, id)?.len())
+/// "1 PO", "2 PO's", "1 PO van een ander vak", "3 PO's (waarvan 1 van een ander vak)": the PO's
+/// that use a rubric of vak `subject`, so a refusal makes sense next to the editor's "not in use"
+/// when they are all of another vak (review 1.0 n27). Empty for none.
+fn pos_text(pos: &[Value], subject: Option<&str>) -> String {
+    let n = pos.len();
+    let other = pos.iter().filter(|p| of_other_vak(p, subject)).count();
+    let pos = if n == 1 { "PO" } else { "PO's" };
+    match other {
+        0 => format!("{n} {pos}"),
+        k if k == n => format!("{n} {pos} van een ander vak"),
+        k => format!("{n} {pos} (waarvan {k} van een ander vak)"),
+    }
 }
 
 /// The exams that use rubric `id`, for the guards: fails closed (review 21 m2). A year folder
@@ -156,15 +189,6 @@ fn pos_using(storage: &Storage, id: &str) -> Result<Vec<Value>> {
     Ok(out)
 }
 
-/// A JSON value as text (`4` and `"4"` are the same jaarlaag).
-fn plain_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
 /// Decision 9 (step 41): the jaarlagen and schoolsoorten that `new` drops but a PO using the
 /// rubric has. Adding, and dropping values no PO has, is free.
 fn scope_in_use(storage: &Storage, id: &str, old: &Rubric, new: &Rubric) -> Result<Vec<String>> {
@@ -183,8 +207,13 @@ fn scope_in_use(storage: &Storage, id: &str, old: &Rubric, new: &Rubric) -> Resu
     }
     let mut out = Vec::new();
     for po in pos_using(storage, id)? {
-        let naam = po.get("title").and_then(Value::as_str).unwrap_or("een PO");
-        if let Some(jl) = po.get("jaarlaag").and_then(plain_text)
+        // A PO of another vak is not the session's to name (review 1.0 n27).
+        let naam = if of_other_vak(&po, Some(&old.subject)) {
+            "een PO van een ander vak"
+        } else {
+            po.get("title").and_then(Value::as_str).unwrap_or("een PO")
+        };
+        if let Some(jl) = po.get("jaarlaag").and_then(text_or_number)
             && dropped_jl.iter().any(|j| **j == jl)
         {
             out.push(format!("jaarlaag {jl} (gebruikt door {naam})"));
@@ -211,7 +240,7 @@ fn refuse(message: String) -> Error {
 }
 
 /// Whether an observatie is offered for PO's (`toetstypes` contains `po`).
-pub fn is_po_observatie(obs: &Value) -> bool {
+pub(crate) fn is_po_observatie(obs: &Value) -> bool {
     obs.get(TOETSTYPES_FIELD)
         .and_then(Value::as_array)
         .is_some_and(|a| a.iter().any(|t| t.as_str() == Some("po")))
@@ -246,7 +275,9 @@ pub(crate) fn guard_write(
     } else {
         None
     };
-    if let Some(min) = raise {
+    // Every raise here is below the folder floor (decision 228): no CAS check, no
+    // `school.json` read (review 1.0 m31). Kept for a later raise above it.
+    if let Some(min) = raise.filter(|min| app_version::above_floor(min)) {
         // A write that will fail its CAS raises nothing (review 21 m1); the commit checks again.
         if !storage.expect_holds(rel, expect)? {
             return Err(Error::Conflict {
@@ -278,7 +309,7 @@ fn is_score_path(rel: &str) -> bool {
 }
 
 /// A score file that holds a PO's grading (a non-empty `po` object, step 23).
-pub fn has_po_grading(record: &Value) -> bool {
+pub(crate) fn has_po_grading(record: &Value) -> bool {
     record
         .get("po")
         .and_then(Value::as_object)
@@ -286,7 +317,7 @@ pub fn has_po_grading(record: &Value) -> bool {
 }
 
 /// A practical assignment (`kind: "po"`, step 22).
-pub fn is_po_exam(exam: &Value) -> bool {
+pub(crate) fn is_po_exam(exam: &Value) -> bool {
     exam.get("kind").and_then(Value::as_str) == Some("po")
 }
 
@@ -319,22 +350,37 @@ fn check_rubric_valid(id: &str, value: &Value) -> Result<()> {
 /// (review 21 m3): a rubric in use may not change what decision 20 locks. Under the lock no PO
 /// from this PC can start using the rubric between this check and the write. It only reads: the
 /// usage scan runs only when the change touches a locked field.
-pub(crate) fn guard_under_lock(storage: &Storage, rel: &RelPath, value: &Value) -> Result<()> {
+///
+/// A write with [`Expect::Unreadable`] (a restore from a snapshot, ADR-0012 item 7) replaces an
+/// encrypted file that does not open: there is no old version to compare, so `Tampered` counts
+/// as none (review 1.0 M4). Any other write keeps refusing it.
+pub(crate) fn guard_under_lock(
+    storage: &Storage,
+    rel: &RelPath,
+    value: &Value,
+    expect: Expect<'_>,
+) -> Result<()> {
     let Some(id) = rubric_id_of(rel.as_str()) else {
         return Ok(());
     };
-    let Some(old) = storage.read_json(rel)? else {
+    let old = match storage.read_json(rel) {
+        Err(Error::Tampered { .. }) if expect == Expect::Unreadable => return Ok(()),
+        other => other?,
+    };
+    let Some(old) = old else {
         return Ok(());
     };
     // Valid: guard_write checked it.
     let new: Rubric = serde_json::from_value(value.clone())
         .map_err(|e| refuse(format!("Rubric niet opgeslagen: {e}")))?;
     let Ok(old) = serde_json::from_value::<Rubric>(old) else {
-        return match uses_of(storage, id)? {
+        let pos = pos_using(storage, id)?;
+        return match pos.len() {
             0 => Ok(()),
-            n => Err(refuse(format!(
-                "Rubric niet opgeslagen: de rubric op schijf is onleesbaar en in gebruik bij {n} \
-                 PO('s). Herstel het bestand via Gegevenscontrole."
+            _ => Err(refuse(format!(
+                "Rubric niet opgeslagen: de rubric op schijf is onleesbaar en in gebruik bij {}. \
+                 Herstel het bestand via Gegevenscontrole.",
+                pos_text(&pos, Some(&new.subject))
             ))),
         };
     };
@@ -352,13 +398,13 @@ pub(crate) fn guard_under_lock(storage: &Storage, rel: &RelPath, value: &Value) 
     if locked.is_empty() {
         return Ok(());
     }
-    let n = uses_of(storage, id)?;
-    if n == 0 {
+    let pos = pos_using(storage, id)?;
+    if pos.is_empty() {
         return Ok(());
     }
     Err(refuse(format!(
-        "Rubric niet opgeslagen: in gebruik bij {n} {}, dus maxima en soort liggen vast. {}",
-        if n == 1 { "PO" } else { "PO's" },
+        "Rubric niet opgeslagen: in gebruik bij {}, dus maxima en soort liggen vast. {}",
+        pos_text(&pos, Some(&old.subject)),
         locked.join("; ")
     )))
 }
@@ -368,18 +414,30 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     let Some(id) = rubric_id_of(rel.as_str()) else {
         return Ok(());
     };
-    match uses_of(storage, id)? {
-        0 => Ok(()),
-        n => Err(refuse(format!(
-            "Deze rubric is in gebruik bij {n} {} en kan niet verwijderd worden",
-            if n == 1 { "PO" } else { "PO's" }
-        ))),
+    let pos = pos_using(storage, id)?;
+    if pos.is_empty() {
+        return Ok(());
     }
+    // The rubric's vak, for naming PO's of another vak; an unreadable rubric names none.
+    let rubric = storage.read_json(rel).ok().flatten();
+    let subject = rubric
+        .as_ref()
+        .and_then(|r| r.get("subject"))
+        .and_then(Value::as_str);
+    Err(refuse(format!(
+        "Deze rubric is in gebruik bij {} en kan niet verwijderd worden",
+        pos_text(&pos, subject)
+    )))
 }
 
 /// Raises `school.json` `minAppVersion` to `min` when it is absent, empty or lower. A missing
-/// `school.json` (not synced yet) is left alone. Retries on a concurrent write.
-pub fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
+/// `school.json` (not synced yet) is left alone. Retries on a concurrent write. A `min` at or
+/// below [`app_version::FOLDER_MIN_APP_VERSION`] does nothing: every folder this app opens has
+/// that floor (decision 228, review 1.0 m31).
+pub(crate) fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
+    if !app_version::above_floor(min) {
+        return Ok(());
+    }
     let rel = RelPath::parse("school.json")?;
     for _ in 0..5 {
         let Some(read) = storage.read_json_versioned(&rel)? else {
@@ -389,17 +447,11 @@ pub fn ensure_min_app_version(storage: &Storage, min: &str) -> Result<()> {
         let Value::Object(mut school) = read.data.clone() else {
             return Ok(());
         };
-        let lower = match school.get(MIN_APP_VERSION_FIELD) {
-            Some(Value::String(v)) if !v.trim().is_empty() => {
-                app_version::compare(v.trim(), min) == Some(Ordering::Less)
-            }
-            _ => true,
-        };
-        if !lower {
+        if !app_version::below(&school, min) {
             return Ok(());
         }
         school.insert(MIN_APP_VERSION_FIELD.into(), min.into());
-        // `updatedBy` null: the app did this, not a teacher (as the migration).
+        // `updatedBy` null: the app did this, not a teacher.
         let school = stamp_meta(school, Some(&read.data), None, SystemTime::now());
         match storage.write_json(&rel, &school, Expect::Hash(&read.hash)) {
             Ok(_) => {

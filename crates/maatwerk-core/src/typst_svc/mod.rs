@@ -18,28 +18,27 @@ mod vragen;
 pub(crate) mod world;
 
 pub use batch::{
-    BatchError, BatchJob, BatchOptions, BatchOutput, BatchProgress, FAILURE_SEPARATOR, JobFailure,
-    JobFailureKind, JobWarning, batch_workers, render_assignment_batch,
+    BatchError, BatchJob, BatchOptions, BatchOutput, BatchProgress, JobFailure, JobFailureKind,
+    JobWarning, render_assignment_batch,
 };
-pub use compile::{
-    CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, local_now,
-};
+pub(crate) use compile::run_limited;
+pub use compile::{CompileError, Compiled, compile_document, compile_pdf, local_now};
 pub use diagnostics::{Diagnostic, Location, Severity, TraceFrame, to_text};
 pub use editor::{
-    DEFAULT_COMPILE_TIMEOUT, DEFAULT_DEBOUNCE, EditorSession, EditorSettings, EditorUpdate,
-    LiveEditor, LiveOptions, PageUpdate, SessionFactory, timeout_message,
+    DEFAULT_COMPILE_TIMEOUT, EditorSession, EditorSettings, EditorUpdate, LiveEditor, LiveOptions,
+    PageUpdate, SessionFactory,
 };
 pub use fonts::FontStore;
 pub use ide::{
     ClickTarget, CompletionItem, Completions, HoverText, JumpAnswer, PreviewPoint, SourceRange,
 };
+pub(crate) use opdracht::INPUTS_KEY;
 pub use opdracht::{
-    INPUTS_KEY, Mode, Observatie, OpdrachtHeader, OpdrachtInputs, opdracht_world,
-    render_assignment_pdf, render_assignment_svg_pages,
+    Mode, Observatie, OpdrachtHeader, OpdrachtInputs, opdracht_world, render_assignment_svg_pages,
 };
 pub use project::{
-    ProjectFileState, ProjectFileStatus, TypstProject, bundled_project_file, check_project_files,
-    create_opdracht_folder, restore_project_file,
+    ProjectFileState, ProjectFileStatus, TypstProject, bundled_project_file,
+    create_opdracht_folder, project_files, restore_project_file,
 };
 pub use rapport::{
     PoRapportData, RapportData, RubricPrintData, po_rapport_world, rapport_world,

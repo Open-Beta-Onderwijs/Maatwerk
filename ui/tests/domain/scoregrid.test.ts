@@ -275,6 +275,16 @@ const decided192 = (inputs: unknown[], output: unknown[], pick?: string) =>
     return pick ? { ...(o as object), [pick]: d } : d;
   });
 
+/**
+ * Review 1.0 n60 (quirk B37): the reference parsed with `Number()`, so an empty text read as 0
+ * and `0x1` was stored as 1; `parseDecimal` reads only a decimal, so `0x1` stays text (marked).
+ */
+const REVIEW_N60: Record<string, object> = {
+  '': { parseScoreNum: { $number: 'NaN' } },
+  '  ': { parseScoreNum: { $number: 'NaN' } },
+  '0x1': { parseScoreNum: { $number: 'NaN' }, normalizeScore: { cell: '0x1', value: '0x1' } },
+};
+
 describe('scoregrid golden', () => {
   it('normalizeScore (decision 192: out-of-range numbers stored as numbers)', async () => {
     const c = goldenCase(golden, 'normalizeScore');
@@ -285,7 +295,11 @@ describe('scoregrid golden', () => {
         normalizeScore: normalizeScore(i),
       })),
     );
-    expect(got).toEqual(decided192(inputs, c.output as unknown[], 'normalizeScore'));
+    const decided = decided192(inputs, c.output as unknown[], 'normalizeScore').map((o, k) => {
+      const d = typeof inputs[k] === 'string' ? REVIEW_N60[inputs[k]] : undefined;
+      return d ? { ...(o as object), ...d } : o;
+    });
+    expect(got).toEqual(decided);
   });
 
   it('normalizeScore-max-0 (decision 192)', async () => {

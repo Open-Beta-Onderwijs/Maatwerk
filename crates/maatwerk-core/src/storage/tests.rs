@@ -844,7 +844,9 @@ fn photos_as_data_urls() {
 
 #[test]
 fn seed_creates_an_encrypted_folder_with_the_admin_once() {
-    let (_t, mut s) = setup();
+    let t = tempfile::tempdir().unwrap();
+    let mut s = Storage::open_with_lock_dir(t.path().join("data"), &t.path().join("l")).unwrap();
+    assert!(!s.codec().is_encrypted());
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
@@ -852,6 +854,11 @@ fn seed_creates_an_encrypted_folder_with_the_admin_once() {
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
     assert_eq!(config["schema_version"], json!(4));
+    // Decision 228 (review 1.0 m31): the floor of a normalised folder, written by the app.
+    let school = s.read_json(&rel("school.json")).unwrap().unwrap();
+    assert_eq!(school["minAppVersion"], json!("0.47.0"));
+    assert_eq!(school["_meta"]["rev"], json!(1));
+    assert_eq!(school["_meta"]["updatedBy"], Value::Null);
     // Step 41b: a new folder is encrypted, the admin under an encrypted name.
     assert!(s.codec().is_encrypted());
     assert!(s.data_dir().root().join("sleutels.json").is_file());
@@ -1105,6 +1112,33 @@ fn min_version_newer_than_the_app_refuses_every_write_but_reads() {
     assert!(!s.data_dir().resolve(&rel("notes.txt")).unwrap().exists());
 }
 
+/// Review 1.0 n8: an app that must be read-only creates no folders either.
+#[test]
+fn min_version_newer_than_the_app_creates_no_folders() {
+    let (_tmp, s) = fixture_as("0.6.0");
+    set_min_version(&s, "0.9.0");
+    let year = s.ensure_year("2026-2027").unwrap();
+    assert!(!year.exists());
+    assert!(!s.ensure_dir(&rel("nieuw")).unwrap().exists());
+    set_min_version(&s, "0.6.0");
+    assert!(s.ensure_dir(&rel("nieuw")).unwrap().exists());
+}
+
+/// Review 1.0 m35: a temp file of a save in flight (or left by a crash) is not a real file,
+/// also in a plain folder.
+#[test]
+fn temp_files_are_not_listed_in_plain_folders() {
+    let (_tmp, s) = setup();
+    s.write_text(&rel("opdrachten/op_1/main.typ"), "x", Expect::Any)
+        .unwrap();
+    let dir = s.ensure_dir(&rel("opdrachten/op_1")).unwrap();
+    fs::write(dir.join("main.typ.4242-7.tmp"), "half").unwrap();
+    assert_eq!(
+        s.list_dir(&rel("opdrachten/op_1"), false).unwrap(),
+        ["main.typ"]
+    );
+}
+
 #[test]
 fn min_version_equal_or_older_allows_writes() {
     let (_tmp, s) = fixture_as("0.9.0");
@@ -1157,6 +1191,33 @@ fn review_18_m1_seeding_never_stamps_a_folder_that_has_data() {
     s.seed_initial_data().unwrap();
     assert!(!data.join("config.json").exists());
     assert_eq!(s.read_json(&rel("gebruikers/admin.json")).unwrap(), None);
+}
+
+/// Review 1.0 M2: a folder with `config.json`, the key file and a year but no `gebruikers/` yet
+/// (OneDrive has not downloaded it) gets no admin: a PIN-less admin at the real admin's name
+/// could win the conflict pair.
+#[test]
+fn review_1_0_m2_a_folder_whose_users_have_not_synced_gets_no_admin() {
+    let t = tempfile::tempdir().unwrap();
+    let (data, locks) = (t.path().join("d"), t.path().join("l"));
+    let s = Storage::create_with_lock_dir(&data, &locks).unwrap();
+    s.ensure_year("2025-2026").unwrap();
+    drop(s);
+    assert!(!data.join("gebruikers").exists());
+    let mut s = Storage::open_with_lock_dir(&data, &locks).unwrap();
+    s.seed_initial_data().unwrap();
+    assert!(!data.join("gebruikers").exists(), "no admin file");
+    assert_eq!(s.read_json(&rel("gebruikers/admin.json")).unwrap(), None);
+
+    // Only the key file synced (no config.json, no year): still nothing is written.
+    let other = t.path().join("e");
+    let s = Storage::create_with_lock_dir(&other, &locks).unwrap();
+    drop(s);
+    fs::remove_file(other.join("config.json")).unwrap();
+    let mut s = Storage::open_with_lock_dir(&other, &locks).unwrap();
+    s.seed_initial_data().unwrap();
+    assert!(!other.join("config.json").exists());
+    assert!(!other.join("gebruikers").exists());
 }
 
 /// Folder listings come sorted by name on every platform: the order of the files feeds float

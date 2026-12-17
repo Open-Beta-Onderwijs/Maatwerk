@@ -62,25 +62,18 @@ export interface DataChange {
  * when it cannot be used (e.g. `unsupported_schema`, `io`); the app then shows
  * the startup error screen instead of running on empty data (review 4b m5).
  */
-export type { DataFolderStatus, ProblemInfo } from './bindings';
-import type { ProblemInfo } from './bindings';
+export type { ChosenFolder, DataFolderStatus, ProblemInfo } from './bindings';
+import type { ChosenFolder, ProblemInfo } from './bindings';
 
 /** Live editor types (generated from Rust, Step 8b). */
 export type {
-  EditorClickJump,
-  EditorCompletion,
   EditorCompletions,
-  EditorCursorJump,
   EditorDiagnostic,
   EditorHover,
-  EditorOpened,
-  EditorPage,
   EditorPoint,
   EditorRange,
   EditorUpdateEvent,
-  EditorVraag,
   EditorVragen,
-  ProjectFileInfo,
 } from './bindings';
 
 export interface BatchJob {
@@ -134,10 +127,11 @@ import type {
   SnapshotEntry,
 } from './bindings';
 /** Result of the PIN methods (Step 7b). */
-export type { PinCheck, PinOutcome } from './bindings';
+export type { PinCheck } from './bindings';
 
 import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';
+import type { ObsUsage } from '../domain/obs-locks';
 import type { AiApi } from './ai-api';
 
 export interface MaatwerkApi {
@@ -175,12 +169,10 @@ export interface MaatwerkApi {
   readOpdrachten(): Promise<Json[]>;
   /** Refused like writeJson; a missing file is no error. */
   deleteFile(relPath: string): Promise<void>;
-  ensureDir(relPath: string): Promise<void>;
   /** Absolute data folder; the editor only uses it as a "ready" flag. */
   getDataDir(): Promise<string>;
 
   // ── Text files (opdracht .typ) ────────────────────────────────────────────
-  readTextFile(relPath: string): Promise<string | null>;
   /** The text and its hash for a later checked write (C17); null when missing. */
   readTextFileVersioned(relPath: string): Promise<{ text: string; hash: string } | null>;
   /**
@@ -309,10 +301,17 @@ export interface MaatwerkApi {
   restoreKeyFile(): Promise<string>;
   /**
    * First run / "Andere map kiezen…" (step 16a): the folder dialog; stores the data folder on
-   * this PC and resolves to it, `null` if cancelled. Rejects with `invalid_argument` (Dutch
-   * message) for a folder that is not a data folder and not empty.
+   * this PC and resolves to it, `null` if cancelled. An empty folder is not stored yet
+   * (`empty: true`): the UI asks first, then calls `startNewDataFolder` (review 1.0 M1). Rejects
+   * with `invalid_argument` (Dutch message) for a folder that is not a data folder and not empty.
    */
-  chooseDataFolder(): Promise<string | null>;
+  chooseDataFolder(): Promise<ChosenFolder | null>;
+  /**
+   * "Nieuwe gegevens beginnen": stores the empty folder `chooseDataFolder` picked last as the
+   * start of a new school; resolves to it. Rejects with `invalid_argument` when it is no longer
+   * empty.
+   */
+  startNewDataFolder(): Promise<string>;
   /** "Over Maatwerk > Probleem melden": the log folder on this PC and the version. */
   problemInfo(): Promise<ProblemInfo>;
   /** Opens the log folder; rejects when there is none or it cannot be opened. */
@@ -337,6 +336,8 @@ export interface MaatwerkApi {
    * cards, Verzamelkaarten, group statistics, shown r/SE under the school's Cijfergemiddelden.
    */
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
+  /** Where every observatie is used, in every vak (decision 217): scopes only. */
+  observatieUsage(): Promise<ObsUsage>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
   /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
   tamperedFiles(): Promise<string[]>;

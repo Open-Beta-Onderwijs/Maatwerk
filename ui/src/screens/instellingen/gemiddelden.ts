@@ -5,6 +5,7 @@
 // school-wide in `instellingen.json` `gemiddelden`. A table with rows Methode, Decimalen and
 // Voorbeelden; the examples are the grade rules' (`shownAverage`), live.
 
+import { el } from '../../utils/dom';
 import { formatShown } from '../../domain/format';
 import { shownTextColor } from '../../domain/grade-colors';
 import { readFormats, type Formats } from '../../domain/numbers';
@@ -14,7 +15,7 @@ import { isFailShown, shownAverage, type AverageFormat } from '../../domain/stat
  * The examples of decision 93, plus 6,666... (e.g. 6,0 and 7,0 twice): the only one that differs
  * between afronden and afkappen at 2 decimals (step 39, user). A label and the exact average.
  */
-export const EXAMPLES: readonly { label: string; value: number }[] = [
+const EXAMPLES: readonly { label: string; value: number }[] = [
   { label: '5,45', value: 5.45 },
   { label: '5,3 en 5,7', value: 5.5 },
   { label: '5,9', value: 5.9 },
@@ -33,13 +34,6 @@ const COLUMNS: readonly [Key, string][] = [
   ['r', 'Jaargemiddelde (r)'],
   ['se', 'SE-gemiddelde'],
 ];
-
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text) e.textContent = text;
-  return e;
-}
 
 /** The example cells of one format: "5,45 → 5,5", red when the shown value fails. */
 export function exampleRows(

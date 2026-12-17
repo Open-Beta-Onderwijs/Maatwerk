@@ -6,6 +6,7 @@
 // cohort always counts every class of the year, not only the filtered ones. Pure: the grade
 // numbers of the card come from the crate (`cohortCardNumbers`).
 
+import { WI_VARIANT_NAMES } from './vakken';
 import { isUpperSchool, type GroupCardNumbers } from './cards';
 import { numbersInVariant, type VakNumbers } from './numbers';
 import { groupWisSub } from './rights';
@@ -39,12 +40,10 @@ export interface Cohort<G extends CohortGroup = CohortGroup> {
 }
 
 const VARIANTS = ['wisa', 'wisb', 'wisc', 'wisd'];
-const VARIANT_NAMES: Record<string, string> = {
-  wisa: 'wiskunde A',
-  wisb: 'wiskunde B',
-  wisc: 'wiskunde C',
-  wisd: 'wiskunde D',
-};
+/** "wiskunde A": the variant name inside a title ("4 wiskunde A"). */
+const VARIANT_NAMES: Record<string, string> = Object.fromEntries(
+  Object.entries(WI_VARIANT_NAMES).map(([k, n]) => [k, n.charAt(0).toLowerCase() + n.slice(1)]),
+);
 
 /** The schoolsoorten of a class in display order. */
 function soorten(g: CohortGroup): string[] {
@@ -52,7 +51,9 @@ function soorten(g: CohortGroup): string[] {
     const i = (SCHOOLSOORTEN as readonly string[]).indexOf(s);
     return i < 0 ? SCHOOLSOORTEN.length : i;
   };
-  return [...new Set(g.schoolsoort ?? [])].sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
+  return [...new Set(g.schoolsoort ?? [])].sort(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b, 'nl'),
+  );
 }
 
 /**
@@ -80,7 +81,7 @@ function orderKey(g: CohortGroup): [string, number, string] {
   return [g.subject ?? '', vRank, soorten(g).join(',')];
 }
 
-export function compareGroups(a: CohortGroup, b: CohortGroup): number {
+function compareGroups(a: CohortGroup, b: CohortGroup): number {
   const ka = orderKey(a);
   const kb = orderKey(b);
   const soortRank = (key: string) => {
@@ -89,14 +90,14 @@ export function compareGroups(a: CohortGroup, b: CohortGroup): number {
     return i < 0 ? SCHOOLSOORTEN.length : i;
   };
   return (
-    String(a.jaarlaag ?? '').localeCompare(String(b.jaarlaag ?? ''), undefined, {
+    String(a.jaarlaag ?? '').localeCompare(String(b.jaarlaag ?? ''), 'nl', {
       numeric: true,
     }) ||
-    ka[0].localeCompare(kb[0]) ||
+    ka[0].localeCompare(kb[0], 'nl') ||
     ka[1] - kb[1] ||
     soortRank(ka[2]) - soortRank(kb[2]) ||
-    ka[2].localeCompare(kb[2]) ||
-    a.name.localeCompare(b.name, undefined, { numeric: true })
+    ka[2].localeCompare(kb[2], 'nl') ||
+    a.name.localeCompare(b.name, 'nl', { numeric: true })
   );
 }
 
@@ -130,9 +131,7 @@ export function cohortsOf<G extends CohortGroup>(all: readonly G[]): Map<string,
       subject: g0.subject ?? '',
       schoolsoort,
       variant,
-      groups: [...groups].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { numeric: true }),
-      ),
+      groups: [...groups].sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true })),
       title,
       studentIds: [...new Set(groups.flatMap((g) => g.student_ids.map(String)))],
     });

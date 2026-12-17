@@ -2,10 +2,10 @@
 
 //! The weighted year average and the SE average of one student (decisions 9, 10).
 
-use crate::attempts::{HistoryEntry, best_attempt, families, resolve_best_attempts};
+use crate::attempts::{HistoryEntry, best_attempt, best_of_history, families};
 use crate::model::{Exam, ScoreRecord};
 use crate::round::{AverageFormat, is_fail_shown, round0, shown_average};
-use crate::stats::{Histogram, Stats, histogram, mean, stats};
+use crate::stats::{BinStep, Histogram, Stats, histogram, mean, stats};
 
 /// `sum(weight x grade) / sum(weight)`; a weight of 0 or less falls out; `None` when nothing counts.
 fn weighted(pairs: impl IntoIterator<Item = (f64, f64)>) -> Option<f64> {
@@ -30,32 +30,15 @@ pub fn year_average(exams: &[Exam], rec: &ScoreRecord) -> Option<f64> {
 }
 
 /// The SE average: PTA tests over all years, best attempt per test, weight of the original
-/// (`exams`: the student's tests of all years; a resit without its original there uses its own).
+/// (`exams`: the student's tests of all years; a resit without its original in its own school year
+/// uses its own, decision 223). A resit of a resit has the weight of the first test of the chain.
 pub fn se_average(history: &[HistoryEntry], exams: &[Exam]) -> Option<f64> {
-    weighted(resolve_best_attempts(history).into_iter().filter_map(|i| {
-        let entry = &history[i];
-        // The parent in the same school year: an id can occur in two years.
-        let original = entry
-            .exam
-            .parent_id
-            .as_deref()
-            .and_then(|parent| {
-                let mut parents = exams.iter().filter(|e| e.id == parent);
-                let first = parents.next()?;
-                let year = &entry.exam.academic_year;
-                Some(
-                    std::iter::once(first)
-                        .chain(parents)
-                        .find(|e| &e.academic_year == year)
-                        .unwrap_or(first),
-                )
-            })
-            .unwrap_or(&entry.exam);
-        original
-            .is_pta()
-            .then(|| entry.grade().map(|g| (original.weight_se(), g)))
-            .flatten()
-    }))
+    let best = best_of_history(history, exams);
+    weighted(
+        best.iter()
+            .filter(|b| b.head.is_pta())
+            .filter_map(|b| Some((b.head.weight_se(), b.grade?))),
+    )
 }
 
 /// The mean of students' averages as shown under `fmt` (decisions 21, 92): the jaarlaag average,
@@ -82,7 +65,7 @@ pub fn stats_of_averages(averages: &[f64], fmt: AverageFormat) -> Option<Stats> 
 /// (afkappen 2: 5,47 sits in the "5" bin, left of the pass line). At 0 or 1 decimals this is
 /// `histogram` of the shown values.
 pub fn histogram_of_averages(averages: &[f64], fmt: AverageFormat) -> Histogram {
-    let mut out = histogram(&[], 1.0);
+    let mut out = histogram(&[], BinStep::Whole);
     let count = out.bins.len() as i64;
     for a in averages {
         let hundredths = (shown_average(*a, fmt) * 100.0).round() as i64;
@@ -316,6 +299,182 @@ mod tests {
         assert_eq!(se_average(&history, &exams), Some(7.0));
     }
 
+    #[test]
+    fn se_weight_never_comes_from_another_year() {
+        // Review 1.0 Q3 (m39, decision 223): an orphan resit 8,0 (own weging SE 1); its parent id
+        // exists only in another year, with weging SE 3. Next to 6,0 (w1): 7,0, not 7,5.
+        let pta = |id: &str, year: &str, se: u32, parent: Option<&str>| {
+            exam(
+                id,
+                json!({"type": "pta", "weging_se": se, "academic_year": year, "parent_id": parent}),
+            )
+        };
+        let other_year = pta("p", "2024-2025", 3, None);
+        let orphan = pta("p-h", "2025-2026", 1, Some("p"));
+        let normal = pta("q", "2025-2026", 1, None);
+        let exams = vec![other_year, orphan.clone(), normal.clone()];
+        let history = vec![entry(orphan, 8.0), entry(normal, 6.0)];
+        assert_eq!(se_average(&history, &exams), Some(7.0));
+    }
+
+    #[test]
+    fn a_diagnostic_test_never_counts_also_with_a_weging() {
+        // Review 1.0 Q2 (m36, decision 222): 6,0 (w1) and a diagnostic 3,0 (w1): 6,0, not 4,5.
+        let d = json!({"weging": 1, "weging_se": 1, "type": "pta", "diagnostic": true});
+        let exams = vec![
+            exam("a", json!({"weging": 1, "type": "pta"})),
+            exam("d", d.clone()),
+        ];
+        let rec = record(&[("a", 6.0), ("d", 3.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(6.0));
+        let history = vec![entry(exams[0].clone(), 6.0), entry(exams[1].clone(), 3.0)];
+        assert_eq!(se_average(&history, &exams), Some(6.0));
+        // Its resits neither: the original decides, as for the weging (decision 9).
+        let mut resit = exam("d-h", d);
+        resit.parent_id = Some("d".into());
+        let exams = [exams, vec![resit]].concat();
+        let rec = record(&[("a", 6.0), ("d", 3.0), ("d-h", 9.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(6.0));
+        assert_eq!(year_average(&exams[1..], &rec), None);
+    }
+
+    #[test]
+    fn an_override_outside_1_to_10_still_counts() {
+        // Review 1.0 Q2 (decision 222): a stored 65 next to 6,0 gives 35,5; Gegevenscontrole warns.
+        let exams = vec![
+            exam("a", json!({"weging": 1})),
+            exam("b", json!({"weging": 1})),
+        ];
+        assert_eq!(
+            year_average(&exams, &record(&[("a", 6.0), ("b", 65.0)])),
+            Some(35.5)
+        );
+    }
+
+    /// Review 1.0 Q3 (m37, decision 223): B is a resit of A, C a resit of B.
+    fn chain() -> (Vec<Exam>, ScoreRecord, Vec<HistoryEntry>) {
+        let pta = |id: &str, parent: Option<&str>, attempt: u32, w: u32| {
+            exam(
+                id,
+                json!({"type": "pta", "weging": w, "weging_se": w, "parent_id": parent,
+                       "attempt": attempt, "academic_year": "2025-2026"}),
+            )
+        };
+        let exams = vec![
+            pta("a", None, 1, 1),
+            pta("b", Some("a"), 2, 4),
+            pta("c", Some("b"), 3, 5),
+            pta("d", None, 1, 1),
+        ];
+        let grades = [("a", 6.0), ("b", 5.0), ("c", 7.0), ("d", 8.0)];
+        let history = exams
+            .iter()
+            .zip(grades)
+            .map(|(e, (_, g))| entry(e.clone(), g))
+            .collect();
+        (exams, record(&grades), history)
+    }
+
+    #[test]
+    fn a_resit_of_a_resit_counts_for_the_original() {
+        let (exams, rec, history) = chain();
+        // (7,0 + 8,0) / 2 = 7,5 with A's weight; before: (6,0 + 8,0) / 2 = 7,0, C left out.
+        assert_eq!(year_average(&exams, &rec), Some(7.5));
+        // The SE the same; before, C was a test of its own with B's weight.
+        assert_eq!(se_average(&history, &exams), Some(7.5));
+        // Also when the student has nothing for B: the chain is in the exams.
+        let without_b = [history[0].clone(), history[2].clone(), history[3].clone()];
+        assert_eq!(se_average(&without_b, &exams), Some(7.5));
+    }
+
+    #[test]
+    fn a_chain_without_its_original_has_the_weight_of_its_oldest_test() {
+        // b is a resit of a test that is gone (w2), c a resit of b (w1), d its own test (w1):
+        // (2 x 7,0 + 8,0) / 3 in both averages, as b's weight already was c's in the SE.
+        let (mut exams, rec, history) = chain();
+        exams.remove(0);
+        exams[0].weging = Some(2.0);
+        exams[0].weging_se = Some(2.0);
+        assert_eq!(year_average(&exams, &rec), Some(22.0 / 3.0));
+        assert_eq!(se_average(&history[1..], &exams), Some(22.0 / 3.0));
+    }
+
+    #[test]
+    fn a_test_that_names_itself_as_its_original_counts_as_an_original() {
+        let exams = vec![
+            exam("a", json!({"weging": 3, "parent_id": "a", "type": "pta"})),
+            exam(
+                "a-h",
+                json!({"weging": 9, "parent_id": "a", "attempt": 2, "type": "pta"}),
+            ),
+            exam("b", json!({"weging": 1, "type": "pta"})),
+        ];
+        // (3 x 8,0 + 4,0) / 4 = 7,0; before, the year average was 4,0 (both left out).
+        let rec = record(&[("a", 6.0), ("a-h", 8.0), ("b", 4.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(7.0));
+        let history: Vec<_> = [(0, 6.0), (1, 8.0), (2, 4.0)]
+            .map(|(i, g): (usize, f64)| entry(exams[i].clone(), g))
+            .into();
+        assert_eq!(se_average(&history, &exams), Some(7.0));
+    }
+
+    #[test]
+    fn resits_in_a_loop_end_and_count_as_before() {
+        // A is a resit of B and B of A: no original. Not decided (the decisions name no weight),
+        // so the numbers stay as they were: out of the year average; in the SE two tests, each
+        // with the other's weight: (2 x 6,0 + 1 x 8,0 + 1 x 4,0) / 4 = 6,0.
+        let exams = vec![
+            exam("a", json!({"weging": 1, "parent_id": "b", "type": "pta"})),
+            exam("b", json!({"weging": 2, "parent_id": "a", "type": "pta"})),
+            exam("c", json!({"weging": 1, "type": "pta"})),
+        ];
+        let rec = record(&[("a", 6.0), ("b", 8.0), ("c", 4.0)]);
+        assert_eq!(year_average(&exams, &rec), Some(4.0));
+        let history: Vec<_> = [(0, 6.0), (1, 8.0), (2, 4.0)]
+            .map(|(i, g): (usize, f64)| entry(exams[i].clone(), g))
+            .into();
+        assert_eq!(se_average(&history, &exams), Some(6.0));
+    }
+
+    /// The SE average as it was written before review 1.0 m40 (a scan of `exams` per attempt).
+    fn slow_se_average(history: &[HistoryEntry], exams: &[Exam]) -> Option<f64> {
+        use crate::attempts::resolve_best_attempts;
+        weighted(
+            resolve_best_attempts(history, exams)
+                .into_iter()
+                .filter_map(|i| {
+                    let entry = &history[i];
+                    let original = entry
+                        .exam
+                        .parent_id
+                        .as_deref()
+                        .and_then(|parent| {
+                            let year = &entry.exam.academic_year;
+                            exams
+                                .iter()
+                                .find(|e| e.id == parent && &e.academic_year == year)
+                        })
+                        .unwrap_or(&entry.exam);
+                    original
+                        .is_pta()
+                        .then(|| entry.grade().map(|g| (original.weight_se(), g)))
+                        .flatten()
+                }),
+        )
+    }
+
+    #[test]
+    fn the_grouped_rewrite_gives_the_same_se_average() {
+        let mut graded = 0;
+        for history in crate::attempts::tests::histories() {
+            let exams: Vec<Exam> = history.iter().map(|e| e.exam.clone()).collect();
+            let got = se_average(&history, &exams);
+            assert_eq!(got, slow_se_average(&history, &exams));
+            graded += usize::from(got.is_some());
+        }
+        assert!(graded > 200, "{graded} histories with an SE average");
+    }
+
     fn fmt(method: crate::round::Method, decimals: u8) -> AverageFormat {
         AverageFormat::new(method, decimals).unwrap()
     }
@@ -332,7 +491,7 @@ mod tests {
         assert_eq!(stats_of_averages(&raws, k2).unwrap().fails, 25.0);
         // The tenths-based histogram would put 5,47 in the "6" bin.
         let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, k2)).collect();
-        assert_eq!(histogram(&shown, 1.0).bins[4], 0);
+        assert_eq!(histogram(&shown, BinStep::Whole).bins[4], 0);
         // At 0 or 1 decimals it is the histogram of the shown values.
         for f in [
             fmt(Afronden, 1),
@@ -342,7 +501,10 @@ mod tests {
         ] {
             let raws = [0.2, 1.04, 4.449, 5.45, 5.95, 6.5, 7.49, 9.96, 10.0];
             let shown: Vec<f64> = raws.iter().map(|r| shown_average(*r, f)).collect();
-            assert_eq!(histogram_of_averages(&raws, f), histogram(&shown, 1.0));
+            assert_eq!(
+                histogram_of_averages(&raws, f),
+                histogram(&shown, BinStep::Whole)
+            );
         }
         // Edges: 5,50 is in the pass bin, 10,0 in the last, nothing gives empty bins.
         let a2 = fmt(Afronden, 2);

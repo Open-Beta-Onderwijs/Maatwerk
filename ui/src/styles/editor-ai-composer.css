@@ -204,7 +204,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  box-shadow: 0 12px 28px rgba(16, 24, 40, 0.16);
+  box-shadow: var(--shadow-popover);
   overflow: hidden;
 }
 .ai-popover-head {

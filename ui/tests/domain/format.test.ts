@@ -72,6 +72,24 @@ describe('parseDecimal', () => {
     expect(parseDecimal('7,5 p')).toBeNaN();
   });
 
+  it('reads what the grade rules read, nothing more (review 1.0 n60)', () => {
+    expect(parseDecimal('-1,5')).toBe(-1.5);
+    expect(parseDecimal(',5')).toBe(0.5);
+    expect(parseDecimal('5,')).toBe(5);
+    expect(parseDecimal(7.5)).toBe(7.5);
+    expect(parseDecimal(1e-7)).toBe(1e-7);
+    // The crate's Rust f64 parse reads an exponent: the grid and the rules agree on 10.
+    expect(parseDecimal('1e1')).toBe(10);
+    for (const bad of ['', '  ', '0x1F', '0b1', 'Infinity', '1,5,3', '1.5.3', '1 5'])
+      expect(parseDecimal(bad), bad).toBeNaN();
+  });
+
+  it('formatNumber never writes an exponent (review 1.0 n60)', () => {
+    expect(formatNumber(1e-7)).toBe('0,0000001');
+    expect(formatNumber(0.5)).toBe('0,5');
+    expect(formatNumber('2.25')).toBe('2,25');
+  });
+
   it('parseDecimalLoose reads the leading number', () => {
     expect(parseDecimalLoose('7,5 p')).toBe(7.5);
     expect(parseDecimalLoose('67%')).toBe(67);

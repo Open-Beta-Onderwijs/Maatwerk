@@ -3,6 +3,7 @@
 // The editor's right-click menu (split from editor-init.js in step 44b): knippen, kopiëren,
 // plakken (text, else an image from the clipboard) and commentaar aan/uit.
 
+import { copyText } from '../utils/dom';
 import { toggleComment } from '@codemirror/commands';
 import { editor } from './files';
 import { pasteClipboardImageIfAny } from './toolbar/figures';
@@ -11,16 +12,6 @@ import { pasteClipboardImageIfAny } from './toolbar/figures';
 const MENU_W = 190;
 const MENU_H = 130;
 const EDGE_GAP = 4;
-
-/** Copies `text`; false when the clipboard refused it. */
-async function copy(text: string): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 export function wireContextMenu(): void {
   const menu = document.getElementById('cm-context-menu');
@@ -65,10 +56,10 @@ export function wireContextMenu(): void {
     hide();
     const { from, to } = view.state.selection.main;
     if (action === 'copy') {
-      await copy(view.state.sliceDoc(from, to));
+      await copyText(view.state.sliceDoc(from, to));
     } else if (action === 'cut') {
       // Only removed once it is on the clipboard.
-      if (await copy(view.state.sliceDoc(from, to))) {
+      if (await copyText(view.state.sliceDoc(from, to))) {
         view.dispatch({ changes: { from, to, insert: '' }, selection: { anchor: from } });
       }
       view.focus();

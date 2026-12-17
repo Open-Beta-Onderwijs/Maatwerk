@@ -4,9 +4,11 @@
 // and students a PO can use, projectgroepen, and the rubric a PO is graded with. File format:
 // docs/reference/data-files-v3.md "PO exams".
 
+import { compareNames } from './ids';
 import { groupFitsExam } from './rights';
+import { opaqueId } from './v2';
 import type { Rubric, RubricTotals } from './rubric';
-import type { Exam, Projectgroep, Student, StudentId } from './types';
+import type { Exam, Projectgroep, StudentId } from './types';
 
 export type { Projectgroep };
 
@@ -49,7 +51,7 @@ export function matchingRubrics(rubrics: readonly Rubric[], scope: PoScope): Rub
         jl !== '' &&
         r.jaarlagen.includes(jl),
     )
-    .sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+    .sort((a, b) => compareNames(a.naam, b.naam));
 }
 
 /** "Alleen rubrics voor Havo, Vwo · Natuurkunde · jaarlaag 3". */
@@ -103,24 +105,6 @@ export function unplaced(
   return students.map(String).filter((s) => !placed.has(s));
 }
 
-/**
- * Students by achternaam, then voornaam (user 2026-11-10); the tussenvoegsel does not count, as in
- * a class list ("de Meijer" under M). Unknown students last, by id.
- */
-export function compareStudents(
-  a: Pick<Student, 'id' | 'voornaam' | 'achternaam'> | undefined,
-  b: Pick<Student, 'id' | 'voornaam' | 'achternaam'> | undefined,
-): number {
-  if (!a || !b) return a ? -1 : b ? 1 : 0;
-  const nl = (x?: string, y?: string) =>
-    (x ?? '').localeCompare(y ?? '', 'nl', { sensitivity: 'base' });
-  return (
-    nl(a.achternaam, b.achternaam) ||
-    nl(a.voornaam, b.voornaam) ||
-    String(a.id).localeCompare(String(b.id))
-  );
-}
-
 /** The name a projectgroep shows: its own, else "Projectgroep n" (1-based). */
 export function groupName(g: Projectgroep, index: number): string {
   return g.naam?.trim() || `Projectgroep ${index + 1}`;
@@ -136,11 +120,9 @@ export function groupCountText(n: number): string {
   return `${n} ${n === 1 ? 'projectgroep' : 'projectgroepen'}`;
 }
 
-let seq = 0;
-/** An opaque projectgroep id. */
+/** An opaque projectgroep id (`opaqueId`, review 1.0 n38). */
 export function newGroupId(): string {
-  seq = (seq + 1) % 1000;
-  return `pg-${Date.now().toString(36)}${seq.toString(36).padStart(2, '0')}`;
+  return opaqueId('pg');
 }
 
 /** Moves a student into a group (out of any other), or out of every group with `to` null. */

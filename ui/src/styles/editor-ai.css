@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* The AI rail and chat panel in the editor (step 32b, spec 4.8.1, boards 59-61). Colours are the
- * tokens of section 2; the editor itself is light only. Split in step 53: editor.css imports
- * this file, then editor-ai-run.css, editor-ai-composer.css and editor-ai-review.css, in the
- * order the rules had in one file. */
+ * tokens of section 2. Split in step 53: editor.css imports this file, then editor-ai-run.css,
+ * editor-ai-composer.css and editor-ai-review.css, in the order the rules had in one file. */
 
 @import './tokens.css';
 @import './ai-install.css';
@@ -166,7 +165,7 @@
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--provider, var(--muted));
+  color: color-mix(in srgb, var(--provider, var(--muted)) var(--provider-text-mix), var(--text));
   font: inherit;
   font-size: 13px;
   font-weight: 750;
@@ -282,7 +281,7 @@
   height: 28px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: var(--provider, var(--muted));
+  background: var(--provider);
   color: #fff;
   font-size: 12px;
   font-weight: 750;

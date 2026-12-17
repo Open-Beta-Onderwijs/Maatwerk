@@ -6,6 +6,7 @@
 //! them have their own tests; these check the shell. Commands that take the real `AppHandle`
 //! (`print_pdf`, opening files) stay with the manual checklist.
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 use maatwerk_core::paths::RelPath;
@@ -13,6 +14,7 @@ use maatwerk_core::storage::Expect;
 use serde_json::{Value, json};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{INVOKE_KEY, MockRuntime, get_ipc_response, mock_builder, mock_context};
+use tauri::utils::config::AppDirectoriesOverride;
 use tauri::webview::InvokeRequest;
 use tauri::{App, WebviewWindow, WebviewWindowBuilder};
 use tempfile::TempDir;
@@ -35,6 +37,7 @@ impl Rig {
             tmp.path().join("session.json"),
             tmp.path().join("output"),
             tmp.path().join("backups"),
+            true,
             |_| {},
         );
         let slot = Arc::new(CoreSlot::default());
@@ -48,24 +51,64 @@ impl Rig {
                 Expect::Any,
             )
             .unwrap();
+        // The app's own folders (the AI data) in the test's folder, never this PC's.
+        let mut context = mock_context(tauri::test::noop_assets());
+        context.config_mut().app.app_directories_override =
+            Some(AppDirectoriesOverride::Root(tmp.path().join("local")));
         let app = mock_builder()
             .manage(slot)
+            .manage(crate::editor::Editors::default())
+            .manage(Arc::new(crate::ai::AiState::without_clis()))
             .invoke_handler(tauri::generate_handler![
                 crate::commands::read_json,
                 crate::commands::write_json,
                 crate::auth::login_gast,
+                crate::auth::logout,
                 crate::opdrachten::create_opdracht_folder,
                 crate::opdrachten::save_opdracht_image,
                 crate::opdrachten::list_opdracht_images,
                 crate::render::render_assignment_svg,
                 crate::commands::read_all_json,
-                crate::commands::read_text_file,
+                crate::commands::read_opdrachten,
+                crate::commands::read_text_file_versioned,
+                crate::commands::read_json_versioned,
+                crate::commands::read_photo_as_data_url,
+                crate::commands::save_photo,
+                crate::commands::delete_file,
                 crate::berichten::berichten_post,
                 crate::berichten::berichten_thread,
                 crate::berichten::berichten_threads,
                 crate::berichten::berichten_mark_read,
+                crate::commands::ensure_year,
+                crate::data::vak_numbers,
+                crate::data::observatie_usage,
+                crate::data::exam_has_data,
+                crate::data::students_with_data,
+                crate::data::validate_data_folder,
+                crate::data::accept_stamp,
+                crate::auth::list_snapshots,
+                crate::auth::snapshot_for_file,
+                crate::auth::rapporten_usage,
+                crate::render::open_data_folder,
+                crate::render::open_path,
+                crate::render::print_pdf,
+                crate::render::render_rapport_pdf,
+                crate::render::render_po_rapport_pdf,
+                crate::render::render_rubric_pdf,
+                crate::render::render_rubric_svg,
+                crate::ai::ai_detect,
+                crate::ai::ai_school_allows,
+                crate::ai::ai_save_settings,
+                crate::ai::ai_conversations,
+                crate::ai::ai_conversation,
+                crate::ai::ai_new_conversation,
+                crate::ai::ai_context,
+                crate::ai::ai_save_context,
+                crate::ai::ai_proposal,
+                crate::ai::ai_apply,
+                crate::ai::ai_proposal_image,
             ])
-            .build(mock_context(tauri::test::noop_assets()))
+            .build(context)
             .unwrap();
         let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
             .build()
@@ -112,10 +155,26 @@ impl Rig {
                 storage,
                 &id,
                 maatwerk_core::rights::Role::Docent(Some(vak.to_owned())),
-                "1234",
+                "12345",
                 std::time::SystemTime::now(),
             )
             .unwrap();
+    }
+
+    /// Logs the teacher of `vak` in again (after a logout; the PIN is set).
+    fn login_teacher_again(&self, vak: &str) {
+        let check = self
+            .core
+            .auth
+            .verify_pin_as(
+                self.core.storage().unwrap(),
+                &format!("gebr-{vak}"),
+                maatwerk_core::rights::Role::Docent(Some(vak.to_owned())),
+                "12345",
+                std::time::Instant::now(),
+            )
+            .unwrap();
+        assert_eq!(check, maatwerk_core::auth::Check::Ok);
     }
 
     fn error_code(&self, cmd: &str, args: Value) -> String {
@@ -139,10 +198,11 @@ const PNG: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z
 #[test]
 fn a_write_and_read_back_go_through_the_ipc_names() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     let hash = rig
         .invoke(
             "write_json",
-            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t" }, "cas": true,
+            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
                     "expectedHash": null }),
         )
         .unwrap();
@@ -184,9 +244,10 @@ fn paths_out_of_the_data_folder_are_refused() {
 #[test]
 fn a_gast_reads_but_writes_nothing() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     rig.invoke(
         "write_json",
-        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t" }, "cas": true,
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
                 "expectedHash": null }),
     )
     .unwrap();
@@ -277,6 +338,7 @@ fn an_image_is_stored_under_a_clean_name_and_other_types_are_refused() {
 #[test]
 fn the_preview_renders_pages_and_a_typst_error_comes_back_as_one() {
     let rig = Rig::new();
+    rig.login_teacher("nat");
     rig.invoke("create_opdracht_folder", json!({ "opdrachtId": OPDRACHT }))
         .unwrap();
     let svg = rig
@@ -331,7 +393,7 @@ fn berichten_go_only_through_their_own_commands() {
     );
     rig.core
         .auth
-        .set_first_pin(storage, "gebr-a", "1234", std::time::SystemTime::now())
+        .set_first_pin(storage, "gebr-a", "12345", std::time::SystemTime::now())
         .unwrap();
     let thread = format!("opdracht_{OPDRACHT}");
     let posted = rig
@@ -354,7 +416,7 @@ fn berichten_go_only_through_their_own_commands() {
     let file = format!("berichten/{thread}/{}.json", posted["id"].as_str().unwrap());
     for (cmd, args) in [
         ("read_json", json!({ "relPath": file })),
-        ("read_text_file", json!({ "relPath": file })),
+        ("read_text_file_versioned", json!({ "relPath": file })),
         (
             "read_all_json",
             json!({ "dirRelPath": format!("Berichten/{thread}") }),
@@ -373,4 +435,313 @@ fn berichten_go_only_through_their_own_commands() {
         rig.error_code("berichten_thread", json!({ "thread": "../x" })),
         "invalid_argument"
     );
+}
+
+/// Step 55a.3 (security review M1, M2): the login screen reads only what it needs, user records
+/// never carry the PIN fields, and nothing is written before a login.
+#[test]
+fn security_m2_reads_follow_the_rights_and_hide_the_pin_fields() {
+    let rig = Rig::new();
+    rig.login_teacher("nat");
+    rig.invoke(
+        "write_json",
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" },
+                "cas": true, "expectedHash": null }),
+    )
+    .unwrap();
+    rig.core.auth.logout();
+
+    // Before a login: the user list without PIN fields, no exam, no writes.
+    let users = rig
+        .invoke("read_all_json", json!({ "dirRelPath": "gebruikers" }))
+        .unwrap();
+    let teacher = users
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|u| u["id"] == "gebr-nat")
+        .unwrap();
+    assert_eq!(teacher["hasPin"], true, "{users}");
+    assert!(
+        users
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|u| u.get("pinHash").is_none() && u.get("recoveryCodeHashes").is_none()),
+        "{users}"
+    );
+    let one = rig
+        .invoke(
+            "read_json",
+            json!({ "relPath": "gebruikers/gebr-nat.json" }),
+        )
+        .unwrap();
+    assert!(
+        one.get("pinHash").is_none() && one["hasPin"] == true,
+        "{one}"
+    );
+    assert_eq!(
+        rig.error_code("read_json", json!({ "relPath": "2025-2026/exams/t.json" })),
+        "forbidden"
+    );
+    let exams = rig
+        .invoke("read_all_json", json!({ "dirRelPath": "2025-2026/exams" }))
+        .unwrap();
+    assert_eq!(exams, json!([]));
+    assert_eq!(
+        rig.error_code(
+            "write_json",
+            json!({ "relPath": "school.json", "data": {}, "cas": true, "expectedHash": null }),
+        ),
+        "forbidden"
+    );
+    assert_eq!(
+        rig.error_code("delete_file", json!({ "relPath": "sleutels.json" })),
+        "forbidden"
+    );
+    // The text and photo commands no longer read any file.
+    for (cmd, path) in [
+        ("read_text_file_versioned", "gebruikers/gebr-nat.json"),
+        ("read_photo_as_data_url", "gebruikers/gebr-nat.json"),
+    ] {
+        assert_ne!(
+            rig.error_code(cmd, json!({ "relPath": path })),
+            "",
+            "{cmd} {path}"
+        );
+    }
+
+    // A teacher's own record comes back without PIN fields and keeps them on disk.
+    rig.login_teacher_again("nat");
+    let read = rig
+        .invoke(
+            "read_json_versioned",
+            json!({ "relPath": "gebruikers/gebr-nat.json" }),
+        )
+        .unwrap();
+    assert!(read["data"].get("pinHash").is_none(), "{read}");
+    let mut data = read["data"].clone();
+    data["preferences"] = json!({ "theme": "dark" });
+    rig.invoke(
+        "write_json",
+        json!({ "relPath": "gebruikers/gebr-nat.json", "data": data, "cas": true,
+                "expectedHash": read["hash"] }),
+    )
+    .unwrap();
+    let stored = rig
+        .core
+        .storage()
+        .unwrap()
+        .read_json(&RelPath::parse("gebruikers/gebr-nat.json").unwrap())
+        .unwrap()
+        .unwrap();
+    assert!(
+        stored["pinHash"]
+            .as_str()
+            .is_some_and(|h| h.starts_with("$argon2id$"))
+    );
+    assert!(stored.get("hasPin").is_none(), "{stored}");
+    assert_eq!(stored["preferences"]["theme"], "dark");
+    // Only the own photo.
+    assert_eq!(
+        rig.error_code(
+            "save_photo",
+            json!({ "relPath": "afbeeldingen/school-logo.png", "base64Data": PNG }),
+        ),
+        "forbidden"
+    );
+    rig.invoke(
+        "save_photo",
+        json!({ "relPath": "afbeeldingen/gebr-nat.png", "base64Data": PNG }),
+    )
+    .unwrap();
+}
+
+/// Step 55a.3: a gast previews only its own vak's opdrachten; a teacher previews every vak's
+/// (decision 136) but changes none of another vak.
+#[test]
+fn opdracht_reads_follow_the_vak_of_a_gast() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    storage
+        .write_json(
+            &RelPath::parse(&format!("opdrachten/{OPDRACHT}/opdracht.json")).unwrap(),
+            &json!({ "id": OPDRACHT, "naam": "Cellen", "vakken": ["bio"] }),
+            Expect::Any,
+        )
+        .unwrap();
+    maatwerk_core::typst_svc::create_opdracht_folder(storage, OPDRACHT).unwrap();
+    let preview = json!({ "opdrachtId": OPDRACHT, "title": "Cellen", "previewContent": null });
+    rig.login_teacher("nat");
+    rig.invoke("render_assignment_svg", preview.clone())
+        .unwrap();
+    assert_eq!(
+        rig.error_code(
+            "save_opdracht_image",
+            json!({ "opdrachtId": OPDRACHT, "name": "a", "ext": "png", "base64": PNG,
+                    "overwrite": false }),
+        ),
+        "forbidden"
+    );
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    assert_eq!(
+        rig.error_code("render_assignment_svg", preview),
+        "forbidden"
+    );
+    assert_eq!(
+        rig.error_code("list_opdracht_images", json!({ "opdrachtId": OPDRACHT })),
+        "forbidden"
+    );
+    let all = rig.invoke("read_opdrachten", json!({})).unwrap();
+    assert_eq!(all, json!([]), "{all}");
+}
+
+/// Step 55b.1 item 28: a gast reads one `opdracht.json` by the rule of the folder read, judged as
+/// an exam is: its own vak's yes, another vak's no, a missing file is `null`, a damaged one says
+/// what is wrong with it.
+#[test]
+fn a_gast_reads_one_opdracht_json_of_its_own_vak() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    let rel = |id: &str| RelPath::parse(&format!("opdrachten/{id}/opdracht.json")).unwrap();
+    for (id, vak) in [("op-nat", "nat"), ("op-bio", "bio"), ("op-stuk", "nat")] {
+        let o = json!({ "id": id, "naam": "Kracht", "vakken": [vak] });
+        storage.write_json(&rel(id), &o, Expect::Any).unwrap();
+    }
+    let physical = storage.codec().physical(&rel("op-stuk")).unwrap();
+    let damaged = storage
+        .codec()
+        .seal(&rel("op-stuk"), b"{\"vakken\":")
+        .unwrap();
+    std::fs::write(storage.data_dir().resolve(&physical).unwrap(), damaged).unwrap();
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    for cmd in ["read_json", "read_json_versioned"] {
+        let args = |id: &str| json!({ "relPath": rel(id).as_str() });
+        let own = rig.invoke(cmd, args("op-nat")).unwrap();
+        let own = own.get("data").unwrap_or(&own);
+        assert_eq!(own["id"], "op-nat", "{cmd} {own}");
+        assert_eq!(rig.error_code(cmd, args("op-bio")), "forbidden", "{cmd}");
+        assert_eq!(rig.invoke(cmd, args("op-weg")).unwrap(), Value::Null);
+        assert_eq!(rig.error_code(cmd, args("op-stuk")), "corrupt_json");
+    }
+}
+
+/// Review 1.0 m9: picked files belong to the session; a logout and a login forget them.
+#[test]
+fn a_logout_and_a_login_forget_the_picked_files() {
+    let rig = Rig::new();
+    rig.login_teacher("nat");
+    let picked = rig.core.picked();
+    let token = picked.add("C:/elders/foto.png".into());
+    rig.invoke("logout", json!({})).unwrap();
+    assert_eq!(picked.get(&token), None, "the logout forgets the pick");
+
+    let token = picked.add("C:/elders/foto.png".into());
+    rig.invoke("login_gast", json!({ "vak": "nat" })).unwrap();
+    assert_eq!(
+        picked.get(&token),
+        None,
+        "a login forgets the pick of the session before"
+    );
+}
+
+/// Which login may call which session-checked command: `tests/rights/session-commands.json`,
+/// shared with the mock backend of the UI tests (`docs/reference/rights.md` "Commands").
+#[derive(serde::Deserialize)]
+struct SessionCommands {
+    /// Role (or `none`) to user id.
+    logins: BTreeMap<String, Option<String>>,
+    files: BTreeMap<String, Value>,
+    cases: Vec<SessionCase>,
+}
+
+#[derive(serde::Deserialize)]
+struct SessionCase {
+    command: String,
+    args: Value,
+    allowed: Vec<String>,
+    /// The error code an allowed call ends in (nothing opened, nothing rendered).
+    then: Option<String>,
+}
+
+fn session_commands() -> SessionCommands {
+    serde_json::from_str(include_str!("../../tests/rights/session-commands.json")).unwrap()
+}
+
+/// Review 1.0 m13: every command of the class is in the table, let through for some login and
+/// refused without one.
+#[test]
+fn m13_the_session_command_table_is_complete() {
+    let table = session_commands();
+    let listed: BTreeSet<&str> = table.cases.iter().map(|c| c.command.as_str()).collect();
+    let class: BTreeSet<&str> = crate::tests::SESSION_CHECKED.iter().copied().collect();
+    assert_eq!(listed, class);
+    for case in &table.cases {
+        let name = &case.command;
+        assert!(!case.allowed.is_empty(), "{name}: nobody may call it");
+        assert!(!case.allowed.contains(&"none".to_owned()), "{name}");
+        for role in &case.allowed {
+            assert!(table.logins.contains_key(role), "{name}: {role}");
+        }
+    }
+}
+
+/// Review 1.0 m13: each session-checked command through the IPC, without a login, for another
+/// vak, as bestuur, gast and admin. An allowed call must end as the table says, so a guard that
+/// refuses with something else, or a command that is not registered, fails too.
+#[test]
+fn m13_session_checked_commands_follow_the_login() {
+    let table = session_commands();
+    for (role, user) in &table.logins {
+        let rig = Rig::new();
+        let storage = rig.core.storage().unwrap();
+        for (rel, value) in &table.files {
+            storage
+                .write_json(&RelPath::parse(rel).unwrap(), value, Expect::Any)
+                .unwrap();
+        }
+        // What `print_pdf` prints: output 1.
+        rig.core
+            .outputs()
+            .unwrap()
+            .put("afdruk.pdf", b"%PDF-1.7")
+            .unwrap();
+        match (user, role.split_once(':')) {
+            (None, _) => {}
+            (Some(_), Some(("gast", vak))) => {
+                rig.invoke("login_gast", json!({ "vak": vak })).unwrap();
+            }
+            (Some(user), _) => {
+                let role = maatwerk_core::rights::Role::parse(role).unwrap();
+                let now = std::time::SystemTime::now();
+                rig.core
+                    .auth
+                    .set_first_pin_as(storage, user, role, "12345", now)
+                    .unwrap();
+            }
+        }
+        assert_eq!(&rig.core.auth.session(), user, "{role}");
+        for case in &table.cases {
+            let mut args = case.args.clone();
+            if args["gebruiker"] == "$own" {
+                args["gebruiker"] = json!(user.as_deref().unwrap_or_default());
+            }
+            let what = format!("{} {} as {role}", case.command, case.args);
+            let got = rig.invoke(&case.command, args);
+            let code = got
+                .as_ref()
+                .err()
+                .map(|e| e["code"].as_str().unwrap_or("?"));
+            if case.allowed.contains(role) {
+                assert_eq!(code, case.then.as_deref(), "{what}: {got:?}");
+            } else if role.starts_with("gast:") {
+                assert!(
+                    matches!(code, Some("forbidden" | "read_only")),
+                    "{what}: {got:?}"
+                );
+            } else {
+                assert_eq!(code, Some("forbidden"), "{what}: {got:?}");
+            }
+        }
+    }
 }

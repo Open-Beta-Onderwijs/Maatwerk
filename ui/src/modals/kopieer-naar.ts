@@ -8,7 +8,7 @@
 // copy (with "Observaties delen met <vak>" / "Koppelingen weglaten") and for "Ook gebruiken in
 // mijn vak…" on an observatie.
 
-import { closeModal, openModal } from '../shell/modals';
+import { openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
 import { esc } from '../components/dialog';
@@ -33,7 +33,7 @@ interface TeacherLike {
 }
 
 /** The active teachers of `vak` (not the admin), by name. */
-export function teachersOf(users: readonly TeacherLike[], vak: string): TeacherLike[] {
+function teachersOf(users: readonly TeacherLike[], vak: string): TeacherLike[] {
   return users
     .filter((u) => u.actief !== false && !u.isAdmin && (u.vakken ?? []).includes(vak))
     .sort((a, b) => (fullName(a) as string).localeCompare(fullName(b) as string, 'nl'));
@@ -68,6 +68,9 @@ interface SectieDialog {
   success: (vak: string, teacher: string) => string;
 }
 
+/** An accepted pincode, but the copy made nothing (review 1.0 n50). */
+const NOTHING_COPIED = 'Er is niets gekopieerd.';
+
 function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
   const display = SUBJECT_DISPLAY;
   openModal({
@@ -99,7 +102,7 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
     footerHtml: `
       <button class="btn btn--primary" id="kn-ok" disabled>${esc(spec.okLabel)}</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>`,
-    onShow: (content: HTMLElement) => {
+    onShow: (content: HTMLElement, d) => {
       const root = content.closest('.dlg') ?? content;
       const vak = root.querySelector<HTMLSelectElement>('#kn-vak');
       const docent = root.querySelector<HTMLSelectElement>('#kn-docent');
@@ -158,13 +161,18 @@ function openSectieDialog(users: TeacherLike[], spec: SectieDialog): void {
             pin: pin.value.trim(),
             root,
           });
-          if (done.outcome !== 'ok' || !done.done) {
+          if (done.outcome !== 'ok') {
             pin.value = '';
             pin.focus();
             holdOff(ok, box, { ...done, user: null, recoveryCodes: null }, 'pincode');
             return;
           }
-          closeModal();
+          // The pincode was right, but nothing was copied (review 1.0 n50).
+          if (!done.done) {
+            box.textContent = NOTHING_COPIED;
+            return;
+          }
+          d.close();
           const teacher = users.find((u) => u.id === docent.value);
           toast(
             spec.success(
@@ -248,7 +256,7 @@ export async function openKopieerNaar(
 }
 
 /** The observaties a rubric links (at the top and per category), once each. */
-export function rubricObsIds(r: Pick<Rubric, 'obs_ids' | 'categories'>): string[] {
+function rubricObsIds(r: Pick<Rubric, 'obs_ids' | 'categories'>): string[] {
   const ids = [...(r.obs_ids ?? []), ...r.categories.flatMap((c) => c.obs_ids ?? [])];
   return [...new Set(ids)];
 }

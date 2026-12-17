@@ -317,6 +317,48 @@ test('C17: a colleague saved the opdracht meanwhile: keep my text, choose what h
   ).toContain('// mijn regel');
 });
 
+// Review 1.0 M6, M7: the conflict on opdracht.typ is raised while main.typ is shown. main.typ
+// still saves, and the copy holds opdracht.typ's text, not the text of the tab shown.
+test('C17: the copy holds opdracht.typ also when the conflict shows over main.typ', async ({
+  page,
+}) => {
+  await login(page);
+  const frame = await openFirstOpdrachtInEditor(page);
+  const src = await page.locator('#editor-frame').getAttribute('src');
+  const id = new URLSearchParams(src!.split('?')[1]).get('id');
+  const file = `opdrachten/${id}/opdracht.typ`;
+  await withMock(page, (m, f) => m.externalWriteText(f, '// versie van de collega\n'), file);
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\n// mijn regel');
+  const mainTab = frame.locator('.file-tab[data-file="main.typ"]');
+  await mainTab.click();
+  const bar = frame.locator('#conflict-bar');
+  await expect(bar).toBeVisible();
+  await expect(mainTab).toHaveClass(/active/);
+
+  // Only opdracht.typ waits for the choice: an edit of main.typ is saved.
+  await frame.locator('.cm-content').click();
+  await page.keyboard.press('Control+End');
+  await page.keyboard.type('\n// opmaak');
+  await expect
+    .poll(() => withMock(page, (m, f) => m.peek(f), `opdrachten/${id}/main.typ`))
+    .toContain('// opmaak');
+
+  await frame.getByRole('button', { name: 'Mijn versie bewaren als kopie' }).click();
+  await expect(bar).toBeHidden();
+  await expect(frame.locator('.file-tab[data-file="opdracht.typ"]')).toHaveClass(/active/);
+  await expect(frame.locator('.cm-content')).toContainText('versie van de collega');
+  const copies = await withMock(page, async (m) => {
+    const all = (await m.readOpdrachten()) as { id: string; naam: string }[];
+    return all.filter((o) => o.naam.endsWith('(kopie)')).map((o) => o.id);
+  });
+  expect(copies).toHaveLength(1);
+  const copied = await withMock(page, (m, f) => m.peek(f), `opdrachten/${copies[0]}/opdracht.typ`);
+  expect(copied).toContain('// mijn regel');
+  expect(copied).not.toContain('// opmaak');
+});
+
 test('6a M1: an unsupported logo type is refused with a message', async ({ page }) => {
   await login(page, 'nat', 'admin');
   await openSettings(page, 'school');
@@ -383,15 +425,31 @@ test('U20: a file dropped on the editor is ignored', async ({ page }) => {
   const frame = await openFirstOpdrachtInEditor(page);
   const content = frame.locator('.cm-content');
   const before = await content.textContent();
-  const editor = page.frames().find((f) => f.url().includes('editor.html'))!;
-  const dataTransfer = await editor.evaluateHandle(() => {
+  // CodeMirror would read a dropped file asynchronously. Positive marker in place of a fixed
+  // wait (review 1.0 m61): the guard refuses the drag and the drop before they reach
+  // CodeMirror, so no read can start.
+  const seen = await content.evaluate((el) => {
     const dt = new DataTransfer();
     dt.items.add(new File(['GEDROPT'], 'figuur.png', { type: 'image/png' }));
-    return dt;
+    let reached = 0;
+    const mark = () => (reached += 1);
+    el.addEventListener('dragover', mark, true);
+    el.addEventListener('drop', mark, true);
+    const prevented = ['dragover', 'drop'].map((type) => {
+      const ev = new DragEvent(type, {
+        dataTransfer: dt,
+        bubbles: true,
+        cancelable: true,
+        composed: true, // as a real drag: CodeMirror sits in a shadow root
+      });
+      el.dispatchEvent(ev);
+      return ev.defaultPrevented;
+    });
+    el.removeEventListener('dragover', mark, true);
+    el.removeEventListener('drop', mark, true);
+    return { prevented, reached };
   });
-  await content.dispatchEvent('dragover', { dataTransfer });
-  await content.dispatchEvent('drop', { dataTransfer });
-  await page.waitForTimeout(300); // CodeMirror reads a dropped file asynchronously
+  expect(seen).toEqual({ prevented: [true, true], reached: 0 });
   expect(await content.textContent()).toBe(before);
 });
 

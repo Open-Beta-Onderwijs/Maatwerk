@@ -14,7 +14,7 @@ use tauri::{AppHandle, State, Window};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_dialog::DialogExt;
 
-use crate::commands::{Res, blocking};
+use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read};
 use crate::error::CommandError;
 use crate::state::Shared;
 
@@ -70,6 +70,8 @@ pub struct PickedImage {
 #[specta::specta]
 pub async fn create_opdracht_folder(state: State<'_, Shared>, opdracht_id: String) -> Res<()> {
     blocking(state, move |c| {
+        // Only files that are missing, but only in an opdracht of the session (step 55a.3).
+        check_opdracht_change(c, &opdracht_id)?;
         Ok(create_folder(c.storage()?, &opdracht_id)?)
     })
     .await
@@ -82,6 +84,7 @@ pub async fn list_opdracht_images(
     opdracht_id: String,
 ) -> Res<Vec<ImageInfo>> {
     blocking(state, move |c| {
+        check_opdracht_read(c, &opdracht_id)?;
         let images = opdracht_images::list(c.storage()?, &opdracht_id)?;
         Ok(images
             .into_iter()
@@ -198,6 +201,8 @@ pub async fn copy_opdracht_folder(
     to_id: String,
 ) -> Res<()> {
     blocking(state, move |c| {
+        // "Kopiëren naar mijn vak" reads any vak's opdracht the session may read (step 55a.3).
+        check_opdracht_read(c, &from_id)?;
         rights::check_opdracht_folder(c.storage()?, c.auth.current().as_ref(), &to_id)?;
         Ok(opdracht_images::copy(c.storage()?, &from_id, &to_id)?)
     })

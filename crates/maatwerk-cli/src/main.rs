@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
-//! (Step 7b), `assignment check | render | export-lib` (Step 9), `stats` (Step 19), `decrypt` and
-//! `encrypt` (step 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in
-//! step 54b.
+//! (Step 7b), `assignment check | render | export-lib` (Step 9), `numbers` (step 38),
+//! `rubric check`, `render-serve` (the screen catalogue), `decrypt` and `encrypt` (step 41b). The
+//! migration commands (`migrate`, `rename-ids`, `normalise`) went in step 54b.
 
 mod assignment;
 mod data;
+mod numbers;
 mod render_serve;
 mod rubric;
-mod stats;
 mod vault;
 
 use std::path::{Path, PathBuf};
@@ -27,7 +27,6 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli admin reset-pin <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
-       maatwerk-cli stats <data-folder> --year <school-year> --vak <vak> [--json]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
        maatwerk-cli assignment check <opdracht> [--json] [--answers] [--ignore-system-fonts]
@@ -43,7 +42,8 @@ folder of <file.typ> is the project root; nothing outside it is readable. In an 
 `--input maatwerk-data=<json>` sets the header and mode that main.typ reads.
 
 validate-data: checks a data folder and lists errors and warnings; exit code 1 when there are
-errors. A folder from before Maatwerk 0.47 is refused (open it with Maatwerk 0.47 first). Files Maatwerk does not use (leftovers) are warnings; nothing is removed.
+errors. A folder from before Maatwerk 0.47 is refused (open it with Maatwerk 0.47 first). Files
+Maatwerk does not use (leftovers) are warnings; nothing is removed.
 
 decrypt / encrypt: developer tools, never shipped to schools (ADR-0012 item 8). decrypt writes a
 plain copy of an encrypted folder to <out-folder> (new or empty): every file under its name,
@@ -56,12 +56,9 @@ folders of a debug build. The source is never changed.
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
 and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
 
-stats: prints the numbers of one school year and vak, for checking them by hand: per test the
-mean, SD and % onvoldoende, per student (by number) the year average, SE average and trend. Reads
-only (docs/phase-2/step-19-grade-rules.md).
-
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
-Verzamelkaarten, group statistics, shown r/SE under the school's Cijfergemiddelden). Reads only.
+Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),
+for checking them by hand. Reads only.
 
 rubric check: checks the levels of one rubric file, or of every rubric in a data folder (with
 the number of PO's that use it): 2-5 levels per category, whole points, no two levels with the
@@ -70,8 +67,8 @@ same minimum or maximum, every score from 0 to the max covered. Exit code 1 when
 
 assignment: works on one opdracht folder (main.typ, opdracht.typ, lib.typ, images/) and reads
 nothing outside it (docs/assignment-format.md). <opdracht> is the folder, or a .typ file in it
-(opdracht.typ means the main.typ next to it); any other folder is refused. No student data is used: the header is main.typ's
-placeholder.
+(opdracht.typ means the main.typ next to it); any other folder is refused. No student data is
+used: the header is main.typ's placeholder.
   check: compiles and lists errors and warnings with file:line:column, the page count, the vragen
   with punten and answers, and the editor's checks. --json prints
   docs/schemas/assignment-check.schema.json. Exit code 1 when it does not compile, 2 when the
@@ -137,12 +134,8 @@ fn main() -> ExitCode {
             Ok(args) => args.run_encrypt(),
             Err(message) => usage_error(&message),
         },
-        ["stats", rest @ ..] => match stats::StatsArgs::parse(rest) {
+        ["numbers", rest @ ..] => match numbers::NumbersArgs::parse(rest) {
             Ok(args) => args.run(),
-            Err(message) => usage_error(&message),
-        },
-        ["numbers", rest @ ..] => match stats::StatsArgs::parse(rest) {
-            Ok(args) => args.run_numbers(),
             Err(message) => usage_error(&message),
         },
         ["render-serve", rest @ ..] => match render_serve::ServeArgs::parse(rest) {
@@ -185,6 +178,17 @@ pub(crate) fn plain(text: &str) -> std::borrow::Cow<'_, str> {
             .into()
     } else {
         text.into()
+    }
+}
+
+/// Refuses a data folder that is not an existing directory before storage is opened:
+/// `Storage::open` creates a missing folder, so a mistyped path would leave an empty folder
+/// behind, possibly in a synced location (review 1.0 m43).
+pub(crate) fn existing_dir(path: &Path) -> Result<(), String> {
+    if path.is_dir() {
+        Ok(())
+    } else {
+        Err(format!("{}: not an existing folder", path.display()))
     }
 }
 
@@ -295,6 +299,18 @@ mod tests {
     use super::*;
 
     /// Review 18 n1: names from the data are printed with control characters escaped.
+    #[test]
+    fn existing_dir_refuses_a_missing_path_or_a_file() {
+        let tmp = tempfile::tempdir().unwrap();
+        assert!(existing_dir(tmp.path()).is_ok());
+        let missing = tmp.path().join("dta");
+        assert!(existing_dir(&missing).is_err());
+        assert!(!missing.exists());
+        let file = tmp.path().join("f.json");
+        std::fs::write(&file, "{}").unwrap();
+        assert!(existing_dir(&file).is_err());
+    }
+
     #[test]
     fn plain_escapes_control_characters() {
         assert_eq!(plain("Toets 1"), "Toets 1");

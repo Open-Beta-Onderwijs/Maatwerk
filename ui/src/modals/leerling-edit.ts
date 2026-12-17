@@ -4,6 +4,7 @@
 // import is in leerling-import.ts.
 
 import { CustomSelect } from '../custom-select';
+import { runSave } from '../components/button';
 import { confirmDialog } from '../components/dialog';
 import { normalStamklas } from '../domain/csv-import';
 import { fullName } from '../domain/ids';
@@ -16,7 +17,14 @@ import {
   renderLeerlingen,
   renderStudentList,
 } from '../screens/leerlingen';
-import { closeModal, onModalSync, openModal, showReloadNotice } from '../shell/modals';
+import {
+  closeModal,
+  formSnapshot,
+  guardModalClose,
+  onModalSync,
+  openModal,
+  showReloadNotice,
+} from '../shell/modals';
 import { toast } from '../shell/toast';
 import { Store } from '../store';
 import { studentChange } from '../sync';
@@ -31,13 +39,13 @@ const GESLACHT_OPTIONS = [
 function bodyHtml(id: string | null): string {
   const jaarlaagHtml = JAARLAGEN.map(
     (jl) =>
-      `<button type="button" class="tog-btn jl-btn jl-s-toggle" data-jl="${jl}">${jl}</button>`,
+      `<button type="button" class="tog-btn tog-btn--square jl-btn jl-s-toggle" data-jl="${jl}">${jl}</button>`,
   ).join('');
   // Only the school's own schoolsoorten can be chosen (all when it has set none).
   const schoolSS = Store.getSchoolSync().schoolsoort ?? [];
   const schoolsoortHtml = SCHOOLSOORTEN.map((ss) => {
     const disabled = schoolSS.length > 0 && !schoolSS.includes(ss);
-    return `<button type="button" class="tog-btn ss-s-toggle${disabled ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${disabled ? ' disabled' : ''}>${ss}</button>`;
+    return `<button type="button" class="tog-btn tog-btn--control ss-s-toggle${disabled ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${disabled ? ' disabled' : ''}>${ss}</button>`;
   }).join('');
   return `
     <div class="form-row">
@@ -132,7 +140,7 @@ export function openStudentModal(id: string | null): void {
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
     body: bodyHtml(id),
-    onShow: async (el) => {
+    onShow: async (el, d) => {
       const year = leerlingenState.year || Store.getConfigSync().activeYear;
       const yearLabel = el.querySelector('#f-syear-label');
       if (yearLabel) yearLabel.textContent = year;
@@ -173,50 +181,50 @@ export function openStudentModal(id: string | null): void {
       for (const btn of ssButtons) {
         btn.addEventListener('click', () => btn.classList.toggle('selected'));
       }
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      const initial = formSnapshot(el);
+      guardModalClose(() => formSnapshot(el) !== initial, null, d);
 
-      let saving = false;
-      el.querySelector('#f-s-save')?.addEventListener('click', async () => {
-        if (saving) return;
-        // C8: a string; which numbers are accepted is unchanged.
-        const sid = normalStudentId(f.id.value);
-        const achternaam = f.achternaam.value.trim();
-        if (!sid || !achternaam) {
-          toast('Vul leerlingnummer en achternaam in.', 'error');
-          return;
-        }
-        // Busy from here: the duplicate check awaits, and a double click must not pass twice
-        // (review 44 n6).
-        saving = true;
-        // A new student never replaces an existing one (user 2026-12-01; was a silent overwrite).
-        if (!id) {
-          const existing = (await Store.getStudents(year)).find((x) => x.id === sid);
-          if (existing) {
-            saving = false;
-            toast(`Leerlingnummer ${sid} bestaat al (${fullName(existing)}).`, 'error');
-            return;
-          }
-        }
-        const student: Student = {
-          id: sid,
-          voornaam: f.voornaam.value.trim(),
-          tussenvoegsel: f.tussenvoegsel.value.trim(),
-          achternaam,
-          stamklas: normalStamklas(f.stamklas.value), // decision 108: "3a" is "3A"
-          geslacht: geslacht.getValue() ?? '',
-          jaarlaag: jlButtons.find((b) => b.classList.contains('selected'))?.dataset.jl ?? '',
-          schoolsoort: ssButtons
-            .filter((b) => b.classList.contains('selected'))
-            .map((b) => b.dataset.ss ?? ''),
-        };
-        try {
-          await Store.upsertStudent(student, year);
-        } finally {
-          saving = false;
-        }
-        closeModal();
-        toast('Leerling opgeslagen.', 'success');
-        renderLeerlingen();
-      });
+      // Busy from the click: the duplicate check awaits, and a double click must not pass twice
+      // (review 44 n6, 1.0 M9).
+      const saveBtn = el.querySelector<HTMLButtonElement>('#f-s-save');
+      saveBtn?.addEventListener(
+        'click',
+        () =>
+          void runSave(saveBtn, async () => {
+            // C8: a string; which numbers are accepted is unchanged.
+            const sid = normalStudentId(f.id.value);
+            const achternaam = f.achternaam.value.trim();
+            if (!sid || !achternaam) {
+              toast('Vul leerlingnummer en achternaam in.', 'error');
+              return;
+            }
+            // A new student never replaces an existing one (user 2026-12-01; was a silent overwrite).
+            if (!id) {
+              const existing = (await Store.getStudents(year)).find((x) => x.id === sid);
+              if (existing) {
+                toast(`Leerlingnummer ${sid} bestaat al (${fullName(existing)}).`, 'error');
+                return;
+              }
+            }
+            const student: Student = {
+              id: sid,
+              voornaam: f.voornaam.value.trim(),
+              tussenvoegsel: f.tussenvoegsel.value.trim(),
+              achternaam,
+              stamklas: normalStamklas(f.stamklas.value), // decision 108: "3a" is "3A"
+              geslacht: geslacht.getValue() ?? '',
+              jaarlaag: jlButtons.find((b) => b.classList.contains('selected'))?.dataset.jl ?? '',
+              schoolsoort: ssButtons
+                .filter((b) => b.classList.contains('selected'))
+                .map((b) => b.dataset.ss ?? ''),
+            };
+            await Store.upsertStudent(student, year);
+            d.close();
+            toast('Leerling opgeslagen.', 'success');
+            renderLeerlingen();
+          }),
+      );
     },
   });
 }

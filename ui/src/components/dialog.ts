@@ -18,10 +18,11 @@
 import { CustomSelect } from '../custom-select';
 import { esc } from '../utils/html';
 import { setBusy } from './button';
+import { tabWithin } from './focus-trap';
 
-export type DialogSize = 'sm' | 'md' | 'form' | 'lg' | 'xl' | 'full';
+type DialogSize = 'sm' | 'md' | 'form' | 'lg' | 'xl' | 'full';
 
-export interface DialogTab {
+interface DialogTab {
   id: string;
   label: string;
   disabled?: boolean;
@@ -288,36 +289,7 @@ export class Dialog {
       // A Tab something inside already handled (the score grid moves its selection) stays
       // where it is (review 16 M3).
       if (e.key !== 'Tab' || !this.isTop || e.defaultPrevented) return;
-      const focusable = [
-        ...this.el.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-        ),
-      ].filter(
-        // tabIndex -1: inactive dialog tabs, the grid's observatie boxes (not in the Tab order).
-        (x) => !(x as HTMLButtonElement).disabled && x.offsetParent !== null && x.tabIndex >= 0,
-      );
-      if (!focusable.length) {
-        e.preventDefault();
-        this.el.focus();
-        return;
-      }
-      // The dialog moves focus itself instead of leaving it to the browser: WebKit on macOS
-      // skips buttons on Tab (unless Full Keyboard Access is on), so the last button is never
-      // focused and focus would leave the dialog from the last field (step 16a).
-      e.preventDefault();
-      const active = document.activeElement;
-      const at = active instanceof HTMLElement ? focusable.indexOf(active) : -1;
-      let next: HTMLElement | undefined;
-      if (at >= 0) {
-        next = focusable[at + (e.shiftKey ? -1 : 1)];
-      } else if (active && this.el.contains(active)) {
-        // Focus on something the list leaves out (e.g. the dialog itself): the next or
-        // previous element in document order.
-        const after = (x: HTMLElement) =>
-          (active.compareDocumentPosition(x) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
-        next = e.shiftKey ? focusable.filter((x) => !after(x)).pop() : focusable.find(after);
-      }
-      (next ?? (e.shiftKey ? focusable[focusable.length - 1]! : focusable[0]!)).focus();
+      tabWithin(this.el, e);
     });
 
     this.backdrop.append(el);
@@ -389,7 +361,7 @@ export class Dialog {
   mount(): void {
     if (!stack.length) lockPageScroll(true);
     stack.push(this);
-    this.backdrop.style.zIndex = String(1000 + stack.length * 10);
+    this.backdrop.style.setProperty('--dlg-level', String(stack.length));
     document.body.append(this.backdrop);
     if (this.opts.tabs?.length) {
       this.selectTab(this.opts.activeTab ?? this.opts.tabs[0]!.id);
@@ -491,6 +463,18 @@ export class Dialog {
   setGuard(isDirty: (() => boolean) | null, text: CloseGuardText | null = null): void {
     this.guard = isDirty;
     this.guardText = text;
+  }
+
+  /** True while the dialog is open and its close guard says it holds unsaved input. */
+  get isDirty(): boolean {
+    if (this.closed || !this.guard) return false;
+    try {
+      return this.guard();
+    } catch (e) {
+      // A broken predicate must not hide the input: count it as unsaved.
+      console.error(e);
+      return true;
+    }
   }
 
   /** Run fn when this dialog closes (also when it is replaced). */
@@ -598,8 +582,17 @@ export function openDialog(opts: DialogOptions): Dialog {
   return d;
 }
 
+/**
+ * True when an open dialog holds unsaved input (its close guard says so): the window close and
+ * the logout ask first (services/quit-guard.ts, review 1.0 M8). Covers every dialog, also those
+ * opened with `openDialog` that are not on the modal stack (AI-instellingen).
+ */
+export function hasDirtyDialog(): boolean {
+  return stack.some((d) => d.isDirty);
+}
+
 /** The dialog on top, or null. */
-export function topDialog(): Dialog | null {
+function topDialog(): Dialog | null {
   return stack[stack.length - 1] ?? null;
 }
 

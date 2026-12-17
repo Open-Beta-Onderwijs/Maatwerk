@@ -23,7 +23,8 @@ import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
 import { fillStudentGrades, type GradeFill } from './cards/student-grades';
 import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
-import { fullName, jaarlaagFromStamklas } from '../domain/ids';
+import { fullName, studentJaarlaag, studentsForScreen } from '../domain/ids';
+import { filterStudents, groupedStudentIds, type StudentGroup } from './leerlingen/filter';
 
 interface Student {
   id: string;
@@ -83,49 +84,21 @@ export function renderLeerlingen(): void {
   renderStudentList();
 }
 
-/** The students the filters, the eigen toggle and the search leave, in list order. */
+/** The students the filters, the eigen toggle and the search leave, by jaarlaag and stamklas. */
 function filteredStudents(year: string, query: string): Student[] {
-  let students: Student[] = [...(Store.getStudentsSync(year) as Student[])];
-  const activeSubject = Store.getActiveSubject() as string | null;
-  const schoolsoortFilter = filters.schoolsoort();
-  const jaarlagFilter = filters.jaarlaag();
-  const jaarlagKlasFilter = filters.jaarlaagKlas();
   const activeUser = Store.getActiveUser() as { id: string } | null;
-
-  // Schoolsoort filter — always applied (empty set = show nothing)
-  students = students.filter((s) => (s.schoolsoort ?? []).some((ss) => schoolsoortFilter.has(ss)));
-
-  if (activeSubject === 'wi') {
-    // Klas 1-6 filter (by numeric jaarlaag)
-    students = students.filter((s) => jaarlagKlasFilter.has(String(s.jaarlaag ?? '')));
-    // Subcategory filter: OB covers jaarlaag 1-3; any WisX covers jaarlaag 4-6
-    const allowedJl = new Set<string>();
-    if (jaarlagFilter.has('OB')) ['1', '2', '3'].forEach((j) => allowedJl.add(j));
-    if (['WisA', 'WisB', 'WisC', 'WisD'].some((w) => jaarlagFilter.has(w)))
-      ['4', '5', '6'].forEach((j) => allowedJl.add(j));
-    students = students.filter((s) => allowedJl.has(String(s.jaarlaag ?? '')));
-  } else {
-    students = students.filter((s) => jaarlagFilter.has(String(s.jaarlaag ?? '')));
-  }
-
-  // Eigen filter: student must be in at least one group where teacher is a docent
-  if (filters.eigen() && activeUser && !Store.isAdminActive()) {
-    const myGroups = (
-      Store.getGroupsSync(year) as { docenten?: string[]; student_ids: string[] }[]
-    ).filter((g) => (g.docenten ?? []).includes(activeUser.id));
-    const myStudentIds = new Set(myGroups.flatMap((g) => g.student_ids));
-    students = students.filter((s) => myStudentIds.has(s.id));
-  }
-
-  if (query) {
-    students = students.filter(
-      (s) =>
-        fullName(s).toLowerCase().includes(query) ||
-        String(s.id).includes(query) ||
-        (s.stamklas ?? '').toLowerCase().includes(query),
-    );
-  }
-  return students;
+  const eigen = filters.eigen() && activeUser && !Store.isAdminActive();
+  const students = filterStudents(Store.getStudentsSync(year) as Student[], {
+    subject: Store.getActiveSubject() as string | null,
+    schoolsoort: filters.schoolsoort(),
+    jaarlagen: filters.jaarlaag(),
+    klassen: filters.jaarlaagKlas(),
+    eigen: eigen
+      ? { userId: activeUser.id, groups: Store.getGroupsSync(year) as StudentGroup[] }
+      : null,
+    query,
+  });
+  return studentsForScreen(students);
 }
 
 function teacherCardHtml(s: Student): string {
@@ -198,7 +171,7 @@ export function renderStudentList({ staged = true } = {}): void {
   for (const s of students) {
     let html = '';
     const stamklas = s.stamklas || '—';
-    const jl = (jaarlaagFromStamklas(stamklas) as string) || '—';
+    const jl = studentJaarlaag(s) || '—';
     if (jl !== lastJl) {
       html += `<div class="section-heading-jaarlaag">Jaarlaag ${esc(jl)}</div>`;
       lastJl = jl;
@@ -274,6 +247,9 @@ export function renderStudentList({ staged = true } = {}): void {
     console.warn('[leerlingen] studentsWithData', e);
     return null;
   });
+  // One set of grouped students for the whole list (review 1.0 n46: was a scan of every
+  // group per student).
+  const grouped = groupedStudentIds(Store.getGroupsSync(year) as StudentGroup[]);
   const checks = students.map(async (s) => {
     const known = await withData;
     const id = String(s.id);
@@ -284,12 +260,9 @@ export function renderStudentList({ staged = true } = {}): void {
           ? 'Er zijn scores ingevoerd voor deze leerling, de leerling kan dus niet worden verwijderd.'
           : 'Kan niet nagaan of deze leerling scores heeft (een scorebestand is onleesbaar). Zie Gegevenscontrole.',
       );
-    } else if (
-      (Store.getGroupsSync(year) as { student_ids?: string[] }[]).some((g) =>
-        (g.student_ids ?? []).includes(s.id),
-      )
-    ) {
-      // Also block if the student is in any group in any loaded year
+    } else if (grouped.has(id)) {
+      // Also block if the student is in a group of the shown year. The core's delete lock
+      // decides for the other years (review 1.0 n42).
       deleteBlocks.set(id, 'Deze leerling zit in een groep en kan dus niet worden verwijderd.');
     }
     applyBlock(id);

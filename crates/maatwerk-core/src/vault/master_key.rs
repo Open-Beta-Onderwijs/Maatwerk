@@ -17,11 +17,11 @@ pub const ENV_VAR: &str = "MAATWERK_MASTER_KEY";
 /// `1`: a release build without a key uses the public test key instead of failing.
 pub const TEST_KEY_ENV: &str = "MAATWERK_RELEASE_TEST_KEY";
 /// The value in `.env.example`; refused as a key.
-pub const PLACEHOLDER: &str = "replace-with-64-hex-characters";
+pub(crate) const PLACEHOLDER: &str = "replace-with-64-hex-characters";
 
 /// The public test KEK of debug and test builds. Not a secret: data under it is test data, and
 /// a release app refuses it.
-pub const TEST_KEK: [u8; 32] = *b"maatwerk public test key, step41";
+pub(crate) const TEST_KEK: [u8; 32] = *b"maatwerk public test key, step41";
 
 /// Parses the key: 64 hex digits (either case), surrounding whitespace and quotes ignored.
 pub fn parse(value: &str) -> Result<[u8; 32], &'static str> {

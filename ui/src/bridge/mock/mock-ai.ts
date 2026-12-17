@@ -6,20 +6,22 @@
 // through `nextTurn`, or slow it down with `stepDelayMs` to try Stop.
 
 import type { Json } from '../api';
+import { backendError } from '../errors';
 import type {
   AiApi,
   AiConversations,
   AiDetection,
   AiEvent,
-  AiPreset,
   AiProvider,
   AiSendRequest,
   AiSettings,
   ApplyResult,
   Builtin,
+  CommandPreset,
   Conversation,
   HunkStatus,
   ImageProposal,
+  InstallHelp,
   Proposal,
   ProposalView,
   PickedAttachment,
@@ -27,6 +29,12 @@ import type {
   SyllabusList,
   TurnResult,
 } from '../ai-api';
+
+interface AiPreset extends CommandPreset {
+  builtin: Builtin;
+  name: string;
+  install: InstallHelp;
+}
 
 const PRESETS: AiPreset[] = (
   [
@@ -64,6 +72,20 @@ const defaultSettings = (): AiSettings => ({
   noticeSeen: false,
 });
 
+/** What the AI commands ask of the login (`mock-rights.ts`). */
+export interface AiRights {
+  requireAi(): void;
+  requireOwnAi(gebruiker: string): void;
+  refuseOpdrachtRead(id: string): void;
+  refuseOpdrachtFolder(id: string): void;
+}
+const NO_BACKEND: AiRights = {
+  requireAi: () => {},
+  requireOwnAi: () => {},
+  refuseOpdrachtRead: () => {},
+  refuseOpdrachtFolder: () => {},
+};
+
 export class MockAi implements AiApi {
   /** Builtins that count as installed. */
   installed: Builtin[] = ['claude'];
@@ -88,16 +110,41 @@ export class MockAi implements AiApi {
   private contexts = new Map<string, Json>();
   private running = new Map<string, { provider: ProviderKey; stop: boolean }>();
 
-  /** `readSettingsFile` gives the data folder's `instellingen.json` text (the school switch). */
-  constructor(private readonly readSettingsFile: () => string | null = () => null) {}
+  /**
+   * `readSettingsFile` gives the data folder's `instellingen.json` text (the school switch);
+   * `rights` the session checks of the mock backend. A test of the assistant alone has no
+   * backend around it, so no login to check.
+   */
+  constructor(
+    private readonly readSettingsFile: () => string | null = () => null,
+    private readonly rights: AiRights = NO_BACKEND,
+  ) {}
 
-  /** maatwerk_core::ai::school::school_allows: on unless `ai.enabled` is `false`. */
+  /**
+   * maatwerk_core::ai::school::school_allows_in: on unless `ai.enabled` is `false`; a missing
+   * file is on, an unreadable one fails closed (decision 227, review 1.0 m28).
+   */
   private school(): boolean {
+    const text = this.readSettingsFile();
+    if (text === null) return true;
+    let v: { ai?: { enabled?: unknown } } | null;
     try {
-      const v = JSON.parse(this.readSettingsFile() ?? 'null') as { ai?: { enabled?: unknown } };
-      return v?.ai?.enabled !== false;
+      v = JSON.parse(text) as typeof v;
     } catch {
-      return true;
+      throw backendError(
+        'invalid_argument',
+        'De AI-instellingen van de school konden niet gelezen worden.',
+      );
+    }
+    return v?.ai?.enabled !== false;
+  }
+
+  /** The switch as `ai_detect` reports it: an unreadable file counts as off. */
+  private schoolOrOff(): boolean {
+    try {
+      return this.school();
+    } catch {
+      return false;
     }
   }
 
@@ -105,8 +152,15 @@ export class MockAi implements AiApi {
     this.calls.push({ method, args });
   }
 
+  async schoolAllows(): Promise<boolean> {
+    this.record('schoolAllows', []);
+    this.rights.requireAi();
+    return this.school();
+  }
+
   async detect(gebruiker: string, refresh: boolean): Promise<AiDetection> {
     this.record('detect', [gebruiker, refresh]);
+    this.rights.requireOwnAi(gebruiker);
     const settings = this.settings.get(gebruiker) ?? defaultSettings();
     const providers: AiProvider[] = PRESETS.map((p) => {
       const found = this.installed.includes(p.builtin);
@@ -138,11 +192,12 @@ export class MockAi implements AiApi {
         install: null,
       });
     }
-    return { providers, settings, school: this.school() };
+    return { providers, settings, school: this.schoolOrOff() };
   }
 
   async saveSettings(gebruiker: string, settings: AiSettings): Promise<AiSettings> {
     this.record('saveSettings', [gebruiker, settings]);
+    this.rights.requireOwnAi(gebruiker);
     if (settings.timeLimitMinutes < 1 || settings.timeLimitMinutes > 30) {
       throw new Error('De tijdslimiet is 1 tot 30 minuten.');
     }
@@ -172,6 +227,10 @@ export class MockAi implements AiApi {
     onEvent: (event: AiEvent) => void,
   ): Promise<TurnResult> {
     this.record('send', [gebruiker, opdrachtId, provider, request]);
+    this.rights.requireOwnAi(gebruiker);
+    this.rights.requireAi();
+    this.rights.refuseOpdrachtFolder(opdrachtId);
+    for (const other of request.context.others ?? []) this.rights.refuseOpdrachtRead(other);
     if (!this.school()) throw new Error('De AI-assistent is uitgeschakeld door je school.');
     if (this.running.has(opdrachtId)) {
       throw new Error('Er loopt al een AI-opdracht voor deze opdracht.');
@@ -262,6 +321,7 @@ export class MockAi implements AiApi {
   }
 
   async conversations(gebruiker: string, opdrachtId: string): Promise<AiConversations> {
+    this.rights.requireOwnAi(gebruiker);
     const prefix = `${gebruiker}/${opdrachtId}/`;
     const open = [...this.conversationsBy.entries()]
       .filter(([k, c]) => k.startsWith(prefix) && c.messages.length > 0)
@@ -274,11 +334,13 @@ export class MockAi implements AiApi {
     opdrachtId: string,
     provider: ProviderKey,
   ): Promise<Conversation> {
+    this.rights.requireOwnAi(gebruiker);
     return structuredClone(this.conv(gebruiker, opdrachtId, provider));
   }
 
   async newConversation(gebruiker: string, opdrachtId: string, provider: ProviderKey) {
     this.record('newConversation', [gebruiker, opdrachtId, provider]);
+    this.rights.requireOwnAi(gebruiker);
     const k = this.convKey(gebruiker, opdrachtId, provider);
     this.conversationsBy.delete(k);
     this.proposals.delete(k);
@@ -296,6 +358,7 @@ export class MockAi implements AiApi {
     provider: ProviderKey,
     current: Record<string, string>,
   ): Promise<ProposalView> {
+    this.rights.requireOwnAi(gebruiker);
     const { base, append } = this.saved(gebruiker, opdrachtId, provider);
     const status = appendStatus(base, current['opdracht.typ'] ?? base);
     const proposal = { ...mockProposal(base, append), images: this.proposalImages };
@@ -311,6 +374,7 @@ export class MockAi implements AiApi {
     images: string[] = [],
   ): Promise<ApplyResult> {
     this.record('apply', [gebruiker, opdrachtId, provider, current, hunks, images]);
+    this.rights.requireOwnAi(gebruiker);
     if (this.applyDelayMs) await new Promise((r) => setTimeout(r, this.applyDelayMs));
     const { base, append } = this.saved(gebruiker, opdrachtId, provider);
     const text = current['opdracht.typ'] ?? base;
@@ -341,13 +405,18 @@ export class MockAi implements AiApi {
     images: string[],
   ): Promise<{ path: string; new: boolean }[]> {
     this.record('commitImages', [gebruiker, opdrachtId, provider, images]);
+    this.rights.requireOwnAi(gebruiker);
+    this.rights.refuseOpdrachtFolder(opdrachtId);
     if (this.failCommit) throw new Error('schijf vol (mock)');
     return this.proposalImages
       .filter((i) => images.includes(i.path))
       .map((i) => ({ path: i.path, new: i.new }));
   }
 
-  /** Ongedaan maken: the proposal is not applied any more (nothing is written in the mock). */
+  /**
+   * Ongedaan maken: the last applied proposal, maybe older than the newest (decision 229), is
+   * not applied any more (nothing is written in the mock).
+   */
   async undoImages(
     gebruiker: string,
     opdrachtId: string,
@@ -356,21 +425,26 @@ export class MockAi implements AiApi {
     keepHistory = false,
   ): Promise<void> {
     this.record('undoImages', [gebruiker, opdrachtId, provider, images]);
+    this.rights.requireOwnAi(gebruiker);
+    this.rights.refuseOpdrachtFolder(opdrachtId);
     if (keepHistory) return;
     const conv = this.conv(gebruiker, opdrachtId, provider);
-    const last = [...conv.messages].reverse().find((m) => m.run?.proposal);
+    const last = [...conv.messages].reverse().find((m) => m.run?.proposal && m.run.applied);
     if (last?.run) last.run.applied = false;
   }
 
-  async proposalImage(): Promise<string> {
+  async proposalImage(gebruiker: string): Promise<string> {
+    this.rights.requireOwnAi(gebruiker);
     return 'data:image/png;base64,';
   }
 
   async context(gebruiker: string, opdrachtId: string): Promise<Json | null> {
+    this.rights.requireOwnAi(gebruiker);
     return this.contexts.get(`${gebruiker}/${opdrachtId}`) ?? null;
   }
 
   async saveContext(gebruiker: string, opdrachtId: string, context: Json): Promise<void> {
+    this.rights.requireOwnAi(gebruiker);
     const copy = structuredClone(context) as Record<string, unknown>;
     delete copy.images;
     this.contexts.set(`${gebruiker}/${opdrachtId}`, copy);
@@ -382,10 +456,6 @@ export class MockAi implements AiApi {
 
   async openSyllabusFolder(): Promise<void> {
     this.record('openSyllabusFolder', []);
-  }
-
-  async presets(): Promise<AiPreset[]> {
-    return structuredClone(PRESETS);
   }
 
   async pickAttachments(): Promise<PickedAttachment[]> {

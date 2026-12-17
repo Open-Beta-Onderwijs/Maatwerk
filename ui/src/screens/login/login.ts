@@ -11,9 +11,10 @@
 //          rest fades out. "Andere gebruiker" plays it in reverse.
 // Under prefers-reduced-motion the movement becomes a fade.
 
+import { userMessage } from '../../bridge/errors';
 import { esc } from '../../utils/html';
 import { navigateTo } from '../../shell/nav';
-import { showUserBadge } from '../../shell/user-badge';
+import { endSession, showUserBadge } from '../../shell/user-badge';
 import { toast } from '../../shell/toast';
 import { setGuest } from '../../services/read-only';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../../components/avatar';
@@ -189,6 +190,8 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   /** The badge the hero flew from, while a user is chosen. */
   let source: HTMLButtonElement | null = null;
   let busy = false;
+  /** Removes the chosen user's PIN listeners from the shared form (review 1.0 B1). */
+  let disposePanel: (() => void) | null = null;
 
   const setStage = (s: Stage) => (root.dataset.stage = s);
   const scroll = wireLoginScroll(panel);
@@ -252,7 +255,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
         await window.maatwerk.loginGast(vak);
         await logIn(picked.user, 'gast');
       } catch (e) {
-        toast(e instanceof Error ? e.message : String(e), 'error');
+        toast(userMessage(e), 'error');
       } finally {
         busy = false;
       }
@@ -269,6 +272,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       initials: loginInitials(picked.user, picked.role),
     });
     void loadAvatarPhotos(slot, readPhoto);
+    disposePanel?.();
     const panelApi = mountPinPanel(form, {
       user: picked.user,
       role: picked.role,
@@ -278,6 +282,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
       onBack: () => void back(),
       onLoggedIn: (fresh) => logIn(fresh, picked.role),
     });
+    disposePanel = panelApi.dispose;
     pin.hidden = false;
     badge.classList.add('is-flying');
     setStage('user');
@@ -343,6 +348,8 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     pin.hidden = true;
     slot.replaceChildren();
     form.getAnimations().forEach((a) => a.cancel());
+    disposePanel?.();
+    disposePanel = null;
     form.replaceChildren();
     badge.classList.remove('is-flying');
     badge.focus({ preventScroll: true });
@@ -357,6 +364,21 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     if (!gast) Store.cacheUser(fresh);
     // Score saves still queued belong to the previous user (review 3b M1).
     await scoreSavesDone();
+    try {
+      await startSession(fresh, role, subject);
+    } catch (e) {
+      // The backend accepted the login, a later step failed: no half session stays (review 1.0
+      // m9, 08 m4). The caller shows the message.
+      endSession();
+      throw new Error(`Inloggen is niet gelukt. ${userMessage(e)}`, { cause: e });
+    }
+    navigateTo('leerlingen');
+    // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
+    container.replaceChildren();
+  }
+
+  async function startSession(fresh: LoginUser, role: LoginRole, subject: string): Promise<void> {
+    const gast = role === 'gast';
     Store.setActiveUser(
       fresh,
       role === 'voorzitter' || role === 'secretaris'
@@ -368,11 +390,11 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     // The teacher's own look (F-18) before the main screen is shown.
     applyUserLook(fresh);
     await Store.initSubject(subject);
-    await Store.saveLastSession(subject, fresh.id);
+    // Only a convenience for the next start: it never fails the login (08 m4).
+    await Store.saveLastSession(subject, fresh.id).catch((e: unknown) =>
+      console.warn('[login] last session', e),
+    );
     await showUserBadge(fresh, subject);
-    navigateTo('leerlingen');
-    // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
-    container.replaceChildren();
   }
 
   root.querySelector('[data-action="about"]')!.addEventListener('click', () => showAbout());

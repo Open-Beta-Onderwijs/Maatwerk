@@ -15,6 +15,7 @@ import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCli } from './build-cli.mjs';
 import { generate } from './fixtures/generate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -37,13 +38,11 @@ const inst = fs.existsSync(settings) ? JSON.parse(fs.readFileSync(settings, 'utf
 inst.gemiddelden = { r: fmt(rArg), se: fmt(seArg) };
 fs.writeFileSync(settings, `${JSON.stringify(inst, null, 2)}\n`);
 
-execFileSync('cargo', ['build', '-q', '-p', 'maatwerk-cli'], { cwd: ROOT, stdio: 'inherit' });
-const cli = path.join(
-  ROOT,
-  'target',
-  'debug',
-  process.platform === 'win32' ? 'maatwerk-cli.exe' : 'maatwerk-cli',
-);
+const cli = buildCli(ROOT);
+
+// The CLI opens only an encrypted folder (step 54b); the mock reads the plain one.
+const sealed = path.join(work, 'sealed');
+execFileSync(cli, ['encrypt', data, sealed, '--test-key'], { stdio: 'ignore' });
 
 const cases = [];
 for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) {
@@ -54,7 +53,7 @@ for (const year of fs.readdirSync(data).filter((n) => /^\d{4}-\d{4}$/.test(n))) 
     if (e.subject) vakken.add(e.subject);
   }
   for (const vak of vakken) {
-    const out = execFileSync(cli, ['numbers', data, '--year', year, '--vak', vak], {
+    const out = execFileSync(cli, ['numbers', sealed, '--year', year, '--vak', vak], {
       maxBuffer: 1 << 28,
     });
     const rust = path.join(work, `${year}-${vak}.json`);

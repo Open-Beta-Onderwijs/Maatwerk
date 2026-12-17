@@ -20,7 +20,7 @@ use specta::Type;
 use tauri::{AppHandle, State};
 use tauri_specta::Event;
 
-use crate::commands::{Res, blocking, rel};
+use crate::commands::{Res, blocking, check_opdracht_change, check_opdracht_read, rel};
 use crate::error::CommandError;
 use crate::state::Shared;
 
@@ -204,7 +204,8 @@ impl EditorUpdateEvent {
 pub struct ProjectFileInfo {
     pub file: String,
     /// `current`, `updated` (an unchanged older version, just replaced), `modified`,
-    /// `outdated` (changed, and a newer bundled version exists) or `missing`.
+    /// `outdated` (an older version left as it is: changed by the teacher, or unchanged but not
+    /// replaced because this app or session may not write it) or `missing`.
     pub state: String,
     pub version: Option<u32>,
     pub bundled_version: u32,
@@ -251,11 +252,14 @@ pub async fn editor_open(
     opdracht_id: String,
     title: String,
 ) -> Res<EditorOpened> {
-    editors.close_all();
     let session = editors.next.fetch_add(1, Ordering::SeqCst) + 1;
     let (live, files, timeout) = blocking(state, move |c| {
         let storage = c.storage()?;
-        let files = typst_svc::check_project_files(storage, &opdracht_id)?;
+        // Step 55a.3: an opdracht the session may read; the silent update only in one it may
+        // change.
+        check_opdracht_read(c, &opdracht_id)?;
+        let may_update = check_opdracht_change(c, &opdracht_id).is_ok();
+        let files = typst_svc::project_files(storage, &opdracht_id, may_update)?;
         let settings = EditorSettings::read(storage);
         let fonts = c.fonts();
         let data_dir = storage.data_dir().clone();
@@ -279,12 +283,17 @@ pub async fn editor_open(
         Ok((live, files, settings.compile_timeout))
     })
     .await?;
-    {
+    let closed = {
         let mut open = editors.open.lock().unwrap_or_else(PoisonError::into_inner);
-        // Another editor_open that finished meanwhile loses: one session at a time (review 8b m7).
-        open.clear();
+        // Only now, after the rights check: a refused open leaves the open editor alone (review
+        // 1.0 m9). Another editor_open that finished meanwhile loses too: one session at a time
+        // (review 8b m7).
+        let closed = std::mem::take(&mut *open);
         open.insert(session, Arc::new(live));
-    }
+        closed
+    };
+    // Stopped outside the lock, as `close_all` does.
+    drop(closed);
     Ok(EditorOpened {
         session,
         files: files.into_iter().map(project_file).collect(),
@@ -551,7 +560,9 @@ pub async fn project_files_status(
     opdracht_id: String,
 ) -> Res<Vec<ProjectFileInfo>> {
     blocking(state, move |c| {
-        let files = typst_svc::check_project_files(c.storage()?, &opdracht_id)?;
+        check_opdracht_read(c, &opdracht_id)?;
+        let may_update = check_opdracht_change(c, &opdracht_id).is_ok();
+        let files = typst_svc::project_files(c.storage()?, &opdracht_id, may_update)?;
         Ok(files.into_iter().map(project_file).collect())
     })
     .await
@@ -568,6 +579,7 @@ pub async fn restore_project_file(
     expected_hash: Option<String>,
 ) -> Res<String> {
     blocking(state, move |c| {
+        check_opdracht_change(c, &opdracht_id)?;
         Ok(typst_svc::restore_project_file(
             c.storage()?,
             &opdracht_id,

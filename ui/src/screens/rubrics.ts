@@ -6,6 +6,7 @@
 // (decision 25); a Gast reads and copies them to another sectie (step 50c). Rubrics are shared per
 // vak, like observaties.
 
+import { compareNames } from '../domain/ids';
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
@@ -33,10 +34,12 @@ import {
 
 /** The rubric's use, kept between renders; refreshed on every render. */
 let usage: Partial<Record<string, RubricUse[]>> = {};
+/** False when the last read of the use failed: Verwijderen then fails closed (review 1.0 n43). */
+let usageKnown = false;
 /** The rubrics of the last render, for the click handler. */
 let all: Rubric[] = [];
 
-export function usesOf(id: string): RubricUse[] {
+function usesOf(id: string): RubricUse[] {
   return usage[id] ?? [];
 }
 
@@ -45,7 +48,7 @@ function visible(rubrics: Rubric[]): Rubric[] {
   return rubrics
     .filter((r) => !r.schoolsoort.length || r.schoolsoort.some((s) => ss.has(s)))
     .filter((r) => matchesJaarlaagFilter(r.jaarlagen))
-    .sort((a, b) => a.naam.localeCompare(b.naam, 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
 }
 
 function edit(r: Rubric): void {
@@ -98,7 +101,7 @@ function toggleMenu(btn: HTMLElement): void {
     ]);
     return;
   }
-  const block = rubricDeleteBlock(usesOf(r.id).length);
+  const block = rubricDeleteBlock(usageKnown ? usesOf(r.id).length : null);
   void showCardMenu(btn, [
     writeAction({ icon: ICONS.pen, label: 'Bewerken', run: () => edit(r) }),
     writeAction({ icon: ICONS.copy, label: 'Dupliceren', run: () => duplicate(r) }),
@@ -142,7 +145,9 @@ export async function renderRubrics(): Promise<void> {
   wireList(container);
   try {
     usage = await Store.rubricUsage();
+    usageKnown = true;
   } catch (e) {
+    usageKnown = false;
     console.warn('[rubrics] usage', e);
   }
   all = Store.getRubricsSync();

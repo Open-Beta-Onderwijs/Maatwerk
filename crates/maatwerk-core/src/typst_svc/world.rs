@@ -334,8 +334,28 @@ fn load_mounted(
         return Err(FileError::IsDirectory);
     }
     let print = Fingerprint::of(&real).ok_or_else(|| FileError::NotFound(shown.into()))?;
-    let data = std::fs::read(&real).map_err(|e| FileError::from_io(e, shown))?;
+    // Review 1.0 M13 (03 m3): a planted multi-GB file in an opdracht folder is refused, not read
+    // whole on every PC that previews or prints it.
+    let cap = crate::storage::atomic::MAX_READ_BYTES;
+    if print.1 > cap {
+        return Err(too_large(shown, cap));
+    }
+    let data = crate::storage::atomic::read_capped(&real, cap).map_err(|e| {
+        if crate::storage::atomic::is_too_large(&e) {
+            too_large(shown, cap)
+        } else {
+            FileError::from_io(e, shown)
+        }
+    })?;
     Ok((Bytes::new(data), real, print))
+}
+
+fn too_large(shown: &Path, cap: u64) -> FileError {
+    FileError::Other(Some(EcoString::from(format!(
+        "{} is groter dan {} MiB",
+        shown.display(),
+        cap / (1024 * 1024)
+    ))))
 }
 
 /// `<root>/<parts>` looked up the way Windows and macOS do: each part by its exact name, else by
@@ -631,6 +651,22 @@ mod tests {
                 None,
                 "ambiguous"
             );
+        }
+    }
+
+    /// Review 1.0 M13 (03 m3): a mounted file over the read cap is refused, not read.
+    #[test]
+    fn a_mounted_file_over_the_read_cap_is_refused() {
+        let dir = tempfile::tempdir().unwrap();
+        let big = std::fs::File::create(dir.path().join("groot.png")).unwrap();
+        big.set_len(crate::storage::atomic::MAX_READ_BYTES + 1)
+            .unwrap();
+        std::fs::write(dir.path().join("klein.png"), "png").unwrap();
+        let w = world(vec![Mount::dir("/o", dir.path())]);
+        assert_eq!(w.file(id("/o/klein.png")).unwrap().as_slice(), b"png");
+        match w.file(id("/o/groot.png")) {
+            Err(FileError::Other(Some(msg))) => assert!(msg.contains("groter dan"), "{msg}"),
+            other => panic!("expected a refusal, got {other:?}"),
         }
     }
 

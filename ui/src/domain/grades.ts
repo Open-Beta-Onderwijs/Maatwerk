@@ -22,7 +22,7 @@ export function qKind(q: Pick<Question, 'kind'>): QuestionKind {
 }
 
 /** RTTI percentage per category, or 'NVT' when the category has no points. */
-export type RttiPct = number | 'NVT';
+type RttiPct = number | 'NVT';
 
 /** Points scored and possible. */
 export interface Points {
@@ -70,6 +70,20 @@ export function calcResults(
   po?: PoGrading | null,
 ): Results {
   return coreCall('calcResults', forGrading(exam), questionScores, override ?? null, po ?? null);
+}
+
+/**
+ * {@link calcResults} of a PO under the rubric given instead of the exam's own: the rubric the
+ * caller already resolved, or one category alone (the PO rapport, review 1.0 n39).
+ */
+export function calcResultsWithRubric(
+  exam: Pick<Exam, 'n_term' | 'questions'> & Partial<Pick<Exam, 'kind' | 'subject' | 'rubric_id'>>,
+  rubric: unknown,
+  questionScores: QuestionScores,
+  override?: Override | null,
+  po?: PoGrading | null,
+): Results {
+  return coreCall('calcResults', { ...exam, rubric }, questionScores, override ?? null, po ?? null);
 }
 
 /**

@@ -16,6 +16,11 @@
 //!   stdout or stderr, so it does not hold the run's pipes (review 40 m9).
 //! - `{"exit": 3}`: exit with that code (the default at the end is 0).
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "a test tool: reads its own local files (clippy.toml)"
+)]
+
 use std::path::PathBuf;
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;

@@ -13,7 +13,7 @@ const Y: &str = "2025-2026";
 
 // The operations with one per-test "seen on this PC" set (a test runs on its own thread).
 thread_local! {
-    static SEEN: std::cell::RefCell<Seen> = std::cell::RefCell::new(Seen::in_memory());
+    static SEEN: std::sync::Mutex<Seen> = std::sync::Mutex::new(Seen::in_memory());
 }
 
 fn read_thread(
@@ -21,11 +21,11 @@ fn read_thread(
     who: Option<&Session>,
     t: &ThreadId,
 ) -> crate::error::Result<ThreadView> {
-    SEEN.with(|seen| super::ops::read_thread(s, who, t, &seen.borrow()))
+    SEEN.with(|seen| super::ops::read_thread(s, who, t, &seen.lock().unwrap()))
 }
 
 fn list_threads(s: &Storage, who: Option<&Session>) -> crate::error::Result<Vec<ThreadSummary>> {
-    SEEN.with(|seen| super::ops::list_threads(s, who, &seen.borrow()))
+    SEEN.with(|seen| super::ops::list_threads(s, who, &seen.lock().unwrap()))
 }
 
 fn mark_read(
@@ -34,7 +34,7 @@ fn mark_read(
     t: &ThreadId,
     now: SystemTime,
 ) -> crate::error::Result<Option<String>> {
-    SEEN.with(|seen| super::ops::mark_read(s, who, t, now, &mut seen.borrow_mut()))
+    SEEN.with(|seen| super::ops::mark_read(s, who, t, now, seen))
 }
 
 /// Teachers A (`gebr-a`, group 3a: jaarlaag 3 Havo) and B (`gebr-b`, group 4a: jaarlaag 4) of nat,
@@ -435,14 +435,23 @@ fn the_message_file_shape_of_decision_125() {
 }
 
 #[test]
-fn the_first_message_raises_min_app_version() {
+fn messages_raise_nothing_below_the_folder_floor() {
+    // 0.41 and 0.44 are below the folder floor (decision 228, review 1.0 m31): no raise, also
+    // not on a school.json with a lower value.
     let (_t, s) = setup();
+    let school = || {
+        s.read_json(&RelPath::parse("school.json").unwrap())
+            .unwrap()
+            .unwrap()
+    };
+    let before = school();
     post(&s, "gebr-a", &t1(), &text("Hallo"), 1);
-    let school = s
-        .read_json(&RelPath::parse("school.json").unwrap())
-        .unwrap()
-        .unwrap();
-    assert_eq!(school["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
+    post(&s, "gebr-a", &rb1(), &text("Hallo"), 2);
+    assert_eq!(school(), before);
+    assert!(!crate::app_version::above_floor(BERICHTEN_MIN_APP_VERSION));
+    assert!(!crate::app_version::above_floor(
+        RUBRIC_BERICHTEN_MIN_APP_VERSION
+    ));
 }
 
 #[test]
@@ -868,20 +877,6 @@ fn a_rubric_thread_takes_colleagues_and_categorieen_only() {
 }
 
 #[test]
-fn the_first_rubric_message_raises_min_app_version_to_0_44() {
-    let (_t, s) = setup();
-    let school = || {
-        s.read_json(&RelPath::parse("school.json").unwrap())
-            .unwrap()
-            .unwrap()
-    };
-    post(&s, "gebr-a", &op1(), &text("Hallo"), 1);
-    assert_eq!(school()["minAppVersion"], BERICHTEN_MIN_APP_VERSION);
-    post(&s, "gebr-a", &rb1(), &text("Hallo"), 2);
-    assert_eq!(school()["minAppVersion"], RUBRIC_BERICHTEN_MIN_APP_VERSION);
-}
-
-#[test]
 fn a_deleted_rubric_hides_its_thread() {
     let (_t, s) = setup();
     post(&s, "gebr-a", &rb1(), &text("Hallo"), 1);
@@ -951,4 +946,46 @@ fn mark_read_writes_its_own_file() {
     // Nothing newer: the file is left as it is.
     mark_read(&s, a.as_ref(), &t1(), at(1)).unwrap();
     assert_eq!(rev(state), 1);
+}
+
+#[test]
+fn a_listing_reads_the_role_and_school_json_once() {
+    // Review 1.0 m30: one listing checks every thread against the role, the admin flag and
+    // `school.json` it read for the first thread; the next listing reads them again.
+    let (_t, s) = setup();
+    let p1 = ThreadId::parse("toets_2025-2026_p1").unwrap();
+    let t1_target = target_of(&s, &t1()).unwrap().unwrap();
+    let p1_target = target_of(&s, &p1).unwrap().unwrap();
+    let v = docent("gebr-v");
+    let mut viewer = super::access::Viewer::new(&s, Some(&v));
+    assert!(
+        viewer.may_read(&t1(), &t1_target, &[]).unwrap(),
+        "voorzitter"
+    );
+    // The voorzitter loses the sectie and is deactivated during the listing.
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &json!({ "naam": "S", "secties": {} }),
+        Expect::Any,
+    )
+    .unwrap();
+    s.write_json(
+        &RelPath::parse("gebruikers/gebr-v.json").unwrap(),
+        &json!({ "id": "gebr-v", "isAdmin": false, "actief": false, "vakken": ["nat"] }),
+        Expect::Any,
+    )
+    .unwrap();
+    assert!(
+        viewer.may_read(&p1, &p1_target, &[]).unwrap(),
+        "the listing keeps what it read"
+    );
+    assert!(
+        !may_read(&s, Some(&v), &p1, &p1_target, &[]).unwrap(),
+        "the next listing sees the change"
+    );
+    // A teacher of another vak reads neither, whichever thread came first.
+    let c = docent("gebr-c");
+    let mut viewer = super::access::Viewer::new(&s, Some(&c));
+    assert!(!viewer.may_read(&t1(), &t1_target, &[]).unwrap());
+    assert!(!viewer.may_read(&p1, &p1_target, &[]).unwrap());
 }

@@ -30,6 +30,11 @@ pub struct LocalConfig {
     /// The data folder chosen on this PC.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub data_dir: Option<PathBuf>,
+    /// An empty folder the teacher confirmed as the start of a new school ("Nieuwe gegevens
+    /// beginnen", review 1.0 M1): only this folder is seeded with a new key and admin, and only
+    /// while it is still empty. Cleared once the folder has its `config.json`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub new_data_dir: Option<PathBuf>,
     #[serde(flatten)]
     pub other: Map<String, Value>,
 }
@@ -38,6 +43,10 @@ impl LocalConfig {
     /// The config at `path`; empty when the file is missing or unreadable (a broken file must
     /// not stop the app: the teacher just chooses the folder again).
     pub fn load(path: &Path) -> LocalConfig {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the config file on this PC"
+        )]
         let Ok(bytes) = fs::read(path) else {
             return LocalConfig::default();
         };
@@ -113,7 +122,7 @@ pub fn locate(inputs: &Inputs<'_>) -> Option<Location> {
 }
 
 /// `data/` beside the program; `None` inside a macOS app bundle.
-pub fn beside_app(exe: &Path) -> Option<PathBuf> {
+pub(crate) fn beside_app(exe: &Path) -> Option<PathBuf> {
     if in_app_bundle(exe) {
         return None;
     }
@@ -121,7 +130,7 @@ pub fn beside_app(exe: &Path) -> Option<PathBuf> {
 }
 
 /// True for a path inside a macOS `.app` bundle (`Maatwerk.app/Contents/...`).
-pub fn in_app_bundle(path: &Path) -> bool {
+pub(crate) fn in_app_bundle(path: &Path) -> bool {
     let names: Vec<_> = path
         .components()
         .filter_map(|c| match c {
@@ -168,18 +177,35 @@ pub fn check_chosen(picked: &Path) -> Result<PathBuf> {
     if is_data_folder(&inner) {
         return Ok(inner);
     }
-    let entries = fs::read_dir(picked).map_err(|e| Error::io(picked.display().to_string(), e))?;
-    let mut others = entries.filter_map(|e| e.ok()).filter(|e| {
-        let name = e.file_name();
-        !NOISE.iter().any(|n| name == *n)
-    });
-    if others.next().is_none() {
+    if is_empty_folder(picked)? {
         return Ok(picked.to_path_buf());
     }
     refuse(
         "In deze map staan andere bestanden en geen gegevens van Maatwerk. Kies de gedeelde \
          gegevensmap (met config.json of de map data erin) of een lege map.",
     )
+}
+
+/// Whether `dir` holds nothing but the files a file manager or sync client drops in any folder
+/// ([`NOISE`]). An empty folder may also be a shared folder that has not synced yet, so the UI
+/// asks before starting a new school in it (review 1.0 M1).
+pub fn is_empty_folder(dir: &Path) -> Result<bool> {
+    let entries = fs::read_dir(dir).map_err(|e| Error::io(dir.display().to_string(), e))?;
+    let mut others = entries.filter_map(|e| e.ok()).filter(|e| {
+        let name = e.file_name();
+        !NOISE.iter().any(|n| name == *n)
+    });
+    Ok(others.next().is_none())
+}
+
+/// Whether the app may start a new school (key file, `config.json`, admin) in `location` when
+/// it holds nothing yet (review 1.0 M1). A folder chosen on this PC only when the teacher
+/// confirmed it as new ([`LocalConfig::new_data_dir`]): an empty chosen folder is more often a
+/// shared folder that is still syncing, and a key made there could replace the school's real
+/// one. `$MAATWERK_DATA_DIR`, the project's `data/` and `data/` beside the program are set up
+/// on purpose and seeded as before.
+pub fn may_seed(location: &Location, config: &LocalConfig) -> bool {
+    location.source != Source::Chosen || config.new_data_dir.as_deref() == Some(&*location.dir)
 }
 
 /// A Maatwerk data folder (any schema version) has `config.json` or `gebruikers/`.
@@ -328,6 +354,40 @@ mod tests {
         let bundle = root.join("Maatwerk.app/Contents/Resources");
         fs::create_dir_all(&bundle).unwrap();
         assert!(refused(&bundle).contains("programma zelf"));
+    }
+
+    /// Review 1.0 M1: an empty folder chosen on this PC is seeded only when the teacher
+    /// confirmed it as new; the other sources as before.
+    #[test]
+    fn review_1_0_m1_a_chosen_folder_is_seeded_only_when_confirmed() {
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().join("leeg");
+        fs::create_dir(&dir).unwrap();
+        fs::write(dir.join("desktop.ini"), b"").unwrap();
+        assert!(is_empty_folder(&dir).unwrap());
+        fs::write(dir.join("sleutels.json"), b"{}").unwrap();
+        assert!(!is_empty_folder(&dir).unwrap(), "a file synced");
+
+        let chosen = Location {
+            dir: dir.clone(),
+            source: Source::Chosen,
+        };
+        let mut config = LocalConfig {
+            data_dir: Some(dir.clone()),
+            ..LocalConfig::default()
+        };
+        assert!(!may_seed(&chosen, &config));
+        config.new_data_dir = Some(tmp.path().join("andere"));
+        assert!(!may_seed(&chosen, &config));
+        config.new_data_dir = Some(dir.clone());
+        assert!(may_seed(&chosen, &config));
+        for source in [Source::Env, Source::Dev, Source::BesideApp] {
+            let location = Location {
+                dir: dir.clone(),
+                source,
+            };
+            assert!(may_seed(&location, &LocalConfig::default()), "{source:?}");
+        }
     }
 
     #[test]

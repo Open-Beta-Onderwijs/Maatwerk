@@ -57,9 +57,9 @@
       },
       "trend": {
         "last": 3.3,
-        "average": 5.0,
-        "d": -1.7,
-        "level": "strongDown"
+        "average": 4.0,
+        "d": -0.7,
+        "level": "slightDown"
       },
       "se": {
         "raw": 5.46,
@@ -104,9 +104,9 @@
       },
       "trend": {
         "last": 2.1,
-        "average": 3.7,
-        "d": -1.6,
-        "level": "strongDown"
+        "average": 3.0,
+        "d": -0.9,
+        "level": "slightDown"
       },
       "se": {
         "raw": 4.5,
@@ -151,9 +151,9 @@
       },
       "trend": {
         "last": 3.1,
-        "average": 4.6,
-        "d": -1.5,
-        "level": "strongDown"
+        "average": 4.0,
+        "d": -0.9,
+        "level": "slightDown"
       },
       "se": {
         "raw": 4.875,
@@ -198,8 +198,8 @@
       },
       "trend": {
         "last": 5.4,
-        "average": 7.7,
-        "d": -2.3,
+        "average": 7.0,
+        "d": -1.6,
         "level": "strongDown"
       },
       "se": {
@@ -240,8 +240,8 @@
       },
       "trend": {
         "last": 4.7,
-        "average": 5.1,
-        "d": -0.4,
+        "average": 5.0,
+        "d": -0.3,
         "level": "level"
       },
       "se": {
@@ -287,8 +287,8 @@
       },
       "trend": {
         "last": 6.5,
-        "average": 4.4,
-        "d": 2.1,
+        "average": 4.0,
+        "d": 2.5,
         "level": "strongUp"
       },
       "se": {
@@ -334,9 +334,9 @@
       },
       "trend": {
         "last": 5.6,
-        "average": 4.8,
-        "d": 0.8,
-        "level": "slightUp"
+        "average": 4.0,
+        "d": 1.6,
+        "level": "strongUp"
       },
       "se": {
         "raw": 5.1,
@@ -382,8 +382,8 @@
       },
       "trend": {
         "last": 2.5,
-        "average": 4.2,
-        "d": -1.7,
+        "average": 4.0,
+        "d": -1.5,
         "level": "strongDown"
       },
       "se": {

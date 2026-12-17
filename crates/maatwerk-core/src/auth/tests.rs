@@ -26,13 +26,43 @@ fn user(s: &Storage, id: &str) -> Value {
 }
 
 #[test]
-fn pin_format_is_four_to_eight_digits() {
-    for ok in ["1234", "12345", "12345678", "0000"] {
+fn a_new_pin_is_five_to_eight_digits() {
+    for ok in ["12345", "12345678", "00000"] {
         assert!(check_pin_format(ok).is_ok(), "{ok}");
     }
-    for bad in ["123", "123456789", "12a45", " 12345", "１２３４", ""] {
+    // Decision 220: 4 digits no longer for a new PIN.
+    for bad in [
+        "1234",
+        "0000",
+        "123",
+        "123456789",
+        "12a45",
+        " 12345",
+        "１２３４５",
+        "",
+    ] {
         assert!(check_pin_format(bad).is_err(), "{bad}");
     }
+}
+
+#[test]
+fn decision_220_a_stored_four_digit_pin_still_logs_in() {
+    let (_t, s) = setup();
+    let rel = user_path("gebr-1").unwrap();
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("1234").unwrap());
+    s.write_json(&rel, &u, Expect::Any).unwrap();
+    let auth = Auth::new();
+    assert_eq!(
+        auth.verify_pin(&s, "gebr-1", "1234", Instant::now())
+            .unwrap(),
+        Check::Ok
+    );
+    // A change to another 4-digit PIN is refused.
+    let err = auth
+        .change_pin(&s, "1234", "4321", Instant::now(), SystemTime::now())
+        .unwrap_err();
+    assert!(err.to_string().contains("5 tot 8"), "{err}");
 }
 
 #[test]
@@ -97,7 +127,12 @@ fn first_pin_then_login_and_no_second_first_pin() {
     let err = auth
         .set_first_pin(&s, "gebr-1", "99999", SystemTime::now())
         .unwrap_err();
-    assert!(err.to_string().contains("al een pincode"), "{err}");
+    // Set on another PC meanwhile: the UI recognises the code, not the text (review 1.0 m52).
+    assert!(
+        matches!(&err, Error::Conflict { path, .. } if path == "gebruikers/gebr-1.json"),
+        "{err:?}"
+    );
+    assert_eq!(err.code(), "conflict");
     assert_eq!(
         auth.verify_pin(&s, "gebr-1", "12345", now).unwrap(),
         Check::Ok
@@ -442,24 +477,22 @@ fn a_login_carries_the_role_chosen_and_checks_it() {
 }
 
 #[test]
-fn a_login_raises_min_app_version_for_the_score_lock() {
+fn a_login_leaves_min_app_version_at_the_folder_floor() {
+    // The score lock's raise to 0.26 is below the folder floor (decision 228, review 1.0 m31):
+    // a login no longer writes school.json.
     let (_t, s) = setup();
     let school = RelPath::parse("school.json").unwrap();
     s.write_json(
         &school,
-        &json!({ "naam": "S", "minAppVersion": "0.14.0" }),
+        &json!({ "naam": "S", "minAppVersion": "0.47.0" }),
         Expect::Any,
     )
     .unwrap();
+    let before = s.read_json(&school).unwrap().unwrap();
     let auth = Auth::new();
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
-    let after = s.read_json(&school).unwrap().unwrap();
-    assert_eq!(
-        after["minAppVersion"],
-        crate::rights::RIGHTS_MIN_APP_VERSION
-    );
-    assert_eq!(after["naam"], "S");
+    assert_eq!(s.read_json(&school).unwrap().unwrap(), before);
 }
 
 #[test]
@@ -472,4 +505,121 @@ fn the_default_login_role_is_beheer_for_the_admin() {
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
     assert_eq!(auth.current().unwrap().role, Role::Docent(None));
+}
+
+#[test]
+fn review_1_0_m4_the_attempt_counter_survives_a_restart() {
+    let (t, s) = setup();
+    let file = t.path().join("app").join("pin-pogingen.json");
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("12345").unwrap());
+    s.write_json(&user_path("gebr-1").unwrap(), &u, Expect::Any)
+        .unwrap();
+
+    let auth = Auth::persistent(file.clone());
+    let start = Instant::now();
+    for i in 0..3 {
+        // Ten seconds apart, past each delay: every attempt counts.
+        let at = start + Duration::from_secs(10 * i);
+        let wrong = auth.verify_pin(&s, "gebr-1", "00000", at).unwrap();
+        assert!(matches!(wrong, Check::Wrong { .. }), "{wrong:?}");
+    }
+    drop(auth);
+
+    // A restart: the third wrong attempt still makes the next one wait (4 s).
+    let restarted = Auth::persistent(file.clone());
+    let wait = restarted
+        .verify_pin(&s, "gebr-1", "12345", Instant::now())
+        .unwrap();
+    assert!(matches!(wait, Check::Wait { .. }), "{wait:?}");
+    let later = Instant::now() + Duration::from_secs(5);
+    assert_eq!(
+        restarted.verify_pin(&s, "gebr-1", "00000", later).unwrap(),
+        Check::Wrong {
+            retry_after: delay_after(4)
+        },
+        "the count went on from 3"
+    );
+
+    // A right PIN clears it, also for the next start.
+    let later = later + Duration::from_secs(10);
+    assert_eq!(
+        restarted.verify_pin(&s, "gebr-1", "12345", later).unwrap(),
+        Check::Ok
+    );
+    let again = Auth::persistent(file.clone());
+    assert_eq!(
+        again
+            .verify_pin(&s, "gebr-1", "00000", Instant::now())
+            .unwrap(),
+        Check::Wrong {
+            retry_after: delay_after(1)
+        }
+    );
+
+    // A damaged file starts empty instead of failing the login.
+    std::fs::write(&file, b"{ not json").unwrap();
+    let damaged = Auth::persistent(file);
+    assert_eq!(
+        damaged
+            .verify_pin(&s, "gebr-1", "12345", Instant::now())
+            .unwrap(),
+        Check::Ok
+    );
+}
+
+/// Ultrareview 1.0 (2): an attempt from before this PC started (`Instant` cannot go back that
+/// far on Windows and macOS) is long past its delay; only the count goes on.
+#[test]
+fn an_attempt_older_than_the_uptime_is_expired() {
+    let (t, s) = setup();
+    let file = t.path().join("pin-pogingen.json");
+    let mut u = user(&s, "gebr-1");
+    u[PIN_FIELD] = json!(hash_secret("12345").unwrap());
+    s.write_json(&user_path("gebr-1").unwrap(), &u, Expect::Any)
+        .unwrap();
+    // 1970: before any PC's start.
+    std::fs::write(&file, r#"{ "pin:gebr-1": { "count": 9, "lastMs": 1 } }"#).unwrap();
+    let verify = |pin: &str| {
+        Auth::persistent(file.clone())
+            .verify_pin(&s, "gebr-1", pin, Instant::now())
+            .unwrap()
+    };
+    assert_eq!(
+        verify("00000"),
+        Check::Wrong {
+            retry_after: delay_after(10)
+        }
+    );
+    std::fs::write(&file, r#"{ "pin:gebr-1": { "count": 9, "lastMs": 1 } }"#).unwrap();
+    assert_eq!(verify("12345"), Check::Ok);
+}
+
+/// Review 1.0 m12: one admin rule, the login's role (`beheer`, still holding), and one code,
+/// `forbidden`. An admin who logged in as a docent of a vak is not the admin for that login.
+#[test]
+fn require_admin_checks_the_login_role_and_refuses_with_forbidden() {
+    let (_t, s) = setup();
+    let mut admin = user(&s, "admin");
+    admin["vakken"] = json!(["nat"]);
+    s.write_json(&user_path("admin").unwrap(), &admin, Expect::Any)
+        .unwrap();
+    let auth = Auth::new();
+    assert_eq!(auth.require_admin(&s).unwrap_err().code(), "forbidden");
+    auth.set_first_pin(&s, "admin", "12345", SystemTime::now())
+        .unwrap();
+    assert_eq!(auth.require_admin(&s).unwrap(), "admin");
+    auth.logout();
+    let now = Instant::now();
+    auth.verify_pin_as(&s, "admin", Role::Docent(Some("nat".into())), "12345", now)
+        .unwrap();
+    let err = auth.require_admin(&s).unwrap_err();
+    assert_eq!(err.code(), "forbidden", "{err}");
+    let err = auth.reset_pin(&s, "gebr-1", SystemTime::now()).unwrap_err();
+    assert_eq!(err.code(), "forbidden", "{err}");
+    // A docent is refused with the same code.
+    auth.logout();
+    auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
+        .unwrap();
+    assert_eq!(auth.require_admin(&s).unwrap_err().code(), "forbidden");
 }

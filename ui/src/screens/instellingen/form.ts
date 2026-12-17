@@ -25,7 +25,7 @@ export { SNAPSHOT_DEFAULTS, snapshotSettings, type SnapshotSettings };
 const LIMITS = SNAPSHOT_LIMITS;
 
 /** EditorSettings: `editor.compileTimeoutSeconds`, whole seconds. */
-export const COMPILE_TIMEOUT_DEFAULT = 30;
+const COMPILE_TIMEOUT_DEFAULT = 30;
 const COMPILE_TIMEOUT_LIMITS: [number, number] = [2, 300];
 
 /** The compile time limit in `instellingen.json`, or the default when missing or out of range. */

@@ -102,6 +102,7 @@ Bonus and diagnostic questions (normal 10 + 10, bonus 5, diag 5):
 - **Best attempt:** highest grade over original and resits (override included); the earliest wins
   a tie; attempts without a grade are skipped. Original 4,8, herkansing 6,2: 6,2 counts. Herkansing
   3,5: 4,8 counts.
+  A resit of a resit counts for the original (decision 31).
 - **Year average:** `sum(weging x best grade) / sum(weging)` over the year's tests with a grade;
   missing tests are not 0; `weging` of the original, default 1; PTA tests included; weging 0 falls
   out. Grades 6,0 (w1), 8,0 (w2), diagnostic 3,0 (w0): **7,3**.
@@ -158,7 +159,8 @@ affected (always afronden 1).
 - **Ranking (T9):** the text says "beste 33%" but is about the top 10%; "beste 67%" is about the
   next 10%. 25 grades: 2 and 3 students. 30 grades: 3 and 3. Shown from 10 grades (the comment says 3).
 - **Trend (decision 12, spec 2.4):** best attempt of the most recent counted test minus the
-  weighted year average; `|d| < 0,5` level, `0,5..1,0` slight, above 1,0 strong.
+  weighted year average as shown (decision 33); `|d| < 0,5` level, `0,5..1,0` slight, above 1,0
+  strong.
 
 ## 5. Architecture
 
@@ -192,7 +194,8 @@ Filled in as the user answers (2026-11-08).
     normal questions (B4); jaarlaag SE peers come from the student's own last year (B16).
 13. **Trend:** most recent = highest volgnummer in the selected year among the student's tests
     with a grade and weging above 0; d = the two rounded numbers on screen; levels from spec 2.4
-    (+0,4 level, +0,5 and +1,0 slight, +1,1 strong). One test: level. No grade: no arrow.
+    (+0,4 level, +0,5 and +1,0 slight, +1,1 strong). One test: level. No grade: no arrow. Until
+    55b the average in `d` was always at one decimal; decision 33 takes the shown one.
 14. **Charts:** rounded grades; half-open bins; boxplot as Excel QUARTILE.INC; last grade-group
     label becomes `≥8`.
 15. **Rapport numbers:** class % from the unrounded average (B12); advice level from the rounded %
@@ -246,3 +249,35 @@ Filled in as the user answers (2026-11-08).
     the grid shows the columns by name); Totaal 7,1 / 16 and Cijfer 5,4 as before; R 40%, T1 48%,
     T2 52%, I 23%. (Step 53.10: the text said Cijfer 5,0, which leaves out one student's override
     8,8; the grid has always shown 5,4. e2e `score-grid.spec.ts` "decision 29".)
+30. **No SE weight from another school year (user, 2026-12-14, PLAN-2 decision 223; review 1.0
+    m39):** the original that gives the weight (decision 10) is a test of the same school year. A
+    resit whose original is missing there uses its own weging SE, also when its parent id exists in
+    another year: that is another test. Orphan resit 8,0 (own weging SE 1), the parent id only in
+    another year with weging SE 3, next to 6,0 (w1): before (6,0 + 3 × 8,0) / 4 = 7,5, now **7,0**.
+31. **Resits of resits (user, 2026-12-14, PLAN-2 decision 223; review 1.0 m37):** a resit of a
+    resit belongs to the original at the start of the chain: one family, best attempt, the
+    original's weging. A 6,0 (w1), B resit of A 5,0, C resit of B 7,0, D 8,0 (w1): year average
+    before (6,0 + 8,0) / 2 = 7,0 (C left out), now (7,0 + 8,0) / 2 = **7,5**, and the SE the same.
+    A test that names itself as its parent is an original. The original is gone: the chain is one
+    orphan family with the weging of its oldest test. Tests that are each other's resit (a loop)
+    have no original: **not decided**, so they count as before (not in the year average; in the SE
+    each on its own, with its direct parent's weging). The app writes none of these;
+    Gegevenscontrole reports them. One helper (`attempts::origin`) for the families, the year and
+    SE average, the trend and the student's history.
+32. **A diagnostic test with a weging (user, 2026-12-14, PLAN-2 decision 222; review 1.0 m36):** a
+    test with `diagnostic: true` weighs 0 in the year and SE average and is never the trend's last
+    test, whatever weging its file has (the app writes 0). 6,0 (w1) and a diagnostic 3,0 (w1):
+    before 4,5, now **6,0**. As the weging, the flag is the original's, also for its resits. A
+    grade by hand outside 1,0-10,0 still counts as stored (65 next to 6,0: 35,5);
+    Gegevenscontrole warns.
+33. **Trend against the shown average (user, 2026-12-14, PLAN-2 decision 221; review 1.0 M16):**
+    `d` = the last grade (one decimal) minus the year average as the card shows it, under the
+    school's Cijfergemiddelden format; not rounded again, so under two decimals `d` is in
+    hundredths (last 7,8, average 7,35: 0,45, level). Under afronden 1 nothing changes.
+
+    | Last grade | Raw average | Format     | Shown | `d` before      | `d` now      |
+    | ---------- | ----------- | ---------- | ----- | --------------- | ------------ |
+    | 5,6        | 4,8         | afkappen 0 | 4     | 0,8 slightUp    | 1,6 strongUp |
+    | 7,8        | 7,45        | afronden 0 | 7     | 0,3 level       | 0,8 slightUp |
+    | 5,0        | 5,49        | afronden 0 | 5     | −0,5 slightDown | 0,0 level    |
+    | 8,0        | 7,25        | afronden 1 | 7,3   | 0,7 slightUp    | 0,7 slightUp |

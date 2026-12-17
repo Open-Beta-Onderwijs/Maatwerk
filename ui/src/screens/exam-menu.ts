@@ -29,18 +29,21 @@ import { perfSpan } from '../utils/perf';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
 import type { CardKind } from './toetsen/cards';
+import { deleteBlockText, type DeleteNoun } from './toetsen/delete-block';
 import { prebuildScoreModal } from './scores/build';
 import { exportExamScoresCsv, exportPoScoresCsv } from './scores/csv-save';
 import { openScoreModal } from './scores/modal';
 import { renderToetsenList } from './toetsen';
 
-/** Returns the reason the exam cannot be deleted, or null if it can. */
-async function deleteBlockReason(examId: string, year: string): Promise<string | null> {
+/** Returns the reason the exam (`noun`) cannot be deleted, or null if it can. */
+async function deleteBlockReason(
+  examId: string,
+  year: string,
+  noun: DeleteNoun,
+): Promise<string | null> {
   if (Store.examHasResits(examId, year))
-    return 'Er zijn herkansingen gekoppeld aan deze toets, verwijder die eerst.';
-  if (await Store.examHasScores(examId, year))
-    return 'Er zijn scores ingevoerd voor deze toets, de toets kan dus niet worden verwijderd.';
-  return null;
+    return deleteBlockText(noun, { resits: true, scores: false });
+  return deleteBlockText(noun, { resits: false, scores: await Store.examHasScores(examId, year) });
 }
 
 /**
@@ -134,7 +137,7 @@ async function poMenuItems(examId: string, kind: CardKind, year: string): Promis
         icon: ICONS.trash,
         label: 'PO verwijderen',
         danger: true,
-        disabled: (await deleteBlockReason(examId, year))?.replaceAll('toets', 'PO') ?? null,
+        disabled: await deleteBlockReason(examId, year, 'PO'),
         run: () => deleteExam(examId),
       },
     );
@@ -227,7 +230,7 @@ async function buildMenuItems(examId: string, kind: CardKind, year: string): Pro
         icon: ICONS.trash,
         label: 'Toets verwijderen',
         danger: true,
-        disabled: await deleteBlockReason(examId, year),
+        disabled: await deleteBlockReason(examId, year, 'toets'),
         run: () => deleteExam(examId),
       },
     );

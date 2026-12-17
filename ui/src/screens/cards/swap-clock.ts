@@ -14,7 +14,7 @@
 export const SWAP_HALF_MS = 4500;
 
 /** The group cards' interval against the student cards' (decision 97): the one constant. */
-export const GROUP_SWAP_FACTOR = 1.5;
+const GROUP_SWAP_FACTOR = 1.5;
 
 /** Half of the group cards' cycle: 6,75 s (whole milliseconds). */
 export const GROUP_SWAP_HALF_MS = Math.round(SWAP_HALF_MS * GROUP_SWAP_FACTOR);

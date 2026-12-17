@@ -1,10 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { oneAtATime } from './one-at-a-time';
 
 describe('oneAtATime (review 23 n1)', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('two calls that wait on a busy run start one after the other, never side by side', async () => {
+    vi.useFakeTimers();
     let active = 0;
     let most = 0;
     let dirty = true;
@@ -24,7 +29,9 @@ describe('oneAtATime (review 23 n1)', () => {
     expect(save.busy()).toBe(true);
     // Both wait on the first run; the old code let them both start right after it.
     dirty = true;
-    await Promise.all([first, save(), save()]);
+    const all = Promise.all([first, save(), save()]);
+    await vi.runAllTimersAsync();
+    await all;
     expect(most).toBe(1);
     expect(writes).toBe(1);
     expect(save.busy()).toBe(false);

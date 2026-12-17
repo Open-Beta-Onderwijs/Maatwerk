@@ -6,7 +6,7 @@
 // components/photo-crop.ts). The user id is made once, so the photo's name and
 // the user file always match (D28).
 
-import { closeModal, openModal } from '../shell/modals';
+import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/avatar';
@@ -18,6 +18,7 @@ import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
 import { photoPathFor } from './foto-wijzigen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { opaqueId } from '../domain/v2';
 
 /** A user file as the Gebruikers screens edit it: every user has a voornaam. */
 export type EditableUser = User & { voornaam: string };
@@ -40,7 +41,7 @@ const RING_NAMES = [
 ];
 
 /** The swatches: the 12, plus the user's own colour first when it is none of them. */
-export function ringChoices(current: string | null | undefined): { c: string; name: string }[] {
+function ringChoices(current: string | null | undefined): { c: string; name: string }[] {
   const list = RING_COLOURS.map((c, i) => ({ c, name: RING_NAMES[i]! }));
   const own = (current ?? '').trim();
   if (own && !RING_COLOURS.some((c) => c.toLowerCase() === own.toLowerCase()))
@@ -52,7 +53,7 @@ function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off:
   return items
     .map(([key, label]) => {
       const disabled = off.includes(key);
-      return `<button type="button" class="tog-btn ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
+      return `<button type="button" class="tog-btn tog-btn--control ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
         data-${kind}="${esc(key)}" aria-pressed="${on.includes(key)}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
     })
     .join('');
@@ -65,7 +66,7 @@ export async function openUserModal(
   const isNew = !user;
   const isAdmin = user?.isAdmin === true;
   // D28: one id, used for the file and for the photo.
-  const id = user?.id ?? `gebr-${Date.now()}`;
+  const id = user?.id ?? opaqueId('gebr');
   const title = isNew
     ? 'Gebruiker toevoegen'
     : isAdmin
@@ -194,6 +195,16 @@ export async function openUserModal(
           btn.setAttribute('aria-pressed', String(on));
         }),
       );
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      // The ring colour and the photo are not form fields.
+      const initial = formSnapshot(content);
+      const initialKleur = kleur;
+      guardModalClose(
+        () =>
+          formSnapshot(content) !== initial ||
+          kleur !== initialKleur ||
+          crop.choice().kind !== 'unchanged',
+      );
 
       const saveBtn = content.querySelector('#f-u-save') as HTMLButtonElement;
       saveBtn.addEventListener('click', async () => {
@@ -221,8 +232,8 @@ export async function openUserModal(
           setBusy(saveBtn, false);
           return;
         }
-        // Fields this form does not show (pinHash, recoveryCodeHashes, preferences)
-        // are kept from the record the form was opened with.
+        // Fields this form does not show (preferences) are kept from the record the form was
+        // opened with; the PIN fields stay as stored (the core keeps them, step 55a.3).
         const saved: EditableUser = {
           ...(user ?? {}),
           id,
@@ -272,7 +283,7 @@ export async function removePhotoFile(path: string): Promise<void> {
  * Puts the photo at `written` back as it was before a save that was then refused: the previous
  * photo when it lived there, else nothing (review 26-28 m2). Failures are only logged.
  */
-async function undoPhoto(
+export async function undoPhoto(
   written: string,
   before: string | null,
   beforeDataUrl: string | null,

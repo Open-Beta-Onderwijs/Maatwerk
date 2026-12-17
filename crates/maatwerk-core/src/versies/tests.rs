@@ -152,16 +152,13 @@ fn the_guard_refuses_a_taken_letter_and_a_bad_value() {
 }
 
 #[test]
-fn the_first_versie_raises_min_app_version_to_0_45() {
+fn a_versie_raises_nothing_below_the_folder_floor() {
+    // 0.45 is below the folder floor (decision 228, review 1.0 m31).
     let (_t, s) = setup();
     opdracht(&s, "op-1", json!({}));
-    assert_eq!(
-        min_app(&s),
-        None,
-        "an opdracht without a versie raises nothing"
-    );
     opdracht(&s, "op-2", json!({ "versie": "C" }));
-    assert_eq!(min_app(&s).as_deref(), Some(VERSIES_MIN_APP_VERSION));
+    assert_eq!(min_app(&s), None);
+    assert!(!crate::app_version::above_floor(VERSIES_MIN_APP_VERSION));
 }
 
 #[test]
@@ -192,7 +189,7 @@ fn versie_toevoegen_on_a_lone_opdracht_makes_a_and_b() {
             .unwrap()
             .is_some()
     );
-    assert_eq!(min_app(&s).as_deref(), Some(VERSIES_MIN_APP_VERSION));
+    assert_eq!(min_app(&s), None, "below the folder floor");
 }
 
 #[test]
@@ -232,6 +229,32 @@ fn letters_of_versions_in_another_vak_stay_taken() {
     assert_eq!(c.opdracht["versie"], "C");
     // The version in bio is not this session's to copy.
     assert!(add_version(&s, Some(&nat()), "op-b", at(1)).is_err());
+}
+
+/// Review 1.0 n25: a version whose `opdracht.json` does not read keeps its letter: choosing one
+/// refuses instead of giving it out again. The file being saved may itself be unreadable.
+#[test]
+fn an_unreadable_version_refuses_choosing_a_letter() {
+    let (_t, s) = setup();
+    opdracht(&s, "op-a", json!({ "versie": "A", "versieGroep": "op-a" }));
+    opdracht(&s, "op-b", json!({ "versie": "B", "versieGroep": "op-a" }));
+    let b = rel("opdrachten/op-b/opdracht.json");
+    std::fs::write(s.physical_path(&b).unwrap(), b"tampered").unwrap();
+    let err = add_version(&s, Some(&nat()), "op-a", at(0)).unwrap_err();
+    assert!(
+        err.to_string().contains("Opdracht op-b is onleesbaar"),
+        "{err}"
+    );
+    let c = rel("opdrachten/op-c/opdracht.json");
+    let dup = json!({ "id": "op-c", "versie": "B", "versieGroep": "op-a" });
+    let err = s.write_json(&c, &dup, Expect::Any).unwrap_err();
+    assert!(err.to_string().contains("onleesbaar"), "{err}");
+    // An opdracht without a group checks nothing; op-b itself is restored over its bad file.
+    s.write_json(&c, &json!({ "id": "op-c" }), Expect::Any)
+        .unwrap();
+    let fixed = json!({ "id": "op-b", "versie": "B", "versieGroep": "op-a" });
+    s.write_json(&b, &fixed, Expect::Unreadable).unwrap();
+    assert!(add_version(&s, Some(&nat()), "op-a", at(0)).is_ok());
 }
 
 #[test]

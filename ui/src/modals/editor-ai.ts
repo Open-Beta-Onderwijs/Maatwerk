@@ -5,6 +5,7 @@
 // logged-in teacher and the opdracht this editor was opened on (U10). No toets or score data
 // ever goes into the context (decision 54): the metadata is the opdracht's own fields.
 
+import { compareNames } from '../domain/ids';
 import type { AiApi, AiEvent, ProviderKey } from '../bridge/ai-api';
 import type { Json } from '../bridge/api';
 import { VAK_LABEL } from '../domain/editor-header';
@@ -81,7 +82,7 @@ export function aiEditorInfo(
   const others: OtherOpdrachtInfo[] = ctx.opdrachten
     .filter((x) => x.id !== o.id)
     .map((x) => ({ id: x.id, naam: x.naam ?? x.id, subtitle: levels(x) }))
-    .sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   return {
     available: ctx.gebruiker !== null,
     metadata,

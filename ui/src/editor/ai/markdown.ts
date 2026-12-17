@@ -7,7 +7,7 @@
 // is a line break (chat style; a plain-text Eigen CLI keeps its lines). Links are not followed
 // (the editor is an iframe): their text shows, the address is the tooltip.
 
-import { h } from './dom';
+import { h } from '../../utils/dom';
 
 export type Inline =
   | { t: 'text'; text: string }

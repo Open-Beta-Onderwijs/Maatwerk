@@ -26,10 +26,13 @@ pub const IMAGE_EXTS: [&str; 6] = ["png", "jpg", "jpeg", "gif", "svg", "webp"];
 
 /// Height of the editor's thumbnails (`nativeImage.resize({ height: 48 })`).
 const THUMB_HEIGHT: u32 = 48;
+/// Widest thumbnail (review 1.0 n10): a 16 384 x 1 image would otherwise be scaled to about
+/// 786 432 x 48 px (150 MB) for a 48 px high picture. Wider images are squeezed.
+const MAX_THUMB_WIDTH: u32 = 10 * THUMB_HEIGHT;
 
 /// Largest image an opdracht takes (review 6b n10), as the AI attachments: a phone photo is
 /// well under it.
-pub const MAX_IMAGE_BYTES: u64 = 25 * 1024 * 1024;
+pub(crate) const MAX_IMAGE_BYTES: u64 = 25 * 1024 * 1024;
 
 /// Decode limits for thumbnails (review 6a m4): a file claiming a huge size is refused before
 /// its pixels are allocated.
@@ -189,6 +192,13 @@ pub fn store(
             message: format!("Bestandstype .{ext} wordt niet ondersteund."),
         });
     }
+    // Every way in (a pasted image, the AI's, a picked file) gets the same limit (review 1.0 M13,
+    // 03 m3).
+    if bytes.len() as u64 > MAX_IMAGE_BYTES {
+        return Ok(Stored::Rejected {
+            message: too_large_message(&format!("{name}.{ext}")),
+        });
+    }
     let dir = images_dir(id)?;
     storage.ensure_dir(&dir)?;
     let existing: Vec<String> = storage
@@ -199,11 +209,25 @@ pub fn store(
     if !existing.is_empty() && !overwrite {
         return Ok(Stored::Exists { name });
     }
-    for f in &existing {
-        storage.delete(&dir.join(f)?)?;
-    }
+    // The new file first, then the others of the same name (another extension or case): a failed
+    // write keeps the old image (review 1.0 m10, 03 m5).
     let file = format!("{name}.{ext}");
     storage.write_bytes(&dir.join(&file)?, bytes, Expect::Any)?;
+    if !existing.is_empty() {
+        let now = storage.list_dir(&dir, false)?;
+        let listed_as_written = now.contains(&file);
+        for f in now
+            .iter()
+            .filter(|f| stem_of(f).eq_ignore_ascii_case(&name))
+        {
+            // On a case-insensitive file system the new file can keep an old name's case
+            // (`Foto.png` for `foto.png`): that entry is the new image.
+            let is_new = f == &file || (!listed_as_written && f.eq_ignore_ascii_case(&file));
+            if !is_new {
+                storage.delete(&dir.join(f)?)?;
+            }
+        }
+    }
     Ok(Stored::Saved {
         file: format!("images/{file}"),
         name,
@@ -234,22 +258,42 @@ pub fn import_file(
         });
     }
     let io = |e| Error::io(file_name, e);
+    let rejected = || {
+        Ok(Stored::Rejected {
+            message: too_large_message(file_name),
+        })
+    };
     let size = std::fs::metadata(path).map_err(io)?.len();
     if size > MAX_IMAGE_BYTES {
-        return Ok(Stored::Rejected {
-            message: format!(
-                "{file_name} is groter dan {} MB. Verklein de afbeelding en probeer het opnieuw.",
-                MAX_IMAGE_BYTES / (1024 * 1024)
-            ),
-        });
+        return rejected();
     }
-    let bytes = std::fs::read(path).map_err(io)?;
+    // Capped as well: the file may grow between the size check and the read.
+    let bytes = match crate::storage::atomic::read_capped(path, MAX_IMAGE_BYTES) {
+        Ok(bytes) => bytes,
+        Err(e) if crate::storage::atomic::is_too_large(&e) => return rejected(),
+        Err(e) => return Err(io(e)),
+    };
     store(storage, id, raw_name, &ext, &bytes, overwrite)
+}
+
+fn too_large_message(file_name: &str) -> String {
+    format!(
+        "{file_name} is groter dan {} MB. Verklein de afbeelding en probeer het opnieuw.",
+        MAX_IMAGE_BYTES / (1024 * 1024)
+    )
 }
 
 /// Every `opdrachten/<id>/opdracht.json` that parses and is not `null` (`readAllJson('opdrachten')`
 /// for the C14 layout). Folders without one, or with an unparsable one, are skipped.
-pub fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
+pub(crate) fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
+    Ok(read_all_with_ids(storage)?
+        .into_iter()
+        .map(|(_, v)| v)
+        .collect())
+}
+
+/// [`read_all`] with each folder's id (the rights filter by folder, step 55a.3).
+pub fn read_all_with_ids(storage: &Storage) -> Result<Vec<(String, serde_json::Value)>> {
     let mut out = Vec::new();
     for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
         if check_opdracht_id(&id).is_err() {
@@ -259,7 +303,7 @@ pub fn read_all(storage: &Storage) -> Result<Vec<serde_json::Value>> {
         if let Ok(Some(v)) = storage.read_json(&rel)
             && !v.is_null()
         {
-            out.push(v);
+            out.push((id, v));
         }
     }
     Ok(out)
@@ -383,7 +427,7 @@ fn cached_thumbnail(bytes: &[u8]) -> Option<String> {
 
 /// A 48 px high PNG data URL of an image, or `None` if it does not decode or exceeds the
 /// decode limits (review 6a m4).
-pub fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
+pub(crate) fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
     #[cfg(test)]
     THUMB_DECODES.set(THUMB_DECODES.get() + 1);
     let mut limits = Limits::default();
@@ -400,7 +444,7 @@ pub fn thumbnail_data_url(bytes: &[u8]) -> Option<String> {
         return None;
     }
     let width = ((u64::from(w) * u64::from(THUMB_HEIGHT) + u64::from(h) / 2) / u64::from(h))
-        .clamp(1, u64::from(u32::MAX)) as u32;
+        .clamp(1, u64::from(MAX_THUMB_WIDTH)) as u32;
     let thumb = img.resize_exact(width, THUMB_HEIGHT, FilterType::Triangle);
     let mut png = Vec::new();
     thumb
@@ -499,6 +543,28 @@ mod tests {
         }
     }
 
+    /// Review 1.0 M13 (03 m3): a pasted or AI image over the limit is refused by `store` itself.
+    #[test]
+    fn store_refuses_an_image_over_the_limit() {
+        let (_tmp, s) = storage();
+        let big = vec![0u8; MAX_IMAGE_BYTES as usize + 1];
+        match store(&s, "op_1", "groot", "png", &big, false).unwrap() {
+            Stored::Rejected { message } => {
+                assert!(
+                    message.starts_with("groot.png is groter dan 25 MB"),
+                    "{message}"
+                );
+            }
+            other => panic!("expected a refusal, got {other:?}"),
+        }
+        assert!(list(&s, "op_1").unwrap().is_empty());
+        let exact = vec![0u8; MAX_IMAGE_BYTES as usize];
+        assert!(matches!(
+            store(&s, "op_1", "net", "png", &exact, false).unwrap(),
+            Stored::Saved { .. }
+        ));
+    }
+
     #[test]
     fn store_list_overwrite_copy_delete() {
         let (_tmp, s) = storage();
@@ -554,6 +620,43 @@ mod tests {
         // Missing source and missing folder are fine.
         copy(&s, "nope", "op_3").unwrap();
         assert_eq!(delete_all(&s, "nope").unwrap(), None);
+    }
+
+    /// Review 1.0 m10 (03 m5): the new image is written before the old one goes, so a failed
+    /// write keeps the old image.
+    #[test]
+    fn a_failed_overwrite_keeps_the_old_image() {
+        let (_tmp, s) = storage();
+        store(&s, "op_1", "foto", "jpg", b"oud", false).unwrap();
+        // A folder where the new file would go: its write fails.
+        let root = s.data_dir().root().to_path_buf();
+        std::fs::create_dir_all(root.join("opdrachten/op_1/images/foto.png")).unwrap();
+        assert!(store(&s, "op_1", "foto", "png", &png(4, 4), true).is_err());
+        assert_eq!(
+            std::fs::read(root.join("opdrachten/op_1/images/foto.jpg")).unwrap(),
+            b"oud"
+        );
+    }
+
+    /// An overwrite that differs only in case leaves one file, the new bytes (both on a
+    /// case-insensitive and a case-sensitive file system).
+    #[test]
+    fn an_overwrite_in_another_case_leaves_one_file() {
+        let (_tmp, s) = storage();
+        store(&s, "op_1", "Foto", "png", b"oud", false).unwrap();
+        let saved = store(&s, "op_1", "foto", "png", b"nieuw", true).unwrap();
+        assert_eq!(
+            saved,
+            Stored::Saved {
+                file: "images/foto.png".into(),
+                name: "foto".into()
+            }
+        );
+        let dir = images_dir("op_1").unwrap();
+        let files = s.list_dir(&dir, false).unwrap();
+        assert_eq!(files.len(), 1, "{files:?}");
+        let rel = dir.join(&files[0]).unwrap();
+        assert_eq!(s.read_bytes(&rel).unwrap().unwrap(), b"nieuw");
     }
 
     #[test]
@@ -652,6 +755,17 @@ mod tests {
         );
         assert_eq!(thumbnail_data_url(&wide), None);
         assert!(thumbnail_data_url(&png(20, 10)).is_some());
+    }
+
+    /// Review 1.0 n10: a very wide image gets a thumbnail of bounded width.
+    #[test]
+    fn review_1_0_n10_a_very_wide_image_gets_a_bounded_thumbnail() {
+        let url = thumbnail_data_url(&png(MAX_DIMENSION, 1)).unwrap();
+        let bytes = base64::engine::general_purpose::STANDARD
+            .decode(url.split_once(',').unwrap().1)
+            .unwrap();
+        let thumb = image::load_from_memory(&bytes).unwrap();
+        assert_eq!((thumb.width(), thumb.height()), (MAX_THUMB_WIDTH, 48));
     }
 
     /// Review 6a m4: listing again does not decode again (cached by content).

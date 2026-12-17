@@ -7,10 +7,12 @@
 // the syllabus folder (fixed, read-only, Map openen). Opened from the editor's gear and the user
 // menu. Text goes in as text nodes (paths and commands come from the computer).
 
+import { userMessage } from '../../bridge/errors';
 import type { AiApi, AiDetection, AiProvider, CustomCli } from '../../bridge/ai-api';
 import { openDialog, type Dialog } from '../../components/dialog';
 import { switchControl } from '../../components/switch';
-import { h, icon } from '../../editor/ai/dom';
+import { icon } from '../../editor/ai/dom';
+import { h } from '../../utils/dom';
 import { installList, logoTile } from '../../editor/ai/install';
 import {
   CUSTOM_DEFAULT_ARGS,
@@ -451,7 +453,7 @@ export async function openAiSettings(opts: AiSettingsOptions): Promise<boolean> 
         await ai.saveSettings(gebruiker, next);
       } catch (e) {
         error.hidden = false;
-        error.textContent = e instanceof Error ? e.message : String(e);
+        error.textContent = userMessage(e);
         return;
       }
       saved = true;

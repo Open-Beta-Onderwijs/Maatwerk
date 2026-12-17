@@ -4,17 +4,15 @@
 // (`maatwerk-core::rights`) refuses a score write the session may not make; this module is the
 // same rule for the UI (which cells are locked) and the mock backend. Pure.
 
+import { vakkenFit } from './vakken';
 import { examWisSubs, type WisSubFields } from './wis-subs';
-
-/** The role string the backend gets at login. */
-export type BackendRole = 'docent' | 'beheer' | `bestuur:${string}`;
 
 export interface GroupLike {
   subject?: string;
   name?: string;
   subcategory?: string | null;
-  docenten?: readonly (string | number)[];
-  student_ids?: readonly (string | number)[];
+  docenten?: readonly string[];
+  student_ids?: readonly string[];
 }
 
 export interface ExamLike {
@@ -22,7 +20,7 @@ export interface ExamLike {
   subcategory?: string | null;
   subcategories?: readonly string[] | null;
   obs_ids?: readonly string[];
-  projectgroepen?: readonly { id: string; student_ids: readonly (string | number)[] }[];
+  projectgroepen?: readonly { id: string; student_ids: readonly string[] }[];
 }
 
 type Rec = Record<string, unknown> | null | undefined;
@@ -77,8 +75,8 @@ export function ownStudentIds(
   for (const g of groups) {
     if (g.subject?.toLowerCase() !== vak.toLowerCase()) continue;
     if (!groupFitsExam(g, exam)) continue;
-    if (!(g.docenten ?? []).some((d) => String(d) === userId)) continue;
-    for (const s of g.student_ids ?? []) out.add(String(s));
+    if (!strList(g.docenten).includes(userId)) continue;
+    for (const s of strList(g.student_ids)) out.add(s);
   }
   return out;
 }
@@ -106,10 +104,9 @@ const entry = (rec: Rec, key: string, exam: string): unknown => {
   const m = rec?.[key];
   return isObj(m) ? m[exam] : undefined;
 };
-const strList = (v: unknown): string[] =>
-  Array.isArray(v)
-    ? v.filter((x) => typeof x === 'string' || typeof x === 'number').map(String)
-    : [];
+/** The ids (or texts) in a list: an id is a text, a number is none (as the core's `ids.rs`). */
+export const strList = (v: unknown): string[] =>
+  Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
 
 /** Per exam id the entries that differ; `'*'` for any other key. */
 export function changedExams(old: Rec, next: Rec): Set<string> {
@@ -151,7 +148,7 @@ function clean(v: unknown): unknown {
 }
 
 /** The projectgroep's part of a PO entry, empty values left out (as the core). */
-export function groupGrading(rec: Rec, exam: string): Record<string, unknown> {
+function groupGrading(rec: Rec, exam: string): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const scores = clean(entry(rec, 'scores', exam));
   if (keep(scores)) out.scores = scores;
@@ -170,7 +167,10 @@ const sortedJson = (v: unknown): string =>
     isObj(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x,
   );
 
-/** Equal as JSON values (key order does not matter, as in the core). */
+/**
+ * Equal as JSON values, as the core's `same_json`: the key order does not matter, `7` and `7.0`
+ * are one number (review 1.0 n41).
+ */
 const same = (a: unknown, b: unknown) => sortedJson(a) === sortedJson(b);
 
 export interface ScoreWriteContext {
@@ -218,7 +218,6 @@ function examChangeAllowed(
       if (!same(entry(old, k, examId), entry(next, k, examId))) return false;
     const before = strList(entry(old, 'observations', examId));
     const after = strList(entry(next, 'observations', examId));
-    // As the core's `str_list`: numbers count as their text (review 35-36 n4).
     const listed = strList(exam.obs_ids);
     return (
       after.every((o) => before.includes(o)) &&
@@ -234,7 +233,8 @@ function examChangeAllowed(
   };
   if (!same(own(old), own(next))) return false;
   const mine = ctx.own(exam);
-  if (group.student_ids.some((m) => mine.has(String(m)))) return true;
+  const members = strList(group.student_ids);
+  if (members.some((m) => mine.has(m))) return true;
   // Ids only as text, as the core's `as_str` (review 35-36 n4).
   if (typeof group.id !== 'string') return false;
   const pg = (r: Rec): string | undefined => {
@@ -248,8 +248,7 @@ function examChangeAllowed(
     return pg(old) !== undefined || !Object.keys(groupGrading(old, examId)).length;
   if (pg(next) !== group.id) return false;
   const want = sortedJson(grading);
-  return group.student_ids
-    .map(String)
+  return members
     .filter((m) => m !== student)
     .some((m) => sortedJson(groupGrading(ctx.record(m), examId)) === want);
 }
@@ -307,4 +306,189 @@ export function forbiddenMessage(student: string, inOwnGroup = false): string {
     `Je mag de scores van leerling ${student} niet wijzigen: die leerling zit niet in een van ` +
     `je groepen${which}. De docent van de leerling, de sectievoorzitter of de sectiesecretaris kan dat wel.`
   );
+}
+
+// ── Reads and the other writes (step 55a.3, docs/reference/rights.md) ───────────────────────
+// As `maatwerk-core::rights::access`: what a file is, who reads it, who changes the files that
+// have no rule of their own above (school, students, groups, exams, rubrics, observaties,
+// photos). The mock backend uses these; the core is the rule.
+
+export type PathKind =
+  | { kind: 'config' | 'school' | 'settings' | 'user' | 'presence' | 'students' }
+  | { kind: 'group' | 'exam' | 'observatie' | 'rubric' | 'berichten' | 'other' }
+  | { kind: 'photo'; stem: string }
+  | { kind: 'score' | 'rtti'; vak: string }
+  | { kind: 'opdracht'; id: string; json: boolean };
+
+const YEAR_RE = /^\d{4}-\d{4}$/;
+const isJson = (f: string): boolean => f.length > 5 && f.toLowerCase().endsWith('.json');
+
+/** As `rights::kind_of`. */
+export function pathKind(relPath: string): PathKind {
+  const parts = relPath.split('/');
+  const low = parts.map((p) => p.toLowerCase());
+  if (low[0] === 'berichten' || low[0] === 'berichten-gelezen') return { kind: 'berichten' };
+  const [a = '', b = '', c = ''] = parts;
+  const [la = '', lb = '', lc = ''] = low;
+  if (parts.length === 1) {
+    if (la === 'config.json') return { kind: 'config' };
+    if (la === 'school.json') return { kind: 'school' };
+    if (la === 'instellingen.json') return { kind: 'settings' };
+  }
+  if (parts.length === 2) {
+    if (la === 'gebruikers' && isJson(b)) return { kind: 'user' };
+    if (la === 'afbeeldingen') {
+      // As the core's `rsplit_once('.')`: ".png" has the stem "" (review 1.0 n40).
+      const dot = b.lastIndexOf('.');
+      return { kind: 'photo', stem: dot >= 0 ? b.slice(0, dot) : b };
+    }
+    if (la === 'aanwezigheid' && isJson(b)) return { kind: 'presence' };
+    if (la === 'observaties' && isJson(b)) return { kind: 'observatie' };
+    if (la === 'rubrics' && isJson(b)) return { kind: 'rubric' };
+    if (YEAR_RE.test(a) && lb === `students-${a}.json`) return { kind: 'students' };
+  }
+  if (parts.length === 3 && YEAR_RE.test(a) && isJson(c)) {
+    if (lb === 'groups') return { kind: 'group' };
+    if (lb === 'exams') return { kind: 'exam' };
+  }
+  if (la === 'opdrachten' && b && parts.length >= 3)
+    return { kind: 'opdracht', id: b, json: parts.length === 3 && lc === 'opdracht.json' };
+  const score = scoreFile(relPath);
+  if (score) return { kind: 'score', vak: score[1] };
+  const rtti = rttiTemplateVak(relPath);
+  if (rtti) return { kind: 'rtti', vak: rtti };
+  return { kind: 'other' };
+}
+
+/** A login as the mock holds it: `docent:<vak>`, `bestuur:<vak>`, `beheer`, `gast:<vak>`. */
+export interface Login {
+  userId: string;
+  role: string;
+}
+
+/** The vak of a role, as `Access::vak`; a bare `docent` has none. */
+export function roleVak(role: string): string | null {
+  return /^(?:docent|bestuur|gast):(.+)$/.exec(role)?.[1] ?? null;
+}
+
+const readsVak = (role: string, vak: string): boolean =>
+  role === 'beheer' || roleVak(role)?.toLowerCase() === vak.toLowerCase();
+
+const subjectOf = (v: unknown): string | null => {
+  const s = (v as { subject?: unknown } | null | undefined)?.subject;
+  return typeof s === 'string' ? s : null;
+};
+
+/**
+ * As `Access::may_read`: config, school, users and photos for everyone; the rest after a login.
+ * `value` is the file's content (null when it is not known: judged by its path only);
+ * `opdrachtVakken` the `vakken` of the opdracht's `opdracht.json` (a gast's reads).
+ */
+export function mayReadPath(
+  login: Login | null,
+  relPath: string,
+  value: unknown,
+  opdrachtVakken: () => readonly string[] | null = () => null,
+): boolean {
+  const k = pathKind(relPath);
+  if (k.kind === 'config' || k.kind === 'school' || k.kind === 'user' || k.kind === 'photo')
+    return true;
+  if (!login) return false;
+  const role = login.role;
+  switch (k.kind) {
+    case 'presence':
+    case 'students':
+    case 'observatie':
+      return true;
+    case 'group':
+    case 'exam':
+    case 'rubric': {
+      if (value === null || value === undefined) return true;
+      const s = subjectOf(value);
+      return s !== null && readsVak(role, s);
+    }
+    case 'score':
+    case 'rtti':
+      return readsVak(role, k.vak);
+    case 'settings':
+      return role === 'beheer';
+    case 'opdracht': {
+      if (!role.startsWith('gast:')) return true;
+      // As an exam: `opdracht.json` is judged by its content once that is read.
+      if (k.json && (value === null || value === undefined)) return true;
+      const vakken = k.json ? strList((value as { vakken?: unknown }).vakken) : opdrachtVakken();
+      return vakken !== null && vakkenFit(vakken, roleVak(role)!);
+    }
+    default:
+      return false;
+  }
+}
+
+const BESTUUR_GROUP_FIELDS = new Set(['docenten', 'student_ids', '_meta']);
+/** The group without the fields the bestuur may change, compared by value (review 1.0 n40). */
+const withoutBestuurFields = (v: unknown): string => {
+  const o = isObj(v) ? v : {};
+  return sortedJson(
+    Object.fromEntries(Object.entries(o).filter(([k]) => !BESTUUR_GROUP_FIELDS.has(k))),
+  );
+};
+
+/**
+ * As `check_other_write` for a logged-in writer (not a gast, a deactivated user or a bare
+ * `docent`: those the caller refuses first): the refusal message, or null. `old` the stored
+ * file (null: new), `next` the new content (null: a delete).
+ */
+export function otherWriteRefusal(
+  login: Login,
+  kind: PathKind,
+  old: unknown,
+  next: unknown,
+): string | null {
+  if (kind.kind === 'config' || kind.kind === 'other')
+    return 'Dit bestand wijzigt Maatwerk alleen zelf.';
+  if (login.role === 'beheer') return null;
+  const vak = roleVak(login.role) ?? '';
+  const fitsVak = (v: unknown) => subjectOf(v)?.toLowerCase() === vak.toLowerCase();
+  switch (kind.kind) {
+    case 'photo':
+      return kind.stem === login.userId
+        ? null
+        : "Je mag alleen je eigen foto wijzigen; het logo, het watermerk en de foto's van anderen wijzigt de beheerder.";
+    case 'school':
+    case 'students':
+    case 'settings':
+      return 'Alleen de beheerder mag dit wijzigen.';
+    case 'group': {
+      const ok =
+        login.role.startsWith('bestuur:') &&
+        old != null &&
+        next != null &&
+        fitsVak(old) &&
+        withoutBestuurFields(old) === withoutBestuurFields(next);
+      return ok
+        ? null
+        : 'Alleen de beheerder maakt groepen en wijzigt hun gegevens; de sectievoorzitter of -secretaris wijzigt de leerlingen en docenten van een groep van het vak.';
+    }
+    case 'exam':
+    case 'rubric':
+      if ((old == null || fitsVak(old)) && (next == null || fitsVak(next))) return null;
+      return kind.kind === 'exam'
+        ? 'Deze toets hoort bij een ander vak: je wijzigt alleen toetsen van je eigen vak.'
+        : 'Deze rubric hoort bij een ander vak: je wijzigt alleen rubrics van je eigen vak.';
+    case 'observatie': {
+      const subjects = (v: unknown) => strList((v as { subjects?: unknown } | null)?.subjects);
+      if (old != null && !vakkenFit(subjects(old), vak))
+        return 'Deze observatie hoort bij een ander vak: je wijzigt alleen observaties van je eigen vak.';
+      if (next != null)
+        return vakkenFit(subjects(next), vak)
+          ? null
+          : 'Een observatie moet bij je eigen vak blijven horen: kies dat vak bij Vakken.';
+      const alone = old == null || subjects(old).every((s) => vakkenFit([s], vak));
+      return alone
+        ? null
+        : 'Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of vraag de beheerder hem te verwijderen.';
+    }
+    default:
+      return 'Dit mag je met je inlog niet wijzigen.';
+  }
 }

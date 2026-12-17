@@ -34,7 +34,7 @@ function scenario(): Record<string, string> {
 let Store: LegacyStore;
 let api: MockApi;
 beforeEach(async () => {
-  ({ Store, api } = await openStore({ files: scenario(), subject: 'nat' }));
+  ({ Store, api } = await openStore({ files: scenario(), subject: 'nat', bestuur: true }));
 });
 
 describe('Store.generation', () => {

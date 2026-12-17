@@ -230,6 +230,8 @@ fn s31_relevance() {
         "temp/a.json",
         "rapporten/a.json",
         "snapshots/state.json",
+        "Snapshots/state.json", // review 1.0 n21: top folders compare ASCII-case-insensitively
+        "TEMPLATES/a.typ",
         "opdrachten/_preview_x.typ",
         "_preview_x.json",
         "a.txt",
@@ -535,10 +537,15 @@ fn junction(target: &std::path::Path, link: &std::path::Path) -> std::io::Result
 
 // ── Driver ───────────────────────────────────────────────────────────────────
 
-fn recv_changes(rx: &mpsc::Receiver<Vec<Change>>, within: Duration) -> Vec<Change> {
-    let deadline = Instant::now() + within;
-    let mut out = vec![];
-    while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+/// Changes from `rx` until one for `path` arrives (at most [`WAIT`]): no fixed window that a
+/// loaded machine may miss (review 1.0 m61).
+fn recv_until(rx: &mpsc::Receiver<Vec<Change>>, path: &str) -> Vec<Change> {
+    let deadline = Instant::now() + WAIT;
+    let mut out: Vec<Change> = vec![];
+    while !out.iter().any(|c| c.rel_path == path) {
+        let Some(left) = deadline.checked_duration_since(Instant::now()) else {
+            break;
+        };
         match rx.recv_timeout(left) {
             Ok(batch) => out.extend(batch),
             Err(_) => break,
@@ -547,28 +554,47 @@ fn recv_changes(rx: &mpsc::Receiver<Vec<Change>>, within: Duration) -> Vec<Chang
     out
 }
 
+/// The ceiling of a wait for an event that should come soon.
+const WAIT: Duration = Duration::from_secs(20);
+
+/// Waits until `n` OS watches have been started (signalled on `started`), at most [`WAIT`].
+fn wait_starts(started: &mpsc::Receiver<usize>, n: usize) -> usize {
+    let deadline = Instant::now() + WAIT;
+    let mut seen = 0;
+    while seen < n {
+        let Some(left) = deadline.checked_duration_since(Instant::now()) else {
+            break;
+        };
+        match started.recv_timeout(left) {
+            Ok(count) => seen = count,
+            Err(_) => break,
+        }
+    }
+    seen
+}
+
 #[test]
 fn s39_after_a_notification_error_the_os_watch_is_restarted() {
     let tmp = tempfile::tempdir().unwrap();
     let dir = DataDir::open(tmp.path()).unwrap();
     let starts = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&starts);
+    let (started_tx, started) = mpsc::channel();
     let start: Box<StartOsWatch> = Box::new(move |_root, tx| {
-        if counted.fetch_add(1, Ordering::SeqCst) == 0 {
+        let n = counted.fetch_add(1, Ordering::SeqCst);
+        if n == 0 {
             let _ = tx.send(Msg::WatchError("boom".into()));
         }
+        let _ = started_tx.send(n + 1);
         Ok(Box::new(()))
     });
     let options = WatchOptions {
         poll: Duration::from_secs(60),
         restart: Duration::from_millis(200),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while starts.load(Ordering::SeqCst) < 2 && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    wait_starts(&started, 2);
     watcher.close();
     assert_eq!(starts.load(Ordering::SeqCst), 2);
 }
@@ -581,7 +607,7 @@ fn s39_polling_continues_without_os_notifications() {
     let options = WatchOptions {
         poll: Duration::from_millis(700),
         restart: Duration::from_secs(60),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let (tx, rx) = mpsc::channel();
     let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
@@ -589,7 +615,7 @@ fn s39_polling_continues_without_os_notifications() {
     });
     watcher.wait_ready();
     write_file(dir.root(), "a.json", "{}");
-    let got = recv_changes(&rx, Duration::from_secs(3));
+    let got = recv_until(&rx, "a.json");
     watcher.close();
     assert_eq!(got, [change("a.json", ChangeKind::Added, None)]);
 }
@@ -619,7 +645,7 @@ fn driver_reports_external_writes_but_not_own_writes() {
     other
         .write_bytes(&RelPath::parse("extern.json").unwrap(), b"{}", Expect::Any)
         .unwrap();
-    let got = recv_changes(&rx, Duration::from_secs(3));
+    let got = recv_until(&rx, "extern.json");
     watcher.close();
     assert_eq!(got, [change("extern.json", ChangeKind::Added, None)]);
 }
@@ -633,22 +659,45 @@ fn m1_review_os_notifications_are_started_afresh_periodically() {
     let dir = DataDir::open(tmp.path()).unwrap();
     let starts = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&starts);
+    let (started_tx, started) = mpsc::channel();
+    let start: Box<StartOsWatch> = Box::new(move |_root, _tx| {
+        let _ = started_tx.send(counted.fetch_add(1, Ordering::SeqCst) + 1);
+        Ok(Box::new(()))
+    });
+    let options = WatchOptions {
+        poll: Duration::from_secs(60),
+        restart: Duration::from_secs(60),
+        refresh: Some(Duration::from_millis(100)),
+    };
+    let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
+    wait_starts(&started, 3);
+    watcher.close();
+    assert!(starts.load(Ordering::SeqCst) >= 3);
+}
+
+/// Review 1.0 m29: a recursive inotify watch walks the whole data folder, so only Windows
+/// restarts it on a timer.
+#[test]
+fn m29_os_notifications_are_refreshed_on_windows_only() {
+    assert_eq!(WatchOptions::default().refresh.is_some(), cfg!(windows));
+    let tmp = tempfile::tempdir().unwrap();
+    let dir = DataDir::open(tmp.path()).unwrap();
+    let starts = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&starts);
     let start: Box<StartOsWatch> = Box::new(move |_root, _tx| {
         counted.fetch_add(1, Ordering::SeqCst);
         Ok(Box::new(()))
     });
     let options = WatchOptions {
         poll: Duration::from_secs(60),
-        restart: Duration::from_secs(60),
-        refresh: Duration::from_millis(100),
+        restart: Duration::from_millis(50),
+        refresh: None,
     };
     let watcher = Watcher::start_with(dir, codec(), options, start, |_| {});
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while starts.load(Ordering::SeqCst) < 3 && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    watcher.wait_ready();
+    std::thread::sleep(Duration::from_millis(300));
     watcher.close();
-    assert!(starts.load(Ordering::SeqCst) >= 3);
+    assert_eq!(starts.load(Ordering::SeqCst), 1);
 }
 
 #[test]
@@ -715,25 +764,27 @@ fn n6_a_panic_in_the_watcher_thread_restarts_it() {
     let options = WatchOptions {
         poll: Duration::from_millis(700),
         restart: Duration::from_millis(100),
-        refresh: Duration::from_secs(60),
+        refresh: Some(Duration::from_secs(60)),
     };
     let calls = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&calls);
     let (tx, rx) = mpsc::channel();
+    let (panicking_tx, panicking) = mpsc::channel();
     let watcher = Watcher::start_with(dir.clone(), codec(), options, start, move |b| {
         if counted.fetch_add(1, Ordering::SeqCst) == 0 {
+            let _ = panicking_tx.send(());
             panic!("callback failed");
         }
         let _ = tx.send(b);
     });
     watcher.wait_ready();
     write_file(dir.root(), "a.json", "{}");
-    let deadline = Instant::now() + Duration::from_secs(5);
-    while calls.load(Ordering::SeqCst) == 0 && Instant::now() < deadline {
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    // Signalled by the first call, just before it panics (review 1.0 m61: no fixed window).
+    panicking
+        .recv_timeout(WAIT)
+        .expect("the first change reaches the callback");
     write_file(dir.root(), "b.json", "{}");
-    let got = recv_changes(&rx, Duration::from_secs(4));
+    let got = recv_until(&rx, "b.json");
     watcher.close();
     assert_eq!(got, [change("b.json", ChangeKind::Added, None)]);
 }
@@ -894,6 +945,19 @@ fn access_events_are_not_passed_on() {
     );
     assert_eq!(
         event_msg(event(EventKind::Modify(ModifyKind::Any))),
+        Some(vec![path.clone()])
+    );
+    // Review 1.0 n20: an attribute change (chmod, OneDrive) is no content change either.
+    assert_eq!(
+        event_msg(event(EventKind::Modify(ModifyKind::Metadata(
+            notify::event::MetadataKind::Any
+        )))),
+        None
+    );
+    assert_eq!(
+        event_msg(event(EventKind::Modify(ModifyKind::Data(
+            notify::event::DataChange::Any
+        )))),
         Some(vec![path.clone()])
     );
 }

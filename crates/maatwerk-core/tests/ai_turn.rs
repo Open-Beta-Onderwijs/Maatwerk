@@ -3,6 +3,11 @@
 //! Whole turns against the fake CLI (decision 61): proposal, Maatwerk's fix rounds, resume,
 //! not logged in, time-out, not found.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
@@ -11,7 +16,7 @@ use std::sync::atomic::AtomicBool;
 use std::time::Duration;
 
 use maatwerk_core::ai::detect::SearchPath;
-use maatwerk_core::ai::history::Conversation;
+use maatwerk_core::ai::history::{Conversation, RunEndKind};
 use maatwerk_core::ai::provider::{
     AiSettings, Builtin, CustomCli, ProviderKey, ProviderOverride, Resolved,
 };
@@ -311,4 +316,106 @@ fn an_unclear_login_check_lets_the_cli_run() {
     provider.login_probe = Some(maatwerk_core::ai::provider::split_args(&probe).unwrap());
     let r = run(f.turn(provider, Duration::from_secs(60)));
     assert_eq!(r.outcome, Outcome::Proposal, "{:?}", r.answer);
+}
+
+/// Review 1.0 M15: a session id Maatwerk made is kept only once a run started with it. Refused
+/// by the login check, the next (logged-in) turn starts a new session (`args`), it does not
+/// resume one that never existed.
+#[test]
+fn a_refused_first_turn_keeps_no_session() {
+    let f = fixture();
+    let first = f.script(
+        "a.json",
+        json!([
+            {"out": r#"{"type":"result","subtype":"success","result":"Nieuw gesprek","is_error":false}"#}
+        ]),
+    );
+    let next = f.script(
+        "b.json",
+        json!([
+            {"out": r#"{"type":"result","subtype":"success","result":"Hervat","is_error":false}"#}
+        ]),
+    );
+    let settings = AiSettings {
+        overrides: [(
+            Builtin::Claude,
+            ProviderOverride {
+                command: Some(fake().to_string_lossy().into_owned()),
+                args: Some(format!("{first} --session-id {{session}}")),
+                args_next: Some(format!("{next} --resume {{session}}")),
+            },
+        )]
+        .into(),
+        ..AiSettings::default()
+    };
+    let mut claude = settings
+        .resolve(&ProviderKey::parse("claude").unwrap())
+        .unwrap();
+    let probe = f.script("login.json", json!([{"out": "{\"loggedIn\": false}"}]));
+    claude.login_probe = Some(maatwerk_core::ai::provider::split_args(&probe).unwrap());
+    let r = run(f.turn(claude.clone(), Duration::from_secs(60)));
+    assert_eq!(r.outcome, Outcome::NotLoggedIn);
+    assert_eq!(f.history("claude").session, None);
+
+    let probe = f.script("login.json", json!([{"out": "{\"loggedIn\": true}"}]));
+    claude.login_probe = Some(maatwerk_core::ai::provider::split_args(&probe).unwrap());
+    let r = run(f.turn(claude.clone(), Duration::from_secs(60)));
+    assert_eq!(r.answer.as_deref(), Some("Nieuw gesprek"));
+    assert!(f.history("claude").session.is_some(), "the run used it");
+    let r = run(f.turn(claude, Duration::from_secs(60)));
+    assert_eq!(r.answer.as_deref(), Some("Hervat"));
+}
+
+/// Review 1.0 m21: a missing CLI leaves an answer in the history, not a lone teacher message.
+#[test]
+fn a_missing_cli_is_answered_in_the_history() {
+    let f = fixture();
+    let mut provider = f.custom("", "");
+    provider.command = "no-such-ai-cli".into();
+    run(f.turn(provider, Duration::from_secs(5)));
+    let h = f.history("custom-fake");
+    assert_eq!(h.messages.len(), 2);
+    assert!(!h.messages[1].from_teacher);
+    assert_eq!(h.messages[1].text, "no-such-ai-cli is niet gevonden.");
+}
+
+/// Review 1.0 m21: an error during the run keeps the turn in the history, with the error.
+#[test]
+fn an_error_during_the_run_keeps_the_turn() {
+    let f = fixture();
+    let mut provider = f.custom("", "");
+    // Not a placeholder the settings screen would save: the expansion fails in the run loop.
+    provider.args = "{nosuch}".into();
+    let err = run_turn(
+        f.turn(provider, Duration::from_secs(5)),
+        &Arc::new(AtomicBool::new(false)),
+        |_| {},
+    )
+    .unwrap_err();
+    let h = f.history("custom-fake");
+    assert_eq!(h.messages.len(), 2);
+    let summary = h.messages[1].run.as_ref().unwrap();
+    assert_eq!(summary.end, RunEndKind::Failed);
+    let text = summary.error.as_deref().unwrap();
+    assert!(text.starts_with("Onbekende plaatshouder"), "{text}");
+    assert!(err.to_string().contains(text), "{err}");
+}
+
+/// Review 1.0 m23: a fix round for a CLI without resume keeps the whole request (the rules and
+/// the teacher's message) and adds the errors.
+#[test]
+fn a_fix_round_without_resume_keeps_the_request() {
+    let f = fixture();
+    let args = f.script(
+        "s.json",
+        json!([{"write": "opdracht.typ", "content": "#let x = ("}]),
+    );
+    let r = run(f.turn(f.custom(&args, ""), Duration::from_secs(120)));
+    assert_eq!(r.fix_rounds, 3);
+    let key = ProviderKey::parse("custom-fake").unwrap();
+    let work = f.layout.workdir("opd-1", &key).unwrap();
+    let request = fs::read_to_string(work.join(".maatwerk/request.md")).unwrap();
+    assert!(request.contains("Maak er twee vragen van."), "{request}");
+    assert!(request.contains("does not compile"), "{request}");
+    assert_eq!(request.matches("does not compile").count(), 1, "{request}");
 }

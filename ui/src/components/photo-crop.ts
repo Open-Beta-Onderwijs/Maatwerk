@@ -8,6 +8,7 @@
 //
 // Positions go through the CSSOM (el.style.x), not style attributes: strict CSP.
 
+import { userMessage } from '../bridge/errors';
 import { ringForDark } from './avatar';
 import {
   fitScale,
@@ -24,7 +25,7 @@ import {
 const AREA: Size = { width: 300, height: 190 };
 const PREVIEW = 72;
 
-export type PhotoChoice =
+type PhotoChoice =
   | { kind: 'unchanged' }
   | { kind: 'removed' }
   /** A new square photo, JPEG, base64 without the data: prefix. */
@@ -202,7 +203,7 @@ export function mountPhotoCrop(host: HTMLElement, opts: PhotoCropOptions): Photo
       show(await loadImage(await readFile(file)), true);
       frame.focus({ preventScroll: true });
     } catch (e) {
-      opts.onError?.(e instanceof Error ? e.message : String(e));
+      opts.onError?.(userMessage(e));
     }
   });
   removeBtn.addEventListener('click', () => {

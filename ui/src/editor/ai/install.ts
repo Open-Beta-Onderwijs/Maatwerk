@@ -5,10 +5,11 @@
 // styles/ai-install.css (tokens only, so both documents can load it).
 
 import type { AiProvider, InstallHelp } from '../../bridge/ai-api';
-import { copyText, h, monogramEl } from './dom';
+import { copyText, h } from '../../utils/dom';
+import { monogramEl } from './dom';
 
 /** Who makes each CLI. */
-export const MAKER: Record<string, string> = {
+const MAKER: Record<string, string> = {
   claude: 'Anthropic',
   codex: 'OpenAI',
   gemini: 'Google',
@@ -18,7 +19,7 @@ export const MAKER: Record<string, string> = {
 };
 
 /** The install command for this computer (Windows or macOS/Linux). */
-export function installCommand(help: InstallHelp, windows = /Windows/i.test(navigator.userAgent)) {
+function installCommand(help: InstallHelp, windows = /Windows/i.test(navigator.userAgent)) {
   return windows ? help.windows : help.unix;
 }
 

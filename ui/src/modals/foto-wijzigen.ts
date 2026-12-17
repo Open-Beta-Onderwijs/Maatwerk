@@ -5,7 +5,7 @@
 // The photo is saved as afbeeldingen/<user id>.jpg (D28: the name follows the
 // user id) and the user file gets the path, merged like the preferences.
 
-import { removePhotoFile } from './gebruiker-edit';
+import { removePhotoFile, undoPhoto } from './gebruiker-edit';
 import { closeModal, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import {
@@ -65,7 +65,14 @@ export async function openFotoWijzigen(
             foto = photoPathFor(user.id);
             await api.savePhoto(foto, choice.base64);
           }
-          const saved = await Store.saveOwnPhoto(foto);
+          let saved: User | null;
+          try {
+            saved = await Store.saveOwnPhoto(foto);
+          } catch (e) {
+            // The record is not saved: the photo file goes back as it was (review 1.0 m10).
+            if (foto) await undoPhoto(foto, user.foto ?? null, current);
+            throw e;
+          }
           // Removed and saved: the file goes too (review 26-28 m2 rest).
           if (!foto && user.foto) void removePhotoFile(user.foto);
           forgetAvatarPhotos(); // the new photo under the same name shows at once

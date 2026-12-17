@@ -14,7 +14,7 @@ use std::path::{Path, PathBuf};
 use crate::error::{Error, Result};
 
 /// Environment variable that overrides the data folder location (tests, manual runs).
-pub const DATA_DIR_ENV: &str = "MAATWERK_DATA_DIR";
+pub(crate) const DATA_DIR_ENV: &str = "MAATWERK_DATA_DIR";
 
 /// A validated relative path inside the data folder, stored with `/` separators.
 #[derive(Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -196,7 +196,7 @@ impl DataDir {
     }
 
     /// Path relative to the root with `/` separators, for paths found by walking the folder.
-    pub fn rel_of(&self, abs: &Path) -> Option<String> {
+    pub(crate) fn rel_of(&self, abs: &Path) -> Option<String> {
         let rest = abs.strip_prefix(&self.root).ok()?;
         let parts: Option<Vec<&str>> = rest.components().map(|c| c.as_os_str().to_str()).collect();
         Some(parts?.join("/"))
@@ -227,7 +227,7 @@ fn without_verbatim_prefix(s: &str) -> String {
 }
 
 /// `YYYY-YYYY` year folder name (`main.js:126`).
-pub fn is_year_name(name: &str) -> bool {
+pub(crate) fn is_year_name(name: &str) -> bool {
     let b = name.as_bytes();
     b.len() == 9
         && b[4] == b'-'

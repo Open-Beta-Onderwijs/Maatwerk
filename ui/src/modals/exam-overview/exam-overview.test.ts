@@ -5,11 +5,12 @@ import { describe, expect, it, vi } from 'vitest';
 // The Store is only needed by data.ts's loader; these tests use the pure parts.
 vi.mock('../../store', () => ({ Store: {} }));
 
+import { Store } from '../../store';
 import { calcResults } from '../../domain/grades';
 import type { Exam, ScoreRecord, Student } from '../../domain/types';
 import { totalQuestions } from '../../domain/total-exam';
 import { groupColor } from './charts';
-import type { ExamOverviewData, StudentData } from './data';
+import { reloadExamOverview, type ExamOverviewData, type StudentData } from './data';
 import { overviewTabs } from './index';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, verloopPoints } from './rtti-obs';
@@ -243,5 +244,41 @@ describe('exam overview of a total exam', () => {
     const recs: ScoreRecord = { scores: { a: { q1: 5, q2: 10 }, t: { P: 20 } } };
     const points = await verloopPoints(exams, '3', [{ id: '1' }], async () => recs);
     expect(points.map((p) => p.exam.id)).toEqual(['a']);
+  });
+});
+
+describe('background refresh of the exam overview (review 1.0 M10)', () => {
+  it('reads the exam again, so a changed N-term reaches every grade', async () => {
+    let exams: Exam[] = [exam({ id: 'x', n_term: 1 })];
+    const recs: Record<string, ScoreRecord> = {
+      '1': { scores: { x: { q1: 5, q2: 10 } } },
+      '2': { scores: { x: { q1: 2, q2: 3 } } },
+    };
+    Object.assign(Store, {
+      getExams: async () => exams,
+      getStudentsSync: () => [{ id: '1' }, { id: '2' }],
+      getGroupsSync: () => [],
+      getObservatiesSync: () => [],
+      preloadScores: async () => {},
+      getStudentScores: async (id: string) => recs[id] ?? null,
+    });
+    const gradesUnder = (ex: Exam) =>
+      ['1', '2'].map((id) => calcResults(ex, recs[id]!.scores![ex.id]!, null).grade);
+
+    const before = await reloadExamOverview('x', '2026-2027', false);
+    if (before === 'gone') throw new Error('exam gone');
+    expect(before.grades).toEqual(gradesUnder(exams[0]!));
+
+    // A colleague changes the N-term: the store holds a new exam object.
+    exams = [exam({ id: 'x', n_term: 1.5 })];
+    const after = await reloadExamOverview('x', '2026-2027', false);
+    if (after === 'gone') throw new Error('exam gone');
+    expect(after.exam.n_term).toBe(1.5);
+    expect(after.grades).toEqual(gradesUnder(exams[0]!));
+    expect(after.grades).not.toEqual(before.grades);
+
+    // Deleted meanwhile: the overview closes with the notice.
+    exams = [];
+    expect(await reloadExamOverview('x', '2026-2027', false)).toBe('gone');
   });
 });

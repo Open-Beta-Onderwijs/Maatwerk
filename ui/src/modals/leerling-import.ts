@@ -15,7 +15,7 @@ import { askSchoolYear } from './school-year';
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The preview: counts, then every student as it will be imported, changes marked. */
-export function studentPreviewHtml(rows: readonly StudentImportRow[]): string {
+function studentPreviewHtml(rows: readonly StudentImportRow[]): string {
   if (!rows.length) return '<p class="hint">Geen leerlingen gevonden.</p>';
   const stripped = rows.filter((r) => r.achternaamWas !== undefined).length;
   const invalid = rows.filter((r) => r.geslachtInvalid !== undefined).length;

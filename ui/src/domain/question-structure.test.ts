@@ -12,6 +12,14 @@ import {
 } from './question-structure';
 
 describe('question structure', () => {
+  it('a section past the tenth keeps the last label (review 1.0 n37)', () => {
+    const qs = blankQuestions(2);
+    cascadeStructure(qs, [1, 12], 'roman');
+    expect(qs.map((q) => q.section)).toEqual(['I', 'X']);
+    cascadeStructure(qs, [1, 12], 'alpha2');
+    expect(qs.map((q) => q.section)).toEqual(['A', 'J']);
+  });
+
   it('numbers in each mode from the same boundaries', () => {
     const labels = (mode: string) => {
       const qs = blankQuestions(3);

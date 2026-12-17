@@ -7,7 +7,7 @@
  */
 
 import { stampMeta as stampMetaBy } from '../domain/ids';
-import { errorCode, refusalReason, type BackendError } from '../bridge/errors';
+import { errorCode, refusalReason, userMessage, type BackendError } from '../bridge/errors';
 import { decode, encode } from '../domain/v2';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
 import { changed, invalidate } from './cache';
@@ -22,11 +22,18 @@ const writeQueues = new Map<string, Promise<unknown>>();
 /** Runs `fn` after all earlier queued work on `relPath` (own writes, external refreshes). */
 export function serialize<T>(relPath: string, fn: () => Promise<T>): Promise<T> {
   const queued = (writeQueues.get(relPath) ?? Promise.resolve()).then(fn, fn);
-  writeQueues.set(
-    relPath,
-    queued.catch(() => {}),
-  );
+  const tail: Promise<unknown> = queued.catch(() => {});
+  writeQueues.set(relPath, tail);
+  // Settled and still the last in line: forget the path (review 1.0 n33).
+  void tail.then(() => {
+    if (writeQueues.get(relPath) === tail) writeQueues.delete(relPath);
+  });
   return queued;
+}
+
+/** Paths with queued work; for tests. */
+export function queuedPathCount(): number {
+  return writeQueues.size;
 }
 
 /**
@@ -111,8 +118,9 @@ export async function deleteFile(relPath: string): Promise<void> {
 }
 
 /**
- * readJsonVersioned. Any failed read throws "onleesbaar" without a code, as before step 44b
- * (review 44 m1: a tampered file too). Corrupt JSON carries its hash: saving with that hash
+ * readJsonVersioned. Any failed read throws a plain Error without a code, as before step 44b
+ * (review 44 m1: a tampered file too), with the teacher's text; the path and the backend's English
+ * message go to the log only (ultrareview 1.0 U1). Corrupt JSON carries its hash: saving with that hash
  * replaces exactly the unreadable file (review 4a m4).
  */
 async function readVersioned(relPath: string): Promise<{ data: unknown; hash: string | null }> {
@@ -121,10 +129,8 @@ async function readVersioned(relPath: string): Promise<{ data: unknown; hash: st
   } catch (e) {
     const error = e as BackendError;
     const hash = errorCode(e) === 'corrupt_json' ? (error.details?.found ?? null) : null;
-    throw Object.assign(
-      new Error(`Bestand ${relPath} is onleesbaar: ${error?.message ?? String(e)}`),
-      { unreadableHash: hash },
-    );
+    console.warn(`[store] ${relPath} not read:`, error?.message ?? e);
+    throw Object.assign(new Error(userMessage(e)), { unreadableHash: hash });
   }
 }
 

@@ -5,12 +5,13 @@
 //! the groups. A damaged exam, score or group file is skipped, as the UI does; an unreadable
 //! students file (one per year, which every number needs) fails the call (review 38 n1).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use serde_json::{Map, Value};
 
 use crate::error::Result;
 use crate::grades::{Exam, Group};
+use crate::ids::{text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::scores::{WIS_SUBS, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
@@ -23,8 +24,6 @@ pub struct YearData {
     pub exams: Vec<Exam>,
     /// Student id -> score file, as stored (key order kept: the history order depends on it).
     pub records: HashMap<String, Value>,
-    /// Ids of the diagnostic tests (`diagnostic: true`; the crate's `Exam` has no such field).
-    pub diagnostic: HashSet<String>,
     /// Exam id -> wiskunde bovenbouw variants (`wisa`-`wisd`, lower case, A-D order), for the
     /// exams that have any (the crate's `Exam` has no `subcategory`; decision 188: several).
     pub wis_sub: HashMap<String, Vec<String>>,
@@ -34,17 +33,8 @@ pub struct YearData {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Student {
     pub id: String,
-    /// Years 4-6 (`isUpperSchool` of the card: `jaarlaag`, else the stamklas's leading digits).
+    /// Years 4-6 (`isUpperSchool` of [`student_jaarlaag`]).
     pub upper: bool,
-}
-
-/// An id as the UI compares it (`String(id)`).
-pub fn id_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) if !s.is_empty() => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
 }
 
 /// `Number(x)` of the UI for a jaarlaag: a number, or a trimmed numeric string; empty is 0.
@@ -58,7 +48,7 @@ fn js_number(v: &Value) -> Option<f64> {
 }
 
 /// Years 4-6 (`isUpperSchool`).
-pub fn is_upper(jaarlaag: Option<&Value>) -> bool {
+pub(crate) fn is_upper(jaarlaag: Option<&Value>) -> bool {
     jaarlaag
         .and_then(js_number)
         .is_some_and(|n| (4.0..=6.0).contains(&n))
@@ -67,8 +57,17 @@ pub fn is_upper(jaarlaag: Option<&Value>) -> bool {
 /// The leading digits of a stamklas (`jaarlaagFromStamklas`): "4h2" is "4"; a number counts as
 /// its text, as the UI's `String(stamklas)`.
 fn jaarlaag_from_stamklas(stamklas: Option<&Value>) -> Value {
-    let text = stamklas.and_then(id_text).unwrap_or_default();
+    let text = stamklas.and_then(text_or_number).unwrap_or_default();
     Value::String(text.chars().take_while(char::is_ascii_digit).collect())
+}
+
+/// A student's jaarlaag (`studentJaarlaag`, decision 230): the leading digits of `jaarlaag`,
+/// else, when it has none (missing, null, empty, blank, " 5", "x"), those of the stamklas.
+fn student_jaarlaag(student: &Value) -> Value {
+    match jaarlaag_from_stamklas(student.get("jaarlaag")) {
+        Value::String(s) if s.is_empty() => jaarlaag_from_stamklas(student.get("stamklas")),
+        digits => digits,
+    }
 }
 
 fn rel(path: &str) -> Result<RelPath> {
@@ -76,7 +75,7 @@ fn rel(path: &str) -> Result<RelPath> {
 }
 
 /// Every rubric file, as stored.
-pub fn load_rubrics(storage: &Storage) -> Result<Vec<Value>> {
+pub(crate) fn load_rubrics(storage: &Storage) -> Result<Vec<Value>> {
     storage.read_all_json(&rel("rubrics")?)
 }
 
@@ -101,22 +100,21 @@ fn attach_rubric(exam: &mut Map<String, Value>, rubrics: &[Value]) {
 }
 
 /// One year of one vak.
-pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) -> Result<YearData> {
-    let mut diagnostic = HashSet::new();
+pub(crate) fn load_year(
+    storage: &Storage,
+    year: &str,
+    vak: &str,
+    rubrics: &[Value],
+) -> Result<YearData> {
     let mut wis_sub = HashMap::new();
     let exams = storage
         .read_all_json(&rel(&format!("{year}/exams"))?)?
         .into_iter()
         .filter(|e| e.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|e| {
-            if e.get("diagnostic") == Some(&Value::Bool(true))
-                && let Some(id) = e.get("id").and_then(id_text)
-            {
-                diagnostic.insert(id);
-            }
             let subs = exam_wis_subs(&e);
-            if let (false, Some(id)) = (subs.is_empty(), e.get("id").and_then(id_text)) {
-                wis_sub.insert(id, subs);
+            if let (false, Some(id)) = (subs.is_empty(), text_of(&e, "id")) {
+                wis_sub.insert(id.to_owned(), subs);
             }
             let Value::Object(mut map) = e else {
                 return None;
@@ -138,13 +136,12 @@ pub fn load_year(storage: &Storage, year: &str, vak: &str, rubrics: &[Value]) ->
         year: year.into(),
         exams,
         records,
-        diagnostic,
         wis_sub,
     })
 }
 
 /// The year's students (`students-<year>.json`), in file order.
-pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
+pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
     let list = storage.read_json(&rel(&format!("{year}/students-{year}.json"))?)?;
     // `{ "students": [...] }`; any other shape (the v1 bare array too) has no students.
     let Some(Value::Array(items)) = list.as_ref().and_then(|v| v.get("students")) else {
@@ -153,14 +150,8 @@ pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
     Ok(items
         .iter()
         .filter_map(|s| {
-            let id = id_text(s.get("id")?)?;
-            // `s.jaarlaag ?? jaarlaagOf(s)`: only a missing or null jaarlaag falls back.
-            let upper = match s.get("jaarlaag") {
-                None | Some(Value::Null) => {
-                    is_upper(Some(&jaarlaag_from_stamklas(s.get("stamklas"))))
-                }
-                some => is_upper(some),
-            };
+            let id = text_of(s, "id")?.to_owned();
+            let upper = is_upper(Some(&student_jaarlaag(s)));
             Some(Student { id, upper })
         })
         .collect())
@@ -168,7 +159,7 @@ pub fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student>> {
 
 /// The vak's groups of the year (`subject` = `vak`) that have students, and per group id its
 /// wiskunde bovenbouw variant (`wisa`-`wisd`) when it has one (field or name, as the rights).
-pub fn load_groups(
+pub(crate) fn load_groups(
     storage: &Storage,
     year: &str,
     vak: &str,
@@ -231,19 +222,63 @@ mod tests {
                 .map(|s| s.id)
                 .collect()
         };
-        write(r#"{"students": [{"id": 900001}, {"id": "s2"}]}"#);
-        assert_eq!(ids(&storage), ["900001", "s2"]);
+        // Review 1.0 m14: an id is a text (0.47), not a number and not empty.
+        write(r#"{"students": [{"id": 900001}, {"id": ""}, {"id": "s2"}]}"#);
+        assert_eq!(ids(&storage), ["s2"]);
         // The v1 bare array is no longer read (step 42, the user's OK).
         write(r#"[{"id": "s1"}]"#);
         assert!(ids(&storage).is_empty());
     }
 
+    /// Review 1.0 m46 (decision 225, quirk B36): an "H4a" stamklas has no leading digit, but the
+    /// student's `jaarlaag` (the CSV column) still makes the student a bovenbouw student here;
+    /// the stamklas digits count only when the student has no jaarlaag.
     #[test]
-    fn ids_as_the_ui_compares_them() {
-        assert_eq!(id_text(&json!(900001)).as_deref(), Some("900001"));
-        assert_eq!(id_text(&json!("s1")).as_deref(), Some("s1"));
-        assert_eq!(id_text(&json!("")), None);
-        assert_eq!(id_text(&json!(null)), None);
+    fn a_stamklas_without_a_leading_digit_uses_the_students_jaarlaag() {
+        let tmp = tempfile::tempdir().unwrap();
+        let storage =
+            Storage::create_with_lock_dir(tmp.path().join("data"), &tmp.path().join("locks"))
+                .unwrap();
+        storage.ensure_year("2025-2026").unwrap();
+        let rel = RelPath::parse("2025-2026/students-2025-2026.json").unwrap();
+        let list = json!({ "students": [
+            { "id": "h4a", "stamklas": "H4a", "jaarlaag": "4" },
+            { "id": "v5b", "stamklas": "V5b", "jaarlaag": 5 },
+            { "id": "4h2", "stamklas": "4h2" },
+            { "id": "3a", "stamklas": "3a", "jaarlaag": "3" },
+            { "id": "h4b", "stamklas": "H4b" },
+            // Decision 230: a jaarlaag without leading digits (`studentJaarlaag`) is missing too,
+            // e.g. '' from a student CSV without the Jaarlaag column; the stamklas counts.
+            { "id": "empty", "stamklas": "4a", "jaarlaag": "" },
+            { "id": "blank", "stamklas": "5b", "jaarlaag": "  " },
+            { "id": "text", "stamklas": "6c", "jaarlaag": "x" },
+            { "id": "null", "stamklas": "4d", "jaarlaag": null },
+            { "id": "digits", "stamklas": "3b", "jaarlaag": "4a" },
+            { "id": "spaced", "stamklas": "3c", "jaarlaag": " 5" },
+        ]});
+        storage
+            .write_json(&rel, &list, crate::storage::Expect::Any)
+            .unwrap();
+        let upper: Vec<(String, bool)> = load_students(&storage, "2025-2026")
+            .unwrap()
+            .into_iter()
+            .map(|s| (s.id, s.upper))
+            .collect();
+        let want = [
+            ("h4a", true),
+            ("v5b", true),
+            ("4h2", true),
+            ("3a", false),
+            ("h4b", false),
+            ("empty", true),
+            ("blank", true),
+            ("text", true),
+            ("null", true),
+            ("digits", true),
+            ("spaced", false),
+        ]
+        .map(|(id, u)| (id.to_owned(), u));
+        assert_eq!(upper, want);
     }
 
     #[test]

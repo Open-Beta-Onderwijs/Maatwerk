@@ -68,7 +68,7 @@ pub fn split_args(s: &str) -> Result<Vec<String>> {
 }
 
 /// The placeholders an argument string may use.
-pub const PLACEHOLDERS: [&str; 8] = [
+pub(crate) const PLACEHOLDERS: [&str; 8] = [
     "prompt", "request", "workdir", "session", "check", "images", "run", "secs",
 ];
 
@@ -102,7 +102,7 @@ impl Placeholders {
     }
 
     /// Splits `args` and fills in the placeholders.
-    pub fn expand(&self, args: &str) -> Result<Vec<String>> {
+    pub(crate) fn expand(&self, args: &str) -> Result<Vec<String>> {
         let mut out = Vec::new();
         for token in split_args(args)? {
             if token == "{images}" {
@@ -152,7 +152,7 @@ fn is_name(s: &str) -> bool {
 
 /// Checks an argument string as the settings screen saves it: it splits, and every
 /// placeholder is known (`{images}` only as a whole token).
-pub fn validate_args(args: &str) -> Result<()> {
+pub(crate) fn validate_args(args: &str) -> Result<()> {
     for token in split_args(args)? {
         if token == "{images}" {
             continue;

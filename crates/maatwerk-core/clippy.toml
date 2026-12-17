@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Review 1.0 M13: every read of a file in the shared data folder goes through the capped reader
+# (`storage::atomic::read_retrying` and friends, security m3), so a planted multi-GB file is
+# refused instead of read into memory on every PC. An audited read of a local file carries
+# `#[allow(clippy::disallowed_methods, reason = "...")]`.
+disallowed-methods = [
+  { path = "std::fs::read", reason = "shared-folder files: use storage::atomic::read_retrying (capped)" },
+  { path = "std::fs::read_to_string", reason = "shared-folder files: use storage::atomic::read_text_retrying (capped)" },
+  { path = "std::io::Read::read_to_end", reason = "unbounded: use storage::atomic::read_all_capped" },
+  { path = "std::io::Read::read_to_string", reason = "unbounded: use storage::atomic::read_all_capped" },
+]

@@ -43,8 +43,8 @@ use crate::storage::Storage;
 /// (user, 2026-11-01). The old editor compiled 600 ms after the last key; Step 8b measured 1-2 ms
 /// per incremental compile. Work stays bounded without a wait: updates that arrive during a
 /// compile are merged into the next one, and an overtaken compile is dropped before its pages
-/// are rendered. The editor UI delays showing new errors instead (`editor-init.js`).
-pub const DEFAULT_DEBOUNCE: Duration = Duration::ZERO;
+/// are rendered. The editor UI delays showing new errors instead (`ui/src/editor/preview.ts`).
+pub(crate) const DEFAULT_DEBOUNCE: Duration = Duration::ZERO;
 
 /// The compile time limit when `instellingen.json` sets none (user, 2026-11-01).
 pub const DEFAULT_COMPILE_TIMEOUT: Duration = Duration::from_secs(30);
@@ -73,9 +73,9 @@ impl Default for EditorSettings {
 
 impl EditorSettings {
     /// Allowed `compileTimeoutSeconds`: whole seconds in this range.
-    pub const TIMEOUT_RANGE: (u64, u64) = (2, 300);
+    pub(crate) const TIMEOUT_RANGE: (u64, u64) = (2, 300);
 
-    pub fn from_json(instellingen: Option<&Value>) -> EditorSettings {
+    pub(crate) fn from_json(instellingen: Option<&Value>) -> EditorSettings {
         let (min, max) = EditorSettings::TIMEOUT_RANGE;
         let seconds = instellingen
             .and_then(|v| v.get("editor"))
@@ -231,7 +231,7 @@ impl EditorSession {
 
     /// Drops the buffer of `path`: the file is read from the project again (e.g. after
     /// "Herstel standaardversie" wrote the bundled `lib.typ`, review 8a n4).
-    pub fn unset_file(&mut self, path: &RelPath) -> Result<()> {
+    pub(crate) fn unset_file(&mut self, path: &RelPath) -> Result<()> {
         check_editable(path)?;
         if self.world.unset_file(&format!("/{}", path.as_str())) {
             self.current = false;
@@ -256,7 +256,7 @@ impl EditorSession {
     /// The next compile reads every disk file again, also one the fingerprint (modification
     /// time and length) would miss, e.g. an image the app just overwrote with one of the same
     /// size (review 8a m3).
-    pub fn reload_disk_files(&mut self) {
+    pub(crate) fn reload_disk_files(&mut self) {
         self.world.forget_disk_files();
     }
 
@@ -267,7 +267,7 @@ impl EditorSession {
 
     /// The last good document if it was compiled from the sources as they are now, so its
     /// spans point to the right places (jumps, review 8a n7), with its generation.
-    pub fn current_document(&self) -> Option<(&PagedDocument, u64)> {
+    pub(crate) fn current_document(&self) -> Option<(&PagedDocument, u64)> {
         let document = self.document.as_ref().filter(|_| self.current)?;
         Some((document, self.preview_generation?))
     }
@@ -404,7 +404,7 @@ fn millis(d: Duration) -> u64 {
 }
 
 /// The Dutch message of the watchdog's error update.
-pub fn timeout_message(timeout: Duration) -> String {
+pub(crate) fn timeout_message(timeout: Duration) -> String {
     format!(
         "Het compileren duurde langer dan {} seconden en is afgebroken. Maak de opdracht \
          kleiner of vraag de beheerder om de tijdslimiet (Instellingen) te verhogen.",
@@ -1417,20 +1417,52 @@ mod tests {
 
     #[test]
     fn review_8a_m6_close_during_a_compile_returns_at_once_and_sends_nothing() {
-        let (_tmp, editor, rx) = live("A", Duration::ZERO);
+        // The session's clock runs at the start of every compile: once armed, it reports that
+        // the compile has started and then holds it until the gate opens. No fixed sleeps and
+        // no elapsed-time bound (review 1.0 m61): close must return while the compile is held.
+        let tmp = tempfile::tempdir().unwrap();
+        let dir = tmp.path().to_owned();
+        let armed = Arc::new(AtomicBool::new(false));
+        let (started_tx, started) = mpsc::channel::<()>();
+        let (gate_tx, gate) = mpsc::channel::<()>();
+        let hook = Arc::new(Mutex::new((started_tx, gate)));
+        let factory = {
+            let armed = armed.clone();
+            move || {
+                let (armed, hook) = (armed.clone(), hook.clone());
+                Ok(session(&dir, "A").with_clock(move || {
+                    if armed.swap(false, Ordering::SeqCst) {
+                        let hook = hook.lock().unwrap();
+                        hook.0.send(()).unwrap();
+                        let _ = hook.1.recv_timeout(WAIT);
+                    }
+                    fixed_now()
+                }))
+            }
+        };
+        let (tx, rx) = mpsc::channel();
+        let editor = LiveEditor::start(factory, LiveOptions::default(), move |u| {
+            let _ = tx.send(u);
+        })
+        .unwrap();
         rx.recv_timeout(WAIT).unwrap();
-        editor.update_ok(main_typ(), SLOW.to_owned());
-        // The slow compile is running (the default time limit is far away).
-        std::thread::sleep(Duration::from_millis(200));
-        let started = Instant::now();
-        editor.close();
-        assert!(
-            started.elapsed() < Duration::from_secs(2),
-            "close waited for the compile: {:?}",
-            started.elapsed()
-        );
+
+        armed.store(true, Ordering::SeqCst);
+        editor.update_ok(main_typ(), pages_text("A", "B"));
+        started.recv_timeout(WAIT).unwrap();
+        let (closed_tx, closed) = mpsc::channel();
+        std::thread::spawn(move || {
+            editor.close();
+            closed_tx.send(()).unwrap();
+        });
+        let returned = closed.recv_timeout(WAIT);
+        let _ = gate_tx.send(());
+        assert!(returned.is_ok(), "close waited for the compile");
         // The sink is gone with the coordinator: no update for the abandoned compile.
-        assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+        assert!(matches!(
+            rx.recv_timeout(WAIT),
+            Err(mpsc::RecvTimeoutError::Disconnected)
+        ));
     }
 
     #[test]

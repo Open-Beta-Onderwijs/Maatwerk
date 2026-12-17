@@ -15,7 +15,7 @@ use maatwerk_core::ai::apply;
 use maatwerk_core::ai::detect::{self, SearchPath};
 use maatwerk_core::ai::diff::{self, Proposal};
 use maatwerk_core::ai::history::Conversation;
-use maatwerk_core::ai::provider::{AiSettings, ProviderKey, is_beta, preset, presets};
+use maatwerk_core::ai::provider::{AiSettings, ProviderKey, is_beta, preset};
 use maatwerk_core::ai::school::school_allows_in;
 use maatwerk_core::ai::turn::{self, Turn};
 use maatwerk_core::ai::workspace::{
@@ -26,9 +26,9 @@ use maatwerk_core::storage::decode_base64_lenient;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tauri::ipc::Channel;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager, Runtime, State};
 
-use crate::commands::{Res, blocking};
+use crate::commands::{Res, access, blocking, check_opdracht_change, check_opdracht_read};
 use crate::error::CommandError;
 use crate::render::open_with_os;
 use crate::state::Shared;
@@ -46,6 +46,25 @@ pub struct AiState {
     /// `--version` per program (review 32 m10), cleared with the search path.
     versions: Mutex<detect::Versions>,
     running: Mutex<HashMap<String, (ProviderKey, Arc<AtomicBool>)>>,
+}
+
+impl AiState {
+    /// Finds no CLI: a test asks no login shell and starts no program of this PC.
+    #[cfg(test)]
+    pub(crate) fn without_clis() -> AiState {
+        AiState {
+            search: Mutex::new(Some(SearchPath::default())),
+            ..AiState::default()
+        }
+    }
+
+    /// Asks every run to stop (a logout or a new login, review 1.0 m9): a turn belongs to the
+    /// session that started it.
+    pub fn stop_all(&self) {
+        for (_, stop) in lock(&self.running).values() {
+            stop.store(true, Ordering::SeqCst);
+        }
+    }
 }
 
 fn lock<T>(m: &Mutex<T>) -> std::sync::MutexGuard<'_, T> {
@@ -70,7 +89,14 @@ fn from_value<T: serde::de::DeserializeOwned>(v: Value, what: &str) -> Res<T> {
     serde_json::from_value(v).map_err(|e| bad(format!("{what}: {e}")))
 }
 
-fn layout(app: &AppHandle, gebruiker: &str) -> Res<Layout> {
+/// The local AI folder of `gebruiker`, who must be the logged-in user and no gast
+/// (`rights::check_own_ai_data`).
+fn layout<R: Runtime>(app: &AppHandle<R>, gebruiker: &str) -> Res<Layout> {
+    let session = app
+        .try_state::<Shared>()
+        .and_then(|slot| slot.get())
+        .and_then(|core| core.auth.current());
+    maatwerk_core::rights::check_own_ai_data(session.as_ref(), gebruiker)?;
     let dir = app
         .path()
         .app_local_data_dir()
@@ -116,12 +142,26 @@ fn syllabus_dir(app: &AppHandle) -> Res<PathBuf> {
     }
 }
 
+/// The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
+/// to read (step 55a.3), so a teacher gets only this answer.
+/// Without a data folder there is no session either: refused, as every command.
+#[tauri::command]
+#[specta::specta]
+pub async fn ai_school_allows(state: State<'_, Shared>) -> Res<bool> {
+    blocking(state, move |c| {
+        access(c)?.require_ai()?;
+        // An unreadable `instellingen.json` is an error, not "on" (decision 227).
+        Ok(school_allows_in(c.storage()?)?)
+    })
+    .await
+}
+
 /// Every provider with its detection, defaults and install help, and the teacher's settings
 /// (AI-instellingen, the rail, the install help: decisions 49, 71, 72, 77).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_detect(
-    app: AppHandle,
+pub async fn ai_detect<R: Runtime>(
+    app: AppHandle<R>,
     state: State<'_, Shared>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
@@ -130,8 +170,11 @@ pub async fn ai_detect(
     let layout = layout(&app, &gebruiker)?;
     let ai = Arc::clone(ai.inner());
     blocking(state, move |c| {
-        // The school's switch (decision 73); without a data folder there is none, so on.
-        let school = c.storage().map_or(true, school_allows_in);
+        // The school's switch (decision 73); without a data folder there is none, so on. An
+        // unreadable one is off (decision 227; `ai_school_allows` and `ai_send` say why).
+        let school = c
+            .storage()
+            .map_or(true, |s| school_allows_in(s).unwrap_or(false));
         let settings = AiSettings::load(&layout.settings_file());
         let search = search_path(&ai, refresh);
         let found = {
@@ -175,7 +218,11 @@ pub async fn ai_detect(
 /// Saves the teacher's AI settings (validated); returns them as stored.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_save_settings(app: AppHandle, gebruiker: String, settings: Value) -> Res<Value> {
+pub async fn ai_save_settings<R: Runtime>(
+    app: AppHandle<R>,
+    gebruiker: String,
+    settings: Value,
+) -> Res<Value> {
     let layout = layout(&app, &gebruiker)?;
     let settings: AiSettings = from_value(settings, "AI-instellingen")?;
     off_thread(move || {
@@ -198,8 +245,8 @@ pub fn ai_stop(ai: State<'_, Arc<AiState>>, opdracht_id: String) {
 /// one that runs now.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_conversations(
-    app: AppHandle,
+pub async fn ai_conversations<R: Runtime>(
+    app: AppHandle<R>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
     opdracht_id: String,
@@ -225,8 +272,8 @@ pub async fn ai_conversations(
 /// The conversation with one provider about the opdracht (`history::Conversation`).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_conversation(
-    app: AppHandle,
+pub async fn ai_conversation<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -243,8 +290,8 @@ pub async fn ai_conversation(
 /// "Nieuw gesprek": forgets the conversation and its workspace.
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_new_conversation(
-    app: AppHandle,
+pub async fn ai_new_conversation<R: Runtime>(
+    app: AppHandle<R>,
     ai: State<'_, Arc<AiState>>,
     gebruiker: String,
     opdracht_id: String,
@@ -265,8 +312,8 @@ pub async fn ai_new_conversation(
 /// chip is never remembered (decision 64).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_context(
-    app: AppHandle,
+pub async fn ai_context<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
 ) -> Res<Option<Value>> {
@@ -282,8 +329,8 @@ pub async fn ai_context(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_save_context(
-    app: AppHandle,
+pub async fn ai_save_context<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     context: Value,
@@ -293,17 +340,7 @@ pub async fn ai_save_context(
     if let Some(m) = context.as_object_mut() {
         m.remove("images");
     }
-    off_thread(move || {
-        let path = layout.context_file(&opdracht_id)?;
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent).map_err(|e| io_err("context", e))?;
-        }
-        let json = serde_json::to_vec_pretty(&context)
-            .map_err(|e| CommandError::internal(e.to_string()))?;
-        std::fs::write(&path, json).map_err(|e| io_err("context", e))?;
-        Ok(())
-    })
-    .await
+    off_thread(move || Ok(layout.save_context(&opdracht_id, &context)?)).await
 }
 
 /// The syllabus PDFs (decision 52): `{ folder, files }`, file names sorted.
@@ -330,30 +367,10 @@ pub async fn ai_syllabus_list(app: AppHandle) -> Res<Value> {
 #[specta::specta]
 pub async fn ai_open_syllabus_folder(app: AppHandle) -> Res<()> {
     let dir = syllabus_dir(&app)?;
-    std::fs::create_dir_all(&dir).map_err(|e| io_err("syllabus", e))?;
+    // Off the async runtime (review 1.0 n31).
+    let made = dir.clone();
+    off_thread(move || std::fs::create_dir_all(&made).map_err(|e| io_err("syllabus", e))).await?;
     open_with_os(app, dir).await
-}
-
-/// The preset defaults and install help without detection (install help when nothing is
-/// found, decision 72).
-#[tauri::command]
-#[specta::specta]
-pub fn ai_presets() -> Value {
-    Value::Array(
-        presets()
-            .iter()
-            .map(|p| {
-                json!({
-                    "builtin": p.builtin,
-                    "name": p.name,
-                    "command": p.command,
-                    "args": p.args,
-                    "argsNext": p.args_next,
-                    "install": p.install,
-                })
-            })
-            .collect(),
-    )
 }
 
 /// File types the paperclip offers (spec 4.8.1): the opdracht image types, PDFs and plain text.
@@ -403,4 +420,24 @@ pub async fn ai_pick_attachments(
         Ok(Value::Array(files))
     })
     .await
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn stop_all_asks_every_run_to_stop() {
+        let ai = AiState::default();
+        let flags: Vec<_> = ["op-1", "op-2"]
+            .into_iter()
+            .map(|id| {
+                let stop = Arc::new(AtomicBool::new(false));
+                lock(&ai.running).insert(id.into(), (key("claude").unwrap(), stop.clone()));
+                stop
+            })
+            .collect();
+        ai.stop_all();
+        assert!(flags.iter().all(|f| f.load(Ordering::SeqCst)));
+    }
 }

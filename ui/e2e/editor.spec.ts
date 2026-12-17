@@ -143,6 +143,11 @@ test('the vragen panel lists labels, points and checks', async ({ page }) => {
   await expect(panel.locator('.vragen-row')).toHaveText([/^1\s*2\s*Veertig/, /^2a/, /^2b/]);
   await expect(panel.locator('.vragen-checks')).toContainText('Vraag 2b heeft geen punten.');
   await expect(panel.locator('.vragen-checks')).toContainText('Vraag 2b heeft geen antwoord.');
+  // A row reached with the keyboard shows a focus ring (review 1.0 m68).
+  await button.press('Tab');
+  const first = panel.locator('.vragen-row').first();
+  await expect(first).toBeFocused();
+  await expect(first).toHaveCSS('outline-style', 'solid');
 
   await setText(page, frame, 'Alleen uitleg.');
   await expect(button).toHaveText('⚠ Vragen: 0 · 0 p');
@@ -250,12 +255,24 @@ test('lib.typ: warning, Bekijk verschillen and Herstel standaardversie', async (
     '- // mijn aanpassing',
   ]);
   await expect(frame.locator('.diff-added')).toHaveText('+ // maatwerk-lib 2 (mock)');
-  await frame.getByRole('button', { name: 'Sluiten' }).click();
+  // The keyboard rules of a dialog (review 1.0 m58): focus in, Tab stays, Escape closes and
+  // focus returns to the button that opened it.
+  const closeDiff = frame.getByRole('button', { name: 'Sluiten' });
+  await expect(closeDiff).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(closeDiff).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(frame.locator('#diff-modal')).toBeHidden();
+  await expect(banner.getByRole('button', { name: 'Bekijk verschillen' })).toBeFocused();
+  await banner.getByRole('button', { name: 'Bekijk verschillen' }).click();
+  await closeDiff.click();
 
   // The app's own dialog asks first; "Annuleren" keeps my version (M-OPD-9).
   const dialog = page.locator('.dlg--confirm');
   await banner.getByRole('button', { name: 'Herstel standaardversie' }).click();
-  await expect(dialog).toContainText('De standaardversie van lib.typ vervangt jouw versie');
+  await expect(dialog).toContainText(
+    'De standaardversie van lib.typ vervangt de versie in deze opdracht',
+  );
   await dialog.getByRole('button', { name: 'Annuleren' }).click();
   await expect(dialog).toBeHidden();
   await expect(frame.locator('.cm-content')).toContainText('mijn aanpassing');
@@ -380,4 +397,25 @@ test('the user badge in the editor opens the user menu in the editor', async ({ 
   await page.locator('#acc-logout').click();
   await expect(page.locator('#editor-overlay')).toBeHidden();
   await expect(page.locator('#topbar')).toBeHidden();
+});
+
+// Review 1.0 M18: the editor has the teacher's theme and accent, also when they change in the user
+// menu while it is open. The page in the preview stays white paper.
+test('the editor follows the theme and accent of the main window', async ({ page }) => {
+  const { frame } = await openEditor(page);
+  const look = (name: string) => frame.locator('html').getAttribute(name);
+  expect([await look('data-theme'), await look('data-accent')]).toEqual(['light', 'blauw']);
+  await expect(page.locator('#editor-frame')).toHaveCSS('opacity', '1');
+
+  await frame.locator('#editor-badge-btn').click();
+  await page.locator('#user-menu [data-theme-choice="dark"]').click();
+  await page.locator('#user-menu [data-accent-choice="geel"]').click();
+  await expect(frame.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(frame.locator('html')).toHaveAttribute('data-accent', 'geel');
+  // --surface in dark, through the shadow root of CodeMirror too.
+  await expect(frame.locator('.cm-editor')).toHaveCSS('background-color', 'rgb(29, 33, 40)');
+  await expect(frame.locator('.svg-page').first()).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
 });

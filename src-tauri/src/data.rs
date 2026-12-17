@@ -14,7 +14,7 @@ use specta::Type;
 use tauri::{AppHandle, Manager, State, Window};
 use tauri_plugin_dialog::DialogExt;
 
-use crate::commands::{Res, blocking, rel};
+use crate::commands::{Res, access, blocking, rel, require_admin, require_login, require_vak};
 use crate::error::CommandError;
 use crate::state::{DataFolderSource, Shared};
 
@@ -65,6 +65,8 @@ fn data_check(report: validate::ValidationReport) -> DataCheck {
 #[specta::specta]
 pub async fn validate_data_folder(state: State<'_, Shared>) -> Res<DataCheck> {
     blocking(state, move |c| {
+        // Every file's state, every vak (step 55a.3).
+        require_admin(c)?;
         let storage = c.storage()?;
         let root = storage.data_dir().root().to_path_buf();
         // Decision 180: problem files in aanwezigheid/ are deleted, not reported.
@@ -110,6 +112,7 @@ pub async fn exam_has_data(
     exam_id: String,
 ) -> Res<bool> {
     blocking(state, move |c| {
+        require_vak(c, &vak)?;
         Ok(maatwerk_core::locks::exam_has_data(
             c.storage()?,
             &year,
@@ -131,12 +134,11 @@ pub async fn save_exam_family(
     exams: Vec<serde_json::Value>,
 ) -> Res<Vec<serde_json::Value>> {
     blocking(state, move |c| {
-        let user = c.auth.current().map(|s| s.user_id);
-        Ok(maatwerk_core::locks::save_exam_family(
+        Ok(maatwerk_core::locks::save_exam_family_as(
             c.storage()?,
+            c.auth.current().as_ref(),
             &year,
             &exams,
-            user.as_deref(),
             std::time::SystemTime::now(),
         )?)
     })
@@ -148,11 +150,8 @@ pub async fn save_exam_family(
 #[specta::specta]
 pub async fn students_with_data(state: State<'_, Shared>, year: String) -> Res<Vec<String>> {
     blocking(state, move |c| {
-        Ok(
-            maatwerk_core::locks::students_with_data(c.storage()?, &year)?
-                .into_iter()
-                .collect(),
-        )
+        let ids = maatwerk_core::locks::students_with_data_for(c.storage()?, &access(c)?, &year)?;
+        Ok(ids.into_iter().collect())
     })
     .await
 }
@@ -165,7 +164,8 @@ pub async fn rubric_usage(
     state: State<'_, Shared>,
 ) -> Res<std::collections::BTreeMap<String, Vec<RubricUse>>> {
     blocking(state, move |c| {
-        Ok(maatwerk_core::rubrics::usage(c.storage()?)?
+        let used = maatwerk_core::rubrics::usage_for(c.storage()?, &require_login(c)?)?;
+        Ok(used
             .into_iter()
             .map(|(id, uses)| (id, uses.into_iter().map(RubricUse::from).collect()))
             .collect())
@@ -184,8 +184,23 @@ pub async fn vak_numbers(
     vak: String,
 ) -> Res<serde_json::Value> {
     blocking(state, move |c| {
+        require_vak(c, &vak)?;
         let numbers = maatwerk_core::numbers::vak_numbers(c.storage()?, &year, &vak)?;
         serde_json::to_value(numbers).map_err(|e| CommandError::internal(e.to_string()))
+    })
+    .await
+}
+
+/// Where every observatie is used, in every vak and year (decision 217): only the scopes the
+/// Observaties tab's Toets/PO lock, delete guard and kept chips need, never another vak's exams
+/// or rubrics themselves. Typed in the UI as `ObsUsage` (`ui/src/domain/obs-locks.ts`).
+#[tauri::command]
+#[specta::specta]
+pub async fn observatie_usage(state: State<'_, Shared>) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        require_login(c)?;
+        let usage = maatwerk_core::locks::usage::observatie_usage(c.storage()?)?;
+        serde_json::to_value(usage).map_err(|e| CommandError::internal(e.to_string()))
     })
     .await
 }
@@ -195,7 +210,12 @@ pub async fn vak_numbers(
 #[tauri::command]
 #[specta::specta]
 pub async fn tampered_files(state: State<'_, Shared>) -> Res<Vec<String>> {
-    blocking(state, move |c| Ok(c.storage()?.tampered_files())).await
+    blocking(state, move |c| {
+        // Only paths the session may read (step 55a.3; score paths hold student ids).
+        let (storage, access) = (c.storage()?, require_login(c)?);
+        Ok(access.visible_unreadable(storage, storage.tampered_files())?)
+    })
+    .await
 }
 
 /// "Accepteren": re-stamps the file as it is now.
@@ -203,6 +223,7 @@ pub async fn tampered_files(state: State<'_, Shared>) -> Res<Vec<String>> {
 #[specta::specta]
 pub async fn accept_stamp(state: State<'_, Shared>, rel_path: String) -> Res<()> {
     blocking(state, move |c| {
+        require_admin(c)?;
         let rel = rel(&rel_path)?;
         if rel.extension().as_deref() != Some("json") {
             return Err(maatwerk_core::Error::InvalidPath {
@@ -225,16 +246,50 @@ pub(crate) fn local_config_path(app: &AppHandle) -> Res<PathBuf> {
         .map_err(|e| CommandError::internal(format!("no local app folder: {e}")))
 }
 
+/// The folder the teacher picked, as `choose_data_folder` reports it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct ChosenFolder {
+    /// The data folder, for display.
+    pub dir: String,
+    /// The folder is empty: nothing is stored yet. The UI asks whether to start a new school
+    /// there and then calls `start_new_data_folder` (review 1.0 M1).
+    pub empty: bool,
+}
+
+/// The empty folder `choose_data_folder` picked last, waiting for `start_new_data_folder`: the
+/// path never comes back from the UI.
+#[derive(Default)]
+pub struct PendingFolder(std::sync::Mutex<Option<PathBuf>>);
+
+impl PendingFolder {
+    fn set(&self, dir: Option<PathBuf>) {
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = dir;
+    }
+
+    fn take(&self) -> Option<PathBuf> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .take()
+    }
+}
+
 /// Opens the folder dialog and stores the chosen data folder on this PC (step 16a); `null` if
 /// cancelled. The UI restarts the app afterwards. Refused when `$MAATWERK_DATA_DIR` or a dev
-/// build fixes the folder.
+/// build fixes the folder. An empty folder is not stored but kept for `start_new_data_folder`:
+/// a shared folder that has not synced yet looks empty too (review 1.0 M1).
 #[tauri::command]
 #[specta::specta]
 pub async fn choose_data_folder(
     state: State<'_, Shared>,
+    pending: State<'_, PendingFolder>,
     app: AppHandle,
     window: Window,
-) -> Res<Option<String>> {
+) -> Res<Option<ChosenFolder>> {
     let source = blocking(state, |c| Ok(c.source())).await?;
     if matches!(source, Some(DataFolderSource::Env | DataFolderSource::Dev)) {
         return Err(maatwerk_core::Error::InvalidArgument {
@@ -243,6 +298,7 @@ pub async fn choose_data_folder(
         }
         .into());
     }
+    pending.set(None);
     let config = local_config_path(&app)?;
     let picked = tauri::async_runtime::spawn_blocking(move || {
         app.dialog()
@@ -256,20 +312,87 @@ pub async fn choose_data_folder(
     let Some(picked) = picked.and_then(|p| p.into_path().ok()) else {
         return Ok(None);
     };
-    let dir = tauri::async_runtime::spawn_blocking(move || save_choice(&config, &picked))
+    let choice = tauri::async_runtime::spawn_blocking(move || save_choice(&config, &picked))
         .await
         .map_err(|e| CommandError::internal(format!("blocking task failed: {e}")))??;
-    Ok(Some(display_path(&dir)))
+    let dir = display_path(choice.dir());
+    Ok(Some(match choice {
+        Choice::Saved(_) => ChosenFolder { dir, empty: false },
+        Choice::Empty(path) => {
+            pending.set(Some(path));
+            ChosenFolder { dir, empty: true }
+        }
+    }))
+}
+
+/// "Nieuwe gegevens beginnen": stores the empty folder `choose_data_folder` picked last as this
+/// PC's data folder, confirmed as new, so the next start seeds it (review 1.0 M1). Refused when
+/// no empty folder was picked or it is no longer empty (it synced meanwhile).
+#[tauri::command]
+#[specta::specta]
+pub async fn start_new_data_folder(
+    pending: State<'_, PendingFolder>,
+    app: AppHandle,
+) -> Res<String> {
+    let config = local_config_path(&app)?;
+    let Some(dir) = pending.take() else {
+        return Err(maatwerk_core::Error::InvalidArgument {
+            message: "Kies eerst een lege map.".to_owned(),
+        }
+        .into());
+    };
+    let dir = tauri::async_runtime::spawn_blocking(move || save_new(&config, &dir))
+        .await
+        .map_err(|e| CommandError::internal(format!("blocking task failed: {e}")))??;
+    Ok(display_path(&dir))
+}
+
+/// What [`save_choice`] did with a picked folder.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Choice {
+    /// A data folder: stored in the local config.
+    Saved(PathBuf),
+    /// An empty folder: nothing stored ([`save_new`] after the teacher's confirmation).
+    Empty(PathBuf),
+}
+
+impl Choice {
+    fn dir(&self) -> &Path {
+        match self {
+            Choice::Saved(dir) | Choice::Empty(dir) => dir,
+        }
+    }
 }
 
 /// Checks the picked folder (`data_location::check_chosen`) and stores the data folder it
-/// stands for in the local config.
-pub(crate) fn save_choice(config: &Path, picked: &Path) -> Res<PathBuf> {
+/// stands for in the local config; an empty folder is only reported.
+pub(crate) fn save_choice(config: &Path, picked: &Path) -> Res<Choice> {
     let dir = data_location::check_chosen(picked)?;
+    if data_location::is_empty_folder(&dir)? {
+        return Ok(Choice::Empty(dir));
+    }
     let mut local = LocalConfig::load(config);
     local.data_dir = Some(dir.clone());
+    local.new_data_dir = None;
     local.save(config)?;
     tracing::info!("data folder chosen: {}", dir.display());
+    Ok(Choice::Saved(dir))
+}
+
+/// Stores the empty folder `dir` as the data folder, confirmed as new.
+pub(crate) fn save_new(config: &Path, dir: &Path) -> Res<PathBuf> {
+    let dir = data_location::check_chosen(dir)?;
+    if !data_location::is_empty_folder(&dir)? {
+        return Err(maatwerk_core::Error::InvalidArgument {
+            message: "Deze map is niet meer leeg. Kies de map opnieuw.".to_owned(),
+        }
+        .into());
+    }
+    let mut local = LocalConfig::load(config);
+    local.data_dir = Some(dir.clone());
+    local.new_data_dir = Some(dir.clone());
+    local.save(config)?;
+    tracing::info!("new data folder chosen: {}", dir.display());
     Ok(dir)
 }
 
@@ -284,7 +407,10 @@ mod choose_tests {
         let config = tmp.path().join("cfg").join(LOCAL_CONFIG_FILE);
         let shared = tmp.path().join("gedeeld");
         std::fs::create_dir_all(shared.join("data").join("gebruikers")).unwrap();
-        assert_eq!(save_choice(&config, &shared).unwrap(), shared.join("data"));
+        assert_eq!(
+            save_choice(&config, &shared).unwrap(),
+            Choice::Saved(shared.join("data"))
+        );
         assert_eq!(
             LocalConfig::load(&config).data_dir,
             Some(shared.join("data"))
@@ -300,5 +426,41 @@ mod choose_tests {
             Some(shared.join("data")),
             "a refused folder keeps the earlier choice"
         );
+    }
+
+    /// Review 1.0 M1: an empty folder is stored only after the confirmation, marked as new; a
+    /// folder that synced meanwhile is refused then.
+    #[test]
+    fn review_1_0_m1_an_empty_folder_needs_the_confirmation() {
+        let tmp = tempfile::tempdir().unwrap();
+        let config = tmp.path().join("cfg").join(LOCAL_CONFIG_FILE);
+        let empty = tmp.path().join("leeg");
+        std::fs::create_dir_all(&empty).unwrap();
+        assert_eq!(
+            save_choice(&config, &empty).unwrap(),
+            Choice::Empty(empty.clone())
+        );
+        assert_eq!(
+            LocalConfig::load(&config),
+            LocalConfig::default(),
+            "nothing stored"
+        );
+
+        assert_eq!(save_new(&config, &empty).unwrap(), empty);
+        let local = LocalConfig::load(&config);
+        assert_eq!(local.data_dir.as_ref(), Some(&empty));
+        assert_eq!(local.new_data_dir.as_ref(), Some(&empty));
+
+        // Choosing a data folder drops the confirmation.
+        let shared = tmp.path().join("gedeeld");
+        std::fs::create_dir_all(&shared).unwrap();
+        std::fs::write(shared.join("config.json"), b"{}").unwrap();
+        save_choice(&config, &shared).unwrap();
+        assert_eq!(LocalConfig::load(&config).new_data_dir, None);
+
+        std::fs::write(empty.join("config.json"), b"{}").unwrap();
+        let err = save_new(&config, &empty).unwrap_err();
+        assert_eq!(err.code, ErrorCode::InvalidArgument);
+        assert_eq!(LocalConfig::load(&config).data_dir, Some(shared));
     }
 }

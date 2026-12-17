@@ -11,6 +11,11 @@ pub(super) fn copy_images(
     baseline: &mut Baseline,
 ) -> Result<()> {
     let from = input.opdracht_dir.join(IMAGES_DIR);
+    // A linked `images` folder could lead out of the data folder (review 1.0 m27); linked
+    // files are skipped below.
+    if is_link(&from) {
+        return Ok(());
+    }
     let Ok(entries) = fs::read_dir(&from) else {
         return Ok(());
     };
@@ -27,7 +32,7 @@ pub(super) fn copy_images(
         }
         let source = entry.path();
         let bytes = if input.context.images {
-            fs::read(&source).map_err(io(&source))?
+            crate::storage::atomic::read_retrying(&source).map_err(io(&source))?
         } else {
             baseline.placeholders.push(format!("{IMAGES_DIR}/{name}"));
             placeholder(&source, &extension_of(&name))
@@ -44,7 +49,7 @@ pub(super) fn copy_images(
 /// A grey image with the size and type of `source` (privacy: images could show students).
 pub fn placeholder(source: &Path, ext: &str) -> Vec<u8> {
     if ext == "svg" {
-        let text = fs::read_to_string(source).unwrap_or_default();
+        let text = crate::storage::atomic::read_text_retrying(source).unwrap_or_default();
         return svg_placeholder(&text).into_bytes();
     }
     let (w, h) = image::image_dimensions(source).unwrap_or((1, 1));

@@ -5,7 +5,7 @@ import { histogramModel } from './histogram';
 import { rttiLineModel, spreadLabels, LABEL_GAP } from './rtti-line';
 import { averagesStats, columnStats, sdText } from './sections';
 import { resitInfo, resitSubline } from './resit-dot';
-import { axisPct, meanLineHtml, pctOf } from './common';
+import { axisPct, meanLineHtml, ovPillHtml, pctOf } from './common';
 import { histCardHtml } from './histogram';
 import { examFailCountText, failCountText } from '../domain/format';
 import type { Exam } from '../domain/types';
@@ -41,6 +41,14 @@ describe('histogram (decision 30)', () => {
     const highest = m.bars.find((b) => b.n === 2)!;
     expect(highest.height).toBe(100 - 26 + 6);
     expect(highest.title).toBe('≥6,5 en <7,5: 2');
+  });
+});
+
+describe('grade pill', () => {
+  it('leaves the colours of an overridden grade to the CSS (review 1.0 m65)', () => {
+    expect(ovPillHtml(5.1)).toContain('data-border-color');
+    const pill = ovPillHtml(5.1, false, true);
+    expect(pill).toBe('<span class="ov-pill ov-pill--tip ov-pill--fail">5,1</span>');
   });
 });
 

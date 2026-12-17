@@ -5,6 +5,12 @@
 // grading reports every change, also the save on closing, when its own status is gone.
 
 export type SaveKind = 'ok' | 'busy' | 'error';
+/** What a footer shows. */
+export interface SaveStatus {
+  text: string;
+  kind: SaveKind;
+}
+export const ALL_SAVED: SaveStatus = { text: '● Alles opgeslagen', kind: 'ok' };
 type Listener = (text: string, kind: SaveKind) => void;
 
 const listeners = new Set<Listener>();

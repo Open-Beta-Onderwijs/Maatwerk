@@ -144,12 +144,12 @@ export const syllabusLabel = (file: string) => file.replace(/\.pdf$/i, '');
 
 // ── Attachments (decisions 53, 65) ─────────────────────────────────────────
 
-export const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
+const MAX_ATTACHMENT_BYTES = 25 * 1024 * 1024;
 export const MAX_ATTACHMENTS = 10;
 /** Pasted text from this length becomes a "Geplakte tekst" attachment. */
 export const PASTE_TEXT_LIMIT = 2000;
-export const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'];
-export const ATTACHMENT_EXTS = [...IMAGE_EXTS, 'pdf', 'txt', 'md', 'typ', 'csv', 'json'];
+const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'];
+const ATTACHMENT_EXTS = [...IMAGE_EXTS, 'pdf', 'txt', 'md', 'typ', 'csv', 'json'];
 
 export const extOf = (name: string) => {
   const i = name.lastIndexOf('.');

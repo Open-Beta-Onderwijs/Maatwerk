@@ -3,6 +3,8 @@
 // main.typ and lib.typ in the editor (split from editor-init.js in step 44b): the warning
 // banner, "Bekijk verschillen" against the bundled version and "Herstel standaardversie".
 
+import { byId } from '../utils/dom';
+import { trapModal } from '../components/focus-trap';
 import type { ProjectFileInfo } from '../bridge/bindings';
 import { renderDiff } from '../editor-live';
 import { askConfirm, callEditor } from './bridge';
@@ -17,18 +19,12 @@ import {
 } from './files';
 import { forgetFile } from './preview';
 import type { EditorFile } from './protocol';
-import { flushSave, replaceDoc } from './save';
+import { flushSave, replaceSaved } from './save';
 import { setStatus } from './status';
 
 const BANNER_TEXT =
   'Dit bestand bepaalt de opmaak van de opdracht. Wijzig het alleen als je weet wat je doet: ' +
   'een fout hier kan de opdracht onbruikbaar maken.';
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 function button(id: string, text: string, onClick: () => void): HTMLButtonElement {
   const btn = document.createElement('button');
@@ -70,8 +66,9 @@ function renderBanner(): void {
 async function restoreFile(file: EditorFile): Promise<void> {
   const e = entry(file);
   const ok = await askConfirm(
-    `De standaardversie van ${file} vervangt jouw versie. Met Ongedaan maken (Ctrl+Z) krijg ` +
-      'je je eigen versie terug. Doorgaan?',
+    // Not "jouw versie": an outdated copy can be an unchanged older release (review 1.0 m20).
+    `De standaardversie van ${file} vervangt de versie in deze opdracht. Met Ongedaan maken ` +
+      '(Ctrl+Z) krijg je die versie terug. Doorgaan?',
     { okLabel: 'Herstellen', danger: true },
   );
   if (!ok) return;
@@ -80,8 +77,7 @@ async function restoreFile(file: EditorFile): Promise<void> {
     const expected = e.info?.state === 'missing' ? null : e.baseHash || null;
     const hash = await callEditor<string>('restoreProjectFile', opdrachtId, file, expected);
     const text = await callEditor<string>('bundledProjectFile', file);
-    e.baseHash = hash;
-    replaceDoc(text);
+    replaceSaved(file, text, hash);
     forgetFile(file);
     applyFileStatus(await callEditor<ProjectFileInfo[]>('projectFilesStatus', opdrachtId));
     setStatus(`Standaardversie van ${file} hersteld`);
@@ -91,20 +87,33 @@ async function restoreFile(file: EditorFile): Promise<void> {
 }
 
 async function showDiff(file: EditorFile): Promise<void> {
+  // WebKit (macOS, Linux) does not focus a clicked button: the dialog gives focus back to it.
+  document.getElementById('btn-file-diff')?.focus();
   try {
     const bundled = await callEditor<string>('bundledProjectFile', file);
-    byId('diff-title').textContent = `Verschillen: jouw ${file} (−) en de standaardversie (+)`;
+    byId('diff-title').textContent =
+      `Verschillen: ${file} van deze opdracht (−) en de standaardversie (+)`;
     renderDiff(byId('diff-body'), textOf(file) ?? '', bundled);
-    byId('diff-modal').style.display = '';
+    const modal = byId('diff-modal');
+    modal.style.display = '';
+    releaseDiff();
+    releaseDiff = trapModal(modal, closeDiff, byId('btn-diff-close'));
   } catch (err) {
     setStatus('Fout bij vergelijken', (err as Error).message);
   }
 }
 
+/** Ends the diff dialog's keyboard handling and gives focus back (review 1.0 m58). */
+let releaseDiff = () => {};
+
+function closeDiff(): void {
+  byId('diff-modal').style.display = 'none';
+  releaseDiff();
+  releaseDiff = () => {};
+}
+
 /** The banner follows the file shown; the diff dialog's close button. Called once. */
 export function wireLayoutFiles(): void {
   onFileShown(renderBanner);
-  byId('btn-diff-close').addEventListener('click', () => {
-    byId('diff-modal').style.display = 'none';
-  });
+  byId('btn-diff-close').addEventListener('click', closeDiff);
 }

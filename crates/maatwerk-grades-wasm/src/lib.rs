@@ -4,7 +4,10 @@
 //! `maatwerk-grades`; it holds no rules of its own. Only `abi.rs` is wasm-specific, so everything
 //! else is tested natively.
 
+#![deny(unsafe_code)]
+
 #[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code, reason = "the memory interface of the wasm module")]
 mod abi;
 
 use maatwerk_grades as g;
@@ -53,6 +56,24 @@ fn best_arg(rec: &ScoreRecord, exams: &[&Exam]) -> Option<BestArg> {
         exam_id: b.exam.id.clone(),
         grade: b.grade,
     })
+}
+
+/// A test with its resits, as the UI reads it: ids.
+#[derive(Serialize)]
+struct FamilyReply<'a> {
+    head: &'a str,
+    /// The head first.
+    attempts: Vec<&'a str>,
+    /// The original is gone: the head is a resit.
+    orphan: bool,
+}
+
+fn family_reply<'a>(family: &g::Family<'a>) -> FamilyReply<'a> {
+    FamilyReply {
+        head: &family.head.id,
+        attempts: family.attempts.iter().map(|e| e.id.as_str()).collect(),
+        orphan: family.head.parent().is_some(),
+    }
 }
 
 /// Decodes the JSON argument list (text) straight into a tuple: one pass, no `Value` tree in
@@ -129,8 +150,15 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(out)
         }
         "resolveBestAttempts" => {
-            let (history,): (Vec<HistoryEntry>,) = parse(args)?;
-            json(g::resolve_best_attempts(&history))
+            // The 2nd argument, the exams of all years, is optional.
+            let (history, exams): (Vec<HistoryEntry>, Option<Vec<Exam>>) = parse(pad(args, 2))?;
+            let exams = exams.unwrap_or_default();
+            json(g::resolve_best_attempts(&history, &exams))
+        }
+        "families" => {
+            let (exams,): (Vec<Exam>,) = parse(args)?;
+            let out: Vec<_> = g::families(&exams).iter().map(family_reply).collect();
+            json(out)
         }
         "yearAverage" => {
             let (exams, rec): (Vec<Exam>, Option<ScoreRecord>) = parse(args)?;
@@ -178,7 +206,7 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::stats::mean(&values))
         }
         "histogram" => {
-            let (grades, step): (Vec<f64>, f64) = parse(args)?;
+            let (grades, step): (Vec<f64>, g::BinStep) = parse(args)?;
             json(g::histogram(&grades, step))
         }
         "gradeGroup" => {
@@ -239,8 +267,14 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
             json(g::student_group(&student, &exam, &groups).map(|group| group.id.clone()))
         }
         "trend" => {
-            let (exams, rec): (Vec<Exam>, Option<ScoreRecord>) = parse(args)?;
-            json(g::trend(&exams, &rec.unwrap_or_default()))
+            // The r average's format is optional: missing is afronden 1.
+            let (exams, rec, fmt): (Vec<Exam>, Option<ScoreRecord>, Option<g::AverageFormat>) =
+                parse(pad(args, 3))?;
+            json(g::trend(
+                &exams,
+                &rec.unwrap_or_default(),
+                fmt.unwrap_or_default(),
+            ))
         }
         "checkRubric" => {
             let (rubric,): (g::rubric::Rubric,) = parse(args)?;
@@ -401,6 +435,8 @@ mod tests {
                 json!([[null, {"overrides": {"e": 6.5}}], [exam()]]),
             ),
             ("resolveBestAttempts", json!([history])),
+            ("resolveBestAttempts", json!([history, [exam()]])),
+            ("families", json!([[]])),
             ("yearAverage", json!([[exam()], null])),
             ("seAverage", json!([history, [exam()]])),
             ("stats", json!([[5.0, 6.0]])),
@@ -418,6 +454,7 @@ mod tests {
             ("scorePoints", json!([null, 8])),
             ("scorePoints", json!([[1], 8])),
             ("histogram", json!([[5.0], 0.5])),
+            ("histogram", json!([[5.0], 1])),
             ("gradeGroup", json!([5.0])),
             ("boxStats", json!([[5.0]])),
             ("pooledRtti", json!([history])),
@@ -433,6 +470,10 @@ mod tests {
             ("ranking", json!([5.0, [5.0]])),
             ("studentGroup", json!(["1", exam(), []])),
             ("trend", json!([[exam()], null])),
+            (
+                "trend",
+                json!([[exam()], null, {"methode": "afkappen", "decimalen": 0}]),
+            ),
             ("checkRubric", json!([{}])),
             (
                 "checkRubric",
@@ -460,6 +501,30 @@ mod tests {
     }
 
     #[test]
+    fn the_families_reach_the_ui_as_ids() {
+        let exams = json!([
+            {"id": "a"}, {"id": "b", "parent_id": "a", "attempt": 2},
+            {"id": "c", "parent_id": "b", "attempt": 3}, {"id": "o", "parent_id": "gone"}
+        ]);
+        assert_eq!(
+            run("families", json!([exams])),
+            json!([
+                {"head": "a", "attempts": ["a", "b", "c"], "orphan": false},
+                {"head": "o", "attempts": ["o"], "orphan": true}
+            ])
+        );
+    }
+
+    /// Review 1.0 n1: 0 of 0 points is no level, not `hoog`.
+    #[test]
+    fn no_advice_level_without_points() {
+        assert_eq!(run("adviceBracket", json!([0, 0, null])), Value::Null);
+        assert_eq!(run("adviceBracket", json!([1, 0, null])), Value::Null);
+        assert_eq!(run("adviceBracket", json!([0, 5, null])), json!("laag"));
+        assert_eq!(run("adviceBracket", json!([5, 5, null])), json!("hoog"));
+    }
+
+    #[test]
     fn the_average_format_reaches_the_ui() {
         let k0 = json!({"methode": "afkappen", "decimalen": 0});
         assert_eq!(run("shownAverage", json!([5.9, k0.clone()])), json!(5.0));
@@ -473,6 +538,18 @@ mod tests {
         let h = run("histogramOfAverages", json!([[5.478, 7.96], k2]));
         assert_eq!(h["bins"], json!([0, 0, 0, 0, 1, 0, 0, 1, 0, 0]));
         assert!(dispatch("shownAverage", r#"[5.0, {"decimalen": 3}]"#).is_err());
+        // Decision 221: the trend compares with the shown average (Q1, 4,8 under afkappen 0).
+        let exams = json!([{"id": "a", "volgnummer": 1}, {"id": "b", "volgnummer": 2}]);
+        let rec = json!({"overrides": {"a": {"cijfer": 4.0}, "b": {"cijfer": 5.6}}});
+        let k0 = json!({"methode": "afkappen", "decimalen": 0});
+        assert_eq!(
+            run("trend", json!([exams, rec, k0])),
+            json!({"last": 5.6, "average": 4.0, "d": 1.6, "level": "strongUp"})
+        );
+        assert_eq!(
+            run("trend", json!([exams, rec])),
+            json!({"last": 5.6, "average": 4.8, "d": 0.8, "level": "slightUp"})
+        );
     }
 
     #[test]
@@ -519,6 +596,10 @@ mod tests {
         bad(call("nope", "[]"));
         bad(call("calcGrade", "not json"));
         bad(call("calcGrade", "[1]"));
+        // Review 1.0 m38: a step other than 0,5 and 1 (0,05 divided by zero, and panicked).
+        for step in ["0.05", "0", "0.25", "2", "-1", "null", "\"1\""] {
+            bad(call("histogram", &format!("[[5.0], {step}]")));
+        }
     }
 
     #[test]

@@ -22,14 +22,14 @@ use crate::jsonfmt::to_js_json;
 use crate::storage::atomic::write_atomic;
 
 /// The fixed `{prompt}`: an ASCII instruction, safe on every command line.
-pub const PROMPT: &str = "Read .maatwerk/request.md and do what it asks.";
+pub(crate) const PROMPT: &str = "Read .maatwerk/request.md and do what it asks.";
 
 /// The request file in the workspace, relative to it.
-pub const REQUEST_FILE: &str = ".maatwerk/request.md";
+pub(crate) const REQUEST_FILE: &str = ".maatwerk/request.md";
 
 /// The bundled check command as the CLI calls it from the workspace (a script that runs
 /// Maatwerk's own check, see [`super::workspace`]).
-pub const CHECK_COMMAND: &str = ".maatwerk/check";
+pub(crate) const CHECK_COMMAND: &str = ".maatwerk/check";
 
 /// The AI CLIs with a built-in preset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
@@ -105,7 +105,7 @@ impl ProviderKey {
         &self.0
     }
 
-    pub fn as_builtin(&self) -> Option<Builtin> {
+    pub(crate) fn as_builtin(&self) -> Option<Builtin> {
         presets()
             .iter()
             .map(|p| p.builtin)
@@ -132,7 +132,7 @@ impl std::fmt::Display for ProviderKey {
     }
 }
 
-pub fn builtin_key(b: Builtin) -> &'static str {
+pub(crate) fn builtin_key(b: Builtin) -> &'static str {
     match b {
         Builtin::Claude => "claude",
         Builtin::Codex => "codex",

@@ -35,6 +35,7 @@ import * as years from './years';
 export { SAVE_FAILED } from './io';
 export type { ActiveRole, Config, FilterState, School, StoreError, User } from './types';
 export type { ChangeType, ExternalChange } from './external';
+export type { GroupDelta } from './groups';
 
 export const Store = {
   applyExternalChange,
@@ -91,6 +92,7 @@ export const Store = {
   getGroupsSync: groups.getGroupsSync,
   upsertGroup: groups.upsertGroup,
   upsertGroups: groups.upsertGroups,
+  saveGroupDeltas: groups.saveGroupDeltas,
   deleteGroup: groups.deleteGroup,
 
   // Exams
@@ -143,6 +145,8 @@ export const Store = {
   getOpdrachten: opdrachten.getOpdrachten,
   getOpdrachtenSync: opdrachten.getOpdrachtenSync,
   upsertOpdracht: opdrachten.upsertOpdracht,
+  createOpdracht: opdrachten.createOpdracht,
+  newOpdrachtId: opdrachten.newOpdrachtId,
   copyOpdracht: opdrachten.copyOpdracht,
   copyOpdrachtVersions: opdrachten.copyOpdrachtVersions,
   addOpdrachtVersion: opdrachten.addOpdrachtVersion,

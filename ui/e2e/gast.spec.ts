@@ -161,7 +161,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   await seed(page);
   await loginGast(page);
   await page.locator('.nav-btn[data-screen="opdrachten"]').click();
-  const count = () => withMock(page, async (m) => (await m.readOpdrachten()).length);
+  const count = () => withMock(page, async (m) => m.allOpdrachten().length);
   const before = await count();
   // Step 48b: a message on the original stays there; the copy starts without a thread.
   const MSG = '20261205T090000000Z-6f6f6f6f';
@@ -194,7 +194,7 @@ test('Kopieer naar…: a wrong PIN copies nothing, the right one copies as that 
   await expect(d.locator('#kn-ok')).toBeEnabled();
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Gekopieerd naar Biologie');
-  const all = (await withMock(page, (m) => m.readOpdrachten())) as {
+  const all = (await withMock(page, (m) => m.allOpdrachten())) as {
     id: string;
     vakken?: string[];
     observaties?: string[];
@@ -236,7 +236,7 @@ test('Kopieer naar… wiskunde asks for the variants (step 50.0b)', async ({ pag
   await d.locator('#kn-pin').fill('13579');
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('Gekopieerd naar Wiskunde');
-  const all = (await withMock(page, (m) => m.readOpdrachten())) as {
+  const all = (await withMock(page, (m) => m.allOpdrachten())) as {
     vakken?: string[];
     _meta?: { createdBy?: string };
   }[];
@@ -282,7 +282,7 @@ test('Kopieer naar… versions: a checkbox per version; two copy as a new group 
   await d.locator('#kn-ok').click();
   await expect(page.locator('.toast').last()).toContainText('2 versies gekopieerd naar Biologie');
   const copies = (
-    (await withMock(page, (m) => m.readOpdrachten())) as {
+    (await withMock(page, (m) => m.allOpdrachten())) as {
       id: string;
       vakken?: string[];
       versie?: string;

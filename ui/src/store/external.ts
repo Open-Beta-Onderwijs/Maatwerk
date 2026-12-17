@@ -5,17 +5,22 @@
  * one changed file and describes the change. Only data that is already cached is re-read; the
  * rest loads lazily as before. `generation` grows only where cached data changed (review 7c M2):
  * a colleague's save in another vak or of an unread file keeps the kept screens.
+ *
+ * A changed file that cannot be read now is not a deleted one (review 1.0 m11): the cache keeps
+ * its last known version (`after` is `before`) and the next load of that data reads it again.
  */
 
 import type { DataChange } from '../bridge/api';
-import { decode } from '../domain/v2';
 import {
+  UNREADABLE,
   cache,
   cachedFile,
   changed,
+  clearOutdated,
   listKey,
+  markOutdated,
   noteExternalChange,
-  readOrNull,
+  readChanged,
   yearOfKey,
 } from './cache';
 import {
@@ -152,8 +157,19 @@ function patchCachedLists<T extends { id: string }>(
 async function refreshFile(ev: ChangeBase, read: () => Promise<unknown>, absent: unknown) {
   if (cachedFile(ev.relPath) === undefined) return;
   ev.before = cachedFile(ev.relPath);
-  ev.after = (await read()) ?? absent;
-  cache.files.set(ev.relPath, ev.after);
+  const now = await read();
+  ev.after = now === UNREADABLE ? ev.before : (now ?? absent);
+  if (now !== UNREADABLE) cache.files.set(ev.relPath, ev.after);
+}
+
+/** The exam or group with this id in any cached list of `year`. */
+function cachedEntry(type: 'exam' | 'group', year: string, id: string): Exam | Group | null {
+  const lists: Map<string, (Exam | Group)[]> = type === 'exam' ? cache.exams : cache.groups;
+  for (const [key, list] of lists) {
+    const found = yearOfKey(key) === year && list.find((x) => x.id === id);
+    if (found) return found;
+  }
+  return null;
 }
 
 export async function applyExternalChange({
@@ -185,12 +201,17 @@ export async function applyExternalChange({
     after: null,
     inScope: false,
   };
-  const readFresh = async () =>
-    kind === 'deleted' ? null : decode(relPath, await readOrNull(relPath));
+  const readFresh = async () => {
+    const now = kind === 'deleted' ? null : await readChanged(relPath);
+    if (now === UNREADABLE)
+      markOutdated(relPath, () => applyExternalChange({ relPath, kind, meta }));
+    return now;
+  };
 
   // Serialised with own writes to the same file, so a refresh can never put an older version in
   // the cache than one this app just wrote.
   await serialize(relPath, async () => {
+    clearOutdated(relPath);
     switch (type) {
       case 'scores':
         [ev.year, ev.subject, ev.id] = [m(1), m(2), m(3)];
@@ -200,7 +221,14 @@ export async function applyExternalChange({
       case 'group': {
         const year = m(1)!;
         const id = m(2)!;
-        const after = (await readFresh()) as (Exam & Group) | null;
+        const now = await readFresh();
+        if (now === UNREADABLE) {
+          const kept = cachedEntry(type, year, id);
+          const subject = kept?.subject ?? null;
+          Object.assign(ev, { year, id, before: kept, after: kept, subject });
+          break;
+        }
+        const after = now as (Exam & Group) | null;
         const subj = after?.subject;
         const before =
           type === 'exam'
@@ -220,14 +248,20 @@ export async function applyExternalChange({
         ev.id = m(1);
         ev.before = getObservatiesSync().find((o) => o.id === ev.id) ?? null;
         ev.after = await readFresh();
+        if (ev.after === UNREADABLE) {
+          ev.after = ev.before;
+          break;
+        }
         await reloadObservaties(getActiveSubject());
         changed(); // a render between the drop and the reload saw no observaties (review 7c m4)
         break;
       case 'rubric': {
         ev.id = m(1);
         const before = getRubricsSync().find((r) => r.id === ev.id) ?? null;
-        const after = (await readFresh()) as { subject?: string } | null;
+        const now = await readFresh();
+        const after = (now === UNREADABLE ? before : now) as { subject?: string } | null;
         Object.assign(ev, { before, after, subject: after?.subject ?? before?.subject ?? null });
+        if (now === UNREADABLE) break;
         await reloadRubrics(getActiveSubject());
         changed(); // as for observaties (review 7c m4)
         break;
@@ -236,6 +270,10 @@ export async function applyExternalChange({
         ev.id = m(1);
         ev.before = getOpdrachtenSync().find((o) => o.id === ev.id) ?? null;
         ev.after = await readFresh();
+        if (ev.after === UNREADABLE) {
+          ev.after = ev.before;
+          break;
+        }
         if (cache.opdrachten.get() !== undefined) {
           await reloadOpdrachten();
           changed(); // as for observaties (review 7c m4)
@@ -247,12 +285,17 @@ export async function applyExternalChange({
       case 'presence':
         ev.id = m(1);
         ev.after = await readFresh();
+        if (ev.after === UNREADABLE) ev.after = null; // not cached: the next heartbeat tells
         break;
       case 'gebruikers': {
         ev.id = m(1);
         ev.after = await readFresh();
         const users = cache.users.get();
         ev.before = users?.find((u) => u.id === ev.id) ?? null;
+        if (ev.after === UNREADABLE) {
+          ev.after = ev.before;
+          break;
+        }
         if (users) {
           const i = users.findIndex((u) => u.id === ev.id);
           if (i >= 0 && ev.after) users[i] = ev.after as User;
@@ -268,7 +311,8 @@ export async function applyExternalChange({
       case 'instellingen':
         ev.before = cachedFile(relPath) ?? null;
         ev.after = await readFresh();
-        if (cachedFile(relPath) !== undefined) cache.files.set(relPath, ev.after);
+        if (ev.after === UNREADABLE) ev.after = ev.before;
+        else if (cachedFile(relPath) !== undefined) cache.files.set(relPath, ev.after);
         // Always a change: Rust reads the Cijfergemiddelden for the list numbers even when this
         // cache never did (review 38 m1).
         changed();

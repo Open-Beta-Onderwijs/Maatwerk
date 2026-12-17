@@ -58,7 +58,9 @@ pub struct ErrorDetails {
 #[derive(Debug, Clone, PartialEq, Serialize, Type)]
 pub struct CommandError {
     pub code: ErrorCode,
-    /// English, for logs and developers; the UI shows its own Dutch text per `code`.
+    /// English, for logs and developers, and the UI shows its own Dutch text per `code`;
+    /// except for `forbidden`, `invalid_argument`, `edit_locked`, `unsupported_folder` and
+    /// `typst`, where it is the text the teacher sees (see `From<Error>` and `typst`).
     pub message: String,
     pub details: ErrorDetails,
 }
@@ -206,6 +208,13 @@ mod tests {
                 message: "m".into(),
             },
             Error::GuestReadOnly,
+            Error::Tampered {
+                path: "a".into(),
+                reason: "r".into(),
+            },
+            Error::KeyFile {
+                message: "m".into(),
+            },
             Error::Io {
                 path: "a".into(),
                 source: std::io::Error::other("x"),

@@ -7,7 +7,8 @@
 import type { AiAttachmentRequest, Starter, SyllabusList } from '../../bridge/ai-api';
 import type { AiEditorInfo } from '../ai-protocol';
 import type { EditorAi } from './client';
-import { h, icon, type IconName } from './dom';
+import { h } from '../../utils/dom';
+import { icon, type IconName } from './dom';
 import {
   MAX_ATTACHMENTS,
   MAX_OTHERS,
@@ -83,7 +84,7 @@ const IMAGES_CHIP: ChipDef = {
 
 const IMAGES_WARNING =
   'Afbeeldingen kunnen leerlingen tonen (foto’s van werk, uit de klas). Zet dit alleen aan als er geen leerlingen op staan. Geldt alleen voor het volgende bericht.';
-export const FOOTER_TEXT =
+const FOOTER_TEXT =
   'Alleen deze opdracht en de gekozen context worden verstuurd, via jouw eigen abonnement.';
 const PLACEHOLDER = 'Vraag iets over deze opdracht… (sleep of plak een bestand)';
 

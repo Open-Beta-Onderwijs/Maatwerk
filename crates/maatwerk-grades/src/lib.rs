@@ -19,7 +19,9 @@ pub mod rubric;
 pub mod stats;
 pub mod trend;
 
-pub use attempts::{BestEntry, HistoryEntry, best_attempt, resolve_best_attempts};
+pub use attempts::{
+    BestEntry, Family, HistoryEntry, best_attempt, families, resolve_best_attempts,
+};
 pub use averages::{
     histogram_of_averages, mean_of_averages, se_average, stats_of_averages, year_average,
 };
@@ -33,5 +35,5 @@ pub use round::{
     AverageFormat, Method, clean, is_fail, is_fail_shown, pct, round0, round1, shown_average,
     shown_difference,
 };
-pub use stats::{BoxStats, Stats, box_stats, grade_group, histogram, stats};
+pub use stats::{BinStep, BoxStats, Stats, box_stats, grade_group, histogram, stats};
 pub use trend::{Trend, TrendLevel, trend};

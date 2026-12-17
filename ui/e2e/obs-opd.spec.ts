@@ -104,6 +104,34 @@ test('Opdracht bewerken: observaties as emoji chips, filtered by the chosen fiel
   expect(errors).toEqual([]);
 });
 
+test('a double click on Toevoegen adds one opdracht (review 1.0 M9)', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  await page.locator('#btn-add-opdracht').click();
+  await page.locator('#f-opnam').fill('Dubbel geklikt');
+  await page.locator('#op-ss-group [data-ss="Havo"]').click();
+  await page.locator('#op-vak-group [data-vak="nat"]').click();
+  await page.locator('#op-jl-group [data-jl="4"]').click();
+  // A slow folder, as on a network share: the second click comes while the first saves.
+  await page.evaluate(() => {
+    const api = window.maatwerk;
+    const create = api.createOpdrachtFolder.bind(api);
+    api.createOpdrachtFolder = async (id: string) => {
+      await new Promise((r) => setTimeout(r, 300));
+      return create(id);
+    };
+  });
+  await page.locator('#f-opsave').evaluate((b: HTMLButtonElement) => {
+    b.click();
+    b.click();
+  });
+  await expect(page.locator('.dlg.modal-opd-edit')).toHaveCount(0);
+  const saved = (await withMock(page, (m) => m.readOpdrachten())) as { naam: string }[];
+  expect(saved.filter((o) => o.naam === 'Dubbel geklikt')).toHaveLength(1);
+  expect(errors).toEqual([]);
+});
+
 test('"Inhoud bewerken in de editor" saves the opdracht and opens the editor', async ({ page }) => {
   const errors = watchErrors(page);
   await login(page);

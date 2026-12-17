@@ -8,10 +8,11 @@
 import {
   bestAttemptMany,
   compareHistory,
-  resitsOf,
+  families,
   type HistoryEntry,
 } from '../../domain/attempts';
 import { examResultsMany } from '../../domain/grades';
+import { studentJaarlaag } from '../../domain/ids';
 import {
   type ExamNumbers,
   type Formats,
@@ -169,7 +170,8 @@ export function vakNumbers(
   const students = list.flatMap((s) => {
     const id = idText(s?.id);
     if (!id) return [];
-    const j = s.jaarlaag ?? String(s.stamklas ?? '').match(/^\d*/)![0];
+    // As the core (decision 230): `jaarlaag` first, the stamklas digits when it has none.
+    const j = studentJaarlaag(s);
     return [{ id, upper: isUpper(j) }];
   });
   const groups = f
@@ -191,13 +193,17 @@ export function vakNumbers(
   const allExams = all.flatMap((y) => y.exams);
 
   const exams = current.exams;
-  const originals = exams
-    .filter((e) => !e.parent_id)
+  const examById = new Map(exams.map((e) => [e.id, e]));
+  const originals = families(exams)
+    .filter((f) => !f.orphan)
+    .map((f) => ({
+      head: examById.get(f.head)!,
+      attempts: f.attempts.map((id) => examById.get(id)!),
+    }))
     .sort(
-      (a, b) =>
+      ({ head: a }, { head: b }) =>
         (a.volgnummer ?? 0) - (b.volgnummer ?? 0) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
-    )
-    .map((head) => ({ head, attempts: [head, ...resitsOf(exams, head.id)] }));
+    );
 
   const recs = students.map((s) => (current.records.get(s.id) ?? null) as ScoreRecord | null);
   const results = examResultsMany(recs, exams);
@@ -252,7 +258,7 @@ export function vakNumbers(
       results: byKey(new Map(Object.entries(res))),
       bars,
       average: shown(yearAverage(exams, rec), formats.r),
-      trend: trend(exams, rec),
+      trend: trend(exams, rec, formats.r),
       se: shown(se, formats.se),
     });
   });
@@ -286,7 +292,7 @@ export function vakNumbers(
             : null;
         out.set(s.id, {
           average: shown(yearAverage(examsV, rec), formats.r),
-          trend: trend(examsV, rec),
+          trend: trend(examsV, rec, formats.r),
           se: shown(se, formats.se),
         });
       });

@@ -1,7 +1,518 @@
 # State
 
-Last updated: 2026-12-12 (54.3 closed by the user; step 54b started)
-Branch: `step/54-normalise` (from `main` at `8360d35`)
+Last updated: 2026-12-17 (55b.1 merged into `main`)
+Branch: `step/55-release`, merged into `main` 2026-12-17; step 55 is not finished (no `step-55` tag
+yet), the rest of 55b continues on this branch
+
+## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
+
+- [x] 55a.1a Signing to-do list for the user: `docs/release.md` "Code signing" (macOS steps and
+      secret names; Windows routes A Azure Artifact Signing (EU: organisations only), B SignPath
+      Foundation, C OV certificate; Linux nothing). Facts checked on the web 2026-12-12.
+- [x] 55a.1b Build preparation (decision 213: individual Apple account, Windows route B
+      SignPath). CI signs only on a `v*` tag with the master key and the route's secrets:
+      Windows uploads the unsigned exe, SignPath action (pinned `c92b958`, waits up to 1 h for
+      approval), signed exe in place, `Get-AuthenticodeSignature` Valid + timestamp, then the
+      checksum; macOS builds with the `.p12`/API-key env and a `--config` identity override,
+      then verifies codesign, Developer ID, runtime flag, stapler, spctl.
+      `src-tauri/entitlements.plist` (empty, reason in it) wired in `tauri.macos.conf.json`.
+      `docs/code-signing-policy.md` for the SignPath application. Not testable without the
+      secrets: the first signed tag build is the test (unsigned builds unchanged).
+- [x] 55a.2a Toolchain and updates (`0f8b1b9`): Rust 1.93.1 -> 1.100.1 (rust-version 1.100,
+      clippy clean), Tauri 2.13.1 (+ tauri-build 2.8.1, dialog 2.9.0, opener 2.7.3, wry 0.58.2,
+      CLI/API 2.13), full `cargo update`; npm minor updates, TypeScript 6.0.3, Playwright 1.66.
+      Bindings unchanged. Gate: clippy, cargo test (28 binaries), lint, typecheck, Vitest 1670,
+      node tests 49.
+- [x] 55a.2b X-02 (`e54c682`): pdf.js 4.9.155 -> 6.5.438, legacy build (modern needs
+      `Math.sumPrecise`, `Map#getOrInsertComputed`: older WebKit lacks them); `render({canvas})`;
+      core-js 3.51.0 notice (version checked against the bundle). Chart.js/annotation plugin
+      were already gone. Visual diff (real 22-page rapport, scratchpad `pdfshots/`): WebKit
+      identical, Chromium glyph anti-aliasing only. real-pdf e2e Chromium + WebKit green.
+      Notices regenerated.
+- For the "After 1.0" list (55b): tauri-specta rc.30 / specta rc.29 (every `Option` field
+  becomes optional in the bindings, default error mode throws: UI-wide null handling);
+  TypeScript 7 (typescript-eslint 8.75 supports < 6.1); cross-spawn 7.0.6 critical advisory,
+  dev-only via eslint (`npm audit --omit=dev` clean).
+- [x] 55a.2c Decision 214 (user): the two quick-xml ignores stay (After 1.0, re-check at 55b);
+      `deny.toml` reason updated. The user OK'd the pdf.js visual diff. Chromium e2e 592 green.
+- [x] Full e2e on the updated deps: Chromium 592; WebKit 589 + the 3 known local `dragTo`
+      failures (po 272, po 329, po-grading 445; backlog "WebKit on Windows"; they fail on `main`
+      with Playwright 1.64 too). Local gate green.
+- [x] `main` CI (`8f699b1`) failed on Linux: `driver_reports_external_writes_but_not_own_writes`.
+      inotify read (Access) events were passed to the watcher; a read of a file written within
+      `SAME_TICK` then counted as a change (the 54b sealed test folders write `config.json` and
+      `sleutels.json` just before). Fix `1c5d1ff` (ignore Access except close-after-write, unit
+      test), merged into `main` (`9ee1ba5`, pushed) and into this branch.
+- [x] Linux CI on this branch: the app's own `rfd` 0.17.2 lost its gtk3 backend when the dialog
+      plugin 2.9.0 moved to rfd 0.18; app rfd 0.18.0 (`3a382e2`). CI green on `3a382e2` (all
+      four jobs, macOS with the entitlements file) and on `main` `9ee1ba5`.
+- [x] 55a.3 Security review `docs/reviews/security-1.0.md` (`3819854`): 1 B, 2 M, 6 m, 4 n.
+      User (2026-12-13): fix B1 as described (decision 215); M1/M2 option (b), full rights
+      checking in Rust, default deny (decision 216); rules asked as MC: 217 observatie usage
+      command, 218 score files of the login vak only, 219 shared observaties, 220 PIN min 5
+      for new PINs. The user asked for a rights overview: `docs/reference/rights.md` (the
+      spec of 55a.3c-h, then the lookup page).
+- [x] 55a.3a B1 (`cd29afd`): `src-tauri/src/debug_env.rs`; a release exe with `WEBVIEW2_*` or
+      `WEBKIT_INSPECTOR*` set restarts itself without them (workspace forbids `unsafe`, so no
+      `remove_var`); perf build `npm run build:perf` (feature `perf-probe`,
+      `target/perf/release/maatwerk.exe`), perf tools default to it. Verified on the release
+      exe: port closed, child process started. Inventory of all 108 commands: scratchpad only
+      (summary in `rights.md` and below).
+- [x] 55a.3b `docs/reference/rights.md` + decisions 217-220.
+- [x] 55a.3c Core (`056589f`): `rights::access` (`kind_of`, `Access::may_read`,
+      `check_other_write`); `check_json_write` default deny; score files of the login vak
+      (decision 218); bare `docent` writes nothing; settings admin-only (was: only
+      `gemiddelden`). 15 new tests; old score-lock tests log in as `docent:nat`/`docent:wi`.
+- [x] 55a.3d + reads of 55a.3e (`a8ee207`): generic reads through `Access` (folder reads
+      filter), user records `hasPin` instead of the PIN fields (reads, `PinCheck.user`,
+      `reset_pin`), user writes take them from disk; text commands only opdracht files, photo
+      read only `afbeeldingen/`, `save_photo` own/admin, presence only own and logged in; PIN
+      min 5 for new PINs (stored 4-digit PINs still log in). UI `hasPin`; mock same (writes
+      without login unchanged, for seeding). e2e accounts/gast/login/photo green.
+- [x] 55a.3e Commands (`ef2ce51`): admin-only, login-vak, bestuur/admin and logged-in
+      commands; filtered `rubric_usage`/`tampered_files`; `save_exam_family` per exam;
+      opdracht reads/changes (preview, batch, editor, images, copy-from, AI); silent
+      main/lib update only where the session may change (`typst_svc::project_files`); AI data
+      only the logged-in user's; `ai_send` through Storage, title from `naam` (m5);
+      `data:changed` filtered by the read rules (berichten: logged-in non-gast, own read
+      state). `every_command_is_classified_for_the_rights` (4 classes).
+- [x] 55a.3f (`5f17699`) `observatie_usage` (scopes only, decision 217); the store combines it
+      with the loaded exams/rubrics, fails closed on an error.
+- [x] 55a.3g (`f31e666`) Mock parity (`pathKind`, `mayReadPath`, `otherWriteRefusal` in
+      `domain/rights.ts`; reads and other writes after a login; settings admin-only). Found and
+      fixed: the user menu's AI switch read `instellingen.json` (now `ai_school_allows`);
+      Verwijderen on a shared observatie (now greyed out, decision 219). Full chromium e2e: 590
+      passed, then the 2 failures fixed (item-cards seeding; po-grading flaky under load, 54/54
+      alone).
+- [x] 55a.3h m3 (`1997591`): renders outside the editor (rapport, PO-rapport, rubric,
+      opdracht, each batch job) give up after 120 s (`compile::within_time_limit`); storage
+      reads at most 65 MiB. ADR-0006 amendment, review resolution, decision 217 worded as
+      built (`b7ea0aa`). Gate: fmt, clippy, `cargo test --workspace` (core 599), deny, SPDX,
+      licences, lint, typecheck, `npm test` 1685, e2e chromium 592/592, webkit 589/592: the 3
+      failures (PO projectgroep drag and drop: `po-grading:445`, `po:272`, `po:329`) fail the
+      same on the pre-55a.3 UI (`29aa11d`), so WebKit-on-Windows, not this work.
+      Open from the review, for the user (55a.4 triage): m1 (throttle across restarts, idle
+      logout), m2 (AI web tools default), m4 (projectgroep policy; recorded as known limit),
+      n1-n4.
+- [x] 55a.3 triage, the user's answers (2026-12-13), fixed together with the 55a.4 findings:
+  - m1: the PIN-attempt counter survives an app restart. No idle logout.
+  - m2: AI web search and fetch stay on; the AI notice gets one line that colleagues'
+    opdrachten are untrusted input.
+  - m4: no change, the known limit in ADR-0006 stays.
+  - n1-n4 all done: Linux target in `deny.toml`; no student ids in the plain local logs; CSV
+    exports guard text cells against Excel formulas (`=`, `+`, `-`, `@`); who holds the
+    production encryption key written down.
+- [ ] 55a.4 Whole-codebase review, in chunks (resumable). Each chunk is one fresh reviewer
+      subagent (Appendix C, extended per PLAN-2 55a.4) on one area, writing
+      `docs/reviews/review-1.0/NN-area.md`, committed on its own, then ticked here. A session
+      that stops resumes at the first unticked chunk; a chunk cut off mid-way is redone.
+      One chunk at a time (user, 2026-12-13): never two reviewers in parallel unless the
+      user says so; the main thread only orchestrates. How to run a chunk, with the reviewer
+      prompt: `docs/reviews/review-1.0/README.md`.
+  - [x] 01 `maatwerk-grades` + `-wasm` + `maatwerk-cli` + `tools/` (~10k lines): 0 B, 1 M,
+        11 m, 7 n. M1 (trend arrow ignores the school's average format) is a crate and
+        step-47 golden change: needs the user's OK at chunk 13.
+  - [x] 02 core: storage, vault, auth, rights, paths, locks, integrity, data_location (~13k):
+        0 B, 2 M, 6 m, 7 n. M1: an empty or still-syncing chosen folder gets a new school key
+        without asking; M2: `seed_admin` on a new PC before `gebruikers/` synced writes a
+        PIN-less admin at the real encrypted name.
+  - [x] 03 core: typst_svc, assignment, opdracht_images, pdf_merge, outputs, rapporten (~9k):
+        0 B, 0 M, 8 m, 6 n. Notable: m1 the 55a.3h 120 s limit stops the wait but abandoned
+        renders keep a thread at full CPU, unbounded; m6 the ADR-0006 amendment does not
+        mention the render time limit (checked: true).
+  - [x] 04 core: ai, berichten, copy_to_sectie, presence, watcher (~12k): 0 B, 1 M, 10 m,
+        10 n. M1: `ai/turn.rs` saves the new Claude Code session UUID before any run, so a
+        refused/stopped first turn leaves `--resume` of a session that never existed (fails
+        until "Nieuw gesprek").
+  - [x] 05 core: validate, numbers, snapshots, versies, rubrics, the rest (~11k): 0 B, 1 M,
+        5 m, 8 n. M1: a rubric file that does not decrypt cannot be restored from a snapshot
+        (`restore_file` -> `write_json` -> `rubrics::guard_under_lock` reads the old file,
+        `Tampered`).
+  - [x] 06 `src-tauri` + `ui/src/bridge` + services, store (~17k): 0 B, 2 M, 7 m, 9 n.
+        M1: the `data:changed` rights filter (`visible_changes`, `src-tauri/src/lib.rs`) is
+        untested rights logic in the shell and lets changes through when it cannot read the
+        content; move it to core with tests. M2: the mock skips the session-checked rights
+        classes (vak, role, admin, deactivation, filtered reads, emit), so `rights.md`'s
+        "same rules after a login" is not true for the mock.
+  - [x] 07 ui: domain, utils (~13k): 0 B, 0 M, 5 m, 10 n. Seen outside scope, checked by
+        the main session: `rights.rs` `score_file` does `split_at(len - 5)` without a
+        char-boundary check, so a UI path like `.../scores/nat/éééé` panics the core
+        (treat as a major at chunk 13).
+  - [x] 08 ui: screens, overview, shell (~18k): 1 B, 1 M, 7 m, 8 n. B1 (checked by the
+        main session): `pin-panel.ts` adds submit/keydown listeners to the reused login
+        `<form>` on every user pick; "Andere gebruiker" only empties it, so a later submit runs
+        the earlier user's handler too (first PIN set on the wrong teacher, racing logins,
+        failed attempts counted on a colleague). M1: closing the window drops unsaved
+        Instellingen and modal input without asking (reference parity, not a regression).
+  - [x] 09 ui: modals (~16k): 0 B, 3 M, 7 m, 8 n. M1: Groep bewerken (`groep-edit.ts:437-496`)
+        rewrites every other group of the jaarlaag from checkboxes drawn at open, undoing a
+        colleague's membership change (reference does the same, not in `quirks.md`). M2: most
+        `footerHtml` Opslaan buttons have no double-click guard (two opdrachten from one
+        double click; self-conflict errors). M3: the exam overview's background refresh
+        (`exam-overview/index.ts:218-223`) keeps the old exam, so N-term/maximum changes
+        don't show until reopened.
+  - [x] 10 ui: components, editor, the remaining top-level files (~16k): 0 B, 3 M, 5 m, 8 n.
+        All majors in the editor save path. M1: "Mijn versie bewaren als kopie" sends the
+        shown tab's text, not the conflicted file's (`editor/save.ts:194-199`). M2: unsaved /
+        failed-save state is per editor, not per file, so a save of one file marks another's
+        edits saved and close does not ask. M3: window close skips the editor flush (not
+        registered with `quit-guard.ts`), last ~600 ms of typing and kept text are lost.
+  - [x] 11 ui: styles and CSS (~17k, lighter pass: dead rules, duplication, tokens): 0 B,
+        2 M, 8 m, 5 n. M1: the RTTI colours used as text (toets cards, exam overview headers)
+        fail 4.5:1 contrast on the light surface (T2 2.52, T1 3.06, R 3.56, I 4.37; I dark
+        3.70). M2: `editor.css`/`pdf-viewer.css` carry ~150 raw hex colours and the editor
+        window never sets `data-theme`/`data-accent`, so it is always light/blauw.
+  - [x] 12 Cross-cutting, tool-driven: layering (`cargo tree`, imports), files over ~500
+        lines, dead code, duplication across chunks, docs drift, test coverage per area.
+        Pass 1, run in parallel with 09-11 so it had only 01-08 as input: 0 B, 2 M, 8 m, 5 n.
+        M1: licence tooling covers Windows only (`tools/notices/about.toml:10`; notices miss
+        102 Linux-only and 25 macOS-only crates; `deny.toml` still has no Linux target, the
+        55a.3 n1 fix is not in yet; `about.toml` keeps a second allowlist, BlueOak-1.0.0
+        missing). M2: the 55a.3h read cap is per call site (`read_capped` has one production
+        caller); ~60 raw `fs::read*` in 27 files; one capped reader plus a clippy
+        `disallowed-methods` rule. Clean: no tauri in core/grades/cli, no `invoke` outside
+        the bridge, all deps used, SPDX ok.
+  - [x] 12b Cross-cutting pass 2 (user, 2026-12-14): input 01-11 and pass 1's
+        `12-cross-cutting.md`; only what is new, written to `12b-cross-cutting-pass2.md`:
+        0 B, 2 M (M3, M4), 5 m, 4 n, plus a dedup list for chunk 13. M3: no shared save
+        helper (double-click guard, recovery, error text per form; merges 09 M2, 08 m3,
+        09 m2, 10 n8, part of 08 m1; ~13 raw English error sites): one `runSave` next to
+        `setBusy` plus a Dutch `userMessage(error)`. M4: unsaved work guarded in four places,
+        window close checks one (merges 08 M1, 10 M2, 10 M3, 09 m3); 08 M1's fix via
+        `requestCloseModal` misses `openDialog` dialogs, and pass 1 m1 would delete it: one
+        registry in `quit-guard.ts` for close and logout.
+  - [x] 13 Merge into `docs/reviews/review-1.0.md` (deduplicated, ranked), then stop and
+        report to the user with the fix list (55a.3 triage items included). 208 chunk
+        findings -> 151: 1 B, 18 M, 70 m, 62 n; every B/M re-checked at `36b4925`. Open 55a.3
+        triage: m1, m2, n1 (in M14), n2, n3; n4 partly (second key holder, who builds,
+        rotation). Fix list for 55b and 8 questions (Q1-Q8) in the file.
+        Q1-Q8 answered (user, 2026-12-14, MC): option A each, decisions 221-228.
+        The user: Apple enrolment (individual) and the SignPath application, then the
+        secrets (`docs/release.md` "Code signing").
+- **Next action** (2026-12-16; items 16 and 19 are done; one item at a time, user):
+  a. Item 28 is done (2026-12-16): see its sub-bullets. Next is b.
+  b. M17 is done (2026-12-16): all fixes of 55b.1 are in. Next is c.
+  c. Done on `1c8878b` (2026-12-16): fmt, clippy, cargo test 1015, lint, typecheck, npm test,
+  licences, notices, deny, npm audit, SPDX, knip, build:ui, chromium e2e 612, local visual 186:
+  all green. `visual-ci-chromium` 61 green, 1 red as expected: `modal-rapport` has no baseline
+  until CI writes it (M18).
+  d. Stopped and reported. The user may run an ultrareview first, in two parts because of its
+  size limit: temporary local branches `review/rust` and `review/ui` (bases `-base`), same code
+  as `1c8878b`; never merge them, delete them afterwards. Triage the findings with the user.
+  Both parts done and fixed (2026-12-16, the user said go); tests with each fix, except the
+  text-only ones:
+  - Rust: (1) rename of an encrypted file retried about 3 s (`699c85f`); (2) PIN attempt from
+    before the PC started is expired (`647e5be`); (3) a cut resit chain names the test the weight
+    comes from (`1815a89`); (4) numeric `jaarlagen` in all lock readers (`e8c6b25`); (5)-(7)
+    `Access::check_text_read`, AI switch, `is_year_name` (`01ee03b`); (8) Evergreen runtime in
+    README and `docs/release.md` (`6416792`).
+  - UI: U1-U3 Dutch texts (`94e2df2`); U4 `modals/obs-removal.ts`, retry dialog (`9cc5ebc`); U5
+    (`b5ee49f`); U6 (`47a7896`); U7 (`c599901`); U8 `studentsForScreen` (`c5f45cf` and the
+    follow-up that keeps the file order within a class).
+  - Same fault, fixed along: the rapport, rubric and opdrachten-genereren error texts and
+    `saveExamFamily`. Seen, not fixed (raw `e.message` in the UI): `components/settings-menu.ts`,
+    `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
+    `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line
+    (`editor/`, `editor-init.ts`) and `pdf-viewer.ts`. Ask the user.
+  - Gate before the push: WebKit e2e showed two bugs from 55b.1 (its gate ran Chromium only):
+    Shift+F10 in the score grid and the focus return of the diff dialog; fixed. No yanked crates
+    (750 checked against the live index). Local WebKit keeps the 3 known drag failures.
+  - Still to do: delete the local branches `review/rust`, `review/ui` and their `-base`.
+
+  e. Done (2026-12-17): CI 49875278131 on `dfc965e` green on all jobs; it wrote only
+  `modal-rapport.png` on the three platforms, committed from the `visual-*` artifacts (`f008c92`).
+  User: merge into `main`.
+  f. Next: the rest of 55b in `PLAN-2.md` (from 55b.2, docs), and the open question above (raw
+  `e.message` texts).
+  **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
+  1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
+     #307e3d and I #cc3731, dark I #d96662.
+  2. RTTI-verloop (234): the user saw a lighter/darker band and keeps the old one in both themes.
+  3. n1 `line_valid` (235): the tolerance stays, 0,50000005 counts as +0,5. No code change.
+  4. Loop of resits (236): as now (year 4,0, SE 6,0), Gegevenscontrole reports it.
+  5. Diagnostic resit of a normal test (237): as now, the original's flag decides (7,0).
+  6. Trend with two decimals (238): `d` stays exact (0,45 is level).
+
+- [x] 55b.1 Fixes per the fix list in `docs/reviews/review-1.0.md` (numbers below = that
+      list). Started 2026-12-14. Baseline: no code change since the 55a.3h gate (only docs),
+      so that gate is the baseline. Orchestrated: one subagent per item, at most two at a
+      time (one Rust-only next to one UI-only; from item 15 on one at a time, user
+      2026-12-14); each commits its own files; the main thread
+      ticks here after each item.
+  - [x] 1. Login form listeners (B1, m52) (`632d53d`): B1 fixed (`AbortController` per form,
+        `dispose`; jsdom + e2e test, e2e fails without the fix). m52 needs a Rust change in
+        `auth.rs` (busy with item 4): moved to item 4b, `set_first_pin` refuses with the
+        existing `conflict` code, the UI shows the Dutch text by code (no new type).
+  - [x] 2. First use of a syncing folder (M1, M2, m2) (`e80b11f`): an empty chosen folder
+        is stored only after a Dutch confirm ("Lege map", `start_new_data_folder`,
+        `newDataDir` in `local-config.json`, re-checked empty); `Core::open` seeds a chosen
+        folder only when confirmed; a key fits only when most encrypted names decode;
+        seeding writes nothing into a folder with any school content; "Sleutel herstellen"
+        only restores a copy that decodes names. Bindings regenerated. Open for the user:
+        `data/` beside the exe and `$MAATWERK_DATA_DIR` still seed silently (no choose
+        screen); a crash between key file and admin leaves a folder that is not seeded
+        again. Seen: e2e `login.spec` "without WebAssembly" failed in the shared tree (not
+        from this item; check at the gate).
+  - [x] 3. Core crash and restore paths (M3, M4, m1) (`1d7e8f5`): `score_file`
+        `split_at_checked`; rubric guard lets a restore replace an undecryptable rubric;
+        `restore_file` refuses a file deleted since the check. Tests first; core green.
+  - [x] 4. PIN counter across restarts (m4) (`01403e4`): `Auth::persistent` keeps counts and
+        last wrong attempt in `pin-pogingen.json` in the app's local config dir (next to
+        `session.json`); missing/damaged file starts empty; test.
+  - [x] 4b. m52: "PIN set on another PC" as code `conflict`, not a substring (`2ad865d`):
+        `set_first_pin_as` -> `Error::Conflict`; pin panel checks `errorCode`, own Dutch
+        text; mock same; bindings unchanged. Core, unit and login e2e green.
+  - [x] 5. AI notice line (m5) (`3808db3`): one Dutch line, colleagues' opdrachten unchecked;
+        e2e asserts it.
+  - [x] 6. Linux target, notices for all platforms (M14, m45, n4) (`da77dbe`): `deny.toml`
+        has Windows, both macOS and Linux targets and is the only allowlist (`generate.mjs`
+        builds the cargo-about config from it, `tools/deny-toml.mjs`); notices regenerated
+        for all three platforms; deny and npm licences ok, no new licence.
+  - [x] 7. No student ids in plain logs (m7) (`218721e`): `Storage::log_path` (physical
+        `.mwk` name, or a short hash before a key exists); listing warning drops the error
+        text. Open, not in scope: `src-tauri/src/problems.rs` logs UI error lines verbatim.
+  - [x] 8. CSV formula guard (m6) (`21b22b2`): `field()` prefixes `'` to cells starting with
+        `=`, `+`, `-`, `@`; number-shaped cells (`-0,5`) unchanged; both exports; unit test.
+  - [x] 9. Key custody docs (m8) (`82e52cb`): `docs/release.md` "Key custody" checklist;
+        names, places, dates are `<FILL IN: ...>` for the user.
+  - [x] 10. Editor save path (M6, M7, m54, m55) (`e92246a`, `e81f9f4`): copy sends the
+        conflicted file's text; per-file `saved`/`failed` in `files.ts`, `flushSave` saves
+        every dirty file, `hasUnsavedEdits(file?)` exported for item 11; tab switch keeps
+        text typed during first load; AI apply rolls back on a refused later file. e2e +
+        unit tests (mock gained a `slowReads` test hook).
+  - [x] 11. Unsaved-work registry and logout teardown (M8, m9) (`10dc462`, `72f88ed`):
+        `quit-guard.ts` is the one registry for close and logout (ask, flush incl. the
+        editor via `FLUSH_REQUEST`, dirty dialogs via `hasDirtyDialog()` reading the dialog
+        stack); four forms got a `formSnapshot` close guard; `endSession()` tears down store
+        user, toasts, presence, leave guard; Rust logout/login close editors, stop AI runs,
+        clear picks; `editor_open` replaces only after the rights check (untested). Full
+        chromium e2e 605 green.
+  - [x] 12. Save helper and Dutch messages (M9, n50-n52) (`2b6f6dc`): `runSave` next to
+        `setBusy` (busy guard, restore on refusal, one report), Dutch `userMessage(error)` in
+        `bridge/errors.ts`, reporting in `shell/save-errors.ts`; all listed modals on it;
+        N-term box restored after a refusal; n50 "Er is niets gekopieerd.", n51 family PO
+        only Sluiten, n52 own dialog closes. Full chromium e2e 601 passed (this also fixed
+        the "without WebAssembly" login e2e seen at item 2: it was this item's import chain).
+  - [x] 13. Stale-snapshot writes and write order (M5, m10, m53) (`1bc8eb6`, `18a7d4f`,
+        `58ba8f4`): M5 (decision 225) Groep bewerken saves only changed groups as deltas on
+        the groups as on disk (`Store.saveGroupDeltas`, undone if refused half-way);
+        Groepen importeren without `force`, writes over the previewed version, skips and
+        names groups a colleague changed; quirk B38. m10 observaties widened after the exam
+        save; Foto wijzigen restores the old photo (`undoPhoto`) if the user record fails;
+        Opdracht toevoegen writes the record first, removes it if the folder fails
+        (`Store.createOpdracht`); `opdracht_images.rs` writes the new image before deleting
+        the old (mock same). m53 "Deze toets bestaat niet meer." Unit 1798, chromium e2e
+        610, workspace green. **For the user:** with deltas, a student a colleague adds to
+        a sibling group while this teacher ticks them here ends up in both (B38). Not done:
+        the import does not mark removed students that have scores (review 09 m7 part).
+  - [x] 14. Exam overview refresh (M10) (`922bead`): `reloadExamOverview` reads the exam
+        again from the store; gone -> the deleted notice and close. Unit test.
+  - [x] 15. Storage robustness and read cap (M13, m3, m16, m34, m35, n5-n8) (`617166e`,
+        `c5a2233`): `storage::atomic::read_retrying` is the one capped reader (key files
+        64 KiB, zip entries by real size), `crates/maatwerk-core/clippy.toml` bans raw reads
+        (justified `#[allow]`s; core only, `src-tauri` reads not covered); image size limit
+        in `opdracht_images::store`; fsync before rename, encrypted files never written in
+        place; `observatie_usage` incomplete on a skipped file; exam guard reads scores
+        once. 10 tests; workspace green.
+  - [x] 16. Rights in the core, mock parity (M11, M12, m11-m14, n36, n41)
+    - [x] M11 (`ef5bfc3`): event and `tampered_files` filters in `rights/access.rs`,
+          unreadable content reaches only the admin; tests per role and kind.
+    - [x] n36 (`13c47ca`): the berichten reads classified under `READ_RULES`.
+    - [x] Mock split (`1ee0fdb`): guards in `mock/mock-rights.ts`, behaviour unchanged.
+    - [x] m12 core (`2a2d513`): the handlers ask `Access::require_*` or a core function with
+          the session; one admin rule (login role, still holding), one code `forbidden`.
+    - [x] m14, n41 Rust half (`6bc38e5`): `core/ids.rs`, an id is a text only; the score lock
+          takes `7` and `7.0` as equal. No change for a normalised folder.
+    - [x] m13 (`eeebe79`): `tests/rights/session-commands.json` (who may call each of the
+          29 session-checked commands), run through the IPC in `command_tests.rs`; the mock's
+          parity test is to read the same file (shape: `docs/reference/rights.md`).
+    - [x] Decision 233 (`5e3ac7e`): every session-checked AI command refuses a gast (shared table too).
+    - [x] m14, n41 TS half (`0ad4a47`): ids are texts only in `domain/rights.ts`, test flipped.
+    - [x] m11 (`7f3f28e`): a changed file that cannot be read keeps its last known version in
+          the store and is read again at the next load (not dropped: the sync getters).
+    - [x] M12 (`55489ca`): the core's session checks, role per call and event filter in
+          `mock-rights.ts`; `mock-session-commands.test.ts` runs the shared table.
+    - Open, needs Rust: a gast's single `read_json` of `opdracht.json` is always refused, also
+      of its own vak (`check_path` asks `may_read` without the content). Folder reads work.
+    - [x] Intermittent e2e `po-grading.spec.ts:202` (`a58a4dc`): a product bug. The table's
+          refresh after the save reset the footer to "Alles opgeslagen", also after a failed
+          save; the status now stays. Deterministic tests.
+  - [x] 17. AI turn (M15, m21-m28, n15-n19, n22, n31; m22 done in item 31)
+        (`1e03b9d`, `a87ee3c`): M15 session id saved only once a run started with it; m21
+        missing CLI answers "<cli> is niet gevonden.", later errors save a failed run; m23
+        fix round without resume repeats the request; m24 Codex `--` before the prompt
+        (ADR-0009 row; not checked against a real Codex); m25 probes as a process tree, pipes
+        inside the limit; m27 opdracht folder via `DataDir::resolve`, no links followed; m28
+        core fails closed ("De AI-instellingen van de school konden niet gelezen worden.");
+        n22 only titel, vakken, schoolsoort, jaarlagen, observaties reach the CLI; n31
+        atomic `ai_save_context`, syllabus folder off the runtime; m26, n15-n19 as proposed.
+        Workspace tests green. m28 UI (`99cd86f`): user menu AI switch fails closed with the
+        same Dutch text, menu opens once the switch is known; mock like core (damaged file
+        = error, detect off, send refused; missing file = on); unit + e2e.
+  - [x] 18. Typst render limits (m17-m20, n10-n14) (`781ca91`; m20 `6ea53c5` UI, `150526f` Rust): renders given
+        up on are counted, a 5th while 4 still run is refused (Dutch "restart" text); one
+        helper `compile::run_limited` (`within_time_limit`, `with_time_limit_or` gone, older
+        lines above name them); panics re-raised, not a time-out; time-out text says the work
+        runs on until restart (two Dutch texts changed); thumbnails max 480 px; NaN/inf
+        punten = none; Typst cache cleared once per failing-text search; export temp
+        `name.maatwerk-tmp`; plain-mode check once per opdracht in a batch. m20: diff texts
+        without "jouw versie" (UI), `Outdated` doc comments fixed (bindings regenerated,
+        comments only), `may_update = false` test.
+  - [x] 19. Grade crate (M16, m36-m41, n1; decisions 221-223). Answers 3-6 above keep
+        today's behaviour. Full e2e not run for this item: at the end of 55b.1.
+    - [x] m38 (`59f7d11`): `histogram` takes `BinStep` (0,5 or 1); another step is an error
+          reply, no trap.
+    - [x] m41 (`d75207f`): `alloc` never returns null (`handle_alloc_error`); `unsafe` denied
+          outside `abi.rs`. Checked with clippy on the wasm target; out of memory itself has no
+          test.
+    - [x] n1 (`dcf4182`), two of three parts: `advice_bracket` of 0 points is none (the rapport
+          never asks), dead PO check gone. **Kept (decision 235):** the `line_valid` tolerance,
+          since a typed 0,50000005 is stored and counts as +0,5 today; strict would drop it.
+    - [x] m39 (`5bbaf49`): no cross-year fallback for the SE weight (7,5 becomes 7,0 in Q3's
+          example).
+    - [x] m40 (`1c3a7fb`): best attempts and SE average grouped with a map, each grade
+          calculated once; same results as the old loops on 400 random histories.
+    - [x] m37 (`1c25ae0`): one helper (`attempts::origin`) follows resit chains to the original;
+          a self-parent is an original; `families` through the WASM for the mock;
+          Gegevenscontrole reports chains (quirk B39). **Kept (decision 236):** a loop of resits counts
+          as before. **Left:** the UI's own joins (`resitsOf`, Groepsoverzicht columns) know
+          direct resits only.
+    - [x] m36 (`ae7b5c8`): a diagnostic test weighs 0 in both averages and the trend (4,5
+          becomes 6,0 in Q2's example); Gegevenscontrole warns about an override outside 1-10
+          (quirk B40).
+    - [x] M16 (`c3c9880`): the trend compares with the shown average; golden: only `trend` in
+          the three other formats, a1-a1 the same bytes, four arrows change (k0). `d` is exact,
+          so hundredths under two decimals (0,45 is level). Golden and parity tools work again
+          (they encrypt their work folder, step 54b).
+  - [x] 20. Validate, snapshots, data format (m31-m33, n23, n25-n27) (`6e5ad3a`, `a6214eb`,
+        `b141421`): m31 (decision 228) seeding writes `school.json` with only `minAppVersion`
+        0.47.0 before the admin; `maatwerk-cli encrypt` raises a lower/missing value; raises
+        at or below 0.47 are no-ops (no `school.json` read on save/login); data-files-v3
+        updated. m32/m33 Gegevenscontrole warns on bad `n_term` (not 0-3) and `max_points`,
+        value shortened. n26 non-Unicode names are strays, bad `gemiddelden`/`snapshots`
+        warned. n23 a snapshot claim >1 day ahead no longer blocks. n25 versie letter
+        refused when another `opdracht.json` is unreadable. n27 refused rubric save/delete
+        names "een PO van een ander vak", no title. **Left:** the UI mock's seeding does
+        not write that `school.json` (item 31).
+  - [x] 21. CLI (m42-m44) (`f97a80c`, `1d3c2b0`, `5dd377a`): `rubric check` and
+        `assignment check` escape control characters; CLI `stats` removed in favour of
+        `numbers` (breaking for that dev tool; end-to-end test against the a1-a1 golden;
+        older STATE lines still say `stats`); a data folder that is not an existing
+        directory is refused before storage opens.
+  - [x] 22. Watcher and berichten load (m29, m30, n20, n21, n30): m29, n20, n21
+        (`5919956`, watcher refresh on Windows only, attribute events skipped); n30
+        (`8397a54`, seen set copied, not locked over the disk walk); m30 partly
+        (`74368c3`, a per-listing `Viewer` reads role, admin flag and `school.json` once;
+        test). **For the user:** the review's second half, caching decrypted messages per
+        thread across listings, is not done: edits/deletes rewrite the same file name, so a
+        cache keyed on the folder listing is not clearly safe with OneDrive writes. Every
+        listing still decrypts every message.
+  - [x] 23. UI domain consistency (m46-m49, n37-n40, n60, n61) (`94a63b0`, `bc815e8`,
+        `c2f03fb`, `b71dca6`, `ff43bab`): m46 `studentJaarlaag` (stamklas digits, else
+        `student.jaarlaag`; quirk B36); m47 `opdrachtFitsVak` on `vakkenFit`; m48 import key
+        folds accents; m49 one Dutch `compareStudents`/`compareNames`; n37-n40 (`opaqueId`,
+        `grades.calcResultsWithRubric`, `modals/po-rapport-notice.ts`); n61 one copy of DOM
+        helpers, month and vak names (the 48 inline plurals not done). Unit 1776, chromium
+        e2e 605/605. **For the user (n60, UI side only):** `parseDecimal` strict, so a typed
+        score `0x2` is now kept as text and marked instead of saved as 2 (quirk B37,
+        `normalizeScore` golden overridden in its test); `1e1` still accepted (the grade
+        crate parses it). Rust copies (CLI, grades crate) not changed. m46 Rust (`60b20fc`,
+        test only): `numbers/load.rs` takes `student.jaarlaag` first, the stamklas digits
+        only when it is missing. **For the user:** the UI takes the stamklas digits first
+        (decision 225 wording); the two differ only when both are set and disagree. Not
+        aligned (would change which cards show the SE); ask which order is wanted.
+  - [x] 24. Screens (m50, m51, n42-n47) (`db0775f`): filter rules in pure tested modules
+        (behaviour unchanged), exam warnings cached per store generation, rubric delete
+        blocked when usage fails, PO delete text by noun, cell menu keyboard + Shift+F10,
+        maps per render, ResizeObservers disconnected. For the user (not changed): the three
+        "eigen" filter rules differ (Toetsen jaarlaag + schoolsoort, Leerlingen membership,
+        Groepen docent of the group).
+  - [x] 25. Editor window misc (m56-m58, n48, n53-n56) (`6ea53c5`): m56 pdf-viewer jump
+        ends after 150 ms idle (WebKit has no `scrollend`), numbered renders, failed render
+        logged; m57 `restore()` closes the drawer; m58 `components/focus-trap.ts` (dialog
+        Tab code moved there) for the diff dialog and AI review; n48, n53-n56 done (unit
+        tests). m20 UI half: diff texts no longer say "jouw versie". Unit 1780, editor e2e
+        166 green. (m20 Rust half: see item 18.)
+  - [x] 26. Look (M17, M18, m63-m70, n57-n59)
+    - [x] m63 (`55596fd`): dead selectors deleted, also three that only exist as an id; local
+          visual project (light, dark, geel) identical.
+    - [x] n57 (`4277559`): unused `--tree-line`, `--fs-title`, undefined `--presence-ring` and
+          masking fallbacks gone.
+    - [x] n58 (`9445e7b`): avatar sizes 56, 64 and ring `none` removed from type and CSS.
+    - [x] m64 (`a718b60`): split rules merged into the owning file (settings menu and Instellingen
+          cards now in `instellingen.css`); a scan finds no repeated selector left; no visual
+          change.
+    - [x] m65 (`a5b76c9`): size modifiers `.tog-btn--square`, `.tog-btn--control`; the specificity
+          `!important` are gone (utilities and reduced-motion ones stay); no visual change.
+    - [x] m66 (`6c86d14`): scrim, drawer and AI shadows, login band and tile, PO grade pill on the
+          tokens; dark: filter scrim as dark as a dialog's, no light shadow left.
+    - [x] m66 rest (`8145472`): white text on the accent takes `--on-accent` (version badge,
+          Docent/Leerling switch, AI check mark, level bars, heat map): readable with geel;
+          blauw unchanged.
+    - [x] m67 (`31d21ce`): rapport and AI spinners slow down, the notice does not slide with
+          reduced motion.
+    - [x] m68 (`d45d20a`): keyboard focus ring on the rows of the editor's Vragen table, e2e
+          check.
+    - [x] n59 (`c9322e6`): dark leerling chip border `#6b4d30` (1.6:1 on its fill, as the vraag
+          chip).
+    - [x] m69 (`1125dcc`): `--z-*` layers in `tokens.css`; menus and open selects now under the
+          busy overlay (were at 9999, with the toasts).
+    - [x] m70 (`a368cc5`): eight light accent text shades 1-4% darker, all 21 at least 4.5:1 on
+          `--bg` and `--surface`; `ui/tests/theme.test.ts` computes it from `tokens.css`. Blauw
+          differs by 1/255, so no CI baseline changes.
+    - [x] M18 step 1 (`f60c918`): `editor.css`, `editor-cm.css`, `pdf-viewer.css` and the AI
+          monograms on tokens; new `--paper`, `--provider-*`. CI baseline `modal-rapport.png`
+          dropped for all three platforms (PDF viewer toolbar now light): needs a CI run.
+    - [x] M18 step 2 (`95a6935`): both frames take theme and accent from the main window, also
+          live (`utils/frame-look.ts`); preview pages stay white; unit and e2e check. No Rust
+          change.
+    - [x] M17 (`8f46cd6`): `--rtti-*-text` tokens for letters and percentages (decision 234), the
+          rapport has its own unchanged colour list, the cijfergroep colours come from the grade
+          gradient (three shades shift slightly, user OK).
+  - [x] 27. Shell/store small (n28, n29, n32-n35) (`0e62d21`): error-code doc and test;
+        start-error log folder/advice per platform; `write_text_file` refuses a write without
+        `expectedHash` (mock same; "kopie" reads the copy's hash first; an editor save of a
+        never-loaded file is now refused: check new-file paths at the gate); `serialize`
+        queue cleanup; session/filter saves serialised; doc comments moved. Bindings
+        regenerated (doc comments only).
+  - [x] 28. Policy, dead code, docs (m59, m60, m62, n2, n3)
+    - [x] Item 16 leftover (`fa19e3e`): a gast reads one `opdracht.json` of its own vak (was
+          always refused); judged by its content as an exam is, a delete by its path.
+    - [x] n2 (`300c3fc`): golden built in a temp folder, replaced only after a full run;
+          `tools/build-cli.mjs` asks cargo for the target folder; a run changes no byte.
+    - [x] n3 (`15ceaf1`): comment on the previous year's students says what they share.
+    - [x] m59 commands (`f06d772`): `ensure_dir`, `read_text_file`, `ai_presets` removed everywhere;
+          tests use `read_text_file_versioned`.
+    - [x] m59 core (`b665f98`, `f90e5c7`): 5 modules and 200 items `pub(crate)`,
+          `#![warn(unreachable_pub)]`; `check_schema` gone, test helpers `cfg(test)`;
+          `KeyFile::rotate` kept (planned). Clippy failed on `build.rs` in a clean build: fixed.
+    - [x] m59 UI (`62ef6ef`, `5580106`): dead exports deleted (`requestCloseModal` too), 200 no
+          longer exported; `npm run knip` (`knip.jsonc`) in the CI policy job; root dev
+          dependencies `pdf-lib`, `pdfjs-dist` had no user and are gone.
+    - [x] m62 (`13c177e`): tauri check on all four crates, `npm audit --omit=dev` in CI, SPDX also in
+          `.hbs`, `.ps1`, `.py`, `.jsonc`, `.xml`, `.plist`, ESLint import rules for
+          `@tauri-apps`, `components/`, `editor/`. Not enforced (would need a refactor): shell,
+          screens and modals import each other; three components import the shell.
+    - [x] m60 (`ce574cd`): docs sweep (README, architecture, release, licence list, ADR-0002 with the
+          120 s render limit, ADR-0009, manual test list, module docs); no behaviour change.
+  - [x] 29. Tests that depend on time (m61) (`3d25a69`, `031e315`, `7072ae8`, `09905f7`,
+        `3da6528`): fake timers in quit-guard/one-at-a-time tests; gated compile in the
+        editor close test; `render_time_limit()` (120 s outside tests, `with_render_limit` in
+        tests) with looping-Typst timeout tests; watcher tests wait on signals; the 7
+        `waitForTimeout` in the CI e2e specs replaced by real conditions (each changed spec
+        3x green, `visual-ci-chromium` 186/186; `visual-ci-webkit` only checkable in CI).
+  - [x] 30. Points rounding (n49, decision 224) (`df63534`): comments at the three punten
+        sites, one sentence in CLAUDE.md; no behaviour change.
+  - [x] 31. Follow-ups from the user's answers (2026-12-15, decisions 229-232):
+        m46/230 (`c765a2f`) UI `studentJaarlaag` = `student.jaarlaag` first, quirk B36
+        updated; m31 (`785a25d`) mock seeding of an empty folder writes `school.json`
+        `minAppVersion` 0.47.0; m22/229 (`6ba4664`) image backups in
+        `work/<opdracht>/<key>.undo`, cleared on the next apply and "Nieuw gesprek", the
+        applied line keeps "Ongedaan maken" (core, panel, mock, e2e; bindings comment).
+        Chromium e2e 606. n60, m30: nothing to do. Empty/non-digit `jaarlaag` falls back to
+        the stamklas in core numbers (`82e72d5`, `student_jaarlaag` as the UI; no golden
+        changed) and the mock numbers. Not changed: `sortStudents` orders the shared students file by
+        stamklas digits (changing it would reorder the file).
 
 ## Step 54 (2026-12-12, on `step/54-normalise`): normalise data, migration code removed
 

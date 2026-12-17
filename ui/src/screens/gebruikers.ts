@@ -6,6 +6,7 @@
 // deactivate) and GEDEACTIVEERDE GEBRUIKERS. PIN reset: Step 7b. The sectie roles
 // moved to Instellingen › Secties in step 45 (decision 114).
 
+import { userMessage } from '../bridge/errors';
 import { toast } from '../shell/toast';
 import { esc } from '../utils/html';
 import { getAdminSubjectFilter, refreshFilters } from '../shell/filter-bar';
@@ -59,7 +60,7 @@ export async function renderGebruikers(): Promise<void> {
 function userCard(user: EditableUser): string {
   const id = esc(user.id);
   const vakken = (user.vakken ?? []).map((v) => SUBJECT_LABEL[v] ?? v).join(', ') || '—';
-  const pill = user.pinHash
+  const pill = user.hasPin
     ? ''
     : `<span class="pill pill--amber" title="Stelt die in bij de volgende aanmelding">Nog geen pincode</span>`;
   // Order (spec 4.9): Pincode resetten (only with a PIN), edit, deactivate. The admin
@@ -72,7 +73,7 @@ function userCard(user: EditableUser): string {
         ${own ? `<button class="btn btn--secondary btn--sm" data-action="change-pin" data-id="${id}" title="Kies een nieuwe pincode voor het beheerdersaccount">Pincode wijzigen</button>` : ''}
         ${edit}`
     : `
-        ${user.pinHash ? `<button class="btn btn--secondary btn--sm" data-action="reset-pin" data-id="${id}" title="De gebruiker kiest bij de volgende aanmelding een nieuwe pincode">Pincode resetten</button>` : ''}
+        ${user.hasPin ? `<button class="btn btn--secondary btn--sm" data-action="reset-pin" data-id="${id}" title="De gebruiker kiest bij de volgende aanmelding een nieuwe pincode">Pincode resetten</button>` : ''}
         ${edit}
         <button class="btn btn--icon${user.actief ? ' btn--icon-danger' : ''}" data-action="toggle-user" data-id="${id}"
                 title="${user.actief ? 'Gebruiker deactiveren' : 'Gebruiker activeren'}"
@@ -136,7 +137,7 @@ async function renderUserList(): Promise<void> {
         Store.cacheUser((await window.maatwerk.resetPin(user.id)) as User);
         toast(`Pincode van ${user.voornaam} gereset.`, 'success');
       } catch (err) {
-        toast(err instanceof Error ? err.message : String(err), 'error');
+        toast(userMessage(err), 'error');
       }
       await renderUserList();
     } else if (btn.dataset.action === 'toggle-user') {
@@ -154,7 +155,7 @@ async function renderUserList(): Promise<void> {
         toast(
           conflict
             ? `${user.voornaam} is intussen door iemand anders gewijzigd. Probeer het opnieuw.`
-            : `Opslaan mislukt: ${err instanceof Error ? err.message : String(err)}`,
+            : `Opslaan mislukt. ${userMessage(err)}`,
           'error',
         );
         if (conflict) Store.forgetFile(`gebruikers/${user.id}.json`);

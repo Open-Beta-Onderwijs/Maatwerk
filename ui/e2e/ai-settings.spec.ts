@@ -50,6 +50,8 @@ test('first-use notice once; Begrepen opens the chat and is remembered', async (
   await expect(notice).toBeVisible();
   await expect(notice).toContainText('WORDT NOOIT VERSTUURD');
   await expect(notice).toContainText('Namen, cijfers en scores van leerlingen');
+  // Review 1.0 m5: colleagues' opdrachten are untrusted input.
+  await expect(notice).toContainText('Opdrachten van collega’s zijn niet gecontroleerd');
   await shot(page, '10-notice');
   // Closing without Begrepen: no chat.
   await page.keyboard.press('Escape');
@@ -211,9 +213,25 @@ test('off by the school: no rail; the user menu item only explains', async ({ pa
 test('the user menu opens AI-instellingen when the school allows it', async ({ page }) => {
   await login(page);
   await page.locator('#user-badge-btn').click();
+  // The item opens only once the switch is known on (decision 227).
+  await expect(page.locator('#acc-ai')).toHaveAttribute('aria-disabled', 'false');
   await expect(page.locator('#acc-ai .user-menu__sub')).toBeHidden();
   await page.locator('#acc-ai').click();
   await expect(page.getByRole('dialog', { name: 'AI-instellingen' })).toBeVisible();
+});
+
+// Decision 227 (review 1.0 m28): an unreadable instellingen.json fails closed, with the reason.
+test('the user menu item stays closed when the school settings cannot be read', async ({
+  page,
+}) => {
+  await login(page);
+  await withMock(page, (m) => m.externalWriteText('instellingen.json', '{kapot'));
+  await page.locator('#user-badge-btn').click();
+  const item = page.locator('#acc-ai');
+  await expect(item).toContainText('De AI-instellingen van de school konden niet gelezen worden.');
+  await expect(item).toHaveAttribute('aria-disabled', 'true');
+  await item.click({ force: true });
+  await expect(page.getByRole('dialog', { name: 'AI-instellingen' })).toHaveCount(0);
 });
 
 // Decision 74 (board 63): Opdracht toevoegen "met AI" sends the description at once.

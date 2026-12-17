@@ -71,7 +71,7 @@ export interface GridColumn extends Column {
 }
 
 /** Column widths (board 13); # and Naam stick to the left. */
-export const COL_WIDTH = { nr: 72, name: 190, question: 38, spacer: 10, obs: 32 } as const;
+const COL_WIDTH = { nr: 72, name: 190, question: 38, spacer: 10, obs: 32 } as const;
 
 // A grid cell's text as a number; null when empty or not a number.
 const cellNumber = (v: unknown): number | null => {

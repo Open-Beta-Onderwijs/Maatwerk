@@ -14,6 +14,9 @@ import { fullUserName, newPinProblem } from '../../domain/accounts';
 import { backendRole, roleLabel, type LoginRole, type LoginUser } from '../../domain/login';
 import { errorMessage, holdOff, recoverDialog, showRecoveryCodes, type PinApi } from '../pin';
 import { backendLogoutDone } from '../scores/session';
+import { errorCode } from '../../bridge/errors';
+
+const PIN_SET_ELSEWHERE = 'Er is intussen al een pincode ingesteld. Log in met die pincode.';
 
 export interface PinPanelOptions {
   user: LoginUser;
@@ -42,7 +45,7 @@ function pinField(id: string, label: string, autocomplete: string): string {
 function fieldsHtml(first: boolean, isAdmin: boolean): string {
   if (first) {
     return `
-      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 4 tot 8 cijfers.</p>
+      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 5 tot 8 cijfers.</p>
       <div class="login-pin-field">${pinField('pin-new', 'Nieuwe pincode', 'new-password')}</div>
       <div class="login-pin-field">${pinField('pin-repeat', 'Herhaal pincode', 'new-password')}</div>`;
   }
@@ -54,14 +57,30 @@ function fieldsHtml(first: boolean, isAdmin: boolean): string {
     ${help}`;
 }
 
+/** The listeners of the panel mounted on each form, removed by the next mount (review 1.0 B1). */
+const mounted = new WeakMap<HTMLFormElement, AbortController>();
+
 /**
  * Fills `form` with the PIN block and wires it. Returns `focus`, called once
- * the block is in place (after the avatar's flight).
+ * the block is in place (after the avatar's flight), and `dispose`, which
+ * removes the listeners on `form` (the form stays for the next pick). A new
+ * mount on the same form disposes the previous one first.
  */
-export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { focus: () => void } {
+export function mountPinPanel(
+  form: HTMLFormElement,
+  opts: PinPanelOptions,
+): { focus: () => void; dispose: () => void } {
+  mounted.get(form)?.abort();
+  const listeners = new AbortController();
+  mounted.set(form, listeners);
+  const { signal } = listeners;
+  const dispose = () => {
+    listeners.abort();
+    if (mounted.get(form) === listeners) mounted.delete(form);
+  };
   const { user, api } = opts;
   const role = backendRole(opts.role, opts.vak);
-  let hasPin = Boolean(user.pinHash);
+  let hasPin = user.hasPin === true;
 
   form.noValidate = true;
   form.innerHTML = `
@@ -118,11 +137,12 @@ export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { f
     try {
       check = await api.setFirstPin(user.id, pin, role);
     } catch (e) {
-      // Set on another PC meanwhile: log in with that PIN instead.
-      if (String((e as Error)?.message).includes('al een pincode')) {
+      // Set on another PC meanwhile (core: `conflict`): log in with that PIN instead (m52).
+      if (errorCode(e) === 'conflict') {
         hasPin = true;
         showFields();
         focus();
+        throw new Error(PIN_SET_ELSEWHERE, { cause: e });
       }
       throw e;
     }
@@ -169,22 +189,30 @@ export function mountPinPanel(form: HTMLFormElement, opts: PinPanelOptions): { f
     }
   }
 
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    void submit();
-  });
+  form.addEventListener(
+    'submit',
+    (e) => {
+      e.preventDefault();
+      void submit();
+    },
+    { signal },
+  );
   // Not while a PIN is checked or the session starts (review 26-28 m1).
   const back = () => {
     if (ok.getAttribute('aria-busy') !== 'true') opts.onBack();
   };
-  form.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      e.stopPropagation();
-      back();
-    }
-  });
+  form.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        back();
+      }
+    },
+    { signal },
+  );
   form.querySelector('[data-action="back"]')!.addEventListener('click', back);
   showFields();
-  return { focus };
+  return { focus, dispose };
 }

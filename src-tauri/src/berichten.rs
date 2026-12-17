@@ -114,6 +114,15 @@ pub struct ThreadSummary {
     pub diagnostic: bool,
 }
 
+/// A copy of the session's seen set: the lock is not held over a slow (OneDrive) disk walk, so
+/// berichten commands do not wait for each other (review 1.0 n30).
+fn seen_copy(c: &crate::state::Core) -> core::Seen {
+    c.seen
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+}
+
 /// The core value as its mirror (same serde shape).
 fn mirror<T: Serialize, U: DeserializeOwned>(v: T) -> Res<U> {
     serde_json::to_value(v)
@@ -130,10 +139,7 @@ fn thread_id(raw: &str) -> Res<ThreadId> {
 #[specta::specta]
 pub async fn berichten_threads(state: State<'_, Shared>) -> Res<Vec<ThreadSummary>> {
     blocking(state, |c| {
-        let seen = c
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let seen = seen_copy(c);
         mirror(core::list_threads(
             c.storage()?,
             c.auth.current().as_ref(),
@@ -150,10 +156,7 @@ pub async fn berichten_threads(state: State<'_, Shared>) -> Res<Vec<ThreadSummar
 pub async fn berichten_thread(state: State<'_, Shared>, thread: String) -> Res<ThreadView> {
     blocking(state, move |c| {
         let id = thread_id(&thread)?;
-        let seen = c
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let seen = seen_copy(c);
         mirror(core::read_thread(
             c.storage()?,
             c.auth.current().as_ref(),
@@ -234,16 +237,12 @@ pub async fn berichten_delete(
 pub async fn berichten_mark_read(state: State<'_, Shared>, thread: String) -> Res<Option<String>> {
     blocking(state, move |c| {
         let id = thread_id(&thread)?;
-        let mut seen = c
-            .seen
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner);
         Ok(core::mark_read(
             c.storage()?,
             c.auth.current().as_ref(),
             &id,
             SystemTime::now(),
-            &mut seen,
+            &c.seen,
         )?)
     })
     .await

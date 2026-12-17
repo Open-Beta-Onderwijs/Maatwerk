@@ -30,7 +30,7 @@ import { fitHeat, observatiesHtml } from './observaties';
 import { boxBlocksHtml, obsPerClassHtml, wireBoxBlocks, type ClassSection } from './jaarlaag';
 import { cohortsOf, type Cohort } from '../../domain/cohorts';
 import { cellTip, resultatenHtml } from './resultaten';
-import { fullName } from '../../domain/ids';
+import { compareStudents, fullName } from '../../domain/ids';
 import { studentChange } from '../../sync';
 
 type TabId = 'resultaten' | 'cijferverdeling' | 'boxplot' | 'rtti' | 'observaties';
@@ -124,7 +124,7 @@ export async function openGroupStudentsModal(
   if (!group) return;
   const students = (Store.getStudentsSync(year) as Student[])
     .filter((s) => group.student_ids.some((id) => String(id) === String(s.id)))
-    .sort(byAchternaam);
+    .sort(compareStudents);
   await openOverview(
     {
       group,
@@ -138,9 +138,6 @@ export async function openGroupStudentsModal(
     prefetched,
   );
 }
-
-const byAchternaam = (a: Student, b: Student) =>
-  (a.achternaam ?? '').localeCompare(b.achternaam ?? '', 'nl');
 
 /**
  * Opens the jaarlaag overview of a cohort (decision 162): its students per class (a student in
@@ -161,7 +158,7 @@ export async function openJaarlaagOverview(
     all
       .filter((s) => g.student_ids.some((id) => String(id) === String(s.id)))
       .filter((s) => !seen.has(String(s.id)) && seen.add(String(s.id)))
-      .sort(byAchternaam),
+      .sort(compareStudents),
   );
   await openOverview(
     {
@@ -214,6 +211,8 @@ async function openOverview(
   let active: TabId = initialTab;
   let root: HTMLElement | null = null;
   const observaties = () => Store.getObservatiesSync() as Observatie[];
+  /** Fits the Observaties heat map to its pane; one at a time, gone with the modal (n47). */
+  let heatObserver: ResizeObserver | null = null;
 
   function render(tab: TabId) {
     if (!model || !root || rendered.has(tab)) return;
@@ -234,7 +233,12 @@ async function openOverview(
       if (sections) wireObsClasses(pane);
       fitHeat(pane);
       const wrap = pane.querySelector('.ov-heat-wrap');
-      if (wrap) new ResizeObserver(() => fitHeat(pane)).observe(wrap);
+      heatObserver?.disconnect();
+      heatObserver = null;
+      if (wrap) {
+        heatObserver = new ResizeObserver(() => fitHeat(pane));
+        heatObserver.observe(wrap);
+      }
     } else pane.innerHTML = rttiHtml(model, Math.max(400, pane.clientWidth - 38));
     applyStyleData(pane);
   }
@@ -328,6 +332,7 @@ async function openOverview(
         return cellTip(col, row.cells[j!]!, byId);
       });
       onModalCleanup(tips);
+      onModalCleanup(() => heatObserver?.disconnect());
     },
   });
 

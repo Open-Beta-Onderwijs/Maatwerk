@@ -35,7 +35,7 @@ npm run build:exe                        # target/release/maatwerk.exe (portable
 - `crates/maatwerk-cli`: headless tools on top of core.
 - `src-tauri/` (`maatwerk-app`, binary `maatwerk`): thin shell. Command handlers parse args, call
   core, map errors. No business logic.
-- `ui/`: Vite + TypeScript (JS UI migrates gradually). Layering:
+- `ui/`: Vite + TypeScript. Layering:
   `ui -> bridge -> Tauri -> commands -> maatwerk-core`; the grade rules are the exception
   (WebAssembly, no I/O).
 - `tools/`: fixture/golden generators, policy scripts. `docs/`: STATE, ADRs, reviews, reference.
@@ -72,6 +72,8 @@ npm run build:exe                        # target/release/maatwerk.exe (portable
   If no crate function fits: **stop and ask the user**. Propose what to add to the crate, give
   the alternatives with concrete worked examples (input grades and weights -> output under each
   option, edge cases included), and wait for the OK. Crate changes need the user's OK anyway.
+  The rule covers grades, not punten: punten (thresholds, sums) may be rounded and formatted in
+  the UI (decision 224).
 - Paths from the UI: reject `..`, absolute paths and symlink escapes (`maatwerk-core::paths`).
 - Heavy work (Typst, merge, directory walks) via `spawn_blocking`, never on the async runtime.
 - Bugs: failing test first. Reference ambiguities: record in `docs/reference/quirks.md`, do not

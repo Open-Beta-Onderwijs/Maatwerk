@@ -22,8 +22,7 @@ export interface MenuAction {
 export type MenuItem = MenuAction | 'sep';
 
 /** The tooltip of an action a read-only session cannot use (review 51 n5). */
-export const READ_ONLY_ACTION =
-  'Alleen lezen: deze versie van Maatwerk kan deze gegevens niet wijzigen.';
+const READ_ONLY_ACTION = 'Alleen lezen: deze versie van Maatwerk kan deze gegevens niet wijzigen.';
 
 /** `item`, disabled while the app is read-only (a newer app raised the minimum, or a gast). */
 export function writeAction(item: MenuAction): MenuAction {

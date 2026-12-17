@@ -11,6 +11,8 @@
 // the preview switches between the versions. Only versions in the vak scope count (decision 155);
 // a group shows when any of its versions matches the filters and counts once (section 8).
 
+import { compareNames } from '../domain/ids';
+import { userMessage } from '../bridge/errors';
 import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread, requestThreadOpen } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
@@ -145,7 +147,7 @@ async function copyOpdracht(id: string): Promise<void> {
     toast(`${what} gekopieerd als "${copy.naam}".${note}`, 'success');
     void renderOpdrachten();
   } catch (e) {
-    toast(`Kopiëren mislukt: ${(e as Error).message}`, 'error');
+    toast(`Kopiëren mislukt. ${userMessage(e)}`, 'error');
   } finally {
     copying.delete(id);
   }
@@ -213,7 +215,7 @@ async function addVersion(id: string): Promise<void> {
     await renderOpdrachten();
     if (wasOpen && wasOpen !== added.id) openPreview(added.id);
   } catch (e) {
-    toast(`Versie toevoegen mislukt: ${(e as Error).message}`, 'error');
+    toast(`Versie toevoegen mislukt. ${userMessage(e)}`, 'error');
   } finally {
     adding.delete(id);
   }
@@ -403,7 +405,7 @@ export async function renderOpdrachten(): Promise<void> {
         matchesSchoolsoort(obs, schoolsoortFilter) &&
         matchesJaarlaagFilter(obs.jaarlagen, obsVakken(obs)),
     )
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   setObservatieFilterOptions(obsOptions);
   const obsFilter: Set<string> | null = getObservatieFilter();
 

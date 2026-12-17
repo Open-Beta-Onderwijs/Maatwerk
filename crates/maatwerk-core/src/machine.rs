@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! This PC's name, for the claims in the shared folder (the snapshot claim, the migration claim).
+//! This PC's name, for the snapshot claim in the shared folder.
 
 /// `%COMPUTERNAME%` on Windows, the hostname on Linux, the computer name from System Settings on
 /// macOS (step 16b). `None` when it cannot be found.
+#[allow(clippy::disallowed_methods, reason = "local: the host name from /proc")]
 pub fn machine_name() -> Option<String> {
     let name = if cfg!(windows) {
         std::env::var("COMPUTERNAME").ok()

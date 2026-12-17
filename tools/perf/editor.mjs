@@ -3,13 +3,15 @@
 // and memory in a long session, plus a smoke check of the Typst path the e2e
 // tests only mock (diagnostics, vragen, autocomplete, preview <-> source).
 //
-// Starts the built exe on a data folder with WebView2's DevTools port open,
+// Starts the perf build (`npm run build:perf`; a release exe ignores the
+// DevTools switch, security review 1.0 B1) on a data folder with WebView2's DevTools port open,
 // logs in, opens the first opdracht in the editor and types into opdracht.typ.
 // Every edit is timed from the keystroke to the `editor:update` that carries
 // its generation (or a newer one). The working set of the app process is
-// sampled along the way. Synthetic data only (the `school` fixture, migrated).
+// sampled along the way. Synthetic data only (the `school` fixture,
+// sealed with `maatwerk-cli encrypt`, docs/perf.md).
 //
-//   node tools/perf/editor.mjs --data <dir> [--exe target/release/maatwerk.exe]
+//   node tools/perf/editor.mjs --data <dir> [--exe target/perf/release/maatwerk.exe]
 //     [--edits 300] [--burst 20] [--cpu 1] [--json out.json]
 //
 // --edits: single edits with a pause (one compile each); --burst: keystrokes
@@ -21,7 +23,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 
 const args = parseArgs(process.argv.slice(2));
-const exe = path.resolve(args.exe ?? 'target/release/maatwerk.exe');
+const exe = path.resolve(args.exe ?? 'target/perf/release/maatwerk.exe');
 const dataDir = path.resolve(required('data'));
 const pin = args.pin ?? '12345';
 const edits = Number(args.edits ?? 300);

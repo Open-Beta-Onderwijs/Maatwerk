@@ -91,6 +91,34 @@ test('a teacher crops a wide image to a square photo', async ({ page }) => {
   );
 });
 
+// Review 1.0 m10 (09 m5): a user record that is not saved puts the old photo back.
+test('a refused user save keeps the old photo file', async ({ page }) => {
+  await login(page);
+  const path = `afbeeldingen/${TEACHER}.jpg`;
+  const choose = async (w: number, h: number) => {
+    await openPhotoDialog(page);
+    await page.locator('.photo-crop__file').setInputFiles({
+      name: 'nieuw.png',
+      mimeType: 'image/png',
+      buffer: await pngOf(page, w, h),
+    });
+    await expect
+      .poll(async () => (await page.locator('.photo-crop__frame').boundingBox())?.width)
+      .toBeTruthy();
+  };
+  await choose(200, 200);
+  await page.locator('#foto-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Foto opgeslagen.');
+  const before = await withMock(page, (m, p) => m.readPhotoAsDataUrl(p), path);
+  expect(before).not.toBeNull();
+
+  await choose(400, 200);
+  await withMock(page, (m, p) => m.fail('writeJson', p), `gebruikers/${TEACHER}.json`);
+  await page.locator('#foto-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Foto opslaan mislukt.');
+  expect(await withMock(page, (m, p) => m.readPhotoAsDataUrl(p), path)).toBe(before);
+});
+
 test('Verwijderen removes the photo: initials again', async ({ page }) => {
   await login(page);
   await openPhotoDialog(page);

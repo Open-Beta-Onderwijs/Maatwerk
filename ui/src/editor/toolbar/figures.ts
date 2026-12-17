@@ -168,7 +168,7 @@ async function pasteImage(base64: string, ext: string): Promise<void> {
 }
 
 /** The image on the clipboard (read by the main window), or a message that there is none. */
-export async function pasteImageFromClipboard(): Promise<void> {
+async function pasteImageFromClipboard(): Promise<void> {
   const base64 = await askOr<string | null, 'maatwerk-clipboard-image'>(
     'maatwerk-clipboard-image',
     {},

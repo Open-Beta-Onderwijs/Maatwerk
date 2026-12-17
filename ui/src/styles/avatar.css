@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* One avatar (components/avatar.ts; B-04, B-08, spec 3.6). Self-contained:
-   the editor iframe imports it without the app's tokens, hence the fallbacks. */
+/* One avatar (components/avatar.ts; B-04, B-08, spec 3.6).
+   The main window and the editor iframe both load tokens.css. */
 .avatar {
   --av: 38px;
   position: relative;
@@ -15,8 +15,8 @@
   overflow: hidden;
   padding: 0;
   border: 2px solid var(--badge-color, #888);
-  background: var(--surface, #fff);
-  color: var(--text, #1b2230);
+  background: var(--surface);
+  color: var(--text);
   font-family: inherit;
   font-weight: 700;
   font-size: calc(var(--av) * 0.36);
@@ -48,10 +48,6 @@
   --av: 52px;
   border-width: 3px;
 }
-.avatar--56 {
-  --av: 56px;
-  border-width: 3px;
-}
 .avatar--80 {
   --av: 80px;
   border-width: 3px;
@@ -66,19 +62,12 @@
 .avatar--square {
   border-radius: calc(var(--av) * 0.22);
 }
-.avatar--64 {
-  --av: 64px;
-  border-width: 3px;
-}
 /* Two palette colours vanish on the dark background: their lifted ring (step 49, ringForDark). */
 :root[data-theme='dark'] .avatar--ring-user {
   border-color: var(--badge-color-dark, var(--badge-color, #888));
 }
 .avatar--ring-accent {
-  border-color: var(--accent, #2f6fd6);
-}
-.avatar--ring-none {
-  border-color: transparent;
+  border-color: var(--accent);
 }
 /* Long abbreviations shrink to stay inside the ring. */
 .avatar[data-len='3'] {
@@ -105,6 +94,6 @@ button.avatar {
   cursor: pointer;
 }
 button.avatar:focus-visible {
-  outline: 2px solid var(--accent, #2f6fd6);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }

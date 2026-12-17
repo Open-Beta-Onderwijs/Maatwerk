@@ -362,7 +362,9 @@ fn short_names(paths: &[&str]) -> String {
         .join(", ")
 }
 
-/// A message that says the CLI is not logged in (only asked when the run failed).
+/// A message that says the CLI is not logged in (only asked when the run failed). The markers
+/// count as whole words (review 1.0 n19): not `401` in `opdracht.typ:401:3`, not `sign in` in
+/// `design in`.
 pub(crate) fn looks_like_auth(text: &str) -> bool {
     let t = text.to_lowercase();
     [
@@ -383,7 +385,28 @@ pub(crate) fn looks_like_auth(text: &str) -> bool {
         "please run vibe --setup",
     ]
     .iter()
-    .any(|k| t.contains(k))
+    .any(|k| has_word(&t, k))
+}
+
+/// `word` in `text` with no letter or digit right before or after it; a number also not inside
+/// a position like `file.typ:401:3` (a `:` or `.` before it, or one followed by a digit after
+/// it).
+fn has_word(text: &str, word: &str) -> bool {
+    let numeric = word.chars().all(|c| c.is_ascii_digit());
+    text.match_indices(word).any(|(at, _)| {
+        let before = text[..at].chars().next_back();
+        let mut after = text[at + word.len()..].chars();
+        let next = after.next();
+        let joined_before =
+            before.is_some_and(|c| c.is_alphanumeric() || (numeric && matches!(c, ':' | '.')));
+        let joined_after = next.is_some_and(|c| {
+            c.is_alphanumeric()
+                || (numeric
+                    && matches!(c, ':' | '.')
+                    && after.next().is_some_and(|d| d.is_ascii_digit()))
+        });
+        !joined_before && !joined_after
+    })
 }
 
 mod formats;

@@ -10,8 +10,8 @@ import { formatNumber } from '../domain/format';
 import { Store } from '../store';
 import { setSpinnerEnabled, setSpinnerValue, spinnerValue } from '../utils/spinners';
 
-export const PTA_TITLE = 'PTA: de toets hoort bij het Programma van Toetsing en Afsluiting';
-export const DIAG_TITLE = 'Diagnostisch: telt niet mee voor rapport of SE';
+const PTA_TITLE = 'PTA: de toets hoort bij het Programma van Toetsing en Afsluiting';
+const DIAG_TITLE = 'Diagnostisch: telt niet mee voor rapport of SE';
 export const LOCKED_TITLE =
   'Deze toetseigenschap kan alleen worden aangepast bij de verzamelkaart, voor alle toetsen tegelijkertijd.';
 
@@ -60,7 +60,7 @@ export function segmented(
   return `<div class="btn-toggle-group exam-seg"${locked ? ` title="${esc(LOCKED_TITLE)}"` : ''}>${values
     .map(
       (n) =>
-        `<button type="button" class="tog-btn ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${locked ? ' disabled' : ''}>${n}</button>`,
+        `<button type="button" class="tog-btn tog-btn--square ${cls}${locked ? ' tog-btn-disabled' : ''}${String(selected) === String(n) ? ' selected' : ''}" data-${data}="${n}"${locked ? ' disabled' : ''}>${n}</button>`,
     )
     .join('')}</div>`;
 }

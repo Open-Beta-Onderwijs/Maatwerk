@@ -3,9 +3,10 @@
 // Nieuwe poging (inhaal, herkansing, anders; design spec 4.11, F-12), the
 // overview over the best attempts and the Verzamelkaart.
 
-import { closeModal, openModal } from '../shell/modals';
+import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
+import { runSave } from '../components/button';
 import { isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';
 import { attemptCode } from '../domain/exam-info';
@@ -32,7 +33,7 @@ import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 import { isPo } from '../domain/po';
 import { sameWisSubs, withWisSubs } from '../domain/wis-subs';
-import { addMissingVariants } from './obs-variants';
+import { askMissingVariants } from './obs-variants';
 import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
@@ -141,6 +142,13 @@ export async function openResitModal(parentId: string, year: string): Promise<vo
       // A resit follows its original's structure; the teacher may pick another (decision 99).
       structSel.setValue(parent.structureMode ?? 'roman');
       showCountField(el, 'f-resit-num', 'f-resit-total', parent.structureMode ?? 'roman');
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8,
+      // 09 m3); the kind cards are radios by aria-checked, not form fields.
+      const state = () =>
+        formSnapshot(el) +
+        (kinds.find((k) => k.getAttribute('aria-checked') === 'true')?.dataset.kind ?? '');
+      const initial = state();
+      guardModalClose(() => state() !== initial);
 
       el.querySelector('#f-resit-next')!.addEventListener('click', () => {
         const description = descInput.value.trim();
@@ -236,7 +244,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       ${stepperField('Weging SE', 'f-sum-weging-se', { value: parent.weging_se ?? parent.weging ?? 1, step: 0.5, min: 0, max: 100 })}
     </div>
     `,
-    onShow: (el: HTMLElement) => {
+    onShow: (el: HTMLElement, d) => {
       wireSpinners(el);
       const ptaBtn = el.querySelector<HTMLElement>('#f-sum-pta')!;
       const diagBtn = el.querySelector<HTMLElement>('#f-sum-diag')!;
@@ -245,51 +253,66 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
       const wisSubs = wisField ? wireWisSubs(el, withVak, outsideFamily) : null;
+      // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
+      const initial = formSnapshot(el);
+      guardModalClose(() => formSnapshot(el) !== initial, null, d);
 
-      el.querySelector('#f-sum-save')!.addEventListener('click', async () => {
-        const naam = el.querySelector<HTMLInputElement>('#f-sum-naam')!.value.trim();
-        if (!naam) {
-          toast('Vul een naam in.', 'error');
-          return;
-        }
-        let shared: Partial<Exam> = {
-          ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
-          periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
-          weging_se: spinnerValue(wegingSeEl),
-        };
-        if (wisSubs) {
-          const chosen = wisSubs.read();
-          if (!chosen.length) {
-            toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
-            return;
-          }
-          // The attempts share the original's subcategories and number (decision 188).
-          // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
-          shared = withWisSubs(shared, chosen);
-          if (!sameWisSubs(withVak, shared)) shared.volgnummer = wisSubs.volgnummer();
-          const next = { ...withVak, ...shared } as Exam;
-          if (!isPo(parent) && !(await addMissingVariants(next, parent.obs_ids ?? []))) return;
-        }
+      // One save per click (review 1.0 M9).
+      const saveBtn = el.querySelector<HTMLButtonElement>('#f-sum-save')!;
+      saveBtn.addEventListener(
+        'click',
+        () =>
+          void runSave(saveBtn, async () => {
+            const naam = el.querySelector<HTMLInputElement>('#f-sum-naam')!.value.trim();
+            if (!naam) {
+              toast('Vul een naam in.', 'error');
+              return;
+            }
+            // Decision 188: written once the family is saved (review 1.0 m10).
+            let widenObs: (() => Promise<void>) | null = null;
+            let shared: Partial<Exam> = {
+              ...kindFields(isTicked(diagBtn), isTicked(ptaBtn), spinnerValue(wegingEl)),
+              periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
+              weging_se: spinnerValue(wegingSeEl),
+            };
+            if (wisSubs) {
+              const chosen = wisSubs.read();
+              if (!chosen.length) {
+                toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
+                return;
+              }
+              // The attempts share the original's subcategories and number (decision 188).
+              // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
+              shared = withWisSubs(shared, chosen);
+              if (!sameWisSubs(withVak, shared)) shared.volgnummer = wisSubs.volgnummer();
+              const next = { ...withVak, ...shared } as Exam;
+              if (!isPo(parent)) {
+                widenObs = await askMissingVariants(next, parent.obs_ids ?? []);
+                if (!widenObs) return;
+              }
+            }
 
-        // The whole family at once (decision 5): the core checks the members agree. Each
-        // resit: its title from the new name and its own description.
-        // A refusal is reported by shell/notices.ts; the dialog stays open.
-        await Store.saveExamFamily(
-          [
-            ...resits.map((resit) => ({
-              ...resit,
-              ...shared,
-              title: `${naam} — ${resit.description ?? ''}`,
-            })),
-            { ...parent, ...shared, title: naam },
-          ],
-          year,
-        );
+            // The whole family at once (decision 5): the core checks the members agree. Each
+            // resit: its title from the new name and its own description.
+            // A refusal is reported by runSave; the dialog stays open.
+            await Store.saveExamFamily(
+              [
+                ...resits.map((resit) => ({
+                  ...resit,
+                  ...shared,
+                  title: `${naam} — ${resit.description ?? ''}`,
+                })),
+                { ...parent, ...shared, title: naam },
+              ],
+              year,
+            );
+            await widenObs?.();
 
-        closeModal();
-        toast('Verzamelkaart opgeslagen.', 'success');
-        void renderToetsen();
-      });
+            d.close();
+            toast('Verzamelkaart opgeslagen.', 'success');
+            void renderToetsen();
+          }),
+      );
     },
   });
 }

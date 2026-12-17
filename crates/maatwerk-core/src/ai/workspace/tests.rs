@@ -292,6 +292,33 @@ fn layout_paths_and_forget() {
     l.forget("opd-1", &key).unwrap();
 }
 
+/// Decision 229 (review 1.0 m22): the backups Ongedaan maken needs are outside the per-turn
+/// folders, so the next message does not remove them; Nieuw gesprek does.
+#[test]
+fn undo_backups_outlive_the_next_turn() {
+    let src = tempfile::tempdir().unwrap();
+    opdracht_folder(src.path());
+    let dir = tempfile::tempdir().unwrap();
+    let l = Layout::new(dir.path(), "gebr-1").unwrap();
+    let key = ProviderKey::parse("claude").unwrap();
+    let (work, run) = (
+        l.workdir("opd-1", &key).unwrap(),
+        l.run_dir("opd-1", &key).unwrap(),
+    );
+    let undo = l.undo_dir("opd-1", &key).unwrap();
+    assert!(undo.ends_with("gebr-1/work/opd-1/claude.undo"));
+    assert!(!undo.starts_with(&work) && !undo.starts_with(&run));
+    fs::create_dir_all(&undo).unwrap();
+    fs::write(undo.join("kring.svg"), "<svg/>").unwrap();
+    prep(&work, &run, &provider("claude"), false, &input(src.path())).unwrap();
+    assert!(
+        undo.join("kring.svg").is_file(),
+        "a new message keeps the backups"
+    );
+    l.forget("opd-1", &key).unwrap();
+    assert!(!undo.exists(), "Nieuw gesprek removes them");
+}
+
 /// Review 32 m12 (ADR-0009 constraint 1): a workspace built inside a data folder that holds
 /// students, exams and scores contains only the opdracht, the chosen context and Maatwerk's own
 /// files, and no student data anywhere, with every chip but the images on.
@@ -421,4 +448,80 @@ fn syllabus_names() {
     ] {
         assert!(syllabus_file(dir, bad).is_err(), "{bad}");
     }
+}
+
+/// Review 1.0 n22: decision 54 holds in the core: only the listed opdracht fields reach the
+/// CLI, whatever else the metadata carries.
+#[test]
+fn metadata_keeps_only_the_listed_fields() {
+    let src = tempfile::tempdir().unwrap();
+    opdracht_folder(src.path());
+    let mut i = input(src.path());
+    i.context.metadata = Some(serde_json::json!({
+        "titel": "Dichtheid",
+        "vakken": ["Natuurkunde"],
+        "schoolsoort": ["havo"],
+        "jaarlagen": ["3"],
+        "observaties": ["Rekenen"],
+        "leerlingen": ["Anna de Vries"],
+        "cijfers": {"anna": 5.5},
+        "toetsen": "toets-1",
+    }));
+    let ws = tempfile::tempdir().unwrap();
+    let work = ws.path().join("w");
+    prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&fs::read(work.join(".maatwerk/context/opdracht.json")).unwrap())
+            .unwrap();
+    assert_eq!(
+        written,
+        serde_json::json!({
+            "titel": "Dichtheid",
+            "vakken": ["Natuurkunde"],
+            "schoolsoort": ["havo"],
+            "jaarlagen": ["3"],
+            "observaties": ["Rekenen"],
+        })
+    );
+
+    // A value of the wrong shape is left out too.
+    i.context.metadata = Some(serde_json::json!({"titel": {"leerling": "Anna"}, "vakken": [1]}));
+    prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    let written: serde_json::Value =
+        serde_json::from_slice(&fs::read(work.join(".maatwerk/context/opdracht.json")).unwrap())
+            .unwrap();
+    assert_eq!(written, serde_json::json!({}));
+}
+
+/// Review 1.0 m27: an `images` folder that is a junction out of the opdracht is not read.
+#[cfg(windows)]
+#[test]
+fn a_linked_images_folder_is_not_read() {
+    let tmp = tempfile::tempdir().unwrap();
+    let outside = tmp.path().join("outside");
+    fs::create_dir_all(&outside).unwrap();
+    image::RgbImage::from_pixel(4, 4, image::Rgb([0, 0, 255]))
+        .save(outside.join("geheim.png"))
+        .unwrap();
+    let opdracht = tmp.path().join("opd");
+    fs::create_dir_all(&opdracht).unwrap();
+    for (name, bytes) in crate::assignment::export_files() {
+        if OPDRACHT_FILES.contains(&name.as_str()) {
+            fs::write(opdracht.join(&name), bytes).unwrap();
+        }
+    }
+    let status = std::process::Command::new("cmd")
+        .args(["/C", "mklink", "/J"])
+        .arg(opdracht.join("images"))
+        .arg(&outside)
+        .output()
+        .unwrap();
+    assert!(status.status.success(), "mklink /J failed: {status:?}");
+    let mut i = input(&opdracht);
+    i.context.images = true;
+    let ws = tempfile::tempdir().unwrap();
+    let work = ws.path().join("w");
+    let p = prep(&work, &ws.path().join("r"), &provider("claude"), false, &i).unwrap();
+    assert!(p.baseline.images.is_empty());
+    assert!(!work.join("images/geheim.png").exists());
 }

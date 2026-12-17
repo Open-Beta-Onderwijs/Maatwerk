@@ -336,7 +336,7 @@
   font-size: var(--fs-secondary);
 }
 .po-gr-grade[data-bg] {
-  color: #1b2230;
+  color: var(--sc-ink);
 }
 .po-gr-foot-spacer {
   flex: 1;

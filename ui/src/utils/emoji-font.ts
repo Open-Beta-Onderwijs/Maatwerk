@@ -9,13 +9,13 @@
 // system emoji font stays, as before. The font family is first in the font stacks (tokens.css,
 // editor.css); an unregistered family is simply skipped.
 
-export const EMOJI_FAMILY = 'Maatwerk Emoji';
+const EMOJI_FAMILY = 'Maatwerk Emoji';
 
 /**
  * Emoji code points, without the ones that are ordinary text in the UI too (digits, #, *, arrows,
  * ©, ®, ™): those keep the text font. Characters the font lacks fall through to the next font.
  */
-export const EMOJI_UNICODE_RANGE = [
+const EMOJI_UNICODE_RANGE = [
   'U+200D', // zero width joiner
   'U+20E3', // combining keycap
   'U+231A-23FF',
@@ -38,7 +38,7 @@ export const EMOJI_UNICODE_RANGE = [
 ].join(', ');
 
 /** Whether this webview can draw a COLRv1 colour font. */
-export function supportsColrV1(): boolean {
+function supportsColrV1(): boolean {
   return typeof CSS !== 'undefined' && typeof CSS.supports === 'function'
     ? CSS.supports('font-tech(color-COLRv1)')
     : false;

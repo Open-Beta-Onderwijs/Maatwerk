@@ -52,3 +52,38 @@ fn reset_pin_works_on_an_encrypted_folder() {
         .unwrap();
     assert_eq!(teacher["pinHash"], "$argon2id$y");
 }
+
+/// Review 1.0 m43: a mistyped data folder is refused, not created empty.
+#[test]
+fn a_missing_data_folder_is_refused_and_not_created() {
+    let tmp = tempfile::tempdir().unwrap();
+    let missing = tmp.path().join("dta");
+    let out_dir = tmp.path().join("out");
+    let commands: [Vec<&std::ffi::OsStr>; 4] = [
+        vec!["admin".as_ref(), "reset-pin".as_ref(), missing.as_ref()],
+        vec![
+            "numbers".as_ref(),
+            missing.as_ref(),
+            "--year".as_ref(),
+            "2025-2026".as_ref(),
+            "--vak".as_ref(),
+            "nat".as_ref(),
+        ],
+        vec!["rubric".as_ref(), "check".as_ref(), missing.as_ref()],
+        vec!["render-serve".as_ref(), missing.as_ref(), out_dir.as_ref()],
+    ];
+    for args in commands {
+        let out = Command::new(env!("CARGO_BIN_EXE_maatwerk-cli"))
+            .args(&args)
+            .output()
+            .unwrap();
+        assert!(!out.status.success(), "{args:?}");
+        assert!(
+            String::from_utf8_lossy(&out.stderr).contains("not an existing folder"),
+            "{args:?}: {}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        assert!(!missing.exists(), "{args:?} created the folder");
+        assert!(!out_dir.exists(), "{args:?} created the out folder");
+    }
+}

@@ -168,6 +168,10 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12.
 - **8b "Jumps after an error"** (moved in step 53): preview clicks and cursor sync while the last
   compile failed; needs the last good source kept and its offsets mapped onto the edited text.
+- **`maatwerk-cli typst compile` has no time limit** (review 1.0 01 n2; user 2026-12-16): the
+  `assignment` commands have one. Developer tool only, not used by the app.
+- **`maatwerk-cli render-serve` drops warnings in batch answers** (review 1.0 01 n2; user
+  2026-12-16): single renders return them. Developer tool only (the screen catalogue).
 
 ## From step 29c (overviews, 2026-11-15)
 

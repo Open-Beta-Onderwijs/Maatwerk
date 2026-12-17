@@ -35,7 +35,6 @@ export const commands = {
 	readOpdrachten: () => typedError<Value[], CommandError>(__TAURI_INVOKE("read_opdrachten")),
 	/**  Deletes the file; a missing file is fine. Score files as [`write_json`]. */
 	deleteFile: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("delete_file", { relPath })),
-	ensureDir: (relPath: string) => typedError<null, CommandError>(__TAURI_INVOKE("ensure_dir", { relPath })),
 	/**  Absolute data folder. */
 	getDataDir: () => typedError<string, CommandError>(__TAURI_INVOKE("get_data_dir")),
 	/**
@@ -58,17 +57,23 @@ export const commands = {
 	/**
 	 *  Opens the folder dialog and stores the chosen data folder on this PC (step 16a); `null` if
 	 *  cancelled. The UI restarts the app afterwards. Refused when `$MAATWERK_DATA_DIR` or a dev
-	 *  build fixes the folder.
+	 *  build fixes the folder. An empty folder is not stored but kept for `start_new_data_folder`:
+	 *  a shared folder that has not synced yet looks empty too (review 1.0 M1).
 	 */
-	chooseDataFolder: () => typedError<string | null, CommandError>(__TAURI_INVOKE("choose_data_folder")),
-	/**  UTF-8 text; `null` if missing. */
-	readTextFile: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("read_text_file", { relPath })),
+	chooseDataFolder: () => typedError<ChosenFolder | null, CommandError>(__TAURI_INVOKE("choose_data_folder")),
+	/**
+	 *  "Nieuwe gegevens beginnen": stores the empty folder `choose_data_folder` picked last as this
+	 *  PC's data folder, confirmed as new, so the next start seeds it (review 1.0 M1). Refused when
+	 *  no empty folder was picked or it is no longer empty (it synced meanwhile).
+	 */
+	startNewDataFolder: () => typedError<string, CommandError>(__TAURI_INVOKE("start_new_data_folder")),
 	/**  UTF-8 text with its hash; `null` if missing. */
 	readTextFileVersioned: (relPath: string) => typedError<VersionedText | null, CommandError>(__TAURI_INVOKE("read_text_file_versioned", { relPath })),
 	/**
 	 *  Atomic text write, only `opdrachten/<id>/<name>.typ` (backlog n8, C14). With
 	 *  `expectedHash` the file must still have that hash (`""`: must not exist), else error
-	 *  `conflict` (C17); without it the write is blind. Returns the new hash.
+	 *  `conflict` (C17); a write without it is refused, as in `write_json` (review 1.0 n32).
+	 *  Returns the new hash.
 	 */
 	writeTextFile: (relPath: string, content: string, expectedHash: string | null) => typedError<string, CommandError>(__TAURI_INVOKE("write_text_file", { relPath, content, expectedHash })),
 	/**  Writes `users/<userId>.json`; `null` user = logged out. Write failures are only logged. */
@@ -78,7 +83,7 @@ export const commands = {
 	writeLocalSession: (data: Value) => typedError<null, CommandError>(__TAURI_INVOKE("write_local_session", { data })),
 	/**  `data:<mime>;base64,...`; `null` if missing or unreadable. */
 	readPhotoAsDataUrl: (relPath: string) => typedError<string | null, CommandError>(__TAURI_INVOKE("read_photo_as_data_url", { relPath })),
-	/**  Only `afbeeldingen/<name>` (backlog n8). */
+	/**  Only `afbeeldingen/<name>` (backlog n8); the own photo, or the admin (step 55a.3). */
 	savePhoto: (relPath: string, base64Data: string) => typedError<null, CommandError>(__TAURI_INVOKE("save_photo", { relPath, base64Data })),
 	/**
 	 *  The school year whose folder the watcher polls (ADR-0003 C7); `null`: `config.json`
@@ -138,6 +143,12 @@ export const commands = {
 	 *  school's Cijfergemiddelden. Typed in the UI as `VakNumbers` (`ui/src/domain/numbers.ts`).
 	 */
 	vakNumbers: (year: string, vak: string) => typedError<Value, CommandError>(__TAURI_INVOKE("vak_numbers", { year, vak })),
+	/**
+	 *  Where every observatie is used, in every vak and year (decision 217): only the scopes the
+	 *  Observaties tab's Toets/PO lock, delete guard and kept chips need, never another vak's exams
+	 *  or rubrics themselves. Typed in the UI as `ObsUsage` (`ui/src/domain/obs-locks.ts`).
+	 */
+	observatieUsage: () => typedError<Value, CommandError>(__TAURI_INVOKE("observatie_usage")),
 	/**
 	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 	 *  listings skip them and writes to them are refused until the admin restores them.
@@ -315,6 +326,12 @@ export const commands = {
 	 *  (AI-instellingen, the rail, the install help: decisions 49, 71, 72, 77).
 	 */
 	aiDetect: (gebruiker: string, refresh: boolean) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_detect", { gebruiker, refresh })),
+	/**
+	 *  The school's AI switch (decision 73) for the user menu: `instellingen.json` is the admin's
+	 *  to read (step 55a.3), so a teacher gets only this answer.
+	 *  Without a data folder there is no session either: refused, as every command.
+	 */
+	aiSchoolAllows: () => typedError<boolean, CommandError>(__TAURI_INVOKE("ai_school_allows")),
 	/**  Saves the teacher's AI settings (validated); returns them as stored. */
 	aiSaveSettings: (gebruiker: string, settings: Value) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_save_settings", { gebruiker, settings })),
 	/**
@@ -342,8 +359,9 @@ export const commands = {
 	 *  "Toepassen" (decisions 56, 68): the chosen hunks onto the current text, returned for the
 	 *  editor, which records one undo step. Nothing is written into the opdracht: the chosen
 	 *  images (checked against the proposal) come back for the editor to store with its next save,
-	 *  [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history, so the
-	 *  editor may ask again when the teacher typed during the round trip (review 32 m3).
+	 *  [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history and the
+	 *  undo backups of the change applied before (decision 229), so the editor may ask again when
+	 *  the teacher typed during the round trip (review 32 m3).
 	 */
 	aiApply: (gebruiker: string, opdrachtId: string, provider: string, current: { [key in string]: string }, hunks: { [key in string]: number[] }, images: string[]) => typedError<Value, CommandError>(__TAURI_INVOKE("ai_apply", { gebruiker, opdrachtId, provider, current, hunks, images })),
 	/**
@@ -371,11 +389,6 @@ export const commands = {
 	aiSyllabusList: () => typedError<Value, CommandError>(__TAURI_INVOKE("ai_syllabus_list")),
 	/**  "Map openen" for the syllabus folder (made when missing). */
 	aiOpenSyllabusFolder: () => typedError<null, CommandError>(__TAURI_INVOKE("ai_open_syllabus_folder")),
-	/**
-	 *  The preset defaults and install help without detection (install help when nothing is
-	 *  found, decision 72).
-	 */
-	aiPresets: () => __TAURI_INVOKE<Value>("ai_presets"),
 	/**
 	 *  The paperclip (decision 53): picks one or more files; per file a token for `ai_send`, the
 	 *  name and the size in bytes (the UI refuses files over 25 MB before sending).
@@ -421,9 +434,24 @@ export type BatchOptionsArg = {
 	outputName: string | null,
 };
 
+/**  The folder the teacher picked, as `choose_data_folder` reports it. */
+export type ChosenFolder = {
+	/**  The data folder, for display. */
+	dir: string,
+	/**
+	 *  The folder is empty: nothing is stored yet. The UI asks whether to start a new school
+	 *  there and then calls `start_new_data_folder` (review 1.0 M1).
+	 */
+	empty: boolean,
+};
+
 export type CommandError = {
 	code: ErrorCode,
-	/**  English, for logs and developers; the UI shows its own Dutch text per `code`. */
+	/**
+	 *  English, for logs and developers, and the UI shows its own Dutch text per `code`;
+	 *  except for `forbidden`, `invalid_argument`, `edit_locked`, `unsupported_folder` and
+	 *  `typst`, where it is the text the teacher sees (see `From<Error>` and `typst`).
+	 */
 	message: string,
 	details: ErrorDetails,
 };
@@ -701,7 +729,10 @@ export type PickedImage = {
 export type PinCheck = {
 	outcome: PinOutcome,
 	retryAfterMs: number,
-	/**  The user record as written, when the command changed it. */
+	/**
+	 *  The user record as written, when the command changed it, without the PIN fields
+	 *  (`hasPin` instead).
+	 */
 	user: Value | null,
 	/**  New recovery codes, shown once (the admin's first PIN, or renewed codes). */
 	recoveryCodes: string[] | null,
@@ -738,7 +769,8 @@ export type ProjectFileInfo = {
 	file: string,
 	/**
 	 *  `current`, `updated` (an unchanged older version, just replaced), `modified`,
-	 *  `outdated` (changed, and a newer bundled version exists) or `missing`.
+	 *  `outdated` (an older version left as it is: changed by the teacher, or unchanged but not
+	 *  replaced because this app or session may not write it) or `missing`.
 	 */
 	state: string,
 	version: number | null,

@@ -15,6 +15,7 @@ use serde_json::Value;
 
 use super::{Change, ChangeKind};
 use crate::paths::{DataDir, RelPath, is_year_name};
+use crate::storage::atomic::{MAX_READ_BYTES, read_capped};
 use crate::storage::{Codec, hash_hex};
 
 pub(crate) const DEBOUNCE: Duration = Duration::from_millis(500);
@@ -29,7 +30,7 @@ const SAME_TICK: Duration = Duration::from_secs(3);
 /// Top-level folders that never hold shared app data (`sync.js` `IGNORED_DIRS`), plus the
 /// port's `rapporten/` output folder (ADR-0002 section 4), `snapshots/` (Step 7b) and the
 /// images folder (step 18).
-pub const IGNORED_DIRS: [&str; 6] = [
+pub(crate) const IGNORED_DIRS: [&str; 6] = [
     "afbeeldingen",
     "bak",
     "templates",
@@ -38,10 +39,17 @@ pub const IGNORED_DIRS: [&str; 6] = [
     "snapshots",
 ];
 
+/// Whether `name` (a top-level folder) is one of `IGNORED_DIRS`, ASCII-case-insensitively like
+/// the other top-folder checks: a `Snapshots/` made by hand on Windows is the same folder
+/// (review 1.0 n21).
+fn is_ignored_dir(name: &str) -> bool {
+    IGNORED_DIRS.iter().any(|d| d.eq_ignore_ascii_case(name))
+}
+
 /// Whether a change to `rel` (posix, relative to the data folder) is reported (S31).
-pub fn is_relevant(rel: &str) -> bool {
+pub(crate) fn is_relevant(rel: &str) -> bool {
     let first = rel.split('/').next().unwrap_or("");
-    if IGNORED_DIRS.contains(&first) {
+    if is_ignored_dir(first) {
         return false;
     }
     let base = rel.rsplit('/').next().unwrap_or("");
@@ -323,7 +331,7 @@ impl Engine {
         if let Some(year) = &self.scope_year {
             return Some(year.clone());
         }
-        let bytes = fs::read(self.root().join("config.json")).ok()?;
+        let bytes = read_capped(&self.root().join("config.json"), MAX_READ_BYTES).ok()?;
         let config: Value = serde_json::from_slice(&bytes).ok()?;
         config.get("activeYear")?.as_str().map(str::to_owned)
     }
@@ -376,7 +384,8 @@ impl Engine {
         else {
             return Err(io::Error::other("path outside the data folder"));
         };
-        match fs::read(path) {
+        // Capped (review 1.0 M13); no sharing retry here: the next event or poll looks again.
+        match read_capped(&path, MAX_READ_BYTES) {
             Ok(bytes) => self
                 .codec
                 .open(&rel, bytes)
@@ -426,9 +435,7 @@ pub(crate) fn scan_poll(root: &Path, codec: &Codec, year: Option<&str>) -> Scan 
             continue;
         };
         if file_type.is_dir() {
-            if IGNORED_DIRS.contains(&name.as_str())
-                || (is_year_name(&name) && Some(name.as_str()) != year)
-            {
+            if is_ignored_dir(&name) || (is_year_name(&name) && Some(name.as_str()) != year) {
                 continue;
             }
             walk(root, &name, &mut |rel| found.push(rel));
@@ -474,7 +481,7 @@ fn walk(root: &Path, rel_dir: &str, visit: &mut dyn FnMut(String)) {
             continue;
         };
         if file_type.is_dir() {
-            if rel_dir.is_empty() && IGNORED_DIRS.contains(&name.as_str()) {
+            if rel_dir.is_empty() && is_ignored_dir(&name) {
                 continue;
             }
             walk(root, &rel, visit);

@@ -15,10 +15,24 @@
 // small tolerance for runner antialiasing. New baselines come from the CI run
 // "update visual" (docs/testing.md), never from a local machine.
 
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { viewSettled } from './helpers';
 import { VIEWS, openView } from './views';
 
-const SETTLE = 1300; // lazy tabs and averages read after the modal opens
+/**
+ * Lazy tabs and averages are read after the modal opens: wait until no skeleton is left, the
+ * fonts and images are loaded and what is queued has run (review 1.0 m61: no fixed wait).
+ * `toHaveScreenshot` then also waits for two equal screenshots in a row.
+ */
+async function settle(page: Page): Promise<void> {
+  await viewSettled(page);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(
+      [...document.images].map((img) => (img.complete ? null : img.decode().catch(() => null))),
+    );
+  });
+}
 
 // Tall window: modals show most of their content without scrolling.
 test.use({ viewport: { width: 1280, height: 2000 } });
@@ -42,7 +56,7 @@ for (const { suffix, look } of LOOKS) {
           JSON.stringify(look),
         );
       await openView(page, view);
-      await page.waitForTimeout(SETTLE);
+      await settle(page);
       const opts = ci
         ? { animations: 'disabled' as const, maxDiffPixelRatio: 0.002 }
         : { animations: 'disabled' as const, maxDiffPixels: 0 };

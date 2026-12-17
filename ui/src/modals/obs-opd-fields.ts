@@ -9,9 +9,7 @@ import { Store } from '../store';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
 /** The vak codes of observaties and opdrachten (wiskunde in its variants). */
-export { VAK_CHIPS };
-
-export const JAARLAGEN = ['1', '2', '3', '4', '5', '6'] as const;
+const JAARLAGEN = ['1', '2', '3', '4', '5', '6'] as const;
 
 /** A labelled group of toggle buttons; `id` is the group's element id, `attr` its data key. */
 export function chipField({

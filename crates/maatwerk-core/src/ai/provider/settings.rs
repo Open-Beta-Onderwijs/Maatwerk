@@ -6,8 +6,8 @@
 use super::*;
 
 /// Default time limit of a run (decision 55) and the allowed range in minutes (decision 71).
-pub const DEFAULT_TIME_LIMIT_MINUTES: u32 = 5;
-pub const TIME_LIMIT_RANGE: (u32, u32) = (1, 30);
+pub(crate) const DEFAULT_TIME_LIMIT_MINUTES: u32 = 5;
+pub(crate) const TIME_LIMIT_RANGE: (u32, u32) = (1, 30);
 
 /// The teacher's changes to a built-in preset; `None` fields use the preset.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -98,7 +98,7 @@ pub struct Resolved {
 /// What the login status command says: Claude Code prints JSON with `loggedIn`, Codex exits
 /// non-zero with "Not logged in". `None` when it does not say (another error, another program):
 /// then the CLI runs and its own output tells (review 40 M1: a wrong "no" would lock it out).
-pub fn login_state(succeeded: bool, stdout: &str, stderr: &str) -> Option<bool> {
+pub(crate) fn login_state(succeeded: bool, stdout: &str, stderr: &str) -> Option<bool> {
     if let Ok(v) = serde_json::from_str::<serde_json::Value>(stdout.trim())
         && let Some(b) = v.get("loggedIn").and_then(serde_json::Value::as_bool)
     {
@@ -115,6 +115,10 @@ pub fn login_state(succeeded: bool, stdout: &str, stderr: &str) -> Option<bool> 
 impl AiSettings {
     /// The settings at `path`; defaults when missing or unreadable.
     pub fn load(path: &Path) -> AiSettings {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the AI settings file on this PC"
+        )]
         let Ok(bytes) = fs::read(path) else {
             return AiSettings::default();
         };

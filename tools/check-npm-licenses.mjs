@@ -5,21 +5,12 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { denyAllowlist } from './deny-toml.mjs';
 import { isAllowed } from './spdx.mjs';
 
 // One allowlist for Rust and npm (backlog 0 n2, review 42 n1): deny.toml [licenses].allow, read
 // here. OFL-1.1 is for fonts only.
 const ALLOWED = new Set(denyAllowlist());
-
-/** The `allow = [...]` list of the `[licenses]` table in deny.toml. */
-function denyAllowlist() {
-  const toml = readFileSync(new URL('../deny.toml', import.meta.url), 'utf8');
-  const table = /^\[licenses\]\s*$([\s\S]*?)(?=^\[)/m.exec(toml)?.[1] ?? '';
-  const list = /^allow\s*=\s*\[([\s\S]*?)\]/m.exec(table)?.[1] ?? '';
-  const ids = [...list.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  if (ids.length === 0) throw new Error('deny.toml: no [licenses].allow list found');
-  return ids;
-}
 
 // Temporary, documented exceptions: the package and its whole subtree are
 // skipped with a warning. Each entry names the step that removes it.

@@ -5,6 +5,7 @@
 // general and category observaties, comments, group lines) is copied into every member's file;
 // own lines are the student's. Pure: the Store does the reading and the CAS writes.
 
+import { formatFixed, formatNumber } from './format';
 import type { Rubric } from './rubric';
 import type { PoGrading, PoLine, ScoreRecord } from './types';
 
@@ -61,7 +62,7 @@ export function linesOf(v: unknown): PoLine[] {
  * that does not count is shown as it is and marked, not silently made valid (review 23 M2).
  */
 export function lineText(v: number): string {
-  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${String(Math.abs(v)).replace('.', ',')}`;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${formatNumber(Math.abs(v))}`;
 }
 
 /** The group grading a record holds for `examId` (empty parts for anything missing). */
@@ -218,7 +219,7 @@ export const STATUS_TEXT: Record<GradingStatus, string> = {
 /** A line or sum in grade points: "+0,5", "−1,0"; empty for 0. */
 export function signedPoints(n: number): string {
   if (!n) return '';
-  return `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1).replace('.', ',')}`;
+  return `${n > 0 ? '+' : '−'}${formatFixed(Math.abs(n), 1)}`;
 }
 
 /** A typed line value ("-0,5", "+1", "0.3") as a number, or null when it is not one. */

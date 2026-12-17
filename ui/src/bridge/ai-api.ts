@@ -41,12 +41,6 @@ export interface AiProvider extends CommandPreset {
   install: InstallHelp | null;
 }
 
-export interface AiPreset extends CommandPreset {
-  builtin: Builtin;
-  name: string;
-  install: InstallHelp;
-}
-
 export interface CustomCli {
   key: `custom-${string}`;
   name: string;
@@ -122,7 +116,7 @@ export interface AiSendRequest {
   buffers: Record<string, string>;
 }
 
-export type Outcome =
+type Outcome =
   'proposal' | 'noChanges' | 'notLoggedIn' | 'cliError' | 'timedOut' | 'stopped' | 'notFound';
 
 export interface Hunk {
@@ -155,7 +149,7 @@ export interface Proposal {
   skipped: string[];
 }
 
-export interface CheckLocation {
+interface CheckLocation {
   file: string;
   line: number;
   column: number;
@@ -197,7 +191,7 @@ export interface ProposalView {
   statuses: Record<string, HunkStatus[]>;
 }
 
-export interface Applied {
+interface Applied {
   text: string;
   applied: number[];
   conflicts: number[];
@@ -266,6 +260,8 @@ export interface SyllabusList {
 
 export interface AiApi {
   detect(gebruiker: string, refresh: boolean): Promise<AiDetection>;
+  /** The school's switch only (the user menu; `instellingen.json` is the admin's to read). */
+  schoolAllows(): Promise<boolean>;
   saveSettings(gebruiker: string, settings: AiSettings): Promise<AiSettings>;
   /** Runs one turn; events arrive through `onEvent` until the promise settles. */
   send(
@@ -328,7 +324,6 @@ export interface AiApi {
   saveContext(gebruiker: string, opdrachtId: string, context: Json): Promise<void>;
   syllabusList(): Promise<SyllabusList>;
   openSyllabusFolder(): Promise<void>;
-  presets(): Promise<AiPreset[]>;
   /** The paperclip's file dialog (images, PDF, text); empty when cancelled. */
   pickAttachments(): Promise<PickedAttachment[]>;
 }

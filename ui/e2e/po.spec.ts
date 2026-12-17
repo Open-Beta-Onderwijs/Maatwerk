@@ -417,6 +417,32 @@ test.describe('a PO on the Toetsen screen', () => {
     expect(errors).toEqual([]);
   });
 
+  test('Projectgroepen: a removal that fails is offered again, the groups stay saved (review 1.0 M9)', async ({
+    page,
+  }) => {
+    await seedFiles(page, await poSeed(page, { scores: true }));
+    await login(page);
+    await toetsen(page);
+    await menu(page, PO_ID, 'Projectgroepen');
+    const g = dlg(page);
+    await g.locator('.po-member[data-student="900003"] .po-member-remove').click();
+    await withMock(page, (m) => m.fail('writeJson', 'scores/nat/900003'));
+    await g.locator('#po-groups-save').click();
+    await page.locator('.dlg--confirm').locator('.btn--danger').click();
+    const again = page.locator('.dlg--confirm');
+    await expect(again).toContainText('De projectgroepen zijn opgeslagen');
+    await expect(again).toContainText('Olivia ter Østergaard');
+    // Dutch, without the English backend text or the score file's path.
+    await expect(again).toContainText('Het bestand kon niet worden gelezen of opgeslagen');
+    await expect(again).not.toContainText('scores/');
+    await withMock(page, (m) => m.clearFaults());
+    await again.getByRole('button', { name: 'Opnieuw proberen' }).click();
+    await expect(page.locator('.dlg')).toHaveCount(0);
+    type Rec = { scores?: Record<string, unknown> };
+    const gone = await readMockJson<Rec>(page, `${YEAR}/scores/nat/900003.json`);
+    expect(gone.scores?.[PO_ID]).toBeUndefined();
+  });
+
   test('a PO herkansing has the same rubric and copies of the groups (decision 22)', async ({
     page,
   }) => {
@@ -455,5 +481,13 @@ test.describe('a PO on the Toetsen screen', () => {
     await toggle.click();
     await page.locator(`[data-action="exam-menu"][data-id="${resit.id}"]`).click();
     await expect(page.getByRole('menuitem', { name: 'Herkansing toevoegen' })).toHaveCount(0);
+
+    // PO bewerken in a family locks every field: only Sluiten, no Opslaan (review 1.0 n51).
+    await page.getByRole('menuitem', { name: 'PO bewerken' }).click();
+    const e = dlg(page);
+    await expect(e.locator('.dlg-title')).toHaveText('PO bewerken');
+    await expect(e.locator('#po-save')).toHaveCount(0);
+    await e.locator('[data-close-modal]').filter({ hasText: 'Sluiten' }).click();
+    await expect(page.locator('.dlg')).toHaveCount(0);
   });
 });

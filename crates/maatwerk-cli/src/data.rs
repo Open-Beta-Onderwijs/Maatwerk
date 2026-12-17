@@ -81,6 +81,10 @@ impl ResetPinArgs {
     }
 
     pub fn run(self) -> ExitCode {
+        if let Err(message) = crate::existing_dir(&self.data) {
+            eprintln!("error: {message}");
+            return ExitCode::FAILURE;
+        }
         let result = Storage::open(&self.data)
             .and_then(|storage| auth::reset_admin_pins(&storage, std::time::SystemTime::now()));
         match result {

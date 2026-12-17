@@ -7,6 +7,7 @@
 // F-14) too, shows which students receive which opdracht and compiles them into one PDF: one
 // block per student, ordered by group and name, each starting on an odd page.
 
+import { userMessage } from '../../bridge/errors';
 import { changedByName } from '../../sync';
 import {
   closeModal,
@@ -24,6 +25,7 @@ import type { Exam, VraagCard } from '../../domain/types';
 import { opdrachtenFilterOf } from '../../domain/opdrachten-filter';
 import { isTotalExam } from '../../domain/total-exam';
 import { Store } from '../../store';
+import { opaqueId } from '../../domain/v2';
 import { printOutput } from '../rapport';
 import { openOpdrachtModal } from '../opdracht-edit';
 import { generate } from './generate';
@@ -156,7 +158,7 @@ async function saveCoupling(state: OgState, year: string): Promise<void> {
     );
     state.savedJson = json;
   } catch (e) {
-    toast(`Koppeling kon niet worden opgeslagen: ${(e as Error).message}`, 'error');
+    toast(`Koppeling kon niet worden opgeslagen. ${userMessage(e)}`, 'error');
   }
 }
 
@@ -164,8 +166,9 @@ async function saveCoupling(state: OgState, year: string): Promise<void> {
 function newVraagCard(exam: Exam): VraagCard {
   const q = exam.questions[0]!;
   return {
-    id: `vraag-${Date.now()}`,
+    id: opaqueId('vraag'),
     vraag: q.id,
+    // Punten, not a grade: the UI may round it (decision 224).
     onder: Math.max(1, Math.ceil(q.max_points / 2)),
     opdrachten: [],
   };
@@ -239,6 +242,7 @@ function onChange(el: HTMLElement, state: OgState, year: string, t: HTMLInputEle
         t.value = fmtPunten(card.onder);
         break;
       }
+      // Punten, not a grade: rounded to hundredths in the UI (decision 224).
       card.onder = Math.round(n * 100) / 100;
       t.value = fmtPunten(card.onder);
       t.blur();
@@ -321,7 +325,7 @@ function onClick(
       });
       break;
     case 'og-cijfer-add':
-      state.cijfer.push({ id: `cijfer-${Date.now()}`, onder: 5.5, opdrachten: [] });
+      state.cijfer.push({ id: opaqueId('cijfer'), onder: 5.5, opdrachten: [] });
       renderObsList(el, state);
       void recompute(el, state, year);
       break;

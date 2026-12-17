@@ -42,7 +42,7 @@ export interface SingleGroup {
 }
 
 /** A group whose control the screen owns (the Leerlingen search, the Schooljaar select). */
-export interface SlotGroup {
+interface SlotGroup {
   kind: 'slot';
   id: SlotGroupId;
   legend: string;
@@ -64,7 +64,7 @@ export function allOptions(g: MultiGroup): ModelOption[] {
 }
 
 /** A multi group filters when not every option is on. */
-export function multiActive(g: MultiGroup): boolean {
+function multiActive(g: MultiGroup): boolean {
   return allOptions(g).some((o) => !g.selected.has(o.key));
 }
 

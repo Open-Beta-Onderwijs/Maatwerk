@@ -13,8 +13,8 @@ pub(super) fn proposal_of(layout: &Layout, opdracht: &str, key: &ProviderKey) ->
 /// (`{ proposal, statuses: { [file]: HunkStatus[] } }`).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_proposal(
-    app: AppHandle,
+pub async fn ai_proposal<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -40,13 +40,14 @@ pub async fn ai_proposal(
 /// "Toepassen" (decisions 56, 68): the chosen hunks onto the current text, returned for the
 /// editor, which records one undo step. Nothing is written into the opdracht: the chosen
 /// images (checked against the proposal) come back for the editor to store with its next save,
-/// [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history, so the
-/// editor may ask again when the teacher typed during the round trip (review 32 m3).
+/// [`ai_commit_images`] (review 32 m4). The call has no effect on disk but the history and the
+/// undo backups of the change applied before (decision 229), so the editor may ask again when
+/// the teacher typed during the round trip (review 32 m3).
 #[tauri::command]
 #[specta::specta]
 #[allow(clippy::too_many_arguments)]
-pub async fn ai_apply(
-    app: AppHandle,
+pub async fn ai_apply<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,
@@ -60,6 +61,8 @@ pub async fn ai_apply(
         let p = proposal_of(&layout, &opdracht_id, &key)?;
         let done = apply::apply_proposal(&p, &current, &hunks, &images)?;
         if done.takes_something() {
+            // The next change is applied: the last one's backups go (decision 229).
+            apply::start_change(&layout.undo_dir(&opdracht_id, &key)?)?;
             let history = layout.history_file(&opdracht_id, &key)?;
             let mut conv = Conversation::load(&history, &key);
             conv.set_applied(true);
@@ -91,8 +94,9 @@ pub async fn ai_commit_images(
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     blocking(state, move |c| {
+        check_opdracht_change(c, &opdracht_id)?;
         let p = proposal_of(&layout, &opdracht_id, &key)?;
-        let undo = layout.run_dir(&opdracht_id, &key)?.join("undo");
+        let undo = layout.undo_dir(&opdracht_id, &key)?;
         let saved: Vec<Value> =
             apply::apply_images(c.storage()?, &opdracht_id, &p, &images, &undo)?
                 .into_iter()
@@ -125,7 +129,8 @@ pub async fn ai_undo_images(
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     blocking(state, move |c| {
-        let undo = layout.run_dir(&opdracht_id, &key)?.join("undo");
+        check_opdracht_change(c, &opdracht_id)?;
+        let undo = layout.undo_dir(&opdracht_id, &key)?;
         apply::undo_images(c.storage()?, &opdracht_id, &images, &undo)?;
         if keep_history.unwrap_or(false) {
             return Ok(());
@@ -142,8 +147,8 @@ pub async fn ai_undo_images(
 /// An image of the proposal as a data URL (Voorstel bekijken).
 #[tauri::command]
 #[specta::specta]
-pub async fn ai_proposal_image(
-    app: AppHandle,
+pub async fn ai_proposal_image<R: Runtime>(
+    app: AppHandle<R>,
     gebruiker: String,
     opdracht_id: String,
     provider: String,

@@ -74,8 +74,9 @@ decision on provider, cost and privacy. The seams of Step 9 serve both.
    (e.g. 3). The teacher sees the remaining diagnostics if it does not converge.
 4. **Sandbox.** The model's output is only ever Typst source compiled in the sandboxed World
    (one folder, embedded packages only, no network, no file access outside the folder, compile
-   time limit of `instellingen.json`; the headless `check`/`render` of Step 9 have no time limit
-   yet, so an in-app assistant must run them under the editor's watchdog or add one). Model output is never run as anything else.
+   time limit of `instellingen.json`; the headless `check`/`render` of Step 9 have their own,
+   `assignment::with_time_limit`, which the assistant's check uses too). Model output is never
+   run as anything else.
 5. **Cost.** Per-request cost on the teacher's or school's key; show nothing that implies it is
    free. A monthly cap or a confirmation for long requests may be needed (option A).
 6. **Offline.** Maatwerk works fully without network; the assistant is the only part that needs
@@ -234,7 +235,7 @@ Sources: [headless](https://code.claude.com/docs/en/headless),
 | Detection       | `codex` (`codex.exe` from the installer, `codex.cmd` from npm); `codex --version` (_verify_ the output)                                                                                                                                                                                                                                                                                                             |
 | Not logged in   | `codex login status` exits 0 when credentials are present, non-zero otherwise, without a prompt. In a run: `turn.failed`/`error` events (_verify_ the text)                                                                                                                                                                                                                                                         |
 | Install         | Windows: `powershell -ExecutionPolicy ByPass -c "irm https://chatgpt.com/codex/install.ps1 \| iex"`; macOS/Linux: `curl -fsSL https://chatgpt.com/codex/install.sh \| sh`. Also `npm install -g @openai/codex`, `brew install --cask codex`. ChatGPT plan or API key                                                                                                                                                |
-| Default args    | `exec --json --skip-git-repo-check --sandbox workspace-write -c approval_policy="never" -c web_search="live" [-i {image}] {prompt}`; later turns `exec resume {session}` with the same flags                                                                                                                                                                                                                        |
+| Default args    | `exec --json --skip-git-repo-check --sandbox workspace-write -c approval_policy="never" -c web_search="live" [-i {image}] -- {prompt}`; later turns `exec resume {session}` with the same flags                                                                                                                                                                                                                     |
 
 Sources: [non-interactive mode](https://learn.chatgpt.com/docs/non-interactive-mode),
 [CLI reference](https://learn.chatgpt.com/docs/developer-commands?surface=cli),

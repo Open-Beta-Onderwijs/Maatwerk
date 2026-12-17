@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<!--
+  Entitlements for the hardened runtime (code signing, docs/release.md). Empty on purpose:
+  Maatwerk is not sandboxed, WebKit's JIT and WebAssembly run in Apple's own WebContent
+  process, and the AI CLIs are separate programs that the hardened runtime does not restrict.
+  Add an entitlement here only when a notarised build shows it is needed.
+-->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict/>
+</plist>

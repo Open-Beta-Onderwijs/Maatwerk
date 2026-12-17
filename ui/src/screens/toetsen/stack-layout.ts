@@ -26,15 +26,15 @@ export interface GridGeometry {
 }
 
 /** Title strip at the top of the tray. */
-export const TITLE_H = 36;
+const TITLE_H = 36;
 /** Space under the attempt cards in the tray. */
-export const BOTTOM_PAD = 10;
+const BOTTOM_PAD = 10;
 /** The outline lies this far outside the cards. */
-export const MARGIN = 8;
+const MARGIN = 8;
 /** Corner radius of the outline, convex and concave corners alike. */
-export const RADIUS = 16;
+const RADIUS = 16;
 /** Each attempt behind the Verzamelkaart lies this much further right and down. */
-export const STEP = 5;
+const STEP = 5;
 /** Opacity of the attempts behind a closed stack (spec: 85%, 60%, 40%). */
 const FADE = [0.85, 0.6, 0.4, 0.25];
 
@@ -56,7 +56,7 @@ export function trayStart(g: GridGeometry, col: number, n: number): number {
 }
 
 /** Rows of attempt cards in an open tray. */
-export function trayRows(g: GridGeometry, n: number): number {
+function trayRows(g: GridGeometry, n: number): number {
   return Math.max(1, Math.ceil(n / g.cols));
 }
 

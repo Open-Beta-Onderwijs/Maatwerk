@@ -23,9 +23,10 @@ use base64::Engine as _;
 use serde_json::Value;
 use sha1::{Digest, Sha1};
 
-pub use codec::{Codec, Entry, encrypts};
-pub use commit::default_lock_dir;
-pub use entity::{iso_utc, stamp_meta};
+pub(crate) use codec::encrypts;
+pub use codec::{Codec, Entry};
+pub(crate) use commit::default_lock_dir;
+pub(crate) use entity::{iso_utc, stamp_meta};
 pub use key_copies::{KeyCopy, cache_key_file, key_file_copy, restore_key_file};
 
 use crate::error::{Error, Result};
@@ -34,17 +35,17 @@ use crate::jsonfmt::to_js_json;
 use crate::paths::{DataDir, RelPath, is_year_name};
 
 /// Photos, the school logo and the watermark (format v3, step 18; `fotos/` in v2).
-pub const IMAGES_DIR: &str = "afbeeldingen";
+pub(crate) const IMAGES_DIR: &str = "afbeeldingen";
 
 /// Presence files `<userId>.json`: who is online (format v3; `users/` in v2).
-pub const PRESENCE_DIR: &str = "aanwezigheid";
+pub(crate) const PRESENCE_DIR: &str = "aanwezigheid";
 
 /// Subject folders created per year (`main.js:141`).
-pub const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
+pub(crate) const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
 
 /// The `schema_version` of a data folder (ADR-0012, layout report Q1): encrypted, since step
 /// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
-pub const ENCRYPTED_VERSION: u64 = 4;
+pub(crate) const ENCRYPTED_VERSION: u64 = 4;
 
 /// Why a folder from before 0.47 does not open (decision 201): no migration code is left
 /// (step 54b); Maatwerk 0.47 normalises such a folder.
@@ -53,7 +54,7 @@ pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-vers
 
 /// `config.json` field of a folder whose files all have the current shape (step 54, decision
 /// 209): set by the 0.47 normalise run, by a new folder and by `maatwerk-cli encrypt`.
-pub const NORMALISED_MARKER: &str = "genormaliseerd";
+pub(crate) const NORMALISED_MARKER: &str = "genormaliseerd";
 
 /// Entries of a folder with data: with one of these (or a year folder) and neither
 /// `config.json` nor anything encrypted, the folder is from an older Maatwerk (plain; `fotos`
@@ -71,7 +72,7 @@ const DATA_MARKERS: [&str; 8] = [
 
 /// The largest photo, logo or watermark [`Storage::read_photo_data_url`] reads (review 18 m4;
 /// the rapport takes a watermark up to the same 5 MB).
-pub const MAX_PHOTO_BYTES: u64 = 5 * 1024 * 1024;
+pub(crate) const MAX_PHOTO_BYTES: u64 = 5 * 1024 * 1024;
 
 /// SHA-1 hex of the bytes (`hashContent`, S07). The CAS token; it is never stored.
 pub fn hash_hex(bytes: &[u8]) -> String {
@@ -224,7 +225,7 @@ impl Storage {
             app_version: crate::app_version::APP_VERSION.to_owned(),
             guest: AtomicBool::new(false),
         };
-        storage.check_schema()?;
+        // `for_folder` runs `check_folder` first (review 1.0 n5: not twice per open).
         storage.codec = Codec::for_folder(storage.dir.root())?;
         Ok(storage)
     }
@@ -243,7 +244,8 @@ impl Storage {
     }
 
     /// The version compared with `minAppVersion` (tests pretend to be an older or newer app).
-    pub fn set_app_version(&mut self, version: impl Into<String>) {
+    #[cfg(test)]
+    pub(crate) fn set_app_version(&mut self, version: impl Into<String>) {
         self.app_version = version.into();
     }
 
@@ -266,7 +268,7 @@ impl Storage {
     /// login and clears it at logout or another login).
     ///
     /// [`Auth`]: crate::auth::Auth
-    pub fn set_guest(&self, guest: bool) {
+    pub(crate) fn set_guest(&self, guest: bool) {
         self.guest.store(guest, Ordering::SeqCst);
     }
 
@@ -315,9 +317,31 @@ impl Storage {
         self.commit.timeout = timeout;
     }
 
-    /// C1: [`check_folder`] on this folder.
-    pub fn check_schema(&self) -> Result<()> {
-        check_folder(self.dir.root())
+    /// How the plain log names the logical file `rel` (review 1.0 m7): an encrypted file by its
+    /// physical name as on disk, so no student id of a logical name (`scores/<vak>/<id>.json`)
+    /// lands in a log; without a key yet, by a short hash of the name. Folder names stay (they
+    /// are plain on disk too); a file that stays plain keeps its logical path.
+    pub(crate) fn log_path(&self, rel: &str) -> String {
+        if !encrypts(rel) {
+            return rel.to_owned();
+        }
+        if let Ok(logical) = RelPath::parse(rel)
+            && let Ok(physical) = self.codec.physical(&logical)
+        {
+            return physical.to_string();
+        }
+        use sha2::{Digest, Sha256};
+        let (parent, name) = rel.rsplit_once('/').unwrap_or(("", rel));
+        let short: String = Sha256::digest(name.as_bytes())
+            .iter()
+            .take(6)
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        if parent.is_empty() {
+            format!("#{short}")
+        } else {
+            format!("{parent}/#{short}")
+        }
     }
 
     /// C19: remembers a JSON file whose stamp is missing or wrong (logged once), forgets it when
@@ -328,12 +352,13 @@ impl Storage {
         if state == StampState::Ok {
             stamps.remove(rel);
         } else if stamps.insert(rel.to_owned(), state) != Some(state) {
-            tracing::warn!(path = rel, ?state, "changed outside Maatwerk");
+            tracing::warn!(path = %self.log_path(rel), ?state, "changed outside Maatwerk");
         }
     }
 
     /// JSON files read with a missing or wrong stamp since start (C19), sorted by path.
-    pub fn stamp_issues(&self) -> Vec<(String, StampState)> {
+    #[cfg(test)]
+    pub(crate) fn stamp_issues(&self) -> Vec<(String, StampState)> {
         let stamps = self.stamps.lock().unwrap_or_else(|p| p.into_inner());
         stamps.iter().map(|(k, v)| (k.clone(), *v)).collect()
     }
@@ -345,7 +370,7 @@ impl Storage {
             set.remove(rel);
         } else if set.insert(rel.to_owned()) {
             tracing::warn!(
-                path = rel,
+                path = %self.log_path(rel),
                 "encrypted file does not open: changed outside Maatwerk"
             );
         }
@@ -390,7 +415,7 @@ impl Storage {
     }
 
     /// The absolute path of the physical file behind the logical `rel`, through the path guard.
-    pub fn physical_path(&self, rel: &RelPath) -> Result<PathBuf> {
+    pub(crate) fn physical_path(&self, rel: &RelPath) -> Result<PathBuf> {
         self.dir.resolve(&self.codec.physical(rel)?)
     }
 
@@ -413,7 +438,7 @@ impl Storage {
         }))
     }
 
-    /// UTF-8 text, `None` if missing (`fs:readTextFile`). Invalid UTF-8 is replaced, as Node's
+    /// UTF-8 text, `None` if missing. Invalid UTF-8 is replaced, as Node's
     /// `'utf8'` decoding does.
     pub fn read_text(&self, rel: &RelPath) -> Result<Option<String>> {
         Ok(self
@@ -436,7 +461,23 @@ impl Storage {
         self.json_files(dir)
     }
 
+    /// [`Self::read_all_json_named`] and how many `*.json` files were skipped because they could
+    /// not be read, opened or parsed (a `null` file is not counted): a caller that must fail
+    /// closed sees what it missed (review 1.0 m16).
+    pub(crate) fn read_all_json_counted(
+        &self,
+        dir: &RelPath,
+    ) -> Result<(Vec<(String, Value)>, usize)> {
+        let skipped = std::cell::Cell::new(0);
+        let files = self.json_files_counting(dir, &|| skipped.set(skipped.get() + 1))?;
+        Ok((files, skipped.get()))
+    }
+
     fn json_files(&self, dir: &RelPath) -> Result<Vec<(String, Value)>> {
+        self.json_files_counting(dir, &|| {})
+    }
+
+    fn json_files_counting(&self, dir: &RelPath, skip: &dyn Fn()) -> Result<Vec<(String, Value)>> {
         let path = self.dir.resolve(dir)?;
         let entries = match fs::read_dir(&path) {
             Ok(entries) => entries,
@@ -462,9 +503,13 @@ impl Storage {
                 _ => continue,
             }
             let Ok(bytes) = atomic::read_retrying(&entry.path()) else {
+                skip();
                 continue;
             };
-            let Ok(rel) = dir.join(&name) else { continue };
+            let Ok(rel) = dir.join(&name) else {
+                skip();
+                continue;
+            };
             // Skipped like an unparsable file, and remembered for the "gewijzigd buiten
             // Maatwerk" notice (ADR-0012 item 7).
             let bytes = match self.codec.open(&rel, bytes) {
@@ -474,16 +519,24 @@ impl Storage {
                 }
                 Err(Error::Tampered { .. }) => {
                     self.note_tampered(rel.as_str(), true);
+                    skip();
                     continue;
                 }
                 Err(e) => {
-                    tracing::warn!("{e}");
+                    skip();
+                    // `e` names the logical path: the log gets the physical one (m7).
+                    let kind = match e {
+                        Error::KeyFile { .. } => "the data folder has no key file yet",
+                        _ => "does not open",
+                    };
+                    tracing::warn!(path = %self.log_path(rel.as_str()), "{kind}");
                     continue;
                 }
             };
             let text = String::from_utf8_lossy(&bytes);
             match serde_json::from_str::<Value>(&text) {
-                Ok(Value::Null) | Err(_) => {}
+                Ok(Value::Null) => {}
+                Err(_) => skip(),
                 Ok(v) => {
                     self.note_stamp(&format!("{}/{name}", dir.as_str()), &v);
                     out.push((name, v));
@@ -497,9 +550,9 @@ impl Storage {
     }
 
     /// Names of the entries directly in `dir` that are files (`dirs: false`) or folders
-    /// (`dirs: true`), sorted by name (the same on every platform). Links and non-UTF-8 names are skipped; a missing
-    /// folder gives an empty list.
-    pub fn list_dir(&self, dir: &RelPath, dirs: bool) -> Result<Vec<String>> {
+    /// (`dirs: true`), sorted by name (the same on every platform). Links and non-UTF-8 names are
+    /// skipped; a missing folder gives an empty list.
+    pub(crate) fn list_dir(&self, dir: &RelPath, dirs: bool) -> Result<Vec<String>> {
         let path = self.dir.resolve(dir)?;
         let entries = match fs::read_dir(&path) {
             Ok(entries) => entries,
@@ -532,7 +585,7 @@ impl Storage {
 
     /// [`Self::list_years`], but an unreadable data folder is an error: for checks that must
     /// fail closed (the rubric guard, review 21 m2).
-    pub fn try_list_years(&self) -> Result<Vec<String>> {
+    pub(crate) fn try_list_years(&self) -> Result<Vec<String>> {
         let entries =
             fs::read_dir(self.dir.root()).map_err(|e| Error::io("(de gegevensmap)", e))?;
         let mut years: Vec<String> = entries
@@ -551,7 +604,8 @@ impl Storage {
         let too_big =
             fs::metadata(self.physical_path(rel)?).is_ok_and(|m| m.len() > MAX_PHOTO_BYTES);
         if too_big {
-            tracing::warn!("{rel}: larger than {MAX_PHOTO_BYTES} bytes, not shown");
+            let path = self.log_path(rel.as_str());
+            tracing::warn!("{path}: larger than {MAX_PHOTO_BYTES} bytes, not shown");
             return Ok(None);
         }
         let Ok(Some(bytes)) = self.read_bytes(rel) else {
@@ -583,7 +637,7 @@ impl Storage {
         // The rubric's lock and the edit locks (step 41) are checked under the commit lock
         // (review 21 m3).
         self.commit_bytes_checked(rel, text.as_bytes(), expect, true, || {
-            crate::rubrics::guard_under_lock(self, rel, value)?;
+            crate::rubrics::guard_under_lock(self, rel, value, expect)?;
             crate::locks::guard_write(self, rel, value)
         })?;
         let value = stamped;
@@ -599,7 +653,12 @@ impl Storage {
     }
 
     /// Writes bytes atomically if the file matches `expect` (opdracht images, printed PDFs).
-    pub fn write_bytes(&self, rel: &RelPath, bytes: &[u8], expect: Expect<'_>) -> Result<()> {
+    pub(crate) fn write_bytes(
+        &self,
+        rel: &RelPath,
+        bytes: &[u8],
+        expect: Expect<'_>,
+    ) -> Result<()> {
         self.commit_bytes(rel, bytes, expect, true)
     }
 
@@ -687,7 +746,9 @@ impl Storage {
         if let Some(observer) = observer {
             observer.will_change(rel);
         }
-        let result = tmp.commit(&path, &sealed);
+        // An encrypted file is never written in place (review 1.0 m3): torn, it would read as
+        // tampered on every PC.
+        let result = tmp.commit(&path, (!encrypted).then_some(sealed.as_slice()));
         if let Some(observer) = observer {
             match &result {
                 Ok(()) => observer.note_write(rel, bytes),
@@ -713,7 +774,7 @@ impl Storage {
         if let Some(observer) = &self.observer {
             observer.will_change(rel);
         }
-        let result = match fs::remove_file(&path) {
+        let result = match atomic::remove_retrying(&path) {
             Err(e) if e.kind() != io::ErrorKind::NotFound => Err(e),
             _ => Ok(()),
         };
@@ -728,7 +789,7 @@ impl Storage {
 
     /// Removes the folder if it is empty. `Ok(false)` if it is missing; an error if it is not
     /// empty or locked.
-    pub fn remove_empty_dir(&self, rel: &RelPath) -> Result<bool> {
+    pub(crate) fn remove_empty_dir(&self, rel: &RelPath) -> Result<bool> {
         let path = self.dir.resolve(rel)?;
         self.check_writable(rel)?;
         match fs::remove_dir(&path) {
@@ -739,10 +800,11 @@ impl Storage {
     }
 
     /// `mkdir -p` (`fs:ensureDir`).
-    pub fn ensure_dir(&self, rel: &RelPath) -> Result<PathBuf> {
+    pub(crate) fn ensure_dir(&self, rel: &RelPath) -> Result<PathBuf> {
         let path = self.dir.resolve(rel)?;
-        // A gast creates nothing (step 36, review m1); a missing folder reads as empty anyway.
-        if self.refuse_guest().is_err() {
+        // A gast creates nothing (step 36, review m1), nor does an app that must be read-only
+        // (`minAppVersion`, review 1.0 n8); a missing folder reads as empty anyway.
+        if self.refuse_guest().is_err() || self.read_only().is_some() {
             return Ok(path);
         }
         fs::create_dir_all(&path).map_err(|e| Error::io(rel.as_str(), e))?;
@@ -766,47 +828,65 @@ impl Storage {
         self.dir.resolve(&year_rel)
     }
 
-    /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format:
-    /// `config.json` with `schema_version` and the admin account if there are no users yet, plus
-    /// the `afbeeldingen/` and `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
+    /// First-run setup (`seedInitialData`, `main.js:965-1003`) in the current format, for a new
+    /// folder only: the key file and `config.json` ([`init_encrypted`], step 41b), then the admin
+    /// account through the encrypted codec. Every open also makes the `afbeeldingen/` and
+    /// `opdrachten/` folders. `lib.typ` lives in each opdracht folder (C14).
     ///
-    /// A new folder is created encrypted (step 41b): the key file and the `config.json` marker
-    /// first ([`init_encrypted`]), then the admin through the encrypted codec.
+    /// New means nothing of a school is there: no `config.json`, no key file or its copy, no
+    /// encrypted names, no users and no years. A folder with any of these is one that is still
+    /// syncing (OneDrive downloads in no fixed order), so nothing is written into it: a local
+    /// `config.json` or admin would meet the real one as a conflict pair, and a seeded admin
+    /// has no PIN (review 1.0 M2). The shell calls this only for a folder the teacher confirmed
+    /// as new (review 1.0 M1, [`crate::data_location::may_seed`]).
     pub fn seed_initial_data(&mut self) -> Result<()> {
+        if self.is_new_folder()? && !self.codec.is_encrypted() && self.refuse_guest().is_ok() {
+            let root = self.dir.root();
+            init_encrypted(root)?;
+            self.codec = Codec::for_folder(root)?;
+            self.seed_school()?;
+            self.seed_admin()?;
+        }
+        self.ensure_folders()
+    }
+
+    /// The `afbeeldingen/` and `opdrachten/` folders, made on every open of a school's folder.
+    pub fn ensure_folders(&self) -> Result<()> {
+        self.ensure_dir(&RelPath::parse(IMAGES_DIR)?)?;
+        self.ensure_dir(&RelPath::parse("opdrachten")?)?;
+        Ok(())
+    }
+
+    /// Whether the folder holds nothing of a school yet ([`Self::seed_initial_data`]).
+    fn is_new_folder(&self) -> Result<bool> {
+        let root = self.dir.root();
         let has_users = self
             .list_dir(&RelPath::parse("gebruikers")?, false)?
             .iter()
             .any(|f| f.ends_with(".json"));
-        // Only a new folder gets a version: a folder with data whose `config.json` has not synced
-        // yet would otherwise be stamped current without its migration (review 18 M1).
-        let new = !has_users && self.list_years().is_empty();
-        let root = self.dir.root();
-        if new
-            && !self.codec.is_encrypted()
-            && self.refuse_guest().is_ok()
+        Ok(!has_users
+            && self.list_years().is_empty()
             && !root.join("config.json").exists()
             && !root.join(crate::vault::KEY_FILE).exists()
-        {
-            init_encrypted(root)?;
-            self.codec = Codec::for_folder(root)?;
+            && !root.join("snapshots").join(crate::vault::KEY_FILE).exists()
+            && !key_copies::has_vault_names(root))
+    }
+
+    /// `school.json` with the folder floor `minAppVersion` (decision 228, review 1.0 m31): an
+    /// app older than 0.47 may not write the pre-0.47 shapes into a new folder. First, so no
+    /// older app writes before the floor is there.
+    fn seed_school(&self) -> Result<()> {
+        let rel = RelPath::parse("school.json")?;
+        let mut school = serde_json::Map::new();
+        school.insert(
+            crate::app_version::MIN_APP_VERSION_FIELD.into(),
+            crate::app_version::FOLDER_MIN_APP_VERSION.into(),
+        );
+        let school = stamp_meta(school, None, None, std::time::SystemTime::now());
+        match self.write_json(&rel, &school, Expect::Missing) {
+            Ok(_) | Err(Error::Conflict { .. }) => Ok(()), // already there (maybe another PC)
+            Err(e) => Err(e),
         }
-        if new {
-            let config = RelPath::parse("config.json")?;
-            let version = serde_json::json!({
-                "schema_version": ENCRYPTED_VERSION,
-                NORMALISED_MARKER: true,
-            });
-            match self.write_json(&config, &version, Expect::Missing) {
-                Ok(_) | Err(Error::Conflict { .. }) => {}
-                Err(e) => return Err(e),
-            }
-        }
-        if !has_users {
-            self.seed_admin()?;
-        }
-        self.ensure_dir(&RelPath::parse(IMAGES_DIR)?)?;
-        self.ensure_dir(&RelPath::parse("opdrachten")?)?;
-        Ok(())
     }
 
     fn seed_admin(&self) -> Result<()> {
@@ -834,37 +914,57 @@ impl Storage {
     }
 }
 
-/// Every file below `root` as a sorted posix relative path; links are not followed.
-pub fn walk_all(root: &Path) -> io::Result<Vec<String>> {
-    fn rec(dir: &Path, prefix: &str, out: &mut Vec<String>) -> io::Result<()> {
+/// Every file below `root` as a sorted posix relative path; links are not followed. A file or
+/// folder whose name is not valid Unicode is skipped ([`walk_all_with_skipped`] names them).
+pub(crate) fn walk_all(root: &Path) -> io::Result<Vec<String>> {
+    Ok(walk_all_with_skipped(root)?.0)
+}
+
+/// [`walk_all`], and the entries it skipped because their name is not valid Unicode (with
+/// replacement characters, sorted): validate lists them (review 1.0 n26).
+pub(crate) fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec<String>)> {
+    fn rec(
+        dir: &Path,
+        prefix: &str,
+        out: &mut Vec<String>,
+        skipped: &mut Vec<String>,
+    ) -> io::Result<()> {
         let entries = match fs::read_dir(dir) {
             Ok(e) => e,
             Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
             Err(e) => return Err(e),
         };
-        for entry in entries {
-            let entry = entry?;
-            let Ok(name) = entry.file_name().into_string() else {
-                continue;
-            };
-            let rel = if prefix.is_empty() {
-                name
+        let join = |name: &str| {
+            if prefix.is_empty() {
+                name.to_owned()
             } else {
                 format!("{prefix}/{name}")
+            }
+        };
+        for entry in entries {
+            let entry = entry?;
+            let name = match entry.file_name().into_string() {
+                Ok(name) => name,
+                Err(raw) => {
+                    skipped.push(join(&raw.to_string_lossy()));
+                    continue;
+                }
             };
+            let rel = join(&name);
             let t = entry.file_type()?;
             if t.is_dir() {
-                rec(&entry.path(), &rel, out)?;
+                rec(&entry.path(), &rel, out, skipped)?;
             } else if t.is_file() {
                 out.push(rel);
             }
         }
         Ok(())
     }
-    let mut out = Vec::new();
-    rec(root, "", &mut out)?;
+    let (mut out, mut skipped) = (Vec::new(), Vec::new());
+    rec(root, "", &mut out, &mut skipped)?;
     out.sort();
-    Ok(out)
+    skipped.sort();
+    Ok((out, skipped))
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
@@ -955,8 +1055,10 @@ fn is_photo(rel: &RelPath) -> bool {
 /// - No readable `config.json`: an encrypted folder that has not synced it yet (a key file, its
 ///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
 ///   encrypted is an older, plain one.
-pub fn check_folder(root: &Path) -> Result<()> {
-    let config = match fs::read(root.join("config.json")) {
+pub(crate) fn check_folder(root: &Path) -> Result<()> {
+    // Through the capped reader, with the sharing retry (review 1.0 M13, 02 m2): OneDrive may be
+    // replacing it at this moment.
+    let config = match atomic::read_retrying(&root.join("config.json")) {
         Ok(bytes) => serde_json::from_slice::<Value>(&bytes).ok(),
         Err(e) if e.kind() == io::ErrorKind::NotFound => None,
         Err(e) => return Err(Error::io("config.json", e)),
@@ -1052,6 +1154,10 @@ impl LocalSession {
 
     /// `None` if missing or unparsable, as the reference.
     pub fn read(&self) -> Option<Value> {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: this PC's session file, outside the shared folder"
+        )]
         let bytes = fs::read(&self.path).ok()?;
         serde_json::from_slice(&bytes).ok()
     }

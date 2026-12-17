@@ -17,12 +17,12 @@ export interface Square {
 }
 
 /** Side of the saved photo at most (px); smaller crops are saved at their own size. */
-export const OUTPUT_MAX = 512;
+const OUTPUT_MAX = 512;
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
 
 /** The smallest square allowed: a tenth of the short side, at least 1 px. */
-export function minSide(img: Size): number {
+function minSide(img: Size): number {
   return Math.max(1, Math.min(img.width, img.height) / 10);
 }
 

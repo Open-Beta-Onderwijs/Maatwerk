@@ -8,6 +8,7 @@
 // read-only Sectie page. Settings are saved with the menu's save bar (no pencils, no Opslaan per
 // page); actions (Herstellen…, Opruimen…, Opnieuw controleren, Map openen) act at once.
 
+import { userMessage } from '../bridge/errors';
 import type { MaatwerkApi } from '../bridge/api';
 import { confirmDialog } from '../components/dialog';
 import {
@@ -87,6 +88,8 @@ function screenHead(): HTMLElement {
   return head;
 }
 
+let headObserver: ResizeObserver | null = null;
+
 /** Shows the menu; leaving the tab with unsaved changes asks first. */
 function mount(container: HTMLElement, menu: SettingsMenu): void {
   container.classList.add('screen--settings');
@@ -95,7 +98,10 @@ function mount(container: HTMLElement, menu: SettingsMenu): void {
   // The menu sticks under the head, as the filter column does (shell/filter-bar.ts).
   const setTop = () => container.style.setProperty('--fs-top', `${head.offsetHeight}px`);
   setTop();
-  new ResizeObserver(setTop).observe(head);
+  // One observer for the screen: the previous mount's head is gone (review 1.0 n47).
+  headObserver?.disconnect();
+  headObserver = new ResizeObserver(setTop);
+  headObserver.observe(head);
   setLeaveGuard(() => (menu.element.isConnected ? menu.resolveLeave() : Promise.resolve(true)));
 }
 
@@ -137,7 +143,7 @@ export async function renderInstellingen(
           try {
             latest = (await store.loadInstellingen()) ?? {};
           } catch (e) {
-            toast(e instanceof Error ? e.message : String(e), 'error');
+            toast(userMessage(e), 'error');
             return false;
           }
           if (own(latest) !== own(base)) {
@@ -158,9 +164,7 @@ export async function renderInstellingen(
               (e as { code?: string }).code === 'conflict'
                 ? 'De instellingen zijn intussen door iemand anders gewijzigd. Kies Annuleren ' +
                     'om de nieuwste versie te laden.'
-                : e instanceof Error
-                  ? e.message
-                  : String(e),
+                : userMessage(e),
               'error',
             );
             return false;

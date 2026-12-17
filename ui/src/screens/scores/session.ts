@@ -3,6 +3,7 @@
 // The open score modal's shared state (spec docs/specs/score-grid.md): the group grids, the save
 // queue, the undo history and the hooks for colleagues' changes. One modal at a time.
 
+import { userMessage } from '../../bridge/errors';
 import { persistentError, toast } from '../../shell/toast';
 import type { ScoreGrid } from '../../components/score-grid/score-grid';
 import { recomputeRow, recomputeSummaryRow, type GridData } from '../../domain/scoregrid';
@@ -88,7 +89,7 @@ export function clearUnsaved(student: Student | undefined, col: number): boolean
   return cleared;
 }
 
-export function renderAllGrids(): void {
+function renderAllGrids(): void {
   session.gridInstances.forEach((g) => g.render());
 }
 
@@ -121,8 +122,13 @@ export function saveCell(
       if (unsavedCells.delete(key)) renderAllGrids();
     } catch (err) {
       failedSinceQuitTask++;
-      const e = err as { code?: string; message?: string } | null;
-      if (e?.code === 'conflict') throw err;
+      if (loggingOut) {
+        // The teacher is gone: the next one on a shared PC sees no name (ultrareview 1.0 U5).
+        console.warn('[scores] a save failed after the logout', err);
+        persistentError(SAVE_AFTER_LOGOUT_TEXT);
+        return;
+      }
+      if ((err as { code?: string } | null)?.code === 'conflict') throw err;
       if (isReadOnlyError(err)) noteReadOnly();
       // U3: any other failure (locked file, broken JSON, disk full) was silently lost.
       unsavedCells.add(key);
@@ -130,7 +136,7 @@ export function saveCell(
       persistentError(
         isReadOnlyError(err)
           ? READ_ONLY_SAVE_TEXT
-          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}): ${e?.message ?? err}. Controleer de gedeelde map en voer de score opnieuw in.`,
+          : `Score niet opgeslagen (${student ? fullName(student) : 'onbekend'}). ${userMessage(err)} Controleer de gedeelde map en voer de score opnieuw in.`,
       );
     } finally {
       const n = (pendingSaves.get(key) ?? 1) - 1;
@@ -153,6 +159,11 @@ export function scoreSavesDone(): Promise<unknown> {
 }
 
 let backendLogout: Promise<unknown> = Promise.resolve();
+/** Logouts that still wait for queued saves. */
+let loggingOut = 0;
+const SAVE_AFTER_LOGOUT_TEXT =
+  'Een score van de vorige gebruiker is bij het uitloggen niet opgeslagen. Was jij dat? Log ' +
+  'opnieuw in en controleer de laatst ingevoerde scores.';
 
 /**
  * Logs out in the backend once the queued score saves have run: the core checks every score
@@ -160,7 +171,11 @@ let backendLogout: Promise<unknown> = Promise.resolve();
  * (backlog 3b "queued saves").
  */
 export function logoutAfterSaves(logout: () => Promise<unknown>): void {
-  backendLogout = saveChain.then(logout).catch((e: unknown) => console.warn('[pin] logout', e));
+  loggingOut++;
+  backendLogout = saveChain
+    .then(logout)
+    .catch((e: unknown) => console.warn('[pin] logout', e))
+    .finally(() => loggingOut--);
 }
 
 /** Resolves when a logout started by [`logoutAfterSaves`] is done: a new login waits for it. */
@@ -230,7 +245,7 @@ export function asOneStep(fn: () => void): void {
   }
 }
 
-export async function undoLast(): Promise<void> {
+async function undoLast(): Promise<void> {
   const entry = scoreHistory.pop();
   if (!entry) return;
   redoHistory.push(entry);
@@ -240,7 +255,7 @@ export async function undoLast(): Promise<void> {
   updateUndoRedoBtns();
 }
 
-export async function redoLast(): Promise<void> {
+async function redoLast(): Promise<void> {
   const entry = redoHistory.pop();
   if (!entry) return;
   scoreHistory.push(entry);

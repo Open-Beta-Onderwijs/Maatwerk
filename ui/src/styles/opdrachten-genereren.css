@@ -190,8 +190,6 @@
 }
 .og-op-item input {
   flex: none;
-}
-.og-op-item input {
   margin: 0;
   accent-color: var(--accent);
 }

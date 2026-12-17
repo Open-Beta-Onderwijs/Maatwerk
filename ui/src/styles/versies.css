@@ -4,8 +4,11 @@
    the letter badge, a group as a stack with its pill, and its tray (the exam tray's classes from
    toetsen.css, laid out by screens/opdrachten/versions.ts). */
 
+/* The padding: room above the first row for an open tray's outline (8 px around the face); the
+   sticky screen head ends where the cards start. */
 #opdracht-list {
   --tray-tint: color-mix(in srgb, var(--accent) 12%, transparent);
+  padding-top: 10px;
 }
 html[data-theme='dark'] #opdracht-list {
   --tray-tint: color-mix(in srgb, var(--accent) 20%, transparent);
@@ -27,7 +30,7 @@ html[data-theme='dark'] #opdracht-list {
   padding: 0 6px;
   border-radius: 6px;
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -136,11 +139,7 @@ html[data-theme='dark'] .icard--stack {
   color: var(--muted);
 }
 
-/* Room above the first row for an open tray's outline (8 px around the face): the sticky screen
-   head ends where the cards start. The preview panel's track moves with the cards. */
-#opdracht-list {
-  padding-top: 10px;
-}
+/* The preview panel's track moves with the cards (the list's padding above). */
 #opdracht-list > .opd-preview {
   top: 10px;
 }

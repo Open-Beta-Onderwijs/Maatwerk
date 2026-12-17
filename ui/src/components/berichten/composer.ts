@@ -37,13 +37,6 @@ export interface ComposerOptions {
 
 let uid = 0;
 
-/** The chip markup for a tag in the input or a message. */
-export function chipHtml(tag: Tag, cls = ''): string {
-  return `<span class="ber-chip ber-chip--${tag.kind}${cls ? ` ${cls}` : ''}">${esc(
-    TRIGGER[tag.kind] + tag.label,
-  )}</span>`;
-}
-
 function chipNode(tag: Tag): HTMLElement {
   const span = document.createElement('span');
   span.className = `ber-chip ber-chip--${tag.kind}`;

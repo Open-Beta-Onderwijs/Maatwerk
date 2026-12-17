@@ -48,11 +48,20 @@ impl Presence {
         user_id: Option<&str>,
         state: Option<Value>,
     ) -> Result<()> {
-        if let (Some(session), Some(uid)) = (session, user_id)
-            && matches!(session.role, Role::Gast(_))
-            && session.user_id != uid
-        {
-            return Err(Error::GuestReadOnly);
+        // Step 55a.3: only the own presence, and only logged in (before, only a gast was kept to
+        // its own file). `None` (logged out) marks the last user offline.
+        if let Some(uid) = user_id.filter(|id| !id.is_empty()) {
+            match session {
+                Some(session) if session.user_id == uid => {}
+                Some(session) if matches!(session.role, Role::Gast(_)) => {
+                    return Err(Error::GuestReadOnly);
+                }
+                _ => {
+                    return Err(Error::Forbidden {
+                        message: "Je werkt alleen je eigen aanwezigheid bij.".into(),
+                    });
+                }
+            }
         }
         self.update(storage, user_id, state)
     }
@@ -324,7 +333,7 @@ mod tests {
     }
 
     #[test]
-    fn a_gast_writes_only_its_own_presence_file() {
+    fn everyone_writes_only_their_own_presence_file() {
         let (_d, _l, s) = storage();
         let p = Presence::new();
         let gast = Session {
@@ -341,12 +350,16 @@ mod tests {
         p.update_as(&s, Some(&gast), Some("gast-nat"), Some(state("gast-nat")))
             .unwrap();
         assert!(read(&s, "gast-nat").is_some());
-        // Others (and no session) as before.
+        // Step 55a.3: everyone only their own file, and nobody before a login.
         p.update_as(&s, Some(&docent), Some("t1"), Some(state("t1")))
             .unwrap();
-        p.update_as(&s, None, Some("t2"), Some(state("t2")))
-            .unwrap();
-        assert!(read(&s, "t2").is_some());
+        let r = p.update_as(&s, Some(&docent), Some("t2"), Some(state("t2")));
+        assert!(matches!(r, Err(Error::Forbidden { .. })), "{r:?}");
+        let r = p.update_as(&s, None, Some("t2"), Some(state("t2")));
+        assert!(matches!(r, Err(Error::Forbidden { .. })), "{r:?}");
+        assert!(read(&s, "t2").is_none());
+        // Logged out: the last user goes offline.
+        p.update_as(&s, None, None, None).unwrap();
     }
 
     #[test]

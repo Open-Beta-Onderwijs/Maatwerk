@@ -53,7 +53,7 @@ function scenario(): Record<string, string> {
 
 describe('score-writes golden (Store)', () => {
   it('sequence', async () => {
-    const { Store, api } = await openStore({ files: scenario(), subject: 'nat' });
+    const { Store, api } = await openStore({ files: scenario(), subject: 'nat', bestuur: true });
     const text = (id: number) => api.peek(`${YEAR}/scores/nat/${id}.json`);
     const steps: [string, () => unknown, number][] = [
       ['setScore 1 E1 q1 = 1.5', () => Store.setScore!(1, E1, 'q1', 1.5, YEAR), 1],

@@ -5,7 +5,6 @@
 //! that point nowhere. Reads only. Messages are Dutch: the admin sees them.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
 use std::path::Path;
 
 use serde::Serialize;
@@ -15,7 +14,10 @@ use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
-use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all};
+use crate::storage::atomic::{read_retrying, read_text_retrying};
+use crate::storage::{
+    Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all_with_skipped,
+};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -75,7 +77,7 @@ pub enum IssueKind {
 
 /// Validates the data folder `root`.
 pub fn validate(root: &Path) -> Result<ValidationReport> {
-    let version = fs::read(root.join("config.json"))
+    let version = read_retrying(&root.join("config.json"))
         .ok()
         .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
         .and_then(|c| c.get("schema_version")?.as_u64())
@@ -98,7 +100,17 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
     // foreign files are reported by their physical name.
     let codec = Codec::for_folder(root)?;
     let mut files = vec![];
-    for physical in walk_all(root).map_err(|e| Error::io(".", e))? {
+    let (all, skipped) = walk_all_with_skipped(root).map_err(|e| Error::io(".", e))?;
+    for name in &skipped {
+        found.warn(
+            IssueKind::Stray,
+            name,
+            "Naam met tekens die Maatwerk niet kan lezen; Maatwerk slaat dit over. Hernoem of \
+             verwijder het"
+                .into(),
+        );
+    }
+    for physical in all {
         let (parent, name) = physical.rsplit_once('/').unwrap_or(("", physical.as_str()));
         let join = |n: &str| {
             if parent.is_empty() {
@@ -241,7 +253,8 @@ fn read_logical(root: &Path, codec: &Codec, rel: &str) -> Result<Vec<u8>> {
     let physical = codec.physical(&logical)?;
     let mut path = root.to_path_buf();
     path.extend(physical.as_str().split('/'));
-    let bytes = fs::read(&path).map_err(|e| Error::io(rel, e))?;
+    // Capped (review 1.0 M13, 05 m2): an oversized file is reported as unreadable.
+    let bytes = read_retrying(&path).map_err(|e| Error::io(rel, e))?;
     codec.open(&logical, bytes)
 }
 
@@ -457,6 +470,14 @@ fn check_references(
             check_toetstypes(rel, value, out);
         } else if rel.starts_with("rubrics/") {
             check_rubric_file(rel, value, &observaties, &po_observaties, out);
+        } else if rel == crate::snapshots::SETTINGS_FILE {
+            // Review 1.0 n26: an unusable value silently counts as the default.
+            for problem in crate::numbers::format::problems(value)
+                .into_iter()
+                .chain(crate::snapshots::Settings::problems(value))
+            {
+                out.warn(IssueKind::Shape, rel, problem);
+            }
         } else if rel == "school.json" {
             for key in ["logo", "watermerk"] {
                 if let Some(f) = absent_file(key) {
@@ -537,7 +558,7 @@ fn check_references(
                 }
             }
             let typ_rel = format!("opdrachten/{id}/opdracht.typ");
-            let typ = fs::read_to_string(root.join(&typ_rel)).unwrap_or_default();
+            let typ = read_text_retrying(&root.join(&typ_rel)).unwrap_or_default();
             for img in image_refs(&typ) {
                 if files.contains(format!("opdrachten/{id}/{img}").as_str()) {
                     continue;
@@ -590,6 +611,7 @@ fn check_references(
             }
             check_po_exam(rel, value, students, out);
             check_exam_rubric_refs(rel, year, value, &exam_by, out);
+            check_resit_chain(rel, year, value, &exam_by, out);
             check_exam_lock_fits(rel, value, json, out);
         } else if rest.starts_with("scores/") {
             check_scores(rel, year, value, students, exams, out);
@@ -758,6 +780,74 @@ fn check_exam_rubric_refs(
     }
 }
 
+/// A resit of a resit, of itself, or of a test that leads back to it (review 1.0 m37, decision
+/// 223): the app writes none of these. The text says how the grade rules count it
+/// (`maatwerk_grades::attempts`): when the original is gone, weight and type come from the oldest
+/// test of the chain that is there. A parent that is missing is reported with the references.
+fn check_resit_chain(
+    rel: &str,
+    year: &str,
+    exam: &Value,
+    exam_by: &ExamsById<'_>,
+    out: &mut Found,
+) {
+    fn parent_of(exam: &Value) -> Option<&str> {
+        exam.get("parent_id")?.as_str().filter(|p| !p.is_empty())
+    }
+    let Some(direct) = parent_of(exam) else {
+        return;
+    };
+    let id = exam.get("id").and_then(Value::as_str).unwrap_or_default();
+    if direct == id {
+        out.warn(
+            IssueKind::Reference,
+            rel,
+            "Herkansing of inhaal van zichzelf: telt als een gewone toets".into(),
+        );
+        return;
+    }
+    let mut seen = BTreeSet::from([id]);
+    let mut root = direct;
+    let mut last_there = direct;
+    while seen.insert(root) {
+        let found = exam_by.get(&(year, root)).copied();
+        if found.is_some() {
+            last_there = root;
+        }
+        match found.and_then(parent_of) {
+            Some(next) if next != root => root = next,
+            _ if root == direct => return, // a resit of an original, or of a missing test
+            _ => {
+                let counts = if found.is_some() {
+                    format!("telt mee bij de oorspronkelijke toets {root}")
+                } else {
+                    format!(
+                        "de oorspronkelijke toets {root} bestaat niet, dus weging en type komen \
+                         van toets {last_there}"
+                    )
+                };
+                out.warn(
+                    IssueKind::Reference,
+                    rel,
+                    format!(
+                        "Herkansing of inhaal van {direct}, die zelf een herkansing of inhaal is: \
+                         {counts}"
+                    ),
+                );
+                return;
+            }
+        }
+    }
+    out.warn(
+        IssueKind::Reference,
+        rel,
+        format!(
+            "Herkansing of inhaal van {direct}, maar zonder oorspronkelijke toets (een kring): \
+             telt niet mee in het jaargemiddelde"
+        ),
+    );
+}
+
 /// A score file's PO parts (step 37): a `po` grading under a test's id (review 23 n4), and PO
 /// scores of a student in no projectgroep of that PO (review 22: they never count).
 fn check_po_scores(
@@ -865,7 +955,7 @@ fn check_po_exam(rel: &str, exam: &Value, students: &BTreeSet<String>, out: &mut
             out.error(
                 IssueKind::Shape,
                 rel,
-                format!("Projectgroep zonder id: {g}"),
+                format!("Projectgroep zonder id: {}", brief(g)),
             );
             continue;
         };
@@ -924,6 +1014,17 @@ fn brief(value: &Value) -> String {
 
 const BRIEF_CHARS: usize = 60;
 
+/// A number as the grade rules read it (`maatwerk_grades::model`): a JSON number or a numeric
+/// string; `inf` and `NaN` are not numbers.
+fn number_of(value: &Value) -> Option<f64> {
+    match value {
+        Value::Number(n) => n.as_f64(),
+        Value::String(s) => s.trim().parse::<f64>().ok(),
+        _ => None,
+    }
+    .filter(|n| n.is_finite())
+}
+
 /// Step 52: a letter taken twice in one versie group (the core refuses it; two PCs can still
 /// race). Every opdracht with the letter is reported.
 fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
@@ -947,7 +1048,8 @@ fn check_versie_groups(json: &BTreeMap<&str, Value>, out: &mut Found) {
                 IssueKind::Shape,
                 rel,
                 format!(
-                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een eigen letter bij Bewerken",
+                    "Versie {letter} staat {} keer in versiegroep {group}; geef elke versie een \
+                     eigen letter bij Bewerken",
                     rels.len()
                 ),
             );
@@ -1166,6 +1268,24 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             },
         }
     }
+    // Review 1.0 m32: the n-term as the grade rules read it (a number or a numeric string;
+    // anything else counts as 1), within the UI's range 0-3.
+    match exam.get("n_term") {
+        None | Some(Value::Null) => {}
+        Some(value) => match number_of(value) {
+            None => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("n_term {} is geen getal: telt als 1", brief(value)),
+            ),
+            Some(n) if !(0.0..=3.0).contains(&n) => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("n_term {} ligt buiten 0 tot 3", brief(value)),
+            ),
+            Some(_) => {}
+        },
+    }
     // Decision 99: a total exam has P, B and D without RTTI.
     let total = is_total_exam(exam);
     if let Some(problem) = total_exam_problem(exam) {
@@ -1183,6 +1303,30 @@ fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
             .unwrap_or("?")
             .to_owned();
         let diag = q.get("kind").and_then(Value::as_str) == Some("diag");
+        // Review 1.0 m32: a missing or non-numeric maximum counts as 0.
+        match q.get("max_points") {
+            None | Some(Value::Null) => out.warn(
+                IssueKind::Shape,
+                rel,
+                format!("Vraag {id}: geen max_points: telt als 0"),
+            ),
+            Some(value) => match number_of(value) {
+                None => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!(
+                        "Vraag {id}: max_points {} is geen getal: telt als 0",
+                        brief(value)
+                    ),
+                ),
+                Some(m) if m < 0.0 => out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!("Vraag {id}: negatieve max_points {}", brief(value)),
+                ),
+                Some(_) => {}
+            },
+        }
         match q.get("rtti").and_then(Value::as_str) {
             Some("R" | "T1" | "T2" | "I") => {}
             _ if total => {}
@@ -1323,6 +1467,23 @@ fn check_scores(
     for e in orphans {
         out.missing(rel, format!("Scores voor toets {e}, die niet bestaat"));
     }
+    // Review 1.0 m36 (decision 222): a grade by hand outside the range counts as it is stored.
+    if let Some(Value::Object(overrides)) = record.get("overrides") {
+        for (exam_id, over) in overrides {
+            let cijfer = over.get("cijfer").and_then(Value::as_f64);
+            if let Some(c) = cijfer.filter(|c| !(1.0..=10.0).contains(c)) {
+                out.warn(
+                    IssueKind::Shape,
+                    rel,
+                    format!(
+                        "Overschreven cijfer {} van toets {exam_id} ligt buiten 1,0 tot 10,0: het \
+                         telt wel mee",
+                        c.to_string().replace('.', ",")
+                    ),
+                );
+            }
+        }
+    }
     if let Some(Value::Object(po)) = record.get("po") {
         for (exam_id, grading) in po {
             check_po_grading(rel, exam_id, grading, out);
@@ -1374,7 +1535,10 @@ fn check_po_grading(rel: &str, exam_id: &str, grading: &Value, out: &mut Found) 
                 out.warn(
                     IssueKind::Shape,
                     rel,
-                    format!("PO-beoordeling van {exam_id}: bonus/malus {line} is geen regel"),
+                    format!(
+                        "PO-beoordeling van {exam_id}: bonus/malus {} is geen regel",
+                        brief(line)
+                    ),
                 );
                 continue;
             };

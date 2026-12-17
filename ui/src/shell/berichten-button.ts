@@ -5,6 +5,7 @@
 // (components/berichten/menu.ts). A Gast sees no button (decision 100). The count follows the
 // watcher (a colleague's message, a read on another PC of this user) and reads in this window.
 
+import { userMessage } from '../bridge/errors';
 import {
   closeBerichtenMenu,
   isBerichtenMenuOpen,
@@ -31,7 +32,7 @@ function setCount(btn: HTMLButtonElement, n: number): void {
 }
 
 /** Reads the threads again and sets the pill. */
-export async function refreshBerichtenButton(): Promise<void> {
+async function refreshBerichtenButton(): Promise<void> {
   const btn = button();
   if (!btn || btn.classList.contains('hidden')) return;
   const mine = ++seq;
@@ -56,10 +57,7 @@ async function toggleMenu(btn: HTMLButtonElement): Promise<void> {
     [rows, users] = await Promise.all([threadList(), Store.getUsersSync() ?? Store.loadUsers()]);
   } catch (e) {
     // Review 48 M2: say so instead of a menu that silently does not open.
-    toast(
-      `Berichten konden niet worden gelezen: ${e instanceof Error ? e.message : String(e)}`,
-      'error',
-    );
+    toast(`Berichten konden niet worden gelezen. ${userMessage(e)}`, 'error');
     return;
   } finally {
     loading = false;

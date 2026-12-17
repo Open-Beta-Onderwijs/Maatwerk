@@ -16,6 +16,11 @@ crate-type = ["rlib"]
 name = "maatwerk"
 path = "src/main.rs"
 
+[features]
+# Perf build only (`npm run build:perf`, own target folder): keeps the WebView2 debug switches
+# that release builds remove (`src/debug_env.rs`, security review 1.0 B1). Never in a release.
+perf-probe = []
+
 [build-dependencies]
 tauri-build.workspace = true
 
@@ -23,19 +28,21 @@ tauri-build.workspace = true
 maatwerk-core.workspace = true
 serde.workspace = true
 serde_json.workspace = true
-# Start error message box without a webview (`start_error.rs`); in the tree via the dialog plugin.
-rfd = { version = "0.17.2", default-features = false }
+# Start error message box without a webview (`start_error.rs`). Keep the version the dialog
+# plugin uses: on Linux this crate gets its backend (gtk3) only from the plugin's features, so a
+# second rfd version fails to build there (step 55).
+rfd = { version = "0.18.0", default-features = false }
 specta = { version = "=2.0.0-rc.26", features = ["derive", "serde_json"] }
 specta-typescript = "=0.0.13"
 tauri.workspace = true
 tauri-plugin-clipboard-manager = "2.5.0"
-tauri-plugin-dialog = "2.8.4"
-tauri-plugin-opener = "2.7.2"
+tauri-plugin-dialog = "2.9.0"
+tauri-plugin-opener = "2.7.3"
 tauri-specta = { version = "=2.0.0-rc.26", features = ["derive", "typescript"] }
 tracing = { version = "0.1.44", default-features = false, features = ["std"] }
 tracing-appender = "0.2.5"
 # WebView2 pre-check before Tauri starts (`start_error.rs`); the version tauri-runtime-wry uses.
-wry = { version = "0.57.1", default-features = false }
+wry = { version = "0.58.2", default-features = false }
 tracing-subscriber = { version = "0.3.23", default-features = false, features = ["fmt", "std", "ansi", "tracing-log"] }
 uuid = { version = "1.29.0", features = ["v4"] }
 

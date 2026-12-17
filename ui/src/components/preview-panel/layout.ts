@@ -5,8 +5,8 @@
 // two narrower columns in the left half (gap 24) while the panel takes the right half, 36 px
 // apart. Cards keep their height (both card kinds are 196 px).
 
-export const CARD_H = 196;
-export const ROW_GAP = 16;
+const CARD_H = 196;
+const ROW_GAP = 16;
 const COL_GAP = 36;
 const COL_GAP_OPEN = 24;
 

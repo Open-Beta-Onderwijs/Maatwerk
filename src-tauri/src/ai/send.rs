@@ -70,13 +70,6 @@ pub async fn ai_send(
     request: Value,
     on_event: Channel<Value>,
 ) -> Res<Value> {
-    // A gast has no AI assistant (step 36); the UI shows none.
-    if state
-        .get()
-        .is_some_and(|c| c.storage().is_ok_and(|s| s.is_guest()))
-    {
-        return Err(bad("Een gast kan de AI-assistent niet gebruiken."));
-    }
     let layout = layout(&app, &gebruiker)?;
     let key = key(&provider)?;
     opdracht_images::check_opdracht_id(&opdracht_id)?;
@@ -94,9 +87,13 @@ pub async fn ai_send(
     let id = opdracht_id.clone();
     let result = blocking(state, move |c| {
         let storage = c.storage()?;
-        let data_root = storage.data_dir().root().to_path_buf();
-        let opdracht_dir = data_root.join("opdrachten").join(&id);
-        if !school_allows_in(storage) {
+        access(c)?.require_ai()?;
+        // The AI proposes changes: an opdracht the session may change (step 55a.3).
+        check_opdracht_change(c, &id)?;
+        // Resolved: a link out of the data folder is refused (review 1.0 m27).
+        let opdracht_dir = storage.data_dir().resolve(&opdracht_images::folder(&id)?)?;
+        // An unreadable switch refuses with its own message (decision 227).
+        if !school_allows_in(storage)? {
             return Err(bad("De AI-assistent is uitgeschakeld door je school."));
         }
         let settings = AiSettings::load(&layout.settings_file());
@@ -115,14 +112,20 @@ pub async fn ai_send(
         };
         let mut others = Vec::new();
         for other in ctx.others.iter().take(3) {
-            opdracht_images::check_opdracht_id(other)?;
-            let dir = data_root.join("opdrachten").join(other);
-            let text = std::fs::read_to_string(dir.join("opdracht.typ"))
-                .map_err(|e| io_err(format!("opdrachten/{other}/opdracht.typ"), e))?;
-            let title = std::fs::read(dir.join("opdracht.json"))
+            // Security review m5: through the storage (link checks, the codec of an encrypted
+            // `opdracht.json`) and the read rights; the title is `naam` (was `titel`: always
+            // empty).
+            check_opdracht_read(c, other)?;
+            let folder = opdracht_images::folder(other)?;
+            let typ = folder.join("opdracht.typ")?;
+            let text = storage
+                .read_text(&typ)?
+                .ok_or_else(|| bad(format!("{typ} bestaat niet.")))?;
+            let title = storage
+                .read_json(&folder.join("opdracht.json")?)
                 .ok()
-                .and_then(|b| serde_json::from_slice::<Value>(&b).ok())
-                .and_then(|v| v.get("titel").and_then(Value::as_str).map(str::to_owned))
+                .flatten()
+                .and_then(|v| v.get("naam").and_then(Value::as_str).map(str::to_owned))
                 .unwrap_or_default();
             others.push(OtherOpdracht {
                 id: other.clone(),

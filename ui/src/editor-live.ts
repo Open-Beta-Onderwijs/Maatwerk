@@ -45,7 +45,7 @@ export interface LiveHost {
 // ── Diagnostics ────────────────────────────────────────────────────────────
 
 /** The diagnostics of `file` for CodeMirror, ranges clamped to the document. */
-export function cmDiagnostics(
+function cmDiagnostics(
   diagnostics: EditorDiagnostic[],
   file: string,
   docLength: number,
@@ -112,7 +112,7 @@ const COMPLETION_TYPES: Record<string, string> = {
   syntax: 'keyword',
 };
 
-export function toCompletion(item: EditorCompletions['items'][number]): Completion {
+function toCompletion(item: EditorCompletions['items'][number]): Completion {
   return {
     label: item.label,
     type: COMPLETION_TYPES[item.kind] ?? 'text',
@@ -277,6 +277,7 @@ export function showPoint(viewer: HTMLElement, point: EditorPoint, always = fals
 // ── Vragen ─────────────────────────────────────────────────────────────────
 
 // Rounded to hundredths: sums of halves and tenths carry float noise (review 8b n2).
+// Punten, not grades: the UI may round them (decision 224).
 const nl = (n: number | null) => formatNumber(Math.round((n ?? 0) * 100) / 100);
 
 /** The button text: "Vragen: 3 · 7 p", with a warning sign when there are checks. */
@@ -341,7 +342,7 @@ export function renderDiff(container: HTMLElement, copy: string, bundled: string
   if (lines.every((line) => line.kind === 'same')) {
     const none = document.createElement('p');
     none.className = 'diff-none';
-    none.textContent = 'Geen verschillen: jouw versie is gelijk aan de standaardversie.';
+    none.textContent = 'Geen verschillen: deze versie is gelijk aan de standaardversie.';
     container.appendChild(none);
   }
   const pre = document.createElement('pre');

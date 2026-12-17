@@ -22,7 +22,7 @@
   align-items: center;
   justify-content: center;
   border-radius: 8px;
-  background: var(--provider, var(--muted));
+  background: var(--provider);
   color: #ffffff;
   font-weight: 750;
 }

@@ -85,7 +85,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
         <div class="exam-chips">
           ${SCHOOLSOORTEN.map((ss) => {
             const dis = schoolSS.length > 0 && !schoolSS.includes(ss);
-            return `<button type="button" class="tog-btn ss-btn exam-chip${dis ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${dis ? ' disabled' : ''}>${ss}</button>`;
+            return `<button type="button" class="tog-btn tog-btn--control ss-btn exam-chip${dis ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${dis ? ' disabled' : ''}>${ss}</button>`;
           }).join('')}
         </div>
       </div>
@@ -95,10 +95,10 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       <div class="u-flex-none u-mb-0 form-group">
         <label>Subcategorie</label>
         <div class="btn-toggle-group" title="Eén of meer; een toets voor meerdere subcategorieën telt mee voor de groepen van elk.">
-          <button type="button" class="tog-btn sub-btn" data-sub="wisa" aria-pressed="false">A</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisb" aria-pressed="false">B</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisc" aria-pressed="false">C</button>
-          <button type="button" class="tog-btn sub-btn" data-sub="wisd" aria-pressed="false">D</button>
+          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisa" aria-pressed="false">A</button>
+          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisb" aria-pressed="false">B</button>
+          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisc" aria-pressed="false">C</button>
+          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisd" aria-pressed="false">D</button>
         </div>
       </div>`
           : ''

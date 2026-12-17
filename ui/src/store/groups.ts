@@ -2,11 +2,12 @@
 
 /** A year's students (one shared file) and groups (one file each). */
 
+import { userMessage } from '../bridge/errors';
 import { sortStudents, subjectFromGroupName } from '../domain/ids';
 import type { Group, Student } from '../domain/types';
 import { studentId as asStudentId } from '../domain/v2';
-import { cache, cachedFile, listKey, load } from './cache';
-import { deleteFile, saveEntity, update } from './io';
+import { cache, cachedFile, listKey, load, refreshOutdated, yearOfKey } from './cache';
+import { conflictError, deleteFile, saveEntity, stampMeta, update } from './io';
 import { getActiveSubject, isAdminActive, ypGroup, ypStudents } from './session';
 
 // ── Students ───────────────────────────────────────────────────────────────
@@ -71,6 +72,7 @@ const defaultGroupSubject = () => (isAdminActive() ? null : getActiveSubject());
 
 /** A year's groups of `subject`, or of every vak when it is null (the admin). */
 export async function loadGroups(year: string, subject: string | null): Promise<Group[]> {
+  await refreshOutdated(`${year}/groups/`);
   const key = listKey(year, subject);
   let groups = cache.groups.get(key);
   if (groups === undefined) {
@@ -89,24 +91,22 @@ export async function getGroups(year: string, subject = defaultGroupSubject()): 
   return loadGroups(year, subject);
 }
 
-export async function upsertGroup(
-  group: Group,
-  year: string,
-  { force = false }: { force?: boolean } = {},
-): Promise<void> {
+export async function upsertGroup(group: Group, year: string): Promise<void> {
   const subj = group.subject ?? subjectFromGroupName(group.name) ?? getActiveSubject() ?? undefined;
   const updated: Group = { ...group, subject: subj };
   delete updated.academic_year;
   if (Array.isArray(updated.student_ids)) {
     updated.student_ids = [...new Set(updated.student_ids.map(asStudentId))]; // C8
   }
-  const saved = await saveEntity(ypGroup(year, updated.id), updated, updated._meta?.rev, {
-    force,
-  });
+  cacheGroup(year, await saveEntity(ypGroup(year, updated.id), updated, updated._meta?.rev));
+}
+
+/** Puts a saved group in the vak's list and, when loaded, the admin's list. */
+function cacheGroup(year: string, saved: Group): void {
   // The vak's own list exists from now on; the admin's list only when it was loaded.
   const keys = [listKey(year, null)];
-  if (subj) {
-    const key = listKey(year, subj);
+  if (saved.subject) {
+    const key = listKey(year, saved.subject);
     if (!cache.groups.has(key)) cache.groups.set(key, []);
     keys.unshift(key);
   }
@@ -119,9 +119,101 @@ export async function upsertGroup(
   }
 }
 
-/** Bulk import: replaces existing groups with the same id. */
-export async function upsertGroups(groups: Group[], year: string): Promise<void> {
-  for (const group of groups) await upsertGroup(group, year, { force: true });
+/**
+ * Bulk import (D34): replaces existing groups with the same id. Each group is written over the
+ * `_meta.rev` it carries, the version the teacher saw in the preview (decision 225: no `force`),
+ * so a colleague's change since is refused instead of overwritten. Returns the groups that were
+ * not written, with the reason; the others are saved.
+ */
+export async function upsertGroups(
+  groups: Group[],
+  year: string,
+): Promise<{ group: Group; error: unknown }[]> {
+  const failed: { group: Group; error: unknown }[] = [];
+  for (const group of groups) {
+    try {
+      await upsertGroup(group, year);
+    } catch (error) {
+      failed.push({ group, error });
+    }
+  }
+  return failed;
+}
+
+/** A change to one group from Groep bewerken: students added and removed, fields set. */
+export interface GroupDelta {
+  id: string;
+  add?: readonly string[];
+  remove?: readonly string[];
+  fields?: Partial<Group>;
+}
+
+/**
+ * Applies each delta to its group as it is on disk now (decision 225): only the students the
+ * teacher added or removed and the fields they changed, so a colleague's change to the same or
+ * another group since the dialog opened stays. A group deleted meanwhile is a conflict. When a
+ * write is refused half-way, the deltas already written are undone (in reverse order) and the
+ * error is thrown, so a moved student does not end up in two groups or none (review 1.0 m10).
+ * When an undo fails too, the error names the groups that stayed changed (ultrareview 1.0 U6).
+ */
+export async function saveGroupDeltas(year: string, deltas: readonly GroupDelta[]): Promise<void> {
+  const undos: GroupDelta[] = [];
+  try {
+    for (const delta of deltas) undos.push(await applyGroupDelta(year, delta));
+  } catch (e) {
+    const stuck: string[] = [];
+    for (const undo of undos.reverse()) {
+      try {
+        await applyGroupDelta(year, undo);
+      } catch (u) {
+        console.warn(`[groepen] ${undo.id} not undone after a refused save`, u);
+        stuck.push(groupName(year, undo.id));
+      }
+    }
+    if (!stuck.length) throw e;
+    throw new Error(
+      `${userMessage(e)} Een deel van de wijziging is wel opgeslagen en kon niet worden ` +
+        `teruggezet: controleer de leerlingen en gegevens van ${stuck.reverse().join(', ')}.`,
+      { cause: e },
+    );
+  }
+}
+
+/** A group's name from the loaded lists, else its id. */
+function groupName(year: string, id: string): string {
+  for (const [key, list] of cache.groups) {
+    if (yearOfKey(key) !== year) continue;
+    const name = list.find((g) => g.id === id)?.name;
+    if (name) return name;
+  }
+  return id;
+}
+
+/** Writes one delta over the group on disk; returns the delta that undoes exactly that write. */
+async function applyGroupDelta(year: string, delta: GroupDelta): Promise<GroupDelta> {
+  let undo: GroupDelta = { id: delta.id };
+  const saved = await update<Group | null>(ypGroup(year, delta.id), (_current, onDisk) => {
+    if (!onDisk) throw conflictError(null);
+    const ids = (onDisk.student_ids ?? []).map(asStudentId);
+    const had = new Set(ids);
+    const added = [...new Set((delta.add ?? []).map(asStudentId))].filter((s) => !had.has(s));
+    const removed = new Set((delta.remove ?? []).map(asStudentId).filter((s) => had.has(s)));
+    const fields = delta.fields ?? {};
+    undo = {
+      id: delta.id,
+      add: [...removed],
+      remove: added,
+      fields: Object.fromEntries(Object.keys(fields).map((k) => [k, onDisk[k]])),
+    };
+    const next: Group = {
+      ...onDisk,
+      ...fields,
+      student_ids: [...ids.filter((s) => !removed.has(s)), ...added],
+    };
+    return stampMeta(next, onDisk);
+  });
+  if (saved) cacheGroup(year, saved);
+  return undo;
 }
 
 export async function deleteGroup(id: string, year: string): Promise<void> {

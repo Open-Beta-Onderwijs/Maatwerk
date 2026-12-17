@@ -229,3 +229,19 @@ fn vibe_3_effects_are_steps() {
     assert_eq!(c.session.as_deref(), Some("3b7e3609"));
     assert_eq!(c.answer.as_deref(), Some("Gedaan: 2 punten."));
 }
+
+/// Review 1.0 n19: `401`, `sign in` and the other markers count as words, not inside a compile
+/// error's position or another word.
+#[test]
+fn auth_markers_are_words() {
+    assert!(looks_like_auth("401 Unauthorized"));
+    assert!(looks_like_auth("HTTP status 401"));
+    assert!(looks_like_auth("request failed (401)"));
+    assert!(looks_like_auth("Please sign in first."));
+    assert!(looks_like_auth("Run /login to continue"));
+    assert!(!looks_like_auth(
+        "error: opdracht.typ:401:3: unexpected token"
+    ));
+    assert!(!looks_like_auth("expected 4012 points"));
+    assert!(!looks_like_auth("the design in section 2 is broken"));
+}

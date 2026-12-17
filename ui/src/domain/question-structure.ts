@@ -6,8 +6,8 @@
 
 import type { Question } from './types';
 
-export const SEC_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
-export const SEC_ALPHA2 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+const SEC_ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+const SEC_ALPHA2 = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
 
 /**
  * `roman` I1 I2 II3, `alpha` 1a 1b 2a, `alpha2` A1 A2 B3, `seq` 1 2 3; `total` (step 47,
@@ -88,10 +88,10 @@ export function cascadeStructure(
       q.section = '';
       q.number = i + 1;
     } else if (mode === 'roman') {
-      q.section = SEC_ROMAN[Math.min(currentSec - 1, 14)];
+      q.section = SEC_ROMAN[Math.min(currentSec - 1, SEC_ROMAN.length - 1)];
       q.number = i + 1;
     } else if (mode === 'alpha2') {
-      q.section = SEC_ALPHA2[Math.min(currentSec - 1, 14)];
+      q.section = SEC_ALPHA2[Math.min(currentSec - 1, SEC_ALPHA2.length - 1)];
       q.number = i + 1;
     } else {
       // alpha: 1a 1b 2a ...

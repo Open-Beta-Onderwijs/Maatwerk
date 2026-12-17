@@ -12,12 +12,11 @@ use serde_json::Value;
 
 use super::format::Formats;
 use super::load::{Student, YearData, is_upper};
-use crate::grades::attempts::families;
 use crate::grades::stats::Histogram;
 use crate::grades::{
-    AverageFormat, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats, Trend,
-    best_attempt, exam_results, histogram, histogram_of_averages, is_fail_shown, se_average,
-    shown_average, stats, stats_of_averages, trend, year_average,
+    AverageFormat, BinStep, Exam, Group, HistoryEntry, Override, PoGrading, ScoreRecord, Stats,
+    Trend, best_attempt, exam_results, families, histogram, histogram_of_averages, is_fail_shown,
+    se_average, shown_average, stats, stats_of_averages, trend, year_average,
 };
 
 /// One bar of a student card: a test's best attempt, in volgnummer order.
@@ -239,7 +238,7 @@ impl Card {
     fn finish(self) -> ExamNumbers {
         ExamNumbers {
             stats: stats(&self.grades),
-            histogram: histogram(&self.grades, 1.0),
+            histogram: histogram(&self.grades, BinStep::Whole),
             grades: self.grades,
             obs: self.obs,
         }
@@ -249,7 +248,7 @@ impl Card {
 /// The numbers of `current` (one year and vak). `all_years`: every year of the vak (the current
 /// one included) for the SE averages; may be empty when no student or group is upper school.
 /// `group_subs`: group id -> wiskunde variant, for the groups that have one.
-pub fn compute(
+pub(crate) fn compute(
     vak: &str,
     current: &YearData,
     all_years: &[YearData],
@@ -261,7 +260,7 @@ pub fn compute(
     let exams = &current.exams;
     let fams = families(exams);
     // Originals in card order: volgnummer, then id.
-    let mut originals: Vec<_> = fams.iter().filter(|f| f.head.parent_id.is_none()).collect();
+    let mut originals: Vec<_> = fams.iter().filter(|f| f.head.parent().is_none()).collect();
     originals.sort_by(|a, b| {
         let nr = |e: &Exam| e.volgnummer.unwrap_or(0.0);
         nr(a.head)
@@ -317,7 +316,7 @@ pub fn compute(
                 bars.push(Bar {
                     exam_id: fam.head.id.clone(),
                     grade: b.grade,
-                    diagnostic: current.diagnostic.contains(&fam.head.id),
+                    diagnostic: fam.head.diagnostic,
                 });
             }
             if fam.attempts.len() > 1 {
@@ -351,7 +350,7 @@ pub fn compute(
                 results,
                 bars,
                 average: Shown::of(year_average(exams, &rec), formats.r),
-                trend: trend(exams, &rec),
+                trend: trend(exams, &rec, formats.r),
                 se: Shown::of(se_raw, formats.se),
             },
         );
@@ -399,7 +398,7 @@ pub fn compute(
                     s.id.clone(),
                     VariantNumbers {
                         average: Shown::of(year_average(&exams_v, &rec), formats.r),
-                        trend: trend(&exams_v, &rec),
+                        trend: trend(&exams_v, &rec, formats.r),
                         se: Shown::of(se_raw, formats.se),
                     },
                 );
@@ -476,11 +475,6 @@ mod tests {
     }
 
     fn year(exams: Vec<Value>, records: Vec<(&str, Value)>) -> YearData {
-        let diagnostic = exams
-            .iter()
-            .filter(|e| e["diagnostic"] == json!(true))
-            .map(|e| e["id"].as_str().unwrap().to_owned())
-            .collect();
         let wis_sub = exams
             .iter()
             .filter_map(|e| {
@@ -495,7 +489,6 @@ mod tests {
                 .into_iter()
                 .map(|(id, v)| (id.to_owned(), v))
                 .collect(),
-            diagnostic,
             wis_sub,
         }
     }
@@ -585,6 +578,94 @@ mod tests {
         assert!(!n.summaries.contains_key("d"));
         assert_eq!(n.exams["t1"].stats.unwrap().n, 1);
         assert_eq!(n.exams["t1"].histogram.bins.iter().sum::<usize>(), 1);
+    }
+
+    /// Review 1.0 Q3 (m37, decision 223); the mock's `mock-numbers.test.ts` has the same case.
+    #[test]
+    fn a_resit_of_a_resit_counts_for_the_original() {
+        let t = |id: &str, nr: u32, parent: Option<&str>, attempt: u32| {
+            json!({"id": id, "volgnummer": nr, "parent_id": parent, "attempt": attempt,
+                   "weging": 1, "n_term": 1, "type": "pta", "questions": q(10)})
+        };
+        let data = year(
+            vec![
+                t("a", 1, None, 1),
+                t("b", 1, Some("a"), 2),
+                t("c", 1, Some("b"), 3),
+                t("d", 2, None, 1),
+                t("self", 3, Some("self"), 1),
+            ],
+            vec![
+                (
+                    "x",
+                    json!({"overrides": {"a": {"cijfer": 6}, "b": {"cijfer": 5}, "c": {"cijfer": 7}, "d": {"cijfer": 8}}}),
+                ),
+                (
+                    "y",
+                    json!({"overrides": {"a": {"cijfer": 6}, "c": {"cijfer": 7}, "d": {"cijfer": 8}, "self": {"cijfer": 3}}}),
+                ),
+            ],
+        );
+        let n = compute(
+            "nat",
+            &data,
+            std::slice::from_ref(&data),
+            &[student("x", true), student("y", true)],
+            &[],
+            &HashMap::new(),
+            Formats::default(),
+        );
+        let x = &n.students["x"];
+        assert_eq!(x.average.unwrap().raw, 7.5);
+        assert_eq!(x.se.unwrap().raw, 7.5);
+        let bars: Vec<(&str, f64)> = x
+            .bars
+            .iter()
+            .map(|b| (b.exam_id.as_str(), b.grade))
+            .collect();
+        assert_eq!(bars, [("a", 7.0), ("d", 8.0)]);
+        // y has nothing for b, and a test that names itself: (7 + 8 + 3) / 3.
+        let y = &n.students["y"];
+        assert_eq!((y.average.unwrap().raw, y.se.unwrap().raw), (6.0, 6.0));
+        assert_eq!(n.summaries["a"].grades, [7.0, 7.0]);
+    }
+
+    /// Review 1.0 Q2 (m36, decision 222); the mock has the same case.
+    #[test]
+    fn a_diagnostic_test_with_a_weging_does_not_count() {
+        let t = |id: &str, nr: u32, diagnostic: bool| {
+            json!({"id": id, "volgnummer": nr, "weging": 1, "n_term": 1, "type": "pta",
+                   "diagnostic": diagnostic, "questions": q(10)})
+        };
+        let data = year(
+            vec![t("a", 1, false), t("d", 2, true), t("o", 3, false)],
+            vec![
+                (
+                    "x",
+                    json!({"overrides": {"a": {"cijfer": 6}, "d": {"cijfer": 3}}}),
+                ),
+                (
+                    "y",
+                    json!({"overrides": {"a": {"cijfer": 6}, "o": {"cijfer": 65}}}),
+                ),
+            ],
+        );
+        let n = compute(
+            "nat",
+            &data,
+            std::slice::from_ref(&data),
+            &[student("x", true), student("y", true)],
+            &[],
+            &HashMap::new(),
+            Formats::default(),
+        );
+        let x = &n.students["x"];
+        assert_eq!((x.average.unwrap().raw, x.se.unwrap().raw), (6.0, 6.0));
+        assert_eq!(x.trend.unwrap().last, 6.0);
+        let diagnostic: Vec<bool> = x.bars.iter().map(|b| b.diagnostic).collect();
+        assert_eq!(diagnostic, [false, true]);
+        // A grade by hand outside 1-10 still counts.
+        assert_eq!(n.students["y"].average.unwrap().raw, 35.5);
     }
 
     #[test]

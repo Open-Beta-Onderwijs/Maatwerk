@@ -7,7 +7,7 @@
 export interface IdleJob {
   /** Stops the job; slices not yet run are dropped. */
   cancel(): void;
-  /** Resolves true when every item ran, false when cancelled. */
+  /** Resolves true when every item ran, false when cancelled or a slice threw. */
   readonly done: Promise<boolean>;
 }
 
@@ -36,10 +36,18 @@ export function inIdleSlices<T>(items: T[], run: (slice: T[]) => void, batch = 2
 
   const step = (deadline: IdleDeadlineLike) => {
     cancelIdle = null;
-    do {
-      run(items.slice(next, next + batch));
-      next += batch;
-    } while (next < items.length && deadline.timeRemaining() > 4);
+    try {
+      do {
+        run(items.slice(next, next + batch));
+        next += batch;
+      } while (next < items.length && deadline.timeRemaining() > 4);
+    } catch (e) {
+      // A throwing slice ends the job as a cancel does, so `done` settles (review 1.0 n40); the
+      // error still reaches the global handler.
+      next = items.length;
+      finish(false);
+      throw e;
+    }
     if (next < items.length) cancelIdle = requestIdle(step);
     else finish(true);
   };

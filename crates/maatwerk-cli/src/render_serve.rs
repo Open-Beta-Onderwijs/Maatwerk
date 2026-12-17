@@ -34,6 +34,9 @@ impl ServeArgs {
     }
 
     pub fn run(self) -> std::process::ExitCode {
+        if let Err(message) = crate::existing_dir(&self.data) {
+            return crate::usage_error(&format!("data folder: {message}"));
+        }
         let data = match DataDir::open(&self.data) {
             Ok(d) => d,
             Err(e) => return crate::usage_error(&format!("data folder: {e}")),

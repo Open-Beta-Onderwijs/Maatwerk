@@ -8,11 +8,15 @@ use std::collections::BTreeSet;
 
 use serde_json::Value;
 
+use crate::ids::{id_text, text_list, text_of, text_or_number};
 use crate::paths::{RelPath, is_year_name};
 use crate::rights::scores::{exam_wi_variants, exam_wis_subs, group_wis_sub};
+use crate::rights::{self, Access, Session};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
 use crate::{Error, Result};
+
+pub mod usage;
 
 /// Whether a score record holds anything for `exam` (decision 14): an entry in `scores[exam]`
 /// (`"N"`, niet gemaakt, counts: the teacher entered it), an override, a ticked observatie or
@@ -33,7 +37,7 @@ pub fn has_data(record: &Value, exam: &str) -> bool {
 }
 
 /// Whether a score record holds data for any exam.
-pub fn has_any_data(record: &Value) -> bool {
+pub(crate) fn has_any_data(record: &Value) -> bool {
     ["scores", "overrides", "observations", "po"]
         .iter()
         .filter_map(|key| record.get(*key).and_then(Value::as_object))
@@ -85,8 +89,19 @@ pub fn exam_has_data(storage: &Storage, year: &str, vak: &str, exam: &str) -> Re
         .any(|(_, record)| has_data(record, exam)))
 }
 
+/// [`students_with_data`] for the bestuur's group edit and the admin's student delete (step
+/// 55a.3, review 1.0 m12): ids of every vak, so a docent or gast is refused.
+pub fn students_with_data_for(
+    storage: &Storage,
+    access: &Access,
+    year: &str,
+) -> Result<BTreeSet<String>> {
+    access.require_bestuur_or_admin()?;
+    students_with_data(storage, year)
+}
+
 /// The students with data in `year`, in any vak.
-pub fn students_with_data(storage: &Storage, year: &str) -> Result<BTreeSet<String>> {
+pub(crate) fn students_with_data(storage: &Storage, year: &str) -> Result<BTreeSet<String>> {
     if !is_year_name(year) {
         return Err(Error::InvalidArgument {
             message: format!("Geen schooljaar: {year:?}"),
@@ -119,7 +134,7 @@ thread_local! {
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
 /// (it puts back a version that existed), not an edit. Nothing else may call it (tests set up
 /// older shapes with it).
-pub fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
+pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
         fn drop(&mut self) {
@@ -196,26 +211,13 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     }
 }
 
-/// An id as text (student and question ids are strings; 0.47 turned older numbers into text).
-fn id_text(v: &Value) -> Option<String> {
-    v.as_str().map(str::to_owned)
-}
-
-/// A jaarlaag as text: `"3"` and `3` are the same jaarlaag (see [`same`]).
-fn jaarlaag_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
-}
-
 fn student_ids(file: &Value) -> BTreeSet<String> {
     file.get("students")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .filter_map(|s| s.get("id").and_then(id_text))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -226,7 +228,7 @@ fn student_label(file: &Value, id: &str) -> String {
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .find(|s| s.get("id").and_then(id_text).as_deref() == Some(id))
+        .find(|s| s.get("id").and_then(id_text) == Some(id))
         .map(|r| {
             ["voornaam", "tussenvoegsel", "achternaam"]
                 .iter()
@@ -307,13 +309,7 @@ pub(crate) fn groups_of(storage: &Storage, year: &str) -> Result<Vec<Value>> {
 }
 
 pub(crate) fn group_students(group: &Value) -> Vec<String> {
-    group
-        .get("student_ids")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(id_text)
-        .collect()
+    text_list(group.get("student_ids"))
 }
 
 /// The group fields that stay while a group has students (2.2).
@@ -401,21 +397,12 @@ const PO_SCOPE_FIELDS: [(&str, &str); 3] = [
     ("rubric_id", "rubric"),
 ];
 
-fn text_of<'a>(v: &'a Value, key: &str) -> Option<&'a str> {
-    v.get(key).and_then(Value::as_str).filter(|s| !s.is_empty())
-}
-
 fn parent_of(exam: &Value) -> Option<&str> {
     text_of(exam, "parent_id")
 }
 
 fn ids_of(v: &Value, key: &str) -> BTreeSet<String> {
-    v.get(key)
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(id_text)
-        .collect()
+    text_list(v.get(key)).into_iter().collect()
 }
 
 fn question_ids(exam: &Value) -> BTreeSet<String> {
@@ -424,6 +411,7 @@ fn question_ids(exam: &Value) -> BTreeSet<String> {
         .into_iter()
         .flatten()
         .filter_map(|q| q.get("id").and_then(id_text))
+        .map(str::to_owned)
         .collect()
 }
 
@@ -464,17 +452,50 @@ fn vak_of<'a>(old: Option<&'a Value>, new: &'a Value) -> &'a str {
         .unwrap_or("")
 }
 
-/// Whether any member of the family of `root` has data.
-fn family_has_data(storage: &Storage, year: &str, vak: &str, root: &str) -> Result<bool> {
-    if exam_has_data(storage, year, vak, root)? {
-        return Ok(true);
-    }
-    for id in attempts_of(storage, year, root)? {
-        if exam_has_data(storage, year, vak, &id)? {
-            return Ok(true);
+/// The score records of one year and vak, read at most once per guard call: each read decrypts
+/// every score file of the vak, under the commit lock (review 1.0 m34).
+struct Scores<'a> {
+    storage: &'a Storage,
+    year: &'a str,
+    vak: &'a str,
+    records: std::cell::OnceCell<Vec<(String, Value)>>,
+}
+
+impl<'a> Scores<'a> {
+    fn new(storage: &'a Storage, year: &'a str, vak: &'a str) -> Scores<'a> {
+        Scores {
+            storage,
+            year,
+            vak,
+            records: std::cell::OnceCell::new(),
         }
     }
-    Ok(false)
+
+    fn records(&self) -> Result<&[(String, Value)]> {
+        if let Some(records) = self.records.get() {
+            return Ok(records);
+        }
+        let records = score_records(self.storage, self.year, self.vak)?;
+        Ok(self.records.get_or_init(|| records))
+    }
+
+    /// Whether any student has data for one of `exams`.
+    fn any_data(&self, exams: &[&str]) -> Result<bool> {
+        Ok(self
+            .records()?
+            .iter()
+            .any(|(_, record)| exams.iter().any(|e| has_data(record, e))))
+    }
+}
+
+/// Whether any member of the family of `root` has data (one pass over the records).
+fn family_has_data(scores: &Scores<'_>, root: &str) -> Result<bool> {
+    if scores.any_data(&[root])? {
+        return Ok(true);
+    }
+    let attempts = attempts_of(scores.storage, scores.year, root)?;
+    let ids: Vec<&str> = attempts.iter().map(String::as_str).collect();
+    scores.any_data(&ids)
 }
 
 fn labels_changed(fields: &[(&str, &str)], old: &Value, new: &Value) -> Vec<String> {
@@ -496,7 +517,7 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
     }
     let jaarlaag: u32 = exam
         .get("jaarlaag")
-        .and_then(jaarlaag_text)
+        .and_then(text_or_number)
         .and_then(|j| j.trim().parse().ok())?;
     if jaarlaag >= 4 {
         exam_wis_subs(exam).is_empty().then_some(
@@ -515,10 +536,8 @@ pub(crate) fn wis_sub_problem(exam: &Value) -> Option<&'static str> {
 /// Decision 188: a wiskunde subcategory can always be added to an exam; one is removed only while
 /// no student of its groups has data for the exam's family.
 fn guard_wis_subs(
-    storage: &Storage,
+    scores: &Scores<'_>,
     rel: &RelPath,
-    year: &str,
-    vak: &str,
     id: &str,
     old: &Value,
     new: &Value,
@@ -531,6 +550,7 @@ fn guard_wis_subs(
     if removed.is_empty() {
         return Ok(());
     }
+    let (storage, year, vak) = (scores.storage, scores.year, scores.vak);
     let mut students = BTreeSet::new();
     for g in groups_of(storage, year)? {
         let subject = text_of(&g, "subject").unwrap_or("");
@@ -546,9 +566,10 @@ fn guard_wis_subs(
     let root = parent_of(new).or(parent_of(old)).unwrap_or(id).to_owned();
     let mut family = attempts_of(storage, year, &root)?;
     family.push(root);
-    let scored = score_records(storage, year, vak)?
-        .into_iter()
-        .any(|(s, rec)| students.contains(&s) && family.iter().any(|e| has_data(&rec, e)));
+    let scored = scores
+        .records()?
+        .iter()
+        .any(|(s, rec)| students.contains(s) && family.iter().any(|e| has_data(rec, e)));
     if !scored {
         return Ok(());
     }
@@ -581,8 +602,9 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         .and_then(|o| text_of(o, "subject"))
         .unwrap_or_else(|| vak_of(None, new));
     if let Some(old) = &old {
+        let scores = Scores::new(storage, year, vak);
         // 2.3: a test with data keeps its vak (its scores stay under scores/<vak>/).
-        if !same(old.get("subject"), new.get("subject")) && exam_has_data(storage, year, vak, id)? {
+        if !same(old.get("subject"), new.get("subject")) && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: het vak ligt vast.".into(),
@@ -591,7 +613,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         // 2.3: a question of an exam with data stays.
         let kept = question_ids(new);
         let removed = question_ids(old).into_iter().any(|q| !kept.contains(&q));
-        if removed && exam_has_data(storage, year, vak, id)? {
+        if removed && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer \
@@ -600,7 +622,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
             ));
         }
         // Decision 99: "alleen puntentotaal" is chosen or dropped only while the exam has no data.
-        if is_total_exam(old) != is_total_exam(new) && exam_has_data(storage, year, vak, id)? {
+        if is_total_exam(old) != is_total_exam(new) && scores.any_data(&[id])? {
             return Err(refuse(
                 rel,
                 "Er zijn scores ingevoerd voor deze toets: \"Alleen puntentotaal\" ligt vast."
@@ -608,12 +630,12 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
             ));
         }
         // Decision 188: a subcategory is removed only while none of its students has data.
-        guard_wis_subs(storage, rel, year, vak, id, old, new)?;
+        guard_wis_subs(&scores, rel, id, old, new)?;
         // Decision 8: a PO's scope and rubric stay once its family has data.
         if text_of(new, "kind") == Some("po") || text_of(old, "kind") == Some("po") {
             let changed = labels_changed(&PO_SCOPE_FIELDS, old, new);
             let root = parent_of(new).or(parent_of(old)).unwrap_or(id);
-            if !changed.is_empty() && family_has_data(storage, year, vak, root)? {
+            if !changed.is_empty() && family_has_data(&scores, root)? {
                 return Err(refuse(
                     rel,
                     format!(
@@ -721,13 +743,32 @@ fn guard_exam_delete(storage: &Storage, rel: &RelPath, year: &str, id: &str) -> 
     Ok(())
 }
 
+/// [`save_exam_family`] for a session (review 1.0 m12): every exam of the family must be a write
+/// the session may do on its own (step 55a.3: the login vak's). Nothing is saved when one is
+/// refused.
+pub fn save_exam_family_as(
+    storage: &Storage,
+    session: Option<&Session>,
+    year: &str,
+    exams: &[Value],
+    now: std::time::SystemTime,
+) -> Result<Vec<Value>> {
+    for exam in exams {
+        let id = text_of(exam, "id").unwrap_or_default();
+        let rel = RelPath::parse(&format!("{year}/exams/{id}.json"))?;
+        rights::check_json_write(storage, session, &rel, Some(exam))?;
+    }
+    let user = session.map(|s| s.user_id.as_str());
+    save_exam_family(storage, year, exams, user, now)
+}
+
 /// Saves a whole herkansing family at once (decision 5): the original and every attempt, as
 /// the verzamelkaart and the test editor change them. Checks that the members agree on the
 /// family fields and that every attempt keeps the original's observaties, then saves the
 /// attempts and the original last (a failure halfway leaves the original as it was, so saving
 /// again repeats it), each with its own `_meta.rev` check (`Storage::save_entity`). The other
 /// locks still apply to each member.
-pub fn save_exam_family(
+pub(crate) fn save_exam_family(
     storage: &Storage,
     year: &str,
     exams: &[Value],
@@ -837,11 +878,16 @@ struct ObsLinks {
 }
 
 fn texts(v: &Value, key: &str) -> Vec<String> {
-    v.get(key)
+    text_list(v.get(key))
+}
+
+/// The `jaarlagen` of a rubric or an observatie; a number counts as its text.
+fn jaarlagen_of(v: &Value) -> Vec<String> {
+    v.get("jaarlagen")
         .and_then(Value::as_array)
         .into_iter()
         .flatten()
-        .filter_map(id_text)
+        .filter_map(text_or_number)
         .collect()
 }
 
@@ -868,7 +914,7 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
                     title: format!("{} ({year})", label(&exam, "title")),
                     jaarlaag: exam
                         .get("jaarlaag")
-                        .and_then(jaarlaag_text)
+                        .and_then(text_or_number)
                         .unwrap_or_default(),
                     schoolsoort: texts(&exam, "schoolsoort"),
                     subject: label(&exam, "subject"),
@@ -901,7 +947,7 @@ fn links_of(storage: &Storage, id: &str) -> Result<ObsLinks> {
         if ids_of(&rubric, "obs_ids").contains(id) || in_categories {
             out.rubrics.push((
                 label(&rubric, "naam"),
-                texts(&rubric, "jaarlagen"),
+                jaarlagen_of(&rubric),
                 texts(&rubric, "schoolsoort"),
                 label(&rubric, "subject"),
             ));
@@ -1003,7 +1049,7 @@ fn test_misfits(
     variants: &[String],
 ) -> Vec<String> {
     let (jl, ss, vak) = (
-        texts(obs, "jaarlagen"),
+        jaarlagen_of(obs),
         texts(obs, "schoolsoort"),
         obs_vakken(obs),
     );
@@ -1035,7 +1081,7 @@ fn rubric_misfits(
     subject: &str,
 ) -> Vec<String> {
     let (jl, ss, vak) = (
-        texts(obs, "jaarlagen"),
+        jaarlagen_of(obs),
         texts(obs, "schoolsoort"),
         obs_vakken(obs),
     );
@@ -1064,12 +1110,12 @@ fn shares(a: &[String], b: &[String]) -> bool {
 pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
     let jaarlaag = exam
         .get("jaarlaag")
-        .and_then(jaarlaag_text)
+        .and_then(text_or_number)
         .unwrap_or_default();
     let (ss, mine) = (texts(exam, "schoolsoort"), texts(obs, "schoolsoort"));
     let subject = text_of(exam, "subject").unwrap_or("?");
     let mut out = Vec::new();
-    if !allows(&texts(obs, "jaarlagen"), &jaarlaag) {
+    if !allows(&jaarlagen_of(obs), &jaarlaag) {
         out.push(format!("jaarlaag {jaarlaag}"));
     }
     if !shares(&ss, &mine) {
@@ -1092,8 +1138,8 @@ pub(crate) fn obs_misfits_test(obs: &Value, exam: &Value) -> Vec<String> {
 pub(crate) fn po_misfits_rubric(po: &Value, rubric: &Value) -> Vec<String> {
     let (ss, theirs) = (texts(po, "schoolsoort"), texts(rubric, "schoolsoort"));
     let mut out = Vec::new();
-    if let Some(j) = po.get("jaarlaag").and_then(jaarlaag_text)
-        && !texts(rubric, "jaarlagen").contains(&j)
+    if let Some(j) = po.get("jaarlaag").and_then(text_or_number)
+        && !jaarlagen_of(rubric).contains(&j)
     {
         out.push(format!("jaarlaag {j}"));
     }

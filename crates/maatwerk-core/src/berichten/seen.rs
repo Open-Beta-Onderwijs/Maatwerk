@@ -14,13 +14,13 @@ use std::path::PathBuf;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 /// How far before `lastRead` an unseen message still counts as unread.
-pub const GRACE: Duration = Duration::from_secs(10 * 60);
+pub(super) const GRACE: Duration = Duration::from_secs(10 * 60);
 
 /// Ids whose time stamp is older than this are forgotten when the set is saved.
 const KEEP: Duration = Duration::from_secs(30 * 24 * 3600);
 
 /// Per user, the message ids shown on this PC.
-#[derive(Debug, Default)]
+#[derive(Debug, Default, Clone)]
 pub struct Seen {
     path: Option<PathBuf>,
     by_user: BTreeMap<String, BTreeSet<String>>,
@@ -30,6 +30,10 @@ impl Seen {
     /// The set kept in `path` (a JSON file in the app's local data); empty when it is missing or
     /// unreadable.
     pub fn load(path: PathBuf) -> Seen {
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "local: the seen set in the app's local data"
+        )]
         let by_user = std::fs::read(&path)
             .ok()
             .and_then(|b| serde_json::from_slice(&b).ok())

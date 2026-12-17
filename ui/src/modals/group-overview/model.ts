@@ -162,7 +162,7 @@ function projectgroepOf(e: Exam, studentId: string): string | null {
   return i < 0 ? null : groupName(list[i]!, i);
 }
 
-export function cellOf(col: Column, student: Student, rec: ScoreRecord | null | undefined): Cell {
+function cellOf(col: Column, student: Student, rec: ScoreRecord | null | undefined): Cell {
   const sid = String(student.id);
   const best = bestAttempt(rec, col.attempts);
   const attempt = best?.exam ?? null;

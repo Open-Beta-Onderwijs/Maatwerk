@@ -3,7 +3,7 @@
 // Small parts shared by the overview charts and tables (design spec 3.10, step 29): the test
 // badge, the grade pill of the overviews, the axis position of a grade and the "gem. ± SD"
 // line. Values computed at render time go through the style data attributes (the CSP forbids
-// style="", legacy/style-data.ts).
+// style="", utils/style-data.ts).
 
 import { attemptCode } from '../domain/exam-info';
 import { signedPoints } from '../domain/po-grading';
@@ -43,10 +43,12 @@ export function kindClass(kind: TestKind): string {
  * A grade pill of the overviews (board 45): `—` muted for no grade, grey italic for a diagnostic
  * test (it counts for nothing), bold below 5,5.
  */
-export function ovPillHtml(g: number | null, diagnostic = false): string {
+export function ovPillHtml(g: number | null, diagnostic = false, overridden = false): string {
   if (g === null) return '<span class="ov-pill ov-pill--none">—</span>';
   if (diagnostic) return `<span class="ov-pill ov-pill--diag">${formatGrade(g)}</span>`;
   const fail = isFail(g) ? ' ov-pill--fail' : '';
+  // Written over by hand: the accent of `.xo-grade--override`, not the grade's colours.
+  if (overridden) return `<span class="ov-pill ov-pill--tip${fail}">${formatGrade(g)}</span>`;
   return `<span class="ov-pill${fail}" data-border-color="${gradeBarColor(g)}" data-color="${gradeTextColor(g)}">${formatGrade(g)}</span>`;
 }
 

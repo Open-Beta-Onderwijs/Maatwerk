@@ -4,6 +4,11 @@
 //! data is `buildPoRapportData` on the fixture of `ui/tests/domain/po-rapport.fixture.ts`
 //! (`po-rapport.test.ts` checks that), and the layout rules of design spec 4.13.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 mod support;
 
 use maatwerk_core::paths::DataDir;

@@ -55,12 +55,8 @@ impl SearchPath {
         SearchPath::new(dirs)
     }
 
-    pub fn dirs(&self) -> &[PathBuf] {
-        &self.dirs
-    }
-
     /// The value for the CLI's `PATH`.
-    pub fn env_value(&self) -> OsString {
+    pub(crate) fn env_value(&self) -> OsString {
         std::env::join_paths(&self.dirs).unwrap_or_default()
     }
 
@@ -264,7 +260,7 @@ pub fn detect_cached(
 }
 
 /// The first non-empty line of `<program> --version`, at most 80 characters.
-pub fn version_of(program: &Path, env_path: &OsString) -> Option<String> {
+pub(crate) fn version_of(program: &Path, env_path: &OsString) -> Option<String> {
     let mut cmd = std::process::Command::new(program);
     cmd.arg("--version").env("PATH", env_path);
     let out = quick_output(cmd, PROBE_TIMEOUT)?;
@@ -296,7 +292,7 @@ mod tests {
         let name = if cfg!(windows) { "tool.cmd" } else { "tool" };
         let in_b = program(b.path(), name);
         let search = SearchPath::new([a.path().into(), b.path().into(), a.path().into()]);
-        assert_eq!(search.dirs().len(), 2);
+        assert_eq!(search.dirs.len(), 2);
         assert_eq!(search.find("tool"), Some(in_b.clone()));
         let in_a = program(a.path(), name);
         assert_eq!(search.find("tool"), Some(in_a));

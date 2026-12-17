@@ -15,6 +15,7 @@ use serde_json::Value;
 use super::ids::{ThreadId, root_of, year_exams};
 use super::{Message, TagKind};
 use crate::error::Result;
+use crate::ids::{text, text_list, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
 use crate::storage::Storage;
@@ -22,7 +23,7 @@ use crate::storage::Storage;
 /// What a thread's target says about its audience. `None` from [`target_of`]: the exam or
 /// opdracht is gone (the thread stays on disk but is not shown).
 #[derive(Debug, Clone, PartialEq)]
-pub struct ThreadTarget {
+pub(crate) struct ThreadTarget {
     /// The vak (exam `subject`; an opdracht's first vak).
     pub vak: String,
     /// Every vak of an opdracht; the exam's vak for an exam.
@@ -40,30 +41,16 @@ pub struct ThreadTarget {
 
 /// What an exam's badge shows: its code and its test type.
 #[derive(Debug, Clone, PartialEq)]
-pub struct ExamBadge {
+pub(crate) struct ExamBadge {
     pub code: String,
     /// The exam's `type` (`pta` is an SE test).
     pub exam_type: String,
     pub diagnostic: bool,
 }
 
-fn str_list(v: Option<&Value>) -> Vec<String> {
-    v.and_then(Value::as_array)
-        .map(|a| {
-            a.iter()
-                .filter_map(Value::as_str)
-                .map(str::to_owned)
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-fn text(v: &Value, key: &str) -> String {
-    match v.get(key) {
-        Some(Value::String(s)) => s.clone(),
-        Some(Value::Number(n)) => n.to_string(),
-        _ => String::new(),
-    }
+/// A jaarlaag or volgnummer, which may be a number.
+fn plain(v: &Value, key: &str) -> String {
+    v.get(key).and_then(text_or_number).unwrap_or_default()
 }
 
 /// The target of `thread` and who is linked to it (tests; the app goes through `Lookup`).
@@ -140,15 +127,15 @@ fn exam_target(
         if !subject.eq_ignore_ascii_case(&vak) {
             continue;
         }
-        let jaarlaag = text(group, "jaarlaag");
-        let soorten = str_list(group.get("schoolsoort"));
+        let jaarlaag = plain(group, "jaarlaag");
+        let soorten = text_list(group.get("schoolsoort"));
         let matches = family.iter().any(|e| {
-            let exam_soorten = str_list(e.get("schoolsoort"));
-            text(e, "jaarlaag") == jaarlaag
+            let exam_soorten = text_list(e.get("schoolsoort"));
+            plain(e, "jaarlaag") == jaarlaag
                 && (exam_soorten.is_empty() || soorten.iter().any(|s| exam_soorten.contains(s)))
         });
         if matches {
-            linked.extend(str_list(group.get("docenten")));
+            linked.extend(text_list(group.get("docenten")));
         }
     }
     Some(ThreadTarget {
@@ -169,7 +156,7 @@ fn exam_target(
 /// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10),
 /// of several variants their letters in A-D order, `5AC03` (decision 188).
 fn exam_number(exam: &Value) -> String {
-    let nr = text(exam, "volgnummer");
+    let nr = plain(exam, "volgnummer");
     let letters: String = rights::scores::exam_wis_subs(exam)
         .iter()
         .filter_map(|s| s.chars().last())
@@ -180,7 +167,7 @@ fn exam_number(exam: &Value) -> String {
     }
     let (Ok(n), Ok(jl)) = (
         nr.parse::<i64>(),
-        text(exam, "jaarlaag").trim().parse::<i64>(),
+        plain(exam, "jaarlaag").trim().parse::<i64>(),
     ) else {
         return nr;
     };
@@ -213,7 +200,7 @@ fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Optio
     let Some(opdracht) = storage.read_json(&folder.join("opdracht.json")?)? else {
         return Ok(None);
     };
-    let vakken = str_list(opdracht.get("vakken"));
+    let vakken = text_list(opdracht.get("vakken"));
     Ok(Some(ThreadTarget {
         vak: vakken.first().cloned().unwrap_or_default(),
         linked: teachers_of(users, &vakken),
@@ -235,7 +222,7 @@ fn teachers_of(users: &[Value], vakken: &[String]) -> BTreeSet<String> {
         if user.get("actief") == Some(&Value::Bool(false)) {
             continue;
         }
-        let teaches = str_list(user.get("vakken"))
+        let teaches = text_list(user.get("vakken"))
             .iter()
             .any(|v| vakken.iter().any(|o| o.eq_ignore_ascii_case(v)));
         if teaches && let Some(uid) = user.get("id").and_then(Value::as_str) {
@@ -272,7 +259,7 @@ pub(super) fn is_tagged(messages: &[Message], user_id: &str) -> bool {
 
 impl Message {
     /// This message is not deleted and tags `user_id` with `@`.
-    pub fn tags_user(&self, user_id: &str) -> bool {
+    pub(crate) fn tags_user(&self, user_id: &str) -> bool {
         !self.deleted
             && self
                 .tags
@@ -282,40 +269,87 @@ impl Message {
 }
 
 /// Whether the session reads (and so writes in) `thread` (decision 100).
-pub fn may_read(
+pub(crate) fn may_read(
     storage: &Storage,
     session: Option<&Session>,
     thread: &ThreadId,
     target: &ThreadTarget,
     messages: &[Message],
 ) -> Result<bool> {
-    let Some(session) = session else {
-        return Ok(false);
-    };
-    let Some(role) = rights::effective_role(storage, session)? else {
-        return Ok(false); // deactivated
-    };
-    if matches!(role, Role::Gast(_)) {
-        return Ok(false);
+    Viewer::new(storage, session).may_read(thread, target, messages)
+}
+
+/// [`may_read`] for many threads: the session's role, its admin flag and `school.json` are read
+/// once, on first need, and then kept for the rest of one listing (review 1.0 m30). Made per
+/// call, so a change on disk (OneDrive) shows at the next listing.
+pub(super) struct Viewer<'a> {
+    storage: &'a Storage,
+    session: Option<&'a Session>,
+    /// The role holds and is not a Gast's.
+    role_reads: Option<bool>,
+    admin: Option<bool>,
+    school: Option<Value>,
+}
+
+impl<'a> Viewer<'a> {
+    pub(super) fn new(storage: &'a Storage, session: Option<&'a Session>) -> Viewer<'a> {
+        Viewer {
+            storage,
+            session,
+            role_reads: None,
+            admin: None,
+            school: None,
+        }
     }
-    let user = session.user_id.as_str();
-    if target.linked.contains(user) || is_tagged(messages, user) {
-        return Ok(true);
+
+    pub(super) fn may_read(
+        &mut self,
+        thread: &ThreadId,
+        target: &ThreadTarget,
+        messages: &[Message],
+    ) -> Result<bool> {
+        let Some(session) = self.session else {
+            return Ok(false);
+        };
+        let role_reads = match self.role_reads {
+            Some(r) => r,
+            // `None`: deactivated.
+            None => *self.role_reads.insert(
+                rights::effective_role(self.storage, session)?
+                    .is_some_and(|role| !matches!(role, Role::Gast(_))),
+            ),
+        };
+        if !role_reads {
+            return Ok(false);
+        }
+        let user = session.user_id.as_str();
+        if target.linked.contains(user) || is_tagged(messages, user) {
+            return Ok(true);
+        }
+        let admin = match self.admin {
+            Some(a) => a,
+            None => *self.admin.insert(is_admin(self.storage, user)?),
+        };
+        if admin {
+            return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
+        }
+        if let ThreadId::Opdracht { .. } | ThreadId::Rubric { .. } = thread {
+            return Ok(false);
+        }
+        let school = match &mut self.school {
+            Some(s) => s,
+            none => none.insert(
+                self.storage
+                    .read_json(&RelPath::parse("school.json")?)
+                    .ok()
+                    .flatten()
+                    .unwrap_or(Value::Null),
+            ),
+        };
+        Ok(rights::bestuur_of(school, &target.vak)
+            .iter()
+            .any(|id| id == user))
     }
-    if is_admin(storage, user)? {
-        return Ok(true); // every thread, opdrachten too (user, 2026-12-05)
-    }
-    if let ThreadId::Opdracht { .. } | ThreadId::Rubric { .. } = thread {
-        return Ok(false);
-    }
-    let school = storage
-        .read_json(&RelPath::parse("school.json")?)
-        .ok()
-        .flatten()
-        .unwrap_or(Value::Null);
-    Ok(rights::bestuur_of(&school, &target.vak)
-        .iter()
-        .any(|id| id == user))
 }
 
 fn is_admin(storage: &Storage, user_id: &str) -> Result<bool> {

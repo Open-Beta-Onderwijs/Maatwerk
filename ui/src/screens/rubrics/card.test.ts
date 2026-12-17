@@ -75,4 +75,8 @@ describe('rubricDeleteBlock', () => {
     expect(rubricDeleteBlock(0)).toBeNull();
     expect(rubricDeleteBlock(1)).toMatch(/PO gebruikt/);
   });
+
+  it('blocks when the use could not be read (fail closed, review 1.0 n43)', () => {
+    expect(rubricDeleteBlock(null)).toMatch(/Kan niet nagaan/);
+  });
 });

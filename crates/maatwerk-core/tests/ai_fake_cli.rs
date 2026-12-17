@@ -3,6 +3,11 @@
 //! The AI runner against the scripted fake CLI (`src/bin/maatwerk-fake-ai.rs`, decision 61):
 //! streaming, time limit, Stop, the process-tree kill and start failures.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
@@ -294,4 +299,60 @@ fn a_detached_grandchild_ends_with_the_run_on_windows() {
         std::thread::sleep(Duration::from_millis(100));
     }
     assert!(!alive(child), "detached child {child} survived the run");
+}
+
+fn quick(dir: &Path, script: serde_json::Value, limit: Duration) -> Option<std::process::Output> {
+    let path = dir.join("probe.json");
+    std::fs::write(&path, script.to_string()).unwrap();
+    let mut cmd = std::process::Command::new(fake());
+    cmd.args(["--fake-script".as_ref(), path.as_os_str()]);
+    run::quick_output(cmd, limit)
+}
+
+fn printed_child(stdout: &[u8]) -> u32 {
+    String::from_utf8_lossy(stdout)
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("child ").map(|p| p.parse().unwrap()))
+        .expect("the fake printed its child")
+}
+
+fn ends_soon(pid: u32) -> bool {
+    let until = Instant::now() + Duration::from_secs(10);
+    while alive(pid) && Instant::now() < until {
+        std::thread::sleep(Duration::from_millis(100));
+    }
+    !alive(pid)
+}
+
+/// Review 1.0 m25: a probe whose launcher leaves a child holding the pipes returns within its
+/// time limit, with what it printed, and the child does not outlive it.
+#[test]
+fn a_probe_child_holding_the_pipes_does_not_hang_it() {
+    let dir = tempfile::tempdir().unwrap();
+    let t = Instant::now();
+    let out = quick(
+        dir.path(),
+        json!([{"child": 30000}, {"out": "done"}]),
+        Duration::from_secs(5),
+    )
+    .expect("the probe exited");
+    assert!(t.elapsed() < Duration::from_secs(15), "{:?}", t.elapsed());
+    assert!(out.status.success());
+    assert!(String::from_utf8_lossy(&out.stdout).contains("done"));
+    let child = printed_child(&out.stdout);
+    assert!(ends_soon(child), "child {child} survived the probe");
+}
+
+/// Review 1.0 m25: a probe that takes too long gives no answer, in time.
+#[test]
+fn a_probe_over_its_time_limit_is_killed_with_its_tree() {
+    let dir = tempfile::tempdir().unwrap();
+    let t = Instant::now();
+    let out = quick(
+        dir.path(),
+        json!([{"child": 60000}, {"sleepMs": 60000}]),
+        Duration::from_secs(3),
+    );
+    assert!(out.is_none());
+    assert!(t.elapsed() < Duration::from_secs(20), "{:?}", t.elapsed());
 }

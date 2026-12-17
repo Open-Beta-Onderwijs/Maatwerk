@@ -49,9 +49,9 @@ opens only 4 with the 0.47 marker (last section). Apps up to 0.8 refuse the fold
 when it is absent or lower (decision 5), so later additive changes can use the read-only guard.
 
 `config.json` `stamklasUpper: true` (step 44c, decision 108, additive): the one-time fix that
-stored every `stamklas` upper case has run (`maatwerk_core::migrate::uppercase_stamklassen`, at
-start on an encrypted folder; backup zip first, `minAppVersion` raised to that app's version).
-The import and Leerling bewerken write upper case from then on. Goes in step 49b.
+stored every `stamklas` upper case has run (at start on an encrypted folder; backup zip first,
+`minAppVersion` raised to that app's version). The import and Leerling bewerken write upper case
+from then on. The fix is gone from the app, which no longer reads the field.
 
 ## Exams
 
@@ -368,6 +368,10 @@ Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; 
 
 ## `validate-data`
 
+Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a
+numeric `max_points` or with a negative one, unusable `gemiddelden` or `snapshots` values in
+`instellingen.json`, and file names that are not valid Unicode.
+
 Step 35 adds: `secties.<vak>.secretaris` naming no user (missing), the voorzitter (warning), or no
 active teacher of the vak (warning).
 
@@ -386,15 +390,19 @@ Checks the above: `kind` value, `diagnostic` a bool and not with PTA (error), a 
 with a `weging` above 0 (warning; `weging_se` may stay, it applies only with PTA), `obs_from_parent` without `parent_id` (warning), `opdrachtenVraag` shape,
 question and opdracht references, the shape of a total exam (warning). From 1.0 (step 54b) also as
 errors: an exam without `kind` or `diagnostic`, a wiskunde exam without its subcategory, an
-observatie without `toetstypes`, a numeric question id. An older folder is refused with the 0.47
-advice. Nothing is ever removed by `validate-data`.
+observatie without `toetstypes`, a numeric question id. As warnings (decisions 222, 223): an
+overwritten grade outside 1,0-10,0 (it counts), and a resit of a resit, of itself or in a loop. An
+older folder is refused with the 0.47 advice. Nothing is ever removed by `validate-data`.
 
 ## Normalised folders (0.47, step 54a)
 
 `config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
 the current shape (rules N1-N21 of `docs/phase-2/step-54-normalise.md`) and raised
 `minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
-the marker too. From 1.0 (step 54b) a folder without it is refused (`unsupported_folder`), and
+the marker too, and `school.json` `minAppVersion` 0.47.0 (decision 228; seeding writes a
+`school.json` with only that field, `encrypt` raises a lower or missing one). The per-feature
+raises above (0.12-0.45) are below that floor and are skipped since 1.0.
+From 1.0 (step 54b) a folder without the marker is refused (`unsupported_folder`), and
 the app reads only the normalised shapes: e.g. every observatie has `subjects` and `toetstypes`,
 every exam `kind`, `diagnostic` and (a test) `structureMode`, a resit exactly its original's
 observaties, a PO grading its `projectgroep`, the read state of Berichten

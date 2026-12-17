@@ -16,7 +16,10 @@ use serde_json::Value;
 use time::OffsetDateTime;
 use typst::foundations::Bytes;
 
-use super::compile::{CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages};
+use super::compile::{
+    CompileError, Compiled, compile_document, compile_pdf, compile_svg_pages, evicting_once,
+    is_timed_out, limited, render_time_limit, run_limited,
+};
 use super::fonts::FontStore;
 use super::world::{INTERNAL_DIR, MaatwerkWorld, Mount, WorldSpec};
 use crate::assets;
@@ -154,8 +157,9 @@ pub fn render_rapport_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&rapport_world(fonts.clone(), data, data_dir, now))
-        .map_err(|e| name_eval_field(e, &fonts, data_dir, now, &rapport_eval_fields(data)))
+    let world = rapport_world(fonts.clone(), data, data_dir, now);
+    limited("Het rapport", move || compile_pdf(&world))
+        .map_err(|e| name_eval_field_limited(e, &fonts, data_dir, now, rapport_eval_fields(data)))
 }
 
 /// Compiles the PO rapport to PDF.
@@ -165,8 +169,9 @@ pub fn render_po_rapport_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&po_rapport_world(fonts.clone(), data, data_dir, now))
-        .map_err(|e| name_eval_field(e, &fonts, data_dir, now, &po_eval_fields(data)))
+    let world = po_rapport_world(fonts.clone(), data, data_dir, now);
+    limited("Het PO-rapport", move || compile_pdf(&world))
+        .map_err(|e| name_eval_field_limited(e, &fonts, data_dir, now, po_eval_fields(data)))
 }
 
 /// Compiles the empty rubric to PDF. It evaluates no teacher markup (the levels are plain text).
@@ -176,7 +181,8 @@ pub fn render_rubric_pdf(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<u8>>, CompileError> {
-    compile_pdf(&rubric_print_world(fonts, data, data_dir, now))
+    let world = rubric_print_world(fonts, data, data_dir, now);
+    limited("De rubric", move || compile_pdf(&world))
 }
 
 /// The empty rubric as one SVG per page: the rubric preview panel (step 51b).
@@ -186,7 +192,8 @@ pub fn render_rubric_svg_pages(
     data_dir: &DataDir,
     now: OffsetDateTime,
 ) -> Result<Compiled<Vec<String>>, CompileError> {
-    compile_svg_pages(&rubric_print_world(fonts, data, data_dir, now))
+    let world = rubric_print_world(fonts, data, data_dir, now);
+    limited("De rubric", move || compile_svg_pages(&world))
 }
 
 /// A teacher text the template evaluates as markup (`eval` in `rapport.typ`), and where the
@@ -274,6 +281,28 @@ fn images_mount(data_dir: &DataDir) -> Mount {
 /// Review 5a m3: an error in an eval'd text points into `rapport.typ`, not at the text. After a
 /// failed rapport, each distinct text is compiled on its own; the first one that fails is named
 /// in a hint on the first error. Costs nothing when the rapport compiles.
+/// [`name_eval_field`] within the render time limit (it compiles every text again, one of which
+/// may be the loop): past it, or after a time-out of the render itself, `err` as it is.
+fn name_eval_field_limited(
+    err: CompileError,
+    fonts: &Arc<FontStore>,
+    data_dir: &DataDir,
+    now: OffsetDateTime,
+    fields: Vec<EvalField>,
+) -> CompileError {
+    if is_timed_out(&err) {
+        return err;
+    }
+    let (fonts, data_dir, plain) = (fonts.clone(), data_dir.clone(), err.clone());
+    // One eviction for all texts, not one per text (review 1.0 n12: an open editor's cache).
+    run_limited(
+        render_time_limit(),
+        || false,
+        move || evicting_once(|| name_eval_field(err, &fonts, &data_dir, now, &fields)),
+    )
+    .unwrap_or(plain)
+}
+
 fn name_eval_field(
     mut err: CompileError,
     fonts: &Arc<FontStore>,
@@ -321,4 +350,44 @@ fn eval_world(
             now,
         },
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use std::time::Duration;
+
+    use super::*;
+    use crate::typst_svc::compile::{timed_out, with_render_limit};
+    use crate::typst_svc::diagnostics::Diagnostic;
+
+    fn fixed_now() -> OffsetDateTime {
+        OffsetDateTime::from_unix_timestamp(1_767_225_600).unwrap()
+    }
+
+    #[test]
+    fn review_1_0_m61_a_looping_text_past_the_limit_leaves_the_error_as_it_is() {
+        let tmp = tempfile::tempdir().unwrap();
+        let data_dir = DataDir::open(tmp.path()).unwrap();
+        let fonts = Arc::new(FontStore::new(false));
+        let err = CompileError {
+            diagnostics: vec![Diagnostic::error("unknown variable")],
+        };
+        let fields = || {
+            vec![EvalField {
+                place: "het leeradvies".to_owned(),
+                text: "#for i in range(100000000) {}".to_owned(),
+            }]
+        };
+        let named = with_render_limit(Duration::from_millis(200), || {
+            name_eval_field_limited(err.clone(), &fonts, &data_dir, fixed_now(), fields())
+        });
+        assert_eq!(
+            named.diagnostics, err.diagnostics,
+            "no hint after the limit"
+        );
+        // A render that already timed out is not compiled again.
+        let late = timed_out("Het rapport");
+        let kept = name_eval_field_limited(late.clone(), &fonts, &data_dir, fixed_now(), fields());
+        assert_eq!(kept.diagnostics, late.diagnostics);
+    }
 }

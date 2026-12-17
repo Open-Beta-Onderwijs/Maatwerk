@@ -10,8 +10,6 @@ import { fileURLToPath } from 'node:url';
 // The codec the goldens are written in.
 import { capture, decode, encode } from '../../tests/support/golden.mjs';
 
-export { decode, encode };
-
 export interface GoldenCase {
   id: string;
   rule: string;
@@ -34,11 +32,6 @@ export function goldenCase(golden: Golden, id: string): GoldenCase {
   const c = golden.cases.find((x) => x.id === id);
   if (!c) throw new Error(`${golden.suite}: no case ${id}`);
   return c;
-}
-
-/** Cases whose id matches the pattern. */
-export function casesMatching(golden: Golden, pattern: RegExp): GoldenCase[] {
-  return golden.cases.filter((c) => pattern.test(c.id));
 }
 
 /** Decoded input of a case. */

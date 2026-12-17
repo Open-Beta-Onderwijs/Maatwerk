@@ -135,20 +135,6 @@ fn command(spec: &RunSpec) -> Command {
     cmd
 }
 
-/// No console window (Windows); an own process group, so the tree can be killed (Unix).
-fn hide_and_group(cmd: &mut Command) {
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        cmd.process_group(0);
-    }
-}
-
 /// The running CLI and everything it starts.
 struct Proc {
     #[cfg(windows)]
@@ -175,9 +161,14 @@ impl Proc {
         })
     }
 
+    /// An own process group, so the tree can be killed.
     #[cfg(not(windows))]
     fn spawn(mut cmd: Command) -> std::io::Result<Proc> {
-        hide_and_group(&mut cmd);
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            cmd.process_group(0);
+        }
         Ok(Proc {
             child: cmd.spawn()?,
         })
@@ -365,9 +356,7 @@ fn reader(
                 Ok(0) | Err(_) => break,
                 Ok(_) => {
                     if buf.len() >= MAX_LINE && buf.last() != Some(&b'\n') {
-                        // Skip the rest of an over-long line.
-                        let mut rest = Vec::new();
-                        let _ = reader.read_until(b'\n', &mut rest);
+                        skip_line(&mut reader);
                     }
                     let line = String::from_utf8_lossy(&buf).into_owned();
                     let msg = if stderr {
@@ -385,42 +374,101 @@ fn reader(
     })
 }
 
+/// Skips the rest of an over-long line in bounded pieces (review 1.0 n16): a CLI that prints a
+/// large file without line breaks is not held in memory whole.
+fn skip_line(reader: &mut impl BufRead) {
+    loop {
+        let (found, used) = match reader.fill_buf() {
+            Ok([]) | Err(_) => return,
+            Ok(buf) => match buf.iter().position(|&b| b == b'\n') {
+                Some(i) => (true, i + 1),
+                None => (false, buf.len()),
+            },
+        };
+        reader.consume(used);
+        if found {
+            return;
+        }
+    }
+}
+
 /// Runs a short command (a version or login probe) with stdin closed and no window; `None` if
-/// it did not start or did not end within `timeout` (it is killed then).
+/// it did not start or did not end within `timeout` (it is killed then, with everything it
+/// started). Like a run it is a tree (a job object on Windows, a process group on Unix), and
+/// the time limit covers its pipes too (review 1.0 m25): a launcher that leaves a child
+/// holding them (an updater, a daemon) does not keep the probe waiting.
 pub fn quick_output(mut cmd: Command, timeout: Duration) -> Option<Output> {
     cmd.stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
-    hide_and_group(&mut cmd);
-    let mut child = cmd.spawn().ok()?;
-    let out = child.stdout.take().map(collect);
-    let err = child.stderr.take().map(collect);
+    let mut child = Proc::spawn(cmd).ok()?;
+    let (stdout, stderr) = child.pipes();
+    let (tx, rx) = mpsc::channel();
+    let mut open = 0;
+    if let Some(s) = stdout {
+        collect(s, false, tx.clone());
+        open += 1;
+    }
+    if let Some(s) = stderr {
+        collect(s, true, tx.clone());
+        open += 1;
+    }
+    drop(tx);
     let until = Instant::now() + timeout;
     let status = loop {
-        match child.try_wait() {
-            Ok(Some(s)) => break s,
-            Ok(None) if Instant::now() < until => thread::sleep(Duration::from_millis(20)),
-            _ => {
-                let _ = child.kill();
-                let _ = child.wait();
-                return None;
+        if let Some(s) = child.leader_status() {
+            break s;
+        }
+        if Instant::now() >= until {
+            child.kill_tree();
+            let _ = child.wait();
+            return None;
+        }
+        thread::sleep(Duration::from_millis(20));
+    };
+    let mut output = Output {
+        status,
+        stdout: Vec::new(),
+        stderr: Vec::new(),
+    };
+    let mut receive = |open: &mut usize, until: Instant| {
+        while *open > 0 {
+            match rx.recv_timeout(until.saturating_duration_since(Instant::now())) {
+                Ok((false, bytes)) => output.stdout = bytes,
+                Ok((true, bytes)) => output.stderr = bytes,
+                Err(_) => return,
             }
+            *open -= 1;
         }
     };
-    let join = |h: Option<JoinHandle<Vec<u8>>>| h.and_then(|h| h.join().ok()).unwrap_or_default();
-    Some(Output {
-        status,
-        stdout: join(out),
-        stderr: join(err),
-    })
+    receive(&mut open, until);
+    // Whatever it left running ends with it; the pipes then close. (On Unix only a group that
+    // still holds the pipes is signalled: once reaped, its id may be reused.)
+    #[cfg(windows)]
+    child.kill_rest();
+    #[cfg(not(windows))]
+    if open > 0 {
+        child.kill_rest();
+    }
+    receive(&mut open, Instant::now() + GRACE);
+    Some(output)
 }
 
-fn collect(mut stream: impl Read + Send + 'static) -> JoinHandle<Vec<u8>> {
+/// Reads `stream` to its end on its own thread and sends what it read.
+fn collect(
+    mut stream: impl Read + Send + 'static,
+    stderr: bool,
+    tx: mpsc::Sender<(bool, Vec<u8>)>,
+) {
     thread::spawn(move || {
         let mut buf = Vec::new();
+        #[allow(
+            clippy::disallowed_methods,
+            reason = "a child process output stream, not a file"
+        )]
         let _ = stream.read_to_end(&mut buf);
-        buf
-    })
+        let _ = tx.send((stderr, buf));
+    });
 }
 
 // Tests with a real child process: `tests/ai_fake_cli.rs` (they need the fake CLI binary).

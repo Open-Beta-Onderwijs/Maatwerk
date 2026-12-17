@@ -92,6 +92,10 @@ impl OutputStore {
         }
     }
 
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "local: a PDF in the output cache of this PC"
+    )]
     pub fn read(&self, id: &str) -> Result<Vec<u8>> {
         let path = self.path(id)?;
         fs::read(&path).map_err(|e| Error::io(id, e))
@@ -122,7 +126,7 @@ fn clear_stale(base: &Path, own: &Path) {
 }
 
 /// The folder that holds the data folder: printed copies go to its `rapporten/` (C18).
-pub fn shared_dir(storage: &Storage) -> Result<DataDir> {
+pub(crate) fn shared_dir(storage: &Storage) -> Result<DataDir> {
     let parent = storage
         .data_dir()
         .root()
@@ -230,7 +234,7 @@ pub struct PrintName {
 /// One part of a file name typed by teachers: path separators, characters Windows forbids and
 /// control characters become `-`, whitespace runs one space, leading/trailing spaces and dots
 /// go, at most 60 characters.
-pub fn clean_name_part(part: &str) -> String {
+pub(crate) fn clean_name_part(part: &str) -> String {
     let mut out = String::new();
     for c in part.chars() {
         if c.is_whitespace() {

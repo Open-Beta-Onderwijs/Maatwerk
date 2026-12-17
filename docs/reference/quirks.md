@@ -544,6 +544,72 @@ Paths in this section are relative to `_reference/renderer/`.
   can still hide a message from the unread count (the message itself is always shown), and a
   thread read on another PC can show a message from that window as unread once more here.
 
+### B36. A stamklas without a leading digit has no jaarlaag
+
+- **Where:** reference `modals/rapport.js:190` (the rapport keeps the students whose stamklas
+  starts with the exam's jaarlaag), the profile and Groep bewerken (same rule); port
+  `ui/src/domain/ids.ts` `studentJaarlaag`.
+- **Evidence:** a school that names its classes "H4a" or "V5b" got an empty toets rapport for
+  every exam, without a message, although the student's `jaarlaag` (the CSV `Jaarlaag` column)
+  holds the year; the profile compared the student with no peers (review 1.0 m46).
+- **Port (55b, decision 230, amends 225):** the rapport, the profile and Groep bewerken read the
+  leading digits of `student.jaarlaag` first and the stamklas digits only when the student has
+  no jaarlaag (missing or empty), as core's numbers do (`numbers/load.rs`). A student whose
+  jaarlaag field and stamklas disagree ("4B", jaarlaag 3) now counts in jaarlaag 3.
+  The Leerlingen screen groups and orders by it too (ultrareview U8, `studentsForScreen`); the
+  order of the shared students file (`sortStudents`) stays by stamklas.
+
+### B37. A typed number is read with `Number()`
+
+- **Where:** reference `renderer/screens/scores.js` (`parseScoreNum`) and the port's
+  `parseDecimal` until 55b (`ui/src/domain/format.ts`).
+- **Evidence:** `Number()` reads `0x1F` as 31 and an empty text as 0, so a score typed as `0x2`
+  was stored as 2 (review 1.0 n60, chunk 07 n7).
+- **Port (55b, review 1.0 n60):** `parseDecimal` reads only a decimal with a comma or a dot (an
+  exponent too, as the grade rules' Rust `f64` parse does), so `0x2` is kept as the text typed
+  and marked, as any other text. Golden `normalizeScore` pins the reference; the test overrides
+  those inputs.
+
+### B38. Groep bewerken and Groepen importeren overwrite other groups from a stale view
+
+- **Where:** reference `renderer/modals/groep-edit.js:355-391` (`saveMembership`) and the CSV
+  group import; port `ui/src/modals/groep-edit.ts` and `groep-import.ts` until 55b.
+- **Evidence:** Groep bewerken built every group of the vak and jaarlaag from the checkboxes
+  drawn when the dialog opened and wrote each group that differed from the file, over its
+  current version: a colleague's change to a sibling group meanwhile was undone without a word,
+  a student added to the year since was taken out of it. Each group was written on its own, so
+  a refusal half-way left a moved student in two groups or in none. Groepen importeren wrote with
+  `force` after a confirm that could be stale (review 1.0 M5, m10).
+- **Port (55b, decision 225):** Groep bewerken writes only the groups whose column the teacher
+  changed, as a delta (students ticked on and off, the edited group's changed fields) on the
+  group as it is on disk now (`Store.saveGroupDeltas`); a refusal half-way undoes the groups
+  already written. A colleague's change to the same or another group stays; a student a
+  colleague put in a sibling group while the teacher ticks them into this one ends up in both.
+  Groepen importeren writes each group over the version shown in the preview: a group changed
+  since is not imported and named in the message, the others are.
+
+### B39. A resit of a resit was left out of the year average, not of the SE
+
+- **Where:** port `crates/maatwerk-grades/src/attempts.rs` until 55b (`families` against
+  `resolve_best_attempts`).
+- **Evidence:** the year average takes the attempts whose `parent_id` is an original, so C (resit
+  of B, resit of A) and a test that names itself fell out; the SE average grouped by the direct
+  parent and counted them as tests of their own (review 1.0 m37). Only in edited files.
+- **Port (55b, decision 223):** one helper follows the chain to the original, everywhere; grade
+  rules decision 31 has the numbers. Gegevenscontrole reports a chain, a self-parent and a loop.
+  A loop (A resit of B, B resit of A) still counts as before: the decision does not cover it. The
+  cards of Toetsen, Groepsoverzicht and the dialogs still show only direct resits of an original.
+
+### B40. A diagnostic test with a weging counted; an override outside 1-10 counts
+
+- **Where:** port `crates/maatwerk-grades/src/model.rs` until 55b: the rules did not read
+  `diagnostic`, only the weging 0 the app writes with it. Override: `grade.rs` `finish`.
+- **Evidence:** Gegevenscontrole said "telt niet mee" of a diagnostic test with a weging, while
+  its grade counted; a stored override of 65 was used without a word (review 1.0 m36). Only in
+  edited or older files.
+- **Port (55b, decision 222):** a diagnostic test weighs 0 in both averages and the trend (grade
+  rules decision 32). The override still counts as stored; Gegevenscontrole warns.
+
 ## T. Typst
 
 ### T1. The rapport needs network access: cetz/oxifmt/unify are not vendored

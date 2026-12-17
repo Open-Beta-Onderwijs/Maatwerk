@@ -6,7 +6,8 @@
 
 import type { AiApi } from '../bridge/ai-api';
 import { openDialog } from '../components/dialog';
-import { h, icon } from '../editor/ai/dom';
+import { icon } from '../editor/ai/dom';
+import { h } from '../utils/dom';
 
 const SENT = [
   'De tekst van deze opdracht (opdracht.typ) en de opmaakbestanden',
@@ -82,6 +83,13 @@ export async function ensureAiNotice(ai: AiApi, gebruiker: string): Promise<bool
           { class: 'ain-foot' },
           'De AI schrijft nooit zelf in je opdracht: je krijgt een voorstel en kiest zelf wat ' +
             'je toepast.',
+        ),
+        // Review 1.0 m5: other opdrachten the teacher adds as context are untrusted input.
+        h(
+          'p',
+          { class: 'ain-foot' },
+          'Opdrachten van collega’s zijn niet gecontroleerd: er kan tekst in staan die de AI ' +
+            'iets anders laat doen. Controleer daarom elk voorstel.',
         ),
       ),
       footer: [

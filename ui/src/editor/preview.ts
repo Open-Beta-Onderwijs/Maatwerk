@@ -6,6 +6,7 @@
 // lint, the vragen to the panel; the preview follows the cursor and a click in it moves the
 // cursor (replaces the old `<__maatwerk_cursor>` marker, ADR-0002 section 12).
 
+import { byId } from '../utils/dom';
 import type {
   EditorClickJump,
   EditorCursorJump,
@@ -41,12 +42,6 @@ const WHEEL_STEP = 50;
  */
 const ERROR_DELAY_MS = 500;
 const CURSOR_SYNC_MS = 250;
-
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
 
 const svgViewer = byId('svg-viewer');
 
@@ -97,10 +92,6 @@ let gotResult = false; // the pill says "Laden…" until the first compile resul
 let errorTimer: ReturnType<typeof setTimeout> | undefined;
 let lastEditAt = 0;
 let cursorTimer: ReturnType<typeof setTimeout> | undefined;
-
-export function currentSession(): number | null {
-  return session;
-}
 
 export function setSession(id: number): void {
   session = id;

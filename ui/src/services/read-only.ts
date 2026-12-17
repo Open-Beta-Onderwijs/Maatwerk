@@ -42,7 +42,7 @@ let listener: (() => void) | null = null;
 let guest = false;
 
 /** The gast's refused save (should not happen: the gast sees no save controls). */
-export const GAST_SAVE_TEXT = 'Niet opgeslagen: je bent ingelogd als gast en kunt alleen lezen.';
+const GAST_SAVE_TEXT = 'Niet opgeslagen: je bent ingelogd als gast en kunt alleen lezen.';
 
 export function setGuest(on: boolean): void {
   guest = on;

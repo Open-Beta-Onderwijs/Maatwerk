@@ -10,6 +10,7 @@
  * @codemirror/state, so the "multiple instances" error of separate CDN bundles cannot occur.
  */
 
+import { byId } from './utils/dom';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { bracketMatching, indentOnInput, syntaxHighlighting } from '@codemirror/language';
 import { EditorState } from '@codemirror/state';
@@ -46,7 +47,7 @@ import {
 } from './editor/files';
 import { wireLayoutFiles } from './editor/layout-files';
 import { mountPanelResize } from './editor/panel-resize';
-import { CLOSE_REQUEST, type EditorInfo } from './editor/protocol';
+import { FLUSH_REQUEST, type EditorInfo, type EditorNotice } from './editor/protocol';
 import {
   applyDiagnostics,
   liveHost,
@@ -59,6 +60,8 @@ import {
 } from './editor/preview';
 import {
   closeAfterSave,
+  flushSave,
+  hasUnsavedEdits,
   isReplacing,
   savePendingNow,
   scheduleSave,
@@ -71,15 +74,11 @@ import { wireToolbar } from './editor/toolbar';
 import { typstHighlightStyle, typstLanguage } from './editor/typst-language';
 import { wrapIndent } from './editor/wrap-indent';
 import { registerEmojiFont } from './utils/emoji-font';
+import { followParentLook } from './utils/frame-look';
 import { blockFileDrops } from './utils/no-file-drop';
 import { applyStyleData } from './utils/style-data';
 
-function byId<T extends HTMLElement = HTMLElement>(id: string): T {
-  const el = document.getElementById(id);
-  if (!el) throw new Error(`#${id} missing`);
-  return el as T;
-}
-
+followParentLook();
 blockFileDrops();
 // editor.html has no style="" (strict CSP): initial hidden states are data-display.
 applyStyleData(document);
@@ -142,11 +141,17 @@ ask<{ name: string; user: AvatarUser; photo: string | null; square: boolean } | 
   })
   .catch((e: unknown) => console.warn('[editor] avatar', e));
 // The avatar opens the user menu over the editor (086); the editor stays open. Uitloggen in that
-// menu asks the editor to save and close first.
+// menu, like the window close, asks the editor to save first (FLUSH_REQUEST); the main window
+// asks the teacher once when that failed, then closes the editor.
 badgeBtn.addEventListener('click', () => notifyParent('editor-user-menu'));
 onAppMessage((data) => {
-  if ((data as { type?: string } | null)?.type === CLOSE_REQUEST)
-    void closeAfterSave('editor-close');
+  if ((data as { type?: string } | null)?.type !== FLUSH_REQUEST) return;
+  void flushSave()
+    .catch(() => false)
+    .then((ok) => {
+      const answer: EditorNotice = { type: 'editor-flushed', ok: ok && !hasUnsavedEdits() };
+      window.parent.postMessage(answer, window.location.origin);
+    });
 });
 
 // ── Parts ─────────────────────────────────────────────────────────────────────

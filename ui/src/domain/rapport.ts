@@ -6,9 +6,9 @@
 // port: T26 (non-numeric score), T27 (`$` guard) and B9 (wiskunde advice file).
 // The numbers come from the core (crates/maatwerk-grades, decisions 4, 5, 6, 15, 16, 17).
 
+import { VAK_NAMES, WI_VARIANT_NAMES } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
-import { RTTI_HEX } from './rtti-names';
 import {
   adviceBracket,
   classQuestions,
@@ -21,7 +21,7 @@ import {
   pct,
   scorePoints,
 } from './statistics';
-import { fullName, jaarlaagFromStamklas } from './ids';
+import { compareStudents, fullName, studentJaarlaag } from './ids';
 import { examQuestionLabels } from './question-structure';
 import { isTotalExam } from './total-exam';
 import {
@@ -36,14 +36,18 @@ import { groupWisSub } from './rights';
 import { examWisSubs } from './wis-subs';
 
 /**
- * The RTTI colours in the rapport: the app's (design spec 2.6, `RTTI_HEX`), user 2026-11-30.
+ * The RTTI colours in the printed rapport (user 2026-11-30). The same shades as the app's fills
+ * (`RTTI_HEX`), but a list of its own: a change of look in the app never changes a rapport.
  * Until step 43 the rapport kept the reference's #5cb85c/#5bc0de/#f0ad4e/#d9534f.
  */
-export const RTTI_COLORS: Record<string, string> = Object.fromEntries(
-  Object.entries(RTTI_HEX).map(([cat, hex]) => [cat, hex.toLowerCase()]),
-);
+const RAPPORT_RTTI: Readonly<Record<string, string>> = {
+  R: '#3a9a4a',
+  T1: '#2a9fc4',
+  T2: '#e0922f',
+  I: '#d24a45',
+};
 
-export function lerpHex(hex1: string, hex2: string, t: number): string {
+function lerpHex(hex1: string, hex2: string, t: number): string {
   const h = (hex: string) => [
     parseInt(hex.slice(1, 3), 16),
     parseInt(hex.slice(3, 5), 16),
@@ -92,7 +96,7 @@ const isNotEntered = (v: unknown) =>
  * from `classQuestions`. An "alleen puntentotaal" exam (decision 99) has the rows P, B, D,
  * labelled by id, without the bonus or diag. row when its maximum is 0.
  */
-export function assembleVragen(
+function assembleVragen(
   exam: Pick<Exam, 'questions' | 'structureMode'>,
   questionScores: QuestionScores | undefined,
   classResults: ClassQuestion[],
@@ -112,7 +116,7 @@ export function assembleVragen(
       label,
       rtti: q.rtti,
       kind: qKind(q),
-      rtti_color: RTTI_COLORS[q.rtti] ?? '#888888',
+      rtti_color: RAPPORT_RTTI[q.rtti] ?? '#888888',
       score,
       max: q.max_points,
       class_avg: classAvg,
@@ -123,20 +127,10 @@ export function assembleVragen(
   return total ? rows.filter((v) => v.kind === 'normal' || v.max > 0) : rows;
 }
 
-export const WI_SUB_DISPLAY: Record<string, string> = {
-  wisob: 'Wiskunde',
-  wisa: 'Wiskunde A',
-  wisb: 'Wiskunde B',
-  wisc: 'Wiskunde C',
-  wisd: 'Wiskunde D',
-};
+/** The rapport names wiskunde onderbouw plain "Wiskunde". */
+const WI_SUB_DISPLAY: Record<string, string> = { wisob: VAK_NAMES.wi, ...WI_VARIANT_NAMES };
 
-export const SUBJECT_DISPLAY: Record<string, string> = {
-  nat: 'Natuurkunde',
-  bio: 'Biologie',
-  schk: 'Scheikunde',
-  wi: 'Wiskunde',
-};
+export const SUBJECT_DISPLAY: Record<string, string> = VAK_NAMES;
 
 export function subjectDisplayName<S extends string | undefined>(subject: S): string | S {
   if (subject === undefined) return subject;
@@ -156,16 +150,6 @@ export function getScoreBracket(
   return adviceBracket(scored, max, grenzen);
 }
 
-export function fmtNum(n: number): string {
-  return formatCompact(n);
-}
-
-/**
- * Guards a text that the template evaluates as Typst markup against an
- * unclosed math delimiter: with an odd number of `$` they are all escaped and
- * a red warning is put in front. T27: the warning's own `$` is escaped too;
- * in the reference it was not, so the guard itself broke the rapport.
- */
 /**
  * Prepares the rapport payload for JSON (review 5a M1). The reference serialised it with
  * `toTypst` (main.js:558-574): `undefined` became `none` and a non-finite number became `0`.
@@ -182,6 +166,12 @@ export function normaliseForTypst(value: unknown): unknown {
   return value;
 }
 
+/**
+ * Guards a text that the template evaluates as Typst markup against an
+ * unclosed math delimiter: with an odd number of `$` they are all escaped and
+ * a red warning is put in front. T27: the warning's own `$` is escaped too;
+ * in the reference it was not, so the guard itself broke the rapport.
+ */
 export function sanitizeTypstMarkup(text: string): string {
   // An escape (`\` plus any character, so `\$` and `\\`) is matched first and kept as it is;
   // only unescaped `$` count (review 5a M2). Same rule as `_guard_markup` in rapport.typ.
@@ -229,7 +219,7 @@ export function buildLeeradviesRows(
     if (max === 0) continue;
 
     const share = pct(scored, max);
-    const score_str = `${fmtNum(scored)} / ${formatNumber(max)} (${share}%)`;
+    const score_str = `${formatCompact(scored)} / ${formatNumber(max)} (${share}%)`;
 
     let advies = '—';
     if (adviesData) {
@@ -257,7 +247,7 @@ export function buildLeeradviesRows(
 }
 
 /** The v1 folder `templates/RTTI explanations and advices/` became this (ADR-0003 C11). */
-export const RTTI_EXPL_DIR = 'templates/rtti';
+const RTTI_EXPL_DIR = 'templates/rtti';
 
 /** Path of an explanation/advice file; the editor uses fileKey `wisa`..`wisd` for wiskunde 4-6. */
 export function rttiExplFilePath(fileKey: string | undefined, jaar: string | number | undefined) {
@@ -365,7 +355,7 @@ export function buildRapportData({
 }: RapportInput) {
   const examId = exam.id;
   const inJaarlaag = exam?.jaarlaag
-    ? students.filter((s) => jaarlaagFromStamklas(s.stamklas) === String(exam.jaarlaag))
+    ? students.filter((s) => studentJaarlaag(s) === String(exam.jaarlaag))
     : students;
 
   const entries = inJaarlaag
@@ -409,11 +399,11 @@ export function buildRapportData({
     })
     .filter((e): e is NonNullable<typeof e> => e !== null);
 
-  entries.sort((a, b) => {
-    const gCmp = (a.group?.name ?? '').localeCompare(b.group?.name ?? '', 'nl');
-    if (gCmp !== 0) return gCmp;
-    return (a.student.achternaam ?? '').localeCompare(b.student.achternaam ?? '', 'nl');
-  });
+  entries.sort(
+    (a, b) =>
+      (a.group?.name ?? '').localeCompare(b.group?.name ?? '', 'nl') ||
+      compareStudents(a.student, b.student),
+  );
 
   const allQuestionScores = entries.filter((e) => e.hasScores).map((e) => e.questionScores);
   const allGrades = entries.flatMap((e) => (e.grade === null ? [] : [e.grade]));

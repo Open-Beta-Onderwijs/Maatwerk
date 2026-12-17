@@ -15,7 +15,7 @@ import {
   opdrachtVraagCards,
 } from '../domain/opdrachten';
 import type { CijferCard, Exam, Opdracht, ScoreRecord, VraagCard } from '../domain/types';
-import { cache, changed } from './cache';
+import { cache, changed, refreshOutdated } from './cache';
 import { getObservaties, getObservatiesSync } from './catalog';
 import { getGroupsSync, getStudentsSync } from './groups';
 import { deleteFile, saveEntity } from './io';
@@ -43,7 +43,8 @@ export function getOpdrachtenSync(): Opdracht[] {
   return cache.opdrachten.get() ?? [];
 }
 
-export function getOpdrachten(): Promise<Opdracht[]> {
+export async function getOpdrachten(): Promise<Opdracht[]> {
+  await refreshOutdated('opdrachten/');
   return loadOpdrachten();
 }
 
@@ -52,6 +53,29 @@ export async function upsertOpdracht(opdracht: Opdracht): Promise<void> {
     opdracht._meta?.rev ?? getOpdrachtenSync().find((o) => o.id === opdracht.id)?._meta?.rev;
   await saveEntity(ypOpdracht(opdracht.id), opdracht, baseRev);
   await reloadOpdrachten();
+}
+
+/**
+ * A new opdracht: its opdracht.json first, which claims the id, then its folder (main.typ,
+ * lib.typ, opdracht.typ, C14). A folder that fails removes the record again (as `copyOne`), so
+ * no orphan folder or record stays (review 1.0 m10, 09 m6).
+ */
+export async function createOpdracht(opdracht: Opdracht): Promise<void> {
+  await upsertOpdracht(opdracht);
+  try {
+    await window.maatwerk.createOpdrachtFolder(opdracht.id);
+  } catch (e) {
+    await removeCopies([opdracht.id]);
+    throw e;
+  }
+}
+
+/**
+ * A new opdracht id (`opdracht_<ms>`, the id names the opdracht's folder), not used by an
+ * opdracht in the cache (review 1.0 n38).
+ */
+export function newOpdrachtId(): string {
+  return freshId(new Set());
 }
 
 /** A fresh opdracht id (`opdracht_<ms>`), not used yet and not in `taken`. */
@@ -91,13 +115,13 @@ async function copyOne(
   return copy;
 }
 
-/** Removes copies this PC just made (a rollback); a failure is only logged. */
+/** Removes opdrachten this PC just made (a rollback); a failure is only logged. */
 async function removeCopies(ids: string[]): Promise<void> {
   for (const id of ids) {
     try {
       await deleteOpdracht(id);
     } catch (e) {
-      console.warn(`Kopie ${id} niet verwijderd na een mislukte kopie:`, e);
+      console.warn(`[opdrachten] ${id} not removed after a failed copy or folder:`, e);
     }
   }
 }

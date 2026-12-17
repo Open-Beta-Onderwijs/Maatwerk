@@ -17,7 +17,7 @@ import { offeredOpdrachten } from '../../domain/opdrachten-filter';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { Store } from '../../store';
 import { countLabel, fmtOnder, fmtPunten, includedStudents, pairKey, type OgState } from './state';
-import { fullName } from '../../domain/ids';
+import { compareStudents, fullName } from '../../domain/ids';
 import { versionName } from '../../domain/versies';
 
 const WARN_ICON =
@@ -214,11 +214,7 @@ export function rowsByClass(students: Assignment[]): [string, StudentRow[]][] {
   for (const rows of out.values()) {
     rows.sort(
       (x, y) =>
-        (x.assignment.student.achternaam ?? '').localeCompare(
-          y.assignment.student.achternaam ?? '',
-          'nl',
-        ) ||
-        fullName(x.assignment.student).localeCompare(fullName(y.assignment.student), 'nl') ||
+        compareStudents(x.assignment.student, y.assignment.student) ||
         versionName(x.item.opdracht).localeCompare(versionName(y.item.opdracht), 'nl'),
     );
   }

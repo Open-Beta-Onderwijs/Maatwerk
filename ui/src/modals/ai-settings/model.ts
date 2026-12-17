@@ -22,7 +22,7 @@ export interface BuiltinRow extends CommandPreset {
 export const MINUTES: [number, number] = [1, 30];
 
 /** The placeholders an argument string may use (maatwerk_core::ai::provider::PLACEHOLDERS). */
-export const PLACEHOLDERS = [
+const PLACEHOLDERS = [
   'prompt',
   'request',
   'workdir',

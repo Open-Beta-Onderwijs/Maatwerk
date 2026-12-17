@@ -11,6 +11,7 @@
     "dev:mock": "npm run dev:mock -w ui",
     "sweep": "node tools/sweep.mjs",
     "build:exe": "npm run sweep && tauri build --no-bundle",
+    "build:perf": "node tools/perf/build.mjs",
     "build:mac": "npm run sweep && tauri build --target universal-apple-darwin",
     "build:linux": "npm run sweep && tauri build",
     "build:ui": "npm run build -w ui",
@@ -23,13 +24,13 @@
     "test": "npm run test -w ui && node --test \"tools/**/*.test.mjs\" \"tests/**/*.test.mjs\"",
     "test:e2e": "npm run test:e2e -w ui",
     "test:e2e:webkit": "npm run test:e2e:webkit -w ui",
+    "knip": "knip",
     "licenses": "node tools/check-npm-licenses.mjs"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "2.12.4",
-    "pdf-lib": "1.17.1",
-    "pdfjs-dist": "6.4.299",
-    "prettier": "3.9.10"
+    "@tauri-apps/cli": "2.13.1",
+    "knip": "6.56.2",
+    "prettier": "3.10.2"
   },
   "engines": {
     "node": ">=24"

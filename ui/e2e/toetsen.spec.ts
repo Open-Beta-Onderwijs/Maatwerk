@@ -209,7 +209,10 @@ test.describe('exam list (spec 4.7)', () => {
       expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(boxes.length);
     }).toPass();
     if (SHOTS) {
-      await page.waitForTimeout(700); // the spread animation
+      // The spread animation has ended (review 1.0 m61: no fixed wait).
+      await tray.evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)),
+      );
       await page.screenshot({ path: `${SHOTS}/stack-open.png`, fullPage: true });
       await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
       await page.screenshot({ path: `${SHOTS}/stack-open-dark.png`, fullPage: true });
@@ -1061,6 +1064,8 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   await page.locator('#f-esave').click();
   await expect(page.locator('.toast-persistent')).toBeVisible();
   await withMock(page, (m) => m.clearFaults());
+  // The message stays until dismissed and lies over the footer.
+  await page.locator('.toast-persistent .toast-dismiss').click();
   await page.locator('#f-esave').click();
   await expect(page.locator('.dlg--exam-edit')).toHaveCount(0);
   await expect(async () => {
@@ -1183,5 +1188,56 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
   await expect(page.locator('#f-esave')).toBeVisible();
   expect((await readExam(page, id)).subcategory).toBe('wisa');
   const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa2.json');
+  expect(obs.subjects).toEqual(['wisa']);
+});
+
+// Review 1.0 m10 (09 m1): the observaties are widened after the exam save, so a refused exam save
+// leaves them as they were.
+test('wiskunde: a refused exam save does not widen the observaties', async ({ page }) => {
+  const WI_TEACHER = 'gebr-1756713600003';
+  await page.goto('/');
+  const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
+  const id = 'wi-e2e-refused';
+  await seedFiles(page, {
+    [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    'observaties/obs-e2e-wa3.json': {
+      id: 'obs-e2e-wa3',
+      naam: 'Nog eens alleen A',
+      icon: '🔢',
+      subjects: ['wisa'],
+      jaarlagen: ['5'],
+      schoolsoort: [],
+    },
+    [examFile(id)]: {
+      id,
+      title: 'Matrices',
+      subject: 'wi',
+      kind: 'toets',
+      jaarlaag: '5',
+      schoolsoort: ['Vwo'],
+      subcategory: 'wisa',
+      volgnummer: 503,
+      type: 'regular',
+      diagnostic: false,
+      weging: 1,
+      weging_se: 1,
+      n_term: 1,
+      structureMode: 'roman',
+      obs_ids: ['obs-e2e-wa3'],
+      questions: [{ id: 'q1', section: 'I', number: 1, max_points: 2, rtti: 'R' }],
+    },
+  });
+  await login(page, 'wi', WI_TEACHER);
+  await toetsen(page);
+  await menu(page, id, 'solo', 'Toets bewerken');
+  await page.locator('.wis-sub-field .sub-btn[data-sub="wisb"]').click();
+  await withMock(page, (m, p) => m.fail('writeJson', p), examFile(id));
+  await page.locator('#f-esave').click();
+  const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
+  await ask.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.locator('.toast').last()).toBeVisible();
+  await expect(page.locator('#f-esave')).toBeVisible();
+  expect((await readExam(page, id)).subcategory).toBe('wisa');
+  const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa3.json');
   expect(obs.subjects).toEqual(['wisa']);
 });

@@ -157,7 +157,7 @@ export function resultatenHtml(m: PoModel, view: PoView): string {
 }
 
 /** The category scores of a student, for the tooltips: "Theorie" "6 / 8". */
-export function categoryRows(m: PoModel, r: PoRow): [string, string][] {
+function categoryRows(m: PoModel, r: PoRow): [string, string][] {
   return m.categories.map((c) => {
     const v = r.grading.scores[c.id];
     return [catLabel(c), `${v === undefined ? NONE : v} / ${c.max ?? 0}`];

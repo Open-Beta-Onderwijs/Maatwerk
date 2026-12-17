@@ -12,6 +12,23 @@ const request = (text: string): AiSendRequest => ({
 });
 
 describe('MockAi', () => {
+  // Decision 227 (review 1.0 m28): an unreadable instellingen.json fails closed, as the core.
+  it('fails closed when the school settings cannot be read', async () => {
+    const ai = new MockAi(() => '{kapot');
+    await expect(ai.schoolAllows()).rejects.toMatchObject({
+      code: 'invalid_argument',
+      message: 'De AI-instellingen van de school konden niet gelezen worden.',
+    });
+    expect((await ai.detect('gebr-1', false)).school).toBe(false);
+    await expect(ai.send('gebr-1', 'opd-1', 'claude', request(''), () => {})).rejects.toThrow(
+      'konden niet gelezen worden',
+    );
+  });
+
+  it('is on when the school settings are missing', async () => {
+    expect(await new MockAi(() => null).schoolAllows()).toBe(true);
+  });
+
   it('detects the installed CLIs', async () => {
     const ai = new MockAi();
     const d = await ai.detect('gebr-1', false);

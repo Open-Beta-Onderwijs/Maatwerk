@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The read rules and the other writes as the core has them (`maatwerk-core/src/rights/access/
+// tests.rs`, docs/reference/rights.md). The mock backend uses these functions.
+
+import { describe, expect, it } from 'vitest';
+import { mayReadPath, otherWriteRefusal, pathKind } from './rights';
+
+const nat = { userId: 'u1', role: 'docent:nat' };
+const bestuur = { userId: 'u1', role: 'bestuur:nat' };
+const admin = { userId: 'a', role: 'beheer' };
+const gast = { userId: 'g', role: 'gast:wi' };
+
+describe('pathKind (rights::kind_of)', () => {
+  it('names every kind of file', () => {
+    expect(pathKind('config.json').kind).toBe('config');
+    expect(pathKind('Instellingen.json').kind).toBe('settings');
+    expect(pathKind('afbeeldingen/u1.png')).toEqual({ kind: 'photo', stem: 'u1' });
+    expect(pathKind('2025-2026/students-2025-2026.json').kind).toBe('students');
+    expect(pathKind('2025-2026/groups/g.json').kind).toBe('group');
+    expect(pathKind('2025-2026/exams/t.json').kind).toBe('exam');
+    expect(pathKind('2025-2026/scores/bio/s.json')).toEqual({ kind: 'score', vak: 'bio' });
+    expect(pathKind('templates/rtti/wisb_4.json')).toEqual({ kind: 'rtti', vak: 'wi' });
+    expect(pathKind('opdrachten/o1/opdracht.json')).toEqual({
+      kind: 'opdracht',
+      id: 'o1',
+      json: true,
+    });
+    expect(pathKind('opdrachten/o1/main.typ')).toEqual({ kind: 'opdracht', id: 'o1', json: false });
+    expect(pathKind('berichten-gelezen/u1.json').kind).toBe('berichten');
+    expect(pathKind('elders/x.json').kind).toBe('other');
+  });
+});
+
+describe('mayReadPath (Access::may_read)', () => {
+  it('reads config, school, users and photos without a login, nothing else', () => {
+    for (const p of ['config.json', 'school.json', 'gebruikers/u1.json', 'afbeeldingen/logo.png'])
+      expect(mayReadPath(null, p, null)).toBe(true);
+    for (const p of ['observaties/o.json', '2025-2026/students-2025-2026.json'])
+      expect(mayReadPath(null, p, null)).toBe(false);
+  });
+
+  it('reads exams, groups, rubrics, scores and RTTI of the login vak only', () => {
+    expect(mayReadPath(nat, '2025-2026/exams/t.json', { subject: 'NAT' })).toBe(true);
+    expect(mayReadPath(nat, '2025-2026/exams/t.json', { subject: 'bio' })).toBe(false);
+    expect(mayReadPath(nat, 'rubrics/r.json', { subject: 'bio' })).toBe(false);
+    expect(mayReadPath(nat, '2025-2026/scores/bio/s.json', null)).toBe(false);
+    expect(mayReadPath(nat, 'templates/rtti/nat_3.json', null)).toBe(true);
+    expect(mayReadPath(admin, '2025-2026/scores/bio/s.json', null)).toBe(true);
+    expect(mayReadPath(nat, 'instellingen.json', null)).toBe(false);
+    expect(mayReadPath(admin, 'instellingen.json', null)).toBe(true);
+  });
+
+  it('a gast reads only the opdrachten of its vak (wiskunde variants included)', () => {
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['wisb'] })).toBe(true);
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['bio'] })).toBe(false);
+    // By its path alone, before the content is read (as an exam).
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', null)).toBe(true);
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', {})).toBe(false);
+    expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => null)).toBe(false);
+    expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(false);
+    expect(mayReadPath(nat, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(true);
+  });
+});
+
+describe('otherWriteRefusal (check_other_write)', () => {
+  const exam = pathKind('2025-2026/exams/t.json');
+  const group = pathKind('2025-2026/groups/g.json');
+  const obs = pathKind('observaties/o.json');
+
+  it('nobody writes config or unknown files; the admin everything else', () => {
+    expect(otherWriteRefusal(admin, pathKind('config.json'), null, {})).toMatch(/alleen zelf/);
+    expect(otherWriteRefusal(admin, pathKind('school.json'), {}, {})).toBeNull();
+    expect(otherWriteRefusal(nat, pathKind('school.json'), {}, {})).toMatch(/beheerder/);
+  });
+
+  it('a photo: only the own one', () => {
+    expect(otherWriteRefusal(nat, pathKind('afbeeldingen/u1.jpg'), null, null)).toBeNull();
+    expect(otherWriteRefusal(nat, pathKind('afbeeldingen/logo.png'), null, null)).toMatch(
+      /eigen foto/,
+    );
+  });
+
+  it('exams of the login vak only, before and after', () => {
+    expect(otherWriteRefusal(nat, exam, null, { subject: 'nat' })).toBeNull();
+    expect(otherWriteRefusal(nat, exam, { subject: 'bio' }, { subject: 'nat' })).toMatch(
+      /ander vak/,
+    );
+    expect(otherWriteRefusal(nat, exam, { subject: 'nat' }, { subject: 'bio' })).toMatch(
+      /ander vak/,
+    );
+  });
+
+  it('groups: the bestuur of the vak changes docenten and students only', () => {
+    const old = { subject: 'nat', name: '4a', docenten: [], student_ids: [] };
+    expect(otherWriteRefusal(bestuur, group, old, { ...old, docenten: ['u2'] })).toBeNull();
+    expect(otherWriteRefusal(bestuur, group, old, { ...old, name: '4b' })).toMatch(/beheerder/);
+    expect(otherWriteRefusal(bestuur, group, null, old)).toMatch(/beheerder/);
+    expect(otherWriteRefusal(nat, group, old, { ...old, docenten: ['u2'] })).toMatch(/beheerder/);
+  });
+
+  it('review 1.0 n40: nested group fields compare by value, as the core', () => {
+    const old = { subject: 'nat', extra: { a: 1, b: 2 }, docenten: [], student_ids: [] };
+    const next = { subject: 'nat', extra: { b: 2, a: 1 }, docenten: ['u2'], student_ids: [] };
+    expect(otherWriteRefusal(bestuur, group, old, next)).toBeNull();
+  });
+
+  it('review 1.0 n40: a photo name of only an extension has an empty stem, as the core', () => {
+    expect(pathKind('afbeeldingen/.png')).toEqual({ kind: 'photo', stem: '' });
+  });
+
+  it('observaties: any of their vakken (decision 219); a shared one is not deleted', () => {
+    expect(
+      otherWriteRefusal(nat, obs, { subjects: ['nat', 'bio'] }, { subjects: ['nat', 'bio'] }),
+    ).toBeNull();
+    expect(
+      otherWriteRefusal(nat, obs, { subjects: ['bio'] }, { subjects: ['bio', 'nat'] }),
+    ).toMatch(/ander vak/);
+    expect(otherWriteRefusal(nat, obs, { subjects: ['nat'] }, { subjects: ['bio'] })).toMatch(
+      /eigen vak/,
+    );
+    expect(otherWriteRefusal(nat, obs, { subjects: ['nat', 'bio'] }, null)).toMatch(
+      /ook bij een ander vak/,
+    );
+    expect(otherWriteRefusal(nat, obs, { subjects: ['nat'] }, null)).toBeNull();
+  });
+});

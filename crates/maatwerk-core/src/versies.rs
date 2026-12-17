@@ -28,10 +28,10 @@ use crate::paths::RelPath;
 use crate::rights::{self, Session};
 use crate::storage::{Expect, Storage, stamp_meta};
 
-pub const VERSIE_FIELD: &str = "versie";
-pub const VERSIE_GROEP_FIELD: &str = "versieGroep";
+pub(crate) const VERSIE_FIELD: &str = "versie";
+pub(crate) const VERSIE_GROEP_FIELD: &str = "versieGroep";
 /// The first opdracht with a `versie` raises `minAppVersion` to this (decision 156).
-pub const VERSIES_MIN_APP_VERSION: &str = "0.45.0";
+pub(crate) const VERSIES_MIN_APP_VERSION: &str = "0.45.0";
 
 fn refuse(message: String) -> Error {
     Error::InvalidArgument { message }
@@ -43,7 +43,7 @@ fn field<'a>(value: &'a Value, field: &str) -> Option<&'a Value> {
 }
 
 /// The opdracht's letter when it is a valid one.
-pub fn letter_of(value: &Value) -> Option<char> {
+pub(crate) fn letter_of(value: &Value) -> Option<char> {
     let s = field(value, VERSIE_FIELD)?.as_str()?;
     let mut chars = s.chars();
     match (chars.next(), chars.next()) {
@@ -53,17 +53,17 @@ pub fn letter_of(value: &Value) -> Option<char> {
 }
 
 /// The opdracht's group id, when it has one (not checked).
-pub fn group_of(value: &Value) -> Option<&str> {
+pub(crate) fn group_of(value: &Value) -> Option<&str> {
     field(value, VERSIE_GROEP_FIELD)?.as_str()
 }
 
 /// Whether the opdracht carries a `versie` at all (valid or not).
-pub fn has_versie(value: &Value) -> bool {
+pub(crate) fn has_versie(value: &Value) -> bool {
     field(value, VERSIE_FIELD).is_some()
 }
 
 /// What is wrong with the opdracht's `versie` and `versieGroep` on their own, in Dutch.
-pub fn versie_problem(value: &Value) -> Option<String> {
+pub(crate) fn versie_problem(value: &Value) -> Option<String> {
     if let Some(v) = field(value, VERSIE_FIELD)
         && letter_of(value).is_none()
     {
@@ -85,7 +85,7 @@ pub fn versie_problem(value: &Value) -> Option<String> {
 
 /// The letter "Versie toevoegen" gives after `taken`: the one after the highest, `A` when none
 /// is taken, `None` after `Z` (decision 152).
-pub fn next_letter(taken: impl IntoIterator<Item = char>) -> Option<char> {
+pub(crate) fn next_letter(taken: impl IntoIterator<Item = char>) -> Option<char> {
     match taken.into_iter().max() {
         None => Some('A'),
         Some('Z') => None,
@@ -99,7 +99,7 @@ fn suggest(taken: &[char]) -> Option<char> {
 }
 
 /// The letters of group `group` among `all` (every `opdracht.json`), without opdracht `skip`.
-pub fn group_letters(all: &[Value], group: &str, skip: Option<&str>) -> Vec<char> {
+pub(crate) fn group_letters(all: &[Value], group: &str, skip: Option<&str>) -> Vec<char> {
     let mut out: Vec<char> = all
         .iter()
         .filter(|o| group_of(o) == Some(group))
@@ -126,7 +126,7 @@ fn duplicate_problem(all: &[Value], id: &str, value: &Value) -> Option<String> {
 }
 
 /// `opdrachten/<id>/opdracht.json` (folder and file name in any ASCII case): the id.
-pub fn opdracht_json_id(rel: &str) -> Option<&str> {
+pub(crate) fn opdracht_json_id(rel: &str) -> Option<&str> {
     let id = rights::opdracht_of(rel)?;
     let file = rel.rsplit('/').next()?;
     (rel.matches('/').count() == 2 && file.eq_ignore_ascii_case("opdracht.json")).then_some(id)
@@ -140,12 +140,36 @@ pub(crate) fn guard_opdracht_write(storage: &Storage, id: &str, value: &Value) -
         return Err(refuse(problem));
     }
     if group_of(value).is_some() {
-        let all = opdracht_images::read_all(storage)?;
+        let all = read_all_others(storage, id)?;
         if let Some(problem) = duplicate_problem(&all, id, value) {
             return Err(refuse(problem));
         }
     }
     Ok(has_versie(value))
+}
+
+/// Every `opdracht.json` but `except`'s, fail-closed (review 1.0 n25): one that does not read
+/// (tampered, corrupt) refuses, since its letter would be given out again. `except` itself is
+/// left out: its own letter never counts against it, and a restore may replace an unreadable one.
+fn read_all_others(storage: &Storage, except: &str) -> Result<Vec<Value>> {
+    let mut out = Vec::new();
+    for id in storage.list_dir(&RelPath::parse("opdrachten")?, true)? {
+        if id.eq_ignore_ascii_case(except) || check_opdracht_id(&id).is_err() {
+            continue;
+        }
+        match storage.read_json(&opdracht_json(&id)?) {
+            Ok(Some(v)) if !v.is_null() => out.push(v),
+            Ok(_) => {}
+            Err(Error::Tampered { .. } | Error::CorruptJson { .. }) => {
+                return Err(refuse(format!(
+                    "Opdracht {id} is onleesbaar, dus is niet te zien welke versieletters vrij \
+                     zijn. Herstel het bestand via Gegevenscontrole."
+                )));
+            }
+            Err(e) => return Err(e),
+        }
+    }
+    Ok(out)
 }
 
 fn opdracht_json(id: &str) -> Result<RelPath> {
@@ -233,7 +257,7 @@ fn add_version_with(
         }
     };
 
-    let all = opdracht_images::read_all(storage)?;
+    let all = read_all_others(storage, id)?;
     let mut taken = group_letters(&all, &group, Some(id));
     taken.push(own);
     let Some(letter) = next_letter(taken.iter().copied()) else {

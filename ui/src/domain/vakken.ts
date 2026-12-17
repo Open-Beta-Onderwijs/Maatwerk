@@ -1,11 +1,31 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The vakken an observatie or opdracht can name (codes and UI labels; wiskunde per subcategory).
+// The vak names live here once (review 1.0 n61); other tables build on them.
+
+/** The vak keys a group, exam or gebruiker can have. */
+export type VakKey = 'nat' | 'bio' | 'schk' | 'wi';
+
+/** The full UI name of each vak, in chip order. */
+export const VAK_NAMES: Readonly<Record<VakKey, string>> = {
+  bio: 'Biologie',
+  nat: 'Natuurkunde',
+  schk: 'Scheikunde',
+  wi: 'Wiskunde',
+};
+
+/** The full UI name of each wiskunde bovenbouw variant. */
+export const WI_VARIANT_NAMES: Readonly<Record<string, string>> = {
+  wisa: 'Wiskunde A',
+  wisb: 'Wiskunde B',
+  wisc: 'Wiskunde C',
+  wisd: 'Wiskunde D',
+};
 
 export const VAK_CHIPS: readonly [code: string, label: string][] = [
-  ['bio', 'Biologie'],
-  ['nat', 'Natuurkunde'],
-  ['schk', 'Scheikunde'],
+  ['bio', VAK_NAMES.bio],
+  ['nat', VAK_NAMES.nat],
+  ['schk', VAK_NAMES.schk],
   ['wisob', 'Wis OB'],
   ['wisa', 'WisA'],
   ['wisb', 'WisB'],
@@ -13,7 +33,8 @@ export const VAK_CHIPS: readonly [code: string, label: string][] = [
   ['wisd', 'WisD'],
 ];
 
-const WI_VARIANT_CODES = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
+/** The wiskunde variant codes (`wisob` onderbouw, `wisa`-`wisd` bovenbouw), in chip order. */
+export const WI_VARIANT_CODES: readonly string[] = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
 
 /** The wiskunde variant chips (code, label), for a copy to wiskunde (step 50.0b). */
 export const WI_VARIANT_CHIPS = VAK_CHIPS.filter(([code]) => WI_VARIANT_CODES.includes(code));

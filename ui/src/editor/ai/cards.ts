@@ -5,7 +5,8 @@
 // after a run, the error and end-state cards, and the diff card with Bekijken and Toepassen.
 
 import type { CheckReport, ProposalView, RunSummary } from '../../bridge/ai-api';
-import { h, icon, copyText, type IconName } from './dom';
+import { copyText, h } from '../../utils/dom';
+import { icon, type IconName } from './dom';
 import {
   appliedText,
   changesPill,
@@ -382,8 +383,15 @@ export type DiffCardState =
 /** What became of a proposal that no longer has its card (user, 2026-11-20). */
 export type ProposalFate = 'applied' | 'replaced' | 'notApplied';
 
-/** The one-line status of an older proposal: Toegepast, Vervangen, Niet toegepast. */
-export function proposalStatus(fate: ProposalFate): HTMLElement {
+/**
+ * The one-line status of an older proposal: Toegepast, Vervangen, Niet toegepast. `earlier`:
+ * the last applied change of this editor session, which keeps Ongedaan maken until the next
+ * change is applied (decision 229, review 1.0 m22).
+ */
+export function proposalStatus(
+  fate: ProposalFate,
+  earlier?: { undo: (() => void) | null; message?: string | undefined } | null,
+): HTMLElement {
   const [ic, text]: [IconName, string] =
     fate === 'applied'
       ? ['check', 'Voorstel toegepast']
@@ -395,6 +403,14 @@ export function proposalStatus(fate: ProposalFate): HTMLElement {
     { class: `ai-proposal-status is-${fate}` },
     icon(ic, 13, fate === 'applied' ? 2.6 : 2.2),
     h('span', {}, text),
+    earlier?.undo
+      ? h(
+          'button',
+          { type: 'button', class: 'ai-link', onclick: () => earlier.undo?.() },
+          'Ongedaan maken',
+        )
+      : null,
+    earlier?.message ? h('span', { class: 'ai-proposal-note' }, earlier.message) : null,
   );
 }
 

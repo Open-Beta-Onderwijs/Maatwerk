@@ -9,6 +9,7 @@
 // or the version in the preview) with the others drawn behind it and a pill on its bottom edge,
 // followed by its tray (opdrachten/versions.ts opens it).
 
+import { compareNames } from '../../domain/ids';
 import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
 import type { Observatie, Opdracht } from '../../domain/types';
@@ -31,11 +32,11 @@ export function compareOpdrachten(a: OpdFields, b: OpdFields): number {
   const la = low(a);
   const lb = low(b);
   if (la !== lb) return la < lb ? -1 : 1;
-  return (a.naam ?? '').localeCompare(b.naam ?? '', 'nl');
+  return compareNames(a.naam, b.naam);
 }
 
 /** The letter badge before the name (spec 3); "" without a letter. */
-export function versionBadge(o: OpdFields): string {
+function versionBadge(o: OpdFields): string {
   const l = letterOf(o);
   return l
     ? `<span class="vbadge" title="Versie ${esc(l)}"><span class="skel-sr">Versie </span>${esc(l)}</span>`

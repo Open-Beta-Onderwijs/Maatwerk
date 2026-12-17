@@ -23,9 +23,9 @@ use zeroize::Zeroizing;
 use super::{VaultError, random};
 
 /// The key file's name in the data root (plain: nothing opens before it is read).
-pub const KEY_FILE: &str = "sleutels.json";
+pub(crate) const KEY_FILE: &str = "sleutels.json";
 /// `sleutels.json` `format`.
-pub const KEY_FILE_FORMAT: u32 = 1;
+pub(crate) const KEY_FILE_FORMAT: u32 = 1;
 
 // The public test KEK of debug and test builds (ADR-0012 item 4). Not a secret: data under it
 // is test data, and a release app refuses it (`VaultError::TestKey`).
@@ -111,7 +111,8 @@ impl Kek {
         self.id
     }
 
-    pub fn is_test(&self) -> bool {
+    #[cfg(test)]
+    pub(crate) fn is_test(&self) -> bool {
         self.id == test_kek_id()
     }
 
@@ -135,7 +136,7 @@ fn kek_id(key: &[u8; 32]) -> KeyId {
     KeyId([digest[0], digest[1], digest[2], digest[3]])
 }
 
-pub fn test_kek_id() -> KeyId {
+pub(crate) fn test_kek_id() -> KeyId {
     kek_id(&TEST_KEK)
 }
 
@@ -261,7 +262,8 @@ impl KeyFile {
         Ok((file, keys))
     }
 
-    /// A new content key that becomes current (rotation). The name key stays.
+    /// A new content key that becomes current (rotation). The name key stays. No caller yet: key
+    /// rotation is planned, the tests prove that a file with two keys opens.
     pub fn rotate(&mut self, kek: &Kek) -> Result<KeyId, VaultError> {
         self.check_kek(kek)?;
         let mut id = KeyId::random()?;

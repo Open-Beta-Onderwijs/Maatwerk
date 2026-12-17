@@ -6,6 +6,8 @@
 // are checked live with the core's code (WebAssembly); Opslaan stays disabled while anything is
 // invalid. While a PO uses the rubric, categories, maxima and soort are locked (decision 20).
 
+import { compareNames } from '../domain/ids';
+import { userMessage } from '../bridge/errors';
 import { closeModal, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
 import { setBusy } from '../components/button';
@@ -38,6 +40,7 @@ import {
   soortSegmented,
 } from './rubric-levels';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
+import { parseDecimal } from '../domain/format';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import {
   RUBRIC_BERICHTEN_BUTTON_HTML,
@@ -65,11 +68,9 @@ export interface RubricEditorOptions {
   onSaved?: () => unknown;
 }
 
-/** Whole numbers and decimal commas as typed; empty or not a number is null. */
+/** Whole numbers and decimal commas as typed (`parseDecimal`); empty or not a number is null. */
 function parseNum(text: string): number | null {
-  const t = text.trim().replace(',', '.');
-  if (!t) return null;
-  const n = Number(t);
+  const n = parseDecimal(text);
   return Number.isFinite(n) ? n : null;
 }
 
@@ -123,7 +124,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
   const locked = uses > 0;
   const poObs: Obs[] = (Store.getObservatiesSync() as Obs[])
     .filter((o) => obsHasToetstype(o, 'po'))
-    .sort((a, b) => (a.naam ?? '').localeCompare(b.naam ?? '', 'nl', { sensitivity: 'base' }));
+    .sort((a, b) => compareNames(a.naam, b.naam));
   const obsById = new Map((Store.getObservatiesSync() as Obs[]).map((o) => [o.id, o]));
   // The school's own schoolsoorten (board 16 shows three), plus any the rubric already has.
   const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];
@@ -148,7 +149,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
         </div>
         <div class="form-group">
           <label>Schoolsoort</label>
-          <div class="exam-chips" id="rubric-ss">${toggles('ss-btn exam-chip', 'ss', ssOptions, draft.schoolsoort, usedSs)}</div>
+          <div class="exam-chips" id="rubric-ss">${toggles('tog-btn--control ss-btn exam-chip', 'ss', ssOptions, draft.schoolsoort, usedSs)}</div>
         </div>
         <div class="form-group">
           <label>Vak</label>
@@ -156,7 +157,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
         </div>
         <div class="form-group">
           <label>Jaarlagen</label>
-          <div class="btn-toggle-group" id="rubric-jl">${toggles('jl-btn', 'jl', JAARLAGEN, draft.jaarlagen, usedJl)}</div>
+          <div class="btn-toggle-group" id="rubric-jl">${toggles('tog-btn--square jl-btn', 'jl', JAARLAGEN, draft.jaarlagen, usedJl)}</div>
         </div>
         <div class="form-group rubric-f-total">
           <label>Totaal</label>
@@ -491,8 +492,8 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
           await Store.upsertRubric(cleaned(draft));
         } catch (err) {
           if ((err as { code?: string }).code !== 'refused') throw err;
-          note.textContent = (err as Error).message;
-          toast((err as Error).message, 'error');
+          note.textContent = userMessage(err);
+          toast(userMessage(err), 'error');
           return;
         } finally {
           setBusy(saveBtn, false);

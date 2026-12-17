@@ -10,7 +10,7 @@ import type { Group, StudentId } from './types';
 import { opaqueId } from './v2';
 
 /** Group fields shown in the overview, in display order. */
-export const GROUP_FIELDS = [
+const GROUP_FIELDS = [
   'name',
   'jaarlaag',
   'subject',
@@ -19,9 +19,9 @@ export const GROUP_FIELDS = [
   'docenten',
 ] as const;
 
-export type GroupField = (typeof GROUP_FIELDS)[number];
+type GroupField = (typeof GROUP_FIELDS)[number];
 
-export interface GroupFieldChange {
+interface GroupFieldChange {
   field: GroupField;
   before: unknown;
   after: unknown;
@@ -75,30 +75,36 @@ export function groupOverwrites(existing: Group[], incoming: Group[]): GroupOver
 
 /**
  * Group names compare as the v1 id did (`makeGroupId`'s slug): case, spaces and punctuation
- * do not matter, so "3a nat" matches "3A-Nat" as before (review 7a m7).
+ * do not matter, so "3a nat" matches "3A-Nat" as before (review 7a m7). Accents are folded
+ * ("3é nat" is "3e nat") and other letters kept, so "Δ nat" and "Ж nat" stay two groups
+ * (review 1.0 m48; the v1 slug dropped every non-ASCII letter).
  */
 const nameKey = (name: unknown) =>
   String(name ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
     .replace(/^-|-$/g, '');
 
 /**
  * Ids for imported groups (C10): an existing group with the same name in the
  * year keeps its id, so a re-import replaces it (D34) as the v1 id scheme did;
- * a new name gets a fresh opaque id. Returns new objects.
+ * a new name gets a fresh opaque id. A name without letters or digits matches
+ * nothing and always gets its own id. Returns new objects.
  */
 export function withImportIds<T extends Pick<Group, 'name'>>(
   existing: Pick<Group, 'id' | 'name'>[],
   incoming: T[],
 ): (T & { id: string })[] {
   const byName = new Map(existing.map((g) => [nameKey(g.name), g.id]));
+  byName.delete('');
   return incoming.map((g) => {
     const key = nameKey(g.name);
-    let id = byName.get(key);
+    let id = key ? byName.get(key) : undefined;
     if (!id) {
       id = opaqueId('groep');
-      byName.set(key, id); // the same name twice in one file is one group
+      if (key) byName.set(key, id); // the same name twice in one file is one group
     }
     return { ...g, id };
   });

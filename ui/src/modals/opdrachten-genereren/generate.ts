@@ -3,11 +3,11 @@
 // Generating the opdrachten (one block per student, each on an odd page) or the answer key, and
 // showing the PDF. A failed batch lists every failed opdracht (T23).
 
-import { closeModal } from '../../shell/modals';
 import type { Dialog } from '../../components/dialog';
 import { esc } from '../../utils/html';
 import { toast } from '../../shell/toast';
 import type { BatchJob, RenderedBatch } from '../../bridge/api';
+import { userMessage } from '../../bridge/errors';
 import { printName } from '../../domain/print';
 import type { Opdracht } from '../../domain/types';
 import { renderWarningsHtml } from '../../components/render-warnings';
@@ -134,7 +134,7 @@ export async function generate(
       outputName: kind === 'key' ? 'antwoordsleutel.pdf' : 'opdrachten.pdf',
     });
   } catch (e) {
-    error = String((e as Error)?.message ?? e);
+    error = userMessage(e);
   } finally {
     offProgress();
     state.busy = false;
@@ -170,7 +170,7 @@ export async function generate(
         fixWithAi(f, p) {
           const o = opdracht(f.opdrachtId);
           if (!o) return toast('Deze opdracht bestaat niet meer.', 'error');
-          closeModal();
+          dialog.close();
           // Filled, not sent: the teacher sends it (decision 75). The batch is rerun by hand.
           openEditor(o, {
             provider: p.key,
@@ -188,7 +188,7 @@ export async function generate(
         openInEditor(f) {
           const o = opdracht(f.opdrachtId);
           if (!o) return toast('Deze opdracht bestaat niet meer.', 'error');
-          closeModal();
+          dialog.close();
           openEditor(o);
         },
       }),

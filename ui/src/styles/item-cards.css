@@ -238,6 +238,8 @@
 /* ── Preview panel (spec 4.17, board 58; components/preview-panel, Opdrachten and Rubrics) ── */
 #opdracht-list,
 #rubric-list {
+  --opd-preview-h: calc(100vh - 200px); /* panel.ts sets both from the screen head */
+  --opd-sticky-top: 180px;
   position: relative;
 }
 /* Pinned: the cards stand where preview.ts puts them, and move there. */
@@ -278,11 +280,6 @@
 }
 .opd-view--open {
   min-height: var(--opd-preview-h);
-}
-#opdracht-list,
-#rubric-list {
-  --opd-preview-h: calc(100vh - 200px); /* panel.ts sets both from the screen head */
-  --opd-sticky-top: 180px;
 }
 .opd-preview-panel {
   position: sticky;
@@ -382,7 +379,7 @@
 }
 .pv-switch-opt[aria-checked='true'] {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 .pv-add-version {
   display: inline-flex;
@@ -494,7 +491,7 @@
   padding: 6px 12px;
   transform: translateX(-50%);
   border-radius: 999px;
-  background: #fff; /* on the white page shape, in both themes */
+  background: var(--paper); /* on the white page shape, in both themes */
   color: #5d6675;
   font-size: 13px;
   font-weight: 600;
@@ -538,7 +535,7 @@
   flex: none;
   width: min(520px, 100%);
   aspect-ratio: 210 / 297;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 2px 10px rgba(16, 24, 40, 0.18);
 }
 img.opd-page {

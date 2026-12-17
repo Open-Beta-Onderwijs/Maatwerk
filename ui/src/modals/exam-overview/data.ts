@@ -43,7 +43,7 @@ export interface StudentData {
   obs: string[];
 }
 
-export interface ObsCount {
+interface ObsCount {
   count: number;
   byGroup: Record<string, number>;
   byGradeGroup: number[];
@@ -54,7 +54,7 @@ export interface Graded {
   grade: number;
 }
 
-export interface GroupStats {
+interface GroupStats {
   group: Group;
   grades: number[];
   attempts: StatAttempt[];
@@ -206,4 +206,20 @@ export async function loadExamOverview(
     observaties,
     obs,
   };
+}
+
+/**
+ * A background refresh: the overview of the exam as it is now. A colleague may have changed its
+ * N-term or a maximum, and the store holds such an exam as a new object, so the exam is read
+ * again instead of reusing the one the overview opened with (review 1.0 M10). `'gone'` when the
+ * exam was deleted.
+ */
+export async function reloadExamOverview(
+  examId: string,
+  year: string,
+  isSummary: boolean,
+): Promise<ExamOverviewData | 'gone'> {
+  const exam = ((await Store.getExams(year)) as Exam[]).find((e) => e.id === examId);
+  if (!exam) return 'gone';
+  return loadExamOverview(exam, year, null, isSummary);
 }

@@ -25,7 +25,7 @@ use crate::typst_svc::{
 };
 
 /// The `schema` value of a [`CheckReport`]; bump the number on an incompatible change.
-pub const CHECK_SCHEMA: &str = "maatwerk-assignment-check/1";
+pub(crate) const CHECK_SCHEMA: &str = "maatwerk-assignment-check/1";
 
 /// The entry file of an opdracht folder.
 const MAIN: &str = "main.typ";
@@ -112,7 +112,7 @@ impl Assignment {
 
 /// True for a folder with `main.typ` and `opdracht.typ` and without a data folder's
 /// `config.json`.
-pub fn is_opdracht_folder(dir: &Path) -> bool {
+pub(crate) fn is_opdracht_folder(dir: &Path) -> bool {
     dir.join(MAIN).is_file()
         && dir.join("opdracht.typ").is_file()
         && !dir.join("config.json").exists()
@@ -288,46 +288,14 @@ pub fn check(
 }
 
 /// Runs `work` on its own thread and waits at most `limit` (Step 9 m3: the headless check and
-/// render get a time limit). `None` on a time-out: Typst cannot cancel a compile, so the thread
-/// is abandoned; callers are short-lived processes that exit soon after.
+/// render get a time limit). `None` when it was given up on: Typst cannot cancel a compile, so
+/// the thread is abandoned. The render helper of the Typst service (review 1.0 m18), so a panic
+/// in `work` is a panic here, not a time-out.
 pub fn with_time_limit<T: Send + 'static>(
     limit: std::time::Duration,
     work: impl FnOnce() -> T + Send + 'static,
 ) -> Option<T> {
-    with_time_limit_or(limit, || false, work)
-}
-
-/// [`with_time_limit`], also giving up as soon as `stop` says so (checked every 50 ms; the AI
-/// run's Stop and deadline, review 40 n4). Work given up on runs to its end on its thread.
-pub fn with_time_limit_or<T: Send + 'static>(
-    limit: std::time::Duration,
-    stop: impl Fn() -> bool,
-    work: impl FnOnce() -> T + Send + 'static,
-) -> Option<T> {
-    use std::sync::mpsc::RecvTimeoutError;
-    const TICK: std::time::Duration = std::time::Duration::from_millis(50);
-    if stop() {
-        return None;
-    }
-    let (tx, rx) = std::sync::mpsc::sync_channel(1);
-    std::thread::spawn(move || {
-        let _ = tx.send(work());
-    });
-    let until = std::time::Instant::now() + limit;
-    loop {
-        let left = until.saturating_duration_since(std::time::Instant::now());
-        if left.is_zero() {
-            return None;
-        }
-        match rx.recv_timeout(left.min(TICK)) {
-            Ok(v) => return Some(v),
-            Err(RecvTimeoutError::Disconnected) => return None,
-            Err(RecvTimeoutError::Timeout) => {}
-        }
-        if stop() {
-            return None;
-        }
-    }
+    crate::typst_svc::run_limited(limit, || false, work).ok()
 }
 
 /// Compiles the opdracht to PDF, with the placeholder header.
@@ -374,6 +342,10 @@ const EXPORT_README_TEXT: &str = include_str!("../assets/export-readme.txt");
 /// Writes [`export_files`] into `dir` (created when missing) for an external editor such as
 /// tinymist, or the plain Typst CLI. A file that exists with other content is left alone and
 /// the export fails before writing anything, unless `overwrite`. Returns the written paths.
+#[allow(
+    clippy::disallowed_methods,
+    reason = "local: the export folder the teacher picked, compared with small bundled files"
+)]
 pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
     let files = export_files();
     if !overwrite {
@@ -405,10 +377,12 @@ pub fn export_lib(dir: &Path, overwrite: bool) -> Result<Vec<String>> {
             fs::create_dir_all(parent).map_err(io_err)?;
         }
         // Through a temp file and a rename: a failed write never leaves half a file.
-        let tmp = path.with_extension(format!(
-            "{}.maatwerk-tmp",
-            path.extension().and_then(|e| e.to_str()).unwrap_or("")
-        ));
+        let tmp = {
+            // `LICENSE.maatwerk-tmp`, not `LICENSE..maatwerk-tmp` (review 1.0 n13).
+            let mut tmp = path.clone().into_os_string();
+            tmp.push(".maatwerk-tmp");
+            std::path::PathBuf::from(tmp)
+        };
         fs::write(&tmp, bytes).map_err(io_err)?;
         if let Err(e) = fs::rename(&tmp, &path) {
             let _ = fs::remove_file(&tmp);

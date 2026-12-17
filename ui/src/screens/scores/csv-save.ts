@@ -3,6 +3,7 @@
 // "Scores exporteren naar CSV" in a test's or PO's ⋮ menu (user, 2026-12-10): reads what the
 // Scores invoeren table reads, builds the CSV (csv-export.ts) and asks where to save it.
 
+import { userMessage } from '../../bridge/errors';
 import { attemptCode } from '../../domain/exam-info';
 import type { Exam, Student } from '../../domain/types';
 import { loadPoContext, poCsvRows } from '../../modals/po-scores';
@@ -12,7 +13,7 @@ import { examScoresCsv, poScoresCsv, type CsvGroup } from './csv-export';
 import { examGroups, examObservaties, groupStudentsOf } from './roster';
 
 /** "4A01 Mechanica.csv": the badge code and title, without characters a file name refuses. */
-export function csvFileName(
+function csvFileName(
   exam: Pick<
     Exam,
     | 'title'
@@ -55,7 +56,7 @@ export async function exportExamScoresCsv(examId: string, year: string): Promise
     }
     await save(exam, examScoresCsv(exam, groups, examObservaties(exam)));
   } catch (e) {
-    toast(e instanceof Error ? e.message : String(e), 'error');
+    toast(userMessage(e), 'error');
   }
 }
 
@@ -66,6 +67,6 @@ export async function exportPoScoresCsv(examId: string, year: string): Promise<v
     if (!ctx) return;
     await save(ctx.exam, poScoresCsv(ctx.rubric?.categories ?? [], poCsvRows(ctx)));
   } catch (e) {
-    toast(e instanceof Error ? e.message : String(e), 'error');
+    toast(userMessage(e), 'error');
   }
 }

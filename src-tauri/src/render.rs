@@ -15,11 +15,13 @@ use maatwerk_core::typst_svc::{
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
-use tauri::{AppHandle, State};
+use tauri::{AppHandle, Runtime, State};
 use tauri_plugin_opener::OpenerExt;
 use tauri_specta::Event;
 
-use crate::commands::{Res, blocking};
+use crate::commands::{
+    Res, blocking, check_opdracht_change, check_opdracht_read, require_admin, require_login,
+};
 use crate::error::CommandError;
 use crate::state::{Core, Shared};
 
@@ -133,6 +135,7 @@ fn invalid_file_name(name: &str) -> CommandError {
 
 /// The opdracht folder `opdrachten/<id>/` as a project (C14).
 fn opdracht_project(core: &Core, opdracht_id: &str) -> Res<TypstProject> {
+    check_opdracht_read(core, opdracht_id)?;
     Ok(TypstProject::opdracht(
         core.storage()?.data_dir(),
         opdracht_id,
@@ -151,6 +154,7 @@ pub async fn render_rapport_pdf(
 ) -> Res<RenderedPdf> {
     let _ = exam_id;
     blocking(state, move |c| {
+        require_login(c)?;
         let data = RapportData {
             exam_info,
             students,
@@ -180,6 +184,7 @@ pub async fn render_po_rapport_pdf(
 ) -> Res<RenderedPdf> {
     let _ = exam_id;
     blocking(state, move |c| {
+        require_login(c)?;
         let data = PoRapportData { po_info, students };
         let compiled = typst_svc::render_po_rapport_pdf(
             c.fonts(),
@@ -203,6 +208,7 @@ pub async fn render_po_rapport_pdf(
 #[specta::specta]
 pub async fn render_rubric_pdf(state: State<'_, Shared>, rubric_info: Value) -> Res<RenderedPdf> {
     blocking(state, move |c| {
+        require_login(c)?;
         let data = RubricPrintData { rubric_info };
         let compiled =
             typst_svc::render_rubric_pdf(c.fonts(), &data, c.storage()?.data_dir(), local_now())
@@ -221,6 +227,7 @@ pub async fn render_rubric_pdf(state: State<'_, Shared>, rubric_info: Value) -> 
 #[specta::specta]
 pub async fn render_rubric_svg(state: State<'_, Shared>, rubric_info: Value) -> Res<RenderedSvg> {
     blocking(state, move |c| {
+        require_login(c)?;
         let data = RubricPrintData { rubric_info };
         let compiled = typst_svc::render_rubric_svg_pages(
             c.fonts(),
@@ -289,9 +296,13 @@ pub async fn render_assignment_batch(
         let include_answers = opts.include_answers.unwrap_or(true);
         let mut batch = Vec::with_capacity(jobs.len());
         let mut notes = Vec::new();
+        // Once per opdracht, not per job (review 1.0 n14: a class batch read the same files
+        // 30 times).
+        let mut checked = std::collections::HashSet::new();
         for job in &jobs {
             let mode = job_mode(job.mode.as_deref());
             if mode == Mode::Plain
+                && checked.insert(job.opdracht_id.as_str())
                 && let Some(note) = plain_mode_note(c, &job.opdracht_id)?
             {
                 notes.push(note);
@@ -351,7 +362,10 @@ fn job_mode(mode: Option<&str>) -> Mode {
 /// the editor does). A copy the teacher changed is left alone; it may still draw the student
 /// block, which the returned note says.
 fn plain_mode_note(c: &Core, opdracht_id: &str) -> Res<Option<String>> {
-    let files = typst_svc::check_project_files(c.storage()?, opdracht_id)?;
+    check_opdracht_read(c, opdracht_id)?;
+    // Only an opdracht the session may change is updated (step 55a.3).
+    let may_update = check_opdracht_change(c, opdracht_id).is_ok();
+    let files = typst_svc::project_files(c.storage()?, opdracht_id, may_update)?;
     Ok(main_typ_note(&files))
 }
 
@@ -385,8 +399,13 @@ fn header(value: Option<Value>) -> Res<OpdrachtHeader> {
 /// shared folder (ADR-0002 section 7, review 6a M1).
 #[tauri::command]
 #[specta::specta]
-pub async fn open_path(state: State<'_, Shared>, app: AppHandle, target: String) -> Res<()> {
+pub async fn open_path<R: Runtime>(
+    state: State<'_, Shared>,
+    app: AppHandle<R>,
+    target: String,
+) -> Res<()> {
     let path = blocking(state, move |c| {
+        require_login(c)?;
         Ok(outputs::openable_path(c.storage()?, c.outputs()?, &target)?)
     })
     .await?;
@@ -397,12 +416,14 @@ pub async fn open_path(state: State<'_, Shared>, app: AppHandle, target: String)
 /// path-checked in the core (`outputs::openable_folder`).
 #[tauri::command]
 #[specta::specta]
-pub async fn open_data_folder(
+pub async fn open_data_folder<R: Runtime>(
     state: State<'_, Shared>,
-    app: AppHandle,
+    app: AppHandle<R>,
     rel_path: String,
 ) -> Res<()> {
     let path = blocking(state, move |c| {
+        // The admin's "Map openen" (Instellingen, Gegevenscontrole; step 55a.3).
+        require_admin(c)?;
         Ok(outputs::openable_folder(c.storage()?, &rel_path)?)
     })
     .await?;
@@ -414,13 +435,14 @@ pub async fn open_data_folder(
 /// says where the copy was saved.
 #[tauri::command]
 #[specta::specta]
-pub async fn print_pdf(
+pub async fn print_pdf<R: Runtime>(
     state: State<'_, Shared>,
-    app: AppHandle,
+    app: AppHandle<R>,
     pdf_path: String,
     name: PrintNameArg,
 ) -> Res<String> {
     let (rel, abs) = blocking(state, move |c| {
+        require_login(c)?;
         let pdf = c.outputs()?.read(&pdf_path)?;
         let storage = c.storage()?;
         let name = PrintName {
@@ -445,7 +467,10 @@ pub async fn print_pdf(
 
 /// ShellExecute can block (file associations, a slow share): off the async runtime (m5).
 /// ShellExecute does not take `\\?\` paths, so the prefix goes (0.4.1).
-pub(crate) async fn open_with_os(app: AppHandle, path: std::path::PathBuf) -> Res<()> {
+pub(crate) async fn open_with_os<R: Runtime>(
+    app: AppHandle<R>,
+    path: std::path::PathBuf,
+) -> Res<()> {
     let path = maatwerk_core::paths::os_path(&path);
     tauri::async_runtime::spawn_blocking(move || {
         app.opener()

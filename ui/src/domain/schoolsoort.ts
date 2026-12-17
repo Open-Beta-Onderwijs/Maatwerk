@@ -12,5 +12,3 @@ export const SCHOOLSOORTEN = [
   'Vwo',
   'Gymnasium',
 ] as const;
-
-export type Schoolsoort = (typeof SCHOOLSOORTEN)[number];

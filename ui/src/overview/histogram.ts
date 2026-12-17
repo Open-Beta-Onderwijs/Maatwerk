@@ -13,7 +13,7 @@ import { esc } from '../utils/html';
 
 export type HistStep = 0.5 | 1;
 
-export interface HistBar {
+interface HistBar {
   n: number;
   /** Bar height in px (2 for an empty bin). */
   height: number;
@@ -76,7 +76,7 @@ export function histogramHtml(model: HistModel, { height = 100, label }: Histogr
 }
 
 /** The "Stapgrootte: 0,5 punten / 1 punt" toggle (default 0,5). */
-export function stepToggleHtml(step: HistStep): string {
+function stepToggleHtml(step: HistStep): string {
   const btn = (v: HistStep, text: string) =>
     `<button type="button" class="tog-btn hist-bin-btn${step === v ? ' selected' : ''}" data-bin="${v}" aria-pressed="${step === v}">${text}</button>`;
   return (

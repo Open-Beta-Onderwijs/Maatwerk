@@ -7,7 +7,7 @@ Self-contained: this file is all you need to write or fix an opdracht. Full form
 
 A Dutch secondary-school teacher gives a student a short remedial assignment ("opdracht") after
 an exam: an explanation ("uitleg") and exercises ("opgaven") made of questions ("vragen"), each
-with points ("punten") and an answer ("antwoord"). It is written in **Typst 0.14** and printed per
+with points ("punten") and an answer ("antwoord"). It is written in **Typst 0.15** and printed per
 student; the answers are printed upside down at the bottom, and there is a separate answer key.
 
 One opdracht is one folder. **You edit only `opdracht.typ`** (and may add images to `images/`):

@@ -228,7 +228,7 @@ function tabbables(root: ParentNode): HTMLElement[] {
 }
 
 /** The tab order of the list: every element outside the trays, each open stack's attempts after its toggle. */
-export function stackTabOrder(container: HTMLElement): HTMLElement[] {
+function stackTabOrder(container: HTMLElement): HTMLElement[] {
   const order: HTMLElement[] = [];
   for (const el of tabbables(container)) {
     if (el.closest('.ttray')) continue;

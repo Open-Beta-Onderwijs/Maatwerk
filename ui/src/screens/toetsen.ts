@@ -3,7 +3,6 @@
 // The Toetsen screen (design spec 4.7, F-27): filtering, the cards and stacks (toetsen/cards.ts,
 // toetsen/stack.ts), their numbers and warnings, and the ⋮ menu (exam-menu.ts).
 
-import { entryState } from '../domain/total-exam';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import {
@@ -14,12 +13,11 @@ import {
   getAdminSubjectFilter,
   getPeriodeFilter,
 } from '../shell/filter-bar';
-import { matchesPeriode } from '../shell/filter-labels';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
 import { TEST_KINDS, testKindBadgeClass } from '../domain/test-type';
-import type { Exam, Observatie, ScoreValue } from '../domain/types';
+import type { Exam, Observatie } from '../domain/types';
 import { applyStyleData } from '../utils/style-data';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
@@ -29,7 +27,6 @@ import { openNewPoModal } from '../modals/po-gegevens';
 import * as Presence from '../presence';
 import { presenceUser } from '../domain/login';
 import { Store } from '../store';
-import { yieldSlice } from '../utils/idle';
 import { afterPaint, perfSpan } from '../utils/perf';
 import {
   cardSummary,
@@ -38,13 +35,11 @@ import {
   topObservaties,
   type CardNumbers,
 } from './toetsen/card-model';
-import { invalidScoreIds } from '../domain/scoregrid';
-import { examQuestionLabels } from '../domain/question-structure';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { emptyByFiltersHtml } from './cards/item-card';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
-import { COLUMNS, gridHtml, miniHistHtml, periodeNr, type CardKind } from './toetsen/cards';
+import { COLUMNS, gridHtml, miniHistHtml, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
 import { toggleExamMenu } from './exam-menu';
 import { fullName } from '../domain/ids';
@@ -52,7 +47,8 @@ import { fillMarkers } from '../components/berichten/card-markers';
 import { openThread } from '../components/berichten/signals';
 import { onThreadsChanged } from '../components/berichten/threads';
 import { examThreadId } from '../domain/berichten';
-import { examWiVariants } from '../domain/wis-subs';
+import { filterExams } from './toetsen/filter';
+import { examWarnings, type ScoreProblem } from './toetsen/warnings';
 
 function currentYear(): string {
   return yearSelects().toetsenYear.getValue() || Store.getConfigSync().activeYear;
@@ -88,49 +84,6 @@ function renderLegend(): void {
       `<span class="test-legend-item"><span class="${testKindBadgeClass(kind)} test-legend-swatch" aria-hidden="true"></span>${esc(label)}</span>`,
   ).join('');
 }
-
-interface ScoreProblem {
-  name: string;
-  issue: 'ongeldig' | 'onvolledig';
-  /** The labels of the questions with an invalid score ("4", "1a"). */
-  vragen?: string[];
-}
-
-async function computeExamWarnings(
-  year: string,
-  exam: Exam,
-  current: () => boolean,
-): Promise<ScoreProblem[] | null> {
-  const students = Store.getStudentsSync(year);
-  const problems: ScoreProblem[] = [];
-  let labels: Map<string, string> | undefined; // once per exam, when needed (review 53e n4)
-  for (const s of students) {
-    await yieldSlice();
-    if (!current()) return null; // a newer draw took over (review 33b m1)
-    const rec = await Store.getStudentScores(s.id, year);
-    const examScores: Record<string, ScoreValue> | undefined = rec?.scores?.[exam.id];
-    if (!examScores || Object.keys(examScores).length === 0) continue;
-    // By the grid's rule, the crate's (decision 192: a decimal comma reads as a number).
-    const invalid = invalidScoreIds(exam, examScores);
-    // Step 47: a total exam is complete with P; bonus and diag. points may stay empty.
-    const { any, complete } = entryState(exam, (q) => examScores[q.id] !== undefined);
-    if (invalid.length) {
-      const byId = (labels ??= examQuestionLabels(exam));
-      const vragen = invalid.map((id) => byId.get(id) ?? id);
-      problems.push({ name: fullName(s), issue: 'ongeldig', vragen });
-    } else if (any && !complete) problems.push({ name: fullName(s), issue: 'onvolledig' });
-  }
-  return problems.length > 0 ? problems : null;
-}
-
-/** The Subvak filter key of each wiskunde variant (`examWiVariants`). */
-const VARIANT_TO_FILTER: Record<string, string> = {
-  wisob: 'OB',
-  wisa: 'WisA',
-  wisb: 'WisB',
-  wisc: 'WisC',
-  wisd: 'WisD',
-};
 
 // ── Presence: colleagues working in an exam's score modal ────────────────────
 async function fillExamPresence(): Promise<void> {
@@ -200,62 +153,19 @@ export function revealAttempt(year: string, examId: string): void {
 
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {
-  let exams: Exam[] = Store.getExamsSync(year);
-  const activeSubject = Store.isAdminActive() ? getAdminSubjectFilter() : Store.getActiveSubject();
-  const schoolsoortFilter = getSchoolsoortFilter();
-  const jaarlagFilter = getJaarlagFilter();
-  const jaarlagKlasFilter = getJaarlagKlasFilter();
   const activeUser = Store.getActiveUser();
-
-  // Schoolsoort filter: always applied; exams without schoolsoort always pass
-  exams = exams.filter(
-    (e) =>
-      !(e.schoolsoort ?? []).length ||
-      (e.schoolsoort ?? []).some((ss) => schoolsoortFilter.has(ss)),
-  );
-
-  if (activeSubject === 'wi') {
-    // Klas 1-6 filter (by numeric jaarlaag)
-    exams = exams.filter((e) => jaarlagKlasFilter.has(String(e.jaarlaag ?? '')));
-    // Subcategory filter (OB / WisA / WisB / WisC / WisD); an exam of several shows when any of
-    // its subcategories is on (decision 188).
-    exams = exams.filter((e) => {
-      const keys = examWiVariants(e).map((v) => VARIANT_TO_FILTER[v]!);
-      return !keys.length || keys.some((k) => jaarlagFilter.has(k));
-    });
-  } else {
-    exams = exams.filter((e) => jaarlagFilter.has(String(e.jaarlaag ?? '')));
-  }
-
-  // Periode filter (user, 2026-12-10).
-  const periodeFilter = getPeriodeFilter();
-  exams = exams.filter((e) => matchesPeriode(e.periode, periodeFilter));
-
-  // Eigen filter: exam overlaps with at least one of teacher's groups
-  if (getEigenOnly() && activeUser && !Store.isAdminActive()) {
-    const myGroups: { docenten?: string[]; jaarlaag?: unknown; schoolsoort?: string[] }[] =
-      Store.getGroupsSync(year).filter((g: { docenten?: string[] }) =>
-        (g.docenten ?? []).includes(activeUser.id),
-      );
-    exams = exams.filter((e) =>
-      myGroups.some(
-        (g) =>
-          String(g.jaarlaag) === String(e.jaarlaag) &&
-          (g.schoolsoort ?? []).some((ss) => (e.schoolsoort ?? []).includes(ss)),
-      ),
-    );
-  }
-
-  const byId = new Map(exams.map((e) => [e.id, e]));
-  return exams.sort(
-    (a, b) =>
-      String(a.jaarlaag).localeCompare(String(b.jaarlaag), undefined, { numeric: true }) ||
-      // The periodes in reading order (decision 41); the attempts follow their original.
-      periodeNr(a.parent_id ? (byId.get(a.parent_id) ?? a) : a) -
-        periodeNr(b.parent_id ? (byId.get(b.parent_id) ?? b) : b) ||
-      (a.volgnummer ?? 0) - (b.volgnummer ?? 0) ||
-      (a.attempt ?? 1) - (b.attempt ?? 1),
-  );
+  const admin = Store.isAdminActive();
+  return filterExams(Store.getExamsSync(year) as Exam[], {
+    subject: admin ? getAdminSubjectFilter() : Store.getActiveSubject(),
+    schoolsoort: getSchoolsoortFilter(),
+    jaarlagen: getJaarlagFilter(),
+    klassen: getJaarlagKlasFilter(),
+    periodes: getPeriodeFilter(),
+    eigen:
+      getEigenOnly() && activeUser && !admin
+        ? { userId: activeUser.id, groups: Store.getGroupsSync(year) }
+        : null,
+  });
 }
 
 const problemText = (p: ScoreProblem) => `${p.name} — ${problemIssueText(p)}`;
@@ -494,9 +404,9 @@ async function fillNumbers(
     try {
       const list: { a: Exam; problems: ScoreProblem[] }[] = [];
       for (const a of [e, ...resits]) {
-        const problems = await computeExamWarnings(year, a, current);
-        if (!current()) return;
-        list.push({ a, problems: problems ?? [] });
+        const problems = await examWarnings(year, a, current);
+        if (!problems || !current()) return;
+        list.push({ a, problems });
       }
       for (const { a, problems } of list) {
         const el = container.querySelector<HTMLElement>(

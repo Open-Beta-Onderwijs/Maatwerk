@@ -86,6 +86,24 @@ test('a chosen user gets the PIN block inline; "Andere gebruiker" goes back', as
   await expect(badge(page).locator('.avatar')).toBeVisible();
 });
 
+// Review 1.0 B1: the form kept the first user's listeners, so B's PIN went to A as well.
+test("pick A, back, pick B: the first PIN and the session are B's", async ({ page }) => {
+  await seedSectie(page, 2);
+  const [a, b] = ['gebr-e2e-00', 'gebr-e2e-01'];
+  await tile(page, 'nat').click();
+  await badge(page, a).click();
+  await landed(page);
+  await page.getByRole('button', { name: 'Andere gebruiker' }).click();
+  await expect(stage(page)).toHaveAttribute('data-stage', 'vak');
+  await badge(page, b).click();
+  await enterPin(page);
+  await expect(page.locator('#user-badge-btn')).toHaveAttribute('title', /^Jan Jansen/);
+  const pinHash = (id: string) =>
+    readMockJson<{ pinHash: string | null }>(page, `gebruikers/${id}.json`).then((u) => u.pinHash);
+  expect(await pinHash(a)).toBeNull();
+  expect(await pinHash(b)).toBeTruthy();
+});
+
 // Review 26-28 m1: Escape during the flight used to run the reverse from a half-scaled box.
 test('Escape during the flight is ignored; after the landing it goes back', async ({ page }) => {
   // The first flight is paused as it starts, so Escape surely comes mid-flight (review 42: the

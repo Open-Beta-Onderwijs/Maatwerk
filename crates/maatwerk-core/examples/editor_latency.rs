@@ -6,7 +6,7 @@
 //! cargo run --release -p maatwerk-core --example editor_latency -- <typ file> <edits>
 //! ```
 //!
-//! One `EditorSession` on the v1 opdracht with the preview inputs; every edit types one more
+//! One `EditorSession` on the opdracht with the preview inputs; every edit types one more
 //! character into the second paragraph and compiles. Prints the cold compile, then median / p90
 //! / max of layout and SVG time per edit and the pages sent, and the same edits as one-shot
 //! renders (a fresh World and every page, as the old preview did per compile). Peak memory is
@@ -43,6 +43,10 @@ fn main() {
 
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
     let dir = DataDir::open(&fixtures).expect("fixture dir");
+    #[allow(
+        clippy::disallowed_methods,
+        reason = "a benchmark reading the test fixtures"
+    )]
     let source =
         std::fs::read_to_string(fixtures.join("opdrachten").join(&file).join("opdracht.typ"))
             .expect("file");

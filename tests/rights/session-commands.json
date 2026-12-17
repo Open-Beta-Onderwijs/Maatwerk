@@ -1,0 +1,390 @@
+{
+  "about": "Who may call the session-checked commands (docs/reference/rights.md \"Commands\"). A role that is not in `allowed` is refused with `forbidden`, or `read_only` for a gast. `then`: the error an allowed call ends in with these arguments (default: none). `$own` is the id of the logged-in user. Synthetic data.",
+  "logins": {
+    "none": null,
+    "docent:nat": "gebr-nat",
+    "docent:bio": "gebr-bio",
+    "bestuur:nat": "gebr-voorzitter",
+    "gast:nat": "gast-nat",
+    "beheer": "admin"
+  },
+  "files": {
+    "school.json": {
+      "naam": "School",
+      "secties": {
+        "nat": {
+          "voorzitter": "gebr-voorzitter",
+          "gast": true
+        }
+      }
+    },
+    "gebruikers/gebr-nat.json": {
+      "id": "gebr-nat",
+      "actief": true,
+      "isAdmin": false,
+      "vakken": ["nat"]
+    },
+    "gebruikers/gebr-bio.json": {
+      "id": "gebr-bio",
+      "actief": true,
+      "isAdmin": false,
+      "vakken": ["bio"]
+    },
+    "gebruikers/gebr-voorzitter.json": {
+      "id": "gebr-voorzitter",
+      "actief": true,
+      "isAdmin": false,
+      "vakken": ["nat"]
+    },
+    "gebruikers/admin.json": {
+      "id": "admin",
+      "actief": true,
+      "isAdmin": true,
+      "vakken": []
+    },
+    "2025-2026/exams/t-nat.json": {
+      "id": "t-nat",
+      "subject": "nat",
+      "kind": "toets",
+      "diagnostic": false,
+      "title": "Krachten",
+      "questions": []
+    },
+    "2025-2026/scores/nat/900001.json": {
+      "student_id": "900001",
+      "scores": {
+        "t-nat": {
+          "q1": 1
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "command": "ensure_year",
+      "args": {
+        "year": "2025-2026"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "note": "a gast gets the path, nothing is made"
+    },
+    {
+      "command": "observatie_usage",
+      "args": {},
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "vak_numbers",
+      "args": {
+        "year": "2025-2026",
+        "vak": "nat"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "exam_has_data",
+      "args": {
+        "year": "2025-2026",
+        "vak": "nat",
+        "examId": "t-nat"
+      },
+      "allowed": ["docent:nat", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "students_with_data",
+      "args": {
+        "year": "2025-2026"
+      },
+      "allowed": ["bestuur:nat", "beheer"]
+    },
+    {
+      "command": "validate_data_folder",
+      "args": {},
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "accept_stamp",
+      "args": {
+        "relPath": "2025-2026/exams/t-nat.json"
+      },
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "list_snapshots",
+      "args": {},
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "snapshot_for_file",
+      "args": {
+        "relPath": "2025-2026/exams/t-nat.json"
+      },
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "rapporten_usage",
+      "args": {},
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "open_data_folder",
+      "args": {
+        "relPath": "bestaat-niet"
+      },
+      "allowed": ["beheer"],
+      "then": "not_found"
+    },
+    {
+      "command": "open_path",
+      "args": {
+        "target": "rapporten/2025-2026/bestaat-niet.pdf"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "then": "not_found"
+    },
+    {
+      "command": "print_pdf",
+      "args": {
+        "pdfPath": "1-afdruk.pdf",
+        "name": {
+          "schooljaar": "geen jaar",
+          "soort": "Rapport",
+          "vak": "nat",
+          "groep": "4a",
+          "toets": "T1"
+        }
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
+      "then": "invalid_argument",
+      "note": "a gast previews only; no school year, so nothing is opened"
+    },
+    {
+      "command": "render_rapport_pdf",
+      "args": {
+        "examId": "t-nat",
+        "students": [],
+        "examInfo": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "then": "typst"
+    },
+    {
+      "command": "render_po_rapport_pdf",
+      "args": {
+        "examId": "t-nat",
+        "students": [],
+        "poInfo": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "render_rubric_pdf",
+      "args": {
+        "rubricInfo": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "then": "typst"
+    },
+    {
+      "command": "render_rubric_svg",
+      "args": {
+        "rubricInfo": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"],
+      "then": "typst"
+    },
+    {
+      "command": "ai_school_allows",
+      "args": {},
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_detect",
+      "args": {
+        "gebruiker": "$own",
+        "refresh": false
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_detect",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "refresh": false
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_save_settings",
+      "args": {
+        "gebruiker": "$own",
+        "settings": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_save_settings",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "settings": {}
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_conversations",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_conversations",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200"
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_conversation",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_conversation",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude"
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_new_conversation",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_new_conversation",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude"
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_context",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_context",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200"
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_save_context",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "context": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"]
+    },
+    {
+      "command": "ai_save_context",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "context": {}
+      },
+      "allowed": ["docent:nat"]
+    },
+    {
+      "command": "ai_proposal",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "current": {}
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "ai_proposal",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "current": {}
+      },
+      "allowed": ["docent:nat"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "ai_apply",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "current": {},
+        "hunks": {},
+        "images": []
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "ai_apply",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "current": {},
+        "hunks": {},
+        "images": []
+      },
+      "allowed": ["docent:nat"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "ai_proposal_image",
+      "args": {
+        "gebruiker": "$own",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "path": "images/a.png"
+      },
+      "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "beheer"],
+      "then": "invalid_argument"
+    },
+    {
+      "command": "ai_proposal_image",
+      "args": {
+        "gebruiker": "gebr-nat",
+        "opdrachtId": "opdracht_1756713600200",
+        "provider": "claude",
+        "path": "images/a.png"
+      },
+      "allowed": ["docent:nat"],
+      "then": "invalid_argument"
+    }
+  ]
+}

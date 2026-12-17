@@ -8,6 +8,7 @@ import { Channel, convertFileSrc } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import type * as Ai from './ai-api';
 import type { VakNumbers } from '../domain/numbers';
+import type { ObsUsage } from '../domain/obs-locks';
 import { normaliseForTypst } from '../domain/rapport';
 import type { DataChange, Json, MaatwerkApi, Unsubscribe } from './api';
 import {
@@ -26,9 +27,9 @@ type Result<T> = { status: 'ok'; data: T } | { status: 'error'; error: CommandEr
 type Progress = { done: number; total: number };
 
 /** The URI scheme that serves render outputs (src-tauri/src/scheme.rs). */
-export const OUTPUT_SCHEME = 'maatwerk-out';
+const OUTPUT_SCHEME = 'maatwerk-out';
 /** The emoji font on the output scheme (`EMOJI_FONT_PATH` in src-tauri/src/scheme.rs). */
-export const EMOJI_FONT_PATH = 'maatwerk-emoji.ttf';
+const EMOJI_FONT_PATH = 'maatwerk-emoji.ttf';
 
 /** What the API needs from Tauri; tests pass a fake. */
 export interface Backend {
@@ -76,6 +77,7 @@ function createAiApi(c: Commands): Ai.AiApi {
   const json = (v: unknown) => v as Value;
   return {
     detect: (gebruiker, refresh) => asJson(c.aiDetect(gebruiker, refresh)),
+    schoolAllows: () => orThrow(c.aiSchoolAllows()),
     saveSettings: (gebruiker, settings) => asJson(c.aiSaveSettings(gebruiker, json(settings))),
     send(gebruiker, opdrachtId, provider, request, onEvent) {
       const channel = new Channel<Value>();
@@ -108,7 +110,6 @@ function createAiApi(c: Commands): Ai.AiApi {
     async openSyllabusFolder() {
       await orThrow(c.aiOpenSyllabusFolder());
     },
-    presets: async () => (await c.aiPresets()) as unknown as Ai.AiPreset[],
     pickAttachments: () => asJson(c.aiPickAttachments()),
   };
 }
@@ -165,11 +166,9 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     readJsonDir: (dir) => orThrow(c.readJsonDir(dir)) as Promise<{ name: string; data: Json }[]>,
     readOpdrachten: () => orThrow(c.readOpdrachten()) as Promise<Json[]>,
     deleteFile: (relPath) => done(c.deleteFile(relPath)),
-    ensureDir: (relPath) => done(c.ensureDir(relPath)),
     getDataDir: () => orThrow(c.getDataDir()),
 
     // ── Text files ──────────────────────────────────────────────────────────
-    readTextFile: (relPath) => orThrow(c.readTextFile(relPath)),
     readTextFileVersioned: (relPath) => orThrow(c.readTextFileVersioned(relPath)),
     writeTextFile: (relPath, content, expectedHash) =>
       orThrow(c.writeTextFile(relPath, content, expectedHash ?? null)),
@@ -263,6 +262,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     keyFileCopy: () => orThrow(c.keyFileCopy()),
     restoreKeyFile: () => orThrow(c.restoreKeyFile()),
     chooseDataFolder: () => orThrow(c.chooseDataFolder()),
+    startNewDataFolder: () => orThrow(c.startNewDataFolder()),
     problemInfo: () => c.problemInfo(),
     openLogFolder: () => orThrow(c.openLogFolder()).then(() => undefined),
     logUiError: (message) => c.logUiError(message),
@@ -275,6 +275,8 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     // The command returns JSON; its shape is `VakNumbers` (maatwerk_core::numbers).
     vakNumbers: async (year, vak) =>
       (await orThrow(c.vakNumbers(year, vak))) as unknown as VakNumbers,
+    // JSON of `maatwerk_core::locks::usage::ObsUsage`.
+    observatieUsage: async () => (await orThrow(c.observatieUsage())) as unknown as ObsUsage,
     tamperedFiles: () => orThrow(c.tamperedFiles()),
     acceptStamp: (relPath) => done(c.acceptStamp(relPath)),
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),

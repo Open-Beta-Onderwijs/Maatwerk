@@ -5,6 +5,7 @@
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 
+import { userMessage } from '../../bridge/errors';
 import { cardButton, settingsCard } from './card';
 import { setBusy } from '../../components/button';
 import type { DataCheck, DataIssue, MaatwerkApi } from '../../bridge/api';
@@ -37,24 +38,13 @@ const KIND_LABEL: Record<string, string> = {
   stray: 'Los bestand',
 };
 
-/** "3 fouten, 1 waarschuwing" (Dutch counts). */
-export function issueCounts(issues: Pick<DataIssue, 'severity'>[]): string {
-  const errors = issues.filter((i) => i.severity === 'error').length;
-  const warnings = issues.length - errors;
-  if (!issues.length) return 'Geen fouten of waarschuwingen.';
-  return [
-    `${errors} ${errors === 1 ? 'fout' : 'fouten'}`,
-    `${warnings} ${warnings === 1 ? 'waarschuwing' : 'waarschuwingen'}`,
-  ].join(', ');
-}
-
 /** True when the admin should be told at login: an error or a changed file. */
 export function needsAttention(check: DataCheck): boolean {
   return check.issues.some((i) => i.severity === 'error' || i.kind === 'stamp');
 }
 
 /** Errors before warnings, otherwise in the order of the check. */
-export function sortedIssues<T extends Pick<DataIssue, 'severity'>>(issues: T[]): T[] {
+function sortedIssues<T extends Pick<DataIssue, 'severity'>>(issues: T[]): T[] {
   const rank = (i: T) => (i.severity === 'error' ? 0 : 1);
   return [...issues].sort((a, b) => rank(a) - rank(b));
 }
@@ -84,7 +74,7 @@ interface CardActions {
  * Maatwerk: "Accepteren" and "Herstellen uit snapshot" (an afgeschermd file that does not open:
  * only the restore); every finding: "Map openen".
  */
-export function issueCards(check: DataCheck, at: Date, actions: CardActions): HTMLElement {
+function issueCards(check: DataCheck, at: Date, actions: CardActions): HTMLElement {
   const wrap = el('div', 'gegevens-cards');
   const errors = check.issues.filter((i) => i.severity === 'error').length;
   const warnings = check.issues.length - errors;
@@ -211,9 +201,7 @@ export async function renderGegevens(
         }),
       );
     } catch (e) {
-      result.replaceChildren(
-        el('p', 'hint', `Controleren mislukt: ${(e as Error)?.message ?? String(e)}`),
-      );
+      result.replaceChildren(el('p', 'hint', `Controleren mislukt. ${userMessage(e)}`));
     } finally {
       setBusy(run, false);
     }
@@ -221,9 +209,9 @@ export async function renderGegevens(
   const openFolder = async (path: string) => {
     const problem = await api.openDataFolder(folderOf(path)).then(
       () => '',
-      (e: unknown) => (e as Error)?.message ?? String(e),
+      (e: unknown) => userMessage(e),
     );
-    if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt: ${problem}`));
+    if (problem) result.prepend(el('p', 'pin-error', `Map openen mislukt. ${problem}`));
   };
   const restore = async (path: string, tampered: boolean) => {
     try {
@@ -258,7 +246,7 @@ export async function renderGegevens(
           'pin-error',
           conflict
             ? `${path} is intussen via Maatwerk opgeslagen en is niet teruggezet.`
-            : `Herstellen mislukt: ${(e as Error)?.message ?? e}`,
+            : `Herstellen mislukt. ${userMessage(e)}`,
         ),
       );
       if (conflict) await check();

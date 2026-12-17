@@ -111,3 +111,14 @@ describe('rubric rules (WebAssembly)', () => {
     expect(usageText(2)).toBe("In gebruik bij 2 PO's");
   });
 });
+
+describe('new ids carry a random part (review 1.0 n38)', () => {
+  it('rubric and category ids are opaque ids', () => {
+    const r = newRubric('nat');
+    expect(r.id).toMatch(/^rubric-[a-z0-9]+-[a-z0-9]{6}$/);
+    expect(r.categories[0]!.id).toMatch(/^cat-[a-z0-9]+-[a-z0-9]{6}$/);
+    const copy = duplicateRubric(r);
+    expect(copy.id).not.toBe(r.id);
+    expect(copy.categories[0]!.id).toMatch(/^cat-[a-z0-9]+-[a-z0-9]{6}$/);
+  });
+});

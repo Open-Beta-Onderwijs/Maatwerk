@@ -14,6 +14,7 @@
 // so the reload then starts from that colleague's version (review 23 m1). A member's own lines
 // are rewritten only when they were edited here (review 23 M2).
 
+import { userMessage } from '../bridge/errors';
 import { groupFitsExam } from '../domain/rights';
 import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
@@ -42,7 +43,7 @@ import {
 } from '../domain/po-grading';
 import type { Exam, PoLine, ScoreRecord } from '../domain/types';
 import { applyStyleData } from '../utils/style-data';
-import { reportPoSave } from '../services/po-save-status';
+import { ALL_SAVED, reportPoSave, type SaveKind } from '../services/po-save-status';
 import { beforeQuit } from '../services/quit-guard';
 import { oneAtATime } from '../utils/one-at-a-time';
 import { LOCK_ICON, scoreLock } from '../services/score-lock';
@@ -60,7 +61,7 @@ import {
 import { loadPoContext, sortedIds, type PoContext } from './po-scores';
 
 /** How often a changed grading is saved (decision 24). */
-export const AUTOSAVE_MS = 10_000;
+const AUTOSAVE_MS = 10_000;
 
 /** What one member file holds for this PO, to notice a colleague's change. */
 const memberKey = (rec: ScoreRecord | null | undefined, examId: string) =>
@@ -170,7 +171,8 @@ export function openPoGrading(
   let stopped = false;
   let closed = false;
   // Set by onShow (it runs inside openModal); save() reports through it.
-  let setStatus: (text: string, kind: 'ok' | 'busy' | 'error') => void = () => {};
+  let setStatus: (text: string, kind: SaveKind) => void = () => {};
+  let lastKind: SaveKind = 'ok';
 
   const reopenFresh = async (prefer?: string) => {
     const fresh = await loadPoContext(exam.id, year);
@@ -181,11 +183,11 @@ export function openPoGrading(
   /** Stops saving and tells the teacher why; OK reloads (or closes when the PO is gone). */
   const conflict = (text: string, reload: () => unknown) => {
     stopped = true;
+    setStatus('Niet opgeslagen: gewijzigd door een collega', 'error');
     if (closed) {
       persistentError(`Niet opgeslagen: ${text}`);
       return;
     }
-    setStatus('Niet opgeslagen: gewijzigd door een collega', 'error');
     showReloadNotice(text, reload);
   };
 
@@ -233,7 +235,11 @@ export function openPoGrading(
     onClose: () => {
       // Closing (✕, Escape, Klaar) saves what is left, then the table refreshes.
       closed = true;
-      void save().finally(() => onChanged?.());
+      void save().finally(() => {
+        // Nothing was left to save (a change put back, a reload that was coming).
+        if (lastKind === 'busy') setStatus(ALL_SAVED.text, ALL_SAVED.kind);
+        onChanged?.();
+      });
     },
     onShow: (el: HTMLElement) => {
       // The slider ticks' positions (style data: the CSP allows no inline styles).
@@ -242,13 +248,14 @@ export function openPoGrading(
       const $ = <T extends HTMLElement = HTMLElement>(sel: string) => el.querySelector<T>(sel)!;
       const status = $('#po-gr-status');
       setStatus = (text, kind) => {
+        lastKind = kind;
         // The table's footer follows, also after this dialog closed (review 23 n3).
         if (text) reportPoSave(text, kind);
         if (closed) return;
         status.textContent = text;
         status.dataset.kind = kind;
       };
-      setStatus(readOnly ? '' : '● Alles opgeslagen', 'ok');
+      setStatus(readOnly ? '' : ALL_SAVED.text, 'ok');
       if (readOnly) el.classList.add('po-gr--readonly');
 
       /** Disables what this session may not change (step 35); again after the lines redraw. */
@@ -578,9 +585,9 @@ export function openPoGrading(
         const gone = err.text.startsWith('Deze PO is verwijderd');
         conflict(err.text, () => (gone ? closeModal() : reopenFresh(member)));
       } else {
-        const msg = (err as { message?: string })?.message ?? String(err);
-        setStatus(`Niet opgeslagen: ${msg}`, 'error');
-        if (closed) persistentError(`Beoordeling niet opgeslagen: ${msg}`);
+        const msg = userMessage(err);
+        setStatus(`Niet opgeslagen. ${msg}`, 'error');
+        if (closed) persistentError(`Beoordeling niet opgeslagen. ${msg}`);
       }
       return false;
     }

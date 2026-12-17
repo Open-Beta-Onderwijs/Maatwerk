@@ -4,7 +4,7 @@
 // tokens in styles/tokens.css switch on <html data-theme data-accent>
 // (ui/src/theme.ts).
 
-export const THEMES = ['light', 'dark'] as const;
+const THEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** Fill colours (spec 2.2); the full token set is in styles/tokens.css. */
@@ -36,8 +36,8 @@ export const ACCENT_FILL = {
 export const ACCENTS = Object.keys(ACCENT_FILL) as (keyof typeof ACCENT_FILL)[];
 export type Accent = keyof typeof ACCENT_FILL;
 
-export const DEFAULT_THEME: Theme = 'light';
-export const DEFAULT_ACCENT: Accent = 'blauw';
+const DEFAULT_THEME: Theme = 'light';
+const DEFAULT_ACCENT: Accent = 'blauw';
 
 export interface Look {
   theme: Theme;

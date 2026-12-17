@@ -3,6 +3,11 @@
 //! checked against the same files by `ui/tests/numbers-golden.test.ts`, so Rust and the mirror
 //! cannot drift apart unnoticed. Regenerate with `node tools/numbers-golden.mjs`.
 
+#![allow(
+    clippy::disallowed_methods,
+    reason = "tests read their own temp folders (clippy.toml)"
+)]
+
 use std::fs;
 use std::path::{Path, PathBuf};
 

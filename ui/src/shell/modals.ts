@@ -62,7 +62,7 @@ export function openModal({ onShow, ...opts }: ModalOptions): Dialog {
   });
   modals.push(d);
   if (replaced) replaced.replacedBy = d;
-  // Before any measuring: see src/legacy/style-data.ts.
+  // Before any measuring: see utils/style-data.ts.
   applyStyleData(d.el);
   // Toggle buttons expose their state (review 20 m5, 43 m5).
   d.onCleanup(mirrorPressed(d.el));
@@ -74,11 +74,6 @@ export function openModal({ onShow, ...opts }: ModalOptions): Dialog {
 /** Close the current modal without its guard (after saving, Annuleren). */
 export function closeModal(): void {
   currentModal()?.close();
-}
-
-/** Close the current modal through its close guard (like ✕). */
-export function requestCloseModal(): Promise<boolean> {
-  return currentModal()?.requestClose() ?? Promise.resolve(false);
 }
 
 // ── Unsaved changes ───────────────────────────────────────────────────────────

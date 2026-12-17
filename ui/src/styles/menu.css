@@ -4,7 +4,7 @@
 
 .exam-menu {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popup);
   min-width: 230px;
   padding: 4px 0;
   background: var(--surface);

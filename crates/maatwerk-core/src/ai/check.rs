@@ -12,17 +12,17 @@ use crate::assignment::{self, Assignment, RenderOptions, with_time_limit};
 use crate::typst_svc::{FontStore, local_now};
 
 /// The first argument that turns the Maatwerk program into the check command.
-pub const CHECK_FLAG: &str = "--ai-check";
+pub(crate) const CHECK_FLAG: &str = "--ai-check";
 
 /// Exit codes of the check command.
-pub const EXIT_OK: i32 = 0;
-pub const EXIT_ERRORS: i32 = 1;
-pub const EXIT_UNUSABLE: i32 = 2;
-pub const EXIT_TIMEOUT: i32 = 3;
+pub(crate) const EXIT_OK: i32 = 0;
+pub(crate) const EXIT_ERRORS: i32 = 1;
+pub(crate) const EXIT_UNUSABLE: i32 = 2;
+pub(crate) const EXIT_TIMEOUT: i32 = 3;
 
 /// The check of the opdracht in `dir`: the JSON text to print and the exit code (0 compiles,
 /// 1 errors, 2 not an opdracht folder, 3 time-out).
-pub fn check_command(dir: &Path, limit: Duration) -> (String, i32) {
+pub(crate) fn check_command(dir: &Path, limit: Duration) -> (String, i32) {
     let assignment = match Assignment::open(dir) {
         Ok(a) => a,
         Err(e) => return (message_json(&e.to_string()), EXIT_UNUSABLE),

@@ -33,7 +33,7 @@ export function resitSubline(info: ResitInfo, originalGrade: number | null): str
     : `${info.title}, origineel ${formatGrade(originalGrade)}`;
 }
 
-export function resitDotHtml(info: ResitInfo | null): string {
+function resitDotHtml(info: ResitInfo | null): string {
   return info
     ? `<span class="attempt-badge ov-dot" title="${esc(info.title)}">${esc(info.letter)}</span>`
     : '';

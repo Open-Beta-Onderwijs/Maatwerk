@@ -39,11 +39,6 @@ export function field(label: string, control: string, opts: FieldOptions = {}): 
   </div>`;
 }
 
-/** Fields that share a row, aligned on their labels. */
-export function formRow(...fields: string[]): string {
-  return `<div class="form-row">${fields.join('')}</div>`;
-}
-
 export interface TickBoxOptions {
   checked?: boolean;
   disabled?: boolean;
@@ -71,11 +66,4 @@ export function isTicked(box: HTMLElement): boolean {
 export function setTick(box: HTMLElement, on: boolean): void {
   box.dataset.checked = String(on);
   box.setAttribute('aria-pressed', String(on));
-}
-
-/** Flip a tick box; returns the new state. */
-export function toggleTick(box: HTMLElement): boolean {
-  const on = !isTicked(box);
-  setTick(box, on);
-  return on;
 }

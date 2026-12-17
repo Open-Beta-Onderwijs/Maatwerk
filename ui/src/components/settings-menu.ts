@@ -16,7 +16,7 @@
 import { CustomSelect } from '../custom-select';
 import { el } from '../utils/dom';
 import { saveChangesDialog, type SaveChoice } from './dialog';
-import { setBusy } from './button';
+import { reportSave, setBusy } from './button';
 
 /** What a page gets from the menu. */
 export interface SettingsContext {
@@ -257,6 +257,11 @@ export function settingsMenu(
         showDirty();
       }
       return ok;
+    } catch (e) {
+      // A page that throws instead of reporting: the bar stays, the teacher hears why
+      // (review 1.0 M9, 10 n8).
+      reportSave(e);
+      return false;
     } finally {
       setBusy(saveBtn, false);
       cancelBtn.disabled = false;

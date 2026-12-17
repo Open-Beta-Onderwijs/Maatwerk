@@ -119,4 +119,14 @@ describe('step 50.0b: an opdracht without a vak never fits an exam (T35)', () =>
     expect(opdrachtFitsVak(wi(['wisb']), 'wi')).toBe(true);
     expect(opdrachtFitsVak(wi(['wi']), 'wi')).toBe(false);
   });
+  it('review 1.0 m47: the vak rule is vakkenFit, any case', () => {
+    const o = (vakken: string[]) => ({ id: 'o', vakken }) as unknown as Opdracht;
+    expect(opdrachtFitsVak(o(['NAT']), 'nat')).toBe(true);
+    expect(opdrachtFitsVak(o(['nat']), 'NAT')).toBe(true);
+    expect(opdrachtFitsVak(o(['WisB']), 'wi')).toBe(true);
+    expect(opdrachtFitsVak(o(['WI']), 'wi')).toBe(false);
+    expect(opdrachtFitsVak(o(['nat']), null)).toBe(false);
+    const natExam = { subject: 'nat', jaarlaag: '3' } as Exam;
+    expect(opdrachtMatchesExam(o(['NAT']), natExam)).toBe(true);
+  });
 });

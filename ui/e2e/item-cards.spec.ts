@@ -59,6 +59,21 @@ test('Observaties: cards, the count follows the filter, a click opens the edit m
 test('Observaties: an unused observatie is deleted from its ⋮ menu after a confirm', async ({
   page,
 }) => {
+  // Decision 219: a teacher deletes only an observatie of the own vak alone; the fixtures' unused
+  // nat observatie is shared with schk, so this one is nat's alone.
+  await seedFiles(page, {
+    'observaties/obs-e2e-alleen-nat.json': {
+      id: 'obs-e2e-alleen-nat',
+      naam: 'Alleen nat',
+      icon: '',
+      uitleg: '',
+      leeradvies: '',
+      schoolsoort: ['Havo', 'Vwo'],
+      subjects: ['nat'],
+      jaarlagen: [],
+      toetstypes: ['toets'],
+    },
+  });
   await login(page);
   await page.locator('.nav-btn[data-screen="observaties"]').click();
   const unused = page.locator('#obs-list .icard', { hasText: 'nog niet gebruikt' });

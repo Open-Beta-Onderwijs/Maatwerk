@@ -8,23 +8,24 @@
 use serde_json::Value;
 
 /// The `structureMode` of a total exam.
-pub const TOTAL_MODE: &str = "total";
+pub(crate) const TOTAL_MODE: &str = "total";
 
 /// The first app version that knows total exams (step 47): an older one would show three bare
 /// questions with RTTI gaps and could save them as an ordinary test.
-pub const TOTAL_EXAM_MIN_APP_VERSION: &str = "0.40.0";
+pub(crate) const TOTAL_EXAM_MIN_APP_VERSION: &str = "0.40.0";
 
 /// The question ids of a total exam, in order, with their `kind`.
-pub const TOTAL_QUESTIONS: [(&str, &str); 3] = [("P", "normal"), ("B", "bonus"), ("D", "diag")];
+pub(crate) const TOTAL_QUESTIONS: [(&str, &str); 3] =
+    [("P", "normal"), ("B", "bonus"), ("D", "diag")];
 
 /// Whether an exam is a total exam (`structureMode: "total"`).
-pub fn is_total_exam(exam: &Value) -> bool {
+pub(crate) fn is_total_exam(exam: &Value) -> bool {
     exam.get("structureMode").and_then(Value::as_str) == Some(TOTAL_MODE)
 }
 
 /// Why a total exam is malformed, in Dutch for the teacher; `None` when it is fine or not a
 /// total exam.
-pub fn total_exam_problem(exam: &Value) -> Option<String> {
+pub(crate) fn total_exam_problem(exam: &Value) -> Option<String> {
     if !is_total_exam(exam) {
         return None;
     }

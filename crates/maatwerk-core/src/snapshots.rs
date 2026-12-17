@@ -10,7 +10,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{self, File};
-use std::io::{self, Read, Write};
+use std::io::{self, Write};
 use std::path::Path;
 use std::time::{Duration, SystemTime};
 
@@ -23,11 +23,12 @@ use zip::{CompressionMethod, ZipArchive, ZipWriter};
 use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
+use crate::storage::atomic::{MAX_READ_BYTES, is_too_large, read_all_capped, read_retrying};
 use crate::storage::{Codec, Expect, Storage, stamp_meta};
 
-pub const DIR: &str = "snapshots";
-pub const STATE_FILE: &str = "snapshots/state.json";
-pub const SETTINGS_FILE: &str = "instellingen.json";
+pub(crate) const DIR: &str = "snapshots";
+pub(crate) const STATE_FILE: &str = "snapshots/state.json";
+pub(crate) const SETTINGS_FILE: &str = "instellingen.json";
 /// A claim older than this is from an app that stopped while zipping.
 const CLAIM_STALE: Duration = Duration::from_secs(30 * 60);
 /// How long a claim waits for OneDrive to bring in a competing one (review 7b m1).
@@ -58,22 +59,69 @@ impl Default for Settings {
     }
 }
 
+/// The fields of `snapshots` in `instellingen.json` and their ranges.
+const SETTING_RANGES: [(&str, u32, u32); 4] = [
+    ("intervalHours", 1, 24 * 31),
+    ("daily", 0, 366),
+    ("weekly", 0, 520),
+    ("monthly", 0, 1200),
+];
+
+/// `value` as a whole number within `min..=max`.
+fn setting_in(value: &Value, min: u32, max: u32) -> Option<u32> {
+    value
+        .as_f64()
+        .filter(|n| n.fract() == 0.0 && *n >= f64::from(min) && *n <= f64::from(max))
+        .map(|n| n as u32)
+}
+
 impl Settings {
-    pub fn from_json(instellingen: Option<&Value>) -> Settings {
-        let d = Settings::default();
+    pub(crate) fn from_json(instellingen: Option<&Value>) -> Settings {
         let s = instellingen.and_then(|v| v.get("snapshots"));
-        let num = |key: &str, default: u32, min: u32, max: u32| {
-            s.and_then(|s| s.get(key))
-                .and_then(Value::as_f64)
-                .filter(|n| n.fract() == 0.0 && *n >= f64::from(min) && *n <= f64::from(max))
-                .map_or(default, |n| n as u32)
-        };
-        Settings {
-            interval_hours: num("intervalHours", d.interval_hours, 1, 24 * 31),
-            daily: num("daily", d.daily, 0, 366),
-            weekly: num("weekly", d.weekly, 0, 520),
-            monthly: num("monthly", d.monthly, 0, 1200),
+        let mut out = Settings::default();
+        for (key, min, max) in SETTING_RANGES {
+            if let Some(n) = s
+                .and_then(|s| s.get(key))
+                .and_then(|v| setting_in(v, min, max))
+            {
+                *out.field_mut(key) = n;
+            }
         }
+        out
+    }
+
+    fn field_mut(&mut self, key: &str) -> &mut u32 {
+        match key {
+            "intervalHours" => &mut self.interval_hours,
+            "daily" => &mut self.daily,
+            "weekly" => &mut self.weekly,
+            _ => &mut self.monthly,
+        }
+    }
+
+    /// What in `instellingen` (its parsed JSON) is unusable and silently counts as the default
+    /// (review 1.0 n26, for Gegevenscontrole): Dutch messages, empty when all is well.
+    pub fn problems(instellingen: &Value) -> Vec<String> {
+        let s = match instellingen.get("snapshots") {
+            None | Some(Value::Null) => return vec![],
+            Some(Value::Object(s)) => s,
+            Some(_) => {
+                return vec!["snapshots is geen object: de standaardinstellingen gelden".into()];
+            }
+        };
+        let mut defaults = Settings::default();
+        SETTING_RANGES
+            .into_iter()
+            .filter_map(|(key, min, max)| {
+                let value = s.get(key).filter(|v| !v.is_null())?;
+                setting_in(value, min, max).is_none().then(|| {
+                    format!(
+                        "snapshots.{key} is geen geheel getal van {min} tot {max}: telt als {}",
+                        *defaults.field_mut(key)
+                    )
+                })
+            })
+            .collect()
     }
 
     pub fn read(storage: &Storage) -> Settings {
@@ -254,7 +302,7 @@ pub fn kinds(snapshots: &[Snapshot], settings: Settings) -> BTreeMap<String, Kin
 
 /// Which snapshots to keep (`list` order, newest first): the newest one, and every one with a
 /// [`kinds`] entry.
-pub fn keep(snapshots: &[Snapshot], settings: Settings) -> BTreeSet<String> {
+pub(crate) fn keep(snapshots: &[Snapshot], settings: Settings) -> BTreeSet<String> {
     let mut out: BTreeSet<String> = kinds(snapshots, settings).into_keys().collect();
     if let Some(first) = snapshots.first() {
         out.insert(first.name.clone());
@@ -344,7 +392,10 @@ pub(crate) fn run_if_due_with(
         .get("claim")
         .and_then(|c| c.get("atMs"))
         .and_then(Value::as_i64);
-    if claimed.is_some_and(|t| now_ms - t < CLAIM_STALE.as_millis() as i64) {
+    // A claim more than a day ahead (a PC with a wrong clock) does not count either, or it
+    // would block every other PC until that time (review 1.0 n23).
+    if claimed.is_some_and(|t| now_ms - t < CLAIM_STALE.as_millis() as i64 && t - now_ms < ahead_ms)
+    {
         return Ok(Outcome::Busy);
     }
     let mut next = match state {
@@ -441,8 +492,7 @@ fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize,
     write_zip_of(storage.data_dir().root(), storage.codec(), at)
 }
 
-/// [`write_zip`] for the folder `root` read through `codec` (the migration writes the first
-/// encrypted snapshot before its marker, without a `Storage`).
+/// [`write_zip`] for the folder `root` read through `codec`, without a `Storage`.
 pub(crate) fn write_zip_of(
     root: &Path,
     codec: &Codec,
@@ -472,9 +522,15 @@ pub(crate) fn write_zip_of(
         let mut stored = 0;
         for rel in &files {
             // A file deleted since the listing (a colleague's change) is skipped.
-            let bytes = match fs::read(root.join(rel)) {
+            let bytes = match read_retrying(&root.join(rel)) {
                 Ok(b) => b,
                 Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+                // Nothing Maatwerk writes is this big: a planted file stays out of the snapshot
+                // (review 1.0 M13, 05 m2). `rel` is the physical name, as on disk.
+                Err(e) if is_too_large(&e) => {
+                    tracing::warn!("{rel} left out of the snapshot: {e}");
+                    continue;
+                }
                 Err(e) => return Err(io_err(&root.join(rel), e)),
             };
             zip.start_file(rel.as_str(), options)
@@ -551,13 +607,12 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         return Ok(None);
     }
     let physical = storage.codec().physical(rel)?;
-    let mut entry = match zip.by_name(physical.as_str()) {
+    let entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
         Err(zip::result::ZipError::FileNotFound) => return Ok(None),
         Err(e) => return Err(io_err(&path, io::Error::other(e))),
     };
-    let mut buf = Vec::new();
-    entry.read_to_end(&mut buf).map_err(|e| io_err(&path, e))?;
+    let buf = read_all_capped(entry, MAX_READ_BYTES, 0).map_err(|e| io_err(&path, e))?;
     let Ok(plain) = storage.codec().open(rel, buf) else {
         return Ok(None);
     };
@@ -566,13 +621,14 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
 
 /// Whether the snapshot's `config.json` (stored plain) carries the 0.47 normalise marker.
 fn is_normalised(zip: &mut ZipArchive<File>) -> bool {
-    let Ok(mut entry) = zip.by_name("config.json") else {
+    let Ok(entry) = zip.by_name("config.json") else {
         return false;
     };
-    let mut buf = Vec::new();
-    entry.read_to_end(&mut buf).is_ok()
-        && serde_json::from_slice::<Value>(&buf)
+    // Its declared size may lie: a crafted entry inflates at most the cap (05 m2).
+    read_all_capped(entry, MAX_READ_BYTES, 0).is_ok_and(|buf| {
+        serde_json::from_slice::<Value>(&buf)
             .is_ok_and(|c| c.get(crate::storage::NORMALISED_MARKER) == Some(&Value::Bool(true)))
+    })
 }
 
 /// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy
@@ -598,7 +654,8 @@ const KEPT_USER_FIELDS: [&str; 2] = [crate::auth::PIN_FIELD, crate::auth::RECOVE
 
 /// "Herstellen uit snapshot": writes the snapshot's copy of the JSON file `rel` back, as a
 /// compare-and-swap update that only goes ahead while the file on disk still has a missing or
-/// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`). An entity
+/// wrong stamp (a save through Maatwerk since the check is kept: error `conflict`; a file
+/// deleted since is not recreated: error `not_found`). An entity
 /// file gets a fresh `_meta` (rev = disk + 1, `updatedBy` = `user_id`), so edits started from
 /// the old version are conflicts; user files keep their PIN fields from disk.
 ///
@@ -657,9 +714,14 @@ pub fn restore_file(
             rel,
             || Value::Null,
             |_current, on_disk| {
-                if let Some(disk) = on_disk
-                    && integrity::check(disk) == StampState::Ok
-                {
+                // Deleted since the check: not recreated (for a user, an account without a
+                // PIN; review 1.0 m1).
+                let Some(disk) = on_disk else {
+                    return Err(Error::NotFound {
+                        path: rel.to_string(),
+                    });
+                };
+                if integrity::check(disk) == StampState::Ok {
                     return Err(Error::Conflict {
                         path: rel.to_string(),
                         updated_by: disk
@@ -674,7 +736,7 @@ pub fn restore_file(
                 };
                 if is_user {
                     for key in KEPT_USER_FIELDS {
-                        match on_disk.and_then(|d| d.get(key)) {
+                        match disk.get(key) {
                             Some(v) => obj.insert(key.into(), v.clone()),
                             None => obj.remove(key),
                         };
@@ -682,7 +744,7 @@ pub fn restore_file(
                 }
                 let entity = obj.get("_meta").and_then(|m| m.get("rev")).is_some();
                 Ok(if entity {
-                    stamp_meta(obj, on_disk, user_id, at)
+                    stamp_meta(obj, Some(disk), user_id, at)
                 } else {
                     Value::Object(obj)
                 })
