@@ -1,8 +1,8 @@
 # State
 
-Last updated: 2026-12-17 (55b.1 merged into `main`)
-Branch: `step/55-release`, merged into `main` 2026-12-17; step 55 is not finished (no `step-55` tag
-yet), the rest of 55b continues on this branch
+Last updated: 2026-12-17 (1.0.0 prepared)
+Branch: `step/55-release` (55b.1 merged into `main` 2026-12-17, `69800a9`); no `step-55` or `v1.0.0`
+tag yet
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
 
@@ -225,7 +225,15 @@ yet), the rest of 55b continues on this branch
   f. User (2026-12-17): the raw `e.message` texts above and the message in the `modal-rapport`
   visual test go to "After 1.0" (`docs/backlog.md`). Push `main` and this branch; local exe for
   the user's manual test on a copy of real data (55b.3).
-  g. Next: the rest of 55b in `PLAN-2.md` (from 55b.2, docs).
+  g. 55b.3 done (user, 2026-12-17): manual test on real data, everything checked except M-LNX-1 to
+  6 and M-AI-12 (`docs/reviews/manual-test-step-55.md`); "ready to launch as 1.0.0".
+  h. 55b.2 and 55b.4 prepared (2026-12-17): version 1.0.0, "Nieuw in deze versie",
+  `docs/release-notes/1.0.0.md` (for the user to read), After 1.0 list, plan status.
+  i. User (2026-12-17): release 0.47.1 too (a school on 0.44.0 needs it before 1.0.0), draft
+  GitHub releases for both. `v0.47.1` is tagged on `c3a805e` (its CI 49015375895 was green; the last
+  commit that can convert), notes in `docs/release-notes/0.47.1.md`.
+  j. Next: CI on this branch green, merge into `main`, tags `step-55` and `v1.0.0` on the merge
+  commit, tag builds checked, draft releases. The user publishes (0.47.1 first, 1.0.0 as Latest).
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
   1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
      #307e3d and I #cc3731, dark I #d96662.

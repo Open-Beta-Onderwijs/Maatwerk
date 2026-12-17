@@ -62,6 +62,7 @@ feature.
 | -            | Cutover                       | done (user, 2026-11)          |
 | P0           | Triage session (user)         | done (`PLAN-2.md` step 12)    |
 | PD           | Design pass (user + Claude)   | done (`docs/phase-2/design/`) |
+| Phase 2      | Steps 13-55, version 1.0.0    | see `PLAN-2.md` section 3     |
 
 ## 4. Intake list
 

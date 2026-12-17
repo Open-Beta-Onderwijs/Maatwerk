@@ -172,6 +172,12 @@ item through with its commit when done, or moves it to "After 1.0" with a reason
   `assignment` commands have one. Developer tool only, not used by the app.
 - **`maatwerk-cli render-serve` drops warnings in batch answers** (review 1.0 01 n2; user
   2026-12-16): single renders return them. Developer tool only (the screen catalogue).
+- **Dependencies** (55a.2): tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
+  optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
+  it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
+  (dev-only, via eslint).
+- **Manual tests not run for 1.0** (user 2026-12-17): Linux M-LNX-1 to 6, and M-AI-12 (AI CLIs
+  started from Finder or the Linux desktop).
 - **Visual test `modal-rapport` shows the success message** (user 2026-12-17): the green message
   is cut off at the bottom right of the image, in the old and the new CI baselines on all three
   platforms. Hide it in that view, drop the three baselines and commit what the next CI run
