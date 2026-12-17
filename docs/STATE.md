@@ -213,17 +213,19 @@ yet), the rest of 55b continues on this branch
     `saveExamFamily`. Seen, not fixed (raw `e.message` in the UI): `components/settings-menu.ts`,
     `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
     `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line
-    (`editor/`, `editor-init.ts`) and `pdf-viewer.ts`. Ask the user.
+    (`editor/`, `editor-init.ts`) and `pdf-viewer.ts`. After 1.0 (user).
   - Gate before the push: WebKit e2e showed two bugs from 55b.1 (its gate ran Chromium only):
     Shift+F10 in the score grid and the focus return of the diff dialog; fixed. No yanked crates
     (750 checked against the live index). Local WebKit keeps the 3 known drag failures.
-  - Still to do: delete the local branches `review/rust`, `review/ui` and their `-base`.
+  - The local branches `review/rust`, `review/ui` and their `-base` are deleted (2026-12-17).
 
   e. Done (2026-12-17): CI 49875278131 on `dfc965e` green on all jobs; it wrote only
   `modal-rapport.png` on the three platforms, committed from the `visual-*` artifacts (`f008c92`).
   User: merge into `main`.
-  f. Next: the rest of 55b in `PLAN-2.md` (from 55b.2, docs), and the open question above (raw
-  `e.message` texts).
+  f. User (2026-12-17): the raw `e.message` texts above and the message in the `modal-rapport`
+  visual test go to "After 1.0" (`docs/backlog.md`). Push `main` and this branch; local exe for
+  the user's manual test on a copy of real data (55b.3).
+  g. Next: the rest of 55b in `PLAN-2.md` (from 55b.2, docs).
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
   1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
      #307e3d and I #cc3731, dark I #d96662.
