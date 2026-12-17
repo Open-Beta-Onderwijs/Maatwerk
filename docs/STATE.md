@@ -1,7 +1,8 @@
 # State
 
-Last updated: 2026-12-16 (55b.1 fixes)
-Branch: `step/55-release` (from `main` at `8f699b1`)
+Last updated: 2026-12-17 (55b.1 merged into `main`)
+Branch: `step/55-release`, merged into `main` 2026-12-17; step 55 is not finished (no `step-55` tag
+yet), the rest of 55b continues on this branch
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
 
@@ -218,8 +219,11 @@ Branch: `step/55-release` (from `main` at `8f699b1`)
     (750 checked against the live index). Local WebKit keeps the 3 known drag failures.
   - Still to do: delete the local branches `review/rust`, `review/ui` and their `-base`.
 
-  e. Later, ask the user first: push for CI, which must write new `modal-rapport.png`
-  baselines (three platforms, M18). Then the rest of 55b in `PLAN-2.md`.
+  e. Done (2026-12-17): CI 49875278131 on `dfc965e` green on all jobs; it wrote only
+  `modal-rapport.png` on the three platforms, committed from the `visual-*` artifacts (`f008c92`).
+  User: merge into `main`.
+  f. Next: the rest of 55b in `PLAN-2.md` (from 55b.2, docs), and the open question above (raw
+  `e.message` texts).
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
   1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
      #307e3d and I #cc3731, dark I #d96662.
