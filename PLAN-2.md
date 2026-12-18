@@ -456,9 +456,9 @@ closed, `_reference/` is history, one area per step, data safety, a release per 
 | 51   | Rubric cards, Afdrukken, preview panel                           | L (51a, 51b)     | 0.44    | todo                       |
 | 52   | Opdracht versions                                                | L (52a, 52b)     | - (157) | done (merged with 53)      |
 | 53   | Backlog                                                          | M                | 0.46    | done                       |
-| 53b  | Visual and workflow optimizations                                | L (53b-a, 53b-b) | ask     | in progress                |
-| 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | in progress                |
-| 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b)     | 1.0     | todo                       |
+| 53b  | Visual and workflow optimizations                                | L (53b-a, 53b-b) | ask     | done                       |
+| 54   | Normalise data, migration code removed                           | L (54a, 54b)     | 0.47    | done                       |
+| 55   | Signing-ready, dependencies, reviews, 1.0                        | L (55a, 55b)     | 1.0     | 1.0.0 ready, tag waits     |
 | 56   | Phase 2 close-out, phase 3 set-up                                | M                | -       | todo                       |
 
 ## 4. Steps

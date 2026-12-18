@@ -3,6 +3,21 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.0.0 (17 december 2026)
+
+- Dit is **Maatwerk 1.0**, de eerste volledige versie.
+- Sluit je het venster of log je uit terwijl er nog iets niet is opgeslagen, dan vraagt Maatwerk
+  eerst wat je wilt. Dat geldt ook voor de editor.
+- Werken jij en een collega tegelijk in de groepen van een jaarlaag, dan blijven jullie
+  wijzigingen allebei bewaard.
+- Een nieuwe pincode heeft minstens **5 cijfers**; je huidige pincode blijft werken. Na een
+  verkeerde pincode blijft de wachttijd gelden, ook als je Maatwerk opnieuw start.
+- Maatwerk controleert bij elke handeling of je er rechten voor hebt. Scores zijn alleen te lezen
+  en te wijzigen binnen het vak waarmee je bent ingelogd.
+- De editor en de PDF-weergave volgen nu je thema en accentkleur, en gekleurde tekst is beter
+  leesbaar.
+- Foutmeldingen zijn duidelijker, en bijna overal in het Nederlands.
+
 ## 0.47.1 (12 december 2026)
 
 - Open je een gesprek via de knop **Berichten** rechtsboven, dan kent het gesprek de
