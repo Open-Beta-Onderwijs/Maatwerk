@@ -2,10 +2,31 @@
 
 # State
 
-Last updated: 2026-12-18 (step 56a: sub-tasks 0-5 done)
+Last updated: 2026-12-18 (step 56a done, tag `step-56a`; 56b next)
 Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
 
-Phases 1-2 (the full STATE up to step 55): `docs/archive/phase-2/STATE.md`.
+## Phases 1-2 in short
+
+- **Phase 1** (steps 0-10, tags `step-00` … `step-10`, `v0.2.0-parity` … `v0.3.x`): the
+  Electron app ported to Rust + Tauri 2 with a TypeScript UI, checked against goldens of the
+  reference app.
+- **Phase 2** (steps 12-55, tags `step-13` … `step-55`, `v0.4.0` … `v1.0.0`): the redesign
+  (tokens, themes, cards, sidebar filters), data format v3, then encrypted (ADR-0012) and
+  normalised (0.47); the grade rules in one crate (`maatwerk-grades`, also as WebAssembly);
+  toetsen with attempts and resits, PO with rubrics, observaties and opdrachten with versions,
+  the opdracht editor with an AI assistant, Berichten, rights checked in Rust; Windows, macOS
+  and Linux builds, signing-ready CI. **1.0.0 released on 2026-12-18** (unsigned).
+- Archive: `docs/archive/` (`README.md` says what is where); the full STATE up to step 55 is
+  `docs/archive/phase-2/STATE.md`. Phase 3 works in milestones: `ROADMAP.md`, `PLAN.md`,
+  `docs/process/README.md`.
+
+**Current step:** 56 (below). When it merges: none, waiting for the M1 plan (intake chat in
+Claude desktop).
+
+## Open questions
+
+- None open for the user in 56a. For 56b: deleting the merged `step/*` branches on GitHub and the
+  GitHub settings (sub-task 11) need the user's OK.
 
 ## Step 56 (2026-12-18, on `step/56-phase-3`): phase 2 close-out, phase 3 set-up
 
@@ -30,8 +51,16 @@ Plan: `docs/archive/phase-2/step-56-prompt.md` (replaces the step 56 section of 
 - [x] 56a.5 `docs/process/milestone-closeout.md` (8 steps, stops for the user) and
       `docs/process/README.md`. Choice made without the user: after the user merges a step PR,
       the next `/next-step` sets the missing `step-M<n>.<k>` tag on the merge commit.
-- **Next action:** 56a.6 new `ROADMAP.md`, `PLAN.md` (M1), `docs/STATE.md`; tag `step-56a`;
-  stop and report.
+- [x] 56a.6 New `ROADMAP.md` (milestone table with M1 1.1 "README and demo" as a draft; intake
+      from the curated "After 1.0" and "User requests" lists, reviews 53, 53b and 1.0; older
+      minors as one "re-check" item, because step 53 worked through the old backlog without
+      striking every item), `PLAN.md` for M1 (decisions 1-19 = phase 2 241-262 without the
+      one-off 244, 257, 262; working rules; M1.1 stub), this STATE. The old roadmap's area
+      table was dropped (it named the JS files of phase 2). Tag `step-56a`.
+- **Next action:** 56b.7 tests: ARIA snapshots per view in `ui/e2e/views.ts`, remove the pixel
+  baselines (`visual.spec.ts`, the `visual*` projects and scripts, `ui/e2e/visual-baselines/`),
+  catalogue before/after options, rewrite `docs/testing.md`. Plan: the 56b section of
+  `docs/archive/phase-2/step-56-prompt.md`.
 
 Inventory (decisions 243, 244, 258). Differences from the prompt's proposal: `business-rules.md`,
 `typst-contract.md`, `specs/storage-spec.md` and `perf.md` stay live, because code, tests and
