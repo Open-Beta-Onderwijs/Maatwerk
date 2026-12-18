@@ -1,7 +1,20 @@
 # State
 
-Last updated: 2026-12-18 (0.47.1 and 1.0.0 released)
-Branch: `main` (step 55 merged 2026-12-18, `6469816`, tags `step-55` and `v1.0.0`)
+Last updated: 2026-12-18 (step 56a: sub-tasks 0-1 done, waiting for the user)
+Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
+
+## Step 56 (2026-12-18, on `step/56-phase-3`): phase 2 close-out, phase 3 set-up
+
+Plan: `docs/phase-2/step-56-prompt.md` (replaces the step 56 section of `PLAN-2.md`).
+
+- [x] 56a.0 Start: `v1.0.0` tagged, `main` CI green (`6469816`). Baseline gate green (fmt, clippy, cargo test, lint, typecheck, Vitest 2075, node tests 51, SPDX).
+      Prompt and decisions 241-262 in `PLAN-2.md` (`789a321`).
+- [x] 56a.1 Friction scan (`806b2c5`): `docs/archive/phase-2/friction-scan.md`, 215 transcripts,
+      855 failed calls, top 15 patterns. Script in the scratchpad only (not in the repo unless
+      the user wants `tools/friction-scan.mjs`).
+- **Next action:** the user picks the fixes from the scan (they feed 56a.4 and 56b.10), then
+  56a.2 inventory and archive. Note: `docs/archive/phase-2/` already exists (the scan), so move
+  `docs/phase-2/*` into it entry by entry, not with one `git mv docs/phase-2 …` (that would nest).
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
 
