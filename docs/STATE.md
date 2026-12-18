@@ -25,8 +25,12 @@ Claude desktop).
 
 ## Open questions
 
-- None open for the user in 56a. For 56b: deleting the merged `step/*` branches on GitHub and the
-  GitHub settings (sub-task 11) need the user's OK.
+- None. Answered by the user for 56b (2026-12-18, MC): (1) delete the merged `step/*` branches
+  on GitHub after showing the list and count, no extra stop; (2) Claude sets "Automatically
+  delete head branches" and the `main` ruleset (PR required, CI required check, no force push)
+  with `gh` if the token has admin rights, else writes the steps for the user; (3) after the
+  user merges the step 56 PR, Claude tags the merge commit `step-56` and `phase-3` and pushes
+  the tags; (4) ARIA snapshots run on Chromium only when WebKit differs only in engine details.
 
 ## Step 56 (2026-12-18, on `step/56-phase-3`): phase 2 close-out, phase 3 set-up
 
