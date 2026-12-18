@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Opdracht versions (step 52, decisions 132 and 146-156; `docs/phase-2/design/step-52-versies.md`).
+//! Opdracht versions (step 52, decisions 132 and 146-156; `docs/archive/phase-2/design/step-52-versies.md`).
 //!
 //! Two additive fields on `opdrachten/<id>/opdracht.json`:
 //!

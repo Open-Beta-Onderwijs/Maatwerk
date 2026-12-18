@@ -2,7 +2,7 @@
 
 // Step 27: student cards (F-07, F-08) and group cards (F-09); the admin keeps
 // the plain student list (spec 4.3, 4.4, 4.9). Numbers from the fixture, the
-// same as the group overview's Jaar column (docs/phase-2/step-27-card-numbers.md).
+// same as the group overview's Jaar column (docs/archive/phase-2/step-27-card-numbers.md).
 
 import { expect, test } from '@playwright/test';
 import { YEAR, cardMenu, login, readMockJson, seedFiles, withMock } from './helpers';

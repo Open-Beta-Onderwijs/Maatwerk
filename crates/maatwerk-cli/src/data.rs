@@ -65,7 +65,7 @@ fn to_json<T: serde::Serialize>(value: &T) -> String {
 }
 
 /// `admin reset-pin <data-folder>`: the last resort when the admin lost both the PIN and the
-/// recovery codes (docs/cutover-runbook.md).
+/// recovery codes (docs/archive/phase-2/cutover-runbook.md).
 #[derive(Debug, PartialEq)]
 pub struct ResetPinArgs {
     data: PathBuf,

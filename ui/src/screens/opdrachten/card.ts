@@ -4,7 +4,7 @@
 // "<schoolsoort> · <vakken>", and a bottom row with the jaarlagen and the linked observaties'
 // icons. Pure: the screen (opdrachten.ts) wires the clicks.
 //
-// Versions (step 52, spec docs/phase-2/design/step-52-versies.md section 3, board 88 B): a card
+// Versions (step 52, spec docs/archive/phase-2/design/step-52-versies.md section 3, board 88 B): a card
 // with a letter has a badge before the name; a group is one card (the "face": the lowest letter,
 // or the version in the preview) with the others drawn behind it and a pill on its bottom edge,
 // followed by its tray (opdrachten/versions.ts opens it).

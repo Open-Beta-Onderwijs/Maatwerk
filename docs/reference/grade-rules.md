@@ -206,7 +206,7 @@ Filled in as the user answers (2026-11-08).
     every attempt is read with its own questions.
 18. **Unknown RTTI tag (B28):** the question counts in the grade, in no RTTI category; a warning in
     Gegevenscontrole; the data is not rewritten.
-19. **PO:** as in decisions 16, 17 and 22 of `PLAN-2.md`; grade rounded once, at the end; no RTTI;
+19. **PO:** as in decisions 16, 17 and 22 of `docs/archive/phase-2/PLAN-2.md`; grade rounded once, at the end; no RTTI;
     counted with weging and weging SE; best attempt counts. The grade function comes in step 21a.
 20. **Architecture:** a pure Rust crate, native for core, CLI and rapport, WebAssembly for the UI
     and the mock (`docs/adr/0011-grades-in-webassembly.md`).

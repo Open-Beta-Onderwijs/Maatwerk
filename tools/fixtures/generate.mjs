@@ -95,7 +95,7 @@ const ACHTERNAMEN = [
   'Østergaard',
 ];
 const TUSSENVOEGSELS = ['', '', '', '', 'van', 'de', 'van der', 'van den', "'t", 'in het', 'ter'];
-// Names that stress escaping and layout (docs/reference/quirks.md, Typst strings).
+// Names that stress escaping and layout (docs/archive/phase-2/reference/quirks.md, Typst strings).
 const SPECIAL_NAMES = [
   { voornaam: "D'Angelo", tussenvoegsel: '', achternaam: "O'Neill" },
   { voornaam: 'Marie-Claire', tussenvoegsel: "'t", achternaam: 'Hart' },
@@ -333,7 +333,7 @@ function makeObservaties(p) {
   return out;
 }
 
-// Opdracht Typst sources covering the cases listed in PLAN.md Step 2a.
+// Opdracht Typst sources covering the cases listed in docs/archive/phase-1/PLAN.md Step 2a.
 function opdrachtTyp(kind, id) {
   const head = '#import "lib.typ": *\n\n#let setup_extra() = []\n\n';
   const uitleg = (body) => `#let render_uitleg() = [\n${body}\n]\n\n`;

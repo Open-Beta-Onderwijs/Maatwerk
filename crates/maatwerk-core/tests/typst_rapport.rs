@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Rapport parity with the Step 2b goldens (`docs/parity.md`, Typst rows) and the quirk fixes
+//! Rapport parity with the Step 2b goldens (`docs/archive/phase-2/parity.md`, Typst rows) and the quirk fixes
 //! of Step 5a (T26 template side, T11/T27 for `uitleg_rtti`).
 
 #![allow(

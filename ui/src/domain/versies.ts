@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Opdracht versions (step 52, decisions 132 and 146-156; docs/phase-2/design/step-52-versies.md):
+// Opdracht versions (step 52, decisions 132 and 146-156; docs/archive/phase-2/design/step-52-versies.md):
 // `versie` (one letter A-Z) and `versieGroep` (the id of the opdracht that started the group).
 // The rules are `maatwerk-core::versies`; the core checks every write. This module mirrors them
 // for the mock and gives the screens the groups, the next letter and the texts.

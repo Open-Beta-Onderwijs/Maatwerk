@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // In-memory backend for `npm run dev:mock`, Vitest and Playwright. Emulates the
-// reference main process (docs/reference/ipc-api.md) on a virtual data folder
+// reference main process (docs/archive/phase-1/reference/ipc-api.md) on a virtual data folder
 // seeded from tools/fixtures (plain JSON of the current format, data-files-v3.md): CAS
 // on the SHA-1 of the file bytes, own writes are not echoed, external writes
 // (test hooks below) emit `data:changed`. Typst calls return canned output.

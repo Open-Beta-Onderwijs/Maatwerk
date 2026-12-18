@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Step 52b.0 (spec docs/phase-2/design/step-52-versies.md sections 5-6, decisions 148-149): the
+// Step 52b.0 (spec docs/archive/phase-2/design/step-52-versies.md sections 5-6, decisions 148-149): the
 // shared preview panel's two-row header (top bar, then the name row) and its loading state, on
 // Opdrachten and Rubrics.
 

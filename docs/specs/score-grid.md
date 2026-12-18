@@ -3,8 +3,8 @@
 What the score grid does, written as testable rules. Written in Step 3b against Handsontable 14
 (the reference `renderer/screens/scores.js`); since Step 3b the grid is our own
 (`ui/src/components/score-grid/`, ADR-0004) driven by `ui/src/screens/scores.js`, with the logic in
-`ui/src/domain/scoregrid.ts`. Source list: `docs/reference/metrics.md` section 8 (29 features);
-quirks U1-U5 in `docs/reference/quirks.md`. Line numbers in the quirks refer to the reference.
+`ui/src/domain/scoregrid.ts`. Source list: `docs/archive/phase-1/reference/metrics.md` section 8 (29 features);
+quirks U1-U5 in `docs/archive/phase-2/reference/quirks.md`. Line numbers in the quirks refer to the reference.
 
 Each rule has an id (`G..`) and how it is tested: **e2e** = `ui/e2e/score-grid.spec.ts`, run first
 against Handsontable and then against the own grid (the grid driver `ui/e2e/grid-driver.ts` changed, one header locator moved into it, and the U-quirk pins became normal tests);

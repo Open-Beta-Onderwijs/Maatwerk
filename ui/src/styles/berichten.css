@@ -4,7 +4,7 @@
    in this order: berichten.css, berichten-composer.css (composer, suggestions, unread pill),
    berichten-placement.css (score modals, preview drawer, editor column),
    berichten-menu.css (message button, menu, card markers).
-   Design: docs/phase-2/design/step-48-berichten.md sections 2 and 7. */
+   Design: docs/archive/phase-2/design/step-48-berichten.md sections 2 and 7. */
 
 :root {
   --ber-own: #f2f6fd;

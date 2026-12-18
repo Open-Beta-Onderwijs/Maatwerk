@@ -2,7 +2,7 @@
 
 Status: **decided** (user, 2026-10-25): **all candidates are accepted**, plus two new ones (C14,
 C15). C16-C19 added after the Step 6 manual test (user, 2026-10-30). The concrete v2 format is in
-[`docs/reference/data-files-v2.md`](../reference/data-files-v2.md). C6 and C11 are done during the port (user); the user left the timing of the rest to the
+[`docs/archive/phase-2/reference/data-files-v2.md`](../archive/phase-2/reference/data-files-v2.md). C6 and C11 are done during the port (user); the user left the timing of the rest to the
 implementer, recorded in "Decision and timing" below. Step 7 writes the migration, backup and
 validation for everything that changes files on disk.
 
@@ -34,14 +34,14 @@ changes in the port do not change the files on disk unless stated.
 | C19 | Integrity stamp `_meta.hash`         | 7a                                    | User, decision 12 (no encryption); the migration stamps every file                                                                                |
 
 Consequence for parity: from Step 4 on, the new app's behaviour differs from the reference in
-these points on purpose. The parity matrix (`docs/parity.md`) marks each such row with its ADR-0003
+these points on purpose. The parity matrix (`docs/archive/phase-2/parity.md`) marks each such row with its ADR-0003
 ID instead of claiming parity.
 
 ## Original evaluation (Step 1)
 
 Context: the cutover is one-time and planned after Step 8; old and new app never share a data
 folder (ADR-0001). That makes format changes possible, but every change costs a migration, tests
-and risk. Facts below are from `docs/reference/data-files.md` and `quirks.md`.
+and risk. Facts below are from `docs/archive/phase-1/reference/data-files.md` and `quirks.md`.
 
 Scale: cost / benefit / risk = low, medium, high.
 

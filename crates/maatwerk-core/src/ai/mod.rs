@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! The AI assistant's bridge to the teacher's own AI CLI (step 32a; ADR-0009 option D as amended,
-//! `PLAN-2.md` decisions 48-77, the CLI research in ADR-0009).
+//! `docs/archive/phase-2/PLAN-2.md` decisions 48-77, the CLI research in ADR-0009).
 //!
 //! Maatwerk never talks to a model itself. It finds the CLIs the teacher installed
 //! ([`detect`]), prepares a workspace outside the data folder with a copy of the opdracht and

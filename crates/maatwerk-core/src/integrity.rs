@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Integrity stamp `_meta.hash` (ADR-0003 C19, `docs/reference/data-files-v2.md`): SHA-256 of
+//! Integrity stamp `_meta.hash` (ADR-0003 C19, `docs/archive/phase-2/reference/data-files-v2.md`): SHA-256 of
 //! the canonical JSON of a value with `_meta.hash` left out. Detects accidental changes made
 //! outside Maatwerk; not tamper-proof (anyone can re-stamp).
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The bridge between the UI and the backend: the methods ported from the
-// reference `window.rtti` (docs/reference/ipc-api.md; ADR-0002 section 2), the
+// reference `window.rtti` (docs/archive/phase-1/reference/ipc-api.md; ADR-0002 section 2), the
 // ones added in the port, and the event subscriptions. Every method resolves to
 // its data and rejects with a `BackendError` (`errors.ts`: Rust's `{ code,
 // message, details }`); "missing" is a value (null), not an error. The
@@ -12,7 +12,7 @@
 // site) and renderAssignmentPdf (only reachable through a dead editor proxy
 // branch).
 //
-// Data format v2 (Step 7a, docs/reference/data-files-v2.md): the opdracht
+// Data format v2 (Step 7a, docs/archive/phase-2/reference/data-files-v2.md): the opdracht
 // methods work on folders `opdrachten/<id>/` (C14), so createAssignmentTypFile,
 // copyOpdrachtImages and deleteOpdrachtImages became createOpdrachtFolder,
 // copyOpdrachtFolder and deleteOpdrachtFolder, and the Typst methods take an

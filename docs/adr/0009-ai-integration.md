@@ -161,7 +161,7 @@ passes the CLI's sandbox/permission flags where they exist and documents the res
 
 ## Amendment (step 32, user 2026-11-18)
 
-The user refined option D before step 32 (`PLAN-2.md` decisions 48-61). Changes to the text
+The user refined option D before step 32 (`docs/archive/phase-2/PLAN-2.md` decisions 48-61). Changes to the text
 above:
 
 - **Answer 1 reversed in part:** besides the per-teacher switch, the admin can turn the assistant
@@ -184,7 +184,7 @@ above:
 - **Launch CLIs:** Claude Code, OpenAI Codex CLI, Gemini CLI, and Mistral Vibe and GitHub Copilot
   CLI if usable non-interactively; DeepSeek dropped. The invocation research is recorded here in
   step 32. After the research the user added Antigravity CLI and a teacher-defined "Eigen CLI"
-  (`PLAN-2.md` decisions 76-77, sections below).
+  (`docs/archive/phase-2/PLAN-2.md` decisions 76-77, sections below).
 
 ## CLI research (step 32, 2026-11-18)
 

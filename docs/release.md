@@ -119,7 +119,7 @@ notes promise (`docs/manual-test.md`).
    `docs/release-notes/<version>.md`) and short Dutch notes for teachers
    (what changed, anything they must do). AGPL: the source link in the app must point at a
    public commit, so never publish an exe built from unpushed code.
-4. Distribute as in `docs/cutover-runbook.md` section 4: the exe in the shared folder next to
+4. Distribute as in `docs/archive/phase-2/cutover-runbook.md` section 4: the exe in the shared folder next to
    `data\`, replacing the previous one; teachers close the app first.
 
 ## Code signing (decisions 87 and 213)

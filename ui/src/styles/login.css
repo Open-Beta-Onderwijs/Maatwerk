@@ -200,7 +200,7 @@
   opacity: 0.7;
 }
 
-/* ── Users of the chosen vak (step 49, docs/phase-2/design/step-49-login.md) ── */
+/* ── Users of the chosen vak (step 49, docs/archive/phase-2/design/step-49-login.md) ── */
 .login-users {
   --tile-w: 96px;
   --tile-gap: 24px;

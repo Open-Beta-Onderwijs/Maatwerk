@@ -1,6 +1,6 @@
 # Testing
 
-Strategy and layers: PLAN.md section 5. This file holds the practical side: commands, the
+Strategy and layers: docs/archive/phase-1/PLAN.md section 5. This file holds the practical side: commands, the
 golden format, harness assumptions, size budget and the **coverage matrix** (reference behaviour
 -> tests), which the reviewer checks.
 
@@ -272,4 +272,4 @@ Multi-page opdrachten: `opdracht-long-odd` (3 pages), `batch-duplex` (long-even 
 - Typst sandbox: absolute and drive paths and non-embedded packages refused
   (`assignment::tests::absolute_paths_and_unknown_packages_are_not_readable`).
 - Path fuzzing: `paths::tests::any_accepted_path_resolves_under_root` (proptest).
-- `/security-review` on the branch: no findings. Whole-codebase review: `docs/reviews/step-10.md`.
+- `/security-review` on the branch: no findings. Whole-codebase review: `docs/archive/phase-1/reviews/step-10.md`.

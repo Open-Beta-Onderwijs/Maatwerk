@@ -4,7 +4,7 @@ For the user, on the portable exe and a **copy** of real data (never the live On
 never inside the repo). The automated tests run on synthetic fixtures and a mock backend; this
 list covers what only the real app on a real Windows machine shows: OS dialogs, the clipboard,
 opening PDFs, OneDrive timing, two teachers at once. Ids (`M-…`) are referenced from
-`docs/parity.md`.
+`docs/archive/phase-2/parity.md`.
 
 Report a difference with the id, what you did, what you expected (old app) and what you saw.
 The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>.log`.
@@ -18,7 +18,7 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
    `$env:MAATWERK_DATA_DIR = 'D:\maatwerk-test\data'; .\maatwerk.exe` (PowerShell).
 3. Keep the old app closed while testing on the same copy (old and new never share a folder).
 4. The app converts no older folder any more (step 54b, M-MIG-6): open the copy with Maatwerk 0.47
-   first, and a folder of the old app (v1) with 0.29 before that (`docs/cutover-runbook.md`).
+   first, and a folder of the old app (v1) with 0.29 before that (`docs/archive/phase-2/cutover-runbook.md`).
 
 ## Start (M-START)
 

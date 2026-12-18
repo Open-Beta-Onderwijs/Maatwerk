@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Step 52b (spec docs/phase-2/design/step-52-versies.md sections 3, 4, 7, 10): ⋮ "Versie
+// Step 52b (spec docs/archive/phase-2/design/step-52-versies.md sections 3, 4, 7, 10): ⋮ "Versie
 // toevoegen", the group as a stack with its tray, the preview's version switch and the delete
 // dialog of a version.
 

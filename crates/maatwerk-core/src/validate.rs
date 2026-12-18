@@ -1238,7 +1238,7 @@ fn check_exam_v3(rel: &str, exam: &Value, out: &mut Found) {
     }
 }
 
-/// Values the grade rules read past (`docs/phase-2/step-19-grade-rules.md`, decisions 18, 22, 23):
+/// Values the grade rules read past (`docs/reference/grade-rules.md`, decisions 18, 22, 23):
 /// a grade is still calculated, so these are warnings. Nothing is repaired.
 fn check_grade_inputs(rel: &str, exam: &Value, out: &mut Found) {
     for key in ["weging", "weging_se"] {

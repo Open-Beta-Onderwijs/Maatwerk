@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The app must work without internet (PLAN.md Step 3a): no page or source file
+// The app must work without internet (docs/archive/phase-1/PLAN.md Step 3a): no page or source file
 // may load code, styles or workers from a remote origin.
 
 import { readdirSync, readFileSync } from 'node:fs';

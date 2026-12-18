@@ -54,7 +54,7 @@ from the environment, else from .env in the current folder (or --env <file>); --
 folders of a debug build. The source is never changed.
 
 admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
-and gets new codes. Last resort when both are lost (docs/cutover-runbook.md).
+and gets new codes. Last resort when both are lost (docs/archive/phase-2/cutover-runbook.md).
 
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
 Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),

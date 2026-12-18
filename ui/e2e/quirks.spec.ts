@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// UI quirks the port fixes (ADR-0002 section 10; docs/reference/quirks.md).
+// UI quirks the port fixes (ADR-0002 section 10; docs/archive/phase-2/reference/quirks.md).
 // Each test failed on the imported reference code before its fix.
 // Every page load starts a fresh MockApi, so tests do not share data.
 

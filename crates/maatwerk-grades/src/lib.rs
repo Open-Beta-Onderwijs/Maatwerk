@@ -2,7 +2,7 @@
 
 //! The one implementation of Maatwerk's grade rules: native for the core, CLI and rapport,
 //! WebAssembly for the UI (ADR-0011). The rules and the user's decisions behind them are in
-//! `docs/phase-2/step-19-grade-rules.md`; "decision N" below refers to its section 6.
+//! `docs/reference/grade-rules.md`; "decision N" below refers to its section 6.
 //!
 //! Pure: no I/O, no clock. Numbers are computed from grades rounded to one decimal (decision 2),
 //! so a teacher can check every average by hand from the numbers on screen.

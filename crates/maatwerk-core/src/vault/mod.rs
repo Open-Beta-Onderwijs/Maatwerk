@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Encrypted storage primitives (ADR-0012, `docs/phase-2/step-41b-storage-layout.md`).
+//! Encrypted storage primitives (ADR-0012, `docs/reference/storage-layout.md`).
 //!
 //! **Contents** (`seal` / `open`): `MWK1` | format version (1) | flags (1) | key id (4) |
 //! nonce (24) | XChaCha20-Poly1305 ciphertext + tag (16). The associated data is the 10-byte

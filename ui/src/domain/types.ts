@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Shapes of the v1 data files, as far as the domain code reads them
-// (docs/reference/data-files.md, docs/schemas/). Unknown fields pass through.
+// (docs/archive/phase-1/reference/data-files.md, docs/schemas/). Unknown fields pass through.
 
 export type Rtti = 'R' | 'T1' | 'T2' | 'I';
 export type QuestionKind = 'normal' | 'bonus' | 'diag';

@@ -2,7 +2,7 @@
 
 The format Maatwerk reads and writes: format v3 (step 18; PLAN-2 decisions 5, 11, 13, 14;
 ADR-0010 item 7), encrypted (`schema_version` 4, ADR-0012) and normalised (0.47, last section).
-Only the differences from v2 ([data-files-v2.md](data-files-v2.md)) are listed.
+Only the differences from v2 ([data-files-v2.md](../archive/phase-2/reference/data-files-v2.md)) are listed.
 
 **From step 54b (1.0) only a normalised folder opens.** Every other folder is refused with
 "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet ondersteund. Open hem eerst met
@@ -342,7 +342,7 @@ berichten-gelezen/<id>.json   { gelezen: { <thread-id>: <time> } }   (0.47; was 
 ## Opdracht versions (0.45, step 52)
 
 Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; design
-`docs/phase-2/design/step-52-versies.md`):
+`docs/archive/phase-2/design/step-52-versies.md`):
 
 | Field         | Type     | Default | Meaning                                                                   |
 | ------------- | -------- | ------- | ------------------------------------------------------------------------- |
@@ -397,7 +397,7 @@ older folder is refused with the 0.47 advice. Nothing is ever removed by `valida
 ## Normalised folders (0.47, step 54a)
 
 `config.json` `genormaliseerd: true` (decision 209): the 0.47 normalise run wrote every file in
-the current shape (rules N1-N21 of `docs/phase-2/step-54-normalise.md`) and raised
+the current shape (rules N1-N21 of `docs/archive/phase-2/step-54-normalise.md`) and raised
 `minAppVersion` to 0.47.0. `schema_version` stays 4. A new folder and `maatwerk-cli encrypt` set
 the marker too, and `school.json` `minAppVersion` 0.47.0 (decision 228; seeding writes a
 `school.json` with only that field, `encrypt` raises a lower or missing one). The per-feature

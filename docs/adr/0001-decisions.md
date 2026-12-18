@@ -2,7 +2,7 @@
 
 Status: accepted (2026-10-25)
 
-Decisions taken by the user before work started (PLAN.md section 1), plus the answers given in
+Decisions taken by the user before work started (docs/archive/phase-1/PLAN.md section 1), plus the answers given in
 Step 0.
 
 | Topic          | Decision                                                                                                                                                  |
@@ -30,7 +30,7 @@ Step 0.
 
 The user asked whether to start on Tauri 3. Decided: stay on Tauri 2.x. Tauri 3 is alpha
 (`3.0.0-alpha.5`, plugins alpha, needs Rust 1.95) and `tauri-specta` has no Tauri 3 support. The
-thin `src-tauri` layer keeps a later upgrade small; tracked in `docs/backlog.md`.
+thin `src-tauri` layer keeps a later upgrade small; tracked in `docs/archive/phase-2/backlog.md`.
 
 ## Bootstrap choices (implementer, revisit in Step 1 if needed)
 

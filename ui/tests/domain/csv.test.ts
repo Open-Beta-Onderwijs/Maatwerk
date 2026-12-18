@@ -7,7 +7,7 @@ import { goldenCase, inputOf, loadGolden, run } from '../golden';
 const golden = loadGolden('csv');
 
 // Cases whose golden pins reference behaviour the port fixes on purpose
-// (docs/reference/quirks.md, ADR-0002 section 10). Tested separately below.
+// (docs/archive/phase-2/reference/quirks.md, ADR-0002 section 10). Tested separately below.
 const FIXED = new Set(['parseCSV-doubled-quotes']);
 
 describe('csv golden', () => {

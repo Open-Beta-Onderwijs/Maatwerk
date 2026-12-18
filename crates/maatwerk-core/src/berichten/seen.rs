@@ -7,7 +7,7 @@
 //! never be unread. So a message by someone else up to [`GRACE`] before `lastRead` still counts
 //! as unread until this PC has shown it to the user. The set lives on this PC only (app data,
 //! never the shared folder) and holds message ids, no text; ids older than [`KEEP`] are dropped.
-//! Larger clock differences remain a limit (`docs/reference/quirks.md`).
+//! Larger clock differences remain a limit (`docs/archive/phase-2/reference/quirks.md`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;

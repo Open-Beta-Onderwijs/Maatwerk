@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Berichten (F-38, step 48; PLAN-2 decisions 100-102, 119-125; design
-//! `docs/phase-2/design/step-48-berichten.md`).
+//! `docs/archive/phase-2/design/step-48-berichten.md`).
 //!
 //! One thread per exam attempt (the original and each resit have their own), per opdracht or
 //! per rubric (step 51). Every message is its own file, `berichten/<thread-id>/<message-id>.json`, so two machines never

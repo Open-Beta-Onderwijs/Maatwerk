@@ -6,7 +6,7 @@
 // has the same order (user, 2026-12-08). A click on a card opens its preview on the right
 // half (opdrachten/preview.ts, step 34b).
 //
-// Versions (step 52, spec docs/phase-2/design/step-52-versies.md): a group is one card with the
+// Versions (step 52, spec docs/archive/phase-2/design/step-52-versies.md): a group is one card with the
 // others behind it and a pill that opens its tray (opdrachten/versions.ts); ⋮ "Versie toevoegen";
 // the preview switches between the versions. Only versions in the vak scope count (decision 155);
 // a group shows when any of its versions matches the filters and counts once (section 8).

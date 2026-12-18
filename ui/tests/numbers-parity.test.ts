@@ -8,7 +8,7 @@
 // to the manifest's `out` file and fails the test.
 //
 // Until the screens moved to Rust (step 38.5) this test also compared with the screens' old JS
-// path: 0 differences on tiny and school (docs/phase-2/step-38-numbers.md).
+// path: 0 differences on tiny and school (docs/archive/phase-2/step-38-numbers.md).
 
 import fs from 'node:fs';
 import { describe, expect, it } from 'vitest';

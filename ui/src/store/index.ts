@@ -3,7 +3,7 @@
 /**
  * The Store: the UI's data access layer over the bridge (cache, safe writes, external changes).
  *
- * File layout (docs/reference/data-files-v2.md, format v3):
+ * File layout (docs/archive/phase-2/reference/data-files-v2.md, format v3):
  *
  *   data/
  *   ├── config.json, school.json, instellingen.json

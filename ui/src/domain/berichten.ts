@@ -2,7 +2,7 @@
 
 // Berichten (step 48, F-38): the pure parts of the thread UI. Thread ids, a message split into
 // text and tags, Dutch day and time labels, the trigger under the caret, suggestion filtering,
-// the "Nieuw" divider and the unread pill. Design: docs/phase-2/design/step-48-berichten.md.
+// the "Nieuw" divider and the unread pill. Design: docs/archive/phase-2/design/step-48-berichten.md.
 
 import { MONTHS } from './months';
 

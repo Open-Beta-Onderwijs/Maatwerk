@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Opening and closing a version group's tray (step 52, spec docs/phase-2/design/step-52-versies.md
+// Opening and closing a version group's tray (step 52, spec docs/archive/phase-2/design/step-52-versies.md
 // sections 3 and 10, board 88 B), as the exam stack (screens/toetsen/stack.ts, whose geometry in
 // stack-layout.ts it reuses): the versions drop from behind the face (200 ms), then spread
 // (250 ms); closing reverses it. One group is open at a time; with prefers-reduced-motion the

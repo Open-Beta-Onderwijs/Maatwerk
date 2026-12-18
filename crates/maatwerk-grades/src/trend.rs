@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The trend arrow (F-08, decisions 12 of `PLAN-2.md` and 13 here, design spec 2.4).
+//! The trend arrow (F-08, decisions 12 of `docs/archive/phase-2/PLAN-2.md` and 13 here, design spec 2.4).
 
 use std::cmp::Ordering;
 
