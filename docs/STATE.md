@@ -1,8 +1,7 @@
 # State
 
-Last updated: 2026-12-17 (1.0.0 prepared)
-Branch: `step/55-release` (55b.1 merged into `main` 2026-12-17, `69800a9`); no `step-55` or `v1.0.0`
-tag yet
+Last updated: 2026-12-18 (0.47.1 and 1.0.0 released)
+Branch: `main` (step 55 merged 2026-12-18, `6469816`, tags `step-55` and `v1.0.0`)
 
 ## Step 55 (2026-12-12, on `step/55-release`): signing-ready, dependencies, reviews, 1.0
 
@@ -232,8 +231,12 @@ tag yet
   i. User (2026-12-17): release 0.47.1 too (a school on 0.44.0 needs it before 1.0.0), draft
   GitHub releases for both. `v0.47.1` is tagged on `c3a805e` (its CI 49015375895 was green; the last
   commit that can convert), notes in `docs/release-notes/0.47.1.md`.
-  j. Next: CI on this branch green, merge into `main`, tags `step-55` and `v1.0.0` on the merge
-  commit, tag builds checked, draft releases. The user publishes (0.47.1 first, 1.0.0 as Latest).
+  j. Done (2026-12-18): the 0.47.1 tag build (CI 50016226241) was green; its draft release (10
+  files, checksums checked) was published by the user. Step 55 merged into `main` (`6469816`,
+  same tree as `921d4ad`), tags `step-55` and `v1.0.0` pushed; CI on `main` (50296975865) and
+  the tag build (50296976163) green. 1.0.0 published as Latest (user's word, 2026-12-18), same
+  10 files, checksums checked, notes from `docs/release-notes/1.0.0.md`. Builds are unsigned
+  (no SignPath or Apple secrets). Open: M-LNX-1 to 6 and M-AI-12 (manual test).
   **The user's answers** (all 2026-12-16, MC; decisions 234-238 in `PLAN-2.md`):
   1. M17 (234): light T1 and T2 keep the old colour as text, knowingly under 4.5:1; light R
      #307e3d and I #cc3731, dark I #d96662.
