@@ -1,0 +1,8 @@
+- 'dialog "Rapport: Toets H2"':
+  - banner:
+    - 'heading "Rapport: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - checkbox "Cijferhistogram weergeven" [checked]
+    - text: Cijferhistogram weergeven
+    - button "Sluiten"
+  - iframe

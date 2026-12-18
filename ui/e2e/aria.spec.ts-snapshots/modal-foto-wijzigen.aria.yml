@@ -1,0 +1,12 @@
+- dialog "Foto wijzigen":
+  - banner:
+    - heading "Foto wijzigen" [level=2]
+    - button "Sluiten"
+  - group "Uitsnede kiezen":
+    - 'group "Uitsnede: sleep of gebruik de pijltjestoetsen; + en - zoomen"'
+  - text: voorbeeld Sleep het vierkant om de uitsnede te kiezen; scroll om te zoomen. Elke afbeelding mag, ook als die niet vierkant is.
+  - button "Andere foto…"
+  - button "Verwijderen"
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

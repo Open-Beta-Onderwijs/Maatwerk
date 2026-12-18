@@ -1,0 +1,48 @@
+- dialog "PO Onderzoek valbeweging":
+  - banner:
+    - text: /\d+/
+    - heading "PO Onderzoek valbeweging" [level=2]
+    - text: SE · praktische opdracht
+    - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Categorieën" [selected]
+      - tab "Observaties"
+  - tabpanel:
+    - paragraph: "4 ingedeelde leerlingen. Een balk per categorie: hoeveel leerlingen elk niveau haalden (bij overlappende niveaus telt een leerling twee keer)."
+    - table:
+      - rowgroup:
+        - row "Categorie Gem. Van het maximum Leerlingen per niveau":
+          - columnheader "Categorie"
+          - columnheader "Gem."
+          - columnheader "Van het maximum"
+          - columnheader "Leerlingen per niveau"
+      - rowgroup:
+        - row /Theorie \d+,\d+ \/ 8 \d+% 2 2 0–2 Onvoldoende 0 3–5 Voldoende 2 6–8 Goed 2/:
+          - cell "Theorie"
+          - cell /\d+,\d+ \/ 8/
+          - cell /\d+%/
+          - cell "2 2 0–2 Onvoldoende 0 3–5 Voldoende 2 6–8 Goed 2"
+        - row /Uitvoering \d+,\d+ \/ 9 \d+% 2 0–4 0 5–9 2/:
+          - cell "Uitvoering"
+          - cell /\d+,\d+ \/ 9/
+          - cell /\d+%/
+          - cell "2 0–4 0 5–9 2"
+        - row /Extra onderzoek bonus \d+,\d+ \/ 4 \d+% 2 0–1 0 2–4 2/:
+          - cell "Extra onderzoek bonus"
+          - cell /\d+,\d+ \/ 4/
+          - cell /\d+%/
+          - cell "2 0–1 0 2–4 2"
+        - row /Samenwerken diagnostisch · telt niet mee \d+,\d+ \/ 3 \d+% 2 0–1 0 2–3 2/:
+          - cell "Samenwerken diagnostisch · telt niet mee"
+          - cell /\d+,\d+ \/ 3/
+          - cell /\d+%/
+          - cell "2 0–1 0 2–3 2"
+      - rowgroup:
+        - row /TOTAAL PUNTEN \d+,\d+ \/ \d+ \d+% · incl\. bonus, excl\. diagnostisch/:
+          - cell "TOTAAL PUNTEN"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+% · incl\. bonus, excl\. diagnostisch/

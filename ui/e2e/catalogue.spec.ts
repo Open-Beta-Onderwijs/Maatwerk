@@ -7,7 +7,11 @@
 // PDFs are real Typst renders: `maatwerk-cli render-serve` on the same synthetic fixture.
 //
 //   cargo build --release -p maatwerk-cli        (PowerShell)
-//   npm run catalogue -w ui                      (CATALOGUE_OUT=<dir> to choose the folder)
+//   npm run catalogue -w ui                      (all sections, to ~/Pictures/maatwerk-shots/<date>)
+//   npm run catalogue -w ui -- --views toetsen,po --out <dir>   (some sections, another folder)
+//
+// `--views` takes the section tags below (`@toetsen` -> `toetsen`); tools/catalogue.mjs runs
+// Playwright with them. Before/after of a step: tools/catalogue-compare.mjs (docs/testing.md).
 //
 // Not a test: it is not in test:e2e or CI (playwright.catalogue.config.ts). The numbers follow
 // the order of the shots below, so a rerun of the same script gives the same numbers; a step
@@ -238,7 +242,10 @@ async function shot(page: Page, name: string): Promise<void> {
   await page.waitForTimeout(350);
   const n = String(nextNumber()).padStart(3, '0');
   await page.screenshot({ path: join(OUT, `${n}.png`), animations: 'disabled', caret: 'hide' });
-  appendFileSync(INDEX, `${n}  ${test.info().title} › ${name}\n`);
+  const line = `${n}  ${test.info().title} › ${name}\n`;
+  appendFileSync(INDEX, line);
+  // A copy next to the images: catalogue-compare.mjs pairs before/after shots by name.
+  appendFileSync(join(OUT, 'index.txt'), line);
 }
 
 /** One step of a section: a failure is logged and the section goes on (Escape closes what is open). */
@@ -346,14 +353,15 @@ async function cardPick(card: Locator, item: string): Promise<void> {
 
 // ── The catalogue ──────────────────────────────────────────────────────────────────────────
 
-test('reset', () => {
+test('reset', { tag: '@reset' }, () => {
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (/^\d{3}\.png$/.test(f)) rmSync(join(OUT, f));
   writeFileSync(INDEX, '');
+  writeFileSync(join(OUT, 'index.txt'), '');
   writeFileSync(FAILED, '');
 });
 
-test('Start en inloggen', async ({ page }) => {
+test('Start en inloggen', { tag: '@start' }, async ({ page }) => {
   await boot(page);
   await step(page, 'splash', async () => {
     await page.route('**/*.js', (r) => r.abort());
@@ -402,7 +410,7 @@ test('Start en inloggen', async ({ page }) => {
   });
 });
 
-test('Docent: Leerlingen', async ({ page }) => {
+test('Docent: Leerlingen', { tag: '@leerlingen' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'leerlingen');
@@ -430,7 +438,7 @@ test('Docent: Leerlingen', async ({ page }) => {
   });
 });
 
-test('Docent: Groepen', async ({ page }) => {
+test('Docent: Groepen', { tag: '@groepen' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'groepen');
@@ -445,7 +453,7 @@ test('Docent: Groepen', async ({ page }) => {
   });
 });
 
-test('Docent: Toetsen', async ({ page }) => {
+test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'toetsen');
@@ -574,7 +582,7 @@ test('Docent: Toetsen', async ({ page }) => {
   });
 });
 
-test('Docent: Praktische opdracht (PO)', async ({ page }) => {
+test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');
   await seedFiles(page, await poSeed(page, { grading: true }));
@@ -655,7 +663,7 @@ test('Docent: Praktische opdracht (PO)', async ({ page }) => {
   });
 });
 
-test('Docent: Rubrics', async ({ page }) => {
+test('Docent: Rubrics', { tag: '@rubrics' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'rubrics');
@@ -702,7 +710,7 @@ test('Docent: Rubrics', async ({ page }) => {
   });
 });
 
-test('Docent: Observaties', async ({ page }) => {
+test('Docent: Observaties', { tag: '@observaties' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'observaties');
@@ -735,7 +743,7 @@ test('Docent: Observaties', async ({ page }) => {
   // the teacher's own); the toets and opdracht delete dialogs show the confirm.
 });
 
-test('Docent: Opdrachten', async ({ page }) => {
+test('Docent: Opdrachten', { tag: '@opdrachten' }, async ({ page }) => {
   await loginAs(page);
   const first = () => page.locator('#opdracht-list .icard').first();
   await step(page, 'screen', async () => {
@@ -823,7 +831,7 @@ test('Docent: Opdrachten', async ({ page }) => {
   });
 });
 
-test('Docent: Editor en AI-assistent', async ({ page }) => {
+test('Docent: Editor en AI-assistent', { tag: '@editor' }, async ({ page }) => {
   await loginAs(page);
   await withMock(
     page,
@@ -892,7 +900,7 @@ test('Docent: Editor en AI-assistent', async ({ page }) => {
   // No "unsaved changes" shot: the editor saves as you type.
 });
 
-test('Docent: gebruikersmenu', async ({ page }) => {
+test('Docent: gebruikersmenu', { tag: '@gebruikersmenu' }, async ({ page }) => {
   await loginAs(page);
   await step(page, 'menu', async () => {
     await page.locator('#user-badge-btn').click();
@@ -927,7 +935,7 @@ test('Docent: gebruikersmenu', async ({ page }) => {
   });
 });
 
-test('Admin: tabbladen en modals', async ({ page }) => {
+test('Admin: tabbladen en modals', { tag: '@admin' }, async ({ page }) => {
   await loginAs(page, ADMIN);
   await step(page, 'leerlingen', async () => {
     await screen(page, 'leerlingen');
@@ -1025,7 +1033,7 @@ test('Admin: tabbladen en modals', async ({ page }) => {
   });
 });
 
-test('Admin: Instellingen', async ({ page }) => {
+test('Admin: Instellingen', { tag: '@instellingen' }, async ({ page }) => {
   await page.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
   await loginAs(page, ADMIN);
   await screen(page, 'instellingen');
@@ -1072,7 +1080,7 @@ test('Admin: Instellingen', async ({ page }) => {
   }
 });
 
-test('Gast', async ({ page }) => {
+test('Gast', { tag: '@gast' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();

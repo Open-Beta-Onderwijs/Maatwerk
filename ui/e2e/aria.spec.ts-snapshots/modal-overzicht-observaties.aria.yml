@@ -1,0 +1,27 @@
+- 'dialog "Overzicht: Toets H2"':
+  - banner:
+    - text: /\d+/
+    - 'heading "Overzicht: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Observaties" [selected]
+  - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
+  - tabpanel:
+    - heading "Observaties, alle leerlingen" [level=3]
+    - text: /percentage van de 8 leerlingen met een score Eenheden vergeten 1 \(\d+%\) Formule niet genoteerd 1 \(\d+%\) Rekenfout 1 \(\d+%\)/
+    - heading "Observaties per groep" [level=3]
+    - text: /percentage van de groep 3 nat cluster 3a nat Eenheden vergeten 3 nat cluster 0 \(0%\) 3a nat 1 \(\d+%\) Formule niet genoteerd 3 nat cluster 0 \(0%\) 3a nat 1 \(\d+%\) Rekenfout 3 nat cluster 0 \(0%\) 3a nat 1 \(\d+%\)/
+    - heading "Observaties per cijfergroep" [level=3]
+    - text: <4 (3) 4–5 (3) 5–6 (1) 6–7 (0) 7–8 (0) ≥8 (1) · aantal leerlingen; tussen haakjes de groepsgrootte Eenheden vergeten
+    - img "Eenheden vergeten per cijfergroep": 0 1 0 0 0 0
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 Formule niet genoteerd
+    - img "Formule niet genoteerd per cijfergroep": 0 1 0 0 0 0
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 Rekenfout
+    - img "Rekenfout per cijfergroep": 0 1 0 0 0 0
+    - text: <4 4–5 5–6 6–7 7–8 ≥8

@@ -1,0 +1,113 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Observaties" [level=2]
+  - button "+ Observatie toevoegen"
+  - text: 8 observaties
+  - complementary "Filters":
+    - group "Zoek observatie":
+      - text: ""
+      - searchbox "Zoek observatie"
+    - group "Toetstype":
+      - text: ""
+      - radio "Alle toetstypes" [checked]
+      - text: Alle toetstypes
+      - radio "Toets"
+      - text: ""
+      - radio "PO"
+      - text: PO
+    - group "Eigen":
+      - text: ""
+      - radio "Alle observaties" [checked]
+      - text: Alle observaties
+      - radio "Observaties eigen groepen"
+      - text: Observaties eigen groepen
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+  - article "Klik om te bewerken":
+    - button "Bronnen ontbreken"
+    - button "Meer acties"
+    - text: Uitleg bij bronnen ontbreken. Havo, Vwo · Natuurkunde
+    - group "Toetstype": PO
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik om te bewerken":
+    - button "Eenheden vergeten"
+    - button "Meer acties"
+    - text: Uitleg bij observatie 1. Havo, Vwo · Natuurkunde
+    - group "Toetstype"
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - text: 4 toetsen · 7 opdrachten
+  - article "Klik om te bewerken":
+    - button "Formule niet genoteerd"
+    - button "Meer acties"
+    - text: Uitleg bij observatie 3. Havo, Vwo · Natuurkunde
+    - group "Toetstype"
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - text: 3 toetsen · 0 opdrachten
+  - article "Klik om te bewerken":
+    - button "Goed samengewerkt"
+    - button "Meer acties"
+    - text: Uitleg bij goed samengewerkt. Havo, Vwo · Natuurkunde
+    - group "Toetstype": PO
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik om te bewerken":
+    - button "Netjes gewerkt"
+    - button "Meer acties"
+    - text: Uitleg bij netjes gewerkt. Havo, Vwo · Natuurkunde
+    - group "Toetstype": Toets PO
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik om te bewerken":
+    - button "Planning niet gehaald"
+    - button "Meer acties"
+    - text: Uitleg bij planning niet gehaald. Havo, Vwo · Natuurkunde
+    - group "Toetstype": PO
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik om te bewerken":
+    - button "Rekenfout"
+    - button "Meer acties"
+    - text: Uitleg bij observatie 2. Vwo · Natuurkunde
+    - group "Toetstype"
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - text: 4 toetsen · 3 opdrachten
+  - article "Klik om te bewerken":
+    - button "Significantie"
+    - button "Meer acties"
+    - text: Uitleg bij observatie 4. Havo, Vwo · Natuurkunde, Scheikunde
+    - group "Toetstype"
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - text: nog niet gebruikt

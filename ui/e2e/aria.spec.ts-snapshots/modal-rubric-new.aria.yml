@@ -1,0 +1,59 @@
+- dialog "Nieuwe rubric":
+  - banner:
+    - heading "Nieuwe rubric" [level=2]
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: bijv. Onderzoeksverslag
+  - text: Schoolsoort
+  - group "Schoolsoort":
+    - button "Havo"
+    - button "Vwo"
+  - text: Vak Natuurkunde Jaarlagen
+  - group "Jaarlagen":
+    - button "1"
+    - button "2"
+    - button "3"
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Totaal 4 punten
+  - button "Categorie verplaatsen (Alt+pijl omhoog of omlaag)": ⋮⋮
+  - textbox "Naam categorie"
+  - text: max
+  - textbox "Maximumscore": "4"
+  - radiogroup "Soort":
+    - radio "Normaal" [checked]
+    - radio "Bonus"
+    - radio "Diagnostisch"
+  - status: "Naam ontbreekt · Niveau 1: uitleg ontbreekt · Niveau 2: uitleg ontbreekt"
+  - button "Categorie verwijderen"
+  - textbox "Niveau 1 van": "0"
+  - text: –
+  - textbox "Niveau 1 tot en met": "2"
+  - textbox "Niveau 1 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 1 uitleg":
+    - /placeholder: Uitleg
+  - button "Niveau 1 verwijderen" [disabled]: ×
+  - textbox "Niveau 2 van": "3"
+  - text: –
+  - textbox "Niveau 2 tot en met": "4"
+  - textbox "Niveau 2 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 2 uitleg":
+    - /placeholder: Uitleg
+  - button "Niveau 2 verwijderen" [disabled]: ×
+  - button "+ Niveau (2 van 5)"
+  - text: Intervallen mogen overlappen, maar delen geen begin of eind en dekken samen 0 tot en met 4. Observaties
+  - button "+ Observatie"
+  - button "+ Categorie toevoegen"
+  - text: Algemene observaties
+  - button "Bronnen ontbreken"
+  - button "Goed samengewerkt"
+  - button "Netjes gewerkt"
+  - button "Planning niet gehaald"
+  - contentinfo:
+    - text: Geef de rubric een naam · Kies minstens één schoolsoort · Kies minstens één jaarlaag
+    - button "Annuleren"
+    - button "Opslaan" [disabled]

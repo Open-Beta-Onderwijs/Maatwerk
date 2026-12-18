@@ -1,0 +1,290 @@
+- dialog "Observatie toevoegen":
+  - banner:
+    - heading "Observatie toevoegen" [level=2]
+    - button "Sluiten"
+  - text: Icoon
+  - img "Gekozen icoon": 📏
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: bijv. Eenheid vergeten
+  - text: Korte uitleg
+  - textbox "Korte uitleg":
+    - /placeholder: "Bijvoorbeeld: Leerling is bij het beantwoorden van rekenvragen de eenheid vergeten."
+  - text: Leeradvies Voor de leerling, in de toetsanalyse
+  - textbox "Leeradvies Voor de leerling, in de toetsanalyse":
+    - /placeholder: "Bijvoorbeeld: Vergeet nooit te controleren of je de eenheid vergeten bent. Gebruik de GFBA-methode (Gegevens, Formule, Berekening & Antwoord)."
+  - text: Schoolsoort
+  - group "Schoolsoort":
+    - button "Vmbo-bb" [disabled]
+    - button "Vmbo-kb" [disabled]
+    - button "Vmbo-gl" [disabled]
+    - button "Vmbo-tl" [disabled]
+    - button "Havo"
+    - button "Vwo"
+    - button "Gymnasium" [disabled]
+  - text: Vakken
+  - group "Vakken":
+    - button "Biologie"
+    - button "Natuurkunde" [pressed]
+    - button "Scheikunde"
+    - button "Wis OB"
+    - button "WisA"
+    - button "WisB"
+    - button "WisC"
+    - button "WisD"
+  - text: Jaarlagen
+  - group "Jaarlagen":
+    - button "1"
+    - button "2"
+    - button "3"
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Toetstype
+  - group "Toetstype":
+    - button "Toets" [pressed]
+    - button "PO"
+  - complementary "Icoon kiezen":
+    - searchbox "Zoek icoon"
+    - group "Categorie":
+      - button "Alle" [pressed]
+      - button "Natuurkunde"
+      - button "Scheikunde"
+      - button "Biologie"
+      - button "Wiskunde"
+      - button "Leren & school"
+      - button "Fouten & aandacht"
+    - text: Natuurkunde
+    - button "elektriciteit": ⚡
+    - button "batterij": 🔋
+    - button "stekker": 🔌
+    - button "lamp": 💡
+    - button "magneet": 🧲
+    - button "telescoop": 🔭
+    - button "satelliet": 🛰️
+    - button "raket": 🚀
+    - button "planeet": 🪐
+    - button "zon": ☀️
+    - button "maan": 🌙
+    - button "aarde": 🌍
+    - button "thermometer": 🌡️
+    - button "balans": ⚖️
+    - button "stopwatch": ⏱️
+    - button "timer": ⏲️
+    - button "golf": 🌊
+    - button "geluid": 🔊
+    - button "muziek": 🎵
+    - button "regenboog": 🌈
+    - button "zaklamp": 🔦
+    - button "tandwiel": ⚙️
+    - button "bout": 🔩
+    - button "ijs": 🧊
+    - button "wind": 💨
+    - button "auto": 🚗
+    - button "fiets": 🚲
+    - button "vliegtuig": ✈️
+    - button "raceauto": 🏎️
+    - button "parachute": 🪂
+    - button "zeilboot": ⛵
+    - button "achtbaan": 🎢
+    - button "gewichtheffen": 🏋️
+    - button "schotel": 📡
+    - button "helderheid": 🔆
+    - button "radio": 📻
+    - button "kompas": 🧭
+    - text: Scheikunde
+    - button "reageerbuis": 🧪
+    - button "distilleren": ⚗️
+    - button "petrischaal": 🧫
+    - button "vuur": 🔥
+    - button "druppel": 💧
+    - button "zout": 🧂
+    - button "fles": 🧴
+    - button "radioactief": ☢️
+    - button "biogevaar": ☣️
+    - button "atoom": ⚛️
+    - button "kristal": 💎
+    - button "bouwsteen": 🧱
+    - button "olie": 🛢️
+    - button "citroen": 🍋
+    - button "brandblusser": 🧯
+    - button "veiligheidsbril": 🥽
+    - button "handschoenen": 🧤
+    - button "mist": 🌫️
+    - button "pan": 🍳
+    - button "melk": 🥛
+    - button "zeep": 🧼
+    - button "spons": 🧽
+    - button "suiker": 🍬
+    - button "frisdrank": 🥤
+    - button "koolstof": ⚫
+    - button "recycling": ♻️
+    - button "fabriek": 🏭
+    - button "kaars": 🕯️
+    - button "vuurwerk": 🧨
+    - button "vulkaan": 🌋
+    - button "brood": 🍞
+    - button "ei": 🥚
+    - button "benzine": ⛽
+    - button "ballon": 🎈
+    - text: Biologie
+    - button "dna": 🧬
+    - button "bacterie": 🦠
+    - button "microscoop": 🔬
+    - button "kiemplant": 🌱
+    - button "plant": 🌿
+    - button "blad": 🍃
+    - button "boom": 🌳
+    - button "bloem": 🌸
+    - button "bij": 🐝
+    - button "rups": 🐛
+    - button "vlinder": 🦋
+    - button "vis": 🐟
+    - button "kikker": 🐸
+    - button "hersenen": 🧠
+    - button "bot": 🦴
+    - button "oog": 👁️
+    - button "tand": 🦷
+    - button "bloed": 🩸
+    - button "paddenstoel": 🍄
+    - button "schelp": 🐚
+    - button "hart": ❤️
+    - button "neus": 👃
+    - button "been": 🦵
+    - button "voet": 🦶
+    - button "muis": 🐭
+    - button "vogel": 🐦
+    - button "koe": 🐄
+    - button "aap": 🐒
+    - button "dinosaurus": 🦖
+    - button "graan": 🌾
+    - button "cactus": 🌵
+    - button "zonnebloem": 🌻
+    - button "appel": 🍎
+    - button "wortel": 🥕
+    - button "broccoli": 🥦
+    - button "pil": 💊
+    - button "injectie": 💉
+    - button "stethoscoop": 🩺
+    - button "lieveheersbeestje": 🐞
+    - button "krab": 🦀
+    - button "octopus": 🐙
+    - button "haai": 🦈
+    - button "naaldboom": 🌲
+    - button "herfst": 🍂
+    - button "mug": 🦟
+    - text: Wiskunde
+    - button "geodriehoek": 📐
+    - button "liniaal" [pressed]: 📏
+    - button "telraam": 🧮
+    - button "plus": ➕
+    - button "min": ➖
+    - button "keer": ✖️
+    - button "delen": ➗
+    - button "oneindig": ♾️
+    - button "grafiek": 📈
+    - button "grafiek": 📉
+    - button "diagram": 📊
+    - button "getallen": 🔢
+    - button "symbolen": 🔣
+    - button "dobbelsteen": 🎲
+    - button "puzzel": 🧩
+    - button "driehoek": 🔺
+    - button "ruit": 🔷
+    - button "cirkel": ⭕
+    - button "vierkant": 🟦
+    - button "ruit": 🔶
+    - button "honderd": 💯
+    - button "hekje": "#️⃣"
+    - button "tien": 🔟
+    - button "kaart": 🗺️
+    - button "punt": 📍
+    - button "geld": 💰
+    - button "euro": 💶
+    - button "bon": 🧾
+    - button "klok": ⏰
+    - button "pizza": 🍕
+    - button "doos": 📦
+    - button "staafjes": 📶
+    - button "driehoek": 🔻
+    - text: Leren & school
+    - button "boeken": 📚
+    - button "boek": 📖
+    - button "notities": 📝
+    - button "potlood": ✏️
+    - button "pen": 🖊️
+    - button "krijt": 🖍️
+    - button "paperclip": 📎
+    - button "punaise": 📌
+    - button "ordenen": 🗂️
+    - button "klembord": 📋
+    - button "notitieblok": 🗒️
+    - button "schrift": 📓
+    - button "bladwijzer": 🔖
+    - button "diploma": 🎓
+    - button "school": 🏫
+    - button "gedachte": 💭
+    - button "nadenken": 🤔
+    - button "vinger": 🙋
+    - button "schrijven": ✍️
+    - button "spreken": 🗣️
+    - button "kijken": 👀
+    - button "luisteren": 👂
+    - button "doorzetten": 💪
+    - button "rust": 🧘
+    - button "tijd": ⏳
+    - button "planning": 🗓️
+    - button "herhalen": 🔁
+    - button "opnieuw": 🔄
+    - button "zoeken": 🔍
+    - button "nauwkeurig": 🔎
+    - button "doel": 🎯
+    - button "finish": 🏁
+    - button "uitleg": 💬
+    - button "samenwerken": 🤝
+    - button "groep": 👥
+    - button "computer": 💻
+    - button "agenda": 📅
+    - button "rugzak": 🎒
+    - button "beloning": 🏆
+    - button "eerste": 🥇
+    - button "moe": 😴
+    - button "studeren": 🤓
+    - text: Fouten & aandacht
+    - button "vraag": ❓
+    - button "let": ❗
+    - button "waarschuwing": ⚠️
+    - button "goed": ✅
+    - button "fout": ❌
+    - button "verboden": 🚫
+    - button "stop": ⛔
+    - button "rood": 🔴
+    - button "oranje": 🟠
+    - button "geel": 🟡
+    - button "groen": 🟢
+    - button "blauw": 🔵
+    - button "ster": ⭐
+    - button "ster": 🌟
+    - button "botsing": 💥
+    - button "herinnering": 🔔
+    - button "vastzetten": 🧷
+    - button "verband": 🔗
+    - button "traag": 🐌
+    - button "langzaam": 🐢
+    - button "haast": 🏃
+    - button "niet": 🙈
+    - button "weet": 🤷
+    - button "verward": 😕
+    - button "oeps": 😬
+    - button "hulp": 🆘
+    - button "door": 🔀
+    - button "netjes": 🧹
+    - button "vinkje": ✔️
+    - button "ok": 🆗
+    - button "duim": 👍
+    - button "duim": 👎
+    - button "applaus": 👏
+    - text: /\d+ iconen/
+  - contentinfo:
+    - button "Annuleren"
+    - button "Toevoegen"

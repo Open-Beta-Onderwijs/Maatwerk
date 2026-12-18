@@ -1,0 +1,141 @@
+- dialog "PO Onderzoek valbeweging":
+  - banner:
+    - text: /\d+/
+    - heading "PO Onderzoek valbeweging" [level=2]
+    - text: SE · praktische opdracht
+    - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Categorieën"
+      - tab "Observaties"
+  - tabpanel:
+    - group "Indeling":
+      - button "Per klas" [pressed]
+      - button "Per projectgroep"
+    - text: Beweeg over punten of cijfer voor de categoriescores en observaties · categoriescores zijn van de projectgroep
+    - table:
+      - rowgroup:
+        - row /Naam Projectgroep Punten \/ \d+ Bonus \/ malus Cijfer/:
+          - columnheader "Naam"
+          - columnheader "Projectgroep"
+          - columnheader /Punten \/ \d+/
+          - columnheader "Bonus / malus"
+          - columnheader "Cijfer"
+      - rowgroup:
+        - row "Klas 3 nat cluster · 3 leerlingen · 0 onvoldoendes (0%)":
+          - columnheader "Klas 3 nat cluster · 3 leerlingen · 0 onvoldoendes (0%)"
+        - row "Sem van den Dekker niet ingedeeld — — —":
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /D'Angelo O'Neill Valtoren \d+ −\d+,\d+ \d+,\d+/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell "Valtoren"
+          - cell /\d+/
+          - cell /−\d+,\d+/
+          - cell /\d+,\d+/
+        - row "Lars 't Vos niet ingedeeld — — —":
+          - cell "Lars 't Vos":
+            - button "Lars 't Vos"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell
+          - cell /\d+,\d+/
+          - cell
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell
+          - cell /± \d+,\d+/
+          - cell
+          - cell /± \d+,\d+/
+      - rowgroup:
+        - row /Klas 3a nat · 5 leerlingen · 2 onvoldoendes \(\d+%\)/:
+          - columnheader /Klas 3a nat · 5 leerlingen · 2 onvoldoendes \(\d+%\)/
+        - row /Marie-Claire 't Hart Projectgroep 2 4 — \d+,\d+/:
+          - cell "Marie-Claire 't Hart":
+            - button "Marie-Claire 't Hart"
+          - cell "Projectgroep 2"
+          - cell "4"
+          - cell "—"
+          - cell /\d+,\d+/
+        - row "Gijs Kok niet ingedeeld — — —":
+          - cell "Gijs Kok":
+            - button "Gijs Kok"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row "Mila de Meijer niet ingedeeld — — —":
+          - cell "Mila de Meijer":
+            - button "Mila de Meijer"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /Olivia ter Østergaard Projectgroep 2 4 — \d+,\d+/:
+          - cell "Olivia ter Østergaard":
+            - button "Olivia ter Østergaard"
+          - cell "Projectgroep 2"
+          - cell "4"
+          - cell "—"
+          - cell /\d+,\d+/
+        - row "Bram van Willems niet ingedeeld — — —":
+          - cell "Bram van Willems":
+            - button "Bram van Willems"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell
+          - cell /\d+,\d+/
+          - cell
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell
+          - cell /± \d+,\d+/
+          - cell
+          - cell /± \d+,\d+/
+      - rowgroup:
+        - row /Klas [\d,.]+[bkmBKM]+ nat · 2 leerlingen · 0 onvoldoendes \(0%\)/:
+          - columnheader /Klas [\d,.]+[bkmBKM]+ nat · 2 leerlingen · 0 onvoldoendes \(0%\)/
+        - row /Noor Bakker Valtoren \d+ −\d+,\d+ \d+,\d+/:
+          - cell "Noor Bakker":
+            - button "Noor Bakker"
+          - cell "Valtoren"
+          - cell /\d+/
+          - cell /−\d+,\d+/
+          - cell /\d+,\d+/
+        - row "Daan Visser niet ingedeeld — — —":
+          - cell "Daan Visser":
+            - button "Daan Visser"
+          - cell "niet ingedeeld"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell
+          - cell /\d+,\d+/
+          - cell
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell
+          - cell /± \d+,\d+/
+          - cell
+          - cell /± \d+,\d+/

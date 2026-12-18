@@ -1,0 +1,42 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Gebruikers" [level=2]
+  - button "↑ Gebruikers importeren, heractiveren en deactiveren"
+  - button "+ Gebruiker toevoegen"
+  - complementary "Filters":
+    - group "Vak":
+      - text: ""
+      - radio "Alle vakken" [checked]
+      - text: Alle vakken
+      - radio "Biologie"
+      - text: Biologie
+      - radio "Natuurkunde"
+      - text: Natuurkunde
+      - radio "Scheikunde"
+      - text: Scheikunde
+      - radio "Wiskunde"
+      - text: Wiskunde
+  - heading "Beheerder" [level=3]
+  - text: ADM Administrator Natuurkunde, Biologie, Scheikunde, Wiskunde
+  - button "Pincode wijzigen"
+  - button "Gebruiker bewerken"
+  - heading "Actieve gebruikers" [level=3]
+  - text: Docent van Natuur Nog geen pincode Natuurkunde, Scheikunde
+  - button "Gebruiker bewerken"
+  - button "Gebruiker deactiveren"
+  - text: DLE Docent Leven Nog geen pincode Biologie
+  - button "Gebruiker bewerken"
+  - button "Gebruiker deactiveren"
+  - heading "Gedeactiveerde gebruikers" [level=3]
+  - text: DDS Docent de Som Nog geen pincode Wiskunde
+  - button "Gebruiker bewerken"
+  - button "Gebruiker activeren"

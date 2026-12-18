@@ -1,0 +1,65 @@
+- dialog "Valtoren beoordelen":
+  - banner:
+    - heading "Valtoren beoordelen" [level=2]
+    - paragraph: /PO Onderzoek valbeweging · Noor Bakker \([\d,.]+[bkmBKM]+ nat\), D'Angelo O'Neill \(3 nat cluster\)/
+    - status: ● Alles opgeslagen
+    - button "Berichten, geen ongelezen"
+    - button "Sluiten"
+  - region "Theorie":
+    - text: ""
+    - button "Wissen"
+    - text: 6 / 8 0–2 Onvoldoende De theorie ontbreekt of klopt niet. 3–5 Voldoende De belangrijkste begrippen zijn goed uitgelegd. 6–8 Goed Volledig, met bronnen en eigen voorbeelden.
+    - 'slider "Theorie: score"': "6"
+    - text: Observaties
+    - button "Bronnen ontbreken" [pressed]
+    - textbox "Opmerking bij Theorie"
+  - region "Uitvoering":
+    - text: ""
+    - button "Wissen"
+    - text: 7 / 9 0–4 Metingen onvolledig of onnauwkeurig. 5–9 Metingen volledig, herhaald en nauwkeurig.
+    - 'slider "Uitvoering: score"': "7"
+    - text: Observaties Geen observaties bij deze categorie
+    - textbox "Opmerking bij Uitvoering": Herhaal de metingen.
+  - region "Extra onderzoek":
+    - text: Extra onderzoek BONUS
+    - button "Wissen"
+    - text: 2 / 4 0–1 Geen of weinig extra. 2–4 Een eigen vervolgvraag onderzocht.
+    - 'slider "Extra onderzoek: score"': "2"
+    - text: Observaties Geen observaties bij deze categorie
+    - textbox "Opmerking bij Extra onderzoek"
+  - region "Samenwerken":
+    - text: Samenwerken DIAGNOSTISCH
+    - button "Wissen"
+    - text: 3 / 3 0–1 Taken niet verdeeld. 2–3 Taken verdeeld en afspraken nagekomen.
+    - 'slider "Samenwerken: score"': "3"
+    - text: Observaties
+    - button "Goed samengewerkt"
+    - textbox "Opmerking bij Samenwerken"
+  - text: Commentaar op het werk als geheel
+  - textbox "Commentaar op het werk als geheel": Goed onderzoek.
+  - text: Bonus / malus voor de hele projectgroep
+  - textbox "Omschrijving": Te laat ingeleverd
+  - textbox "Cijferpunten":
+    - /placeholder: ±0,5
+    - text: /−\d+,\d+/
+  - button "Regel verwijderen": ×
+  - button "+ Regel"
+  - text: Bonus / malus per leerling Noor Bakker
+  - textbox "Omschrijving": Extra meting
+  - textbox "Cijferpunten":
+    - /placeholder: ±0,5
+    - text: /\+\d+,\d+/
+  - button "Regel verwijderen": ×
+  - button "+ Regel"
+  - text: D'Angelo O'Neill
+  - button "+ Regel"
+  - paragraph: /Cijferpunten met hoogstens één decimaal, van −\d+,\d+ tot \+\d+,\d+\. Een regel zonder geldige waarde wordt niet bewaard\./
+  - contentinfo:
+    - group "Algemene observaties":
+      - text: ""
+      - button "Planning niet gehaald"
+      - button "Netjes gewerkt" [pressed]
+    - text: /Punten \d+ \/ \d+ → projectgroep \d+,\d+ Noor \d+,\d+ D'Angelo \d+,\d+/
+    - button "← Vorige" [disabled]
+    - button "Volgende →"
+    - button "Klaar"

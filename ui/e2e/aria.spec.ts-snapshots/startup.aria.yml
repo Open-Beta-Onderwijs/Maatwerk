@@ -1,0 +1,17 @@
+- main:
+  - img "Maatwerk"
+  - paragraph: Kies je vak
+  - group "Vak":
+    - button "Biologie"
+    - button "Natuurkunde" [pressed]
+    - button "Scheikunde"
+    - button "Wiskunde" [disabled]
+  - toolbar "Docenten":
+    - region "Docenten 1":
+      - heading "Docenten 1" [level=2]
+      - button "Docent van Natuur, docent, DVN"
+  - toolbar "Beheer":
+    - region "Beheer":
+      - heading "Beheer" [level=2]
+      - button "Administrator, beheer": ADM
+  - button "Over Maatwerk"

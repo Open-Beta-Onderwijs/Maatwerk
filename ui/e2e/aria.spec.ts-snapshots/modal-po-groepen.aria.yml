@@ -1,0 +1,46 @@
+- dialog "Nieuwe praktische opdracht":
+  - banner:
+    - heading "Nieuwe praktische opdracht" [level=2]
+    - button "Sluiten"
+    - tablist:
+      - tab "1 · Gegevens" [disabled]
+      - tab "2 · Projectgroepen" [selected]
+  - complementary "Niet ingedeeld":
+    - text: Niet ingedeeld 7 leerlingen Uit de klassen van Natuurkunde · Havo, Vwo · jaarlaag 3. Klik op een leerling om die aan Projectgroep 3 toe te voegen, of sleep.
+    - group "Klas":
+      - button "Alle" [pressed]
+      - button "3 nat cluster"
+      - button "3a nat"
+      - button /[\d,.]+[bkmBKM]+ nat/
+    - button "Sem van den Dekker (3 nat cluster) toevoegen aan de actieve projectgroep": Sem van den Dekker 3 nat cluster
+    - button "Gijs Kok (3a nat) toevoegen aan de actieve projectgroep": Gijs Kok 3a nat
+    - button "Mila de Meijer (3a nat) toevoegen aan de actieve projectgroep": Mila de Meijer 3a nat
+    - button "Olivia ter Østergaard (3a nat) toevoegen aan de actieve projectgroep": Olivia ter Østergaard 3a nat
+    - button /Daan Visser \([\d,.]+[bkmBKM]+ nat\) toevoegen aan de actieve projectgroep/: /Daan Visser [\d,.]+[bkmBKM]+ nat/
+    - button "Lars 't Vos (3 nat cluster) toevoegen aan de actieve projectgroep": Lars 't Vos 3 nat cluster
+    - button "Bram van Willems (3a nat) toevoegen aan de actieve projectgroep": Bram van Willems 3a nat
+  - region "Projectgroepen":
+    - text: 3 projectgroepen · leerlingen uit verschillende klassen mogen samen
+    - button "Willekeurig indelen…"
+    - button "+ Projectgroep"
+    - textbox "Naam projectgroep 1":
+      - /placeholder: Projectgroep 1
+      - text: Valtoren
+    - text: /2 lln Noor Bakker [\d,.]+[bkmBKM]+ nat/
+    - button "Noor Bakker uit de projectgroep halen": ×
+    - text: D'Angelo O'Neill 3 nat cluster
+    - button "D'Angelo O'Neill uit de projectgroep halen": ×
+    - textbox "Naam projectgroep 2":
+      - /placeholder: Projectgroep 2
+    - text: 1 ll Marie-Claire 't Hart 3a nat
+    - button "Marie-Claire 't Hart uit de projectgroep halen": ×
+    - textbox "Naam projectgroep 3":
+      - /placeholder: Projectgroep 3
+    - text: 0 lln
+    - button "Projectgroep 3 verwijderen"
+    - text: Klik links leerlingen aan of sleep ze hierheen
+  - contentinfo:
+    - button "← Gegevens"
+    - text: "7 leerlingen nog niet ingedeeld: zij krijgen pas een cijfer in een projectgroep."
+    - button "Annuleren"
+    - button "Opslaan"

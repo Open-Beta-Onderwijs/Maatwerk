@@ -1,0 +1,47 @@
+- dialog "D'Angelo O'Neill":
+  - banner:
+    - heading "D'Angelo O'Neill" [level=2]
+    - text: 3a
+    - paragraph: /\d+ · jaarlaag 3 · Havo \/ Vwo · Natuurkunde/
+    - button "Sluiten"
+    - tablist:
+      - tab "Cijferverloop"
+      - tab "Analyse" [selected]
+  - tabpanel:
+    - heading "RTTI-scores per toets" [level=3]
+    - group:
+      - button /\d+-\d+/ [pressed]
+      - button "Examendossier"
+    - text: /R reproductie T1 training T2 transfer I inzicht \d+ Toets H1 Krachten & Énergie/
+    - 'img /RTTI Toets H1 Krachten & Énergie: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I \d+-H Toets H1 Krachten & Énergie — HERKANSING/
+    - 'img /RTTI Toets H1 Krachten & Énergie — HERKANSING: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I \d+-I Toets H1 Krachten & Énergie — INHAAL/
+    - 'img /RTTI Toets H1 Krachten & Énergie — INHAAL: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I \d+ Toets H2/
+    - 'img /RTTI Toets H2: R \d+%, T1 \d+%, T2 0%, I \d+%/': /\d+% \d+% 0% \d+%/
+    - text: /R T1 T2 I \d+ Toets H3/
+    - 'img /RTTI Toets H3: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I \d+ Toets één leerling/
+    - 'img /RTTI Toets één leerling: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I Gemiddeld \d+-\d+ · jaarlaag 3/
+    - 'img /RTTI Gemiddeld \d+-\d+ · jaarlaag 3: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: /R T1 T2 I \d+ Puntentoets is een toets met alleen een puntentotaal en heeft geen RTTI-verdeling; die staat niet in deze grafiek\./
+    - heading "Observaties per schooljaar" [level=3]
+    - table:
+      - rowgroup:
+        - row /Observatie \d+-\d+ · jaarlaag 3 Totaal/:
+          - columnheader "Observatie"
+          - columnheader /\d+-\d+ · jaarlaag 3/
+          - columnheader "Totaal"
+      - rowgroup:
+        - row "Eenheden vergeten 2× 2":
+          - cell "Eenheden vergeten"
+          - cell "2×"
+          - cell "2"
+        - row "Formule niet genoteerd 2× 2":
+          - cell "Formule niet genoteerd"
+          - cell "2×"
+          - cell "2"
+  - contentinfo:
+    - button "Volgende (Marie-Claire 't Hart) →"

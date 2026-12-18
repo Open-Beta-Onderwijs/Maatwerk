@@ -25,4 +25,5 @@ node_modules/
 /.claude/settings.local.json
 /CLAUDE.local.md
 *.log
+# Old local pixel baselines (visual project, removed in step 56): safe to delete.
 /ui/e2e/visual.spec.ts-snapshots/

@@ -1,0 +1,4 @@
+- img "Maatwerk"
+- progressbar "Laden"
+- text: /Gegevens laden… versie \d+\.\d+\.\d+/
+- main

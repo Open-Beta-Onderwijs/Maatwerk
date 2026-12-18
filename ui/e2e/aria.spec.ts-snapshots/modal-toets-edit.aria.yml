@@ -1,0 +1,450 @@
+- dialog "Toets H2":
+  - banner:
+    - text: /\d+/
+    - heading "Toets H2" [level=2]
+    - paragraph: /Toets bewerken · Jaarlaag 3 · Havo \/ Vwo · \d+-\d+/
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam": Toets H2
+  - text: PTA
+  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting" [pressed]'
+  - text: D
+  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
+  - text: Periode
+  - group "Periode":
+    - button "1"
+    - button "2" [pressed]
+    - button "3"
+    - button "4"
+    - button "5"
+  - text: Weging
+  - button "Lager": −
+  - textbox "Weging": "2"
+  - button "Hoger": +
+  - text: Weging SE
+  - button "Lager": −
+  - textbox "Weging SE": "2"
+  - button "Hoger": +
+  - text: N-term
+  - button "Lager": −
+  - textbox "N-term": /\d+,\d+/
+  - button "Hoger": +
+  - table:
+    - rowgroup:
+      - row "Opgave Vr. Max punten B / D RTTI Verwijderen":
+        - columnheader "Opgave"
+        - columnheader "Vr."
+        - columnheader "Max punten"
+        - columnheader "B / D"
+        - columnheader "RTTI"
+        - columnheader "Verwijderen"
+    - rowgroup:
+      - row "I1 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I" [pressed]
+            - button "II"
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "I1"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [disabled]
+            - button "3" [disabled]
+            - button "4" [pressed]
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R" [pressed]
+            - button "T1"
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "I2 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I" [pressed]
+            - button "II"
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "I2"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [disabled]
+            - button "3" [pressed]
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1" [pressed]
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "I3 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I" [pressed]
+            - button "II"
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "I3"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [disabled]
+            - button "3" [disabled]
+            - button "4" [pressed]
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1"
+            - button "T2" [pressed]
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "I4 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I" [pressed]
+            - button "II"
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "I4"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [disabled]
+            - button "3" [disabled]
+            - button "4" [disabled]
+            - button "5" [pressed]
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1"
+            - button "T2"
+            - button "I" [pressed]
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "II5 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II" [pressed]
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "II5"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [pressed]
+            - button "3"
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R" [pressed]
+            - button "T1"
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "II6 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II" [pressed]
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "II6"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [disabled]
+            - button "3" [disabled]
+            - button "4" [pressed]
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1" [pressed]
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "II7 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II" [pressed]
+            - button "III"
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "II7"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [pressed]
+            - button "2"
+            - button "3"
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1"
+            - button "T2" [pressed]
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "III8 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II"
+            - button "III" [pressed]
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "III8"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [pressed]
+            - button "3"
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1"
+            - button "T2"
+            - button "I" [pressed]
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "III9 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II"
+            - button "III" [pressed]
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "III9"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2"
+            - button "3" [pressed]
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R" [pressed]
+            - button "T1"
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+      - row "III10 Normaal Vraag verwijderen":
+        - cell:
+          - group:
+            - button "I"
+            - button "II"
+            - button "III" [pressed]
+            - button "IV"
+            - button "V"
+            - button "VI"
+            - button "VII"
+            - button "VIII"
+            - button "IX"
+            - button "X"
+        - cell "III10"
+        - cell:
+          - group:
+            - button "0" [disabled]
+            - button "1" [disabled]
+            - button "2" [pressed]
+            - button "3"
+            - button "4"
+            - button "5"
+            - button "6"
+            - button "7"
+            - button "8"
+            - button "9"
+            - button /\d+/
+        - cell "Normaal":
+          - combobox "Soort vraag":
+            - option "Normaal" [selected]
+            - option "Bonus"
+            - option "Diagnostisch"
+        - cell:
+          - group:
+            - button "R"
+            - button "T1" [pressed]
+            - button "T2"
+            - button "I"
+        - cell "Vraag verwijderen":
+          - button "Vraag verwijderen" [disabled]
+  - button "+ Vraag toevoegen"
+  - text: Observaties bij deze toets
+  - button "Formule niet genoteerd" [pressed]
+  - button "Rekenfout" [pressed]
+  - button "Significantie"
+  - contentinfo:
+    - text: "/\\d+ vragen · \\d+ punten · R: 9 \\(\\d+%\\) · T1: 9 \\(\\d+%\\) · T2: 5 \\(\\d+%\\) · I: 7 \\(\\d+%\\)/"
+    - button "Annuleren"
+    - button "Opslaan"

@@ -1,0 +1,100 @@
+- dialog "Groep bewerken":
+  - banner:
+    - heading "Groep bewerken" [level=2]
+    - paragraph: /3 nat cluster · \d+-\d+/
+    - button "Sluiten"
+  - text: Naam (bijv. 6nat4 of 2anat)
+  - textbox [disabled]: 3 nat cluster
+  - text: Schoolsoort
+  - button "Vmbo-bb" [disabled]
+  - button "Vmbo-kb" [disabled]
+  - button "Vmbo-gl" [disabled]
+  - button "Vmbo-tl" [disabled]
+  - button "Havo" [disabled] [pressed]
+  - button "Vwo" [disabled] [pressed]
+  - button "Gymnasium" [disabled]
+  - text: Vak
+  - group "Vak":
+    - button "Biologie" [disabled]
+    - button "Natuurkunde" [disabled] [pressed]
+    - button "Scheikunde" [disabled]
+    - button "Wiskunde" [disabled]
+  - text: Leerjaar
+  - group "Leerjaar":
+    - button "1" [disabled]
+    - button "2" [disabled]
+    - button "3" [disabled] [pressed]
+    - button "4" [disabled]
+    - button "5" [disabled]
+    - button "6" [disabled]
+  - text: Docent(en)
+  - button "Docent van Natuur"
+  - text: Naam, leerjaar, schoolsoort en vak kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten. Leerlingen
+  - button "Alleen leerlingen van jaarlaag 3 tonen"
+  - table:
+    - rowgroup:
+      - row "Naam Stamklas 3 nat cluster 3a nat":
+        - columnheader "Naam"
+        - columnheader "Stamklas"
+        - columnheader "3 nat cluster"
+        - columnheader "3a nat"
+    - rowgroup:
+      - row "Sem van den Dekker 3a":
+        - cell "Sem van den Dekker"
+        - cell "3a"
+        - cell:
+          - checkbox [checked]
+        - cell:
+          - checkbox [checked]
+      - row "Marie-Claire 't Hart 3a":
+        - cell "Marie-Claire 't Hart"
+        - cell "3a"
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox [checked]
+      - row "Gijs Kok 3a":
+        - cell "Gijs Kok"
+        - cell "3a"
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox [checked]
+      - row "Mila de Meijer 3a":
+        - cell "Mila de Meijer"
+        - cell "3a"
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox [checked]
+      - row "D'Angelo O'Neill 3a":
+        - cell "D'Angelo O'Neill"
+        - cell "3a"
+        - cell:
+          - checkbox [checked]
+        - cell:
+          - checkbox [checked]
+      - row "Olivia ter Østergaard 3a":
+        - cell "Olivia ter Østergaard"
+        - cell "3a"
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox [checked]
+      - row "Lars 't Vos 3a":
+        - cell "Lars 't Vos"
+        - cell "3a"
+        - cell:
+          - checkbox [checked]
+        - cell:
+          - checkbox [checked]
+      - row "Bram van Willems 3a":
+        - cell "Bram van Willems"
+        - cell "3a"
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox [checked]
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

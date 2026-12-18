@@ -1,0 +1,54 @@
+- dialog "Nieuwe praktische opdracht":
+  - banner:
+    - heading "Nieuwe praktische opdracht" [level=2]
+    - button "Sluiten"
+    - tablist:
+      - tab "1 · Gegevens" [selected]
+      - tab "2 · Projectgroepen" [disabled]
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: PO Onderzoek valbeweging
+    - text: PO Onderzoek valbeweging
+  - text: PTA
+  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting"'
+  - text: D
+  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
+  - text: /Schooljaar \d+-\d+ Schoolsoort/
+  - group "Schoolsoort":
+    - button "Vmbo-bb" [disabled]
+    - button "Vmbo-kb" [disabled]
+    - button "Vmbo-gl" [disabled]
+    - button "Vmbo-tl" [disabled]
+    - button "Havo" [pressed]
+    - button "Vwo" [pressed]
+    - button "Gymnasium" [disabled]
+  - text: Jaarlaag
+  - group "Jaarlaag":
+    - button "1"
+    - button "2"
+    - button "3" [pressed]
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Periode
+  - group "Periode":
+    - button "1"
+    - button "2" [pressed]
+    - button "3"
+    - button "4"
+    - button "5"
+  - text: Weging
+  - button "Lager": −
+  - textbox "Weging": "1"
+  - button "Hoger": +
+  - text: Weging SE
+  - button "Lager" [disabled]: −
+  - textbox "Weging SE" [disabled]: —
+  - button "Hoger" [disabled]: +
+  - text: Rubric
+  - button /Onderzoeksverslag \(\d+ \+ 4 bonus\) ▾/
+  - paragraph: Alleen rubrics voor Havo, Vwo · Natuurkunde · jaarlaag 3
+  - text: /Theorie 8 Uitvoering 9 Extra onderzoek 4 · bonus Samenwerken 3 · diag Cijfer = \d+ × punten ÷ \d+, minimaal \d+,\d+ en hoogstens \d+,\d+\. Bonuspunten tellen mee in de punten, niet in het maximum\./
+  - contentinfo:
+    - button "Annuleren"
+    - button "Verder →"

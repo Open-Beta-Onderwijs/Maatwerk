@@ -1,0 +1,198 @@
+- 'dialog "Overzicht: Toets H2"':
+  - banner:
+    - text: /\d+/
+    - 'heading "Overzicht: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Observaties"
+  - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
+  - tabpanel:
+    - table:
+      - rowgroup:
+        - row "Naam Totaal Cijfer 📏 ✏️ 🧮 R T1 T2 I":
+          - columnheader "Naam"
+          - columnheader "Totaal"
+          - columnheader "Cijfer"
+          - columnheader "📏"
+          - columnheader "✏️"
+          - columnheader "🧮"
+          - columnheader "R"
+          - columnheader "T1"
+          - columnheader "T2"
+          - columnheader "I"
+      - rowgroup:
+        - row /Groep 3 nat cluster · 3 leerlingen · 2 onvoldoendes \(\d+%\)/:
+          - columnheader /Groep 3 nat cluster · 3 leerlingen · 2 onvoldoendes \(\d+%\)/
+        - row /Sem van den Dekker \d+ \/ \d+ \d+,\d+ ⚠ \d+% 0% \d+% \d+%/:
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+ ⚠/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell "0%"
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /D'Angelo O'Neill \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% 0% \d+%/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell "0%"
+          - cell /\d+%/
+        - row /Lars 't Vos \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Lars 't Vos":
+            - button "Lars 't Vos"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ 0 0 0 \d+% \d+% \d+% \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "0"
+          - cell "0"
+          - cell "0"
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell
+      - rowgroup:
+        - row /Groep 3a nat · 8 leerlingen · 7 onvoldoendes \(\d+%\)/:
+          - columnheader /Groep 3a nat · 8 leerlingen · 7 onvoldoendes \(\d+%\)/
+        - row /Sem van den Dekker \d+ \/ \d+ \d+,\d+ ⚠ \d+% 0% \d+% \d+%/:
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+ ⚠/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell "0%"
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /Marie-Claire 't Hart \d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Marie-Claire 't Hart":
+            - button "Marie-Claire 't Hart"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /Gijs Kok 9 \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Gijs Kok":
+            - button "Gijs Kok"
+          - cell /9 \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /Mila de Meijer \d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Mila de Meijer":
+            - button "Mila de Meijer"
+          - cell /\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /D'Angelo O'Neill \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% 0% \d+%/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell "0%"
+          - cell /\d+%/
+        - row /Olivia ter Østergaard \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Olivia ter Østergaard":
+            - button "Olivia ter Østergaard"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /Lars 't Vos \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+          - cell "Lars 't Vos":
+            - button "Lars 't Vos"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell
+          - cell
+          - cell
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /Bram van Willems \d+,\d+ \/ \d+ \d+,\d+ 📏 ✏️ 🧮 \d+% \d+% \d+% \d+%/:
+          - cell "Bram van Willems":
+            - button "Bram van Willems"
+          - cell /\d+,\d+ \/ \d+/
+          - cell /\d+,\d+/
+          - cell "📏"
+          - cell "✏️"
+          - cell "🧮"
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+ 1 1 1 \d+% \d+% \d+% \d+%/:
+          - cell "GEMIDDELDE"
+          - cell /\d+,\d+/
+          - cell /\d+,\d+/
+          - cell "1"
+          - cell "1"
+          - cell "1"
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+          - cell /\d+%/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell /± \d+,\d+/
+          - cell /± \d+,\d+/
+          - cell

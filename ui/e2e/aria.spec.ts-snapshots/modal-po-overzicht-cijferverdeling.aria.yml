@@ -1,0 +1,27 @@
+- dialog "PO Onderzoek valbeweging":
+  - banner:
+    - text: /\d+/
+    - heading "PO Onderzoek valbeweging" [level=2]
+    - text: SE · praktische opdracht
+    - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling" [selected]
+      - tab "Boxplot"
+      - tab "Categorieën"
+      - tab "Observaties"
+  - tabpanel:
+    - text: /\d+ Alle leerlingen · 4 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 2 onvoldoendes \(\d+%\)/
+    - img "Cijferverdeling Alle leerlingen": 0 0 2 0 0 0 0 0 0 0 0 0 0 0 1 1 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ Stapgrootte:/
+    - group:
+      - button /\d+,\d+ punten/ [pressed]
+      - button "1 punt"
+    - text: /3 nat cluster · 1 leerling gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img "Cijferverdeling 3 nat cluster": 0 0 0 0 0 0 0 1 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ 3a nat · 2 leerlingen gem\. \d+,\d+ ± \d+,\d+ · 2 onvoldoendes \(\d+%\)/
+    - img "Cijferverdeling 3a nat": 0 2 0 0 0 0 0 0 0 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+ [\d,.]+[bkmBKM]+ nat · 1 leerling gem\. \d+,\d+ ± \d+,\d+ · 0 onvoldoendes \(0%\)/
+    - img /Cijferverdeling [\d,.]+[bkmBKM]+ nat/: 0 0 0 0 0 0 0 0 1 0
+    - text: /<\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ <\d+,\d+ ≤\d+,\d+/

@@ -12,7 +12,8 @@ package-lock.json
 LICENSE
 docs/archive/phase-1/PLAN.md
 tests/golden/
-ui/e2e/visual.spec.ts-snapshots/
+# ARIA snapshots: written by Playwright (--update-snapshots), kept as it writes them.
+ui/e2e/aria.spec.ts-snapshots/
 ui/src/bridge/bindings.ts
 # Vendored third-party files, kept byte-for-byte.
 crates/maatwerk-core/assets/fonts/

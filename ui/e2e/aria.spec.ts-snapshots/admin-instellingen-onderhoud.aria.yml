@@ -1,0 +1,33 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Onderhoud":
+    - heading "Onderhoud" [level=3]
+    - paragraph: Controle van de gedeelde map en opruimen van afgedrukte rapporten.
+    - heading "Gegevenscontrole" [level=4]
+    - paragraph: Onleesbare bestanden, bestanden die buiten Maatwerk zijn gewijzigd, OneDrive-conflictkopieën en verwijzingen naar iets dat niet bestaat.
+    - button "Opnieuw controleren"
+    - text: /Geen fouten of waarschuwingen 0 bestanden gecontroleerd · vandaag om \d+:\d+/
+    - heading "Afgedrukte rapporten" [level=4]
+    - paragraph: Kopieën in de map rapporten, per schooljaar. Opruimen verwijdert alleen de kopieën; een rapport kan altijd opnieuw worden gemaakt.
+    - paragraph: Nog geen afgedrukte rapporten.

@@ -1,0 +1,42 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Snapshots":
+    - heading "Snapshots" [level=3]
+    - paragraph: Een zip van alle gegevens (zonder foto’s en rapporten) in de map snapshots. Beschermt tegen per ongeluk gewiste of overschreven gegevens; gebruik voor het verdwijnen van de hele map ook de versiegeschiedenis van OneDrive.
+    - heading "Automatisch maken en bewaren" [level=4]
+    - text: Nieuwe snapshot na
+    - spinbutton "Nieuwe snapshot na": /\d+/
+    - text: uur
+    - paragraph: De eerste Maatwerk die daarna start, maakt op de achtergrond een snapshot.
+    - text: Bewaren dagelijkse
+    - spinbutton "dagelijkse dagen": "7"
+    - text: dagen wekelijkse
+    - spinbutton "wekelijkse weken": "4"
+    - text: weken maandelijkse
+    - spinbutton "maandelijkse maanden": /\d+/
+    - text: maanden
+    - heading "Aanwezige snapshots" [level=4]
+    - paragraph: 0 snapshots
+    - button "Map openen"
+    - paragraph: Nog geen snapshots.

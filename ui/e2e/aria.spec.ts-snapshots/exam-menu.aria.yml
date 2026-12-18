@@ -1,0 +1,151 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Toetsen" [level=2]
+  - button "+ PO toevoegen"
+  - button "+ Toets toevoegen"
+  - group "Soorten toetsen": Toets Praktische opdracht SE-toets SE praktische opdracht Diagnostisch
+  - complementary "Filters":
+    - group "Zoek toets":
+      - text: ""
+      - searchbox "Zoek toets"
+    - group "Schooljaar":
+      - text: ""
+      - button /\d+-\d+ ▾/
+    - group "Eigen":
+      - text: ""
+      - radio "Alle toetsen" [checked]
+      - text: Alle toetsen
+      - radio "Eigen toetsen"
+      - text: Eigen toetsen
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+    - group "Periode":
+      - text: ""
+      - 'button "Periode: alles aanvinken"': Alles
+      - 'button "Periode: niets aanvinken"': Niets
+      - checkbox "Periode 1" [checked]
+      - text: Periode 1
+      - checkbox "Periode 2" [checked]
+      - text: Periode 2
+      - checkbox "Periode 3" [checked]
+      - text: Periode 3
+      - checkbox "Periode 4" [checked]
+      - text: Periode 4
+      - checkbox "Periode 5" [checked]
+      - text: Periode 5
+      - checkbox "Zonder periode" [checked]
+      - text: Zonder periode
+  - heading "Jaarlaag 3" [level=3]
+  - text: Periode 1
+  - article:
+    - text: /\d+/
+    - button "Toets H1 Krachten & Énergie"
+    - text: ⚠
+    - button "Meer acties" [expanded]
+    - text: /Toets \d+ punten \+ 2 bonus · weging rapport 1 R 6pT1 3pT2 4pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /beste poging · 8 leerlingen 3 2 1 \d+,\d+ ± \d+,\d+ 5 onvoldoendes \(\d+%\)/
+  - button "3 pogingen"
+  - text: Periode 2
+  - article:
+    - text: /\d+/
+    - button "Toets H2"
+    - text: ⚠
+    - button "Meer acties"
+    - text: /SE-toets \d+ punten · weging rapport 2 · SE 2 R 9pT1 9pT2 5pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /8 leerlingen 1 1 1 \d+,\d+ ± \d+,\d+ 7 onvoldoendes \(\d+%\)/
+  - article:
+    - text: /\d+/
+    - button "Toets H1 Krachten & Énergie"
+    - text: ⚠
+    - button "Meer acties"
+    - text: /Origineel Toets \d+ punten \+ 2 bonus · weging rapport 1 R 6pT1 3pT2 4pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /8 leerlingen 4 2 1 \d+,\d+ ± \d+,\d+ 5 onvoldoendes \(\d+%\)/
+  - article:
+    - text: /\d+-H/
+    - button "Toets H1 Krachten & Énergie"
+    - button "Meer acties"
+    - text: /Herkansing Toets Observaties van \d+ \d+ punten \+ 2 bonus · weging rapport 1 R 6pT1 3pT2 4pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /2 leerlingen \d+,\d+ ± \d+,\d+ 1 onvoldoende \(\d+%\)/
+  - article:
+    - text: /\d+-I/
+    - button "Toets H1 Krachten & Énergie"
+    - button "Meer acties"
+    - text: /Inhaal Toets Observaties van \d+ \d+ punten · weging rapport 1 R 4pT1 5pT2 2pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /2 leerlingen 1 \d+,\d+ ± \d+,\d+ 2 onvoldoendes \(\d+%\)/
+  - article:
+    - text: /\d+/
+    - button "Lege toets"
+    - button "Meer acties"
+    - text: /Toets \d+ punten · weging rapport 1 R 5pT1 5pT2 4pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: 0 leerlingen — nog geen cijfers
+  - article:
+    - text: /\d+/
+    - button "Toets één leerling"
+    - button "Meer acties"
+    - text: /Toets \d+ punten \+ 2 bonus · weging rapport 1 R 5pT1 5pT2 5pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /1 leerling \d+,\d+ ± \d+,\d+ 0 onvoldoendes \(0%\)/
+  - text: Periode 3
+  - article:
+    - text: /\d+/
+    - button "Toets H3"
+    - text: ⚠
+    - button "Meer acties"
+    - text: /Toets \d+ punten \+ 2 bonus · weging rapport \d+,\d+ R 7pT1 14pT2 11pI \d+[hmsp]+/
+    - img "Cijferverdeling"
+    - text: /7 leerlingen 3 2 1 \d+,\d+ ± \d+,\d+ 1 onvoldoende \(\d+%\)/
+  - article:
+    - text: /\d+/
+    - button "Puntentoets"
+    - button "Meer acties"
+    - text: /Toets \d+ punten \+ 4 bonus · weging rapport 1/
+    - img "Cijferverdeling"
+    - text: /8 leerlingen 1 1 \d+,\d+ ± \d+,\d+ 6 onvoldoendes \(\d+%\)/
+- menu:
+  - menuitem "Scores invoeren" [disabled]
+  - menuitem "Overzicht openen"
+  - menuitem "Rapport genereren" [disabled]
+  - menuitem "Opdrachten genereren" [disabled]
+  - menuitem "Scores exporteren naar CSV" [disabled]
+  - separator
+  - menuitem "Inhaal / herkansing toevoegen"
+  - menuitem "Verzamelkaart bewerken"
+  - menuitem "Toets verwijderen" [disabled]

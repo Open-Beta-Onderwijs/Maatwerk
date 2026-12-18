@@ -1,0 +1,36 @@
+- dialog "Leerling bewerken":
+  - banner:
+    - heading "Leerling bewerken" [level=2]
+    - button "Sluiten"
+  - text: Leerlingnummer
+  - spinbutton /\d+/ [disabled]: /\d+/
+  - text: Geslacht
+  - button "V ▾"
+  - text: Voornaam
+  - textbox: D'Angelo
+  - text: Tussenvoegsel
+  - textbox "van"
+  - text: Achternaam
+  - textbox: O'Neill
+  - text: Jaarlaag
+  - group "Jaarlaag":
+    - button "1"
+    - button "2"
+    - button "3" [pressed]
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Stamklas
+  - textbox "5A": 3a
+  - text: Schoolsoort
+  - button "Vmbo-bb" [disabled]
+  - button "Vmbo-kb" [disabled]
+  - button "Vmbo-gl" [disabled]
+  - button "Vmbo-tl" [disabled]
+  - button "Havo" [pressed]
+  - button "Vwo" [pressed]
+  - button "Gymnasium" [disabled]
+  - text: /Schooljaar \d+-\d+/
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

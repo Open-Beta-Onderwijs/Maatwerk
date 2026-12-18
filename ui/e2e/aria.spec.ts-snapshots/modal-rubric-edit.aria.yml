@@ -1,0 +1,169 @@
+- dialog "Rubric bewerken":
+  - banner:
+    - heading "Rubric bewerken" [level=2]
+    - button "Berichten, geen ongelezen"
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: bijv. Onderzoeksverslag
+    - text: Onderzoeksverslag
+  - text: Schoolsoort
+  - group "Schoolsoort":
+    - button "Havo" [pressed]
+    - button "Vwo" [pressed]
+  - text: Vak Natuurkunde Jaarlagen
+  - group "Jaarlagen":
+    - button "1"
+    - button "2"
+    - button "3" [pressed]
+    - button "4" [pressed]
+    - button "5"
+    - button "6"
+  - text: /Totaal \d+ punten \+ 4 bonus/
+  - button "Categorie verplaatsen (Alt+pijl omhoog of omlaag)": ⋮⋮
+  - textbox "Naam categorie": Theorie
+  - text: max
+  - textbox "Maximumscore": "8"
+  - radiogroup "Soort":
+    - radio "Normaal" [checked]
+    - radio "Bonus"
+    - radio "Diagnostisch"
+  - status
+  - button "Categorie verwijderen"
+  - textbox "Niveau 1 van": "0"
+  - text: –
+  - textbox "Niveau 1 tot en met": "2"
+  - textbox "Niveau 1 titel":
+    - /placeholder: Titel (optioneel)
+    - text: Onvoldoende
+  - textbox "Niveau 1 uitleg":
+    - /placeholder: Uitleg
+    - text: De theorie ontbreekt of klopt niet.
+  - button "Niveau 1 verwijderen": ×
+  - textbox "Niveau 2 van": "3"
+  - text: –
+  - textbox "Niveau 2 tot en met": "5"
+  - textbox "Niveau 2 titel":
+    - /placeholder: Titel (optioneel)
+    - text: Voldoende
+  - textbox "Niveau 2 uitleg":
+    - /placeholder: Uitleg
+    - text: De belangrijkste begrippen zijn goed uitgelegd.
+  - button "Niveau 2 verwijderen": ×
+  - textbox "Niveau 3 van": "6"
+  - text: –
+  - textbox "Niveau 3 tot en met": "8"
+  - textbox "Niveau 3 titel":
+    - /placeholder: Titel (optioneel)
+    - text: Goed
+  - textbox "Niveau 3 uitleg":
+    - /placeholder: Uitleg
+    - text: Volledig, met bronnen en eigen voorbeelden.
+  - button "Niveau 3 verwijderen": ×
+  - button "+ Niveau (3 van 5)"
+  - text: Intervallen mogen overlappen, maar delen geen begin of eind en dekken samen 0 tot en met 8. Observaties Bronnen ontbreken
+  - button "Bronnen ontbreken weghalen": ×
+  - button "+ Observatie"
+  - button "Categorie verplaatsen (Alt+pijl omhoog of omlaag)": ⋮⋮
+  - textbox "Naam categorie": Uitvoering
+  - text: max
+  - textbox "Maximumscore": "9"
+  - radiogroup "Soort":
+    - radio "Normaal" [checked]
+    - radio "Bonus"
+    - radio "Diagnostisch"
+  - status
+  - button "Categorie verwijderen"
+  - textbox "Niveau 1 van": "0"
+  - text: –
+  - textbox "Niveau 1 tot en met": "4"
+  - textbox "Niveau 1 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 1 uitleg":
+    - /placeholder: Uitleg
+    - text: Metingen onvolledig of onnauwkeurig.
+  - button "Niveau 1 verwijderen" [disabled]: ×
+  - textbox "Niveau 2 van": "5"
+  - text: –
+  - textbox "Niveau 2 tot en met": "9"
+  - textbox "Niveau 2 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 2 uitleg":
+    - /placeholder: Uitleg
+    - text: Metingen volledig, herhaald en nauwkeurig.
+  - button "Niveau 2 verwijderen" [disabled]: ×
+  - button "+ Niveau (2 van 5)"
+  - text: Intervallen mogen overlappen, maar delen geen begin of eind en dekken samen 0 tot en met 9. Observaties
+  - button "+ Observatie"
+  - button "Categorie verplaatsen (Alt+pijl omhoog of omlaag)": ⋮⋮
+  - textbox "Naam categorie": Extra onderzoek
+  - text: max
+  - textbox "Maximumscore": "4"
+  - radiogroup "Soort":
+    - radio "Normaal"
+    - radio "Bonus" [checked]
+    - radio "Diagnostisch"
+  - status
+  - button "Categorie verwijderen"
+  - textbox "Niveau 1 van": "0"
+  - text: –
+  - textbox "Niveau 1 tot en met"
+  - textbox "Niveau 1 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 1 uitleg":
+    - /placeholder: Uitleg
+    - text: Geen of weinig extra.
+  - button "Niveau 1 verwijderen" [disabled]: ×
+  - textbox "Niveau 2 van"
+  - text: –
+  - textbox "Niveau 2 tot en met": "4"
+  - textbox "Niveau 2 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 2 uitleg":
+    - /placeholder: Uitleg
+    - text: Een eigen vervolgvraag onderzocht.
+  - button "Niveau 2 verwijderen" [disabled]: ×
+  - button "+ Niveau (2 van 5)"
+  - text: Intervallen mogen overlappen, maar delen geen begin of eind en dekken samen 0 tot en met 4. Observaties
+  - button "+ Observatie"
+  - button "Categorie verplaatsen (Alt+pijl omhoog of omlaag)": ⋮⋮
+  - textbox "Naam categorie": Samenwerken
+  - text: max
+  - textbox "Maximumscore": "3"
+  - radiogroup "Soort":
+    - radio "Normaal"
+    - radio "Bonus"
+    - radio "Diagnostisch" [checked]
+  - status
+  - button "Categorie verwijderen"
+  - textbox "Niveau 1 van": "0"
+  - text: –
+  - textbox "Niveau 1 tot en met"
+  - textbox "Niveau 1 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 1 uitleg":
+    - /placeholder: Uitleg
+    - text: Taken niet verdeeld.
+  - button "Niveau 1 verwijderen" [disabled]: ×
+  - textbox "Niveau 2 van"
+  - text: –
+  - textbox "Niveau 2 tot en met": "3"
+  - textbox "Niveau 2 titel":
+    - /placeholder: Titel (optioneel)
+  - textbox "Niveau 2 uitleg":
+    - /placeholder: Uitleg
+    - text: Taken verdeeld en afspraken nagekomen.
+  - button "Niveau 2 verwijderen" [disabled]: ×
+  - button "+ Niveau (2 van 5)"
+  - text: Intervallen mogen overlappen, maar delen geen begin of eind en dekken samen 0 tot en met 3. Observaties Goed samengewerkt
+  - button "Goed samengewerkt weghalen": ×
+  - button "+ Observatie"
+  - button "+ Categorie toevoegen"
+  - text: Algemene observaties
+  - button "Bronnen ontbreken"
+  - button "Goed samengewerkt"
+  - button "Netjes gewerkt" [pressed]
+  - button "Planning niet gehaald" [pressed]
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

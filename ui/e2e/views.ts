@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Every screen and modal of the app, reachable on the mock build (tiny
-// fixture). Used by the visual regression and the CSP walkthrough.
+// fixture). Used by the ARIA snapshots and the CSP walkthrough.
 
 import { expect, type Page } from '@playwright/test';
 import {
@@ -16,7 +16,7 @@ import {
 import { poSeed } from './po-seed';
 
 export interface View {
-  /** Also the screenshot name. */
+  /** Also the ARIA snapshot's file name. */
   name: string;
   /** Who logs in first: the nat teacher, the admin, or nobody (startup screen). */
   user: 'teacher' | 'admin' | 'none';
