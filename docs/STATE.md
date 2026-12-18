@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-18 (step 56a: sub-tasks 0-3 done)
+Last updated: 2026-12-18 (step 56a: sub-tasks 0-4 done)
 Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
 
 Phases 1-2 (the full STATE up to step 55): `docs/archive/phase-2/STATE.md`.
@@ -22,8 +22,12 @@ Plan: `docs/archive/phase-2/step-56-prompt.md` (replaces the step 56 section of 
 - [x] 56a.3 Links and paths (`f228375`): 77 live files point to the new places; new
       `tools/check-links.mjs` (`npm run links`, with node tests): 38 live Markdown files OK.
       `docs/STATE.md` is new (this file); the archived STATE ends at step 55.
-- **Next action:** 56a.4 `CLAUDE.md` as an index and `.claude/rules/` (check the current Claude
-  Code docs for the rules frontmatter first).
+- [x] 56a.4 `CLAUDE.md` as an index (92 -> 119 lines, `.claude/rules/` 8 files, 204 lines):
+      the friction-scan lessons are in "Windows and tooling gotchas". Rules format checked on
+      code.claude.com/docs/en/memory (`paths:` YAML list, loaded when a matching file is read
+      or edited). New convention in `docs.md`: step notes go to `docs/notes/`. `.gitignore`:
+      `.claude/settings.local.json`, `CLAUDE.local.md`.
+- **Next action:** 56a.5 `docs/process/milestone-closeout.md` and `docs/process/README.md`.
 
 Inventory (decisions 243, 244, 258). Differences from the prompt's proposal: `business-rules.md`,
 `typst-contract.md`, `specs/storage-spec.md` and `perf.md` stay live, because code, tests and
