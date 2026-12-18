@@ -72,8 +72,8 @@ suite on the final commit, also after a small CSS fix.
 - UI text Dutch, decimal comma (`1,5`). Code, comments, docs, commits in English. Domain words
   stay Dutch (glossary below). RTTI names: R, T1, T2, I (never "toepassen bekend/nieuw").
 - Every source file starts with `SPDX-License-Identifier: AGPL-3.0-or-later` in the file's
-  comment syntax, TOML/YAML too, not JSON (`tools/check-spdx.sh`). Markdown carries it as an
-  HTML comment by convention (after the frontmatter in `.claude/`). No per-file copyright lines.
+  comment syntax, TOML/YAML too, not JSON (`tools/check-spdx.sh`). New Markdown files carry it
+  as an HTML comment (after the frontmatter in `.claude/`); older docs may lack it. No per-file copyright lines.
 - Dependencies, fonts, Typst packages: AGPL-compatible licences only, one allowlist `deny.toml`
   (`.claude/rules/deps-licences.md`).
 - Conventional commits. A golden or fixture update says why in the commit message.
@@ -100,7 +100,7 @@ tags, force pushes, publishing a release); re-blessing goldens; a STOP gate in t
   for tool shells (`.claude/settings.json`).
 - Edit scripts longer than a few lines: write them to a file in the scratchpad and run that;
   long heredocs with quotes break Bash ("unexpected EOF"). For repo files prefer Edit.
-- Escapes such as `￼` in heredocs and Write/Edit arrive as the raw character. Build them
+- Escapes such as `\uFFFC` in heredocs and Write/Edit arrive as the raw character. Build them
   with `chr(92)` / `String.fromCharCode` and grep afterwards.
 - Commit messages: `git commit -F -` with a quoted heredoc from Git Bash.
 - Prettier formats Markdown in `docs/` too (lint fails otherwise); a hook runs it after

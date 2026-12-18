@@ -485,7 +485,9 @@ jobs:
   # The one required check for main (decision 252): green when every job that ran passed and
   # the skipped ones were skipped on purpose (docs-only, step-branch push, no tag).
   result:
-    name: CI result
+    # Only a full run (PR, main, tag) reports as `CI result`: a step push runs on the same
+    # commit as its PR and must not satisfy the required check before macOS and Linux report.
+    name: ${{ needs.changes.outputs.full == 'true' && 'CI result' || 'CI result (step push)' }}
     needs: [changes, policy, windows, macos, linux]
     if: always()
     runs-on: ubuntu-latest

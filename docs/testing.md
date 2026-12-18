@@ -113,9 +113,11 @@ Before/after for a step that changes the look, into an ignored folder (the scrat
 `target/`), never committed:
 
 ```powershell
-cargo build --release -p maatwerk-cli
-git switch main;            npm run catalogue -w ui -- --views toetsen,po --out <scratch>/before
-git switch step/M1.2-slug;  npm run catalogue -w ui -- --views toetsen,po --out <scratch>/after
+# Each side with its own CLI: the PDF shots use that side's Typst templates.
+git switch main;            cargo build --release -p maatwerk-cli
+npm run catalogue -w ui -- --views toetsen,po --out <scratch>/before
+git switch step/M1.2-slug;  cargo build --release -p maatwerk-cli
+npm run catalogue -w ui -- --views toetsen,po --out <scratch>/after
 npm run catalogue:compare -w ui -- <scratch>/before <scratch>/after   # <scratch>/compare.html
 ```
 

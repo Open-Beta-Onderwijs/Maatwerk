@@ -71,6 +71,9 @@ into milestones.
 
 ### Code health
 
+- **56 m6:** README, `docs/release.md` section 4 and the CLI usage text point to the archived
+  `docs/archive/phase-2/cutover-runbook.md` for procedures that still hold (distribution,
+  recovery codes): move those sections to a live doc and point there.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.

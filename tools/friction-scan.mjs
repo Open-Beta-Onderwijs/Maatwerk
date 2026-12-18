@@ -82,7 +82,8 @@ function editTraits(s) {
   return checks.filter(([, hit]) => hit).map(([name]) => name);
 }
 
-const MOJIBAKE = /Ã[\x80-\xbf©«»¨]|â€[\x80-\xbf™œ"'“”]|Â /;
+const MOJIBAKE =
+  /\u00C3[\x80-\xbf\u00A9\u00AB\u00BB\u00A8]|\u00E2\u20AC[\x80-\xbf\u2122\u0153"'\u201C\u201D]|\u00C2 /;
 const CORRECTIONS = {
   again: /\bagain\b/i,
   'I told you': /\bI (?:already )?told you\b/i,

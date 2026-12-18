@@ -117,14 +117,13 @@ const SPDX_EXEMPT =
   /^(crates\/maatwerk-core\/assets\/packages\/|crates\/maatwerk-core\/assets\/templates\/base_assignment\.typ$|crates\/maatwerk-core\/tests\/fixtures\/(opdrachten|folder)\/|docs\/assignment-examples\/|ui\/e2e\/aria\.spec\.ts-snapshots\/)/;
 
 /** Whether a file needs the SPDX line (tools/check-spdx.sh; Markdown by convention) and lacks it. */
-export function missingSpdx(rel, text) {
-  const md = rel.endsWith('.md') && !rel.startsWith('docs/archive/');
+export function missingSpdx(rel, text, created = true) {
+  // Markdown: only new files (many older docs have no SPDX comment), not the archive.
+  const md = created && rel.endsWith('.md') && !rel.startsWith('docs/archive/');
   if (!(SPDX_EXT.test(rel) || md) || SPDX_EXEMPT.test(rel)) return false;
-  // Markdown in .claude/ carries it after the frontmatter, so look a bit further there.
-  const head = text
-    .split('\n')
-    .slice(0, md ? 12 : 3)
-    .join('\n');
+  // Markdown in .claude/ carries it after the frontmatter: skip that first.
+  const body = md ? text.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '') : text;
+  const head = body.split('\n').slice(0, 3).join('\n');
   return !head.includes('SPDX-License-Identifier: AGPL-3.0-or-later');
 }
 

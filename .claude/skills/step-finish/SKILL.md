@@ -1,6 +1,6 @@
 ---
 name: step-finish
-description: Finish a Maatwerk step - full gate, fresh-context review by the reviewer subagent, triage, STATE to the archive, pull request. Only when the user types /step-finish or the step plan says to run it.
+description: Finish a Maatwerk step - full gate, fresh-context review by the reviewer subagent, triage, STATE to the archive, pull request. Only when the user types /step-finish (the step plan says when).
 disable-model-invocation: true
 ---
 

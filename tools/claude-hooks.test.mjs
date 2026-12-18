@@ -73,6 +73,11 @@ test('missingSpdx: sources, config and Markdown; exempt paths and archive', () =
     ),
   );
   assert.ok(!missingSpdx('package.json', '{}'));
+  // Older Markdown is only reminded about when the file is new; long frontmatter is skipped.
+  assert.ok(!missingSpdx('README.md', '# Maatwerk\n', false));
+  assert.ok(missingSpdx('tools/x.mjs', 'x\n', false));
+  const rule = `---\npaths:\n${"  - 'a/**'\n".repeat(15)}---\n\n<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->\n`;
+  assert.ok(!missingSpdx('.claude/rules/data-format.md', rule));
   assert.ok(!missingSpdx('docs/archive/phase-2/x.md', '# old\n'));
   assert.ok(!missingSpdx('ui/e2e/aria.spec.ts-snapshots/a.aria.yml', '- main\n'));
 });
