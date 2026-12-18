@@ -1,0 +1,161 @@
+- dialog "Scores invoeren":
+  - banner:
+    - heading "Scores invoeren" [level=2]
+    - paragraph: /\d+ PO Onderzoek valbeweging/
+    - button "Uitleg": "?"
+    - button "Projectgroepen"
+    - button "PO bewerken"
+    - button "Berichten, geen ongelezen"
+    - button "Sluiten"
+  - table:
+    - rowgroup:
+      - row "# Naam Klas Theorie (8) Uitvoering (9) Extra onderzoek (4) Samenwerken (3) Punten Groep ± Eigen ± Cijfer":
+        - columnheader "#"
+        - columnheader "Naam"
+        - columnheader "Klas"
+        - columnheader "Theorie (8)"
+        - columnheader "Uitvoering (9)"
+        - columnheader "Extra onderzoek (4)"
+        - columnheader "Samenwerken (3)"
+        - columnheader "Punten"
+        - columnheader "Groep ±"
+        - columnheader "Eigen ±"
+        - columnheader "Cijfer"
+    - rowgroup:
+      - row "Valtoren 2 leerlingen Beoordelen Beoordeeld":
+        - rowheader "Valtoren 2 leerlingen Beoordelen Beoordeeld":
+          - text: ""
+          - button "Beoordelen"
+          - text: ""
+      - row /\d+ Noor Bakker [\d,.]+[bkmBKM]+ nat 6 7 2 3 \d+ \/ \d+ −\d+,\d+ \+\d+,\d+ \d+,\d+/:
+        - cell /\d+/
+        - cell "Noor Bakker"
+        - cell /[\d,.]+[bkmBKM]+ nat/
+        - cell "6"
+        - cell "7"
+        - cell "2"
+        - cell "3"
+        - cell /\d+ \/ \d+/
+        - cell /−\d+,\d+/
+        - cell /\+\d+,\d+/
+        - cell /\d+,\d+/
+      - row /\d+ D'Angelo O'Neill 3 nat cluster 6 7 2 3 \d+ \/ \d+ −\d+,\d+ \d+,\d+/:
+        - cell /\d+/
+        - cell "D'Angelo O'Neill"
+        - cell "3 nat cluster"
+        - cell "6"
+        - cell "7"
+        - cell "2"
+        - cell "3"
+        - cell /\d+ \/ \d+/
+        - cell /−\d+,\d+/
+        - cell
+        - cell /\d+,\d+/
+    - rowgroup:
+      - row "Projectgroep 2 2 leerlingen Beoordelen Bezig":
+        - rowheader "Projectgroep 2 2 leerlingen Beoordelen Bezig":
+          - text: ""
+          - button "Beoordelen"
+          - text: ""
+      - row /\d+ Marie-Claire 't Hart 3a nat 4 — — — 4 \/ \d+ \d+,\d+/:
+        - cell /\d+/
+        - cell "Marie-Claire 't Hart"
+        - cell "3a nat"
+        - cell "4"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell /4 \/ \d+/
+        - cell
+        - cell
+        - cell /\d+,\d+/
+      - row /\d+ Olivia ter Østergaard 3a nat 4 — — — 4 \/ \d+ \d+,\d+/:
+        - cell /\d+/
+        - cell "Olivia ter Østergaard"
+        - cell "3a nat"
+        - cell "4"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell /4 \/ \d+/
+        - cell
+        - cell
+        - cell /\d+,\d+/
+    - rowgroup:
+      - row "Niet ingedeeld 6 leerlingen krijgen pas een cijfer in een projectgroep":
+        - rowheader "Niet ingedeeld 6 leerlingen krijgen pas een cijfer in een projectgroep"
+      - row /\d+ Sem van den Dekker 3 nat cluster — — — — — —/:
+        - cell /\d+/
+        - cell "Sem van den Dekker"
+        - cell "3 nat cluster"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+      - row /\d+ Gijs Kok 3a nat — — — — — —/:
+        - cell /\d+/
+        - cell "Gijs Kok"
+        - cell "3a nat"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+      - row /\d+ Mila de Meijer 3a nat — — — — — —/:
+        - cell /\d+/
+        - cell "Mila de Meijer"
+        - cell "3a nat"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+      - row /\d+ Daan Visser [\d,.]+[bkmBKM]+ nat — — — — — —/:
+        - cell /\d+/
+        - cell "Daan Visser"
+        - cell /[\d,.]+[bkmBKM]+ nat/
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+      - row /\d+ Lars 't Vos 3 nat cluster — — — — — —/:
+        - cell /\d+/
+        - cell "Lars 't Vos"
+        - cell "3 nat cluster"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+      - row /\d+ Bram van Willems 3a nat — — — — — —/:
+        - cell /\d+/
+        - cell "Bram van Willems"
+        - cell "3a nat"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell "—"
+        - cell
+        - cell
+        - cell "—"
+  - contentinfo:
+    - text: Scores per categorie wijzig je via Beoordelen of door dubbel te klikken op een rij; ze gelden voor de hele projectgroep.
+    - status: ● Alles opgeslagen

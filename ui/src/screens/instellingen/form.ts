@@ -6,7 +6,7 @@
 // 32c the school's AI switch (`ai.enabled`), and since step 38 the Cijfergemiddelden
 // (`gemiddelden`, gemiddelden.ts). The app that starts first after the interval writes
 // `snapshots/<datum tijd>.zip` in the background; restoring the whole folder is a manual step
-// (docs/cutover-runbook.md). Since step 53b each page saves its own fields with the save bar.
+// (docs/archive/phase-2/cutover-runbook.md). Since step 53b each page saves its own fields with the save bar.
 
 import type { MaatwerkApi, SnapshotEntry } from '../../bridge/api';
 import { switchControl } from '../../components/switch';

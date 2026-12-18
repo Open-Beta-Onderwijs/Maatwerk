@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Smoke test of the main teacher flow on the mock build (PLAN.md Step 3a):
+// Smoke test of the main teacher flow on the mock build (docs/archive/phase-1/PLAN.md Step 3a):
 // boot, every tab, create an exam, enter a score, open the rapport.
 
 import { expect, test } from '@playwright/test';

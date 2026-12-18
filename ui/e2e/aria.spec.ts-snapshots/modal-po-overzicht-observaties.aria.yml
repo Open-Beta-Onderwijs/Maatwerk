@@ -1,0 +1,16 @@
+- dialog "PO Onderzoek valbeweging":
+  - banner:
+    - text: /\d+/
+    - heading "PO Onderzoek valbeweging" [level=2]
+    - text: SE · praktische opdracht
+    - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Categorieën"
+      - tab "Observaties" [selected]
+  - tabpanel:
+    - paragraph: Percentage van de 4 ingedeelde leerlingen (elk lid van een projectgroep telt mee).
+    - text: /Theorie categorie Bronnen ontbreken 2 \(\d+%\) 1 van 2 groepen Samenwerken categorie Goed samengewerkt 0 \(0%\) 0 van 2 groepen Algemene observaties niet aan een categorie gekoppeld Netjes gewerkt 2 \(\d+%\) 1 van 2 groepen Planning niet gehaald 0 \(0%\) 0 van 2 groepen/

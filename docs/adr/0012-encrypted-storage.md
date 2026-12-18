@@ -1,7 +1,7 @@
 # ADR-0012: Encrypted storage in the shared folder
 
 Status: **accepted**, 2026-11-28, together with the storage layout report
-[`docs/phase-2/step-41b-storage-layout.md`](../phase-2/step-41b-storage-layout.md), which the
+[`docs/reference/storage-layout.md`](../reference/storage-layout.md), which the
 user approved (proposed 2026-11-22).
 
 ## Settled by the layout report (overrides the text below where they differ)

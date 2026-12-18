@@ -1,0 +1,36 @@
+- 'dialog "Overzicht: Toets H2"':
+  - banner:
+    - text: /\d+/
+    - 'heading "Overzicht: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse" [selected]
+      - tab "Observaties"
+  - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
+  - tabpanel:
+    - text: R reproductie T1 training T2 transfer I inzicht Alle leerlingen
+    - 'img /RTTI Alle leerlingen: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: R T1 T2 I 3 nat cluster
+    - 'img /RTTI 3 nat cluster: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: R T1 T2 I 3a nat
+    - 'img /RTTI 3a nat: R \d+%, T1 \d+%, T2 \d+%, I \d+%/': /\d+% \d+% \d+% \d+%/
+    - text: R T1 T2 I
+    - heading "RTTI-verloop dit schooljaar, jaarlaag 3" [level=3]
+    - text: deze toets gemarkeerd R reproductie T1 training T2 transfer I inzicht
+    - img "RTTI-verloop over het schooljaar": /0% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+% \d+%/
+    - text: /\d+ \d+ \d+ \d+ Praktische opdrachten hebben geen RTTI-verdeling en staan niet in het verloop\./
+    - heading "RTTI per cijfergroep" [level=3]
+    - text: <4 (3) 4–5 (3) 5–6 (1) 6–7 (0) 7–8 (0) ≥8 (1) · percentage van de punten; tussen haakjes de groepsgrootte R reproductie
+    - img "R reproductie per cijfergroep": /\d+% \d+% \d+% — — \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 T1 training
+    - img "T1 training per cijfergroep": /\d+% \d+% \d+% — — 0%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 T2 transfer
+    - img "T2 transfer per cijfergroep": /\d+% \d+% \d+% — — \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8 I inzicht
+    - img "I inzicht per cijfergroep": /\d+% \d+% \d+% — — \d+%/
+    - text: <4 4–5 5–6 6–7 7–8 ≥8

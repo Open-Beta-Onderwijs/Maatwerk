@@ -2,7 +2,7 @@
 
 // The way to the Rust rules and back (ADR-0011), on the reference's goldens. The rules are tested
 // in crates/maatwerk-grades; the differences below are the user's decisions
-// (docs/phase-2/step-19-grade-rules.md section 6).
+// (docs/reference/grade-rules.md section 6).
 
 import { describe, expect, it } from 'vitest';
 import { clean, round1 } from '../../src/domain/core';

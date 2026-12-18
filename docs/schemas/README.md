@@ -2,9 +2,9 @@
 
 Draft JSON Schemas (draft 2020-12) for every JSON file type the reference app keeps, written in
 Step 1 from reading the reference code (`_reference/`, see
-[../reference/VERSION.md](../reference/VERSION.md)). They describe what the reference app
+[../archive/phase-1/reference/VERSION.md](../archive/phase-1/reference/VERSION.md)). They describe what the reference app
 writes and accepts; they are **drafts**, not yet checked against real data. The prose spec,
-with `file:line` sources, is [../reference/data-files.md](../reference/data-files.md).
+with `file:line` sources, is [../archive/phase-1/reference/data-files.md](../archive/phase-1/reference/data-files.md).
 
 | Schema                      | File                                                                |
 | --------------------------- | ------------------------------------------------------------------- |

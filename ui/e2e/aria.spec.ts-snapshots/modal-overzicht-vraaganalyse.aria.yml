@@ -1,0 +1,19 @@
+- 'dialog "Overzicht: Toets H2"':
+  - banner:
+    - text: /\d+/
+    - 'heading "Overzicht: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers"
+      - tab "Vraaganalyse" [selected]
+      - tab "RTTI-analyse"
+      - tab "Observaties"
+  - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
+  - tabpanel:
+    - heading "Score per vraag, alle leerlingen" [level=3]
+    - text: /kleur = RTTI-categorie van de vraag R reproductie T1 training T2 transfer I inzicht I1 4 punten \d+% I2 3 punten \d+% I3 4 punten \d+% I4 5 punten \d+% II5 2 punten \d+% II6 4 punten \d+% II7 1 punten \d+% III8 2 punten \d+% III9 3 punten \d+% III10 2 punten \d+%/
+    - heading "Score per vraag, per groep" [level=3]
+    - text: /3 nat cluster 3a nat I1 \d+% \d+% I2 \d+% \d+% I3 \d+% \d+% I4 \d+% \d+% II5 \d+% \d+% II6 \d+% 8% II7 \d+% \d+% III8 \d+% \d+% III9 \d+% \d+% III10 \d+% \d+%/

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Opdracht parity with the Step 2b goldens (`docs/parity.md`, Typst rows, paths B, C and D for
+//! Opdracht parity with the Step 2b goldens (`docs/archive/phase-2/parity.md`, Typst rows, paths B, C and D for
 //! one job): an opdracht folder `opdrachten/<id>/` (C14), `main.typ` driven by `sys.inputs`, SVG
 //! pages and the sandbox of the opdracht World. The goldens were captured on the reference's v1
 //! layout (`opdrachten/<id>.typ`, `images/<id>/`); the cases are mapped onto the folder here.

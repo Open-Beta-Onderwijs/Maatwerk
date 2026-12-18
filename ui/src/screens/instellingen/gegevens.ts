@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Instellingen › Gegevenscontrole (Step 7a; a screen until step 45): the result of `validate-data` on the
-// shared folder (ADR-0003 C19, docs/reference/data-files-v2.md). Files changed
+// shared folder (ADR-0003 C19, docs/archive/phase-2/reference/data-files-v2.md). Files changed
 // outside Maatwerk can be accepted as they are ("Accepteren") or restored from
 // the newest snapshot that holds an intact copy (Step 7b).
 

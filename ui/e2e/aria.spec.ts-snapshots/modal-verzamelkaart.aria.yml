@@ -1,0 +1,29 @@
+- dialog "Verzamelkaart bewerken":
+  - banner:
+    - heading "Verzamelkaart bewerken" [level=2]
+    - paragraph: Toets H1 Krachten & Énergie
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam": Toets H1 Krachten & Énergie
+  - text: PTA
+  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting"'
+  - text: D
+  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
+  - text: Periode
+  - group "Periode":
+    - button "1" [pressed]
+    - button "2"
+    - button "3"
+    - button "4"
+    - button "5"
+  - text: Weging
+  - button "Lager": −
+  - textbox "Weging": "1"
+  - button "Hoger": +
+  - text: Weging SE
+  - button "Lager" [disabled]: −
+  - textbox "Weging SE" [disabled]: —
+  - button "Hoger" [disabled]: +
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Pins the crate to the reference app's behaviour (`tests/golden/logic`), except where the user
-//! decided otherwise (`docs/phase-2/step-19-grade-rules.md` section 6). Every exception names its
+//! decided otherwise (`docs/reference/grade-rules.md` section 6). Every exception names its
 //! decision; nothing else may differ.
 
 use std::collections::{BTreeMap, HashMap};

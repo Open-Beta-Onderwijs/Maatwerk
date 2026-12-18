@@ -2,11 +2,11 @@
 
 Status: **accepted with amendments** (user, 2026-10-25). Proposed in Step 1; the user approved
 it with one change (section 5: opdracht folders become self-contained Typst projects) and answered
-the open points (sections 7, 9, 10). The answers are listed in `docs/architecture-review.md`
+the open points (sections 7, 9, 10). The answers are listed in `docs/archive/phase-1/architecture-review.md`
 section 8.
 
-Context: PLAN.md section 4 proposed the layout; Step 1 studied the reference
-(`docs/architecture-review.md`, `docs/reference/*`). This ADR confirms section 4 and makes it
+Context: docs/archive/phase-1/PLAN.md section 4 proposed the layout; Step 1 studied the reference
+(`docs/archive/phase-1/architecture-review.md`, `docs/reference/*`). This ADR confirms section 4 and makes it
 precise where the study found gaps. Deviating from it later needs the user's OK (PLAN 2.6).
 
 ## Decision
@@ -191,7 +191,7 @@ frame-ancestors 'none'` (plus `worker-src` for pdf.js). **Amended in Step 3a (co
   styling is cleaned up while doing so. **Deviation (Step 3a, confirmed by the user, 2026-10-27):** the move
   is pixel-identical (`u-*` utilities with `!important`, a few component classes; checked with
   `npm run test:visual`); the cleanup itself, which changes the look, moves to Step 10
-  (`docs/backlog.md`). Styles set from JS through the CSSOM (`el.style.x = ...`,
+  (`docs/archive/phase-2/backlog.md`). Styles set from JS through the CSSOM (`el.style.x = ...`,
   as Chart.js and the grid do) are not affected by the CSP and stay allowed for dynamic values.
 - Tauri capabilities: only `core:default` plus the plugins actually used (dialog, opener, and
   clipboard for the reference's image paste, Step 3/8). No `fs` plugin: the UI never touches the
@@ -266,7 +266,7 @@ a failing test (PLAN 2.5), and the golden or spec row records the old behaviour 
 
 Other quirks stay as they are until after parity, unless the user decides otherwise.
 
-### 11. Recorded at the Step 6 drift check (`docs/reviews/step-06.md`)
+### 11. Recorded at the Step 6 drift check (`docs/archive/phase-1/reviews/step-06.md`)
 
 These record what was built; none changes a decided behaviour.
 
@@ -353,7 +353,7 @@ punten, antwoord}` from the document. A changed copy of `lib.typ` version 1 stil
 - **Moved to phase 2 with the Step 10 rescope (user, 2026-11-03):** the domain consolidation
   (section 6, "Step 10 decides"), the styling cleanup of the `u-*` utilities (section 7), and
   removing the compat layer in `ui/src/bridge/tauri-api.ts` (section 2). They change no
-  decision, only when it happens (`ROADMAP.md`, `docs/phase-2/inventory.md`).
+  decision, only when it happens (`docs/archive/phase-2/ROADMAP.md`, `docs/archive/phase-2/inventory.md`).
 - **Still open (backlog):** `import_opdracht_image` reads the picked file in the shell without a
   size cap (review 6 n10).
 

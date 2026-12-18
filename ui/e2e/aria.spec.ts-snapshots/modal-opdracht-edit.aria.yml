@@ -1,0 +1,55 @@
+- dialog "Opdracht bewerken":
+  - banner:
+    - heading "Opdracht bewerken" [level=2]
+    - button "Sluiten"
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: bijv. Krachten analyseren
+    - text: Opdracht nat 1 (images)
+  - text: Versie · optioneel
+  - textbox "Versie · optioneel"
+  - text: Leeg laten voor een losse opdracht. Vul je een letter in, dan toont de kaart die. Beschrijving
+  - textbox "Beschrijving":
+    - /placeholder: Korte omschrijving van de opdracht...
+    - text: Synthetische opdracht, soort images.
+  - text: Schoolsoort
+  - group "Schoolsoort":
+    - button "Vmbo-bb" [disabled]
+    - button "Vmbo-kb" [disabled]
+    - button "Vmbo-gl" [disabled]
+    - button "Vmbo-tl" [disabled]
+    - button "Havo" [pressed]
+    - button "Vwo" [pressed]
+    - button "Gymnasium" [disabled]
+  - text: Vakken
+  - group "Vakken":
+    - button "Biologie"
+    - button "Natuurkunde" [pressed]
+    - button "Scheikunde"
+    - button "Wis OB"
+    - button "WisA"
+    - button "WisB"
+    - button "WisC"
+    - button "WisD"
+  - text: Jaarlagen
+  - group "Jaarlagen":
+    - button "1"
+    - button "2"
+    - button "3" [pressed]
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Observaties · deze opdracht past bij
+  - group "Observaties · deze opdracht past bij":
+    - button "Bronnen ontbreken"
+    - button "Eenheden vergeten" [pressed]
+    - button "Formule niet genoteerd"
+    - button "Goed samengewerkt"
+    - button "Netjes gewerkt"
+    - button "Planning niet gehaald"
+    - button "Rekenfout"
+    - button "Significantie"
+  - contentinfo:
+    - button "Inhoud bewerken in de editor"
+    - button "Annuleren"
+    - button "Opslaan"

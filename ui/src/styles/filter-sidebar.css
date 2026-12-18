@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* Filters in a sidebar (step 50, spec docs/phase-2/design/step-50-filters.md, board 87):
+/* Filters in a sidebar (step 50, spec docs/archive/phase-2/design/step-50-filters.md, board 87):
    shell/filter-bar.ts sets data-filters="sidebar|drawer" on the active screen and moves the
    sidebar, the "Filters (n)" button and the chips there; components/filter-sidebar.ts draws them. */
 

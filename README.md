@@ -89,7 +89,7 @@ them, as it does OneDrive's.
 - From 0.33 (format v4) the files are **afgeschermd**: names and contents encrypted with the
   app's key, so they cannot be read or changed outside Maatwerk. Not a security boundary (the
   app holds the key); deleting files and rolling back through OneDrive are not prevented. See
-  `docs/cutover-runbook.md` section 10.
+  `docs/archive/phase-2/cutover-runbook.md` section 10.
 - Every teacher's app watches the folder and shows colleagues' changes; a save that would
   overwrite a colleague's newer change is refused with a message, never done silently.
 - Where it is, in this order: `MAATWERK_DATA_DIR` (tests, a copy), the folder chosen on this PC,
@@ -105,14 +105,14 @@ them, as it does OneDrive's.
   another.
 - Maatwerk converts no older folder: one that Maatwerk 0.47 has not brought up to date is refused
   at the start, with the advice to open it with 0.47 first. How the folder of the old Electron
-  app was converted is in `docs/cutover-runbook.md`.
+  app was converted is in `docs/archive/phase-2/cutover-runbook.md`.
 
 ## Backup
 
 - **Snapshots:** the first app that starts after the interval writes
   `data\snapshots\<datum tijd>.zip` (default daily; keeps 7 daily, 4 weekly, 12 monthly;
   Beheer > Instellingen). Single files can be restored in Beheer > Gegevenscontrole; restoring
-  the whole folder is in `docs/cutover-runbook.md` section 7.
+  the whole folder is in `docs/archive/phase-2/cutover-runbook.md` section 7.
 - **OneDrive version history** is the last resort; keep it on.
 
 ## Problems
@@ -124,7 +124,8 @@ the log of that day with a description to the admin or the developer.
 ## Development
 
 `docs/dev-setup.md` (prerequisites), `CLAUDE.md` (commands), `docs/architecture.md` (map),
-`docs/release.md` (release process), `PLAN-2.md` and `docs/STATE.md` (plan and status).
+`docs/release.md` (release process), `docs/process/README.md` (how a step runs), `ROADMAP.md`,
+`PLAN.md` and `docs/STATE.md` (plan and status), `docs/archive/` (phases 1-2).
 
 ## Licence and source
 

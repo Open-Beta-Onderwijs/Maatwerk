@@ -228,7 +228,7 @@ mod tests {
     #[test]
     fn the_spec_table_of_shown_averages() {
         use Method::{Afkappen as K, Afronden as A};
-        // Rows of "Shown averages" in step-19-grade-rules.md: a0 a1 a2 k0 k1 k2.
+        // Rows of "Shown averages" in grade-rules.md: a0 a1 a2 k0 k1 k2.
         let rows: [(f64, [f64; 6]); 5] = [
             (5.45, [5.0, 5.5, 5.45, 5.0, 5.4, 5.45]),
             (5.9, [6.0, 5.9, 5.9, 5.0, 5.9, 5.9]),

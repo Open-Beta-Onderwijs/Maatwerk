@@ -1,0 +1,84 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Secties":
+    - heading "Secties" [level=3]
+    - paragraph: "Voorzitter en secretaris van een vak wijzigen alle scores van dat vak en de leerlingen en docenten van de groepen. Ze loggen in met een eigen pincode via een eigen badge. Gastaccount: leest alles van het vak zonder pincode en wijzigt niets."
+    - table:
+      - rowgroup:
+        - row "Vak Sectievoorzitter Sectiesecretaris Gastaccount":
+          - columnheader "Vak"
+          - columnheader "Sectievoorzitter"
+          - columnheader "Sectiesecretaris"
+          - columnheader "Gastaccount"
+      - rowgroup:
+        - row "Natuurkunde Geen Geen Gastaccount Natuurkunde":
+          - rowheader "Natuurkunde"
+          - cell "Geen":
+            - combobox "Sectievoorzitter Natuurkunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Geen":
+            - combobox "Sectiesecretaris Natuurkunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Gastaccount Natuurkunde":
+            - switch "Gastaccount Natuurkunde"
+            - text: ""
+        - row "Biologie Geen Geen Gastaccount Biologie":
+          - rowheader "Biologie"
+          - cell "Geen":
+            - combobox "Sectievoorzitter Biologie":
+              - option "Geen" [selected]
+              - option "Docent Leven"
+          - cell "Geen":
+            - combobox "Sectiesecretaris Biologie":
+              - option "Geen" [selected]
+              - option "Docent Leven"
+          - cell "Gastaccount Biologie":
+            - switch "Gastaccount Biologie"
+            - text: ""
+        - row "Scheikunde Geen Geen Gastaccount Scheikunde":
+          - rowheader "Scheikunde"
+          - cell "Geen":
+            - combobox "Sectievoorzitter Scheikunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Geen":
+            - combobox "Sectiesecretaris Scheikunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Gastaccount Scheikunde":
+            - switch "Gastaccount Scheikunde"
+            - text: ""
+        - row "Wiskunde Geen Geen Gastaccount Wiskunde":
+          - rowheader "Wiskunde"
+          - cell "Geen":
+            - combobox "Sectievoorzitter Wiskunde":
+              - option "Geen" [selected]
+          - cell "Geen":
+            - combobox "Sectiesecretaris Wiskunde":
+              - option "Geen" [selected]
+          - cell "Gastaccount Wiskunde":
+            - switch "Gastaccount Wiskunde"
+            - text: ""

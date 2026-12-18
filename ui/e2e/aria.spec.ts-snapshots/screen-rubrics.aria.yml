@@ -1,0 +1,64 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Rubrics" [level=2]
+  - button "+ Rubric toevoegen"
+  - text: 3 rubrics
+  - complementary "Filters":
+    - group "Zoek rubric":
+      - text: ""
+      - searchbox "Zoek rubric"
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+  - article "Klik voor een voorbeeld":
+    - button "Onderzoeksverslag"
+    - button "Meer acties"
+    - group "Categorieën": Theorie 8 Uitvoering 9 Extra onderzoek 4 · bonus Samenwerken 3 · diag
+    - text: /Havo, Vwo · Natuurkunde · \d+ punten \+ 4 bonus/
+    - img "Jaarlagen 3, 4": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik voor een voorbeeld":
+    - button "Practicum"
+    - button "Meer acties"
+    - group "Categorieën": Voorbereiding 4 Meten 6 Verslag 5
+    - text: /Havo · Natuurkunde · \d+ punten/
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - text: nog niet gebruikt
+  - article "Klik voor een voorbeeld":
+    - button "Presentatie"
+    - button "Meer acties"
+    - group "Categorieën": Inhoud 6 Vorm 4
+    - text: /Vwo · Natuurkunde · \d+ punten/
+    - img "Jaarlagen 4, 5, 6": 1 2 3 4 5 6
+    - text: nog niet gebruikt

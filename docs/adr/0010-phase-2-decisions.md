@@ -1,7 +1,7 @@
 # ADR-0010: Phase 2 decisions
 
-- **Status:** accepted, 2026-11-04 (user, `PLAN-2.md` step 12)
-- **Context:** the cutover is done; phase 2 (`PLAN-2.md`, `ROADMAP.md`) adds features, fixes and
+- **Status:** accepted, 2026-11-04 (user, `docs/archive/phase-2/PLAN-2.md` step 12)
+- **Context:** the cutover is done; phase 2 (`docs/archive/phase-2/PLAN-2.md`, `docs/archive/phase-2/ROADMAP.md`) adds features, fixes and
   a redesign without the parity constraint. Several choices shape the order of the steps and the
   data format.
 

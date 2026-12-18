@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Step 50 (F-41, decisions 128, 143-145; spec docs/phase-2/design/step-50-filters.md): the filters
+// Step 50 (F-41, decisions 128, 143-145; spec docs/archive/phase-2/design/step-50-filters.md): the filters
 // in a sidebar, the chips, "Wis filters", the drawer below 1200 px, "Compacte weergave".
 
 import { expect, test, type Page } from '@playwright/test';

@@ -30,7 +30,7 @@ export function freezeClock(iso = DEFAULT_NOW) {
 /**
  * The reference runs in Electron on Dutch Windows machines, so `localeCompare`
  * without a locale collates as Dutch there. Node's default locale depends on the
- * host, so pin it (docs/testing.md, "Harness assumptions").
+ * host, so pin it (docs/testing.md, "Test environment").
  */
 function pinDefaultLocale(locale = 'nl-NL') {
   const orig = String.prototype.localeCompare;

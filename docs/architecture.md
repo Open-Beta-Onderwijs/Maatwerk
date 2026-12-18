@@ -78,6 +78,6 @@ it is that job's error; all are logged.
 
 ## Tests
 
-`docs/testing.md`: Rust unit and golden tests (Typst output pixel-compared with the old app),
-Vitest for the UI domain and bridge, Playwright e2e on the mock build, manual checks in
-`docs/manual-test.md`.
+`docs/testing.md`: Rust unit and golden tests (the goldens are Maatwerk's regression tests),
+Vitest for the UI domain and bridge, Playwright e2e and ARIA snapshots on the mock build, manual
+checks in `docs/manual-test.md`.

@@ -1,0 +1,29 @@
+- dialog "Nieuwe poging":
+  - banner:
+    - heading "Nieuwe poging" [level=2]
+    - paragraph: /van \d+ Toets H2/
+    - button "Sluiten"
+  - text: Soort poging
+  - radiogroup "Soort poging":
+    - radio "Inhaal Leerling heeft de toets gemist" [checked]
+    - radio "Herkansing Leerling maakt de toets opnieuw"
+    - radio "Anders Eigen omschrijving"
+  - text: Beschrijving
+  - textbox "Beschrijving" [disabled]:
+    - /placeholder: Eigen omschrijving
+    - text: INHAAL
+  - paragraph: Jaarlaag 3 Periode 2 Weging 2 Weging SE 2 van het origineel
+  - text: Opgave- & Vraagstructuur
+  - button "I1 I2 II3 … (Romeins cijfer + Volgnummer) ▾"
+  - text: Aantal vragen
+  - button "Lager": −
+  - textbox "Aantal vragen": /\d+/
+  - button "Hoger": +
+  - text: N-term
+  - button "Lager": −
+  - textbox "N-term": /\d+,\d+/
+  - button "Hoger": +
+  - text: Observaties worden overgenomen van het origineel. Eenheden vergeten Rekenfout Formule niet genoteerd Je wijzigt ze via het origineel; ze gelden dan voor alle pogingen.
+  - contentinfo:
+    - button "Annuleren"
+    - button "Verder →"

@@ -6,9 +6,6 @@
 
 import { defineConfig, devices } from '@playwright/test';
 
-/** Committed baselines of the CI visual projects, one folder per project and OS. */
-const CI_BASELINES = '{testDir}/visual-baselines/{projectName}-{platform}/{arg}{ext}';
-
 export default defineConfig({
   testDir: 'e2e',
   fullyParallel: true,
@@ -18,6 +15,11 @@ export default defineConfig({
   // reported as flaky, and a real failure fails twice.
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? 'github' : 'list',
+  // ARIA snapshots (aria.spec.ts): one YAML file per view next to the spec, shared by Chromium
+  // and WebKit and every OS (decision 241).
+  expect: {
+    toMatchAriaSnapshot: { pathTemplate: '{testDir}/{testFilePath}-snapshots/{arg}{ext}' },
+  },
   use: {
     baseURL: 'http://localhost:4173',
     locale: 'nl-NL',
@@ -27,30 +29,14 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['visual.spec.ts', 'catalogue.spec.ts'],
+      testIgnore: ['catalogue.spec.ts'],
       use: { ...devices['Desktop Chrome'] },
     },
     // Playwright's WebKit is close to, not the same as, the app's WebView on macOS and Linux:
     // it catches engine differences (CSS, events, canvas, workers), not the OS integration.
     {
       name: 'webkit',
-      testIgnore: ['visual.spec.ts', 'catalogue.spec.ts'],
-      use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 },
-    },
-    // Local visual regression (npm run test:visual); not part of test:e2e or CI.
-    { name: 'visual', testMatch: 'visual.spec.ts', use: { ...devices['Desktop Chrome'] } },
-    // CI visual regression (step 16b, user decision 2026-11-06): the light look of every view,
-    // baselines per CI platform committed in e2e/visual-baselines/ (docs/testing.md).
-    {
-      name: 'visual-ci-chromium',
-      testMatch: 'visual.spec.ts',
-      snapshotPathTemplate: CI_BASELINES,
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'visual-ci-webkit',
-      testMatch: 'visual.spec.ts',
-      snapshotPathTemplate: CI_BASELINES,
+      testIgnore: ['catalogue.spec.ts'],
       use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 },
     },
   ],

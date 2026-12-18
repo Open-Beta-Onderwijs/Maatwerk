@@ -1,0 +1,92 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Leerlingen" [level=2]
+  - text: 8 leerlingen
+  - complementary "Filters":
+    - group "Zoek leerling":
+      - text: ""
+      - searchbox "Zoek leerling"
+    - group "Schooljaar":
+      - text: ""
+      - button /\d+-\d+ ▾/
+    - group "Eigen":
+      - text: ""
+      - radio "Alle leerlingen" [checked]
+      - text: Alle leerlingen
+      - radio "Eigen leerlingen"
+      - text: Eigen leerlingen
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+  - text: Jaarlaag 3 3a
+  - 'button /D''Angelo O''Neill \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Marie-Claire ''t Hart \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Olivia ter Østergaard \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Sem van den Dekker \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""
+  - 'button /Mila de Meijer \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+ Trend: gelijk \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: gelijk"'
+    - text: ""
+  - 'button /Gijs Kok \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omhoog \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omhoog"'
+    - text: ""
+  - 'button /Lars ''t Vos \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: licht omhoog \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: licht omhoog"'
+    - text: ""
+  - 'button /Bram van Willems \d+ Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+ Trend: sterk omlaag \d+,\d+ laatste \d+,\d+/':
+    - text: ""
+    - 'img /Cijfers: \d+,\d+, \d+,\d+, \d+,\d+, \d+,\d+/'
+    - 'img "Trend: sterk omlaag"'
+    - text: ""

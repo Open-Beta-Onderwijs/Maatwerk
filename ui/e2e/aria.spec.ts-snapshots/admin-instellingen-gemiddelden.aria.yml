@@ -1,0 +1,72 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Cijfergemiddelden":
+    - heading "Cijfergemiddelden" [level=3]
+    - paragraph: Hoe het gemiddelde van een leerling wordt getoond, voor de hele school. Jaargemiddelde en SE-gemiddelde hebben elk een eigen instelling.
+    - table:
+      - rowgroup:
+        - row "JAARGEMIDDELDE (r) SE-GEMIDDELDE":
+          - columnheader
+          - columnheader "JAARGEMIDDELDE (r)"
+          - columnheader "SE-GEMIDDELDE"
+      - rowgroup:
+        - row "Methode Methode Jaargemiddelde (r) Methode SE-gemiddelde":
+          - rowheader "Methode"
+          - cell "Methode Jaargemiddelde (r)":
+            - group "Methode Jaargemiddelde (r)":
+              - button "Afronden" [pressed]
+              - button "Afkappen"
+          - cell "Methode SE-gemiddelde":
+            - group "Methode SE-gemiddelde":
+              - button "Afronden" [pressed]
+              - button "Afkappen"
+        - row "Decimalen Decimalen Jaargemiddelde (r) Decimalen SE-gemiddelde":
+          - rowheader "Decimalen"
+          - cell "Decimalen Jaargemiddelde (r)":
+            - group "Decimalen Jaargemiddelde (r)":
+              - button "0"
+              - button "1" [pressed]
+              - button "2"
+          - cell "Decimalen SE-gemiddelde":
+            - group "Decimalen SE-gemiddelde":
+              - button "0"
+              - button "1" [pressed]
+              - button "2"
+        - row /Voorbeelden \d+,\d+ → \d+,\d+ \d+,\d+ en \d+,\d+ → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+… → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+ en \d+,\d+ → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+… → \d+,\d+ \d+,\d+ → \d+,\d+/:
+          - rowheader "Voorbeelden"
+          - cell /\d+,\d+ → \d+,\d+ \d+,\d+ en \d+,\d+ → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+… → \d+,\d+ \d+,\d+ → \d+,\d+/:
+            - list:
+              - listitem: /\d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+ en \d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+… → \d+,\d+/
+              - listitem: /\d+,\d+ → \d+,\d+/
+          - cell /\d+,\d+ → \d+,\d+ \d+,\d+ en \d+,\d+ → \d+,\d+ \d+,\d+ → \d+,\d+ \d+,\d+… → \d+,\d+ \d+,\d+ → \d+,\d+/:
+            - list:
+              - listitem: /\d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+ en \d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+ → \d+,\d+/
+              - listitem: /\d+,\d+… → \d+,\d+/
+              - listitem: /\d+,\d+ → \d+,\d+/
+    - paragraph: Geldt voor leerlinggemiddelden. Toetsgemiddelden blijven afgerond op 1 decimaal.

@@ -1,0 +1,111 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "RTTI-uitleg":
+    - heading "RTTI-uitleg" [level=3]
+    - paragraph: Uitleg en leeradvies op het leerlingrapport en de toetsanalyseformulieren, per vak en jaarlaag.
+    - text: Vak
+    - button "Natuurkunde ▾"
+    - tablist "Jaarlaag":
+      - tab "1" [selected]
+      - tab "2"
+      - tab "3"
+      - tab "4"
+      - tab "5"
+      - tab "6"
+    - heading "Uitleg RTTI-categorieën" [level=4]
+    - paragraph: Staat op het leerlingrapport en de toetsanalyseformulieren.
+    - button "Standaardtekst invullen"
+    - button "Kopiëren naar…"
+    - table:
+      - rowgroup:
+        - row "Cat. Tekst":
+          - columnheader "Cat."
+          - columnheader "Tekst"
+      - rowgroup:
+        - row "R":
+          - cell "R"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Reproductievragen zijn vragen die je kunt beantwoorden door de tekst in het boek en de aantekeningen te leren en goed op te letten in de les."'
+        - row "T1":
+          - cell "T1"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Trainingsvragen zijn vragen die erg lijken op de huiswerkopgaven, maar dan bijvoorbeeld met andere getallen. Je oefent door het huiswerk bij te houden."'
+        - row "T2":
+          - cell "T2"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Transfervragen zijn lastigere vragen waarvoor je iets dat je hebt geleerd in een nieuwe context toe moet passen of twee dingen die je hebt geleerd samen moet gebruiken om een oplossing te vinden. Je oefent doordat je veel oefenopgaven maakt, zodat je je de stof echt eigen hebt gemaakt."'
+        - row "I":
+          - cell "I"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Inzichtvragen zijn lastige vragen in een nieuwe context, die je alleen kunt beantwoorden als je echt begrepen hebt hoe de stof werkt. Vaak kun je de vraag pas plaatsen nadat je uitvoerig met de stof hebt geoefend en goed hebt opgelet in de les."'
+    - heading "Leeradvies per scoregroep" [level=4]
+    - paragraph: Tekst bij een lage, middelmatige en hoge score per categorie.
+    - button "Standaardtekst invullen"
+    - button "Kopiëren naar…"
+    - table:
+      - rowgroup:
+        - row "Cat. Lage score Middelmatig Hoge score":
+          - columnheader "Cat."
+          - columnheader "Lage score"
+          - columnheader "Middelmatig"
+          - columnheader "Hoge score"
+      - rowgroup:
+        - row "R":
+          - cell "R"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt veel punten laten liggen op Reproductie. Maak tijdens de les nauwkeurigere aantekeningen en leer deze goed voor de volgende toets. Neem ook het boek nog een keer extra door. Zet hem op!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je laat nog wat punten liggen op Reproductie. Leer voor de volgende toets goed de aantekeningen en neem het boek nog eens door. Let''s go!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt goed gescoord op Reproductie! Ga zo door met de aantekeningen en het bestuderen van de tekst!"'
+        - row "T1":
+          - cell "T1"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt veel punten laten liggen op Training. Zorg dat je het huiswerk bijhoudt en oefen de standaardopgaven goed. Je kunt het!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je laat nog wat punten liggen op Training. Maak de oefenopgaven zorgvuldig en controleer je antwoorden. Tandje erbij!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt goed gescoord op Training! Lekker blijven oefenen!"'
+        - row "T2":
+          - cell "T2"
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt veel punten laten liggen op Transfer. Maak extra oefenopgaven en probeer de stof vanuit verschillende invalshoeken te bekijken. Ga ervoor!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je laat nog wat punten liggen op Transfer. Oefen met gevarieerde opgaven om de stof echt eigen te maken. Ga ervoor!"'
+          - cell:
+            - 'textbox "Bijvoorbeeld: Je hebt goed gescoord op Transfer! Lekker bezig en scherp blijven!"'
+    - heading "Grenswaarden" [level=4]
+    - paragraph: Vanaf welke score het middelmatige en het hoge advies geldt.
+    - button "Standaardwaarden herstellen"
+    - button "Kopiëren naar…"
+    - text: ""
+    - slider: /\d+/
+    - slider: /\d+/
+    - text: /\d+% \/ \d+% T1/
+    - slider: /\d+/
+    - slider: /\d+/
+    - text: /\d+% \/ \d+% T2/
+    - slider: /\d+/
+    - slider: /\d+/
+    - text: /\d+% \/ \d+%/

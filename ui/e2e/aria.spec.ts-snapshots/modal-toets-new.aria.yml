@@ -1,0 +1,59 @@
+- dialog "Nieuwe toets":
+  - banner:
+    - heading "Nieuwe toets" [level=2]
+    - button "Sluiten"
+    - tablist:
+      - tab "1 · Gegevens" [selected]
+      - tab "2 · Vragen" [disabled]
+  - text: Naam
+  - textbox "Naam":
+    - /placeholder: PTA t.na-3 (H4, 9, 11, K3)
+  - text: PTA
+  - 'button "PTA: de toets hoort bij het Programma van Toetsing en Afsluiting"'
+  - text: D
+  - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
+  - text: /Schooljaar \d+-\d+ Schoolsoort/
+  - group "Schoolsoort":
+    - button "Vmbo-bb" [disabled]
+    - button "Vmbo-kb" [disabled]
+    - button "Vmbo-gl" [disabled]
+    - button "Vmbo-tl" [disabled]
+    - button "Havo"
+    - button "Vwo"
+    - button "Gymnasium" [disabled]
+  - text: Jaarlaag
+  - group "Jaarlaag":
+    - button "1"
+    - button "2"
+    - button "3"
+    - button "4"
+    - button "5"
+    - button "6"
+  - text: Periode
+  - group "Periode":
+    - button "1"
+    - button "2"
+    - button "3"
+    - button "4"
+    - button "5"
+  - text: Weging
+  - button "Lager": −
+  - textbox "Weging": "1"
+  - button "Hoger": +
+  - text: Weging SE
+  - button "Lager" [disabled]: −
+  - textbox "Weging SE" [disabled]: —
+  - button "Hoger" [disabled]: +
+  - text: Opgave- & Vraagstructuur
+  - button "I1 I2 II3 … (Romeins cijfer + Volgnummer) ▾"
+  - text: Aantal vragen
+  - button "Lager": −
+  - textbox "Aantal vragen": /\d+/
+  - button "Hoger": +
+  - text: N-term
+  - button "Lager": −
+  - textbox "N-term": /\d+,\d+/
+  - button "Hoger": +
+  - contentinfo:
+    - button "Annuleren"
+    - button "Verder →"

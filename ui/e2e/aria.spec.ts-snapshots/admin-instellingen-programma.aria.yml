@@ -1,0 +1,34 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Secties"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Editor en AI":
+    - heading "Editor en AI" [level=3]
+    - paragraph: Instellingen voor de opdrachteneditor en de AI-assistent, voor alle docenten.
+    - heading "Editor" [level=4]
+    - text: Tijdslimiet compileren
+    - spinbutton "Tijdslimiet compileren": /\d+/
+    - text: seconden
+    - paragraph: /Duurt een opdracht langer, dan stopt de editor met een melding\. Standaard \d+; geldt voor editors die daarna openen\./
+    - heading "AI-assistent" [level=4]
+    - switch "Docenten mogen AI gebruiken" [checked]
+    - text: "Docenten mogen AI gebruiken Een AI-programma op de eigen computer, met een eigen account of abonnement. Alleen de opdracht en de gekozen context gaan mee, nooit leerlinggegevens. Uit: de AI-balk, de AI-optie bij Opdracht toevoegen en ‘Laat AI dit oplossen’ verdwijnen voor iedereen."

@@ -1,0 +1,52 @@
+- dialog "Gebruiker bewerken":
+  - banner:
+    - heading "Gebruiker bewerken" [level=2]
+    - button "Sluiten"
+  - text: Voornaam
+  - textbox "Voornaam": Docent
+  - text: Tussenvoegsel
+  - textbox "Tussenvoegsel":
+    - /placeholder: van
+  - text: Achternaam
+  - textbox "Achternaam": Leven
+  - text: Afkorting
+  - textbox "Afkorting":
+    - /placeholder: bijv. JAN
+    - text: DLE
+  - text: Kleur
+  - radiogroup "Kleur":
+    - radio "Huidige kleur" [checked]
+    - radio "Blauw"
+    - radio "Groen"
+    - radio "Geel"
+    - radio "Oranje"
+    - radio "Rood"
+    - radio "Roze"
+    - radio "Paars"
+    - radio "Indigo"
+    - radio "Turquoise"
+    - radio "Bruin"
+    - radio "Leisteen"
+    - radio "Zwart"
+  - text: Schoolsoort
+  - button "Vmbo-bb" [disabled]
+  - button "Vmbo-kb" [disabled]
+  - button "Vmbo-gl" [disabled]
+  - button "Vmbo-tl" [disabled]
+  - button "Havo" [pressed]
+  - button "Vwo"
+  - button "Gymnasium" [disabled]
+  - text: Vakken
+  - button "Biologie" [pressed]
+  - button "Natuurkunde"
+  - button "Scheikunde"
+  - button "Wiskunde"
+  - text: Profielfoto (optioneel)
+  - group "Uitsnede kiezen":
+    - paragraph: Geen foto
+  - text: DLE voorbeeld Sleep het vierkant om de uitsnede te kiezen; scroll om te zoomen. Elke afbeelding mag, ook als die niet vierkant is.
+  - button "Andere foto…"
+  - button "Verwijderen" [disabled]
+  - contentinfo:
+    - button "Annuleren"
+    - button "Opslaan"

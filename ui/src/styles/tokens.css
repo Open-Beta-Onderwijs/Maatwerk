@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
-/* Design tokens (phase 2 design spec, docs/phase-2/design/README.md section 2).
+/* Design tokens (phase 2 design spec, docs/design/README.md section 2).
  *
  * Switched on <html> by data-theme="light|dark" and data-accent="<name>"
  * (ui/src/theme.ts). Without attributes the app is light/blauw. Component CSS

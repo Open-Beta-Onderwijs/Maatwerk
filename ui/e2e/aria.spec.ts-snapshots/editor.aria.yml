@@ -1,0 +1,116 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Opdrachten" [level=2]
+  - button "+ Opdracht toevoegen"
+  - text: 7 opdrachten
+  - complementary "Filters":
+    - group "Zoek opdracht":
+      - text: ""
+      - searchbox "Zoek opdracht"
+    - group "Vak":
+      - text: ""
+      - radio "Mijn vak" [checked]
+      - text: Mijn vak
+      - radio "Alle vakken"
+      - text: Alle vakken
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+    - group "Observatie":
+      - text: ""
+      - 'button "Observatie: alles aanvinken"': Alles
+      - 'button "Observatie: niets aanvinken"': Niets
+      - searchbox "Zoek observatie"
+      - text: 8 van 8 observaties
+      - checkbox "Zonder observatie" [checked]
+      - text: Zonder observatie
+      - checkbox "Bronnen ontbreken" [checked]
+      - text: Bronnen ontbreken
+      - checkbox "Eenheden vergeten" [checked]
+      - text: Eenheden vergeten
+      - checkbox "Formule niet genoteerd" [checked]
+      - text: Formule niet genoteerd
+      - checkbox "Goed samengewerkt" [checked]
+      - text: Goed samengewerkt
+      - checkbox "Netjes gewerkt" [checked]
+      - text: Netjes gewerkt
+      - checkbox "Planning niet gehaald" [checked]
+      - text: Planning niet gehaald
+      - checkbox "Rekenfout" [checked]
+      - text: Rekenfout
+      - checkbox "Significantie" [checked]
+      - text: Significantie
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 1 (images)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort images. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten"': 📏
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 3 (grid)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort grid. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten"': 📏
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 4 (long-odd)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort long-odd. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten, Rekenfout"': 📏 🧮
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 5 (long-even)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort long-even. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten"': 📏
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 6 (plain)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort plain. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten, Rekenfout"': 📏 🧮
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 7 (lib)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort lib. Havo, Vwo · Natuurkunde
+    - img "Jaarlagen 3": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten"': 📏
+  - article "Klik voor een voorbeeld":
+    - button "Opdracht nat 2 (zero-vragen)"
+    - button "Meer acties"
+    - text: Synthetische opdracht, soort zero-vragen. Havo, Vwo · Natuurkunde
+    - img "Geen jaarlagen": 1 2 3 4 5 6
+    - 'img "Observaties: Eenheden vergeten, Rekenfout"': 📏 🧮
+- iframe

@@ -1,0 +1,129 @@
+- dialog "PO Onderzoek valbeweging":
+  - banner:
+    - text: /\d+/
+    - heading "PO Onderzoek valbeweging" [level=2]
+    - text: SE · praktische opdracht
+    - paragraph: /Jaarlaag 3 · \d+-\d+ · rubric Onderzoeksverslag · 4 categorieën · \d+ punten · bonus 4 · 2 projectgroepen · 4 leerlingen · 2 onvoldoendes \(\d+%\)/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten" [selected]
+      - tab "Cijferverdeling"
+      - tab "Boxplot"
+      - tab "Categorieën"
+      - tab "Observaties"
+  - tabpanel:
+    - group "Indeling":
+      - button "Per klas"
+      - button "Per projectgroep" [pressed]
+    - text: Beweeg over punten of cijfer voor de categoriescores en observaties · categoriescores zijn van de projectgroep
+    - table:
+      - rowgroup:
+        - row /Naam Klas Punten \/ \d+ Bonus \/ malus Cijfer/:
+          - columnheader "Naam"
+          - columnheader "Klas"
+          - columnheader /Punten \/ \d+/
+          - columnheader "Bonus / malus"
+          - columnheader "Cijfer"
+      - rowgroup:
+        - row /Valtoren · projectgroepcijfer \d+,\d+ · Te laat ingeleverd −\d+,\d+ · 2 leerlingen/:
+          - columnheader /Valtoren · projectgroepcijfer \d+,\d+ · Te laat ingeleverd −\d+,\d+ · 2 leerlingen/
+        - row /Noor Bakker [\d,.]+[bkmBKM]+ nat \d+ −\d+,\d+ \d+,\d+/:
+          - cell "Noor Bakker":
+            - button "Noor Bakker"
+          - cell /[\d,.]+[bkmBKM]+ nat/
+          - cell /\d+/
+          - cell /−\d+,\d+/
+          - cell /\d+,\d+/
+        - row /D'Angelo O'Neill 3 nat cluster \d+ −\d+,\d+ \d+,\d+/:
+          - cell "D'Angelo O'Neill":
+            - button "D'Angelo O'Neill"
+          - cell "3 nat cluster"
+          - cell /\d+/
+          - cell /−\d+,\d+/
+          - cell /\d+,\d+/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell
+          - cell /\d+,\d+/
+          - cell
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell
+          - cell /± \d+,\d+/
+          - cell
+          - cell /± \d+,\d+/
+      - rowgroup:
+        - row /Projectgroep 2 · projectgroepcijfer \d+,\d+ · 2 leerlingen/:
+          - columnheader /Projectgroep 2 · projectgroepcijfer \d+,\d+ · 2 leerlingen/
+        - row /Marie-Claire 't Hart 3a nat 4 — \d+,\d+/:
+          - cell "Marie-Claire 't Hart":
+            - button "Marie-Claire 't Hart"
+          - cell "3a nat"
+          - cell "4"
+          - cell "—"
+          - cell /\d+,\d+/
+        - row /Olivia ter Østergaard 3a nat 4 — \d+,\d+/:
+          - cell "Olivia ter Østergaard":
+            - button "Olivia ter Østergaard"
+          - cell "3a nat"
+          - cell "4"
+          - cell "—"
+          - cell /\d+,\d+/
+        - row /GEMIDDELDE \d+,\d+ \d+,\d+/:
+          - cell "GEMIDDELDE"
+          - cell
+          - cell /\d+,\d+/
+          - cell
+          - cell /\d+,\d+/
+        - row /STANDAARDDEVIATIE ± \d+,\d+ ± \d+,\d+/:
+          - cell "STANDAARDDEVIATIE"
+          - cell
+          - cell /± \d+,\d+/
+          - cell
+          - cell /± \d+,\d+/
+      - rowgroup:
+        - row "Niet ingedeeld · geen cijfer, geen rapport":
+          - columnheader "Niet ingedeeld · geen cijfer, geen rapport"
+        - row "Sem van den Dekker 3 nat cluster — — —":
+          - cell "Sem van den Dekker":
+            - button "Sem van den Dekker"
+          - cell "3 nat cluster"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row "Gijs Kok 3a nat — — —":
+          - cell "Gijs Kok":
+            - button "Gijs Kok"
+          - cell "3a nat"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row "Mila de Meijer 3a nat — — —":
+          - cell "Mila de Meijer":
+            - button "Mila de Meijer"
+          - cell "3a nat"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row /Daan Visser [\d,.]+[bkmBKM]+ nat — — —/:
+          - cell "Daan Visser":
+            - button "Daan Visser"
+          - cell /[\d,.]+[bkmBKM]+ nat/
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row "Lars 't Vos 3 nat cluster — — —":
+          - cell "Lars 't Vos":
+            - button "Lars 't Vos"
+          - cell "3 nat cluster"
+          - cell "—"
+          - cell "—"
+          - cell "—"
+        - row "Bram van Willems 3a nat — — —":
+          - cell "Bram van Willems":
+            - button "Bram van Willems"
+          - cell "3a nat"
+          - cell "—"
+          - cell "—"
+          - cell "—"

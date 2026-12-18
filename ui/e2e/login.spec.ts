@@ -196,7 +196,7 @@ test('the last vak is highlighted on the start screen; a known PIN is one field'
   await expect(page.locator('#topbar')).toBeVisible();
 });
 
-// Step 49 (docs/phase-2/design/step-49-login.md): lines, headings, captions, keyboard, band.
+// Step 49 (docs/archive/phase-2/design/step-49-login.md): lines, headings, captions, keyboard, band.
 
 /** `n` extra nat teachers, the default teacher as voorzitter and the gast switched on. */
 async function seedSectie(page: Page, n: number): Promise<void> {

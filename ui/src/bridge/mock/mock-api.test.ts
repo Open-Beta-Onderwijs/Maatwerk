@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Contract of the MockApi against the reference handlers (docs/reference/ipc-api.md).
+// Contract of the MockApi against the reference handlers (docs/archive/phase-1/reference/ipc-api.md).
 
 import { beforeEach, describe, expect, it } from 'vitest';
 import seed from 'virtual:maatwerk-fixtures';

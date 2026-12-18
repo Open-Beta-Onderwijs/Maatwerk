@@ -7,7 +7,7 @@ in CI against verbatim copies of the reference code (`sync.js`, `main.js:31-48, 
 paths (PLAN-2 decision 88). The port's own storage tests (`maatwerk-core` `storage`, `watcher`)
 cover the behaviour now.
 
-Where PLAN.md Step 4a still mentions `.lock` files with a 10 s TTL, ADR-0002 (decision C3, no `.lock`
+Where docs/archive/phase-1/PLAN.md Step 4a still mentions `.lock` files with a 10 s TTL, ADR-0002 (decision C3, no `.lock`
 files) overrides it. Rows S37-S38 are the baseline for C3/C6: they show what CAS does **not** cover
 today.
 
@@ -32,7 +32,7 @@ The Rust storage layer (Step 4) must pass the same table, except where a Step 1 
 the behaviour (column "Port"). "Keep" means the port must behave the same. Times are the
 reference constants: lock TTL 10 s, debounce 500 ms, flush 100 ms, poll 20 s, parse retry 1 s.
 
-Related: `docs/reference/data-files.md` (Writes and concurrency, Watcher), `quirks.md`.
+Related: `docs/archive/phase-1/reference/data-files.md` (Writes and concurrency, Watcher), `quirks.md`.
 
 ## Atomic write and hashing (`sync.js`)
 

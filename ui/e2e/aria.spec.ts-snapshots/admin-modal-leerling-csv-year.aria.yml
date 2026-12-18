@@ -1,0 +1,12 @@
+- dialog "Schooljaar kiezen":
+  - banner:
+    - heading "Schooljaar kiezen" [level=2]
+    - button "Sluiten"
+  - paragraph: Voor welk schooljaar wil je deze gegevens importeren? Als het schooljaar al bestaat, worden de gegevens bijgewerkt.
+  - text: ""
+  - button /\d+-\d+ ▾/
+  - text: Of voer een schooljaar in
+  - textbox /\d+-\d+/
+  - contentinfo:
+    - button "Annuleren"
+    - button "Verder"

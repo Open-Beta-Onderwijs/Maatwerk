@@ -1,0 +1,15 @@
+- 'dialog "Overzicht: Toets H2"':
+  - banner:
+    - text: /\d+/
+    - 'heading "Overzicht: Toets H2" [level=2]'
+    - paragraph: /Jaarlaag 3 · \d+-\d+/
+    - button "Sluiten"
+    - tablist:
+      - tab "Resultaten"
+      - tab "Cijferverdeling"
+      - tab "Boxplot cijfers" [selected]
+      - tab "Vraaganalyse"
+      - tab "RTTI-analyse"
+      - tab "Observaties"
+  - paragraph: /8 leerlingen · \d+,\d+ ± \d+,\d+ · 7 onvoldoendes \(\d+%\)/
+  - tabpanel: /kwartielen en mediaan \(kleur = toetssoort\) leerling \d+,\d+ Alle leerlingen · 8 leerlingen mediaan \d+,\d+ 3 nat cluster · 3 leerlingen mediaan \d+,\d+ 3a nat · 5 leerlingen mediaan \d+,\d+ 1 2 3 4 5 6 7 8 9 \d+/

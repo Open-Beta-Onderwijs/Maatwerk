@@ -1,0 +1,65 @@
+- dialog "Opdrachten genereren":
+  - banner:
+    - heading "Opdrachten genereren" [level=2]
+    - paragraph: Toets H2
+    - button "Sluiten"
+  - region "Koppelingen":
+    - heading "Koppelingen" [level=3]
+    - text: welke opdracht krijgt een leerling, en waarom
+    - checkbox "Negeer jaarlaag & schoolsoort"
+    - text: Negeer jaarlaag & schoolsoort
+    - checkbox "Negeer observatie"
+    - text: Negeer observatie Eenheden vergeten 1 leerling
+    - checkbox "Opdracht nat 1 (images)" [checked]
+    - text: Opdracht nat 1 (images)
+    - checkbox "Opdracht nat 2 (zero-vragen)" [checked]
+    - text: Opdracht nat 2 (zero-vragen)
+    - checkbox "Opdracht nat 3 (grid)" [checked]
+    - text: Opdracht nat 3 (grid)
+    - checkbox "Opdracht nat 4 (long-odd)" [checked]
+    - text: Opdracht nat 4 (long-odd)
+    - checkbox "Opdracht nat 5 (long-even)" [checked]
+    - text: Opdracht nat 5 (long-even)
+    - checkbox "Opdracht nat 6 (plain)" [checked]
+    - text: Opdracht nat 6 (plain)
+    - checkbox "Opdracht nat 7 (lib)" [checked]
+    - text: Opdracht nat 7 (lib) Rekenfout 1 leerling
+    - checkbox "Opdracht nat 2 (zero-vragen)" [checked]
+    - text: Opdracht nat 2 (zero-vragen)
+    - checkbox "Opdracht nat 4 (long-odd)" [checked]
+    - text: Opdracht nat 4 (long-odd)
+    - checkbox "Opdracht nat 6 (plain)" [checked]
+    - text: Opdracht nat 6 (plain) Formule niet genoteerd 1 · krijgen niets Geen passende opdracht
+    - button "Filter negeren"
+    - button "Opdracht maken"
+    - button "+ Cijfer onder … toevoegen"
+    - button "+ Vraag onder … punten toevoegen"
+    - paragraph: Een leerling met meer observaties krijgt één opdracht met alles erin. Wijzig je hier iets, dan rekent de lijst rechts meteen mee.
+  - region "Leerlingen":
+    - heading "Leerlingen" [level=3]
+    - text: 7 van 7 aan
+    - searchbox "Zoek leerling"
+    - button "Alles aan"
+    - button "Alles uit"
+    - 'button "Inklappen: 3a nat" [expanded]'
+    - checkbox "3a nat" [checked]
+    - text: 3a nat 7 van 7
+    - checkbox "Bram van Willems Opdracht nat 1 (images)" [checked]
+    - text: Bram van Willems Opdracht nat 1 (images)
+    - checkbox "Bram van Willems Opdracht nat 2 (zero-vragen)" [checked]
+    - text: Bram van Willems Opdracht nat 2 (zero-vragen)
+    - checkbox "Bram van Willems Opdracht nat 3 (grid)" [checked]
+    - text: Bram van Willems Opdracht nat 3 (grid)
+    - checkbox "Bram van Willems Opdracht nat 4 (long-odd)" [checked]
+    - text: Bram van Willems Opdracht nat 4 (long-odd)
+    - checkbox "Bram van Willems Opdracht nat 5 (long-even)" [checked]
+    - text: Bram van Willems Opdracht nat 5 (long-even)
+    - checkbox "Bram van Willems Opdracht nat 6 (plain)" [checked]
+    - text: Bram van Willems Opdracht nat 6 (plain)
+    - checkbox "Bram van Willems Opdracht nat 7 (lib)" [checked]
+    - text: Bram van Willems Opdracht nat 7 (lib)
+  - contentinfo:
+    - checkbox "Antwoorden meegeven" [checked]
+    - text: Antwoorden meegeven 1 leerling · 7 opdrachten
+    - button "Antwoordsleutel"
+    - button "Genereren"

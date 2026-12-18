@@ -1,0 +1,66 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Toetsen"
+    - button "Rubrics"
+    - button "Observaties"
+    - button "Opdrachten"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu"
+- main:
+  - heading "Groepen" [level=2]
+  - complementary "Filters":
+    - group "Zoek groep":
+      - text: ""
+      - searchbox "Zoek groep"
+    - group "Schooljaar":
+      - text: ""
+      - button /\d+-\d+ ▾/
+    - group "Eigen":
+      - text: ""
+      - radio "Alle groepen" [checked]
+      - text: Alle groepen
+      - radio "Eigen groepen"
+      - text: Eigen groepen
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+  - text: Jaarlaag 3
+  - button "Jaarlaag 3"
+  - text: alle klassen
+  - paragraph: Klassen 3 nat cluster, 3a nat
+  - img "Verdeling van de rapportcijfers"
+  - text: /8 leerlingen · 2 klassen \d+,\d+ ± \d+,\d+ 7 onvoldoende \(\d+%\)/
+  - button "3 nat cluster"
+  - text: Havo, Vwo
+  - paragraph: D'Angelo, Lars, Sem
+  - img "Verdeling van de rapportcijfers"
+  - text: /Geen docent · 3 leerlingen \d+,\d+ ± \d+,\d+ 2 onvoldoende \(\d+%\)/
+  - button "3a nat"
+  - text: Havo, Vwo
+  - paragraph: Bram, D'Angelo, Gijs, Lars, Marie-Claire, Mila, Olivia, Sem
+  - img "Verdeling van de rapportcijfers"
+  - text: /Docent van Natuur · 8 leerlingen \d+,\d+ ± \d+,\d+ 7 onvoldoende \(\d+%\)/

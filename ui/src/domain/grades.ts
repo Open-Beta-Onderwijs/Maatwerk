@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Grade and RTTI of one attempt. The rules are in Rust (crates/maatwerk-grades, ADR-0011,
-// docs/phase-2/step-19-grade-rules.md); this file only gives them types.
+// docs/reference/grade-rules.md); this file only gives them types.
 
 import { coreCall } from './core';
 import { forGrading } from './po';

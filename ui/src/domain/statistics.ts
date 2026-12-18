@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Averages and statistics. The rules are in Rust (crates/maatwerk-grades, ADR-0011,
-// docs/phase-2/step-19-grade-rules.md); this file only gives them types. Give them grades as
+// docs/reference/grade-rules.md); this file only gives them types. Give them grades as
 // `Results.grade` has them: rounded to one decimal.
 
 import type { HistoryEntry } from './attempts';

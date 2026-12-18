@@ -25,7 +25,7 @@ Test-Path "C:\Program Files (x86)\Windows Kits\10\Lib"
 
 ## Optional
 
-- Playwright's Chromium for `npm run test:e2e` / `test:visual`: `npx playwright install chromium`
+- Playwright's Chromium for `npm run test:e2e`: `npx playwright install chromium`
   (from `ui/`, once; about 150 MB in `%LOCALAPPDATA%\ms-playwright`).
 - `npm run dev:mock` opens the UI on http://localhost:1420 in a normal browser, on synthetic data
   in memory (nothing is saved; reload starts over). It runs **without** the CSP (Vite injects

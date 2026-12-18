@@ -5,7 +5,7 @@
 //   start: the wordmark, "Kies je vak" and four large vak tiles;
 //   vak:   the tiles move up and shrink, the vak's users fade in: Docenten on the first line,
 //          "Sectievoorzitter & -secretaris", Gast and Beheer on the second (step 49,
-//          `docs/phase-2/design/step-49-login.md`). When they do not fit, the second line is a
+//          `docs/archive/phase-2/design/step-49-login.md`). When they do not fit, the second line is a
 //          band pinned at the bottom and the Docenten scroll above it;
 //   user:  the chosen avatar flies to the left of the PIN block (FLIP), the
 //          rest fades out. "Andere gebruiker" plays it in reverse.

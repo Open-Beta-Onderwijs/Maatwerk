@@ -6,7 +6,7 @@ import { exampleRows } from './gemiddelden';
 const texts = (methode: 'afronden' | 'afkappen', decimalen: 0 | 1 | 2) =>
   exampleRows({ methode, decimalen }).map((r) => r.text);
 
-// The rows of "Shown averages" in docs/phase-2/step-19-grade-rules.md (decision 93's examples),
+// The rows of "Shown averages" in docs/reference/grade-rules.md (decision 93's examples),
 // plus 6,666... (step 39): it tells afronden from afkappen at 2 decimals.
 describe('Cijfergemiddelden examples (board 64)', () => {
   it('follow the spec table for all six formats', () => {

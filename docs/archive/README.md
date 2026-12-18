@@ -1,0 +1,20 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+# Archive
+
+Archived files keep their old internal links: they record history as it was. Links that point to
+moved or archived files may not resolve. The tags are the fixed points: check out a tag to see a
+document in its original place.
+
+Moved here with `git mv` in step 56 (decision 244); `git log --follow <file>` shows the full
+history.
+
+| Folder     | What                                                                                                                                                                                                                   | Tags                                                                    |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `phase-1/` | The port of the Electron app to Rust + Tauri: `PLAN.md`, the reviews of steps 0-10, the step 1 analysis of the Electron app (`architecture-review.md`, `reference/`)                                                   | `step-00` … `step-10`, `v0.2.0-parity` … `v0.3.x`                       |
+| `phase-2/` | Redesign and features up to 1.0: `PLAN-2.md` (decisions 1-262), `ROADMAP.md`, the full `STATE.md`, `backlog.md`, `parity.md`, quirks and naming map, step notes and prompts, design rounds, reviews, the friction scan | `step-13` … `step-55`, `v0.4.0` … `v1.0.0`; step 56 ends with `phase-3` |
+| `M<n>/`    | From phase 3 on: one folder per milestone, filled by the close-out (`docs/process/milestone-closeout.md`)                                                                                                              | `step-M<n>.<k>`, `v1.<n>.0`, `closeout-M<n>`                            |
+
+Files that stayed live moved out of `docs/phase-2/`: the grade rules are
+`docs/reference/grade-rules.md`, the encrypted layout `docs/reference/storage-layout.md`, the
+design spec, mocks and assets `docs/design/`.

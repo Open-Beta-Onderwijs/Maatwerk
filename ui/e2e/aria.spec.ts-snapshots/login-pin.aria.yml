@@ -1,0 +1,16 @@
+- main:
+  - img "Maatwerk"
+  - paragraph: Kies je vak
+  - text: ADM
+  - form "Inloggen":
+    - heading "Administrator" [level=2]
+    - text: Beheerder · Natuurkunde
+    - paragraph: Je logt voor het eerst in. Kies een pincode van 5 tot 8 cijfers.
+    - text: Nieuwe pincode
+    - textbox "Nieuwe pincode"
+    - text: Herhaal pincode
+    - textbox "Herhaal pincode"
+    - button "Andere gebruiker"
+    - button "Pincode opslaan en inloggen"
+    - alert
+  - button "Over Maatwerk"

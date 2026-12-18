@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Checks the licences of the npm packages that ship in the exe (production
-// dependencies of ui/) against an AGPL-compatible allowlist (PLAN.md 2.5).
+// dependencies of ui/) against an AGPL-compatible allowlist (docs/archive/phase-1/PLAN.md 2.5).
 
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Data format v2 at the Store's file boundary (docs/reference/data-files-v2.md).
+// Data format v2 at the Store's file boundary (docs/archive/phase-2/reference/data-files-v2.md).
 // The files say `"N"` for "niet gemaakt" (C9) and hold the students of a year
 // in `{ students: [...] }` with string ids (C8); in memory the app keeps the
 // shapes the domain code was written for (`null` = N, a plain student array),

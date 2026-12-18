@@ -5,7 +5,7 @@
 //! `snapshots/<YYYY-MM-DD HHmm>.zip` and thins out old ones (newest per day, week and month).
 //! A claim in `snapshots/state.json`, written with compare-and-swap, stops two colleagues who
 //! start together from both zipping. Restoring the whole folder is a manual step
-//! (`docs/cutover-runbook.md`); one JSON file can be restored from the newest snapshot that
+//! (`docs/archive/phase-2/cutover-runbook.md`); one JSON file can be restored from the newest snapshot that
 //! holds an intact copy ("Herstellen uit snapshot", C19).
 
 use std::collections::{BTreeMap, BTreeSet};

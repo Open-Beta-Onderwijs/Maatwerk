@@ -4,8 +4,8 @@ Status: accepted by the user, 2026-11-08 (step 19, question 20).
 
 ## Context
 
-Decision 1 of `PLAN-2.md` wants one implementation of grades and statistics for the screens, the
-rapport and the CLI. `PLAN-2.md` step 19 and the layering in `CLAUDE.md` assumed Tauri commands.
+Decision 1 of `docs/archive/phase-2/PLAN-2.md` wants one implementation of grades and statistics for the screens, the
+rapport and the CLI. `docs/archive/phase-2/PLAN-2.md` step 19 and the layering in `CLAUDE.md` assumed Tauri commands.
 But the UI computes grades synchronously in about 30 places, the score grid on every edit, and the
 e2e tests run on a mock backend without Rust. With commands, those calls become async and the mock
 needs its own copy of the rules, so there would be two implementations.

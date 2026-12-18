@@ -25,6 +25,7 @@
     "test:e2e": "npm run test:e2e -w ui",
     "test:e2e:webkit": "npm run test:e2e:webkit -w ui",
     "knip": "knip",
+    "links": "node tools/check-links.mjs",
     "licenses": "node tools/check-npm-licenses.mjs"
   },
   "devDependencies": {

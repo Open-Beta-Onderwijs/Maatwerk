@@ -1,0 +1,492 @@
+- dialog "Scores invoeren":
+  - banner:
+    - heading "Scores invoeren" [level=2]
+    - paragraph: /\d+ Toets H2/
+    - button "Sneltoetsen en uitleg": "?"
+    - button "Ongedaan maken" [disabled]
+    - button "Opnieuw" [disabled]
+    - checkbox ". → N" [checked]
+    - text: . → N N-term
+    - button "N-term lager": −
+    - textbox "N-term": "0"
+    - button "N-term hoger": +
+    - button "Toets bewerken"
+    - button "Berichten, geen ongelezen"
+    - button "Sluiten"
+  - heading "3 nat cluster" [level=3]
+  - text: /3 leerlingen · 2 met een ongeldige score · 2 onvoldoendes \(\d+%\)/
+  - table:
+    - rowgroup:
+      - row /# Naam R \d+[hmsp]+ I 1 T1 \d+[hmsp]+ I 2 T2 \d+[hmsp]+ I 3 I \d+[hmsp]+ I 4 R \d+[hmsp]+ II 5 T1 \d+[hmsp]+ II 6 T2 \d+[hmsp]+ II 7 I \d+[hmsp]+ III 8 R \d+[hmsp]+ III 9 T1 \d+[hmsp]+ III \d+ Eenheden vergeten Formule niet genoteerd Rekenfout Totaal Cijfer R% T1% T2% I%/:
+        - columnheader "#"
+        - columnheader "Naam"
+        - columnheader /R \d+[hmsp]+ I 1/
+        - columnheader /T1 \d+[hmsp]+ I 2/
+        - columnheader /T2 \d+[hmsp]+ I 3/
+        - columnheader /I \d+[hmsp]+ I 4/
+        - columnheader /R \d+[hmsp]+ II 5/
+        - columnheader /T1 \d+[hmsp]+ II 6/
+        - columnheader /T2 \d+[hmsp]+ II 7/
+        - columnheader /I \d+[hmsp]+ III 8/
+        - columnheader /R \d+[hmsp]+ III 9/
+        - columnheader /T1 \d+[hmsp]+ III \d+/
+        - columnheader
+        - columnheader "Eenheden vergeten":
+          - img "Eenheden vergeten": 📏
+        - columnheader "Formule niet genoteerd":
+          - img "Formule niet genoteerd": ✏️
+        - columnheader "Rekenfout":
+          - img "Rekenfout": 🧮
+        - columnheader
+        - columnheader "Totaal"
+        - columnheader "Cijfer"
+        - columnheader
+        - columnheader "R%"
+        - columnheader "T1%"
+        - columnheader "T2%"
+        - columnheader "I%"
+    - rowgroup:
+      - row /\d+ Sem van den Dekker 4 0 \d+,\d+ 1 \d+,\d+ N \d+,\d+ \d+,\d+ 0 0 \d+ \/ \d+ \d+,\d+ ⚠ \d+% 0% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Sem van den Dekker"
+        - cell "4"
+        - cell "0"
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "N"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "0"
+        - cell "0"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+ \/ \d+/
+        - cell /\d+,\d+ ⚠/
+        - cell
+        - cell /\d+%/
+        - cell "0%"
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ D'Angelo O'Neill 4 \d+,\d+ abc 1 \d+,\d+ 0 N 2 \d+,\d+ \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% 0% \d+%/:
+        - cell /\d+/
+        - cell "D'Angelo O'Neill"
+        - cell "4"
+        - cell /\d+,\d+/
+        - cell "abc"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "0"
+        - cell
+        - cell "N"
+        - cell "2"
+        - cell /\d+,\d+/
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell "0%"
+        - cell /\d+%/
+      - row /\d+ Lars 't Vos \d+,\d+ \d+,\d+ 4 1 1 \d+,\d+ 1 4 0 1 \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Lars 't Vos"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "4"
+        - cell "1"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell "4"
+        - cell "0"
+        - cell "1"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /Gemiddelde \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ 0 0 0 \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell
+        - cell "Gemiddelde"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell "0"
+        - cell "0"
+        - cell "0"
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /Standaarddeviatie ± \d+,\d+ ± \d+,\d+/:
+        - cell
+        - cell "Standaarddeviatie"
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell /± \d+,\d+/
+        - cell /± \d+,\d+/
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+  - heading "3a nat" [level=3]
+  - text: /8 leerlingen · 2 met een ongeldige score, 1 nog niet compleet · 7 onvoldoendes \(\d+%\)/
+  - table:
+    - rowgroup:
+      - row /# Naam R \d+[hmsp]+ I 1 T1 \d+[hmsp]+ I 2 T2 \d+[hmsp]+ I 3 I \d+[hmsp]+ I 4 R \d+[hmsp]+ II 5 T1 \d+[hmsp]+ II 6 T2 \d+[hmsp]+ II 7 I \d+[hmsp]+ III 8 R \d+[hmsp]+ III 9 T1 \d+[hmsp]+ III \d+ Eenheden vergeten Formule niet genoteerd Rekenfout Totaal Cijfer R% T1% T2% I%/:
+        - columnheader "#"
+        - columnheader "Naam"
+        - columnheader /R \d+[hmsp]+ I 1/
+        - columnheader /T1 \d+[hmsp]+ I 2/
+        - columnheader /T2 \d+[hmsp]+ I 3/
+        - columnheader /I \d+[hmsp]+ I 4/
+        - columnheader /R \d+[hmsp]+ II 5/
+        - columnheader /T1 \d+[hmsp]+ II 6/
+        - columnheader /T2 \d+[hmsp]+ II 7/
+        - columnheader /I \d+[hmsp]+ III 8/
+        - columnheader /R \d+[hmsp]+ III 9/
+        - columnheader /T1 \d+[hmsp]+ III \d+/
+        - columnheader
+        - columnheader "Eenheden vergeten":
+          - img "Eenheden vergeten": 📏
+        - columnheader "Formule niet genoteerd":
+          - img "Formule niet genoteerd": ✏️
+        - columnheader "Rekenfout":
+          - img "Rekenfout": 🧮
+        - columnheader
+        - columnheader "Totaal"
+        - columnheader "Cijfer"
+        - columnheader
+        - columnheader "R%"
+        - columnheader "T1%"
+        - columnheader "T2%"
+        - columnheader "I%"
+    - rowgroup:
+      - row /\d+ Sem van den Dekker 4 0 \d+,\d+ 1 \d+,\d+ N \d+,\d+ \d+,\d+ 0 0 \d+ \/ \d+ \d+,\d+ ⚠ \d+% 0% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Sem van den Dekker"
+        - cell "4"
+        - cell "0"
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "N"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "0"
+        - cell "0"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+ \/ \d+/
+        - cell /\d+,\d+ ⚠/
+        - cell
+        - cell /\d+%/
+        - cell "0%"
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ Marie-Claire 't Hart 0 3 N \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ N \d+,\d+ \d+,\d+ \d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Marie-Claire 't Hart"
+        - cell "0"
+        - cell "3"
+        - cell "N"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "N"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ Gijs Kok \d+,\d+ N 3 \d+,\d+ 0 0 1 1 \d+,\d+ \d+,\d+ 9 \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Gijs Kok"
+        - cell /\d+,\d+/
+        - cell "N"
+        - cell "3"
+        - cell /\d+,\d+/
+        - cell "0"
+        - cell "0"
+        - cell "1"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /9 \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ Mila de Meijer \d+,\d+ 1 \d+,\d+ \d+,\d+ \d+,\d+ 1 1 2 2 0 \d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Mila de Meijer"
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell "1"
+        - cell "2"
+        - cell "2"
+        - cell "0"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ D'Angelo O'Neill 4 \d+,\d+ abc 1 \d+,\d+ 0 N 2 \d+,\d+ \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% 0% \d+%/:
+        - cell /\d+/
+        - cell "D'Angelo O'Neill"
+        - cell "4"
+        - cell /\d+,\d+/
+        - cell "abc"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "0"
+        - cell
+        - cell "N"
+        - cell "2"
+        - cell /\d+,\d+/
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell "0%"
+        - cell /\d+%/
+      - row /\d+ Olivia ter Østergaard 2 \d+,\d+ \d+,\d+ \d+,\d+ N 1 2 2 1 \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Olivia ter Østergaard"
+        - cell
+        - cell "2"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "N"
+        - cell "1"
+        - cell "2"
+        - cell "2"
+        - cell "1"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ Lars 't Vos \d+,\d+ \d+,\d+ 4 1 1 \d+,\d+ 1 4 0 1 \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Lars 't Vos"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "4"
+        - cell "1"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell "1"
+        - cell "4"
+        - cell "0"
+        - cell "1"
+        - cell
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell:
+          - checkbox
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /\d+ Bram van Willems \d+,\d+ \d+,\d+ 2 5 1 0 0 0 1 \d+,\d+ \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell /\d+/
+        - cell "Bram van Willems"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell "2"
+        - cell "5"
+        - cell "1"
+        - cell "0"
+        - cell "0"
+        - cell "0"
+        - cell "1"
+        - cell /\d+,\d+/
+        - cell
+        - cell:
+          - checkbox [checked]
+        - cell:
+          - checkbox [checked]
+        - cell:
+          - checkbox [checked]
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /Gemiddelde \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ \d+,\d+ 1 1 1 \d+,\d+ \/ \d+ \d+,\d+ \d+% \d+% \d+% \d+%/:
+        - cell
+        - cell "Gemiddelde"
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell "1"
+        - cell "1"
+        - cell "1"
+        - cell
+        - cell /\d+,\d+ \/ \d+/
+        - cell /\d+,\d+/
+        - cell
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+        - cell /\d+%/
+      - row /Standaarddeviatie ± \d+,\d+ ± \d+,\d+/:
+        - cell
+        - cell "Standaarddeviatie"
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell /± \d+,\d+/
+        - cell /± \d+,\d+/
+        - cell
+        - cell
+        - cell
+        - cell
+        - cell
+  - contentinfo:
+    - text: volle punten deels 0 punten N = niet gemaakt
+    - status: ● Alles opgeslagen

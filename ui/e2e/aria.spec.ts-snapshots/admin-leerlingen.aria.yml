@@ -1,0 +1,70 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Leerlingen" [level=2]
+  - button "↑ CSV importeren"
+  - button "+ Leerling toevoegen"
+  - text: 8 leerlingen
+  - complementary "Filters":
+    - group "Zoek leerling":
+      - text: ""
+      - searchbox "Zoek leerling"
+    - group "Schooljaar":
+      - text: ""
+      - button /\d+-\d+ ▾/
+    - group "Schoolsoort":
+      - text: ""
+      - 'button "Schoolsoort: alles aanvinken"': Alles
+      - 'button "Schoolsoort: niets aanvinken"': Niets
+      - checkbox "Havo" [checked]
+      - text: Havo
+      - checkbox "Vwo" [checked]
+      - text: Vwo
+    - group "Jaarlaag":
+      - text: ""
+      - 'button "Jaarlaag: alles aanvinken"': Alles
+      - 'button "Jaarlaag: niets aanvinken"': Niets
+      - checkbox "Klas 1" [checked]
+      - text: Klas 1
+      - checkbox "Klas 2" [checked]
+      - text: Klas 2
+      - checkbox "Klas 3" [checked]
+      - text: Klas 3
+      - checkbox "Klas 4" [checked]
+      - text: Klas 4
+      - checkbox "Klas 5" [checked]
+      - text: Klas 5
+      - checkbox "Klas 6" [checked]
+      - text: Klas 6
+  - text: /Jaarlaag 3 3a D'Angelo O'Neill · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Marie-Claire 't Hart · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Olivia ter Østergaard · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Sem van den Dekker · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Mila de Meijer · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Gijs Kok · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Lars 't Vos · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
+  - text: /Bram van Willems · \d+/
+  - button "Leerling bewerken"
+  - button "Leerling verwijderen" [disabled]
