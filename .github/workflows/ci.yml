@@ -2,12 +2,11 @@
 name: CI
 
 on:
+  # Step branches: policy and Windows only, no packaging. PRs, main and version tags: the three
+  # OS jobs and packaging (decision 253). A version tag also creates a draft release.
   push:
     branches: [main, 'step/**']
-    # A version tag builds the release exe (docs/release.md); publishing it stays manual.
     tags: ['v*']
-  # A PR from a `step/` branch of this repo is already tested by its push: those PR runs are
-  # skipped per job below (backlog 0 n9). Fork and Dependabot PRs run here.
   pull_request:
 
 permissions:
@@ -18,9 +17,74 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Always runs, so the required check (`CI result`) reports on every PR, docs-only included.
+  # Decides whether the build jobs run and whether this is a full run, and checks the docs.
+  changes:
+    name: Changes and docs
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      full: ${{ steps.filter.outputs.full }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: What changed
+        id: filter
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          # Full run: everything but a push to a step branch.
+          full=true
+          if [ "$EVENT" = push ] && [[ "$GITHUB_REF" == refs/heads/step/* ]]; then full=false; fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          # Docs-only: docs/ (not the folders the app or tests read) and top-level Markdown
+          # (not the licence files the notices check). A tag always builds.
+          docs_only() {
+            case "$1" in
+              docs/ai-context/* | docs/assignment-examples/* | docs/schemas/* | THIRD_PARTY_*) return 1 ;;
+              docs/*) return 0 ;;
+              */*) return 1 ;;
+              *.md) return 0 ;;
+              *) return 1 ;;
+            esac
+          }
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then echo "code=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "$EVENT" = pull_request ]; then
+            range="$BASE...$GITHUB_SHA"
+          elif [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            # A new branch (or a force push past history we do not have): compare with main.
+            range="$(git merge-base origin/main "$GITHUB_SHA")..$GITHUB_SHA"
+          else
+            range="$BEFORE..$GITHUB_SHA"
+          fi
+          code=false
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            if ! docs_only "$f"; then code=true; echo "code change: $f"; break; fi
+          done < <(git diff --name-only "$range")
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "range $range: code=$code full=$full"
+      - name: SPDX headers
+        run: bash tools/check-spdx.sh
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Prettier (Markdown and the rest)
+        run: npx prettier --check .
+      - name: Relative links in live Markdown
+        run: npm run links
+
   policy:
     name: Licences, SPDX, layering
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -71,7 +135,8 @@ jobs:
 
   windows:
     name: Build and test (Windows)
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: windows-latest
     # actions: read lets SignPath fetch the unsigned exe artifact (code signing, docs/release.md).
     permissions:
@@ -83,6 +148,8 @@ jobs:
       # Signing route (docs/release.md "Code signing"): only on a version tag with the master key
       # and the route's secrets; otherwise the exe stays unsigned, as before.
       WINDOWS_SIGNING: ${{ startsWith(github.ref, 'refs/tags/v') && secrets.MAATWERK_MASTER_KEY != '' && secrets.SIGNPATH_API_TOKEN != '' && 'signpath' || 'none' }}
+      # A push to a step branch tests only: no exe, no upload (decision 253).
+      PACKAGE: ${{ needs.changes.outputs.full }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Rust toolchain (from rust-toolchain.toml)
@@ -97,34 +164,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      # Playwright on the mock build: smoke, UI quirks, CSP walkthrough (not the local visual project).
+      # Playwright on the mock build: the specs, the CSP walkthrough, the ARIA snapshots.
       - run: npx playwright install chromium
         working-directory: ui
       - run: npm run test:e2e
-      # Visual baselines, light look (step 16b; docs/testing.md "Visual baselines in CI"). No
-      # baseline folder for this platform yet: write them, upload, commit the artifact.
-      - name: Visual comparison (visual-ci-chromium)
-        shell: bash
-        working-directory: ui
-        run: |
-          set -euo pipefail
-          dir="e2e/visual-baselines/visual-ci-chromium-$(node -p process.platform)"
-          # Existing baselines are compared; a missing one (new view, or dropped after an approved
-          # change) is written and reported, so dropping a baseline is how CI regenerates it.
-          npx playwright test visual --project visual-ci-chromium --update-snapshots=missing
-          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
-          if [ -n "$new" ]; then
-            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-windows:"
-            echo "$new"
-          fi
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-windows
-          path: |
-            ui/e2e/visual-baselines/
-            ui/test-results/
-          if-no-files-found: ignore
       # tauri::generate_context! needs ui/dist to exist before clippy and test.
       - run: npm run build:ui
       # TauriApi is the only backend in the app bundle (Step 6b): no MockApi or its test hooks.
@@ -148,6 +191,7 @@ jobs:
         env:
           MAATWERK_REAL_PDF: '1'
       - name: Portable exe
+        if: env.PACKAGE == 'true'
         run: npm run build:exe
         env:
           # The master key (ADR-0012), only in the packaging step. A fork PR gets no secrets: it
@@ -156,6 +200,7 @@ jobs:
           MAATWERK_RELEASE_TEST_KEY: ${{ env.HAS_MASTER_KEY != 'true' && '1' || '' }}
       # Only upload an exe whose shipped npm dependencies pass the allowlist (review 3a M3).
       - name: npm licence allowlist (before upload)
+        if: env.PACKAGE == 'true'
         run: npm run licenses
       # Route B, SignPath Foundation: upload the unsigned exe, SignPath signs it (Authenticode with
       # a timestamp, artifact configuration in docs/release.md) and the signed exe replaces it.
@@ -196,12 +241,13 @@ jobs:
           if (-not $sig.TimeStamperCertificate) { throw 'Signature has no timestamp' }
           "Signed by: $($sig.SignerCertificate.Subject)"
       - name: SHA-256 checksum
+        if: env.PACKAGE == 'true'
         shell: pwsh
         run: |
           $hash = (Get-FileHash target/release/maatwerk.exe -Algorithm SHA256).Hash.ToLower()
           "$hash  maatwerk.exe" | Set-Content -Encoding ascii -NoNewline target/release/maatwerk.exe.sha256
           Get-Content target/release/maatwerk.exe.sha256
-      - if: env.HAS_MASTER_KEY == 'true'
+      - if: env.PACKAGE == 'true' && env.HAS_MASTER_KEY == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: maatwerk-windows-x64
@@ -223,7 +269,8 @@ jobs:
   # version tag with the Apple secrets is Developer ID signed and notarised instead.
   macos:
     name: Build and test (macOS)
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true'
     runs-on: macos-latest
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
@@ -244,34 +291,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # The e2e suite on Playwright's WebKit (close to WKWebView; not the visual project).
+      # The e2e suite on Playwright's WebKit (close to WKWebView), ARIA snapshots included.
       - run: npx playwright install webkit
         working-directory: ui
       - run: npm run test:e2e:webkit
-      # Visual baselines, light look (step 16b; docs/testing.md "Visual baselines in CI"). No
-      # baseline folder for this platform yet: write them, upload, commit the artifact.
-      - name: Visual comparison (visual-ci-webkit)
-        shell: bash
-        working-directory: ui
-        run: |
-          set -euo pipefail
-          dir="e2e/visual-baselines/visual-ci-webkit-$(node -p process.platform)"
-          # Existing baselines are compared; a missing one (new view, or dropped after an approved
-          # change) is written and reported, so dropping a baseline is how CI regenerates it.
-          npx playwright test visual --project visual-ci-webkit --update-snapshots=missing
-          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
-          if [ -n "$new" ]; then
-            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-macos:"
-            echo "$new"
-          fi
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-macos
-          path: |
-            ui/e2e/visual-baselines/
-            ui/test-results/
-          if-no-files-found: ignore
       - run: npm run build:ui
       - run: cargo test --workspace
       # A real compiled rapport (written by the typst_rapport tests) in pdf.js on WebKit.
@@ -346,7 +369,8 @@ jobs:
   # they need glibc 2.39+ (Ubuntu 24.04, Mint 22, Debian 13 or newer).
   linux:
     name: Build and test (Linux)
-    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.head_ref, 'step/')) }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true' && needs.changes.outputs.full == 'true'
     runs-on: ubuntu-24.04
     env:
       # Whether the master key secret is there (a boolean, never the key): packages upload only then.
@@ -368,34 +392,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # The e2e suite on Playwright's WebKit for Linux (close to WebKitGTK; not the visual project).
+      # The e2e suite on Playwright's WebKit for Linux (close to WebKitGTK), ARIA snapshots included.
       - run: npx playwright install --with-deps webkit
         working-directory: ui
       - run: npm run test:e2e:webkit
-      # Visual baselines, light look (step 16b; docs/testing.md "Visual baselines in CI"). No
-      # baseline folder for this platform yet: write them, upload, commit the artifact.
-      - name: Visual comparison (visual-ci-webkit)
-        shell: bash
-        working-directory: ui
-        run: |
-          set -euo pipefail
-          dir="e2e/visual-baselines/visual-ci-webkit-$(node -p process.platform)"
-          # Existing baselines are compared; a missing one (new view, or dropped after an approved
-          # change) is written and reported, so dropping a baseline is how CI regenerates it.
-          npx playwright test visual --project visual-ci-webkit --update-snapshots=missing
-          new="$(git status --porcelain --untracked-files=all -- "$dir" | sed -n 's/^?? //p')"
-          if [ -n "$new" ]; then
-            echo "::warning::New visual baselines written in ui/$dir; review and commit them from the artifact visual-linux:"
-            echo "$new"
-          fi
-      - if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: visual-linux
-          path: |
-            ui/e2e/visual-baselines/
-            ui/test-results/
-          if-no-files-found: ignore
       - run: npm run build:ui
       # Unix-only code paths (cfg(not(windows))) are only linted here.
       - run: cargo clippy --workspace --all-targets -- -D warnings
@@ -439,3 +439,63 @@ jobs:
         if: always()
         shell: bash
         run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
+
+  # A version tag: a draft GitHub release with the three platforms' files and the notes from
+  # docs/release-notes/<version>.md (decision 253). The user checks and publishes it.
+  release:
+    name: Draft release
+    needs: [windows, macos, linux]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: maatwerk-*
+          path: artifacts
+      - name: Create the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ver="${GITHUB_REF_NAME#v}"
+          notes="docs/release-notes/$ver.md"
+          [ -f "$notes" ] || { echo "::error::no release notes: $notes"; exit 1; }
+          a=artifacts
+          for d in maatwerk-windows-x64 maatwerk-macos-universal maatwerk-linux-x86_64; do
+            [ -d "$a/$d" ] || { echo "::error::artifact $d missing (no master key in this run?)"; exit 1; }
+          done
+          mkdir -p release
+          cp "$a"/maatwerk-windows-x64/target/release/maatwerk.exe "$a"/maatwerk-windows-x64/target/release/maatwerk.exe.sha256 release/
+          cp "$a"/maatwerk-macos-universal/*.dmg "$a"/maatwerk-macos-universal/*.zip release/
+          cp "$a"/maatwerk-macos-universal/SHA256SUMS.txt release/SHA256SUMS-macos.txt
+          cp "$a"/maatwerk-linux-x86_64/*.AppImage "$a"/maatwerk-linux-x86_64/*.deb release/
+          cp "$a"/maatwerk-linux-x86_64/SHA256SUMS.txt release/SHA256SUMS-linux.txt
+          cp "$a"/maatwerk-windows-x64/LICENSE "$a"/maatwerk-windows-x64/THIRD_PARTY_NOTICES.txt release/
+          ls -l release
+          pre=()
+          [[ "$ver" == *-* ]] && pre=(--prerelease)
+          # The notes file is in Dutch for teachers; the title is the version.
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            "${pre[@]}" --title "Maatwerk $ver" --notes-file "$notes" release/*
+
+  # The one required check for main (decision 252): green when every job that ran passed and
+  # the skipped ones were skipped on purpose (docs-only, step-branch push, no tag).
+  result:
+    name: CI result
+    needs: [changes, policy, windows, macos, linux]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every job passed or was skipped
+        shell: bash
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for r in $RESULTS; do
+            case "$r" in success | skipped) ;; *) echo "::error::a job ended with $r"; exit 1 ;; esac
+          done
