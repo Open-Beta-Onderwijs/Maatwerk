@@ -1,0 +1,66 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+
+# Milestone close-out
+
+Run after every milestone (decision 246), by the `/milestone-closeout` skill, which stops for the
+user where this file says **Stop**. Step 56 was the first run, adapted for the change from phase
+2 to phase 3. `<n>` is the milestone number (`M1` = 1.1).
+
+## 1. Precondition
+
+- The milestone's release is tagged (`v1.<n>.0`) and published; `main` is green on CI.
+- No open step: `docs/STATE.md` says "Current step: none". Otherwise **stop**.
+
+## 2. Archive
+
+Branch `chore/M<n>-closeout` from `main`. Into `docs/archive/M<n>/`, with `git mv` only, in one
+commit without edits (`docs(M<n>): archive`), so `git log --follow` keeps working:
+
+- `PLAN.md` (its decisions, rules and step sections);
+- `docs/archive/M<n>/state/` already holds the steps' STATE sections (moved there by
+  `/step-finish`, decision 245);
+- `docs/reviews/*` of the milestone, to `M<n>/reviews/`;
+- `docs/notes/*` (step notes, numbers tables, checklists) and any step prompts, to `M<n>/notes/`.
+
+Then fix links (`npm run links`) in a separate commit and add a row to `docs/archive/README.md`.
+
+## 3. Backlog
+
+- Move done items out of the `ROADMAP.md` intake (they are in the archived `PLAN.md` and the
+  release notes).
+- Keep the open ones with their ids; add the minors the reviews deferred.
+- **Stop:** go through the intake with the user (keep, drop, next milestone, later).
+
+## 4. Lessons
+
+- Read the milestone's STATE sections ("Gotchas") and the reviews; optionally run
+  `node tools/friction-scan.mjs` (from the root; it reads this repository's Claude Code
+  transcripts) and compare with `docs/archive/phase-2/friction-scan.md`. Quote no student data.
+- Propose changes to `CLAUDE.md`, `.claude/rules/`, the skills, the reviewer agent and the hooks.
+  Check that every skill still matches how work is done (a skill that was worked around is a
+  sign). **Stop:** the user picks; then make the approved changes.
+
+## 5. Size check
+
+- `CLAUDE.md` under 150 lines; each rule file one concern.
+- `docs/STATE.md` under ~200 lines (header, current step, open questions).
+- `npm run links` passes; `npm run lint` passes (Prettier on the docs).
+
+## 6. Next milestone
+
+- A fresh `PLAN.md` for `M<n+1>`, same shape: decisions that still hold (renumbered from 1,
+  old number in brackets), working rules, status table, step sections (stubs until the planning
+  chat in Claude desktop fills them).
+- `ROADMAP.md` milestone table: `M<n>` done with its version and date; `M<n+1>` current.
+
+## 7. GitHub
+
+- Merged `step/*` branches are gone (GitHub deletes head branches after a merge); delete
+  leftovers after asking.
+- Open PRs: closed or carried over into the new `PLAN.md`.
+
+## 8. Finish
+
+- Full gate, `npm run links`. PR `chore/M<n>-closeout` -> `main`; the user merges; tag
+  `closeout-M<n>`.
+- Report: what moved, the lessons applied, the size check, anything the user must do.

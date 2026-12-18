@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-18 (step 56a: sub-tasks 0-4 done)
+Last updated: 2026-12-18 (step 56a: sub-tasks 0-5 done)
 Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
 
 Phases 1-2 (the full STATE up to step 55): `docs/archive/phase-2/STATE.md`.
@@ -27,7 +27,11 @@ Plan: `docs/archive/phase-2/step-56-prompt.md` (replaces the step 56 section of 
       code.claude.com/docs/en/memory (`paths:` YAML list, loaded when a matching file is read
       or edited). New convention in `docs.md`: step notes go to `docs/notes/`. `.gitignore`:
       `.claude/settings.local.json`, `CLAUDE.local.md`.
-- **Next action:** 56a.5 `docs/process/milestone-closeout.md` and `docs/process/README.md`.
+- [x] 56a.5 `docs/process/milestone-closeout.md` (8 steps, stops for the user) and
+      `docs/process/README.md`. Choice made without the user: after the user merges a step PR,
+      the next `/next-step` sets the missing `step-M<n>.<k>` tag on the merge commit.
+- **Next action:** 56a.6 new `ROADMAP.md`, `PLAN.md` (M1), `docs/STATE.md`; tag `step-56a`;
+  stop and report.
 
 Inventory (decisions 243, 244, 258). Differences from the prompt's proposal: `business-rules.md`,
 `typst-contract.md`, `specs/storage-spec.md` and `perf.md` stay live, because code, tests and
