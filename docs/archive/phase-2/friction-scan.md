@@ -12,7 +12,7 @@ lines.
   sessions and subagents). The three `...-maatwerk-ai-gebr-...-opdracht-...` folders were left
   out: they are sessions of the app's own AI assistant, not development work, and may contain
   school data.
-- A Node script (scratch folder, not committed) paired each `tool_use` with its `tool_result`,
+- A Node script (now `tools/friction-scan.mjs`, run it from the repository root) paired each `tool_use` with its `tool_result`,
   tallied results with `is_error: true` by tool and by a normalised first error line (paths,
   numbers and quoted text stripped), and looked at the commands behind the main groups. A second
   pass counted silent problems that do not show as errors (mojibake, BOM) and user corrections.
