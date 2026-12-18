@@ -4,6 +4,12 @@ Maatwerk ships as a portable Windows exe (`tauri build --no-bundle`, no installe
 macOS app (`.dmg` and `.zip`) and Linux packages (AppImage and `.deb`). Versions follow SemVer; a
 release candidate is `X.Y.Z-rc.1`.
 
+**When** (decision 251): a release per milestone, not per step. Each step reaches `main` through
+a PR (CI green, the user merges with a merge commit) and is tagged `step-M<n>.<k>`; nothing is
+released then. When a milestone ends (`docs/process/milestone-closeout.md`), its minor version
+`1.x.0` is released with notes in `docs/release-notes/1.x.0.md`. A fix between milestones is
+`1.x.y`, from a step branch like any other.
+
 Windows PCs need the WebView2 **Evergreen** Runtime (standard on Windows 10 and 11). A release
 exe ignores every `WEBVIEW2_*` variable (decisions 215 and 239, `src-tauri/src/debug_env.rs`),
 also `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER`: a school with a fixed-version runtime in its own
@@ -68,7 +74,7 @@ are filled in. Review them at every release and whenever someone joins or leaves
   5. Delete the old key everywhere once every school runs on the new key. Record the date:
      `<FILL IN: date of the last rotation>`.
 
-## 1. Bump the version
+## 1. Release notes and version
 
 The version lives in two places, kept equal:
 
@@ -77,7 +83,12 @@ The version lives in two places, kept equal:
 - `ui/package.json` `version`.
 
 Then `npm install` (updates `package-lock.json`), `npm run bindings` if commands changed, and
-`npm run notices` if dependencies changed. Commit as `chore(release): vX.Y.Z`.
+`npm run notices` if dependencies changed.
+
+Write `docs/release-notes/X.Y.Z.md`: short Dutch notes for teachers (what changed in the
+milestone, anything they must do; the SignPath line once Windows is signed). CI puts this file
+in the draft release, and the tag build fails without it. Commit both as
+`chore(release): vX.Y.Z` on the milestone's last step branch (or a `release/X.Y.Z` branch).
 
 ## 2. Gate
 
@@ -88,39 +99,50 @@ notes promise (`docs/manual-test.md`).
 
 ## 3. Merge, tag, build
 
-1. PR into `main`; CI green; merge with a merge commit.
+1. PR into `main`; CI green (the required check `CI result`); the user merges with a merge
+   commit.
 2. Tag the merge commit: `git tag -a vX.Y.Z -m "Maatwerk X.Y.Z"` and `git push origin vX.Y.Z`
    (version tags are pushed only when the user says so).
-3. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`) and uploads the artifact
-   `maatwerk-windows-x64`: `maatwerk.exe` and `maatwerk.exe.sha256` (under `target/release/`
-   in the artifact), `LICENSE`,
-   `THIRD_PARTY_NOTICES.txt`. The exe's build string is `git describe` (`vX.Y.Z` on the tag).
-   The macOS job uploads `maatwerk-macos-universal`: `Maatwerk-macos-universal.dmg` and `.zip`
-   (the `.app`), `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.txt`. The app is universal
-   (`lipo` shows `x86_64 arm64`) and ad-hoc signed, not notarised (user decision 2026-11-06):
-   README "macOS" has the "Toch openen" steps. With the signing secrets the tag build is signed
-   and notarised instead ("Code signing" below); the Windows exe likewise.
-   The Linux job uploads `maatwerk-linux-x86_64`: `Maatwerk-linux-x86_64.AppImage`,
-   `maatwerk-linux-amd64.deb`, `SHA256SUMS.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.txt` (built
-   on Ubuntu 24.04: glibc 2.39 or newer).
+3. CI runs on the tag (`.github/workflows/ci.yml`, `tags: ['v*']`): the three OS jobs build,
+   test and upload their artifacts, then the job **Draft release** creates a **draft** GitHub
+   release for the tag (title `Maatwerk X.Y.Z`, notes from `docs/release-notes/X.Y.Z.md`, a
+   pre-release for `-rc` versions) with these files:
+
+   | File                                                         | From                                                               |
+   | ------------------------------------------------------------ | ------------------------------------------------------------------ |
+   | `maatwerk.exe`, `maatwerk.exe.sha256`                        | Windows job (`maatwerk-windows-x64`); build string `git describe`  |
+   | `Maatwerk-macos-universal.dmg` and `.zip`                    | macOS job (`maatwerk-macos-universal`), universal (`x86_64 arm64`) |
+   | `Maatwerk-linux-x86_64.AppImage`, `maatwerk-linux-amd64.deb` | Linux job (`maatwerk-linux-x86_64`), Ubuntu 24.04: glibc 2.39+     |
+   | `SHA256SUMS-macos.txt`, `SHA256SUMS-linux.txt`               | the two jobs' `SHA256SUMS.txt`, renamed                            |
+   | `LICENSE`, `THIRD_PARTY_NOTICES.txt`                         | the Windows artifact (the repository's files at the tag)           |
+
+   Without the master key secret no artifacts are uploaded and the draft job fails. The macOS
+   app is ad-hoc signed, not notarised (user decision 2026-11-06; README "macOS" has the "Toch
+   openen" steps); with the signing secrets the tag build is signed and notarised instead
+   ("Code signing" below), the Windows exe likewise.
+
+What CI runs when (decision 253): a push to a `step/**` branch runs the policy job and the
+Windows job without packaging; a PR, `main` and a `v*` tag run the policy job and all three OS
+jobs with packaging. A change that touches only documentation (`docs/` except the folders the
+app or tests read, and top-level Markdown) skips the build jobs; the job "Changes and docs"
+(SPDX, Prettier, links) always runs, and "CI result" sums up the rest for branch protection.
 
 ## 4. Publish (manual)
 
-1. Download the artifact; check the checksum:
+The draft is visible only to maintainers until it is published.
+
+1. Download the files from the draft; check the checksums:
    `(Get-FileHash maatwerk.exe -Algorithm SHA256).Hash.ToLower()` equals the first word of
-   `maatwerk.exe.sha256`.
+   `maatwerk.exe.sha256`; on Linux `sha256sum -c SHA256SUMS-linux.txt`.
 2. Start it once on a copy of the data (`MAATWERK_DATA_DIR`), check "Over Maatwerk" shows the
    version and build.
    On a Mac: open the `.dmg`, drag the app to Applications, allow it once (README "macOS"),
-   check "Over Maatwerk" the same way. On Linux: `sha256sum -c SHA256SUMS.txt`, install the
-   `.deb` or start the AppImage (README "Linux"), the same check.
-3. Create the GitHub release for the tag with the Windows, macOS and Linux files (rename the two
-   `SHA256SUMS.txt` to `SHA256SUMS-macos.txt` and `SHA256SUMS-linux.txt`; notes kept in
-   `docs/release-notes/<version>.md`) and short Dutch notes for teachers
-   (what changed, anything they must do). AGPL: the source link in the app must point at a
-   public commit, so never publish an exe built from unpushed code.
-4. Distribute as in `docs/archive/phase-2/cutover-runbook.md` section 4: the exe in the shared folder next to
-   `data\`, replacing the previous one; teachers close the app first.
+   check "Over Maatwerk" the same way. On Linux: install the `.deb` or start the AppImage
+   (README "Linux"), the same check.
+3. Read the notes in the draft once more, then **Publish release**. AGPL: the source link in
+   the app must point at a public commit, so never publish an exe built from unpushed code.
+4. Distribute as in `docs/archive/phase-2/cutover-runbook.md` section 4: the exe in the shared
+   folder next to `data\`, replacing the previous one; teachers close the app first.
 
 ## Code signing (decisions 87 and 213)
 
@@ -269,7 +291,7 @@ a secret is no longer possible.
 ### Linux
 
 Nothing to buy. The `SHA256SUMS.txt` files stay; a GPG signature over them is optional and
-not planned for 1.0.
+not planned yet.
 
 ## Rollback
 
