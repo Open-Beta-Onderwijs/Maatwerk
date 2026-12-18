@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-18 (56b.7-11 done; 56b.12 finish: gate, review, PR)
+Last updated: 2026-12-18 (56b done; PR open, waiting for the user's merge)
 Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
 
 ## Phases 1-2 in short
@@ -87,12 +87,20 @@ Plan: `docs/archive/phase-2/step-56-prompt.md` (replaces the step 56 section of 
 - [x] 56b.11 GitHub: 41 merged `step/*` branches deleted on GitHub (list in the step 56 PR);
       "Automatically delete head branches" on; ruleset `main` (id 29919492): no deletion, no
       force push, PR required (merge commits only, 0 approvals), required check `CI result`.
-- **Next action:** 56b.12: full gate, the `reviewer` on the whole step (review at
-  `docs/archive/phase-2/reviews/step-56.md`), triage, PR `step/56-phase-3` -> `main`. After
-  the user merges: tags `step-56` and `phase-3` on the merge commit (answer 3).
+- [x] 56b.12 Gate green (fmt, clippy, cargo test, lint, typecheck, `npm test`, e2e Chromium,
+      links, licences, `cargo deny`, SPDX, knip). Review
+      `docs/archive/phase-2/reviews/step-56.md`: 0 blockers, 2 majors, 8 minors, 7 nits; majors
+      and minors fixed except m6 (ROADMAP intake), triage in the file (`519a3c9`). The
+      `reviewer` agent file loads only in a new session, so this review ran as a general-purpose
+      agent following `.claude/agents/reviewer.md`; `/step-finish` is manual-only, so its steps
+      were followed by hand. PR `step/56-phase-3` -> `main` opened.
+- **Next action:** after the user merges the PR: tag the merge commit `step-56` and `phase-3`
+  and push both tags (answer 3); then move this section to
+  `docs/archive/phase-2/state/step-56.md` and leave STATE waiting for the M1 plan.
 
 CI times (wall clock): before, a step push ran all three OS jobs, 44 min (run 49875278131);
-`main` at 1.0 took 88 min (macOS). After, the step push `50333286347`: see the PR.
+`main` at 1.0 took 88 min (macOS). After, step push `50333286347`: 13 min (changes and docs 27 s, policy 3 min, Windows 13 min,
+macOS and Linux skipped).
 
 Inventory (decisions 243, 244, 258). Differences from the prompt's proposal: `business-rules.md`,
 `typst-contract.md`, `specs/storage-spec.md` and `perf.md` stay live, because code, tests and
