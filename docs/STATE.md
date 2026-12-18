@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-18 (step 56a done, tag `step-56a`; 56b next)
+Last updated: 2026-12-18 (56b.7-11 done; 56b.12 finish: gate, review, PR)
 Branch: `step/56-phase-3` (from `main` `266dd4e`, after tags `step-55` and `v1.0.0`)
 
 ## Phases 1-2 in short
@@ -61,10 +61,38 @@ Plan: `docs/archive/phase-2/step-56-prompt.md` (replaces the step 56 section of 
       striking every item), `PLAN.md` for M1 (decisions 1-19 = phase 2 241-262 without the
       one-off 244, 257, 262; working rules; M1.1 stub), this STATE. The old roadmap's area
       table was dropped (it named the JS files of phase 2). Tag `step-56a`.
-- **Next action:** 56b.7 tests: ARIA snapshots per view in `ui/e2e/views.ts`, remove the pixel
-  baselines (`visual.spec.ts`, the `visual*` projects and scripts, `ui/e2e/visual-baselines/`),
-  catalogue before/after options, rewrite `docs/testing.md`. Plan: the 56b section of
-  `docs/archive/phase-2/step-56-prompt.md`.
+- [x] 56b.7 Tests (`5e54af3`): `ui/e2e/aria.spec.ts`, one ARIA snapshot per view of
+      `views.ts` (62 YAML files, 340 KB); page body or top dialog. WebKit gave the same tree
+      for all 62 views, so they run in both e2e projects with one set of files (answer 4 did
+      not apply). Removed `visual.spec.ts`, the `visual*` projects and scripts,
+      `ui/e2e/visual-baselines/` (22 MB). Catalogue `--views <tags>` / `--out <dir>`
+      (`tools/catalogue.mjs`, section tags) and `tools/catalogue-compare.mjs` (pairs by name);
+      tried on `--views gast`, 7 pairs. `docs/testing.md` rewritten; the old one archived as
+      `docs/archive/phase-2/testing.md`. e2e Chromium 675 passed.
+- [x] 56b.8 CI (`de7c3b5`): job "Changes and docs" always runs (SPDX, Prettier, links; decides
+      docs-only and full); step pushes run policy + Windows without packaging; PRs, `main`,
+      tags the three OS jobs; "CI result" is the one required check; a `v*` tag makes a draft
+      release (`contents: write` for that job only). Visual steps gone.
+- [x] 56b.9 `docs/release.md` (`3728b34`): release per milestone, notes in the release commit,
+      the draft release, what CI runs when.
+- [x] 56b.10 Skills, agent, hooks (`8c7a7ac`): 7 skills, `reviewer` agent (writes only its
+      review file, frontmatter hook), hooks in `.claude/settings.json` + `PYTHONUTF8=1`. Docs
+      checked on code.claude.com (skills, sub-agents, hooks, settings). Hook tests by hand:
+      `cargo --version` in Bash blocked; `node --version 2>&1` in PowerShell blocked; Write of
+      a `.rs` file under `src-tauri/src` without SPDX gave both the bindings and the SPDX
+      reminder; a commit with a BOM file and an unformatted `.mjs` refused with both reasons;
+      Prettier reformatted a written test file and left `bindings.ts` alone; the reviewer guard
+      allows only `docs/reviews/*.md` and `docs/archive/*/reviews/*.md`. The three manual skills
+      (`/pause`, `/step-finish`, `/milestone-closeout`) are not offered to the model.
+- [x] 56b.11 GitHub: 41 merged `step/*` branches deleted on GitHub (list in the step 56 PR);
+      "Automatically delete head branches" on; ruleset `main` (id 29919492): no deletion, no
+      force push, PR required (merge commits only, 0 approvals), required check `CI result`.
+- **Next action:** 56b.12: full gate, the `reviewer` on the whole step (review at
+  `docs/archive/phase-2/reviews/step-56.md`), triage, PR `step/56-phase-3` -> `main`. After
+  the user merges: tags `step-56` and `phase-3` on the merge commit (answer 3).
+
+CI times (wall clock): before, a step push ran all three OS jobs, 44 min (run 49875278131);
+`main` at 1.0 took 88 min (macOS). After, the step push `50333286347`: see the PR.
 
 Inventory (decisions 243, 244, 258). Differences from the prompt's proposal: `business-rules.md`,
 `typst-contract.md`, `specs/storage-spec.md` and `perf.md` stay live, because code, tests and
