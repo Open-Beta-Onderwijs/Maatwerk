@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-19 (M1.1 sub-tasks b-e done; at stops 1 and 2)
+Last updated: 2026-12-19 (M1.1 sub-tasks a-e and h done; on sub-task f)
 Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phase-3`)
 
 ## Phases 1-2 in short
@@ -19,11 +19,8 @@ Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phas
 
 ## Open questions
 
-- Stops 1 and 2 together (user 2026-12-19): the user clicks through the demo
-  (`npm run dev:demo`), edits the README pitch (decision 28) and gives the author name for the
-  credits (decision 29; the draft uses the copyright line's name).
-- The editor preview in the demo is the mock's canned text PDF, not a Typst render (the demo
-  has no Typst in the browser). Keep it, or hide the preview in the demo?
+- Before the merge, the user sets Settings > Pages > Source to "GitHub Actions"; without it the
+  Pages workflow fails on `main`.
 
 ## Step M1.1 (2026-12-18, on `step/M1.1-readme-demo`): README and demo
 
@@ -63,8 +60,31 @@ Plan: `PLAN.md` section 4, "M1.1" (sub-tasks a-g, size M).
 - [x] e. Dutch README draft: pitch (Excel; observatie → opdracht), demo link, four
       screenshots, what it does, schoolleiding/ICT (no server, nothing sent except the
       teacher's own AI use, encrypted folder, snapshots, AGPL), install, credits, licence.
-- **Next action:** stops 1 and 2 (open questions). Then sub-task f (Pages deploy; the user sets
-  Pages > Source to "GitHub Actions" first) and g (`/step-finish`).
+- [x] Stops 1 and 2 (2026-12-19): the user's review of the demo and README gave sub-task h
+      (decisions 38-42) and an M3 note in `ROADMAP.md`; the README pitch got a sentence of the
+      user's; editor preview "looks good". The user said to go on with f after h.
+- [x] h1. Demo fixture: onderbouw exams per schoolsoort (havo, havo/vwo in klas 1-2, vwo with
+      gymnasium); Berichten on two exams of the docent, one thread read, one with two unread
+      messages. Manifest 6061 files.
+- [x] h2. Speed: `yearAverageMany`, `trendMany`, `seAverageMany` (exam table plus indexes) in
+      `maatwerk-grades-wasm`, used by the mock's `vakNumbers`; numbers-parity passes on school
+      and demo. Toetsen fills all card numbers before the warnings. Then (user: "login almost
+      immediate, data streams in") the mock's `vakNumbers` runs in steps of 50 students and
+      gives the page back every ~40 ms. Demo: login shows the app in 0.26 s (was 12-19 s),
+      longest freeze 0.1 s; Toetsen 0.4 s, accepted by the user.
+- [x] h3. Pre-renders: `npm run demo:renders` (`ui/e2e/demo-renders.spec.ts`) writes the
+      opdrachten, rubric, a sample rapport and a sample batch into `ui/src/demo/renders/`
+      (2.4 MB, committed); `ui/src/demo/renders.ts` serves them in the demo.
+- [x] h4. README: three more exam overview shots, shared folder sync steps (also in
+      `docs/install.md`).
+- [x] f. `.github/workflows/pages.yml`: on every push to `main` (and by hand) builds the demo
+      with `--base /<repo>/demo/`, a root `index.html` that redirects to the README, deploys
+      with `actions/deploy-pages` (v5.0.1, pinned). `MockApi.emojiFontUrl` follows the base.
+      Checked locally under `/Maatwerk/demo/`: no failed requests or console errors, renders
+      and the rapport PDF work. The CSP (`'self'`) needs no change. `docs/release.md` step 5.
+      The repo is public; Pages is not on yet (user: Settings > Pages > Source "GitHub
+      Actions"), so the first deploy runs after that and the merge.
+- **Next action:** g (`/step-finish`).
 
 Gotchas:
 

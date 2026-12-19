@@ -35,6 +35,7 @@ export default defineConfig(
       'dist/',
       'dist-mock/',
       'dist-demo/',
+      'dist-pages/',
       'dist-readme/',
       'dist-catalogue/',
       'test-results/',

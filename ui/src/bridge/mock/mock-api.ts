@@ -2175,9 +2175,12 @@ export class MockApi implements MaatwerkApi {
     return () => this.progressListeners.delete(cb);
   }
 
-  /** The mock build copies the core's font next to the pages (ui/vite/emoji-font.ts). */
+  /**
+   * The mock build copies the core's font next to the pages (ui/vite/emoji-font.ts). Resolved
+   * against the page, so the demo under `/<repo>/demo/` on GitHub Pages finds it too.
+   */
   emojiFontUrl(): string {
-    return '/maatwerk-emoji.ttf';
+    return new URL('maatwerk-emoji.ttf', document.baseURI).href;
   }
 
   pdfUrl(pdfPath: string): string {
