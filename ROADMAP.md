@@ -31,7 +31,10 @@ are worked out in its own planning chat; the scopes below are the user's startin
   a single point of failure.
 - **M3 Vakken (1.3):** the admin selects the school's vakken. Vakken can have subcategories
   and combined vakken group them (Grieks and Latijn form Klassieke talen, as wiskunde does
-  with A, B, C and D). M4, M5 and M6 build on this vak model.
+  with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted
+  2026-12-19, from the M1 demo): the Leerlingen card of a student with several subcategories
+  (for example `wisb` and `wisd`), exam volgnummers, and the sorting of groups in a vak with
+  subcategories.
 - **M4 Layout of Leerlingen, Groepen and Toetsen (1.4):** today everything sorts by jaarlaag
   only. Sort by subcategory as well, and consider a separation by schoolsoort. Details in its
   planning chat.

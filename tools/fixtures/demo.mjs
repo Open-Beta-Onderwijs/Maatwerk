@@ -178,6 +178,7 @@ function yearGroups(y) {
     for (const [prefix, letter] of OB_CLASSES[jl])
       add(`${prefix}${jl}${letter}wi`, jl, SOORT[prefix], 'onderbouw', {
         kind: 'class',
+        level: prefix,
         stamklas: `${prefix}${jl}${letter}`,
       });
   for (const jl of [4, 5])
@@ -525,25 +526,38 @@ function yearExams(ctx, y, opdrachten) {
       _meta: meta(t0(y) + seq * 3_600_000, by(seq)),
     };
   };
+  // Onderbouw exams per schoolsoort kind (decision 38): havo, havo/vwo (klas 1-2), vwo with
+  // gymnasium.
+  const obKinds = (jl) => [
+    { key: 'h', label: 'H', soort: SOORT.H, levels: ['H'] },
+    ...(jl <= 2 ? [{ key: 'hv', label: 'HV', soort: SOORT.HV, levels: ['HV'] }] : []),
+    { key: 'vg', label: 'VG', soort: VG, levels: ['V', 'G'] },
+  ];
   for (const jl of [1, 2, 3]) {
     const topics = ONDERBOUW_TOPICS[jl];
-    topics.forEach((topic, k) => {
-      const obs = examObs(['wisob'], jl);
-      const e = base(`${jl}-t${k + 1}`, `${jl}.${k + 1} ${topic}`, jl, {
-        schoolsoort: ['Havo', 'Vwo', 'Gymnasium'],
-        subcategory: 'onderbouw',
-        n_term: [1, 1.2, 1, 0.9, 1.1, 1][k],
-        weging: k % 3 === 2 ? 2 : 1,
-        periode: String(1 + Math.floor(k / 2)),
-        type: 'regular',
-        structureMode: 'roman',
-        questions: makeQuestions(r, r.int(10, 14)),
-        obs_ids: obs.slice(0, 5),
-        difficulty: 0.1 + gauss(r, 0, 0.2),
-        _groups: (g) => g.kind === 'class' && g.jl === jl,
+    for (const kind of obKinds(jl))
+      topics.forEach((topic, k) => {
+        const obs = examObs(['wisob'], jl);
+        const e = base(
+          `${jl}-${kind.key}-t${k + 1}`,
+          `${kind.label}${jl} · ${jl}.${k + 1} ${topic}`,
+          jl,
+          {
+            schoolsoort: kind.soort,
+            subcategory: 'onderbouw',
+            n_term: [1, 1.2, 1, 0.9, 1.1, 1][k],
+            weging: k % 3 === 2 ? 2 : 1,
+            periode: String(1 + Math.floor(k / 2)),
+            type: 'regular',
+            structureMode: 'roman',
+            questions: makeQuestions(r, r.int(10, 14)),
+            obs_ids: obs.slice(0, 5),
+            difficulty: 0.1 + gauss(r, 0, 0.2),
+            _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
+          },
+        );
+        exams.push(e);
       });
-      exams.push(e);
-    });
   }
   for (const [code, track] of Object.entries(TRACKS)) {
     const jls = track.side === 'H' ? [4, 5] : [4, 5, 6];
@@ -639,8 +653,9 @@ function resit(parent, attempt, y) {
 }
 
 /**
- * The ability that counts on an exam. Onderbouw exams are shared by every class of a jaarlaag; a
- * teacher pitches the lessons to the class, so most of the level difference is taken out.
+ * The ability that counts on an exam. Onderbouw exams are made for the schoolsoort (havo,
+ * havo/vwo, vwo with gymnasium) and the lessons are pitched to the class, so most of the level
+ * difference is taken out.
  */
 const own = (s) => s.ability - (s.jl <= 3 ? 0.65 * ABILITY_MEAN[s.level] : 0);
 
@@ -960,6 +975,95 @@ function groupFile(g) {
   };
 }
 
+/** One tag mark per tag in a message text (docs/reference/data-files-v3.md, Berichten). */
+const MARK = String.fromCharCode(0xfffc);
+
+/**
+ * Berichten (decision 39) on two scored exams of the demo docent's first onderbouw group: one
+ * thread the docent has read, one with two messages after that. The authors are the voorzitter
+ * and the secretaris, who may write in every exam thread of the vak.
+ */
+export function demoBerichten(model) {
+  const docent = DOCENTEN.find((d) => d.rol === 'docent').id;
+  const [vz, sec] = ['voorzitter', 'secretaris'].map((rol) => DOCENTEN.find((d) => d.rol === rol));
+  const year = model.years[CURRENT];
+  const group = year.groups.find((g) => g.kind === 'class' && g.docenten.includes(docent));
+  const [read, unread] = year.exams
+    .filter((e) => !e.parent_id && e.kind === 'toets' && e.periode === '1' && e._groups(group))
+    .sort((a, b) => a.volgnummer - b.volgnummer);
+  const fullName = (d) => [d.voornaam, d.tussenvoegsel, d.achternaam].filter(Boolean).join(' ');
+  const vraag = (e, i) => {
+    const q = e.questions[i];
+    return {
+      kind: 'vraag',
+      id: q.id,
+      label: `${q.section}${q.number}`,
+      maxPoints: q.max_points,
+      rtti: q.rtti,
+    };
+  };
+  const collega = (d) => ({ kind: 'collega', id: d.id, label: fullName(d) });
+  const docentD = DOCENTEN.find((d) => d.id === docent);
+  const thread = (e) => `toets_${DEMO_YEARS[CURRENT]}_${e.id}`;
+  let n = 0;
+  const msg = (author, at, text, tags = []) => {
+    const id = `${at.replace(/[-:]/g, '').replace('.', '')}-${(0x1a2b3c00 + ++n).toString(16)}`;
+    return { id, author: author.id, createdAt: at, text, tags };
+  };
+  const threads = [
+    {
+      id: thread(read),
+      messages: [
+        msg(
+          vz,
+          '2026-10-08T14:05:00.000Z',
+          `Bij ${MARK} rekenden veel leerlingen met de verkeerde eenheid. Geven we daar een half punt voor?`,
+          [vraag(read, 2)],
+        ),
+        msg(
+          sec,
+          '2026-10-08T15:20:00.000Z',
+          'Ik heb het bij mijn groepen zo gedaan, met een observatie erbij.',
+        ),
+        msg(
+          vz,
+          '2026-10-09T07:45:00.000Z',
+          `Prima. ${MARK}, wil jij het bij je groep ook zo nakijken?`,
+          [collega(docentD)],
+        ),
+      ],
+      readAt: '2026-10-09T12:00:00.000Z',
+    },
+    {
+      id: thread(unread),
+      messages: [
+        msg(
+          sec,
+          '2026-11-12T09:10:00.000Z',
+          `Is ${MARK} niet te lastig voor deze jaarlaag? Bij mij scoorde bijna niemand de volle punten.`,
+          [vraag(unread, unread.questions.length - 1)],
+        ),
+        msg(
+          vz,
+          '2026-11-12T10:30:00.000Z',
+          `Zelfde beeld hier. ${MARK}, hoe ging het bij jouw groep?`,
+          [collega(docentD)],
+        ),
+      ],
+      readAt: null,
+    },
+  ];
+  return { docent, threads };
+}
+
+function writeBerichten(root, model) {
+  const { docent, threads } = demoBerichten(model);
+  for (const t of threads)
+    for (const m of t.messages) writeJson(root, `berichten/${t.id}/${m.id}.json`, m);
+  const gelezen = Object.fromEntries(threads.filter((t) => t.readAt).map((t) => [t.id, t.readAt]));
+  writeJson(root, `berichten-gelezen/${docent}.json`, { gelezen });
+}
+
 function examFile(e) {
   const { _groups, difficulty, ...rest } = e;
   return {
@@ -1061,6 +1165,7 @@ export function generateDemo(root) {
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
+  writeBerichten(root, model);
   for (let jaarlaag = 1; jaarlaag <= 6; jaarlaag++) {
     writeText(root, `templates/rtti/wi_${jaarlaag}.json`, JSON.stringify(RTTI_TEMPLATE, null, 2));
   }

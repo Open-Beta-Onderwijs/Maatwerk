@@ -228,3 +228,54 @@ test('every exam has its students, its subcategory and a resit only of a scored 
     }
   }
 });
+
+test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with gymnasium (decision 38)', () => {
+  const key = (s) => [...s].sort().join('+');
+  for (const year of model.years) {
+    for (const jl of ['1', '2', '3']) {
+      const kinds = new Set(
+        year.exams
+          .filter((e) => e.jaarlaag === jl && e.subcategory === 'onderbouw' && !e.parent_id)
+          .map((e) => key(e.schoolsoort)),
+      );
+      const want = ['Havo', ...(jl === '3' ? [] : ['Havo+Vwo']), 'Gymnasium+Vwo'];
+      assert.deepEqual([...kinds].sort(), want.sort(), `${year.name} klas ${jl}`);
+    }
+    // Every class group takes only the exams of its own schoolsoort.
+    for (const g of year.groups.filter((g) => g.kind === 'class')) {
+      const own = year.exams.filter((e) => !e.parent_id && e._groups(g));
+      assert.ok(own.length > 0, `${year.name} ${g.name}`);
+      const vg = g.level === 'V' || g.level === 'G';
+      for (const e of own)
+        assert.equal(
+          key(e.schoolsoort),
+          vg ? 'Gymnasium+Vwo' : key(g.schoolsoort),
+          `${g.name} ${e.id}`,
+        );
+    }
+  }
+});
+
+test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {
+  const gelezen = read('berichten-gelezen/gebr-1630454400002.json').gelezen;
+  const threads = fs.readdirSync(path.join(root, 'berichten'));
+  assert.equal(threads.length, 2);
+  const year = DEMO_YEARS.at(-1);
+  for (const t of threads) {
+    const examId = t.replace(`toets_${year}_`, '');
+    assert.ok(fs.existsSync(path.join(root, year, 'exams', `${examId}.json`)), t);
+    const msgs = fs
+      .readdirSync(path.join(root, 'berichten', t))
+      .map((f) => read(`berichten/${t}/${f}`));
+    for (const m of msgs) {
+      assert.match(m.id, /^\d{8}T\d{9}Z-[0-9a-f]{8}$/);
+      assert.equal([...m.text].filter((c) => c.charCodeAt(0) === 0xfffc).length, m.tags.length);
+    }
+    const newest = msgs
+      .map((m) => m.createdAt)
+      .sort()
+      .at(-1);
+    const unread = !gelezen[t] || gelezen[t] < newest;
+    assert.equal(unread, t !== Object.keys(gelezen)[0], t);
+  }
+});
