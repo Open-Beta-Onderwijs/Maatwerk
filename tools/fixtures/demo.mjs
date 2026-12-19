@@ -25,6 +25,7 @@ import {
   OBSERVATIES,
   OPDRACHTEN,
   PO_OBSERVATIES,
+  RTTI_TEMPLATE,
   RUBRIC,
   VOORNAMEN_M,
   VOORNAMEN_V,
@@ -1060,6 +1061,9 @@ export function generateDemo(root) {
     writeJson(root, `observaties/${o.id}.json`, { ...rest, _meta: meta(t0(0), by) });
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
+  for (let jaarlaag = 1; jaarlaag <= 6; jaarlaag++) {
+    writeText(root, `templates/rtti/wi_${jaarlaag}.json`, JSON.stringify(RTTI_TEMPLATE, null, 2));
+  }
   for (const o of model.opdrachten) {
     const { source, ...file } = o;
     const dir = `opdrachten/${o.id}`;

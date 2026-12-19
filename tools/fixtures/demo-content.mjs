@@ -388,6 +388,44 @@ const ALL_WIS = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
 const ALL_SOORT = ['Havo', 'Vwo', 'Gymnasium'];
 
 /** Toets observaties (decision 35); `weak` is how strongly they follow a low grade. */
+/**
+ * RTTI-uitleg and leeradvies on the rapport (templates/rtti/wi_<jaarlaag>.json), the same for
+ * every jaarlaag; boundaries in percent of the points per category (M1.1c: the README rapport).
+ */
+export const RTTI_TEMPLATE = {
+  uitleg: {
+    R: 'Reproductie: kennis en vaardigheden die je letterlijk zo hebt geleerd.',
+    T1: 'Training: opgaven zoals je ze in de les en het huiswerk hebt geoefend.',
+    T2: 'Transfer: wat je hebt geleerd toepassen in een nieuwe situatie.',
+    I: 'Inzicht: zelf een aanpak bedenken en uitleggen waarom die werkt.',
+  },
+  leeradvies: {
+    R: {
+      laag: 'Leer de regels en formules uit de samenvatting en overhoor jezelf met de flitskaarten.',
+      midden: 'Je kent de meeste regels; herhaal de regels die je bij deze toets miste.',
+      hoog: '',
+    },
+    T1: {
+      laag: 'Maak de oefenopgaven van de paragraaf opnieuw en kijk ze stap voor stap na.',
+      midden: 'Oefen de opgavetypen waar je punten liet liggen nog een keer, zonder voorbeeld.',
+      hoog: '',
+    },
+    T2: {
+      laag: 'Lees de vraag twee keer en schrijf op welke stof erbij hoort voor je begint.',
+      midden: 'Oefen met de gemengde opgaven aan het eind van het hoofdstuk.',
+      hoog: '',
+    },
+    I: {
+      laag: 'Maak bij een lastige opgave eerst een schets of een plan, en vraag om feedback daarop.',
+      midden: 'Leg na een opgave in je eigen woorden uit waarom je aanpak werkt.',
+      hoog: '',
+    },
+  },
+  grenswaarden: Object.fromEntries(
+    ['R', 'T1', 'T2', 'I'].map((t) => [t, { laag_midden: 50, midden_hoog: 75 }]),
+  ),
+};
+
 export const OBSERVATIES = [
   {
     id: 'obs-demo-rekenfout',
