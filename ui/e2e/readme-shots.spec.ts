@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The README screenshots (M1.1c, decision 23): Scores invoeren, an RTTI analysis, the
-// Observaties → Opdrachten flow and a leerlingrapport, on the demo build as its docent, with
-// real Typst renders (e2e/real-renders.ts on the `demo` fixture). Run with
-// `npm run readme:shots`; writes docs/images/readme/*.png.
+// The README screenshots (M1.1c, decision 23): Scores invoeren, the exam overview's RTTI
+// analysis, boxplots, vraaganalyse and observaties, the Observaties → Opdrachten flow and a
+// leerlingrapport, on the demo build as its docent, with real Typst renders
+// (e2e/real-renders.ts on the `demo` fixture). Run with `npm run readme:shots`; writes
+// docs/images/readme/*.png.
 // Not a test: playwright.config.ts ignores this file.
 
 import { mkdirSync } from 'node:fs';
@@ -73,6 +74,15 @@ test('README screenshots', async ({ page }) => {
   await dialog(page).waitFor();
   await dialog(page).getByRole('tab', { name: 'RTTI-analyse' }).click();
   await shot(page, 'rtti-analyse');
+  // The other analyses of the same overview (M1.1h).
+  for (const [tab, name] of [
+    ['Boxplot cijfers', 'boxplot-cijfers'],
+    ['Vraaganalyse', 'vraaganalyse'],
+    ['Observaties', 'observaties'],
+  ] as const) {
+    await dialog(page).getByRole('tab', { name: tab, exact: true }).click();
+    await shot(page, name);
+  }
   await closeDialog(page);
 
   await examMenuItem(page, exam, 'Opdrachten genereren');

@@ -9,6 +9,23 @@ look when something goes wrong. The short version, in Dutch, is in the [README](
 
 On Windows, Maatwerk is one portable exe, no installer. macOS and Linux: below.
 
+### The shared folder on each computer
+
+Maatwerk runs on one shared folder for the whole department, synced to every teacher's
+computer, for example a folder in Microsoft Teams or SharePoint (OneDrive). To set it up on a
+computer:
+
+1. In Teams, go to the team and channel that hold the Maatwerk folder and open the tab with the
+   shared files.
+2. In the menu bar above the files (Share, Copy link, Add shortcut, …), choose **Sync**. It is
+   often hidden under the "…" menu.
+3. Open File Explorer (Windows) or Finder (macOS). The organisation's name now shows in the
+   navigation pane on the left; click it.
+4. Right-click the Maatwerk folder and choose **Always keep on this device** (OneDrive). All
+   files then stay on the computer, so Maatwerk never waits for a download.
+5. Open the folder and start Maatwerk with the program in it (Windows; on macOS and Linux, choose
+   the folder at the first start, see [The data folder](#the-data-folder)).
+
 ### Windows
 
 1. Download `maatwerk.exe` (and `maatwerk.exe.sha256`) from the release, or the CI artifact

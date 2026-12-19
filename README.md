@@ -10,7 +10,8 @@ voert punten in, en de cijfers, analyses en rapporten volgen vanzelf, voor de he
 dezelfde manier. En Maatwerk stopt niet bij het cijfer. Wat je bij het nakijken ziet (een
 rekenfout, een vergeten minteken, een vraag die niet goed gelezen is), leg je vast als
 **observatie**. Daarna krijgt elke leerling met één klik een **opdracht** die past bij wat die
-leerling fout deed, als nette PDF. Zo wordt nakijken het begin van de volgende les.
+leerling fout deed, als nette PDF, op naam, zo uit te delen bij de toetsbespreking. Zo wordt
+nakijken het begin van de volgende les.
 
 **[Probeer de demo →](https://open-beta-onderwijs.github.io/Maatwerk/demo/)** Een fictieve
 school in je browser: geen installatie, en niets wordt opgeslagen.
@@ -23,9 +24,23 @@ toetsenbord, of geplakt uit Excel. Observaties zet je erbij met F1, F2, …
 ![Scores invoeren in het raster van een toets](docs/images/readme/scores-invoeren.png)
 
 **RTTI-analyse.** Per toets en per groep: hoe scoort de klas op reproductie, training,
-transfer en inzicht. Andere tabbladen tonen de cijferverdeling en welke vragen tegenvielen.
+transfer en inzicht.
 
 ![RTTI-analyse van een toets](docs/images/readme/rtti-analyse.png)
+
+**Cijfers per groep.** De boxplots zetten de groepen naast elkaar: de spreiding, de mediaan en
+elke leerling als stip, met de grens van 5,5.
+
+![Boxplots van de cijfers per groep](docs/images/readme/boxplot-cijfers.png)
+
+**Vraaganalyse.** Per vraag het percentage van de punten, gekleurd naar RTTI-categorie, voor
+alle leerlingen en per groep. Je ziet meteen welke vragen tegenvielen.
+
+![Vraaganalyse van een toets](docs/images/readme/vraaganalyse.png)
+
+**Observaties.** Hoe vaak elke observatie bij deze toets voorkwam, in totaal en per groep.
+
+![Observaties bij een toets](docs/images/readme/observaties.png)
 
 **Van observatie naar opdracht.** De observaties van het nakijken bepalen welke opdracht elke
 leerling krijgt. Maatwerk maakt ze in één keer, met de naam van de leerling erop.
@@ -66,7 +81,23 @@ observaties en een leeradvies per RTTI-categorie, als PDF om mee te geven of te 
 
 ## Installeren
 
-Download de nieuwste versie bij
+Maatwerk werkt met één gedeelde map voor de hele sectie, die op de computer van elke docent
+gesynchroniseerd is, bijvoorbeeld een map in Microsoft Teams of SharePoint. Zo zet je die map
+op je computer:
+
+1. Ga in Teams naar het team en het kanaal met de map van Maatwerk, en open het tabblad met de
+   gedeelde bestanden.
+2. Kies in de menubalk boven de bestanden (met Delen, Koppeling kopiëren, Snelkoppeling
+   toevoegen, …) de optie **Synchroniseren**. Die zit vaak verborgen onder de puntjes (…).
+3. Open de Verkenner (Windows) of de Finder (macOS). Links in de navigatiebalk staat nu de
+   naam van je school of organisatie; klik erop.
+4. Klik met de rechtermuisknop op de map van Maatwerk en kies **Map altijd bewaren op dit
+   apparaat** (OneDrive). Zo staat alles op je computer en hoeft Maatwerk nooit te wachten.
+5. Open de map en start Maatwerk met het programma in die map (Windows). Op een Mac kies je
+   de map bij de eerste start van Maatwerk.
+
+De beheerder van de sectie zet het programma één keer in de map. Download de nieuwste versie
+bij
 [Releases](https://github.com/Open-Beta-Onderwijs/Maatwerk/releases/latest):
 
 - **Windows:** `maatwerk.exe`, één bestand zonder installatie. Zet het in de gedeelde map.
