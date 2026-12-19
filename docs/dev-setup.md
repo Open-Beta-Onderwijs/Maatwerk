@@ -1,5 +1,10 @@
 # Development setup (Windows)
 
+Where things are: `CLAUDE.md` (commands), `docs/architecture.md` (map), `docs/testing.md`
+(test suites), `docs/release.md` (release process), `docs/process/README.md` (how a step runs),
+`ROADMAP.md`, `PLAN.md` and `docs/STATE.md` (plan and status), `docs/archive/` (phases 1-2).
+Installing the released app: `docs/install.md`.
+
 ## Required
 
 | Tool              | Version checked (2026-10-25)        | Notes                                                                                      |

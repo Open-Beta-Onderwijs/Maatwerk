@@ -265,7 +265,7 @@ jobs:
         run: find target -path '*release*' -iname '*maatwerk*' -prune -exec rm -rf {} +
 
   # Step 16a (X-04): the WebKit engine and a universal macOS app. Ad-hoc signed (user decision
-  # 2026-11-06) so it runs on Apple Silicon; README "macOS" explains "Open anyway". Step 55: a
+  # 2026-11-06) so it runs on Apple Silicon; docs/install.md "macOS" explains "Open anyway". Step 55: a
   # version tag with the Apple secrets is Developer ID signed and notarised instead.
   macos:
     name: Build and test (macOS)
