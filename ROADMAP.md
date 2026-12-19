@@ -116,6 +116,12 @@ into milestones.
 - **56 m6:** README, `docs/release.md` section 4 and the CLI usage text point to the archived
   `docs/archive/phase-2/cutover-runbook.md` for procedures that still hold (distribution,
   recovery codes): move those sections to a live doc and point there.
+- **M1.1 n4:** the demo hides Instellingen items by their Dutch group label (`'Gegevens'`); a
+  flag on the item would survive a rename. **M1.1 n6:** the README PNGs are not optimised
+  (1.2 MB for seven shots; no PNG tool in the project). **M1.1 n7:** `npm test` generates the
+  `demo` fixture twice (`generate.test.mjs` and `demo.test.mjs`); a shared temp tree halves it.
+- **M1.1 m1 rest:** the demo's PO rapport has no pre-render and shows the mock's placeholder
+  PDF.
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.

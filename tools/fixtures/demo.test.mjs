@@ -279,3 +279,48 @@ test('Berichten: a read thread and an unread one on exams of the docent (decisio
     assert.equal(unread, t !== Object.keys(gelezen)[0], t);
   }
 });
+
+test('the demo pre-renders match the fixture (npm run demo:renders, review M1.1 m2)', async () => {
+  const { createHash } = await import('node:crypto');
+  const dir = path.join(import.meta.dirname, '../../ui/src/demo/renders');
+  const sources = JSON.parse(fs.readFileSync(path.join(dir, 'sources.json'), 'utf8'));
+  const rendered = fs.readdirSync(dir);
+  // As the generator (ui/e2e/demo-renders.spec.ts): path, byte length and text of each file.
+  const hash = (folder) => {
+    const files = [];
+    const walk = (rel) => {
+      for (const e of fs.readdirSync(path.join(folder, rel), { withFileTypes: true })) {
+        const r = rel ? `${rel}/${e.name}` : e.name;
+        if (e.isDirectory()) walk(r);
+        else files.push(r);
+      }
+    };
+    walk('');
+    files.sort();
+    const h = createHash('sha256');
+    for (const f of files) {
+      const text = fs.readFileSync(path.join(folder, f), 'utf8');
+      h.update(`${f}\n${Buffer.byteLength(text)}\n${text}`);
+    }
+    return h.digest('hex');
+  };
+  const stale = 'run `npm run demo:renders` and commit ui/src/demo/renders/';
+  const want = {};
+  for (const id of fs.readdirSync(path.join(root, 'opdrachten')))
+    want[`opdracht-${id}`] = hash(path.join(root, 'opdrachten', id));
+  want.rubric = hash(path.join(root, 'rubrics'));
+  assert.deepEqual(Object.keys(sources).sort(), Object.keys(want).sort(), stale);
+  for (const [name, h] of Object.entries(want)) {
+    assert.equal(sources[name], h, `${name} changed: ${stale}`);
+    assert.ok(rendered.includes(`${name}-1.svg`), `${name}-1.svg missing: ${stale}`);
+    if (name !== 'rubric' || rendered.includes('rubric.pdf'))
+      assert.ok(rendered.includes(`${name}.pdf`), `${name}.pdf missing: ${stale}`);
+  }
+  // Nothing left over from an opdracht that is gone.
+  const known = new Set([...Object.keys(want), 'rapport', 'opdrachten-genereren']);
+  for (const f of rendered) {
+    if (f === 'sources.json') continue;
+    const name = f.replace(/(-\d+)?\.(svg|pdf)$/, '');
+    assert.ok(known.has(name), `${f} belongs to nothing in the fixture: ${stale}`);
+  }
+});

@@ -146,12 +146,37 @@ test('demo pre-renders', async ({ page }) => {
   await pdfRecorded(page, 'opdrachten-genereren');
 
   const rec = await recorded(page);
+  // What each pre-render was made from (tools/fixtures/demo.test.mjs compares it with the
+  // fixture): per opdracht its folder, for the rubric the rubrics folder.
+  const sources = await withMock(page, async (m) => {
+    type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const files = (m as unknown as Any).peekFiles('') as { path: string; text: string }[];
+    const hash = async (prefix: string) => {
+      const enc = new TextEncoder();
+      const text = files
+        .filter((f) => f.path.startsWith(prefix))
+        .map((f) => `${f.path.slice(prefix.length)}\n${enc.encode(f.text).length}\n${f.text}`)
+        .join('');
+      const digest = await crypto.subtle.digest('SHA-256', enc.encode(text));
+      return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    };
+    const ids = [
+      ...new Set(
+        files.filter((f) => f.path.startsWith('opdrachten/')).map((f) => f.path.split('/')[1]!),
+      ),
+    ];
+    const out: Record<string, string> = {};
+    for (const id of ids) out[`opdracht-${id}`] = await hash(`opdrachten/${id}/`);
+    out.rubric = await hash('rubrics/');
+    return out;
+  });
   mkdirSync(OUT, { recursive: true });
   for (const f of readdirSync(OUT)) if (/\.(svg|pdf)$/.test(f)) rmSync(join(OUT, f));
   for (const [name, pages] of Object.entries(rec.svg))
     pages.forEach((svg, i) => writeFileSync(join(OUT, `${name}-${i + 1}.svg`), svg));
   for (const [name, b64] of Object.entries(rec.pdf))
     writeFileSync(join(OUT, `${name}.pdf`), Buffer.from(b64, 'base64'));
+  writeFileSync(join(OUT, 'sources.json'), `${JSON.stringify(sources, null, 2)}\n`);
   expect(Object.keys(rec.svg).sort()).toEqual(
     [...ids.map((id) => `opdracht-${id}`), 'rubric'].sort(),
   );

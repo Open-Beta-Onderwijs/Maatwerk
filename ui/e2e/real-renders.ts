@@ -6,7 +6,7 @@
 // catalogue and the README screenshots; needs `cargo build --release -p maatwerk-cli`.
 
 import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,8 @@ export function setRenderFixture(name: string): void {
 let renderer: ChildProcessWithoutNullStreams | null = null;
 /** The renderer's copy of the fixture; opdrachten the mock made or changed are written into it. */
 let dataDir = '';
+/** The renderer's output folder (its PDFs). */
+let outDir = '';
 let renderSeq = 0;
 const pending = new Map<number, (line: string) => void>();
 
@@ -42,6 +44,7 @@ function startRenderer(): ChildProcessWithoutNullStreams {
   execFileSync(process.execPath, [join(ROOT, 'tools/fixtures/generate.mjs'), fixture, data]);
   dataDir = data;
   const out = mkdtempSync(join(tmpdir(), 'maatwerk-render-pdf-'));
+  outDir = out;
   const child = spawn(CLI, ['render-serve', data, out]);
   let buf = '';
   child.stdout.setEncoding('utf8');
@@ -84,10 +87,19 @@ function render(json: string): Promise<string> {
   });
 }
 
-/** Ends the renderer (in a spec's `test.afterAll`). */
+/** Ends the renderer and removes its temp folders (in a spec's `test.afterAll`). */
 export function stopRenderer(): void {
-  renderer?.stdin.end();
+  const child = renderer;
   renderer = null;
+  if (!child) return;
+  const dirs = [dataDir, outDir].filter(Boolean);
+  dataDir = '';
+  outDir = '';
+  // After it exits: on Windows a running process keeps its files open.
+  child.once('exit', () => {
+    for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  });
+  child.stdin.end();
 }
 
 /** Lets the page reach the renderer; call before the first `page.goto`. */

@@ -76,9 +76,9 @@ apply (`.claude/rules/`, `docs/reference/`); the full lists are in the archive. 
 
 ## 3. Status
 
-| Step | Title           | Size | Status  |
-| ---- | --------------- | ---- | ------- |
-| M1.1 | README and demo | M    | planned |
+| Step | Title           | Size | Status |
+| ---- | --------------- | ---- | ------ |
+| M1.1 | README and demo | M    | done   |
 
 ## 4. Steps
 

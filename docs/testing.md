@@ -16,6 +16,9 @@ Electron app, is [`docs/archive/phase-2/testing.md`](archive/phase-2/testing.md)
 | `npm run test:e2e` / `npm run test:e2e:webkit`                | Builds the mock UI, runs Playwright in Chromium / WebKit, ARIA snapshots included                                              |
 | `npm run catalogue -w ui -- [--views <tags>] [--out <dir>]`   | Screenshots of every view (or some sections) for a design check; not a test, not in CI; needs the release `maatwerk-cli`       |
 | `npm run catalogue:compare -w ui -- <before> <after>`         | One HTML page with two catalogue runs side by side                                                                             |
+| `npm run dev:demo` / `npm run build:demo -w ui`               | The public demo (mock build, `demo` fixture, role picker, banner): dev server, or a build into `ui/dist-demo`                  |
+| `npm run readme:shots`                                        | The README screenshots from the demo build into `docs/images/readme/`; not a test; needs the release `maatwerk-cli`            |
+| `npm run demo:renders`                                        | The demo's pre-rendered Typst output into `ui/src/demo/renders/` (commit it); needs the release `maatwerk-cli`                 |
 | `node tools/fixtures/generate.mjs <tiny\|school\|demo> <dir>` | Writes a synthetic data folder (`npm run data:dev` puts `school` in `data/` for `npm run dev`); `demo` also prints a summary   |
 | `node tools/numbers-golden.mjs` (PowerShell)                  | Rewrites the list-screen numbers golden that `numbers_golden.rs` and `ui/tests/numbers-golden.test.ts` check (`/numbers-diff`) |
 | `npm run bindings` (PowerShell)                               | Regenerates `ui/src/bridge/bindings.ts`; `cargo test` fails while it is stale (ADR-0005)                                       |
