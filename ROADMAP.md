@@ -10,9 +10,51 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme           | Status                                                                                        |
-| --------- | ------- | --------------- | --------------------------------------------------------------------------------------------- |
-| M1        | 1.1     | README and demo | draft: X-14 (decision 135 of phase 2); the intake chat sets its scope and the next milestones |
+| Milestone | Version | Theme                                         | Status                               |
+| --------- | ------- | --------------------------------------------- | ------------------------------------ |
+| M1        | 1.1     | README and demo                               | planned (2026-12-19): one step, M1.1 |
+| M2        | 1.2     | Second admin login                            | to plan                              |
+| M3        | 1.3     | Vakken                                        | to plan                              |
+| M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                              |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                              |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                              |
+| M7        | 1.7     | Exam composer                                 | to plan                              |
+| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                              |
+
+Order set in the intake chat of 2026-12-19 (`PLAN.md` decision 20). Each milestone's details
+are worked out in its own planning chat; the scopes below are the user's starting points.
+
+### Milestone scopes (M2-M8)
+
+- **M2 Second admin login (1.2):** a second admin with exactly the same rights as the first.
+  A second login for the same admin account may be enough. Small; early because one admin is
+  a single point of failure.
+- **M3 Vakken (1.3):** the admin selects the school's vakken. Vakken can have subcategories
+  and combined vakken group them (Grieks and Latijn form Klassieke talen, as wiskunde does
+  with A, B, C and D). M4, M5 and M6 build on this vak model.
+- **M4 Layout of Leerlingen, Groepen and Toetsen (1.4):** today everything sorts by jaarlaag
+  only. Sort by subcategory as well, and consider a separation by schoolsoort. Details in its
+  planning chat.
+- **M5 Eindtermen and Doorlopende leerlijn (1.5):** from the examenprogramma, eindtermen and
+  syllabus of each vak. Two new Instellingen menus, editable by the sectievoorzitter and
+  secretaris only; docenten can see but not change them. **Eindtermen:** domeinen,
+  subdomeinen and onderwerpen, which can be linked to opdrachten. **Doorlopende leerlijn:**
+  which onderwerpen and domeinen are taught in which period and year, so opdrachten are
+  indirectly linked to periods too. Onderwerpen can be linked to exam questions in the
+  grading part, to show where students' learning opportunities lie. Specifics in its
+  planning chat.
+- **M6 Beoordeling (1.6):** other taxonomies next to RTTI (for example OBIT and Bloom), and
+  other grading schemes next to the N-term (for example cesuur, goed per punt, fout per punt,
+  and two marks per student for mixed havo/vwo classes). Changes numbers: `/numbers-diff`
+  throughout. Before the composer, so questions can carry any taxonomy.
+- **M7 Exam composer (1.7):** compose exam questions and whole exams with the existing editor.
+  Questions carry metadata (points, taxonomy level, onderwerp from M5, and more), so an exam
+  is imported into the grading part automatically. Design in its planning chat.
+- **M8 Exam versions, answer sheets and scan grading (1.8):** multiple-choice questions
+  shuffled into versions; an answer sheet printed per student by name; students answer on
+  paper; the scanned PDF is graded by Maatwerk. Open questions stay graded by hand. Makes
+  diagnostic exams (multiple choice only) possible, for students' insight into where they
+  stand. Design in its planning chat.
 
 ## Intake
 
@@ -23,10 +65,7 @@ into milestones.
 
 ### Features and requests
 
-- **X-14 README and demo:** a Dutch README on GitHub (what Maatwerk is and why it exists; the
-  first paragraph says why it beats Excel and why the Observatie / Opdrachten flow is such a
-  win; screenshots of the mock app) and the mock app on GitHub Pages from a subfolder, so new
-  users can explore with mock data. Questions to the user first (content, what Claude needs).
+- ~~**X-14 README and demo**~~: milestone M1.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need

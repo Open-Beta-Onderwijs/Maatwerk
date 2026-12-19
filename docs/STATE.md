@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-18 (M1.1 started; waiting for the step plan)
+Last updated: 2026-12-19 (M1.1 planned in Claude desktop)
 Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phase-3`)
 
 ## Phases 1-2 in short
@@ -19,17 +19,17 @@ Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phas
 
 ## Open questions
 
-- M1.1 opening questions (see the step section): asked on 2026-12-18, not answered yet.
+- None. The M1.1 opening questions were answered on 2026-12-19 (`PLAN.md` decisions 20-29).
 
-## Step M1.1 (2026-12-18, on `step/M1.1-readme-demo`): README and demo, questions first
+## Step M1.1 (2026-12-18, on `step/M1.1-readme-demo`): README and demo
 
-Plan: `PLAN.md` section 4, "M1.1" (still a stub: sub-tasks and size to be planned).
+Plan: `PLAN.md` section 4, "M1.1" (sub-tasks a-g, size M).
 
 - [x] Start: `step-56` and `phase-3` tagged on `bc580f2` and pushed. Baseline gate green (fmt,
       clippy, cargo test, lint, typecheck; Vitest 2075 passed, node tests pass).
-- **Next action:** the user answers the opening questions or brings the planned step section
-  from Claude desktop; then fill in `PLAN.md` M1.1 (sub-tasks, stops, size) and start the
-  first sub-task.
+- [x] Planned in Claude desktop (2026-12-19): `PLAN.md` M1.1 has sub-tasks a-g and two stops;
+      `ROADMAP.md` lists M2-M8.
+- **Next action:** sub-task a (`demo` fixture profile).
 
 Gotchas:
 
