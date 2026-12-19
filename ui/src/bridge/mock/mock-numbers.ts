@@ -31,12 +31,12 @@ import {
   histogram,
   histogramOfAverages,
   isFailShown,
-  seAverage,
+  seAverageMany,
   shownAverage,
   stats,
   statsOfAverages,
-  trend,
-  yearAverage,
+  trendMany,
+  yearAverageMany,
   type AverageFormat,
 } from '../../domain/statistics';
 import type { Exam, ScoreRecord } from '../../domain/types';
@@ -134,6 +134,16 @@ function history(id: string, years: Year[]): HistoryEntry[] {
   return out.sort(compareHistory);
 }
 
+/** The SE averages of the students at indexes `ks`, in one call; index -> average. */
+function seAverages(
+  ks: number[],
+  historyOf: (k: number) => HistoryEntry[],
+  exams: Exam[],
+): Map<number, number | null> {
+  const ses = ks.length ? seAverageMany(ks.map(historyOf), exams) : [];
+  return new Map(ks.map((k, i) => [k, ses[i] ?? null]));
+}
+
 const shown = (raw: number | null, fmt: AverageFormat): Shown | null => {
   if (raw === null) return null;
   const s = shownAverage(raw, fmt);
@@ -214,6 +224,16 @@ export function vakNumbers(
   );
   const sums = new Map<string, { grades: number[]; obs: Map<string, number> }>();
   const outStudents = new Map<string, StudentNumbers>();
+  // The averages of every student in three WebAssembly calls, not three per student
+  // (decision 40 of M1.1): the same rules, the exams cross once.
+  const needSe = (s: (typeof students)[number]) => s.upper || anyPta || inUpper.has(s.id);
+  const yearAverages = yearAverageMany(exams, recs);
+  const trends = trendMany(exams, recs, formats.r);
+  const seOf = seAverages(
+    students.map((s, k) => (needSe(s) ? k : -1)).filter((k) => k >= 0),
+    (k) => history(students[k]!.id, all),
+    allExams,
+  );
   students.forEach((s, k) => {
     const raw = current.records.get(s.id);
     const res: Record<string, number> = {};
@@ -250,16 +270,13 @@ export function vakNumbers(
         );
       }
     });
-    const rec = recs[k] ?? ({} as ScoreRecord);
-    const se =
-      s.upper || anyPta || inUpper.has(s.id) ? seAverage(history(s.id, all), allExams) : null;
     outStudents.set(s.id, {
       upper: s.upper,
       results: byKey(new Map(Object.entries(res))),
       bars,
-      average: shown(yearAverage(exams, rec), formats.r),
-      trend: trend(exams, rec, formats.r),
-      se: shown(se, formats.se),
+      average: shown(yearAverages[k] ?? null, formats.r),
+      trend: trends[k] ?? null,
+      se: shown(seOf.get(k) ?? null, formats.se),
     });
   });
 
@@ -280,20 +297,20 @@ export function vakNumbers(
       const allV = allExams.filter(fits);
       const members = new Set(groups.filter((g) => g.sub === sub).flatMap((g) => [...g.members]));
       const out = new Map<string, VariantNumbers>();
-      students.forEach((s, k) => {
-        if (!members.has(s.id)) return;
-        const rec = recs[k] ?? ({} as ScoreRecord);
-        const se =
-          s.upper || anyPta || inUpper.has(s.id)
-            ? seAverage(
-                history(s.id, all).filter((h) => fits(h.exam)),
-                allV,
-              )
-            : null;
-        out.set(s.id, {
-          average: shown(yearAverage(examsV, rec), formats.r),
-          trend: trend(examsV, rec, formats.r),
-          se: shown(se, formats.se),
+      const ks = students.map((s, k) => (members.has(s.id) ? k : -1)).filter((k) => k >= 0);
+      const recsV = ks.map((k) => recs[k]);
+      const yearAveragesV = yearAverageMany(examsV, recsV);
+      const trendsV = trendMany(examsV, recsV, formats.r);
+      const seOfV = seAverages(
+        ks.filter((k) => needSe(students[k]!)),
+        (k) => history(students[k]!.id, all).filter((h) => fits(h.exam)),
+        allV,
+      );
+      ks.forEach((k, i) => {
+        out.set(students[k]!.id, {
+          average: shown(yearAveragesV[i] ?? null, formats.r),
+          trend: trendsV[i] ?? null,
+          se: shown(seOfV.get(k) ?? null, formats.se),
         });
       });
       byVariant.set(sub, byKey(out));

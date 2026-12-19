@@ -387,11 +387,13 @@ async function fillNumbers(
     ...(n ? { stats: n.stats, histogram: n.histogram } : {}),
     obs: new Map(Object.entries(n?.obs ?? {})),
   });
-  for (const e of exams.filter((x) => !x.parent_id)) {
-    if (!current()) return;
-    const resits = attemptsOf(e);
-    const stack = resits.length > 0;
-    if (all) {
+  const originals = exams.filter((x) => !x.parent_id);
+  // Every card's numbers first, all at once (they are in hand); then the warnings, which read
+  // each exam's scores (M1.1h: the numbers no longer trickle in one exam at a time).
+  if (all) {
+    for (const e of originals) {
+      const resits = attemptsOf(e);
+      const stack = resits.length > 0;
       if (stack) {
         const card = cardEl(e.id, 'summary');
         if (card) fillCard(card, cardNumbers(all.summaries[e.id]), true, !!e.diagnostic);
@@ -401,6 +403,10 @@ async function fillNumbers(
         if (card) fillCard(card, cardNumbers(all.exams[a.id]), false, !!a.diagnostic);
       }
     }
+  }
+  for (const e of originals) {
+    if (!current()) return;
+    const resits = attemptsOf(e);
     try {
       const list: { a: Exam; problems: ScoreProblem[] }[] = [];
       for (const a of [e, ...resits]) {

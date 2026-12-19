@@ -73,6 +73,40 @@ export const seAverage = (history: HistoryEntry[], exams: Exam[]): number | null
     exams.map(forGrading),
   );
 
+/**
+ * `yearAverage` for many students at once (decision 40 of M1.1): the exams cross into the
+ * WebAssembly once. Per record the same rule.
+ */
+export const yearAverageMany = (
+  exams: Exam[],
+  recs: readonly (ScoreRecord | null | undefined)[],
+): (number | null)[] =>
+  coreCall(
+    'yearAverageMany',
+    exams.map(forGrading),
+    recs.map((rec) => recordFor(rec, exams)),
+  );
+
+/**
+ * `seAverage` for many students' histories at once (decision 40 of M1.1). Every exam crosses into
+ * the WebAssembly once, in a table; the histories and the exam list name it by index.
+ */
+export function seAverageMany(histories: HistoryEntry[][], exams: Exam[]): (number | null)[] {
+  const table: Exam[] = [];
+  const index = new Map<Exam, number>();
+  const at = (e: Exam): number => {
+    let i = index.get(e);
+    if (i === undefined) {
+      i = table.push(forGrading(e)) - 1;
+      index.set(e, i);
+    }
+    return i;
+  };
+  const examIdx = exams.map(at);
+  const indexed = histories.map((history) => history.map((h) => ({ ...h, exam: at(h.exam) })));
+  return coreCall('seAverageMany', table, indexed, examIdx);
+}
+
 export interface Histogram {
   bins: number[];
   /** Upper bound of each bin; the last includes it. */
@@ -221,3 +255,16 @@ export const trend = (
   rec: ScoreRecord | null | undefined,
   fmt?: AverageFormat,
 ): Trend | null => coreCall('trend', exams.map(forGrading), recordFor(rec, exams), fmt ?? null);
+
+/** `trend` for many students at once (decision 40 of M1.1). */
+export const trendMany = (
+  exams: Exam[],
+  recs: readonly (ScoreRecord | null | undefined)[],
+  fmt?: AverageFormat,
+): (Trend | null)[] =>
+  coreCall(
+    'trendMany',
+    exams.map(forGrading),
+    recs.map((rec) => recordFor(rec, exams)),
+    fmt ?? null,
+  );

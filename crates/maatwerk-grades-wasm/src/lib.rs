@@ -33,6 +33,26 @@ struct AttemptArg {
     grade: Option<f64>,
 }
 
+/// A history entry of `seAverageMany`: the exam as an index into the call's exam table, so each
+/// exam crosses the boundary once however many students took it (M1.1h, decision 40).
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct IndexedEntry {
+    exam: usize,
+    #[serde(default)]
+    question_scores: g::model::QuestionScores,
+    #[serde(default)]
+    r#override: Option<Override>,
+    #[serde(default)]
+    po: Option<PoGrading>,
+}
+
+fn exam_at(table: &[Exam], i: usize) -> Result<&Exam, String> {
+    table
+        .get(i)
+        .ok_or_else(|| format!("exam index {i} outside the table of {}", table.len()))
+}
+
 fn attempts(args: &[AttemptArg]) -> Vec<Attempt<'_>> {
     args.iter()
         .map(|a| Attempt {
@@ -167,6 +187,54 @@ pub fn dispatch(name: &str, args: &str) -> Result<String, String> {
         "seAverage" => {
             let (history, exams): (Vec<HistoryEntry>, Vec<Exam>) = parse(args)?;
             json(g::se_average(&history, &exams))
+        }
+        // More batch forms (M1.1h, decision 40): the mock's vakNumbers for a whole vak. Per
+        // student the same rule as the single form; the exams cross the boundary once.
+        "yearAverageMany" => {
+            let (exams, recs): (Vec<Exam>, Vec<Option<ScoreRecord>>) = parse(args)?;
+            let out: Vec<_> = recs
+                .into_iter()
+                .map(|rec| g::year_average(&exams, &rec.unwrap_or_default()))
+                .collect();
+            json(out)
+        }
+        "trendMany" => {
+            let (exams, recs, fmt): (
+                Vec<Exam>,
+                Vec<Option<ScoreRecord>>,
+                Option<g::AverageFormat>,
+            ) = parse(pad(args, 3))?;
+            let fmt = fmt.unwrap_or_default();
+            let out: Vec<_> = recs
+                .into_iter()
+                .map(|rec| g::trend(&exams, &rec.unwrap_or_default(), fmt))
+                .collect();
+            json(out)
+        }
+        "seAverageMany" => {
+            // (exam table, per student the history with exam indexes, the exams as indexes).
+            let (table, histories, exams): (Vec<Exam>, Vec<Vec<IndexedEntry>>, Vec<usize>) =
+                parse(args)?;
+            let exams = exams
+                .into_iter()
+                .map(|i| exam_at(&table, i).cloned())
+                .collect::<Result<Vec<_>, _>>()?;
+            let mut out = Vec::with_capacity(histories.len());
+            for history in histories {
+                let history = history
+                    .into_iter()
+                    .map(|h| {
+                        Ok(HistoryEntry {
+                            exam: exam_at(&table, h.exam)?.clone(),
+                            question_scores: h.question_scores,
+                            r#override: h.r#override,
+                            po: h.po,
+                        })
+                    })
+                    .collect::<Result<Vec<_>, String>>()?;
+                out.push(g::se_average(&history, &exams));
+            }
+            json(out)
         }
         "stats" => {
             let (grades,): (Vec<f64>,) = parse(args)?;
@@ -421,6 +489,89 @@ mod tests {
     }
 
     #[test]
+    fn average_and_trend_many_equal_one_by_one() {
+        let mut second = exam();
+        second["id"] = json!("f");
+        second["weging"] = json!(2);
+        let mut resit = exam();
+        resit["id"] = json!("h");
+        resit["parent_id"] = json!("e");
+        let exams = json!([exam(), second, resit]);
+        let records = json!([
+            null,
+            {"scores": {"e": {"q1": 8}}},
+            {"scores": {"e": {"q1": 3}, "f": {"q1": 9}, "h": {"q1": 7}}},
+            {"overrides": {"f": {"cijfer": 4.5}}}
+        ]);
+        let fmt = json!({"methode": "afkappen", "decimalen": 2});
+        let years = run("yearAverageMany", json!([exams, records]));
+        let trends = run("trendMany", json!([exams, records, fmt]));
+        let trends_default = run("trendMany", json!([exams, records]));
+        for (i, rec) in records.as_array().unwrap().iter().enumerate() {
+            assert_eq!(
+                years[i],
+                run("yearAverage", json!([exams, rec])),
+                "record {i}"
+            );
+            assert_eq!(
+                trends[i],
+                run("trend", json!([exams, rec, fmt])),
+                "record {i}"
+            );
+            assert_eq!(
+                trends_default[i],
+                run("trend", json!([exams, rec])),
+                "record {i}"
+            );
+        }
+        let pta = |id: &str, parent: Option<&str>| {
+            let mut e = exam();
+            e["id"] = json!(id);
+            e["type"] = json!("pta");
+            e["academic_year"] = json!("2026-2027");
+            if let Some(p) = parent {
+                e["parent_id"] = json!(p);
+            }
+            e
+        };
+        let table = json!([pta("e", None), pta("h", Some("e")), pta("f", None)]);
+        let indexed = json!([
+            [],
+            [{"exam": 0, "questionScores": {"q1": 8}}],
+            [
+                {"exam": 0, "questionScores": {"q1": 4}},
+                {"exam": 1, "questionScores": {"q1": 9}},
+                {"exam": 2, "questionScores": {"q1": 6, "q2": 3}, "override": {"cijfer": 7.5}}
+            ]
+        ]);
+        let ses = run("seAverageMany", json!([table, indexed, [0, 1, 2]]));
+        assert!(ses[2].is_number(), "the SE test must see a number: {ses}");
+        for (i, h) in indexed.as_array().unwrap().iter().enumerate() {
+            let full: Vec<Value> = h
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|e| {
+                    let mut e = e.clone();
+                    e["exam"] = table[e["exam"].as_u64().unwrap() as usize].clone();
+                    e
+                })
+                .collect();
+            assert_eq!(
+                ses[i],
+                run("seAverage", json!([full, table])),
+                "history {i}"
+            );
+        }
+        // An index outside the table is an error, not a panic.
+        let bad = call(
+            "seAverageMany",
+            &json!([table, [[{"exam": 9}]], [0]]).to_string(),
+        );
+        assert!(bad.contains("exam index 9"), "{bad}");
+    }
+
+    #[test]
     fn every_function_answers_without_panicking() {
         let history = json!([{"exam": exam(), "questionScores": {"q1": 8}}]);
         let attempt = json!([{"exam": exam(), "questionScores": {"q1": 8}, "grade": 5.0}]);
@@ -439,6 +590,9 @@ mod tests {
             ("families", json!([[]])),
             ("yearAverage", json!([[exam()], null])),
             ("seAverage", json!([history, [exam()]])),
+            ("yearAverageMany", json!([[exam()], [null]])),
+            ("trendMany", json!([[exam()], [null]])),
+            ("seAverageMany", json!([[exam()], [[{"exam": 0}]], [0]])),
             ("stats", json!([[5.0, 6.0]])),
             ("mean", json!([[5.0, 6.0]])),
             ("statsOfAverages", json!([[5.0, 6.0]])),
