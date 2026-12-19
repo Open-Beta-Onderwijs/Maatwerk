@@ -3,7 +3,7 @@
 // Vite plugin providing `virtual:maatwerk-fixtures`: a synthetic data folder
 // from tools/fixtures (fixed seed, current format), inlined as a MockSeed for the
 // MockApi.
-// MAATWERK_FIXTURE selects the profile (`tiny` default, `school`).
+// MAATWERK_FIXTURE selects the profile (`tiny` default, `school`, `demo`).
 
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

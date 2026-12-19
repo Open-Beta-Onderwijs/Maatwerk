@@ -6,5 +6,9 @@
   "school": {
     "files": 5131,
     "hash": "e244a2095d8d2c001aeb9a2b91e439653710298267ebe18d6e0db61468c076be"
+  },
+  "demo": {
+    "files": 5905,
+    "hash": "b18be568ef0e36b9eca1ba58fedfb636465c74213d5f8bd51e34082305b96dd5"
   }
 }

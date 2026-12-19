@@ -9,17 +9,17 @@ Electron app, is [`docs/archive/phase-2/testing.md`](archive/phase-2/testing.md)
 
 ## Commands
 
-| Command                                                     | What it does                                                                                                                   |
-| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`                                                  | Vitest (UI) and the node tests (`tools/**/*.test.mjs`, `tests/**/*.test.mjs`)                                                  |
-| `cargo test --workspace` (PowerShell)                       | Rust unit and integration tests, the grade rules, the Typst and numbers goldens, the bindings check                            |
-| `npm run test:e2e` / `npm run test:e2e:webkit`              | Builds the mock UI, runs Playwright in Chromium / WebKit, ARIA snapshots included                                              |
-| `npm run catalogue -w ui -- [--views <tags>] [--out <dir>]` | Screenshots of every view (or some sections) for a design check; not a test, not in CI; needs the release `maatwerk-cli`       |
-| `npm run catalogue:compare -w ui -- <before> <after>`       | One HTML page with two catalogue runs side by side                                                                             |
-| `node tools/fixtures/generate.mjs <tiny\|school> <dir>`     | Writes a synthetic data folder (`npm run data:dev` puts `school` in `data/` for `npm run dev`)                                 |
-| `node tools/numbers-golden.mjs` (PowerShell)                | Rewrites the list-screen numbers golden that `numbers_golden.rs` and `ui/tests/numbers-golden.test.ts` check (`/numbers-diff`) |
-| `npm run bindings` (PowerShell)                             | Regenerates `ui/src/bridge/bindings.ts`; `cargo test` fails while it is stale (ADR-0005)                                       |
-| `npm run dev:mock`                                          | The UI in a browser on the in-memory `MockApi` (`MAATWERK_FIXTURE=school` for the big fixture)                                 |
+| Command                                                       | What it does                                                                                                                   |
+| ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`                                                    | Vitest (UI) and the node tests (`tools/**/*.test.mjs`, `tests/**/*.test.mjs`)                                                  |
+| `cargo test --workspace` (PowerShell)                         | Rust unit and integration tests, the grade rules, the Typst and numbers goldens, the bindings check                            |
+| `npm run test:e2e` / `npm run test:e2e:webkit`                | Builds the mock UI, runs Playwright in Chromium / WebKit, ARIA snapshots included                                              |
+| `npm run catalogue -w ui -- [--views <tags>] [--out <dir>]`   | Screenshots of every view (or some sections) for a design check; not a test, not in CI; needs the release `maatwerk-cli`       |
+| `npm run catalogue:compare -w ui -- <before> <after>`         | One HTML page with two catalogue runs side by side                                                                             |
+| `node tools/fixtures/generate.mjs <tiny\|school\|demo> <dir>` | Writes a synthetic data folder (`npm run data:dev` puts `school` in `data/` for `npm run dev`); `demo` also prints a summary   |
+| `node tools/numbers-golden.mjs` (PowerShell)                  | Rewrites the list-screen numbers golden that `numbers_golden.rs` and `ui/tests/numbers-golden.test.ts` check (`/numbers-diff`) |
+| `npm run bindings` (PowerShell)                               | Regenerates `ui/src/bridge/bindings.ts`; `cargo test` fails while it is stale (ADR-0005)                                       |
+| `npm run dev:mock`                                            | The UI in a browser on the in-memory `MockApi` (`MAATWERK_FIXTURE=school` for the big fixture, `demo` for the demo's school)   |
 
 ## The suites
 
@@ -151,7 +151,10 @@ engine or Playwright does:
 
 `tools/fixtures/` is a seeded generator in the current data format; nothing in it is real.
 `tiny` = 1 class (70 files); `school` = 4 subjects, 6 jaarlagen x 4 classes, 600 students, 2
-school years (~5000 files, never committed). `manifest.json` pins a SHA-256 over the generated
+school years (~5000 files, never committed); `demo` = the public demo's made-up wiskunde sectie
+(`demo.mjs`, `demo-content.mjs`; PLAN.md M1.1): six school years up to 2026-2027, about 850
+students a year who keep their id while moving through the classes, about 5900 files, checked by
+`demo.test.mjs`. `manifest.json` pins a SHA-256 over the generated
 tree (`npm test` checks it). Edge cases: bonus and diagnostic questions, `N`, invalid and
 missing scores, a resit chain with another structure, cluster groups, empty and one-student
 exams, diacritics, apostrophes, tussenvoegsels, a very long name, Typst-special characters

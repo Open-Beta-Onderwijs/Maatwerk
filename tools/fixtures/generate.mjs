@@ -3,14 +3,17 @@
 // (docs/reference/data-files-v3.md). No real student data: every name is
 // assembled from the lists below with a seeded PRNG.
 //
-//   node tools/fixtures/generate.mjs <tiny|school> <outDir>
+//   node tools/fixtures/generate.mjs <tiny|school|demo> <outDir>
 //
-// The same name always produces byte-identical files (tools/fixtures/manifest.json).
+// The same name always produces byte-identical files (tools/fixtures/manifest.json). `demo` is
+// the public demo's school (tools/fixtures/demo.mjs, PLAN.md M1.1).
 
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copyFile, examId, groupId, meta, prng, writeJson, writeText } from './common.mjs';
+import { generateDemo } from './demo.mjs';
 import { PO_OBSERVATIES, RUBRICS } from './rubrics.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -20,24 +23,6 @@ const PREV_YEAR = '2024-2025';
 const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
 const SUBJECT_LABEL = { nat: 'nat', bio: 'biol', schk: 'schk', wi: 'wi' };
 const T0 = Date.UTC(2025, 8, 1, 8, 0, 0); // 2025-09-01T08:00:00Z, base for ids and _meta
-
-// mulberry32: small, fast, good enough for fixtures.
-function prng(seed) {
-  let a = seed >>> 0;
-  const next = () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-  return {
-    next,
-    int: (lo, hi) => lo + Math.floor(next() * (hi - lo + 1)),
-    pick: (arr) => arr[Math.floor(next() * arr.length)],
-    chance: (p) => next() < p,
-  };
-}
 
 const VOORNAMEN = [
   'Anna',
@@ -120,38 +105,6 @@ const OBS_NAMEN = [
   'Leesfout in de vraag',
 ];
 
-const iso = (ms) => new Date(ms).toISOString();
-const meta = (ms, by, rev = 1) => ({
-  rev,
-  createdBy: by,
-  createdAt: iso(ms),
-  updatedBy: by,
-  updatedAt: iso(ms + 86_400_000),
-});
-const slug = (s) =>
-  s
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-// Mirrors Store.makeExamId (store.js:757-763) for the ids written into fixtures.
-const examId = (subject, title, year) => `${subject}-${slug(title)}-${year.replace('/', '-')}`;
-const groupId = (name, year) => `${slug(name)}-${year}`;
-
-function writeJson(root, rel, data) {
-  const abs = path.join(root, rel);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, JSON.stringify(data, null, 2) + '\n');
-}
-function writeText(root, rel, text) {
-  const abs = path.join(root, rel);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.writeFileSync(abs, text);
-}
-function copyFile(root, from, rel) {
-  const abs = path.join(root, rel);
-  fs.mkdirSync(path.dirname(abs), { recursive: true });
-  fs.copyFileSync(from, abs);
-}
 const copyAsset = (root, asset, rel) => copyFile(root, path.join(HERE, 'assets', asset), rel);
 
 const PROFILES = {
@@ -680,9 +633,12 @@ function makeScores(p, rMain, students, groups, exams, observaties) {
 }
 
 export function generate(name, root) {
+  if (name === 'demo') return generateDemo(root).root;
   const p = PROFILES[name];
   if (!p)
-    throw new Error(`unknown fixture '${name}' (expected ${Object.keys(PROFILES).join(', ')})`);
+    throw new Error(
+      `unknown fixture '${name}' (expected ${[...Object.keys(PROFILES), 'demo'].join(', ')})`,
+    );
   const r = prng(p.seed);
   fs.mkdirSync(root, { recursive: true });
 
@@ -774,13 +730,14 @@ export function treeHash(root) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [name, out] = process.argv.slice(2);
   if (!name || !out) {
-    console.error('usage: node tools/fixtures/generate.mjs <tiny|school> <outDir>');
+    console.error('usage: node tools/fixtures/generate.mjs <tiny|school|demo> <outDir>');
     process.exit(2);
   }
   if (fs.existsSync(out) && fs.readdirSync(out).length) {
     console.error(`refusing to write into non-empty ${out}`);
     process.exit(1);
   }
-  generate(name, out);
+  if (name === 'demo') console.log(generateDemo(out).summary);
+  else generate(name, out);
   console.log(JSON.stringify({ [name]: treeHash(out) }));
 }
