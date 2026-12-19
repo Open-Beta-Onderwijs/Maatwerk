@@ -7,6 +7,7 @@
 // affected by style-src.
 
 import type { Plugin } from 'vite';
+import { isMockMode } from './modes.ts';
 
 const COMMON = {
   'default-src': ["'self'"],
@@ -45,14 +46,14 @@ export const APP_CSP = render({
  */
 export const MOCK_CSP = render({ ...COMMON, 'connect-src': ["'self'", 'blob:'] });
 
-/** Adds MOCK_CSP as a meta tag to every page of `vite build --mode mock`. */
+/** Adds MOCK_CSP as a meta tag to every page of `vite build --mode mock` (and `--mode demo`). */
 export function mockCsp(): Plugin {
   let enabled = false;
   return {
     name: 'maatwerk-mock-csp',
     apply: 'build',
     configResolved(config) {
-      enabled = config.mode === 'mock';
+      enabled = isMockMode(config.mode);
     },
     transformIndexHtml(html) {
       if (!enabled) return html;

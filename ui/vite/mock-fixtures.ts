@@ -3,7 +3,8 @@
 // Vite plugin providing `virtual:maatwerk-fixtures`: a synthetic data folder
 // from tools/fixtures (fixed seed, current format), inlined as a MockSeed for the
 // MockApi.
-// MAATWERK_FIXTURE selects the profile (`tiny` default, `school`, `demo`).
+// MAATWERK_FIXTURE selects the profile (`tiny` default, `school`, `demo`); `--mode demo` defaults
+// to `demo`.
 
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -43,14 +44,18 @@ function snapshotFixture(name: string) {
 }
 
 export function mockFixtures(): Plugin {
+  let fallback = 'tiny';
   return {
     name: 'maatwerk-mock-fixtures',
+    configResolved(config) {
+      if (config.mode === 'demo') fallback = 'demo';
+    },
     resolveId(id) {
       return id === ID ? `\0${ID}` : undefined;
     },
     load(id) {
       if (id !== `\0${ID}`) return undefined;
-      const seed = snapshotFixture(process.env.MAATWERK_FIXTURE ?? 'tiny');
+      const seed = snapshotFixture(process.env.MAATWERK_FIXTURE ?? fallback);
       return `export default ${JSON.stringify(seed)};`;
     },
   };

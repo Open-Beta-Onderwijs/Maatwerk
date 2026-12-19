@@ -1,0 +1,153 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The public demo (M1.1b): role picker and banner. Only the demo build loads this file. */
+
+/* ── Role picker (decision 25) ─────────────────────────────────────────────── */
+.demo-picker {
+  --demo-ink: var(--brand);
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  padding: 32px 24px 96px;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--text);
+}
+:root[data-theme='dark'] .demo-picker {
+  --demo-ink: var(--text);
+}
+.demo-picker-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.demo-picker-wordmark {
+  width: min(320px, 60vw);
+  height: auto;
+  margin-bottom: 12px;
+}
+.demo-picker-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 600;
+}
+.demo-picker-hint {
+  margin: 0;
+  color: var(--muted);
+}
+.demo-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+.demo-role {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 240px;
+  padding: 24px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+.demo-role:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+.demo-role:focus-visible {
+  outline: 2px solid var(--demo-ink);
+  outline-offset: 3px;
+}
+.demo-role .avatar {
+  margin-bottom: 8px;
+}
+.demo-role-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+.demo-role-name {
+  color: var(--muted);
+  font-size: var(--fs-secondary);
+}
+.demo-role-text {
+  margin-top: 6px;
+  font-size: var(--fs-secondary);
+  line-height: 1.45;
+}
+.demo-picker-about {
+  position: absolute;
+  left: 28px;
+  bottom: 22px;
+  padding: 6px 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.demo-picker-about:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo-role,
+  .demo-role:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ── Banner (decision 25): over every screen, bottom centre; dialogs and toasts stay above ── */
+.demo-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 12px;
+  z-index: calc(var(--z-menu) - 1);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  background: var(--warn-soft);
+  color: var(--text);
+  box-shadow: var(--shadow-popover);
+  font-size: var(--fs-secondary);
+  transform: translateX(-50%);
+}
+.demo-banner-link {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.demo-banner-link:hover {
+  text-decoration: underline;
+}
+.demo-banner-link:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}

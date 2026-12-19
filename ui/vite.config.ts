@@ -7,7 +7,9 @@ import { defineConfig } from 'vitest/config';
 import { bundleLicences } from './vite/bundle-licences.ts';
 import { mockCsp } from './vite/csp.ts';
 import { mockEmojiFont } from './vite/emoji-font.ts';
+import { demoGuard } from './vite/demo-guard.ts';
 import { gradesWasm } from './vite/grades-wasm.ts';
+import { isMockMode } from './vite/modes.ts';
 import { mockFixtures } from './vite/mock-fixtures.ts';
 
 // "Over Maatwerk" shows the workspace version and the git build it came from,
@@ -24,7 +26,10 @@ try {
 }
 
 // Tauri expects a fixed dev port; see src-tauri/tauri.conf.json (devUrl).
-export default defineConfig({
+// `--mode mock`: the in-memory backend (e2e, catalogue). `--mode demo`: the mock plus the public
+// demo (role picker, banner, canned AI; decisions 25, 26). Both are compile-time constants, so
+// neither the mock nor the demo is bundled into the app.
+export default defineConfig(({ mode }) => ({
   clearScreen: false,
   plugins: [
     gradesWasm(),
@@ -32,6 +37,7 @@ export default defineConfig({
     mockFixtures(),
     mockCsp(),
     mockEmojiFont(),
+    demoGuard(),
     // The splash in index.html shows the version before any script runs (F-06).
     {
       name: 'maatwerk-version-html',
@@ -41,6 +47,8 @@ export default defineConfig({
   define: {
     __MAATWERK_VERSION__: JSON.stringify(version),
     __MAATWERK_BUILD__: JSON.stringify(build),
+    __MAATWERK_MOCK__: JSON.stringify(isMockMode(mode)),
+    __MAATWERK_DEMO__: JSON.stringify(mode === 'demo'),
   },
   server: {
     port: 1420,
@@ -66,4 +74,4 @@ export default defineConfig({
     // Set before the worker starts: Node reads TZ once.
     env: { TZ: 'Europe/Amsterdam' },
   },
-});
+}));

@@ -16,7 +16,7 @@ import { showSplashError, startFailureText } from './shell/splash';
 import { persistentError } from './shell/toast';
 
 // Dev and mock builds also get a theme menu (Ctrl+Alt+T).
-installLook(import.meta.env.DEV || import.meta.env.MODE === 'mock');
+installLook(import.meta.env.DEV || __MAATWERK_MOCK__);
 revealLoadedFrames();
 blockFileDrops();
 installScrollbarGutter();

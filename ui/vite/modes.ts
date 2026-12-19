@@ -1,0 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// The Vite modes of the browser builds: `mock` (e2e, catalogue) and `demo` (the public demo on
+// top of the mock, decisions 25-27). Every other mode is the Tauri app.
+
+export const isMockMode = (mode: string): boolean => mode === 'mock' || mode === 'demo';

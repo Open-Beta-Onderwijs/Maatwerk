@@ -1412,6 +1412,23 @@ export class MockApi implements MaatwerkApi {
     return null;
   }
 
+  /**
+   * The demo's role picker (decision 25): logs in without a PIN, with the same role checks as
+   * `verifyPin`. Only the demo build calls it.
+   */
+  async loginWithoutPin(userId: string, role: string): Promise<void> {
+    this.record('loginWithoutPin', [userId, role]);
+    this.login(userId, role);
+  }
+
+  /** The text files under `prefix`, without the session checks (the demo's set-up). */
+  peekFiles(prefix: string): { path: string; text: string }[] {
+    return [...this.files.keys()]
+      .filter((p) => p.startsWith(prefix))
+      .sort()
+      .map((path) => ({ path, text: this.readText(path) ?? '' }));
+  }
+
   private login(userId: string, role: string | undefined): void {
     const r = role ?? (this.rights.readUser(userId).isAdmin === true ? 'beheer' : 'docent');
     if (!this.rights.roleAllowed(userId, r)) {
