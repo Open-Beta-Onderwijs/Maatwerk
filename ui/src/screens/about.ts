@@ -22,6 +22,29 @@ const TEXTS = {
   notices: () => import('../../../THIRD_PARTY_NOTICES.txt?raw'),
 } as const;
 
+/**
+ * "Gegevensmap" and "Probleem melden": paths on this computer. Not in the demo, which has no
+ * data folder (decision 26).
+ */
+const LOCAL_HTML = `
+    <h3>Gegevensmap</h3>
+    <p>Map: <span class="about-url about-datadir">Laden…</span></p>
+    <p class="small muted about-datasource"></p>
+    <div class="about-actions">
+      <button class="btn btn--secondary hidden" data-about-action="choose-folder">Andere map kiezen…</button>
+    </div>
+    <p class="choose-folder-status" role="status"></p>
+    <h3>Probleem melden</h3>
+    <p>
+      Ging er iets mis? Beschrijf wat je deed en wat er gebeurde, en stuur het logbestand van
+      die dag mee naar de beheerder. De logbestanden staan op deze computer, niet in de gedeelde
+      map, en bevatten alleen technische meldingen.
+    </p>
+    <p>Map met logbestanden: <span class="about-url about-logdir">Laden…</span></p>
+    <div class="about-actions">
+      <button class="btn btn--secondary" data-about-action="open-logs">Map met logbestanden openen</button>
+    </div>`;
+
 function aboutHtml(version: string, build: string): string {
   return `
     <div class="about-modal">
@@ -45,23 +68,7 @@ function aboutHtml(version: string, build: string): string {
       Maatwerk bevat software, lettertypen en Typst-pakketten van derden, elk onder een eigen
       licentie (zie "Licenties van derden").
     </p>
-    <h3>Gegevensmap</h3>
-    <p>Map: <span class="about-url about-datadir">Laden…</span></p>
-    <p class="small muted about-datasource"></p>
-    <div class="about-actions">
-      <button class="btn btn--secondary hidden" data-about-action="choose-folder">Andere map kiezen…</button>
-    </div>
-    <p class="choose-folder-status" role="status"></p>
-    <h3>Probleem melden</h3>
-    <p>
-      Ging er iets mis? Beschrijf wat je deed en wat er gebeurde, en stuur het logbestand van
-      die dag mee naar de beheerder. De logbestanden staan op deze computer, niet in de gedeelde
-      map, en bevatten alleen technische meldingen.
-    </p>
-    <p>Map met logbestanden: <span class="about-url about-logdir">Laden…</span></p>
-    <div class="about-actions">
-      <button class="btn btn--secondary" data-about-action="open-logs">Map met logbestanden openen</button>
-    </div>
+    ${__MAATWERK_DEMO__ ? '' : LOCAL_HTML}
     <div class="about-actions">
       <button class="btn btn--secondary" data-about-text="licence">Licentietekst (AGPL-3.0)</button>
       <button class="btn btn--secondary" data-about-text="notices">Licenties van derden</button>
@@ -98,8 +105,10 @@ function wireAbout(root: HTMLElement): void {
     root
       .querySelector('[data-about-action="wat-is-nieuw"]')
       ?.addEventListener('click', () => showRecentChanges());
-    wireProblemReport(root, window.maatwerk);
-    wireDataFolder(root, window.maatwerk);
+    if (!__MAATWERK_DEMO__) {
+      wireProblemReport(root, window.maatwerk);
+      wireDataFolder(root, window.maatwerk);
+    }
   }
 }
 

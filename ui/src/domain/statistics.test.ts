@@ -9,12 +9,18 @@ import {
   pct,
   rttiPercents,
   scorePoints,
+  seAverage,
+  seAverageMany,
+  trend,
+  trendMany,
+  yearAverage,
+  yearAverageMany,
   shownAverage,
   shownDifference,
   statsOfAverages,
   type AverageFormat,
 } from './statistics';
-import type { Exam } from './types';
+import type { Exam, ScoreRecord } from './types';
 
 const YEAR = '2026-2027';
 
@@ -110,5 +116,38 @@ describe('the step 38 answers A, B, D through WASM', () => {
       null,
       0,
     ]);
+  });
+});
+
+describe('the batch forms equal one call per student (decision 40 of M1.1)', () => {
+  const pta = (id: string, fields: Partial<Exam> = {}) =>
+    entry(id, 0, 10, { type: 'pta', weging: 1, ...fields }).exam;
+  const exams = [pta('a'), pta('b', { weging: 2 }), pta('c', { parent_id: 'a', attempt: 2 })];
+  const recs: (ScoreRecord | null)[] = [
+    null,
+    { student_id: '1', scores: { a: { q1: 6 } } },
+    { student_id: '2', scores: { a: { q1: 3 }, b: { q1: 9 }, c: { q1: 7 } } },
+    { student_id: '3', overrides: { b: { cijfer: 4.5 } } },
+  ] as ScoreRecord[];
+  const fmt: AverageFormat = { methode: 'afkappen', decimalen: 2 };
+
+  it('year average and trend', () => {
+    expect(yearAverageMany(exams, recs)).toEqual(recs.map((r) => yearAverage(exams, r)));
+    expect(trendMany(exams, recs, fmt)).toEqual(recs.map((r) => trend(exams, r, fmt)));
+  });
+
+  it('SE average, also when a history holds a copy of an exam in the list', () => {
+    const histories: HistoryEntry[][] = [
+      [],
+      [{ exam: exams[0]!, questionScores: { q1: 8 } }],
+      [
+        { exam: { ...exams[0]! }, questionScores: { q1: 4 } },
+        { exam: exams[2]!, questionScores: { q1: 9 } },
+        { exam: exams[1]!, questionScores: { q1: 5 }, override: { cijfer: 7.5 } },
+      ],
+    ];
+    const many = seAverageMany(histories, exams);
+    expect(many[2]).not.toBeNull();
+    expect(many).toEqual(histories.map((h) => seAverage(h, exams)));
   });
 });

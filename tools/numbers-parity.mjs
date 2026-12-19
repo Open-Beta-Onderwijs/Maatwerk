@@ -3,7 +3,7 @@
 // mirror (ui/tests/numbers-parity.test.ts) on a generated fixture, for every year and vak. Run
 // from PowerShell (cargo, see CLAUDE.md):
 //
-//   node tools/numbers-parity.mjs <tiny|school> [a0|a1|a2|k0|k1|k2 [a0..k2]]
+//   node tools/numbers-parity.mjs <tiny|school|demo> [a0|a1|a2|k0|k1|k2 [a0..k2]]
 //
 // The optional formats are the school's Cijfergemiddelden for r and SE (default a1 a1), written
 // into the fixture's instellingen.json.
@@ -21,8 +21,8 @@ import { generate } from './fixtures/generate.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const [name, rArg = 'a1', seArg = rArg] = process.argv.slice(2);
 const FORMAT = /^[ak][012]$/;
-if (!['tiny', 'school'].includes(name) || !FORMAT.test(rArg) || !FORMAT.test(seArg)) {
-  console.error('usage: node tools/numbers-parity.mjs <tiny|school> [a0..k2 [a0..k2]]');
+if (!['tiny', 'school', 'demo'].includes(name) || !FORMAT.test(rArg) || !FORMAT.test(seArg)) {
+  console.error('usage: node tools/numbers-parity.mjs <tiny|school|demo> [a0..k2 [a0..k2]]');
   process.exit(2);
 }
 const fmt = (f) => ({ methode: f[0] === 'a' ? 'afronden' : 'afkappen', decimalen: Number(f[1]) });

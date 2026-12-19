@@ -12,6 +12,9 @@ node_modules/
 # Build output
 /ui/dist/
 /ui/dist-mock/
+/ui/dist-demo/
+/ui/dist-pages/
+/ui/dist-readme/
 /ui/dist-catalogue/
 /ui/test-results/
 /ui/playwright-report/

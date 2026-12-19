@@ -6,6 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
+import { isMockMode } from './modes.ts';
 
 const SOURCE = new URL(
   '../../crates/maatwerk-core/assets/fonts/NotoColorEmoji-COLRv1.ttf',
@@ -18,7 +19,7 @@ export function mockEmojiFont(): Plugin {
   return {
     name: 'maatwerk-mock-emoji-font',
     configResolved(config) {
-      enabled = config.mode === 'mock';
+      enabled = isMockMode(config.mode);
     },
     configureServer(server) {
       if (!enabled) return;

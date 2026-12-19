@@ -9,6 +9,7 @@ import type { Json } from '../api';
 import { backendError } from '../errors';
 import type {
   AiApi,
+  AiMessage,
   AiConversations,
   AiDetection,
   AiEvent,
@@ -27,6 +28,7 @@ import type {
   PickedAttachment,
   ProviderKey,
   SyllabusList,
+  TranscriptStep,
   TurnResult,
 } from '../ai-api';
 
@@ -64,6 +66,8 @@ export interface MockTurn {
   append?: string;
   answer?: string;
   outcome?: TurnResult['outcome'];
+  /** Where `append` goes: the end of the file (default) or before its last line (the demo). */
+  at?: 'end' | 'beforeLastLine';
 }
 
 const defaultSettings = (): AiSettings => ({
@@ -103,10 +107,21 @@ export class MockAi implements AiApi {
   failCommit = false;
   /** Images every proposal holds (review 32 m4, m5). */
   proposalImages: ImageProposal[] = [];
+  /** Scripts every turn that `nextTurn` does not (the demo's canned answers, M1.1b). */
+  script: ((request: AiSendRequest) => MockTurn) | null = null;
+  /** What `syllabusList` reports (the demo shows wiskunde files and no machine path). */
+  syllabus: SyllabusList = {
+    folder: '/mock/syllabus',
+    files: ['Syllabus natuurkunde havo 2026.pdf'],
+  };
+  /** A finished conversation each user sees on these opdrachten (the demo, M1.1b). */
+  readonly seeded = new Map<string, { provider: ProviderKey; messages: AiMessage[] }>();
   readonly calls: { method: string; args: unknown[] }[] = [];
   private settings = new Map<string, AiSettings>();
   private conversationsBy = new Map<string, Conversation>();
-  private proposals = new Map<string, { base: string; append: string }>();
+  private proposals = new Map<string, Placed>();
+  /** Conversations ended with "Nieuw gesprek": their seed does not come back. */
+  private cleared = new Set<string>();
   private contexts = new Map<string, Json>();
   private running = new Map<string, { provider: ProviderKey; stop: boolean }>();
 
@@ -213,7 +228,11 @@ export class MockAi implements AiApi {
     const k = this.convKey(gebruiker, opdrachtId, provider);
     let c = this.conversationsBy.get(k);
     if (!c) {
-      c = { provider, messages: [] };
+      const seed = this.cleared.has(k) ? undefined : this.seeded.get(opdrachtId);
+      c = {
+        provider,
+        messages: seed?.provider === provider ? structuredClone(seed.messages) : [],
+      };
       this.conversationsBy.set(k, c);
     }
     return c;
@@ -237,7 +256,7 @@ export class MockAi implements AiApi {
     }
     const run = { provider, stop: false };
     this.running.set(opdrachtId, run);
-    const script = this.nextTurn ?? {};
+    const script = this.nextTurn ?? this.script?.(request) ?? {};
     this.nextTurn = null;
     const conv = this.conv(gebruiker, opdrachtId, provider);
     conv.messages.push({
@@ -256,11 +275,13 @@ export class MockAi implements AiApi {
       { kind: 'text', text: 'Ik heb een regel toegevoegd.' },
     ];
     const started = Date.now();
+    const steps: TranscriptStep[] = [];
     try {
       for (const e of events) {
         if (this.stepDelayMs) await new Promise((r) => setTimeout(r, this.stepDelayMs));
         if (run.stop) break;
         onEvent(e);
+        if (e.kind === 'step') steps.push({ step: e.step, title: e.title, error: false });
       }
       if (this.untilStopped) {
         this.untilStopped = false;
@@ -273,8 +294,9 @@ export class MockAi implements AiApi {
       const base = request.buffers['opdracht.typ'] ?? '';
       let proposal: Proposal | null = null;
       if (outcome === 'proposal') {
-        this.proposals.set(this.convKey(gebruiker, opdrachtId, provider), { base, append });
-        proposal = mockProposal(base, append);
+        const placed = { base, append, at: script.at ?? 'end' };
+        this.proposals.set(this.convKey(gebruiker, opdrachtId, provider), placed);
+        proposal = mockProposal(placed);
       }
       const answer = run.stop ? null : (script.answer ?? 'Ik heb een regel toegevoegd.');
       conv.messages.push({
@@ -290,7 +312,7 @@ export class MockAi implements AiApi {
                 ? 'failed'
                 : 'finished',
           elapsedMs: Date.now() - started,
-          steps: [],
+          steps,
           lines: [],
           authFailed: outcome === 'notLoggedIn',
           fixRounds: 0,
@@ -322,6 +344,8 @@ export class MockAi implements AiApi {
 
   async conversations(gebruiker: string, opdrachtId: string): Promise<AiConversations> {
     this.rights.requireOwnAi(gebruiker);
+    const seed = this.seeded.get(opdrachtId);
+    if (seed) this.conv(gebruiker, opdrachtId, seed.provider);
     const prefix = `${gebruiker}/${opdrachtId}/`;
     const open = [...this.conversationsBy.entries()]
       .filter(([k, c]) => k.startsWith(prefix) && c.messages.length > 0)
@@ -344,6 +368,7 @@ export class MockAi implements AiApi {
     const k = this.convKey(gebruiker, opdrachtId, provider);
     this.conversationsBy.delete(k);
     this.proposals.delete(k);
+    this.cleared.add(k);
   }
 
   private saved(gebruiker: string, opdrachtId: string, provider: ProviderKey) {
@@ -359,9 +384,9 @@ export class MockAi implements AiApi {
     current: Record<string, string>,
   ): Promise<ProposalView> {
     this.rights.requireOwnAi(gebruiker);
-    const { base, append } = this.saved(gebruiker, opdrachtId, provider);
-    const status = appendStatus(base, current['opdracht.typ'] ?? base);
-    const proposal = { ...mockProposal(base, append), images: this.proposalImages };
+    const placed = this.saved(gebruiker, opdrachtId, provider);
+    const status = placedStatus(placed, current['opdracht.typ'] ?? placed.base);
+    const proposal = { ...mockProposal(placed), images: this.proposalImages };
     return { proposal, statuses: { 'opdracht.typ': [status] } };
   }
 
@@ -376,10 +401,10 @@ export class MockAi implements AiApi {
     this.record('apply', [gebruiker, opdrachtId, provider, current, hunks, images]);
     this.rights.requireOwnAi(gebruiker);
     if (this.applyDelayMs) await new Promise((r) => setTimeout(r, this.applyDelayMs));
-    const { base, append } = this.saved(gebruiker, opdrachtId, provider);
-    const text = current['opdracht.typ'] ?? base;
+    const placed = this.saved(gebruiker, opdrachtId, provider);
+    const text = current['opdracht.typ'] ?? placed.base;
     const chosen = hunks['opdracht.typ']?.includes(0) ?? false;
-    const status = appendStatus(base, text);
+    const status = placedStatus(placed, text);
     const ok = chosen && status.kind === 'clean';
     const conv = this.conv(gebruiker, opdrachtId, provider);
     const last = [...conv.messages].reverse().find((m) => m.run?.proposal);
@@ -388,7 +413,7 @@ export class MockAi implements AiApi {
     return {
       files: {
         'opdracht.typ': {
-          text: ok ? text + append : text,
+          text: ok ? place(text, placed) : text,
           applied: ok ? [0] : [],
           conflicts: chosen && !ok ? [0] : [],
         },
@@ -451,7 +476,7 @@ export class MockAi implements AiApi {
   }
 
   async syllabusList(): Promise<SyllabusList> {
-    return { folder: '/mock/syllabus', files: ['Syllabus natuurkunde havo 2026.pdf'] };
+    return structuredClone(this.syllabus);
   }
 
   async openSyllabusFolder(): Promise<void> {
@@ -470,14 +495,39 @@ function lines(text: string): string[] {
   return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 }
 
-function mockProposal(base: string, append: string): Proposal {
+/** A proposal: `append` added to `base` at the end or before its last line. */
+interface Placed {
+  base: string;
+  append: string;
+  at: 'end' | 'beforeLastLine';
+}
+
+/** The line index `append` goes in at, in a text of `count` lines. */
+const insertAt = (count: number, at: Placed['at']) =>
+  at === 'end' ? count : Math.max(0, count - 1);
+
+/** `text` with the proposal's lines put in. */
+function place(text: string, p: Placed): string {
+  const ls = lines(text);
+  const i = insertAt(ls.length, p.at);
+  return [...ls.slice(0, i), p.append, ...ls.slice(i)].join('');
+}
+
+function mockProposal(p: Placed): Proposal {
   return {
     files: [
       {
         path: 'opdracht.typ',
-        base,
-        proposed: base + append,
-        hunks: [{ id: 0, baseStart: lines(base).length, baseLines: [], newLines: lines(append) }],
+        base: p.base,
+        proposed: place(p.base, p),
+        hunks: [
+          {
+            id: 0,
+            baseStart: insertAt(lines(p.base).length, p.at),
+            baseLines: [],
+            newLines: lines(p.append),
+          },
+        ],
       },
     ],
     images: [],
@@ -485,10 +535,10 @@ function mockProposal(base: string, append: string): Proposal {
   };
 }
 
-/** The appended hunk fits while the base's last line is still the text's last line. */
-function appendStatus(base: string, current: string): HunkStatus {
-  const last = lines(base).at(-1) ?? '';
+/** The hunk fits while the base's last line is still the text's last line. */
+function placedStatus(p: Placed, current: string): HunkStatus {
+  const last = lines(p.base).at(-1) ?? '';
   return current.endsWith(last)
-    ? { kind: 'clean', at: lines(current).length }
+    ? { kind: 'clean', at: insertAt(lines(current).length, p.at) }
     : { kind: 'conflict' };
 }

@@ -401,7 +401,7 @@ no folder is converted: M-MIG-6 replaces them.
 On a Mac (macOS 12 or newer), with the CI artifact `maatwerk-macos-universal`, on a copy of
 the data in OneDrive or a local folder:
 
-- [ ] **M-MAC-1** Install as in README "macOS": the `.dmg`, drag to Programma's, "Toch openen"
+- [ ] **M-MAC-1** Install as in `docs/install.md` "macOS": the `.dmg`, drag to Programma's, "Toch openen"
       once. The next start opens without a question. "Over Maatwerk" shows the version.
 - [ ] **M-MAC-2** First start: "Kies de gegevensmap" (M-START-8); choose the copy. The app
       restarts on it; the next start goes straight there.
@@ -421,12 +421,12 @@ the data in OneDrive or a local folder:
       deze Mac" and Safari > Over Safari. Maatwerk either starts normally, or the splash says
       "Maatwerk kan niet starten: deze computer kan de rekenmodule (WebAssembly) niet laden"
       (the webview does not know the CSP's `'wasm-unsafe-eval'`). If the message appears, the
-      minimum macOS/Safari in README "macOS" is raised to the first version that starts.
+      minimum macOS/Safari in `docs/install.md` "macOS" is raised to the first version that starts.
 
 ## Linux (M-LNX, step 16b)
 
 On a Linux PC (Ubuntu 24.04 or Mint 22), with the CI artifact `maatwerk-linux-x86_64`, on a
-local copy of the shared folder synced as in README "Linux: the shared folder":
+local copy of the shared folder synced as in `docs/install.md` "Linux: the shared folder":
 
 - [ ] **M-LNX-1** `.deb`: `sudo apt install ./maatwerk-linux-amd64.deb`; Maatwerk is in the
       app menu with its icon and starts. "Over Maatwerk" shows the version.

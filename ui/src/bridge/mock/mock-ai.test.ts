@@ -77,3 +77,51 @@ describe('MockAi', () => {
     expect(await ai.context('gebr-1', 'opd-1')).toEqual({ guide: true });
   });
 });
+
+describe('MockAi demo hooks (M1.1b)', () => {
+  const base = '#let render_opgaven() = [\n  #opgave()[]\n]\n';
+
+  it('a script places its lines before the last line and applies them there', async () => {
+    const ai = new MockAi();
+    ai.script = (r) => ({ append: `  // ${r.message}\n`, at: 'beforeLastLine', answer: 'Klaar.' });
+    const result = await ai.send('gebr-1', 'opd-1', 'claude', request(base), () => {});
+    expect(result.answer).toBe('Klaar.');
+    const file = result.proposal!.files[0]!;
+    expect(file.proposed).toBe('#let render_opgaven() = [\n  #opgave()[]\n  // Voeg iets toe\n]\n');
+    expect(file.hunks[0]!.baseStart).toBe(2);
+    const applied = await ai.apply(
+      'gebr-1',
+      'opd-1',
+      'claude',
+      { 'opdracht.typ': base },
+      {
+        'opdracht.typ': [0],
+      },
+    );
+    expect(applied.files['opdracht.typ']!.text).toBe(file.proposed);
+  });
+
+  it('nextTurn still wins over the script', async () => {
+    const ai = new MockAi();
+    ai.script = () => ({ answer: 'script' });
+    ai.nextTurn = { answer: 'eenmalig', append: '' };
+    const result = await ai.send('gebr-1', 'opd-1', 'claude', request(base), () => {});
+    expect(result.answer).toBe('eenmalig');
+  });
+
+  it('every user sees a seeded conversation, and can start a new one', async () => {
+    const ai = new MockAi();
+    ai.seeded.set('opd-1', {
+      provider: 'claude',
+      messages: [{ fromTeacher: true, text: 'Hallo', at: '2026-12-01T09:00:00Z' }],
+    });
+    for (const user of ['gebr-1', 'gebr-2']) {
+      expect((await ai.conversations(user, 'opd-1')).open).toEqual(['claude']);
+      expect((await ai.conversation(user, 'opd-1', 'claude')).messages).toHaveLength(1);
+    }
+    expect((await ai.conversations('gebr-1', 'opd-2')).open).toEqual([]);
+    await ai.newConversation('gebr-1', 'opd-1', 'claude');
+    expect((await ai.conversations('gebr-1', 'opd-1')).open).toEqual([]);
+    expect((await ai.conversations('gebr-2', 'opd-1')).open).toEqual(['claude']);
+  });
+});

@@ -161,8 +161,66 @@ function flipTransform(from: DOMRect, to: DOMRect): string {
   return `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${s})`;
 }
 
+/**
+ * After the backend accepted the login: the session, then Leerlingen. Also the demo's role
+ * picker (`src/demo/role-picker.ts`), which logs in without a PIN.
+ */
+export async function enterApp(
+  container: HTMLElement,
+  fresh: LoginUser,
+  role: LoginRole,
+  subject: string,
+): Promise<void> {
+  const gast = role === 'gast';
+  setGuest(gast);
+  if (!gast) Store.cacheUser(fresh);
+  // Score saves still queued belong to the previous user (review 3b M1).
+  await scoreSavesDone();
+  try {
+    await startSession(fresh, role, subject);
+  } catch (e) {
+    // The backend accepted the login, a later step failed: no half session stays (review 1.0
+    // m9, 08 m4). The caller shows the message.
+    endSession();
+    throw new Error(`Inloggen is niet gelukt. ${userMessage(e)}`, { cause: e });
+  }
+  navigateTo('leerlingen');
+  // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
+  container.replaceChildren();
+}
+
+async function startSession(fresh: LoginUser, role: LoginRole, subject: string): Promise<void> {
+  const gast = role === 'gast';
+  Store.setActiveUser(
+    fresh,
+    role === 'voorzitter' || role === 'secretaris'
+      ? { bestuur: subject, kind: role }
+      : gast
+        ? { gast: subject }
+        : null,
+  );
+  // The teacher's own look (F-18) before the main screen is shown.
+  applyUserLook(fresh);
+  await Store.initSubject(subject);
+  // Only a convenience for the next start: it never fails the login (08 m4).
+  await Store.saveLastSession(subject, fresh.id).catch((e: unknown) =>
+    console.warn('[login] last session', e),
+  );
+  await showUserBadge(fresh, subject);
+}
+
 export async function renderStartup(): Promise<void> {
   const container = document.getElementById('screen-startup') as HTMLElement;
+  if (__MAATWERK_DEMO__) {
+    // The demo: a role picker instead of vak tiles and PINs (decision 25).
+    const { renderRolePicker } = await import('../../demo/role-picker');
+    try {
+      await renderRolePicker(container);
+    } finally {
+      hideSplash();
+    }
+    return;
+  }
   try {
     const [users, session] = await Promise.all([
       Store.loadUsers(),
@@ -357,45 +415,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
     busy = false;
   }
 
-  async function logIn(fresh: LoginUser, role: LoginRole): Promise<void> {
-    const subject = vak!;
-    const gast = role === 'gast';
-    setGuest(gast);
-    if (!gast) Store.cacheUser(fresh);
-    // Score saves still queued belong to the previous user (review 3b M1).
-    await scoreSavesDone();
-    try {
-      await startSession(fresh, role, subject);
-    } catch (e) {
-      // The backend accepted the login, a later step failed: no half session stays (review 1.0
-      // m9, 08 m4). The caller shows the message.
-      endSession();
-      throw new Error(`Inloggen is niet gelukt. ${userMessage(e)}`, { cause: e });
-    }
-    navigateTo('leerlingen');
-    // The PIN fields would clash with the ids of the "Pincode wijzigen" dialog.
-    container.replaceChildren();
-  }
-
-  async function startSession(fresh: LoginUser, role: LoginRole, subject: string): Promise<void> {
-    const gast = role === 'gast';
-    Store.setActiveUser(
-      fresh,
-      role === 'voorzitter' || role === 'secretaris'
-        ? { bestuur: subject, kind: role }
-        : gast
-          ? { gast: subject }
-          : null,
-    );
-    // The teacher's own look (F-18) before the main screen is shown.
-    applyUserLook(fresh);
-    await Store.initSubject(subject);
-    // Only a convenience for the next start: it never fails the login (08 m4).
-    await Store.saveLastSession(subject, fresh.id).catch((e: unknown) =>
-      console.warn('[login] last session', e),
-    );
-    await showUserBadge(fresh, subject);
-  }
+  const logIn = (fresh: LoginUser, role: LoginRole) => enterApp(container, fresh, role, vak!);
 
   root.querySelector('[data-action="about"]')!.addEventListener('click', () => showAbout());
   root.querySelectorAll<HTMLButtonElement>('.login-tile').forEach((b) => {

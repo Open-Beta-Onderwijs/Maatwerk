@@ -117,7 +117,7 @@ notes promise (`docs/manual-test.md`).
    | `LICENSE`, `THIRD_PARTY_NOTICES.txt`                         | the Windows artifact (the repository's files at the tag)           |
 
    Without the master key secret no artifacts are uploaded and the draft job fails. The macOS
-   app is ad-hoc signed, not notarised (user decision 2026-11-06; README "macOS" has the "Toch
+   app is ad-hoc signed, not notarised (user decision 2026-11-06; `docs/install.md` "macOS" has the "Toch
    openen" steps); with the signing secrets the tag build is signed and notarised instead
    ("Code signing" below), the Windows exe likewise.
 
@@ -136,13 +136,17 @@ The draft is visible only to maintainers until it is published.
    `maatwerk.exe.sha256`; on Linux `sha256sum -c SHA256SUMS-linux.txt`.
 2. Start it once on a copy of the data (`MAATWERK_DATA_DIR`), check "Over Maatwerk" shows the
    version and build.
-   On a Mac: open the `.dmg`, drag the app to Applications, allow it once (README "macOS"),
+   On a Mac: open the `.dmg`, drag the app to Applications, allow it once (`docs/install.md` "macOS"),
    check "Over Maatwerk" the same way. On Linux: install the `.deb` or start the AppImage
-   (README "Linux"), the same check.
+   (`docs/install.md` "Linux"), the same check.
 3. Read the notes in the draft once more, then **Publish release**. AGPL: the source link in
    the app must point at a public commit, so never publish an exe built from unpushed code.
 4. Distribute as in `docs/archive/phase-2/cutover-runbook.md` section 4: the exe in the shared
    folder next to `data\`, replacing the previous one; teachers close the app first.
+5. The online demo needs nothing: `.github/workflows/pages.yml` rebuilds it on every push to
+   `main` (the README's "Probeer de demo" link, `/<repo>/demo/` on GitHub Pages). After a
+   template change, run `npm run demo:renders` before the merge so its PDFs match; after a UI
+   change, `npm run readme:shots`.
 
 ## Code signing (decisions 87 and 213)
 
@@ -201,7 +205,7 @@ Two rules for everything below:
    `src-tauri/entitlements.plist` (empty on purpose, see its comment), notarises it with the
    API key and staples the ticket; the `.dmg` holds the stapled app. The job fails unless
    `codesign --verify --deep --strict`, the Developer ID authority, the runtime flag,
-   `stapler validate` and `spctl --assess` all pass. The "Toch openen" steps in the README go
+   `stapler validate` and `spctl --assess` all pass. The "Toch openen" steps in `docs/install.md` go
    away for signed releases.
 
 ### Windows (choose a route first)

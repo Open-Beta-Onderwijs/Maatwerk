@@ -58,7 +58,7 @@ import type {
   Value,
 } from '../bindings';
 import { MockAi } from './mock-ai';
-import { vakNumbers as mockVakNumbers } from './mock-numbers';
+import { vakNumbersInSteps } from './mock-numbers';
 import { readFormats, type VakNumbers } from '../../domain/numbers';
 import { obsUsageOf, type ObsUsage } from '../../domain/obs-locks';
 import { MockEditor } from './mock-editor';
@@ -959,6 +959,14 @@ export class MockApi implements MaatwerkApi {
     this.renderWarnings = [...warnings];
   }
 
+  /** Puts `bytes` behind a PDF path a render returned (the demo's pre-renders, M1.1h). */
+  replacePdf(pdfPath: string, bytes: Uint8Array): void {
+    this.pdfs.set(pdfPath, bytes);
+    const old = this.pdfUrls.get(pdfPath);
+    if (old) URL.revokeObjectURL(old);
+    this.pdfUrls.delete(pdfPath);
+  }
+
   private storePdf(name: string, pages: string[][]): string {
     const pdfPath = `C:\\Maatwerk-mock\\temp\\${name}`;
     this.pdfs.set(pdfPath, cannedPdf(pages));
@@ -1230,7 +1238,15 @@ export class MockApi implements MaatwerkApi {
           .sort()
           .reverse(),
     };
-    return mockVakNumbers(files, year, vak, readFormats(read('instellingen.json')));
+    // The core computes these off the page's thread; the mock gives the page back every 40 ms
+    // or so (M1.1h), so the screens show their placeholders and stay usable meanwhile.
+    let last = performance.now();
+    const pause = async () => {
+      if (performance.now() - last < 40) return;
+      await new Promise((r) => setTimeout(r, 0));
+      last = performance.now();
+    };
+    return vakNumbersInSteps(files, year, vak, readFormats(read('instellingen.json')), pause);
   }
 
   /** As `data::observatie_usage` (decision 217): scopes of every vak, after a login. */
@@ -1410,6 +1426,23 @@ export class MockApi implements MaatwerkApi {
       }
     }
     return null;
+  }
+
+  /**
+   * The demo's role picker (decision 25): logs in without a PIN, with the same role checks as
+   * `verifyPin`. Only the demo build calls it.
+   */
+  async loginWithoutPin(userId: string, role: string): Promise<void> {
+    this.record('loginWithoutPin', [userId, role]);
+    this.login(userId, role);
+  }
+
+  /** The text files under `prefix`, without the session checks (the demo's set-up). */
+  peekFiles(prefix: string): { path: string; text: string }[] {
+    return [...this.files.keys()]
+      .filter((p) => p.startsWith(prefix))
+      .sort()
+      .map((path) => ({ path, text: this.readText(path) ?? '' }));
   }
 
   private login(userId: string, role: string | undefined): void {
@@ -2142,9 +2175,12 @@ export class MockApi implements MaatwerkApi {
     return () => this.progressListeners.delete(cb);
   }
 
-  /** The mock build copies the core's font next to the pages (ui/vite/emoji-font.ts). */
+  /**
+   * The mock build copies the core's font next to the pages (ui/vite/emoji-font.ts). Resolved
+   * against the page, so the demo under `/<repo>/demo/` on GitHub Pages finds it too.
+   */
   emojiFontUrl(): string {
-    return '/maatwerk-emoji.ttf';
+    return new URL('maatwerk-emoji.ttf', document.baseURI).href;
   }
 
   pdfUrl(pdfPath: string): string {

@@ -9,6 +9,7 @@ import {
   bestAttemptMany,
   compareHistory,
   families,
+  type BestGrade,
   type HistoryEntry,
 } from '../../domain/attempts';
 import { examResultsMany } from '../../domain/grades';
@@ -31,12 +32,12 @@ import {
   histogram,
   histogramOfAverages,
   isFailShown,
-  seAverage,
+  seAverageMany,
   shownAverage,
   stats,
   statsOfAverages,
-  trend,
-  yearAverage,
+  trendMany,
+  yearAverageMany,
   type AverageFormat,
 } from '../../domain/statistics';
 import type { Exam, ScoreRecord } from '../../domain/types';
@@ -134,6 +135,32 @@ function history(id: string, years: Year[]): HistoryEntry[] {
   return out.sort(compareHistory);
 }
 
+/**
+ * Students per step of the computation (M1.1h): `vakNumbersInSteps` gives the page back to the
+ * browser between steps, so a screen shows its placeholders while the numbers come.
+ */
+const STEP = 50;
+
+/** `run` over `items` a step of `STEP` at a time, the results in order; yields between steps. */
+function* stepped<T, R>(items: readonly T[], run: (part: T[]) => R[]): Generator<void, R[]> {
+  const out: R[] = [];
+  for (let i = 0; i < items.length; i += STEP) {
+    if (i) yield;
+    out.push(...run(items.slice(i, i + STEP)));
+  }
+  return out;
+}
+
+/** The SE averages of the students at indexes `ks`, a step at a time; index -> average. */
+function* seAverages(
+  ks: number[],
+  historyOf: (k: number) => HistoryEntry[],
+  exams: Exam[],
+): Generator<void, Map<number, number | null>> {
+  const ses = yield* stepped(ks, (part) => seAverageMany(part.map(historyOf), exams));
+  return new Map(ks.map((k, i) => [k, ses[i] ?? null]));
+}
+
 const shown = (raw: number | null, fmt: AverageFormat): Shown | null => {
   if (raw === null) return null;
   const s = shownAverage(raw, fmt);
@@ -163,6 +190,35 @@ export function vakNumbers(
   vak: string,
   formats: Formats,
 ): VakNumbers {
+  const it = steps(f, year, vak, formats);
+  for (;;) {
+    const r = it.next();
+    if (r.done) return r.value;
+  }
+}
+
+/** `vakNumbers`, awaiting `pause` between steps (the mock API: the page stays responsive). */
+export async function vakNumbersInSteps(
+  f: NumbersFiles,
+  year: string,
+  vak: string,
+  formats: Formats,
+  pause: () => Promise<void>,
+): Promise<VakNumbers> {
+  const it = steps(f, year, vak, formats);
+  for (;;) {
+    const r = it.next();
+    if (r.done) return r.value;
+    await pause();
+  }
+}
+
+function* steps(
+  f: NumbersFiles,
+  year: string,
+  vak: string,
+  formats: Formats,
+): Generator<void, VakNumbers> {
   const current = loadYear(f, year, vak);
   const file = f.read(`${year}/students-${year}.json`);
   // As the core: only `{ students: [...] }` (the v1 bare array is no longer read, step 42).
@@ -189,7 +245,12 @@ export function vakNumbers(
   const inUpper = new Set(upperGroups.flatMap((g) => [...g.members]));
   const anyPta = current.exams.some((e) => e.type === 'pta');
   const needAll = students.some((s) => s.upper) || anyPta || upperGroups.length > 0;
-  const all = needAll ? f.years().map((y) => (y === year ? current : loadYear(f, y, vak))) : [];
+  const all: Year[] = [];
+  if (needAll)
+    for (const y of f.years()) {
+      if (y !== year) yield;
+      all.push(y === year ? current : loadYear(f, y, vak));
+    }
   const allExams = all.flatMap((y) => y.exams);
 
   const exams = current.exams;
@@ -206,15 +267,29 @@ export function vakNumbers(
     );
 
   const recs = students.map((s) => (current.records.get(s.id) ?? null) as ScoreRecord | null);
-  const results = examResultsMany(recs, exams);
-  const bests = originals.map((o) => bestAttemptMany(recs, o.attempts));
+  yield;
+  const results = yield* stepped(recs, (part) => examResultsMany(part, exams));
+  const bests: (BestGrade | null)[][] = [];
+  for (const o of originals)
+    bests.push(yield* stepped(recs, (part) => bestAttemptMany(part, o.attempts)));
 
   const per = new Map(
     exams.map((e) => [e.id, { grades: [] as number[], obs: new Map<string, number>() }]),
   );
   const sums = new Map<string, { grades: number[]; obs: Map<string, number> }>();
   const outStudents = new Map<string, StudentNumbers>();
-  students.forEach((s, k) => {
+  // The averages of every student in three WebAssembly calls, not three per student
+  // (decision 40 of M1.1): the same rules, the exams cross once.
+  const needSe = (s: (typeof students)[number]) => s.upper || anyPta || inUpper.has(s.id);
+  const yearAverages = yield* stepped(recs, (part) => yearAverageMany(exams, part));
+  const trends = yield* stepped(recs, (part) => trendMany(exams, part, formats.r));
+  const seOf = yield* seAverages(
+    students.map((s, k) => (needSe(s) ? k : -1)).filter((k) => k >= 0),
+    (k) => history(students[k]!.id, all),
+    allExams,
+  );
+  for (const [k, s] of students.entries()) {
+    if (k && k % STEP === 0) yield;
     const raw = current.records.get(s.id);
     const res: Record<string, number> = {};
     exams.forEach((e, j) => {
@@ -250,18 +325,15 @@ export function vakNumbers(
         );
       }
     });
-    const rec = recs[k] ?? ({} as ScoreRecord);
-    const se =
-      s.upper || anyPta || inUpper.has(s.id) ? seAverage(history(s.id, all), allExams) : null;
     outStudents.set(s.id, {
       upper: s.upper,
       results: byKey(new Map(Object.entries(res))),
       bars,
-      average: shown(yearAverage(exams, rec), formats.r),
-      trend: trend(exams, rec, formats.r),
-      se: shown(se, formats.se),
+      average: shown(yearAverages[k] ?? null, formats.r),
+      trend: trends[k] ?? null,
+      se: shown(seOf.get(k) ?? null, formats.se),
     });
-  });
+  }
 
   // Wiskunde bovenbouw (user, 2026-12-10): per variant of a group, its members' numbers over
   // the exams of that variant and those without one (an exam of several counts in each).
@@ -280,20 +352,21 @@ export function vakNumbers(
       const allV = allExams.filter(fits);
       const members = new Set(groups.filter((g) => g.sub === sub).flatMap((g) => [...g.members]));
       const out = new Map<string, VariantNumbers>();
-      students.forEach((s, k) => {
-        if (!members.has(s.id)) return;
-        const rec = recs[k] ?? ({} as ScoreRecord);
-        const se =
-          s.upper || anyPta || inUpper.has(s.id)
-            ? seAverage(
-                history(s.id, all).filter((h) => fits(h.exam)),
-                allV,
-              )
-            : null;
-        out.set(s.id, {
-          average: shown(yearAverage(examsV, rec), formats.r),
-          trend: trend(examsV, rec, formats.r),
-          se: shown(se, formats.se),
+      const ks = students.map((s, k) => (members.has(s.id) ? k : -1)).filter((k) => k >= 0);
+      const recsV = ks.map((k) => recs[k]);
+      yield;
+      const yearAveragesV = yield* stepped(recsV, (part) => yearAverageMany(examsV, part));
+      const trendsV = yield* stepped(recsV, (part) => trendMany(examsV, part, formats.r));
+      const seOfV = yield* seAverages(
+        ks.filter((k) => needSe(students[k]!)),
+        (k) => history(students[k]!.id, all).filter((h) => fits(h.exam)),
+        allV,
+      );
+      ks.forEach((k, i) => {
+        out.set(students[k]!.id, {
+          average: shown(yearAveragesV[i] ?? null, formats.r),
+          trend: trendsV[i] ?? null,
+          se: shown(seOfV.get(k) ?? null, formats.se),
         });
       });
       byVariant.set(sub, byKey(out));

@@ -234,7 +234,9 @@ export async function renderInstellingen(
       render: instellingenPage('programma'),
     },
   ];
-  const menu = settingsMenu(ADMIN_SETTINGS, items);
+  // The demo has no data folder: no snapshots, folder check or rapport clean-up (decision 26).
+  const shown = __MAATWERK_DEMO__ ? items.filter((i) => i.group !== 'Gegevens') : items;
+  const menu = settingsMenu(ADMIN_SETTINGS, shown);
   mount(container, menu);
   await menu.ready;
 }

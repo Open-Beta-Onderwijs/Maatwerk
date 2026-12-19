@@ -17,18 +17,16 @@
 // the order of the shots below, so a rerun of the same script gives the same numbers; a step
 // that fails is logged and skipped, which shifts the numbers after it.
 
-import { spawn, execFileSync, type ChildProcessWithoutNullStreams } from 'node:child_process';
 import {
   appendFileSync,
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Locator, type Page } from '@playwright/test';
@@ -47,14 +45,9 @@ import {
   withMock,
 } from './helpers';
 import { PO_ID, poSeed } from './po-seed';
+import { bootRenders, realRenders, stopRenderer } from './real-renders';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
-const CLI = join(
-  ROOT,
-  'target',
-  'release',
-  process.platform === 'win32' ? 'maatwerk-cli.exe' : 'maatwerk-cli',
-);
 const today = new Date().toISOString().slice(0, 10);
 const OUT = process.env.CATALOGUE_OUT ?? join(homedir(), 'Pictures', 'maatwerk-shots', today);
 /** number -> name, for the report; kept in target/ (the counter survives a worker restart). */
@@ -63,170 +56,8 @@ const FAILED = join(ROOT, 'target', 'catalogue-failed.txt');
 
 test.describe.configure({ mode: 'default' });
 
-// ── Real Typst renders ──────────────────────────────────────────────────────────────────────
-
-let renderer: ChildProcessWithoutNullStreams | null = null;
-/** The renderer's copy of the fixture; opdrachten the mock made or changed are written into it. */
-let dataDir = '';
-let renderSeq = 0;
-const pending = new Map<number, (line: string) => void>();
-
-function startRenderer(): ChildProcessWithoutNullStreams {
-  if (renderer) return renderer;
-  if (!existsSync(CLI)) throw new Error(`no ${CLI}: run cargo build --release -p maatwerk-cli`);
-  const data = mkdtempSync(join(tmpdir(), 'maatwerk-catalogue-data-'));
-  execFileSync(process.execPath, [join(ROOT, 'tools/fixtures/generate.mjs'), 'school', data]);
-  dataDir = data;
-  const out = mkdtempSync(join(tmpdir(), 'maatwerk-catalogue-pdf-'));
-  const child = spawn(CLI, ['render-serve', data, out]);
-  let buf = '';
-  child.stdout.setEncoding('utf8');
-  child.stdout.on('data', (chunk: string) => {
-    buf += chunk;
-    let nl;
-    while ((nl = buf.indexOf('\n')) >= 0) {
-      const line = buf.slice(0, nl);
-      buf = buf.slice(nl + 1);
-      const id = (JSON.parse(line) as { id: number }).id;
-      pending.get(id)?.(line);
-      pending.delete(id);
-    }
-  });
-  child.stderr.on('data', (d) => process.stderr.write(d));
-  renderer = child;
-  return child;
-}
-
-/** One render request (JSON text from the page); a PDF comes back as base64. */
-function render(json: string): Promise<string> {
-  const child = startRenderer();
-  const id = ++renderSeq;
-  const { files, ...rest } = JSON.parse(json) as { files?: Record<string, string> };
-  // The opdracht folders as the mock has them now (copies, new versions, AI edits).
-  for (const [rel, b64] of Object.entries(files ?? {})) {
-    if (rel.split('/').includes('..')) continue;
-    const path = join(dataDir, ...rel.split('/'));
-    mkdirSync(join(path, '..'), { recursive: true });
-    writeFileSync(path, Buffer.from(b64, 'base64'));
-  }
-  const req = { ...rest, id };
-  return new Promise((resolve) => {
-    pending.set(id, (line) => {
-      const answer = JSON.parse(line) as { pdf?: string; pdf64?: string };
-      if (answer.pdf) answer.pdf64 = readFileSync(answer.pdf).toString('base64');
-      resolve(JSON.stringify(answer));
-    });
-    child.stdin.write(`${JSON.stringify(req)}\n`);
-  });
-}
-
-test.afterAll(() => {
-  renderer?.stdin.end();
-  renderer = null;
-});
-
-/** Replaces the mock's canned renders with real ones (after every page load). */
-async function realRenders(page: Page): Promise<void> {
-  await withMock(page, (m) => {
-    type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
-    const mm = m as unknown as Any;
-    const w = window as unknown as { __catalogueRender: (j: string) => Promise<string> };
-    /** The mock's files of these opdrachten, base64, for the renderer's data folder. */
-    const filesOf = (ids: string[]): Record<string, string> => {
-      const out: Record<string, string> = {};
-      for (const [path, bytes] of mm.files as Map<string, Uint8Array>) {
-        if (!ids.some((id) => path.startsWith(`opdrachten/${id}/`))) continue;
-        let bin = '';
-        for (let i = 0; i < bytes.length; i += 0x8000)
-          bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-        out[path] = btoa(bin);
-      }
-      return out;
-    };
-    const call = async (req: Any): Promise<Any> => {
-      const ids = [
-        req.opdrachtId,
-        ...((req.jobs as Any[] | undefined) ?? []).map((j) => j.opdrachtId),
-      ];
-      const withFiles = { ...req, files: filesOf(ids.filter((x): x is string => !!x)) };
-      const r = JSON.parse(await w.__catalogueRender(JSON.stringify(withFiles))) as Any;
-      if (r.error) throw Object.assign(new Error(r.error), { kind: 'typst', message: r.error });
-      return r;
-    };
-    const pdf = (name: string, r: Any): string => {
-      const bin = atob(r.pdf64 as string);
-      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-      const path = `C:\\Maatwerk-mock\\temp\\${name}`;
-      mm.pdfs.set(path, bytes);
-      const old = mm.pdfUrls.get(path);
-      if (old) URL.revokeObjectURL(old);
-      mm.pdfUrls.delete(path);
-      return path;
-    };
-    mm.renderRapportPdf = async (_id: string, students: unknown, info: unknown) => {
-      const r = await call({ kind: 'rapport', students, info });
-      return { pdfPath: pdf('rapport_preview.pdf', r), warnings: r.warnings };
-    };
-    mm.renderPoRapportPdf = async (_id: string, students: unknown, info: unknown) => {
-      const r = await call({ kind: 'po-rapport', students, info });
-      return { pdfPath: pdf('rapport_preview.pdf', r), warnings: r.warnings };
-    };
-    mm.renderRubricPdf = async (info: unknown) => {
-      const r = await call({ kind: 'rubric-pdf', info });
-      return { pdfPath: pdf('rubric_preview.pdf', r), warnings: r.warnings };
-    };
-    mm.renderRubricSvg = async (info: unknown) => {
-      const r = await call({ kind: 'rubric-svg', info });
-      return { pages: r.pages, warnings: r.warnings };
-    };
-    mm.renderAssignmentSvg = async (opdrachtId: string, title: string, previewContent?: string) => {
-      const r = await call({ kind: 'assignment-svg', opdrachtId, title, previewContent });
-      return { pages: r.pages, warnings: r.warnings };
-    };
-    mm.renderAssignmentBatch = async (jobs: unknown[], opts: Any = {}) => {
-      const total = jobs.length;
-      for (const cb of mm.progressListeners) cb({ done: 0, total });
-      const r = await call({ kind: 'batch', jobs, opts });
-      for (const cb of mm.progressListeners) cb({ done: total, total });
-      return {
-        pdfPath: pdf(opts.outputName ?? 'opdrachten.pdf', r),
-        pages: r.pages,
-        warnings: r.warnings,
-      };
-    };
-    // The live editor: every successful compile shows the real pages of the buffer.
-    const ed = mm.editor as Any;
-    const emit = ed.emit.bind(ed) as (u: Any) => void;
-    let opened = { id: '', title: '' };
-    const open = mm.editorOpen.bind(mm) as (id: string, t: string) => Promise<unknown>;
-    mm.editorOpen = (id: string, title: string) => {
-      opened = { id, title };
-      return open(id, title);
-    };
-    ed.emit = (u: Any) => {
-      const s = ed.sessions.get(u.session);
-      if (!u.ok || !s) return emit(u);
-      call({
-        kind: 'assignment-svg',
-        opdrachtId: opened.id,
-        title: opened.title,
-        previewContent: ed.text(s),
-      })
-        .then((r) =>
-          emit({
-            ...u,
-            pageCount: r.pages.length,
-            pages: (r.pages as string[]).map((svg, index) => ({
-              index,
-              hash: `real-${u.generation}-${index}`,
-              svg,
-            })),
-          }),
-        )
-        .catch(() => emit(u));
-    };
-  });
-}
+// Real Typst renders: e2e/real-renders.ts (the `school` fixture, as the build).
+test.afterAll(stopRenderer);
 
 // ── Shots ──────────────────────────────────────────────────────────────────────────────────
 
@@ -283,7 +114,7 @@ async function step(
 const ADMIN = 'admin';
 
 async function boot(page: Page): Promise<void> {
-  await page.exposeFunction('__catalogueRender', render).catch(() => {});
+  await bootRenders(page);
 }
 
 async function loginAs(page: Page, userId = TEACHER, subject = 'nat'): Promise<void> {

@@ -148,7 +148,7 @@ fn conflict_copies_and_leftovers_are_strays() {
     for name in [
         "2025-2026/groups/3a-nat-2025-2026-LOKAAL12-PC.json",
         "2025-2026/groups/3a-nat-2025-2026 (1).json",
-        // The Linux sync clients of the README (step 16b): OneDrive Client for Linux, rclone.
+        // The Linux sync clients of docs/install.md (step 16b): OneDrive Client for Linux, rclone.
         "2025-2026/groups/3a-nat-2025-2026-lokaal12-safeBackup-0001.json",
         "2025-2026/groups/3a-nat-2025-2026.json.conflict1",
     ] {

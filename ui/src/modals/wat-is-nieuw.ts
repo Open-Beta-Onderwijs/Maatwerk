@@ -86,7 +86,7 @@ async function storeSeen(user: User, gast: boolean, version: string): Promise<vo
  */
 export async function showChangesAfterLogin(user: User, gast: boolean): Promise<void> {
   if (
-    import.meta.env.MODE === 'mock' &&
+    __MAATWERK_MOCK__ &&
     !(window as unknown as { __maatwerkWatIsNieuw?: boolean }).__maatwerkWatIsNieuw
   )
     return;

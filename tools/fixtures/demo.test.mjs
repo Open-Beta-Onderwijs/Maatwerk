@@ -1,0 +1,326 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Checks on the `demo` fixture (PLAN.md M1.1 sub-task a, decisions 30-37). Determinism (same seed,
+// same bytes) is checked by generate.test.mjs against tools/fixtures/manifest.json.
+
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { DEMO_YEARS, buildDemo, generateDemo } from './demo.mjs';
+
+const model = buildDemo();
+const VWO = new Set(['V', 'G']);
+let root;
+const read = (rel) => JSON.parse(fs.readFileSync(path.join(root, rel), 'utf8'));
+const groupFiles = (year) =>
+  fs.readdirSync(path.join(root, year, 'groups')).map((f) => read(`${year}/groups/${f}`));
+
+before(() => {
+  root = fs.mkdtempSync(path.join(os.tmpdir(), 'maatwerk-demo-'));
+  generateDemo(root);
+});
+after(() => fs.rmSync(root, { recursive: true, force: true }));
+
+test('the current year is 2026-2027, with the five years before it', () => {
+  assert.deepEqual(read('config.json').activeYear, '2026-2027');
+  for (const y of DEMO_YEARS) assert.ok(fs.existsSync(path.join(root, y, `students-${y}.json`)), y);
+  assert.equal(DEMO_YEARS.length, 6);
+});
+
+test('group and stamklas names follow decisions 31, 36 and 37', () => {
+  for (const year of DEMO_YEARS) {
+    const names = groupFiles(year)
+      .map((g) => g.name)
+      .sort();
+    const want = [
+      ...[1, 2].flatMap((jl) =>
+        ['H', 'H', 'HV', 'V', 'V', 'G'].map((p, i) => `${p}${jl}${'ABCDEF'[i]}wi`),
+      ),
+      ...['H3A', 'H3B', 'V3C', 'V3D', 'G3E'].map((k) => `${k}wi`),
+      ...[4, 5].flatMap((jl) => ['wisa1', 'wisa2', 'wisb3'].map((s) => `H${jl}${s}`)),
+      ...[4, 5, 6].flatMap((jl) =>
+        ['wisa1', 'wisa2', 'wisb3', 'wisb4', 'wisc5', 'wisd6'].map((s) => `VG${jl}${s}`),
+      ),
+    ].sort();
+    assert.deepEqual(names, want, year);
+    for (const s of read(`${year}/students-${year}.json`).students) {
+      const jl = Number(s.jaarlaag);
+      const re =
+        jl <= 2
+          ? /^(H|HV|V|G)[12][A-F]$/
+          : jl === 3
+            ? /^(H3[AB]|V3[CD]|G3E)$/
+            : /^(H[45][A-C]|V[456][AB]|G[456]A)$/;
+      assert.match(s.stamklas, re, `${year} ${s.id}`);
+      assert.ok(s.stamklas.includes(s.jaarlaag), `${year} ${s.id} ${s.stamklas}`);
+    }
+  }
+});
+
+test('wiskunde groups carry their subcategory; no group mixes havo and vwo in the bovenbouw', () => {
+  for (const year of DEMO_YEARS)
+    for (const g of groupFiles(year)) {
+      assert.equal(g.subject, 'wi');
+      const jl = Number(g.jaarlaag);
+      if (jl <= 3) assert.equal(g.subcategory, 'onderbouw', g.name);
+      else {
+        assert.equal(g.subcategory, `wis${g.name.match(/wis([abcd])/)[1]}`, g.name);
+        const havo = g.schoolsoort.includes('Havo');
+        assert.ok(havo ? g.schoolsoort.length === 1 : !g.schoolsoort.includes('Havo'), g.name);
+      }
+    }
+});
+
+test('every bovenbouw student is in exactly one of A, B, C; D only with B and only on vwo', () => {
+  for (const year of model.years) {
+    for (const s of year.snapshot.filter((x) => Number(x.jaarlaag) >= 4)) {
+      assert.ok(['A', 'B', 'C'].includes(s.wis), `${year.name} ${s.id} ${s.wis}`);
+      if (s.level === 'H') assert.notEqual(s.wis, 'C', `${year.name} ${s.id} C on havo`);
+      if (s.d) assert.ok(s.wis === 'B' && VWO.has(s.level), `${year.name} ${s.id} D`);
+      const groups = year.groups.filter((g) => g.student_ids.includes(s.id));
+      const abc = groups.filter((g) => ['A', 'B', 'C'].includes(g.wis));
+      assert.equal(abc.length, 1, `${year.name} ${s.id} in ${groups.map((g) => g.name)}`);
+      assert.equal(groups.length, s.d ? 2 : 1, `${year.name} ${s.id}`);
+    }
+    for (const s of year.snapshot.filter((x) => Number(x.jaarlaag) <= 3)) {
+      const groups = year.groups.filter((g) => g.student_ids.includes(s.id));
+      assert.deepEqual(
+        groups.map((g) => g.name),
+        [`${s.stamklas}wi`],
+        `${year.name} ${s.id}`,
+      );
+    }
+  }
+});
+
+test('there is no havo 6, and the year files hold only that year’s students', () => {
+  for (const year of model.years) {
+    assert.ok(!year.snapshot.some((s) => s.level === 'H' && s.jaarlaag === '6'), year.name);
+    const ids = year.snapshot.map((s) => s.id);
+    assert.equal(new Set(ids).size, ids.length, `${year.name}: a student twice`);
+  }
+});
+
+const KINDS = new Set([
+  'up',
+  'repeat',
+  'leave',
+  'diploma',
+  'hv-havo',
+  'hv-vwo',
+  'havo-vwo',
+  'vwo-havo',
+  'gym-vwo',
+  'intake',
+  'instroom',
+  'instroom-vmbo',
+]);
+
+test('every move between years is one of decision 32’s and matches the next year', () => {
+  for (const m of model.moves) {
+    assert.ok(KINDS.has(m.kind), m.kind);
+    const next = model.years[m.y + 1].snapshot.find((s) => s.id === m.id);
+    if (m.kind === 'leave' || m.kind === 'diploma') {
+      assert.equal(next, undefined, `${m.id} left but is still there`);
+      continue;
+    }
+    assert.ok(next, `${m.id} ${m.kind} missing in ${DEMO_YEARS[m.y + 1]}`);
+    assert.equal(next.jaarlaag, String(m.to.jl));
+    assert.equal(next.level, m.to.level);
+    const { from, to } = m;
+    switch (m.kind) {
+      case 'up':
+        assert.ok(to.jl === from.jl + 1 && to.level === from.level, JSON.stringify(m));
+        break;
+      case 'repeat':
+        assert.deepEqual(to, from);
+        break;
+      case 'diploma':
+        break;
+      case 'hv-havo':
+      case 'hv-vwo':
+        assert.ok(from.level === 'HV' && from.jl === 2 && to.jl === 3);
+        break;
+      case 'havo-vwo':
+        assert.ok(from.level === 'H' && to.level === 'V');
+        assert.ok(from.jl <= 2 ? to.jl === from.jl + 1 : from.jl === 5 && to.jl === 5);
+        break;
+      case 'vwo-havo':
+        assert.ok(VWO.has(from.level) && to.level === 'H' && to.jl === Math.min(from.jl + 1, 5));
+        break;
+      case 'gym-vwo':
+        assert.ok(from.level === 'G' && to.level === 'V' && to.jl === from.jl + 1);
+        break;
+      case 'intake':
+        assert.equal(to.jl, 1);
+        break;
+      case 'instroom-vmbo':
+        assert.ok(to.level === 'H' && to.jl === 4);
+        break;
+    }
+  }
+  // Everyone in a later year came from somewhere.
+  for (let y = 1; y < model.years.length; y++)
+    for (const s of model.years[y].snapshot)
+      assert.ok(
+        model.moves.some((m) => m.id === s.id && m.y === y - 1),
+        `${s.id} appears in ${DEMO_YEARS[y]} without a move`,
+      );
+});
+
+test('havo to vwo is rare; vwo to havo follows a low wiskunde average', () => {
+  const up = model.moves.filter((m) => m.kind === 'havo-vwo');
+  assert.ok(up.length <= 3, `${up.length} havo to vwo moves`);
+  for (const m of model.moves.filter((x) => x.kind === 'vwo-havo'))
+    assert.ok(m.avg < 4.8, `${m.id} moved down with ${m.avg.toFixed(2)}`);
+  // The kinds the decision names all occur.
+  const seen = new Set(model.moves.map((m) => m.kind));
+  for (const k of KINDS) if (k !== 'havo-vwo') assert.ok(seen.has(k), `no ${k} move`);
+});
+
+test('nobody repeats twice in a row; about 3% repeat a year', () => {
+  for (const m of model.moves.filter((x) => x.kind === 'repeat')) {
+    const before = model.moves.find((x) => x.id === m.id && x.y === m.y - 1);
+    assert.notEqual(before?.kind, 'repeat', `${m.id} repeated twice`);
+  }
+  const stay = model.moves.filter((m) => m.from);
+  const rate = stay.filter((m) => m.kind === 'repeat').length / stay.length;
+  assert.ok(rate > 0.01 && rate < 0.045, `repeat rate ${rate}`);
+});
+
+test('group sizes are in range (decision 35)', () => {
+  for (const year of model.years)
+    for (const g of year.groups) {
+      const n = g.student_ids.length;
+      const [lo, hi] =
+        g.kind === 'class' ? [20, 36] : g.wis === 'C' || g.wis === 'D' ? [5, 20] : [12, 28];
+      assert.ok(n >= lo && n <= hi, `${year.name} ${g.name}: ${n}`);
+    }
+});
+
+test('the current year is scored up to period 2; later exams are planned but empty', () => {
+  const year = model.years.at(-1);
+  const scored = new Set();
+  for (const r of year.records.values()) for (const id of Object.keys(r.scores)) scored.add(id);
+  for (const e of year.exams) {
+    const has = scored.has(e.id);
+    if (Number(e.periode) > 2) assert.ok(!has, `${e.id} periode ${e.periode} has scores`);
+    // A resit nobody needed stays empty.
+    else if (!e.parent_id) assert.ok(has, `${e.id} periode ${e.periode} has no scores`);
+  }
+});
+
+test('every exam has its students, its subcategory and a resit only of a scored original', () => {
+  for (const year of DEMO_YEARS) {
+    const exams = fs
+      .readdirSync(path.join(root, year, 'exams'))
+      .map((f) => read(`${year}/exams/${f}`));
+    const ids = new Set(exams.map((e) => e.id));
+    for (const e of exams) {
+      assert.ok(e.subcategory || e.subcategories?.length, e.id);
+      if (e.parent_id) assert.ok(ids.has(e.parent_id), e.id);
+      if (e.kind === 'po') {
+        assert.equal(e.rubric_id, 'rubric-demo-wiskunde-po');
+        const members = e.projectgroepen.flatMap((p) => p.student_ids);
+        assert.equal(new Set(members).size, members.length, `${e.id}: a student in two groups`);
+      }
+    }
+  }
+});
+
+test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with gymnasium (decision 38)', () => {
+  const key = (s) => [...s].sort().join('+');
+  for (const year of model.years) {
+    for (const jl of ['1', '2', '3']) {
+      const kinds = new Set(
+        year.exams
+          .filter((e) => e.jaarlaag === jl && e.subcategory === 'onderbouw' && !e.parent_id)
+          .map((e) => key(e.schoolsoort)),
+      );
+      const want = ['Havo', ...(jl === '3' ? [] : ['Havo+Vwo']), 'Gymnasium+Vwo'];
+      assert.deepEqual([...kinds].sort(), want.sort(), `${year.name} klas ${jl}`);
+    }
+    // Every class group takes only the exams of its own schoolsoort.
+    for (const g of year.groups.filter((g) => g.kind === 'class')) {
+      const own = year.exams.filter((e) => !e.parent_id && e._groups(g));
+      assert.ok(own.length > 0, `${year.name} ${g.name}`);
+      const vg = g.level === 'V' || g.level === 'G';
+      for (const e of own)
+        assert.equal(
+          key(e.schoolsoort),
+          vg ? 'Gymnasium+Vwo' : key(g.schoolsoort),
+          `${g.name} ${e.id}`,
+        );
+    }
+  }
+});
+
+test('Berichten: a read thread and an unread one on exams of the docent (decision 39)', () => {
+  const gelezen = read('berichten-gelezen/gebr-1630454400002.json').gelezen;
+  const threads = fs.readdirSync(path.join(root, 'berichten'));
+  assert.equal(threads.length, 2);
+  const year = DEMO_YEARS.at(-1);
+  for (const t of threads) {
+    const examId = t.replace(`toets_${year}_`, '');
+    assert.ok(fs.existsSync(path.join(root, year, 'exams', `${examId}.json`)), t);
+    const msgs = fs
+      .readdirSync(path.join(root, 'berichten', t))
+      .map((f) => read(`berichten/${t}/${f}`));
+    for (const m of msgs) {
+      assert.match(m.id, /^\d{8}T\d{9}Z-[0-9a-f]{8}$/);
+      assert.equal([...m.text].filter((c) => c.charCodeAt(0) === 0xfffc).length, m.tags.length);
+    }
+    const newest = msgs
+      .map((m) => m.createdAt)
+      .sort()
+      .at(-1);
+    const unread = !gelezen[t] || gelezen[t] < newest;
+    assert.equal(unread, t !== Object.keys(gelezen)[0], t);
+  }
+});
+
+test('the demo pre-renders match the fixture (npm run demo:renders, review M1.1 m2)', async () => {
+  const { createHash } = await import('node:crypto');
+  const dir = path.join(import.meta.dirname, '../../ui/src/demo/renders');
+  const sources = JSON.parse(fs.readFileSync(path.join(dir, 'sources.json'), 'utf8'));
+  const rendered = fs.readdirSync(dir);
+  // As the generator (ui/e2e/demo-renders.spec.ts): path, byte length and text of each file.
+  const hash = (folder) => {
+    const files = [];
+    const walk = (rel) => {
+      for (const e of fs.readdirSync(path.join(folder, rel), { withFileTypes: true })) {
+        const r = rel ? `${rel}/${e.name}` : e.name;
+        if (e.isDirectory()) walk(r);
+        else files.push(r);
+      }
+    };
+    walk('');
+    files.sort();
+    const h = createHash('sha256');
+    for (const f of files) {
+      const text = fs.readFileSync(path.join(folder, f), 'utf8');
+      h.update(`${f}\n${Buffer.byteLength(text)}\n${text}`);
+    }
+    return h.digest('hex');
+  };
+  const stale = 'run `npm run demo:renders` and commit ui/src/demo/renders/';
+  const want = {};
+  for (const id of fs.readdirSync(path.join(root, 'opdrachten')))
+    want[`opdracht-${id}`] = hash(path.join(root, 'opdrachten', id));
+  want.rubric = hash(path.join(root, 'rubrics'));
+  assert.deepEqual(Object.keys(sources).sort(), Object.keys(want).sort(), stale);
+  for (const [name, h] of Object.entries(want)) {
+    assert.equal(sources[name], h, `${name} changed: ${stale}`);
+    assert.ok(rendered.includes(`${name}-1.svg`), `${name}-1.svg missing: ${stale}`);
+    if (name !== 'rubric' || rendered.includes('rubric.pdf'))
+      assert.ok(rendered.includes(`${name}.pdf`), `${name}.pdf missing: ${stale}`);
+  }
+  // Nothing left over from an opdracht that is gone.
+  const known = new Set([...Object.keys(want), 'rapport', 'opdrachten-genereren']);
+  for (const f of rendered) {
+    if (f === 'sources.json') continue;
+    const name = f.replace(/(-\d+)?\.(svg|pdf)$/, '');
+    assert.ok(known.has(name), `${f} belongs to nothing in the fixture: ${stale}`);
+  }
+});

@@ -34,6 +34,9 @@ export default defineConfig(
     ignores: [
       'dist/',
       'dist-mock/',
+      'dist-demo/',
+      'dist-pages/',
+      'dist-readme/',
       'dist-catalogue/',
       'test-results/',
       'playwright-report/',

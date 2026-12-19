@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Pages
+
+# The public demo (M1.1, decision 27): the mock build with the `demo` fixture under
+# `/<repo>/demo/` of the repository's GitHub Pages site; the site root sends visitors to the
+# README. Every push to main deploys, docs-only pushes included, so the demo and the README
+# never drift apart. Needs Settings > Pages > Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One deploy at a time; a running deploy is never cancelled halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the demo
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The wasm32 target for the grade rules comes with rust-toolchain.toml.
+      - name: Rust toolchain (from rust-toolchain.toml)
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Demo build under /<repo>/demo/
+        working-directory: ui
+        env:
+          REPO: ${{ github.event.repository.name }}
+        run: npx vite build --mode demo --base "/${REPO}/demo/" --outDir dist-pages/demo
+      - name: Site root, a redirect to the README
+        env:
+          README: ${{ github.server_url }}/${{ github.repository }}#readme
+        run: |
+          set -euo pipefail
+          touch ui/dist-pages/.nojekyll
+          cat > ui/dist-pages/index.html <<EOF
+          <!DOCTYPE html>
+          <html lang="nl">
+            <head>
+              <meta charset="utf-8">
+              <title>Maatwerk</title>
+              <meta http-equiv="refresh" content="0; url=${README}">
+              <link rel="canonical" href="${README}">
+            </head>
+            <body>
+              <p><a href="${README}">Maatwerk op GitHub</a> · <a href="demo/">Probeer de demo</a></p>
+            </body>
+          </html>
+          EOF
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: ui/dist-pages
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}demo/
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
