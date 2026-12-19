@@ -18,6 +18,7 @@
     "test:e2e:webkit": "npm run build:mock && playwright test --project webkit",
     "catalogue": "node ../tools/catalogue.mjs",
     "readme:shots": "playwright test --config playwright.readme.config.ts",
+    "demo:renders": "playwright test --config playwright.demo-renders.config.ts",
     "catalogue:compare": "node ../tools/catalogue-compare.mjs"
   },
   "dependencies": {

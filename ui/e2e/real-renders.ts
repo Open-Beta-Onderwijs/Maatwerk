@@ -164,8 +164,10 @@ export async function realRenders(page: Page): Promise<void> {
         warnings: r.warnings,
       };
     };
-    // The live editor: every successful compile shows the real pages of the buffer.
+    // The live editor: every successful compile shows the real pages of the buffer (and not
+    // the demo's stored pages, ui/src/demo/renders.ts).
     const ed = mm.editor as Any;
+    ed.rewrite = null;
     const emit = ed.emit.bind(ed) as (u: Any) => void;
     let opened = { id: '', title: '' };
     const open = mm.editorOpen.bind(mm) as (id: string, t: string) => Promise<unknown>;

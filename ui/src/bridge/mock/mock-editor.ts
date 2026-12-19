@@ -389,7 +389,11 @@ export class MockEditor {
     });
   }
 
-  private emit(u: EditorUpdateEvent): void {
+  /** Changes every update before it goes out (the demo shows pre-rendered pages, M1.1h). */
+  rewrite: ((u: EditorUpdateEvent) => EditorUpdateEvent) | null = null;
+
+  private emit(update: EditorUpdateEvent): void {
+    const u = this.rewrite ? this.rewrite(update) : update;
     this.updates.push(u);
     for (const cb of this.listeners) cb(u);
   }

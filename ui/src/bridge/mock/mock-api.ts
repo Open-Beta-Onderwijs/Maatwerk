@@ -58,7 +58,7 @@ import type {
   Value,
 } from '../bindings';
 import { MockAi } from './mock-ai';
-import { vakNumbers as mockVakNumbers } from './mock-numbers';
+import { vakNumbersInSteps } from './mock-numbers';
 import { readFormats, type VakNumbers } from '../../domain/numbers';
 import { obsUsageOf, type ObsUsage } from '../../domain/obs-locks';
 import { MockEditor } from './mock-editor';
@@ -959,6 +959,14 @@ export class MockApi implements MaatwerkApi {
     this.renderWarnings = [...warnings];
   }
 
+  /** Puts `bytes` behind a PDF path a render returned (the demo's pre-renders, M1.1h). */
+  replacePdf(pdfPath: string, bytes: Uint8Array): void {
+    this.pdfs.set(pdfPath, bytes);
+    const old = this.pdfUrls.get(pdfPath);
+    if (old) URL.revokeObjectURL(old);
+    this.pdfUrls.delete(pdfPath);
+  }
+
   private storePdf(name: string, pages: string[][]): string {
     const pdfPath = `C:\\Maatwerk-mock\\temp\\${name}`;
     this.pdfs.set(pdfPath, cannedPdf(pages));
@@ -1230,7 +1238,15 @@ export class MockApi implements MaatwerkApi {
           .sort()
           .reverse(),
     };
-    return mockVakNumbers(files, year, vak, readFormats(read('instellingen.json')));
+    // The core computes these off the page's thread; the mock gives the page back every 40 ms
+    // or so (M1.1h), so the screens show their placeholders and stay usable meanwhile.
+    let last = performance.now();
+    const pause = async () => {
+      if (performance.now() - last < 40) return;
+      await new Promise((r) => setTimeout(r, 0));
+      last = performance.now();
+    };
+    return vakNumbersInSteps(files, year, vak, readFormats(read('instellingen.json')), pause);
   }
 
   /** As `data::observatie_usage` (decision 217): scopes of every vak, after a login. */

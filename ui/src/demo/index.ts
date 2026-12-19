@@ -7,6 +7,7 @@
 import type { MockApi } from '../bridge/mock/mock-api';
 import { demoConversation, demoTurn } from './ai';
 import { mountDemoBanner } from './banner';
+import { installRenders } from './renders';
 
 /** The opdracht that has a finished AI conversation. */
 const SEEDED_OPDRACHT = 'Haakjes wegwerken';
@@ -39,5 +40,6 @@ export function installDemo(mock: MockApi): void {
   };
   const id = opdrachtIdNamed(mock, SEEDED_OPDRACHT);
   if (id) mock.ai.seeded.set(id, demoConversation());
+  installRenders(mock);
   mountDemoBanner();
 }
