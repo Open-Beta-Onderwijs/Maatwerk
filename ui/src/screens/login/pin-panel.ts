@@ -2,7 +2,8 @@
 
 // The PIN block next to the chosen avatar on the login screen (V-04, design
 // spec 4.2 steps 3-4, board 5): the PIN, or two fields at the first login,
-// "← Andere gebruiker" and "Inloggen". The PIN rules and their messages are
+// "← Andere gebruiker" and "Inloggen". After a temporary PIN an admin set
+// (M2.1, `mustChange`) the same two fields ask for the user's own PIN. The PIN rules and their messages are
 // unchanged (Step 7b; checked in Rust, maatwerk-core::auth). The admin's
 // "Pincode vergeten?" and the recovery codes stay dialogs (screens/pin.ts).
 
@@ -42,12 +43,23 @@ function pinField(id: string, label: string, autocomplete: string): string {
            maxlength="8" autocomplete="${autocomplete}" />`;
 }
 
-function fieldsHtml(first: boolean, isAdmin: boolean): string {
-  if (first) {
-    return `
-      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 5 tot 8 cijfers.</p>
+/** What the block asks: the PIN, a first PIN, or the user's own PIN after a temporary one. */
+type Mode = 'pin' | 'first' | 'temporary';
+
+const NEW_PIN_FIELDS = `
       <div class="login-pin-field">${pinField('pin-new', 'Nieuwe pincode', 'new-password')}</div>
       <div class="login-pin-field">${pinField('pin-repeat', 'Herhaal pincode', 'new-password')}</div>`;
+
+function fieldsHtml(mode: Mode, isAdmin: boolean): string {
+  if (mode === 'first') {
+    return `
+      <p class="login-pin-intro">Je logt voor het eerst in. Kies een pincode van 5 tot 8 cijfers.</p>
+      ${NEW_PIN_FIELDS}`;
+  }
+  if (mode === 'temporary') {
+    return `
+      <p class="login-pin-intro">Dit was een tijdelijke pincode. Kies een eigen pincode van 5 tot 8 cijfers.</p>
+      ${NEW_PIN_FIELDS}`;
   }
   const help = isAdmin
     ? `<button type="button" class="btn btn--text login-pin-forgot" id="pin-forgot">Pincode vergeten?</button>`
@@ -81,6 +93,9 @@ export function mountPinPanel(
   const { user, api } = opts;
   const role = backendRole(opts.role, opts.vak);
   let hasPin = user.hasPin === true;
+  /** The temporary PIN the user typed, once the backend said `mustChange` (M2.1). */
+  let temporary: string | null = null;
+  const mode = (): Mode => (!hasPin ? 'first' : temporary !== null ? 'temporary' : 'pin');
 
   form.noValidate = true;
   form.innerHTML = `
@@ -106,8 +121,8 @@ export function mountPinPanel(
   }
 
   function showFields(): void {
-    fields.innerHTML = fieldsHtml(!hasPin, Boolean(user.isAdmin));
-    ok.textContent = hasPin ? 'Inloggen' : 'Pincode opslaan en inloggen';
+    fields.innerHTML = fieldsHtml(mode(), Boolean(user.isAdmin));
+    ok.textContent = mode() === 'pin' ? 'Inloggen' : 'Pincode opslaan en inloggen';
     form.querySelector('#pin-forgot')?.addEventListener('click', () => void forgot());
   }
 
@@ -165,9 +180,37 @@ export function mountPinPanel(
       focus();
       return;
     }
+    if (check.outcome === 'mustChange') {
+      temporary = pin.value.trim();
+      showFields();
+      focus();
+      return;
+    }
     pin.value = '';
     pin.focus();
     holdOff(ok, box, check, 'pincode');
+  }
+
+  /** M2.1: the user's own PIN replaces the temporary one; an admin then gets recovery codes. */
+  async function ownPin(): Promise<void> {
+    const pin = val('pin-new');
+    const problem = newPinProblem(pin, val('pin-repeat'));
+    if (problem) {
+      box.textContent = problem;
+      return;
+    }
+    const check = await api.changeTemporaryPin(user.id, temporary!, pin, role);
+    if (check.outcome !== 'ok') {
+      // The temporary PIN changed meanwhile (another reset): type the PIN again.
+      temporary = null;
+      showFields();
+      focus();
+      holdOff(ok, box, check, 'pincode');
+      return;
+    }
+    const fresh = (check.user ?? user) as LoginUser;
+    if (check.recoveryCodes) await showRecoveryCodes(fresh, check.recoveryCodes, api);
+    await finish(fresh);
   }
 
   async function submit(): Promise<void> {
@@ -177,7 +220,8 @@ export function mountPinPanel(
     try {
       // The previous user's logout waits for their score saves; it must not end this login.
       await backendLogoutDone();
-      await (hasPin ? knownPin() : firstPin());
+      const step = { pin: knownPin, first: firstPin, temporary: ownPin }[mode()];
+      await step();
     } catch (e) {
       box.textContent = errorMessage(e);
     } finally {

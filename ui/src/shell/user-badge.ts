@@ -160,7 +160,8 @@ export function endSession(): void {
   });
 }
 
-function logOut(): void {
+/** Ends the session and shows the start screen (the menu's Uitloggen, a deactivated self). */
+export function logOut(): void {
   endSession();
   navigateTo('startup');
 }

@@ -74,6 +74,43 @@ describe('mountPinPanel', () => {
     form.remove();
   });
 
+  it('a temporary PIN asks for an own PIN, then logs in with it (M2.1)', async () => {
+    const result = (outcome: string) => ({
+      outcome,
+      retryAfterMs: 0,
+      user: null,
+      recoveryCodes: null,
+    });
+    const verifyPin = vi.fn(() => Promise.resolve(result('mustChange')));
+    const changeTemporaryPin = vi.fn(() => Promise.resolve(result('ok')));
+    const api = { verifyPin, changeTemporaryPin } as unknown as PinApi;
+    const form = document.createElement('form');
+    document.body.append(form);
+    const loggedIn = vi.fn(() => Promise.resolve());
+    mountPinPanel(form, {
+      user: { ...user('a', 'Anna'), hasPin: true },
+      role: 'docent',
+      vak: 'nat',
+      vakName: 'Natuurkunde',
+      api,
+      onBack: () => {},
+      onLoggedIn: loggedIn,
+    });
+
+    (form.querySelector('#pin-input') as HTMLInputElement).value = '24680';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(form.querySelector('#pin-new')).not.toBeNull());
+    expect(form.textContent).toContain('Dit was een tijdelijke pincode.');
+    expect(loggedIn).not.toHaveBeenCalled();
+
+    (form.querySelector('#pin-new') as HTMLInputElement).value = '13579';
+    (form.querySelector('#pin-repeat') as HTMLInputElement).value = '13579';
+    form.dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(loggedIn).toHaveBeenCalled());
+    expect(changeTemporaryPin.mock.calls).toEqual([['a', '24680', '13579', 'docent:nat']]);
+    form.remove();
+  });
+
   it('a new mount on the same form drops the previous listeners by itself', () => {
     const form = document.createElement('form');
     const backs: string[] = [];

@@ -18,6 +18,8 @@ export interface PinUser {
   isAdmin?: boolean;
   /** Whether the user has a PIN; the PIN fields themselves never reach the UI (step 55a.3). */
   hasPin?: boolean;
+  /** M2.1: the PIN is a temporary one an admin set (`mustChange` at the login). */
+  hasTemporaryPin?: boolean;
 }
 
 export function fullUserName(u: PinUser): string {
