@@ -3,6 +3,12 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.1.0 (20 december 2026)
+
+- Er is een **online demo** van Maatwerk: collega's kunnen de app in hun browser proberen, met
+  een verzonnen school en verzonnen leerlingen. De link staat op de projectpagina.
+- In Maatwerk zelf verandert niets; je gegevens blijven zoals ze zijn.
+
 ## 1.0.0 (17 december 2026)
 
 - Dit is **Maatwerk 1.0**, de eerste volledige versie.
