@@ -117,7 +117,7 @@ into milestones.
 
 ### Code health
 
-- **56 m6:** README, `docs/release.md` section 4 and the CLI usage text point to the archived
+- ~~**56 m6**~~: moved into M2.1 sub-task e (M1 close-out). README, `docs/release.md` section 4 and the CLI usage text point to the archived
   `docs/archive/phase-2/cutover-runbook.md` for procedures that still hold (distribution,
   recovery codes): move those sections to a live doc and point there.
 - **M1.1 n4:** the demo hides Instellingen items by their Dutch group label (`'Gegevens'`); a
