@@ -43,6 +43,9 @@ pub enum PinOutcome {
     Wait,
     /// The user has no PIN yet and sets one first.
     NoPin,
+    /// A temporary PIN an admin set (M2.1): right, but not logged in; the user chooses a new
+    /// PIN first (`change_temporary_pin`).
+    MustChange,
 }
 
 /// Result of every PIN command.
@@ -65,6 +68,7 @@ impl PinCheck {
             Check::Wrong { retry_after } => (PinOutcome::Wrong, Some(retry_after)),
             Check::Wait { retry_after } => (PinOutcome::Wait, Some(retry_after)),
             Check::NoPin => (PinOutcome::NoPin, None),
+            Check::MustChange => (PinOutcome::MustChange, None),
         };
         PinCheck {
             outcome,
@@ -160,14 +164,22 @@ pub async fn change_pin(
     .await
 }
 
-/// Admin only: removes a teacher's PIN. Returns the user record as written.
+/// Admin only: removes a teacher's PIN, or gives another admin the `temporary_pin` (M2.1,
+/// decision 47). Returns the user record as written.
 #[tauri::command]
 #[specta::specta]
-pub async fn reset_pin(state: State<'_, Shared>, user_id: String) -> Res<Value> {
+pub async fn reset_pin(
+    state: State<'_, Shared>,
+    user_id: String,
+    temporary_pin: Option<String>,
+) -> Res<Value> {
     blocking(state, move |c| {
-        let user = c
-            .auth
-            .reset_pin(c.storage()?, &user_id, SystemTime::now())?;
+        let user = c.auth.reset_pin(
+            c.storage()?,
+            &user_id,
+            temporary_pin.as_deref(),
+            SystemTime::now(),
+        )?;
         Ok(maatwerk_core::rights::public_user(user))
     })
     .await

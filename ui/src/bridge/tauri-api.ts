@@ -282,7 +282,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     verifyPin: (userId, pin, role) => orThrow(c.verifyPin(userId, pin, role ?? null)),
     setFirstPin: (userId, pin, role) => orThrow(c.setFirstPin(userId, pin, role ?? null)),
     changePin: (currentPin, newPin) => orThrow(c.changePin(currentPin, newPin)),
-    resetPin: (userId) => orThrow(c.resetPin(userId)),
+    resetPin: (userId, temporaryPin) => orThrow(c.resetPin(userId, temporaryPin ?? null)),
     recoverWithCode: (userId, code, newPin) => orThrow(c.recoverWithCode(userId, code, newPin)),
     renewRecoveryCodes: (pin) => orThrow(c.renewRecoveryCodes(pin)),
     async logout() {

@@ -23,7 +23,9 @@ use serde_json::{Map, Value};
 use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::rights::{Access, Role, Session};
-use crate::storage::{Storage, stamp_meta};
+use crate::storage::{Expect, Storage, stamp_meta};
+
+pub mod admins;
 
 /// PIN length in digits for a new or changed PIN (decision 220: 5; a stored 4-digit PIN of
 /// before 1.0 keeps working, the login does not check the length).
@@ -39,6 +41,9 @@ const MAX_DELAY: Duration = Duration::from_secs(60);
 
 pub(crate) const PIN_FIELD: &str = "pinHash";
 pub(crate) const RECOVERY_FIELD: &str = "recoveryCodeHashes";
+/// Marks `pinHash` as a temporary PIN an admin set (M2.1, decisions 46-47): holds the same hash
+/// ([`admins::has_temporary_pin`]).
+pub(crate) const TEMP_PIN_FIELD: &str = "pinTemporary";
 
 fn invalid(message: &str) -> Error {
     Error::InvalidArgument {
@@ -138,6 +143,9 @@ pub enum Check {
     },
     /// The user has no PIN yet (sets one first).
     NoPin,
+    /// Right, but a temporary PIN an admin set (M2.1, decision 46): not logged in; the user
+    /// chooses a new PIN first ([`Auth::change_temporary_pin`]).
+    MustChange,
 }
 
 /// A PIN that was set, with the user record as written. `recovery_codes` is set only when new
@@ -254,15 +262,15 @@ fn read_user(storage: &Storage, user_id: &str) -> Result<Map<String, Value>> {
     }
 }
 
-fn is_admin(user: &Map<String, Value>) -> bool {
+pub(crate) fn is_admin(user: &Map<String, Value>) -> bool {
     user.get("isAdmin") == Some(&Value::Bool(true))
 }
 
-fn is_active(user: &Map<String, Value>) -> bool {
+pub(crate) fn is_active(user: &Map<String, Value>) -> bool {
     user.get("actief") != Some(&Value::Bool(false))
 }
 
-fn pin_hash(user: &Map<String, Value>) -> Option<&str> {
+pub(crate) fn pin_hash(user: &Map<String, Value>) -> Option<&str> {
     user.get(PIN_FIELD)
         .and_then(Value::as_str)
         .filter(|s| !s.is_empty())
@@ -453,7 +461,12 @@ impl Auth {
         let Some(hash) = pin_hash(&user) else {
             return Ok(Check::NoPin);
         };
-        Ok(self.throttled(&format!("pin:{user_id}"), now, || verify_secret(pin, hash)))
+        let check = self.throttled(&format!("pin:{user_id}"), now, || verify_secret(pin, hash));
+        Ok(if check == Check::Ok && admins::has_temporary_pin(&user) {
+            Check::MustChange
+        } else {
+            check
+        })
     }
 
     /// First login (or after a reset): sets the PIN of a user who has none and logs them in.
@@ -554,16 +567,170 @@ impl Auth {
         Ok(session.map(|s| s.user_id).unwrap_or_default())
     }
 
-    /// Admin only: removes a teacher's PIN; they set a new one at their next login.
-    pub fn reset_pin(&self, storage: &Storage, target: &str, at: SystemTime) -> Result<Value> {
+    /// Admin only: removes a teacher's PIN; they set a new one at their next login. Another
+    /// admin's PIN becomes the `temporary` one the admin types (M2.1, decision 47), which that
+    /// admin changes at the next login; their recovery codes stay until then.
+    pub fn reset_pin(
+        &self,
+        storage: &Storage,
+        target: &str,
+        temporary: Option<&str>,
+        at: SystemTime,
+    ) -> Result<Value> {
         let admin = self.require_admin(storage)?;
         if admin == target {
             return Err(invalid("Wijzig je eigen pincode via je profiel."));
         }
+        let target_is_admin = is_admin(&read_user(storage, target)?);
+        let hash = match (target_is_admin, temporary) {
+            (true, Some(pin)) => {
+                check_pin_format(pin)?;
+                Some(hash_secret(pin)?)
+            }
+            (true, None) => {
+                return Err(invalid(
+                    "Geef een tijdelijke pincode: een beheerder kiest daarna zelf een nieuwe.",
+                ));
+            }
+            (false, Some(_)) => {
+                return Err(invalid(
+                    "Alleen een beheerder krijgt een tijdelijke pincode; een docent kiest zelf \
+                     een nieuwe bij de volgende keer inloggen.",
+                ));
+            }
+            (false, None) => None,
+        };
         self.write_user(storage, target, at, |user| {
-            user.remove(PIN_FIELD);
+            match &hash {
+                // `isAdmin` cannot change in between (`rights::check_user_write`).
+                Some(hash) => admins::set_temporary(user, hash),
+                None => {
+                    user.remove(PIN_FIELD);
+                    user.remove(TEMP_PIN_FIELD);
+                }
+            }
             Ok(())
         })
+    }
+
+    /// The first login with a temporary PIN (M2.1, decision 46): checks it like a login, sets
+    /// `new_pin` (not the temporary one), makes fresh recovery codes for an admin and logs in
+    /// with `role`. Anything but [`Check::MustChange`] from the check is returned as it is.
+    #[allow(
+        clippy::too_many_arguments,
+        reason = "the login's inputs, as set_first_pin_as"
+    )]
+    pub fn change_temporary_pin(
+        &self,
+        storage: &Storage,
+        user_id: &str,
+        role: Role,
+        temporary: &str,
+        new_pin: &str,
+        now: Instant,
+        at: SystemTime,
+    ) -> Result<(Check, Option<PinSet>)> {
+        check_pin_format(new_pin)?;
+        let check = self.check_pin(storage, user_id, temporary, now)?;
+        match check {
+            Check::MustChange => {}
+            Check::Ok => {
+                return Err(invalid(
+                    "Deze pincode is niet tijdelijk (meer): log er gewoon mee in.",
+                ));
+            }
+            other => return Ok((other, None)),
+        }
+        if new_pin == temporary {
+            return Err(invalid("Kies een nieuwe pincode, niet de tijdelijke."));
+        }
+        Self::require_role(storage, user_id, &role)?;
+        let user = read_user(storage, user_id)?;
+        let checked = pin_hash(&user).map(str::to_owned);
+        let pin = hash_secret(new_pin)?;
+        let codes = is_admin(&user).then(new_recovery_codes);
+        let code_hashes = codes
+            .as_ref()
+            .map(|codes| {
+                codes
+                    .iter()
+                    .map(|c| hash_secret(c))
+                    .collect::<Result<Vec<_>>>()
+            })
+            .transpose()?;
+        let written = self.write_user(storage, user_id, at, |user| {
+            // Reset again or changed on another PC meanwhile: the PIN checked is gone.
+            if pin_hash(user).map(str::to_owned) != checked || !admins::has_temporary_pin(user) {
+                return Err(invalid(
+                    "De tijdelijke pincode is intussen gewijzigd. Vraag een beheerder om een \
+                     nieuwe.",
+                ));
+            }
+            user.insert(PIN_FIELD.into(), Value::String(pin.clone()));
+            user.remove(TEMP_PIN_FIELD);
+            if let Some(hashes) = &code_hashes {
+                user.insert(RECOVERY_FIELD.into(), Value::from(hashes.clone()));
+            }
+            Ok(())
+        })?;
+        self.login(storage, user_id, role);
+        crate::rights::after_login(storage);
+        Ok((
+            Check::Ok,
+            Some(PinSet {
+                user: written,
+                recovery_codes: codes,
+            }),
+        ))
+    }
+
+    /// Admin only (M2.1, decision 45): a new admin-only account with every vak, as the seeded
+    /// one, and the `temporary` PIN the admin types (decision 46). Returns the record written.
+    pub fn create_admin(
+        &self,
+        storage: &Storage,
+        new: &NewAdmin,
+        temporary: &str,
+        at: SystemTime,
+    ) -> Result<Value> {
+        let by = self.require_admin(storage)?;
+        check_pin_format(temporary)?;
+        let new = new.checked()?;
+        let hash = hash_secret(temporary)?;
+        let ms = at
+            .duration_since(UNIX_EPOCH)
+            .map_or(0, |d| u64::try_from(d.as_millis()).unwrap_or(u64::MAX));
+        // `gebr-<ms>` as Gebruiker toevoegen; a taken one (the same ms) moves on.
+        for step in 0..100u64 {
+            let id = format!("gebr-{}", ms.saturating_add(step));
+            let mut user = Map::new();
+            user.insert("id".into(), Value::String(id.clone()));
+            user.insert("voornaam".into(), Value::String(new.voornaam.clone()));
+            user.insert(
+                "tussenvoegsel".into(),
+                Value::String(new.tussenvoegsel.clone()),
+            );
+            user.insert("achternaam".into(), Value::String(new.achternaam.clone()));
+            user.insert("afkorting".into(), Value::String(new.afkorting.clone()));
+            user.insert(
+                "vakken".into(),
+                Value::from(crate::storage::SUBJECTS.to_vec()),
+            );
+            user.insert("kleur".into(), Value::String(new.kleur.clone()));
+            user.insert("foto".into(), Value::Null);
+            user.insert("isAdmin".into(), Value::Bool(true));
+            user.insert("actief".into(), Value::Bool(true));
+            admins::set_temporary(&mut user, &hash);
+            let user = stamp_meta(user, None, Some(&by), at);
+            match storage.write_json(&user_path(&id)?, &user, Expect::Missing) {
+                Ok(_) => return Ok(user),
+                Err(Error::Conflict { .. }) => continue,
+                Err(e) => return Err(e),
+            }
+        }
+        Err(invalid(
+            "Geen vrije gebruikerscode gevonden. Probeer het opnieuw.",
+        ))
     }
 
     /// "Pincode vergeten": the admin logs in with an unused recovery code (which is used up)
@@ -678,37 +845,97 @@ impl Auth {
     }
 }
 
-/// `maatwerk-cli admin reset-pin`: removes the PIN and the recovery codes of every admin, so
-/// the next admin login sets a new PIN (and gets new codes). Returns the admin ids.
-pub fn reset_admin_pins(storage: &Storage, at: SystemTime) -> Result<Vec<String>> {
-    let dir = RelPath::parse("gebruikers")?;
-    let mut reset = Vec::new();
-    for user in storage.read_all_json(&dir)? {
-        let Value::Object(user) = user else { continue };
-        let Some(id) = user.get("id").and_then(Value::as_str) else {
-            continue;
+/// The names, afkorting and kleur of a new admin (Beheer › Gebruikers, "Beheerder toevoegen").
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewAdmin {
+    pub voornaam: String,
+    pub tussenvoegsel: String,
+    pub achternaam: String,
+    pub afkorting: String,
+    pub kleur: String,
+}
+
+impl NewAdmin {
+    /// Trimmed; a voornaam and an afkorting are required (the Gebruikers form's rules), the
+    /// kleur is `#rrggbb`.
+    fn checked(&self) -> Result<NewAdmin> {
+        let t = |s: &str| s.trim().to_owned();
+        let new = NewAdmin {
+            voornaam: t(&self.voornaam),
+            tussenvoegsel: t(&self.tussenvoegsel),
+            achternaam: t(&self.achternaam),
+            afkorting: t(&self.afkorting),
+            kleur: t(&self.kleur),
         };
-        if !is_admin(&user) {
-            continue;
+        if new.voornaam.is_empty() {
+            return Err(invalid("Vul een voornaam in."));
         }
-        let rel = user_path(id)?;
-        storage.update(
-            &rel,
-            || Value::Null,
-            |current, on_disk| {
-                let Value::Object(mut user) = current else {
-                    return Err(Error::NotFound {
-                        path: rel.to_string(),
-                    });
-                };
-                user.remove(PIN_FIELD);
-                user.remove(RECOVERY_FIELD);
-                Ok(stamp_meta(user, on_disk, None, at))
-            },
-        )?;
-        reset.push(id.to_owned());
+        if new.afkorting.is_empty() {
+            return Err(invalid("Vul een afkorting in."));
+        }
+        let hex = new.kleur.strip_prefix('#').unwrap_or_default();
+        if hex.len() != 6 || !hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(invalid("Kies een kleur."));
+        }
+        Ok(new)
     }
-    Ok(reset)
+}
+
+/// `maatwerk-cli admin reset-pin`: removes the PIN (also a temporary one) and the recovery codes
+/// of every admin, or of admin `only`, so the next login sets a new PIN (and gets new codes).
+/// Admin `only` is also made active again: the way back in when no admin can log in (decision
+/// 52, M2.1 option A). A repair, so the admin guard (`admins::guard_write`) does not apply.
+/// Returns the admin ids.
+pub fn reset_admin_pins(
+    storage: &Storage,
+    only: Option<&str>,
+    at: SystemTime,
+) -> Result<Vec<String>> {
+    crate::locks::unlocked(|| {
+        let ids = match only {
+            Some(id) => {
+                if !is_admin(&read_user(storage, id)?) {
+                    return Err(invalid(&format!("{id} is geen beheerder.")));
+                }
+                vec![id.to_owned()]
+            }
+            None => {
+                let dir = RelPath::parse("gebruikers")?;
+                storage
+                    .read_all_json(&dir)?
+                    .into_iter()
+                    .filter_map(|user| match user {
+                        Value::Object(u) if is_admin(&u) => {
+                            u.get("id").and_then(Value::as_str).map(str::to_owned)
+                        }
+                        _ => None,
+                    })
+                    .collect()
+            }
+        };
+        for id in &ids {
+            let rel = user_path(id)?;
+            storage.update(
+                &rel,
+                || Value::Null,
+                |current, on_disk| {
+                    let Value::Object(mut user) = current else {
+                        return Err(Error::NotFound {
+                            path: rel.to_string(),
+                        });
+                    };
+                    user.remove(PIN_FIELD);
+                    user.remove(RECOVERY_FIELD);
+                    user.remove(TEMP_PIN_FIELD);
+                    if only.is_some() {
+                        user.insert("actief".into(), Value::Bool(true));
+                    }
+                    Ok(stamp_meta(user, on_disk, None, at))
+                },
+            )?;
+        }
+        Ok(ids)
+    })
 }
 
 #[cfg(test)]

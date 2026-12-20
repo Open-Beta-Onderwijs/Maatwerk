@@ -24,7 +24,7 @@ const USAGE: &str = "\
 usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<value>]...
                                   [--ignore-system-fonts]
        maatwerk-cli validate-data <data-folder> [--json]
-       maatwerk-cli admin reset-pin <data-folder>
+       maatwerk-cli admin reset-pin <data-folder> [--user <id>]
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
@@ -53,8 +53,9 @@ file, every data file encrypted, config.json marked as normalised. The key: MAAT
 from the environment, else from .env in the current folder (or --env <file>); --test-key for
 folders of a debug build. The source is never changed.
 
-admin reset-pin: removes the admin's PIN and recovery codes; the next admin login sets a new PIN
-and gets new codes. Last resort when both are lost (docs/archive/phase-2/cutover-runbook.md).
+admin reset-pin: removes every admin's PIN and recovery codes; the next admin login sets a new
+PIN and gets new codes. Last resort when both are lost (docs/archive/phase-2/cutover-runbook.md).
+--user <id>: only that admin, who is also made active again (no active admin left).
 
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
 Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),

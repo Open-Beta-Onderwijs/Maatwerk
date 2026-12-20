@@ -64,20 +64,33 @@ fn to_json<T: serde::Serialize>(value: &T) -> String {
     serde_json::to_string_pretty(value).expect("serialisable")
 }
 
-/// `admin reset-pin <data-folder>`: the last resort when the admin lost both the PIN and the
-/// recovery codes (docs/archive/phase-2/cutover-runbook.md).
+/// `admin reset-pin <data-folder> [--user <id>]`: the last resort when the admins lost both the
+/// PIN and the recovery codes (docs/archive/phase-2/cutover-runbook.md). With `--user` only that
+/// admin, who is also made active again: the way back in when no admin can log in (M2.1,
+/// decision 52).
 #[derive(Debug, PartialEq)]
 pub struct ResetPinArgs {
     data: PathBuf,
+    user: Option<String>,
 }
 
 impl ResetPinArgs {
     pub fn parse(args: &[&str]) -> Result<ResetPinArgs, String> {
-        match args {
-            [path] if !path.starts_with('-') => Ok(ResetPinArgs { data: path.into() }),
-            [] => Err("missing <data-folder>".into()),
-            _ => Err("admin reset-pin takes only <data-folder>".into()),
+        let (path, user) = match args {
+            [path] => (path, None),
+            [path, "--user", id] | ["--user", id, path] if !id.starts_with('-') => {
+                (path, Some((*id).to_owned()))
+            }
+            [] => return Err("missing <data-folder>".into()),
+            _ => return Err("admin reset-pin takes <data-folder> [--user <id>]".into()),
+        };
+        if path.starts_with('-') {
+            return Err("admin reset-pin takes <data-folder> [--user <id>]".into());
         }
+        Ok(ResetPinArgs {
+            data: path.into(),
+            user,
+        })
     }
 
     pub fn run(self) -> ExitCode {
@@ -85,8 +98,9 @@ impl ResetPinArgs {
             eprintln!("error: {message}");
             return ExitCode::FAILURE;
         }
-        let result = Storage::open(&self.data)
-            .and_then(|storage| auth::reset_admin_pins(&storage, std::time::SystemTime::now()));
+        let result = Storage::open(&self.data).and_then(|storage| {
+            auth::reset_admin_pins(&storage, self.user.as_deref(), std::time::SystemTime::now())
+        });
         match result {
             Ok(ids) if ids.is_empty() => {
                 eprintln!("Geen beheerder gevonden in {}.", self.data.display());
@@ -94,6 +108,9 @@ impl ResetPinArgs {
             }
             Ok(ids) => {
                 println!("Pincode en herstelcodes gewist voor: {}.", ids.join(", "));
+                if self.user.is_some() {
+                    println!("Deze beheerder is weer actief.");
+                }
                 println!("De beheerder stelt bij de volgende aanmelding een nieuwe pincode in.");
                 ExitCode::SUCCESS
             }
@@ -144,11 +161,26 @@ mod tests {
         assert_eq!(
             ResetPinArgs::parse(&["data"]).unwrap(),
             ResetPinArgs {
-                data: "data".into()
+                data: "data".into(),
+                user: None
             }
+        );
+        let one = ResetPinArgs {
+            data: "data".into(),
+            user: Some("gebr-1".into()),
+        };
+        assert_eq!(
+            ResetPinArgs::parse(&["data", "--user", "gebr-1"]).unwrap(),
+            one
+        );
+        assert_eq!(
+            ResetPinArgs::parse(&["--user", "gebr-1", "data"]).unwrap(),
+            one
         );
         assert!(ResetPinArgs::parse(&[]).is_err());
         assert!(ResetPinArgs::parse(&["data", "x"]).is_err());
         assert!(ResetPinArgs::parse(&["--all"]).is_err());
+        assert!(ResetPinArgs::parse(&["data", "--user"]).is_err());
+        assert!(ResetPinArgs::parse(&["data", "--user", "--x"]).is_err());
     }
 }

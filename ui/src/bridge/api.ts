@@ -357,7 +357,7 @@ export interface MaatwerkApi {
   /** The logged-in user's own PIN. */
   changePin(currentPin: string, newPin: string): Promise<PinCheck>;
   /** Admin only: the teacher sets a new PIN at the next login. Resolves to the user as written. */
-  resetPin(userId: string): Promise<Json>;
+  resetPin(userId: string, temporaryPin?: string): Promise<Json>;
   /** "Pincode vergeten" (admin): a recovery code (used up) and a new PIN. */
   recoverWithCode(userId: string, code: string, newPin: string): Promise<PinCheck>;
   /** Admin, with the PIN: ten new recovery codes replace the old ones. */

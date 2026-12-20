@@ -243,11 +243,13 @@ fn only_the_logged_in_admin_resets_a_teachers_pin() {
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
     // A teacher cannot reset.
-    let err = auth.reset_pin(&s, "gebr-2", SystemTime::now()).unwrap_err();
+    let err = auth
+        .reset_pin(&s, "gebr-2", None, SystemTime::now())
+        .unwrap_err();
     assert!(err.to_string().contains("beheerder"), "{err}");
     auth.logout();
     let err = auth
-        .reset_pin(&s, "gebr-1", SystemTime::now())
+        .reset_pin(&s, "gebr-1", None, SystemTime::now())
         .unwrap_err()
         .to_string();
     assert!(err.contains("Niet ingelogd"), "{err}");
@@ -257,10 +259,13 @@ fn only_the_logged_in_admin_resets_a_teachers_pin() {
         .unwrap();
     assert_eq!(admin.recovery_codes.as_ref().unwrap().len(), RECOVERY_CODES);
     assert!(
-        auth.reset_pin(&s, "admin", SystemTime::now()).is_err(),
+        auth.reset_pin(&s, "admin", None, SystemTime::now())
+            .is_err(),
         "not self"
     );
-    let u = auth.reset_pin(&s, "gebr-1", SystemTime::now()).unwrap();
+    let u = auth
+        .reset_pin(&s, "gebr-1", None, SystemTime::now())
+        .unwrap();
     assert!(u.get(PIN_FIELD).is_none());
     assert_eq!(u["_meta"]["updatedBy"], "admin");
     assert_eq!(
@@ -364,7 +369,10 @@ fn the_cli_reset_clears_admin_pins_and_codes_only() {
         .unwrap();
     auth.set_first_pin(&s, "gebr-1", "12345", SystemTime::now())
         .unwrap();
-    assert_eq!(reset_admin_pins(&s, SystemTime::now()).unwrap(), ["admin"]);
+    assert_eq!(
+        reset_admin_pins(&s, None, SystemTime::now()).unwrap(),
+        ["admin"]
+    );
     let a = user(&s, "admin");
     assert!(a.get(PIN_FIELD).is_none() && a.get(RECOVERY_FIELD).is_none());
     assert_eq!(a["_meta"]["updatedBy"], Value::Null);
@@ -390,8 +398,8 @@ fn a_deactivated_admin_cannot_use_a_recovery_code() {
     auth.logout();
     let mut u = user(&s, "admin");
     u["actief"] = json!(false);
-    s.write_json(&user_path("admin").unwrap(), &u, Expect::Any)
-        .unwrap();
+    // The only admin: the guard refuses this (M2.1); two PCs can still leave it so.
+    crate::locks::unlocked(|| s.write_json(&user_path("admin").unwrap(), &u, Expect::Any)).unwrap();
     let err = (auth.recover(
         &s,
         "admin",
@@ -615,7 +623,9 @@ fn require_admin_checks_the_login_role_and_refuses_with_forbidden() {
         .unwrap();
     let err = auth.require_admin(&s).unwrap_err();
     assert_eq!(err.code(), "forbidden", "{err}");
-    let err = auth.reset_pin(&s, "gebr-1", SystemTime::now()).unwrap_err();
+    let err = auth
+        .reset_pin(&s, "gebr-1", None, SystemTime::now())
+        .unwrap_err();
     assert_eq!(err.code(), "forbidden", "{err}");
     // A docent is refused with the same code.
     auth.logout();

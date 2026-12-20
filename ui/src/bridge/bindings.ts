@@ -166,8 +166,11 @@ export const commands = {
 	setFirstPin: (userId: string, pin: string, role: string | null) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("set_first_pin", { userId, pin, role })),
 	/**  The logged-in user changes their PIN. */
 	changePin: (currentPin: string, newPin: string) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("change_pin", { currentPin, newPin })),
-	/**  Admin only: removes a teacher's PIN. Returns the user record as written. */
-	resetPin: (userId: string) => typedError<Value, CommandError>(__TAURI_INVOKE("reset_pin", { userId })),
+	/**
+	 *  Admin only: removes a teacher's PIN, or gives another admin the `temporary_pin` (M2.1,
+	 *  decision 47). Returns the user record as written.
+	 */
+	resetPin: (userId: string, temporaryPin: string | null) => typedError<Value, CommandError>(__TAURI_INVOKE("reset_pin", { userId, temporaryPin })),
 	/**  "Pincode vergeten": the admin logs in with a recovery code and sets a new PIN. */
 	recoverWithCode: (userId: string, code: string, newPin: string) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("recover_with_code", { userId, code, newPin })),
 	/**  Admin only, with the PIN: ten new recovery codes replace the old ones. */
@@ -744,7 +747,12 @@ export type PinOutcome = "ok" |
 /**  Too soon after a wrong try: not checked. */
 "wait" | 
 /**  The user has no PIN yet and sets one first. */
-"noPin";
+"noPin" | 
+/**
+ *  A temporary PIN an admin set (M2.1): right, but not logged in; the user chooses a new
+ *  PIN first (`change_temporary_pin`).
+ */
+"mustChange";
 
 /**
  *  What a printed copy is called (ADR-0002 section 9): `rapporten/<schooljaar>/<YYYY-MM-DD HHmm>

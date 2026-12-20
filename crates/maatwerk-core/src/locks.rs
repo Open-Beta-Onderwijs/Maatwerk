@@ -132,8 +132,8 @@ thread_local! {
 }
 
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
-/// (it puts back a version that existed), not an edit. Nothing else may call it (tests set up
-/// older shapes with it).
+/// (it puts back a version that existed), not an edit, and so is `maatwerk-cli admin reset-pin`
+/// (the admin guard, M2.1). Nothing else may call it (tests set up older shapes with it).
 pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {
@@ -185,6 +185,7 @@ pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
     if UNLOCKED.with(std::cell::Cell::get) {
         return Ok(());
     }
+    crate::auth::admins::guard_write(storage, rel, new)?;
     match kind(rel.as_str()) {
         Kind::Students { year } => guard_students(storage, rel, year, new),
         Kind::Group => guard_group(storage, rel, Some(new)),
@@ -199,6 +200,7 @@ pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     if UNLOCKED.with(std::cell::Cell::get) {
         return Ok(());
     }
+    crate::auth::admins::guard_delete(storage, rel)?;
     match kind(rel.as_str()) {
         Kind::Group => guard_group(storage, rel, None),
         Kind::Exam { year, id } => guard_exam_delete(storage, rel, year, id),
