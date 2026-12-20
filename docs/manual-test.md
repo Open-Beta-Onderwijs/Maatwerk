@@ -316,7 +316,8 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
       PIN at the next login; the card says "Nog geen pincode". On a second PC the teacher's open
       login dialog still accepts the old PIN only until the reset has synced.
 - [ ] **M-PIN-7** Lost everything: `maatwerk-cli admin reset-pin <copy>\data`; every admin
-      chooses a new PIN and gets new codes. With `--user <id>` only that admin, who is made active
+      chooses a new PIN and gets new codes. `maatwerk-cli admin list <copy>\data` lists the admins
+      with id, name, actief/inactief and PIN state. With `--user <id>` only that admin, who is made active
       again if deactivated (`docs/admin-procedures.md` section 3).
 - [ ] **M-PIN-8** Several admins (1.2): Gebruikers > "+ Beheerder toevoegen" with a temporary
       PIN. The login screen shows a tile per active admin. The new admin's first login asks a PIN

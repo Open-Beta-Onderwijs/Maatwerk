@@ -124,6 +124,71 @@ pub fn counted_admins(storage: &Storage) -> Result<Vec<String>> {
     Ok(ids)
 }
 
+/// How an admin logs in next (`maatwerk-cli admin list`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PinState {
+    /// No PIN: the next login sets one (and gets recovery codes).
+    None,
+    /// A PIN of their own.
+    Own,
+    /// A temporary PIN an admin typed: the next login asks for an own PIN.
+    Temporary,
+}
+
+/// One admin for `maatwerk-cli admin list`: the id that `admin reset-pin --user` takes.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AdminEntry {
+    pub id: String,
+    /// Voornaam, tussenvoegsel and achternaam, the empty parts left out.
+    pub name: String,
+    pub active: bool,
+    pub pin: PinState,
+}
+
+/// Every admin, sorted by id, and how many user files could not be read (any of them might be
+/// an admin, so the CLI says so). Reads only.
+pub fn list_admins(storage: &Storage) -> Result<(Vec<AdminEntry>, usize)> {
+    let dir = RelPath::parse("gebruikers")?;
+    let (users, skipped) = storage.read_all_json_counted(&dir)?;
+    let text = |u: &Map<String, Value>, key: &str| {
+        u.get(key)
+            .and_then(Value::as_str)
+            .unwrap_or("")
+            .trim()
+            .to_owned()
+    };
+    let mut admins: Vec<AdminEntry> = users
+        .into_iter()
+        .filter_map(|(_, user)| match user {
+            Value::Object(u) if is_admin(&u) => {
+                let id = u.get("id").and_then(Value::as_str)?.to_owned();
+                let name = ["voornaam", "tussenvoegsel", "achternaam"]
+                    .map(|key| text(&u, key))
+                    .into_iter()
+                    .filter(|part| !part.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" ");
+                let pin = if pin_hash(&u).is_none() {
+                    PinState::None
+                } else if has_temporary_pin(&u) {
+                    PinState::Temporary
+                } else {
+                    PinState::Own
+                };
+                Some(AdminEntry {
+                    id,
+                    name,
+                    active: is_active(&u),
+                    pin,
+                })
+            }
+            _ => None,
+        })
+        .collect();
+    admins.sort_by(|a, b| a.id.cmp(&b.id));
+    Ok((admins, skipped))
+}
+
 /// `pinHash` as the temporary PIN `hash` (the mark is the same hash).
 pub(crate) fn set_temporary(user: &mut Map<String, Value>, hash: &str) {
     user.insert(PIN_FIELD.into(), Value::String(hash.to_owned()));

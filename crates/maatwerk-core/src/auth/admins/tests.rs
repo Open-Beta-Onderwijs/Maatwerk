@@ -9,6 +9,7 @@ use std::time::{Instant, SystemTime};
 use serde_json::{Value, json};
 
 use super::*;
+use crate::auth::admins::{AdminEntry, PinState, list_admins};
 use crate::auth::{
     Auth, Check, NewAdmin, RECOVERY_CODES, RECOVERY_FIELD, reset_admin_pins, user_path,
 };
@@ -469,4 +470,46 @@ fn an_unreadable_user_file_fails_the_guard_closed() {
         matches!(&r, Err(Error::EditLocked { message, .. }) if message.contains("onleesbaar")),
         "{r:?}"
     );
+}
+
+#[test]
+fn the_cli_lists_every_admin_with_id_name_state_and_pin() {
+    let (_t, s, auth) = setup();
+    let anna = add_admin(&s, &auth, "Anna");
+    let bert = add_admin(&s, &auth, "Bert");
+    change_temp(&s, &bert, "22222");
+    set_active(&s, &bert, false).unwrap();
+    let carla = add_admin(&s, &auth, "Carla");
+    crate::locks::unlocked(|| reset_admin_pins(&s, Some(&carla), SystemTime::now())).unwrap();
+
+    let (admins, skipped) = list_admins(&s).unwrap();
+    assert_eq!(skipped, 0);
+    let entry = |id: &str, name: &str, active, pin| AdminEntry {
+        id: id.to_owned(),
+        name: name.to_owned(),
+        active,
+        pin,
+    };
+    // Sorted by id; the teacher gebr-1 is not an admin. The ids of created admins sort by time.
+    let mut want = vec![
+        entry("admin", "admin", true, PinState::Own),
+        entry(&anna, "Anna van Dam", true, PinState::Temporary),
+        entry(&bert, "Bert van Dam", false, PinState::Own),
+        entry(&carla, "Carla van Dam", true, PinState::None),
+    ];
+    want.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(admins, want);
+}
+
+#[test]
+fn the_admin_list_counts_user_files_it_cannot_read() {
+    let (_t, s, _auth) = setup();
+    let path = s.physical_path(&user_path("gebr-1").unwrap()).unwrap();
+    let mut bytes = std::fs::read(&path).unwrap();
+    bytes.truncate(bytes.len() / 2);
+    std::fs::write(&path, bytes).unwrap();
+    let (admins, skipped) = list_admins(&s).unwrap();
+    assert_eq!(skipped, 1);
+    assert_eq!(admins.len(), 1);
+    assert_eq!(admins[0].id, "admin");
 }

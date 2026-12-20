@@ -70,9 +70,11 @@ maatwerk-cli admin reset-pin <shared>\data --user <id>
 ```
 
 That admin loses PIN and recovery codes and is made active again; at the next login they choose
-a new PIN and get new recovery codes. `<id>` is the admin's user id: `admin` for the first admin
-of the school. Without `--user` every admin loses PIN and codes (none is made active): each one
-chooses a new PIN at the next login, so let them all log in soon. Note what was done and when.
+a new PIN and get new recovery codes. `<id>` is the admin's user id (`admin` for the first admin
+of the school); `maatwerk-cli admin list <shared>\data` lists every admin with id, name, active
+or not, and PIN state, and changes nothing. Without `--user` every admin loses PIN and codes
+(none is made active): each one chooses a new PIN at the next login, so let them all log in
+soon. Note what was done and when.
 
 The PIN guards the shared PC, not the files: anyone who can write to the shared folder can
 delete files anyway (ADR-0006, ADR-0012).

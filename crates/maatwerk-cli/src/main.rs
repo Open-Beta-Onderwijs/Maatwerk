@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
-//! (Step 7b), `assignment check | render | export-lib` (Step 9), `numbers` (step 38),
-//! `rubric check`, `render-serve` (the screen catalogue), `decrypt` and `encrypt` (step 41b). The
-//! migration commands (`migrate`, `rename-ids`, `normalise`) went in step 54b.
+//! (Step 7b), `admin list` (M2.1), `assignment check | render | export-lib` (Step 9), `numbers`
+//! (step 38), `rubric check`, `render-serve` (the screen catalogue), `decrypt` and `encrypt` (step
+//! 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in step 54b.
 
 mod assignment;
 mod data;
@@ -25,6 +25,7 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
                                   [--ignore-system-fonts]
        maatwerk-cli validate-data <data-folder> [--json]
        maatwerk-cli admin reset-pin <data-folder> [--user <id>]
+       maatwerk-cli admin list <data-folder>
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
@@ -56,6 +57,9 @@ folders of a debug build. The source is never changed.
 admin reset-pin: removes every admin's PIN and recovery codes; the next admin login sets a new
 PIN and gets new codes. Last resort when both are lost (docs/admin-procedures.md section 3).
 --user <id>: only that admin, who is also made active again (no active admin left).
+
+admin list: every admin with the id that --user takes, the name, active or not, and whether
+the PIN is their own, temporary or not set. Reads only.
 
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
 Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),
@@ -120,6 +124,10 @@ fn main() -> ExitCode {
             Err(message) => usage_error(&message),
         },
         ["admin", "reset-pin", rest @ ..] => match data::ResetPinArgs::parse(rest) {
+            Ok(args) => args.run(),
+            Err(message) => usage_error(&message),
+        },
+        ["admin", "list", rest @ ..] => match data::AdminListArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },

@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! `validate-data` (PLAN Step 7a) and `admin reset-pin` (Step 7b).
+//! `validate-data` (PLAN Step 7a), `admin reset-pin` (Step 7b) and `admin list` (M2.1).
 
 use std::path::PathBuf;
 use std::process::ExitCode;
 
 use maatwerk_core::auth;
+use maatwerk_core::auth::admins::{self, PinState};
 use maatwerk_core::storage::Storage;
 use maatwerk_core::validate::{self, Severity, ValidationReport};
 
@@ -119,6 +120,74 @@ impl ResetPinArgs {
     }
 }
 
+/// `admin list <data-folder>`: every admin with the id that `admin reset-pin --user` takes, the
+/// name, active or not, and the PIN state (M2.1). Reads only.
+#[derive(Debug, PartialEq)]
+pub struct AdminListArgs {
+    data: PathBuf,
+}
+
+impl AdminListArgs {
+    pub fn parse(args: &[&str]) -> Result<AdminListArgs, String> {
+        match args {
+            [path] if !path.starts_with('-') => Ok(AdminListArgs { data: path.into() }),
+            [] => Err("missing <data-folder>".into()),
+            _ => Err("admin list takes <data-folder>".into()),
+        }
+    }
+
+    pub fn run(self) -> ExitCode {
+        if let Err(message) = crate::existing_dir(&self.data) {
+            eprintln!("error: {message}");
+            return ExitCode::FAILURE;
+        }
+        let (admins, skipped) =
+            match Storage::open(&self.data).and_then(|storage| admins::list_admins(&storage)) {
+                Ok(found) => found,
+                Err(e) => return fail(&e),
+            };
+        if skipped > 0 {
+            eprintln!(
+                "Let op: {skipped} gebruikersbestand(en) konden niet worden gelezen; daar kan een \
+                 beheerder bij zitten."
+            );
+        }
+        if admins.is_empty() {
+            eprintln!("Geen beheerder gevonden in {}.", self.data.display());
+            return ExitCode::FAILURE;
+        }
+        let id_width = admins
+            .iter()
+            .map(|a| a.id.chars().count())
+            .max()
+            .unwrap_or(0);
+        let name_width = admins
+            .iter()
+            .map(|a| a.name.chars().count())
+            .max()
+            .unwrap_or(0);
+        println!("Beheerders in {}:", self.data.display());
+        for admin in &admins {
+            let state = if admin.active { "actief" } else { "inactief" };
+            let pin = match admin.pin {
+                PinState::None => "geen pincode",
+                PinState::Own => "eigen pincode",
+                PinState::Temporary => "tijdelijke pincode",
+            };
+            println!(
+                "  {:id_width$}  {:name_width$}  {state:8}  {pin}",
+                plain(&admin.id),
+                plain(&admin.name)
+            );
+        }
+        println!(
+            "Een beheerder weer binnenlaten: maatwerk-cli admin reset-pin {} --user <id>",
+            self.data.display()
+        );
+        ExitCode::SUCCESS
+    }
+}
+
 fn print_validation(report: &ValidationReport) {
     let errors = report.errors();
     let warnings = report.issues.len() - errors;
@@ -182,5 +251,18 @@ mod tests {
         assert!(ResetPinArgs::parse(&["--all"]).is_err());
         assert!(ResetPinArgs::parse(&["data", "--user"]).is_err());
         assert!(ResetPinArgs::parse(&["data", "--user", "--x"]).is_err());
+    }
+
+    #[test]
+    fn parses_admin_list_arguments() {
+        assert_eq!(
+            AdminListArgs::parse(&["data"]).unwrap(),
+            AdminListArgs {
+                data: "data".into()
+            }
+        );
+        assert!(AdminListArgs::parse(&[]).is_err());
+        assert!(AdminListArgs::parse(&["data", "x"]).is_err());
+        assert!(AdminListArgs::parse(&["--json"]).is_err());
     }
 }

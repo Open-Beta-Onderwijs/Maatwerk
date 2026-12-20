@@ -46,6 +46,9 @@ Plan: `PLAN.md` section 4, "M2.1" (sub-tasks a-f, size M; decisions 28-39).
       section 4, CLI help and doc comment, two code comments, the "Pincode vergeten" hint
       (`screens/pin.ts`). `docs/manual-test.md`: M-PIN-7 with `--user`, M-PIN-8, M-SYNC-7; a
       BEL character in M-PIN-3 fixed. Release notes `docs/release-notes/1.2.0.md`.
+- [x] e2. `maatwerk-cli admin list <data>` (decision 40, user 2026-12-20): the ids that
+      `reset-pin --user` needs. Core `auth::admins::list_admins` (reads only, counts unreadable
+      user files); tests in core and an end-to-end CLI test on an encrypted folder.
 - [ ] f. `/step-finish`.
 
 **Next action:** f, `/step-finish`.
