@@ -10,16 +10,16 @@ table and the intake list. How work runs: `docs/process/README.md`.
 
 ## Milestones
 
-| Milestone | Version | Theme                                         | Status                               |
-| --------- | ------- | --------------------------------------------- | ------------------------------------ |
-| M1        | 1.1     | README and demo                               | planned (2026-12-19): one step, M1.1 |
-| M2        | 1.2     | Second admin login                            | to plan                              |
-| M3        | 1.3     | Vakken                                        | to plan                              |
-| M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                              |
-| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                              |
-| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                              |
-| M7        | 1.7     | Exam composer                                 | to plan                              |
-| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                              |
+| Milestone | Version | Theme                                         | Status                                                 |
+| --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
+| M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
+| M2        | 1.2     | Second admin login                            | current: one step, M2.1, in progress                   |
+| M3        | 1.3     | Vakken                                        | to plan                                                |
+| M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                                                |
+| M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
+| M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
+| M7        | 1.7     | Exam composer                                 | to plan                                                |
+| M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                |
 
 Order set in the intake chat of 2026-12-19 (`PLAN.md` decision 20). Each milestone's details
 are worked out in its own planning chat; the scopes below are the user's starting points.
@@ -28,7 +28,8 @@ are worked out in its own planning chat; the scopes below are the user's startin
 
 - **M2 Second admin login (1.2):** a second admin with exactly the same rights as the first.
   A second login for the same admin account may be enough. Small; early because one admin is
-  a single point of failure.
+  a single point of failure. Planned 2026-12-20: separate admin users, temporary PINs,
+  deactivate only (`PLAN.md` decisions 28-39, step M2.1).
 - **M3 Vakken (1.3):** the admin selects the school's vakken. Vakken can have subcategories
   and combined vakken group them (Grieks and Latijn form Klassieke talen, as wiskunde does
   with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted
@@ -68,7 +69,6 @@ into milestones.
 
 ### Features and requests
 
-- ~~**X-14 README and demo**~~: milestone M1.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
@@ -103,6 +103,10 @@ into milestones.
   was removed (an orphan read-state file).
 - **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
   failed; needs the last good source kept and its offsets mapped onto the edited text (L).
+- **Flaky watcher test on macOS (M1 close-out):**
+  `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
+  CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
+  macOS (FSEvents) is the likely cause.
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
 - **Disk grade cache (33b parts 2-4):** not needed after step 38's measurement; reopen if
   M-PERF-1 on a real copy is slow.
@@ -113,7 +117,7 @@ into milestones.
 
 ### Code health
 
-- **56 m6:** README, `docs/release.md` section 4 and the CLI usage text point to the archived
+- ~~**56 m6**~~: moved into M2.1 sub-task e (M1 close-out). README, `docs/release.md` section 4 and the CLI usage text point to the archived
   `docs/archive/phase-2/cutover-runbook.md` for procedures that still hold (distribution,
   recovery codes): move those sections to a live doc and point there.
 - **M1.1 n4:** the demo hides Instellingen items by their Dutch group label (`'Gegevens'`); a

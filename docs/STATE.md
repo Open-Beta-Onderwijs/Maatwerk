@@ -2,8 +2,8 @@
 
 # State
 
-Last updated: 2026-12-19 (M1.1 finished, PR open)
-Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phase-3`)
+Last updated: 2026-12-20 (M1 closed: 1.1.0 released, `chore/M1-closeout`)
+Branch: `step/M2.1-second-admin` (M2.1 in progress; its STATE section follows on that branch)
 
 ## Phases 1-2 in short
 
@@ -15,13 +15,11 @@ Branch: `step/M1.1-readme-demo` (from `main` `bc580f2`, tags `step-56` and `phas
 - Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
   `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
 
-**Current step:** none. M1.1 is done (PR open; its STATE is
-`docs/archive/M1/state/M1.1.md`).
+**Current step:** M2.1 "Second admin" (`PLAN.md` section 4), started before the M1
+close-out on `step/M2.1-second-admin`; sub-tasks a-d are done there, Stop 1 waits for the user.
+After this close-out merges, the branch is rebased onto `main` and its STATE section is written.
+M1 is archived in `docs/archive/M1/` (STATE of M1.1: `docs/archive/M1/state/M1.1.md`).
 
 ## Open questions
 
-- Before the merge, the user sets Settings > Pages > Source to "GitHub Actions"; without it the
-  Pages workflow fails on `main`.
-
-**Next:** the next step of `PLAN.md`. M1.1 was the only step of M1: after its merge the
-milestone closes with release 1.1.0 (`/milestone-closeout`).
+None.

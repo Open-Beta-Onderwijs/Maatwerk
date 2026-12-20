@@ -50,7 +50,9 @@ Then fix links (`npm run links`) in a separate commit and add a row to `docs/arc
 
 - A fresh `PLAN.md` for `M<n+1>`, same shape: decisions that still hold (renumbered from 1,
   old number in brackets), working rules, status table, step sections (stubs until the planning
-  chat in Claude desktop fills them).
+  chat in Claude desktop fills them). When the next milestone was planned before the close-out
+  (its decisions and step section in the archived `PLAN.md`, as for M2), move them over, with
+  the changes made since; a step already started stays "in progress".
 - `ROADMAP.md` milestone table: `M<n>` done with its version and date; `M<n+1>` current.
 
 ## 7. GitHub
