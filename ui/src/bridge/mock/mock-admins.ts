@@ -11,7 +11,7 @@ type Rec = Readonly<Record<string, unknown>>;
 const isRec = (v: unknown): v is Rec => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** As `admins::counts`: an admin who keeps the folder administrable. */
-export function countsAsAdmin(user: unknown): boolean {
+function countsAsAdmin(user: unknown): boolean {
   return (
     isRec(user) &&
     user.isAdmin === true &&
@@ -22,7 +22,7 @@ export function countsAsAdmin(user: unknown): boolean {
   );
 }
 
-export const LAST_ADMIN =
+const LAST_ADMIN =
   'Er moet minstens één andere actieve beheerder met een eigen pincode overblijven. ' +
   'Voeg eerst een beheerder toe, of laat een andere beheerder eerst de tijdelijke pincode wijzigen.';
 
