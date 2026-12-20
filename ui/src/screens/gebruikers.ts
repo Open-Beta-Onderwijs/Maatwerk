@@ -82,13 +82,14 @@ function userCard(user: EditableUser, canDeactivate = true): string {
     ? 'Beheerder'
     : (user.vakken ?? []).map((v) => SUBJECT_LABEL[v] ?? v).join(', ') || '—';
   // Order (spec 4.9): Pincode resetten (only with a PIN), edit, deactivate. An admin changes
-  // their own PIN (user 2026-12-07); another admin's reset sets a temporary PIN (M2.1).
+  // their own PIN (user 2026-12-07); another admin's reset sets a temporary PIN (M2.1), not
+  // offered for an inactive admin (the temporary PIN is for a login). A teacher keeps it.
   const who = user.isAdmin ? 'Beheerder' : 'Gebruiker';
   const edit = `<button class="btn btn--icon" data-action="edit-user" data-id="${id}" title="${who} bewerken" aria-label="${who} bewerken">${ICONS.pen}</button>`;
   const own = Store.getActiveUser()?.id === user.id; // changePin changes the session's PIN
   const pinAction = own
     ? `<button class="btn btn--secondary btn--sm" data-action="change-pin" data-id="${id}" title="Kies een nieuwe pincode voor je eigen account">Pincode wijzigen</button>`
-    : user.hasPin && user.actief
+    : user.hasPin && (user.actief || !user.isAdmin)
       ? `<button class="btn btn--secondary btn--sm" data-action="reset-pin" data-id="${id}" title="${
           user.isAdmin
             ? 'Geef een tijdelijke pincode; de beheerder kiest daarna een eigen pincode'
