@@ -69,7 +69,6 @@ into milestones.
 
 ### Features and requests
 
-- ~~**X-14 README and demo**~~: milestone M1.
 - **Dark mode design run (user, 2026-12-10):** a Claude Design run for the score modals
   (Scores invoeren for toetsen and PO's) in dark mode.
 - **26-28 m7:** "Vergelijken" (OneDrive conflict copy) and "Toets openen" behind board 12 need
@@ -104,6 +103,10 @@ into milestones.
   was removed (an orphan read-state file).
 - **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
   failed; needs the last good source kept and its offsets mapped onto the edited text (L).
+- **Flaky watcher test on macOS (M1 close-out):**
+  `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
+  CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
+  macOS (FSEvents) is the likely cause.
 - **4b `ReadDirectoryChangesW` overflow:** revisit if colleagues report missed changes.
 - **Disk grade cache (33b parts 2-4):** not needed after step 38's measurement; reopen if
   M-PERF-1 on a real copy is slow.
