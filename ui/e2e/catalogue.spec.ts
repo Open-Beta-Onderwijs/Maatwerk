@@ -239,6 +239,34 @@ test('Start en inloggen', { tag: '@start' }, async ({ page }) => {
     await page.waitForTimeout(300);
     await shot(page, 'login 3: verkeerde pincode');
   });
+  await step(page, 'login tijdelijke pincode', async () => {
+    // M2.1: a second admin with a temporary PIN an admin set.
+    const hash = 'mock$24680';
+    await seedFiles(page, {
+      'gebruikers/gebr-beheer2.json': {
+        id: 'gebr-beheer2',
+        voornaam: 'Bea',
+        tussenvoegsel: '',
+        achternaam: 'Beheer',
+        afkorting: 'BB',
+        kleur: '#0F7F86',
+        foto: null,
+        vakken: ['nat', 'bio', 'schk', 'wi'],
+        isAdmin: true,
+        actief: true,
+        pinHash: hash,
+        pinTemporary: hash,
+      },
+    });
+    await page.goto('/');
+    await chooseVak(page, 'nat');
+    await shot(page, 'login 2: twee beheerders');
+    await page.locator('.user-badge[data-user-id="gebr-beheer2"]').click();
+    await page.locator('#pin-input').fill('24680');
+    await page.locator('#pin-ok').click();
+    await page.locator('#pin-new').waitFor();
+    await shot(page, 'login 3: tijdelijke pincode vervangen');
+  });
 });
 
 test('Docent: Leerlingen', { tag: '@leerlingen' }, async ({ page }) => {
@@ -851,6 +879,27 @@ test('Admin: tabbladen en modals', { tag: '@admin' }, async ({ page }) => {
     await page.locator('[data-action="toggle-user"]').first().click();
     await page.waitForTimeout(300);
     await shot(page, 'Gebruiker deactiveren');
+    await closeDialog(page);
+  });
+  await step(page, 'beheerders', async () => {
+    // M2.1: Beheerder toevoegen, two admins, another admin's temporary PIN.
+    await page.locator('#btn-add-admin').click();
+    await dialog(page).waitFor();
+    await shot(page, 'Beheerder toevoegen');
+    await page.locator('#f-uvoornaam').fill('Bea');
+    await page.locator('#f-uachter').fill('Beheer');
+    await page.locator('#f-uafkorting').fill('BB');
+    await page.locator('#f-upin').fill('24680');
+    await page.locator('#f-upin-repeat').fill('24680');
+    await page.locator('#f-u-save').click();
+    await page.locator('.gebruiker-card', { hasText: 'Bea Beheer' }).waitFor();
+    await shot(page, 'Admin: Gebruikers met twee beheerders');
+    await page
+      .locator('.gebruiker-card', { hasText: 'Bea Beheer' })
+      .locator('[data-action="reset-pin"]')
+      .click();
+    await dialog(page).waitFor();
+    await shot(page, 'Pincode resetten (beheerder, tijdelijke pincode)');
     await closeDialog(page);
   });
   await step(page, 'gebruikersmenu', async () => {

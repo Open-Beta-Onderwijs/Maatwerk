@@ -101,6 +101,10 @@ describe('mountPinPanel', () => {
     form.dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(form.querySelector('#pin-new')).not.toBeNull());
     expect(form.textContent).toContain('Dit was een tijdelijke pincode.');
+    // The label follows the fields, also after the busy state of the submit ends.
+    await vi.waitFor(() =>
+      expect(form.querySelector('#pin-ok')?.textContent).toBe('Pincode opslaan en inloggen'),
+    );
     expect(loggedIn).not.toHaveBeenCalled();
 
     (form.querySelector('#pin-new') as HTMLInputElement).value = '13579';

@@ -116,13 +116,19 @@ export function mountPinPanel(
   const input = (id: string) => form.querySelector(`#${id}`) as HTMLInputElement | null;
   const val = (id: string) => input(id)?.value.trim() ?? '';
 
+  /** The button follows the fields (also after `setBusy` put back the label of the click). */
+  function setLabel(): void {
+    if (ok.getAttribute('aria-busy') === 'true') return;
+    ok.textContent = mode() === 'pin' ? 'Inloggen' : 'Pincode opslaan en inloggen';
+  }
+
   function focus(): void {
     (input('pin-new') ?? input('pin-input'))?.focus({ preventScroll: true });
   }
 
   function showFields(): void {
     fields.innerHTML = fieldsHtml(mode(), Boolean(user.isAdmin));
-    ok.textContent = mode() === 'pin' ? 'Inloggen' : 'Pincode opslaan en inloggen';
+    setLabel();
     form.querySelector('#pin-forgot')?.addEventListener('click', () => void forgot());
   }
 
@@ -227,6 +233,7 @@ export function mountPinPanel(
     } finally {
       if (ok.isConnected) {
         setBusy(ok, false);
+        setLabel();
         // holdOff keeps it disabled while the wait runs.
         if (ok.dataset.holding) ok.disabled = true;
       }
