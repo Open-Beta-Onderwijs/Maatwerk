@@ -13,7 +13,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | Milestone | Version | Theme                                         | Status                               |
 | --------- | ------- | --------------------------------------------- | ------------------------------------ |
 | M1        | 1.1     | README and demo                               | planned (2026-12-19): one step, M1.1 |
-| M2        | 1.2     | Second admin login                            | to plan                              |
+| M2        | 1.2     | Second admin login                            | planned (2026-12-20): one step, M2.1 |
 | M3        | 1.3     | Vakken                                        | to plan                              |
 | M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                              |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                              |
@@ -28,7 +28,8 @@ are worked out in its own planning chat; the scopes below are the user's startin
 
 - **M2 Second admin login (1.2):** a second admin with exactly the same rights as the first.
   A second login for the same admin account may be enough. Small; early because one admin is
-  a single point of failure.
+  a single point of failure. Planned 2026-12-20: separate admin users, temporary PINs,
+  deactivate only (`PLAN.md` decisions 43-53, step M2.1).
 - **M3 Vakken (1.3):** the admin selects the school's vakken. Vakken can have subcategories
   and combined vakken group them (Grieks and Latijn form Klassieke talen, as wiskunde does
   with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted

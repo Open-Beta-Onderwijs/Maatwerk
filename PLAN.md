@@ -58,6 +58,17 @@ apply (`.claude/rules/`, `docs/reference/`); the full lists are in the archive. 
 | 40  | (2026-12-19) The mock's numbers become fast through **batch calls in `maatwerk-grades-wasm`** (`seAverageMany`, `yearAverageMany`, `trendMany`; exams sent once), like `examResultsMany`. `maatwerk-grades` is unchanged and the numbers stay identical (numbers-parity). Login, screen and year switches, overviews and saving scores all felt slow                                                                                                                                                                                                                                                                                                                                                       | user                   |
 | 41  | (2026-12-19) The demo shows **pre-rendered** Typst output: the 10 opdrachten (editor preview, Opdrachten screen, Opdrachten genereren PDF), the rubric (preview and PDF) and **one sample rapport** for every toets. Rendered locally with maatwerk-cli by an npm script and committed; they do not follow edits                                                                                                                                                                                                                                                                                                                                                                                           | user                   |
 | 42  | (2026-12-19) README: also the exam overview's Boxplot cijfers, Vraaganalyse and Observaties tabs; the sync instructions for a shared Teams/OneDrive folder, made general, go into the install instructions                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                   |
+| 43  | (2026-12-20) M2 (1.2) is **one step, M2.1** "Second admin", size M: core, CLI, UI, docs. Its step section is in section 4 and moves to the M2 `PLAN.md` at the M1 close-out                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | user                   |
+| 44  | (2026-12-20) M2: **separate admin users**. Every admin has a user file of its own (`isAdmin: true`) with its own name, PIN and recovery codes; no second login on the `admin` account. Any number of admins, **at least one active**                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | user                   |
+| 45  | (2026-12-20) M2: **any admin** adds, edits (names, afkorting, kleur) and deactivates admins on Beheer › Gebruikers. "Beheerder toevoegen" makes a new admin-only account (all vakken, like the seed); a teacher who is also an admin has two accounts, no promoting a docent                                                                                                                                                                                                                                                                                                                                                                                                                               | user                   |
+| 46  | (2026-12-20) M2: a new admin starts with a **temporary PIN** that the creating admin types (the normal 5-8 digit rule, throttle as usual). The user file marks it as temporary; the first login forces a new PIN and then shows that admin's own recovery codes                                                                                                                                                                                                                                                                                                                                                                                                                                            | user                   |
+| 47  | (2026-12-20) M2: an admin may **reset another admin's PIN**; for an admin target the reset sets a **temporary PIN** (the flow of decision 46). A teacher's reset stays as now (PIN removed)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | user                   |
+| 48  | (2026-12-20) M2: admins are **deactivated like teachers** (`actief: false`) and can be activated again; no delete, no demote, for admins or teachers. The core refuses deactivating the last active admin, or any admin when no other active admin with a real (not temporary) PIN would remain; checked inside the write, so two PCs deactivating each other cannot leave none. The seeded `admin` has no special status; an admin may deactivate itself if the guard passes (then logged out)                                                                                                                                                                                                            | user                   |
+| 49  | (2026-12-20) M2: Gebruikers shows a section **"Beheerders"**: a card per admin, inactive admins greyed with "Activeren" in that section (not in the general "Inactief" list), and "Beheerder toevoegen". The login screen's Beheer group gets **a tile per active admin**, side by side. No design round                                                                                                                                                                                                                                                                                                                                                                                                   | user                   |
+| 50  | (2026-12-20) M2: Berichten to "de beheerder" go to **every active admin, one shared thread**, read state per admin. A deactivated admin's messages and history keep the name, as for inactive teachers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | user                   |
+| 51  | (2026-12-20) M2: **minimum-version guard**: the first temporary PIN written raises `school.json` `minAppVersion` to **1.2.0**, so a 1.1 app cannot let a temporary-PIN admin in without the forced change (`.claude/rules/data-format.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                   |
+| 52  | (2026-12-20) M2: `maatwerk-cli admin reset-pin <data> [--user <id>]`; without `--user` every admin, as now                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | user                   |
+| 53  | (2026-12-20) M2: the demo is unchanged (no second admin in the `demo` fixture; the role picker keeps one beheer account)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | user                   |
 
 ## 2. Working rules
 
@@ -76,9 +87,10 @@ apply (`.claude/rules/`, `docs/reference/`); the full lists are in the archive. 
 
 ## 3. Status
 
-| Step | Title           | Size | Status |
-| ---- | --------------- | ---- | ------ |
-| M1.1 | README and demo | M    | done   |
+| Step | Title             | Size | Status                             |
+| ---- | ----------------- | ---- | ---------------------------------- |
+| M1.1 | README and demo   | M    | done                               |
+| M2.1 | Second admin (M2) | M    | planned, moves to the M2 `PLAN.md` |
 
 ## 4. Steps
 
@@ -157,3 +169,43 @@ Sub-tasks:
   the demo.
 - **g. Finish:** `/step-finish`. After the merge, the user checks the live demo link; the
   milestone closes with 1.1.0 (`/milestone-closeout`).
+
+### M2.1 Second admin (milestone M2, 1.2)
+
+Planned 2026-12-20 (decisions 43-53). Moves to the fresh M2 `PLAN.md` at the M1 close-out
+(`docs/process/milestone-closeout.md` section 6). Branch `step/M2.1-second-admin`. Size M.
+Numbers do not change; no `/numbers-diff`. Data format: an additive field and a
+`minAppVersion` raise (`.claude/rules/data-format.md`). Screens: login and Gebruikers (ARIA
+snapshots change there only), the forced-PIN panel.
+
+What exists: the core checks `isAdmin` on the logged-in user everywhere (`auth.rs`,
+`rights.rs`, `rights/access.rs`, `berichten/access.rs`, `copy_to_sectie.rs`); recovery codes
+exist for every `isAdmin` user. Only the UI assumes one admin (`find(u => u.isAdmin)` in
+`domain/login.ts`, `screens/gebruikers.ts`, `demo/accounts.ts`, the mock). `Storage::seed_admin`
+writes the first admin (`gebruikers/admin.json`).
+
+Sub-tasks:
+
+- **a. Core** (`maatwerk-core`, decisions 44-47, 51): the temporary-PIN field next to
+  `pinHash` (name it in `data-files-v3.md`), set by an admin when creating an admin or
+  resetting an admin's PIN; the login with a temporary PIN only allows the forced change, then
+  the recovery codes; creating an admin (id like other users, all vakken); the
+  last-active-admin guard on the write that sets `actief: false` on an `isAdmin` user, inside
+  the CAS update; the `minAppVersion` 1.2.0 raise with the first temporary PIN. Tests: the
+  guard (last admin, other admin only with a temporary PIN, two PCs at once), the forced
+  change, the codes after it, the version raise, a fixture test for the new field.
+- **b. Tauri and bindings:** thin commands, placed in the rights classification
+  (`every_command_is_classified_for_the_rights`); `npm run bindings`.
+- **c. CLI** (decision 52): `--user <id>` on `admin reset-pin`.
+- **Stop 0:** the core behaviour in short for the user (flows, guard, refusals and their
+  Dutch messages).
+- **d. UI** (decisions 48-50): Beheer tiles per active admin; Gebruikers "Beheerders" with
+  add, edit, deactivate, activate and PIN reset with a temporary PIN; the forced-PIN-change
+  panel on login; Berichten to every active admin; the mock (`mock-api.ts`, `mock-rights.ts`)
+  mirrors the core.
+- **Stop 1:** catalogue before/after of login and Gebruikers in the scratchpad.
+- **e. Docs:** ADR-0006 addendum (several admins, temporary PIN, guard),
+  `docs/reference/rights.md`, `docs/reference/data-files-v3.md`, `docs/manual-test.md` (two
+  admins on two PCs), release notes `1.2.0` (older apps go read-only after the first
+  temporary PIN).
+- **f. Finish:** `/step-finish`. After the merge, `1.2.0` and `/milestone-closeout`.
