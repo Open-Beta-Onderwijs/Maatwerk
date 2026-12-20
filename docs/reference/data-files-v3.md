@@ -366,6 +366,31 @@ Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; 
   modal rebuilds `opdracht.json` from its form and would drop both fields, splitting the group.
 - `validate-data`: a bad `versie`/`versieGroep` and a letter taken twice in a group are errors.
 
+## Several admins (1.2, M2.1)
+
+Additive within v3 (`PLAN.md` decisions 29-33, 36; no `minAppVersion` raise, user 2026-12-20).
+
+```
+gebruikers/<id>.json   { ..., isAdmin: true, pinHash: <phc>, pinTemporary: <phc> }
+```
+
+- Any number of admins, each a user file of its own with `isAdmin: true` (the seeded `admin` has
+  no special status). A new admin (Beheer › Gebruikers, "Beheerder toevoegen") gets the id
+  `gebr-<ms>`, every vak, and a temporary PIN; `isAdmin` never changes on an existing file, and
+  an admin file is not deleted (deactivate with `actief: false`).
+- `pinTemporary` (new): the PIN in `pinHash` is a temporary one an admin typed (a new admin, or
+  "Pincode resetten" of another admin). It holds the same hash as `pinHash` and counts only while
+  it does: any later PIN write, also by an app that does not know the field, changes `pinHash`,
+  so a stale mark is ignored. The login with it only allows choosing a new PIN, which removes the
+  field and gives the admin fresh recovery codes. Like `pinHash` it never reaches the UI (the
+  record carries `hasTemporaryPin`).
+- Guard (`maatwerk_core::auth::admins`): a write that leaves no other active admin with a PIN of
+  their own (not temporary) is refused, under this PC's commit lock. Two PCs can still leave
+  none; `maatwerk-cli admin reset-pin <data> --user <id>` makes that admin active again without a
+  PIN.
+- No `minAppVersion` raise: a 1.1 app logs a temporary-PIN admin in without the forced change.
+  Only the admin who typed that PIN knows it.
+
 ## `validate-data`
 
 Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a

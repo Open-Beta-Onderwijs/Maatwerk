@@ -9,6 +9,7 @@
 //   `data:changed` events follow the core: `mock-session-commands.test.ts` runs the core's table.
 
 import { ADMIN_USER_FIELDS, PIN_USER_FIELDS } from '../../domain/gebruikers';
+import { adminFlagRefusal } from './mock-admins';
 import type { DataChange, Json } from '../api';
 import { backendError } from '../errors';
 import * as berichten from './mock-berichten';
@@ -347,6 +348,8 @@ export class MockRights {
     // Review 44c M2: the PIN fields change only through the PIN flows, for anyone.
     if (next !== null && PIN_USER_FIELDS.some((f) => value(old, f) !== value(next, f)))
       return 'De pincode wijzig je alleen via het inlogscherm of met Pincode resetten.';
+    const flag = adminFlagRefusal(relPath, old, next);
+    if (flag) return flag;
     const role = this.role();
     if (role === 'beheer') return null;
     const own = relPath.replace(/^gebruikers\//i, '').replace(/\.json$/i, '') === userId;

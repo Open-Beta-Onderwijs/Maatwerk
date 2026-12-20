@@ -152,7 +152,8 @@ function byName(a: LoginUser, b: LoginUser): number {
 /**
  * The user groups of `vak` (step 49 design 2.1): its active teachers by name; its
  * sectievoorzitter and sectiesecretaris (active teachers of the vak, decisions 13 and 80) in one
- * group; the gast when the admin switched it on; the active admin. Empty groups are left out.
+ * group; the gast when the admin switched it on; every active admin by name (M2.1, decision 34). Empty
+ * groups are left out.
  */
 export function loginGroups(
   users: readonly LoginUser[],
@@ -164,7 +165,7 @@ export function loginGroups(
   const teachers = teachersOf(users, vak);
   const voorzitter = teachers.find((u) => u.id === voorzitterId);
   const secretaris = teachers.find((u) => u.id === secretarisId && u.id !== voorzitterId);
-  const admin = users.find((u) => u.isAdmin && u.actief);
+  const admins = users.filter((u) => u.isAdmin && u.actief).sort(byName);
   const bestuur: LoginTile[] = [];
   if (voorzitter) bestuur.push({ user: voorzitter, role: 'voorzitter' });
   if (secretaris) bestuur.push({ user: secretaris, role: 'secretaris' });
@@ -176,7 +177,7 @@ export function loginGroups(
     },
     { key: 'bestuur', label: 'Sectievoorzitter & -secretaris', tiles: bestuur },
     { key: 'gast', label: 'Gast', tiles: gast ? [{ user: gastUser(vak), role: 'gast' }] : [] },
-    { key: 'beheer', label: 'Beheer', tiles: admin ? [{ user: admin, role: 'beheer' }] : [] },
+    { key: 'beheer', label: 'Beheer', tiles: admins.map((user) => ({ user, role: 'beheer' })) },
   ];
   return groups.filter((g) => g.tiles.length > 0);
 }

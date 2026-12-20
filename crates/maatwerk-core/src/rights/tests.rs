@@ -564,6 +564,7 @@ fn nobody_changes_the_pin_fields_through_a_write() {
     let mut with_pin = s.read_json(&rel).unwrap().unwrap();
     with_pin["pinHash"] = json!("hash");
     with_pin["recoveryCodeHashes"] = json!(["a"]);
+    with_pin["pinTemporary"] = json!("hash"); // M2.1
     s.write_json(&rel, &with_pin, Expect::Any).unwrap();
     let admin = session("admin", Role::Beheer);
     let teacher = session("gebr-a", Role::Docent(Some("nat".into())));

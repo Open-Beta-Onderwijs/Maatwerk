@@ -56,6 +56,7 @@ nothing). New decisions: next number, date, "user" or "Claude (tell the user)".
 | 37  | (M1 53, 2026-12-20) M2: the demo is unchanged (no second admin in the `demo` fixture; the role picker keeps one beheer account)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | user                    |
 | 38  | (2026-12-20) M2: the temporary PIN is marked by `pinTemporary`, a copy of the `pinHash` it marks. Any later PIN write, also by a 1.1 app that does not know the field, changes `pinHash` and so ends the mark (`docs/reference/data-files-v3.md`)                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Claude (told at Stop 0) |
 | 39  | (2026-12-20) Intake item 56 m6 (live procedures still in the archived cutover runbook) moves into M2.1 sub-task e: the admin recovery procedure changes with several admins                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | user                    |
+| 40  | (2026-12-20) M2.1: `maatwerk-cli admin list <data>` lists every admin with id, name, active or not and PIN state (own, temporary, none), so `reset-pin --user <id>` can be used on an encrypted folder where the ids are not visible. Reads only; added in sub-task e                                                                                                                                                                                                                                                                                                                                                                                                                                         | user                    |
 
 ## 2. Working rules
 
@@ -74,9 +75,9 @@ nothing). New decisions: next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title        | Size | Status                                       |
-| ---- | ------------ | ---- | -------------------------------------------- |
-| M2.1 | Second admin | M    | in progress (a-d done, Stop 1 with the user) |
+| Step | Title        | Size | Status         |
+| ---- | ------------ | ---- | -------------- |
+| M2.1 | Second admin | M    | done (PR open) |
 
 ## 4. Steps
 
@@ -107,20 +108,21 @@ Sub-tasks:
 - **b. Tauri and bindings**, **done**: `create_admin`, `change_temporary_pin`,
   classified for the rights; an IPC test; `npm run bindings`.
 - **c. CLI** (decision 36), **done** in a: `--user <id>` on `admin reset-pin`, which also
-  makes that admin active.
+  makes that admin active. `admin list` (decision 40) added in e.
 - **Stop 0**, **done**: the core behaviour and its Dutch messages, approved by the user.
 - **d. UI** (decisions 33-35), **done**: Beheer tiles per
   active admin; Gebruikers "Beheerders" with add, edit, deactivate, activate and the temporary PIN
   reset; the forced-PIN-change panel on login; Berichten already reach every admin
   (`components/berichten/people.ts`); the mock (`mock-admins.ts`, `mock-api.ts`,
   `mock-rights.ts`) mirrors the core.
-- **Stop 1:** catalogue before/after of login and Gebruikers in the scratchpad
-  (`catalogue-M2.1/compare.html`); the user's answer is open.
-- **e. Docs:** ADR-0006 addendum (several admins, temporary PIN, guard, the CLI way back in),
+- **Stop 1**, **done** (2026-12-20): catalogue before/after of login and Gebruikers,
+  approved by the user.
+- **e. Docs**, **done**: ADR-0006 addendum (several admins, temporary PIN, guard, the CLI way back in),
   `docs/reference/rights.md` (done in b), `docs/reference/data-files-v3.md` (done in a),
   `docs/manual-test.md` (two admins on two PCs), release notes `1.2.0`. Intake 56 m6 (decision
   39): move the live procedures (distribution, recovery codes, "Pincode beheerder kwijt")
   out of `docs/archive/phase-2/cutover-runbook.md` into a live doc, rewritten for several admins,
   and point the README, `docs/release.md` section 4, the CLI usage text and the login's "Pincode
   vergeten" hint there.
-- **f. Finish:** `/step-finish`. After the merge, `1.2.0` and `/milestone-closeout`.
+- **f. Finish:** `/step-finish`, **done** (review `docs/reviews/M2.1.md`). After the merge,
+  `1.2.0` and `/milestone-closeout`.

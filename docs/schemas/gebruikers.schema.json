@@ -53,6 +53,10 @@
         },
         "actief": {
           "type": "boolean"
+        },
+        "pinTemporary": {
+          "type": "string",
+          "description": "1.2 (M2.1): the PIN in pinHash is a temporary one an admin set; the same PHC string as pinHash, ignored when it differs"
         }
       }
     }

@@ -63,6 +63,8 @@ impl Rig {
                 crate::commands::read_json,
                 crate::commands::write_json,
                 crate::auth::login_gast,
+                crate::auth::create_admin,
+                crate::auth::change_temporary_pin,
                 crate::auth::logout,
                 crate::opdrachten::create_opdracht_folder,
                 crate::opdrachten::save_opdracht_image,
@@ -643,6 +645,76 @@ fn a_logout_and_a_login_forget_the_picked_files() {
         None,
         "a login forgets the pick of the session before"
     );
+}
+
+/// M2.1: an admin adds a second admin with a temporary PIN; that PIN logs nobody in until the
+/// new admin chose their own, which brings recovery codes. A teacher may not add an admin.
+#[test]
+fn m2_1_a_second_admin_starts_with_a_temporary_pin() {
+    let rig = Rig::new();
+    let storage = rig.core.storage().unwrap();
+    let now = std::time::SystemTime::now();
+    storage
+        .write_json(
+            &RelPath::parse("gebruikers/admin.json").unwrap(),
+            &json!({ "id": "admin", "actief": true, "isAdmin": true, "vakken": [] }),
+            Expect::Any,
+        )
+        .unwrap();
+    rig.core
+        .auth
+        .set_first_pin_as(
+            storage,
+            "admin",
+            maatwerk_core::rights::Role::Beheer,
+            "12345",
+            now,
+        )
+        .unwrap();
+    let new_admin = json!({
+        "admin": {
+            "voornaam": " Bea ",
+            "tussenvoegsel": "",
+            "achternaam": "Beheer",
+            "afkorting": "BB",
+            "kleur": "#336699"
+        },
+        "temporaryPin": "24680"
+    });
+    let created = rig.invoke("create_admin", new_admin.clone()).unwrap();
+    let id = created["id"].as_str().unwrap().to_owned();
+    assert_eq!(created["voornaam"], "Bea", "{created}");
+    assert_eq!(created["isAdmin"], true);
+    assert_eq!(created["hasTemporaryPin"], true);
+    for field in ["pinHash", "pinTemporary", "recoveryCodeHashes"] {
+        assert!(created.get(field).is_none(), "{field} leaked: {created}");
+    }
+
+    let change = |temporary: &str, new_pin: &str| {
+        rig.invoke(
+            "change_temporary_pin",
+            json!({ "userId": id, "temporaryPin": temporary, "newPin": new_pin, "role": null }),
+        )
+    };
+    assert_eq!(change("99999", "13579").unwrap()["outcome"], "wrong");
+    assert_eq!(
+        rig.error_code(
+            "change_temporary_pin",
+            json!({
+                "userId": id, "temporaryPin": "24680", "newPin": "24680", "role": null
+            })
+        ),
+        "invalid_argument"
+    );
+    let done = change("24680", "13579").unwrap();
+    assert_eq!(done["outcome"], "ok", "{done}");
+    assert_eq!(done["recoveryCodes"].as_array().map(Vec::len), Some(10));
+    assert_eq!(done["user"]["hasTemporaryPin"], false, "{done}");
+    assert_eq!(rig.core.auth.session().as_deref(), Some(id.as_str()));
+
+    rig.invoke("logout", json!({})).unwrap();
+    rig.login_teacher("nat");
+    assert_eq!(rig.error_code("create_admin", new_admin), "forbidden");
 }
 
 /// Which login may call which session-checked command: `tests/rights/session-commands.json`,

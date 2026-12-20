@@ -127,6 +127,14 @@ file restore on the start-up error screen.
 - Wrong tries in a row, per user: the next try waits 0, 2, 4, 8, 16, 32, then 60 s (in memory,
   per app instance; ADR-0006).
 - The gast logs in without a PIN, only when the admin switched it on for the vak.
+- Several admins (M2.1): only an admin adds one (`create_admin`, "Beheerder toevoegen"), with a
+  temporary PIN the admin types; resetting another admin's PIN (`reset_pin`) also sets a
+  temporary one. A temporary PIN logs nobody in (`mustChange`): the user chooses their own first
+  (`change_temporary_pin`, a login command), and an admin then gets new recovery codes.
+- A write through `write_json` never adds an admin, deletes one or changes `isAdmin`. No write
+  leaves no other active admin with a PIN of their own (`auth::admins::guard_write`, under the
+  commit lock of this PC). Across PCs, `maatwerk-cli admin reset-pin <data> --user <id>` is the
+  way back in: it also makes that admin active again.
 
 ## Commands
 

@@ -2,8 +2,8 @@
 
 # State
 
-Last updated: 2026-12-20 (M1 closed: 1.1.0 released, `chore/M1-closeout`)
-Branch: `step/M2.1-second-admin` (M2.1 in progress; its STATE section follows on that branch)
+Last updated: 2026-12-20 (M2.1 finished, PR open)
+Branch: `step/M2.1-second-admin` (rebased onto `main` `9c24e685`, tag `closeout-M1`)
 
 ## Phases 1-2 in short
 
@@ -15,11 +15,12 @@ Branch: `step/M2.1-second-admin` (M2.1 in progress; its STATE section follows on
 - Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
   `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
 
-**Current step:** M2.1 "Second admin" (`PLAN.md` section 4), started before the M1
-close-out on `step/M2.1-second-admin`; sub-tasks a-d are done there, Stop 1 waits for the user.
-After this close-out merges, the branch is rebased onto `main` and its STATE section is written.
-M1 is archived in `docs/archive/M1/` (STATE of M1.1: `docs/archive/M1/state/M1.1.md`).
+**Current step:** none; M2.1 "Second admin" is finished (PR open, STATE in
+`docs/archive/M2/state/M2.1.md`). M1 is archived in `docs/archive/M1/`.
 
 ## Open questions
 
 None.
+
+Next: the next step of `PLAN.md`. M2.1 is M2's only step (decision 28): after the merge,
+`1.2.0` and `/milestone-closeout`.

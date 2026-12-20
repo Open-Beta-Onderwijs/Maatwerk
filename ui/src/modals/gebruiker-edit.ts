@@ -4,7 +4,9 @@
 // Voornaam / Tussenvoegsel / Achternaam; Afkorting + Kleur (12 swatches);
 // Schoolsoort and Vakken chips; Profielfoto with the square crop (F-19,
 // components/photo-crop.ts). The user id is made once, so the photo's name and
-// the user file always match (D28).
+// the user file always match (D28). "Beheerder toevoegen" (M2.1, decision 30):
+// names, afkorting, kleur and a temporary PIN; the core makes the account (and
+// its id), so the photo is added later with Bewerken.
 
 import { closeModal, formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { esc } from '../utils/html';
@@ -13,6 +15,8 @@ import { avatarInitials, forgetAvatarPhotos, readPhoto } from '../components/ava
 import { setBusy } from '../components/button';
 import { mountPhotoCrop } from '../components/photo-crop';
 import { RING_COLOURS } from '../domain/gebruikers';
+import { newPinProblem } from '../domain/accounts';
+import { userMessage } from '../bridge/errors';
 import { SUBJECT_DISPLAY } from '../domain/rapport';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
@@ -62,16 +66,20 @@ function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off:
 export async function openUserModal(
   user: EditableUser | null,
   onSaved: () => Promise<void>,
+  opts: { newAdmin?: boolean } = {},
 ): Promise<void> {
   const isNew = !user;
-  const isAdmin = user?.isAdmin === true;
+  const newAdmin = isNew && opts.newAdmin === true;
+  const isAdmin = user?.isAdmin === true || newAdmin;
   // D28: one id, used for the file and for the photo.
   const id = user?.id ?? opaqueId('gebr');
-  const title = isNew
-    ? 'Gebruiker toevoegen'
-    : isAdmin
-      ? 'Beheerder bewerken'
-      : 'Gebruiker bewerken';
+  const title = newAdmin
+    ? 'Beheerder toevoegen'
+    : isNew
+      ? 'Gebruiker toevoegen'
+      : isAdmin
+        ? 'Beheerder bewerken'
+        : 'Gebruiker bewerken';
   const current = user?.foto ? await readPhoto(user.foto) : null;
 
   const schoolSS = (Store.getSchoolSync() as { schoolsoort?: string[] }).schoolsoort ?? [];
@@ -134,10 +142,25 @@ export async function openUserModal(
       )}</div>
     </div>`
     }
-    <div class="form-group">
+    ${
+      newAdmin
+        ? `<p class="hint">De nieuwe beheerder logt in met een tijdelijke pincode en kiest daarna
+             een eigen pincode. Geef de tijdelijke pincode persoonlijk door.</p>
+    <div class="form-row">
+      <div class="form-group u-flex-1">
+        <label for="f-upin">Tijdelijke pincode</label>
+        <input id="f-upin" class="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" />
+      </div>
+      <div class="form-group u-flex-1">
+        <label for="f-upin-repeat">Herhaal de tijdelijke pincode</label>
+        <input id="f-upin-repeat" class="pin-input" type="password" inputmode="numeric" maxlength="8" autocomplete="off" />
+      </div>
+    </div>`
+        : `<div class="form-group">
       <span class="form-label">Profielfoto (optioneel)</span>
       <div class="user-form-photo"></div>
-    </div>`;
+    </div>`
+    }`;
 
   openModal({
     title,
@@ -149,12 +172,15 @@ export async function openUserModal(
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>`,
     onShow: (content: HTMLElement) => {
       const val = (sel: string) => (content.querySelector(sel) as HTMLInputElement).value.trim();
-      const crop = mountPhotoCrop(content.querySelector('.user-form-photo') as HTMLElement, {
-        current,
-        ring: kleur,
-        initials: avatarInitials({ ...user, afkorting: user?.afkorting ?? '' }),
-        onError: (m) => toast(m, 'error'),
-      });
+      const photo = content.querySelector<HTMLElement>('.user-form-photo');
+      const crop = photo
+        ? mountPhotoCrop(photo, {
+            current,
+            ring: kleur,
+            initials: avatarInitials({ ...user, afkorting: user?.afkorting ?? '' }),
+            onError: (m) => toast(m, 'error'),
+          })
+        : NO_PHOTO;
 
       // Ring swatches: one selected; arrows move along them (a radio group).
       const swatches = [...content.querySelectorAll<HTMLButtonElement>('.ring-swatch')];
@@ -213,6 +239,10 @@ export async function openUserModal(
           toast('Voornaam is verplicht.', 'error');
           return;
         }
+        if (newAdmin) {
+          await addAdmin(content, saveBtn, voornaam, kleur, onSaved);
+          return;
+        }
         const selected = (sel: string, key: string) =>
           [...content.querySelectorAll<HTMLElement>(`${sel}.selected`)].map((b) => b.dataset[key]!);
         setBusy(saveBtn, true);
@@ -268,6 +298,51 @@ export async function openUserModal(
       });
     },
   });
+}
+
+/** The photo crop's part the form uses, for "Beheerder toevoegen" (no photo yet). */
+const NO_PHOTO = {
+  setRing: () => {},
+  choice: () => ({ kind: 'unchanged' }) as const,
+};
+
+/** "Beheerder toevoegen": the core makes the admin with the temporary PIN (M2.1). */
+async function addAdmin(
+  content: HTMLElement,
+  saveBtn: HTMLButtonElement,
+  voornaam: string,
+  kleur: string,
+  onSaved: () => Promise<void>,
+): Promise<void> {
+  const val = (sel: string) => (content.querySelector(sel) as HTMLInputElement).value.trim();
+  const pin = val('#f-upin');
+  const problem = newPinProblem(pin, val('#f-upin-repeat'));
+  if (problem) {
+    toast(problem, 'error');
+    return;
+  }
+  setBusy(saveBtn, true);
+  try {
+    const saved = await window.maatwerk.createAdmin(
+      {
+        voornaam,
+        tussenvoegsel: val('#f-utussen'),
+        achternaam: val('#f-uachter'),
+        afkorting: val('#f-uafkorting').toUpperCase() || voornaam.slice(0, 3).toUpperCase(),
+        kleur,
+      },
+      pin,
+    );
+    Store.cacheUser(saved as unknown as User);
+  } catch (e) {
+    toast(isReadOnlyError(e) ? READ_ONLY_SAVE_TEXT : userMessage(e), 'error');
+    return;
+  } finally {
+    if (saveBtn.isConnected) setBusy(saveBtn, false);
+  }
+  closeModal();
+  toast(`${voornaam} toegevoegd als beheerder.`, 'success');
+  await onSaved();
 }
 
 /** Deletes a photo file nobody points at any more; a failure is only logged. */

@@ -384,27 +384,28 @@ pub(crate) const ADMIN_USER_FIELDS: [&str; 9] = [
 
 /// The PIN fields of a gebruiker: set only by the core's own PIN flows (first PIN, change,
 /// reset, recovery codes in `auth`), never by a UI write (review 44c M2).
-pub(crate) const PIN_USER_FIELDS: [&str; 2] = ["pinHash", "recoveryCodeHashes"];
+pub(crate) const PIN_USER_FIELDS: [&str; 3] = ["pinHash", "recoveryCodeHashes", "pinTemporary"];
 
 /// What a user record looks like to the UI (step 55a.3, security review M2): without the
 /// [`PIN_USER_FIELDS`], with `hasPin` (the login screen's "first PIN or PIN", the Gebruikers
-/// "Nog geen pincode"). A record that is not an object is returned as it is.
+/// "Nog geen pincode") and `hasTemporaryPin` (M2.1: an admin's temporary PIN, changed at the
+/// next login). A record that is not an object is returned as it is.
 pub fn public_user(mut user: Value) -> Value {
     if let Value::Object(map) = &mut user {
-        let has_pin = map
-            .get(crate::auth::PIN_FIELD)
-            .and_then(Value::as_str)
-            .is_some_and(|h| !h.is_empty());
+        let has_pin = crate::auth::pin_hash(map).is_some();
+        let temporary = crate::auth::admins::has_temporary_pin(map);
         for field in PIN_USER_FIELDS {
             map.remove(field);
         }
         map.insert(HAS_PIN_FIELD.to_owned(), Value::Bool(has_pin));
+        map.insert(HAS_TEMP_PIN_FIELD.to_owned(), Value::Bool(temporary));
     }
     user
 }
 
-/// The flag [`public_user`] puts in place of the PIN fields; never stored.
+/// The flags [`public_user`] puts in place of the PIN fields; never stored.
 pub(crate) const HAS_PIN_FIELD: &str = "hasPin";
+pub(crate) const HAS_TEMP_PIN_FIELD: &str = "hasTemporaryPin";
 
 /// What a read command returns for `rel`: user records through [`public_user`], the rest as
 /// read.
@@ -426,6 +427,7 @@ pub fn with_stored_pin_fields(storage: &Storage, rel: &RelPath, new: Value) -> R
         return Ok(new);
     };
     map.remove(HAS_PIN_FIELD);
+    map.remove(HAS_TEMP_PIN_FIELD);
     for field in PIN_USER_FIELDS {
         map.remove(field);
     }
@@ -442,6 +444,8 @@ pub fn with_stored_pin_fields(storage: &Storage, rel: &RelPath, new: Value) -> R
 
 /// Step 44c (review M2): a UI write to `gebruikers/<id>.json`.
 /// - The PIN fields never change through it, for anyone.
+/// - `isAdmin` never changes through it (M2.1, decisions 30 and 33): an admin is made with
+///   `auth::Auth::create_admin`, never promoted or demoted, never deleted.
 /// - The admin creates, deletes and changes gebruikers (the screen and its CSV import).
 /// - Anyone else writes only their own file and keeps its [`ADMIN_USER_FIELDS`] (preferences,
 ///   photo).
@@ -462,6 +466,27 @@ fn check_user_write(
         return Err(forbidden(
             "De pincode wijzig je alleen via het inlogscherm of met Pincode resetten.",
         ));
+    }
+    let admin_flag =
+        |v: Option<&Value>| v.and_then(|v| v.get("isAdmin")) == Some(&Value::Bool(true));
+    match (&old, new) {
+        (Some(_), None) if admin_flag(old.as_ref()) => {
+            return Err(forbidden(
+                "Een beheerder wordt niet verwijderd: deactiveer de beheerder.",
+            ));
+        }
+        (None, Some(_)) if admin_flag(new) => {
+            return Err(forbidden(
+                "Een beheerder voeg je toe met Beheerder toevoegen (Beheer › Gebruikers).",
+            ));
+        }
+        (Some(_), Some(_)) if admin_flag(old.as_ref()) != admin_flag(new) => {
+            return Err(forbidden(
+                "Een docent wordt geen beheerder en een beheerder geen docent: een beheerder \
+                 voeg je apart toe.",
+            ));
+        }
+        _ => {}
     }
     let Some(session) = session else {
         return Err(forbidden("Niet ingelogd."));

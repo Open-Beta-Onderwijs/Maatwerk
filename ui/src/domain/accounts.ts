@@ -5,7 +5,7 @@
 
 /** What the messages need of a PIN check (bridge `PinCheck`). */
 export interface PinOutcomeLike {
-  outcome: 'ok' | 'wrong' | 'wait' | 'noPin';
+  outcome: 'ok' | 'wrong' | 'wait' | 'noPin' | 'mustChange';
   retryAfterMs: number;
 }
 
@@ -18,6 +18,8 @@ export interface PinUser {
   isAdmin?: boolean;
   /** Whether the user has a PIN; the PIN fields themselves never reach the UI (step 55a.3). */
   hasPin?: boolean;
+  /** M2.1: the PIN is a temporary one an admin set (`mustChange` at the login). */
+  hasTemporaryPin?: boolean;
 }
 
 export function fullUserName(u: PinUser): string {
@@ -44,6 +46,9 @@ export function pinCheckMessage(check: PinOutcomeLike, what = 'pincode'): string
       return '';
     case 'noPin':
       return 'Er is nog geen pincode ingesteld.';
+    case 'mustChange':
+      // M2.1: a temporary PIN an admin set; the login asks for a new one.
+      return 'Dit is een tijdelijke pincode: kies eerst een nieuwe.';
     case 'wait':
       return `Te veel pogingen. Probeer het over ${seconds(check.retryAfterMs)} opnieuw.`;
     case 'wrong':

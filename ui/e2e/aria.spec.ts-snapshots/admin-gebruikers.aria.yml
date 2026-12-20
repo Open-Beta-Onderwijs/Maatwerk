@@ -25,10 +25,11 @@
       - text: Scheikunde
       - radio "Wiskunde"
       - text: Wiskunde
-  - heading "Beheerder" [level=3]
-  - text: ADM Administrator Natuurkunde, Biologie, Scheikunde, Wiskunde
+  - heading "Beheerders" [level=3]
+  - button "+ Beheerder toevoegen"
+  - text: ADM Administrator Beheerder
   - button "Pincode wijzigen"
-  - button "Gebruiker bewerken"
+  - button "Beheerder bewerken"
   - heading "Actieve gebruikers" [level=3]
   - text: Docent van Natuur Nog geen pincode Natuurkunde, Scheikunde
   - button "Gebruiker bewerken"

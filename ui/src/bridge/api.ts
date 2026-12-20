@@ -121,13 +121,14 @@ export type {
 import type {
   DataCheck,
   PinCheck,
+  NewAdminInput,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
   SnapshotEntry,
 } from './bindings';
 /** Result of the PIN methods (Step 7b). */
-export type { PinCheck } from './bindings';
+export type { NewAdminInput, PinCheck } from './bindings';
 
 import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';
@@ -356,8 +357,23 @@ export interface MaatwerkApi {
   setFirstPin(userId: string, pin: string, role?: string): Promise<PinCheck>;
   /** The logged-in user's own PIN. */
   changePin(currentPin: string, newPin: string): Promise<PinCheck>;
-  /** Admin only: the teacher sets a new PIN at the next login. Resolves to the user as written. */
-  resetPin(userId: string): Promise<Json>;
+  /**
+   * Admin only: the teacher sets a new PIN at the next login; another admin gets `temporaryPin`
+   * (M2.1, required for an admin). Resolves to the user as written.
+   */
+  resetPin(userId: string, temporaryPin?: string): Promise<Json>;
+  /**
+   * M2.1: after `verifyPin` said `mustChange`, the temporary PIN and the user's own; on `ok` the
+   * user is logged in and an admin gets `recoveryCodes` (show once).
+   */
+  changeTemporaryPin(
+    userId: string,
+    temporaryPin: string,
+    newPin: string,
+    role?: string,
+  ): Promise<PinCheck>;
+  /** Admin only (M2.1): a new admin with every vak and a temporary PIN. Resolves to the user. */
+  createAdmin(admin: NewAdminInput, temporaryPin: string): Promise<Json>;
   /** "Pincode vergeten" (admin): a recovery code (used up) and a new PIN. */
   recoverWithCode(userId: string, code: string, newPin: string): Promise<PinCheck>;
   /** Admin, with the PIN: ten new recovery codes replace the old ones. */

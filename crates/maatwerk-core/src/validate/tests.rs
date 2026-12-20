@@ -1563,3 +1563,35 @@ fn a_berichten_read_state_file_is_known() {
         report.issues
     );
 }
+
+/// M2.1 (data format: `pinTemporary`, an additive field): the golden folder with a second admin
+/// made through the core, with a temporary PIN, validates without an issue for that file.
+#[test]
+fn a_second_admin_with_a_temporary_pin_validates() {
+    use std::time::SystemTime;
+
+    use crate::auth::{Auth, NewAdmin};
+
+    let (tmp, data) = sealed(&golden());
+    let storage =
+        crate::storage::Storage::open_with_lock_dir(&data, &tmp.path().join("locks")).unwrap();
+    let auth = Auth::new();
+    auth.set_first_pin(&storage, "admin", "11111", SystemTime::now())
+        .unwrap();
+    let new = NewAdmin {
+        voornaam: "Tweede".into(),
+        tussenvoegsel: String::new(),
+        achternaam: "Beheerder".into(),
+        afkorting: "TBH".into(),
+        kleur: "#884422".into(),
+    };
+    let user = auth
+        .create_admin(&storage, &new, "24680", SystemTime::now())
+        .unwrap();
+    assert_eq!(user["pinTemporary"], user["pinHash"]);
+    drop(storage);
+    let report = validate(&data).unwrap();
+    let rel = format!("gebruikers/{}.json", user["id"].as_str().unwrap());
+    assert!(issues_for(&report, &rel).is_empty(), "{:#?}", report.issues);
+    assert_eq!(report.errors(), 0, "{:#?}", report.issues);
+}

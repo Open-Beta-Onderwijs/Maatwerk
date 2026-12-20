@@ -9,7 +9,7 @@
 // `mock$<pin>`, not hashed: the rules (4-8 digits, delays, session, admin
 // checks) match maatwerk-core::auth. Nothing is persisted: a reload starts over.
 
-import { PIN_USER_FIELDS, USER_PATH, publicUser } from '../../domain/gebruikers';
+import { PIN_USER_FIELDS, USER_PATH, hasTemporaryPin, publicUser } from '../../domain/gebruikers';
 import type {
   BatchJob,
   BatchOptions,
@@ -19,6 +19,7 @@ import type {
   DataFolderStatus,
   ProblemInfo,
   PinCheck,
+  NewAdminInput,
   RubricUse,
   RapportenYear,
   RapportenCleanup,
@@ -70,6 +71,7 @@ import { snapshotSettings } from '../../domain/snapshot-settings';
 import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
+import { lastAdminRefusal } from './mock-admins';
 import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
 import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
@@ -540,6 +542,23 @@ export class MockApi implements MaatwerkApi {
     if (forbidden) throw backendError('forbidden', forbidden);
     const locked = lockGuard(this.lockFiles(), relPath, next);
     if (locked) throw backendError('edit_locked', locked, { path: relPath });
+    this.refuseLastAdmin(relPath, next);
+  }
+
+  /**
+   * As `auth::admins::guard_write` (M2.1, decision 33), for every write of a user file, the PIN
+   * flows too. As the rights, the mock lets a write without a login through (test seeding).
+   */
+  private refuseLastAdmin(relPath: string, next: unknown): void {
+    if (!this.authSession || !USER_PATH.test(relPath)) return;
+    let old: unknown;
+    try {
+      old = JSON.parse(this.readText(relPath) ?? 'null');
+    } catch {
+      return;
+    }
+    const refusal = lastAdminRefusal(relPath, old, next, this.jsonFilesIn('gebruikers'));
+    if (refusal) throw backendError('edit_locked', refusal, { path: relPath });
   }
 
   /** As maatwerk-core::rubrics::guard_delete: a rubric a PO uses stays. */
@@ -597,6 +616,7 @@ export class MockApi implements MaatwerkApi {
       return data;
     const next = { ...(data as Record<string, unknown>) };
     delete next.hasPin;
+    delete next.hasTemporaryPin;
     for (const f of PIN_USER_FIELDS) delete next[f];
     try {
       const old = JSON.parse(this.readText(relPath) ?? 'null') as Record<string, unknown> | null;
@@ -1504,6 +1524,7 @@ export class MockApi implements MaatwerkApi {
     const onDisk = this.rights.readUser(userId);
     const next = structuredClone(onDisk);
     change(next);
+    this.refuseLastAdmin(`gebruikers/${userId}.json`, next);
     const saved = stampMeta(next, onDisk as { _meta?: never }, this.authSession ?? userId);
     this.putFile(
       `gebruikers/${userId}.json`,
@@ -1556,15 +1577,21 @@ export class MockApi implements MaatwerkApi {
     if (typeof user.pinHash !== 'string' || !user.pinHash) {
       return { outcome: 'noPin', retryAfterMs: 0, user: null, recoveryCodes: null };
     }
-    const check = this.throttled(`pin:${userId}`, () => user.pinHash === `mock$${pin}`);
+    const check = this.checkPin(userId, pin);
     if (check.outcome === 'ok') this.login(userId, role);
     return check;
   }
 
-  /** The PIN check of `changePin` and `renewRecoveryCodes`: no login, the role stays. */
+  /**
+   * The PIN check of the login, `changePin` and `renewRecoveryCodes`: no login, the role stays.
+   * A right temporary PIN (M2.1) is `mustChange`, as the core's `check_pin`.
+   */
   private checkPin(userId: string, pin: string): PinCheck {
     const user = this.rights.readUser(userId);
-    return this.throttled(`pin:${userId}`, () => user.pinHash === `mock$${pin}`);
+    const check = this.throttled(`pin:${userId}`, () => user.pinHash === `mock$${pin}`);
+    return check.outcome === 'ok' && hasTemporaryPin(user)
+      ? { ...check, outcome: 'mustChange' }
+      : check;
   }
 
   async setFirstPin(userId: string, pin: string, role?: string): Promise<PinCheck> {
@@ -1603,14 +1630,101 @@ export class MockApi implements MaatwerkApi {
     return { ...check, user: saved };
   }
 
-  async resetPin(userId: string): Promise<Json> {
+  async resetPin(userId: string, temporaryPin?: string): Promise<Json> {
     this.record('resetPin', [userId]);
     const admin = this.rights.requireAdmin();
     if (admin === userId)
       throw backendError('invalid_argument', 'Wijzig je eigen pincode via je profiel.');
+    const targetIsAdmin = this.rights.readUser(userId).isAdmin === true;
+    if (targetIsAdmin && temporaryPin === undefined)
+      throw backendError(
+        'invalid_argument',
+        'Geef een tijdelijke pincode: een beheerder kiest daarna zelf een nieuwe.',
+      );
+    if (!targetIsAdmin && temporaryPin !== undefined)
+      throw backendError(
+        'invalid_argument',
+        'Alleen een beheerder krijgt een tijdelijke pincode; een docent kiest zelf een nieuwe bij de volgende keer inloggen.',
+      );
+    if (temporaryPin !== undefined) checkPinFormat(temporaryPin);
     return this.writeUser(userId, (u) => {
-      delete u.pinHash;
+      if (temporaryPin === undefined) {
+        delete u.pinHash;
+        delete u.pinTemporary;
+      } else {
+        u.pinHash = `mock$${temporaryPin}`;
+        u.pinTemporary = u.pinHash;
+      }
     });
+  }
+
+  async changeTemporaryPin(
+    userId: string,
+    temporaryPin: string,
+    newPin: string,
+    role?: string,
+  ): Promise<PinCheck> {
+    this.record('changeTemporaryPin', [userId]);
+    checkPinFormat(newPin);
+    const check = this.checkPin(userId, temporaryPin);
+    if (check.outcome === 'ok')
+      throw backendError(
+        'invalid_argument',
+        'Deze pincode is niet tijdelijk (meer): log er gewoon mee in.',
+      );
+    if (check.outcome !== 'mustChange') return check;
+    if (newPin === temporaryPin)
+      throw backendError('invalid_argument', 'Kies een nieuwe pincode, niet de tijdelijke.');
+    const user = this.rights.readUser(userId);
+    const r = role ?? (user.isAdmin === true ? 'beheer' : 'docent');
+    if (!this.rights.roleAllowed(userId, r)) this.login(userId, r); // throws the core's message
+    const codes = user.isAdmin === true ? MockApi.newCodes() : null;
+    const saved = this.writeUser(userId, (u) => {
+      u.pinHash = `mock$${newPin}`;
+      delete u.pinTemporary;
+      if (codes) u.recoveryCodeHashes = codes.map((c) => `mock$${c}`);
+    });
+    this.login(userId, r);
+    return { outcome: 'ok', retryAfterMs: 0, user: saved, recoveryCodes: codes };
+  }
+
+  async createAdmin(admin: NewAdminInput, temporaryPin: string): Promise<Json> {
+    this.record('createAdmin', []);
+    const by = this.rights.requireAdmin();
+    this.refuseIfReadOnly();
+    checkPinFormat(temporaryPin);
+    const t = (v: string) => v.trim();
+    const fields = {
+      voornaam: t(admin.voornaam),
+      tussenvoegsel: t(admin.tussenvoegsel),
+      achternaam: t(admin.achternaam),
+      afkorting: t(admin.afkorting),
+    };
+    const kleur = t(admin.kleur);
+    if (!fields.voornaam) throw backendError('invalid_argument', 'Vul een voornaam in.');
+    if (!fields.afkorting) throw backendError('invalid_argument', 'Vul een afkorting in.');
+    if (!/^#[0-9a-fA-F]{6}$/.test(kleur)) throw backendError('invalid_argument', 'Kies een kleur.');
+    let ms = Date.now();
+    while (this.files.has(`gebruikers/gebr-${ms}.json`)) ms += 1;
+    const id = `gebr-${ms}`;
+    const hash = `mock$${temporaryPin}`;
+    const user = stampMeta(
+      {
+        id,
+        ...fields,
+        vakken: [...SUBJECTS],
+        kleur,
+        foto: null,
+        isAdmin: true,
+        actief: true,
+        pinHash: hash,
+        pinTemporary: hash,
+      },
+      null,
+      by,
+    );
+    this.putFile(`gebruikers/${id}.json`, encoder.encode(JSON.stringify(user, null, 2) + '\n'));
+    return publicUser(user) as unknown as Json;
   }
 
   async recoverWithCode(userId: string, code: string, newPin: string): Promise<PinCheck> {

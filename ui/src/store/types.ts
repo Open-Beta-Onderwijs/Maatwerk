@@ -22,6 +22,8 @@ export interface User {
   schoolsoort?: string[];
   /** Whether the user has a PIN; the PIN fields themselves never reach the UI (step 55a.3). */
   hasPin?: boolean;
+  /** M2.1: the PIN is a temporary one an admin set (the user chooses their own at the login). */
+  hasTemporaryPin?: boolean;
   _meta?: Meta;
 }
 

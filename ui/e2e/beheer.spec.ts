@@ -15,6 +15,7 @@ import {
   logout,
   openSettings,
   readMockJson,
+  seedFiles,
   settingsItem,
   withMock,
 } from './helpers';
@@ -216,6 +217,24 @@ test('Gegevenscontrole: an afgeschermd file that does not open can only be resto
   );
   await expect(card.getByRole('button', { name: 'Herstellen uit snapshot' })).toBeVisible();
   await expect(card.getByRole('button', { name: 'Accepteren' })).toHaveCount(0);
+});
+
+test('Gebruikers: an inactive teacher with a PIN keeps Pincode resetten (review M2.1 n2)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const path = `gebruikers/${TEACHER}.json`;
+  const teacher = await readMockJson<Record<string, unknown>>(page, path);
+  await seedFiles(page, { [path]: { ...teacher, pinHash: 'mock$12345', actief: false } });
+  // Nat has no active teacher now: the admin logs in through another vak.
+  await login(page, 'bio', 'admin');
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  const card = page.locator('.gebruiker-card', { has: page.locator(`[data-id="${TEACHER}"]`) });
+  await expect(card.locator('[data-action="toggle-user"]')).toHaveAttribute(
+    'title',
+    'Gebruiker activeren',
+  );
+  await expect(card.locator('[data-action="reset-pin"]')).toHaveText('Pincode resetten');
 });
 
 test('Gebruikers: a failed (de)activation leaves the user as they were (review 7a n6)', async ({

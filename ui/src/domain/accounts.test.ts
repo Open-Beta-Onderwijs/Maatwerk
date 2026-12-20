@@ -35,6 +35,7 @@ describe('PIN dialogs (Step 7b)', () => {
     );
     expect(pinCheckMessage(check('wrong'), 'herstelcode')).toBe('Onjuiste herstelcode.');
     expect(pinCheckMessage(check('noPin'))).toBe('Er is nog geen pincode ingesteld.');
+    expect(pinCheckMessage(check('mustChange'))).toContain('tijdelijke pincode');
   });
 
   it('writes the recovery codes as a numbered text with the name and date', () => {

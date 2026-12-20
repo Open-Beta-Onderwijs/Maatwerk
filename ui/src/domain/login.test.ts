@@ -53,6 +53,17 @@ describe('login screen model (V-04)', () => {
     ]);
   });
 
+  it('shows a tile per active admin, by name (M2.1, decision 34)', () => {
+    const admins: LoginUser[] = [
+      ...users,
+      { id: 'gebr-2', voornaam: 'Anna', actief: true, isAdmin: true, vakken: [] },
+      { id: 'gebr-3', voornaam: 'Bert', actief: false, isAdmin: true, vakken: [] },
+    ];
+    expect(ids(loginGroups(admins, 'bio', null))).toEqual([
+      ['beheer', 'Beheer', ['beheer:gebr-2', 'beheer:admin']],
+    ]);
+  });
+
   it('leaves out empty groups and a voorzitter who is not an active teacher of the vak', () => {
     expect(loginGroups(users, 'wi', 'tw').map((g) => g.key)).toEqual(['docenten', 'beheer']);
     expect(loginGroups(users, 'bio', 'old').map((g) => g.key)).toEqual(['beheer']);

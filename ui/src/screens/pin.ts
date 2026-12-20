@@ -15,6 +15,7 @@ import { setBusy } from '../components/button';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import type { User } from '../store';
 import {
+  fullUserName,
   newPinProblem,
   pinCheckMessage,
   recoveryCodesText,
@@ -25,6 +26,7 @@ export type PinApi = Pick<
   MaatwerkApi,
   | 'verifyPin'
   | 'setFirstPin'
+  | 'changeTemporaryPin'
   | 'changePin'
   | 'recoverWithCode'
   | 'renewRecoveryCodes'
@@ -168,7 +170,8 @@ export function recoverDialog(user: PinUser, api: PinApi): Promise<PinCheck | nu
     ${pinInput('pin-new', 'Nieuwe pincode')}
     ${pinInput('pin-repeat', 'Herhaal de pincode')}
     <p class="pin-error" role="alert"></p>
-    <p class="hint">Geen codes meer? Zie "Pincode beheerder kwijt" in het draaiboek.</p>`,
+    <p class="hint">Geen codes meer? Vraag een andere beheerder om je pincode te resetten. Is er geen,
+    zie dan "Pincode beheerder kwijt" in de uitleg voor beheerders (docs/admin-procedures.md).</p>`,
     footer: `<button class="btn btn--primary" id="pin-recover-ok">Inloggen</button>${ACTIONS_CANCEL}`,
   };
   return modal<PinCheck>(spec, (content, finish) => {
@@ -289,6 +292,38 @@ function renewCodesDialog(api: PinApi): Promise<PinCheck | null> {
       const check = await api.renewRecoveryCodes(value(content, 'pin-current'));
       if (check.outcome === 'ok') finish(check);
       else holdOff(ok, errorBox(content), check, 'pincode');
+    });
+  });
+}
+
+/**
+ * M2.1 (decision 32): "Pincode resetten" for another admin. The admin types a temporary PIN
+ * twice; resolves to the user as written, or null when cancelled.
+ */
+export function temporaryPinDialog(
+  user: PinUser,
+  api: Pick<MaatwerkApi, 'resetPin'>,
+): Promise<User | null> {
+  const spec = {
+    title: 'Pincode resetten',
+    body: `
+    <p>${esc(user.voornaam ?? fullUserName(user))} logt in met een tijdelijke pincode en kiest daarna een eigen pincode.
+       Geef de tijdelijke pincode persoonlijk door.</p>
+    ${pinInput('pin-new', 'Tijdelijke pincode', true)}
+    ${pinInput('pin-repeat', 'Herhaal de tijdelijke pincode')}
+    <p class="pin-error" role="alert"></p>`,
+    footer: `<button class="btn btn--primary" id="pin-ok">Resetten</button>${ACTIONS_CANCEL}`,
+  };
+  return modal<User>(spec, (content, finish) => {
+    const ok = content.querySelector('#pin-ok') as HTMLButtonElement;
+    onSubmit(content, ok, async () => {
+      const pin = value(content, 'pin-new');
+      const problem = newPinProblem(pin, value(content, 'pin-repeat'));
+      if (problem) {
+        errorBox(content).textContent = problem;
+        return;
+      }
+      finish((await api.resetPin(user.id, pin)) as unknown as User);
     });
   });
 }

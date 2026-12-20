@@ -872,8 +872,9 @@ fn seed_creates_an_encrypted_folder_with_the_admin_once() {
     assert!(s.data_dir().root().join("afbeeldingen").is_dir());
     assert!(s.data_dir().root().join("opdrachten").is_dir());
     assert!(s.stamp_issues().is_empty());
-    // Another user but no admin file: nothing is added.
-    s.delete(&rel("gebruikers/admin.json")).unwrap();
+    // Another user but no admin file: nothing is added. (An admin file is never deleted, M2.1:
+    // this sets up the case.)
+    crate::locks::unlocked(|| s.delete(&rel("gebruikers/admin.json"))).unwrap();
     s.write_json(&rel("gebruikers/x.json"), &json!({"id": "x"}), Expect::Any)
         .unwrap();
     s.seed_initial_data().unwrap();

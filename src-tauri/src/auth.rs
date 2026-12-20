@@ -10,7 +10,7 @@ use std::time::{Instant, SystemTime};
 use maatwerk_core::auth::Check;
 use maatwerk_core::rights::Role;
 use maatwerk_core::snapshots;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use specta::Type;
 use tauri::{AppHandle, State, Window};
@@ -43,6 +43,9 @@ pub enum PinOutcome {
     Wait,
     /// The user has no PIN yet and sets one first.
     NoPin,
+    /// A temporary PIN an admin set (M2.1): right, but not logged in; the user chooses a new
+    /// PIN first (`change_temporary_pin`).
+    MustChange,
 }
 
 /// Result of every PIN command.
@@ -65,6 +68,7 @@ impl PinCheck {
             Check::Wrong { retry_after } => (PinOutcome::Wrong, Some(retry_after)),
             Check::Wait { retry_after } => (PinOutcome::Wait, Some(retry_after)),
             Check::NoPin => (PinOutcome::NoPin, None),
+            Check::MustChange => (PinOutcome::MustChange, None),
         };
         PinCheck {
             outcome,
@@ -160,14 +164,101 @@ pub async fn change_pin(
     .await
 }
 
-/// Admin only: removes a teacher's PIN. Returns the user record as written.
+/// Admin only: removes a teacher's PIN, or gives another admin the `temporary_pin` (M2.1,
+/// decision 32). Returns the user record as written.
 #[tauri::command]
 #[specta::specta]
-pub async fn reset_pin(state: State<'_, Shared>, user_id: String) -> Res<Value> {
+pub async fn reset_pin(
+    state: State<'_, Shared>,
+    user_id: String,
+    temporary_pin: Option<String>,
+) -> Res<Value> {
     blocking(state, move |c| {
+        let user = c.auth.reset_pin(
+            c.storage()?,
+            &user_id,
+            temporary_pin.as_deref(),
+            SystemTime::now(),
+        )?;
+        Ok(maatwerk_core::rights::public_user(user))
+    })
+    .await
+}
+
+/// The temporary PIN an admin set (M2.1, decision 32): the user types it and a new PIN; on
+/// success they are logged in with `role` (none: beheer for an admin, else docent), and an
+/// admin gets fresh recovery codes.
+#[tauri::command]
+#[specta::specta]
+#[allow(clippy::too_many_arguments)]
+pub async fn change_temporary_pin(
+    state: State<'_, Shared>,
+    editors: State<'_, Editors>,
+    ai: State<'_, Arc<AiState>>,
+    user_id: String,
+    temporary_pin: String,
+    new_pin: String,
+    role: Option<String>,
+) -> Res<PinCheck> {
+    let slot = Shared::clone(state.inner());
+    let check = blocking(state, move |c| {
+        let storage = c.storage()?;
+        let role = role.as_deref().map(Role::parse).transpose()?;
+        let (check, set) = c.auth.change_temporary_pin(
+            storage,
+            &user_id,
+            role,
+            &temporary_pin,
+            &new_pin,
+            Instant::now(),
+            SystemTime::now(),
+        )?;
+        Ok(match set {
+            Some(set) => PinCheck {
+                recovery_codes: set.recovery_codes,
+                ..PinCheck::from(check, Some(set.user))
+            },
+            None => PinCheck::from(check, None),
+        })
+    })
+    .await?;
+    if check.outcome == PinOutcome::Ok {
+        end_session_state(&slot, &editors, &ai);
+    }
+    Ok(check)
+}
+
+/// The names, afkorting and kleur of a new admin ("Beheerder toevoegen").
+#[derive(Debug, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct NewAdminInput {
+    pub voornaam: String,
+    pub tussenvoegsel: String,
+    pub achternaam: String,
+    pub afkorting: String,
+    pub kleur: String,
+}
+
+/// Admin only (M2.1, decision 30): a new admin with every vak and the `temporary_pin` the admin
+/// typed. Returns the user record as written, without the PIN fields.
+#[tauri::command]
+#[specta::specta]
+pub async fn create_admin(
+    state: State<'_, Shared>,
+    admin: NewAdminInput,
+    temporary_pin: String,
+) -> Res<Value> {
+    blocking(state, move |c| {
+        let new = maatwerk_core::auth::NewAdmin {
+            voornaam: admin.voornaam,
+            tussenvoegsel: admin.tussenvoegsel,
+            achternaam: admin.achternaam,
+            afkorting: admin.afkorting,
+            kleur: admin.kleur,
+        };
         let user = c
             .auth
-            .reset_pin(c.storage()?, &user_id, SystemTime::now())?;
+            .create_admin(c.storage()?, &new, &temporary_pin, SystemTime::now())?;
         Ok(maatwerk_core::rights::public_user(user))
     })
     .await
