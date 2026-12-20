@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Several admins (M2.1, decisions 44-48): every admin is a user file of its own with
+//! Several admins (M2.1, decisions 29-33): every admin is a user file of its own with
 //! `isAdmin: true`. The folder must keep at least one admin who can log in and act: active and
 //! with a PIN of their own, not a temporary one ([`counts`]). [`guard_write`] runs under the
 //! commit lock (`locks::guard_write`), so two writes from this PC cannot both take away the last
 //! such admin. Across PCs no lock helps (`storage/commit.rs`): `maatwerk-cli admin reset-pin
-//! --user <id>` is the way back in (decision 52, M2.1 option A).
+//! --user <id>` is the way back in (decision 36, M2.1 option A).
 
 use serde_json::{Map, Value};
 
@@ -14,7 +14,7 @@ use crate::error::{Error, Result};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
-/// Whether the PIN of `user` is a temporary one an admin set (decisions 46-47): `pinTemporary`
+/// Whether the PIN of `user` is a temporary one an admin set (decisions 31-32): `pinTemporary`
 /// holds the very hash in `pinHash`. Any later PIN write (also by an app that does not know the
 /// field) changes `pinHash`, and the mark no longer counts.
 pub(crate) fn has_temporary_pin(user: &Map<String, Value>) -> bool {
@@ -50,7 +50,7 @@ fn refuse(rel: &RelPath, message: &str) -> Error {
     }
 }
 
-/// Decision 48: a write that takes an admin out of [`counts`] (deactivated, PIN removed or made
+/// Decision 33: a write that takes an admin out of [`counts`] (deactivated, PIN removed or made
 /// temporary) needs another admin who still counts. A folder that has none already (a fresh one,
 /// before the first PIN) is not made worse by a write that takes none away.
 pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Result<()> {
@@ -75,7 +75,7 @@ pub(crate) fn guard_write(storage: &Storage, rel: &RelPath, new: &Value) -> Resu
     }
 }
 
-/// Decision 48: no admin is deleted (deactivate instead).
+/// Decision 33: no admin is deleted (deactivate instead).
 pub(crate) fn guard_delete(storage: &Storage, rel: &RelPath) -> Result<()> {
     if user_id(rel).is_none() {
         return Ok(());

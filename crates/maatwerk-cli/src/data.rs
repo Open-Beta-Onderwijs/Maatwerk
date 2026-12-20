@@ -68,7 +68,7 @@ fn to_json<T: serde::Serialize>(value: &T) -> String {
 /// `admin reset-pin <data-folder> [--user <id>]`: the last resort when the admins lost both the
 /// PIN and the recovery codes (docs/admin-procedures.md section 3). With `--user` only that
 /// admin, who is also made active again: the way back in when no admin can log in (M2.1,
-/// decision 52).
+/// decision 36).
 #[derive(Debug, PartialEq)]
 pub struct ResetPinArgs {
     data: PathBuf,

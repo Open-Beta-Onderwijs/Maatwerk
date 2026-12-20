@@ -4,7 +4,7 @@
 // Voornaam / Tussenvoegsel / Achternaam; Afkorting + Kleur (12 swatches);
 // Schoolsoort and Vakken chips; Profielfoto with the square crop (F-19,
 // components/photo-crop.ts). The user id is made once, so the photo's name and
-// the user file always match (D28). "Beheerder toevoegen" (M2.1, decision 45):
+// the user file always match (D28). "Beheerder toevoegen" (M2.1, decision 30):
 // names, afkorting, kleur and a temporary PIN; the core makes the account (and
 // its id), so the photo is added later with Bewerken.
 

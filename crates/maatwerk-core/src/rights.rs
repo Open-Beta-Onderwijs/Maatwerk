@@ -444,7 +444,7 @@ pub fn with_stored_pin_fields(storage: &Storage, rel: &RelPath, new: Value) -> R
 
 /// Step 44c (review M2): a UI write to `gebruikers/<id>.json`.
 /// - The PIN fields never change through it, for anyone.
-/// - `isAdmin` never changes through it (M2.1, decisions 45 and 48): an admin is made with
+/// - `isAdmin` never changes through it (M2.1, decisions 30 and 33): an admin is made with
 ///   `auth::Auth::create_admin`, never promoted or demoted, never deleted.
 /// - The admin creates, deletes and changes gebruikers (the screen and its CSV import).
 /// - Anyone else writes only their own file and keeps its [`ADMIN_USER_FIELDS`] (preferences,

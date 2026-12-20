@@ -546,7 +546,7 @@ export class MockApi implements MaatwerkApi {
   }
 
   /**
-   * As `auth::admins::guard_write` (M2.1, decision 48), for every write of a user file, the PIN
+   * As `auth::admins::guard_write` (M2.1, decision 33), for every write of a user file, the PIN
    * flows too. As the rights, the mock lets a write without a login through (test seeding).
    */
   private refuseLastAdmin(relPath: string, next: unknown): void {

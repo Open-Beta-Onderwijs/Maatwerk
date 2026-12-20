@@ -152,7 +152,7 @@ function byName(a: LoginUser, b: LoginUser): number {
 /**
  * The user groups of `vak` (step 49 design 2.1): its active teachers by name; its
  * sectievoorzitter and sectiesecretaris (active teachers of the vak, decisions 13 and 80) in one
- * group; the gast when the admin switched it on; every active admin by name (M2.1, decision 49). Empty
+ * group; the gast when the admin switched it on; every active admin by name (M2.1, decision 34). Empty
  * groups are left out.
  */
 export function loginGroups(

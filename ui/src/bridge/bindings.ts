@@ -168,17 +168,17 @@ export const commands = {
 	changePin: (currentPin: string, newPin: string) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("change_pin", { currentPin, newPin })),
 	/**
 	 *  Admin only: removes a teacher's PIN, or gives another admin the `temporary_pin` (M2.1,
-	 *  decision 47). Returns the user record as written.
+	 *  decision 32). Returns the user record as written.
 	 */
 	resetPin: (userId: string, temporaryPin: string | null) => typedError<Value, CommandError>(__TAURI_INVOKE("reset_pin", { userId, temporaryPin })),
 	/**
-	 *  The temporary PIN an admin set (M2.1, decision 47): the user types it and a new PIN; on
+	 *  The temporary PIN an admin set (M2.1, decision 32): the user types it and a new PIN; on
 	 *  success they are logged in with `role` (none: beheer for an admin, else docent), and an
 	 *  admin gets fresh recovery codes.
 	 */
 	changeTemporaryPin: (userId: string, temporaryPin: string, newPin: string, role: string | null) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("change_temporary_pin", { userId, temporaryPin, newPin, role })),
 	/**
-	 *  Admin only (M2.1, decision 45): a new admin with every vak and the `temporary_pin` the admin
+	 *  Admin only (M2.1, decision 30): a new admin with every vak and the `temporary_pin` the admin
 	 *  typed. Returns the user record as written, without the PIN fields.
 	 */
 	createAdmin: (admin: NewAdminInput, temporaryPin: string) => typedError<Value, CommandError>(__TAURI_INVOKE("create_admin", { admin, temporaryPin })),

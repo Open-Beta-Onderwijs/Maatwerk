@@ -53,7 +53,7 @@ describe('login screen model (V-04)', () => {
     ]);
   });
 
-  it('shows a tile per active admin, by name (M2.1, decision 49)', () => {
+  it('shows a tile per active admin, by name (M2.1, decision 34)', () => {
     const admins: LoginUser[] = [
       ...users,
       { id: 'gebr-2', voornaam: 'Anna', actief: true, isAdmin: true, vakken: [] },

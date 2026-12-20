@@ -95,7 +95,7 @@ describe('MockApi several admins (M2.1)', () => {
     expect(await api.resetPin(id, '86420')).toMatchObject({ hasTemporaryPin: true });
   });
 
-  it('keeps one active admin with an own PIN (decision 48)', async () => {
+  it('keeps one active admin with an own PIN (decision 33)', async () => {
     const own = (await api.readJson('gebruikers/admin.json')) as U;
     // The new admin has only a temporary PIN: it does not count yet.
     const id = await secondAdmin();

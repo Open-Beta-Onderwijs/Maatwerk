@@ -297,7 +297,7 @@ function renewCodesDialog(api: PinApi): Promise<PinCheck | null> {
 }
 
 /**
- * M2.1 (decision 47): "Pincode resetten" for another admin. The admin types a temporary PIN
+ * M2.1 (decision 32): "Pincode resetten" for another admin. The admin types a temporary PIN
  * twice; resolves to the user as written, or null when cancelled.
  */
 export function temporaryPinDialog(

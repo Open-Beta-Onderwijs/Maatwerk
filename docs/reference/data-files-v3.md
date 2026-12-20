@@ -368,7 +368,7 @@ Two additive fields on `opdrachten/<id>/opdracht.json` (decisions 132, 146-156; 
 
 ## Several admins (1.2, M2.1)
 
-Additive within v3 (`PLAN.md` decisions 44-48, 52; no `minAppVersion` raise, user 2026-12-20).
+Additive within v3 (`PLAN.md` decisions 29-33, 36; no `minAppVersion` raise, user 2026-12-20).
 
 ```
 gebruikers/<id>.json   { ..., isAdmin: true, pinHash: <phc>, pinTemporary: <phc> }

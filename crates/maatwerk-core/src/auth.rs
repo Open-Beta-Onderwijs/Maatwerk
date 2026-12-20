@@ -41,7 +41,7 @@ const MAX_DELAY: Duration = Duration::from_secs(60);
 
 pub(crate) const PIN_FIELD: &str = "pinHash";
 pub(crate) const RECOVERY_FIELD: &str = "recoveryCodeHashes";
-/// Marks `pinHash` as a temporary PIN an admin set (M2.1, decisions 46-47): holds the same hash
+/// Marks `pinHash` as a temporary PIN an admin set (M2.1, decisions 31-32): holds the same hash
 /// ([`admins::has_temporary_pin`]).
 pub(crate) const TEMP_PIN_FIELD: &str = "pinTemporary";
 
@@ -153,7 +153,7 @@ pub enum Check {
     },
     /// The user has no PIN yet (sets one first).
     NoPin,
-    /// Right, but a temporary PIN an admin set (M2.1, decision 46): not logged in; the user
+    /// Right, but a temporary PIN an admin set (M2.1, decision 31): not logged in; the user
     /// chooses a new PIN first ([`Auth::change_temporary_pin`]).
     MustChange,
 }
@@ -591,7 +591,7 @@ impl Auth {
     }
 
     /// Admin only: removes a teacher's PIN; they set a new one at their next login. Another
-    /// admin's PIN becomes the `temporary` one the admin types (M2.1, decision 47), which that
+    /// admin's PIN becomes the `temporary` one the admin types (M2.1, decision 32), which that
     /// admin changes at the next login; their recovery codes stay until then.
     pub fn reset_pin(
         &self,
@@ -636,7 +636,7 @@ impl Auth {
         })
     }
 
-    /// The first login with a temporary PIN (M2.1, decision 46): checks it like a login, sets
+    /// The first login with a temporary PIN (M2.1, decision 31): checks it like a login, sets
     /// `new_pin` (not the temporary one), makes fresh recovery codes for an admin and logs in
     /// with `role`. Anything but [`Check::MustChange`] from the check is returned as it is.
     #[allow(
@@ -710,8 +710,8 @@ impl Auth {
         ))
     }
 
-    /// Admin only (M2.1, decision 45): a new admin-only account with every vak, as the seeded
-    /// one, and the `temporary` PIN the admin types (decision 46). Returns the record written.
+    /// Admin only (M2.1, decision 30): a new admin-only account with every vak, as the seeded
+    /// one, and the `temporary` PIN the admin types (decision 31). Returns the record written.
     pub fn create_admin(
         &self,
         storage: &Storage,
@@ -910,7 +910,7 @@ impl NewAdmin {
 /// `maatwerk-cli admin reset-pin`: removes the PIN (also a temporary one) and the recovery codes
 /// of every admin, or of admin `only`, so the next login sets a new PIN (and gets new codes).
 /// Admin `only` is also made active again: the way back in when no admin can log in (decision
-/// 52, M2.1 option A). A repair, so the admin guard (`admins::guard_write`) does not apply.
+/// 36, M2.1 option A). A repair, so the admin guard (`admins::guard_write`) does not apply.
 /// Returns the admin ids.
 pub fn reset_admin_pins(
     storage: &Storage,
