@@ -171,6 +171,17 @@ export const commands = {
 	 *  decision 47). Returns the user record as written.
 	 */
 	resetPin: (userId: string, temporaryPin: string | null) => typedError<Value, CommandError>(__TAURI_INVOKE("reset_pin", { userId, temporaryPin })),
+	/**
+	 *  The temporary PIN an admin set (M2.1, decision 47): the user types it and a new PIN; on
+	 *  success they are logged in with `role` (none: beheer for an admin, else docent), and an
+	 *  admin gets fresh recovery codes.
+	 */
+	changeTemporaryPin: (userId: string, temporaryPin: string, newPin: string, role: string | null) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("change_temporary_pin", { userId, temporaryPin, newPin, role })),
+	/**
+	 *  Admin only (M2.1, decision 45): a new admin with every vak and the `temporary_pin` the admin
+	 *  typed. Returns the user record as written, without the PIN fields.
+	 */
+	createAdmin: (admin: NewAdminInput, temporaryPin: string) => typedError<Value, CommandError>(__TAURI_INVOKE("create_admin", { admin, temporaryPin })),
 	/**  "Pincode vergeten": the admin logs in with a recovery code and sets a new PIN. */
 	recoverWithCode: (userId: string, code: string, newPin: string) => typedError<PinCheck, CommandError>(__TAURI_INVOKE("recover_with_code", { userId, code, newPin })),
 	/**  Admin only, with the PIN: ten new recovery codes replace the old ones. */
@@ -711,6 +722,15 @@ export type MessageInput = {
 export type NamedJson = {
 	name: string,
 	data: Value,
+};
+
+/**  The names, afkorting and kleur of a new admin ("Beheerder toevoegen"). */
+export type NewAdminInput = {
+	voornaam: string,
+	tussenvoegsel: string,
+	achternaam: string,
+	afkorting: string,
+	kleur: string,
 };
 
 /**  What sharing an observatie did (step 50c). */

@@ -357,7 +357,7 @@ impl Auth {
     }
 
     /// The role a login without an explicit one gets: beheer for the admin, else docent.
-    fn default_role(storage: &Storage, user_id: &str) -> Result<Role> {
+    pub fn default_role(storage: &Storage, user_id: &str) -> Result<Role> {
         Ok(if is_admin(&read_user(storage, user_id)?) {
             Role::Beheer
         } else {
