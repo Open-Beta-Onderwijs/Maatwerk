@@ -2,8 +2,8 @@
 
 # State
 
-Last updated: 2026-12-20 (M1 closed: 1.1.0 released, `chore/M1-closeout`)
-Branch: `step/M2.1-second-admin` (M2.1 in progress; its STATE section follows on that branch)
+Last updated: 2026-12-20 (M2.1 Stop 1 approved)
+Branch: `step/M2.1-second-admin` (rebased onto `main` `9c24e685`, tag `closeout-M1`)
 
 ## Phases 1-2 in short
 
@@ -15,10 +15,35 @@ Branch: `step/M2.1-second-admin` (M2.1 in progress; its STATE section follows on
 - Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
   `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
 
-**Current step:** M2.1 "Second admin" (`PLAN.md` section 4), started before the M1
-close-out on `step/M2.1-second-admin`; sub-tasks a-d are done there, Stop 1 waits for the user.
-After this close-out merges, the branch is rebased onto `main` and its STATE section is written.
-M1 is archived in `docs/archive/M1/` (STATE of M1.1: `docs/archive/M1/state/M1.1.md`).
+**Current step:** M2.1 "Second admin" (`PLAN.md` section 4). M1 is archived in
+`docs/archive/M1/` (STATE of M1.1: `docs/archive/M1/state/M1.1.md`).
+
+## Step M2.1 (2026-12-20, on `step/M2.1-second-admin`): Second admin
+
+Plan: `PLAN.md` section 4, "M2.1" (sub-tasks a-f, size M; decisions 28-39).
+
+- [x] Start (2026-12-20): branched before the M1 close-out (decision 28); rebased onto `main`
+      after the close-out merged (PR #21, tag `closeout-M1`).
+- [x] a. Core (`bcdbc2a0`): `Auth::create_admin`, `pinTemporary` (decision 38), the forced
+      change and fresh recovery codes, `reset_pin` of an admin sets a temporary PIN, the guard
+      `auth::admins::guard_write` under the commit lock, `isAdmin` refused for UI writes. No
+      `minAppVersion` raise. `data-files-v3.md` and the schema updated; the golden folder with
+      a second admin validates.
+- [x] c. CLI (in a): `admin reset-pin --user <id>`, which also makes that admin active.
+- [x] Stop 0: the core behaviour and its Dutch messages approved by the user.
+- [x] b. Tauri (`a2540396`): `create_admin`, `change_temporary_pin`, classified for the
+      rights (`docs/reference/rights.md`), an IPC test, bindings regenerated.
+- [x] d. UI (`1511f1aa`, `204aaf07`): a login tile per active admin, the forced PIN change,
+      Gebruikers "Beheerders", the mock mirrors the core, e2e `admins.spec.ts`; ARIA snapshot
+      `admin-gebruikers` re-recorded. Bug fixed test-first: the PIN button label after a
+      temporary PIN.
+- [x] Stop 1 (2026-12-20): the user compared the catalogue before/after of login and
+      Gebruikers: OK.
+- [ ] e. Docs: ADR-0006 addendum, `docs/manual-test.md`, release notes `1.2.0`, intake 56 m6
+      (live procedures out of the archived cutover runbook).
+- [ ] f. `/step-finish`.
+
+**Next action:** sub-task e.
 
 ## Open questions
 
