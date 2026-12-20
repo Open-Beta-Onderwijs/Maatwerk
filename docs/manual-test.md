@@ -305,7 +305,7 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
       log in at once. A restart clears the waits.
 - [ ] **M-PIN-3** The admin's first login shows ten recovery codes. "Verder" stays grey until "Ik
       heb de codes bewaard" is ticked. "Afdrukken" prints only the codes; "Opslaan als…" writes
-      a `.txt`. `gebruikersdmin.json` holds `pinHash` and `recoveryCodeHashes` (`$argon2id$…`),
+      a `.txt`. `gebruikers\admin.json` holds `pinHash` and `recoveryCodeHashes` (`$argon2id$…`),
       never the PIN or a code.
 - [ ] **M-PIN-4** Admin: "Pincode vergeten?" with a code (dash and case do not matter) and a new
       PIN logs in. The same code a second time: "Onjuiste herstelcode." Badge (top right) >
@@ -315,8 +315,15 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 - [ ] **M-PIN-6** Admin > Gebruikers > "Pincode resetten" on a teacher: that teacher chooses a new
       PIN at the next login; the card says "Nog geen pincode". On a second PC the teacher's open
       login dialog still accepts the old PIN only until the reset has synced.
-- [ ] **M-PIN-7** Lost everything: `maatwerk-cli admin reset-pin <copy>\data`; the admin chooses
-      a new PIN and gets new codes.
+- [ ] **M-PIN-7** Lost everything: `maatwerk-cli admin reset-pin <copy>\data`; every admin
+      chooses a new PIN and gets new codes. With `--user <id>` only that admin, who is made active
+      again if deactivated (`docs/admin-procedures.md` section 3).
+- [ ] **M-PIN-8** Several admins (1.2): Gebruikers > "+ Beheerder toevoegen" with a temporary
+      PIN. The login screen shows a tile per active admin. The new admin's first login asks a PIN
+      of their own (the temporary one again is refused), then shows ten recovery codes; the card
+      loses "Tijdelijke pincode". "Pincode resetten" on another admin asks a temporary PIN, with
+      the same first login. Deactivating the only admin with a PIN of their own is refused;
+      deactivating yourself asks first and logs out.
 - [ ] **M-VZ-1** Admin > Gebruikers > Sectievoorzitters: pick a nat teacher. On the login screen
       (vak Natuurkunde) a square "Sectievoorzitter" badge appears after the teachers; other vakken
       show none. It asks that teacher's PIN; the top-bar badge is square.
@@ -367,6 +374,11 @@ through OneDrive or a network share.
       with B's text (C17).
 - [ ] **M-SYNC-6** Two admins edit the same user (Gebruikers) or the same school field: the second
       save is refused with "intussen … gewijzigd" (C16).
+- [ ] **M-SYNC-7** Two admins on two PCs (1.2): A adds admin C; B sees C's tile and card after the
+      sync; a teacher's Bericht to de beheerder reaches A, B and C in one thread. A and B each deactivate the other at the same moment
+      while offline (OneDrive paused), then resume: note what remains. If no active admin is left,
+      `maatwerk-cli admin reset-pin <copy>\data --user <id>` lets that admin in again with a new
+      PIN and new recovery codes.
 
 ## Data format v2 (M-MIG)
 

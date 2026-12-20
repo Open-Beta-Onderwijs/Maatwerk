@@ -105,7 +105,9 @@ bij
 - **Linux:** een AppImage of een `.deb`.
 
 De volledige uitleg (controlegetallen, de eerste start op een Mac, de gedeelde map onder Linux,
-back-ups en problemen oplossen) staat in [`docs/install.md`](docs/install.md) (Engels).
+back-ups en problemen oplossen) staat in [`docs/install.md`](docs/install.md) (Engels). Wat
+beheerders doen (een nieuwe versie, beheerders en pincodes, herstelcodes, snapshots) staat in
+[`docs/admin-procedures.md`](docs/admin-procedures.md) (Engels).
 
 ## Makers en licentie
 

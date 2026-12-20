@@ -170,7 +170,8 @@ export function recoverDialog(user: PinUser, api: PinApi): Promise<PinCheck | nu
     ${pinInput('pin-new', 'Nieuwe pincode')}
     ${pinInput('pin-repeat', 'Herhaal de pincode')}
     <p class="pin-error" role="alert"></p>
-    <p class="hint">Geen codes meer? Zie "Pincode beheerder kwijt" in het draaiboek.</p>`,
+    <p class="hint">Geen codes meer? Vraag een andere beheerder om je pincode te resetten. Is er geen,
+    zie dan "Pincode beheerder kwijt" in de uitleg voor beheerders (docs/admin-procedures.md).</p>`,
     footer: `<button class="btn btn--primary" id="pin-recover-ok">Inloggen</button>${ACTIONS_CANCEL}`,
   };
   return modal<PinCheck>(spec, (content, finish) => {

@@ -39,11 +39,16 @@ Plan: `PLAN.md` section 4, "M2.1" (sub-tasks a-f, size M; decisions 28-39).
       temporary PIN.
 - [x] Stop 1 (2026-12-20): the user compared the catalogue before/after of login and
       Gebruikers: OK.
-- [ ] e. Docs: ADR-0006 addendum, `docs/manual-test.md`, release notes `1.2.0`, intake 56 m6
-      (live procedures out of the archived cutover runbook).
+- [x] e. Docs: ADR-0006 amendment "several admins"; `docs/admin-procedures.md` (new, live:
+      a new version, admins, PINs and recovery codes, "Pincode beheerder kwijt", snapshots),
+      replacing the archived runbook's sections 4, 6 and 7 (the archive got a pointer only).
+      Pointers: README, `docs/install.md` (section Admins, restore link), `docs/release.md`
+      section 4, CLI help and doc comment, two code comments, the "Pincode vergeten" hint
+      (`screens/pin.ts`). `docs/manual-test.md`: M-PIN-7 with `--user`, M-PIN-8, M-SYNC-7; a
+      BEL character in M-PIN-3 fixed. Release notes `docs/release-notes/1.2.0.md`.
 - [ ] f. `/step-finish`.
 
-**Next action:** sub-task e.
+**Next action:** f, `/step-finish`.
 
 ## Open questions
 

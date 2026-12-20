@@ -74,9 +74,9 @@ nothing). New decisions: next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title        | Size | Status                                  |
-| ---- | ------------ | ---- | --------------------------------------- |
-| M2.1 | Second admin | M    | in progress (a-d done, Stop 1 approved) |
+| Step | Title        | Size | Status                 |
+| ---- | ------------ | ---- | ---------------------- |
+| M2.1 | Second admin | M    | in progress (a-e done) |
 
 ## 4. Steps
 
@@ -116,7 +116,7 @@ Sub-tasks:
   `mock-rights.ts`) mirrors the core.
 - **Stop 1**, **done** (2026-12-20): catalogue before/after of login and Gebruikers,
   approved by the user.
-- **e. Docs:** ADR-0006 addendum (several admins, temporary PIN, guard, the CLI way back in),
+- **e. Docs**, **done**: ADR-0006 addendum (several admins, temporary PIN, guard, the CLI way back in),
   `docs/reference/rights.md` (done in b), `docs/reference/data-files-v3.md` (done in a),
   `docs/manual-test.md` (two admins on two PCs), release notes `1.2.0`. Intake 56 m6 (decision
   39): move the live procedures (distribution, recovery codes, "Pincode beheerder kwijt")

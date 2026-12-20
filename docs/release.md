@@ -141,8 +141,8 @@ The draft is visible only to maintainers until it is published.
    (`docs/install.md` "Linux"), the same check.
 3. Read the notes in the draft once more, then **Publish release**. AGPL: the source link in
    the app must point at a public commit, so never publish an exe built from unpushed code.
-4. Distribute as in `docs/archive/phase-2/cutover-runbook.md` section 4: the exe in the shared
-   folder next to `data\`, replacing the previous one; teachers close the app first.
+4. Distribute as in `docs/admin-procedures.md` section 1: the exe in the shared folder next to
+   `data\`, replacing the previous one; teachers close the app first.
 5. The online demo needs nothing: `.github/workflows/pages.yml` rebuilds it on every push to
    `main` (the README's "Probeer de demo" link, `/<repo>/demo/` on GitHub Pages). After a
    template change, run `npm run demo:renders` before the merge so its PDFs match; after a UI

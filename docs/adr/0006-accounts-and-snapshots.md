@@ -133,3 +133,31 @@ vak, so a teacher can grade a projectgroep with a student they do not teach by p
 student in it; the student's teacher sees the change and `_meta.updatedBy`. Like the PIN, all of
 this guards the shared PC and the app, not the files: whoever has the folder and the key reads
 everything (ADR-0012).
+
+## Amendment (M2.1, 1.2): several admins
+
+`PLAN.md` decisions 29-38 (M2). Until 1.1 the core already checked `isAdmin` on the logged-in user
+everywhere; only the UI assumed one admin. Now:
+
+- **Separate admin users.** Any number of admins, each a user file of its own (`isAdmin: true`)
+  with its own name, PIN and recovery codes; the seeded `admin` has no special status. Only an
+  admin adds one (`Auth::create_admin`: `gebr-<ms>`, every vak, an admin-only account). An existing
+  user never becomes or stops being an admin: a write through `write_json` that changes `isAdmin`
+  is refused, and admin files are not deleted, only deactivated (`actief: false`).
+- **Temporary PIN.** A new admin starts with a PIN the creating admin types; resetting another
+  admin's PIN also sets one (a teacher's reset still removes the PIN). It is marked by
+  `pinTemporary`, a copy of the `pinHash` it marks, so any later PIN write ends the mark, also by
+  an app that does not know the field. A login with it only allows choosing an own PIN
+  (`change_temporary_pin`), which gives that admin fresh recovery codes. No `minAppVersion` raise:
+  a 1.1 app would log a temporary-PIN admin in without the forced change, but only the admin who
+  typed that PIN knows it.
+- **Admin guard** (`auth::admins::guard_write`): no write may leave no other active admin with a
+  PIN of their own (not temporary). It runs under this PC's commit lock, reads every user file, and
+  fails closed on one it cannot read. Two PCs can still each deactivate the other before OneDrive
+  syncs; the way back in is `maatwerk-cli admin reset-pin <data> --user <id>`, which removes that
+  admin's PIN and codes and makes them active again (a repair, outside the guard). Without `--user`
+  it still resets every admin.
+- **Berichten** to "de beheerder" reach every active admin in one thread, read state per admin.
+
+The procedures for schools are in `docs/admin-procedures.md`. As before, all of this guards the
+shared PC and the app, not the files.

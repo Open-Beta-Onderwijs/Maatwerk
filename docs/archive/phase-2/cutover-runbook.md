@@ -1,5 +1,10 @@
 # Cutover runbook: from the old app to Maatwerk
 
+> **Live procedures (M2.1, 1.2).** Distributing a new version, PINs and recovery codes (now for
+> several admins) and snapshots are kept up to date in
+> [`../../admin-procedures.md`](../../admin-procedures.md); sections 4, 6 and 7 below are
+> history.
+
 > **History (step 39a, PLAN-2 decision 88; step 54b, decision 201).** Since 1.0 Maatwerk
 > converts no folder at all: a folder that 0.47 has not normalised is refused with "Open hem
 > eerst met Maatwerk 0.47 om hem bij te werken". `maatwerk-cli migrate` and the start screen

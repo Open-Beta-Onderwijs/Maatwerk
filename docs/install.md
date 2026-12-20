@@ -130,8 +130,13 @@ them, as it does OneDrive's.
 - **Snapshots:** the first app that starts after the interval writes
   `data\snapshots\<datum tijd>.zip` (default daily; keeps 7 daily, 4 weekly, 12 monthly;
   Beheer > Instellingen). Single files can be restored in Beheer > Gegevenscontrole; restoring
-  the whole folder is in `docs/archive/phase-2/cutover-runbook.md` section 7.
+  the whole folder is in [`admin-procedures.md`](admin-procedures.md) section 4.
 - **OneDrive version history** is the last resort; keep it on.
+
+## Admins
+
+A new version, admins, PINs and recovery codes, snapshots and restoring:
+[`admin-procedures.md`](admin-procedures.md).
 
 ## Problems
 
