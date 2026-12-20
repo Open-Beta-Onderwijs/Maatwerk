@@ -75,9 +75,9 @@ nothing). New decisions: next number, date, "user" or "Claude (tell the user)".
 
 ## 3. Status
 
-| Step | Title        | Size | Status                 |
-| ---- | ------------ | ---- | ---------------------- |
-| M2.1 | Second admin | M    | in progress (a-e done) |
+| Step | Title        | Size | Status         |
+| ---- | ------------ | ---- | -------------- |
+| M2.1 | Second admin | M    | done (PR open) |
 
 ## 4. Steps
 
@@ -124,4 +124,5 @@ Sub-tasks:
   out of `docs/archive/phase-2/cutover-runbook.md` into a live doc, rewritten for several admins,
   and point the README, `docs/release.md` section 4, the CLI usage text and the login's "Pincode
   vergeten" hint there.
-- **f. Finish:** `/step-finish`. After the merge, `1.2.0` and `/milestone-closeout`.
+- **f. Finish:** `/step-finish`, **done** (review `docs/reviews/M2.1.md`). After the merge,
+  `1.2.0` and `/milestone-closeout`.
