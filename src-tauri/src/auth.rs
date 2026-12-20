@@ -203,10 +203,7 @@ pub async fn change_temporary_pin(
     let slot = Shared::clone(state.inner());
     let check = blocking(state, move |c| {
         let storage = c.storage()?;
-        let role = match role {
-            Some(role) => Role::parse(&role)?,
-            None => maatwerk_core::auth::Auth::default_role(storage, &user_id)?,
-        };
+        let role = role.as_deref().map(Role::parse).transpose()?;
         let (check, set) = c.auth.change_temporary_pin(
             storage,
             &user_id,

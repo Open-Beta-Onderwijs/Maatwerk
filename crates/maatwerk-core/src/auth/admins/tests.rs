@@ -63,18 +63,10 @@ fn add_admin(s: &Storage, auth: &Auth, voornaam: &str) -> String {
     written["id"].as_str().unwrap().to_owned()
 }
 
-/// `id` changes the temporary PIN to `pin` (logs in on a fresh `Auth`).
+/// `id` changes the temporary PIN to `pin` (logs in on a fresh `Auth`, with the default role).
 fn change_temp(s: &Storage, id: &str, pin: &str) {
     let (check, set) = Auth::new()
-        .change_temporary_pin(
-            s,
-            id,
-            Role::Beheer,
-            TEMP,
-            pin,
-            Instant::now(),
-            SystemTime::now(),
-        )
+        .change_temporary_pin(s, id, None, TEMP, pin, Instant::now(), SystemTime::now())
         .unwrap();
     assert_eq!(check, Check::Ok);
     assert!(set.is_some());
@@ -179,7 +171,15 @@ fn a_temporary_pin_only_allows_the_forced_change_then_gives_codes() {
     ));
     // Not the temporary PIN again; a wrong temporary PIN changes nothing.
     let err = anna
-        .change_temporary_pin(&s, &id, Role::Beheer, TEMP, TEMP, now, SystemTime::now())
+        .change_temporary_pin(
+            &s,
+            &id,
+            Some(Role::Beheer),
+            TEMP,
+            TEMP,
+            now,
+            SystemTime::now(),
+        )
         .unwrap_err();
     assert!(err.to_string().contains("niet de tijdelijke"), "{err}");
     let later = now + std::time::Duration::from_secs(120);
@@ -187,7 +187,7 @@ fn a_temporary_pin_only_allows_the_forced_change_then_gives_codes() {
         .change_temporary_pin(
             &s,
             &id,
-            Role::Beheer,
+            Some(Role::Beheer),
             "13579",
             "22222",
             later,
@@ -202,7 +202,7 @@ fn a_temporary_pin_only_allows_the_forced_change_then_gives_codes() {
         .change_temporary_pin(
             &s,
             &id,
-            Role::Beheer,
+            Some(Role::Beheer),
             TEMP,
             "22222",
             later,
@@ -224,7 +224,7 @@ fn a_temporary_pin_only_allows_the_forced_change_then_gives_codes() {
         .change_temporary_pin(
             &s,
             &id,
-            Role::Beheer,
+            Some(Role::Beheer),
             "22222",
             "33333",
             later,
@@ -260,7 +260,7 @@ fn review_m2_1_m1_a_reset_after_the_check_refuses_the_change() {
         .change_temporary_pin(
             &s,
             &id,
-            Role::Beheer,
+            Some(Role::Beheer),
             TEMP,
             "22222",
             Instant::now(),

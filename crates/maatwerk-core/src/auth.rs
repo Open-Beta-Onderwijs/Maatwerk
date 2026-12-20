@@ -367,7 +367,7 @@ impl Auth {
     }
 
     /// The role a login without an explicit one gets: beheer for the admin, else docent.
-    pub fn default_role(storage: &Storage, user_id: &str) -> Result<Role> {
+    fn default_role(storage: &Storage, user_id: &str) -> Result<Role> {
         Ok(if is_admin(&read_user(storage, user_id)?) {
             Role::Beheer
         } else {
@@ -638,7 +638,7 @@ impl Auth {
 
     /// The first login with a temporary PIN (M2.1, decision 31): checks it like a login, sets
     /// `new_pin` (not the temporary one), makes fresh recovery codes for an admin and logs in
-    /// with `role`. Anything but [`Check::MustChange`] from the check is returned as it is.
+    /// with `role` (none: [`Self::default_role`]). Anything but [`Check::MustChange`] from the check is returned as it is.
     #[allow(
         clippy::too_many_arguments,
         reason = "the login's inputs, as set_first_pin_as"
@@ -647,7 +647,7 @@ impl Auth {
         &self,
         storage: &Storage,
         user_id: &str,
-        role: Role,
+        role: Option<Role>,
         temporary: &str,
         new_pin: &str,
         now: Instant,
@@ -667,6 +667,10 @@ impl Auth {
         if new_pin == temporary {
             return Err(invalid("Kies een nieuwe pincode, niet de tijdelijke."));
         }
+        let role = match role {
+            Some(role) => role,
+            None => Self::default_role(storage, user_id)?,
+        };
         Self::require_role(storage, user_id, &role)?;
         #[cfg(test)]
         AFTER_TEMP_CHECK.with(|hook| hook.borrow_mut().take().map(|f| f(storage)));
