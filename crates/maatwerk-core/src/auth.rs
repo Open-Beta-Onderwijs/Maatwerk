@@ -45,6 +45,16 @@ pub(crate) const RECOVERY_FIELD: &str = "recoveryCodeHashes";
 /// ([`admins::has_temporary_pin`]).
 pub(crate) const TEMP_PIN_FIELD: &str = "pinTemporary";
 
+/// Test seam (review M2.1 m1): runs once in [`Auth::change_temporary_pin`] between the check of
+/// the temporary PIN and the write, so a test can reset the PIN in that window.
+#[cfg(test)]
+type TempCheckHook = Box<dyn FnOnce(&Storage)>;
+#[cfg(test)]
+thread_local! {
+    pub(crate) static AFTER_TEMP_CHECK: std::cell::RefCell<Option<TempCheckHook>> =
+        const { std::cell::RefCell::new(None) };
+}
+
 fn invalid(message: &str) -> Error {
     Error::InvalidArgument {
         message: message.to_owned(),
@@ -454,19 +464,32 @@ impl Auth {
         pin: &str,
         now: Instant,
     ) -> Result<Check> {
+        Ok(self.check_pin_hash(storage, user_id, pin, now)?.0)
+    }
+
+    /// [`Self::check_pin`], with the stored hash it checked against (`None` without a PIN), so a
+    /// later write can tell whether that PIN is still the one stored (review M2.1 m1).
+    fn check_pin_hash(
+        &self,
+        storage: &Storage,
+        user_id: &str,
+        pin: &str,
+        now: Instant,
+    ) -> Result<(Check, Option<String>)> {
         let user = read_user(storage, user_id)?;
         if !is_active(&user) {
             return Err(invalid("Deze gebruiker is gedeactiveerd."));
         }
         let Some(hash) = pin_hash(&user) else {
-            return Ok(Check::NoPin);
+            return Ok((Check::NoPin, None));
         };
         let check = self.throttled(&format!("pin:{user_id}"), now, || verify_secret(pin, hash));
-        Ok(if check == Check::Ok && admins::has_temporary_pin(&user) {
+        let check = if check == Check::Ok && admins::has_temporary_pin(&user) {
             Check::MustChange
         } else {
             check
-        })
+        };
+        Ok((check, Some(hash.to_owned())))
     }
 
     /// First login (or after a reset): sets the PIN of a user who has none and logs them in.
@@ -631,7 +654,7 @@ impl Auth {
         at: SystemTime,
     ) -> Result<(Check, Option<PinSet>)> {
         check_pin_format(new_pin)?;
-        let check = self.check_pin(storage, user_id, temporary, now)?;
+        let (check, checked) = self.check_pin_hash(storage, user_id, temporary, now)?;
         match check {
             Check::MustChange => {}
             Check::Ok => {
@@ -645,8 +668,11 @@ impl Auth {
             return Err(invalid("Kies een nieuwe pincode, niet de tijdelijke."));
         }
         Self::require_role(storage, user_id, &role)?;
+        #[cfg(test)]
+        AFTER_TEMP_CHECK.with(|hook| hook.borrow_mut().take().map(|f| f(storage)));
+        // `checked` is the hash the temporary PIN was verified against, not a fresh read: a
+        // reset in between must refuse the change below.
         let user = read_user(storage, user_id)?;
-        let checked = pin_hash(&user).map(str::to_owned);
         let pin = hash_secret(new_pin)?;
         let codes = is_admin(&user).then(new_recovery_codes);
         let code_hashes = codes

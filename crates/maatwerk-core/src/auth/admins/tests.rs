@@ -235,6 +235,54 @@ fn a_temporary_pin_only_allows_the_forced_change_then_gives_codes() {
 }
 
 #[test]
+fn review_m2_1_m1_a_reset_after_the_check_refuses_the_change() {
+    // The old temporary PIN was checked; another admin resets it before the write. The newer
+    // temporary PIN must stay, and no codes are made for the holder of the old one.
+    let (_t, s, auth) = setup();
+    let id = add_admin(&s, &auth, "Anna");
+    let newer = "97531";
+    let target = id.clone();
+    crate::auth::AFTER_TEMP_CHECK.with(|hook| {
+        *hook.borrow_mut() = Some(Box::new(move |s: &Storage| {
+            let admin = Auth::new();
+            assert_eq!(
+                admin
+                    .verify_pin(s, "admin", ADMIN_PIN, Instant::now())
+                    .unwrap(),
+                Check::Ok
+            );
+            admin
+                .reset_pin(s, &target, Some(newer), SystemTime::now())
+                .unwrap();
+        }));
+    });
+    let err = Auth::new()
+        .change_temporary_pin(
+            &s,
+            &id,
+            Role::Beheer,
+            TEMP,
+            "22222",
+            Instant::now(),
+            SystemTime::now(),
+        )
+        .unwrap_err();
+    assert!(err.to_string().contains("intussen gewijzigd"), "{err}");
+    let u = user(&s, &id);
+    assert!(has_temporary_pin(obj(&u)));
+    assert!(
+        u.get(RECOVERY_FIELD)
+            .is_none_or(|c| c.as_array().is_some_and(Vec::is_empty))
+    );
+    assert_eq!(
+        Auth::new()
+            .verify_pin(&s, &id, newer, Instant::now())
+            .unwrap(),
+        Check::MustChange
+    );
+}
+
+#[test]
 fn a_mark_left_by_an_older_app_does_not_count() {
     // An app without the field (1.1) changes `pinHash` and leaves `pinTemporary`.
     let (_t, s, auth) = setup();
