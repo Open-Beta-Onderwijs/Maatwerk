@@ -26,17 +26,28 @@ export default defineConfig({
     timezoneId: 'Europe/Amsterdam',
     viewport: { width: 1280, height: 800 },
   },
+  // `zz-scratch*`: a local helper spec (for example screenshots) never runs in the suite.
   projects: [
     {
       name: 'chromium',
-      testIgnore: ['catalogue.spec.ts', 'readme-shots.spec.ts', 'demo-renders.spec.ts'],
+      testIgnore: [
+        'catalogue.spec.ts',
+        'readme-shots.spec.ts',
+        'demo-renders.spec.ts',
+        'zz-scratch*',
+      ],
       use: { ...devices['Desktop Chrome'] },
     },
     // Playwright's WebKit is close to, not the same as, the app's WebView on macOS and Linux:
     // it catches engine differences (CSS, events, canvas, workers), not the OS integration.
     {
       name: 'webkit',
-      testIgnore: ['catalogue.spec.ts', 'readme-shots.spec.ts', 'demo-renders.spec.ts'],
+      testIgnore: [
+        'catalogue.spec.ts',
+        'readme-shots.spec.ts',
+        'demo-renders.spec.ts',
+        'zz-scratch*',
+      ],
       use: { ...devices['Desktop Safari'], deviceScaleFactor: 1 },
     },
   ],
