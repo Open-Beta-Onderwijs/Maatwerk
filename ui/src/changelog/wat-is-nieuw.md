@@ -3,6 +3,14 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.2.0 (20 december 2026)
+
+- Er kan nu **meer dan één beheerder** zijn, elk met een eigen naam, pincode en herstelcodes.
+  Een beheerder voegt in Beheer › Gebruikers een andere beheerder toe met een tijdelijke pincode.
+- Het inlogscherm toont een tegel per beheerder. Berichten aan de beheerder komen bij alle
+  actieve beheerders aan.
+- Je gegevens blijven zoals ze zijn.
+
 ## 1.1.0 (20 december 2026)
 
 - Er is een **online demo** van Maatwerk: collega's kunnen de app in hun browser proberen, met
