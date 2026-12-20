@@ -100,3 +100,53 @@ test('an admin gives another admin a temporary PIN', async ({ page }) => {
   expect(stored.pinHash).toBe('mock$11223');
   expect(stored.pinTemporary).toBe('mock$11223');
 });
+
+test('an admin who deactivates themselves confirms first and is logged out (review M2.1 m3)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await pickUser(page, 'admin');
+  await enterPin(page);
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+  const id = await addAdmin(page);
+  // Bea's own PIN makes the seeded admin free to go.
+  await logout(page);
+  await pickUser(page, id);
+  await page.locator('#pin-input').fill('24680');
+  await page.locator('#pin-ok').click();
+  await page.locator('#pin-new').fill('13579');
+  await page.locator('#pin-repeat').fill('13579');
+  await page.locator('#pin-ok').click();
+  await page.locator('#codes-kept').check();
+  await page.locator('#codes-done').click();
+  await logout(page);
+  await pickUser(page, 'admin');
+  await enterPin(page);
+  await page.locator('.nav-btn[data-screen="gebruikers"]').click();
+
+  const toggle = page.locator('[data-action="toggle-user"][data-id="admin"]');
+  const ask = page.getByRole('alertdialog', { name: 'Jezelf deactiveren' });
+  await toggle.click();
+  await expect(ask).toContainText('wordt daarna uitgelogd');
+  await ask.getByRole('button', { name: 'Annuleren' }).click();
+  await expect(ask).toHaveCount(0);
+  expect(await readMockJson<{ actief: boolean }>(page, 'gebruikers/admin.json')).toMatchObject({
+    actief: true,
+  });
+  await expect(page.locator('#user-badge-btn')).toBeVisible();
+
+  await toggle.click();
+  await ask.getByRole('button', { name: 'Deactiveren' }).click();
+  // Logged out: the login's vak choice, the account menu hidden.
+  await expect(page.locator('.subject-card[data-subject="nat"]')).toBeVisible();
+  await expect(page.locator('#user-badge-btn')).toBeHidden();
+  expect(await readMockJson<{ actief: boolean }>(page, 'gebruikers/admin.json')).toMatchObject({
+    actief: false,
+  });
+  // Back on the login: only Bea's tile is left in Beheer.
+  await chooseVak(page, 'nat');
+  await expect(page.locator('.login-user[data-role="beheer"]')).toHaveCount(1);
+  await expect(page.locator(`.user-badge[data-user-id="${id}"]`)).toBeVisible();
+  expect(errors).toEqual([]);
+});
