@@ -439,6 +439,14 @@ admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
 
 **Sub-tasks:**
 
+- **Opening questions (before any change):** ask the user which groups appear in which exams in
+  the demo. The havo / vwo groups (the havo/vwo onderbouw classes and the Vwo & gymnasium
+  bovenbouw groups) do not match what the user expects to see in the exams' Groepen row,
+  Scores invoeren and the category headings. Show the current mapping from the `demo` fixture
+  (per jaarlaag: each exam's category, its `groepen`, the groups' schoolsoorten), investigate
+  with the user, and fix `tools/fixtures/demo.mjs` (and `demo.test.mjs`) as agreed. M3.2e wrote
+  the groups per exam mechanically (all matching groups); this is where the demo's content is
+  checked.
 - **a. Demo check:** the demo (1.3 format since M3.2) shows the combinations, groups per exam,
   headings, filters and badges; the role picker stays wiskunde-only (M3 decision 76).
 - **b. Renders again:** `npm run demo:renders` (`rapport.pdf`, `opdrachten-genereren.pdf`, the
