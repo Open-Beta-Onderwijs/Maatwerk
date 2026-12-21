@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// Several admins in the mock backend (M2.1, decisions 29-33), as `maatwerk-core::auth::admins`
+// Several admins in the mock backend (M2 decisions 29-33), as `maatwerk-core::auth::admins`
 // and the user-file refusals of `rights::check_user_write`. Same rules and Dutch texts; the core
 // is the source of truth.
 

@@ -136,7 +136,7 @@ everything (ADR-0012).
 
 ## Amendment (M2.1, 1.2): several admins
 
-`PLAN.md` decisions 29-38 (M2). Until 1.1 the core already checked `isAdmin` on the logged-in user
+`docs/archive/M2/PLAN.md` decisions 29-38. Until 1.1 the core already checked `isAdmin` on the logged-in user
 everywhere; only the UI assumed one admin. Now:
 
 - **Separate admin users.** Any number of admins, each a user file of its own (`isAdmin: true`)
@@ -156,7 +156,7 @@ everywhere; only the UI assumed one admin. Now:
   fails closed on one it cannot read. Two PCs can still each deactivate the other before OneDrive
   syncs; the way back in is `maatwerk-cli admin reset-pin <data> --user <id>`, which removes that
   admin's PIN and codes and makes them active again (a repair, outside the guard). Without `--user`
-  it still resets every admin. `maatwerk-cli admin list <data>` shows the ids (decision 40).
+  it still resets every admin. `maatwerk-cli admin list <data>` shows the ids (M2 decision 40).
 - **Berichten** to "de beheerder" reach every active admin in one thread, read state per admin.
 
 The procedures for schools are in `docs/admin-procedures.md`. As before, all of this guards the

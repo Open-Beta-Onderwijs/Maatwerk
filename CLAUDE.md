@@ -11,6 +11,7 @@ RTTI analysis, Typst PDF reports and remedial assignments (opdrachten). Version 
   `docs/process/README.md`.
 - `ROADMAP.md`: milestones and intake. `PLAN.md`: decisions, working rules and steps of the
   current milestone. `docs/STATE.md`: the current step (done, next action, open questions).
+  Phase 3 decisions are cited with their milestone (`M2 decision 33`): numbers restart per plan.
 - A milestone is a minor version with a theme (`M1` = 1.1). Steps `M1.1`, `M1.2`, …; branch
   `step/M1.1-slug`, a commit per sub-task with the tree green, `/step-finish` (gate, reviewer,
   PR); the user merges on GitHub; tag `step-M1.1`. Release `1.x.0` at the end of a milestone.
@@ -19,17 +20,17 @@ RTTI analysis, Typst PDF reports and remedial assignments (opdrachten). Version 
 
 ## Layout
 
-| Path                                    | What                                                                                           |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `crates/maatwerk-grades`                | the grade rules, pure (`docs/reference/grade-rules.md`); WASM build in `-grades-wasm`          |
-| `crates/maatwerk-core`                  | pure Rust domain, storage, Typst; never depends on `tauri` (CI checks)                         |
-| `crates/maatwerk-core/assets/templates` | Typst templates (rapport, opdracht); `assets/fonts`, `assets/packages` are vendored            |
-| `crates/maatwerk-cli`                   | headless tools on top of core                                                                  |
-| `src-tauri/` (binary `maatwerk`)        | thin shell: command handlers parse, call core, map errors                                      |
-| `ui/`                                   | Vite + TypeScript; `ui/e2e` Playwright, `ui/tests` + `*.test.ts` Vitest                        |
-| `tests/golden/`                         | logic and Typst goldens (node tests)                                                           |
-| `tools/`                                | fixtures (`tools/fixtures`, fixed seed), bindings, notices, licence and SPDX checks            |
-| `docs/`                                 | ADRs, `reference/` (data format, rights, grade rules), `design/`, `release-notes/`, `process/` |
+| Path                                                     | What                                                                                           |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `crates/maatwerk-grades`                                 | the grade rules, pure (`docs/reference/grade-rules.md`); WASM build in `-grades-wasm`          |
+| `crates/maatwerk-core`                                   | pure Rust domain, storage, Typst; never depends on `tauri` (CI checks)                         |
+| `crates/maatwerk-core/assets/templates`                  | Typst templates (rapport, opdracht); `assets/fonts`, `assets/packages` are vendored            |
+| `crates/maatwerk-cli`                                    | headless tools on top of core                                                                  |
+| `src-tauri/` (package `maatwerk-app`, binary `maatwerk`) | thin shell: command handlers parse, call core, map errors                                      |
+| `ui/`                                                    | Vite + TypeScript; `ui/e2e` Playwright, `ui/tests` + `*.test.ts` Vitest                        |
+| `tests/golden/`                                          | logic and Typst goldens (node tests)                                                           |
+| `tools/`                                                 | fixtures (`tools/fixtures`, fixed seed), bindings, notices, licence and SPDX checks            |
+| `docs/`                                                  | ADRs, `reference/` (data format, rights, grade rules), `design/`, `release-notes/`, `process/` |
 
 Layering: `ui -> bridge -> Tauri -> commands -> maatwerk-core`; the grade rules are the
 exception (WebAssembly, no I/O). There is no `CHANGELOG.md`: release notes are

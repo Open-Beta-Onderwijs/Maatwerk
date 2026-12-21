@@ -13,23 +13,24 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | Milestone | Version | Theme                                         | Status                                                 |
 | --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
 | M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
-| M2        | 1.2     | Second admin login                            | current: one step, M2.1, in progress                   |
-| M3        | 1.3     | Vakken                                        | to plan                                                |
+| M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
+| M3        | 1.3     | Vakken                                        | current: to plan in Claude desktop                     |
 | M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                                                |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
 | M7        | 1.7     | Exam composer                                 | to plan                                                |
 | M8        | 1.8     | Exam versions, answer sheets and scan grading | to plan                                                |
 
-Order set in the intake chat of 2026-12-19 (`PLAN.md` decision 20). Each milestone's details
-are worked out in its own planning chat; the scopes below are the user's starting points.
+Order set in the intake chat of 2026-12-19 (`docs/archive/M1/PLAN.md` decision 20). Each
+milestone's details are worked out in its own planning chat; the scopes below are the user's
+starting points.
 
 ### Milestone scopes (M2-M8)
 
 - **M2 Second admin login (1.2):** a second admin with exactly the same rights as the first.
   A second login for the same admin account may be enough. Small; early because one admin is
   a single point of failure. Planned 2026-12-20: separate admin users, temporary PINs,
-  deactivate only (`PLAN.md` decisions 28-39, step M2.1).
+  deactivate only (`docs/archive/M2/PLAN.md` decisions 28-40, step M2.1).
 - **M3 Vakken (1.3):** the admin selects the school's vakken. Vakken can have subcategories
   and combined vakken group them (Grieks and Latijn form Klassieke talen, as wiskunde does
   with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted
@@ -65,7 +66,8 @@ are worked out in its own planning chat; the scopes below are the user's startin
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones.
+into milestones. M2 close-out triage (user, 2026-12-21): everything stays open for later, two
+items are candidates for a milestone's planning chat (marked).
 
 ### Features and requests
 
@@ -78,15 +80,24 @@ into milestones.
 
 ### Platform, release and dependencies
 
+- **Fewer CI runs per release (M2 close-out, user 2026-12-21; for M3):** releasing 1.2 took five
+  full three-OS runs (about 40 minutes each) of which only two tested a new tree. (1) No
+  `release/1.x.0` PR: the version bump and release notes are the last sub-task of the
+  milestone's last step, and the tag goes on its merge commit (`docs/release.md`, the close-out
+  doc). (2) A `v*` tag builds nothing when a green `main` run exists for the same commit: the
+  build jobs skip and `Draft release` downloads that run's packages (check that the `main` run
+  uploads packages built with the master key). A one-step milestone then needs two full runs,
+  not five. Not done: skipping the `main` run after a merge, because it keeps the caches warm
+  that every PR restores.
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
-  (dev-only, via eslint).
-- **Manual tests not run for 1.0:** Linux M-LNX-1 to 6; M-AI-12 (AI CLIs started from Finder or
-  the Linux desktop).
+  (dev-only, via eslint). _Candidate for a small maintenance step._
+- **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
+  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
 - **WebKit on Windows (38, 23):** three projectgroepen drag-and-drop tests fail locally under
@@ -94,7 +105,7 @@ into milestones.
 
 ### Robustness and performance
 
-- **Raw error text in the UI (55b.1):** these places can show `e.message` as is; use the Dutch
+- **Raw error text in the UI (55b.1, candidate for M3):** these places can show `e.message` as is; use the Dutch
   `userMessage(error)` (`bridge/errors.ts`): `components/settings-menu.ts`,
   `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
   `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line and
@@ -117,9 +128,6 @@ into milestones.
 
 ### Code health
 
-- ~~**56 m6**~~: moved into M2.1 sub-task e (M1 close-out). README, `docs/release.md` section 4 and the CLI usage text point to the archived
-  `docs/archive/phase-2/cutover-runbook.md` for procedures that still hold (distribution,
-  recovery codes): move those sections to a live doc and point there.
 - **M1.1 n4:** the demo hides Instellingen items by their Dutch group label (`'Gegevens'`); a
   flag on the item would survive a rename. **M1.1 n6:** the README PNGs are not optimised
   (1.2 MB for seven shots; no PNG tool in the project). **M1.1 n7:** `npm test` generates the
@@ -143,6 +151,7 @@ into milestones.
   what is still true.
 
 Closed by step 56: the pixel-baseline items (decision 241 replaces them with ARIA snapshots).
+Closed by M2.1: 56 m6 (the live procedures are in `docs/admin-procedures.md`).
 
 ## Decision log
 

@@ -1,7 +1,7 @@
 ---
 name: reviewer
 description: Fresh-context reviewer for a finished Maatwerk step. Use at the end of every step (/step-finish) with the step id, its PLAN.md section, the base commit and the review file path. Reads the diff and the code, writes docs/reviews/<step>.md with ranked findings, and never fixes anything.
-tools: Read, Grep, Glob, Bash, Write
+tools: Read, Grep, Glob, Bash, PowerShell, Write
 model: inherit
 color: purple
 hooks:
@@ -25,8 +25,10 @@ purpose. Do not trust any summary of the step: read the diff and the code.
 The step id, its section in `PLAN.md`, the base commit and the review file path. Start with
 `git diff --stat <base>...HEAD`, `git log --oneline <base>..HEAD`, then the step section, then
 the diff file by file. Read the surrounding code where a change depends on it. Bash is for
-reading (`git`, `grep`, `ls`); do not build, test, edit, commit or push. Cargo only from
-PowerShell, which you do not have: say so if a finding needs a run to confirm.
+reading (`git`, `grep`, `ls`). PowerShell is for confirming a finding with a targeted run:
+`cargo test -p <crate> <test name>`, `npx vitest run <file> -w ui`, or a scratch test that you
+delete again (cargo only from PowerShell). The implementer has run the full gate: do not rerun
+it, and do not edit, commit or push. Say in the finding whether a run confirmed it.
 
 ## Checklist
 
@@ -52,7 +54,8 @@ PowerShell, which you do not have: say so if a finding needs a run to confirm.
    names, roles or labels.
 7. **Maintainability**: file and function size, naming, dead code, TODOs, comments that lie,
    docs and `docs/STATE.md` in step with the code; UI text Dutch with a decimal comma; SPDX
-   headers; licences of new dependencies (`deny.toml`).
+   headers; licences of new dependencies (`deny.toml`); phase 3 decisions cited with their
+   milestone (`M2 decision 33`).
 8. **Performance**: blocking work on the async runtime or UI thread, large-fixture behaviour
    (`school`: 600 students), memory growth.
 

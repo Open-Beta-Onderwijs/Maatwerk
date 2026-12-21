@@ -2,7 +2,7 @@
 
 // M2.1 on the mock build: several admins. An admin adds one with a temporary PIN, the new admin
 // chooses an own PIN at the first login and gets recovery codes; the login shows a tile per
-// active admin; one admin with an own PIN always remains (decisions 29-34).
+// active admin; one admin with an own PIN always remains (M2 decisions 29-34).
 
 import { expect, test, type Page } from '@playwright/test';
 import { chooseVak, enterPin, logout, readMockJson, watchErrors } from './helpers';

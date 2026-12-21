@@ -165,7 +165,7 @@ pub async fn change_pin(
 }
 
 /// Admin only: removes a teacher's PIN, or gives another admin the `temporary_pin` (M2.1,
-/// decision 32). Returns the user record as written.
+/// M2 decision 32). Returns the user record as written.
 #[tauri::command]
 #[specta::specta]
 pub async fn reset_pin(
@@ -185,7 +185,7 @@ pub async fn reset_pin(
     .await
 }
 
-/// The temporary PIN an admin set (M2.1, decision 32): the user types it and a new PIN; on
+/// The temporary PIN an admin set (M2 decision 32): the user types it and a new PIN; on
 /// success they are logged in with `role` (none: beheer for an admin, else docent), and an
 /// admin gets fresh recovery codes.
 #[tauri::command]
@@ -239,7 +239,7 @@ pub struct NewAdminInput {
     pub kleur: String,
 }
 
-/// Admin only (M2.1, decision 30): a new admin with every vak and the `temporary_pin` the admin
+/// Admin only (M2 decision 30): a new admin with every vak and the `temporary_pin` the admin
 /// typed. Returns the user record as written, without the PIN fields.
 #[tauri::command]
 #[specta::specta]

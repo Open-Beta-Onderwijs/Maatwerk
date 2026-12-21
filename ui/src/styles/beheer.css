@@ -28,7 +28,7 @@
 .gebruiker-card .card-actions {
   flex-shrink: 0;
 }
-/* M2.1: an inactive admin stays in Beheerders, greyed (decision 34). */
+/* M2.1: an inactive admin stays in Beheerders, greyed (M2 decision 34). */
 .gebruiker-card--inactive > .avatar,
 .gebruiker-card--inactive .gebruiker-card-body {
   opacity: 0.6;

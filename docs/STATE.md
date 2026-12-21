@@ -2,8 +2,8 @@
 
 # State
 
-Last updated: 2026-12-20 (M2.1 finished, PR open)
-Branch: `step/M2.1-second-admin` (rebased onto `main` `9c24e685`, tag `closeout-M1`)
+Last updated: 2026-12-21 (M2 close-out)
+Branch: `chore/M2-closeout`
 
 ## Phases 1-2 in short
 
@@ -15,12 +15,12 @@ Branch: `step/M2.1-second-admin` (rebased onto `main` `9c24e685`, tag `closeout-
 - Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
   `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
 
-**Current step:** none; M2.1 "Second admin" is finished (PR open, STATE in
-`docs/archive/M2/state/M2.1.md`). M1 is archived in `docs/archive/M1/`.
+**Current step:** none. M2 (1.2, Second admin) is done and archived in `docs/archive/M2/`
+(M1 in `docs/archive/M1/`).
 
 ## Open questions
 
 None.
 
-Next: the next step of `PLAN.md`. M2.1 is M2's only step (decision 28): after the merge,
-`1.2.0` and `/milestone-closeout`.
+Next: plan M3 "Vakken" in Claude desktop (step sections in `PLAN.md` section 4), then
+`/next-step`.
