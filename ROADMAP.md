@@ -13,8 +13,8 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | Milestone | Version | Theme                                         | Status                                                 |
 | --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
 | M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
-| M2        | 1.2     | Second admin login                            | current: one step, M2.1, in progress                   |
-| M3        | 1.3     | Vakken                                        | to plan                                                |
+| M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
+| M3        | 1.3     | Vakken                                        | current: to plan in Claude desktop                     |
 | M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                                                |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
