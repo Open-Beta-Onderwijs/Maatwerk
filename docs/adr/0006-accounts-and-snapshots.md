@@ -136,7 +136,7 @@ everything (ADR-0012).
 
 ## Amendment (M2.1, 1.2): several admins
 
-`PLAN.md` decisions 29-38 (M2). Until 1.1 the core already checked `isAdmin` on the logged-in user
+`docs/archive/M2/PLAN.md` decisions 29-38. Until 1.1 the core already checked `isAdmin` on the logged-in user
 everywhere; only the UI assumed one admin. Now:
 
 - **Separate admin users.** Any number of admins, each a user file of its own (`isAdmin: true`)
