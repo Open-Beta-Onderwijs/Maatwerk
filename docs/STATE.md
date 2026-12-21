@@ -2,27 +2,25 @@
 
 # State
 
-Last updated: 2026-12-21 (M3 intake check done)
-Branch: `chore/M2-closeout`
+Last updated: 2026-12-21 (M3.1 started)
+Branch: `step/M3.1-vak-model`
 
-## Phases 1-2 in short
+Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-- **Phase 1** (steps 0-10, tags `step-00` … `step-10`, `v0.2.0-parity` … `v0.3.x`): the
-  Electron app ported to Rust + Tauri 2 with a TypeScript UI.
-- **Phase 2** (steps 12-56, tags `step-13` … `step-56`, `v0.4.0` … `v1.0.0`): redesign, data
-  format v3 (encrypted, normalised), `maatwerk-grades`, toetsen, PO, observaties, opdrachten,
-  three-OS builds. **1.0.0 released on 2026-12-18.** Step 56 set up phase 3 (milestones).
-- Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
-  `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
+## Step M3.1 (2026-12-21, on `step/M3.1-vak-model`): Vak model, catalogue and migration planner (core)
 
-**Current step:** none. M2 (1.2, Second admin) is done and archived in `docs/archive/M2/`
-(M1 in `docs/archive/M1/`).
+Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37-39, 42, 43,
+53, 57-64, 68-70, 77, 80).
+
+- [x] Start (2026-12-21): branched from `main` after PR #24 (M2 close-out). The two local
+      planning commits that #24 missed (`docs(M3): plan and design round 21` and the M3.7
+      opening questions) are cherry-picked onto this branch and reach `main` with this PR.
+      Baseline gate green (fmt, clippy, cargo test, lint, typecheck, `npm test`).
+
+**Next action:** sub-task a, the catalogue: `tools/vakcodes/` fetches Bijlage VI (BWBR0048579)
+and writes `crates/maatwerk-core/assets/vakcodes/bijlage-vi.json`; `vakken::catalogue` reads it.
+Then Stop 0 (catalogue summary for the user).
 
 ## Open questions
 
 None.
-
-Next: `/next-step` starts M3.1 (Vak model, catalogue and migration planner). The M3 intake
-check (2026-12-21) added M3 decisions 57-81, re-split the draft steps into M3.1-M3.7 and completed
-the step sections in `PLAN.md`. The planning files are committed with
-`docs(M3): plan and design round 21`.
