@@ -1,0 +1,8 @@
+{
+  "toelichting": "Vak pairs that never go together in one combination or verzamelkaart: a student can take both and would count twice (M3 decisions 53, 61). Hand-written; vakcodes from bijlage-vi.json.",
+  "paren": [
+    ["1027", "1024"],
+    ["1027", "1025"],
+    ["1027", "1026"]
+  ]
+}

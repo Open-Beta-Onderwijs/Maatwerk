@@ -40,6 +40,7 @@ pub mod snapshots;
 pub mod storage;
 mod total_exam;
 pub mod typst_svc;
+pub mod vakken;
 pub mod validate;
 pub mod vault;
 pub mod versies;
