@@ -66,7 +66,8 @@ starting points.
 Open items with their phase 2 ids. Sources: the "After 1.0" and "User requests" lists of
 `docs/archive/phase-2/backlog.md` (curated in step 55), the reviews of steps 53, 53b and 1.0,
 and the old roadmap (`docs/archive/phase-2/ROADMAP.md` section 4). The intake chat triages them
-into milestones.
+into milestones. M2 close-out triage (user, 2026-12-21): everything stays open for later, two
+items are candidates for a milestone's planning chat (marked).
 
 ### Features and requests
 
@@ -85,9 +86,9 @@ into milestones.
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
-  (dev-only, via eslint).
-- **Manual tests not run for 1.0:** Linux M-LNX-1 to 6; M-AI-12 (AI CLIs started from Finder or
-  the Linux desktop).
+  (dev-only, via eslint). _Candidate for a small maintenance step._
+- **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
+  Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
   programs (ADR-0009 _verify_ rows); they carry the "bèta" tag.
 - **WebKit on Windows (38, 23):** three projectgroepen drag-and-drop tests fail locally under
@@ -95,7 +96,7 @@ into milestones.
 
 ### Robustness and performance
 
-- **Raw error text in the UI (55b.1):** these places can show `e.message` as is; use the Dutch
+- **Raw error text in the UI (55b.1, candidate for M3):** these places can show `e.message` as is; use the Dutch
   `userMessage(error)` (`bridge/errors.ts`): `components/settings-menu.ts`,
   `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
   `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line and
