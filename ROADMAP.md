@@ -80,6 +80,15 @@ items are candidates for a milestone's planning chat (marked).
 
 ### Platform, release and dependencies
 
+- **Fewer CI runs per release (M2 close-out, user 2026-12-21; for M3):** releasing 1.2 took five
+  full three-OS runs (about 40 minutes each) of which only two tested a new tree. (1) No
+  `release/1.x.0` PR: the version bump and release notes are the last sub-task of the
+  milestone's last step, and the tag goes on its merge commit (`docs/release.md`, the close-out
+  doc). (2) A `v*` tag builds nothing when a green `main` run exists for the same commit: the
+  build jobs skip and `Draft release` downloads that run's packages (check that the `main` run
+  uploads packages built with the master key). A one-step milestone then needs two full runs,
+  not five. Not done: skipping the `main` run after a merge, because it keeps the caches warm
+  that every PR restores.
 - **X-03 Tauri 3** once 3.0 and its plugins are stable.
 - **X-11 rest: installer and updater**, and signing itself once the user has the certificates
   (CI is signing-ready since 55a).

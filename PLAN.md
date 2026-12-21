@@ -46,6 +46,7 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 27  | (M2 27, M1 41, 2026-12-19) The demo shows **pre-rendered** Typst output: the 10 opdrachten (editor preview, Opdrachten screen, Opdrachten genereren PDF), the rubric (preview and PDF) and **one sample rapport** for every toets. Rendered locally with maatwerk-cli by an npm script and committed; they do not follow edits                                                                    | user |
 | 28  | (2026-12-21, M2 close-out) Phase 3 decisions are cited with their milestone in code and docs (`M2 decision 33`), because the numbers restart in every `PLAN.md`; phase 1-2 numbers stand alone (`.claude/rules/docs.md`)                                                                                                                                                                          | user |
 | 29  | (2026-12-21, M2 close-out) The reviewer subagent may confirm a finding with a targeted run from PowerShell (one test, one Vitest file, a scratch test it deletes); it does not rerun the gate and never edits                                                                                                                                                                                     | user |
+| 30  | (2026-12-21, M2 close-out) M3 takes in the intake item "Fewer CI runs per release": no separate release PR (the version bump is the last sub-task of the last step) and a tag run that reuses the packages of the green `main` run of the same commit. Not done: skipping the `main` run after a merge (it keeps the caches warm)                                                                 | user |
 
 ## 2. Working rules
 
@@ -71,5 +72,7 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 ## 4. Steps
 
 M3 is planned in its own chat in Claude desktop, from the scope in `ROADMAP.md` ("M3 Vakken").
-Intake candidates for that chat: 55b.1 (raw error text in the UI). The planning chat fills the
-step sections here (goal, decisions, sub-tasks, stops, size) and the status table.
+It takes in "Fewer CI runs per release" (decision 30), best before M3's last step, which then
+releases 1.3.0 the new way. Intake candidates for that chat: 55b.1 (raw error text in the UI).
+The planning chat fills the step sections here (goal, decisions, sub-tasks, stops, size) and
+the status table.
