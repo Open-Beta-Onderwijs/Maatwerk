@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>120 · Bouwsteen: inloggen met veel secties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.vl-tile{transition:transform .15s, box-shadow .15s}
+.vl-tile:hover{transform:translateY(-2px)}
+@media (prefers-reduced-motion: reduce){.vl-tile{transition:none}.vl-tile:hover{transform:none}}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px">
+
+  <sc-if value="{{start}}" hint-placeholder-val="{{ true }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; padding-top: {{padTop}}px; gap: 18px; box-sizing: border-box">
+      <div style="display: flex; align-items: center; gap: 16px">
+        <svg width="{{logoS}}" height="{{logoS}}" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+        <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: {{wordS}}px; letter-spacing: 1px; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+      </div>
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600; color: {{t.muted}}">Kies je sectie</h1>
+
+      <sc-if value="{{isC}}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">
+          <label style="display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; width: 320px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 10px; background: {{t.surface}}; color: {{t.muted}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input aria-label="Zoek sectie" placeholder="Zoek sectie of typ de eerste letters" style="border: 0; outline: 0; background: transparent; font: inherit; color: {{t.text}}; width: 100%"></label>
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">LAATST GEKOZEN OP DEZE COMPUTER</span>
+          <div style="display: flex; gap: 14px">
+            <sc-for list="{{recent}}" as="s" hint-placeholder-count="2">
+              <button class="vl-tile" onClick="{{s.pick}}" style="width: 168px; height: 168px; border-radius: 20px; border: 2px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; cursor: pointer; font: inherit"><span aria-hidden="true" style="font-size: 54px; line-height: 1">{{s.emoji}}</span><span style="font-size: 17px; font-weight: 600">{{s.naam}}</span></button>
+            </sc-for>
+          </div>
+          <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}; margin-top: 6px">ALLE SECTIES</span>
+        </div>
+      </sc-if>
+
+      <div style="display: grid; grid-template-columns: repeat({{cols}}, {{tileW}}px); gap: {{gap}}px; justify-content: center">
+        <sc-for list="{{tiles}}" as="s" hint-placeholder-count="14">
+          <button class="vl-tile" onClick="{{s.pick}}" disabled="{{s.off}}" title="{{s.title}}" style="width: {{tileW}}px; height: {{tileH}}px; box-sizing: border-box; border-radius: {{radius}}px; border: 2px solid {{t.border}}; background: {{t.surface}}; color: {{t.text}}; opacity: {{s.op}}; display: flex; flex-direction: {{dir}}; align-items: center; justify-content: {{just}}; gap: {{inGap}}px; padding: {{inPad}}; cursor: pointer; font: inherit; text-align: left">
+            <span aria-hidden="true" style="font-size: {{emojiS}}px; line-height: 1">{{s.emoji}}</span>
+            <span style="display: flex; flex-direction: column; align-items: {{nameAlign}}; gap: 2px; min-width: 0"><span style="font-size: {{nameS}}px; font-weight: 600; text-align: center; line-height: 1.2">{{s.naam}}</span><sc-if value="{{s.off}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; color: {{t.muted}}">nog geen gebruikers</span></sc-if></span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{chosen}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; box-sizing: border-box">
+      <div style="height: 76px; flex: none; display: flex; align-items: center; gap: 18px; padding: 0 24px">
+        <svg width="36" height="36" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+        <div role="group" aria-label="Sectie" style="flex: 1; min-width: 0; display: flex; gap: 6px; flex-wrap: {{stripWrap}}; overflow: hidden; justify-content: center">
+          <sc-for list="{{strip}}" as="s" hint-placeholder-count="14">
+            <button onClick="{{s.pick}}" aria-pressed="{{s.on}}" title="{{s.naam}}" style="height: 44px; min-width: 44px; box-sizing: border-box; border-radius: 12px; border: 2px solid {{s.bd}}; background: {{t.surface}}; color: {{t.text}}; opacity: {{s.op}}; display: flex; align-items: center; gap: 6px; padding: 0 {{s.px}}px; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap"><span aria-hidden="true" style="font-size: 20px">{{s.emoji}}</span><sc-if value="{{s.on}}" hint-placeholder-val="{{ false }}"><span>{{s.naam}}</span></sc-if></button>
+          </sc-for>
+        </div>
+      </div>
+      <div style="flex: 1; display: flex; flex-direction: column; align-items: center; padding-top: 32px; gap: 20px">
+        <span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">DOCENTEN</span>
+        <div style="display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; max-width: 900px">
+          <sc-for list="{{docenten}}" as="d" hint-placeholder-count="3">
+            <button style="display: flex; flex-direction: column; align-items: center; gap: 8px; border: 0; background: transparent; color: {{t.text}}; font: inherit; cursor: pointer"><span style="width: 80px; height: 80px; border-radius: 50%; box-sizing: border-box; border: 3px solid {{d.ring}}; background: {{t.surface2}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">{{d.ini}}</span><span style="font-size: 13px">{{d.naam}}</span></button>
+          </sc-for>
+        </div>
+        <div style="display: flex; gap: 112px; margin-top: 36px">
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">SECTIEVOORZITTER</span><span style="width: 80px; height: 80px; border-radius: 18px; box-sizing: border-box; border: 3px solid #13866E; background: {{t.surface2}}; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700">RH</span><span style="font-size: 13px">R. Hermans</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">GAST</span><span style="width: 80px; height: 80px; border-radius: 18px; box-sizing: border-box; border: 3px dashed {{t.field}}; background: transparent; display: flex; align-items: center; justify-content: center; font-size: 22px; color: {{t.muted}}">?</span><span style="font-size: 13px">Gast</span></div>
+          <div style="display: flex; flex-direction: column; align-items: center; gap: 12px"><span style="font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">BEHEER</span><span style="width: 80px; height: 80px; border-radius: 18px; box-sizing: border-box; border: 3px solid #C93636; background: {{t.surface2}}; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700">ADM</span><span style="font-size: 13px">Beheerder</span></div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C"],"default":"A"},"gekozen":{"editor":"boolean","default":false},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1366},"h":{"editor":"int","default":768},"$preview":{"width":1366,"height":768}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { pick: null }; }
+  renderVals() {
+    const P = this.props, S = this.state;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1366, H = P.h ?? 768;
+    const variant = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', logoInk: '#2E3E50', logoStroke: 'none' };
+    const L = [['⚽', 'Bewegingsonderwijs'], ['🌱', 'Biologie'], ['🥨', 'Duits'], ['💂', 'Engels'], ['🥐', 'Frans'], ['💻', 'Informatica'], ['🏛️', 'Klassieke talen'], ['🎨', 'Kunst'], ['🕊️', 'Levensbeschouwing'], ['🌍', 'Mens en maatschappij'], ['⚡', 'Natuurkunde'], ['📖', 'Nederlands'], ['⚗️', 'Scheikunde'], ['📐', 'Wiskunde']];
+    const picked = S.pick ?? (P.gekozen ? 'Klassieke talen' : null);
+    const narrow = W < 1200;
+    let cols, tileW, tileH, radius, emojiS, nameS, dir, just, inGap, inPad, nameAlign, gap;
+    if (variant === 'B') {
+      cols = narrow ? 3 : 4; tileW = narrow ? 290 : 260; tileH = 64; radius = 14; emojiS = 28; nameS = 15; dir = 'row'; just = 'flex-start'; inGap = 14; inPad = '0 18px'; nameAlign = 'flex-start'; gap = 12;
+    } else {
+      cols = narrow && variant !== 'C' ? 5 : 7; tileW = variant === 'C' ? (narrow ? 104 : 116) : (narrow ? 132 : 144); tileH = tileW; radius = 18; emojiS = variant === 'C' ? 34 : 44; nameS = variant === 'C' ? 13 : 14; dir = 'column'; just = 'center'; inGap = 8; inPad = '8px'; nameAlign = 'center'; gap = narrow ? 14 : 16;
+    }
+    const tiles = L.map(([emoji, naam]) => {
+      const off = naam === 'Levensbeschouwing';
+      return { emoji, naam, off, op: off ? 0.45 : 1, title: off ? 'Nog geen gebruikers' : naam, pick: () => this.setState({ pick: naam }) };
+    });
+    const recent = [['🏛️', 'Klassieke talen'], ['📐', 'Wiskunde']].map(([emoji, naam]) => ({ emoji, naam, pick: () => this.setState({ pick: naam }) }));
+    const strip = L.map(([emoji, naam]) => { const on = naam === picked; return { emoji, naam, on, bd: on ? '#2F6FD6' : t.border, op: on ? 1 : 0.7, px: on ? 12 : 10, pick: () => this.setState({ pick: naam }) }; });
+    const docenten = [['CB', 'C. Bakker', '#24804E'], ['IJ', 'I. Janssen', '#8A3FC2'], ['RH', 'R. Hermans', '#13866E'], ['TV', 'T. Verbeek', '#C2540F']].map(([ini, naam, ring]) => ({ ini, naam, ring }));
+    return {
+      t, W, H, tiles, recent, strip, docenten,
+      start: !picked, chosen: !!picked, isC: variant === 'C',
+      cols, tileW, tileH, radius, emojiS, nameS, dir, just, inGap, inPad, nameAlign, gap,
+      padTop: variant === 'C' ? (narrow ? 20 : 28) : (narrow ? 48 : 80), logoS: variant === 'C' ? 44 : 64, wordS: variant === 'C' ? 30 : 44,
+      stripWrap: narrow ? 'nowrap' : 'wrap',
+    };
+  }
+}
+</script>
+</body>
+</html>

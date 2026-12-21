@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>132 · Bouwsteen: compacte kop van een tab</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 52px; flex: none; display: flex; align-items: stretch; gap: 2px; padding: 0 16px 0 18px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 22px">
+      <svg width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 18px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="6"><a href="#" aria-current="{{tb.cur}}" style="display: flex; align-items: center; padding: 0 {{tabPad}}px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}; white-space: nowrap">{{tb.l}}</a></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center; gap: 10px"><span style="position: relative; width: 34px; height: 34px; box-sizing: border-box; border: 1px solid {{t.border}}; border-radius: 9px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><span style="position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; border-radius: 8px; background: #C93636; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></span><span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; border: 2px solid #2F6FD6; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">DAL</span></div>
+  </header>
+
+  <sc-if value="{{isNu}}" hint-placeholder-val="{{ false }}">
+    <div style="height: 76px; flex: none; display: flex; align-items: center; padding: 0 {{padR}}px 0 {{padL}}px; gap: 10px"><h1 style="margin: 0; font-size: 20px; font-weight: 600; flex: 1">{{titel}}</h1><sc-for list="{{knoppen}}" as="k" hint-placeholder-count="2"><button style="height: 36px; border-radius: 8px; padding: 0 16px; font: inherit; font-weight: 600; border: {{k.bd}}; background: {{k.bg}}; color: {{k.fg}}; cursor: pointer; white-space: nowrap">{{k.l}}</button></sc-for></div>
+  </sc-if>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <aside aria-label="Filters" style="width: {{sideW}}px; flex: none; box-sizing: border-box; padding: {{sidePadTop}}px 18px 20px {{padL}}px; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+      <sc-if value="{{titelInZij}}" hint-placeholder-val="{{ true }}"><h1 style="margin: 0; font-size: 20px; font-weight: 600">{{titel}}</h1></sc-if>
+      <sc-if value="{{knoppenInZij}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 8px; margin-top: -6px"><sc-for list="{{knoppenZij}}" as="k" hint-placeholder-count="2"><button style="flex: {{k.flex}}; height: 36px; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; border: {{k.bd}}; background: {{k.bg}}; color: {{k.fg}}; cursor: pointer; white-space: nowrap">{{k.l}}</button></sc-for></div></sc-if>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700">{{zoekL}}</span><span style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px; background: {{t.surface}}; color: {{t.muted}}; font-size: 13px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>Zoeken...</span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 700">Schooljaar</span><span style="display: flex; align-items: center; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px; background: {{t.surface}}; font-size: 13px">2026-2027</span></div>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><legend style="font-size: 13px; font-weight: 700; padding: 0 0 8px">Eigen</legend><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="radio" name="kop-eigen" defaultChecked="{{ true }}" style="margin: 0; accent-color: #2F6FD6"> Alle {{woord}}</label><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="radio" name="kop-eigen" style="margin: 0; accent-color: #2F6FD6"> Eigen {{woord}}</label></fieldset>
+      <sc-if value="{{soortFilter}}" hint-placeholder-val="{{ false }}">
+        <fieldset aria-label="Soort toets" style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center"><span style="flex: 1; font-size: 13px; font-weight: 700">Soort</span><span style="font-size: 12px"><a href="#" style="color: {{t.accText}}; text-decoration: none">Alles</a> <span style="color: {{t.muted}}">·</span> <a href="#" style="color: {{t.accText}}; text-decoration: none">Niets</a></span></div>
+          <sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="checkbox" defaultChecked="{{ true }}" style="margin: 0; accent-color: #2F6FD6"><span aria-hidden="true" style="width: 22px; height: 12px; border-radius: 3px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}"></span>{{g.l}}</label></sc-for>
+        </fieldset>
+      </sc-if>
+      <sc-for list="{{fgroups}}" as="g" hint-placeholder-count="3">
+        <fieldset aria-label="{{g.l}}" style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center"><span style="flex: 1; font-size: 13px; font-weight: 700">{{g.l}}</span><span style="font-size: 12px"><a href="#" style="color: {{t.accText}}; text-decoration: none">Alles</a> <span style="color: {{t.muted}}">·</span> <a href="#" style="color: {{t.accText}}; text-decoration: none">Niets</a></span></div>
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="checkbox" defaultChecked="{{o.on}}" style="margin: 0; accent-color: #2F6FD6"> {{o.l}}</label></sc-for>
+        </fieldset>
+      </sc-for>
+      <sc-if value="{{legendaInZij}}" hint-placeholder-val="{{ false }}">
+        <div aria-label="Legenda" style="margin-top: auto; padding: 12px 14px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 700; color: {{t.muted}}">Legenda</span><sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 8px; font-size: 12px"><span aria-hidden="true" style="width: 22px; height: 12px; border-radius: 3px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}"></span>{{g.l}}</span></sc-for></div>
+      </sc-if>
+    </aside>
+
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: {{mainPadTop}}px {{padR}}px 0 0; overflow: hidden">
+      <div style="min-height: 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 10px 18px">
+        <sc-for list="{{chips}}" as="f" hint-placeholder-count="4"><span style="height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid {{t.chipBd}}; background: {{t.accSoft}}; color: {{t.accText}}; font-size: 13px; white-space: nowrap">{{f}}<span aria-hidden="true">✕</span></span></sc-for>
+        <a href="#" style="font-size: 13px; color: {{t.accText}}; text-decoration: none; margin-left: 2px; white-space: nowrap">Wis filters</a>
+        <span style="flex: 1"></span>
+        <sc-if value="{{legendaInRij}}" hint-placeholder-val="{{ false }}"><span aria-label="Legenda" style="display: flex; align-items: center; gap: {{legGap}}px; flex-wrap: wrap"><sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><span title="{{g.l}}" style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: {{t.muted}}; white-space: nowrap"><span aria-hidden="true" style="width: 16px; height: 10px; border-radius: 2px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}"></span><sc-if value="{{legTekst}}" hint-placeholder-val="{{ true }}">{{g.l}}</sc-if></span></sc-for></span></sc-if>
+        <sc-if value="{{legendaKnop}}" hint-placeholder-val="{{ false }}"><span style="position: relative; display: flex"><button aria-expanded="{{legOpenA}}" style="height: 30px; display: flex; align-items: center; gap: 6px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px; cursor: pointer"><span style="display: flex; gap: 2px"><sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><span aria-hidden="true" style="width: 8px; height: 12px; border-radius: 2px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}"></span></sc-for></span>Legenda</button>
+          <sc-if value="{{legOpen}}" hint-placeholder-val="{{ false }}"><span role="dialog" aria-label="Legenda" style="position: absolute; right: 0; top: 36px; z-index: 5; width: 220px; padding: 12px 14px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface}}; box-shadow: 0 12px 32px rgba(16,24,40,.16); display: flex; flex-direction: column; gap: 7px"><sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><span aria-hidden="true" style="width: 22px; height: 12px; border-radius: 3px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}"></span>{{g.l}}</span></sc-for><span style="font-size: 12px; color: {{t.muted}}">De kleur zit ook op elke badge (tooltip).</span></span></sc-if></span></sc-if>
+        <sc-if value="{{knoppenInRij}}" hint-placeholder-val="{{ false }}"><span style="display: flex; gap: 8px; margin-left: 6px"><sc-for list="{{knoppen}}" as="k" hint-placeholder-count="2"><button style="height: 32px; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; border: {{k.bd}}; background: {{k.bg}}; color: {{k.fg}}; cursor: pointer; white-space: nowrap">{{k.lk}}</button></sc-for></span></sc-if>
+      </div>
+      <div style="flex: 1; min-height: 0; border-left: 1px solid {{t.border}}; padding: 0 0 0 18px; position: relative; overflow: hidden">
+        <span style="position: absolute; right: 6px; top: 0; font-size: 11px; font-weight: 700; color: #C93636; background: {{t.bg}}; padding: 0 4px; border: 1px dashed #C93636; border-radius: 4px; z-index: 3; display: {{maatDisp}}">inhoud begint op {{startY}} px</span>
+        <h2 style="margin: 4px 0 6px; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; color: {{t.accText}}">JAARLAAG 5</h2>
+        <sc-if value="{{isToets}}" hint-placeholder-val="{{ true }}">
+          <span style="display: block; font-size: 12px; color: {{t.muted}}; margin-bottom: 6px">Periode 1</span>
+          <div style="display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 14px 20px">
+            <sc-for list="{{toetsen}}" as="e" hint-placeholder-count="6">
+              <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-height: 188px; box-sizing: border-box">
+                <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span title="{{e.soortL}}" style="display: inline-flex; flex: none; border-radius: 5px; border: 1.5px solid {{e.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap"><span style="padding: 0 5px; background: {{e.preBg}}; color: {{e.preFg}}">{{e.pre}}</span><span style="padding: 0 5px; background: {{e.bg}}; color: #FFFFFF">{{e.post}}</span></span><span style="flex: 1; font-weight: 650; color: {{t.accText}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.titel}}</span><span aria-hidden="true" style="color: {{t.muted}}">⋮</span></div>
+                <div style="display: flex; gap: 12px"><div style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{t.muted}}"><span style="align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}">{{e.soortL}}</span><span>{{e.punten}}</span><span><b style="color: #3A9A4A">R</b> 5p · <b style="color: #2A9FC4">T1</b> 20p · <b style="color: #E0922F">T2</b> 13p · <b style="color: #D24A45">I</b> 7p</span></div>
+                  <div aria-hidden="true" style="width: 100px; height: 48px; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid {{t.line}}"><sc-for list="{{e.hist}}" as="b" hint-placeholder-count="8"><span style="flex: 1; height: {{b.h}}px; background: {{b.c}}"></span></sc-for></div></div>
+                <div style="display: flex; align-items: flex-end; margin-top: auto"><span style="flex: 1; font-size: 12px; color: {{t.muted}}">{{e.n}} leerlingen</span><span style="display: flex; flex-direction: column; align-items: flex-end"><span><b style="font-size: 17px; color: {{e.gc}}">{{e.gem}}</b> <span style="font-size: 12px; color: {{t.muted}}">± {{e.sd}}</span></span><span style="font-size: 11px; color: {{t.muted}}">{{e.onv}}</span></span></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+        <sc-if value="{{isGroep}}" hint-placeholder-val="{{ false }}">
+          <div style="display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 12px">
+            <sc-for list="{{groepen}}" as="g" hint-placeholder-count="6">
+              <div style="background: {{t.surface}}; border: 1px solid {{g.bd}}; border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-height: 150px; box-sizing: border-box">
+                <div style="display: flex; align-items: center; gap: 8px"><span style="font-weight: 700; font-size: 18px; color: {{t.accText}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{g.naam}}</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}; white-space: nowrap">{{g.pill}}</span></div>
+                <span style="font-size: 13px; color: {{t.muted}}; line-height: 1.5">{{g.sub}}</span>
+                <div style="display: flex; align-items: flex-end; margin-top: auto"><span style="flex: 1; font-size: 13px; color: {{t.muted}}">{{g.voet}}</span><b style="font-size: 17px; color: {{g.gc}}"><span style="font-size: 11px; color: {{t.muted}}">SE </span>{{g.gem}}</b></div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["Nu","A","B","C","D"],"default":"A"},"tab":{"editor":"enum","options":["toetsen","groepen"],"default":"toetsen"},"legendaOpen":{"editor":"boolean","default":false},"maat":{"editor":"boolean","default":true},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":900},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  hx(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  lerp(a, b, k) { k = Math.max(0, Math.min(1, k)); const A = this.hx(a), B = this.hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+  renderVals() {
+    const P = this.props;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 900;
+    const v = P.variant ?? 'A';
+    const tab = P.tab ?? 'toetsen';
+    const narrow = W < 1200;
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', line: '#262B33', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633', chipBd: '#3E5F96', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A', chipBd: '#8FB0E6', logoInk: '#2E3E50', logoStroke: 'none' };
+    const ACC = '#2F6FD6', ANTI = '#C2540F';
+    const stripe = (c) => 'repeating-linear-gradient(135deg, ' + c + ' 0 3px, ' + this.lerp(c, '#FFFFFF', 0.5) + ' 3px 6px)';
+    const legenda = [['Toets', ACC, ACC], ['Praktische opdracht', stripe(ACC), ACC], ['SE-toets', ANTI, ANTI], ['SE praktische opdracht', stripe(ANTI), ANTI], ['Diagnostisch', t.surface2, '#9AA1AD']].map(([l, bg, bd]) => ({ l, bg, bd }));
+    const isToets = tab === 'toetsen';
+    const titel = isToets ? 'Toetsen' : 'Groepen';
+    const woord = isToets ? 'toetsen' : 'groepen';
+    const sec = { bd: '1px solid ' + t.field, bg: t.surface, fg: t.text };
+    const prim = { bd: '0', bg: ACC, fg: '#FFFFFF' };
+    const knoppen = isToets ? [Object.assign({ l: '+ PO toevoegen', lk: '+ PO' }, sec), Object.assign({ l: '+ Toets toevoegen', lk: '+ Toets' }, prim)] : [Object.assign({ l: '+ Groep toevoegen', lk: '+ Groep' }, prim)];
+    const knoppenZij = isToets ? [Object.assign({ l: '+ Toets', flex: '1' }, prim), Object.assign({ l: '+ PO', flex: '0 0 auto' }, sec)] : [Object.assign({ l: '+ Groep toevoegen', flex: '1' }, prim)];
+    // layout per variant
+    const L = {
+      Nu: { titelInZij: false, knoppenInZij: false, knoppenInRij: false, legendaInRij: isToets, legendaInZij: false, legendaKnop: false, soortFilter: false, sidePadTop: 48, mainPadTop: 0 },
+      A: { titelInZij: true, knoppenInZij: false, knoppenInRij: true, legendaInRij: isToets, legendaInZij: false, legendaKnop: false, soortFilter: false, sidePadTop: 16, mainPadTop: 14 },
+      B: { titelInZij: true, knoppenInZij: false, knoppenInRij: true, legendaInRij: false, legendaInZij: false, legendaKnop: isToets, soortFilter: false, sidePadTop: 16, mainPadTop: 14 },
+      C: { titelInZij: true, knoppenInZij: true, knoppenInRij: false, legendaInRij: isToets, legendaInZij: false, legendaKnop: false, soortFilter: false, sidePadTop: 16, mainPadTop: 14 },
+      D: { titelInZij: true, knoppenInZij: false, knoppenInRij: true, legendaInRij: false, legendaInZij: false, legendaKnop: false, soortFilter: isToets, sidePadTop: 16, mainPadTop: 14 },
+    }[v];
+    const startY = v === 'Nu' ? 52 + 76 + 46 : 52 + 14 + 46;
+    const hist = [0, 0, 1, 6, 9, 16, 10, 22, 14, 5].map((x, k) => ({ h: Math.max(x ? 3 : 0, Math.round(x / 22 * 44)), c: k < 5 ? '#E5584F' : this.lerp('#F2C94C', '#4CAF6E', (k - 5) / 4) }));
+    const T = [['VG5', 'D04', 'se', 'T1 Differentiaalvergelijkingen', 16, '6,6', '1,6', '5 onvoldoendes (31%)'], ['VG5', 'D05', 'se', 'T2 Rijen en reeksen', 16, '6,9', '1,4', '2 onvoldoendes (13%)'], ['VG5', 'AC74', 'se', 'T1 Exponentiële groei', 47, '7,0', '1,2', '4 onvoldoendes (9%)'],
+      ['VG5', 'AC75', 'se', 'T2 Kansverdelingen', 44, '7,4', '1,2', '2 onvoldoendes (5%)'], ['VG5', 'B89', 'toets', 'T1 Exponentiële en logaritmische functies', 37, '7,9', '1,2', '1 onvoldoende (3%)'], ['VG5', 'D08', 'po', 'PO Onderzoeksopdracht', 16, '6,3', '1,7', '3 onvoldoendes (19%)']];
+    const toetsen = T.map(([pre, post, s, titelT, n, gem, sd, onv]) => {
+      const base = s === 'toets' ? ACC : ANTI;
+      return { pre, post, titel: titelT, n, gem, sd, onv, gc: dark ? '#E2BD45' : '#6B7A12', hist,
+        bd: base, bg: s === 'po' ? stripe(ANTI) : base, preBg: this.lerp(base, dark ? '#1D2128' : '#FFFFFF', dark ? 0.7 : 0.85), preFg: dark ? this.lerp(base, '#FFFFFF', 0.45) : base,
+        soortL: s === 'po' ? 'SE praktische opdracht' : s === 'se' ? 'SE-toets' : 'Toets', punten: '45 punten · weging rapport 1 · SE 2' };
+    });
+    const groepen = [['Vwo / gymnasium 5 wiskunde A', 'alle klassen', 'Klassen VG5wisa1, VG5wisa2', '39 leerlingen · 2 klassen', '7,1', '#B9CCEE'], ['VG5wisa1', 'Vwo, Gymnasium', 'Adam, Bo, Casper, Daphne, Emma, Finn, Gijs, Hugo, Jasmijn, Jasper, Lars, Levi …', 'Samira Bennani · 20 leerlingen', '7,1', t.border], ['VG5wisa2', 'Vwo, Gymnasium', 'Anna, Bas, Casper, Charlotte, Dex, Elif, Fatma, Finn, Jasmijn, Lars, Levi …', 'Lotte Verbeek · 19 leerlingen', '7,0', t.border],
+      ['Vwo / gymnasium 5 wiskunde B', 'alle klassen', 'Klassen VG5wisb3, VG5wisb4', '38 leerlingen · 2 klassen', '7,2', '#B9CCEE'], ['VG5wisb3', 'Vwo, Gymnasium', 'Ayoub, Daan, Dex, Emma, Fleur, Hanna, Hiba, Ilias, Jasmijn, Levi, Maud …', 'Marieke Hoogland · 19 leerlingen', '7,0', t.border], ['VG5wisb4', 'Vwo, Gymnasium', 'Adam, Anna, Benthe, Emma, Fatma, Fenna, Floris, Hanna, Hugo, Iris …', 'Joost van Dalen · 19 leerlingen', '7,5', t.border]]
+      .map(([naam, pill, sub, voet, gem, bd]) => ({ naam, pill, sub, voet, gem, gc: dark ? '#E2BD45' : '#6B7A12', bd: dark && bd !== t.border ? '#3E5F96' : bd }));
+    const fgroups = [
+      { l: 'Schoolsoort', opts: [['Havo', false], ['Vwo', true], ['Gymnasium', false]] },
+      { l: 'Vak', opts: [['Wiskunde onderbouw', false], ['Wiskunde A', true], ['Wiskunde B', true], ['Wiskunde C', true], ['Wiskunde D', true]] },
+      { l: 'Jaarlaag', opts: [['Klas 4', false], ['Klas 5', true], ['Klas 6', true]] },
+    ].map((g) => ({ l: g.l, opts: g.opts.map(([l, on]) => ({ l, on })) }));
+    const tabs = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten'].map((l) => { const on = l === titel; return { l, cur: on ? 'page' : 'false', c: on ? t.text : t.muted, fw: on ? 600 : 400, bar: on ? ACC : 'transparent' }; });
+    const legOpen = !!P.legendaOpen;
+    return Object.assign({ t, W, H, tabs, legenda, knoppen, knoppenZij, toetsen, groepen, fgroups, titel, woord, isToets, isGroep: !isToets, isNu: v === 'Nu',
+      zoekL: isToets ? 'Zoek toets' : 'Zoek groep', chips: ['Vwo', 'Vak: 4 van 5', 'Klas 5', 'Klas 6'],
+      sideW: narrow ? 220 : 260, padL: narrow ? 16 : 28, padR: narrow ? 16 : 28, tabPad: narrow ? 8 : 13, cols: narrow ? 2 : 3,
+      legTekst: !narrow || v === 'C', legGap: narrow ? 8 : 12, legOpen, legOpenA: legOpen ? 'true' : 'false',
+      startY, maatDisp: P.maat === false ? 'none' : 'inline-block' }, L);
+  }
+}
+</script>
+</body>
+</html>

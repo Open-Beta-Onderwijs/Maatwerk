@@ -1,0 +1,117 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>121 · Bouwsteen: nieuwe toetsbadge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+  <div style="display: flex; align-items: baseline; gap: 14px"><h1 style="margin: 0; font-size: 20px; font-weight: 650">Toetsbadge: schoolsoort, jaarlaag, vak en nummer</h1><span style="font-size: 13px; color: {{t.muted}}">{{uitleg}}</span></div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">ALLE SOORTEN</h2>
+      <div style="display: grid; grid-template-columns: 140px 1fr 1fr; gap: 8px 14px; align-items: center; font-size: 13px">
+        <span style="font-size: 12px; color: {{t.muted}}"></span><span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">Nu (1.0)</span><span style="font-size: 12px; font-weight: 600; color: {{t.muted}}">Nieuw</span>
+        <sc-for list="{{soorten}}" as="r" hint-placeholder-count="6">
+          <span style="color: {{t.muted}}">{{r.l}}</span>
+          <span><span style="display: inline-flex; gap: 4px; align-items: center; flex: none"><sc-if value="{{r.b.hasOld}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 5px; background: #111418; color: #FFFFFF">{{r.b.oldLetters}}</span></sc-if><span style="font-size: 12px; font-weight: 700; padding: 0 6px; line-height: 18px; border-radius: 5px; border: 1.5px solid {{r.b.bd}}; background: {{r.b.bg}}; color: {{r.b.fg}}; font-variant-numeric: tabular-nums">{{r.b.oldNr}}</span></span></span>
+          <span><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{r.b.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{r.b.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{r.b.prePad}}; background: {{r.b.preBg}}; color: {{r.b.preFg}}; font-size: {{r.b.preSize}}px; font-weight: {{r.b.preW}}; letter-spacing: {{r.b.preLs}}">{{r.b.pre}}</span></sc-if><span style="padding: {{r.b.postPad}}; background: {{r.b.bg}}; color: {{r.b.fg}}; text-shadow: {{r.b.ts}}">{{r.b.post}}</span></span></span>
+        </sc-for>
+      </div>
+    </section>
+    <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">VOORBEELDEN UIT DE SCHOOL</h2>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 14px">
+        <sc-for list="{{codes}}" as="r" hint-placeholder-count="12">
+          <span style="display: flex; flex-direction: column; gap: 3px"><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{r.b.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{r.b.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{r.b.prePad}}; background: {{r.b.preBg}}; color: {{r.b.preFg}}; font-size: {{r.b.preSize}}px; font-weight: {{r.b.preW}}; letter-spacing: {{r.b.preLs}}">{{r.b.pre}}</span></sc-if><span style="padding: {{r.b.postPad}}; background: {{r.b.bg}}; color: {{r.b.fg}}; text-shadow: {{r.b.ts}}">{{r.b.post}}</span></span><span style="font-size: 11px; color: {{t.muted}}">{{r.l}}</span></span>
+        </sc-for>
+      </div>
+    </section>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">TOETSEN: KAARTEN (HAVO 4, WISKUNDE)</h2>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{cards}}" as="c" hint-placeholder-count="4">
+          <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+            <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{c.b.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{c.b.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{c.b.prePad}}; background: {{c.b.preBg}}; color: {{c.b.preFg}}; font-size: {{c.b.preSize}}px; font-weight: {{c.b.preW}}; letter-spacing: {{c.b.preLs}}">{{c.b.pre}}</span></sc-if><span style="padding: {{c.b.postPad}}; background: {{c.b.bg}}; color: {{c.b.fg}}; text-shadow: {{c.b.ts}}">{{c.b.post}}</span></span><span style="font-weight: 650; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.titel}}</span></div>
+            <span style="font-size: 12px; color: {{t.muted}}">{{c.sub}}</span>
+            <div style="display: flex; align-items: center; gap: 8px"><span style="flex: 1; height: 6px; border-radius: 3px; background: {{t.surface2}}; overflow: hidden"><span style="display: block; height: 6px; width: {{c.pct}}%; background: #5DB97B"></span></span><b style="font-size: 15px; color: {{c.gc}}; font-variant-numeric: tabular-nums">{{c.cijfer}}</b></div>
+          </div>
+        </sc-for>
+      </div>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 8px">
+      <h2 style="margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">SCORES INVOEREN, BERICHTEN, PROFIEL</h2>
+      <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 12px 16px; display: flex; align-items: center; gap: 10px">
+        <b style="font-size: 18px; color: {{t.accText}}">Scores invoeren</b><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{scoresB.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{scoresB.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{scoresB.prePad}}; background: {{scoresB.preBg}}; color: {{scoresB.preFg}}; font-size: {{scoresB.preSize}}px; font-weight: {{scoresB.preW}}; letter-spacing: {{scoresB.preLs}}">{{scoresB.pre}}</span></sc-if><span style="padding: {{scoresB.postPad}}; background: {{scoresB.bg}}; color: {{scoresB.fg}}; text-shadow: {{scoresB.ts}}">{{scoresB.post}}</span></span><span style="font-weight: 600">Integralen</span><span style="flex: 1"></span><span style="font-size: 12px; color: {{t.muted}}">VG5wisd1 · 14 leerlingen</span>
+      </div>
+      <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden">
+        <sc-for list="{{berichten}}" as="m" hint-placeholder-count="3">
+          <div style="display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-top: 1px solid {{t.line}}"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{m.dot}}"></span><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{m.b.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{m.b.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{m.b.prePad}}; background: {{m.b.preBg}}; color: {{m.b.preFg}}; font-size: {{m.b.preSize}}px; font-weight: {{m.b.preW}}; letter-spacing: {{m.b.preLs}}">{{m.b.pre}}</span></sc-if><span style="padding: {{m.b.postPad}}; background: {{m.b.bg}}; color: {{m.b.fg}}; text-shadow: {{m.b.ts}}">{{m.b.post}}</span></span><span style="flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><b style="font-weight: 600">{{m.titel}}</b> · {{m.tekst}}</span><span style="font-size: 12px; color: {{t.muted}}">{{m.tijd}}</span></div>
+        </sc-for>
+      </div>
+      <div style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 12px 16px 10px; display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 12px; color: {{t.muted}}">Leerlingprofiel, cijferverloop · Ilse de Vries (VG5, wiskunde B en D)</span>
+        <div style="display: flex; align-items: flex-end; gap: 10px; height: 84px; border-bottom: 1px solid {{t.border}}">
+          <sc-for list="{{axis}}" as="a" hint-placeholder-count="6"><div style="flex: 1; display: flex; justify-content: center"><span title="{{a.t}}" style="width: 18px; height: {{a.h}}px; border-radius: 3px 3px 0 0; background: {{a.c}}"></span></div></sc-for>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <sc-for list="{{axis}}" as="a" hint-placeholder-count="6"><div style="flex: 1; display: flex; justify-content: center"><span style="display: inline-flex; align-items: stretch; flex: none; border-radius: 5px; border: 1.5px solid {{a.b.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><sc-if value="{{a.b.hasPre}}" hint-placeholder-val="{{ false }}"><span style="padding: {{a.b.prePad}}; background: {{a.b.preBg}}; color: {{a.b.preFg}}; font-size: {{a.b.preSize}}px; font-weight: {{a.b.preW}}; letter-spacing: {{a.b.preLs}}">{{a.b.pre}}</span></sc-if><span style="padding: {{a.b.postPad}}; background: {{a.b.bg}}; color: {{a.b.fg}}; text-shadow: {{a.b.ts}}">{{a.b.post}}</span></span></div></sc-for>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C"],"default":"A"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":900},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 900;
+    const v = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', line: '#262B33', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', line: '#EEF0F3', text: '#1B2230', muted: '#5D6675', accText: '#2560BF' };
+    const COL = { toets: '#2F6FD6', se: '#C2540F' };
+    const mix = (h, w, f) => { const a = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const b2 = [1, 3, 5].map((i) => parseInt(w.slice(i, i + 2), 16)); return '#' + a.map((x, i) => Math.round(x + (b2[i] - x) * f).toString(16).padStart(2, '0')).join(''); };
+    // code: soort letters, jaarlaag, vak letters, nr, suffix; soort: toets|se|po|sepo|diag
+    const badge = (code, soort) => {
+      const m = code.match(/^([A-Z]+?)(\d)([A-Z]*)(\d\d)(-[A-Z])?$/);
+      const pre = m ? m[1] + m[2] : '';
+      const post = m ? m[3] + m[4] + (m[5] || '') : code;
+      const base = soort === 'se' || soort === 'sepo' ? COL.se : COL.toets;
+      const diag = soort === 'diag';
+      const striped = soort === 'po' || soort === 'sepo';
+      const fill = diag ? t.surface2 : striped ? 'repeating-linear-gradient(135deg, ' + base + ' 0 4px, ' + mix(base, '#FFFFFF', 0.5) + ' 4px 8px)' : base;
+      const fg = diag ? t.muted : '#FFFFFF';
+      const ts = striped ? '0 0 2px ' + mix(base, '#000000', 0.4) + ', 0 0 3px ' + mix(base, '#000000', 0.4) : 'none';
+      const bd = diag ? '#9AA1AD' : base;
+      const r = { bd, bg: fill, fg, ts, oldNr: (m ? m[2] + m[4] : code) + (m && m[5] ? m[5] : ''), oldLetters: m ? m[3] : '', hasOld: !!(m && m[3]) };
+      if (v === 'A') return Object.assign(r, { hasPre: false, post: code, postPad: '0 6px', pre: '', preBg: fill, preFg: fg, prePad: '0', preSize: 12, preW: 700, preLs: '0' });
+      if (v === 'B') return Object.assign(r, { hasPre: true, pre, post, preBg: diag ? 'transparent' : mix(base, dark ? '#1D2128' : '#FFFFFF', dark ? 0.7 : 0.85), preFg: diag ? t.muted : (dark ? mix(base, '#FFFFFF', 0.45) : base), prePad: '0 5px', postPad: '0 5px', preSize: 12, preW: 700, preLs: '0' });
+      return Object.assign(r, { hasPre: true, pre, post, preBg: fill, preFg: fg, prePad: '0 2px 0 6px', postPad: '0 6px 0 1px', preSize: 10, preW: 600, preLs: '.4px' });
+    };
+    const soorten = [['Toets', 'H4A01', 'toets'], ['SE-toets', 'VG5D01', 'se'], ['Praktische opdracht', 'H4AC02', 'po'], ['SE praktische opdracht', 'VG6B03', 'sepo'], ['Diagnostisch', 'HV206', 'diag'], ['Herkansing', 'H4A01-H', 'toets']].map(([l, c, s]) => ({ l, b: badge(c, s) }));
+    const codes = [['H4A01', 'havo 4 · wiskunde A', 'toets'], ['H4AC02', 'havo 4 · A en C samen', 'toets'], ['VG5D01', 'vwo + gym 5 · wiskunde D', 'se'], ['V5D01', 'alleen vwo 5 · D', 'se'], ['G301', 'gymnasium 3 · onderbouw', 'toets'], ['H201', 'havo 2', 'toets'], ['HV206', 'havo/vwo 2', 'diag'], ['G2L01', 'gym 2 · Latijn', 'toets'], ['V6G02', 'vwo 6 · Grieks (gtc)', 'se'], ['TL301', 'vmbo-tl 3', 'toets'], ['GLTL201', 'vmbo-gl en -tl 2', 'toets'], ['HV4AC02-I', 'inhaal, langste code', 'toets']].map(([c, l, s]) => ({ b: badge(c, s), l }));
+    const cards = [['H4A01', 'Kansrekening', 'toets', 'H4wisa1, H4wisa2 · 46 leerlingen', 6.8, 72], ['H4B01', 'Functies en grafieken', 'se', 'H4wisb3 · 22 leerlingen', 6.1, 61], ['H4AC02', 'Onderzoek statistiek', 'po', 'H4wisa1, H4wisa2 · projectgroepen', 7.3, 80], ['H4A01-H', 'Kansrekening · herkansing', 'toets', '9 leerlingen', 6.2, 64]].map(([c, titel, s, sub, g, pct]) => ({ b: badge(c, s), titel, sub, cijfer: g.toFixed(1).replace('.', ','), gc: dark ? '#E2BD45' : '#8A6A00', pct }));
+    const berichten = [['GLTL201', 'Breuken', 'C. Bakker: Vraag 4 klopt niet in versie B', '09:12', '#2F6FD6'], ['VG5D01', 'Integralen', 'Jij werd genoemd door A. Bos', 'gisteren', '#2F6FD6'], ['G2L01', 'Verbuigingen', 'Antwoordmodel staat in de map', 'ma', 'transparent']].map(([c, titel, tekst, tijd, dot]) => ({ b: badge(c, c === 'VG5D01' ? 'se' : 'toets'), titel, tekst, tijd, dot }));
+    const axis = [['V4B01', 6.4, 'toets'], ['V4D01', 7.8, 'toets'], ['V4B02', 5.9, 'se'], ['VG5B01', 6.9, 'toets'], ['VG5D01', 8.1, 'se'], ['VG5B02', 7.0, 'se']].map(([c, g, s]) => ({ b: badge(c, s), h: Math.round(g * 8), c: g < 5.5 ? '#E5584F' : '#8CC46A', t: c + ': ' + String(g).replace('.', ',') }));
+    const uitleg = { A: 'Variant A: één badge in de toetskleur, de hele code even zwaar.', B: 'Variant B: schoolsoort en jaarlaag in een lichte helft, vak en nummer in de toetskleur.', C: 'Variant C: één badge; schoolsoort en jaarlaag kleiner en lichter, vak en nummer vet.' }[v];
+    return { t, W, H, soorten, codes, cards, berichten, axis, scoresB: badge('VG5D01', 'se'), uitleg };
+  }
+}
+</script>
+</body>
+</html>

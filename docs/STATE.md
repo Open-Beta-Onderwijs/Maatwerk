@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-21 (M2 close-out)
+Last updated: 2026-12-21 (M3 intake check done)
 Branch: `chore/M2-closeout`
 
 ## Phases 1-2 in short
@@ -22,5 +22,7 @@ Branch: `chore/M2-closeout`
 
 None.
 
-Next: plan M3 "Vakken" in Claude desktop (step sections in `PLAN.md` section 4), then
-`/next-step`.
+Next: `/next-step` starts M3.1 (Vak model, catalogue and migration planner). The M3 intake
+check (2026-12-21) added M3 decisions 57-81, re-split the draft steps into M3.1-M3.7 and completed
+the step sections in `PLAN.md`. The planning files are committed with
+`docs(M3): plan and design round 21`.

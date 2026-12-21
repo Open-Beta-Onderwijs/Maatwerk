@@ -1,0 +1,105 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>124 · Bouwsteen: de gegevensmap bijwerken naar 1.3</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.vm-spin{animation:vmSpin 1s linear infinite;transform-origin:50% 50%}
+@keyframes vmSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.vm-spin{animation:none}}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px">
+  <div style="display: flex; align-items: center; gap: 14px">
+    <svg width="48" height="48" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+    <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 32px; letter-spacing: 1px; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+  </div>
+
+  <section aria-labelledby="vm-t" style="width: {{cardW}}px; box-sizing: border-box; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 16px; box-shadow: 0 12px 32px rgba(16,24,40,.10); padding: 24px 28px; display: flex; flex-direction: column; gap: 14px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <span style="width: 36px; height: 36px; border-radius: 50%; flex: none; display: flex; align-items: center; justify-content: center; background: {{st.iconBg}}; color: {{st.iconFg}}">
+        <sc-if value="{{isKlaar}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17 19 7"></path></svg></sc-if>
+        <sc-if value="{{isFout}}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7v6M12 17h.01"></path></svg></sc-if>
+        <sc-if value="{{isDraait}}" hint-placeholder-val="{{ true }}"><svg class="vm-spin" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9"></path></svg></sc-if>
+      </span>
+      <h1 id="vm-t" style="margin: 0; font-size: 20px; font-weight: 650">{{st.titel}}</h1>
+    </div>
+    <p style="margin: 0; font-size: 14px; line-height: 1.55; color: {{t.muted}}">{{st.tekst}}</p>
+
+    <sc-if value="{{toonStappen}}" hint-placeholder-val="{{ true }}">
+      <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{stappen}}" as="s" hint-placeholder-count="5">
+          <li style="display: flex; align-items: flex-start; gap: 10px">
+            <span aria-hidden="true" style="width: 18px; height: 18px; margin-top: 1px; flex: none; border-radius: 50%; border: 2px solid {{s.bd}}; background: {{s.bg}}; color: #FFFFFF; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">{{s.icon}}</span>
+            <span style="display: flex; flex-direction: column"><span style="font-weight: {{s.fw}}; color: {{s.fc}}">{{s.l}}</span><sc-if value="{{s.hasSub}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{s.sub}}</span></sc-if></span>
+          </li>
+        </sc-for>
+      </ol>
+    </sc-if>
+
+    <sc-if value="{{isBezig}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px"><div role="progressbar" aria-label="Voortgang" aria-valuenow="62" aria-valuemin="0" aria-valuemax="100" style="height: 8px; border-radius: 4px; background: {{t.surface2}}; overflow: hidden"><div style="width: 62%; height: 8px; background: #2F6FD6"></div></div><span style="font-size: 12px; color: {{t.muted}}">Ongeveer een halve minuut. Sluit Maatwerk niet af.</span></div>
+    </sc-if>
+
+    <sc-if value="{{isKlaar}}" hint-placeholder-val="{{ false }}">
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{tellingen}}" as="c" hint-placeholder-count="4"><div style="padding: 10px 12px; border-radius: 10px; background: {{t.surface3}}; display: flex; flex-direction: column; gap: 2px"><b style="font-size: 20px; font-variant-numeric: tabular-nums">{{c.n}}</b><span style="font-size: 12px; color: {{t.muted}}">{{c.l}}</span></div></sc-for>
+      </div>
+      <span style="font-size: 13px; color: {{t.muted}}">De back-up staat in <code style="font-size: 12px; color: {{t.text}}">snapshots/voor-1.3-2026-12-20.zip</code>. <a href="#" style="color: {{t.accText}}">Lijst met oude en nieuwe toetsnummers</a></span>
+    </sc-if>
+
+    <sc-if value="{{isFout}}" hint-placeholder-val="{{ false }}">
+      <pre style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{t.surface3}}; border: 1px solid {{t.border}}; font-size: 12px; line-height: 1.5; white-space: pre-wrap; color: {{t.text}}">2025-2026/exams/7f3c….json: onleesbaar (OneDrive-conflictkopie?)</pre>
+    </sc-if>
+
+    <div style="display: flex; justify-content: flex-end; gap: 10px; padding-top: 4px">
+      <sc-for list="{{knoppen}}" as="k" hint-placeholder-count="1"><button style="height: 38px; border-radius: 8px; padding: 0 16px; font: inherit; font-weight: 600; cursor: pointer; border: {{k.bd}}; background: {{k.bg}}; color: {{k.fg}}">{{k.l}}</button></sc-for>
+    </div>
+  </section>
+  <span style="font-size: 12px; color: {{t.muted}}">Maatwerk 1.3.0 · Gegevensmap: Teams › Sectie › Maatwerk</span>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"toestand":{"editor":"enum","options":["bezig","klaar","wachten","fout"],"default":"bezig"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 960;
+    const z = P.toestand ?? 'bezig';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', surface3: '#22262E', border: '#30363F', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', ok: '#4FBF78', okSoft: '#1E3A2A', bad: '#FF8A80', badSoft: '#3D1F1D', accSoft: '#2F6FD633', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', surface3: '#F7F8FA', border: '#E1E4EA', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', ok: '#1E7B3C', okSoft: '#E3F3E8', bad: '#B42318', badSoft: '#FBE1DE', accSoft: '#2F6FD61A', logoInk: '#2E3E50', logoStroke: 'none' };
+    const ST = {
+      bezig: { titel: 'Maatwerk 1.3 werkt de gegevensmap bij', tekst: 'Dit gebeurt één keer. Vakken krijgen hun wettelijke vakcode en toetsen een nieuw nummer per categorie. Daarna opent de map alleen nog met Maatwerk 1.3 of nieuwer; collega’s met een oudere versie zien dat ze moeten bijwerken.', iconBg: t.accSoft, iconFg: '#2F6FD6' },
+      klaar: { titel: 'De gegevensmap is bijgewerkt', tekst: 'Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten, in de rapporten en in Berichten.', iconBg: t.okSoft, iconFg: t.ok },
+      wachten: { titel: 'Een collega werkt de map al bij', tekst: 'Maatwerk op LOK-214 (C. Bakker) is de gegevensmap aan het bijwerken. Dit scherm gaat vanzelf verder als dat klaar is.', iconBg: t.accSoft, iconFg: '#2F6FD6' },
+      fout: { titel: 'Bijwerken is niet gelukt', tekst: 'Er is niets gewijzigd: Maatwerk heeft de map teruggezet uit de back-up. Los het bestand hieronder op en probeer het opnieuw, of vraag de beheerder.', iconBg: t.badSoft, iconFg: t.bad },
+    };
+    const done = (l, sub) => ({ l, sub, icon: '✓', bd: t.ok, bg: t.ok, fw: 400, fc: t.text });
+    const now = (l, sub) => ({ l, sub, icon: '', bd: '#2F6FD6', bg: 'transparent', fw: 600, fc: t.text });
+    const todo = (l) => ({ l, sub: '', icon: '', bd: t.field, bg: 'transparent', fw: 400, fc: t.muted });
+    const bad = (l, sub) => ({ l, sub, icon: '!', bd: t.bad, bg: t.bad, fw: 600, fc: t.bad });
+    let stappen = [];
+    if (z === 'bezig') stappen = [done('Back-up gemaakt', 'snapshots/voor-1.3-2026-12-20.zip · 46 MB'), done('Vakken omgezet naar vakcodes', '214 groepen, 612 toetsen'), now('Toetsnummers per categorie', '380 van 612'), todo('Observaties en opdrachten'), todo('Controle')];
+    if (z === 'fout') stappen = [done('Back-up gemaakt', 'snapshots/voor-1.3-2026-12-20.zip'), bad('Vakken omzetten naar vakcodes', '1 bestand kon niet worden gelezen'), todo('Toetsnummers per categorie'), todo('Observaties en opdrachten')];
+    stappen.forEach((s) => { s.hasSub = !!s.sub; });
+    const prim = (l) => ({ l, bd: '0', bg: '#2F6FD6', fg: '#FFFFFF' });
+    const sec = (l) => ({ l, bd: '1px solid ' + t.field, bg: t.surface, fg: t.text });
+    const knoppen = { bezig: [], wachten: [sec('Afsluiten')], klaar: [prim('Verder naar inloggen')], fout: [sec('Map openen'), sec('Gegevenscontrole'), prim('Opnieuw proberen')] }[z];
+    const tellingen = [['214', 'groepen'], ['612', 'toetsen, 488 met een nieuw nummer'], ['96', 'observaties'], ['143', 'opdrachten']].map(([n, l]) => ({ n, l }));
+    return { t, W, H, st: ST[z], stappen, knoppen, tellingen, cardW: Math.min(620, W - 48),
+      isBezig: z === 'bezig', isKlaar: z === 'klaar', isFout: z === 'fout', isDraait: z === 'bezig' || z === 'wachten', toonStappen: z === 'bezig' || z === 'fout' };
+  }
+}
+</script>
+</body>
+</html>
