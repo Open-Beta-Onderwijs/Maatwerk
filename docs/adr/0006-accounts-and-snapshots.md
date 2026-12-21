@@ -156,7 +156,7 @@ everywhere; only the UI assumed one admin. Now:
   fails closed on one it cannot read. Two PCs can still each deactivate the other before OneDrive
   syncs; the way back in is `maatwerk-cli admin reset-pin <data> --user <id>`, which removes that
   admin's PIN and codes and makes them active again (a repair, outside the guard). Without `--user`
-  it still resets every admin. `maatwerk-cli admin list <data>` shows the ids (decision 40).
+  it still resets every admin. `maatwerk-cli admin list <data>` shows the ids (M2 decision 40).
 - **Berichten** to "de beheerder" reach every active admin in one thread, read state per admin.
 
 The procedures for schools are in `docs/admin-procedures.md`. As before, all of this guards the

@@ -5,7 +5,7 @@
 // "Nog geen pincode"; actions "Pincode resetten" when a PIN exists, edit,
 // deactivate) and GEDEACTIVEERDE GEBRUIKERS. PIN reset: Step 7b. The sectie roles
 // moved to Instellingen › Secties in step 45 (decision 114). Several admins
-// (M2.1, decisions 30-34): every admin in BEHEERDERS, an inactive one greyed with
+// (M2 decisions 30-34): every admin in BEHEERDERS, an inactive one greyed with
 // "Activeren" there; "Beheerder toevoegen"; another admin's PIN reset sets a
 // temporary PIN. The core keeps one active admin with an own PIN.
 
@@ -74,7 +74,7 @@ const countsAsAdmin = (u: EditableUser) =>
 
 /**
  * `canDeactivate`: false for an admin when no other admin counts (the core would refuse it,
- * decision 33), so the button is not offered.
+ * M2 decision 33), so the button is not offered.
  */
 function userCard(user: EditableUser, canDeactivate = true): string {
   const id = esc(user.id);
@@ -130,7 +130,8 @@ async function renderUserList(): Promise<void> {
   const matchesFilter = (u: EditableUser) => !subjFilter || (u.vakken ?? []).includes(subjFilter);
   const active = users.filter((u) => u.actief && !u.isAdmin && matchesFilter(u));
   const inactive = users.filter((u) => !u.actief && !u.isAdmin && matchesFilter(u));
-  // Active admins first, each part by name; an inactive admin stays in this section (decision 34).
+  // Active admins first, each part by name; an inactive admin stays in this section
+  // (M2 decision 34).
   const admins = users
     .filter((u) => u.isAdmin)
     .sort(
