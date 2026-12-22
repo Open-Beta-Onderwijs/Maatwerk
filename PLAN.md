@@ -287,8 +287,8 @@ the demo are in the 1.3 format. After this step `main` opens only migrated folde
 - **f. Docs:** `data-files-v3.md` (the 1.3 migration), `rights.md` (vak ownership by vakcode),
   `business-rules.md` (numbering), `docs/manual-test.md` (migrate a copy; a 1.2 PC refuses; two
   PCs start 1.3 at once), release notes `docs/release-notes/1.3.0.md` started (older apps).
-- **Stop 1:** `/numbers-diff` on `tiny`, `school` and `demo` (per-vak numbers; the trend after
-  renumbering) and the user's OK.
+- **Stop 1**, **done** (2026-12-22): `/numbers-diff` on `tiny`, `school` and `demo` (per-vak
+  numbers; the trend after renumbering), `docs/notes/M3.2-numbers.md`, approved by the user.
 - **Stop 2:** the user runs the 1.3 build on a copy of real data: the migration screen, the
   number list, the app after it (the stop of M3 decision 41).
 - **Stop 3:** catalogue before/after of the touched views.
