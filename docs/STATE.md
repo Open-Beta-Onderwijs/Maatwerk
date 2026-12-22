@@ -34,8 +34,14 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       a vak is in (no `sectie` field on the vak); two vakken without a badge letter are fine when
       they share no schoolsoort.
 
-**Next action:** sub-task c (rights of the bestuur on `combinaties`; `storage::SUBJECTS` replaced by
-the secties of `school.json`). The user wants no waiting between sub-tasks: work on to stop 1.
+- [x] c. Rights and generic secties (2026-12-22): `rights::access::check_school_write` (bestuur:
+      own `combinaties` and `combinatiesBevestigd`; any write that adds a `vakken::model` problem is
+      refused, the admin's too), `Storage::sectie_keys` instead of `SUBJECTS`, `validate`
+      `SchoolKeys`; the mock follows (without the problem check: that comes with the picker in
+      M3.3). `rtti_template_vak` still knows only the 1.2 names: M3.2.
+
+**Next action:** sub-task d (category key, core and TS, golden `categories.json`), then e. The user
+wants no waiting between sub-tasks: work on to stop 1.
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
 under "Meer tonen"; the beroepsgerichte vakken belong there too.
 

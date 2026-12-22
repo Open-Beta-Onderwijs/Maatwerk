@@ -72,6 +72,24 @@ describe('otherWriteRefusal (check_other_write)', () => {
     expect(otherWriteRefusal(admin, pathKind('config.json'), null, {})).toMatch(/alleen zelf/);
     expect(otherWriteRefusal(admin, pathKind('school.json'), {}, {})).toBeNull();
     expect(otherWriteRefusal(nat, pathKind('school.json'), {}, {})).toMatch(/beheerder/);
+    // M3 decision 57: the bestuur changes the combinations of its own sectie only.
+    const wi = { userId: 'u1', role: 'bestuur:wi' };
+    const school = (sectie: object, naam = 'S') => ({
+      naam,
+      vakken: {},
+      secties: { wi: { naam: 'Wiskunde', ...sectie }, kt: { naam: 'Klassieke talen' } },
+    });
+    const save = (old: unknown, next: unknown, login = wi) =>
+      otherWriteRefusal(login, pathKind('school.json'), old, next);
+    const combined = school({ combinaties: { vakken: [['1024', '1026']] } });
+    expect(save(school({}), combined)).toBeNull();
+    expect(save(school({}), school({ combinatiesBevestigd: true }))).toBeNull();
+    expect(save(school({}), school({ gast: true }))).toMatch(/beheerder/);
+    expect(save(school({}), school({}, 'X'))).toMatch(/beheerder/);
+    expect(save(school({}), combined, { userId: 'u1', role: 'bestuur:kt' })).toMatch(/beheerder/);
+    expect(save({ secties: { wi: {} } }, { secties: { wi: { combinaties: {} } } })).toMatch(
+      /beheerder/,
+    );
   });
 
   it('a photo: only the own one', () => {

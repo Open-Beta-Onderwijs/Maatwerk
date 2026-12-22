@@ -193,6 +193,19 @@ fn unreadable_entries_are_reported_and_left_out() {
 }
 
 #[test]
+fn the_secties_come_from_a_1_3_school() {
+    assert_eq!(sectie_keys(None), DEFAULT_SECTIES);
+    // Before 1.3 `secties` holds only those with a bestuur.
+    let old = json!({ "secties": { "wi": { "voorzitter": "gebr-1" } } });
+    assert_eq!(sectie_keys(Some(&old)), DEFAULT_SECTIES);
+    assert_eq!(sectie_keys(Some(&school())), ["wi", "bio", "kt"]);
+    let empty = json!({ "vakken": {}, "secties": {} });
+    assert_eq!(sectie_keys(Some(&empty)), DEFAULT_SECTIES);
+    let odd = json!({ "vakken": {}, "secties": { "../x": {}, "kt": {} } });
+    assert_eq!(sectie_keys(Some(&odd)), ["kt"]);
+}
+
+#[test]
 fn keys() {
     assert!(is_own_key("x-wisob"));
     for bad in ["x-", "wisob", "x-Wis", "x--a", "x-a/b"] {

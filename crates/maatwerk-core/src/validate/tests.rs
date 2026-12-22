@@ -1596,6 +1596,43 @@ fn a_second_admin_with_a_temporary_pin_validates() {
     assert_eq!(report.errors(), 0, "{:#?}", report.issues);
 }
 
+/// M3.1: a sectie `kt` of a 1.3 school has its score folder and RTTI files, one of no sectie
+/// is a stray.
+#[test]
+fn a_new_sectie_has_its_own_files() {
+    let (_tmp, data) = copy();
+    let path = data.join("school.json");
+    let mut school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    school["vakken"] = serde_json::json!({
+        "1110": { "naam": "Latijnse taal en cultuur", "codes": { "havoVwo": "1110" },
+                  "jaarlagen": ["4", "5", "6"], "schoolsoorten": ["Gymnasium"] }
+    });
+    school["secties"] = serde_json::json!({
+        "nat": { "naam": "Natuurkunde" },
+        "kt": { "naam": "Klassieke talen", "vakken": ["1110"] }
+    });
+    fs::write(&path, serde_json::to_vec(&school).unwrap()).unwrap();
+    let score = fs::read(data.join("2025-2026/scores/nat/1001.json")).unwrap();
+    for sectie in ["kt", "xx"] {
+        let dir = data.join("2025-2026/scores").join(sectie);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("1001.json"), &score).unwrap();
+    }
+    for name in ["1110_4", "1111_4"] {
+        fs::write(data.join(format!("templates/rtti/{name}.json")), b"{}").unwrap();
+    }
+    let report = check(&data).unwrap();
+    let stray = |rel: &str| {
+        issues_for(&report, rel)
+            .iter()
+            .any(|i| i.kind == IssueKind::Stray)
+    };
+    assert!(!stray("2025-2026/scores/kt/1001.json"));
+    assert!(stray("2025-2026/scores/xx/1001.json"));
+    assert!(!stray("templates/rtti/1110_4.json"));
+    assert!(stray("templates/rtti/1111_4.json"));
+}
+
 /// M3.1: the vakken of 1.3 in `school.json`, `vak` of a group and `vakken`/`groepen` of an exam.
 #[test]
 fn the_vakken_of_1_3_are_checked() {

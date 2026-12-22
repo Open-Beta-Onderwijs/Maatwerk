@@ -742,10 +742,7 @@ impl Auth {
             );
             user.insert("achternaam".into(), Value::String(new.achternaam.clone()));
             user.insert("afkorting".into(), Value::String(new.afkorting.clone()));
-            user.insert(
-                "vakken".into(),
-                Value::from(crate::storage::SUBJECTS.to_vec()),
-            );
+            user.insert("vakken".into(), Value::from(storage.sectie_keys()?));
             user.insert("kleur".into(), Value::String(new.kleur.clone()));
             user.insert("foto".into(), Value::Null);
             user.insert("isAdmin".into(), Value::Bool(true));

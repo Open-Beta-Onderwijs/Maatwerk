@@ -189,6 +189,29 @@ pub fn has_vakken(school: &Value) -> bool {
     school.get("vakken").is_some()
 }
 
+/// The secties of a school before 1.3, and of one that has none yet.
+pub const DEFAULT_SECTIES: [&str; 4] = ["nat", "bio", "schk", "wi"];
+
+/// The keys of the school's secties (score folders, the vakken of an admin): those of a 1.3
+/// `school.json`, else [`DEFAULT_SECTIES`]. Before 1.3 `secties` names only the ones with a
+/// bestuur or a gast, so it is not the list.
+pub fn sectie_keys(school: Option<&Value>) -> Vec<String> {
+    let keys: Vec<String> = school
+        .filter(|s| has_vakken(s))
+        .and_then(|s| s.get("secties"))
+        .and_then(Value::as_object)
+        .into_iter()
+        .flatten()
+        .map(|(key, _)| key.clone())
+        .filter(|key| is_sectie_key(key))
+        .collect();
+    if keys.is_empty() {
+        DEFAULT_SECTIES.map(str::to_owned).to_vec()
+    } else {
+        keys
+    }
+}
+
 /// An own vak's key: `x-` and lower-case letters, digits and inner hyphens.
 pub fn is_own_key(key: &str) -> bool {
     key.strip_prefix(OWN_PREFIX).is_some_and(is_slug)

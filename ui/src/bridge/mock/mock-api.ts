@@ -123,7 +123,6 @@ export const FOLDER_MIN_APP_VERSION = '0.47.0';
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
   'C:\\Users\\docent\\AppData\\Local\\nl.openbetaonderwijs.maatwerk\\logs';
-const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
 const IMAGE_EXTS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'];
 const MIME: Record<string, string> = {
   png: 'image/png',
@@ -583,7 +582,7 @@ export class MockApi implements MaatwerkApi {
     this.rights.requireLogin();
     this.mkdir(`${year}/exams`);
     this.mkdir(`${year}/groups`);
-    for (const subject of SUBJECTS) this.mkdir(`${year}/scores/${subject}`);
+    for (const sectie of this.rights.sectieKeys()) this.mkdir(`${year}/scores/${sectie}`);
     return `${MOCK_DATA_DIR}\\${year}`;
   }
 
@@ -1712,7 +1711,7 @@ export class MockApi implements MaatwerkApi {
       {
         id,
         ...fields,
-        vakken: [...SUBJECTS],
+        vakken: this.rights.sectieKeys(),
         kleur,
         foto: null,
         isAdmin: true,

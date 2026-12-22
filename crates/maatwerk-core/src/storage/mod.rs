@@ -40,9 +40,6 @@ pub(crate) const IMAGES_DIR: &str = "afbeeldingen";
 /// Presence files `<userId>.json`: who is online (format v3; `users/` in v2).
 pub(crate) const PRESENCE_DIR: &str = "aanwezigheid";
 
-/// Subject folders created per year (`main.js:141`).
-pub(crate) const SUBJECTS: [&str; 4] = ["nat", "bio", "schk", "wi"];
-
 /// The `schema_version` of a data folder (ADR-0012, layout report Q1): encrypted, since step
 /// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
 pub(crate) const ENCRYPTED_VERSION: u64 = 4;
@@ -811,7 +808,17 @@ impl Storage {
         Ok(path)
     }
 
-    /// Creates `<year>/exams`, `<year>/groups`, `<year>/scores/<subject>` (`fs:ensureYear`).
+    /// The keys of the school's secties (`vakken::model::sectie_keys`). A `school.json` that
+    /// cannot be read (still syncing) gives the default ones.
+    pub(crate) fn sectie_keys(&self) -> Result<Vec<String>> {
+        let school = self
+            .read_json(&RelPath::parse("school.json")?)
+            .ok()
+            .flatten();
+        Ok(crate::vakken::model::sectie_keys(school.as_ref()))
+    }
+
+    /// Creates `<year>/exams`, `<year>/groups`, `<year>/scores/<sectie>` (`fs:ensureYear`).
     /// Unlike the reference, `year` must look like `2025-2026`.
     pub fn ensure_year(&self, year: &str) -> Result<PathBuf> {
         if !is_year_name(year) {
@@ -822,8 +829,8 @@ impl Storage {
         let year_rel = RelPath::parse(year)?;
         self.ensure_dir(&year_rel.join("exams")?)?;
         self.ensure_dir(&year_rel.join("groups")?)?;
-        for subject in SUBJECTS {
-            self.ensure_dir(&year_rel.join(&format!("scores/{subject}"))?)?;
+        for sectie in self.sectie_keys()? {
+            self.ensure_dir(&year_rel.join(&format!("scores/{sectie}"))?)?;
         }
         self.dir.resolve(&year_rel)
     }
@@ -897,7 +904,7 @@ impl Storage {
             "tussenvoegsel": "",
             "achternaam": "",
             "afkorting": "ADM",
-            "vakken": SUBJECTS,
+            "vakken": self.sectie_keys()?,
             "kleur": "#c0392b",
             "foto": null,
             "isAdmin": true,

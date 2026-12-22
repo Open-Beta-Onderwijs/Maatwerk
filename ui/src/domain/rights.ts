@@ -433,6 +433,18 @@ const withoutBestuurFields = (v: unknown): string => {
   );
 };
 
+/** `school.json` without its stamp and the combinations of `sectie`, to compare. */
+const withoutCombinaties = (v: unknown, sectie: string): string => {
+  const without = (o: object, fields: string[]) =>
+    Object.fromEntries(Object.entries(o).filter(([k]) => !fields.includes(k)));
+  const school = without(isObj(v) ? v : {}, ['_meta']);
+  const secties = isObj(school.secties) ? school.secties : {};
+  const own = secties[sectie];
+  if (!isObj(own)) return sortedJson(school);
+  const rest = without(own, ['combinaties', 'combinatiesBevestigd']);
+  return sortedJson({ ...school, secties: { ...secties, [sectie]: rest } });
+};
+
 /**
  * As `check_other_write` for a logged-in writer (not a gast, a deactivated user or a bare
  * `docent`: those the caller refuses first): the refusal message, or null. `old` the stored
@@ -454,7 +466,17 @@ export function otherWriteRefusal(
       return kind.stem === login.userId
         ? null
         : "Je mag alleen je eigen foto wijzigen; het logo, het watermerk en de foto's van anderen wijzigt de beheerder.";
-    case 'school':
+    case 'school': {
+      // M3 decision 57: of a 1.3 school the bestuur changes only its own combinations.
+      const ok =
+        login.role.startsWith('bestuur:') &&
+        next != null &&
+        (old as { vakken?: unknown } | null)?.vakken !== undefined &&
+        withoutCombinaties(old, vak) === withoutCombinaties(next, vak);
+      return ok
+        ? null
+        : 'Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt alleen de combinaties van de eigen sectie.';
+    }
     case 'students':
     case 'settings':
       return 'Alleen de beheerder mag dit wijzigen.';

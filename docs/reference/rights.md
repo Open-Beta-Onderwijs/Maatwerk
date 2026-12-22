@@ -95,7 +95,7 @@ the list of files that do not open (`tampered_files`).
 | own photo `afbeeldingen/<own id>.*`     | yes                                              | yes                                      | yes       | -            |
 | other photos, school logo and watermerk | -                                                | -                                        | yes       | -            |
 | students (`students-<year>.json`)       | -                                                | -                                        | yes       | -            |
-| `school.json` (incl. secties, gast)     | -                                                | -                                        | yes       | -            |
+| `school.json` (incl. secties, gast)     | -                                                | the combinations of the own sectie ¹¹    | yes ¹¹    | -            |
 | `instellingen.json`                     | -                                                | -                                        | yes       | -            |
 | restore from snapshot, accept a stamp   | -                                                | -                                        | yes       | -            |
 | delete printed rapporten                | -                                                | -                                        | yes       | -            |
@@ -119,6 +119,10 @@ file restore on the start-up error screen.
    deleting and the other fields are the admin's.
 10. `rights::ADMIN_USER_FIELDS` (names, vakken, actief, isAdmin, colour, schoolsoort) only by the
     admin; the PIN fields only by the PIN flows.
+11. M3 decisions 57 and 61 (1.3): of `school.json` the bestuur changes only
+    `secties.<own>.combinaties` and `combinatiesBevestigd`. A write by anyone, the admin too, that
+    adds a problem to the vakken or secties (`vakken::model::problems`, such as wiskunde A with
+    wiskunde D in one combination) is refused with `invalid_argument`.
 
 ## PIN and login
 

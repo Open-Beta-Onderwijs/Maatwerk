@@ -445,6 +445,9 @@ pub(super) fn check_other_write(
         return Err(forbidden("Dit bestand wijzigt Maatwerk alleen zelf."));
     }
     let role = writer(storage, session)?;
+    if *kind == Kind::School {
+        return check_school_write(storage, rel, &role, new);
+    }
     if role == Role::Beheer {
         return Ok(());
     }
@@ -456,9 +459,7 @@ pub(super) fn check_other_write(
             "Je mag alleen je eigen foto wijzigen; het logo, het watermerk en de foto's van \
              anderen wijzigt de beheerder.",
         )),
-        Kind::School | Kind::Students | Kind::Settings => {
-            Err(forbidden("Alleen de beheerder mag dit wijzigen."))
-        }
+        Kind::Students | Kind::Settings => Err(forbidden("Alleen de beheerder mag dit wijzigen.")),
         Kind::Group => check_group_write(storage, rel, &role, new),
         Kind::Exam | Kind::Rubric => {
             let old = storage.read_json(rel)?;
@@ -477,6 +478,60 @@ pub(super) fn check_other_write(
         }
         Kind::Observatie => check_observatie_write(storage, rel, vak, new),
         _ => Err(forbidden("Dit mag je met je inlog niet wijzigen.")),
+    }
+}
+
+/// `school.json` is the admin's; the bestuur of a sectie changes the combinations of that sectie
+/// and accepts them (M3 decision 57), once the school has the vakken of 1.3. Nobody writes vakken
+/// or secties with a problem that was not there yet, such as two vakken a student can take
+/// together in one combination (M3 decision 61).
+fn check_school_write(
+    storage: &Storage,
+    rel: &RelPath,
+    role: &Role,
+    new: Option<&Value>,
+) -> Result<()> {
+    use crate::vakken::model::{has_vakken, problems};
+    const BESTUUR_FIELDS: [&str; 2] = ["combinaties", "combinatiesBevestigd"];
+
+    let old = storage.read_json(rel)?;
+    if *role != Role::Beheer {
+        let rest = |v: &Value, sectie: &str| {
+            let mut v = v.clone();
+            if let Some(o) = v.as_object_mut() {
+                o.remove("_meta");
+            }
+            if let Some(s) = v
+                .get_mut("secties")
+                .and_then(|s| s.get_mut(sectie))
+                .and_then(Value::as_object_mut)
+            {
+                s.retain(|k, _| !BESTUUR_FIELDS.contains(&k.as_str()));
+            }
+            v
+        };
+        let allowed = match (role, &old, new) {
+            (Role::Bestuur(sectie), Some(old), Some(new)) => {
+                has_vakken(old) && rest(old, sectie) == rest(new, sectie)
+            }
+            _ => false,
+        };
+        if !allowed {
+            return Err(forbidden(
+                "Alleen de beheerder mag dit wijzigen; de sectievoorzitter of -secretaris wijzigt \
+                 alleen de combinaties van de eigen sectie.",
+            ));
+        }
+    }
+    let known = old.as_ref().map(problems).unwrap_or_default();
+    match new
+        .map(problems)
+        .unwrap_or_default()
+        .into_iter()
+        .find(|p| !known.contains(p))
+    {
+        Some(message) => Err(Error::InvalidArgument { message }),
+        None => Ok(()),
     }
 }
 

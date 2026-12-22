@@ -679,6 +679,20 @@ fn ensure_year_creates_the_subfolders() {
     }
 }
 
+/// M3.1: the score folders follow the secties of a 1.3 `school.json`.
+#[test]
+fn ensure_year_makes_a_score_folder_per_sectie() {
+    let (_t, s) = setup();
+    put(
+        &s,
+        "school.json",
+        br#"{"vakken": {}, "secties": {"wi": {}, "kt": {}}}"#,
+    );
+    let dir = s.ensure_year("2025-2026").unwrap();
+    assert!(dir.join("scores/kt").is_dir() && dir.join("scores/wi").is_dir());
+    assert!(!dir.join("scores/nat").exists());
+}
+
 #[test]
 fn read_all_json_skips_folders_nulls_and_garbage() {
     let (_t, s) = setup();
