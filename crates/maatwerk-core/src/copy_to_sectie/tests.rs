@@ -17,10 +17,7 @@ fn setup() -> (tempfile::TempDir, Storage) {
         s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
             .unwrap();
     };
-    put(
-        "school.json",
-        json!({ "naam": "S", "secties": { "nat": { "gast": true }, "bio": {} } }),
-    );
+    put_school(&s);
     put(
         "gebruikers/gebr-bio.json",
         json!({ "id": "gebr-bio", "actief": true, "vakken": ["bio"] }),
@@ -46,6 +43,21 @@ fn setup() -> (tempfile::TempDir, Storage) {
         .unwrap();
     auth.logout_from(Some(&s));
     (tmp, s)
+}
+
+/// The golden's vakken, with `nat` open for a gast and `bio` with one vak.
+pub(super) fn put_school(s: &Storage) {
+    let mut school = crate::vakken::items::tests::school_json();
+    school["secties"]["nat"]["gast"] = json!(true);
+    school["vakken"]["1022"] = json!({ "naam": "Biologie", "jaarlagen": ["3", "4"],
+                                       "schoolsoorten": ["Havo", "Vwo"] });
+    school["secties"]["bio"] = json!({ "naam": "Biologie", "vakken": ["1022"] });
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &school,
+        Expect::Any,
+    )
+    .unwrap();
 }
 
 fn ids(id: &str) -> Vec<String> {
@@ -176,7 +188,7 @@ fn kopieer_naar_writes_the_copy_as_the_teacher_after_the_pin() {
         .read_json(&RelPath::parse(&format!("opdrachten/{id}/opdracht.json")).unwrap())
         .unwrap()
         .unwrap();
-    assert_eq!(on_disk["vakken"], json!(["bio"]));
+    assert_eq!(on_disk["vakken"], json!(["1022"]));
     assert_eq!(on_disk["observaties"], json!([]));
     assert_eq!(on_disk["naam"], "Vallen");
     assert_eq!(on_disk["_meta"]["createdBy"], "gebr-bio");
@@ -315,10 +327,10 @@ fn kopieer_naar_does_not_copy_the_thread() {
     );
 }
 
-/// Step 50.0b (user): a copy to wiskunde names its variants (at least one), never the bare `wi`;
-/// another sectie takes none. Bad variants are refused before the PIN is checked.
+/// Step 50.0b (user), M3 decision 59: a copy names vakken of the target sectie (at least one when it
+/// has several), never the sectie itself. Bad ones are refused before the PIN is checked.
 #[test]
-fn kopieer_naar_wiskunde_names_the_variants() {
+fn kopieer_naar_a_sectie_with_several_vakken_names_them() {
     let (_t, s) = setup();
     s.write_json(
         &RelPath::parse("gebruikers/gebr-wi.json").unwrap(),
@@ -335,7 +347,7 @@ fn kopieer_naar_wiskunde_names_the_variants() {
     let at = SystemTime::UNIX_EPOCH + Duration::from_millis(1_764_000_000_000);
     let now = Instant::now();
     let v = |list: &[&str]| list.iter().map(|x| (*x).to_owned()).collect::<Vec<_>>();
-    for bad in [v(&[]), v(&["wi"]), v(&["nat"]), v(&["wisb", "bio"])] {
+    for bad in [v(&[]), v(&["wi"]), v(&["nat"]), v(&["1025", "1023"])] {
         assert!(
             copy_opdracht_to_sectie(
                 &s,
@@ -358,21 +370,21 @@ fn kopieer_naar_wiskunde_names_the_variants() {
             &auth,
             &ids("opd-1"),
             "bio",
-            &v(&["wisb"]),
+            &v(&["1025"]),
             "gebr-bio",
             "24680",
             now,
             at
         )
         .is_err(),
-        "no variants outside wiskunde"
+        "a vak of another sectie"
     );
     let done = copy_opdracht_to_sectie(
         &s,
         &auth,
         &ids("opd-1"),
         "wi",
-        &v(&["WisC", "wisob", "wisc"]),
+        &v(&["1026", "x-wisob", "1026"]),
         "gebr-wi",
         "13579",
         now,
@@ -384,7 +396,7 @@ fn kopieer_naar_wiskunde_names_the_variants() {
         Check::Ok,
         "the bad calls did not count as PIN attempts"
     );
-    assert_eq!(one(done)["vakken"], json!(["wisob", "wisc"]));
+    assert_eq!(one(done)["vakken"], json!(["x-wisob", "1026"]));
 }
 
 #[test]
@@ -465,7 +477,7 @@ fn kopieer_naar_copies_versions_as_a_new_group() {
     assert_eq!(copies[1]["versie"], "C");
     for c in &copies {
         assert_eq!(c["versieGroep"], id0);
-        assert_eq!(c["vakken"], json!(["bio"]));
+        assert_eq!(c["vakken"], json!(["1022"]));
         let on_disk = s
             .read_json(
                 &RelPath::parse(&format!(

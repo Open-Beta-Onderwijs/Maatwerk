@@ -142,7 +142,7 @@ fn settle_all<'a>(
     let mut settled: Vec<Settled> = Vec::new();
     for exam in exams {
         let title = text(&year.exams[exam.index], "title");
-        let code = crate::berichten::attempt_code(&year.exams[exam.index]);
+        let code = super::old::attempt_code(&year.exams[exam.index]);
         let (groepen, category) = settle(&plan.school, exam, groups);
         if exam.jaarlaag.parse::<i64>().is_err() {
             plan.errors.push(format!(
@@ -173,7 +173,7 @@ fn settle_all<'a>(
 /// The notices about matching groups that do not get the exam.
 fn left_out(plan: &mut Plan, year: &Year, groups: &[Group], exam: &Exam, groepen: &[usize]) {
     let title = text(&year.exams[exam.index], "title");
-    let code = crate::berichten::attempt_code(&year.exams[exam.index]);
+    let code = super::old::attempt_code(&year.exams[exam.index]);
     // Students whose scores would fall outside the exam's groups; and, when no group has the
     // exam's own category, the groups that lose it without having a score.
     let inside: BTreeSet<&String> = groepen.iter().flat_map(|&g| &groups[g].students).collect();
@@ -269,7 +269,7 @@ fn number(plan: &mut Plan, year: &Year, groups: &[Group], settled: &[Settled]) {
             &of_groups
         };
         for v in family {
-            let before = crate::berichten::attempt_code(v);
+            let before = super::old::attempt_code(v);
             let after = match (&s.category, number) {
                 (Some(c), Some(n)) => c.badge(
                     &plan.school,

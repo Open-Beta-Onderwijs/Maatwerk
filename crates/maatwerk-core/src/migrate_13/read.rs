@@ -159,7 +159,7 @@ pub(super) fn read_group(year: &str, v: &Value, plan: &mut Plan) -> Option<Group
     let vak = if vmbo_wiskunde(&g.sectie, &g.jaarlaag, &g.schoolsoorten) {
         Some(WIS_VMBO.to_owned())
     } else if g.sectie == "wi" {
-        match crate::rights::scores::group_wis_sub(v).as_deref() {
+        match super::old::group_wis_sub(v).as_deref() {
             Some("onderbouw") => Some(WIS_OB.to_owned()),
             Some(sub) => vak_code(sub).map(str::to_owned),
             None if onderbouw(&g.jaarlaag) => Some(WIS_OB.to_owned()),
@@ -216,7 +216,7 @@ pub(super) fn read_exams(
         let mut vakken: Vec<String> = if vmbo_wiskunde(&sectie, &jaarlaag, &schoolsoorten) {
             vec![WIS_VMBO.to_owned()]
         } else if sectie == "wi" {
-            crate::rights::scores::exam_wi_variants(v)
+            super::old::exam_wi_variants(v)
                 .iter()
                 .filter_map(|c| vak_code(c))
                 .map(str::to_owned)

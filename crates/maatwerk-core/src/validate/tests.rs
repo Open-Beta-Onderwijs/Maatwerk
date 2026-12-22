@@ -1662,8 +1662,22 @@ fn the_vakken_of_1_3_are_checked() {
         e["vakken"] = serde_json::json!(["1023"]);
         e["groepen"] = serde_json::json!(["3a-nat-2025-2026"]);
     });
+    const RESITS: [&str; 2] = [
+        "2025-2026/exams/toets-herkansing-1.json",
+        "2025-2026/exams/toets-inhaal-1.json",
+    ];
+    let report = check(&data).unwrap();
+    for rel in RESITS {
+        assert!(has(&report, IssueKind::Shape, rel, "Toets zonder vak"));
+        write(&data, rel, &|e| e["vakken"] = serde_json::json!(["1023"]));
+    }
     let report = check(&data).unwrap();
     assert_eq!(report.errors(), 0, "{:#?}", report.issues);
+    // M3 decision 63: a group may lack it, with a warning.
+    write(&data, GROUP, &|g| g["vak"] = Value::Null);
+    let report = check(&data).unwrap();
+    assert_eq!(report.errors(), 0, "{:#?}", report.issues);
+    assert!(has(&report, IssueKind::Shape, GROUP, "Groep zonder vak"));
 
     write(&data, GROUP, &|g| g["vak"] = "1018".into());
     write(&data, EXAM, &|e| {

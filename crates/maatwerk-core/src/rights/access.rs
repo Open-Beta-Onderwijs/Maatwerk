@@ -8,11 +8,12 @@
 
 use serde_json::{Map, Value};
 
-use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file, vakken_fit};
+use super::{Role, Session, effective_role, forbidden, rtti_template_vak, score_file};
 use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::{RelPath, is_year_name as is_year};
 use crate::storage::Storage;
+use crate::vakken::model::SchoolVakken;
 use crate::watcher::{Change, ChangeKind};
 
 /// What a logical path is, for the rights.
@@ -44,7 +45,7 @@ pub enum Kind {
     Rubric,
     /// A file in `opdrachten/<id>/`: the id, and whether it is `opdracht.json`.
     Opdracht { id: String, json: bool },
-    /// `templates/rtti/<key>_<jaar>.json`: the vak.
+    /// `templates/rtti/<vakcode>_<jaar>.json`: the vakcode.
     Rtti(String),
     /// Berichten and their read state: only through the berichten commands.
     Berichten,
@@ -170,6 +171,14 @@ impl Access {
         self.is_admin() || self.vak().is_some_and(|v| v.eq_ignore_ascii_case(vak))
     }
 
+    /// Whether an item with these vakcodes is of the login's sectie (the admin's: always).
+    fn owns(&self, storage: &Storage, vakken: &[String]) -> bool {
+        self.is_admin()
+            || self
+                .vak()
+                .is_some_and(|sectie| SchoolVakken::of(storage).owns(sectie, vakken))
+    }
+
     /// Whether the session may read `rel`, whose content is `value` when the rule depends on
     /// it (`None`: not read, or the file does not exist). A rule that needs the content and
     /// gets none allows: a missing file reads as nothing anyway, and a caller that could not
@@ -195,11 +204,13 @@ impl Access {
         Ok(match kind {
             Kind::Presence | Kind::Students | Kind::Observatie => true,
             Kind::Group | Kind::Exam | Kind::Rubric => subject_fits(value),
-            Kind::Score(vak) | Kind::Rtti(vak) => self.reads_vak(&vak),
+            Kind::Score(vak) => self.reads_vak(&vak),
+            Kind::Rtti(vak) => self.owns(storage, &[vak]),
             Kind::Settings => self.is_admin(),
             Kind::Opdracht { id, json } => match &self.role {
                 Some(Role::Gast(vak)) => {
-                    let fits = |o: &Value| vakken_fit(&text_list(o.get("vakken")), vak);
+                    let school = SchoolVakken::of(storage);
+                    let fits = |o: &Value| school.owns(vak, &text_list(o.get("vakken")));
                     if json {
                         // As an exam: judged by its content once that is read.
                         value.is_none_or(fits)
@@ -551,8 +562,9 @@ fn check_observatie_write(
 ) -> Result<()> {
     let old = storage.read_json(rel)?;
     let subjects = |v: &Value| text_list(v.get("subjects"));
+    let school = SchoolVakken::of(storage);
     if let Some(old) = &old
-        && !vakken_fit(&subjects(old), vak)
+        && !school.owns(vak, &subjects(old))
     {
         return Err(forbidden(
             "Deze observatie hoort bij een ander vak: je wijzigt alleen observaties van je eigen \
@@ -560,7 +572,7 @@ fn check_observatie_write(
         ));
     }
     match new {
-        Some(new) if vakken_fit(&subjects(new), vak) => Ok(()),
+        Some(new) if school.owns(vak, &subjects(new)) => Ok(()),
         Some(_) => Err(forbidden(
             "Een observatie moet bij je eigen vak blijven horen: kies dat vak bij Vakken.",
         )),
@@ -568,7 +580,7 @@ fn check_observatie_write(
             let alone = old.as_ref().is_none_or(|old| {
                 subjects(old)
                     .iter()
-                    .all(|s| vakken_fit(std::slice::from_ref(s), vak))
+                    .all(|s| school.owns(vak, std::slice::from_ref(s)))
             });
             if alone {
                 Ok(())

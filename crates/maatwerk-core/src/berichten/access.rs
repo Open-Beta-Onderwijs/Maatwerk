@@ -14,19 +14,22 @@ use serde_json::Value;
 
 use super::ids::{ThreadId, root_of, year_exams};
 use super::{Message, TagKind};
+use crate::categories::{Item, categorie};
 use crate::error::Result;
 use crate::ids::{text, text_list, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
 use crate::storage::Storage;
+use crate::vakken::items::{exam_vakken, group_vak};
+use crate::vakken::model::SchoolVakken;
 
 /// What a thread's target says about its audience. `None` from [`target_of`]: the exam or
 /// opdracht is gone (the thread stays on disk but is not shown).
 #[derive(Debug, Clone, PartialEq)]
 pub(crate) struct ThreadTarget {
-    /// The vak (exam `subject`; an opdracht's first vak).
+    /// The sectie (exam `subject`; that of an opdracht's first vak).
     pub vak: String,
-    /// Every vak of an opdracht; the exam's vak for an exam.
+    /// Every sectie of an opdracht; the exam's for an exam.
     pub vakken: Vec<String>,
     /// A PO (`#` tags are categorieën).
     pub po: bool,
@@ -64,6 +67,7 @@ pub(super) struct Lookup<'a> {
     storage: &'a Storage,
     years: HashMap<String, (HashMap<String, Value>, Vec<Value>)>,
     users: Option<Vec<Value>>,
+    school: SchoolVakken,
 }
 
 impl<'a> Lookup<'a> {
@@ -72,6 +76,7 @@ impl<'a> Lookup<'a> {
             storage,
             years: HashMap::new(),
             users: None,
+            school: SchoolVakken::of(storage),
         }
     }
 
@@ -86,13 +91,18 @@ impl<'a> Lookup<'a> {
                     self.years.insert(year.clone(), (exams, groups));
                 }
                 let (exams, groups) = &self.years[year];
-                Ok(exam_target(exams, groups, exam))
+                Ok(exam_target(&self.school, exams, groups, exam))
             }
             ThreadId::Opdracht { id } => {
                 if self.users.is_none() {
                     self.users = Some(self.storage.read_all_json(&RelPath::parse("gebruikers")?)?);
                 }
-                opdracht_target(self.storage, self.users.as_deref().unwrap_or_default(), id)
+                opdracht_target(
+                    self.storage,
+                    &self.school,
+                    self.users.as_deref().unwrap_or_default(),
+                    id,
+                )
             }
             ThreadId::Rubric { id } => {
                 if self.users.is_none() {
@@ -105,6 +115,7 @@ impl<'a> Lookup<'a> {
 }
 
 fn exam_target(
+    school: &SchoolVakken,
     exams: &HashMap<String, Value>,
     groups: &[Value],
     exam_id: &str,
@@ -145,47 +156,43 @@ fn exam_target(
         title: text(exam, "title"),
         linked,
         badge: Some(ExamBadge {
-            code: attempt_code(exam),
+            code: attempt_code(school, exam, groups),
             exam_type: text(exam, "type"),
             diagnostic: exam.get("diagnostic") == Some(&Value::Bool(true)),
         }),
     })
 }
 
-/// The exam's number as the cards show it (`examNumber` in the UI): `volgnummer`; a wiskunde
-/// bovenbouw exam of a variant `4A01` (jaarlaag, variant letter, two digits; user, 2026-12-10),
-/// of several variants their letters in A-D order, `5AC03` (decision 188).
-fn exam_number(exam: &Value) -> String {
+/// The attempt's badge text as the cards show it: that of its category ([`Categorie::badge`]), with
+/// the letters of the vakken of the exam's own groups (M3 decision 54) and a resit's letter
+/// (`HV302-H`).
+fn attempt_code(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> String {
     let nr = plain(exam, "volgnummer");
-    let letters: String = rights::scores::exam_wis_subs(exam)
-        .iter()
-        .filter_map(|s| s.chars().last())
-        .map(|c| c.to_ascii_uppercase())
-        .collect();
-    if letters.is_empty() {
-        return nr;
-    }
-    let (Ok(n), Ok(jl)) = (
-        nr.parse::<i64>(),
-        plain(exam, "jaarlaag").trim().parse::<i64>(),
-    ) else {
-        return nr;
+    let letter = attempt_letter(exam);
+    let Ok(n) = nr.trim().parse::<i64>() else {
+        return match letter {
+            Some(l) => format!("{nr}-{l}"),
+            None => nr,
+        };
     };
-    let seq = n - jl * 100;
-    if text(exam, "subject") != "wi" || jl < 4 || !(1..=99).contains(&seq) {
-        return nr;
+    let chosen = text_list(exam.get("groepen"));
+    let own: Vec<&Value> = groups
+        .iter()
+        .filter(|g| chosen.contains(&text(g, "id")))
+        .collect();
+    let schoolsoorten = own.first().map_or(exam, |g| *g).get("schoolsoort");
+    let item = Item {
+        jaarlaag: plain(exam, "jaarlaag"),
+        schoolsoorten: text_list(schoolsoorten),
+        vakken: exam_vakken(exam),
+    };
+    let mut letters: Vec<String> = item.vakken.clone();
+    letters.retain(|v| own.iter().any(|g| group_vak(g).as_ref() == Some(v)));
+    if letters.is_empty() {
+        letters.clone_from(&item.vakken);
     }
-    format!("{jl}{letters}{seq:02}")
-}
-
-/// The attempt's code as the cards show it (`attemptCode` in the UI): the exam's number, and for
-/// a resit `-` and the first letter of its description (`3-H`, `3-I`).
-pub(crate) fn attempt_code(exam: &Value) -> String {
-    let nr = exam_number(exam);
-    match attempt_letter(exam) {
-        Some(letter) => format!("{nr}-{letter}"),
-        None => nr,
-    }
+    let sectie = text(exam, "subject");
+    categorie(school, &sectie, &item).badge(school, &sectie, &letters, n, letter.as_deref())
 }
 
 /// The letter of a resit: the first of its description, in upper case. `None`: no resit.
@@ -199,14 +206,26 @@ pub(crate) fn attempt_letter(exam: &Value) -> Option<String> {
     Some(letter.to_string())
 }
 
-fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Option<ThreadTarget>> {
+fn opdracht_target(
+    storage: &Storage,
+    school: &SchoolVakken,
+    users: &[Value],
+    id: &str,
+) -> Result<Option<ThreadTarget>> {
     let Ok(folder) = crate::opdracht_images::folder(id) else {
         return Ok(None);
     };
     let Some(opdracht) = storage.read_json(&folder.join("opdracht.json")?)? else {
         return Ok(None);
     };
-    let vakken = text_list(opdracht.get("vakken"));
+    // A teacher has secties, an opdracht vakcodes (M3 decision 59).
+    let mut vakken: Vec<String> = Vec::new();
+    for vak in text_list(opdracht.get("vakken")) {
+        let sectie = school.sectie_of(&vak).map_or(vak.clone(), str::to_owned);
+        if !vakken.contains(&sectie) {
+            vakken.push(sectie);
+        }
+    }
     Ok(Some(ThreadTarget {
         vak: vakken.first().cloned().unwrap_or_default(),
         linked: teachers_of(users, &vakken),
@@ -372,36 +391,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_wiskunde_variant_exam_shows_its_letter() {
+    fn the_code_is_the_badge_of_the_category() {
         use serde_json::json;
-        let e = |v: Value| attempt_code(&v);
-        assert_eq!(
-            e(json!({"subject": "wi", "subcategory": "wisB", "jaarlaag": "5", "volgnummer": 503})),
-            "5B03"
-        );
-        assert_eq!(
-            e(
-                json!({"subject": "wi", "subcategory": "wisa", "jaarlaag": 4, "volgnummer": 401,
-                     "parent_id": "p", "description": "INHAAL"})
-            ),
-            "4A01-I"
-        );
-        assert_eq!(
-            e(
-                json!({"subject": "wi", "subcategory": "onderbouw", "jaarlaag": "3", "volgnummer": 301})
-            ),
-            "301"
-        );
-        assert_eq!(
-            e(
-                json!({"subject": "wi", "subcategories": ["wisc", "wisa"], "jaarlaag": "5",
-                     "volgnummer": 503})
-            ),
-            "5AC03"
-        );
+        let school = crate::vakken::items::tests::school();
+        let groups = [
+            json!({"id": "ga", "vak": "1024", "schoolsoort": ["Vwo"]}),
+            json!({"id": "gc", "vak": "1026", "schoolsoort": ["Vwo"]}),
+        ];
+        let e = |v: Value| attempt_code(&school, &v, &groups);
+        let base = |nr: u32| {
+            json!({"subject": "wi", "vakken": ["1024", "1026"], "jaarlaag": "5",
+                                    "schoolsoort": ["Vwo"], "volgnummer": nr})
+        };
+        // Without groepen: the letters of its vakken.
+        let without = e(base(503));
+        assert!(without.ends_with("5AC03"), "{without}");
+        let mut only_a = base(503);
+        only_a["groepen"] = json!(["ga"]);
+        assert!(e(only_a.clone()).ends_with("5A03"));
+        only_a["parent_id"] = json!("p");
+        only_a["description"] = json!("INHAAL");
+        assert!(e(only_a).ends_with("5A03-I"));
+        // One vak in the jaarlaag: no letter. A number that is none is shown as it is.
         assert_eq!(
             e(json!({"subject": "nat", "jaarlaag": "4", "volgnummer": 401})),
             "401"
         );
+        assert_eq!(e(json!({"subject": "nat", "volgnummer": "x"})), "x");
     }
 }

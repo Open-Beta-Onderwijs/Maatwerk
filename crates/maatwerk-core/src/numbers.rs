@@ -24,7 +24,7 @@ pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumber
     let rubrics = load::load_rubrics(storage)?;
     let current = load::load_year(storage, year, vak, &rubrics)?;
     let students = load::load_students(storage, year)?;
-    let (groups, group_subs) = load::load_groups(storage, year, vak)?;
+    let (groups, group_vakken) = load::load_groups(storage, year, vak)?;
     let upper = students.iter().any(|s| s.upper)
         || current.exams.iter().any(crate::grades::Exam::is_pta)
         || groups
@@ -46,7 +46,7 @@ pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumber
         &all_years,
         &students,
         &groups,
-        &group_subs,
+        &group_vakken,
         school_formats_in(storage),
     ))
 }

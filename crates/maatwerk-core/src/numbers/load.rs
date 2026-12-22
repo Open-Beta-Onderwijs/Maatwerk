@@ -13,8 +13,8 @@ use crate::error::Result;
 use crate::grades::{Exam, Group};
 use crate::ids::{text_of, text_or_number};
 use crate::paths::RelPath;
-use crate::rights::scores::{WIS_SUBS, exam_wis_subs, group_wis_sub};
 use crate::storage::Storage;
+use crate::vakken::items::{exam_vakken, group_vak};
 
 /// One school year of one vak.
 #[derive(Debug, Clone, Default)]
@@ -24,9 +24,8 @@ pub struct YearData {
     pub exams: Vec<Exam>,
     /// Student id -> score file, as stored (key order kept: the history order depends on it).
     pub records: HashMap<String, Value>,
-    /// Exam id -> wiskunde bovenbouw variants (`wisa`-`wisd`, lower case, A-D order), for the
-    /// exams that have any (the crate's `Exam` has no `subcategory`; decision 188: several).
-    pub wis_sub: HashMap<String, Vec<String>>,
+    /// Exam id -> its vakcodes, for the exams that have any (the crate's `Exam` has none).
+    pub vakken: HashMap<String, Vec<String>>,
 }
 
 /// A student of the year's list.
@@ -106,15 +105,15 @@ pub(crate) fn load_year(
     vak: &str,
     rubrics: &[Value],
 ) -> Result<YearData> {
-    let mut wis_sub = HashMap::new();
+    let mut vakken = HashMap::new();
     let exams = storage
         .read_all_json(&rel(&format!("{year}/exams"))?)?
         .into_iter()
         .filter(|e| e.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|e| {
-            let subs = exam_wis_subs(&e);
-            if let (false, Some(id)) = (subs.is_empty(), text_of(&e, "id")) {
-                wis_sub.insert(id.to_owned(), subs);
+            let codes = exam_vakken(&e);
+            if let (false, Some(id)) = (codes.is_empty(), text_of(&e, "id")) {
+                vakken.insert(id.to_owned(), codes);
             }
             let Value::Object(mut map) = e else {
                 return None;
@@ -136,7 +135,7 @@ pub(crate) fn load_year(
         year: year.into(),
         exams,
         records,
-        wis_sub,
+        vakken,
     })
 }
 
@@ -158,26 +157,26 @@ pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student
 }
 
 /// The vak's groups of the year (`subject` = `vak`) that have students, and per group id its
-/// wiskunde bovenbouw variant (`wisa`-`wisd`) when it has one (field or name, as the rights).
+/// vakcode when it has one.
 pub(crate) fn load_groups(
     storage: &Storage,
     year: &str,
     vak: &str,
 ) -> Result<(Vec<Group>, HashMap<String, String>)> {
-    let mut subs = HashMap::new();
+    let mut vakken = HashMap::new();
     let groups = storage
         .read_all_json(&rel(&format!("{year}/groups"))?)?
         .into_iter()
         .filter_map(|v| {
             let g = serde_json::from_value::<Group>(v.clone()).ok()?;
-            if let Some(sub) = group_wis_sub(&v).filter(|s| WIS_SUBS.contains(&s.as_str())) {
-                subs.insert(g.id.clone(), sub);
+            if let Some(code) = group_vak(&v) {
+                vakken.insert(g.id.clone(), code);
             }
             Some(g)
         })
         .filter(|g| g.subject.as_deref() == Some(vak) && !g.student_ids.is_empty())
         .collect();
-    Ok((groups, subs))
+    Ok((groups, vakken))
 }
 
 #[cfg(test)]

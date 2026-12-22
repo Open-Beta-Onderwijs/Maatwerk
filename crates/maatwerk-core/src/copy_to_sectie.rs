@@ -3,7 +3,7 @@
 //! "Kopieer naar…" (step 36, PLAN-2 decision 82): a gast copies an opdracht to another sectie.
 //! The gast picks the target vak and a teacher of it, who types their PIN here; the copy is
 //! written as that teacher, for this one operation only (the gast itself writes nothing). The
-//! copy's `vakken` is the target vak (for wiskunde: the variants the gast picked, step 50.0b);
+//! copy's `vakken` are the vakken of that sectie the gast picked;
 //! its linked observaties (of the source vak) are dropped. Step 50c adds a rubric copy and
 //! sharing an observatie with another vak (`share.rs`, decisions 139-140), under the same checks.
 
@@ -15,8 +15,9 @@ use crate::auth::{Auth, Check, user_path};
 use crate::error::{Error, Result};
 use crate::opdracht_images;
 use crate::paths::RelPath;
-use crate::rights::{Role, WI_VARIANTS};
+use crate::rights::Role;
 use crate::storage::{Expect, Storage, stamp_meta};
+use crate::vakken::model::SchoolVakken;
 use crate::versies;
 
 /// What "Kopieer naar…" did.
@@ -59,26 +60,22 @@ fn check_teacher(storage: &Storage, teacher_id: &str, vak: &str) -> Result<()> {
     }
 }
 
-/// The copy's `vakken`: the target vak, or for wiskunde the picked variants (at least one, none
-/// other; in `WI_VARIANTS` order, once each). Another sectie takes no variants (step 50.0b).
-fn copy_vakken(vak: &str, variants: &[String]) -> Result<Vec<String>> {
-    if vak != "wi" {
-        return if variants.is_empty() {
-            Ok(vec![vak.to_owned()])
-        } else {
-            Err(invalid("Alleen wiskunde heeft varianten."))
-        };
+/// The copy's `vakken`: the picked vakken of the target sectie, in its order; a sectie with one vak
+/// needs no pick.
+fn copy_vakken(storage: &Storage, sectie: &str, picked: &[String]) -> Result<Vec<String>> {
+    let school = SchoolVakken::of(storage);
+    let known: Vec<&str> = (school.vakken_of(sectie).into_iter())
+        .map(|(key, _)| key)
+        .collect();
+    if picked.is_empty() && known.len() == 1 {
+        return Ok(vec![known[0].to_owned()]);
     }
-    let known = |v: &String| WI_VARIANTS.iter().any(|w| v.eq_ignore_ascii_case(w));
-    if variants.is_empty() || !variants.iter().all(known) {
-        return Err(invalid(
-            "Kies voor wiskunde minstens één variant: Wis OB, WisA, WisB, WisC of WisD.",
-        ));
+    if picked.is_empty() || !picked.iter().all(|p| known.contains(&p.as_str())) {
+        return Err(invalid("Kies minstens één vak van die sectie."));
     }
-    Ok(WI_VARIANTS
-        .iter()
-        .filter(|w| variants.iter().any(|v| v.eq_ignore_ascii_case(w)))
-        .map(|w| (*w).to_owned())
+    Ok((known.into_iter())
+        .filter(|k| picked.iter().any(|p| p == k))
+        .map(str::to_owned)
         .collect())
 }
 
@@ -86,7 +83,7 @@ fn copy_vakken(vak: &str, variants: &[String]) -> Result<Vec<String>> {
 pub struct Target<'a> {
     /// The sectie (vak) the copy or share goes to.
     pub vak: &'a str,
-    /// The wiskunde variants picked (empty for any other vak).
+    /// The vakken picked (may be empty for a sectie with one vak).
     pub variants: &'a [String],
     /// The target teacher, who confirms with their PIN.
     pub teacher_id: &'a str,
@@ -114,7 +111,7 @@ fn authorize(
     if Role::parse(&format!("bestuur:{}", target.vak)).is_err() {
         return Err(invalid("Onbekend vak."));
     }
-    let vakken = copy_vakken(target.vak, target.variants)?;
+    let vakken = copy_vakken(storage, target.vak, target.variants)?;
     check_teacher(storage, target.teacher_id, target.vak)?;
     let check = auth.confirm_pin(storage, target.teacher_id, target.pin, now)?;
     Ok(if check == Check::Ok {
@@ -125,10 +122,10 @@ fn authorize(
 }
 
 /// The source must be of the gast's own sectie (reviews 50 m1, 52 n4): `vakken` are the
-/// source's vak codes (`wi` fits any `wis*`). Not a gast: `authorize` refuses later.
-fn check_own_sectie(auth: &Auth, vakken: &[String], what: &str) -> Result<()> {
+/// source's vakcodes. Not a gast: `authorize` refuses later.
+fn check_own_sectie(storage: &Storage, auth: &Auth, vakken: &[String], what: &str) -> Result<()> {
     if let Some(Role::Gast(own)) = auth.current().map(|s| s.role)
-        && !crate::rights::vakken_fit(vakken, &own)
+        && !SchoolVakken::of(storage).owns(&own, vakken)
     {
         return Err(invalid(&format!(
             "Een gast kopieert of deelt alleen {what} van de eigen sectie."
@@ -181,6 +178,7 @@ pub fn copy_opdracht_to_sectie(
     let sources = read_sources(storage, from_ids)?;
     for (_, source) in &sources {
         check_own_sectie(
+            storage,
             auth,
             &vak_codes(&Value::Object(source.clone())),
             "opdrachten",

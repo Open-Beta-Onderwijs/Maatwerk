@@ -5,4 +5,5 @@
 //! what `school.json` keeps of it.
 
 pub mod catalogue;
+pub(crate) mod items;
 pub mod model;
