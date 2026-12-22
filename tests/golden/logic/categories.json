@@ -1,0 +1,636 @@
+{
+  "format": 1,
+  "suite": "categories",
+  "description": "The category of a group or exam: key, heading, badge, order. Maatwerk's own (M3 decision 80), shared by maatwerk_core::categories and ui/src/domain/categories.ts.",
+  "decisions": "M3 decisions 40, 42, 43, 54, 63, 77, 80",
+  "school": {
+    "vakken": {
+      "x-wisob": {
+        "naam": "Wiskunde onderbouw",
+        "jaarlagen": [
+          "1",
+          "2",
+          "3"
+        ],
+        "schoolsoorten": [
+          "Havo",
+          "Vwo",
+          "Gymnasium"
+        ]
+      },
+      "1024": {
+        "naam": "Wiskunde A",
+        "codes": {
+          "havoVwo": "1024"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Havo",
+          "Vwo",
+          "Gymnasium"
+        ],
+        "letter": "A"
+      },
+      "1025": {
+        "naam": "Wiskunde B",
+        "codes": {
+          "havoVwo": "1025"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Havo",
+          "Vwo",
+          "Gymnasium"
+        ],
+        "letter": "B"
+      },
+      "1026": {
+        "naam": "Wiskunde C",
+        "codes": {
+          "havoVwo": "1026"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Vwo",
+          "Gymnasium"
+        ],
+        "letter": "C"
+      },
+      "1027": {
+        "naam": "Wiskunde D",
+        "codes": {
+          "havoVwo": "1027"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Havo",
+          "Vwo",
+          "Gymnasium"
+        ],
+        "letter": "D"
+      },
+      "x-la": {
+        "naam": "Latijn onderbouw",
+        "jaarlagen": [
+          "1",
+          "2",
+          "3"
+        ],
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "letter": "L"
+      },
+      "x-gr": {
+        "naam": "Grieks onderbouw",
+        "jaarlagen": [
+          "2",
+          "3"
+        ],
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "letter": "G"
+      },
+      "1110": {
+        "naam": "Latijnse taal en cultuur",
+        "codes": {
+          "havoVwo": "1110"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "letter": "L"
+      },
+      "1111": {
+        "naam": "Griekse taal en cultuur",
+        "codes": {
+          "havoVwo": "1111"
+        },
+        "jaarlagen": [
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "letter": "G"
+      },
+      "0173": {
+        "naam": "NaSk 1",
+        "codes": {
+          "vmbo": "0173"
+        },
+        "jaarlagen": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "schoolsoorten": [
+          "Vmbo-bb",
+          "Vmbo-kb",
+          "Vmbo-gl",
+          "Vmbo-tl"
+        ]
+      },
+      "1023": {
+        "naam": "Natuurkunde",
+        "codes": {
+          "havoVwo": "1023"
+        },
+        "jaarlagen": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "6"
+        ],
+        "schoolsoorten": [
+          "Havo",
+          "Vwo",
+          "Gymnasium"
+        ]
+      }
+    },
+    "secties": {
+      "wi": {
+        "naam": "Wiskunde",
+        "vakken": [
+          "x-wisob",
+          "1024",
+          "1025",
+          "1026",
+          "1027"
+        ],
+        "combinaties": {
+          "schoolsoorten": [
+            [
+              "Gymnasium",
+              "Vwo"
+            ]
+          ],
+          "vakken": [
+            [
+              "1026",
+              "1024"
+            ]
+          ]
+        }
+      },
+      "kt": {
+        "naam": "Klassieke talen",
+        "vakken": [
+          "x-la",
+          "x-gr",
+          "1110",
+          "1111"
+        ]
+      },
+      "nat": {
+        "naam": "Natuurkunde",
+        "vakken": [
+          "1023",
+          "0173"
+        ],
+        "combinaties": {
+          "schoolsoorten": [
+            [
+              "Vmbo-gl",
+              "Vmbo-tl"
+            ]
+          ],
+          "vakken": []
+        }
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "havo-4-a",
+      "rule": "No wiskunde C on havo: the combination A & C leaves A alone",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": [
+          "1024"
+        ],
+        "volgnummer": 401
+      },
+      "output": {
+        "key": "4|Havo|1024",
+        "heading": "Havo 4 wiskunde A",
+        "badge": "H4A01"
+      }
+    },
+    {
+      "id": "resit",
+      "rule": "A resit keeps its suffix (M3 decision 40)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": [
+          "1024"
+        ],
+        "volgnummer": 401,
+        "suffix": "H"
+      },
+      "output": {
+        "key": "4|Havo|1024",
+        "heading": "Havo 4 wiskunde A",
+        "badge": "H4A01-H"
+      }
+    },
+    {
+      "id": "vg-4-ac",
+      "rule": "Both combinations; the letters in sectie order (M3 decision 54)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Vwo",
+          "Gymnasium"
+        ],
+        "vakken": [
+          "1026",
+          "1024"
+        ],
+        "volgnummer": 402
+      },
+      "output": {
+        "key": "4|Vwo+Gymnasium|1024+1026",
+        "heading": "Vwo & gymnasium 4 wiskunde A & wiskunde C",
+        "badge": "VG4AC02"
+      }
+    },
+    {
+      "id": "vwo-4-a-only",
+      "rule": "One schoolsoort and one vak join the combination; the badge names the chosen vakken (M3 decision 54)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Vwo"
+        ],
+        "vakken": [
+          "1024"
+        ],
+        "volgnummer": 401
+      },
+      "output": {
+        "key": "4|Vwo+Gymnasium|1024+1026",
+        "heading": "Vwo & gymnasium 4 wiskunde A & wiskunde C",
+        "badge": "VG4A01"
+      }
+    },
+    {
+      "id": "vg-5-d",
+      "rule": "A vak outside the combinations",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "5",
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "vakken": [
+          "1027"
+        ],
+        "volgnummer": 501
+      },
+      "output": {
+        "key": "5|Vwo+Gymnasium|1027",
+        "heading": "Vwo & gymnasium 5 wiskunde D",
+        "badge": "VG5D01"
+      }
+    },
+    {
+      "id": "one-vak-in-the-jaarlaag",
+      "rule": "The vak shows only next to another one in the jaarlaag (M3 decision 42)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "3",
+        "schoolsoorten": [
+          "Vwo"
+        ],
+        "vakken": [
+          "x-wisob"
+        ],
+        "volgnummer": 301
+      },
+      "output": {
+        "key": "3|Vwo+Gymnasium|x-wisob",
+        "heading": "Vwo & gymnasium 3",
+        "badge": "VG301"
+      }
+    },
+    {
+      "id": "mixed-not-combined",
+      "rule": "A havo/vwo group stays its own heading: not all its soorten are in the combination (M3 decision 43)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "1",
+        "schoolsoorten": [
+          "Vwo",
+          "Havo"
+        ],
+        "vakken": [
+          "x-wisob"
+        ],
+        "volgnummer": 106
+      },
+      "output": {
+        "key": "1|Havo+Vwo|x-wisob",
+        "heading": "Havo / vwo 1",
+        "badge": "HV106"
+      }
+    },
+    {
+      "id": "unknown-vak",
+      "rule": "A group without a vak (M3 decision 63)",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": []
+      },
+      "output": {
+        "key": "4|Havo|",
+        "heading": "Havo 4 vak onbekend"
+      }
+    },
+    {
+      "id": "unknown-vak-alone",
+      "rule": "Nothing to say when the jaarlaag has one vak",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "2",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": []
+      },
+      "output": {
+        "key": "2|Havo|",
+        "heading": "Havo 2"
+      }
+    },
+    {
+      "id": "no-schoolsoort",
+      "rule": "A group without schoolsoorten",
+      "input": {
+        "sectie": "wi",
+        "jaarlaag": "2",
+        "schoolsoorten": [],
+        "vakken": [
+          "x-wisob"
+        ],
+        "volgnummer": 201
+      },
+      "output": {
+        "key": "2||x-wisob",
+        "heading": "Klas 2",
+        "badge": "201"
+      }
+    },
+    {
+      "id": "gym-4-latin",
+      "rule": "A language keeps its capital",
+      "input": {
+        "sectie": "kt",
+        "jaarlaag": "4",
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "vakken": [
+          "1110"
+        ],
+        "volgnummer": 412
+      },
+      "output": {
+        "key": "4|Gymnasium|1110",
+        "heading": "Gymnasium 4 Latijnse taal en cultuur",
+        "badge": "G4L12"
+      }
+    },
+    {
+      "id": "gym-2-greek",
+      "rule": "Two vakken in jaarlaag 2",
+      "input": {
+        "sectie": "kt",
+        "jaarlaag": "2",
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "vakken": [
+          "x-gr"
+        ],
+        "volgnummer": 201
+      },
+      "output": {
+        "key": "2|Gymnasium|x-gr",
+        "heading": "Gymnasium 2 Grieks onderbouw",
+        "badge": "G2G01"
+      }
+    },
+    {
+      "id": "gym-1-latin",
+      "rule": "One vak in jaarlaag 1",
+      "input": {
+        "sectie": "kt",
+        "jaarlaag": "1",
+        "schoolsoorten": [
+          "Gymnasium"
+        ],
+        "vakken": [
+          "x-la"
+        ],
+        "volgnummer": 101
+      },
+      "output": {
+        "key": "1|Gymnasium|x-la",
+        "heading": "Gymnasium 1",
+        "badge": "G101"
+      }
+    },
+    {
+      "id": "gltl-2",
+      "rule": "Vmbo letters; an abbreviation keeps its case; a vak without a letter",
+      "input": {
+        "sectie": "nat",
+        "jaarlaag": "2",
+        "schoolsoorten": [
+          "Vmbo-tl"
+        ],
+        "vakken": [
+          "0173"
+        ],
+        "volgnummer": 201
+      },
+      "output": {
+        "key": "2|Vmbo-gl+Vmbo-tl|0173",
+        "heading": "Vmbo-gl & vmbo-tl 2 NaSk 1",
+        "badge": "GLTL201"
+      }
+    },
+    {
+      "id": "over-99",
+      "rule": "More than 99 exams in a category",
+      "input": {
+        "sectie": "nat",
+        "jaarlaag": "5",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": [
+          "1023"
+        ],
+        "volgnummer": 600
+      },
+      "output": {
+        "key": "5|Havo|1023",
+        "heading": "Havo 5",
+        "badge": "H5100"
+      }
+    },
+    {
+      "id": "odd-number",
+      "rule": "A stored number that does not fit the jaarlaag is shown as it is",
+      "input": {
+        "sectie": "nat",
+        "jaarlaag": "5",
+        "schoolsoorten": [
+          "Havo"
+        ],
+        "vakken": [
+          "1023"
+        ],
+        "volgnummer": 12
+      },
+      "output": {
+        "key": "5|Havo|1023",
+        "heading": "Havo 5",
+        "badge": "H12"
+      }
+    },
+    {
+      "id": "order",
+      "rule": "Jaarlaag, schoolsoort, vak (M3 decision 42); an unknown vak last",
+      "input": {
+        "sectie": "wi",
+        "items": [
+          {
+            "jaarlaag": "4",
+            "schoolsoorten": [
+              "Vwo"
+            ],
+            "vakken": [
+              "1025"
+            ]
+          },
+          {
+            "jaarlaag": "4",
+            "schoolsoorten": [
+              "Havo"
+            ],
+            "vakken": []
+          },
+          {
+            "jaarlaag": "4",
+            "schoolsoorten": [
+              "Havo"
+            ],
+            "vakken": [
+              "1025"
+            ]
+          },
+          {
+            "jaarlaag": "4",
+            "schoolsoorten": [
+              "Havo"
+            ],
+            "vakken": [
+              "1024"
+            ]
+          },
+          {
+            "jaarlaag": "4",
+            "schoolsoorten": [
+              "Vwo"
+            ],
+            "vakken": [
+              "1026"
+            ]
+          },
+          {
+            "jaarlaag": "1",
+            "schoolsoorten": [
+              "Vwo"
+            ],
+            "vakken": [
+              "x-wisob"
+            ]
+          },
+          {
+            "jaarlaag": "1",
+            "schoolsoorten": [
+              "Havo",
+              "Vwo"
+            ],
+            "vakken": [
+              "x-wisob"
+            ]
+          },
+          {
+            "jaarlaag": "1",
+            "schoolsoorten": [
+              "Havo"
+            ],
+            "vakken": [
+              "x-wisob"
+            ]
+          }
+        ]
+      },
+      "output": [
+        "Havo 1",
+        "Havo / vwo 1",
+        "Vwo & gymnasium 1",
+        "Havo 4 wiskunde A",
+        "Havo 4 wiskunde B",
+        "Havo 4 vak onbekend",
+        "Vwo & gymnasium 4 wiskunde A & wiskunde C",
+        "Vwo & gymnasium 4 wiskunde B"
+      ]
+    }
+  ]
+}

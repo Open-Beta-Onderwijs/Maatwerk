@@ -40,8 +40,12 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       `SchoolKeys`; the mock follows (without the problem check: that comes with the picker in
       M3.3). `rtti_template_vak` still knows only the 1.2 names: M3.2.
 
-**Next action:** sub-task d (category key, core and TS, golden `categories.json`), then e. The user
-wants no waiting between sub-tasks: work on to stop 1.
+- [x] d. Category key (2026-12-22): `maatwerk_core::categories`, `ui/src/domain/categories.ts`, golden
+      `tests/golden/logic/categories.json` (`logic.test.mjs` accepts a suite with `decisions`
+      instead of a `reference`). An A & C combination leaves C out on havo (not taught there).
+
+**Next action:** sub-task e (`maatwerk-core::migrate_13`, `maatwerk-cli migrate --dry-run`), then
+stop 1. The user wants no waiting between sub-tasks.
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
 under "Meer tonen"; the beroepsgerichte vakken belong there too.
 

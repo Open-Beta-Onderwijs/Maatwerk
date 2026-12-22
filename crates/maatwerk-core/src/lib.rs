@@ -18,6 +18,7 @@ pub mod assets;
 pub mod assignment;
 pub mod auth;
 pub mod berichten;
+pub mod categories;
 pub mod copy_to_sectie;
 pub mod data_location;
 pub mod devtools;
