@@ -1595,3 +1595,99 @@ fn a_second_admin_with_a_temporary_pin_validates() {
     assert!(issues_for(&report, &rel).is_empty(), "{:#?}", report.issues);
     assert_eq!(report.errors(), 0, "{:#?}", report.issues);
 }
+
+/// M3.1: a sectie `kt` of a 1.3 school has its score folder and RTTI files, one of no sectie
+/// is a stray.
+#[test]
+fn a_new_sectie_has_its_own_files() {
+    let (_tmp, data) = copy();
+    let path = data.join("school.json");
+    let mut school: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    school["vakken"] = serde_json::json!({
+        "1110": { "naam": "Latijnse taal en cultuur", "codes": { "havoVwo": "1110" },
+                  "jaarlagen": ["4", "5", "6"], "schoolsoorten": ["Gymnasium"] }
+    });
+    school["secties"] = serde_json::json!({
+        "nat": { "naam": "Natuurkunde" },
+        "kt": { "naam": "Klassieke talen", "vakken": ["1110"] }
+    });
+    fs::write(&path, serde_json::to_vec(&school).unwrap()).unwrap();
+    let score = fs::read(data.join("2025-2026/scores/nat/1001.json")).unwrap();
+    for sectie in ["kt", "xx"] {
+        let dir = data.join("2025-2026/scores").join(sectie);
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("1001.json"), &score).unwrap();
+    }
+    for name in ["1110_4", "1111_4"] {
+        fs::write(data.join(format!("templates/rtti/{name}.json")), b"{}").unwrap();
+    }
+    let report = check(&data).unwrap();
+    let stray = |rel: &str| {
+        issues_for(&report, rel)
+            .iter()
+            .any(|i| i.kind == IssueKind::Stray)
+    };
+    assert!(!stray("2025-2026/scores/kt/1001.json"));
+    assert!(stray("2025-2026/scores/xx/1001.json"));
+    assert!(!stray("templates/rtti/1110_4.json"));
+    assert!(stray("templates/rtti/1111_4.json"));
+}
+
+/// M3.1: the vakken of 1.3 in `school.json`, `vak` of a group and `vakken`/`groepen` of an exam.
+#[test]
+fn the_vakken_of_1_3_are_checked() {
+    let write = |data: &Path, rel: &str, change: &dyn Fn(&mut Value)| {
+        let path = data.join(rel);
+        let mut v: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        change(&mut v);
+        fs::write(&path, serde_json::to_vec(&v).unwrap()).unwrap();
+    };
+    const GROUP: &str = "2025-2026/groups/3a-nat-2025-2026.json";
+    const EXAM: &str = "2025-2026/exams/nat-toets-1-2025-2026.json";
+    let (_tmp, data) = copy();
+    write(&data, "school.json", &|s| {
+        s["vakken"] = serde_json::json!({
+            "1023": { "naam": "Natuurkunde", "codes": { "havoVwo": "1023" },
+                      "jaarlagen": ["2", "3", "4", "5"], "schoolsoorten": ["Havo", "Vwo"] },
+            "1018": { "naam": "Biologie", "codes": { "havoVwo": "1018" },
+                      "jaarlagen": ["3"], "schoolsoorten": ["Havo"] }
+        });
+        s["secties"] = serde_json::json!({
+            "nat": { "naam": "Natuurkunde", "vakken": ["1023"] },
+            "bio": { "naam": "Biologie", "vakken": ["1018"] }
+        });
+    });
+    write(&data, GROUP, &|g| g["vak"] = "1023".into());
+    write(&data, EXAM, &|e| {
+        e["vakken"] = serde_json::json!(["1023"]);
+        e["groepen"] = serde_json::json!(["3a-nat-2025-2026"]);
+    });
+    let report = check(&data).unwrap();
+    assert_eq!(report.errors(), 0, "{:#?}", report.issues);
+
+    write(&data, GROUP, &|g| g["vak"] = "1018".into());
+    write(&data, EXAM, &|e| {
+        e["vakken"] = serde_json::json!(["1028"]);
+        e["groepen"] = serde_json::json!(["weg"]);
+    });
+    write(&data, "school.json", &|s| {
+        s["vakken"]["1018"]["jaarlagen"] = serde_json::json!(["6"]);
+    });
+    let report = check(&data).unwrap();
+    for (kind, rel, text) in [
+        (IssueKind::Shape, "school.json", "jaarlaag 6 bestaat niet"),
+        (
+            IssueKind::Reference,
+            GROUP,
+            "Vak 1018 hoort bij sectie bio, niet bij nat",
+        ),
+        (IssueKind::Reference, EXAM, "Vak 1028 hoort bij geen sectie"),
+        (IssueKind::Reference, EXAM, "Groep weg bestaat niet"),
+    ] {
+        assert!(
+            has(&report, kind, rel, text),
+            "{text}: {:#?}",
+            report.issues
+        );
+    }
+}

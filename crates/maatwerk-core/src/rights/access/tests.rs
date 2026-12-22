@@ -103,6 +103,113 @@ fn refused(r: Result<()>) -> bool {
     matches!(r, Err(Error::Forbidden { .. } | Error::GuestReadOnly))
 }
 
+/// M3 decision 57: the bestuur changes the combinations of its own sectie and nothing else.
+#[test]
+fn the_bestuur_changes_only_its_own_combinations() {
+    let (_t, s) = setup();
+    let boven = |naam: &str, code: &str, letter: &str| {
+        json!({ "naam": naam, "codes": { "havoVwo": code }, "jaarlagen": ["4", "5"],
+                "schoolsoorten": ["Vwo", "Gymnasium"], "letter": letter })
+    };
+    let school = json!({
+        "naam": "S",
+        "vakken": { "1024": boven("Wiskunde A", "1024", "A"), "1026": boven("Wiskunde C", "1026", "C"),
+                    "1027": boven("Wiskunde D", "1027", "D"), "1110": boven("Latijn", "1110", "L") },
+        "secties": {
+            "wi": { "naam": "Wiskunde", "vakken": ["1024", "1026", "1027"], "voorzitter": "gebr-v" },
+            "kt": { "naam": "Klassieke talen", "vakken": ["1110"], "secretaris": "gebr-b" }
+        }
+    });
+    let wi = session("gebr-v", "bestuur:wi");
+    let kt = session("gebr-b", "bestuur:kt");
+    let admin = session("admin", "beheer");
+    let change = |pointer: &str, field: &str, value: Value| {
+        let mut new = school.clone();
+        new.pointer_mut(pointer).unwrap()[field] = value;
+        new
+    };
+    let put = |who: &Session, new: Value| write(&s, Some(who), "school.json", Some(new));
+    let combine =
+        |a: &str, b: &str| json!({ "schoolsoorten": [["Vwo", "Gymnasium"]], "vakken": [[a, b]] });
+
+    // Before 1.3 there is nothing to combine: `setup` has gebr-v as voorzitter of nat.
+    let old = json!({ "naam": "S", "secties": { "nat": { "voorzitter": "gebr-v", "gast": true,
+                                                       "combinatiesBevestigd": true } } });
+    assert!(refused(put(&session("gebr-v", "bestuur:nat"), old)));
+
+    s.write_json(
+        &RelPath::parse("school.json").unwrap(),
+        &school,
+        Expect::Any,
+    )
+    .unwrap();
+    let good = change("/secties/wi", "combinaties", combine("1024", "1026"));
+    put(&wi, good.clone()).unwrap();
+    put(&admin, good.clone()).unwrap();
+    put(
+        &wi,
+        change("/secties/wi", "combinatiesBevestigd", true.into()),
+    )
+    .unwrap();
+    put(&wi, change("", "_meta", json!({ "rev": 2 }))).unwrap();
+    put(
+        &kt,
+        change(
+            "/secties/kt",
+            "combinaties",
+            json!({ "schoolsoorten": [["Vwo", "Gymnasium"]] }),
+        ),
+    )
+    .unwrap();
+
+    // Another sectie, another field, a docent, a delete.
+    assert!(refused(put(&kt, good.clone())));
+    assert!(refused(put(&wi, change("", "naam", "X".into()))));
+    assert!(refused(put(
+        &wi,
+        change("/secties/wi", "vakken", json!(["1024"]))
+    )));
+    assert!(refused(put(
+        &wi,
+        change("/secties/wi", "voorzitter", "gebr-b".into())
+    )));
+    assert!(refused(put(
+        &wi,
+        change("/vakken/1024", "letter", "B".into())
+    )));
+    assert!(refused(put(&session("gebr-a", "docent:nat"), good)));
+    assert!(refused(write(&s, Some(&wi), "school.json", None)));
+
+    // Review M3.1 m5: no way back to a school without vakken, also for the admin.
+    let mut without = school.clone();
+    without.as_object_mut().unwrap().remove("vakken");
+    assert!(put(&admin, without).is_err());
+
+    // M3 decision 61: wiskunde D with A is refused, also for the admin.
+    for who in [&wi, &admin] {
+        let r = put(
+            who,
+            change("/secties/wi", "combinaties", combine("1024", "1027")),
+        );
+        assert!(
+            matches!(&r, Err(Error::InvalidArgument { message }) if message.contains("gaan niet samen")),
+            "{r:?}"
+        );
+    }
+    assert!(matches!(
+        put(&wi, change("/secties/wi", "combinaties", "x".into())),
+        Err(Error::InvalidArgument { .. })
+    ));
+
+    // A problem that is there already does not stop another change.
+    let bad = change("/vakken/1027", "letter", "A".into());
+    s.write_json(&RelPath::parse("school.json").unwrap(), &bad, Expect::Any)
+        .unwrap();
+    let mut renamed = bad;
+    renamed["naam"] = "Nieuw".into();
+    put(&admin, renamed).unwrap();
+}
+
 #[test]
 fn paths_are_classified() {
     let cases = [

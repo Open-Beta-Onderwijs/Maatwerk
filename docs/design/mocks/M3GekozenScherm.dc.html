@@ -1,0 +1,303 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>133 · Bouwsteen gekozen: Leerlingen, Groepen en Toetsen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cs-chev{transition:transform .2s}
+@media (prefers-reduced-motion: reduce){.cs-chev{transition:none}}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 56px; flex: none; display: flex; align-items: stretch; gap: 2px; padding: 0 20px 0 24px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 20px">
+      <svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 19px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><button onClick="{{tb.go}}" aria-current="{{tb.cur}}" style="display: flex; align-items: center; padding: 0 12px; border: 0; background: transparent; font: inherit; cursor: pointer; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.l}}</button></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 12px; color: {{t.muted}}">{{sectieL}}</span><span style="position: relative; width: 34px; height: 34px; box-sizing: border-box; border: 1px solid {{t.border}}; border-radius: 9px; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"></path></svg><span style="position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; border-radius: 8px; background: #C93636; color: #FFFFFF; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span></span><span style="width: 38px; height: 38px; box-sizing: border-box; border-radius: 50%; border: 2px solid #2F6FD6; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{ini}}</span></div>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <aside aria-label="Filters" style="width: {{sideW}}px; flex: none; box-sizing: border-box; padding: 16px 18px 24px {{padL}}px; display: flex; flex-direction: column; gap: 20px; overflow: hidden">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 600">{{titel}}</h1>
+      <div style="display: flex; flex-direction: column; gap: 8px"><label for="gk-zoek" style="font-size: 13px; font-weight: 700">{{zoekL}}</label><span style="display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px; background: {{t.surface}}; color: {{t.muted}}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg><input id="gk-zoek" placeholder="Zoeken..." style="border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; color: {{t.text}}; width: 100%"></span></div>
+      <div style="display: flex; flex-direction: column; gap: 8px"><label for="gk-jaar" style="font-size: 13px; font-weight: 700">Schooljaar</label><select id="gk-jaar" style="height: 36px; padding: 0 10px; border: 1px solid {{t.field}}; border-radius: 8px; background: {{t.surface}}; color: {{t.text}}; font: inherit; font-size: 13px"><option>2026-2027</option></select></div>
+      <sc-if value="{{isToets}}" hint-placeholder-val="{{ false }}">
+        <fieldset aria-label="Soort resultaat" style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center"><span style="flex: 1; font-size: 13px; font-weight: 700">Soort resultaat</span><span style="font-size: 12px"><a href="#" style="color: {{t.accText}}; text-decoration: none">Alles</a> <span style="color: {{t.muted}}">·</span> <a href="#" style="color: {{t.accText}}; text-decoration: none">Niets</a></span></div>
+          <sc-for list="{{legenda}}" as="g" hint-placeholder-count="5"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="checkbox" defaultChecked="{{ true }}" style="margin: 0; accent-color: #2F6FD6"><span aria-hidden="true" style="width: 22px; height: 12px; border-radius: 3px; box-sizing: border-box; background: {{g.bg}}; border: 1.5px solid {{g.bd}}; flex: none"></span>{{g.l}}</label></sc-for>
+        </fieldset>
+      </sc-if>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><legend style="font-size: 13px; font-weight: 700; padding: 0 0 8px">Eigen</legend>
+        <sc-for list="{{eigenOpts}}" as="o" hint-placeholder-count="2"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer"><input type="radio" name="gk-eigen" checked="{{o.on}}" onChange="{{o.go}}" style="margin: 0; accent-color: #2F6FD6"> {{o.l}}</label><sc-if value="{{o.sub}}" hint-placeholder-val="{{ false }}"><label title="{{zonderTitel}}" style="display: flex; align-items: center; gap: 10px; font-size: 13px; padding-left: 26px; color: {{zonderC}}; cursor: {{zonderCur}}"><input type="checkbox" defaultChecked="{{ true }}" disabled="{{mijn}}" style="margin: 0; accent-color: #2F6FD6"> Leerlingen zonder groep</label></sc-if></sc-for>
+      </fieldset>
+      <sc-for list="{{radios}}" as="g" hint-placeholder-count="2">
+        <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><legend style="font-size: 13px; font-weight: 700; padding: 0 0 8px">{{g.l}}</legend>
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px; cursor: pointer"><input type="radio" name="{{g.naam}}" checked="{{o.on}}" onChange="{{o.go}}" style="margin: 0; accent-color: #2F6FD6"> {{o.l}}</label></sc-for>
+        </fieldset>
+      </sc-for>
+      <sc-for list="{{fgroups}}" as="g" hint-placeholder-count="3">
+        <fieldset aria-label="{{g.l}}" style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; align-items: center"><span style="flex: 1; font-size: 13px; font-weight: 700">{{g.l}}</span><sc-if value="{{g.allesNiets}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px"><a href="#" style="color: {{t.accText}}; text-decoration: none">Alles</a> <span style="color: {{t.muted}}">·</span> <a href="#" style="color: {{t.accText}}; text-decoration: none">Niets</a></span></sc-if></div>
+          <sc-for list="{{g.opts}}" as="o" hint-placeholder-count="4"><label style="display: flex; align-items: center; gap: 10px; font-size: 13px"><input type="checkbox" defaultChecked="{{o.on}}" style="margin: 0; accent-color: #2F6FD6"> {{o.l}}</label></sc-for>
+        </fieldset>
+      </sc-for>
+    </aside>
+
+    <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 14px {{padR}}px 0 0; overflow: hidden">
+      <div role="group" aria-label="Actieve filters" style="min-height: 36px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 10px 18px">
+        <sc-for list="{{chips}}" as="f" hint-placeholder-count="3"><button onClick="{{f.weg}}" aria-label="Filter {{f.l}} weghalen" style="height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; border-radius: 999px; border: 1px solid {{t.chipBd}}; background: {{t.accSoft}}; color: {{t.accText}}; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap">{{f.l}}<span aria-hidden="true">✕</span></button></sc-for>
+        <sc-if value="{{heeftChips}}" hint-placeholder-val="{{ true }}"><a href="#" style="font-size: 13px; color: {{t.accText}}; text-decoration: none; margin-left: 2px; white-space: nowrap">Wis filters</a></sc-if>
+        <span style="flex: 1"></span>
+        <span style="font-size: 13px; color: {{t.muted}}; white-space: nowrap">{{teller}}</span>
+        <button onClick="{{toggleAlles}}" style="border: 0; background: transparent; padding: 0 4px; color: {{t.accText}}; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap">{{allesL}}</button>
+        <sc-for list="{{knoppen}}" as="k" hint-placeholder-count="2"><button style="height: 32px; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; border: {{k.bd}}; background: {{k.bg}}; color: {{k.fg}}; cursor: pointer; white-space: nowrap">{{k.l}}</button></sc-for>
+      </div>
+      <div style="flex: 1; min-height: 0; overflow: hidden; border-left: 1px solid {{t.border}}; padding: 0 0 40px 18px">
+      <sc-for list="{{cats}}" as="c" hint-placeholder-count="5">
+        <section aria-label="{{c.titel}}" style="margin-top: {{c.mt}}px">
+          <h2 style="margin: 0"><button onClick="{{c.toggle}}" aria-expanded="{{c.openA}}" style="display: flex; align-items: center; gap: 8px; width: 100%; height: 26px; border: 0; background: transparent; padding: 0; font: inherit; cursor: pointer; text-align: left; color: {{c.kc}}">
+            <svg class="cs-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform: rotate({{c.rot}}deg)"><path d="m9 6 6 6-6 6"></path></svg>
+            <span style="font-size: 11px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase">{{c.titel}}</span>
+            <span style="font-size: 12px; font-weight: 400; color: {{t.muted}}">{{c.telling}}</span>
+          </button></h2>
+          <sc-if value="{{c.open}}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{isGroep}}" hint-placeholder-val="{{ true }}">
+              <div style="display: grid; grid-template-columns: repeat({{gCols}}, minmax(0, 1fr)); gap: 12px; padding-top: 8px">
+                <sc-if value="{{c.verz}}" hint-placeholder-val="{{ false }}">
+                  <a href="#" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 16px; background: {{t.surface}}; border: 1px solid {{t.verzBd}}; border-radius: 12px; text-decoration: none; color: inherit; min-height: 150px; box-sizing: border-box">
+                    <div style="display: flex; align-items: center; gap: 8px; min-width: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.accText}}" stroke-width="2" aria-hidden="true"><rect x="8" y="3" width="13" height="13" rx="1.5"></rect><path d="M16 21H4.5A1.5 1.5 0 0 1 3 19.5V8"></path></svg><span style="font-weight: 700; font-size: 19px; color: {{t.accText}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{c.titel}}</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}; white-space: nowrap">alle klassen</span></div>
+                    <div style="display: flex; gap: 12px; align-items: flex-start"><span style="flex: 1; font-size: 13px; color: {{t.muted}}">Klassen {{c.klassen}}</span><div role="img" aria-label="{{c.histL}}" style="position: relative; width: 104px; height: 44px; flex: none; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid {{t.line}}"><sc-for list="{{c.hist}}" as="b" hint-placeholder-count="10"><span style="flex: 1; height: {{b.h}}px; background: {{b.c}}; border-radius: 1px 1px 0 0"></span></sc-for><span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed #E5584F"></span></div></div>
+                    <div style="display: flex; align-items: flex-end; gap: 12px; margin-top: auto"><span style="flex: 1; font-size: 13px; color: {{t.muted}}">{{c.verzSub}}</span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span><sc-if value="{{c.se}}" hint-placeholder-val="{{ false }}"><b style="font-size: 11px; color: {{t.muted}}; letter-spacing: .5px">SE </b></sc-if><b style="font-size: 18px; color: {{c.verzC}}">{{c.verzGem}}</b> <span style="color: {{t.muted}}">± {{c.verzSd}}</span></span><span style="font-size: 12px; color: {{t.muted}}">{{c.verzOnv}}</span></span></div>
+                  </a>
+                </sc-if>
+                <sc-for list="{{c.groepen}}" as="g" hint-placeholder-count="2">
+                  <a href="#" style="display: flex; flex-direction: column; gap: 10px; padding: 18px 20px 16px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; box-shadow: {{t.cardShadow}}; text-decoration: none; color: inherit; min-height: 150px; box-sizing: border-box">
+                    <div style="display: flex; align-items: center; gap: 10px"><span style="font-weight: 700; font-size: 19px; color: {{t.accText}}">{{g.naam}}</span><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}; color: {{t.muted}}; white-space: nowrap">{{g.soort}}</span></div>
+                    <div style="display: flex; gap: 12px; align-items: flex-start"><p style="flex: 1; margin: 0; font-size: 13px; line-height: 1.55; color: {{t.muted}}; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{g.namen}}</p><div role="img" aria-label="{{g.histL}}" style="position: relative; width: 104px; height: 44px; flex: none; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid {{t.line}}"><sc-for list="{{g.hist}}" as="b" hint-placeholder-count="10"><span style="flex: 1; height: {{b.h}}px; background: {{b.c}}; border-radius: 1px 1px 0 0"></span></sc-for><span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed #E5584F"></span></div></div>
+                    <div style="display: flex; align-items: flex-end; gap: 12px; margin-top: auto"><span style="flex: 1; font-size: 13px; color: {{t.muted}}">{{g.docent}} · {{g.n}} leerlingen</span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span><sc-if value="{{g.se}}" hint-placeholder-val="{{ false }}"><b style="font-size: 11px; color: {{t.muted}}; letter-spacing: .5px">SE </b></sc-if><b style="font-size: 18px; color: {{g.gc}}">{{g.gem}}</b> <span style="color: {{t.muted}}">± {{g.sd}}</span></span><span style="font-size: 12px; color: {{t.muted}}">{{g.onv}}</span></span></div>
+                  </a>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isLeer}}" hint-placeholder-val="{{ false }}">
+              <sc-for list="{{c.groepen}}" as="g" hint-placeholder-count="2">
+                <div style="margin: 10px 0 8px; display: flex; align-items: baseline; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: {{g.kopC}}">{{g.naam}}</span><span style="font-size: 12px; color: {{t.muted}}">{{g.kopSub}}</span></div>
+                <div style="display: grid; grid-template-columns: repeat({{lCols}}, minmax(0, 1fr)); gap: 10px">
+                  <sc-for list="{{g.ll}}" as="s" hint-placeholder-count="4">
+                    <a href="#" style="display: flex; align-items: center; gap: 12px; height: 64px; box-sizing: border-box; padding: 0 14px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 10px; text-decoration: none; color: inherit">
+                      <div style="display: flex; flex-direction: column; min-width: 0; flex: 1; gap: 2px"><span style="display: flex; align-items: center; gap: 6px; min-width: 0"><span style="font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{s.naam}}</span><sc-if value="{{s.ook}}" hint-placeholder-val="{{ false }}"><span title="{{s.ookT}}" style="font-size: 11px; font-weight: 700; padding: 0 6px; border-radius: 5px; background: {{t.surface2}}; color: {{t.muted}}; white-space: nowrap">ook {{s.ookL}}</span></sc-if></span><span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{s.nr}}</span></div>
+                      <sc-if value="{{s.has}}" hint-placeholder-val="{{ true }}">
+                        <div role="img" aria-label="{{s.lab}}" style="display: flex; align-items: flex-end; gap: 2px; height: 26px; flex: none"><sc-for list="{{s.bars}}" as="b" hint-placeholder-count="4"><span style="width: 7px; border-radius: 1px; height: {{b.h}}px; background: {{b.c}}"></span></sc-for></div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; flex: none; min-width: 64px"><span style="display: flex; align-items: center; gap: 4px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Trend" style="color: {{s.tc}}; transform: rotate({{s.rot}}deg)"><path d="M4 12h15M13 6l6 6-6 6"></path></svg><b style="font-size: 17px; font-variant-numeric: tabular-nums; color: {{s.ac}}">{{s.avg}}</b></span><span style="font-size: 12px; color: {{t.muted}}">laatste <b style="color: {{s.lc}}">{{s.last}}</b></span></div>
+                      </sc-if>
+                      <sc-if value="{{s.none}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{t.muted}}; font-style: italic; text-align: right; max-width: 170px">{{s.leeg}}</span></sc-if>
+                    </a>
+                  </sc-for>
+                </div>
+                <sc-if value="{{g.meer}}" hint-placeholder-val="{{ false }}"><span style="display: block; margin-top: 6px; font-size: 12px; color: {{t.muted}}">{{g.meerL}}</span></sc-if>
+              </sc-for>
+            </sc-if>
+            <sc-if value="{{isToets}}" hint-placeholder-val="{{ false }}">
+              <div style="display: grid; grid-template-columns: repeat({{tCols}}, minmax(0, 1fr)); column-gap: 24px; row-gap: 4px; padding-top: 4px">
+                <sc-for list="{{c.toetsen}}" as="e" hint-placeholder-count="3">
+                  <div style="display: flex; flex-direction: column; gap: 4px">
+                    <span style="height: 18px; font-size: 12px; color: {{t.muted}}">{{e.per}}</span>
+                    <a href="#" style="display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 14px; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; text-decoration: none; color: inherit; height: 214px; box-sizing: border-box">
+                      <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+                        <span title="{{e.soortL}}" style="display: inline-flex; flex: none; border-radius: 5px; border: 1.5px solid {{e.bd}}; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 18px; font-variant-numeric: tabular-nums; white-space: nowrap"><span style="padding: 0 5px; background: {{e.preBg}}; color: {{e.preFg}}">{{e.pre}}</span><span style="padding: 0 5px; background: {{e.bg}}; color: {{e.fg}}; text-shadow: {{e.ts}}">{{e.post}}</span></span>
+                        <span style="font-weight: 650; font-size: 15px; color: {{t.accText}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1">{{e.titel}}</span>
+                        <span aria-hidden="true" style="color: {{t.muted}}; font-size: 16px">⋮</span>
+                      </div>
+                      <sc-if value="{{e.ook}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{t.accText}}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{e.ookL}}</span></sc-if>
+                      <div style="display: flex; gap: 12px; margin-top: 4px">
+                        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{t.muted}}">
+                          <span style="align-self: flex-start; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}">{{e.soortL}}</span>
+                          <span>{{e.punten}}</span>
+                          <sc-if value="{{e.rtti}}" hint-placeholder-val="{{ true }}"><span><b style="color: #3A9A4A">R</b> {{e.r}}p · <b style="color: #2A9FC4">T1</b> {{e.t1}}p · <b style="color: #E0922F">T2</b> {{e.t2}}p · <b style="color: #D24A45">I</b> {{e.i}}p</span></sc-if>
+                        </div>
+                        <sc-if value="{{e.heeft}}" hint-placeholder-val="{{ true }}"><div aria-hidden="true" style="position: relative; width: 104px; height: 48px; flex: none; display: flex; align-items: flex-end; gap: 2px; border-bottom: 1px solid {{t.line}}"><sc-for list="{{e.hist}}" as="b" hint-placeholder-count="10"><span style="flex: 1; height: {{b.h}}px; background: {{b.c}}; border-radius: 1px 1px 0 0"></span></sc-for><span style="position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1.5px dashed #E5584F"></span></div></sc-if>
+                      </div>
+                      <div style="display: flex; align-items: flex-end; gap: 8px; margin-top: auto">
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: {{t.muted}}"><span>{{e.nLl}} leerlingen</span><span style="display: flex; gap: 10px"><sc-for list="{{e.obs}}" as="o" hint-placeholder-count="3"><span style="display: flex; align-items: center; gap: 3px"><span aria-hidden="true" style="font-size: 13px">{{o.e}}</span><b style="color: {{t.text}}">{{o.n}}</b></span></sc-for></span></div>
+                        <sc-if value="{{e.heeft}}" hint-placeholder-val="{{ true }}"><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-variant-numeric: tabular-nums"><span><b style="font-size: 18px; color: {{e.gc}}">{{e.gem}}</b> <span style="font-size: 12px; color: {{t.muted}}">± {{e.sd}}</span></span><span style="font-size: 12px; color: {{t.muted}}">{{e.onv}}</span></span></sc-if>
+                        <sc-if value="{{e.leeg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: {{t.muted}}; font-style: italic">nog geen scores</span></sc-if>
+                      </div>
+                    </a>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </sc-if>
+        </section>
+      </sc-for>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tab":{"editor":"enum","options":["groepen","leerlingen","toetsen"],"default":"groepen"},"sectie":{"editor":"enum","options":["wiskunde","klassieke talen"],"default":"wiskunde"},"soortKeuze":{"editor":"enum","options":["Alle","Havo","Havo / vwo","Vwo &amp; gymnasium"],"default":"Alle"},"vakKeuze":{"editor":"text","default":"Alle"},"mijn":{"editor":"boolean","default":true},"ingeklapt":{"editor":"boolean","default":false},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { tab: null, mijn: null, dicht: null, soortK: null, vakK: null }; }
+  hx(h) { return [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); }
+  lerp(a, b, k) { k = Math.max(0, Math.min(1, k)); const A = this.hx(a), B = this.hx(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, '0')).join(''); }
+  fmt(g) { return g.toFixed(1).replace('.', ','); }
+  renderVals() {
+    const P = this.props, S = this.state;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 960;
+    const tab = S.tab ?? P.tab ?? 'groepen';
+    const hist = (m, sd) => { const bins = []; for (let k = 1; k <= 10; k++) { const z = (k - 0.5 - m) / sd; bins.push(Math.exp(-z * z / 2)); } const mx = Math.max(...bins); return bins.map((v, k) => ({ h: Math.max(v > 0.04 ? 3 : 0, Math.round(v / mx * 40)), c: k + 1 <= 5 ? (dark ? '#F06A60' : '#E5584F') : (dark ? this.lerp('#D9B23E', '#4FBF78', (k - 5) / 4) : this.lerp('#F2C94C', '#4CAF6E', (k - 5) / 4)) })); };
+    const mijn = S.mijn ?? (P.mijn ?? true);
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', border: '#30363F', line: '#262B33', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633', amberFg: '#E9B95A', chipBd: '#3E5F96', verzBd: '#3E5F96', cardShadow: 'none', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A', amberFg: '#8A5A00', chipBd: '#8FB0E6', verzBd: '#B9CCEE', cardShadow: '0 1px 2px rgba(16,24,40,.04)', logoInk: '#2E3E50', logoStroke: 'none' };
+    const gc = (g) => g < 5.5 ? (dark ? '#FF8A80' : '#B42318') : (dark ? this.lerp('#E2BD45', '#6CCB8A', (g - 5.5) / 4) : this.lerp('#8A6A00', '#1E7B3C', (g - 5.5) / 4));
+    const bc = (g) => g < 5.5 ? (dark ? '#F06A60' : '#E5584F') : (dark ? this.lerp('#D9B23E', '#4FBF78', (g - 5.5) / 4) : this.lerp('#F2C94C', '#4CAF6E', (g - 5.5) / 4));
+    const kt = (P.sectie ?? 'wiskunde') === 'klassieke talen';
+    const ME = kt ? 'Ruben Hermans' : 'Annelies Bos';
+    // categories: [key, titel, jaarlaag, soortLabel, groepen[[naam, docent, n, gem, sd, onv]], toetsen]
+    const CWI = [
+      ['h1', 'Havo 1', 1, 'Havo', [['H1Awi', 'Pieter de Lange', 28, 6.9, 1.3, 11], ['H1Bwi', ME, 27, 7.2, 1.1, 7]],
+        [['H101', 'Getallen en variabelen', 'toets', 1, 6.8, 1.4], ['H102', 'Verhoudingen', 'toets', 1, 7.1, 1.2], ['H103', 'Meetkunde', 'toets', 2, null]], 'Havo', 'Wiskunde onderbouw'],
+      ['hv1', 'Havo / vwo 1', 1, 'Havo, Vwo', [['HV1Cwi', ME, 29, 7.4, 1.2, 3]],
+        [['HV101', 'Getallen en variabelen', 'toets', 1, 7.3, 1.1], ['HV102', 'Rekenvaardigheid', 'diag', 1, 6.6, 1.5], ['HV103', 'Meetkunde', 'toets', 2, null]], 'Havo / vwo', 'Wiskunde onderbouw'],
+      ['vg1', 'Vwo & gymnasium 1', 1, 'Vwo', [['V1Dwi', 'Lotte Verbeek', 28, 7.6, 1.0, 4], ['V1Ewi', 'Samira Bennani', 27, 7.1, 1.4, 11], ['G1Fwi', 'Joost van Dalen', 26, 7.9, 0.9, 0, 'Gymnasium']],
+        [['VG101', 'Getallen en variabelen', 'toets', 1, 7.6, 1.1], ['VG102', 'Verhoudingen', 'toets', 1, 7.4, 1.3], ['VG103', 'Meetkunde', 'toets', 2, null]], 'Vwo & gymnasium', 'Wiskunde onderbouw'],
+      ['h4a', 'Havo 4 wiskunde A', 4, 'Havo', [['H4wisa1', 'Pieter de Lange', 24, 6.4, 1.4, 21], ['H4wisa2', ME, 23, 6.7, 1.2, 13]],
+        [['H4A01', 'Kansrekening', 'toets', 1, 6.5, 1.3, true], ['H4A02', 'Statistiek', 'se', 1, 6.2, 1.5], ['H4A03', 'Exponentiële verbanden', 'se', 2, null]], 'Havo', 'Wiskunde A & wiskunde C'],
+      ['h4b', 'Havo 4 wiskunde B', 4, 'Havo', [['H4wisb3', 'Lotte Verbeek', 22, 6.1, 1.6, 27]],
+        [['H4B01', 'Functies en grafieken', 'se', 1, 6.0, 1.6], ['H4B02', 'Differentiëren', 'toets', 2, 6.4, 1.4]], 'Havo', 'Wiskunde B'],
+      ['vg4ac', 'Vwo & gymnasium 4 wiskunde A & wiskunde C', 4, 'Vwo, Gymnasium', [['VG4wisa1', 'Samira Bennani', 21, 6.9, 1.2, 10], ['VG4wisa2', 'Pieter de Lange', 20, 7.0, 1.1, 5], ['VG4wisc5', 'Joost van Dalen', 12, 7.2, 1.0, 0]],
+        [['VG4A01', 'Statistiek', 'toets', 1, 6.9, 1.2], ['VG4C01', 'Logica en redeneren', 'toets', 1, 7.4, 1.0], ['VG4AC02', 'Onderzoek in de klas', 'po', 2, 7.2, 1.0]], 'Vwo & gymnasium', 'Wiskunde A & wiskunde C'],
+      ['vg4b', 'Vwo & gymnasium 4 wiskunde B', 4, 'Vwo, Gymnasium', [['VG4wisb3', ME, 19, 6.8, 1.3, 11], ['VG4wisb4', 'Lotte Verbeek', 18, 6.5, 1.5, 17]],
+        [['VG4B01', 'Functies en grafieken', 'toets', 1, 6.7, 1.4], ['VG4B02', 'Vergelijkingen', 'se', 1, 6.4, 1.6], ['VG4B03', 'Differentiëren', 'se', 2, null]], 'Vwo & gymnasium', 'Wiskunde B'],
+      ['vg4d', 'Vwo & gymnasium 4 wiskunde D', 4, 'Vwo, Gymnasium', [['VG4wisd6', ME, 14, 7.5, 1.1, 7]],
+        [['VG4D01', 'Complexe getallen', 'toets', 1, 7.3, 1.2]], 'Vwo & gymnasium', 'Wiskunde D'],
+    ];
+    const CKT = [
+      ['g1', 'Gymnasium 1', 1, 'Gymnasium', [['G1Fla', 'Ruben Hermans', 26, 7.4, 1.1, 4]], [['G101', 'Naamvallen', 'toets', 1, 7.2, 1.2], ['G102', 'Werkwoorden: praesens', 'toets', 1, 7.5, 1.0], ['G103', 'Fabels van Phaedrus', 'toets', 2, null]], 'Gymnasium', 'Latijn onderbouw'],
+      ['g2l', 'Gymnasium 2 Latijn onderbouw', 2, 'Gymnasium', [['G2Fla', 'Claire Bakker', 25, 7.0, 1.3, 8]], [['G2L01', 'Ablativus absolutus', 'toets', 1, 6.8, 1.4], ['G2L02', 'Ovidius, Metamorphosen', 'toets', 2, null]], 'Gymnasium', 'Latijn onderbouw'],
+      ['g2g', 'Gymnasium 2 Grieks onderbouw', 2, 'Gymnasium', [['G2Fgr', 'Ruben Hermans', 25, 6.8, 1.5, 12]], [['G2G01', 'Alfabet en klanken', 'toets', 1, 7.6, 1.0], ['G2G02', 'Werkwoorden: praesens', 'toets', 1, 6.5, 1.6]], 'Gymnasium', 'Grieks onderbouw'],
+      ['g3l', 'Gymnasium 3 Latijn onderbouw', 3, 'Gymnasium', [['G3Ela', 'Ingrid Janssen', 24, 6.9, 1.2, 8]], [['G3L01', 'Participia', 'toets', 1, 6.7, 1.3], ['G3LG01', 'Mythologie in beeld', 'po', 2, 7.4, 0.8, false, 'Ook bij Gymnasium 3 Grieks onderbouw · cijfer van deze groep']], 'Gymnasium', 'Latijn onderbouw'],
+      ['g3g', 'Gymnasium 3 Grieks onderbouw', 3, 'Gymnasium', [['G3Egr', 'Ruben Hermans', 24, 6.6, 1.4, 13]], [['G3G01', 'Aoristus', 'toets', 1, 6.4, 1.5], ['G3LG01', 'Mythologie in beeld', 'po', 2, 7.4, 0.8, false, 'Ook bij Gymnasium 3 Latijn onderbouw · cijfer van deze groep']], 'Gymnasium', 'Grieks onderbouw'],
+      ['g4l', 'Gymnasium 4 Latijnse taal en cultuur', 4, 'Gymnasium', [['G4ltc', 'Claire Bakker', 14, 6.9, 1.1, 7]], [['G4L01', 'Caesar, De bello Gallico', 'se', 1, 6.8, 1.2], ['G4L02', 'Cicero, In Catilinam', 'toets', 2, null]], 'Gymnasium', 'Latijnse taal en cultuur'],
+      ['g4g', 'Gymnasium 4 Griekse taal en cultuur', 4, 'Gymnasium', [['G4gtc', 'Ruben Hermans', 9, 7.3, 1.0, 0]], [['G4G01', 'Homerus, Odyssee', 'se', 1, 7.1, 1.1]], 'Gymnasium', 'Griekse taal en cultuur'],
+      ['g5l', 'Gymnasium 5 Latijnse taal en cultuur', 5, 'Gymnasium', [['G5ltc', 'Ingrid Janssen', 12, 6.7, 1.3, 8]], [['G5L01', 'Vergilius, Aeneis', 'se', 1, 6.6, 1.3]], 'Gymnasium', 'Latijnse taal en cultuur'],
+      ['g5g', 'Gymnasium 5 Griekse taal en cultuur', 5, 'Gymnasium', [['G5gtc', 'Ruben Hermans', 8, 7.0, 1.2, 0]], [['G5G01', 'Herodotus, Historiën', 'se', 1, 7.0, 1.2]], 'Gymnasium', 'Griekse taal en cultuur'],
+      ['g6l', 'Gymnasium 6 Latijnse taal en cultuur', 6, 'Gymnasium', [['G6ltc', 'Claire Bakker', 11, 7.2, 0.9, 0]], [['G6L01', 'Examenauteur: Tacitus', 'se', 1, 7.0, 1.0]], 'Gymnasium', 'Latijnse taal en cultuur'],
+      ['g6g', 'Gymnasium 6 Griekse taal en cultuur', 6, 'Gymnasium', [['G6gtc', 'Ruben Hermans', 7, 7.4, 1.0, 0]], [['G6G01', 'Examenauteur: Plato', 'se', 1, 7.3, 1.1]], 'Gymnasium', 'Griekse taal en cultuur'],
+    ];
+    const C = kt ? CKT : CWI;
+    const soortKeuze = S.soortK ?? P.soortKeuze ?? 'Alle';
+    const vakKeuze = S.vakK ?? P.vakKeuze ?? 'Alle';
+    const ZONDER = kt ? { g4g: ['Gymnasium 4 · leerlingen zonder groep', [['Hugo Maes', 'nieuw op school sinds 1 december, nog geen Latijn of Grieks']]] } : { h4b: ['Havo 4 · leerlingen zonder groep', [['Fenna Rutten', 'instroom vmbo-tl, nog geen wiskundegroep'], ['Ilias Bouzid', 'nieuw op school sinds 4 november']]], vg4d: ['Vwo / gymnasium 4 · leerlingen zonder groep', [['Bo Lambrechts', 'geen groep voor wiskunde']]] };
+    const VN = ['Noor', 'Daan', 'Lotte', 'Mehmet', 'Sanne', 'Bram', 'Yara', 'Thijs', 'Fleur', 'Ravi', 'Ilse', 'Jesse', 'Noa', 'Tobias', 'Mila', 'Owen', 'Sara', 'Luuk', 'Emma', 'Finn'];
+    const AN = ['Bakker', 'Visser', 'Jansen', 'Yilmaz', 'de Vries', 'Smit', 'El Idrissi', 'Mulder', 'de Boer', 'Sharma', 'Brouwer', 'Willems', 'Claes', 'Groen', 'Peeters', 'Haddou', 'Kok', 'Hendriks', 'van Dam', 'Rahman'];
+    let seed = 7; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+    const tr = (d) => d > 1 ? [-50, dark ? '#3DDC84' : '#0E9F4F'] : d >= 0.5 ? [-25, dark ? '#86C99C' : '#4E8F63'] : d > -0.5 ? [0, t.muted] : d >= -1 ? [25, dark ? '#E6A08F' : '#B4654F'] : [50, dark ? '#FF6B5E' : '#D92D20'];
+    const leerling = (base, i, ook) => {
+      const nb = 4 + Math.floor(rnd() * 3);
+      const gs = Array.from({ length: nb }, () => Math.max(2.5, Math.min(9.8, base + (rnd() - 0.5) * 3.4)));
+      const avg = gs.reduce((s, g) => s + g, 0) / nb, last = gs[nb - 1], r = tr(last - avg);
+      return { naam: VN[(i * 7) % 20] + ' ' + AN[(i * 3 + 5) % 20], nr: String(105400 + i), has: true, none: false, leeg: '', avg: this.fmt(avg), ac: gc(avg), last: this.fmt(last), lc: gc(last), rot: r[0], tc: r[1],
+        bars: gs.map((g) => ({ h: Math.round(6 + (g / 10) * 20), c: bc(g) })), lab: 'Cijfers: ' + gs.map((g) => this.fmt(g)).join(', '),
+        ook: !!ook, ookL: ook || '', ookT: ook ? 'Zit ook in ' + ook + '; die kaart staat bij die groep' : '' };
+    };
+    const COL = { toets: '#2F6FD6', se: '#C2540F' };
+    const mix = (h, w, f) => this.lerp(h, w, f);
+    const badge = (code, soort) => {
+      const m = code.match(/^([A-Z]+?)(\d)([A-Z]*)(\d\d)$/);
+      const pre = m ? m[1] + m[2] : '', post = m ? m[3] + m[4] : code;
+      const base = soort === 'se' ? COL.se : COL.toets, diag = soort === 'diag', striped = soort === 'po';
+      const fill = diag ? t.surface2 : striped ? 'repeating-linear-gradient(135deg, ' + base + ' 0 4px, ' + mix(base, '#FFFFFF', 0.5) + ' 4px 8px)' : base;
+      return { pre, post, bd: diag ? '#9AA1AD' : base, bg: fill, fg: diag ? t.muted : '#FFFFFF', ts: striped ? '0 0 2px ' + mix(base, '#000000', 0.4) : 'none',
+        preBg: diag ? 'transparent' : mix(base, dark ? '#1D2128' : '#FFFFFF', dark ? 0.7 : 0.85), preFg: diag ? t.muted : (dark ? mix(base, '#FFFFFF', 0.45) : base) };
+    };
+    const dichtDefault = P.ingeklapt ? (kt ? ['g1', 'g2l', 'g2g'] : ['h1', 'hv1', 'vg1']) : [];
+    const dicht = S.dicht ?? dichtDefault;
+    let li = 0, vorigeJl = null;
+    const cats = [];
+    C.forEach(([key, titel, jl, soort, groepen, toetsen, sk, vk]) => {
+      if ((soortKeuze !== 'Alle' && sk !== soortKeuze) || (vakKeuze !== 'Alle' && vk !== vakKeuze)) return;
+      const zicht = mijn && tab !== 'toetsen' ? groepen.filter((g) => g[1] === ME) : groepen;
+      const heeftMijn = groepen.some((g) => g[1] === ME);
+      if (mijn && !heeftMijn) return;
+      const open = !dicht.includes(key);
+      const nLl = groepen.reduce((s, g) => s + g[2], 0);
+      const gem = groepen.reduce((s, g) => s + g[3] * g[2], 0) / nLl;
+      const cat = {
+        titel, open, openA: open ? 'true' : 'false', rot: open ? 90 : 0, kc: t.accText, lijn: t.border,
+        mt: vorigeJl !== null && vorigeJl !== jl ? 34 : 18,
+        toggle: () => { const d = (this.state.dicht ?? dichtDefault).slice(); const i = d.indexOf(key); if (i < 0) d.push(key); else d.splice(i, 1); this.setState({ dicht: d }); },
+        telling: tab === 'toetsen' ? toetsen.length + ' toetsen · ' + groepen.length + (groepen.length === 1 ? ' groep' : ' groepen') : (mijn && zicht.length < groepen.length ? zicht.length + ' van ' + groepen.length + ' groepen' : groepen.length + (groepen.length === 1 ? ' groep' : ' groepen')) + ' · ' + nLl + ' leerlingen',
+        verz: groepen.length > 1, se: jl >= 4, klassen: groepen.map((g) => g[0]).join(', '), verzSub: nLl + ' leerlingen · ' + groepen.length + ' klassen', verzGem: this.fmt(gem), verzSd: '1,3', verzC: gc(gem), verzOnv: (() => { const p = Math.round(groepen.reduce((s, g) => s + g[5] * g[2], 0) / nLl); return Math.round(p * nLl / 100) + ' onvoldoende (' + p + '%)'; })(), hist: hist(gem, 1.3), histL: 'Cijferverdeling ' + titel,
+        groepen: zicht.map(([naam, docent, n, g, sd, onv, eigenSoort], gi) => {
+          const ll = [];
+          const toon = Math.min(n, tab === 'leerlingen' ? (W < 1200 ? 4 : 6) : 0);
+          for (let k = 0; k < toon; k++) { li++; const ook = key === 'vg4b' && naam === 'VG4wisb3' && k === 1 ? 'VG4wisd6' : key === 'vg4d' && k === 0 ? 'VG4wisb3' : key === 'g4l' && k === 1 ? 'G4gtc' : key === 'g4g' && k === 0 ? 'G4ltc' : key === 'g5l' && k === 2 ? 'G5gtc' : key === 'g5g' && k === 1 ? 'G5ltc' : null; ll.push(leerling(g, li, ook)); }
+          return { naam, docent, n, soort: eigenSoort || soort, mijn: docent === ME, se: jl >= 4, gem: this.fmt(g), sd: this.fmt(sd), gc: gc(g), onv: Math.round(onv * n / 100) + ' onvoldoende (' + onv + '%)', hist: hist(g, sd), histL: 'Cijferverdeling ' + naam, oc: onv >= 20 ? (dark ? '#FF8A80' : '#B42318') : t.muted,
+            namen: 'Ayoub, Bram, Daan, Dex, Esmée, Hanna, Joep, Julian, Lars, Levi, Luuk, Maud, Mila, Noor, Pim, Roos, Sem, Tess',
+            kopC: t.text, kopSub: docent + ' · ' + n + ' leerlingen', ll, meer: n > toon, meerL: '… en nog ' + (n - toon) + ' leerlingen' };
+        }),
+        toetsen: toetsen.map(([code, tt, soortT, per, g, sd, stapel, ook], i) => {
+          const prev = toetsen[i - 1];
+          return Object.assign(badge(code, soortT), { titel: tt, per: !prev || prev[3] !== per ? 'Periode ' + per : '', sub: soortT === 'se' ? 'SE · weging 2' : soortT === 'po' ? 'Praktische opdracht · projectgroepen' : soortT === 'diag' ? 'Diagnostisch · telt niet mee' : 'Weging 1',
+            heeft: g != null, leeg: g == null, gem: g != null ? this.fmt(g) : '', sd: sd != null ? this.fmt(sd) : '', gc: g != null ? gc(g) : t.muted,
+            obs: g != null ? [['✏️', 3 - (i % 2)], ['📐', 1 + (i % 3)], ['📈', 1 + (i % 2)]].slice(0, 2 + (i % 2)).map(([e2, n2]) => ({ e: e2, n: n2 })) : [], stapel: !!stapel, ook: !!ook, ookL: ook || '',
+            soortL: { toets: 'Toets', se: 'SE-toets', po: 'Praktische opdracht', diag: 'Diagnostisch' }[soortT], punten: (soortT === 'po' ? '35 punten · rubric' : (34 + (i * 7) % 15) + ' punten') + ' · weging rapport 1' + (soortT === 'se' || jl >= 4 ? ' · SE 2' : ''),
+            rtti: soortT !== 'po', r: 3 + (i % 3), t1: 17 + (i * 3) % 9, t2: 7 + (i % 4) * 2, i: 5 + (i % 4),
+            hist: g != null ? hist(g, sd) : [], nLl: groepen.reduce((s2, x) => s2 + x[2], 0), onv: g != null ? (() => { const p2 = Math.max(0, Math.round((5.5 - g + 1.6) * 9)); const n3 = groepen.reduce((s2, x) => s2 + x[2], 0); const k2 = Math.round(p2 * n3 / 100); return k2 + (k2 === 1 ? ' onvoldoende' : ' onvoldoendes') + ' (' + p2 + '%)'; })() : '' });
+        }),
+      };
+      cats.push(cat);
+      if (tab === 'leerlingen' && ZONDER[key]) {
+        const [zt, zl] = ZONDER[key];
+        cats.push({ titel: zt, open: true, openA: 'true', rot: 90, kc: t.amberFg, lijn: t.border, mt: 18, toggle: () => {}, telling: zl.length + ' leerlingen · niet in een wiskundegroep',
+          verz: false, groepen: [{ naam: 'Zonder groep', kopC: t.amberFg, kopSub: 'Plaats ze in een groep via Groepen › groep bewerken (voorzitter of secretaris)', meer: false, meerL: '',
+            ll: zl.map(([naam, waarom], k) => ({ naam, nr: String(105480 + k), has: false, none: true, leeg: waarom, ook: false, ookL: '', ookT: '', bars: [] })) }], toetsen: [] });
+      }
+      vorigeJl = jl;
+    });
+    const tabs = [['leerlingen', 'Leerlingen'], ['groepen', 'Groepen'], ['toetsen', 'Toetsen'], ['rub', 'Rubrics'], ['obs', 'Observaties'], ['opd', 'Opdrachten']].map(([k, l]) => ({ l, cur: k === tab ? 'page' : 'false', c: k === tab ? t.text : t.muted, fw: k === tab ? 600 : 400, bar: k === tab ? '#2F6FD6' : 'transparent', go: () => { if (['leerlingen', 'groepen', 'toetsen'].includes(k)) this.setState({ tab: k }); } }));
+    const radios = (kt ? [] : [{ l: 'Schoolsoort', key: 'soortK', cur: soortKeuze, opts: ['Alle', 'Havo', 'Havo / vwo', 'Vwo & gymnasium'] }]).concat([{ l: 'Vak', key: 'vakK', cur: vakKeuze, opts: kt ? ['Alle', 'Latijn onderbouw', 'Grieks onderbouw', 'Latijnse taal en cultuur', 'Griekse taal en cultuur'] : ['Alle', 'Wiskunde onderbouw', 'Wiskunde A & wiskunde C', 'Wiskunde B', 'Wiskunde D'] }])
+      .map((g) => ({ l: g.l, naam: 'gk-' + g.key, opts: g.opts.map((o) => ({ l: o, on: o === g.cur, go: () => this.setState({ [g.key]: o }) })) }));
+    const fgroups = kt ? [
+      { l: 'Jaarlaag', opts: [['Klas 1', true], ['Klas 2', true], ['Klas 3', true], ['Klas 4', true], ['Klas 5', true], ['Klas 6', true]] },
+    ] : [
+      { l: 'Jaarlaag', opts: [['Klas 1', true], ['Klas 2', false], ['Klas 3', false], ['Klas 4', true], ['Klas 5', false], ['Klas 6', false]] },
+    ];
+    fgroups.forEach((g) => { g.allesNiets = !g.geen; g.opts = g.opts.map(([l, on]) => ({ l, on })); });
+    const woord = { groepen: 'groepen', leerlingen: 'leerlingen', toetsen: 'toetsen' }[tab];
+    const eigenOpts = [[false, 'Alle ' + woord], [true, 'Eigen ' + woord]].map(([v, l]) => ({ l, on: mijn === v, sub: tab === 'leerlingen' && !v, go: () => this.setState({ mijn: v }) }));
+    const titel = { groepen: 'Groepen', leerlingen: 'Leerlingen', toetsen: 'Toetsen' }[tab];
+    const nGroepen = cats.reduce((s, c) => s + (c.groepen ? c.groepen.length : 0), 0);
+    const stripe = (c2) => 'repeating-linear-gradient(135deg, ' + c2 + ' 0 3px, ' + this.lerp(c2, '#FFFFFF', 0.5) + ' 3px 6px)';
+    const legenda = [['Toets', '#2F6FD6', '#2F6FD6'], ['Praktische opdracht', stripe('#2F6FD6'), '#2F6FD6'], ['SE-toets', '#C2540F', '#C2540F'], ['SE praktische opdracht', stripe('#C2540F'), '#C2540F'], ['Diagnostisch', t.surface2, '#9AA1AD']].map(([l, bg, bd]) => ({ l, bg, bd }));
+    const knoppen = tab === 'toetsen' ? [{ l: '+ PO', bd: '1px solid ' + t.field, bg: t.surface, fg: t.text }, { l: '+ Toets', bd: '0', bg: '#2F6FD6', fg: '#FFFFFF' }] : [];
+    return { mijn, zonderC: mijn ? t.muted : t.text, zonderCur: mijn ? 'not-allowed' : 'pointer', zonderTitel: mijn ? 'Alleen bij Alle leerlingen' : 'Leerlingen die in geen groep van de sectie zitten', radios, legenda, knoppen, padL: W < 1200 ? 16 : 28, padR: W < 1200 ? 16 : 28, lCols: W < 1200 ? 2 : 3, t, W, H, tabs, fgroups, eigenOpts, cats, titel, zoekL: { groepen: 'Zoek groep', leerlingen: 'Zoek leerling', toetsen: 'Zoek toets' }[tab], gCols: W < 1200 ? 2 : 3,
+      teller: tab === 'leerlingen' ? '116 leerlingen van 837' : cats.length + ' categorieën',
+      chips: [].concat(mijn ? [{ l: 'Eigen ' + woord, weg: () => this.setState({ mijn: false }) }] : [], soortKeuze !== 'Alle' ? [{ l: soortKeuze, weg: () => this.setState({ soortK: 'Alle' }) }] : [], vakKeuze !== 'Alle' ? [{ l: vakKeuze, weg: () => this.setState({ vakK: 'Alle' }) }] : [], kt ? [] : [{ l: 'Klas 1', weg: () => {} }, { l: 'Klas 4', weg: () => {} }]),
+      heeftChips: mijn || !kt || soortKeuze !== 'Alle' || vakKeuze !== 'Alle',
+      sectieL: kt ? '🏛️ Klassieke talen' : '📐 Wiskunde', ini: kt ? 'RH' : 'AB',
+      isGroep: tab === 'groepen', isLeer: tab === 'leerlingen', isToets: tab === 'toetsen',
+      mijnA: mijn ? 'true' : 'false', mijnBg: mijn ? '#2F6FD6' : t.field, mijnX: mijn ? 21 : 3,
+      toggleMijn: () => this.setState({ mijn: !mijn }),
+      allesL: dicht.length ? 'Alles uitklappen' : 'Alles inklappen',
+      toggleAlles: () => this.setState({ dicht: dicht.length ? [] : C.map((c) => c[0]) }),
+      sideW: W < 1200 ? 220 : 260, groepMin: W < 1200 ? 320 : 380, tCols: W < 1200 ? 2 : 3 };
+  }
+}
+</script>
+</body>
+</html>

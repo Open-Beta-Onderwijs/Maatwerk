@@ -21,6 +21,10 @@ type ExamKind = 'toets' | 'po';
 export interface Exam {
   id: string;
   subject?: string;
+  /** 1.3 (M3 decision 58): vak keys; replaces `subcategory` and `subcategories`. */
+  vakken?: string[];
+  /** 1.3 (M3 decision 47): the groups that take it; absent: every matching group. */
+  groepen?: string[];
   /** Wiskunde: one subcategory (`onderbouw`, `wisa`-`wisd`); several: `subcategories`. */
   subcategory?: string | null;
   /** Wiskunde bovenbouw of several subcategories (decision 188, `wis-subs.ts`). */
@@ -138,6 +142,8 @@ export interface Group {
   id: string;
   name: string;
   subject?: string;
+  /** 1.3 (M3 decision 58): the vak key; absent when unknown (M3 decision 63). */
+  vak?: string;
   jaarlaag?: string | number;
   student_ids: StudentId[];
   /** The group's teachers (user ids); their scores are theirs to change (step 35). */
@@ -152,6 +158,27 @@ export interface Meta {
   createdAt: string | null;
   updatedBy: string | null;
   updatedAt: string;
+}
+
+/** `school.json` `vakken.<key>` (1.3, `maatwerk_core::vakken::model::Vak`). */
+export interface Vak {
+  naam: string;
+  /** The vakcode per table of Bijlage VI; absent for an own vak (`x-…`). */
+  codes?: { havoVwo?: string; vmbo?: string };
+  /** `'1'`-`'6'`. */
+  jaarlagen: string[];
+  schoolsoorten: string[];
+  /** Badge letter A-Z. */
+  letter?: string | null;
+  /** Other names in a CSV import. */
+  csv?: string[];
+}
+
+/** What a sectie always takes together (M3 decision 43). */
+export interface Combinaties {
+  schoolsoorten: string[][];
+  /** Vak keys. */
+  vakken: string[][];
 }
 
 /** Format v3 (F-14): "score on question `vraag` below `onder`" -> these opdrachten. */

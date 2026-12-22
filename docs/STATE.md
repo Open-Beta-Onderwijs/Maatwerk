@@ -2,25 +2,19 @@
 
 # State
 
-Last updated: 2026-12-21 (M2 close-out)
-Branch: `chore/M2-closeout`
+Last updated: 2026-12-22 (M3.1 finished)
+Branch: `step/M3.1-vak-model`
 
-## Phases 1-2 in short
+Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-- **Phase 1** (steps 0-10, tags `step-00` … `step-10`, `v0.2.0-parity` … `v0.3.x`): the
-  Electron app ported to Rust + Tauri 2 with a TypeScript UI.
-- **Phase 2** (steps 12-56, tags `step-13` … `step-56`, `v0.4.0` … `v1.0.0`): redesign, data
-  format v3 (encrypted, normalised), `maatwerk-grades`, toetsen, PO, observaties, opdrachten,
-  three-OS builds. **1.0.0 released on 2026-12-18.** Step 56 set up phase 3 (milestones).
-- Archive: `docs/archive/` (`README.md` says what is where); STATE up to step 55 is
-  `docs/archive/phase-2/STATE.md`, step 56 is `docs/archive/phase-2/state/step-56.md`.
+Next: the next step of `PLAN.md` (M3.2), after the merge of M3.1.
 
-**Current step:** none. M2 (1.2, Second admin) is done and archived in `docs/archive/M2/`
-(M1 in `docs/archive/M1/`).
+- The user repeated `maatwerk-cli migrate --dry-run` on real data after the review fixes
+  (2026-12-22): looks good.
+- Note for M3.2: split `migrate_13.rs` first (review M3.1 n2).
+- Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
+  under "Meer tonen"; the beroepsgerichte vakken belong there too.
 
 ## Open questions
 
 None.
-
-Next: plan M3 "Vakken" in Claude desktop (step sections in `PLAN.md` section 4), then
-`/next-step`.

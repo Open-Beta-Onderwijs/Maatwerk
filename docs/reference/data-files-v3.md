@@ -391,6 +391,54 @@ gebruikers/<id>.json   { ..., isAdmin: true, pinHash: <phc>, pinTemporary: <phc>
 - No `minAppVersion` raise: a 1.1 app logs a temporary-PIN admin in without the forced change.
   Only the admin who typed that PIN knows it.
 
+## Vakken (1.3)
+
+M3 decisions 32-39, 43, 47, 53, 57-59, 61, 69, 77. **Defined in M3.1, written from M3.2 on**: the
+migration of 1.3 writes these fields; until then the app reads and writes the shapes above.
+
+```
+school.json   vakken:  { <vak>: { naam, codes: { havoVwo, vmbo }, jaarlagen, schoolsoorten,
+                                  letter, csv } }
+              secties: { <sectie>: { ..., naam, emoji, vakken: [<vak>],
+                                     combinaties: { schoolsoorten: [[...]], vakken: [[<vak>]] },
+                                     combinatiesBevestigd } }
+<year>/groups/<id>.json   vak: <vak>
+<year>/exams/<id>.json    vakken: [<vak>], groepen: [<group id>]
+observaties/<id>.json     subjects: [<vak>]
+opdrachten/<id>/opdracht.json   vakken: [<vak>]
+templates/rtti/<vak>_<jaar>.json
+```
+
+- **Vak key**: the 4-digit havo/vwo vakcode, else the vmbo vakcode, else an own code `x-<slug>`
+  (lower-case letters, digits, hyphens) for a vak without a legal code. `codes` holds the code per
+  table of Bijlage VI (biologie: `havoVwo` `1018`, `vmbo` `0191`); an own vak has no `codes`. The
+  tables ship with the app (`assets/vakcodes/bijlage-vi.json`, `maatwerk_core::vakken::catalogue`).
+- **`jaarlagen`** `"1"`-`"6"` and **`schoolsoorten`**: where the school teaches the vak. A
+  schoolsoort needs a code in that column (no wiskunde C on havo; the vwo column counts for Vwo
+  and Gymnasium), and no jaarlaag goes past the last one of its schoolsoorten (vmbo 4, havo 5,
+  vwo and gymnasium 6).
+- **`letter`** (A-Z, optional): the vak letter in the exam badge. Two vakken of a sectie that
+  share a jaarlaag have different letters; both without one only when they share no schoolsoort.
+- **`csv`** (optional): other names the CSV import accepts.
+- **Sectie**: the login unit. Its key stays `wi`, `nat`, `bio`, `schk`; a new one is a slug (`kt`)
+  and safe as a folder name (`<year>/scores/<sectie>/`). `vakken` is in display order. A vak is in
+  at most one sectie; only this list says which, the vak itself does not. The schoolsoorten of a
+  sectie are those of its vakken (not stored).
+- **`combinaties`**: sets of two or more that always go together, in every jaarlaag. An item is in
+  one set at most; the vakken are the sectie's, share a jaarlaag and are not on the fixed list of
+  pairs a student can take together (`assets/vakcodes/niet-combineerbaar.json`: wiskunde D with
+  A, B and C). `combinatiesBevestigd` `false` or absent: derived by the migration, the bestuur
+  still sees the notice.
+- **Group** `vak` replaces `subcategory`; absent when it cannot be derived (the group then fits
+  every exam of the sectie). **Exam** `vakken` replaces `subcategory` and `subcategories`;
+  `groepen` are the groups that take it, absent: every matching group. `subject` stays the sectie
+  key in both.
+- **`volgnummer`** stays jaarlaag × 100 + a sequence, counted per category (schoolsoort, jaarlaag,
+  vak, with the combinations).
+- `validate-data`, only when `school.json` has `vakken`: every rule above on `school.json`, and a
+  group or exam with a vak of another sectie or of none (errors). A `groepen` entry without a
+  group is reported as missing.
+
 ## `validate-data`
 
 Review 1.0 adds (warnings): an `n_term` that is not a number or outside 0-3, a question without a

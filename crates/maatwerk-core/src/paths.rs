@@ -431,8 +431,14 @@ mod tests {
             }
         }
 
+        /// Without the reserved names (`pRN`): `parse` refuses those (`rejects_unsafe_paths`).
         #[test]
-        fn resolved_paths_stay_under_root(segs in proptest::collection::vec("[a-zA-Z0-9_-]{1,8}", 1..5)) {
+        fn resolved_paths_stay_under_root(
+            segs in proptest::collection::vec(
+                "[a-zA-Z0-9_-]{1,8}".prop_filter("reserved", |s| !is_reserved_windows_name(s)),
+                1..5,
+            )
+        ) {
             let tmp = tempfile::tempdir().unwrap();
             let dd = DataDir::open(tmp.path()).unwrap();
             let rel = RelPath::parse(&segs.join("/")).unwrap();

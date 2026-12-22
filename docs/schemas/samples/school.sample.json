@@ -3,6 +3,30 @@
   "ondertitel": "Scholengemeenschap Voorbeeld",
   "motto": "Leren door te doen",
   "schoolsoort": ["Havo", "Vwo"],
+  "vakken": {
+    "1023": {
+      "naam": "Natuurkunde",
+      "codes": { "havoVwo": "1023" },
+      "jaarlagen": ["2", "3", "4", "5", "6"],
+      "schoolsoorten": ["Havo", "Vwo"]
+    },
+    "x-wisob": {
+      "naam": "Wiskunde onderbouw",
+      "jaarlagen": ["1", "2", "3"],
+      "schoolsoorten": ["Havo", "Vwo"],
+      "csv": ["wi"]
+    }
+  },
+  "secties": {
+    "nat": { "naam": "Natuurkunde", "vakken": ["1023"], "voorzitter": "gebr-1700000000001" },
+    "wi": {
+      "naam": "Wiskunde",
+      "emoji": "📐",
+      "vakken": ["x-wisob"],
+      "combinaties": { "schoolsoorten": [["Havo", "Vwo"]], "vakken": [] },
+      "combinatiesBevestigd": true
+    }
+  },
   "logo": "fotos/school-logo.png",
   "watermerk": "fotos/school-watermerk.svg"
 }

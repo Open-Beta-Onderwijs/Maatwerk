@@ -43,6 +43,8 @@
   ],
   "obs_ids": ["obs-1700000000100"],
   "subject": "nat",
+  "vakken": ["1023"],
+  "groepen": ["3a-nat-2025-2026"],
   "volgnummer": 301,
   "opdrachten": {
     "obs-1700000000100": ["opdracht_1700000000200"]

@@ -361,7 +361,15 @@ export class MockRights {
       : 'Alleen de beheerder mag gebruikers toevoegen, verwijderen of hun gegevens wijzigen (Beheer › Gebruikers).';
   }
 
+  /** As `vakken::model::sectie_keys`: the secties of a 1.3 school, else the four of before. */
+  sectieKeys(): string[] {
+    const school = this.schoolJson();
+    const keys = school.vakken === undefined ? [] : Object.keys(school.secties ?? {});
+    return keys.length ? keys : ['nat', 'bio', 'schk', 'wi'];
+  }
+
   schoolJson(): {
+    vakken?: unknown;
     secties?: Record<string, { voorzitter?: string; secretaris?: string; gast?: boolean }>;
   } {
     try {

@@ -1,0 +1,158 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>138 · Bouwsteen: Instellingen › Combinatievakken / -groepen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cb-m{border-collapse:separate;border-spacing:0;overflow:clip}
+.cb-m th,.cb-m td{padding:8px 12px;text-align:center}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+  <header style="height: 52px; flex: none; display: flex; align-items: stretch; gap: 2px; padding: 0 16px 0 18px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 22px">
+      <svg width="26" height="26" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 18px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="7"><a href="#" aria-current="{{tb.cur}}" style="display: flex; align-items: center; padding: 0 {{tabPad}}px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}; white-space: nowrap">{{tb.l}}</a></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center; gap: 10px"><span style="font-size: 12px; color: {{t.muted}}">📐 Wiskunde · voorzitter</span><span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 9px; border: 2px solid #13866E; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">PdL</span></div>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <div style="width: {{navW}}px; flex: none; box-sizing: border-box; padding: 22px 14px 24px 22px; border-right: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0 0 18px 4px; font-size: 20px; font-weight: 600">Instellingen</h1>
+      <span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}; padding: 0 12px 6px">SECTIE WISKUNDE</span>
+      <sc-for list="{{nav}}" as="n" hint-placeholder-count="2"><a href="#" aria-current="{{n.cur}}" style="min-height: 36px; border-radius: 8px; padding: 6px 12px; box-sizing: border-box; text-decoration: none; background: {{n.bg}}; color: {{n.c}}; font-weight: {{n.fw}}; box-shadow: inset 3px 0 0 {{n.bar}}; display: flex; align-items: center; gap: 8px">{{n.l}}<sc-if value="{{n.isNew}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: {{t.accSoft}}; color: {{t.accText}}">nieuw</span></sc-if></a></sc-for>
+    </div>
+
+    <main style="flex: 1; min-width: 0; overflow: hidden; box-sizing: border-box; padding: 24px 28px 40px">
+      <div style="max-width: 980px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; flex-direction: column; gap: 6px"><h2 style="margin: 0; font-size: 20px; font-weight: 650">Combinatievakken / -groepen</h2><p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.muted}}; max-width: 740px">Wat je hier combineert, staat in Groepen, Leerlingen en Toetsen onder één kopje met één verzamelkaart, en is één keuze in de filters Schoolsoort en Vak. Een combinatie geldt in alle jaarlagen. Een groep die zelf meer schoolsoorten heeft (een havo/vwo-klas), blijft een eigen kopje. Alleen voorzitter en secretaris wijzigen dit.</p></div>
+
+        <sc-if value="{{melding}}" hint-placeholder-val="{{ true }}">
+          <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: {{t.amberBg}}; border: 1px solid {{t.amberBd}}; color: {{t.amberFg}}">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+            <span style="flex: 1; font-size: 13px; line-height: 1.45">Bij het bijwerken naar 1.3 heeft Maatwerk deze combinaties afgeleid uit gemengde groepen (VG4wisa1, VG5wisb3 …) en gedeelde toetsen (VG4AC02). Kloppen ze? Tot je ze accepteert, zien de voorzitter en secretaris deze melding.</span>
+            <button onClick="{{akkoord}}" style="height: 30px; border: 1px solid {{t.amberBd}}; background: transparent; color: {{t.amberFg}}; border-radius: 7px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">Accepteren</button>
+          </div>
+        </sc-if>
+
+        <div style="display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 16px; align-items: start">
+          <sc-for list="{{kaarten}}" as="k" hint-placeholder-count="2">
+            <section aria-label="{{k.titel}}" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px">
+              <div style="display: flex; align-items: flex-start; gap: 10px"><div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">{{k.titel}}</h3><span style="font-size: 12px; color: {{t.muted}}">{{k.sub}}</span></div><sc-if value="{{isA}}" hint-placeholder-val="{{ true }}"><button onClick="{{k.open}}" style="height: 30px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.text}}; border-radius: 7px; padding: 0 10px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap">+ Combinatie</button></sc-if></div>
+
+              <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+                <sc-for list="{{k.rijen}}" as="r" hint-placeholder-count="1">
+                  <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface3}}; flex-wrap: wrap">
+                    <sc-for list="{{r.delen}}" as="d" hint-placeholder-count="2"><sc-if value="{{d.amp}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="font-weight: 700; color: {{t.muted}}">&amp;</span></sc-if><span style="height: 28px; display: flex; align-items: center; padding: 0 12px; border-radius: 999px; background: {{t.accSoft}}; color: {{t.accText}}; font-size: 13px; font-weight: 600; white-space: nowrap">{{d.l}}</span></sc-for>
+                    <sc-if value="{{r.afgeleid}}" hint-placeholder-val="{{ false }}"><span title="Afgeleid bij het bijwerken naar 1.3" style="font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: {{t.amberBg}}; color: {{t.amberFg}}">afgeleid</span></sc-if>
+                    <span style="flex: 1; min-width: 80px; font-size: 12px; color: {{t.muted}}; text-align: right">{{r.gevolg}}</span>
+                    <button aria-label="Combinatie {{r.naam}} opheffen" style="width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: {{t.muted}}; font: inherit; cursor: pointer">✕</button>
+                  </div>
+                </sc-for>
+                <sc-if value="{{k.leeg}}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; color: {{t.muted}}; font-style: italic">Nog niets gecombineerd.</span></sc-if>
+                <sc-if value="{{k.kiezen}}" hint-placeholder-val="{{ false }}">
+                  <div style="display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 10px; border: 2px solid #2F6FD6">
+                    <span style="font-size: 13px; font-weight: 600">Nieuwe combinatie: kies er twee of meer</span>
+                    <div role="group" aria-label="{{k.titel}} kiezen" style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{k.opties}}" as="o" hint-placeholder-count="4"><button aria-pressed="{{o.on}}" disabled="{{o.dis}}" title="{{o.title}}" style="height: 30px; border-radius: 999px; padding: 0 12px; border: 1px solid {{o.bd}}; background: {{o.bg}}; color: {{o.fg}}; opacity: {{o.op}}; font: inherit; font-size: 13px; font-weight: {{o.fw}}; cursor: pointer">{{o.l}}</button></sc-for></div>
+                    <span style="font-size: 12px; color: {{t.muted}}">{{k.kiesHint}}</span>
+                    <div style="display: flex; justify-content: flex-end; gap: 8px"><button onClick="{{sluit}}" style="height: 32px; border: 1px solid {{t.field}}; background: {{t.surface}}; color: {{t.text}}; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Annuleren</button><button onClick="{{sluit}}" style="height: 32px; border: 0; background: #2F6FD6; color: #FFFFFF; border-radius: 8px; padding: 0 14px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Combineren</button></div>
+                  </div>
+                </sc-if>
+              </sc-if>
+
+              <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+                <table class="cb-m" style="font-size: 13px; border: 1px solid {{t.border}}; border-radius: 10px">
+                  <thead><tr style="background: {{t.surface3}}"><sc-for list="{{k.kop}}" as="h" hint-placeholder-count="5"><th scope="col" style="font-size: 12px; font-weight: 600; color: {{t.muted}}; border-bottom: 1px solid {{t.border}}; white-space: nowrap">{{h}}</th></sc-for></tr></thead>
+                  <tbody>
+                    <sc-for list="{{k.matrix}}" as="m" hint-placeholder-count="4">
+                      <tr><th scope="row" style="text-align: left; font-weight: 600; border-top: 1px solid {{t.line}}; white-space: nowrap">{{m.l}}</th><sc-for list="{{m.cellen}}" as="c" hint-placeholder-count="4"><td style="border-top: 1px solid {{t.line}}; background: {{c.bg}}"><sc-if value="{{c.box}}" hint-placeholder-val="{{ true }}"><input type="checkbox" aria-label="{{c.label}}" defaultChecked="{{c.on}}" disabled="{{c.dis}}" title="{{c.title}}" style="width: 16px; height: 16px; margin: 0; accent-color: #2F6FD6"></sc-if><sc-if value="{{c.streep}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="color: {{t.field}}">·</span></sc-if></td></sc-for></tr>
+                    </sc-for>
+                  </tbody>
+                </table>
+                <span style="font-size: 12px; color: {{t.muted}}; line-height: 1.5">{{k.matrixHint}}</span>
+              </sc-if>
+            </section>
+          </sc-for>
+        </div>
+
+        <section aria-label="Gevolg" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 12px">
+          <h3 style="margin: 0; font-size: 15px; font-weight: 600">Zo wordt het in Groepen en Toetsen</h3>
+          <div style="display: grid; grid-template-columns: repeat({{vbCols}}, minmax(0, 1fr)); gap: 18px">
+            <sc-for list="{{voorbeeld}}" as="v" hint-placeholder-count="3">
+              <div style="display: flex; flex-direction: column; gap: 7px"><span style="font-size: 12px; font-weight: 700; color: {{t.muted}}">{{v.kop}}</span>
+                <sc-for list="{{v.regels}}" as="r" hint-placeholder-count="4"><span style="display: flex; align-items: center; gap: 8px; font-size: 13px"><sc-if value="{{v.radio}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; border: {{r.rb}}; flex: none"></span></sc-if><sc-if value="{{v.kopjes}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="color: {{t.accText}}; font-size: 11px">▸</span></sc-if><span style="font-weight: {{r.fw}}; color: {{r.c}}; text-transform: {{v.tt}}; font-size: {{v.fs}}px; letter-spacing: {{v.ls}}">{{r.l}}</span></span></sc-for>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B"],"default":"A"},"kiezen":{"editor":"enum","options":["geen","schoolsoorten","vakken"],"default":"geen"},"melding":{"editor":"boolean","default":true},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { kiezen: null, melding: null }; }
+  renderVals() {
+    const P = this.props, S = this.state;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 960;
+    const v = P.variant ?? 'A';
+    const kiezen = S.kiezen ?? P.kiezen ?? 'geen';
+    const melding = S.melding ?? (P.melding ?? true);
+    const narrow = W < 1200;
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', surface3: '#22262E', border: '#30363F', line: '#262B33', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633', amberBg: '#3A2E17', amberFg: '#E9B95A', amberBd: '#7A5A1E', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', surface3: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A', amberBg: '#FDF1DC', amberFg: '#8A5A00', amberBd: '#F0C36D', logoInk: '#2E3E50', logoStroke: 'none' };
+    const tabs = ['Leerlingen', 'Groepen', 'Toetsen', 'Rubrics', 'Observaties', 'Opdrachten', 'Instellingen'].map((l) => { const on = l === 'Instellingen'; return { l, cur: on ? 'page' : 'false', c: on ? t.text : t.muted, fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent' }; });
+    const nav = [['RTTI-uitleg', false], ['Combinatievakken / -groepen', true]].map(([l, on]) => ({ l, isNew: on, cur: on ? 'page' : 'false', bg: on ? t.accSoft : 'transparent', c: on ? t.accText : t.text, fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent' }));
+    const rij = (delen, afgeleid, gevolg) => ({ naam: delen.join(' & '), delen: delen.map((l, i) => ({ l, amp: i > 0 })), afgeleid, gevolg });
+    const chip = (l, on, dis, title) => ({ l, on: on ? 'true' : 'false', dis: !!dis, title: title || l, bd: on ? '#2F6FD6' : t.field, bg: on ? t.accSoft : t.surface, fg: on ? t.accText : t.text, fw: on ? 600 : 400, op: dis ? 0.45 : 1 });
+    const cel = (on, dis, label, title) => ({ box: true, streep: false, on, dis: !!dis, label, title: title || label, bg: on ? t.accSoft : 'transparent' });
+    const leeg = { box: false, streep: true, bg: t.surface3 };
+    const SO = ['Havo', 'Vwo', 'Gymnasium'];
+    const VK = ['Wiskunde onderbouw', 'Wiskunde A', 'Wiskunde B', 'Wiskunde C', 'Wiskunde D'];
+    const kaarten = [
+      { titel: 'Schoolsoorten combineren', sub: 'Schoolsoorten van de groepen in deze sectie: Havo, Vwo, Gymnasium (en havo/vwo-klassen)',
+        rijen: [rij(['Vwo', 'Gymnasium'], true, 'Vwo & gymnasium 1 … 6')], leeg: false, kiezen: kiezen === 'schoolsoorten',
+        opties: SO.map((l) => chip(l, l === 'Havo' || l === 'Vwo', l === 'Gymnasium', l === 'Gymnasium' ? 'Zit al in Vwo & gymnasium' : l)),
+        kiesHint: 'Gymnasium zit al in een combinatie. Kies je Havo en Vwo, dan worden Havo, Vwo en Gymnasium samen één combinatie.',
+        open: () => this.setState({ kiezen: 'schoolsoorten' }),
+        kop: ['', 'Havo', 'Vwo', 'Gymnasium'],
+        matrix: SO.map((r, i) => ({ l: r, cellen: SO.map((c, j) => j <= i ? leeg : cel(r === 'Vwo' && c === 'Gymnasium', false, r + ' en ' + c + ' combineren')) })),
+        matrixHint: 'Een vinkje combineert twee schoolsoorten. Vinkjes bij Havo × Vwo én Vwo × Gymnasium maken één combinatie van alle drie.' },
+      { titel: 'Vakken combineren', sub: 'Alleen vakken die in dezelfde jaarlagen gegeven worden',
+        rijen: [rij(['Wiskunde A', 'Wiskunde C'], true, 'Vwo 4 wiskunde A & wiskunde C')], leeg: false, kiezen: kiezen === 'vakken',
+        opties: VK.map((l) => chip(l, l === 'Wiskunde B', l !== 'Wiskunde B', l === 'Wiskunde onderbouw' ? 'Andere jaarlagen (1-3)' : (l === 'Wiskunde A' || l === 'Wiskunde C') ? 'Zit al in Wiskunde A & wiskunde C' : l === 'Wiskunde D' ? 'Kan niet met wiskunde B: een leerling kan beide volgen' : l)),
+        kiesHint: 'Wiskunde onderbouw kan niet: andere jaarlagen. Wiskunde D kan niet met wiskunde B: een leerling kan beide volgen en zou dan twee keer in één verzamelkaart staan.',
+        open: () => this.setState({ kiezen: 'vakken' }),
+        kop: ['', 'Wis OB', 'Wis A', 'Wis B', 'Wis C', 'Wis D'],
+        matrix: VK.map((r, i) => ({ l: r, cellen: VK.map((c, j) => { const bd = r === 'Wiskunde B' && c === 'Wiskunde D'; return j <= i ? leeg : cel(r === 'Wiskunde A' && c === 'Wiskunde C', i === 0 || bd, r + ' en ' + c + ' combineren', i === 0 ? 'Andere jaarlagen' : bd ? 'Kan niet: een leerling kan beide volgen' : ''); }) })),
+        matrixHint: 'Wiskunde onderbouw is grijs: geen gemeenschappelijke jaarlagen met A tot en met D. Wiskunde B × D is grijs: een leerling kan beide volgen.' },
+    ];
+    const rb = (on) => on ? '4px solid #2F6FD6' : '1.5px solid ' + t.field;
+    const voorbeeld = [
+      { kop: 'Filter Schoolsoort', radio: true, kopjes: false, tt: 'none', fs: 13, ls: '0', regels: [['Alle', true], ['Havo', false], ['Havo / vwo', false], ['Vwo & gymnasium', false]].map(([l, on]) => ({ l, rb: rb(on), fw: 400, c: t.text })) },
+      { kop: 'Filter Vak', radio: true, kopjes: false, tt: 'none', fs: 13, ls: '0', regels: [['Alle', true], ['Wiskunde onderbouw', false], ['Wiskunde A & wiskunde C', false], ['Wiskunde B', false], ['Wiskunde D', false]].map(([l, on]) => ({ l, rb: rb(on), fw: 400, c: t.text })) },
+      { kop: 'Kopjes (klas 1 en 4)', radio: false, kopjes: true, tt: 'uppercase', fs: 11, ls: '1px', regels: ['Havo 1', 'Havo / vwo 1', 'Vwo & gymnasium 1', 'Havo 4 wiskunde A', 'Havo 4 wiskunde B', 'Vwo & gymnasium 4 wiskunde A & wiskunde C', 'Vwo & gymnasium 4 wiskunde B', 'Vwo & gymnasium 4 wiskunde D'].map((l) => ({ l, rb: '', fw: 700, c: t.accText })) },
+    ];
+    return { t, W, H, tabs, nav, kaarten, voorbeeld, melding, isA: v === 'A', isB: v === 'B',
+      navW: narrow ? 220 : 270, tabPad: narrow ? 7 : 12, cols: narrow ? 1 : 2, vbCols: narrow ? 2 : 3,
+      akkoord: () => this.setState({ melding: false }), sluit: () => this.setState({ kiezen: 'geen' }) };
+  }
+}
+</script>
+</body>
+</html>

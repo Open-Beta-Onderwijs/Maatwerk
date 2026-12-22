@@ -1,0 +1,210 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>119 · Bouwsteen: Instellingen › Secties</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2560BF}a:hover{color:#1F55AD}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; display: flex; flex-direction: column">
+
+  <header style="height: 56px; flex: none; display: flex; align-items: stretch; gap: 4px; padding: 0 20px 0 24px; background: {{t.surface}}; border-bottom: 1px solid {{t.border}}">
+    <div style="display: flex; align-items: center; gap: 10px; margin-right: 20px">
+      <svg width="28" height="28" viewBox="0 0 1024 1024" aria-hidden="true"><rect x="159" y="159" width="706" height="706" rx="100" transform="rotate(45 512 512)" fill="#2E3E50" stroke="{{t.logoStroke}}" stroke-width="40"></rect><polygon fill="#FFFFFF" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon><polygon fill="#FFFFFF" transform="rotate(180 512 511)" points="92,494 348,238 428,238 428,404 595,238 675,238 675,494 595,494 595,328 428,494 348,494 348,328 182,494"></polygon></svg>
+      <span aria-label="Maatwerk" style="font-family: 'Archivo Black', sans-serif; font-size: 19px; letter-spacing: .5px; white-space: nowrap; color: {{t.logoInk}}">M<span style="font-size: 0.72em">AATWERK</span></span>
+    </div>
+    <sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><a href="#" style="display: flex; align-items: center; padding: 0 12px; text-decoration: none; color: {{tb.c}}; font-weight: {{tb.fw}}; box-shadow: inset 0 -3px 0 {{tb.bar}}">{{tb.l}}</a></sc-for>
+    <span style="flex: 1"></span>
+    <div style="display: flex; align-items: center"><span style="width: 36px; height: 36px; box-sizing: border-box; border-radius: 9px; border: 2px solid #C93636; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700">ADM</span></div>
+  </header>
+
+  <div style="flex: 1; min-height: 0; display: flex">
+    <div style="width: {{navW}}px; flex: none; box-sizing: border-box; padding: 24px 14px 24px 22px; border-right: 1px solid {{t.border}}; display: flex; flex-direction: column; gap: 2px">
+      <h1 style="margin: 0 0 18px 4px; font-size: 21px; font-weight: 600">Instellingen</h1>
+      <nav aria-label="Instellingen" style="display: flex; flex-direction: column; gap: 2px">
+        <sc-for list="{{nav}}" as="n" hint-placeholder-count="10">
+          <sc-if value="{{n.isHead}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}; padding: {{n.pad}}">{{n.l}}</span></sc-if>
+          <sc-if value="{{n.isItem}}" hint-placeholder-val="{{ true }}"><a href="#" aria-current="{{n.cur}}" style="height: 36px; border-radius: 8px; padding: 0 12px; text-decoration: none; background: {{n.bg}}; color: {{n.c}}; font-weight: {{n.fw}}; box-shadow: inset 3px 0 0 {{n.bar}}; display: flex; align-items: center">{{n.l}}</a></sc-if>
+        </sc-for>
+      </nav>
+    </div>
+
+    <main style="flex: 1; min-width: 0; overflow: hidden; box-sizing: border-box; padding: 26px 28px 40px">
+      <div style="max-width: 1080px; display: flex; flex-direction: column; gap: 16px">
+        <div style="display: flex; align-items: flex-start; gap: 16px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+            <h2 style="margin: 0; font-size: 20px; font-weight: 650">Secties</h2>
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: {{t.muted}}; max-width: 700px">Een sectie is waarvoor docenten inloggen. Ze bevat één of meer vakken; elk vak hoort bij precies één sectie. Voorzitter en secretaris wijzigen alle scores van de sectie; het gastaccount leest alles zonder pincode.</p>
+          </div>
+          <button style="height: 36px; border: 0; background: #2F6FD6; color: #FFFFFF; border-radius: 8px; padding: 0 14px; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap">+ Sectie toevoegen</button>
+        </div>
+
+        <div role="status" style="display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 10px; background: {{t.amberBg}}; border: 1px solid {{t.amberBd}}; color: {{t.amberFg}}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+          <span style="flex: 1; font-size: 13px"><b>Informatica</b> hoort nog bij geen sectie. Docenten kunnen er pas mee werken als het in een sectie staat.</span>
+          <button style="height: 30px; border: 1px solid {{t.amberBd}}; background: transparent; color: {{t.amberFg}}; border-radius: 7px; padding: 0 12px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Indelen…</button>
+        </div>
+
+        <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+          <div style="display: grid; grid-template-columns: repeat({{cols}}, minmax(0, 1fr)); gap: 14px; align-items: start">
+            <sc-for list="{{secties}}" as="s" hint-placeholder-count="4">
+              <section aria-label="Sectie {{s.naam}}" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden">
+                <div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px 10px">
+                  <button aria-label="Emoji van {{s.naam}} wijzigen" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid {{t.border}}; background: {{t.surface3}}; font-size: 22px; cursor: pointer; padding: 0">{{s.emoji}}</button>
+                  <div style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-size: 16px; font-weight: 700">{{s.naam}}</span><span style="font-size: 12px; color: {{t.muted}}">{{s.sub}}</span></div>
+                  <button aria-label="Meer acties voor {{s.naam}}" style="width: 30px; height: 30px; border: 0; border-radius: 6px; background: transparent; color: {{t.muted}}; cursor: pointer; font: inherit; font-size: 18px">⋮</button>
+                </div>
+                <div style="padding: 0 16px 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">VAKKEN, IN DEZE VOLGORDE</div>
+                <sc-for list="{{s.vakken}}" as="v" hint-placeholder-count="3">
+                  <div style="display: flex; align-items: center; gap: 10px; padding: 6px 16px; border-top: 1px solid {{t.line}}">
+                    <span aria-hidden="true" style="color: {{t.field}}; cursor: grab; font-size: 14px; letter-spacing: -2px">⋮⋮</span>
+                    <span style="flex: 1; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{v.naam}}</span>
+                    <span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums; white-space: nowrap">{{v.code}}</span>
+                    <span style="font-size: 12px; color: {{t.muted}}; width: 62px; text-align: right; white-space: nowrap">{{v.jl}}</span>
+                    <span title="Badgeletter" style="width: 26px; height: 24px; box-sizing: border-box; border-radius: 6px; border: 1px solid {{v.lbd}}; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: {{v.lfg}}">{{v.letter}}</span>
+                  </div>
+                </sc-for>
+                <button style="margin: 6px 16px 10px; align-self: flex-start; height: 28px; border: 1px dashed {{t.field}}; background: transparent; color: {{t.muted}}; border-radius: 7px; padding: 0 10px; font: inherit; font-size: 12px; cursor: pointer">+ Vak toevoegen</button>
+                <div style="display: grid; grid-template-columns: 90px 1fr; align-items: center; gap: 8px 12px; padding: 12px 16px 14px; border-top: 1px solid {{t.border}}; background: {{t.surface3}}; font-size: 13px">
+                  <label>Voorzitter</label><select aria-label="Voorzitter {{s.naam}}" style="height: 32px; border: 1px solid {{t.field}}; border-radius: 7px; padding: 0 6px; font: inherit; font-size: 13px; background: {{t.surface}}; color: {{t.text}}"><option>{{s.vz}}</option></select>
+                  <label>Secretaris</label><select aria-label="Secretaris {{s.naam}}" style="height: 32px; border: 1px solid {{t.field}}; border-radius: 7px; padding: 0 6px; font: inherit; font-size: 13px; background: {{t.surface}}; color: {{t.text}}"><option>{{s.sec}}</option></select>
+                  <span>Gastaccount</span><span style="display: flex; align-items: center; gap: 8px"><button role="switch" aria-checked="{{s.gastA}}" aria-label="Gastaccount {{s.naam}}" style="width: 40px; height: 22px; border-radius: 11px; border: 0; background: {{s.gastBg}}; position: relative; cursor: pointer"><span style="position: absolute; left: {{s.gastX}}px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></button><span style="font-size: 12px; color: {{t.muted}}">{{s.gastL}}</span></span>
+                </div>
+              </section>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+          <section style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden">
+            <div style="display: grid; grid-template-columns: {{bCols}}; gap: 14px; padding: 10px 18px; background: {{t.surface3}}; border-bottom: 1px solid {{t.border}}; font-size: 12px; font-weight: 600; color: {{t.muted}}"><span>Sectie</span><span>Vakken</span><span>Voorzitter</span><span>Secretaris</span><span>Gast</span></div>
+            <sc-for list="{{secties}}" as="s" hint-placeholder-count="5">
+              <div style="display: grid; grid-template-columns: {{bCols}}; gap: 14px; align-items: center; padding: 10px 18px; border-top: 1px solid {{t.line}}; background: {{s.rowBg}}">
+                <span style="display: flex; align-items: center; gap: 10px; min-width: 0"><span aria-hidden="true" style="font-size: 20px">{{s.emoji}}</span><span style="display: flex; flex-direction: column; min-width: 0"><b style="font-weight: 600">{{s.naam}}</b><span style="font-size: 12px; color: {{t.muted}}">{{s.key}}</span></span></span>
+                <span style="display: flex; gap: 5px; flex-wrap: wrap"><sc-for list="{{s.vakken}}" as="v" hint-placeholder-count="3"><span style="font-size: 12px; padding: 1px 8px; border-radius: 999px; background: {{t.surface2}}; white-space: nowrap">{{v.kort}}<sc-if value="{{v.hasLetter}}" hint-placeholder-val="{{ false }}"> <b style="color: {{t.accText}}">{{v.letter}}</b></sc-if></span></sc-for></span>
+                <select aria-label="Voorzitter {{s.naam}}" style="height: 32px; border: 1px solid {{t.field}}; border-radius: 7px; padding: 0 6px; font: inherit; font-size: 13px; background: {{t.surface}}; color: {{t.text}}"><option>{{s.vz}}</option></select>
+                <select aria-label="Secretaris {{s.naam}}" style="height: 32px; border: 1px solid {{t.field}}; border-radius: 7px; padding: 0 6px; font: inherit; font-size: 13px; background: {{t.surface}}; color: {{t.text}}"><option>{{s.sec}}</option></select>
+                <button role="switch" aria-checked="{{s.gastA}}" aria-label="Gastaccount {{s.naam}}" style="width: 40px; height: 22px; border-radius: 11px; border: 0; background: {{s.gastBg}}; position: relative; cursor: pointer"><span style="position: absolute; left: {{s.gastX}}px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></button>
+              </div>
+              <sc-if value="{{s.open}}" hint-placeholder-val="{{ false }}">
+                <div style="padding: 6px 18px 14px 52px; background: {{t.accSoft}}; display: flex; flex-direction: column; gap: 6px">
+                  <span style="font-size: 12px; color: {{t.muted}}">Volgorde en badgeletters (sleep om te ordenen)</span>
+                  <sc-for list="{{s.vakken}}" as="v" hint-placeholder-count="3">
+                    <div style="display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 10px; border-radius: 8px; background: {{t.surface}}; border: 1px solid {{t.border}}; max-width: 620px">
+                      <span aria-hidden="true" style="color: {{t.field}}; letter-spacing: -2px">⋮⋮</span>
+                      <span style="flex: 1; font-size: 13px">{{v.naam}}</span>
+                      <span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{v.code}} · {{v.jl}}</span>
+                      <input aria-label="Badgeletter {{v.naam}}" value="{{v.letterIn}}" placeholder="—" style="width: 34px; height: 26px; box-sizing: border-box; text-align: center; border: 1px solid {{t.field}}; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 700; background: {{t.surface}}; color: {{t.text}}">
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+            </sc-for>
+          </section>
+        </sc-if>
+
+        <sc-if value="{{isC}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 16px; align-items: start">
+            <nav aria-label="Secties" style="width: {{cListW}}px; flex: none; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column">
+              <sc-for list="{{secties}}" as="s" hint-placeholder-count="6">
+                <a href="#" aria-current="{{s.cur}}" style="display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid {{t.line}}; text-decoration: none; color: {{t.text}}; background: {{s.selBg}}; box-shadow: inset 3px 0 0 {{s.selBar}}">
+                  <span aria-hidden="true" style="font-size: 20px">{{s.emoji}}</span>
+                  <span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><b style="font-weight: 600; font-size: 13px">{{s.naam}}</b><span style="font-size: 12px; color: {{t.muted}}">{{s.telling}}</span></span>
+                </a>
+              </sc-for>
+            </nav>
+            <section aria-label="Sectie Wiskunde" style="flex: 1; min-width: 0; background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 12px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px">
+              <div style="display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px 16px">
+                <label for="sc-naam">Naam</label><input id="sc-naam" value="Wiskunde" style="height: 36px; max-width: 320px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px; padding: 0 12px; font: inherit; background: {{t.surface}}; color: {{t.text}}">
+                <span>Emoji</span><div role="group" aria-label="Emoji" style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{emojiKeus}}" as="e" hint-placeholder-count="8"><button aria-pressed="{{e.on}}" aria-label="{{e.l}}" style="width: 36px; height: 36px; border-radius: 8px; border: {{e.bd}}; background: {{e.bg}}; font-size: 19px; cursor: pointer; padding: 0">{{e.e}}</button></sc-for></div>
+                <span>Sleutel</span><span style="font-size: 13px; color: {{t.muted}}"><code style="font-size: 13px; color: {{t.text}}">wi</code> · ligt vast (mapnamen en inloggen)</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 6px">
+                <span style="font-size: 13px; font-weight: 600">Vakken <span style="font-weight: 400; color: {{t.muted}}">· sleep om te ordenen; de volgorde geldt in filters, kaarten en lijsten</span></span>
+                <sc-for list="{{wisVakken}}" as="v" hint-placeholder-count="6">
+                  <div style="display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid {{t.border}}">
+                    <span aria-hidden="true" style="color: {{t.field}}; letter-spacing: -2px">⋮⋮</span>
+                    <span style="flex: 1; font-size: 13px">{{v.naam}}</span>
+                    <span style="font-size: 12px; color: {{t.muted}}; font-variant-numeric: tabular-nums">{{v.code}}</span>
+                    <span style="font-size: 12px; color: {{t.muted}}; width: 70px">{{v.jl}}</span>
+                    <input aria-label="Badgeletter {{v.naam}}" value="{{v.letterIn}}" placeholder="—" style="width: 34px; height: 26px; box-sizing: border-box; text-align: center; border: 1px solid {{t.field}}; border-radius: 6px; font: inherit; font-size: 12px; font-weight: 700; background: {{t.surface}}; color: {{t.text}}">
+                    <button aria-label="{{v.naam}} uit de sectie halen" disabled="{{ true }}" title="In gebruik" style="width: 26px; height: 26px; border: 0; background: transparent; color: {{t.field}}; font: inherit">✕</button>
+                  </div>
+                </sc-for>
+                <select aria-label="Vak toevoegen" style="height: 32px; width: 240px; border: 1px dashed {{t.field}}; border-radius: 8px; padding: 0 8px; font: inherit; font-size: 13px; background: transparent; color: {{t.muted}}"><option>+ Vak toevoegen…</option></select>
+              </div>
+              <div style="display: grid; grid-template-columns: 120px 1fr; align-items: center; gap: 10px 16px; padding-top: 12px; border-top: 1px solid {{t.border}}">
+                <label>Voorzitter</label><select style="height: 34px; max-width: 260px; border: 1px solid {{t.field}}; border-radius: 8px; padding: 0 8px; font: inherit; background: {{t.surface}}; color: {{t.text}}"><option>J. de Wit</option></select>
+                <label>Secretaris</label><select style="height: 34px; max-width: 260px; border: 1px solid {{t.field}}; border-radius: 8px; padding: 0 8px; font: inherit; background: {{t.surface}}; color: {{t.text}}"><option>A. Bos</option></select>
+                <span>Gastaccount</span><button role="switch" aria-checked="false" aria-label="Gastaccount Wiskunde" style="width: 40px; height: 22px; border-radius: 11px; border: 0; background: {{t.field}}; position: relative; cursor: pointer"><span style="position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF"></span></button>
+              </div>
+            </section>
+          </div>
+        </sc-if>
+      </div>
+    </main>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C"],"default":"A"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 960;
+    const variant = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', surface3: '#22262E', border: '#30363F', line: '#262B33', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633', amberBg: '#3A2E17', amberFg: '#E9B95A', amberBd: '#7A5A1E', logoInk: '#FFFFFF', logoStroke: '#5B6B80' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', surface3: '#F7F8FA', border: '#E1E4EA', line: '#EEF0F3', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A', amberBg: '#FDF1DC', amberFg: '#8A5A00', amberBd: '#F0C36D', logoInk: '#2E3E50', logoStroke: 'none' };
+    const narrow = W < 1200;
+    const tabs = ['Leerlingen', 'Groepen', 'Opdrachten', 'Gebruikers', 'Instellingen'].map((l, i) => ({ l, c: i === 4 ? t.text : t.muted, fw: i === 4 ? 600 : 400, bar: i === 4 ? '#2F6FD6' : 'transparent' }));
+    const groupsNav = [['SCHOOL', ['School', 'Vakken', 'Secties', 'Cijfergemiddelden', 'RTTI-uitleg']], ['GEGEVENS', ['Snapshots', 'Onderhoud']], ['PROGRAMMA', ['Editor en AI']]];
+    const nav = [];
+    groupsNav.forEach((g, gi) => {
+      nav.push({ isHead: true, isItem: false, l: g[0], pad: gi ? '18px 12px 6px' : '0 12px 6px' });
+      g[1].forEach((l) => { const on = l === 'Secties'; nav.push({ isHead: false, isItem: true, l, cur: on ? 'page' : 'false', bg: on ? t.accSoft : 'transparent', c: on ? t.accText : t.text, fw: on ? 600 : 400, bar: on ? '#2F6FD6' : 'transparent' }); });
+    });
+    const D = [
+      ['📐', 'Wiskunde', 'wi', '7 docenten', 'J. de Wit', 'A. Bos', false, [
+        ['Wiskunde onderbouw', 'Wis OB', 'x-wisob', '1-3', ''], ['Wiskunde A', 'WisA', 'wisA 1024', '4-6', 'A'], ['Wiskunde B', 'WisB', 'wisB 1025', '4-6', 'B'],
+        ['Wiskunde C', 'WisC', 'wisC 1026', '4-6', 'C'], ['Wiskunde D', 'WisD', 'wisD 1027', '4-6', 'D'], ['Wiskunde (vmbo)', 'Wis vmbo', 'wi 0153', '1-4', '']]],
+      ['🏛️', 'Klassieke talen', 'kt', '3 docenten · nieuw', 'R. Hermans', 'Geen', true, [
+        ['Latijn onderbouw', 'Latijn OB', 'x-la', '1-3', 'L'], ['Grieks onderbouw', 'Grieks OB', 'x-gr', '2-3', 'G'], ['Latijnse taal en cultuur', 'ltc', 'ltc 1110', '4-6', 'L'], ['Griekse taal en cultuur', 'gtc', 'gtc 1111', '4-6', 'G']]],
+      ['🌍', 'Mens en maatschappij', 'mm', '6 docenten · nieuw', 'S. Koster', 'D. Vos', false, [
+        ['Aardrijkskunde', 'ak', 'ak 0131', '1-6', 'A'], ['Economie', 'econ', 'econ 1022', '3-6', 'E'], ['Geschiedenis', 'ges', 'ges 1021', '1-6', 'G']]],
+      ['⚡', 'Natuurkunde', 'nat', '5 docenten', 'M. Kortleven', 'E. Smit', false, [['Natuurkunde', 'nat', 'nat 1023 · nsk1 0173', '2-6', '']]],
+      ['🌱', 'Biologie', 'bio', '6 docenten', 'L. Meijer', 'P. de Graaf', true, [['Biologie', 'biol', 'biol 1018 · bi 0191', '1-6', '']]],
+      ['⚗️', 'Scheikunde', 'schk', '4 docenten', 'K. Dekker', 'Geen', false, [['Scheikunde', 'schk', 'schk 1028', '3-6', '']]],
+    ];
+    const secties = D.slice(0, variant === 'A' ? (narrow ? 2 : 4) : 6).map(([emoji, naam, key, sub, vz, sec, gast, vs], i) => ({
+      emoji, naam, key: key + (sub.includes('nieuw') ? ' · nieuw' : ''), sub: key + ' · ' + sub, vz, sec,
+      gastA: gast ? 'true' : 'false', gastBg: gast ? '#2F6FD6' : t.field, gastX: gast ? 21 : 3, gastL: gast ? 'Aan: leest zonder pincode' : 'Uit',
+      open: variant === 'B' && i === 1, rowBg: variant === 'B' && i === 1 ? t.accSoft : 'transparent',
+      cur: i === 0 ? 'page' : 'false', selBg: i === 0 ? t.accSoft : 'transparent', selBar: i === 0 ? '#2F6FD6' : 'transparent',
+      telling: vs.length + (vs.length === 1 ? ' vak' : ' vakken') + ' · ' + sub.split(' · ')[0],
+      vakken: vs.map(([naam, kort, code, jl, letter]) => ({ naam, kort, code, jl: 'klas ' + jl, letter: letter || '—', letterIn: letter, hasLetter: !!letter, lbd: letter ? '#2F6FD6' : t.border, lfg: letter ? t.accText : t.muted })),
+    }));
+    const wisVakken = D[0][7].map(([naam, kort, code, jl, letter]) => ({ naam, code, jl: 'klas ' + jl, letterIn: letter }));
+    const emojiKeus = ['📐', '🔢', '➗', '🧮', '📊', '📈', '♾️', '🔺'].map((e, i) => ({ e, l: 'Emoji ' + (i + 1), on: i === 0 ? 'true' : 'false', bd: i === 0 ? '2px solid #2F6FD6' : '1px solid ' + t.border, bg: i === 0 ? t.accSoft : t.surface }));
+    return {
+      t, W, H, tabs, nav, navW: narrow ? 210 : 260, secties, wisVakken, emojiKeus,
+      isA: variant === 'A', isB: variant === 'B', isC: variant === 'C',
+      cols: narrow ? 1 : 2,
+      bCols: narrow ? '170px 1fr 120px 120px 44px' : '220px 1fr 160px 160px 48px',
+      cListW: narrow ? 210 : 250,
+    };
+  }
+}
+</script>
+</body>
+</html>

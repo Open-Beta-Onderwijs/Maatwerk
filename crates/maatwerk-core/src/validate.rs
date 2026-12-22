@@ -15,9 +15,7 @@ use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::atomic::{read_retrying, read_text_retrying};
-use crate::storage::{
-    Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, SUBJECTS, walk_all_with_skipped,
-};
+use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, walk_all_with_skipped};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -143,13 +141,41 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
     }
     let set: BTreeSet<&str> = files.iter().map(String::as_str).collect();
     let mut json = BTreeMap::new();
+    let keys = SchoolKeys::read(root, &codec);
     for rel in &files {
-        if let Some(value) = check_file(root, &codec, rel, &set, &mut found) {
+        if let Some(value) = check_file(root, &codec, rel, &keys, &set, &mut found) {
             json.insert(rel.as_str(), value);
         }
     }
     check_references(root, &json, &set, &mut found);
     Ok(found.finish(version, files.len()))
+}
+
+/// The names that depend on the school: its score folders and RTTI template files.
+struct SchoolKeys {
+    secties: Vec<String>,
+    /// `<key>` of `templates/rtti/<key>_<jaar>.json`: the names of 1.2, and the vak keys of a
+    /// 1.3 school (M3 decision 69).
+    templates: BTreeSet<String>,
+}
+
+impl SchoolKeys {
+    /// An unreadable `school.json` (reported by its own check) gives those of 1.2.
+    fn read(root: &Path, codec: &Codec) -> SchoolKeys {
+        let school: Option<Value> = read_logical(root, codec, "school.json")
+            .ok()
+            .and_then(|b| serde_json::from_slice(&b).ok());
+        let model =
+            crate::vakken::model::SchoolVakken::read(school.as_ref().unwrap_or(&Value::Null));
+        SchoolKeys {
+            secties: crate::vakken::model::sectie_keys(school.as_ref()),
+            templates: ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"]
+                .map(str::to_owned)
+                .into_iter()
+                .chain(model.vakken.into_keys())
+                .collect(),
+        }
+    }
 }
 
 /// Where a file belongs in the v3 layout.
@@ -163,7 +189,7 @@ enum Place<'a> {
     Stray,
 }
 
-fn place(rel: &str) -> Place<'_> {
+fn place<'a>(rel: &'a str, keys: &SchoolKeys) -> Place<'a> {
     let parts: Vec<&str> = rel.split('/').collect();
     match parts.as_slice() {
         ["config.json"] | ["school.json"] | ["instellingen.json"] => Place::Json(None),
@@ -183,12 +209,14 @@ fn place(rel: &str) -> Place<'_> {
         ["opdrachten", id, "opdracht.json"] => Place::Json(Some(("id", id))),
         ["opdrachten", _, f] if f.ends_with(".typ") => Place::Other,
         ["opdrachten", _, "images", f] if is_image(f) => Place::Other,
-        ["templates", "rtti", f] if is_template_name(f) => Place::Json(None),
+        ["templates", "rtti", f] if is_template_name(f, keys) => Place::Json(None),
         [year, f] if is_year_name(year) && *f == format!("students-{year}.json") => {
             Place::Json(None)
         }
         [year, "exams" | "groups", f] if is_year_name(year) => named("id", f),
-        [year, "scores", subject, f] if is_year_name(year) && SUBJECTS.contains(subject) => {
+        [year, "scores", sectie, f]
+            if is_year_name(year) && keys.secties.iter().any(|s| s == sectie) =>
+        {
             named("student_id", f)
         }
         _ => Place::Stray,
@@ -208,12 +236,11 @@ fn is_image(name: &str) -> bool {
         .is_some_and(|(_, ext)| IMAGE_EXTS.contains(&ext.to_ascii_lowercase().as_str()))
 }
 
-fn is_template_name(name: &str) -> bool {
+fn is_template_name(name: &str, keys: &SchoolKeys) -> bool {
     let Some((key, jaar)) = name.strip_suffix(".json").and_then(|s| s.rsplit_once('_')) else {
         return false;
     };
-    let keys = ["nat", "bio", "schk", "wi", "wisa", "wisb", "wisc", "wisd"];
-    keys.contains(&key) && matches!(jaar, "1" | "2" | "3" | "4" | "5" | "6")
+    keys.templates.contains(key) && matches!(jaar, "1" | "2" | "3" | "4" | "5" | "6")
 }
 
 /// `a/b/naam.json` -> `naam`.
@@ -263,10 +290,11 @@ fn check_file(
     root: &Path,
     codec: &Codec,
     rel: &str,
+    keys: &SchoolKeys,
     files: &BTreeSet<&str>,
     out: &mut Found,
 ) -> Option<Value> {
-    let id = match place(rel) {
+    let id = match place(rel, keys) {
         Place::Ignored | Place::Other => return None,
         Place::Stray => {
             let message = match conflict_copy_of(rel, files) {
@@ -431,6 +459,10 @@ fn check_references(
     let exam_by = exams_by_id(json);
     messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
     check_versie_groups(json, out);
+    let model = json
+        .get("school.json")
+        .filter(|s| crate::vakken::model::has_vakken(s))
+        .map(crate::vakken::model::SchoolVakken::read);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -483,6 +515,9 @@ fn check_references(
                 if let Some(f) = absent_file(key) {
                     out.missing(rel, format!("{key} {f} ontbreekt"));
                 }
+            }
+            for problem in crate::vakken::model::problems(value) {
+                out.error(IssueKind::Shape, rel, problem);
             }
             // Step 7b: `secties: { <vak>: { voorzitter: <userId> } }`; step 35 adds
             // `secretaris`: an active teacher of the vak, not the voorzitter.
@@ -583,6 +618,10 @@ fn check_references(
                 }
             }
         } else if rest.starts_with("groups/") {
+            if let Some(model) = &model {
+                let vak = value.get("vak").and_then(Value::as_str);
+                check_item_vakken(rel, model, value, vak.as_slice(), out);
+            }
             for s in list("student_ids") {
                 if !students.contains(s) {
                     out.missing(rel, format!("Leerling {s} bestaat niet in {year}"));
@@ -604,6 +643,14 @@ fn check_references(
             }
         } else if rest.starts_with("exams/") {
             check_exam(rel, value, exams, &observaties, &opdrachten, out);
+            if let Some(model) = &model {
+                check_item_vakken(rel, model, value, &list("vakken"), out);
+            }
+            for g in list("groepen") {
+                if !files.contains(format!("{year}/groups/{g}.json").as_str()) {
+                    out.missing(rel, format!("Groep {g} bestaat niet"));
+                }
+            }
             if let Some(r) = crate::rubrics::exam_rubric_id(value)
                 && !rubrics.contains(r)
             {
@@ -618,6 +665,20 @@ fn check_references(
             check_po_scores(rel, year, value, &exam_by, out);
             check_removed_questions(rel, year, value, &exam_by, out);
         }
+    }
+}
+
+/// The vakcodes of a group or exam against the vakken of its sectie (1.3, M3 decision 58).
+fn check_item_vakken(
+    rel: &str,
+    model: &crate::vakken::model::SchoolVakken,
+    item: &Value,
+    vakken: &[&str],
+    out: &mut Found,
+) {
+    let sectie = item.get("subject").and_then(Value::as_str).unwrap_or("");
+    for problem in crate::vakken::model::item_problems(model, sectie, vakken) {
+        out.error(IssueKind::Reference, rel, problem);
     }
 }
 

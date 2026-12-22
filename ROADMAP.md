@@ -14,8 +14,8 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
 | M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
 | M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
-| M3        | 1.3     | Vakken                                        | current: to plan in Claude desktop                     |
-| M4        | 1.4     | Layout of Leerlingen, Groepen and Toetsen     | to plan                                                |
+| M3        | 1.3     | Vakken (with the layout of M4)                | current: planned and checked 2026-12-21, M3.1 done     |
+| M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
 | M7        | 1.7     | Exam composer                                 | to plan                                                |
@@ -36,10 +36,12 @@ starting points.
   with A, B, C and D). M4, M5 and M6 build on this vak model. The user also looks at (noted
   2026-12-19, from the M1 demo): the Leerlingen card of a student with several subcategories
   (for example `wisb` and `wisd`), exam volgnummers, and the sorting of groups in a vak with
-  subcategories.
+  subcategories. Planned 2026-12-20/21 (`PLAN.md` M3 decisions 31-56, intake check 57-81, steps M3.1-M3.7): vakcodes from Bijlage VI,
+  secties with vakken, combinations set per sectie, categories on Leerlingen, Groepen and Toetsen,
+  groups per exam; includes M4.
 - **M4 Layout of Leerlingen, Groepen and Toetsen (1.4):** today everything sorts by jaarlaag
-  only. Sort by subcategory as well, and consider a separation by schoolsoort. Details in its
-  planning chat.
+  only. Sort by subcategory as well, and consider a separation by schoolsoort. Merged into M3
+  on 2026-12-20 (M3 decision 31).
 - **M5 Eindtermen and Doorlopende leerlijn (1.5):** from the examenprogramma, eindtermen and
   syllabus of each vak. Two new Instellingen menus, editable by the sectievoorzitter and
   secretaris only; docenten can see but not change them. **Eindtermen:** domeinen,
@@ -105,7 +107,7 @@ items are candidates for a milestone's planning chat (marked).
 
 ### Robustness and performance
 
-- **Raw error text in the UI (55b.1, candidate for M3):** these places can show `e.message` as is; use the Dutch
+- **Raw error text in the UI (55b.1, taken into M3.3, M3 decision 71):** these places can show `e.message` as is; use the Dutch
   `userMessage(error)` (`bridge/errors.ts`): `components/settings-menu.ts`,
   `components/berichten/thread.ts`, `components/preview-panel/cache.ts`,
   `screens/instellingen/form.ts`, `utils/csv-example.ts`, the editor's status line and

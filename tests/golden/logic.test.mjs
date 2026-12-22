@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Logic goldens: their structure. They were captured from the reference app (the harness went at
-// 1.0, PLAN-2 decision 88) and are checked against the port by the Vitest and Rust tests.
+// 1.0, PLAN-2 decision 88), except the suites with `decisions`, and are checked by the Vitest and
+// Rust tests.
 
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,9 +45,14 @@ for (const name of names) {
     const g = readGolden(name);
     assert.equal(g.format, FORMAT);
     assert.equal(g.suite, name);
-    assert.equal(g.reference.commit, REFERENCE_COMMIT);
-    assert.ok(g.reference.code.length > 0, 'cites reference code');
-    for (const ref of g.reference.code) assert.match(ref, /^renderer\/[\w/.-]+\.js:\d+-\d+ \S/);
+    if (g.reference) {
+      assert.equal(g.reference.commit, REFERENCE_COMMIT);
+      assert.ok(g.reference.code.length > 0, 'cites reference code');
+      for (const ref of g.reference.code) assert.match(ref, /^renderer\/[\w/.-]+\.js:\d+-\d+ \S/);
+    } else {
+      // Maatwerk's own rules, written by hand from the decisions it names (M3 decision 80).
+      assert.match(g.decisions, /^M\d+ decisions? \d/);
+    }
     assert.ok(g.cases.length > 0);
     const ids = new Set();
     for (const c of g.cases) {

@@ -17,11 +17,18 @@
     "jaarlaag": {
       "type": ["string", "integer"]
     },
+    "vak": {
+      "type": "string",
+      "pattern": "^([0-9]{4}|x-[a-z0-9]([a-z0-9-]*[a-z0-9])?)$",
+      "description": "1.3 (M3 decision 58): the vak key; replaces subcategory. Absent: unknown (M3 decision 63)."
+    },
     "subject": {
-      "enum": ["nat", "bio", "schk", "wi"]
+      "type": "string",
+      "description": "sectie key (nat, bio, schk, wi, or another sectie from 1.3)"
     },
     "subcategory": {
-      "enum": ["onderbouw", "wisa", "wisb", "wisc", "wisd"]
+      "enum": ["onderbouw", "wisa", "wisb", "wisc", "wisd"],
+      "description": "Until 1.2; the 1.3 migration removes it."
     },
     "schoolsoort": {
       "type": "array",

@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>123 · Bouwsteen: vakken en secties kiezen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: {{W}}px; height: {{H}}px; box-sizing: border-box; overflow: hidden; background: {{t.bg}}; color: {{t.text}}; font-family: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif; font-size: 14px; padding: 28px 32px; display: grid; grid-template-columns: {{cols}}; gap: 20px; align-items: start">
+
+  <section role="dialog" aria-label="Observatie bewerken" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(16,24,40,.12); display: flex; flex-direction: column; overflow: hidden">
+    <div style="padding: 18px 22px 10px; display: flex; align-items: center; gap: 10px"><span aria-hidden="true" style="font-size: 26px">🔁</span><h2 style="margin: 0; font-size: 18px; font-weight: 700; color: {{t.accText}}; flex: 1">Observatie bewerken</h2><span style="font-size: 12px; color: {{t.muted}}">ingelogd: Klassieke talen</span></div>
+    <div style="padding: 4px 22px 18px; display: grid; grid-template-columns: 120px 1fr; gap: 12px 16px; align-items: start">
+      <span style="padding-top: 8px">Naam</span><input aria-label="Naam" value="Naamvallen herkennen" style="height: 36px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px; padding: 0 12px; font: inherit; background: {{t.surface}}; color: {{t.text}}">
+      <span style="padding-top: 8px">Schoolsoort</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{soort}}" as="c" hint-placeholder-count="3"><button aria-pressed="{{c.on}}" style="height: 32px; border-radius: 999px; padding: 0 12px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px; font-weight: {{c.fw}}; cursor: pointer">{{c.l}}</button></sc-for></div>
+      <span style="padding-top: 8px">Vakken</span>
+      <div style="display: flex; flex-direction: column; gap: 10px">
+        <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+          <sc-for list="{{groepen}}" as="g" hint-placeholder-count="3">
+            <div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; font-weight: 600; color: {{g.kc}}">{{g.emoji}} {{g.naam}}{{g.extra}}</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{g.vakken}}" as="c" hint-placeholder-count="4"><button aria-pressed="{{c.on}}" disabled="{{c.dis}}" title="{{c.title}}" style="height: 30px; border-radius: 999px; padding: 0 11px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; opacity: {{c.op}}; font: inherit; font-size: 13px; font-weight: {{c.fw}}; cursor: pointer">{{c.l}}</button></sc-for></div>
+            </div>
+          </sc-for>
+        </sc-if>
+        <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; flex-direction: column; gap: 0; border: 2px solid #2F6FD6; border-radius: 10px; overflow: hidden">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; padding: 6px 8px"><sc-for list="{{gekozen}}" as="c" hint-placeholder-count="2"><span style="display: flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 10px; border-radius: 999px; background: {{t.accSoft}}; color: {{t.accText}}; font-size: 13px; font-weight: 600">{{c}}<button aria-label="{{c}} weghalen" style="width: 20px; height: 20px; border: 0; border-radius: 50%; background: transparent; color: inherit; font: inherit; font-size: 11px; cursor: pointer">✕</button></span></sc-for><input aria-label="Vak zoeken" value="gr" style="flex: 1; min-width: 60px; height: 26px; border: 0; outline: 0; font: inherit; background: transparent; color: {{t.text}}"></div>
+            <div role="listbox" aria-label="Vakken" style="border-top: 1px solid {{t.border}}; max-height: 260px; overflow: hidden; background: {{t.surface}}">
+              <sc-for list="{{lijst}}" as="r" hint-placeholder-count="6">
+                <sc-if value="{{r.kop}}" hint-placeholder-val="{{ false }}"><div style="padding: 8px 12px 4px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}">{{r.l}}</div></sc-if>
+                <sc-if value="{{r.item}}" hint-placeholder-val="{{ true }}"><label style="display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: {{r.bg}}; font-size: 13px; opacity: {{r.op}}"><input type="checkbox" defaultChecked="{{r.on}}" disabled="{{r.dis}}"> <span style="flex: 1">{{r.l}}</span><span style="font-size: 12px; color: {{t.muted}}">{{r.code}}</span></label></sc-if>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+        <sc-if value="{{isC}}" hint-placeholder-val="{{ false }}">
+          <div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{sectieChips}}" as="c" hint-placeholder-count="5"><button aria-expanded="{{c.open}}" style="height: 32px; border-radius: 999px; padding: 0 12px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px; font-weight: {{c.fw}}; cursor: pointer; display: flex; align-items: center; gap: 6px"><span aria-hidden="true">{{c.emoji}}</span>{{c.l}}<span style="font-size: 11px; color: {{c.nc}}">{{c.n}}</span></button></sc-for></div>
+          <div style="display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border-radius: 10px; background: {{t.surface3}}; border: 1px solid {{t.border}}"><span style="font-size: 12px; color: {{t.muted}}">🏛️ Klassieke talen · kies de vakken</span><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{ktVakken}}" as="c" hint-placeholder-count="4"><button aria-pressed="{{c.on}}" style="height: 30px; border-radius: 999px; padding: 0 11px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px; font-weight: {{c.fw}}; cursor: pointer">{{c.l}}</button></sc-for></div></div>
+        </sc-if>
+        <span style="font-size: 12px; color: {{t.muted}}; line-height: 1.5">Je eigen sectie blijft altijd gekozen. Een vak van een andere sectie mag erbij; die sectie kan de observatie dan ook gebruiken.</span>
+      </div>
+      <span style="padding-top: 8px">Jaarlagen</span><div style="display: flex; gap: 6px"><sc-for list="{{jl}}" as="c" hint-placeholder-count="6"><button aria-pressed="{{c.on}}" style="width: 36px; height: 32px; border-radius: 8px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-weight: {{c.fw}}; cursor: pointer">{{c.l}}</button></sc-for></div>
+    </div>
+  </section>
+
+  <div style="display: flex; flex-direction: column; gap: 20px">
+    <section role="dialog" aria-label="Gebruiker bewerken" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; box-shadow: 0 12px 32px rgba(16,24,40,.12); padding: 18px 22px; display: flex; flex-direction: column; gap: 12px">
+      <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: {{t.accText}}">Gebruiker bewerken · T. Verbeek</h2>
+      <div style="display: grid; grid-template-columns: 100px 1fr; gap: 10px 14px; align-items: start">
+        <span style="padding-top: 6px">Secties</span>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <sc-if value="{{notB}}" hint-placeholder-val="{{ true }}"><div style="display: flex; gap: 6px; flex-wrap: wrap"><sc-for list="{{gebrSecties}}" as="c" hint-placeholder-count="14"><button aria-pressed="{{c.on}}" style="height: 30px; border-radius: 999px; padding: 0 10px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font: inherit; font-size: 13px; font-weight: {{c.fw}}; cursor: pointer; display: flex; align-items: center; gap: 5px"><span aria-hidden="true">{{c.emoji}}</span>{{c.l}}</button></sc-for></div></sc-if>
+          <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}"><div style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 36px; padding: 4px 8px; box-sizing: border-box; border: 1px solid {{t.field}}; border-radius: 8px"><span style="height: 26px; display: flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{t.accSoft}}; color: {{t.accText}}; font-size: 13px; font-weight: 600">🏛️ Klassieke talen ✕</span><span style="height: 26px; display: flex; align-items: center; padding: 0 10px; border-radius: 999px; background: {{t.accSoft}}; color: {{t.accText}}; font-size: 13px; font-weight: 600">📖 Nederlands ✕</span><span style="font-size: 13px; color: {{t.muted}}">+ sectie zoeken</span></div></sc-if>
+          <span style="font-size: 12px; color: {{t.muted}}">Een docent logt per sectie apart in.</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Filters Toetsen" style="background: {{t.surface}}; border: 1px solid {{t.border}}; border-radius: 14px; padding: 16px 18px; display: flex; gap: 22px; flex-wrap: wrap">
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 180px"><legend style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}; padding: 0 0 6px">VAK · TOETSEN, KLASSIEKE TALEN</legend>
+        <sc-for list="{{filterKt}}" as="o" hint-placeholder-count="4"><label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="checkbox" defaultChecked="{{o.on}}"> {{o.l}} <span style="font-size: 12px; color: {{t.muted}}">{{o.n}}</span></label></sc-for>
+      </fieldset>
+      <fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; min-width: 180px"><legend style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: {{t.muted}}; padding: 0 0 6px">SECTIE · GEBRUIKERS (BEHEER)</legend>
+        <sc-for list="{{filterSec}}" as="o" hint-placeholder-count="6"><label style="display: flex; align-items: center; gap: 8px; font-size: 13px"><input type="radio" name="fsec" defaultChecked="{{o.on}}"> {{o.l}}</label></sc-for>
+      </fieldset>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["A","B","C"],"default":"A"},"theme":{"editor":"enum","options":["licht","donker"],"default":"licht"},"w":{"editor":"int","default":1440},"h":{"editor":"int","default":960},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const P = this.props;
+    const dark = (P.theme ?? 'licht') === 'donker';
+    const W = P.w ?? 1440, H = P.h ?? 960;
+    const v = P.variant ?? 'A';
+    const t = dark
+      ? { bg: '#14171C', surface: '#1D2128', surface2: '#272C35', surface3: '#22262E', border: '#30363F', field: '#3A414C', text: '#E7EAF0', muted: '#A3ABB8', accText: '#6E9BE3', accSoft: '#2F6FD633' }
+      : { bg: '#F5F6F8', surface: '#FFFFFF', surface2: '#EEF0F3', surface3: '#F7F8FA', border: '#E1E4EA', field: '#C9CED8', text: '#1B2230', muted: '#5D6675', accText: '#2560BF', accSoft: '#2F6FD61A' };
+    const chip = (l, on, extra) => Object.assign({ l, on: on ? 'true' : 'false', bd: on ? '#2F6FD6' : t.field, bg: on ? t.accSoft : t.surface, fg: on ? t.accText : t.text, fw: on ? 600 : 400, op: 1, dis: false, title: l }, extra || {});
+    const groepen = [
+      ['🏛️', 'Klassieke talen', ' · eigen sectie', [['Latijn OB', true], ['Grieks OB', true], ['ltc', false], ['gtc', false]]],
+      ['📖', 'Nederlands', '', [['Nederlands', false]]],
+      ['🌍', 'Mens en maatschappij', '', [['Aardrijkskunde', false], ['Economie', false], ['Geschiedenis', true]]],
+      ['📐', 'Wiskunde', '', [['Wis OB', false], ['WisA', false], ['WisB', false], ['WisC', false], ['WisD', false], ['Wis vmbo', false]]],
+    ].map(([emoji, naam, extra, vs]) => ({ emoji, naam, extra, kc: extra ? t.accText : t.muted, vakken: vs.map(([l, on]) => chip(l, on)) }));
+    const lijst = [];
+    [['KLASSIEKE TALEN', [['Latijn onderbouw', 'x-la', true], ['Grieks onderbouw', 'x-gr', true], ['Griekse taal en cultuur', 'gtc 1111', false]]], ['MENS EN MAATSCHAPPIJ', [['Geschiedenis', 'ges 1021', true]]], ['NEDERLANDS', [['Nederlands', 'netl 1001', false]]]].forEach(([kop, vs]) => {
+      lijst.push({ kop: true, item: false, l: kop });
+      vs.forEach(([l, code, on]) => lijst.push({ kop: false, item: true, l, code, on, dis: false, op: 1, bg: l.startsWith('Grie') ? t.accSoft : 'transparent' }));
+    });
+    const sectieChips = [['🏛️', 'Klassieke talen', '2 van 4', true], ['🌍', 'Mens en maatschappij', '1 van 3', true], ['📖', 'Nederlands', '', false], ['📐', 'Wiskunde', '', false], ['⚡', 'Natuurkunde', '', false]].map(([emoji, l, n, on]) => Object.assign(chip(l, on), { emoji, n, nc: on ? t.accText : t.muted, open: l === 'Klassieke talen' ? 'true' : 'false' }));
+    const ktVakken = [['Latijn OB', true], ['Grieks OB', true], ['ltc', false], ['gtc', false]].map(([l, on]) => chip(l, on));
+    const S = [['⚽', 'Bewegingsonderwijs'], ['🌱', 'Biologie'], ['🥨', 'Duits'], ['💂', 'Engels'], ['🥐', 'Frans'], ['💻', 'Informatica'], ['🏛️', 'Klassieke talen'], ['🎨', 'Kunst'], ['🕊️', 'Levensbeschouwing'], ['🌍', 'Mens en maatschappij'], ['⚡', 'Natuurkunde'], ['📖', 'Nederlands'], ['⚗️', 'Scheikunde'], ['📐', 'Wiskunde']];
+    const gebrSecties = S.map(([emoji, l]) => Object.assign(chip(l, l === 'Klassieke talen' || l === 'Nederlands'), { emoji }));
+    const filterKt = [['Latijn OB', true, '11'], ['Grieks OB', true, '7'], ['ltc', true, '9'], ['gtc', true, '6']].map(([l, on, n]) => ({ l, on, n }));
+    const filterSec = ['Alle secties', 'Biologie', 'Klassieke talen', 'Mens en maatschappij', 'Natuurkunde', 'Wiskunde', '… en 8 meer'].map((l, i) => ({ l, on: i === 0 }));
+    const soort = ['Havo', 'Vwo', 'Gymnasium'].map((l) => chip(l, l === 'Gymnasium'));
+    const jl = ['1', '2', '3', '4', '5', '6'].map((l) => chip(l, l === '2' || l === '3'));
+    return { t, W, H, groepen, lijst, sectieChips, ktVakken, gebrSecties, filterKt, filterSec, soort, jl, gekozen: ['Latijn OB', 'Grieks OB', 'Geschiedenis'],
+      isA: v === 'A', isB: v === 'B', isC: v === 'C', notB: v !== 'B', cols: W < 1200 ? '1fr' : '1.15fr 1fr' };
+  }
+}
+</script>
+</body>
+</html>

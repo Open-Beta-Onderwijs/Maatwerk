@@ -2,7 +2,7 @@
 
 /** Shapes of the files the Store reads that have no domain type of their own. */
 
-import type { Meta } from '../domain/types';
+import type { Combinaties, Meta, Vak } from '../domain/types';
 
 /**
  * `gebruikers/<id>.json` (ADR-0003 C16). No index signature, so the narrower user shapes of the
@@ -32,11 +32,20 @@ interface Sectie {
   voorzitter?: string | null;
   secretaris?: string | null;
   gast?: boolean;
+  /** 1.3 (`maatwerk_core::vakken::model::Sectie`): name, emoji, vak keys in order. */
+  naam?: string;
+  emoji?: string | null;
+  vakken?: string[];
+  combinaties?: Combinaties;
+  /** Absent or false: derived by the migration, not accepted yet (M3 decision 52). */
+  combinatiesBevestigd?: boolean;
   [key: string]: unknown;
 }
 
 /** `school.json`. */
 export interface School {
+  /** 1.3: the vakken of the school by key. */
+  vakken?: Partial<Record<string, Vak>>;
   secties?: Partial<Record<string, Sectie>>;
   /** The school's own schoolsoorten. */
   schoolsoort?: string[];
