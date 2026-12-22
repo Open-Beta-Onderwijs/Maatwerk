@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-22 (M3.2 started)
+Last updated: 2026-12-22 (M3.2: d and e done)
 Branch: `step/M3.2-migration`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -29,10 +29,25 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
       `byVariant`: d), the scope of a linked test has `vakken` instead of `variants`. Which groups
       an exam names (`groepen`) counts from M3.4 on; Berichten uses it for the badge letters only.
 
-**Next action:** d and e together (the mock runs on the fixtures), then the call in `Core::open` with b. If the
-app migrated now, its readers would still look for `subcategory`. With that call: the workspace
-version to 1.3.0 (an app that says 1.2.0 is read-only in a migrated folder) and new folders at
-`schema_version` 5 with vakken in `school.json`; `devtools.rs` follows.
+- [x] d + e together (`5cacc21b`), because the mock runs on the fixtures. UI and mock read vakcodes;
+      `tiny`, `school` and `demo` are in the 1.3 format, `generate.mjs --format 1.2` writes the old
+      one. Goldens re-blessed for the format; in the numbers golden only the order of the trend
+      changed. Parity Rust/mock is clean on all three fixtures.
+
+**Next action:** b. The call of `migrate_13::run` in `Core::open` with the migration screen (board 117):
+the status lives in `CoreSlot`, outside the opened core, as an event plus a command; wachten tries
+again by itself; fout keeps the folder closed. With that call: the workspace version to 1.3.0, new
+folders at `schema_version` 5 with vakken in `school.json`, the folder floor (`app_version.rs`, mock
+`FOLDER_MIN_APP_VERSION`, `devtools.rs`) and `variants` in `src-tauri/src/auth.rs`. Then f.
+
+To tell the user at stop 1: in `school` the wiskunde exams are taken by other students than before
+(so those numbers differ by the fixture, not by a rule); ARIA snapshots that changed outside the
+planned views: vak chips in the observatie and opdracht modals, the order of the secties and the
+first vak in Instellingen (by name).
+
+On this PC the full Rust tests in the background were stopped once for low memory: run them per
+package with `-j 3`.
+
 The user said (2026-12-22) to go on without asking until a stop: stop 1 comes after f.
 
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
