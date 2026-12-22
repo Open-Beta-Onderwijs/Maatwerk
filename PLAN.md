@@ -98,6 +98,7 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 79  | (2026-12-21, intake check) The `school` fixture gets a Klassieke talen sectie (Latijn, Grieks, an own onderbouw vak) so the tests cover a sectie with several vakken besides wiskunde, now that the demo stays wiskunde-only                                                                                                                                                                                                                                                                                                                                                                                   | Claude (tell the user) |
 | 80  | (2026-12-21, intake check) The **category key and labels** are built in core (Rust) and in the UI (TS) with one shared logic golden, `tests/golden/logic/categories.json`, as `ids.json` does                                                                                                                                                                                                                                                                                                                                                                                                                  | Claude (tell the user) |
 | 81  | (2026-12-21, intake check) No Typst golden changes for the badge: no template prints an exam number (the rapport shows the sectie name). The draft M3.4 stop "Typst goldens re-blessed" is dropped                                                                                                                                                                                                                                                                                                                                                                                                             | Claude (tell the user) |
+| 82  | (2026-12-22, review M3.1 M2) **Wiskunde in vmbo 4 becomes `0153`:** the migration gives wiskunde groups and exams in jaarlaag 4 with only vmbo schoolsoorten the vak Wiskunde (`0153`), whatever letter 1.2 has (it asks for A-D there, which the vmbo does not have). Vmbo 1-3 stays Wiskunde onderbouw                                                                                                                                                                                                                                                                                                       | user                   |
 
 ## 2. Working rules
 
@@ -122,7 +123,7 @@ wiskunde-only).
 
 | Step | Title                                                | Size | Status  |
 | ---- | ---------------------------------------------------- | ---- | ------- |
-| M3.1 | Vak model, catalogue and migration planner (core)    | L    | planned |
+| M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
 | M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | planned |
 | M3.3 | Instellingen and login for vakken and secties        | L    | planned |
 | M3.4 | Exams: groups, badge, numbering                      | M    | planned |
