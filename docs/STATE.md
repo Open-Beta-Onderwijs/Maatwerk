@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-21 (M3.1 started)
+Last updated: 2026-12-22 (M3.1 stop 0 answered)
 Branch: `step/M3.1-vak-model`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -22,10 +22,15 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       `assets/vakcodes/bijlage-vi.json` (havo/vwo 102, vmbo 305 vakken);
       `niet-combineerbaar.json` (1027 with 1024-1026); `vakken::catalogue` with tests. No new
       dependency; a `THIRD_PARTY_LICENSES.md` row (law text, Auteurswet art. 11).
-- [ ] Stop 0: catalogue summary given to the user (2026-12-21), waiting for the OK.
+- [x] Stop 0 (2026-12-22): OK from the user. (1) The beproevingen in the havo/vwo table
+      (1151, 1155, 1171) stay behind "Meer tonen". (2) The vmbo beroepsgerichte vakken
+      (profielvakken, profielmodules, keuzevakken) go behind "Meer tonen" too: a school has
+      only a few (M3 decision 33 amended). (3) Schooljaar 2026-27 counts as exam year 2027.
 
-**Next action:** after the OK at Stop 0, sub-task b (the model in `maatwerk-core::vakken`, docs,
-schemas, `types.ts`).
+**Next action:** `CatalogueVak::is_extra` also returns true for `Groep::Beroepsgericht`, with
+its test and doc comment (`vakken/catalogue.rs`, `catalogue/tests.rs`); then sub-task b (the
+model in `maatwerk-core::vakken`, docs, schemas, `types.ts`). Note for M3.3: the mock
+`M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie under "Meer tonen".
 
 ## Open questions
 
