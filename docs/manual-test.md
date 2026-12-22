@@ -13,9 +13,12 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 
 1. Get the exe: CI artifact `maatwerk-windows-x64`, or `npm run build:exe` ->
    `target\release\maatwerk.exe`.
-2. Copy the data folder, e.g. to `D:\maatwerk-test\data`. Point the app at it: put the exe in
-   `D:\maatwerk-test\` (it uses `data\` next to the exe), or set `MAATWERK_DATA_DIR`:
-   `$env:MAATWERK_DATA_DIR = 'D:\maatwerk-test\data'; .\maatwerk.exe` (PowerShell).
+2. Copy the data folder, e.g. to `D:\maatwerk-test\data`. Point the app at the copy with
+   `MAATWERK_DATA_DIR` and start it from that same PowerShell window:
+   `$env:MAATWERK_DATA_DIR = 'D:\maatwerk-test\data'; .\maatwerk.exe`. Putting the exe next to
+   the copy is not enough: a folder chosen earlier on this PC goes before `data\` next to the exe,
+   so the app would open, and from 1.3 migrate, the real folder. Check first that the copy has its
+   `config.json`: a wrong path starts a new, empty school there.
 3. Keep the old app closed while testing on the same copy (old and new never share a folder).
 4. The app converts no older folder any more (step 54b, M-MIG-6): open the copy with Maatwerk 0.47
    first, and a folder of the old app (v1) with 0.29 before that (`docs/archive/phase-2/cutover-runbook.md`).
