@@ -294,6 +294,185 @@ fn a_few_scores_outside_the_groups_are_a_notice() {
     );
 }
 
+/// Review M3.1 M1: G1 has no scores yet, and nothing else says vwo and gymnasium go together.
+#[test]
+fn a_group_without_scores_yet_still_takes_the_shared_exam() {
+    let mut f = school();
+    f.years[0].groups = vec![
+        group("V1", "wi", "1", VWO, &["v1", "v2"]),
+        group("G1", "wi", "1", GYM, &["g1", "g2"]),
+    ];
+    f.years[0].exams = vec![exam("vg1", "wi", "1", VG, 101, json!("onderbouw"))];
+    f.years[0].scored = BTreeMap::from([("vg1".to_owned(), BTreeSet::from(["v1".to_owned()]))]);
+    let p = plan(&f);
+    assert_eq!(p.errors, Vec::<String>::new());
+    assert_eq!(
+        p.school.secties["wi"].combinaties.schoolsoorten,
+        [["Vwo", "Gymnasium"]]
+    );
+    assert_eq!(exam_of(&p, "vg1").groepen, ["V1", "G1"]);
+}
+
+/// Review M3.1 M1: havo and vwo have more exams of their own, so the vwo group is left out of the
+/// shared one; the admin gets to know.
+#[test]
+fn a_group_left_out_without_scores_is_a_notice() {
+    let mut f = school();
+    f.years[0].groups = vec![
+        group("H1", "wi", "1", HAVO, &["h1", "h2"]),
+        group("V1", "wi", "1", VWO, &["v1", "v2"]),
+    ];
+    let ob = || json!("onderbouw");
+    f.years[0].exams = vec![
+        exam("own1", "wi", "1", HAVO, 101, ob()),
+        exam("own2", "wi", "1", HAVO, 102, ob()),
+        exam("both", "wi", "1", HV, 103, ob()),
+    ];
+    f.years[0].scored = BTreeMap::from([("both".to_owned(), BTreeSet::from(["h1".to_owned()]))]);
+    f.rtti.clear();
+    let p = plan(&f);
+    assert_eq!(exam_of(&p, "both").groepen, ["H1"]);
+    assert_eq!(p.notices.len(), 1, "{:#?}", p.notices);
+    assert!(
+        p.notices[0].contains("103") && p.notices[0].contains("groep V1 niet"),
+        "{:#?}",
+        p.notices
+    );
+}
+
+/// The havo/vwo class next to a havo class is no reason for a notice (review M3.1 M1).
+#[test]
+fn the_school_gives_no_notices_about_left_out_groups() {
+    let p = plan(&school());
+    assert!(
+        !p.notices.iter().any(|n| n.contains(" niet")),
+        "{:#?}",
+        p.notices
+    );
+}
+
+/// M3 decision 54, review M3.1 m1.
+#[test]
+fn the_badge_has_the_letters_of_the_groups() {
+    let mut f = school();
+    f.years[0].groups.retain(|g| g["id"] != "VG4wisc2");
+    let p = plan(&f);
+    assert_eq!(exam_of(&p, "vg4ac").groepen, ["VG4wisa1"]);
+    assert_eq!(exam_of(&p, "vg4ac").after, "VG4A01");
+}
+
+/// Review M3.1 m2: HV1 has scores for the resit of the exam of H1 only.
+#[test]
+fn scores_on_a_resit_count_for_its_exam() {
+    let mut f = school();
+    let mut resit = exam("h1r", "wi", "1", HAVO, 101, json!("onderbouw"));
+    resit["parent_id"] = json!("h1");
+    f.years[0].exams.push(resit);
+    f.years[0].groups[1]["student_ids"] = json!(["m1", "m2", "m3"]);
+    f.years[0]
+        .scored
+        .insert("h1r".to_owned(), BTreeSet::from(["m1".to_owned()]));
+    let p = plan(&f);
+    assert!(
+        p.notices
+            .iter()
+            .any(|n| n.contains("groep HV1 niet, maar 1 van de 3")),
+        "{:#?}",
+        p.notices
+    );
+}
+
+/// Review M3.1 m3.
+#[test]
+fn a_vak_that_does_not_fit_names_the_group_or_exam() {
+    let mut f = school();
+    f.years[0]
+        .groups
+        .push(group("H4wisc", "wi", "4", HAVO, &[]));
+    f.years[0]
+        .exams
+        .push(exam("hc", "wi", "4", HAVO, 404, json!("wisc")));
+    let p = plan(&f);
+    let c: Vec<&String> = p
+        .errors
+        .iter()
+        .filter(|e| e.contains("wiskunde C"))
+        .collect();
+    assert_eq!(c.len(), 2, "{:#?}", p.errors);
+    assert!(c[0].contains("2025-2026: groep H4wisc"), "{c:#?}");
+    assert!(c[1].contains("2025-2026: toets \"Toets hc\""), "{c:#?}");
+}
+
+/// M3 decision 82 (review M3.1 M2): 1.2 asks for A-D in jaarlaag 4, the vmbo has none of them.
+#[test]
+fn wiskunde_in_vmbo_4_becomes_0153() {
+    const TL: &[&str] = &["Vmbo-tl"];
+    let f = Folder {
+        school: json!({ "schoolsoort": ["Vmbo-tl", "Havo"] }),
+        years: vec![Year {
+            name: "2025-2026".into(),
+            groups: vec![
+                group("T4wisa1", "wi", "4", TL, &["t1"]),
+                group("4bwi", "wi", "4", TL, &["t2"]),
+                group("T3", "wi", "3", TL, &["t3"]),
+                group("H4wisa1", "wi", "4", HAVO, &["h1"]),
+            ],
+            exams: vec![
+                exam("t4", "wi", "4", TL, 401, json!("wisa")),
+                exam("none", "wi", "4", TL, 402, Value::Null),
+                exam("h4", "wi", "4", HAVO, 403, json!("wisa")),
+            ],
+            ..Year::default()
+        }],
+        rtti: vec!["wi_4.json".into()],
+        ..Folder::default()
+    };
+    let p = plan(&f);
+    assert_eq!(p.errors, Vec::<String>::new());
+    let vak = &p.school.vakken["0153"];
+    assert_eq!(
+        (vak.codes.key(), &vak.codes.havo_vwo),
+        (Some("0153"), &None)
+    );
+    assert_eq!(
+        (&vak.jaarlagen[..], &vak.schoolsoorten[..]),
+        (&["4".to_owned()][..], &["Vmbo-tl".to_owned()][..])
+    );
+    let vakken: Vec<Option<&str>> = p.groups.iter().map(|g| g.vak.as_deref()).collect();
+    assert_eq!(
+        vakken,
+        [Some("0153"), Some("0153"), Some("x-wisob"), Some("1024")]
+    );
+    assert_eq!(exam_of(&p, "t4").vakken, ["0153"]);
+    assert_eq!(exam_of(&p, "none").groepen, ["T4wisa1", "4bwi"]);
+    assert_eq!(exam_of(&p, "h4").vakken, ["1024"]);
+    assert_eq!(exam_of(&p, "h4").groepen, ["H4wisa1"]);
+    assert!(
+        p.rtti
+            .contains(&("wi_4.json".to_owned(), "0153_4.json".to_owned()))
+    );
+}
+
+/// Review M3.1 m4: an item keeps an owner (M3 decision 59).
+#[test]
+fn an_item_whose_only_vak_is_gone_keeps_its_sectie() {
+    let f = Folder {
+        school: json!({ "schoolsoort": ["Havo"] }),
+        observaties: vec![json!({ "id": "o", "naam": "Matrix", "subjects": ["wisc"] })],
+        ..Folder::default()
+    };
+    let p = plan(&f);
+    assert_eq!(p.errors, Vec::<String>::new());
+    assert_eq!(p.observaties[0].vakken, p.school.secties["wi"].vakken);
+    assert!(
+        p.notices
+            .iter()
+            .any(|n| n.contains("alle vakken van wiskunde")),
+        "{:#?}",
+        p.notices
+    );
+}
+
 #[test]
 fn what_cannot_be_read_from_the_data_is_an_error() {
     let mut f = school();

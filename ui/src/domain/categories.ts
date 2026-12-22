@@ -47,7 +47,7 @@ const ordered = (items: readonly string[], order: readonly string[]): string[] =
 const vakOrder = (school: CategorieSchool, sectie: string): string[] =>
   school.secties?.[sectie]?.vakken ?? [];
 
-/** Whether the vak shows in this jaarlaag: the sectie has several vakken in it (decision 42). */
+/** Whether the vak shows in this jaarlaag: the sectie has several vakken in it (M3 decision 42). */
 const showsVak = (school: CategorieSchool, sectie: string, jaarlaag: string): boolean =>
   vakOrder(school, sectie).filter((k) => school.vakken?.[k]?.jaarlagen.includes(jaarlaag)).length >
   1;

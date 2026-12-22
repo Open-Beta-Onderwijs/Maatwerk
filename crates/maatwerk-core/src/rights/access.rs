@@ -484,7 +484,8 @@ pub(super) fn check_other_write(
 /// `school.json` is the admin's; the bestuur of a sectie changes the combinations of that sectie
 /// and accepts them (M3 decision 57), once the school has the vakken of 1.3. Nobody writes vakken
 /// or secties with a problem that was not there yet, such as two vakken a student can take
-/// together in one combination (M3 decision 61).
+/// together in one combination (M3 decision 61), or takes the vakken away: the school would read
+/// as one of 1.2.
 fn check_school_write(
     storage: &Storage,
     rel: &RelPath,
@@ -522,6 +523,11 @@ fn check_school_write(
                  alleen de combinaties van de eigen sectie.",
             ));
         }
+    }
+    if old.as_ref().is_some_and(has_vakken) && !new.is_some_and(has_vakken) {
+        return Err(Error::InvalidArgument {
+            message: "school.json heeft geen vakken meer".into(),
+        });
     }
     let known = old.as_ref().map(problems).unwrap_or_default();
     match new

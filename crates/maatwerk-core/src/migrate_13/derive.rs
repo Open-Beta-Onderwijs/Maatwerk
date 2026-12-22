@@ -15,7 +15,11 @@ use crate::vakken::model::{Codes, DEFAULT_SECTIES, SCHOOLSOORTEN, SchoolVakken, 
 /// The own vak that today's "Wis OB" becomes (M3 decision 37).
 pub(super) const WIS_OB: &str = "x-wisob";
 
-/// A vak of 1.2.
+/// The vmbo's wiskunde in jaarlaag 4 (M3 decision 82). In 1.2 it is one of wiskunde A-D, which the
+/// vmbo does not have.
+pub(super) const WIS_VMBO: &str = "0153";
+
+/// A vak of 1.2, and [`WIS_VMBO`].
 struct Old {
     /// Its key in 1.2 (`observaties`, `opdrachten`, `templates/rtti`).
     old: &'static str,
@@ -52,7 +56,7 @@ const fn wis(
 }
 
 /// `csv`: the names of `ui/src/domain/csv-import.ts` `VAK_ALIASES`.
-const OLD: [Old; 8] = [
+const OLD: [Old; 9] = [
     Old {
         old: "nat",
         code: "1023",
@@ -93,6 +97,16 @@ const OLD: [Old; 8] = [
         letter: None,
         csv: &["wiskunde", "wis", "wi"],
     },
+    Old {
+        old: WIS_VMBO,
+        code: WIS_VMBO,
+        sectie: "wi",
+        naam: "Wiskunde",
+        vmbo: Some(WIS_VMBO),
+        jaarlagen: &["4"],
+        letter: None,
+        csv: &["wis", "wi"],
+    },
     wis("wisa", "1024", "Wiskunde A", "A", &["wa", "wia", "wisa"]),
     wis("wisb", "1025", "Wiskunde B", "B", &["wb", "wib", "wisb"]),
     wis("wisc", "1026", "Wiskunde C", "C", &["wc", "wic", "wisc"]),
@@ -102,6 +116,35 @@ const OLD: [Old; 8] = [
 /// The vakcode of a vak key of 1.2.
 pub(super) fn vak_code(old: &str) -> Option<&'static str> {
     OLD.iter().find(|o| o.old == old).map(|o| o.code)
+}
+
+fn old_vak(code: &str) -> Option<&'static Old> {
+    OLD.iter().find(|o| o.code == code)
+}
+
+/// The sectie of a vakcode that [`vak_code`] gives.
+pub(super) fn sectie_of(code: &str) -> Option<&'static str> {
+    old_vak(code).map(|o| o.sectie)
+}
+
+/// Its name inside a sentence ("wiskunde C").
+pub(super) fn vak_naam(code: &str) -> String {
+    let naam = old_vak(code).map_or(code, |o| o.naam);
+    let mut chars = naam.chars();
+    chars
+        .next()
+        .map_or_else(String::new, |c| c.to_lowercase().chain(chars).collect())
+}
+
+/// Whether the vak exists on the schoolsoort (M3 decision 38); an own vak always does.
+pub(super) fn offered(code: &str, schoolsoort: &str) -> bool {
+    let on = |tabel, code: Option<&str>| {
+        code.and_then(|c| catalogue().get(tabel, c))
+            .is_some_and(|row| row.offered_on(schoolsoort))
+    };
+    old_vak(code).is_some_and(|o| {
+        o.code == WIS_OB || on(Tabel::HavoVwo, Some(o.code)) || on(Tabel::Vmbo, o.vmbo)
+    })
 }
 
 /// Name and emoji of a sectie, as the login screen of 1.2 shows them.
@@ -119,23 +162,19 @@ fn strings(list: &[&str]) -> Vec<String> {
 }
 
 /// The vakken and secties, without combinations. A vak is taught on the schoolsoorten of the
-/// school that have it, and wherever a group or exam says so; one that no schoolsoort of the
-/// school has (wiskunde C without vwo) is left out.
+/// school that have it, and on those of its groups and exams; one that no schoolsoort of the
+/// school has (wiskunde C without vwo) is left out. A schoolsoort or jaarlaag where a vak does not
+/// exist is left out too: `plan_misfits` names the group or exam that has it.
 pub(super) fn school(school: &Value, groups: &[Vec<Group>], exams: &[Vec<Exam>]) -> SchoolVakken {
-    #[derive(Default)]
-    struct Used {
-        jaarlagen: BTreeSet<String>,
-        schoolsoorten: BTreeSet<String>,
-    }
-    let mut used: BTreeMap<String, Used> = BTreeMap::new();
+    // Vak -> the jaarlagen of its groups and exams.
+    let mut used: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     let mut everywhere: BTreeSet<String> =
         text_list(school.get("schoolsoort")).into_iter().collect();
     let mut note = |vak: &str, jaarlaag: &str, soorten: &[String]| {
-        let u = used.entry(vak.to_owned()).or_default();
+        let jaarlagen = used.entry(vak.to_owned()).or_default();
         if ALL.contains(&jaarlaag) {
-            u.jaarlagen.insert(jaarlaag.to_owned());
+            jaarlagen.insert(jaarlaag.to_owned());
         }
-        u.schoolsoorten.extend(soorten.iter().cloned());
         everywhere.extend(soorten.iter().cloned());
     };
     for g in groups.iter().flatten() {
@@ -169,17 +208,10 @@ pub(super) fn school(school: &Value, groups: &[Vec<Group>], exams: &[Vec<Exam>])
     }
     for o in &OLD {
         let own = o.code == WIS_OB;
-        let offered = |s: &str| {
-            let on = |tabel, code: Option<&str>| {
-                code.and_then(|c| catalogue().get(tabel, c))
-                    .is_some_and(|row| row.offered_on(s))
-            };
-            own || on(Tabel::HavoVwo, Some(o.code)) || on(Tabel::Vmbo, o.vmbo)
-        };
-        let u = used.remove(o.code).unwrap_or_default();
+        let in_use = used.remove(o.code).unwrap_or_default();
         let schoolsoorten: Vec<String> = SCHOOLSOORTEN
             .into_iter()
-            .filter(|s| (everywhere.contains(*s) && offered(s)) || u.schoolsoorten.contains(*s))
+            .filter(|s| everywhere.contains(*s) && offered(o.code, s))
             .map(str::to_owned)
             .collect();
         if schoolsoorten.is_empty() {
@@ -194,8 +226,8 @@ pub(super) fn school(school: &Value, groups: &[Vec<Group>], exams: &[Vec<Exam>])
         let jaarlagen = ALL
             .iter()
             .filter(|j| {
-                u.jaarlagen.contains(**j)
-                    || (o.jaarlagen.contains(j) && j.parse::<u8>().is_ok_and(|n| n <= last))
+                (in_use.contains(**j) || o.jaarlagen.contains(j))
+                    && j.parse::<u8>().is_ok_and(|n| n <= last)
             })
             .map(|j| (*j).to_owned())
             .collect();
@@ -207,7 +239,7 @@ pub(super) fn school(school: &Value, groups: &[Vec<Group>], exams: &[Vec<Exam>])
                     Codes::default()
                 } else {
                     Codes {
-                        havo_vwo: Some(o.code.to_owned()),
+                        havo_vwo: (o.vmbo != Some(o.code)).then(|| o.code.to_owned()),
                         vmbo: o.vmbo.filter(|_| vmbo).map(str::to_owned),
                     }
                 },

@@ -180,6 +180,11 @@ fn the_bestuur_changes_only_its_own_combinations() {
     assert!(refused(put(&session("gebr-a", "docent:nat"), good)));
     assert!(refused(write(&s, Some(&wi), "school.json", None)));
 
+    // Review M3.1 m5: no way back to a school without vakken, also for the admin.
+    let mut without = school.clone();
+    without.as_object_mut().unwrap().remove("vakken");
+    assert!(put(&admin, without).is_err());
+
     // M3 decision 61: wiskunde D with A is refused, also for the admin.
     for who in [&wi, &admin] {
         let r = put(

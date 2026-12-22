@@ -813,8 +813,10 @@ impl Storage {
     pub(crate) fn sectie_keys(&self) -> Result<Vec<String>> {
         let school = self
             .read_json(&RelPath::parse("school.json")?)
-            .ok()
-            .flatten();
+            .unwrap_or_else(|e| {
+                tracing::warn!("school.json unreadable, the default secties used: {e}");
+                None
+            });
         Ok(crate::vakken::model::sectie_keys(school.as_ref()))
     }
 

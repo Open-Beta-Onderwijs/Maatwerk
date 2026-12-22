@@ -19,11 +19,11 @@ use crate::error::Result;
 use crate::ids::{text, text_list, text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
-use crate::vakken::model::{DEFAULT_SECTIES, SchoolVakken, has_vakken, problems};
+use crate::vakken::model::{DEFAULT_SECTIES, SCHOOLSOORTEN, SchoolVakken, has_vakken, problems};
 
 mod derive;
 pub use derive::{Basis, Pair};
-use derive::{WIS_OB, vak_code};
+use derive::{WIS_OB, WIS_VMBO, vak_code};
 
 /// One school year as read.
 #[derive(Debug, Clone, Default)]
@@ -211,24 +211,26 @@ struct Exam {
     matching: Vec<usize>,
     /// Those of which at least half of the students have a score.
     takers: Vec<usize>,
+    /// Those without any score: they may still take it.
+    unscored: Vec<usize>,
+    /// The students with a score for the exam or one of its resits.
+    scored: BTreeSet<String>,
 }
 
 impl Exam {
-    /// The groups that speak for how this exam is shared: the takers, else, before any scores,
-    /// the matching groups unless one has exactly the exam's schoolsoorten.
-    fn witnesses<'a>(&'a self, groups: &[Group]) -> &'a [usize] {
+    /// The groups that speak for how this exam is shared: the takers, and those without any score
+    /// yet unless a group has exactly the exam's schoolsoorten (then it is that group's exam).
+    fn witnesses(&self, groups: &[Group]) -> Vec<usize> {
         let own = sorted(&self.schoolsoorten);
-        if !self.takers.is_empty() {
-            &self.takers
-        } else if self
+        let mut out = self.takers.clone();
+        if !self
             .matching
             .iter()
             .any(|&g| sorted(&groups[g].schoolsoorten) == own)
         {
-            &[]
-        } else {
-            &self.matching
+            out.extend(&self.unscored);
         }
+        out
     }
 }
 
@@ -248,6 +250,14 @@ fn onderbouw(jaarlaag: &str) -> bool {
     matches!(jaarlaag, "1" | "2" | "3")
 }
 
+/// Wiskunde in jaarlaag 4 of only the vmbo: [`WIS_VMBO`], whatever letter 1.2 has (M3 decision 82).
+fn vmbo_wiskunde(sectie: &str, jaarlaag: &str, soorten: &[String]) -> bool {
+    sectie == "wi"
+        && jaarlaag == "4"
+        && !soorten.is_empty()
+        && soorten.iter().all(|s| s.starts_with("Vmbo-"))
+}
+
 fn read_group(year: &str, v: &Value, plan: &mut Plan) -> Option<Group> {
     let g = Group {
         id: text(v, "id"),
@@ -265,7 +275,9 @@ fn read_group(year: &str, v: &Value, plan: &mut Plan) -> Option<Group> {
         ));
         return None;
     }
-    let vak = if g.sectie == "wi" {
+    let vak = if vmbo_wiskunde(&g.sectie, &g.jaarlaag, &g.schoolsoorten) {
+        Some(WIS_VMBO.to_owned())
+    } else if g.sectie == "wi" {
         match crate::rights::scores::group_wis_sub(v).as_deref() {
             Some("onderbouw") => Some(WIS_OB.to_owned()),
             Some(sub) => vak_code(sub).map(str::to_owned),
@@ -315,7 +327,9 @@ fn read_exams(folder: &Folder, y: usize, groups: &[Group], plan: &mut Plan) -> V
         }
         let jaarlaag = jaarlaag(v);
         let schoolsoorten = text_list(v.get("schoolsoort"));
-        let mut vakken: Vec<String> = if sectie == "wi" {
+        let mut vakken: Vec<String> = if vmbo_wiskunde(&sectie, &jaarlaag, &schoolsoorten) {
+            vec![WIS_VMBO.to_owned()]
+        } else if sectie == "wi" {
             crate::rights::scores::exam_wi_variants(v)
                 .iter()
                 .filter_map(|c| vak_code(c))
@@ -355,15 +369,23 @@ fn read_exams(folder: &Folder, y: usize, groups: &[Group], plan: &mut Plan) -> V
                 near(&groups[i]) && groups[i].vak.as_ref().is_none_or(|k| vakken.contains(k))
             })
             .collect();
-        let empty = BTreeSet::new();
-        let scored = year.scored.get(id).unwrap_or(&empty);
+        // A student who only made the inhaal or herkansing took the exam too.
+        let scored: BTreeSet<String> = year
+            .scored
+            .iter()
+            .filter(|(e, _)| root(&parents, e) == id)
+            .flat_map(|(_, students)| students.iter().cloned())
+            .collect();
+        let count = |i: usize| groups[i].students.intersection(&scored).count();
         let takers = matching
             .iter()
             .copied()
-            .filter(|&i| {
-                let n = groups[i].students.intersection(scored).count();
-                n > 0 && n * 2 >= groups[i].students.len()
-            })
+            .filter(|&i| count(i) > 0 && count(i) * 2 >= groups[i].students.len())
+            .collect();
+        let unscored = matching
+            .iter()
+            .copied()
+            .filter(|&i| count(i) == 0)
             .collect();
         out.push(Exam {
             year: y,
@@ -375,6 +397,8 @@ fn read_exams(folder: &Folder, y: usize, groups: &[Group], plan: &mut Plan) -> V
             vakken,
             matching,
             takers,
+            unscored,
+            scored,
         });
     }
     out
@@ -402,20 +426,24 @@ fn category(
     categorie(school, &exam.sectie, &item)
 }
 
+/// `soorten` as the category of `exam` has them.
+fn category_soorten(school: &SchoolVakken, exam: &Exam, soorten: &[String]) -> Vec<String> {
+    category(school, exam, soorten, &exam.vakken).schoolsoorten
+}
+
 /// The groups that take `exam`, and its category; an error text when it has more than one.
 fn settle(
     school: &SchoolVakken,
     exam: &Exam,
     groups: &[Group],
 ) -> (Vec<usize>, std::result::Result<Categorie, String>) {
-    let soorten_of =
-        |g: usize| category(school, exam, &groups[g].schoolsoorten, &exam.vakken).schoolsoorten;
-    let own = category(school, exam, &exam.schoolsoorten, &exam.vakken);
+    let soorten_of = |g: usize| category_soorten(school, exam, &groups[g].schoolsoorten);
+    let own = category_soorten(school, exam, &exam.schoolsoorten);
     let fitting: Vec<usize> = exam
         .matching
         .iter()
         .copied()
-        .filter(|&g| soorten_of(g) == own.schoolsoorten)
+        .filter(|&g| soorten_of(g) == own)
         .collect();
     let mut chosen = if !fitting.is_empty() {
         fitting
@@ -499,6 +527,9 @@ pub fn plan(folder: &Folder) -> Plan {
     plan.pairs = derive::combinations(&mut plan.school, &groups, &exams);
     let written = derive::school_json(&folder.school, &plan.school);
     plan.errors.extend(problems(&written));
+    for (y, year) in folder.years.iter().enumerate() {
+        plan_misfits(&mut plan, year, &groups[y], &exams[y]);
+    }
 
     for (year, list) in folder.years.iter().zip(&groups) {
         plan_groups(&mut plan, &year.name, list);
@@ -524,7 +555,7 @@ fn plan_rtti(plan: &mut Plan, names: &[String]) {
             Some((key, jaar)) if key == "wi" && onderbouw(&jaar) => {
                 vec![format!("{WIS_OB}_{jaar}.json")]
             }
-            Some((key, jaar)) if key == "wi" => ["wisa", "wisb", "wisc", "wisd"]
+            Some((key, jaar)) if key == "wi" => [WIS_VMBO, "wisa", "wisb", "wisc", "wisd"]
                 .into_iter()
                 .filter(|old| !names.contains(&format!("{old}_{jaar}.json")))
                 .filter_map(vak_code)
@@ -544,6 +575,53 @@ fn plan_rtti(plan: &mut Plan, names: &[String]) {
         }
         plan.rtti.extend(new.into_iter().map(|n| (name.clone(), n)));
     }
+}
+
+/// The groups and exams whose vak does not exist on their schoolsoort or in their jaarlaag
+/// (`derive::school` leaves those out of the vak), each by name.
+fn plan_misfits(plan: &mut Plan, year: &Year, groups: &[Group], exams: &[Exam]) {
+    let mut out = Vec::new();
+    let mut check = |what: String, vak: &str, jaarlaag: &str, soorten: &[String]| {
+        let naam = derive::vak_naam(vak);
+        let wrong: Vec<&str> = soorten
+            .iter()
+            .map(String::as_str)
+            .filter(|s| SCHOOLSOORTEN.contains(s) && !derive::offered(vak, s))
+            .collect();
+        if !wrong.is_empty() {
+            let wrong = wrong.join(", ");
+            out.push(format!(
+                "{}: {what}: {naam} bestaat niet op {wrong}",
+                year.name
+            ));
+        } else if let Some(v) = plan.school.vakken.get(vak)
+            && matches!(jaarlaag, "1" | "2" | "3" | "4" | "5" | "6")
+            && !v.jaarlagen.iter().any(|j| j == jaarlaag)
+        {
+            let soorten = v.schoolsoorten.join(", ");
+            out.push(format!(
+                "{}: {what}: {naam} in jaarlaag {jaarlaag} bestaat niet op {soorten}",
+                year.name
+            ));
+        }
+    };
+    for g in groups {
+        if let Some(vak) = &g.vak {
+            let what = format!("groep {}", g.name);
+            check(what, vak, &g.jaarlaag, &g.schoolsoorten);
+        }
+    }
+    for e in exams {
+        let what = format!("toets \"{}\"", text(&year.exams[e.index], "title"));
+        for vak in &e.vakken {
+            // With several vakken the groups say which schoolsoorten go with which vak, unless
+            // the school does not have the vak at all.
+            let single = e.vakken.len() == 1 || !plan.school.vakken.contains_key(vak);
+            let soorten: &[String] = if single { &e.schoolsoorten } else { &[] };
+            check(what.clone(), vak, &e.jaarlaag, soorten);
+        }
+    }
+    plan.errors.extend(out);
 }
 
 fn plan_groups(plan: &mut Plan, year: &str, groups: &[Group]) {
@@ -609,24 +687,32 @@ fn plan_exams(plan: &mut Plan, year: &Year, groups: &[Group], exams: &[Exam]) {
                 year.name
             ));
         }
-        // Students whose scores would fall outside the exam's groups.
+        // Students whose scores would fall outside the exam's groups; and, when no group has the
+        // exam's own category, the groups that lose it without having a score.
         let inside: BTreeSet<&String> = groepen.iter().flat_map(|&g| &groups[g].students).collect();
-        if let Some(scored) = year.scored.get(&exam.id) {
-            for &g in exam.matching.iter().filter(|g| !groepen.contains(g)) {
-                let n = groups[g]
-                    .students
-                    .iter()
-                    .filter(|s| scored.contains(*s) && !inside.contains(s))
-                    .count();
-                if n > 0 {
-                    plan.notices.push(format!(
-                        "{}: toets {code} \"{title}\" krijgt groep {} niet, maar {n} van de {} \
-                         leerlingen hebben er een score voor",
-                        year.name,
-                        groups[g].name,
-                        groups[g].students.len()
-                    ));
-                }
+        let soorten = |list: &[String]| category_soorten(&plan.school, exam, list);
+        let own = soorten(&exam.schoolsoorten);
+        let fits = groepen
+            .iter()
+            .any(|&g| soorten(&groups[g].schoolsoorten) == own);
+        for &g in exam.matching.iter().filter(|g| !groepen.contains(g)) {
+            let Group { name, students, .. } = &groups[g];
+            let n = students
+                .iter()
+                .filter(|s| exam.scored.contains(*s) && !inside.contains(s))
+                .count();
+            let toets = format!("{}: toets {code} \"{title}\"", year.name);
+            if n > 0 {
+                plan.notices.push(format!(
+                    "{toets} krijgt groep {name} niet, maar {n} van de {} leerlingen hebben er een \
+                     score voor",
+                    students.len()
+                ));
+            } else if !fits && exam.unscored.contains(&g) {
+                plan.notices.push(format!(
+                    "{toets} krijgt groep {name} niet: die heeft er geen scores voor en de \
+                     schoolsoorten zijn niet gecombineerd"
+                ));
             }
         }
         settled.push(Settled {
@@ -683,13 +769,26 @@ fn plan_exams(plan: &mut Plan, year: &Year, groups: &[Group], exams: &[Exam]) {
             .collect();
         family.sort_by_key(|v| (v.get("attempt").and_then(Value::as_i64), text(v, "id")));
         family.insert(0, &year.exams[s.exam.index]);
+        // The badge has the letters of the groups' vakken (M3 decision 54).
+        let of_groups: Vec<String> = s
+            .exam
+            .vakken
+            .iter()
+            .filter(|v| s.groepen.iter().any(|&g| groups[g].vak.as_ref() == Some(v)))
+            .cloned()
+            .collect();
+        let letters = if of_groups.is_empty() {
+            &s.exam.vakken
+        } else {
+            &of_groups
+        };
         for v in family {
             let before = crate::berichten::attempt_code(v);
             let after = match (&s.category, number) {
                 (Some(c), Some(n)) => c.badge(
                     &school,
                     &s.exam.sectie,
-                    &s.exam.vakken,
+                    letters,
                     n,
                     crate::berichten::attempt_letter(v).as_deref(),
                 ),
@@ -715,12 +814,14 @@ fn plan_exams(plan: &mut Plan, year: &Year, groups: &[Group], exams: &[Exam]) {
     }
 }
 
-/// Observaties and opdrachten: every old vak key to its vakcode (M3 decision 59).
+/// Observaties and opdrachten: every old vak key to its vakcode (M3 decision 59). The sectie that
+/// owns an item follows from its vakken, so one that would lose its last vak gets all of its sectie.
 fn plan_items(plan: &mut Plan, items: &[Value], field: &str, what: &str) -> Vec<ItemPlan> {
     let mut out = Vec::new();
     for v in items {
         let naam = text(v, "naam");
         let mut vakken: Vec<String> = Vec::new();
+        let mut gone: Option<&str> = None;
         for old in text_list(v.get(field)) {
             let key = old.to_lowercase();
             let codes: Vec<String> = if key == "wi" {
@@ -739,6 +840,7 @@ fn plan_items(plan: &mut Plan, items: &[Value], field: &str, what: &str) -> Vec<
             }
             for code in codes {
                 if !plan.school.vakken.contains_key(&code) {
+                    gone = gone.or(derive::sectie_of(&code));
                     plan.notices.push(format!(
                         "{what} \"{naam}\": {old} vervalt, de school heeft dat vak niet"
                     ));
@@ -746,6 +848,15 @@ fn plan_items(plan: &mut Plan, items: &[Value], field: &str, what: &str) -> Vec<
                     vakken.push(code);
                 }
             }
+        }
+        if let Some(sectie) = gone.filter(|_| vakken.is_empty())
+            && let Some(s) = plan.school.secties.get(sectie)
+        {
+            vakken.clone_from(&s.vakken);
+            plan.notices.push(format!(
+                "{what} \"{naam}\" houdt geen vak over en krijgt alle vakken van {}",
+                s.naam.to_lowercase()
+            ));
         }
         out.push(ItemPlan {
             id: text(v, "id"),

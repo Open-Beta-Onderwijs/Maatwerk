@@ -14,7 +14,7 @@ table and the intake list. How work runs: `docs/process/README.md`.
 | --------- | ------- | --------------------------------------------- | ------------------------------------------------------ |
 | M1        | 1.1     | README and demo                               | done: 1.1.0 on 2026-12-20 (archive `docs/archive/M1/`) |
 | M2        | 1.2     | Second admin login                            | done: 1.2.0 on 2026-12-20 (archive `docs/archive/M2/`) |
-| M3        | 1.3     | Vakken (with the layout of M4)                | current: planned and checked 2026-12-21, M3.1 next     |
+| M3        | 1.3     | Vakken (with the layout of M4)                | current: planned and checked 2026-12-21, M3.1 done     |
 | M4        | -       | Layout of Leerlingen, Groepen and Toetsen     | merged into M3 (2026-12-20, M3 decision 31)            |
 | M5        | 1.5     | Eindtermen and Doorlopende leerlijn           | to plan                                                |
 | M6        | 1.6     | Beoordeling: taxonomies and grading schemes   | to plan                                                |
