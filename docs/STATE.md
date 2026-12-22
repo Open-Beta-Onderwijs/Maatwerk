@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-22 (M3.1 stop 0 answered)
+Last updated: 2026-12-22 (M3.1 stop 1 answered)
 Branch: `step/M3.1-vak-model`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -53,8 +53,10 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       error, fewer a notice. - `wi_4..6.json` (RTTI) is copied to every wiskunde vak without a file of its own: 1.2 reads
       it as the fallback. - The `school` fixture has 8 errors (exams of A, B, C and D at once): M3.2 changes it.
 
-**Next action:** stop 1: the user runs the dry run on a copy of real data and checks the number
-list, the combinations, the groups without a vak and the errors. After the OK: `/step-finish`.
+- [x] Stop 1 (2026-12-22): the user ran the dry run on real data: no errors or messages, the
+      result looks good.
+
+**Next action:** f, the user types `/step-finish`.
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
 under "Meer tonen"; the beroepsgerichte vakken belong there too.
 
