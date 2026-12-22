@@ -232,7 +232,7 @@ fn is_slug(s: &str) -> bool {
 }
 
 /// The last jaarlaag of a schoolsoort.
-fn last_jaarlaag(schoolsoort: &str) -> u8 {
+pub(crate) fn last_jaarlaag(schoolsoort: &str) -> u8 {
     match schoolsoort {
         "Havo" => 5,
         "Vwo" | "Gymnasium" => 6,

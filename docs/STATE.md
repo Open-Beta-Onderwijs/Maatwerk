@@ -44,8 +44,17 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       `tests/golden/logic/categories.json` (`logic.test.mjs` accepts a suite with `decisions`
       instead of a `reference`). An A & C combination leaves C out on havo (not taught there).
 
-**Next action:** sub-task e (`maatwerk-core::migrate_13`, `maatwerk-cli migrate --dry-run`), then
-stop 1. The user wants no waiting between sub-tasks.
+- [x] e. Migration planner (2026-12-22): `maatwerk_core::migrate_13` (`Folder::read`, pure `plan`,
+      `derive`), `maatwerk-cli migrate --dry-run <data>`; tests on a hand-made school and, through
+      the CLI, on `tiny` and `school`. Choices to tell the user at stop 1: - Schoolsoorten are combined when separate groups took more exams together than either has
+      alone; a mixed class alone counts only for vwo + gymnasium and gl + tl. Vakken are
+      combined by one shared exam (never the fixed pairs). - An exam gets the groups of its own category (not the havo/vwo class next to it, as the
+      rule of 1.2 would). A group outside it with scores for half its students or more is an
+      error, fewer a notice. - `wi_4..6.json` (RTTI) is copied to every wiskunde vak without a file of its own: 1.2 reads
+      it as the fallback. - The `school` fixture has 8 errors (exams of A, B, C and D at once): M3.2 changes it.
+
+**Next action:** stop 1: the user runs the dry run on a copy of real data and checks the number
+list, the combinations, the groups without a vak and the errors. After the OK: `/step-finish`.
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
 under "Meer tonen"; the beroepsgerichte vakken belong there too.
 

@@ -180,17 +180,23 @@ fn exam_number(exam: &Value) -> String {
 
 /// The attempt's code as the cards show it (`attemptCode` in the UI): the exam's number, and for
 /// a resit `-` and the first letter of its description (`3-H`, `3-I`).
-fn attempt_code(exam: &Value) -> String {
+pub(crate) fn attempt_code(exam: &Value) -> String {
     let nr = exam_number(exam);
-    if super::ids::parent_of(exam).is_none() {
-        return nr;
+    match attempt_letter(exam) {
+        Some(letter) => format!("{nr}-{letter}"),
+        None => nr,
     }
+}
+
+/// The letter of a resit: the first of its description, in upper case. `None`: no resit.
+pub(crate) fn attempt_letter(exam: &Value) -> Option<String> {
+    super::ids::parent_of(exam)?;
     let letter = text(exam, "description")
         .trim()
         .chars()
         .next()
         .map_or('?', |c| c.to_uppercase().next().unwrap_or(c));
-    format!("{nr}-{letter}")
+    Some(letter.to_string())
 }
 
 fn opdracht_target(storage: &Storage, users: &[Value], id: &str) -> Result<Option<ThreadTarget>> {

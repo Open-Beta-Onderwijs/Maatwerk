@@ -28,6 +28,7 @@ mod integrity;
 mod jsonfmt;
 pub mod locks;
 pub mod machine;
+pub mod migrate_13;
 pub mod numbers;
 pub mod opdracht_images;
 pub mod outputs;

@@ -3,10 +3,12 @@
 //! Headless entry point: `typst compile` (Step 5b), `validate-data` (Step 7a), `admin reset-pin`
 //! (Step 7b), `admin list` (M2.1), `assignment check | render | export-lib` (Step 9), `numbers`
 //! (step 38), `rubric check`, `render-serve` (the screen catalogue), `decrypt` and `encrypt` (step
-//! 41b). The migration commands (`migrate`, `rename-ids`, `normalise`) went in step 54b.
+//! 41b), `migrate --dry-run` (M3.1). The older migration commands (`migrate`, `rename-ids`,
+//! `normalise`) went in step 54b.
 
 mod assignment;
 mod data;
+mod migrate;
 mod numbers;
 mod render_serve;
 mod rubric;
@@ -29,6 +31,7 @@ usage: maatwerk-cli typst compile <file.typ> [--out <file.pdf>] [--input <key>=<
        maatwerk-cli decrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli encrypt <data-folder> <out-folder> [--env <file> | --test-key]
        maatwerk-cli numbers <data-folder> --year <school-year> --vak <vak>
+       maatwerk-cli migrate --dry-run <data-folder>
        maatwerk-cli rubric check <rubric.json | data-folder> [--json]
        maatwerk-cli assignment check <opdracht> [--json] [--answers] [--ignore-system-fonts]
                                     [--timeout <seconds>]
@@ -64,6 +67,10 @@ the PIN is their own, temporary or not set. Reads only.
 numbers: prints, as JSON, everything the list screens show for one school year and vak (cards,
 Verzamelkaarten, per test and group statistics, shown r/SE under the school's Cijfergemiddelden),
 for checking them by hand. Reads only.
+
+migrate --dry-run: what updating the folder to Maatwerk 1.3 will change: the vakken per sectie,
+the derived combinations, groups without a vak, the old and new exam numbers with the groups per
+exam, and the errors that stop it (exit code 1). Reads only; the app does the update itself.
 
 rubric check: checks the levels of one rubric file, or of every rubric in a data folder (with
 the number of PO's that use it): 2-5 levels per category, whole points, no two levels with the
@@ -128,6 +135,10 @@ fn main() -> ExitCode {
             Err(message) => usage_error(&message),
         },
         ["admin", "list", rest @ ..] => match data::AdminListArgs::parse(rest) {
+            Ok(args) => args.run(),
+            Err(message) => usage_error(&message),
+        },
+        ["migrate", rest @ ..] => match migrate::MigrateArgs::parse(rest) {
             Ok(args) => args.run(),
             Err(message) => usage_error(&message),
         },
