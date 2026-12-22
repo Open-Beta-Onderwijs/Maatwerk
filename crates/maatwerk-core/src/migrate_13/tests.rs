@@ -3,10 +3,13 @@
 //! The plan on a hand-made 1.2 school. The fixtures `tiny` and `school` are planned by
 //! `crates/maatwerk-cli/tests/migrate.rs`.
 
+use std::collections::BTreeMap;
+
 use serde_json::json;
 
 use super::*;
-use crate::storage::Expect;
+use crate::paths::RelPath;
+use crate::storage::{Expect, Storage};
 
 fn group(id: &str, subject: &str, jaarlaag: &str, soorten: &[&str], students: &[&str]) -> Value {
     json!({ "id": id, "name": id, "subject": subject, "jaarlaag": jaarlaag,
