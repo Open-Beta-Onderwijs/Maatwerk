@@ -16,7 +16,8 @@ pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub(crate) const MIN_APP_VERSION_FIELD: &str = "minAppVersion";
 
 /// The floor of every folder this app opens (decision 228): the 0.47 normalise run raised
-/// `minAppVersion` to it, and a new folder (seeding, `maatwerk-cli encrypt`) gets it at once. A
+/// `minAppVersion` to it and `maatwerk-cli encrypt` writes it. Not 1.3.0, which the migration
+/// (`migrate_13`) raises it to only after its backup; a new folder starts with that. A
 /// raise to this version or lower can change nothing, so it is skipped.
 pub(crate) const FOLDER_MIN_APP_VERSION: &str = "0.47.0";
 

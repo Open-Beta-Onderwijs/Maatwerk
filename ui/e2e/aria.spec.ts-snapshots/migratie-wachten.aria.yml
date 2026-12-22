@@ -1,0 +1,8 @@
+- main:
+  - img "Maatwerk"
+  - region "Een collega werkt de map al bij":
+    - status:
+      - heading "Een collega werkt de map al bij" [level=1]
+      - paragraph: /Maatwerk op LOK-\d+ is de gegevensmap aan het bijwerken\. Dit scherm gaat vanzelf verder als dat klaar is\./
+    - button "Afsluiten"
+  - paragraph: "/Maatwerk \\d+\\.\\d+\\.\\d+ · Gegevensmap: .+/"

@@ -16,6 +16,7 @@ import {
   events,
   type CommandError,
   type EditorUpdateEvent,
+  type MigrationStatus,
   type Value,
 } from './bindings';
 import { BackendError, backendError } from './errors';
@@ -37,6 +38,8 @@ export interface Backend {
   listenDataChanged(cb: (changes: DataChange[]) => void): Promise<() => void>;
   listenAssignmentProgress(cb: (progress: Progress) => void): Promise<() => void>;
   listenEditorUpdate(cb: (update: EditorUpdateEvent) => void): Promise<() => void>;
+  listenMigration(cb: (status: MigrationStatus) => void): Promise<() => void>;
+  closeWindow(): Promise<void>;
   /** The window's close request; it closes once `cb` is done, unless it resolves false. */
   listenCloseRequested?(cb: () => Promise<boolean>): Promise<() => void>;
   /** URL of a render output for the viewer iframe. */
@@ -49,6 +52,9 @@ const tauriBackend: Backend = {
   listenDataChanged: (cb) => events.dataChanged.listen((e) => cb(e.payload as DataChange[])),
   listenAssignmentProgress: (cb) => events.assignmentProgress.listen((e) => cb(e.payload)),
   listenEditorUpdate: (cb) => events.editorUpdate.listen((e) => cb(e.payload)),
+  listenMigration: (cb) => events.migrationChanged.listen((e) => cb(e.payload)),
+  // As `onCloseRequested` ends (core:window:allow-destroy).
+  closeWindow: () => getCurrentWindow().destroy(),
   // Tauri awaits the handler, then destroys the window (core:window:allow-destroy) unless the
   // handler called preventDefault (the teacher chose to stay, review 37 M1). `cb` never throws
   // (`createTauriApi` catches: review 37 n7).
@@ -258,6 +264,10 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
       if (r.status === 'error') console.warn('[sync]', new BackendError(r.error).message);
     },
     dataFolderStatus: () => orThrow(c.dataFolderStatus()),
+    migrationStatus: () => c.migrationStatus(),
+    migrationCheck: () => orThrow(c.migrationCheck()),
+    migrationOpenFolder: () => orThrow(c.migrationOpenFolder()).then(() => undefined),
+    closeApp: () => backend.closeWindow(),
     restartApp: () => c.restartApp(),
     keyFileCopy: () => orThrow(c.keyFileCopy()),
     restoreKeyFile: () => orThrow(c.restoreKeyFile()),
@@ -339,6 +349,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     bundledProjectFile: (file) => orThrow(c.bundledProjectFile(file)),
 
     // ── Events ──────────────────────────────────────────────────────────────
+    onMigrationChanged: (cb) => subscribe((f) => backend.listenMigration(f), cb, 'migration'),
     onDataChanged: (cb) => subscribe((f) => backend.listenDataChanged(f), cb, 'sync'),
     onCloseRequested: (cb) => {
       const listen = backend.listenCloseRequested;

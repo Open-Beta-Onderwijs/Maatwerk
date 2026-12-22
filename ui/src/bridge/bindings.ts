@@ -196,21 +196,21 @@ export const commands = {
 	/**
 	 *  "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
 	 *  `teacherId`, who confirms with their PIN once. Two or more must be versions of one group and
-	 *  become a new group (step 52). For wiskunde `variants` names the wiskunde codes of the copy
+	 *  become a new group (step 52). `picked` names the vakken of the copy, for a sectie with several
 	 *  (step 50.0b); empty for any other sectie.
 	 */
-	copyOpdrachtToSectie: (fromIds: string[], vak: string, variants: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromIds, vak, variants, teacherId, pin })),
+	copyOpdrachtToSectie: (fromIds: string[], vak: string, picked: string[], teacherId: string, pin: string) => typedError<CopiedTo, CommandError>(__TAURI_INVOKE("copy_opdracht_to_sectie", { fromIds, vak, picked, teacherId, pin })),
 	/**
 	 *  "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
 	 *  sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
-	 *  vak (wiskunde: `variants`), else the copy drops the links.
+	 *  vak (of a sectie with several: `picked`), else the copy drops the links.
 	 */
-	copyRubricToSectie: (fromId: string, vak: string, variants: string[], teacherId: string, pin: string, share: boolean) => typedError<RubricCopiedTo, CommandError>(__TAURI_INVOKE("copy_rubric_to_sectie", { fromId, vak, variants, teacherId, pin, share })),
+	copyRubricToSectie: (fromId: string, vak: string, picked: string[], teacherId: string, pin: string, share: boolean) => typedError<RubricCopiedTo, CommandError>(__TAURI_INVOKE("copy_rubric_to_sectie", { fromId, vak, picked, teacherId, pin, share })),
 	/**
-	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (wiskunde: `variants`) use
+	 *  "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (of a sectie with several: `picked`) use
 	 *  observatie `obsId`, written as teacher `teacherId` after their PIN.
 	 */
-	shareObservatieWithSectie: (obsId: string, vak: string, variants: string[], teacherId: string, pin: string) => typedError<ObsSharedWith, CommandError>(__TAURI_INVOKE("share_observatie_with_sectie", { obsId, vak, variants, teacherId, pin })),
+	shareObservatieWithSectie: (obsId: string, vak: string, picked: string[], teacherId: string, pin: string) => typedError<ObsSharedWith, CommandError>(__TAURI_INVOKE("share_observatie_with_sectie", { obsId, vak, picked, teacherId, pin })),
 	/**
 	 *  "Opslaan als" for the recovery codes: a save dialog, then the text as a UTF-8 file. Returns
 	 *  the path, `null` when cancelled.
@@ -408,6 +408,12 @@ export const commands = {
 	 *  name and the size in bytes (the UI refuses files over 25 MB before sending).
 	 */
 	aiPickAttachments: () => typedError<Value, CommandError>(__TAURI_INVOKE("ai_pick_attachments")),
+	/**  The migration to 1.3 as it is now; does not wait for the data folder. */
+	migrationStatus: () => __TAURI_INVOKE<MigrationStatus>("migration_status"),
+	/**  "Gegevenscontrole" on the screen of a failed migration. */
+	migrationCheck: () => typedError<DataCheck, CommandError>(__TAURI_INVOKE("migration_check")),
+	/**  "Map openen" on the screen of a failed migration. */
+	migrationOpenFolder: () => typedError<null, CommandError>(__TAURI_INVOKE("migration_open_folder")),
 };
 
 /** Events */
@@ -415,6 +421,7 @@ export const events = {
 	assignmentProgress: makeEvent<AssignmentProgress, AssignmentProgress>("assignment:progress"),
 	dataChanged: makeEvent<DataChanged, DataChanged>("data:changed"),
 	editorUpdate: makeEvent<EditorUpdateEvent, EditorUpdateEvent>("editor:update"),
+	migrationChanged: makeEvent<MigrationChanged, MigrationChanged>("migration:changed"),
 };
 
 /* Types */
@@ -666,6 +673,8 @@ export type ErrorCode = "invalid_path" | "not_found" | "corrupt_json" | "conflic
 "tampered" | 
 /**  The encrypted folder's key file is missing or does not open with this build's key. */
 "key_file" | 
+/**  The folder could not be migrated to 1.3; its own screen shows why (`migration`). */
+"migration" | 
 /**  No data folder set, chosen or beside the program yet (first run, step 16a). */
 "no_data_folder" | "io" | "typst" | "internal";
 
@@ -717,6 +726,57 @@ export type MessageInput = {
 	tags?: Tag[],
 	quoteOf?: string | null,
 };
+
+/**  A new status of the migration. */
+export type MigrationChanged = MigrationStatus;
+
+/**  One exam in the list of old and new numbers. */
+export type MigrationNumber = {
+	year: string,
+	heading: string,
+	title: string,
+	before: string,
+	after: string,
+};
+
+/**  What a finished run did. */
+export type MigrationReport = {
+	/**  The name of the file in `snapshots/`. */
+	backup: string,
+	groepen: number,
+	toetsen: number,
+	observaties: number,
+	opdrachten: number,
+	nummers: MigrationNumber[],
+};
+
+export type MigrationState = 
+/**  Nothing to do, or not known yet. */
+"geen" | "bezig" | 
+/**  Another PC does it (`by`). */
+"wachten" | "klaar" | 
+/**  The folder stays closed. */
+"fout";
+
+export type MigrationStatus = {
+	state: MigrationState,
+	/**  `bezig`, and where a `fout` stopped. */
+	step: MigrationStep | null,
+	done: number,
+	total: number,
+	/**  `wachten`: the name of the other PC. */
+	by: string | null,
+	/**  `fout`: what is wrong, one per line. */
+	errors: string[],
+	/**  `fout`: whether files were changed already (the next try goes on from there). */
+	begun: boolean,
+	/**  `klaar`. */
+	report: MigrationReport | null,
+	dataDir: string,
+};
+
+/**  The rows of the screen, in order (`migrate_13::Step`). */
+export type MigrationStep = "backup" | "vakken" | "toetsen" | "items" | "controle";
 
 /**  A JSON file of a folder with its name (`readJsonDir`). */
 export type NamedJson = {

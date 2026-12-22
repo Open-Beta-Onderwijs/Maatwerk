@@ -38,6 +38,7 @@ impl Rig {
             tmp.path().join("output"),
             tmp.path().join("backups"),
             true,
+            &crate::migration::Migration::default(),
             |_| {},
         );
         let slot = Arc::new(CoreSlot::default());

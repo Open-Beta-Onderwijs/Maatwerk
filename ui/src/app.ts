@@ -14,6 +14,7 @@ import { leerlingenState, renderLeerlingen, renderStudentList } from './screens/
 import { renderStartup } from './screens/login/login';
 import { renderObservaties } from './screens/observaties';
 import { renderOpdrachten } from './screens/opdrachten';
+import { watchMigration } from './screens/migration';
 import { renderInstellingen } from './screens/instellingen';
 import { renderRubrics } from './screens/rubrics';
 import { asFolderError, renderStartupError } from './screens/startup-error';
@@ -115,7 +116,10 @@ async function init(): Promise<void> {
   let status;
   try {
     setSplashStatus('Gedeelde map openen…');
+    // A folder of 1.2 is migrated while the backend opens it.
+    const migration = watchMigration(container, window.maatwerk);
     status = await window.maatwerk.dataFolderStatus();
+    if (!(await migration.finish())) return;
     setSplashStatus('Gegevens laden…');
     if (!status.error) await Store.preload();
   } catch (e) {

@@ -1,0 +1,251 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+
+/* The migration to 1.3 at start (board 117; screens/migration.ts). Before login, so without a
+   user's accent. */
+
+.migratie {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+/* Centred when it fits, scrolled from the top when it does not. */
+.migratie::before,
+.migratie::after {
+  content: '';
+  margin: auto;
+}
+.migratie-wordmark {
+  height: 48px;
+  width: auto;
+}
+.migratie-card {
+  width: min(620px, 100%);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 24px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-modal);
+}
+.migratie-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.migratie-head h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+}
+.migratie-icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 20px;
+  font-weight: 700;
+}
+.migratie-icon::before {
+  content: '';
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: migratie-spin 1s linear infinite;
+}
+[data-state='klaar'] .migratie-icon,
+[data-state='fout'] .migratie-icon {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+[data-state='fout'] .migratie-icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+[data-state='klaar'] .migratie-icon::before,
+[data-state='fout'] .migratie-icon::before {
+  content: '✓';
+  width: auto;
+  height: auto;
+  border: 0;
+  animation: none;
+}
+[data-state='fout'] .migratie-icon::before {
+  content: '!';
+}
+@keyframes migratie-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .migratie-icon::before {
+    animation: none;
+  }
+}
+.migratie-text {
+  margin: 14px 0 0;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.migratie-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.migratie-note code {
+  color: var(--text);
+}
+
+.migratie-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.migratie-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.migratie-step[data-state='straks'] {
+  color: var(--muted);
+}
+.migratie-step[data-state='bezig'],
+.migratie-step[data-state='fout'] {
+  font-weight: 600;
+}
+.migratie-step[data-state='fout'] {
+  color: var(--danger);
+}
+.migratie-dot {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--border-strong);
+  border-radius: 50%;
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+}
+[data-state='bezig'] > .migratie-dot {
+  border-color: var(--accent);
+}
+[data-state='klaar'] > .migratie-dot {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+[data-state='klaar'] > .migratie-dot::before {
+  content: '✓';
+}
+[data-state='fout'] > .migratie-dot {
+  border-color: var(--danger);
+  background: var(--danger);
+}
+[data-state='fout'] > .migratie-dot::before {
+  content: '!';
+}
+.migratie-count {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.migratie-bar {
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--surface-2);
+}
+.migratie-bar > div {
+  height: 100%;
+  background: var(--accent);
+}
+
+.migratie-counts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.migratie-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.migratie-cell b {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.migratie-cell span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.migratie-list summary {
+  width: fit-content;
+  color: var(--accent-text);
+  cursor: pointer;
+}
+.migratie-scroll {
+  max-height: 260px;
+  margin-top: 8px;
+  overflow: auto;
+}
+.migratie-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.migratie-scroll th,
+.migratie-scroll td {
+  padding: 4px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.migratie-pre {
+  max-height: 200px;
+  margin: 0;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.migratie-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 4px;
+}

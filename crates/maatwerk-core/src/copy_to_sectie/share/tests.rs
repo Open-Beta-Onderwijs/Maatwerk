@@ -66,10 +66,10 @@ fn gast(s: &Storage) -> Auth {
     auth
 }
 
-fn to<'a>(vak: &'a str, teacher: &'a str, pin: &'a str, variants: &'a [String]) -> Target<'a> {
+fn to<'a>(vak: &'a str, teacher: &'a str, pin: &'a str, picked: &'a [String]) -> Target<'a> {
     Target {
         vak,
-        variants,
+        picked,
         teacher_id: teacher,
         pin,
     }
@@ -247,12 +247,12 @@ fn sharing_an_observatie_with_wiskunde_names_its_vakken() {
         .is_err(),
         "wiskunde without a vak"
     );
-    let variants = vec!["1025".to_owned(), "x-wisob".to_owned()];
+    let picked = vec!["1025".to_owned(), "x-wisob".to_owned()];
     let done = share_observatie_with_sectie(
         &s,
         &auth,
         "obs-1",
-        &to("wi", "gebr-wi", "24680", &variants),
+        &to("wi", "gebr-wi", "24680", &picked),
         now,
         at,
     )

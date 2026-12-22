@@ -3,6 +3,15 @@
 Na een update toont Maatwerk wat er veranderd is sinds de versie die je het laatst gebruikte.
 Eén sectie per versie, nieuwste bovenaan.
 
+## 1.3.0 (22 december 2026)
+
+- Vakken hebben nu hun **wettelijke vakcode**. Bij de eerste start werkt Maatwerk de gegevensmap
+  één keer bij; er staat eerst een back-up in de map `snapshots`.
+- Toetsen krijgen een **nieuw nummer per categorie**, bijvoorbeeld HV301. Na het bijwerken toont
+  Maatwerk een lijst met de oude en nieuwe nummers.
+- De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
+  nieuwe versie gebruikt.
+
 ## 1.2.0 (20 december 2026)
 
 - Er kan nu **meer dan één beheerder** zijn, elk met een eigen naam, pincode en herstelcodes.

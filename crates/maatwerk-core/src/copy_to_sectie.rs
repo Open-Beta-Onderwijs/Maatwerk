@@ -84,14 +84,14 @@ pub struct Target<'a> {
     /// The sectie (vak) the copy or share goes to.
     pub vak: &'a str,
     /// The vakken picked (may be empty for a sectie with one vak).
-    pub variants: &'a [String],
+    pub picked: &'a [String],
     /// The target teacher, who confirms with their PIN.
     pub teacher_id: &'a str,
     pub pin: &'a str,
 }
 
 /// The gast's checks before any write (decision 82, step 50c): only a gast session, another
-/// sectie than its own, a known vak, valid variants, an active teacher of that vak, then the
+/// sectie than its own, a known vak, valid vakken, an active teacher of that vak, then the
 /// teacher's PIN (throttled like a login). `Ok(Err(check))`: the PIN was not accepted.
 fn authorize(
     storage: &Storage,
@@ -111,7 +111,7 @@ fn authorize(
     if Role::parse(&format!("bestuur:{}", target.vak)).is_err() {
         return Err(invalid("Onbekend vak."));
     }
-    let vakken = copy_vakken(storage, target.vak, target.variants)?;
+    let vakken = copy_vakken(storage, target.vak, target.picked)?;
     check_teacher(storage, target.teacher_id, target.vak)?;
     let check = auth.confirm_pin(storage, target.teacher_id, target.pin, now)?;
     Ok(if check == Check::Ok {
@@ -155,7 +155,7 @@ pub(crate) fn vak_codes(v: &Value) -> Vec<String> {
     out
 }
 
-/// Copies opdrachten `from_ids` to sectie `vak` (`variants`: see `copy_vakken`) as
+/// Copies opdrachten `from_ids` to sectie `vak` (`picked`: see `copy_vakken`) as
 /// `teacher_id`, after that teacher's PIN (checked once, throttled like a login). Only a gast
 /// session may do this; teachers use Kopiëren.
 ///
@@ -169,7 +169,7 @@ pub fn copy_opdracht_to_sectie(
     auth: &Auth,
     from_ids: &[String],
     vak: &str,
-    variants: &[String],
+    picked: &[String],
     teacher_id: &str,
     pin: &str,
     now: Instant,
@@ -186,7 +186,7 @@ pub fn copy_opdracht_to_sectie(
     }
     let target = Target {
         vak,
-        variants,
+        picked,
         teacher_id,
         pin,
     };

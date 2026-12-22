@@ -26,13 +26,14 @@ describe('MockApi', () => {
     expect(exams.length).toBeGreaterThan(0);
   });
 
-  it('a new folder gets school.json with the 0.47.0 floor, a seeded one keeps its own (m31)', async () => {
+  it('a new folder gets school.json for 1.3.0 with vakken, a seeded one keeps its own (m31)', async () => {
     // As `Storage::seed_initial_data` (decision 228): only a folder with nothing of a school.
     const fresh = new MockApi();
     const school = (await fresh.readJson('school.json')) as Record<string, unknown> & {
       _meta: { rev: number; updatedBy: unknown };
     };
-    expect(school.minAppVersion).toBe('0.47.0');
+    expect(school.minAppVersion).toBe('1.3.0');
+    expect(Object.keys(school.secties as object)).toEqual(['nat', 'bio', 'schk', 'wi']);
     expect(school._meta.rev).toBe(1);
     expect(school._meta.updatedBy).toBeNull();
     expect((await fresh.dataFolderStatus()).readOnly).toBeNull();

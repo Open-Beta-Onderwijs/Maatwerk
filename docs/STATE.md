@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-22 (M3.2: d and e done)
+Last updated: 2026-12-22 (M3.2: a-e done)
 Branch: `step/M3.2-migration`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -19,10 +19,10 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
 - [x] Before a: `migrate_13.rs` split into `read.rs`, `exams.rs` and `derive.rs` (review M3.1 n2),
       no change in behaviour.
 
-- [ ] a. The run: the core part is done (`migrate_13::run`): claim, backup `voor-1.3 <date>.zip`,
+- [x] a. The run: the core part is done (`migrate_13::run`): claim, backup `voor-1.3 <date>.zip`,
       `minAppVersion`, the plan stored in `snapshots/migratie-1.3.json`, every file rewritten from
       it, `schema_version` 5 last. A file from a 1.2 snapshot is converted with the stored plan when
-      it is restored. Not yet called by the app: see Next action.
+      it is restored.
 - [x] c. Core readers (`dcd19323`): rights, locks, copying to a sectie, Berichten, numbers and
       validation read `vak` and `vakken` through `vakken::items`; the wiskunde subcategories are
       left only in `migrate_13/old.rs`. `by_variant` is now `by_vak` (the UI still reads
@@ -34,11 +34,14 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
       one. Goldens re-blessed for the format; in the numbers golden only the order of the trend
       changed. Parity Rust/mock is clean on all three fixtures.
 
-**Next action:** b. The call of `migrate_13::run` in `Core::open` with the migration screen (board 117):
-the status lives in `CoreSlot`, outside the opened core, as an event plus a command; wachten tries
-again by itself; fout keeps the folder closed. With that call: the workspace version to 1.3.0, new
-folders at `schema_version` 5 with vakken in `school.json`, the folder floor (`app_version.rs`, mock
-`FOLDER_MIN_APP_VERSION`, `devtools.rs`) and `variants` in `src-tauri/src/auth.rs`. Then f.
+- [x] b. `src-tauri/src/migration.rs` runs it in `Core::open`, status in `CoreSlot` (event
+      `migration:changed`, command `migration_status`); `ui/src/screens/migration.ts`. Version
+      1.3.0, new folders in the 1.3 format (M3 decisions 83, 84). Tried through `Core::open` on
+      encrypted 1.2 copies of `tiny`, `school` and `demo`: 45-65 s each, a second start does
+      nothing. The result equals the 1.3 fixtures but for the order of `groepen` and ties within a
+      periode (the migration keeps the old order), and the Klassieke talen sectie.
+
+**Next action:** f. The docs, then stop 1.
 
 To tell the user at stop 1: in `school` the wiskunde exams are taken by other students than before
 (so those numbers differ by the fixture, not by a rule); ARIA snapshots that changed outside the

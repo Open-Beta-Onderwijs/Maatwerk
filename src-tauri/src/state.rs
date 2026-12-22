@@ -22,6 +22,7 @@ use serde::Serialize;
 use specta::Type;
 
 use crate::error::CommandError;
+use crate::migration::Migration;
 
 pub struct Core {
     /// The data folder as configured, for the startup error screen when it cannot be opened.
@@ -122,9 +123,18 @@ pub struct CoreSlot {
     /// The app is quitting (review 10 n1): a core that opens after that starts no background
     /// work.
     closing: AtomicBool,
+    /// The migration to 1.3, which runs before the core is open.
+    pub migration: Arc<Migration>,
 }
 
 impl CoreSlot {
+    pub fn new(migration: Arc<Migration>) -> CoreSlot {
+        CoreSlot {
+            migration,
+            ..CoreSlot::default()
+        }
+    }
+
     /// Opens the core on a thread of its own and fills the slot. A panic while opening still
     /// fills it, with a core whose storage reports an `internal` error (the startup error
     /// screen shows it), so no command waits forever.
@@ -184,6 +194,7 @@ impl CoreSlot {
     /// At quit, also when the core is not open yet (review 10 n1).
     pub fn set_closing(&self) {
         self.closing.store(true, Ordering::SeqCst);
+        self.migration.stop();
     }
 
     pub fn is_closing(&self) -> bool {
@@ -195,6 +206,7 @@ impl Core {
     /// Opens the data folder, seeds it on first run when `seed` allows it (a new folder is
     /// created encrypted; `data_location::may_seed`, review 1.0 M1), starts the watcher (which
     /// hands each batch of external changes to `on_changes`) and empties the PDF output folder.
+    /// A folder of 1.2 is migrated first (`migration`); when that fails it stays closed.
     /// A folder from before 0.47 is refused (`unsupported_folder`, step 54b); `backup_dir` names
     /// this PC's local folder beside the key file copy.
     pub fn open(
@@ -203,11 +215,13 @@ impl Core {
         output_dir: PathBuf,
         backup_dir: PathBuf,
         seed: bool,
+        migration: &Migration,
         on_changes: impl Fn(Vec<Change>) + Send + 'static,
     ) -> Core {
         let mut watcher = None;
         let storage = Storage::open(&data_dir)
-            .map(|mut storage| {
+            .map_err(CommandError::from)
+            .and_then(|mut storage| {
                 // Before the watcher: seeding a new folder switches it to the encrypted codec.
                 // Not seeded: a school's folder still gets its folders, an empty one nothing.
                 let seeded = if seed {
@@ -228,6 +242,10 @@ impl Core {
                     )
                 {
                     tracing::warn!("caching the key file failed: {e}");
+                }
+                // Before the watcher: nobody is logged in who could miss a change.
+                if storage.codec().is_encrypted() {
+                    migration.run(&storage)?;
                 }
                 let w = Watcher::start(
                     storage.data_dir().clone(),
@@ -250,11 +268,11 @@ impl Core {
                 if odd > 0 {
                     tracing::info!("removed {odd} unexpected presence files");
                 }
-                Arc::new(storage)
+                Ok(Arc::new(storage))
             })
-            .map_err(|e| {
-                tracing::error!("cannot open the data folder {}: {e}", data_dir.display());
-                CommandError::from(e)
+            .inspect_err(|e| {
+                let dir = data_dir.display();
+                tracing::error!("cannot open the data folder {dir}: {}", e.message);
             });
         let outputs = OutputStore::open(output_dir).map_err(|e| {
             tracing::error!("cannot create the PDF output folder: {e}");
@@ -479,6 +497,7 @@ pub fn open_located(
     session_file: PathBuf,
     output_dir: PathBuf,
     backup_dir: PathBuf,
+    migration: &Migration,
     on_changes: impl Fn(Vec<Change>) + Send + 'static,
 ) -> Core {
     let Some(Location { dir, source }) = location else {
@@ -506,6 +525,7 @@ pub fn open_located(
         output_dir,
         backup_dir,
         seed,
+        migration,
         on_changes,
     );
     if let Some(new) = &config.new_data_dir
@@ -550,6 +570,7 @@ mod tests {
             tmp.join("output"),
             tmp.join("backups"),
             true,
+            &Migration::default(),
             |_| {},
         )
     }
@@ -577,6 +598,7 @@ mod tests {
             tmp.path().join("session.json"),
             tmp.path().join("output"),
             tmp.path().join("backups"),
+            &Migration::default(),
             |_| {},
         );
         let status = core.data_folder_status();
@@ -607,6 +629,7 @@ mod tests {
                 tmp.path().join("session.json"),
                 tmp.path().join("output"),
                 tmp.path().join("backups"),
+                &Migration::default(),
                 |_| {},
             )
         };

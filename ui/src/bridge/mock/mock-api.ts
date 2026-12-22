@@ -17,6 +17,7 @@ import type {
   DataChange,
   DataCheck,
   DataFolderStatus,
+  MigrationStatus,
   ProblemInfo,
   PinCheck,
   NewAdminInput,
@@ -72,6 +73,7 @@ import { snapshotKinds } from './mock-snapshots';
 import { hasData } from '../../domain/has-data';
 import { lockGuard, type LockFiles } from './mock-locks';
 import { lastAdminRefusal } from './mock-admins';
+import { schoolVakken } from '../../../../tools/fixtures/vakken.mjs';
 import { sectieCopyVakken, vakkenFit } from '../../domain/vakken';
 import { rubricCopy, withVak } from './mock-share';
 import * as berichten from './mock-berichten';
@@ -117,8 +119,8 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
 export const MOCK_APP_VERSION = '1.3.0';
-/** `app_version::FOLDER_MIN_APP_VERSION`: the floor of a new folder (decision 228, m31). */
-export const FOLDER_MIN_APP_VERSION = '0.47.0';
+/** `migrate_13::MIN_APP_VERSION`: what a new folder asks for. */
+export const NEW_FOLDER_MIN_APP_VERSION = '1.3.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
 const RIGHTS_MIN_APP_VERSION = '0.26.0';
 export const MOCK_LOG_DIR =
@@ -319,7 +321,12 @@ export class MockApi implements MaatwerkApi {
    */
   private seedSchool(): void {
     if (this.files.has('school.json')) return;
-    const school = stampMeta({ minAppVersion: FOLDER_MIN_APP_VERSION }, null, null);
+    // `migrate_13::new_school`.
+    const vakken = schoolVakken({
+      schoolsoorten: ['Havo', 'Vwo', 'Gymnasium'],
+      secties: ['nat', 'bio', 'schk', 'wi'],
+    });
+    const school = stampMeta({ minAppVersion: NEW_FOLDER_MIN_APP_VERSION, ...vakken }, null, null);
     this.putFile('school.json', encoder.encode(JSON.stringify(school, null, 2) + '\n'));
   }
 
@@ -1154,8 +1161,67 @@ export class MockApi implements MaatwerkApi {
     this.record('setWatchYear', [year]);
   }
 
+  /** The migration at start; `setMigration` changes it. */
+  migration: MigrationStatus = {
+    state: 'geen',
+    step: null,
+    done: 0,
+    total: 0,
+    by: null,
+    errors: [],
+    begun: false,
+    report: null,
+    dataDir: MOCK_DATA_DIR,
+  };
+  private migrationListeners = new Set<(s: MigrationStatus) => void>();
+
+  setMigration(change: Partial<MigrationStatus>): void {
+    this.migration = { ...this.migration, ...change };
+    for (const cb of [...this.migrationListeners]) cb(structuredClone(this.migration));
+  }
+
+  onMigrationChanged(cb: (status: MigrationStatus) => void): Unsubscribe {
+    this.migrationListeners.add(cb);
+    return () => this.migrationListeners.delete(cb);
+  }
+
+  async migrationStatus(): Promise<MigrationStatus> {
+    this.record('migrationStatus', []);
+    return structuredClone(this.migration);
+  }
+
+  private requireFailedMigration(): void {
+    if (this.migration.state !== 'fout')
+      throw backendError('forbidden', 'Dit kan alleen als het bijwerken niet is gelukt.');
+  }
+
+  async migrationCheck(): Promise<DataCheck> {
+    this.record('migrationCheck', []);
+    this.requireFailedMigration();
+    return structuredClone(this.dataCheck);
+  }
+
+  async migrationOpenFolder(): Promise<void> {
+    this.record('migrationOpenFolder', []);
+    this.requireFailedMigration();
+  }
+
+  async closeApp(): Promise<void> {
+    this.record('closeApp', []);
+  }
+
   async dataFolderStatus(): Promise<DataFolderStatus> {
     this.record('dataFolderStatus', []);
+    // As the backend: every command waits until the folder is migrated.
+    const running = () => this.migration.state === 'bezig' || this.migration.state === 'wachten';
+    if (running())
+      await new Promise<void>((resolve) => {
+        const stop = this.onMigrationChanged(() => {
+          if (running()) return;
+          stop();
+          resolve();
+        });
+      });
     const status = structuredClone(this.folderStatus);
     if (!status.error) status.readOnly = this.readOnly();
     return status;

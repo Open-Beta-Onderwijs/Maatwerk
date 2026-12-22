@@ -864,13 +864,23 @@ fn seed_creates_an_encrypted_folder_with_the_admin_once() {
     s.seed_initial_data().unwrap();
     let admin = s.read_json(&rel("gebruikers/admin.json")).unwrap().unwrap();
     assert_eq!(admin["id"], json!("admin"));
-    assert_eq!(admin["vakken"], json!(["nat", "bio", "schk", "wi"]));
+    assert_eq!(admin["vakken"], json!(["bio", "nat", "schk", "wi"]));
     assert_eq!(admin["_meta"]["rev"], json!(1));
     let config = s.read_json(&rel("config.json")).unwrap().unwrap();
-    assert_eq!(config["schema_version"], json!(4));
-    // Decision 228 (review 1.0 m31): the floor of a normalised folder, written by the app.
+    assert_eq!(config["schema_version"], json!(5));
+    // An older app may not write into it (M3 decision 65), and it has vakken to start with.
     let school = s.read_json(&rel("school.json")).unwrap().unwrap();
-    assert_eq!(school["minAppVersion"], json!("0.47.0"));
+    assert_eq!(school["minAppVersion"], json!("1.3.0"));
+    assert_eq!(
+        crate::vakken::model::problems(&school),
+        Vec::<String>::new()
+    );
+    assert_eq!(school["secties"]["nat"]["vakken"], json!(["1023"]));
+    assert_eq!(
+        school["secties"]["wi"]["vakken"],
+        json!(["x-wisob", "1024", "1025", "1026", "1027"])
+    );
+    assert!(!crate::migrate_13::needed(&s).unwrap());
     assert_eq!(school["_meta"]["rev"], json!(1));
     assert_eq!(school["_meta"]["updatedBy"], Value::Null);
     // Step 41b: a new folder is encrypted, the admin under an encrypted name.

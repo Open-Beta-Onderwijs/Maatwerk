@@ -48,6 +48,8 @@ function fakeBackend(reply: (command: string, args: unknown[]) => unknown) {
       return unlisten;
     },
     listenEditorUpdate: async () => unlisten,
+    listenMigration: async () => unlisten,
+    closeWindow: async () => {},
     outputUrl: (id) => `http://maatwerk-out.localhost/${id}`,
   };
   return {
@@ -204,6 +206,8 @@ describe('TauriApi', () => {
       listenDataChanged: async () => () => {},
       listenAssignmentProgress: async () => () => {},
       listenEditorUpdate: async () => () => {},
+      listenMigration: async () => () => {},
+      closeWindow: async () => {},
       outputUrl: (id) => id,
     });
     const heartbeat = api.updatePresence('jan', { online: true });
@@ -221,6 +225,8 @@ describe('TauriApi', () => {
       listenDataChanged: async () => () => {},
       listenAssignmentProgress: async () => () => {},
       listenEditorUpdate: async () => () => {},
+      listenMigration: async () => () => {},
+      closeWindow: async () => {},
       listenCloseRequested: async (cb) => {
         handler = cb;
         return unlisten;

@@ -32,6 +32,8 @@ pub enum ErrorCode {
     Tampered,
     /// The encrypted folder's key file is missing or does not open with this build's key.
     KeyFile,
+    /// The folder could not be migrated to 1.3; its own screen shows why (`migration`).
+    Migration,
     /// No data folder set, chosen or beside the program yet (first run, step 16a).
     NoDataFolder,
     Io,
@@ -82,6 +84,15 @@ impl CommandError {
         CommandError {
             code: ErrorCode::NoDataFolder,
             message: "no data folder chosen yet".to_owned(),
+            details: ErrorDetails::default(),
+        }
+    }
+
+    /// The migration to 1.3 did not finish: the folder stays closed.
+    pub fn migration(message: impl Into<String>) -> CommandError {
+        CommandError {
+            code: ErrorCode::Migration,
+            message: message.into(),
             details: ErrorDetails::default(),
         }
     }

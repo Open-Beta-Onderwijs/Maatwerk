@@ -106,6 +106,7 @@ const CODE_TEXT: Record<string, string> = {
   key_file:
     'De sleutel van de gegevensmap ontbreekt of hoort niet bij deze versie van Maatwerk. ' +
     'Vraag de beheerder.',
+  migration: 'De gegevensmap kon niet worden bijgewerkt naar Maatwerk 1.3.',
   no_data_folder: 'Er is nog geen gegevensmap gekozen.',
 };
 

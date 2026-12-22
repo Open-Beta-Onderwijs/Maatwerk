@@ -362,7 +362,7 @@ pub struct CopiedTo {
 
 /// "Kopieer naar…" (decision 82): a gast copies opdrachten `fromIds` to sectie `vak` as teacher
 /// `teacherId`, who confirms with their PIN once. Two or more must be versions of one group and
-/// become a new group (step 52). For wiskunde `variants` names the wiskunde codes of the copy
+/// become a new group (step 52). `picked` names the vakken of the copy, for a sectie with several
 /// (step 50.0b); empty for any other sectie.
 #[tauri::command]
 #[specta::specta]
@@ -370,7 +370,7 @@ pub async fn copy_opdracht_to_sectie(
     state: State<'_, Shared>,
     from_ids: Vec<String>,
     vak: String,
-    variants: Vec<String>,
+    picked: Vec<String>,
     teacher_id: String,
     pin: String,
 ) -> Res<CopiedTo> {
@@ -380,7 +380,7 @@ pub async fn copy_opdracht_to_sectie(
             &c.auth,
             &from_ids,
             &vak,
-            &variants,
+            &picked,
             &teacher_id,
             &pin,
             Instant::now(),
@@ -411,7 +411,7 @@ pub struct RubricCopiedTo {
 
 /// "Kopieer naar…" for a rubric (step 50c, decisions 139-140): a gast copies rubric `fromId` to
 /// sectie `vak` as teacher `teacherId` (their PIN). `share`: the linked observaties also get the
-/// vak (wiskunde: `variants`), else the copy drops the links.
+/// vak (of a sectie with several: `picked`), else the copy drops the links.
 #[tauri::command]
 #[specta::specta]
 #[allow(clippy::too_many_arguments)]
@@ -419,7 +419,7 @@ pub async fn copy_rubric_to_sectie(
     state: State<'_, Shared>,
     from_id: String,
     vak: String,
-    variants: Vec<String>,
+    picked: Vec<String>,
     teacher_id: String,
     pin: String,
     share: bool,
@@ -427,7 +427,7 @@ pub async fn copy_rubric_to_sectie(
     blocking(state, move |c| {
         let target = maatwerk_core::copy_to_sectie::Target {
             vak: &vak,
-            variants: &variants,
+            picked: &picked,
             teacher_id: &teacher_id,
             pin: &pin,
         };
@@ -463,7 +463,7 @@ pub struct ObsSharedWith {
     pub observatie: Option<Value>,
 }
 
-/// "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (wiskunde: `variants`) use
+/// "Ook gebruiken in mijn vak…" (step 50c): a gast lets vak `vak` (of a sectie with several: `picked`) use
 /// observatie `obsId`, written as teacher `teacherId` after their PIN.
 #[tauri::command]
 #[specta::specta]
@@ -471,14 +471,14 @@ pub async fn share_observatie_with_sectie(
     state: State<'_, Shared>,
     obs_id: String,
     vak: String,
-    variants: Vec<String>,
+    picked: Vec<String>,
     teacher_id: String,
     pin: String,
 ) -> Res<ObsSharedWith> {
     blocking(state, move |c| {
         let target = maatwerk_core::copy_to_sectie::Target {
             vak: &vak,
-            variants: &variants,
+            picked: &picked,
             teacher_id: &teacher_id,
             pin: &pin,
         };

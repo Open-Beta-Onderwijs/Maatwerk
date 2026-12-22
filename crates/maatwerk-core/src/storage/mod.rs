@@ -885,16 +885,12 @@ impl Storage {
             && !key_copies::has_vault_names(root))
     }
 
-    /// `school.json` with the folder floor `minAppVersion` (decision 228, review 1.0 m31): an
-    /// app older than 0.47 may not write the pre-0.47 shapes into a new folder. First, so no
-    /// older app writes before the floor is there.
+    /// `school.json` with `minAppVersion` 1.3.0 (an older app may not write its shapes into a new
+    /// folder) and the vakken a school starts with (`migrate_13::new_school`). First, so no older
+    /// app writes before the minimum is there.
     fn seed_school(&self) -> Result<()> {
         let rel = RelPath::parse("school.json")?;
-        let mut school = serde_json::Map::new();
-        school.insert(
-            crate::app_version::MIN_APP_VERSION_FIELD.into(),
-            crate::app_version::FOLDER_MIN_APP_VERSION.into(),
-        );
+        let school = crate::migrate_13::new_school();
         let school = stamp_meta(school, None, None, std::time::SystemTime::now());
         match self.write_json(&rel, &school, Expect::Missing) {
             Ok(_) | Err(Error::Conflict { .. }) => Ok(()), // already there (maybe another PC)
@@ -981,7 +977,7 @@ pub(crate) fn walk_all_with_skipped(root: &Path) -> io::Result<(Vec<String>, Vec
 }
 
 /// Makes the new folder `root` encrypted: the key file ([`create_key_file`]), then `config.json`
-/// with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
+/// with [`SCHEMA_VERSION`] and [`NORMALISED_MARKER`] (a new folder has nothing older in it;
 /// the marker last). Refuses a folder that already has either file.
 pub fn init_encrypted(root: &Path) -> Result<()> {
     let dir = DataDir::open(root)?;
@@ -993,7 +989,7 @@ pub fn init_encrypted(root: &Path) -> Result<()> {
     create_key_file(root)?;
     let config = RelPath::parse("config.json")?;
     let (_, text) = integrity::stamped_text(&serde_json::json!({
-        "schema_version": ENCRYPTED_VERSION,
+        "schema_version": SCHEMA_VERSION,
         NORMALISED_MARKER: true,
     }));
     atomic::write_atomic(&dir.resolve(&config)?, text.as_bytes())

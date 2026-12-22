@@ -31,6 +31,21 @@ use read::{onderbouw, read_exams, read_group};
 pub(crate) use run::convert;
 pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, needed, run};
 
+/// `school.json` of a new folder: the four secties of 1.2 with their vakken, on havo, vwo and
+/// gymnasium (M3 decision 83), and [`MIN_APP_VERSION`].
+pub(crate) fn new_school() -> serde_json::Map<String, Value> {
+    let soorten = serde_json::json!({ "schoolsoort": ["Havo", "Vwo", "Gymnasium"] });
+    let mut min = serde_json::Map::new();
+    min.insert(
+        crate::app_version::MIN_APP_VERSION_FIELD.into(),
+        MIN_APP_VERSION.into(),
+    );
+    match derive::school_json(&Value::Object(min), &derive::school(&soorten, &[], &[])) {
+        Value::Object(school) => school,
+        _ => unreachable!(),
+    }
+}
+
 /// What a group becomes.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GroupPlan {
