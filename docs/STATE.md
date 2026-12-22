@@ -23,8 +23,13 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
       `minAppVersion`, the plan stored in `snapshots/migratie-1.3.json`, every file rewritten from
       it, `schema_version` 5 last. A file from a 1.2 snapshot is converted with the stored plan when
       it is restored. Not yet called by the app: see Next action.
+- [x] c. Core readers (`dcd19323`): rights, locks, copying to a sectie, Berichten, numbers and
+      validation read `vak` and `vakken` through `vakken::items`; the wiskunde subcategories are
+      left only in `migrate_13/old.rs`. `by_variant` is now `by_vak` (the UI still reads
+      `byVariant`: d), the scope of a linked test has `vakken` instead of `variants`. Which groups
+      an exam names (`groepen`) counts from M3.4 on; Berichten uses it for the badge letters only.
 
-**Next action:** the readers first (c, then d and e), then the call in `Core::open` with b. If the
+**Next action:** d and e together (the mock runs on the fixtures), then the call in `Core::open` with b. If the
 app migrated now, its readers would still look for `subcategory`. With that call: the workspace
 version to 1.3.0 (an app that says 1.2.0 is read-only in a migrated folder) and new folders at
 `schema_version` 5 with vakken in `school.json`; `devtools.rs` follows.
