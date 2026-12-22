@@ -41,7 +41,7 @@ import {
 } from './rubric-levels';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { parseDecimal } from '../domain/format';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { sectieNaam } from '../domain/vakken';
 import {
   RUBRIC_BERICHTEN_BUTTON_HTML,
   rubricHasBerichten,
@@ -131,7 +131,7 @@ export function openRubricEditor(existing: Rubric | null, opts: RubricEditorOpti
   const ssOptions = schoolSS.length
     ? SCHOOLSOORTEN.filter((s) => schoolSS.includes(s) || draft.schoolsoort.includes(s))
     : [...SCHOOLSOORTEN];
-  const vak = SUBJECT_DISPLAY[draft.subject] ?? draft.subject;
+  const vak = sectieNaam(draft.subject);
   const initial = JSON.stringify(draft);
   let check: RubricCheck = checkRubric(draft);
 

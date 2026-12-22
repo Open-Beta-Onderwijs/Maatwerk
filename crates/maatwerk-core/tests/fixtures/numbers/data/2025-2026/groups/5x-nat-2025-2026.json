@@ -3,6 +3,7 @@
   "name": "5x nat",
   "jaarlaag": "5",
   "subject": "nat",
+  "vak": "1023",
   "schoolsoort": [
     "Havo",
     "Vwo"

@@ -10,13 +10,17 @@
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
-import { WI_VARIANTS } from '../../domain/opdrachten';
-import { groupWisSub } from '../../domain/rights';
-import { examWisSubs, examWiVariants, wisLetters } from '../../domain/wis-subs';
+import {
+  examVakken,
+  sectieNaam,
+  sectieOf,
+  vakkenFit,
+  vakkenOf,
+  vakNaam,
+  type VakSchool,
+} from '../../domain/vakken';
 
 type Obj = Record<string, unknown>;
-
-const isWi = (v: string): boolean => WI_VARIANTS.has(v);
 
 /** What the guard reads of the mock's files. */
 export interface LockFiles {
@@ -103,7 +107,8 @@ const GROUP_FIELDS: [string, string][] = [
   ['name', 'naam'],
   ['jaarlaag', 'jaarlaag'],
   ['schoolsoort', 'schoolsoort'],
-  ['subject', 'vak'],
+  ['subject', 'sectie'],
+  ['vak', 'vak'],
 ];
 
 function guardGroup(files: LockFiles, rel: string, next: unknown): string | null {
@@ -115,31 +120,36 @@ function guardGroup(files: LockFiles, rel: string, next: unknown): string | null
     return `Deze groep heeft ${members} leerling(en) en kan dus niet worden verwijderd.`;
   // A write that empties the group may change its fields too (the CSV import, D34).
   if (!ids(obj(next).student_ids).length) return null;
-  const changed = GROUP_FIELDS.filter(([k]) => !same(obj(old)[k], obj(next)[k])).map(([, l]) => l);
+  const changed = GROUP_FIELDS.filter(([k]) => !same(obj(old)[k], obj(next)[k]))
+    // An unknown vak may be filled in (M3 decision 63).
+    .filter(([k]) => k !== 'vak' || !!text(obj(old).vak))
+    .map(([, l]) => l);
   return changed.length
     ? `Deze groep heeft leerlingen: ${changed.join(', ')} ligt vast. Haal eerst de leerlingen uit de groep.`
     : null;
 }
 
+/** The school of the mock's files (`SchoolVakken::of`). */
+const schoolOf = (files: LockFiles): VakSchool => obj(files.json('school.json')) as VakSchool;
+
 /**
- * Decision 189, as the core's `wis_sub_problem`: a wiskunde test or PO has a subcategory (1-3
- * `onderbouw`, 4-6 one or more of A-D). Not checked without a jaarlaag.
+ * Decision 189, M3 decision 58, as the core's `exam_vak_problem`: an exam has at least one vak,
+ * each of its own sectie. Not checked for a sectie without vakken in `school.json`.
  */
-function wisSubProblem(e: Obj): string | null {
-  if (text(e.subject) !== 'wi') return null;
-  const jl = parseInt(String(e.jaarlaag ?? '').trim(), 10);
-  if (isNaN(jl)) return null;
-  const subs = examWisSubs(e as Parameters<typeof examWisSubs>[0]);
-  if (jl >= 4)
-    return subs.length
-      ? null
-      : 'Een wiskundetoets van jaarlaag 4-6 heeft minstens één subcategorie nodig (A, B, C of D).';
-  return text(e.subcategory).toLowerCase() === 'onderbouw' && !subs.length
-    ? null
-    : 'Een wiskundetoets van jaarlaag 1-3 heeft de subcategorie onderbouw.';
+function examVakProblem(school: VakSchool, e: Obj): string | null {
+  const sectie = text(e.subject);
+  if (!vakkenOf(sectie, school).length) return null;
+  const vakken = examVakken(e);
+  if (!vakken.length) return 'Een toets heeft minstens één vak nodig.';
+  const other = vakken.find((v) => sectieOf(v, school) !== sectie);
+  if (!other) return null;
+  const its = sectieOf(other, school);
+  return its
+    ? `Vak ${other} hoort bij sectie ${its}, niet bij ${sectie}`
+    : `Vak ${other} hoort bij geen sectie`;
 }
 
-/** The subcategories have their own rule (decision 188, `guardWisSubs`). */
+/** The vakken have their own rule (decision 188, `guardVakken`). */
 const PO_SCOPE_FIELDS: [string, string][] = [
   ['jaarlaag', 'jaarlaag'],
   ['schoolsoort', 'schoolsoort'],
@@ -147,10 +157,10 @@ const PO_SCOPE_FIELDS: [string, string][] = [
 ];
 
 /**
- * Decision 188, as the core's `guard_wis_subs`: a subcategory is removed only while no student of
+ * Decision 188, as the core's `guard_vakken`: a vak is removed only while no student of
  * its groups has data for the exam's family.
  */
-function guardWisSubs(
+function guardVakken(
   files: LockFiles,
   year: string,
   vak: string,
@@ -158,19 +168,15 @@ function guardWisSubs(
   o: Obj,
   n: Obj,
 ): string | null {
-  const after = examWisSubs(n);
-  const removed = examWisSubs(o).filter((s) => !after.includes(s));
+  const after = examVakken(n);
+  const removed = examVakken(o).filter((s) => !after.includes(s));
   if (!removed.length) return null;
   const students = new Set(
     files
       .dir(`${year}/groups`)
       .map(({ data }) => obj(data))
       .filter((g) => text(g.subject).toLowerCase() === vak.toLowerCase())
-      .filter((g) =>
-        removed.includes(
-          groupWisSub({ subcategory: text(g.subcategory), name: text(g.name) }) ?? '',
-        ),
-      )
+      .filter((g) => removed.includes(text(g.vak)))
       .flatMap((g) => ids(g.student_ids)),
   );
   if (!students.size) return null;
@@ -183,8 +189,8 @@ function guardWisSubs(
         students.has(name.replace(/\.json$/, '')) && family.some((e) => hasData(obj(data), e)),
     );
   if (!scored) return null;
-  const letters = removed.map((s) => wisLetters([s])).join(', ');
-  return `Er zijn al scores van leerlingen in subcategorie ${letters}: die kan niet meer worden verwijderd.`;
+  const names = removed.map((v) => vakNaam(v, schoolOf(files))).join(', ');
+  return `Er zijn al scores van leerlingen van ${names}: dat vak kan niet meer worden verwijderd.`;
 }
 
 function guardExam(
@@ -195,7 +201,7 @@ function guardExam(
   next: unknown,
 ): string | null {
   if (next !== null) {
-    const problem = wisSubProblem(obj(next));
+    const problem = examVakProblem(schoolOf(files), obj(next));
     if (problem) return problem;
   }
   const old = files.json(rel);
@@ -216,8 +222,8 @@ function guardExam(
     return 'Er zijn scores ingevoerd voor deze toets: een bestaande vraag kan niet meer worden verwijderd.';
   if (isTotalExam(n) !== isTotalExam(o) && examHasData(files, year, vak, id))
     return 'Er zijn scores ingevoerd voor deze toets: "Alleen puntentotaal" ligt vast.';
-  const subs = guardWisSubs(files, year, vak, id, o, n);
-  if (subs) return subs;
+  const vakken = guardVakken(files, year, vak, id, o, n);
+  if (vakken) return vakken;
   if (n.kind === 'po' || o.kind === 'po') {
     const changed = PO_SCOPE_FIELDS.filter(([k]) => !same(o[k], n[k])).map(([, l]) => l);
     const root = text(n.parent_id) || text(o.parent_id) || id;
@@ -280,7 +286,7 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
       jaarlaag: e.jaarlaag as string,
       schoolsoort: ids(e.schoolsoort),
       subject: text(e.subject),
-      variants: examWiVariants(e as Parameters<typeof examWiVariants>[0]),
+      vakken: examVakken(e),
     })),
     rubrics: links.rubrics.map((r) => ({
       jaarlagen: ids(r.jaarlagen),
@@ -295,21 +301,19 @@ function guardObs(files: LockFiles, rel: string, id: string, next: unknown): str
       .filter((j) => now.jaarlagen.length && !now.jaarlagen.includes(j))
       .map((j) => `jaarlaag ${j}`),
     ...locked.schoolsoort.filter((s) => now.schoolsoort.length && !now.schoolsoort.includes(s)),
-    ...locked.vakken.filter((v) => !now.subjects.includes(v)).map((v) => `vak ${v}`),
   ];
-  // Every wiskunde variant at once: a `wi` link fits none of them any more.
-  const wiUsed = [...scopes.tests.filter((t) => !t.variants?.length), ...scopes.rubrics].some(
-    (l) => l.subject === 'wi',
-  );
-  if (wiUsed && scope(old).subjects.some(isWi) && !now.subjects.some(isWi))
-    gone.push('vak wiskunde');
-  // A test of given variants (decision 188): every one of them at once.
-  for (const t of scopes.tests) {
-    const v = t.variants ?? [];
-    const fits = (s: readonly string[]) => s.some((x) => v.includes(x));
-    if (t.subject !== 'wi' || !v.length || !fits(scope(old).subjects) || fits(now.subjects))
-      continue;
-    const label = `vak ${v.map((x) => (x === 'wisob' ? 'Wis OB' : `Wis${wisLetters([x])}`)).join('/')}`;
+  // A test keeps one of its vakken, a rubric (and a test without) one of its sectie.
+  const school = schoolOf(files);
+  for (const l of [...scopes.tests, ...scopes.rubrics]) {
+    const want = 'vakken' in l ? (l.vakken ?? []) : [];
+    const fits = (subjects: readonly string[]) =>
+      want.length
+        ? subjects.some((x) => want.includes(x))
+        : vakkenFit(subjects, l.subject ?? '', school);
+    if (!fits(scope(old).subjects) || fits(now.subjects)) continue;
+    const label = want.length
+      ? `vak ${want.map((v) => vakNaam(v, school)).join('/')}`
+      : `vak ${sectieNaam(l.subject ?? '', school)}`;
     if (!gone.includes(label)) gone.push(label);
   }
   // The toetstype rule (decision 23, edit-locks 2.6): a linked test keeps Toets, a linked

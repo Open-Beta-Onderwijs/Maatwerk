@@ -106,27 +106,26 @@ describe('step 50.0b: an opdracht without a vak never fits an exam (T35)', () =>
   it('no vakken: no vak fits, wiskunde included', () => {
     expect(opdrachtFitsVak({ id: 'x' } as Opdracht, 'nat')).toBe(false);
     expect(opdrachtFitsVak({ id: 'x', vakken: [] } as unknown as Opdracht, 'wi')).toBe(false);
-    expect(opdrachtFitsVak({ id: 'x', vakken: ['nat'] } as unknown as Opdracht, 'nat')).toBe(true);
+    expect(opdrachtFitsVak({ id: 'x', vakken: ['1023'] } as unknown as Opdracht, 'nat')).toBe(true);
   });
   it('opdrachtMatchesExam and the default coupling leave it out', () => {
     const none = { id: 'none', observaties: ['o1'] } as unknown as Opdracht;
-    const nat = { id: 'nat', vakken: ['nat'], observaties: ['o1'] } as unknown as Opdracht;
+    const nat = { id: 'nat', vakken: ['1023'], observaties: ['o1'] } as unknown as Opdracht;
     expect(opdrachtMatchesExam(none, natExam, 'nat')).toBe(false);
     expect(opdrachtCoupling(natExam, [none, nat], 'nat')).toEqual({ o1: ['nat'] });
   });
-  it('wiskunde still matches the wis* codes only (an old ["wi"] opdracht stays out)', () => {
+  it('wiskunde matches the vakken of the sectie', () => {
     const wi = (vakken: string[]) => ({ id: 'w', vakken }) as unknown as Opdracht;
-    expect(opdrachtFitsVak(wi(['wisb']), 'wi')).toBe(true);
-    expect(opdrachtFitsVak(wi(['wi']), 'wi')).toBe(false);
+    expect(opdrachtFitsVak(wi(['1025']), 'wi')).toBe(true);
+    expect(opdrachtFitsVak(wi(['1023']), 'wi')).toBe(false);
   });
-  it('review 1.0 m47: the vak rule is vakkenFit, any case', () => {
+  it('review 1.0 m47: the vak rule is vakkenFit', () => {
     const o = (vakken: string[]) => ({ id: 'o', vakken }) as unknown as Opdracht;
-    expect(opdrachtFitsVak(o(['NAT']), 'nat')).toBe(true);
-    expect(opdrachtFitsVak(o(['nat']), 'NAT')).toBe(true);
-    expect(opdrachtFitsVak(o(['WisB']), 'wi')).toBe(true);
-    expect(opdrachtFitsVak(o(['WI']), 'wi')).toBe(false);
-    expect(opdrachtFitsVak(o(['nat']), null)).toBe(false);
+    expect(opdrachtFitsVak(o(['1023']), 'nat')).toBe(true);
+    expect(opdrachtFitsVak(o(['1023']), 'NAT')).toBe(true);
+    expect(opdrachtFitsVak(o(['1025']), 'wi')).toBe(true);
+    expect(opdrachtFitsVak(o(['1023']), null)).toBe(false);
     const natExam = { subject: 'nat', jaarlaag: '3' } as Exam;
-    expect(opdrachtMatchesExam(o(['NAT']), natExam)).toBe(true);
+    expect(opdrachtMatchesExam(o(['1023']), natExam)).toBe(true);
   });
 });

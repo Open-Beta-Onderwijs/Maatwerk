@@ -6,7 +6,7 @@
 // port: T26 (non-numeric score), T27 (`$` guard) and B9 (wiskunde advice file).
 // The numbers come from the core (crates/maatwerk-grades, decisions 4, 5, 6, 15, 16, 17).
 
-import { VAK_NAMES, WI_VARIANT_NAMES } from './vakken';
+import { examVakken, sectieKeys, sectieNaam, vakkenInJaarlaag, vakNaam } from './vakken';
 import { formatCompact, formatGrade, formatNumber } from './format';
 import { calcResults, qKind, type RttiCategory } from './grades';
 import {
@@ -32,8 +32,6 @@ import {
   type ScoreRecord,
   type Student,
 } from './types';
-import { groupWisSub } from './rights';
-import { examWisSubs } from './wis-subs';
 
 /**
  * The RTTI colours in the printed rapport (user 2026-11-30). The same shades as the app's fills
@@ -127,14 +125,10 @@ function assembleVragen(
   return total ? rows.filter((v) => v.kind === 'normal' || v.max > 0) : rows;
 }
 
-/** The rapport names wiskunde onderbouw plain "Wiskunde". */
-const WI_SUB_DISPLAY: Record<string, string> = { wisob: VAK_NAMES.wi, ...WI_VARIANT_NAMES };
-
-export const SUBJECT_DISPLAY: Record<string, string> = VAK_NAMES;
-
+/** The name of a sectie ("Wiskunde") or, for a vak key, of the vak. */
 export function subjectDisplayName<S extends string | undefined>(subject: S): string | S {
   if (subject === undefined) return subject;
-  return WI_SUB_DISPLAY[subject] ?? SUBJECT_DISPLAY[subject] ?? subject;
+  return sectieKeys().includes(subject) ? sectieNaam(subject) : vakNaam(subject);
 }
 
 export interface Grenzen {
@@ -249,52 +243,45 @@ export function buildLeeradviesRows(
 /** The v1 folder `templates/RTTI explanations and advices/` became this (ADR-0003 C11). */
 const RTTI_EXPL_DIR = 'templates/rtti';
 
-/** Path of an explanation/advice file; the editor uses fileKey `wisa`..`wisd` for wiskunde 4-6. */
-export function rttiExplFilePath(fileKey: string | undefined, jaar: string | number | undefined) {
-  return `${RTTI_EXPL_DIR}/${fileKey}_${jaar}.json`;
+/** Path of an explanation/advice file: per vak key and jaarlaag (M3 decision 69). */
+export function rttiExplFilePath(vak: string | undefined, jaar: string | number | undefined) {
+  return `${RTTI_EXPL_DIR}/${vak}_${jaar}.json`;
 }
 
 /**
- * Advice files to try for an exam, first match wins. B9: the editor saves
- * bovenbouw wiskunde under `wisa`..`wisd` but the reference rapport read
- * `wi_<jaar>`, so those reports had no advice. The port reads the variant
- * file first and falls back to the old key (ADR-0003 C11: both schemes). An exam of
- * several variants (decision 188) tries `variant` (a student's own) when given, else only the
- * `wi` file: never another subcategory's advice (decision 189, review 53d M2).
+ * The advice file of an exam (M3 decision 69): of `vak` (a student's own) when given, else of its
+ * only vak. Null for an exam of several vakken (decision 188): never the advice of another vak
+ * than the student's (decision 189, review 53d M2).
  */
-export function rttiExplFileCandidates(
-  exam: Pick<Exam, 'subject' | 'subcategory' | 'subcategories' | 'jaarlaag'>,
-  variant?: string | null,
-): string[] {
-  const subject = exam.subject;
-  const subs = subject === 'wi' ? examWisSubs(exam) : [];
-  const variants = variant ? [variant] : subs.length === 1 ? subs : [];
-  return [
-    ...variants.map((v) => rttiExplFilePath(v, exam.jaarlaag)),
-    rttiExplFilePath(subject, exam.jaarlaag),
-  ];
+export function rttiExplFile(
+  exam: Pick<Exam, 'subject' | 'vakken' | 'jaarlaag'>,
+  vak?: string | null,
+): string | null {
+  const vakken = examVakken(exam);
+  const own = vakken.length
+    ? vakken
+    : vakkenInJaarlaag(exam.subject, exam.jaarlaag).map(([k]) => k);
+  const key = vak ?? (own.length === 1 ? own[0] : null);
+  return key ? rttiExplFilePath(key, exam.jaarlaag) : null;
 }
 
 /**
- * The variant whose advice a student's rapport uses for an exam of several (decision 188): the
- * subcategory of the student's group for the exam (`groupId`, decision 17) when it is one of the
- * exam's, else of their first group that is; null for an exam of one or none (its own advice).
+ * The vak whose advice a student's rapport uses for an exam of several (decision 188): that of the
+ * student's group for the exam (`groupId`, decision 17) when it is one of the exam's, else of
+ * their first group that is; null for an exam of one or none (its own advice).
  */
-export function studentAdviesVariant(
+export function studentAdviesVak(
   studentId: string,
   exam: Exam,
   groups: Group[],
   groupId: string | null,
 ): string | null {
-  const subs = examWisSubs(exam);
-  if (exam.subject !== 'wi' || subs.length < 2) return null;
+  const vakken = examVakken(exam);
+  if (vakken.length < 2) return null;
   const own = groups.filter(
-    (g) => g.subject === 'wi' && g.student_ids.some((s) => String(s) === String(studentId)),
+    (g) => g.subject === exam.subject && g.student_ids.some((s) => String(s) === String(studentId)),
   );
-  const fit = (g: Group) => {
-    const sub = groupWisSub(g);
-    return sub && subs.includes(sub) ? sub : null;
-  };
+  const fit = (g: Group) => (g.vak && vakken.includes(g.vak) ? g.vak : null);
   const chosen = own.find((g) => g.id === groupId);
   return (chosen && fit(chosen)) ?? own.map(fit).find((s) => s) ?? null;
 }
@@ -333,10 +320,10 @@ export interface RapportInput {
   groups: Group[];
   recordOf: (student: Student) => ScoreRecord | null | undefined;
   observaties: Observatie[];
-  /** The exam's advice (the uitleg; a student without an own variant's file). */
+  /** The exam's advice (the uitleg; a student without an own vak's file). */
   adviesData: AdviesData;
-  /** An exam of several subcategories: per variant its own advice file, when it has one. */
-  adviesByVariant?: Record<string, AdviesData>;
+  /** An exam of several vakken: per vak its own advice file, when it has one. */
+  adviesByVak?: Record<string, AdviesData>;
 }
 
 /**
@@ -351,7 +338,7 @@ export function buildRapportData({
   recordOf,
   observaties,
   adviesData,
-  adviesByVariant = {},
+  adviesByVak = {},
 }: RapportInput) {
   const examId = exam.id;
   const inJaarlaag = exam?.jaarlaag
@@ -383,10 +370,10 @@ export function buildRapportData({
           uitleg: o.uitleg,
           leeradvies: (o.leeradvies as string | undefined) ?? '',
         }));
-      const variant = studentAdviesVariant(String(s.id), exam, groups, groupId);
+      const vak = studentAdviesVak(String(s.id), exam, groups, groupId);
       return {
         student: s,
-        advies: (variant && adviesByVariant[variant]) || adviesData,
+        advies: (vak && adviesByVak[vak]) || adviesData,
         group,
         scored,
         normalMax,
@@ -438,9 +425,9 @@ export function buildRapportData({
       vragen: e.hasScores ? vragen : [],
       observaties: e.observaties,
       leeradvies_rows: buildLeeradviesRows(adviceTotals, e.advies, e.observaties),
-      // A test of several subcategories: the uitleg of the student's own (decision 188); the
+      // A test of several vakken: the uitleg of the student's own (decision 188); the
       // template falls back to the exam's.
-      ...(Object.keys(adviesByVariant).length ? { uitleg_rtti: uitlegOf(e.advies) } : {}),
+      ...(Object.keys(adviesByVak).length ? { uitleg_rtti: uitlegOf(e.advies) } : {}),
     };
   });
 

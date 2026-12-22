@@ -5,7 +5,7 @@
 // docs/reference/data-files-v3.md "PO exams".
 
 import { compareNames } from './ids';
-import { groupFitsExam } from './rights';
+import { groupFitsExam } from './vakken';
 import { opaqueId } from './v2';
 import type { Rubric, RubricTotals } from './rubric';
 import type { Exam, Projectgroep, StudentId } from './types';
@@ -17,10 +17,9 @@ export interface PoScope {
   subject?: string;
   schoolsoort?: readonly string[];
   jaarlaag?: string | number | null;
-  /** Wiskunde: a bovenbouw subcategory takes only its groups (`groupFitsExam`). */
-  subcategory?: string | null;
   /** Wiskunde: several, each with its groups (decision 188). */
-  subcategories?: readonly string[] | null;
+  /** Only the groups of these vakken take it (`groupFitsExam`). */
+  vakken?: readonly string[] | null;
 }
 
 /** A class (Groep) as far as the PO screens read it. */
@@ -28,6 +27,7 @@ export interface PoClass {
   id: string;
   name: string;
   subject?: string;
+  vak?: string | null;
   jaarlaag?: string | number;
   schoolsoort?: string[];
   student_ids: StudentId[];

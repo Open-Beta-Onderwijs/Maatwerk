@@ -37,15 +37,16 @@ describe('columns', () => {
     expect(cols[0]!.attempts.map((e) => e.id)).toEqual(['a', 'a-h']);
   });
 
-  // User, 2026-12-10: 5wisb3 shows only the wiskunde B tests (and those without a variant),
+  // User, 2026-12-10: 5wisb3 shows only the wiskunde B tests (and those without a vak),
   // also for a student who has wiskunde D grades too.
-  it('a wiskunde variant class shows only its variant and averages over it', () => {
-    const wi = (id: string, nr: number, subcategory: string | null) =>
-      exam({ id, volgnummer: nr, subject: 'wi', jaarlaag: '5', subcategory });
-    const exams = [wi('b1', 501, 'wisb'), wi('d1', 502, 'wisd'), wi('x', 503, null)];
+  it('a class shows only the tests of its vak and averages over them', () => {
+    const wi = (id: string, nr: number, vakken: string[]) =>
+      exam({ id, volgnummer: nr, subject: 'wi', jaarlaag: '5', vakken });
+    const exams = [wi('b1', 501, ['1025']), wi('d1', 502, ['1027']), wi('x', 503, [])];
     const wisb: Group = {
       id: 'gb',
       name: '5wisb3',
+      vak: '1025',
       subject: 'wi',
       jaarlaag: '5',
       student_ids: ['1'],

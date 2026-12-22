@@ -4,12 +4,12 @@ import { describe, expect, it } from 'vitest';
 import { lockAll, obsLockedValues, obsUsageOf } from './obs-locks';
 
 // The cases of maatwerk-core `locks::tests::a_linked_observatie_keeps_what_its_tests_and_rubrics_use`
-// and `a_wiskunde_test_keeps_one_wiskunde_variant`.
+// and `a_test_keeps_one_of_its_vakken`.
 describe('obsLockedValues (maatwerk-core::locks::guard_obs)', () => {
   const scope = {
     jaarlagen: ['3', '4'],
     schoolsoort: ['havo', 'vwo'],
-    subjects: ['nat', 'bio'],
+    subjects: ['1023', '1018'],
   };
 
   it('locks what a linked test uses, nothing else', () => {
@@ -17,7 +17,7 @@ describe('obsLockedValues (maatwerk-core::locks::guard_obs)', () => {
     expect(obsLockedValues(links, scope)).toEqual({
       jaarlagen: ['3'],
       schoolsoort: ['havo'],
-      vakken: ['nat'],
+      vakken: ['1023'],
     });
   });
 
@@ -29,7 +29,7 @@ describe('obsLockedValues (maatwerk-core::locks::guard_obs)', () => {
     expect(obsLockedValues(links, scope)).toEqual({
       jaarlagen: ['4'],
       schoolsoort: ['vwo'],
-      vakken: ['bio'],
+      vakken: ['1018'],
     });
   });
 
@@ -54,26 +54,26 @@ describe('obsLockedValues (maatwerk-core::locks::guard_obs)', () => {
     expect(obsLockedValues(links, { ...scope, schoolsoort: [] }).schoolsoort).toEqual([]);
   });
 
-  it('a wiskunde test keeps the last wiskunde variant, whichever it is', () => {
+  it('a wiskunde test without vakken keeps the last vak of the sectie, whichever it is', () => {
     const links = { tests: [{ jaarlaag: '3', schoolsoort: [], subject: 'wi' }], rubrics: [] };
-    const wi = { jaarlagen: ['3'], schoolsoort: [], subjects: ['wisob', 'wisa'] };
+    const wi = { jaarlagen: ['3'], schoolsoort: [], subjects: ['x-wisob', '1024'] };
     expect(obsLockedValues(links, wi).vakken).toEqual([]);
-    expect(obsLockedValues(links, wi, { ...wi, subjects: ['wisa'] }).vakken).toEqual(['wisa']);
-    expect(obsLockedValues(links, wi, { ...wi, subjects: ['wisob', 'nat'] }).vakken).toEqual([
-      'wisob',
+    expect(obsLockedValues(links, wi, { ...wi, subjects: ['1024'] }).vakken).toEqual(['1024']);
+    expect(obsLockedValues(links, wi, { ...wi, subjects: ['x-wisob', '1023'] }).vakken).toEqual([
+      'x-wisob',
     ]);
-    // Without a wiskunde variant to start with, the link already did not fit.
-    expect(obsLockedValues(links, { ...wi, subjects: ['nat'] }).vakken).toEqual([]);
+    // Without a vak of wiskunde to start with, the link already did not fit.
+    expect(obsLockedValues(links, { ...wi, subjects: ['1023'] }).vakken).toEqual([]);
   });
 });
 
 describe('unreadable data (review 37 m2)', () => {
   it('lockAll locks every saved value', () => {
-    const scope = { jaarlagen: ['1', '2'], schoolsoort: ['Mavo'], subjects: ['nat', 'bio'] };
+    const scope = { jaarlagen: ['1', '2'], schoolsoort: ['Mavo'], subjects: ['1023', '1018'] };
     expect(obsLockedValues(lockAll(scope), scope)).toEqual({
       jaarlagen: ['1', '2'],
       schoolsoort: ['Mavo'],
-      vakken: ['nat', 'bio'],
+      vakken: ['1023', '1018'],
     });
   });
 });
@@ -108,7 +108,7 @@ describe('obsUsageOf (maatwerk-core::locks::usage, decision 217)', () => {
     expect(u.complete).toBe(true);
     expect(u.usage.o1?.tests).toHaveLength(2);
     expect(u.usage.o2?.tests).toEqual([
-      { jaarlaag: '3', schoolsoort: [], subject: 'nat', variants: [] },
+      { jaarlaag: '3', schoolsoort: [], subject: 'nat', vakken: [] },
     ]);
     expect(u.usage.o3?.rubrics).toEqual([
       { jaarlagen: ['5'], schoolsoort: ['Vwo'], subject: 'bio' },

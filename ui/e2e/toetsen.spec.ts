@@ -196,7 +196,7 @@ test.describe('exam list (spec 4.7)', () => {
     await expect(toggle).toHaveText('Inklappen ▴');
     await expect(attempt).not.toHaveAttribute('inert', '');
     await expect(tray.locator('.ttray-title')).toHaveText(
-      `Pogingen van ${original.volgnummer} · de beste poging per leerling telt`,
+      `Pogingen van HV${original.volgnummer} · de beste poging per leerling telt`,
     );
     await expect(tray.locator('.ttray-outline path')).toHaveAttribute('d', /^M .* Z$/);
     // Spread: the attempt cards end side by side under the stack's row.
@@ -221,9 +221,9 @@ test.describe('exam list (spec 4.7)', () => {
     // The attempt's card: label, lock pill, its own menu.
     const card = attempt.locator('.tcard');
     await expect(card.locator('.tcard-pill--attempt')).toHaveText('Herkansing');
-    await expect(card.locator('.test-badge').first()).toHaveText(`${original.volgnummer}-H`);
+    await expect(card.locator('.test-badge').first()).toHaveText(`HV${original.volgnummer}-H`);
     await expect(card.locator('.tcard-pill--lock')).toHaveText(
-      `Observaties van ${original.volgnummer}`,
+      `Observaties van HV${original.volgnummer}`,
     );
     const first = page.locator(`.ttray-card[data-stack-of="${original.id}"][data-k="0"]`);
     await expect(first.locator('.tcard-pill--attempt')).toHaveText('Origineel');
@@ -404,8 +404,8 @@ test.describe('exam list (spec 4.7)', () => {
 });
 
 test.describe('Nieuwe toets (spec 4.11)', () => {
-  // Review 20 m6: wiskunde's jaarlaag and subcategory exclude each other's invalid pairs.
-  test('wiskunde: onderbouw locks the subcategory; a subcategory locks jaarlaag 1-3', async ({
+  // Review 20 m6: wiskunde's jaarlaag and vak exclude each other's invalid pairs.
+  test('wiskunde: a jaarlaag locks the vakken not taught there, a vak the other jaarlagen', async ({
     page,
   }) => {
     const WI_TEACHER = 'gebr-1756713600003';
@@ -416,30 +416,34 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
     const jl = (n: number) => page.locator(`.jl-btn[data-jl="${n}"]`);
-    const sub = (s: string) => page.locator(`.sub-btn[data-sub="${s}"]`);
+    const vak = (s: string) => page.locator(`.vak-btn[data-vak="${s}"]`);
 
     await jl(2).click();
-    for (const s of ['wisa', 'wisb', 'wisc', 'wisd']) await expect(sub(s)).toBeDisabled();
+    for (const s of ['1024', '1025', '1026', '1027']) await expect(vak(s)).toBeDisabled();
+    // The only vak of jaarlaag 2 is picked, and gone again in jaarlaag 5.
+    await expect(vak('x-wisob')).toHaveAttribute('aria-pressed', 'true');
     await jl(5).click();
-    await expect(sub('wisb')).toBeEnabled();
-    await sub('wisb').click();
-    await expect(sub('wisb')).toHaveClass(/selected/);
+    await expect(vak('1025')).toBeEnabled();
+    await expect(vak('x-wisob')).toBeDisabled();
+    await expect(vak('x-wisob')).toHaveAttribute('aria-pressed', 'false');
+    await vak('1025').click();
+    await expect(vak('1025')).toHaveClass(/selected/);
     // Review 20 m5: the state is exposed as aria-pressed, the group named by its label.
-    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'true');
-    await expect(sub('wisa')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByRole('group', { name: 'Subcategorie' })).toBeVisible();
+    await expect(vak('1025')).toHaveAttribute('aria-pressed', 'true');
+    await expect(vak('1024')).toHaveAttribute('aria-pressed', 'false');
+    await expect(page.getByRole('group', { name: 'Vak', exact: true })).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
-    // Decision 188: several subcategories at once.
-    await sub('wisd').click();
-    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'true');
-    await expect(sub('wisd')).toHaveAttribute('aria-pressed', 'true');
-    // Jaarlaag 1-3 stay locked until the last subcategory is clicked off.
-    await sub('wisb').click();
-    await expect(sub('wisb')).not.toHaveClass(/selected/);
-    await expect(sub('wisb')).toHaveAttribute('aria-pressed', 'false');
+    // Decision 188: several vakken at once.
+    await vak('1027').click();
+    await expect(vak('1025')).toHaveAttribute('aria-pressed', 'true');
+    await expect(vak('1027')).toHaveAttribute('aria-pressed', 'true');
+    // Jaarlaag 1-3 stay locked until the last vak is clicked off.
+    await vak('1025').click();
+    await expect(vak('1025')).not.toHaveClass(/selected/);
+    await expect(vak('1025')).toHaveAttribute('aria-pressed', 'false');
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
-    await sub('wisd').click();
+    await vak('1027').click();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
@@ -1073,7 +1077,7 @@ test('review 41 M2: after a family save that failed halfway, saving again works'
   }).toPass();
 });
 
-// Decision 188: a wiskunde test for several subcategories.
+// Decision 188: a wiskunde test for several vakken.
 test('wiskunde: adding C to an A test renumbers it and links the observatie to C', async ({
   page,
 }) => {
@@ -1091,7 +1095,7 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
       id: 'obs-e2e-wa',
       naam: 'Alleen A',
       icon: '🔢',
-      subjects: ['wisa'],
+      subjects: ['1024'],
       jaarlagen: ['5'],
       schoolsoort: [],
     },
@@ -1102,7 +1106,7 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
       kind: 'toets',
       jaarlaag: '5',
       schoolsoort: ['Vwo'],
-      subcategory: 'wisa',
+      vakken: ['1024'],
       volgnummer: 501,
       type: 'regular',
       diagnostic: false,
@@ -1117,26 +1121,24 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
-  const field = page.locator('.wis-sub-field');
-  await expect(field.locator('.sub-btn[data-sub="wisa"]')).toHaveAttribute('aria-pressed', 'true');
-  await field.locator('.sub-btn[data-sub="wisc"]').click();
-  const note = field.locator('.wis-sub-note');
-  await expect(note).toContainText(/van 5A01 in 5AC\d\d\./);
-  const after = (/in (5AC\d\d)\./.exec((await note.textContent()) ?? '') ?? [])[1]!;
+  const field = page.locator('.vak-field');
+  await expect(field.locator('.vak-btn[data-vak="1024"]')).toHaveAttribute('aria-pressed', 'true');
+  await field.locator('.vak-btn[data-vak="1026"]').click();
+  const note = field.locator('.vak-note');
+  await expect(note).toContainText(/van V5A01 in V5AC\d\d\./);
+  const after = (/in (V5AC\d\d)\./.exec((await note.textContent()) ?? '') ?? [])[1]!;
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
-  await expect(ask).toContainText('niet gekoppeld aan alle subcategorieën van deze toets');
-  await expect(ask).toContainText('Alleen A: + WisC');
+  await expect(ask).toContainText('niet gekoppeld aan alle vakken van deze toets');
+  await expect(ask).toContainText('Alleen A: + Wiskunde C');
   await ask.getByRole('button', { name: 'Opslaan' }).click();
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
   await expect(async () => {
     const saved = await readExam(page, id);
-    expect(saved.subcategories).toEqual(['wisa', 'wisc']);
-    expect(saved).not.toHaveProperty('subcategory');
+    expect(saved.vakken).toEqual(['1024', '1026']);
     const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa.json');
-    expect(obs.subjects).toEqual(['wisa', 'wisc']);
+    expect(obs.subjects).toEqual(['1024', '1026']);
   }).toPass();
-  await expect(page.locator(`[data-exam-card="${id}"] .test-badge--sub`)).toHaveText('AC');
   await expect(page.locator(`[data-exam-card="${id}"]`)).toContainText(after);
   expect(errors).toEqual([]);
 });
@@ -1153,7 +1155,7 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
     kind: 'toets',
     jaarlaag: '5',
     schoolsoort: ['Vwo'],
-    subcategory: 'wisa',
+    vakken: ['1024'],
     volgnummer: 502,
     type: 'regular',
     diagnostic: false,
@@ -1170,7 +1172,7 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
       id: 'obs-e2e-wa2',
       naam: 'Ook alleen A',
       icon: '🔢',
-      subjects: ['wisa'],
+      subjects: ['1024'],
       jaarlagen: ['5'],
       schoolsoort: [],
     },
@@ -1179,16 +1181,16 @@ test('wiskunde: Annuleren in the observatie question saves nothing', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
-  await page.locator('.wis-sub-field .sub-btn[data-sub="wisb"]').click();
+  await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
   await ask.getByRole('button', { name: 'Annuleren' }).click();
   await expect(ask).toBeHidden();
   // The editor stays open; nothing was written.
   await expect(page.locator('#f-esave')).toBeVisible();
-  expect((await readExam(page, id)).subcategory).toBe('wisa');
+  expect((await readExam(page, id)).vakken).toEqual(['1024']);
   const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa2.json');
-  expect(obs.subjects).toEqual(['wisa']);
+  expect(obs.subjects).toEqual(['1024']);
 });
 
 // Review 1.0 m10 (09 m1): the observaties are widened after the exam save, so a refused exam save
@@ -1204,7 +1206,7 @@ test('wiskunde: a refused exam save does not widen the observaties', async ({ pa
       id: 'obs-e2e-wa3',
       naam: 'Nog eens alleen A',
       icon: '🔢',
-      subjects: ['wisa'],
+      subjects: ['1024'],
       jaarlagen: ['5'],
       schoolsoort: [],
     },
@@ -1215,7 +1217,7 @@ test('wiskunde: a refused exam save does not widen the observaties', async ({ pa
       kind: 'toets',
       jaarlaag: '5',
       schoolsoort: ['Vwo'],
-      subcategory: 'wisa',
+      vakken: ['1024'],
       volgnummer: 503,
       type: 'regular',
       diagnostic: false,
@@ -1230,14 +1232,14 @@ test('wiskunde: a refused exam save does not widen the observaties', async ({ pa
   await login(page, 'wi', WI_TEACHER);
   await toetsen(page);
   await menu(page, id, 'solo', 'Toets bewerken');
-  await page.locator('.wis-sub-field .sub-btn[data-sub="wisb"]').click();
+  await page.locator('.vak-field .vak-btn[data-vak="1025"]').click();
   await withMock(page, (m, p) => m.fail('writeJson', p), examFile(id));
   await page.locator('#f-esave').click();
   const ask = page.getByRole('alertdialog', { name: 'Observaties koppelen' });
   await ask.getByRole('button', { name: 'Opslaan' }).click();
   await expect(page.locator('.toast').last()).toBeVisible();
   await expect(page.locator('#f-esave')).toBeVisible();
-  expect((await readExam(page, id)).subcategory).toBe('wisa');
+  expect((await readExam(page, id)).vakken).toEqual(['1024']);
   const obs = await readMockJson<{ subjects: string[] }>(page, 'observaties/obs-e2e-wa3.json');
-  expect(obs.subjects).toEqual(['wisa']);
+  expect(obs.subjects).toEqual(['1024']);
 });

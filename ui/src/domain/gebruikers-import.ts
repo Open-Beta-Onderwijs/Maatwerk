@@ -180,7 +180,7 @@ export function planUserImport(
     }
     const vakken: string[] = [];
     for (const raw of splitList(cell(r, 'Vakken'))) {
-      const vak = vakFromCsv(raw);
+      const vak = vakFromCsv(raw)?.sectie;
       if (!vak) return skip(`Onbekend vak "${raw}"`);
       if (!vakken.includes(vak)) vakken.push(vak);
     }

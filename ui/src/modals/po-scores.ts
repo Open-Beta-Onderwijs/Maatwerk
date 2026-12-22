@@ -83,8 +83,7 @@ export async function loadPoContext(
     subject,
     schoolsoort: exam.schoolsoort,
     jaarlaag: exam.jaarlaag,
-    subcategory: exam.subcategory,
-    subcategories: exam.subcategories,
+    vakken: exam.vakken,
   };
   const byStudent = classesByStudent(
     matchingClasses(Store.getGroupsSync(year) as PoClass[], scope),

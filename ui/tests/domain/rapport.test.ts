@@ -6,7 +6,6 @@ import {
   buildLeeradviesRows,
   defaultTabData,
   getScoreBracket,
-  rttiExplFileCandidates,
   normaliseForTypst,
   sanitizeTypstMarkup,
   scoreDotColor,
@@ -188,32 +187,13 @@ describe('B9: bovenbouw wiskunde reads the advice file the editor writes', () =>
   });
   const exam = (extra: Partial<Exam>) => ({ id: 'e', questions: [], ...extra }) as Exam;
 
-  it('wisb 4 reads rtti_expl_adv_wisb_4 (the reference read wi_4)', async () => {
+  it('the file of the one vak of the exam (M3 decision 69), else the defaults', async () => {
     const api = new MockApi();
-    await api.writeJson(file('wisb_4'), advies('wisb'));
-    await api.writeJson(file('wi_4'), advies('wi'));
-    const data = await loadAdviesData(
-      exam({ subject: 'wi', subcategory: 'wisb', jaarlaag: '4' }),
-      api,
-    );
-    expect(data.uitleg.R).toBe('wisb');
-  });
-
-  it('falls back to the old wi_<jaar> key, then to the defaults', async () => {
-    const api = new MockApi();
-    const wisc5 = exam({ subject: 'wi', subcategory: 'wisc', jaarlaag: '5' });
-    expect(await loadAdviesData(wisc5, api)).toEqual(defaultTabData());
-    await api.writeJson(file('wi_5'), advies('wi'));
-    expect((await loadAdviesData(wisc5, api)).uitleg.R).toBe('wi');
-  });
-
-  it('other subjects and onderbouw are unchanged', () => {
-    expect(rttiExplFileCandidates(exam({ subject: 'nat', jaarlaag: '3' }))).toEqual([
-      file('nat_3'),
-    ]);
-    expect(
-      rttiExplFileCandidates(exam({ subject: 'wi', subcategory: 'onderbouw', jaarlaag: '2' })),
-    ).toEqual([file('wi_2')]);
+    await api.writeJson(file('1025_4'), advies('wisb'));
+    const load = (vakken: string[], jaarlaag: string) =>
+      loadAdviesData(exam({ subject: 'wi', vakken, jaarlaag }), api);
+    expect((await load(['1025'], '4')).uitleg.R).toBe('wisb');
+    expect(await load(['1026'], '5')).toEqual(defaultTabData());
   });
 });
 

@@ -29,11 +29,11 @@
     - button "Biologie"
     - button "Natuurkunde" [disabled] [pressed]
     - button "Scheikunde"
-    - button "Wis OB"
-    - button "WisA"
-    - button "WisB"
-    - button "WisC"
-    - button "WisD"
+    - button "Wiskunde onderbouw"
+    - button "Wiskunde A"
+    - button "Wiskunde B"
+    - button "Wiskunde C"
+    - button "Wiskunde D"
   - text: Jaarlagen
   - group "Jaarlagen":
     - button "1"

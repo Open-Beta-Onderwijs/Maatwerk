@@ -172,7 +172,7 @@ test.describe('Alleen puntentotaal (F-37)', () => {
     expect(saved.structureMode).toBe('total');
     expect(saved.questions).toEqual(pbd(28, 4, 0));
     const school = await withMock(page, (m) => m.readJson('school.json'));
-    expect((school as { minAppVersion?: string }).minAppVersion).toBe('0.40.0');
+    expect((school as { minAppVersion?: string }).minAppVersion).toBe('1.3.0');
     expect(errors).toEqual([]);
   });
 

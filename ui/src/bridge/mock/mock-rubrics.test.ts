@@ -40,6 +40,7 @@ describe('MockApi rubric guard', () => {
     await api.writeJson('2025-2026/exams/po-1.json', {
       id: 'po-1',
       subject: 'nat',
+      vakken: ['1023'],
       title: 'PO verslag', // an exam's name is its title (step 22)
       kind: 'po',
       rubric_id: r.id,

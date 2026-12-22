@@ -5,7 +5,6 @@
  * `rubrics/<id>.json`), and which tests and rubrics use an observatie.
  */
 
-import { WI_VARIANTS } from '../domain/opdrachten';
 import { setRubricLookup } from '../domain/po';
 import { type Rubric, type RubricUse, normaliseRubric } from '../domain/rubric';
 import type { Exam, Observatie } from '../domain/types';
@@ -13,9 +12,9 @@ import { refusalReason, userMessage } from '../bridge/errors';
 import { READ_ONLY_CODE, noteReadOnly, readOnlyError } from '../services/read-only';
 import { cache, changed, refreshOutdated } from './cache';
 import { SAVE_FAILED, deleteFile, saveEntity } from './io';
-import { getActiveSubject, ypObs, ypRubric } from './session';
+import { getActiveSubject, getSchoolSync, ypObs, ypRubric } from './session';
 import type { StoreError } from './types';
-import { examWiVariants } from '../domain/wis-subs';
+import { examVakken, onlyVak, setVakSources, vakkenFit, type VakSchool } from '../domain/vakken';
 import type { ObsLinkScopes, ObsUsage, RubricScope, TestScope } from '../domain/obs-locks';
 
 // ── Observaties ────────────────────────────────────────────────────────────
@@ -24,11 +23,9 @@ function obsSubjects(obs: Observatie): string[] {
   return Array.isArray(obs.subjects) ? obs.subjects : [];
 }
 
-/** Whether the observatie belongs to `subject` (`wi`: any wiskunde variant). */
+/** Whether the observatie belongs to the sectie `subject`. */
 export function obsMatchesSubject(obs: Observatie, subject: string): boolean {
-  const subjects = obsSubjects(obs);
-  if (subject === 'wi') return subjects.some((s) => WI_VARIANTS.has(s));
-  return subjects.includes(subject);
+  return vakkenFit(obsSubjects(obs), subject);
 }
 
 export async function loadObservaties(subject: string): Promise<Observatie[]> {
@@ -60,8 +57,11 @@ export async function upsertObservation(
   obs: Observatie,
   subject = getActiveSubject()!,
 ): Promise<void> {
-  // An empty `subjects` list falls back to the active vak.
-  const updated = { ...obs, subjects: obs.subjects?.length ? obs.subjects : [subject] };
+  // An empty `subjects` list falls back to the vak of a sectie with one.
+  const updated = {
+    ...obs,
+    subjects: obs.subjects?.length ? obs.subjects : onlyVak(subject, null),
+  };
   await saveEntity(ypObs(updated.id), updated, updated._meta?.rev);
   await reloadObservaties(subject);
 }
@@ -70,6 +70,19 @@ export async function deleteObservation(id: string, subject = getActiveSubject()
   await deleteFile(ypObs(id));
   await reloadObservaties(subject);
 }
+
+// ── Vakken (1.3) ─────────────────────────────────────────────────────────────
+// The vakken come from school.json; an exam badge has the letters of the vakken of its groups.
+setVakSources({
+  school: () => getSchoolSync() as VakSchool,
+  groups: (ids) =>
+    !ids.length
+      ? []
+      : [...cache.groups.values()]
+          .flat()
+          .filter((g) => ids.includes(g.id))
+          .map(({ id, vak, schoolsoort }) => ({ id, vak, schoolsoort: schoolsoort ?? [] })),
+});
 
 // ── Rubrics (step 21; the core checks the rules and the lock on every save) ─
 // A PO is graded with its rubric (step 22): the grade calls find it in the cache.
@@ -204,7 +217,7 @@ export function obsLinkScopes(obsId: string): ObsLinkScopes {
         jaarlaag: e.jaarlaag,
         schoolsoort: e.schoolsoort,
         subject: e.subject,
-        variants: examWiVariants(e),
+        vakken: examVakken(e),
       })),
   ];
   const rubrics: RubricScope[] = [

@@ -1,73 +1,246 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// The vakken an observatie or opdracht can name (codes and UI labels; wiskunde per subcategory).
-// The vak names live here once (review 1.0 n61); other tables build on them.
+// The vakken and secties of `school.json` (1.3, M3 decisions 32-35, 58, 59): a sectie is the login
+// unit (`subject` of a group, exam or rubric) and has one or more vakken, each with a vak key. As
+// `maatwerk_core::vakken`. The functions read the school the Store has loaded (`setVakSources`);
+// the mock backend passes its own.
 
-/** The vak keys a group, exam or gebruiker can have. */
-export type VakKey = 'nat' | 'bio' | 'schk' | 'wi';
+import type { CategorieSchool } from './categories';
+import type { Combinaties, Group, Vak } from './types';
 
-/** The full UI name of each vak, in chip order. */
-export const VAK_NAMES: Readonly<Record<VakKey, string>> = {
+/** One sectie of `school.json`, as far as the UI reads it. */
+interface Sectie {
+  naam?: string;
+  emoji?: string | null;
+  /** Vak keys, in the order of the lists and filters. */
+  vakken?: string[];
+  combinaties?: Partial<Combinaties>;
+}
+
+export interface VakSchool extends CategorieSchool {
+  secties?: Partial<Record<string, Sectie>>;
+}
+
+type VakGroup = Pick<Group, 'id' | 'vak' | 'schoolsoort'>;
+
+interface VakSources {
+  school: () => VakSchool;
+  /** The groups with these ids, as far as they are loaded (the letters of an exam badge). */
+  groups: (ids: readonly string[]) => readonly VakGroup[];
+}
+
+let sources: VakSources = { school: () => ({}), groups: () => [] };
+
+/** Where the vakken come from: the Store at start, a fixed school in a test. */
+export function setVakSources(next: Partial<VakSources>): void {
+  sources = { ...sources, ...next };
+}
+
+export const vakSchool = (): VakSchool => sources.school();
+export const groupsWithIds = (ids: readonly string[]): readonly VakGroup[] => sources.groups(ids);
+
+/** The secties of a school whose `school.json` cannot be read yet (`DEFAULT_SECTIES` in core). */
+const DEFAULT_SECTIES: Readonly<Record<string, string>> = {
   bio: 'Biologie',
   nat: 'Natuurkunde',
   schk: 'Scheikunde',
   wi: 'Wiskunde',
 };
 
-/** The full UI name of each wiskunde bovenbouw variant. */
-export const WI_VARIANT_NAMES: Readonly<Record<string, string>> = {
-  wisa: 'Wiskunde A',
-  wisb: 'Wiskunde B',
-  wisc: 'Wiskunde C',
-  wisd: 'Wiskunde D',
-};
-
-export const VAK_CHIPS: readonly [code: string, label: string][] = [
-  ['bio', VAK_NAMES.bio],
-  ['nat', VAK_NAMES.nat],
-  ['schk', VAK_NAMES.schk],
-  ['wisob', 'Wis OB'],
-  ['wisa', 'WisA'],
-  ['wisb', 'WisB'],
-  ['wisc', 'WisC'],
-  ['wisd', 'WisD'],
-];
-
-/** The wiskunde variant codes (`wisob` onderbouw, `wisa`-`wisd` bovenbouw), in chip order. */
-export const WI_VARIANT_CODES: readonly string[] = ['wisob', 'wisa', 'wisb', 'wisc', 'wisd'];
-
-/** The wiskunde variant chips (code, label), for a copy to wiskunde (step 50.0b). */
-export const WI_VARIANT_CHIPS = VAK_CHIPS.filter(([code]) => WI_VARIANT_CODES.includes(code));
-
-/**
- * The `vakken` of a copy to sectie `vak` (step 50.0b, as `maatwerk_core::copy_to_sectie`):
- * wiskunde takes the picked variants (at least one, in chip order, once each), never the bare
- * `wi`; another vak takes no variants. A string is the error message.
- */
-export function sectieCopyVakken(vak: string, variants: readonly string[]): string[] | string {
-  if (vak !== 'wi') return variants.length ? 'Alleen wiskunde heeft varianten.' : [vak];
-  const picked = variants.map((v) => v.toLowerCase());
-  if (!picked.length || !picked.every((v) => WI_VARIANT_CODES.includes(v)))
-    return 'Kies voor wiskunde minstens één variant: Wis OB, WisA, WisB, WisC of WisD.';
-  return WI_VARIANT_CODES.filter((w) => picked.includes(w));
+export function sectieNaam(sectie: string, school = vakSchool()): string {
+  return school.secties?.[sectie]?.naam ?? DEFAULT_SECTIES[sectie] ?? sectie;
 }
 
-/**
- * Whether an item with these vakken belongs to `vak` (as `maatwerk_core::rights::vakken_fit`,
- * decision 136): `wi` also owns the wiskunde variants; any case. No vakken: no vak.
- */
-export function vakkenFit(vakken: readonly string[] | undefined, vak: string): boolean {
-  const own = vak.toLowerCase();
-  return (vakken ?? []).some((v) => {
-    const code = v.toLowerCase();
-    return code === own || (own === 'wi' && WI_VARIANT_CODES.includes(code));
+/** The keys of the school's secties, by name. */
+export function sectieKeys(school = vakSchool()): string[] {
+  const keys = school.vakken ? Object.keys(school.secties ?? {}) : [];
+  return (keys.length ? keys : Object.keys(DEFAULT_SECTIES)).sort((a, b) =>
+    sectieNaam(a, school).localeCompare(sectieNaam(b, school), 'nl'),
+  );
+}
+
+/** The vakken of a sectie with their keys, in its order. */
+export function vakkenOf(
+  sectie: string | null | undefined,
+  school = vakSchool(),
+): [key: string, vak: Vak][] {
+  return (school.secties?.[sectie ?? '']?.vakken ?? []).flatMap((key) => {
+    const vak = school.vakken?.[key];
+    return vak ? [[key, vak] as [string, Vak]] : [];
   });
 }
 
+/** The vakken a sectie has in a jaarlaag, in its order. */
+export function vakkenInJaarlaag(
+  sectie: string | null | undefined,
+  jaarlaag: string | number | null | undefined,
+  school = vakSchool(),
+): [key: string, vak: Vak][] {
+  return vakkenOf(sectie, school).filter(([, v]) => v.jaarlagen.includes(String(jaarlaag ?? '')));
+}
+
+/** The sectie that has the vak. */
+export function sectieOf(vak: string, school = vakSchool()): string | undefined {
+  return Object.keys(school.secties ?? {}).find((s) => school.secties?.[s]?.vakken?.includes(vak));
+}
+
+/** The name of a vak; an unknown one is named by its key. */
+export function vakNaam(vak: string, school = vakSchool()): string {
+  return school.vakken?.[vak]?.naam ?? vak;
+}
+
+/** Every vak of the school (key, name): secties by name, their vakken in order. */
+export function allVakken(school = vakSchool()): [key: string, naam: string][] {
+  return sectieKeys(school).flatMap((s) =>
+    vakkenOf(s, school).map(([key, v]) => [key, v.naam] as [string, string]),
+  );
+}
+
 /**
- * "Kopiëren naar mijn vak" (decision 136): the copy gets `vakken` (the own vak; for wiskunde the
- * picked variants, `sectieCopyVakken`), and keeps only the observatie links `keep` allows (the
- * own vak's); `dropped` counts the others, for the note.
+ * Whether an item with these vakken belongs to `sectie` (decision 136; `SchoolVakken::owns`): one
+ * of them is a vak of it, or names the sectie itself. No vakken: no sectie.
+ */
+export function vakkenFit(
+  vakken: readonly string[] | null | undefined,
+  sectie: string,
+  school = vakSchool(),
+): boolean {
+  const own = sectie.toLowerCase();
+  return (vakken ?? []).some(
+    (v) => v.toLowerCase() === own || sectieOf(v, school)?.toLowerCase() === own,
+  );
+}
+
+/** The only vak of a sectie (in that jaarlaag), for an item that names none; [] with several. */
+export function onlyVak(
+  sectie: string | null | undefined,
+  jaarlaag: string | number | null | undefined,
+): string[] {
+  const here = vakkenInJaarlaag(sectie, jaarlaag);
+  const all = here.length ? here : vakkenOf(sectie);
+  return all.length === 1 ? [all[0]![0]] : [];
+}
+
+// ── Exams and groups ───────────────────────────────────────────────────────
+
+export interface VakkenFields {
+  subject?: string | null;
+  vakken?: readonly string[] | null;
+}
+
+/** The vak keys of an exam; empty: every group of the sectie counts. */
+export function examVakken(exam: VakkenFields | null | undefined): string[] {
+  return (exam?.vakken ?? []).filter((v): v is string => typeof v === 'string' && v !== '');
+}
+
+/**
+ * Whether a group belongs to an exam's roster and lock (user, 2026-12-09): one of the exam's
+ * vakken is the group's. A group whose vak is unknown (a CSV-imported "4awi") fits every exam (M3
+ * decision 63), an exam without vakken every group. As `maatwerk_core::vakken::items::group_fits`.
+ */
+export function groupFitsExam(
+  g: { vak?: string | null },
+  exam: VakkenFields | null | undefined,
+): boolean {
+  const want = examVakken(exam);
+  return !want.length || !g.vak || want.includes(g.vak);
+}
+
+/** Whether two exams have the same vakken, in any order. */
+export function sameVakken(a: VakkenFields, b: VakkenFields): boolean {
+  return [...examVakken(a)].sort().join() === [...examVakken(b)].sort().join();
+}
+
+/** `vakken` once each, in the order of the sectie. */
+export function orderedVakken(
+  vakken: readonly string[],
+  sectie: string | null | undefined,
+  school = vakSchool(),
+): string[] {
+  const order = school.secties?.[sectie ?? '']?.vakken ?? [];
+  const at = (v: string) => (order.includes(v) ? order.indexOf(v) : order.length);
+  return [...new Set(vakken)].sort((a, b) => at(a) - at(b));
+}
+
+/** The exam's vakken that an observatie with `subjects` does not name yet (decision 188). */
+export function missingVakken(
+  subjects: readonly string[],
+  exam: VakkenFields | null | undefined,
+): string[] {
+  return examVakken(exam).filter((v) => !subjects.includes(v));
+}
+
+/** Whether an item with `subjects` fits the exam: a vak in common, or any vak of its sectie. */
+export function fitsExamVakken(
+  subjects: readonly string[],
+  exam: VakkenFields | null | undefined,
+  school = vakSchool(),
+): boolean {
+  const want = examVakken(exam);
+  if (want.length) return subjects.some((s) => want.includes(s));
+  return vakkenFit(subjects, exam?.subject ?? '', school);
+}
+
+/** Whether the vak is taught in the jaarlaag and on one of the schoolsoorten (unknown: anywhere). */
+export function vakTaught(
+  vak: Vak,
+  jaarlaag: string | number | null | undefined,
+  schoolsoorten: readonly string[] = [],
+): boolean {
+  return (
+    (jaarlaag == null || jaarlaag === '' || vak.jaarlagen.includes(String(jaarlaag))) &&
+    (!schoolsoorten.length || vak.schoolsoorten.some((s) => schoolsoorten.includes(s)))
+  );
+}
+
+/** The Vak filter of a sectie with several vakken; null: the sectie has one, nothing to filter. */
+export interface VakFilter {
+  sectie: string;
+  on: ReadonlySet<string>;
+}
+
+/**
+ * Whether an item passes the Vak filter: one of its vakken is on. An item that names no vak of the
+ * sectie (a student, a rubric, a group whose vak is unknown) passes when a vak that is on is
+ * taught in one of its jaarlagen.
+ */
+export function passesVakFilter(
+  item: { vakken?: readonly string[]; jaarlagen?: readonly unknown[] | null },
+  filter: VakFilter | null,
+  school = vakSchool(),
+): boolean {
+  if (!filter) return true;
+  const known = vakkenOf(filter.sectie, school);
+  const named = known.filter(([key]) => item.vakken?.includes(key));
+  if (named.length) return named.some(([key]) => filter.on.has(key));
+  const jaarlagen = (item.jaarlagen ?? []).map(String);
+  return known.some(
+    ([key, vak]) =>
+      filter.on.has(key) && (!jaarlagen.length || jaarlagen.some((j) => vakTaught(vak, j))),
+  );
+}
+
+// ── Copies to another sectie ───────────────────────────────────────────────
+
+/**
+ * The `vakken` of a copy to `sectie` (as `maatwerk_core::copy_to_sectie`): the picked vakken in its
+ * order; a sectie with one vak needs no pick. A string is the error message.
+ */
+export function sectieCopyVakken(
+  sectie: string,
+  picked: readonly string[],
+  school = vakSchool(),
+): string[] | string {
+  const known = vakkenOf(sectie, school).map(([key]) => key);
+  if (!picked.length && known.length === 1) return known;
+  if (!picked.length || !picked.every((v) => known.includes(v)))
+    return 'Kies minstens één vak van die sectie.';
+  return known.filter((v) => picked.includes(v));
+}
+
+/**
+ * "Kopiëren naar mijn vak" (decision 136): the copy gets `vakken` (`sectieCopyVakken`) and keeps
+ * only the observatie links `keep` allows (the own sectie's); `dropped` counts the others.
  */
 export function ownVakCopy(
   o: { observaties?: string[] },
@@ -84,6 +257,7 @@ export function copyTargets(
   secties: readonly string[],
   own: string,
   vakken: readonly string[] | undefined,
+  school = vakSchool(),
 ): string[] {
-  return secties.filter((v) => v !== own && !vakkenFit(vakken, v));
+  return secties.filter((s) => s !== own && !vakkenFit(vakken, s, school));
 }

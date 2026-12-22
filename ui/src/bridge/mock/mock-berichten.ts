@@ -7,6 +7,7 @@
 
 import { bestuurOf } from '../../domain/rights';
 import { backendError } from '../errors';
+import { sectieOf, type VakSchool } from '../../domain/vakken';
 import { versionName } from '../../domain/versies';
 import type { Message, MessageInput, Tag, TagKind, ThreadSummary, ThreadView } from '../bindings';
 import { examNumber, type AttemptFields } from '../../domain/exam-info';
@@ -187,7 +188,9 @@ function teachersOf(files: BerichtenFiles, vakken: readonly string[]): Set<strin
 function opdrachtTarget(files: BerichtenFiles, id: string): Target | null {
   const opdracht = files.json(`opdrachten/${id}/opdracht.json`);
   if (opdracht === null || opdracht === undefined) return null;
-  const vakken = strList(obj(opdracht).vakken);
+  // A teacher has secties, an opdracht vakcodes (M3 decision 59).
+  const school = obj(files.json('school.json')) as VakSchool;
+  const vakken = [...new Set(strList(obj(opdracht).vakken).map((v) => sectieOf(v, school) ?? v))];
   return {
     vak: vakken[0] ?? '',
     po: false,

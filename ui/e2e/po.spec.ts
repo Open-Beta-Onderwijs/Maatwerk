@@ -133,7 +133,7 @@ test.describe('PO toevoegen, step 1 (spec 4.13)', () => {
 });
 
 test.describe('wiskunde (user 2026-11-10)', () => {
-  test('a PO in jaarlaag 4-6 needs A/B/C/D, as a test', async ({ page }) => {
+  test('a PO in jaarlaag 4-6 needs its vakken, as a test', async ({ page }) => {
     const errors = watchErrors(page);
     const WI_TEACHER = 'gebr-1756713600003';
     await page.goto('/');
@@ -162,29 +162,29 @@ test.describe('wiskunde (user 2026-11-10)', () => {
     await toetsen(page);
     await page.locator('#btn-add-po').click();
     const d = dlg(page);
-    const subs = d.locator('.sub-btn');
-    await expect(subs).toHaveText(['A', 'B', 'C', 'D']);
+    const vakken = d.locator('.vak-btn');
+    await expect(vakken).toHaveText(['Wiskunde onderbouw', 'A', 'B', 'C', 'D']);
     await d.locator('#po-naam').fill('PO Modelleren');
     await d.locator('.ss-btn[data-ss="Vwo"]').click();
     await d.locator('.jl-btn[data-jl="3"]').click();
-    await expect(subs.first()).toBeDisabled();
+    // The only vak of jaarlaag 3 is picked; A-D are not taught there.
+    await expect(vakken.first()).toHaveAttribute('aria-pressed', 'true');
+    await expect(vakken.nth(1)).toBeDisabled();
     await d.locator('.jl-btn[data-jl="5"]').click();
-    await expect(subs.first()).toBeEnabled();
+    await expect(vakken.first()).toBeDisabled();
+    await expect(vakken.nth(1)).toBeEnabled();
     await pickRubric(page, 'rubric-wi');
     await d.locator('#po-next').click();
-    await expect(page.locator('.toast').last()).toContainText(
-      'Selecteer minstens één subcategorie',
-    );
-    // Decision 188: B and D, stored as `subcategories`, the badge BD.
-    await subs.nth(3).click();
-    await subs.nth(1).click();
+    await expect(page.locator('.toast').last()).toContainText('Selecteer minstens één vak');
+    // Decision 188: A and C, in the order of the sectie, both in the badge.
+    await vakken.nth(3).click();
+    await vakken.nth(1).click();
     await d.locator('#po-next').click();
     await dlg(page).locator('#po-groups-save').click();
     await expect(page.locator('.dlg')).toHaveCount(0);
     const [po] = await poFiles(page);
-    expect(po).toMatchObject({ subject: 'wi', jaarlaag: '5', subcategories: ['wisb', 'wisd'] });
-    expect(po).not.toHaveProperty('subcategory');
-    await expect(page.locator(`[data-exam-card="${po!.id}"] .test-badge--sub`)).toHaveText('BD');
+    expect(po).toMatchObject({ subject: 'wi', jaarlaag: '5', vakken: ['1024', '1026'] });
+    await expect(page.locator(`[data-exam-card="${po!.id}"] .test-badge`)).toHaveText('V5AC01');
     expect(errors).toEqual([]);
   });
 });
@@ -251,8 +251,8 @@ test.describe('projectgroepen (decisions 18, 19)', () => {
       [undefined, ['900005']],
     ]);
     const school = await readMockJson<{ minAppVersion: string }>(page, 'school.json');
-    // The login (step 35) raised it past the PO guard's 0.13.0 already.
-    expect(school.minAppVersion).toBe('0.26.0');
+    // The folder is of 1.3: its minimum is past this guard already.
+    expect(school.minAppVersion).toBe('1.3.0');
 
     // The card (spec 4.7): striped badge, kind pill, the rubric's points; no RTTI line; the
     // groups and the rubric in the tooltip of line 1.
@@ -334,7 +334,7 @@ test.describe('a PO on the Toetsen screen', () => {
     await login(page);
     await toetsen(page);
     const card = page.locator(`[data-exam-card="${PO_ID}"]`);
-    await expect(card.locator('.test-badge--se-po')).toHaveText('309');
+    await expect(card.locator('.test-badge--se-po')).toHaveText('HV309');
     await expect(card.locator('.tcard-pill--kind')).toHaveText('SE praktische opdracht');
     await expect(card.locator('.tcard-line').first()).toHaveText(
       '17 punten + 4 bonus · weging rapport 2 · SE 10',

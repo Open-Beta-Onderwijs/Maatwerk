@@ -58,14 +58,15 @@ test('group and stamklas names follow decisions 31, 36 and 37', () => {
   }
 });
 
-test('wiskunde groups carry their subcategory; no group mixes havo and vwo in the bovenbouw', () => {
+test('wiskunde groups carry their vak; no group mixes havo and vwo in the bovenbouw', () => {
   for (const year of DEMO_YEARS)
     for (const g of groupFiles(year)) {
       assert.equal(g.subject, 'wi');
       const jl = Number(g.jaarlaag);
-      if (jl <= 3) assert.equal(g.subcategory, 'onderbouw', g.name);
+      if (jl <= 3) assert.equal(g.vak, 'x-wisob', g.name);
       else {
-        assert.equal(g.subcategory, `wis${g.name.match(/wis([abcd])/)[1]}`, g.name);
+        const letter = g.name.match(/wis([abcd])/)[1];
+        assert.equal(g.vak, { a: '1024', b: '1025', c: '1026', d: '1027' }[letter], g.name);
         const havo = g.schoolsoort.includes('Havo');
         assert.ok(havo ? g.schoolsoort.length === 1 : !g.schoolsoort.includes('Havo'), g.name);
       }
@@ -211,14 +212,24 @@ test('the current year is scored up to period 2; later exams are planned but emp
   }
 });
 
-test('every exam has its students, its subcategory and a resit only of a scored original', () => {
+test('every exam has its groups, its vakken, its number and a resit only of a scored original', () => {
   for (const year of DEMO_YEARS) {
     const exams = fs
       .readdirSync(path.join(root, year, 'exams'))
       .map((f) => read(`${year}/exams/${f}`));
     const ids = new Set(exams.map((e) => e.id));
+    const groups = new Map(groupFiles(year).map((g) => [g.id, g]));
+    const numbers = new Set();
     for (const e of exams) {
-      assert.ok(e.subcategory || e.subcategories?.length, e.id);
+      assert.ok(e.vakken.length && e.groepen.length, e.id);
+      for (const id of e.groepen) assert.ok(e.vakken.includes(groups.get(id).vak), `${e.id} ${id}`);
+      if (!e.parent_id) {
+        const nr = [e.schoolsoort, e.vakken, e.volgnummer].join('|');
+        assert.ok(!numbers.has(nr), `${e.id}: ${nr} twice`);
+        numbers.add(nr);
+      }
+      // The badge says the schoolsoort, jaarlaag and vak (M3 decision 55).
+      assert.match(e.title, /^([1-3]\.\d|T\d|PO) /, e.id);
       if (e.parent_id) assert.ok(ids.has(e.parent_id), e.id);
       if (e.kind === 'po') {
         assert.equal(e.rubric_id, 'rubric-demo-wiskunde-po');
@@ -235,7 +246,7 @@ test('onderbouw exams per schoolsoort kind: havo, havo/vwo (klas 1-2), vwo with 
     for (const jl of ['1', '2', '3']) {
       const kinds = new Set(
         year.exams
-          .filter((e) => e.jaarlaag === jl && e.subcategory === 'onderbouw' && !e.parent_id)
+          .filter((e) => e.jaarlaag === jl && e.vakken[0] === 'x-wisob' && !e.parent_id)
           .map((e) => key(e.schoolsoort)),
       );
       const want = ['Havo', ...(jl === '3' ? [] : ['Havo+Vwo']), 'Gymnasium+Vwo'];

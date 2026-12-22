@@ -79,7 +79,8 @@ export interface LocalSession {
 export interface FilterState {
   schoolsoorten: string[];
   jaarlagen: string[];
-  jaarlagenKlas: string[];
+  /** Of a sectie with several vakken: the vak keys that are on. */
+  vakken?: string[];
   eigenOnly: boolean;
 }
 

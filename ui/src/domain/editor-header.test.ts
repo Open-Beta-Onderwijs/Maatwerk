@@ -6,10 +6,10 @@ import { editorSubtitle } from './editor-header';
 describe('editor header subtitle (V-07)', () => {
   it('vak, schoolsoort and jaarlagen as on board 10', () => {
     expect(
-      editorSubtitle({ vakken: ['nat'], schoolsoort: ['Gymnasium'], jaarlagen: [6, '4', 5] }),
+      editorSubtitle({ vakken: ['1023'], schoolsoort: ['Gymnasium'], jaarlagen: [6, '4', 5] }),
     ).toBe('Opdracht · Natuurkunde · gymnasium 4, 5, 6');
     expect(
-      editorSubtitle({ vakken: ['nat', 'schk'], schoolsoort: ['Havo', 'Vwo'], jaarlagen: [] }),
+      editorSubtitle({ vakken: ['1023', '1028'], schoolsoort: ['Havo', 'Vwo'], jaarlagen: [] }),
     ).toBe('Opdracht · Natuurkunde, Scheikunde · havo, vwo');
     expect(editorSubtitle({})).toBe('Opdracht');
   });

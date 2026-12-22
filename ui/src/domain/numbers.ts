@@ -58,10 +58,10 @@ export interface GroupNumbers {
 }
 
 /**
- * A student's numbers over one wiskunde variant's exams (user, 2026-12-10): a wiskunde B group
- * shows only the wiskunde B exams and those without a variant.
+ * A student's numbers over one vak's exams (user, 2026-12-10): a wiskunde B group shows only the
+ * wiskunde B exams and those without a vak.
  */
-export interface VariantNumbers {
+export interface PerVakNumbers {
   average: Shown | null;
   trend: Trend | null;
   se: Shown | null;
@@ -83,23 +83,23 @@ export interface VakNumbers {
   summaries: Record<string, ExamNumbers>;
   groups: Record<string, GroupNumbers>;
   /**
-   * Per wiskunde variant (`wisa`-`wisd`) of a group, its members' numbers over that variant's
-   * exams; absent when no exam has a variant.
+   * Per vak key of a group, its members' numbers over that vak's exams; a vak that every exam fits
+   * is left out (`students` has its numbers).
    */
-  byVariant?: Record<string, Record<string, VariantNumbers>>;
+  byVak?: Record<string, Record<string, PerVakNumbers>>;
 }
 
 /**
- * A student's average, trend and SE as a class of wiskunde `variant` shows them (its exams
- * only); any other class (or no exam with a variant) the numbers over every exam of the vak.
+ * A student's average, trend and SE as a class of `vak` shows them (its exams only); a class
+ * without a vak, or whose vak every exam fits, the numbers over every exam of the sectie.
  */
-export function numbersInVariant(
+export function numbersInVak(
   numbers: VakNumbers,
   studentId: string,
-  variant: string | null | undefined,
-): VariantNumbers | undefined {
-  const byVariant = variant ? numbers.byVariant?.[variant] : undefined;
-  return byVariant ? byVariant[studentId] : numbers.students[studentId];
+  vak: string | null | undefined,
+): PerVakNumbers | undefined {
+  const byVak = vak ? numbers.byVak?.[vak] : undefined;
+  return byVak ? byVak[studentId] : numbers.students[studentId];
 }
 
 export const DEFAULT_FORMAT: AverageFormat = { methode: 'afronden', decimalen: 1 };

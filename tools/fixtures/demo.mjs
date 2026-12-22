@@ -32,6 +32,7 @@ import {
   VOORNAMEN_X,
   opdrachtTyp,
 } from './demo-content.mjs';
+import { placeExams, schoolVakken, WIS_OB } from './vakken.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = path.join(HERE, '../../crates/maatwerk-core/assets/templates');
@@ -106,13 +107,18 @@ const BB_GROUPS = {
     ['wisd6', 'D', 6],
   ],
 };
-/** Bovenbouw exam tracks: which wiskunde they serve and their subcategories (decision 33). */
+const WIS_VAK = { A: '1024', B: '1025', C: '1026', D: '1027' };
+const SCHOOLSOORTEN = ['Havo', 'Vwo', 'Gymnasium'];
+/** Vwo & gymnasium, and wiskunde A & C, take their exams together (M3 decision 76). */
+const COMBINATIES = { wi: { schoolsoorten: [VG], vakken: [['1024', '1026']] } };
+
+/** Bovenbouw exam tracks: which wiskunde they serve (decision 33). */
 const TRACKS = {
-  HA: { side: 'H', wis: ['A'], subs: ['wisa'], label: 'A' },
-  HB: { side: 'H', wis: ['B'], subs: ['wisb'], label: 'B' },
-  VAC: { side: 'VG', wis: ['A', 'C'], subs: ['wisa', 'wisc'], label: 'A/C' },
-  VB: { side: 'VG', wis: ['B'], subs: ['wisb'], label: 'B' },
-  VD: { side: 'VG', wis: ['D'], subs: ['wisd'], label: 'D' },
+  HA: { side: 'H', wis: ['A'] },
+  HB: { side: 'H', wis: ['B'] },
+  VAC: { side: 'VG', wis: ['A', 'C'] },
+  VB: { side: 'VG', wis: ['B'] },
+  VD: { side: 'VG', wis: ['D'] },
 };
 
 /** How hard a bovenbouw track's exams are (logit): havo below vwo, B and D above A/C. */
@@ -172,18 +178,18 @@ function gradeEstimate(exam, scores) {
 function yearGroups(y) {
   const year = DEMO_YEARS[y];
   const out = [];
-  const add = (name, jl, schoolsoort, subcategory, extra) =>
-    out.push({ name, jl, schoolsoort, subcategory, year, ...extra, student_ids: [] });
+  const add = (name, jl, schoolsoort, vak, extra) =>
+    out.push({ name, jl, schoolsoort, vak, year, ...extra, student_ids: [] });
   for (const jl of [1, 2, 3])
     for (const [prefix, letter] of OB_CLASSES[jl])
-      add(`${prefix}${jl}${letter}wi`, jl, SOORT[prefix], 'onderbouw', {
+      add(`${prefix}${jl}${letter}wi`, jl, SOORT[prefix], WIS_OB, {
         kind: 'class',
         level: prefix,
         stamklas: `${prefix}${jl}${letter}`,
       });
   for (const jl of [4, 5])
     for (const [suffix, wis, nr] of BB_GROUPS.H)
-      add(`H${jl}${suffix}`, jl, SOORT.H, `wis${wis.toLowerCase()}`, {
+      add(`H${jl}${suffix}`, jl, SOORT.H, WIS_VAK[wis], {
         kind: 'bb',
         side: 'H',
         wis,
@@ -191,7 +197,7 @@ function yearGroups(y) {
       });
   for (const jl of [4, 5, 6])
     for (const [suffix, wis, nr] of BB_GROUPS.VG)
-      add(`VG${jl}${suffix}`, jl, VG, `wis${wis.toLowerCase()}`, {
+      add(`VG${jl}${suffix}`, jl, VG, WIS_VAK[wis], {
         kind: 'bb',
         side: 'VG',
         wis,
@@ -479,23 +485,23 @@ function makeQuestions(r, count) {
   }));
 }
 
-/** Observaties offered on an exam: those of its wiskunde variant and jaarlaag. */
-function examObs(variants, jl) {
+/** Observaties offered on an exam: those of its vakken and jaarlaag. */
+function examObs(vakken, jl) {
   return OBSERVATIES.filter(
     (o) =>
-      o.subjects.some((v) => variants.includes(v)) &&
+      o.subjects.some((v) => vakken.includes(v)) &&
       (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))),
   ).map((o) => o.id);
 }
 
-function examOpdrachten(opdrachten, obsIds, variants, jl) {
+function examOpdrachten(opdrachten, obsIds, vakken, jl) {
   const out = {};
   for (const obs of obsIds) {
     const ids = opdrachten
       .filter(
         (o) =>
           o.observaties.includes(obs) &&
-          o.vakken.some((v) => variants.includes(v)) &&
+          o.vakken.some((v) => vakken.includes(v)) &&
           (o.jaarlagen.length === 0 || o.jaarlagen.includes(String(jl))),
       )
       .map((o) => o.id);
@@ -521,7 +527,6 @@ function yearExams(ctx, y, opdrachten) {
       subject: 'wi',
       kind: 'toets',
       diagnostic: false,
-      volgnummer: jl * 100 + (seq % 100),
       ...extra,
       _meta: meta(t0(y) + seq * 3_600_000, by(seq)),
     };
@@ -529,33 +534,29 @@ function yearExams(ctx, y, opdrachten) {
   // Onderbouw exams per schoolsoort kind (decision 38): havo, havo/vwo (klas 1-2), vwo with
   // gymnasium.
   const obKinds = (jl) => [
-    { key: 'h', label: 'H', soort: SOORT.H, levels: ['H'] },
-    ...(jl <= 2 ? [{ key: 'hv', label: 'HV', soort: SOORT.HV, levels: ['HV'] }] : []),
-    { key: 'vg', label: 'VG', soort: VG, levels: ['V', 'G'] },
+    { key: 'h', soort: SOORT.H, levels: ['H'] },
+    ...(jl <= 2 ? [{ key: 'hv', soort: SOORT.HV, levels: ['HV'] }] : []),
+    { key: 'vg', soort: VG, levels: ['V', 'G'] },
   ];
   for (const jl of [1, 2, 3]) {
     const topics = ONDERBOUW_TOPICS[jl];
     for (const kind of obKinds(jl))
       topics.forEach((topic, k) => {
-        const obs = examObs(['wisob'], jl);
-        const e = base(
-          `${jl}-${kind.key}-t${k + 1}`,
-          `${kind.label}${jl} · ${jl}.${k + 1} ${topic}`,
-          jl,
-          {
-            schoolsoort: kind.soort,
-            subcategory: 'onderbouw',
-            n_term: [1, 1.2, 1, 0.9, 1.1, 1][k],
-            weging: k % 3 === 2 ? 2 : 1,
-            periode: String(1 + Math.floor(k / 2)),
-            type: 'regular',
-            structureMode: 'roman',
-            questions: makeQuestions(r, r.int(10, 14)),
-            obs_ids: obs.slice(0, 5),
-            difficulty: 0.1 + gauss(r, 0, 0.2),
-            _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
-          },
-        );
+        const obs = examObs([WIS_OB], jl);
+        const e = base(`${jl}-${kind.key}-t${k + 1}`, `${jl}.${k + 1} ${topic}`, jl, {
+          schoolsoort: kind.soort,
+          vakken: [WIS_OB],
+          n_term: [1, 1.2, 1, 0.9, 1.1, 1][k],
+          weging: k % 3 === 2 ? 2 : 1,
+          periode: String(1 + Math.floor(k / 2)),
+          type: 'regular',
+          structureMode: 'roman',
+          questions: makeQuestions(r, r.int(10, 14)),
+          obs_ids: obs.slice(0, 5),
+          difficulty: 0.1 + gauss(r, 0, 0.2),
+          _toets: k + 1,
+          _groups: (g) => g.kind === 'class' && g.jl === jl && kind.levels.includes(g.level),
+        });
         exams.push(e);
       });
   }
@@ -564,64 +565,52 @@ function yearExams(ctx, y, opdrachten) {
     const prefix = track.side === 'H' ? 'H' : 'VG';
     for (const jl of jls) {
       const topics = BOVENBOUW_TOPICS[code][jl];
-      const sub =
-        track.subs.length === 1 ? { subcategory: track.subs[0] } : { subcategories: track.subs };
+      const vakken = track.wis.map((w) => WIS_VAK[w]);
       const _groups = (g) =>
         g.kind === 'bb' && g.side === track.side && g.jl === jl && track.wis.includes(g.wis);
-      const obs = examObs(track.subs, jl);
+      const obs = examObs(vakken, jl);
       topics.slice(0, 4).forEach((topic, k) => {
         exams.push(
-          base(
-            `${prefix}${jl}-${code.slice(1)}-t${k + 1}`,
-            `${prefix}${jl} ${track.label} · T${k + 1} ${topic}`,
-            jl,
-            {
-              schoolsoort: track.side === 'H' ? SOORT.H : VG,
-              ...sub,
-              n_term: [1, 1.1, 1, 1][k],
-              weging: k === 3 ? 2 : 1,
-              weging_se: k === 3 ? 3 : 2,
-              periode: String([1, 1, 2, 3][k]),
-              type: 'pta',
-              structureMode: 'roman',
-              questions: makeQuestions(r, r.int(12, 16)),
-              obs_ids: obs.slice(0, 5),
-              difficulty: gauss(r, 0, 0.2) + trackDifficulty(code),
-              _groups,
-            },
-          ),
+          base(`${prefix}${jl}-${code.slice(1)}-t${k + 1}`, `T${k + 1} ${topic}`, jl, {
+            schoolsoort: track.side === 'H' ? SOORT.H : VG,
+            vakken,
+            n_term: [1, 1.1, 1, 1][k],
+            weging: k === 3 ? 2 : 1,
+            weging_se: k === 3 ? 3 : 2,
+            periode: String([1, 1, 2, 3][k]),
+            type: 'pta',
+            structureMode: 'roman',
+            questions: makeQuestions(r, r.int(12, 16)),
+            obs_ids: obs.slice(0, 5),
+            difficulty: gauss(r, 0, 0.2) + trackDifficulty(code),
+            _toets: k + 1,
+            _groups,
+          }),
         );
       });
       exams.push(
-        base(
-          `${prefix}${jl}-${code.slice(1)}-po`,
-          `${prefix}${jl} ${track.label} · PO ${topics[4]}`,
-          jl,
-          {
-            kind: 'po',
-            rubric_id: RUBRIC.id,
-            schoolsoort: track.side === 'H' ? SOORT.H : VG,
-            ...sub,
-            weging: 1,
-            weging_se: 2,
-            periode: '2',
-            type: 'pta',
-            questions: [],
-            obs_ids: [],
-            projectgroepen: [],
-            difficulty: trackDifficulty(code),
-            _groups,
-          },
-        ),
+        base(`${prefix}${jl}-${code.slice(1)}-po`, `PO ${topics[4]}`, jl, {
+          kind: 'po',
+          rubric_id: RUBRIC.id,
+          schoolsoort: track.side === 'H' ? SOORT.H : VG,
+          vakken,
+          weging: 1,
+          weging_se: 2,
+          periode: '2',
+          type: 'pta',
+          questions: [],
+          obs_ids: [],
+          projectgroepen: [],
+          difficulty: trackDifficulty(code),
+          _groups,
+        }),
       );
     }
   }
   for (const e of exams) {
-    const variants =
-      e.subcategory === 'onderbouw' ? ['wisob'] : (e.subcategories ?? [e.subcategory]);
-    const ops = examOpdrachten(opdrachten, e.obs_ids, variants, e.jaarlaag);
+    const ops = examOpdrachten(opdrachten, e.obs_ids, e.vakken, e.jaarlaag);
     if (Object.keys(ops).length) e.opdrachten = ops;
-    if (e.kind === 'toets' && e.periode === '1' && e.title.includes('.1 ')) {
+    if (Number(e.jaarlaag) <= 3 && e._toets === 1) {
       const netjes = opdrachten.find((o) => o.naam.startsWith('Netjes'));
       e.opdrachtenCijfer = [
         { id: `cijfer-${t0(y) + Number(e.jaarlaag)}`, onder: 5.5, opdrachten: [netjes.id] },
@@ -644,7 +633,6 @@ function resit(parent, attempt, y) {
     parent_id: parent.id,
     obs_from_parent: true,
     questions: parent.questions.map((q) => ({ ...q })),
-    volgnummer: parent.volgnummer,
     _meta: meta(t0(y) + 60 * 86_400_000 + attempt, parent._meta.createdBy),
   };
   delete e.opdrachten;
@@ -787,7 +775,8 @@ function scoreYear(ctx, y, exams) {
   // students who missed it; herkansing of T2 in the exam years (H5, VG6) for some below 5,5.
   const resits = [];
   for (const parent of exams.filter((e) => e.kind === 'toets' && scored(e))) {
-    if (/^\d\.3 /.test(parent.title)) {
+    const jl = Number(parent.jaarlaag);
+    if (jl <= 3 && parent._toets === 3) {
       const e = resit(parent, 3, y);
       resits.push(e);
       for (const id of absent.get(parent.id) ?? []) {
@@ -797,10 +786,7 @@ function scoreYear(ctx, y, exams) {
         addGrade(id, e, gradeEstimate(e, scores));
       }
     }
-    if (
-      (parent.title.startsWith('H5') || parent.title.startsWith('VG6')) &&
-      parent.title.includes('· T2 ')
-    ) {
+    if (parent._toets === 2 && (jl === 6 || (jl === 5 && parent.schoolsoort.includes('Havo')))) {
       const e = resit(parent, 2, y);
       resits.push(e);
       for (const s of takersOf(parent)) {
@@ -882,6 +868,7 @@ export function buildDemo() {
     year.exams = yearExams(ctx, year.y, opdrachten);
     const { records, resits, averages } = scoreYear(ctx, year.y, year.exams);
     year.exams.push(...resits);
+    placeExams(year.exams, year.groups.map(groupFile), demoSchool().secties);
     year.records = records;
     year.averages = averages;
     if (year.y === CURRENT) break;
@@ -930,6 +917,9 @@ export function buildDemo() {
 
 // ── Writing ─────────────────────────────────────────────────────────────────────────────────────
 
+const demoSchool = (extra) =>
+  schoolVakken({ schoolsoorten: SCHOOLSOORTEN, secties: ['wi'], combinaties: COMBINATIES, extra });
+
 function users() {
   const admin = {
     id: ADMIN,
@@ -967,7 +957,7 @@ function groupFile(g) {
     name: g.name,
     jaarlaag: String(g.jl),
     subject: 'wi',
-    subcategory: g.subcategory,
+    vak: g.vak,
     schoolsoort: g.schoolsoort,
     docenten: g.docenten,
     student_ids: g.student_ids,
@@ -1065,7 +1055,7 @@ function writeBerichten(root, model) {
 }
 
 function examFile(e) {
-  const { _groups, difficulty, ...rest } = e;
+  const { _groups, _toets, difficulty, ...rest } = e;
   return {
     ...rest,
     questions: e.questions.map(({ diff, ...q }) => q),
@@ -1152,12 +1142,13 @@ export function generateDemo(root) {
   const [voorzitter, secretaris] = ['voorzitter', 'secretaris'].map(
     (rol) => DOCENTEN.find((d) => d.rol === rol).id,
   );
+  const school = demoSchool({ wi: { voorzitter, secretaris } });
   writeJson(root, 'school.json', {
     naam: 'Demoschool',
     ondertitel: 'Fictieve school met verzonnen gegevens',
-    schoolsoort: ['Havo', 'Vwo', 'Gymnasium'],
-    minAppVersion: '0.47.0',
-    secties: { wi: { voorzitter, secretaris } },
+    schoolsoort: SCHOOLSOORTEN,
+    minAppVersion: '1.3.0',
+    ...school,
   });
   const by = DOCENTEN[0].id;
   for (const o of [...OBSERVATIES, ...PO_OBSERVATIES]) {
@@ -1166,9 +1157,13 @@ export function generateDemo(root) {
   }
   writeJson(root, `rubrics/${RUBRIC.id}.json`, { ...RUBRIC, _meta: meta(t0(0), by) });
   writeBerichten(root, model);
-  for (let jaarlaag = 1; jaarlaag <= 6; jaarlaag++) {
-    writeText(root, `templates/rtti/wi_${jaarlaag}.json`, JSON.stringify(RTTI_TEMPLATE, null, 2));
-  }
+  for (const [vak, { jaarlagen }] of Object.entries(school.vakken))
+    for (const jaarlaag of jaarlagen)
+      writeText(
+        root,
+        `templates/rtti/${vak}_${jaarlaag}.json`,
+        JSON.stringify(RTTI_TEMPLATE, null, 2),
+      );
   for (const o of model.opdrachten) {
     const { source, ...file } = o;
     const dir = `opdrachten/${o.id}`;

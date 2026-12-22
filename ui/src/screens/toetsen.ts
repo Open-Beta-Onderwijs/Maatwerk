@@ -8,9 +8,8 @@ import { yearSelects } from '../shell/year-selects';
 import {
   getSchoolsoortFilter,
   getJaarlagFilter,
-  getJaarlagKlasFilter,
+  getVakFilter,
   getEigenOnly,
-  getAdminSubjectFilter,
   getPeriodeFilter,
 } from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
@@ -156,10 +155,9 @@ function filteredExams(year: string): Exam[] {
   const activeUser = Store.getActiveUser();
   const admin = Store.isAdminActive();
   return filterExams(Store.getExamsSync(year) as Exam[], {
-    subject: admin ? getAdminSubjectFilter() : Store.getActiveSubject(),
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
-    klassen: getJaarlagKlasFilter(),
+    vak: getVakFilter(),
     periodes: getPeriodeFilter(),
     eigen:
       getEigenOnly() && activeUser && !admin

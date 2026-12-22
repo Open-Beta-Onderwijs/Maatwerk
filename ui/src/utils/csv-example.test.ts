@@ -83,7 +83,7 @@ describe('CSV examples (F-02)', () => {
         jaarlaag: '5',
         subject: 'wi',
         schoolsoort: ['Vwo'],
-        subcategory: 'wisb',
+        vak: '1025',
         docenten: [],
         student_ids: [],
       },

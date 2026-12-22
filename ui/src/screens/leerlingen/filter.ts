@@ -5,6 +5,7 @@
 // schoolsoort never passes (an empty schoolsoort filter shows nothing).
 
 import { fullName } from '../../domain/ids';
+import { passesVakFilter, type VakFilter } from '../../domain/vakken';
 
 export interface StudentFields {
   id: string;
@@ -22,13 +23,11 @@ export interface StudentGroup {
 }
 
 export interface StudentFilters {
-  /** The active vak; `wi` reads klas and the OB / WisX chips. */
-  subject: string | null;
   schoolsoort: ReadonlySet<string>;
-  /** Jaarlagen 1-6, or for wiskunde the chips OB, WisA..WisD. */
+  /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
-  /** Wiskunde only: klas 1-6. */
-  klassen: ReadonlySet<string>;
+  /** A student passes when a vak that is on is taught in their jaarlaag. */
+  vak: VakFilter | null;
   /**
    * "Eigen": the teacher and the groups of the year; a student shows when one of the teacher's
    * groups has the student. Null for all.
@@ -38,15 +37,6 @@ export interface StudentFilters {
   query: string;
 }
 
-/** Wiskunde: OB covers jaarlaag 1-3; any of WisA..WisD covers jaarlaag 4-6. */
-function wiskundeJaarlagen(chips: ReadonlySet<string>): Set<string> {
-  const allowed = new Set<string>();
-  if (chips.has('OB')) ['1', '2', '3'].forEach((j) => allowed.add(j));
-  if (['WisA', 'WisB', 'WisC', 'WisD'].some((w) => chips.has(w)))
-    ['4', '5', '6'].forEach((j) => allowed.add(j));
-  return allowed;
-}
-
 /** The students the filters, the eigen toggle and the search leave, in list order. */
 export function filterStudents<T extends StudentFields>(
   list: readonly T[],
@@ -54,15 +44,11 @@ export function filterStudents<T extends StudentFields>(
 ): T[] {
   let students = list.filter((s) => (s.schoolsoort ?? []).some((ss) => f.schoolsoort.has(ss)));
 
-  if (f.subject === 'wi') {
-    const allowed = wiskundeJaarlagen(f.jaarlagen);
-    students = students.filter((s) => {
-      const jl = String(s.jaarlaag ?? '');
-      return f.klassen.has(jl) && allowed.has(jl);
-    });
-  } else {
-    students = students.filter((s) => f.jaarlagen.has(String(s.jaarlaag ?? '')));
-  }
+  students = students.filter(
+    (s) =>
+      f.jaarlagen.has(String(s.jaarlaag ?? '')) &&
+      passesVakFilter({ jaarlagen: [s.jaarlaag] }, f.vak),
+  );
 
   if (f.eigen) {
     const { userId } = f.eigen;

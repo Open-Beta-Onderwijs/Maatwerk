@@ -13,13 +13,13 @@ import { RTTI_CATS } from '../../domain/rtti-names';
 import { isTotalExam } from '../../domain/total-exam';
 import {
   DEFAULT_FORMAT,
-  numbersInVariant,
+  numbersInVak,
   type Formats,
   type Shown,
   type VakNumbers,
 } from '../../domain/numbers';
-import { variantOf } from '../../domain/cohorts';
-import { groupFitsExam } from '../../domain/rights';
+import { classVak } from '../../domain/cohorts';
+import { groupFitsExam } from '../../domain/vakken';
 import {
   isFailShown,
   pooledRtti,
@@ -117,7 +117,7 @@ function periodeOf(e: Exam): string {
 
 /**
  * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
- * wiskunde bovenbouw class shows only its variant's tests (user, 2026-12-10).
+ * class shows only the tests of its vak (user, 2026-12-10).
  */
 export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
   const exams = yearExams
@@ -202,12 +202,12 @@ export function buildGroupModel({
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
   const columns = columnsOf(group, yearExams);
-  // A wiskunde variant's class: its averages over that variant's tests only (user, 2026-12-10).
-  const variant = variantOf(group);
+  // The averages of a class are over the tests of its vak only (user, 2026-12-10).
+  const vak = classVak(group);
   const ownExams = yearExams.filter((e) => groupFitsExam(group, e));
   const rows = students.map((student) => {
     const rec = records.get(String(student.id)) ?? null;
-    const n = numbers ? numbersInVariant(numbers, String(student.id), variant) : undefined;
+    const n = numbers ? numbersInVak(numbers, String(student.id), vak) : undefined;
     const year = numbers ? (n?.average ?? null) : shownOf(yearAverage(ownExams, rec), formats.r);
     const se = n?.se ?? null;
     return {

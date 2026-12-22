@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! `maatwerk-cli migrate --dry-run` end to end on the synthetic fixtures `tiny` and `school`
-//! (still in the 1.2 format in M3.1), generated and sealed here. It never writes.
+//! in the 1.2 format (`generate.mjs --format 1.2`), generated and sealed here. It never writes.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -27,8 +27,9 @@ fn contents(root: &Path) -> BTreeMap<PathBuf, Vec<u8>> {
 }
 
 /// Exit code and output for fixture `name`; the folder is the same afterwards. `without`: score
-/// folders left out before sealing (that is most of the time `school` takes).
-fn dry_run(name: &str, without: &[&str]) -> (i32, String) {
+/// folders left out before sealing (that is most of the time `school` takes). `change` edits the
+/// plain folder first.
+fn dry_run(name: &str, without: &[&str], change: impl Fn(&Path)) -> (i32, String) {
     let tmp = tempfile::tempdir().unwrap();
     let data = tmp.path().join("data");
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/fixtures/generate.mjs");
@@ -36,6 +37,7 @@ fn dry_run(name: &str, without: &[&str]) -> (i32, String) {
         .arg(script)
         .arg(name)
         .arg(&data)
+        .args(["--format", "1.2"])
         .output()
         .expect("node runs");
     assert!(
@@ -51,6 +53,7 @@ fn dry_run(name: &str, without: &[&str]) -> (i32, String) {
             }
         }
     }
+    change(&data);
     maatwerk_core::devtools::seal_in_place(&data, &maatwerk_core::vault::Kek::builtin()).unwrap();
     let before = contents(&data);
     let out = Command::new(env!("CARGO_BIN_EXE_maatwerk-cli"))
@@ -72,7 +75,7 @@ fn has(text: &str, line: &str) {
 
 #[test]
 fn tiny_has_a_plan_without_errors() {
-    let (code, text) = dry_run("tiny", &[]);
+    let (code, text) = dry_run("tiny", &[], |_| {});
     assert_eq!(code, 0, "{text}");
     has(&text, "nat_3.json -> 1023_3.json");
     // Two havo/vwo classes: a heading of their own, no combination.
@@ -81,14 +84,34 @@ fn tiny_has_a_plan_without_errors() {
         &text,
         "nat: Havo en Vwo: niet samen (0 toetsen samen, 0 apart, 2 gemengde groepen)",
     );
-    assert!(text.contains("301-H -> HV301-H"), "{text}");
+    assert!(text.contains("303-H -> HV301-H"), "{text}");
 }
 
-/// Its wiskunde exams are of A, B, C and D at once: not supported (M3 decision 62), so the plan
-/// has exactly those errors.
+/// The fixture's combinations come back, and the cluster group keeps its unknown vak.
 #[test]
-fn school_is_refused_for_its_wiskunde_exams() {
-    let (code, text) = dry_run("school", &["bio", "schk", "wi"]);
+fn school_has_a_plan_with_its_combinations() {
+    let (code, text) = dry_run("school", &["bio", "schk"], |_| {});
+    assert_eq!(code, 0, "{text}");
+    // Havo and vwo share the exams of jaarlaag 6.
+    has(&text, "nat: Havo & Vwo");
+    has(&text, "wi: Havo & Vwo");
+    has(&text, "wi: Wiskunde A & Wiskunde C");
+    has(&text, "2025-2026 · nat · Havo & vwo 6");
+    has(&text, "2025-2026: 6 wi cluster (wi)");
+}
+
+/// An exam of wiskunde A, B, C and D at once is not supported (M3 decision 62): the plan names it
+/// as its only error.
+#[test]
+fn school_is_refused_for_an_exam_of_a_b_c_and_d() {
+    let (code, text) = dry_run("school", &["bio", "schk", "wi"], |data| {
+        let file = data.join("2025-2026/exams/wi-toets-h2-2025-2026.json");
+        let mut exam: serde_json::Value =
+            serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        exam.as_object_mut().unwrap().remove("subcategory");
+        exam["subcategories"] = serde_json::json!(["wisa", "wisb", "wisc", "wisd"]);
+        fs::write(&file, exam.to_string()).unwrap();
+    });
     assert_eq!(code, 1, "{text}");
     let errors: Vec<&str> = text
         .lines()
@@ -96,15 +119,9 @@ fn school_is_refused_for_its_wiskunde_exams() {
         .skip(1)
         .take_while(|l| !l.is_empty())
         .collect();
-    assert_eq!(errors.len(), 8, "{errors:#?}");
+    assert_eq!(errors.len(), 1, "{errors:#?}");
     assert!(
-        errors
-            .iter()
-            .all(|e| e.contains("toets 6ABCD0") && e.contains("vakken die niet gecombineerd zijn")),
+        errors[0].contains("vakken die niet gecombineerd zijn"),
         "{errors:#?}"
     );
-    // Havo and vwo share the exams of jaarlaag 6.
-    has(&text, "nat: Havo & Vwo");
-    has(&text, "2025-2026 · nat · Havo & vwo 6");
-    has(&text, "2025-2026: 4a wi (wi)");
 }

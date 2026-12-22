@@ -32,19 +32,6 @@
           - columnheader "Sectiesecretaris"
           - columnheader "Gastaccount"
       - rowgroup:
-        - row "Natuurkunde Geen Geen Gastaccount Natuurkunde":
-          - rowheader "Natuurkunde"
-          - cell "Geen":
-            - combobox "Sectievoorzitter Natuurkunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Geen":
-            - combobox "Sectiesecretaris Natuurkunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Gastaccount Natuurkunde":
-            - switch "Gastaccount Natuurkunde"
-            - text: ""
         - row "Biologie Geen Geen Gastaccount Biologie":
           - rowheader "Biologie"
           - cell "Geen":
@@ -57,6 +44,19 @@
               - option "Docent Leven"
           - cell "Gastaccount Biologie":
             - switch "Gastaccount Biologie"
+            - text: ""
+        - row "Natuurkunde Geen Geen Gastaccount Natuurkunde":
+          - rowheader "Natuurkunde"
+          - cell "Geen":
+            - combobox "Sectievoorzitter Natuurkunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Geen":
+            - combobox "Sectiesecretaris Natuurkunde":
+              - option "Geen" [selected]
+              - option "Docent van Natuur"
+          - cell "Gastaccount Natuurkunde":
+            - switch "Gastaccount Natuurkunde"
             - text: ""
         - row "Scheikunde Geen Geen Gastaccount Scheikunde":
           - rowheader "Scheikunde"

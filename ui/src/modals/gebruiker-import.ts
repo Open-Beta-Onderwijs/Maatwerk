@@ -7,7 +7,7 @@
 
 import { userMessage } from '../bridge/errors';
 import { decodeCsv, parseCSV } from '../domain/csv';
-import { VAK_NAMES, type VakKey } from '../domain/csv-import';
+import { sectieNaam } from '../domain/vakken';
 import {
   type FieldChange,
   type ImportField,
@@ -37,7 +37,7 @@ const nameOf = (u: ImportUser) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ') || u.id;
 
 const vakkenText = (vakken: readonly string[] | undefined) =>
-  (vakken ?? []).map((v) => VAK_NAMES[v as VakKey] ?? v).join(', ') || '—';
+  (vakken ?? []).map((v) => sectieNaam(v)).join(', ') || '—';
 
 /** "nat, schk" -> "Natuurkunde, Scheikunde" in a change row. */
 function changeValue(c: FieldChange, side: 'before' | 'after'): string {

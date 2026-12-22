@@ -3,7 +3,7 @@
 // Who and what a score modal shows: the groups taking an exam, their students, and a
 // signature of both (with the observaties) so a colleague's change can tell when to reload.
 
-import { groupFitsExam } from '../../domain/rights';
+import { groupFitsExam } from '../../domain/vakken';
 import type { Exam, Group, Observatie, Student } from '../../domain/types';
 import { Store } from '../../store';
 import { compareStudents, compareNames, fullName } from '../../domain/ids';
@@ -18,7 +18,7 @@ export function examGroups(
   return (Store.getGroupsSync(year) as Group[])
     .filter((g) => {
       if (String(g.jaarlaag) !== String(jaarlaag)) return false;
-      // A wiskunde bovenbouw exam lists only its subcategory's groups (user, 2026-12-09).
+      // Only the groups of its vakken (user, 2026-12-09).
       if (!groupFitsExam(g, exam)) return false;
       if (examSchoolsoort.length === 0) return true;
       return ((g.schoolsoort as string[] | undefined) ?? []).some((ss) =>

@@ -18,13 +18,13 @@ describe('Opdrachten filters (review 34 m6)', () => {
     expect(matchesSchoolsoort({}, new Set())).toBe(true);
   });
 
-  it('vak: wi takes every wis* vak and wi itself; no filter passes', () => {
-    expect(matchesVak({ vakken: ['wisb'] }, 'wi', false)).toBe(true);
+  it('vak: a sectie takes every vak of it; no filter passes', () => {
+    expect(matchesVak({ vakken: ['1025'] }, 'wi', false)).toBe(true);
     expect(matchesVak({ vakken: ['wi'] }, 'wi', false)).toBe(true);
-    expect(matchesVak({ vakken: ['nat'] }, 'wi', false)).toBe(false);
-    expect(matchesVak({ vakken: ['nat', 'bio'] }, 'bio', false)).toBe(true);
-    expect(matchesVak({ vakken: ['wisa'] }, 'nat', false)).toBe(false);
-    expect(matchesVak({ vakken: ['nat'] }, null, false)).toBe(true);
+    expect(matchesVak({ vakken: ['1023'] }, 'wi', false)).toBe(false);
+    expect(matchesVak({ vakken: ['1023', '1018'] }, 'bio', false)).toBe(true);
+    expect(matchesVak({ vakken: ['1024'] }, 'nat', false)).toBe(false);
+    expect(matchesVak({ vakken: ['1023'] }, null, false)).toBe(true);
   });
 
   it("decision 137: an opdracht without a vak is the admin's only", () => {
@@ -36,10 +36,10 @@ describe('Opdrachten filters (review 34 m6)', () => {
 
   it('all filters together, with the observatie filter', () => {
     const list = [
-      { id: '1', schoolsoort: ['Havo'], jaarlagen: [3], vakken: ['nat'], observaties: ['o1'] },
-      { id: '2', schoolsoort: ['Vwo'], jaarlagen: [3], vakken: ['nat'] },
-      { id: '3', schoolsoort: ['Havo'], jaarlagen: [5], vakken: ['nat'], observaties: ['o2'] },
-      { id: '4', schoolsoort: ['Havo'], jaarlagen: [3], vakken: ['bio'], observaties: ['o1'] },
+      { id: '1', schoolsoort: ['Havo'], jaarlagen: [3], vakken: ['1023'], observaties: ['o1'] },
+      { id: '2', schoolsoort: ['Vwo'], jaarlagen: [3], vakken: ['1023'] },
+      { id: '3', schoolsoort: ['Havo'], jaarlagen: [5], vakken: ['1023'], observaties: ['o2'] },
+      { id: '4', schoolsoort: ['Havo'], jaarlagen: [3], vakken: ['1018'], observaties: ['o1'] },
       { id: '5' },
     ];
     const f: OpdFilters = {
@@ -59,9 +59,9 @@ describe('Opdrachten filters (review 34 m6)', () => {
 
   it('decision 137: "Zonder observatie" lets unlinked opdrachten through', () => {
     const list = [
-      { id: 'a', vakken: ['nat'], observaties: ['o1'] },
-      { id: 'b', vakken: ['nat'], observaties: [] },
-      { id: 'c', vakken: ['nat'] },
+      { id: 'a', vakken: ['1023'], observaties: ['o1'] },
+      { id: 'b', vakken: ['1023'], observaties: [] },
+      { id: 'c', vakken: ['1023'] },
     ];
     const f: OpdFilters = {
       schoolsoort: new Set(),
@@ -81,7 +81,7 @@ describe('Opdrachten filters (review 34 m6)', () => {
 
   it('the jaarlaag filter gets the vakken too (decision 138)', () => {
     const seen: unknown[] = [];
-    filterOpdrachten([{ id: 'x', jaarlagen: [4], vakken: ['wisb'] }], {
+    filterOpdrachten([{ id: 'x', jaarlagen: [4], vakken: ['1025'] }], {
       schoolsoort: new Set(),
       subject: null,
       admin: true,
@@ -91,6 +91,6 @@ describe('Opdrachten filters (review 34 m6)', () => {
       },
       observaties: null,
     });
-    expect(seen).toEqual([[[4], ['wisb']]]);
+    expect(seen).toEqual([[[4], ['1025']]]);
   });
 });

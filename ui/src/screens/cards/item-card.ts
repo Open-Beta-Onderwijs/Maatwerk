@@ -4,11 +4,8 @@
 // the jaarlagen as six boxes and the count beside the filter chips.
 
 import { esc } from '../../components/dialog';
-import { VAK_CHIPS } from '../../domain/vakken';
+import { subjectDisplayName } from '../../domain/rapport';
 import { hasClearableFilters } from '../../shell/filter-bar';
-
-/** Vak codes to UI labels. */
-const VAK_LABEL: Record<string, string> = Object.fromEntries(VAK_CHIPS);
 
 /** "Havo, Vwo · Natuurkunde, Scheikunde" above the footer; a missing part is left out. */
 export function metaLine(
@@ -16,7 +13,7 @@ export function metaLine(
   vakken: readonly string[] | undefined,
 ): string {
   const ss = (schoolsoort ?? []).join(', ');
-  const vak = (vakken ?? []).map((v) => VAK_LABEL[v] ?? v).join(', ');
+  const vak = (vakken ?? []).map((v) => subjectDisplayName(v)).join(', ');
   return [ss, vak].filter(Boolean).join(' · ');
 }
 

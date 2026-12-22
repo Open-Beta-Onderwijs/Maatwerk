@@ -52,6 +52,7 @@ export function poExam(fields: Record<string, unknown> = {}): Record<string, unk
     id: PO_ID,
     title: 'PO Onderzoek valbeweging',
     subject: 'nat',
+    vakken: ['1023'],
     kind: 'po',
     diagnostic: false,
     type: 'pta',

@@ -5,7 +5,7 @@
 // the reduced-motion fallback. Every page load starts a fresh MockApi.
 
 import { expect, test, type Page } from '@playwright/test';
-import { PIN, TEACHER, enterPin, logout, readMockJson, seedFiles } from './helpers';
+import { PIN, TEACHER, enterPin, logout, readMockJson, seedFiles, withRoles } from './helpers';
 
 const stage = (page: Page) => page.locator('.login');
 const tile = (page: Page, vak: string) => page.locator(`.login-tile[data-subject="${vak}"]`);
@@ -204,7 +204,7 @@ async function seedSectie(page: Page, n: number): Promise<void> {
   await expect(tile(page, 'nat')).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
   const files: Record<string, unknown> = {
-    'school.json': { ...school, secties: { nat: { gast: true, voorzitter: TEACHER } } },
+    'school.json': withRoles(school, { nat: { gast: true, voorzitter: TEACHER } }),
   };
   for (let i = 0; i < n; i++) {
     const id = `gebr-e2e-${String(i).padStart(2, '0')}`;

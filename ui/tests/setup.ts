@@ -5,6 +5,11 @@
 // 2026-03-02T10:00 local.
 
 import { freezeClock, setupEnvironment } from '../../tests/support/environment.mjs';
+import { useTestSchool } from './test-school';
 
 setupEnvironment();
 freezeClock();
+
+// The vakken of the tests (1.3). A test that loads the Store reads the Store's `school.json`
+// instead (`store/catalog.ts`), or calls this again after its imports.
+useTestSchool();

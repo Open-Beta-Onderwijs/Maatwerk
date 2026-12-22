@@ -4,21 +4,19 @@
 // (`maatwerk-core::rights`) refuses a score write the session may not make; this module is the
 // same rule for the UI (which cells are locked) and the mock backend. Pure.
 
-import { vakkenFit } from './vakken';
-import { examWisSubs, type WisSubFields } from './wis-subs';
+import { groupFitsExam, sectieOf, vakkenFit, vakSchool } from './vakken';
 
 export interface GroupLike {
   subject?: string;
   name?: string;
-  subcategory?: string | null;
+  vak?: string | null;
   docenten?: readonly string[];
   student_ids?: readonly string[];
 }
 
 export interface ExamLike {
   kind?: string;
-  subcategory?: string | null;
-  subcategories?: readonly string[] | null;
+  vakken?: readonly string[] | null;
   obs_ids?: readonly string[];
   projectgroepen?: readonly { id: string; student_ids: readonly string[] }[];
 }
@@ -35,30 +33,6 @@ export function bestuurOf(
 ): string[] {
   const s = school.secties?.[vak];
   return [s?.voorzitter, s?.secretaris].filter((id): id is string => !!id);
-}
-
-/** A group's wiskunde subcategory: the field, else from the name ("4wisB2" -> `wisb`). */
-export function groupWisSub(g: { subcategory?: string | null; name?: string }): string | null {
-  const field = (g.subcategory ?? '').toLowerCase();
-  if (field) return field;
-  const name = (g.name ?? '').toLowerCase();
-  return ['wisd', 'wisc', 'wisb', 'wisa'].find((s) => name.includes(s)) ?? null;
-}
-
-/**
- * Whether a group belongs to an exam's roster and lock (user, 2026-12-09): a wiskunde bovenbouw
- * exam (wisa-wisd) takes only the groups of its subcategories (several: decision 188); any other
- * exam every group. A group
- * whose subcategory is unknown (a CSV-imported "4awi") fits every exam (lenient, user
- * 2026-12-09, review 53 M2). As `maatwerk-core::rights::scores`.
- */
-export function groupFitsExam(
-  g: { subcategory?: string | null; name?: string },
-  exam: WisSubFields | null | undefined,
-): boolean {
-  const want = examWisSubs(exam);
-  const sub = groupWisSub(g);
-  return !want.length || !sub || want.includes(sub);
 }
 
 /**
@@ -87,15 +61,10 @@ export function scoreFile(relPath: string): [string, string, string] | null {
   return m ? [m[1]!, m[2]!, m[3]!] : null;
 }
 
-/**
- * As `rights::rtti_template_vak` (step 45): the vak of `templates/rtti/<key>_<jaar>.json`, the
- * key itself or `wi` for the bovenbouw variants `wisa`..`wisd`; else null.
- */
+/** As `rights::rtti_template_vak`: the vak key of `templates/rtti/<key>_<jaar>.json`, else null. */
 export function rttiTemplateVak(relPath: string): string | null {
   const m = /^templates\/rtti\/([^/]+)_([^/_]+)\.json$/i.exec(relPath);
-  if (!m?.[1]) return null;
-  const key = m[1].toLowerCase();
-  return /^wis[a-d]$/.test(key) ? 'wi' : key;
+  return m?.[1]?.toLowerCase() ?? null;
 }
 
 const isObj = (v: unknown): v is Record<string, unknown> =>
@@ -197,7 +166,7 @@ export function teacherMayWrite(
       if (!ctx.own(null).has(student)) return false;
       continue;
     }
-    // Per exam: a wiskunde bovenbouw exam counts only its subcategories' groups.
+    // Per exam: only the groups of its vakken count.
     if (ctx.own(ctx.exam(examId)).has(student)) continue;
     if (!examChangeAllowed(student, examId, old, next, ctx)) return false;
   }
@@ -389,6 +358,7 @@ export function mayReadPath(
   relPath: string,
   value: unknown,
   opdrachtVakken: () => readonly string[] | null = () => null,
+  school = vakSchool(),
 ): boolean {
   const k = pathKind(relPath);
   if (k.kind === 'config' || k.kind === 'school' || k.kind === 'user' || k.kind === 'photo')
@@ -408,8 +378,9 @@ export function mayReadPath(
       return s !== null && readsVak(role, s);
     }
     case 'score':
-    case 'rtti':
       return readsVak(role, k.vak);
+    case 'rtti':
+      return readsVak(role, sectieOf(k.vak, school) ?? k.vak);
     case 'settings':
       return role === 'beheer';
     case 'opdracht': {
@@ -417,7 +388,7 @@ export function mayReadPath(
       // As an exam: `opdracht.json` is judged by its content once that is read.
       if (k.json && (value === null || value === undefined)) return true;
       const vakken = k.json ? strList((value as { vakken?: unknown }).vakken) : opdrachtVakken();
-      return vakken !== null && vakkenFit(vakken, roleVak(role)!);
+      return vakken !== null && vakkenFit(vakken, roleVak(role)!, school);
     }
     default:
       return false;

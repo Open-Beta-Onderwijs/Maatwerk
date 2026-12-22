@@ -12,7 +12,7 @@ import {
 
 const klas = (on: string[]): MultiGroup => ({
   kind: 'multi',
-  id: 'klas',
+  id: 'jaarlaag',
   legend: 'Klas',
   options: ['1', '2', '3', '4', '5', '6'].map((k) => ({ key: k, label: `Klas ${k}` })),
   selected: new Set(on),
@@ -55,7 +55,7 @@ describe('chipsFor', () => {
   });
   it('one group chip for more than 3 on, counting the pinned option', () => {
     expect(chipsFor([klas(['1', '2', '3', '4'])])).toEqual([
-      { group: 'klas', label: 'Klas: 4 van 6' },
+      { group: 'jaarlaag', label: 'Klas: 4 van 6' },
     ]);
   });
   it('the none chip when nothing is on', () => {
@@ -70,13 +70,13 @@ describe('chipsFor', () => {
 
 describe('afterChipRemoved', () => {
   it('an option chip turns that option off', () => {
-    expect([...afterChipRemoved(klas(['2', '5']), { group: 'klas', key: '2', label: '' })]).toEqual(
-      ['5'],
-    );
+    expect([
+      ...afterChipRemoved(klas(['2', '5']), { group: 'jaarlaag', key: '2', label: '' }),
+    ]).toEqual(['5']);
   });
   it('the last option chip or a group chip turns everything back on', () => {
-    expect(afterChipRemoved(klas(['2']), { group: 'klas', key: '2', label: '' }).size).toBe(6);
-    expect(afterChipRemoved(klas([]), { group: 'klas', label: 'Geen klas' }).size).toBe(6);
+    expect(afterChipRemoved(klas(['2']), { group: 'jaarlaag', key: '2', label: '' }).size).toBe(6);
+    expect(afterChipRemoved(klas([]), { group: 'jaarlaag', label: 'Geen klas' }).size).toBe(6);
     expect([...afterChipRemoved(obs([]), { group: 'observatie', label: '' })]).toEqual([
       'z',
       'a',
@@ -94,7 +94,7 @@ describe('bulkKeys', () => {
 });
 
 describe('groupIdsFor', () => {
-  const teacher = { isAdmin: false, gast: false, wi: false };
+  const teacher = { isAdmin: false, gast: false, vakken: false };
   it('follows the spec order per tab', () => {
     expect(groupIdsFor('leerlingen', teacher)).toEqual([
       'search',
@@ -112,7 +112,7 @@ describe('groupIdsFor', () => {
     ]);
   });
   it('the admin gets Vak and no Eigen; the gast neither Eigen nor the vak scope', () => {
-    const admin = { isAdmin: true, gast: false, wi: false };
+    const admin = { isAdmin: true, gast: false, vakken: false };
     expect(groupIdsFor('groepen', admin)).toEqual([
       'search',
       'schooljaar',
@@ -121,13 +121,17 @@ describe('groupIdsFor', () => {
       'jaarlaag',
     ]);
     expect(groupIdsFor('gebruikers', admin)).toEqual(['vak']);
-    expect(groupIdsFor('opdrachten', { isAdmin: false, gast: true, wi: false })[1]).toBe(
+    expect(groupIdsFor('opdrachten', { isAdmin: false, gast: true, vakken: false })[1]).toBe(
       'schoolsoort',
     );
   });
-  it('wiskunde adds the Klas group; tabs without filters get none', () => {
-    expect(groupIdsFor('toetsen', { ...teacher, wi: true }).slice(-2)).toEqual(['klas', 'periode']);
-    expect(groupIdsFor('toetsen', teacher)).not.toContain('klas');
+  it('a sectie with several vakken adds their group; tabs without filters get none', () => {
+    expect(groupIdsFor('toetsen', { ...teacher, vakken: true }).slice(-3)).toEqual([
+      'subvak',
+      'jaarlaag',
+      'periode',
+    ]);
+    expect(groupIdsFor('toetsen', teacher)).not.toContain('subvak');
     expect(groupIdsFor('instellingen', teacher)).toEqual([]);
   });
 });

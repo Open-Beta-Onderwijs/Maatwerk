@@ -6,7 +6,7 @@ import {
   cohortCardNumbers,
   cohortKey,
   cohortsOf,
-  variantOf,
+  classVak,
   type CohortGroup,
 } from './cohorts';
 import type { VakNumbers } from './numbers';
@@ -67,19 +67,19 @@ describe('cohorts (decisions 161, 173, 174)', () => {
     ]);
   });
 
-  it('wiskunde: per variant A-D, an unknown variant last without a card', () => {
-    const wi = (name: string, subcategory?: string) =>
-      g(name, 4, { subject: 'wi', schoolsoort: ['Havo'], subcategory });
+  it('wiskunde: per vak in the order of the sectie, an unknown vak last without a card', () => {
+    const wi = (name: string, vak?: string) =>
+      g(name, 4, { subject: 'wi', schoolsoort: ['Havo'], vak });
     const all = [
-      wi('4wisb7', 'wisb'),
+      wi('4wisb7', '1025'),
       wi('4awi'),
-      wi('4wisa2', 'wisa'),
-      wi('4wisd4', 'wisd'),
-      wi('4wisb3', 'wisb'),
-      wi('4wisc5', 'wisc'),
+      wi('4wisa2', '1024'),
+      wi('4wisd4', '1027'),
+      wi('4wisb3', '1025'),
+      wi('4wisc5', '1026'),
       wi('4bwi'),
-      wi('4wisa1', 'wisa'),
-      wi('4wisd6'), // the variant from the name
+      wi('4wisa1', '1024'),
+      wi('4wisd6', '1027'),
     ];
     expect(names(arrangeCards(all, cohortsOf(all)))).toEqual([
       '[4 wiskunde A]',
@@ -95,15 +95,12 @@ describe('cohorts (decisions 161, 173, 174)', () => {
       '4awi',
       '4bwi',
     ]);
-    expect(variantOf(all[1]!)).toBe('unknown');
+    expect(classVak(all[1]!)).toBe('unknown');
     expect(cohortKey(all[1]!)).toBeNull();
   });
 
-  it('wiskunde onderbouw has no variant: one card for the jaarlaag', () => {
-    const all = [
-      g('2wi1', 2, { subject: 'wi', subcategory: 'onderbouw' }),
-      g('2wi2', 2, { subject: 'wi' }),
-    ];
+  it('wiskunde onderbouw has one vak: one card for the jaarlaag', () => {
+    const all = [g('2wi1', 2, { subject: 'wi', vak: 'x-wisob' }), g('2wi2', 2, { subject: 'wi' })];
     expect(names(arrangeCards(all, cohortsOf(all)))).toEqual(['[Jaarlaag 2]', '2wi1', '2wi2']);
   });
 

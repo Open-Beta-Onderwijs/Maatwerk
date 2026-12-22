@@ -3,26 +3,22 @@
 // The pure part of the filter bar (step 44b): its options, the button labels and the jaarlaag
 // match. No DOM, so it has unit tests (filter-labels.test.ts).
 
-import { VAK_NAMES, WI_VARIANT_NAMES } from '../domain/vakken';
+import { sectieKeys, sectieNaam, vakkenOf } from '../domain/vakken';
 
 export interface FilterOption {
   key: string;
   label: string;
 }
 
-export const VAKKEN_OPTIONS: readonly FilterOption[] = Object.entries(VAK_NAMES).map(
-  ([key, label]) => ({ key, label }),
-);
+/** The admin's vak filter: the secties of the school. */
+export const sectieOptions = (): FilterOption[] =>
+  sectieKeys().map((key) => ({ key, label: sectieNaam(key) }));
 
-/** Wiskunde's jaarlaag filter: onderbouw and the four bovenbouw kinds. */
-export const WI_JAARLAAG_OPTIONS: readonly FilterOption[] = [
-  { key: 'OB', label: 'Onderbouw' },
-  { key: 'WisA', label: WI_VARIANT_NAMES.wisa! },
-  { key: 'WisB', label: WI_VARIANT_NAMES.wisb! },
-  { key: 'WisC', label: WI_VARIANT_NAMES.wisc! },
-  { key: 'WisD', label: WI_VARIANT_NAMES.wisd! },
-];
-const WIS_KEYS = ['WisA', 'WisB', 'WisC', 'WisD'];
+/** The vakken of a sectie with several (null: the admin without a vak filter); else none. */
+export function vakOptions(sectie: string | null): FilterOption[] {
+  const vakken = vakkenOf(sectie);
+  return vakken.length > 1 ? vakken.map(([key, vak]) => ({ key, label: vak.naam })) : [];
+}
 
 export const KLAS_OPTIONS: readonly FilterOption[] = ['1', '2', '3', '4', '5', '6'].map((k) => ({
   key: k,
@@ -46,54 +42,13 @@ export function matchesPeriode(
   return selected.has(key) || !PERIODE_OPTIONS.some((o) => o.key === key);
 }
 
-/** The jaarlaag options of a vak (null: the admin without a vak filter). */
-export function jaarlaagOptions(subject: string | null): readonly FilterOption[] {
-  return subject === 'wi' ? WI_JAARLAAG_OPTIONS : KLAS_OPTIONS;
-}
-
-/**
- * True when an item with these jaarlagen passes the jaarlaag filter(s). Items without
- * jaarlagen always pass. For wiskunde the OB/WisX filter maps to klas 1-3 / 4-6 and is combined
- * with the Klas 1-6 filter.
- */
+/** Whether an item with these jaarlagen passes the Jaarlaag filter; one without always does. */
 export function matchesJaarlaag(
   jaarlagen: readonly unknown[] | null | undefined,
-  filter: { wi: boolean; jaarlagen: ReadonlySet<string>; klassen: ReadonlySet<string> },
+  selected: ReadonlySet<string>,
 ): boolean {
   const jls = (jaarlagen ?? []).map(String);
-  if (jls.length === 0) return true;
-  if (!filter.wi) return jls.some((jl) => filter.jaarlagen.has(jl));
-  const allowed = new Set<string>();
-  if (filter.jaarlagen.has('OB')) ['1', '2', '3'].forEach((k) => allowed.add(k));
-  if (WIS_KEYS.some((k) => filter.jaarlagen.has(k))) ['4', '5', '6'].forEach((k) => allowed.add(k));
-  return jls.some((jl) => allowed.has(jl) && filter.klassen.has(jl));
-}
-
-/** The wiskunde vak codes and the jaarlaag filter keys they stand for (decision 138). */
-const WI_VARIANT_KEYS: Readonly<Record<string, string>> = {
-  wisob: 'OB',
-  wisa: 'WisA',
-  wisb: 'WisB',
-  wisc: 'WisC',
-  wisd: 'WisD',
-};
-
-/**
- * Wiskunde's jaarlaag filter for an item with vakken (Opdrachten, Observaties; decision 138): an
- * item that names wiskunde variants matches Onderbouw / Wiskunde A-D on those codes, as Toetsen
- * matches the subcategory, and the Klas 1-6 filter on its jaarlagen. An item without a variant
- * keeps the jaarlaag meaning (Onderbouw = klas 1-3, A-D = klas 4-6).
- */
-export function matchesWiskunde(
-  vakken: readonly string[] | undefined,
-  jaarlagen: readonly unknown[] | null | undefined,
-  filter: { jaarlagen: ReadonlySet<string>; klassen: ReadonlySet<string> },
-): boolean {
-  const keys = (vakken ?? []).flatMap((v) => WI_VARIANT_KEYS[v.toLowerCase()] ?? []);
-  if (!keys.length) return matchesJaarlaag(jaarlagen, { wi: true, ...filter });
-  const jls = (jaarlagen ?? []).map(String);
-  const klasOk = !jls.length || jls.some((jl) => filter.klassen.has(jl));
-  return klasOk && keys.some((k) => filter.jaarlagen.has(k));
+  return !jls.length || jls.some((jl) => selected.has(jl));
 }
 
 /** The "eigen" toggle's label per screen: [off, on]. */

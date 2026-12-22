@@ -8,7 +8,7 @@
 import { compareNames } from '../domain/ids';
 import type { AiApi, AiEvent, ProviderKey } from '../bridge/ai-api';
 import type { Json } from '../bridge/api';
-import { VAK_LABEL } from '../domain/editor-header';
+import { vakNaam } from '../domain/vakken';
 import type { Observatie, Opdracht } from '../domain/types';
 import { ensureAiNotice } from './ai-notice';
 import { openAiSettings } from './ai-settings';
@@ -55,10 +55,8 @@ const strings = (v: unknown, what: string): string[] => {
   return v as string[];
 };
 
-const vakLabel = (v: string) => VAK_LABEL[v] ?? v;
-
 function levels(o: Opdracht): string {
-  const vakken = (o.vakken ?? []).map(vakLabel).join(', ');
+  const vakken = (o.vakken ?? []).map((v) => vakNaam(v)).join(', ');
   const jl = [...(o.jaarlagen ?? [])]
     .map(Number)
     .sort((a, b) => a - b)
@@ -74,7 +72,7 @@ export function aiEditorInfo(
   const obsNames = new Map(ctx.observaties.map((x) => [x.id, x.naam ?? x.id]));
   const metadata: Json = {
     titel: o.naam ?? '',
-    vakken: (o.vakken ?? []).map(vakLabel),
+    vakken: (o.vakken ?? []).map((v) => vakNaam(v)),
     schoolsoort: o.schoolsoort ?? [],
     jaarlagen: (o.jaarlagen ?? []).map(String),
     observaties: (o.observaties ?? []).map((id) => obsNames.get(id) ?? id),
@@ -86,7 +84,8 @@ export function aiEditorInfo(
   return {
     available: ctx.gebruiker !== null,
     metadata,
-    vakken: o.vakken ?? [],
+    // Names: the iframe matches them with the syllabus files (`preselectSyllabus`).
+    vakken: (o.vakken ?? []).map((v) => vakNaam(v)),
     schoolsoort: o.schoolsoort ?? [],
     others,
   };

@@ -5,19 +5,15 @@
 // change (`maatwerk_core::locks::guard_obs`); only what the edit would take away is locked, so a
 // link that already did not fit leaves the chips free (Gegevenscontrole reports it).
 
-import { WI_VARIANTS } from './opdrachten';
-import { examWiVariants, type WisSubFields } from './wis-subs';
+import { examVakken, vakkenFit, type VakkenFields } from './vakken';
 
 /** The scope of a test that links the observatie. */
 export interface TestScope {
   jaarlaag?: string | number | null;
   schoolsoort?: readonly string[] | null;
   subject?: string | null;
-  /**
-   * A wiskunde test's variants (`examWiVariants`, decision 188): the observatie keeps one of
-   * them. Empty or absent: any wiskunde variant.
-   */
-  variants?: readonly string[] | null;
+  /** The test's vakken (decision 188): the observatie keeps one of them. Empty: any of the sectie. */
+  vakken?: readonly string[] | null;
 }
 
 /** The scope of a rubric that links the observatie. */
@@ -43,7 +39,7 @@ export interface ObsUsage {
 }
 
 /** A test or rubric as `obsUsageOf` reads it. */
-type Linking = WisSubFields & {
+type Linking = VakkenFields & {
   obs_ids?: readonly string[] | null;
   jaarlaag?: string | number | null;
   jaarlagen?: readonly (string | number)[] | null;
@@ -62,7 +58,7 @@ export function obsUsageOf(exams: readonly Linking[], rubrics: readonly Linking[
         jaarlaag: e.jaarlaag == null ? '' : String(e.jaarlaag),
         schoolsoort: [...(e.schoolsoort ?? [])],
         subject: e.subject ?? '',
-        variants: examWiVariants(e),
+        vakken: examVakken(e),
       });
   for (const r of rubrics) {
     const ids = new Set([
@@ -92,13 +88,10 @@ export interface ObsLocked {
   vakken: string[];
 }
 
-const isWi = (v: string): boolean => WI_VARIANTS.has(v);
-
 /**
  * The chips that stay on. `initial` is the saved scope (what counts as taken away), `current`
- * the form's selection: of the wiskunde variants a `wi` test or rubric fits, the last one left
- * stays, whichever it is. A test of given variants (decision 188) keeps the last of those, when
- * the observatie fitted it.
+ * the form's selection: of the vakken a test or rubric fits, the last one left stays, whichever it
+ * is, when the observatie fitted it.
  */
 export function obsLockedValues(
   links: ObsLinkScopes,
@@ -110,19 +103,16 @@ export function obsLockedValues(
   for (const t of links.tests) if (t.jaarlaag != null) jl.add(String(t.jaarlaag));
   for (const r of links.rubrics) for (const j of r.jaarlagen ?? []) jl.add(String(j));
   const ss = new Set(all.flatMap((l) => l.schoolsoort ?? []));
-  const subjects = new Set(all.map((l) => l.subject ?? '').filter(Boolean));
 
-  const vakken = initial.subjects.filter((v) => !isWi(v) && subjects.has(v));
+  const vakken: string[] = [];
   const keepLast = (fits: (v: string) => boolean) => {
     if (!initial.subjects.some(fits)) return; // did not fit before: Gegevenscontrole's
     const left = current.subjects.filter(fits);
     if (left.length === 1 && !vakken.includes(left[0]!)) vakken.push(left[0]!);
   };
-  const anyWi = all.some((l) => l.subject === 'wi' && !('variants' in l && l.variants?.length));
-  if (anyWi) keepLast(isWi);
-  for (const t of links.tests) {
-    const variants = t.variants ?? [];
-    if (t.subject === 'wi' && variants.length) keepLast((v) => variants.includes(v));
+  for (const l of all) {
+    const want = 'vakken' in l ? (l.vakken ?? []) : [];
+    keepLast(want.length ? (v) => want.includes(v) : (v) => vakkenFit([v], l.subject ?? ''));
   }
   return {
     jaarlagen: initial.jaarlagen.filter((j) => jl.has(j)),

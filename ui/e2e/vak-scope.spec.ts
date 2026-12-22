@@ -39,7 +39,7 @@ const BIO = {
   naam: 'Fotosynthese oefenen',
   beschrijving: 'Een biologie-opdracht.',
   schoolsoort: ['Havo', 'Vwo'],
-  vakken: ['bio'],
+  vakken: ['1018'],
   jaarlagen: [],
   observaties: [],
 };
@@ -85,19 +85,19 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
   );
   expect(refused).toBe('forbidden');
 
-  // Wiskunde names the variants (step 50.0b): Kopiëren waits for one; Annuleren copies nothing.
+  // Wiskunde names the vakken (step 50.0b): Kopiëren waits for one; Annuleren copies nothing.
   const copyItem = page.getByRole('menuitem', { name: 'Kopiëren naar mijn vak', exact: true });
   await bio.getByRole('button', { name: 'Meer acties' }).click();
   await copyItem.click();
-  const dlg = page.locator('.dlg--wi-varianten');
+  const dlg = page.locator('.dlg--copy-vakken');
   const ok = dlg.locator('[data-action="ok"]');
   await expect(ok).toBeDisabled();
   await dlg.getByRole('button', { name: 'Annuleren' }).click();
   await expect(dlg).toHaveCount(0);
   await bio.getByRole('button', { name: 'Meer acties' }).click();
   await copyItem.click();
-  await dlg.getByRole('button', { name: 'WisC', exact: true }).click();
-  await dlg.getByRole('button', { name: 'Wis OB', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Wiskunde C', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Wiskunde onderbouw', exact: true }).click();
   await expect(ok).toBeEnabled();
   await ok.click();
   await expect(
@@ -108,7 +108,7 @@ test('a wi teacher sees no bio opdracht; "Alle vakken" shows it read-only and co
       (o) => o.naam === 'Fotosynthese oefenen (kopie)',
     ),
   );
-  expect(copy?.vakken).toEqual(['wisob', 'wisc']);
+  expect(copy?.vakken).toEqual(['x-wisob', '1026']);
 
   // Back to the own vak: the copy is there, the original is not.
   await filterOption(page, 'vakscope', 'Mijn vak').check();
@@ -162,7 +162,7 @@ test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its let
     if (!(await copyItem.count())) await stack.getByRole('button', { name: 'Meer acties' }).click();
     await copyItem.click({ timeout: 1000 });
   }).toPass();
-  const dlg = page.locator('.dlg--wi-varianten');
+  const dlg = page.locator('.dlg--copy-vakken');
   await expect(dlg).toContainText('Fotosynthese oefenen · Versie A');
   const rows = dlg.locator('.vpick-row');
   await expect(rows.locator('.vbadge')).toHaveText(['A', 'B']);
@@ -173,7 +173,7 @@ test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its let
   await expect(ok).toBeDisabled();
   await rows.nth(1).locator('input').check();
   await expect(ok).toBeDisabled();
-  await dlg.getByRole('button', { name: 'WisB', exact: true }).click();
+  await dlg.getByRole('button', { name: 'Wiskunde B', exact: true }).click();
   await expect(ok).toBeEnabled();
   if (process.env.MAATWERK_SHOTS)
     await page.screenshot({ path: `${process.env.MAATWERK_SHOTS}/mijn-vak-versies.png` });
@@ -191,7 +191,7 @@ test('Kopiëren naar mijn vak of a version: pick the versions; one keeps its let
       }[]
     ).find((o) => o.naam === 'Fotosynthese oefenen (kopie)'),
   );
-  expect(copy?.vakken).toEqual(['wisb']);
+  expect(copy?.vakken).toEqual(['1025']);
   expect(copy?.versie).toBe('B');
   expect(copy?.versieGroep).toBeUndefined();
   expect(errors).toEqual([]);

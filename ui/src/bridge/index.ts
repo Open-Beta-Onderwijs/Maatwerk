@@ -27,8 +27,12 @@ export async function installBridge(): Promise<MaatwerkApi> {
     if (hooks.__maatwerkMockFolderStatus) mock.folderStatus = hooks.__maatwerkMockFolderStatus;
     if (hooks.__maatwerkMockKeyCopy) mock.keyCopy = hooks.__maatwerkMockKeyCopy;
     for (const [relPath, data] of Object.entries(hooks.__maatwerkMockFiles ?? {})) {
-      // A refused seed (after a seeded read-only school.json) is skipped, as before step 44b.
-      await mock.writeJson(relPath, data).catch(() => {});
+      // Only a seed after a read-only school.json is skipped; any other refusal (an exam without
+      // vakken) is a mistake in the test.
+      await mock.writeJson(relPath, data).catch((e: unknown) => {
+        if ((e as { code?: string }).code === 'read_only') return;
+        console.error(`mock seed refused: ${relPath}`, e);
+      });
     }
     mock.calls.length = 0;
     if (__MAATWERK_DEMO__) {

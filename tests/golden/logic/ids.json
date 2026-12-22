@@ -271,132 +271,132 @@
           "subject": "nat",
           "nat": {
             "jaarlaag": "3",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "3",
-            "subcategory": "onderbouw"
+            "vak": "x-wisob"
           }
         },
         {
           "subject": "bio",
           "nat": {
             "jaarlaag": "4",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "4",
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": "schk",
           "nat": {
             "jaarlaag": "5",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "5",
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": "wi",
           "nat": {
             "jaarlaag": "2",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "2",
-            "subcategory": "onderbouw"
+            "vak": "x-wisob"
           }
         },
         {
           "subject": "wi",
           "nat": {
             "jaarlaag": "4",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "4",
-            "subcategory": "wisa"
+            "vak": "1024"
           }
         },
         {
           "subject": "wi",
           "nat": {
             "jaarlaag": "5",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "5",
-            "subcategory": "wisb"
+            "vak": "1025"
           }
         },
         {
           "subject": "wi",
           "nat": {
             "jaarlaag": "3",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "3",
-            "subcategory": "onderbouw"
+            "vak": "x-wisob"
           }
         },
         {
           "subject": "wi",
           "nat": {
             "jaarlaag": "4",
-            "subcategory": null
+            "vak": "1023"
           },
           "wi": {
             "jaarlaag": "4",
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": "nat",
           "nat": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           },
           "wi": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": null,
           "nat": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           },
           "wi": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": null,
           "nat": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           },
           "wi": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           }
         },
         {
           "subject": null,
           "nat": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           },
           "wi": {
             "jaarlaag": null,
-            "subcategory": null
+            "vak": null
           }
         }
       ]

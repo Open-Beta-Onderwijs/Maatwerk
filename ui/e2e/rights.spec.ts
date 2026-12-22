@@ -30,6 +30,8 @@ import {
   withMock,
   openSettings,
   settingsItem,
+  withRoles,
+  rolesOf,
 } from './helpers';
 import { CLASS_3B, NEW_STUDENTS, PO_ID, poExam, poSeed } from './po-seed';
 
@@ -58,7 +60,7 @@ const user = (id: string, voornaam: string, achternaam: string) => ({
 async function seed(page: Page, po = false): Promise<void> {
   const files = await poSeed(page, { po });
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-  files['school.json'] = { ...school, secties: { nat: { voorzitter: B, secretaris: S } } };
+  files['school.json'] = withRoles(school, { nat: { voorzitter: B, secretaris: S } });
   files[`gebruikers/${B}.json`] = user(B, 'Bea', 'Bos');
   files[`gebruikers/${S}.json`] = user(S, 'Sam', 'Smit');
   const group = files[`${YEAR}/groups/${CLASS_3B}.json`] as Record<string, unknown>;
@@ -218,12 +220,12 @@ test('the admin assigns a sectiesecretaris next to the voorzitter', async ({ pag
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const school = await readMockJson<{ secties: Record<string, unknown> }>(page, 'school.json');
-  expect(school.secties).toEqual({ nat: { voorzitter: B, secretaris: TEACHER } });
+  expect(rolesOf(school)).toEqual({ nat: { voorzitter: B, secretaris: TEACHER } });
   // Clearing the voorzitter keeps the secretaris.
   await page.locator('#vz-nat').selectOption('');
   await page.locator('#settings-save').click();
   await expect(page.locator('.settings-savebar')).toBeHidden();
-  expect((await readMockJson<{ secties: unknown }>(page, 'school.json')).secties).toEqual({
+  expect(rolesOf(await readMockJson(page, 'school.json'))).toEqual({
     nat: { secretaris: TEACHER },
   });
 });
@@ -293,7 +295,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
   const saved = await readMockJson<{ uitleg: Record<string, string> }>(
     page,
-    'templates/rtti/nat_1.json',
+    'templates/rtti/1023_1.json',
   );
   expect(saved.uitleg.R).toBe('Uitleg van de sectie');
 
@@ -338,7 +340,7 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   await expect(page.locator('#screen-toetsen')).toHaveClass(/\bactive\b/);
   await expect(ask).toHaveCount(0);
   const refused = await withMock(page, (m) =>
-    m.writeJson('templates/rtti/nat_1.json', { uitleg: { R: 'x' } }).then(
+    m.writeJson('templates/rtti/1023_1.json', { uitleg: { R: 'x' } }).then(
       () => '',
       (e: unknown) => String((e as Error).message),
     ),

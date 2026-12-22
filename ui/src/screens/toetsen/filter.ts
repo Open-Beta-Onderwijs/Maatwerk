@@ -1,22 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Toetsen filters, pure (review 1.0 m50: they were inline in the screen; now beside
-// observaties/filter.ts and opdrachten/filter.ts, and tested). An exam without schoolsoort or
-// wiskunde variant always passes that filter.
+// observaties/filter.ts and opdrachten/filter.ts, and tested). An exam without schoolsoort
+// always passes that filter.
 
 import { matchesPeriode } from '../../shell/filter-labels';
-import { examWiVariants } from '../../domain/wis-subs';
+import { examVakken, passesVakFilter, type VakFilter } from '../../domain/vakken';
 import type { Exam } from '../../domain/types';
 import { periodeNr } from './cards';
-
-/** The Subvak filter key of each wiskunde variant (`examWiVariants`). */
-const VARIANT_TO_FILTER: Record<string, string> = {
-  wisob: 'OB',
-  wisa: 'WisA',
-  wisb: 'WisB',
-  wisc: 'WisC',
-  wisd: 'WisD',
-};
 
 interface ExamGroup {
   docenten?: string[];
@@ -25,13 +16,10 @@ interface ExamGroup {
 }
 
 export interface ExamFilters {
-  /** The vak of the list (the admin's choice, else the active vak); `wi` reads klas and variant. */
-  subject: string | null;
   schoolsoort: ReadonlySet<string>;
-  /** Jaarlagen 1-6, or for wiskunde the chips OB, WisA..WisD. */
+  /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
-  /** Wiskunde only: klas 1-6. */
-  klassen: ReadonlySet<string>;
+  vak: VakFilter | null;
   periodes: ReadonlySet<string>;
   /**
    * "Eigen": the teacher and the groups of the year; an exam shows when one of the teacher's
@@ -47,18 +35,11 @@ export function filterExams<T extends Exam>(list: readonly T[], f: ExamFilters):
       !(e.schoolsoort ?? []).length || (e.schoolsoort ?? []).some((ss) => f.schoolsoort.has(ss)),
   );
 
-  if (f.subject === 'wi') {
-    // Klas 1-6 filter (by numeric jaarlaag)
-    exams = exams.filter((e) => f.klassen.has(String(e.jaarlaag ?? '')));
-    // Subcategory filter (OB / WisA / WisB / WisC / WisD); an exam of several shows when any of
-    // its subcategories is on (decision 188).
-    exams = exams.filter((e) => {
-      const keys = examWiVariants(e).map((v) => VARIANT_TO_FILTER[v]!);
-      return !keys.length || keys.some((k) => f.jaarlagen.has(k));
-    });
-  } else {
-    exams = exams.filter((e) => f.jaarlagen.has(String(e.jaarlaag ?? '')));
-  }
+  exams = exams.filter((e) => f.jaarlagen.has(String(e.jaarlaag ?? '')));
+  // An exam of several vakken shows when any of them is on (decision 188).
+  exams = exams.filter((e) =>
+    passesVakFilter({ vakken: examVakken(e), jaarlagen: [e.jaarlaag] }, f.vak),
+  );
 
   // Periode filter (user, 2026-12-10).
   exams = exams.filter((e) => matchesPeriode(e.periode, f.periodes));

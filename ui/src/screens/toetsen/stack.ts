@@ -110,7 +110,7 @@ function layoutTray(tray: HTMLElement): void {
     if (title) {
       // Without a badge (no volgnummer) the card's title names the test (review 33 n5).
       const code =
-        cell.querySelector('.tcard .test-badge:not(.test-badge--sub)')?.textContent?.trim() ||
+        cell.querySelector('.tcard .test-badge')?.textContent?.trim() ||
         cell.querySelector('.tcard .tcard-title')?.textContent?.trim() ||
         'deze toets';
       title.textContent = `Pogingen van ${code} · de beste poging per leerling telt`;

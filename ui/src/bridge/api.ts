@@ -388,32 +388,32 @@ export interface MaatwerkApi {
    * "Kopieer naar…" (step 36): a gast copies opdrachten to sectie `vak` as teacher `teacherId`,
    * who confirms with their PIN once. `opdrachten` are the copies when `outcome` is `ok`. Two or
    * more ids must be versions of one group; they become a new group (step 52). For wiskunde
-   * `variants` names the copy's wiskunde codes (at least one, step 50.0b); else empty.
+   * `vakken` names the copy's vakken in a sectie with several (at least one, step 50.0b); else empty.
    */
   copyOpdrachtToSectie(
     fromIds: string[],
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo>;
   /**
    * Step 50c: a gast copies a rubric to sectie `vak` as teacher `teacherId` (their PIN). `share`:
-   * the linked observaties also get the vak (wiskunde: `variants`), else the copy drops them.
+   * the linked observaties also get the vak (of several: `vakken`), else the copy drops them.
    */
   copyRubricToSectie(
     fromId: string,
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
     share: boolean,
   ): Promise<RubricCopiedTo>;
-  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`variants`). */
+  /** Step 50c: "Ook gebruiken in mijn vak…", observatie `obsId` also of `vak` (`vakken`). */
   shareObservatieWithSectie(
     obsId: string,
     vak: string,
-    variants: string[],
+    vakken: string[],
     teacherId: string,
     pin: string,
   ): Promise<ObsSharedWith>;

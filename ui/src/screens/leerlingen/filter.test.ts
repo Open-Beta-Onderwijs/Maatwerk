@@ -19,10 +19,9 @@ const student = (id: string, over: Partial<StudentFields> = {}): StudentFields =
 });
 
 const base: StudentFilters = {
-  subject: 'nat',
   schoolsoort: new Set(['Havo', 'Vwo']),
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
-  klassen: new Set(),
+  vak: null,
   eigen: null,
   query: '',
 };
@@ -39,7 +38,7 @@ describe('Leerlingen filters (review 1.0 m50)', () => {
     expect(ids(filterStudents(list, base))).toEqual(['1']);
   });
 
-  it('jaarlaag (not wiskunde): by the jaarlaag chips', () => {
+  it('jaarlaag: by the jaarlaag chips', () => {
     const list = [
       student('1', { jaarlaag: 3 }),
       student('2', { jaarlaag: '4' }),
@@ -48,30 +47,15 @@ describe('Leerlingen filters (review 1.0 m50)', () => {
     expect(ids(filterStudents(list, { ...base, jaarlagen: new Set(['4']) }))).toEqual(['2']);
   });
 
-  it('wiskunde: klas, and OB = jaarlaag 1-3, any WisX = jaarlaag 4-6', () => {
+  it('vak: the jaarlagen in which a vak that is on is taught', () => {
     const list = [1, 2, 3, 4, 5, 6].map((j) => student(String(j), { jaarlaag: j }));
-    const f: StudentFilters = {
-      ...base,
-      subject: 'wi',
-      klassen: new Set(['1', '2', '3', '4', '5', '6']),
-      jaarlagen: new Set(['OB']),
-    };
-    expect(ids(filterStudents(list, f))).toEqual(['1', '2', '3']);
-    expect(ids(filterStudents(list, { ...f, jaarlagen: new Set(['WisD']) }))).toEqual([
-      '4',
-      '5',
-      '6',
-    ]);
+    const on = (...vakken: string[]) => ({ ...base, vak: { sectie: 'wi', on: new Set(vakken) } });
+    expect(ids(filterStudents(list, on('x-wisob')))).toEqual(['1', '2', '3']);
+    expect(ids(filterStudents(list, on('1027')))).toEqual(['4', '5', '6']);
     expect(
-      ids(
-        filterStudents(list, {
-          ...f,
-          jaarlagen: new Set(['OB', 'WisA']),
-          klassen: new Set(['2', '5']),
-        }),
-      ),
+      ids(filterStudents(list, { ...on('x-wisob', '1024'), jaarlagen: new Set(['2', '5']) })),
     ).toEqual(['2', '5']);
-    expect(ids(filterStudents(list, { ...f, jaarlagen: new Set() }))).toEqual([]);
+    expect(ids(filterStudents(list, on()))).toEqual([]);
   });
 
   it("eigen: in one of the teacher's groups", () => {

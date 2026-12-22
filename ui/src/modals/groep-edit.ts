@@ -4,7 +4,7 @@
 // are in groep-import.ts). Editing shows the students of the jaarlaag against every group of
 // the same vak and jaarlaag, so a student moves between groups in one save.
 
-import { VAK_NAMES } from '../domain/vakken';
+import { sectieKeys, sectieNaam, vakkenInJaarlaag } from '../domain/vakken';
 import { confirmDialog } from '../components/dialog';
 import { membershipChanges, removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
@@ -32,7 +32,6 @@ import { changedByName } from '../sync';
 import { esc } from '../utils/html';
 
 const JAARLAGEN = ['1', '2', '3', '4', '5', '6'];
-const VAKKEN = Object.entries(VAK_NAMES).map(([code, label]) => ({ code, label }));
 
 const EMPTY_GROUP: Group = {
   id: '',
@@ -102,7 +101,7 @@ function studentsSectionHtml(group: Group, students: Student[], groupsInJaarlaag
           return `<td class="gst-check-td"><input type="checkbox"
               data-student-id="${esc(s.id)}"
               data-group-id="${esc(g.id)}"
-              data-subcategory="${esc(g.subcategory ?? '')}"
+              data-vak="${esc(g.vak ?? '')}"
               ${checked} /></td>`;
         })
         .join('');
@@ -245,7 +244,7 @@ export async function openGroupModal(id: string | null): Promise<void> {
       (ss) => fieldsLocked || (schoolSS.length > 0 && !schoolSS.includes(ss)),
     ),
     vakHtml: toggleButtons(
-      VAKKEN.map(({ code, label }) => ({ value: code, label })),
+      sectieKeys().map((key) => ({ value: key, label: sectieNaam(key) })),
       'tog-btn--control vak-g-btn',
       'vak',
       (code) => group.subject === code,
@@ -365,19 +364,20 @@ export async function openGroupModal(id: string | null): Promise<void> {
     });
   }
 
-  // A student is in one group per vak and jaarlaag (wiskunde: one per subcategory): checking a
+  // A student is in one group per vak and jaarlaag: checking a
   // box unchecks the student's other ones.
   if (isEdit) {
     el.querySelector('tbody')?.addEventListener('change', (e) => {
       const box = e.target as HTMLInputElement;
       if (box.type !== 'checkbox' || !box.checked) return;
-      const sub = box.dataset.subcategory;
+      const { vak } = box.dataset;
+      const several = vakkenInJaarlaag(group.subject, group.jaarlaag).length > 1;
       const others = el.querySelectorAll<HTMLInputElement>(
         `tbody input[type="checkbox"][data-student-id="${box.dataset.studentId}"]`,
       );
       for (const cb of others) {
         if (cb === box) continue;
-        if (group.subject !== 'wi' || (sub && cb.dataset.subcategory === sub)) cb.checked = false;
+        if (!several || (vak && cb.dataset.vak === vak)) cb.checked = false;
       }
     });
   }
@@ -410,15 +410,16 @@ export async function openGroupModal(id: string | null): Promise<void> {
       toast('Selecteer een vak.', 'error');
       return;
     }
-    const parsed = parseGroupName(name, subject);
-    if (subject === 'wi' && !parsed.subcategory) {
-      toast(
-        'Kan de subcategorie niet afleiden uit de naam. Gebruik bijv. 4wisa1, 5wisb2 of 3wi1 voor onderbouw.',
-        'error',
-      );
+    const several = vakkenInJaarlaag(subject, jaarlaag);
+    // A group keeps the vak it has: its name need not say it.
+    const kept = isEdit && group.subject === subject && String(group.jaarlaag) === jaarlaag;
+    const vak = (kept ? group.vak : null) ?? parseGroupName(name, subject, schoolsoort).vak;
+    if (several.length > 1 && !vak) {
+      const names = several.map(([, v]) => v.csv?.at(-1) ?? v.naam).join(', ');
+      toast(`Kan het vak niet afleiden uit de naam. Zet het in de naam: ${names}.`, 'error');
       return;
     }
-    const fields = { name, jaarlaag, subject, subcategory: parsed.subcategory ?? undefined };
+    const fields = { name, jaarlaag, subject, vak: vak ?? undefined };
 
     if (isEdit) {
       const saved = await saveMembership(el, year, group, locked, schoolsoort, docenten, fields);
@@ -449,7 +450,7 @@ async function saveMembership(
   locked: boolean,
   schoolsoort: string[],
   docenten: string[],
-  fields: { name: string; jaarlaag: string; subject: string; subcategory: string | undefined },
+  fields: { name: string; jaarlaag: string; subject: string; vak: string | undefined },
 ): Promise<boolean> {
   // A box as drawn at open is its `checked` attribute (`defaultChecked`).
   const changes = membershipChanges(
@@ -488,7 +489,7 @@ async function saveMembership(
     own.schoolsoort = schoolsoort;
   if (!sameList(group.docenten ?? [], docenten)) own.docenten = docenten;
   if (!locked) {
-    for (const key of ['name', 'jaarlaag', 'subject', 'subcategory'] as const) {
+    for (const key of ['name', 'jaarlaag', 'subject', 'vak'] as const) {
       if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
     }
   }

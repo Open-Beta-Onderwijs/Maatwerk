@@ -16,6 +16,7 @@ import {
   watchErrors,
   withMock,
   YEAR,
+  withRoles,
 } from './helpers';
 import { PO_ID, poSeed } from './po-seed';
 
@@ -679,7 +680,7 @@ test.describe('Rights and edge cases (48b sub-task 5)', () => {
     await page.goto('/');
     await expect(page.locator('.subject-card').first()).toBeVisible();
     const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-    await seedFiles(page, { 'school.json': { ...school, secties: { nat: { gast: true } } } });
+    await seedFiles(page, { 'school.json': withRoles(school, { nat: { gast: true } }) });
     await page.goto('/');
     await chooseVak(page, 'nat');
     await page.locator('.badge-gast[data-gast-id="gast-nat"]').click();
@@ -812,7 +813,7 @@ test.describe('Rubric threads (step 51)', () => {
     expect(files).toHaveLength(1);
     expect(
       ((await readMockJson(page, 'school.json')) as { minAppVersion: string }).minAppVersion,
-    ).toBe('0.44.0');
+    ).toBe('1.3.0');
     await page.keyboard.press('Escape');
     await expect(drawer).toHaveCount(0);
     await expect(preview).toBeVisible();

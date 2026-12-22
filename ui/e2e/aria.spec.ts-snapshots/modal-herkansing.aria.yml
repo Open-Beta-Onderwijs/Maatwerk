@@ -1,7 +1,7 @@
 - dialog "Nieuwe poging":
   - banner:
     - heading "Nieuwe poging" [level=2]
-    - paragraph: /van \d+ Toets H2/
+    - paragraph: van HV302 Toets H2
     - button "Sluiten"
   - text: Soort poging
   - radiogroup "Soort poging":

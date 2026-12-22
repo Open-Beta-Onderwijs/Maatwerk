@@ -70,7 +70,7 @@
   - heading "Jaarlaag 3" [level=3]
   - text: Periode 1
   - article:
-    - text: /\d+/
+    - text: HV301
     - button "Toets H1 Krachten & Énergie"
     - text: ⚠
     - button "Meer acties" [expanded]
@@ -80,7 +80,7 @@
   - button "3 pogingen"
   - text: Periode 2
   - article:
-    - text: /\d+/
+    - text: HV302
     - button "Toets H2"
     - text: ⚠
     - button "Meer acties"
@@ -88,7 +88,7 @@
     - img "Cijferverdeling"
     - text: /8 leerlingen 1 1 1 \d+,\d+ ± \d+,\d+ 7 onvoldoendes \(\d+%\)/
   - article:
-    - text: /\d+/
+    - text: HV301
     - button "Toets H1 Krachten & Énergie"
     - text: ⚠
     - button "Meer acties"
@@ -96,28 +96,28 @@
     - img "Cijferverdeling"
     - text: /8 leerlingen 4 2 1 \d+,\d+ ± \d+,\d+ 5 onvoldoendes \(\d+%\)/
   - article:
-    - text: /\d+-H/
+    - text: HV301-H
     - button "Toets H1 Krachten & Énergie"
     - button "Meer acties"
-    - text: /Herkansing Toets Observaties van \d+ \d+ punten \+ 2 bonus · weging rapport 1 R 6pT1 3pT2 4pI \d+[hmsp]+/
+    - text: /Herkansing Toets Observaties van HV301 \d+ punten \+ 2 bonus · weging rapport 1 R 6pT1 3pT2 4pI \d+[hmsp]+/
     - img "Cijferverdeling"
     - text: /2 leerlingen \d+,\d+ ± \d+,\d+ 1 onvoldoende \(\d+%\)/
   - article:
-    - text: /\d+-I/
+    - text: HV301-I
     - button "Toets H1 Krachten & Énergie"
     - button "Meer acties"
-    - text: /Inhaal Toets Observaties van \d+ \d+ punten · weging rapport 1 R 4pT1 5pT2 2pI \d+[hmsp]+/
+    - text: /Inhaal Toets Observaties van HV301 \d+ punten · weging rapport 1 R 4pT1 5pT2 2pI \d+[hmsp]+/
     - img "Cijferverdeling"
     - text: /2 leerlingen 1 \d+,\d+ ± \d+,\d+ 2 onvoldoendes \(\d+%\)/
   - article:
-    - text: /\d+/
+    - text: HV303
     - button "Lege toets"
     - button "Meer acties"
     - text: /Toets \d+ punten · weging rapport 1 R 5pT1 5pT2 4pI \d+[hmsp]+/
     - img "Cijferverdeling"
     - text: 0 leerlingen — nog geen cijfers
   - article:
-    - text: /\d+/
+    - text: HV304
     - button "Toets één leerling"
     - button "Meer acties"
     - text: /Toets \d+ punten \+ 2 bonus · weging rapport 1 R 5pT1 5pT2 5pI \d+[hmsp]+/
@@ -125,7 +125,7 @@
     - text: /1 leerling \d+,\d+ ± \d+,\d+ 0 onvoldoendes \(0%\)/
   - text: Periode 3
   - article:
-    - text: /\d+/
+    - text: HV305
     - button "Toets H3"
     - text: ⚠
     - button "Meer acties"
@@ -133,7 +133,7 @@
     - img "Cijferverdeling"
     - text: /7 leerlingen 3 2 1 \d+,\d+ ± \d+,\d+ 1 onvoldoende \(\d+%\)/
   - article:
-    - text: /\d+/
+    - text: HV306
     - button "Puntentoets"
     - button "Meer acties"
     - text: /Toets \d+ punten \+ 4 bonus · weging rapport 1/

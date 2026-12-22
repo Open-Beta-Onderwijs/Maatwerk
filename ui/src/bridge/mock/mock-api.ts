@@ -116,7 +116,7 @@ function dropObsLink(rubric: Record<string, unknown>, id: string): void {
 }
 
 /** The app version the mock backend reports (`dataFolderStatus`); tests compare against it. */
-export const MOCK_APP_VERSION = '1.2.0';
+export const MOCK_APP_VERSION = '1.3.0';
 /** `app_version::FOLDER_MIN_APP_VERSION`: the floor of a new folder (decision 228, m31). */
 export const FOLDER_MIN_APP_VERSION = '0.47.0';
 /** `rights::RIGHTS_MIN_APP_VERSION`: raised at every login (step 35). */
@@ -1768,11 +1768,11 @@ export class MockApi implements MaatwerkApi {
   async copyOpdrachtToSectie(
     fromIds: string[],
     vak: string,
-    variants: string[],
+    picked: string[],
     teacherId: string,
     pin: string,
   ): Promise<CopiedTo> {
-    this.record('copyOpdrachtToSectie', [fromIds, vak, variants, teacherId]);
+    this.record('copyOpdrachtToSectie', [fromIds, vak, picked, teacherId]);
     // As the core: the list is checked before the PIN (lowest letter first).
     if (!fromIds.length) throw backendError('invalid_argument', 'Kies minstens één versie.');
     if (new Set(fromIds).size !== fromIds.length)
@@ -1792,9 +1792,9 @@ export class MockApi implements MaatwerkApi {
       sources.sort((a, b) => letterOf(a.source)!.localeCompare(letterOf(b.source)!));
     }
     for (const { source } of sources) this.refuseOtherSectie(vakCodes(source), 'opdrachten');
-    const { check, vakken } = this.gastTarget(
+    const { check, vakken: codes } = this.gastTarget(
       vak,
-      variants,
+      picked,
       teacherId,
       pin,
       'kopieert een opdracht',
@@ -1824,7 +1824,7 @@ export class MockApi implements MaatwerkApi {
       delete rest.versieGroep;
       if (sources.length > 1) rest.versieGroep = group ??= newId;
       const copy = stampMeta(
-        { ...rest, id: newId, vakken, observaties: [] },
+        { ...rest, id: newId, vakken: codes, observaties: [] },
         null as never,
         teacherId,
       ) as unknown as Value;
@@ -1844,7 +1844,7 @@ export class MockApi implements MaatwerkApi {
   /** As the core's `check_own_sectie` (reviews 50 m1, 52 n4): before the PIN. */
   private refuseOtherSectie(vakken: string[], what: string): void {
     const own = this.authRole?.startsWith('gast:') ? this.authRole.slice('gast:'.length) : null;
-    if (own && !vakkenFit(vakken, own))
+    if (own && !vakkenFit(vakken, own, this.rights.vakSchool()))
       throw backendError(
         'invalid_argument',
         `Een gast kopieert of deelt alleen ${what} van de eigen sectie.`,
@@ -1854,7 +1854,7 @@ export class MockApi implements MaatwerkApi {
   /** As `copy_to_sectie::authorize`: the gast's checks, then the target teacher's PIN. */
   private gastTarget(
     vak: string,
-    variants: string[],
+    picked: string[],
     teacherId: string,
     pin: string,
     what: string,
@@ -1863,8 +1863,8 @@ export class MockApi implements MaatwerkApi {
       throw backendError('forbidden', `Alleen een gast ${what} naar een andere sectie.`);
     if (this.authRole === `gast:${vak}`)
       throw backendError('invalid_argument', 'Kies een andere sectie dan die van de gast.');
-    const vakken = sectieCopyVakken(vak, variants);
-    if (typeof vakken === 'string') throw backendError('invalid_argument', vakken);
+    const codes = sectieCopyVakken(vak, picked, this.rights.vakSchool());
+    if (typeof codes === 'string') throw backendError('invalid_argument', codes);
     const teacher = this.rights.readUser(teacherId);
     if (
       teacher.actief === false ||
@@ -1873,7 +1873,7 @@ export class MockApi implements MaatwerkApi {
     )
       throw backendError('invalid_argument', 'Kies een actieve docent van dat vak.');
     const check = this.throttled(`pin:${teacherId}`, () => teacher.pinHash === `mock$${pin}`);
-    return { check, vakken };
+    return { check, vakken: codes };
   }
 
   private putJson(relPath: string, value: unknown): void {
@@ -1884,18 +1884,24 @@ export class MockApi implements MaatwerkApi {
   async copyRubricToSectie(
     fromId: string,
     vak: string,
-    variants: string[],
+    picked: string[],
     teacherId: string,
     pin: string,
     share: boolean,
   ): Promise<RubricCopiedTo> {
-    this.record('copyRubricToSectie', [fromId, vak, variants, teacherId, share]);
+    this.record('copyRubricToSectie', [fromId, vak, picked, teacherId, share]);
     // As the core: the source is read and checked before the PIN.
     const text = this.readText(`rubrics/${fromId}.json`);
     if (text === null) throw backendError('invalid_argument', 'Rubric niet gevonden.');
     const source = JSON.parse(text) as Record<string, unknown>;
     this.refuseOtherSectie(vakCodes(source), 'rubrics');
-    const { check, vakken } = this.gastTarget(vak, variants, teacherId, pin, 'kopieert een rubric');
+    const { check, vakken: codes } = this.gastTarget(
+      vak,
+      picked,
+      teacherId,
+      pin,
+      'kopieert een rubric',
+    );
     const none = { rubric: null, sharedObservaties: 0, droppedObservaties: 0 };
     if (check.outcome !== 'ok')
       return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, ...none };
@@ -1913,7 +1919,7 @@ export class MockApi implements MaatwerkApi {
         }
         this.putJson(
           `observaties/${id}.json`,
-          withVak(JSON.parse(obs) as Record<string, unknown>, vakken, teacherId),
+          withVak(JSON.parse(obs) as Record<string, unknown>, codes, teacherId),
         );
         shared++;
       }
@@ -1933,17 +1939,17 @@ export class MockApi implements MaatwerkApi {
   async shareObservatieWithSectie(
     obsId: string,
     vak: string,
-    variants: string[],
+    picked: string[],
     teacherId: string,
     pin: string,
   ): Promise<ObsSharedWith> {
-    this.record('shareObservatieWithSectie', [obsId, vak, variants, teacherId]);
+    this.record('shareObservatieWithSectie', [obsId, vak, picked, teacherId]);
     const sourceText = this.readText(`observaties/${obsId}.json`);
     if (sourceText === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
     this.refuseOtherSectie(vakCodes(JSON.parse(sourceText)), 'observaties');
-    const { check, vakken } = this.gastTarget(
+    const { check, vakken: codes } = this.gastTarget(
       vak,
-      variants,
+      picked,
       teacherId,
       pin,
       'deelt een observatie',
@@ -1952,7 +1958,7 @@ export class MockApi implements MaatwerkApi {
       return { outcome: check.outcome, retryAfterMs: check.retryAfterMs, observatie: null };
     const text = this.readText(`observaties/${obsId}.json`);
     if (text === null) throw backendError('invalid_argument', 'Observatie niet gevonden.');
-    const obs = withVak(JSON.parse(text) as Record<string, unknown>, vakken, teacherId);
+    const obs = withVak(JSON.parse(text) as Record<string, unknown>, codes, teacherId);
     this.putJson(`observaties/${obsId}.json`, obs);
     return { outcome: 'ok', retryAfterMs: 0, observatie: obs as unknown as Value };
   }

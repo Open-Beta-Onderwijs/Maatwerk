@@ -9,7 +9,7 @@ import {
   getEigenOnly,
   getToetstypeFilter,
   getJaarlagFilter,
-  getJaarlagKlasFilter,
+  getVakFilter,
   getSchoolsoortFilter,
 } from '../shell/filter-bar';
 import { toast } from '../shell/toast';
@@ -145,10 +145,9 @@ export async function renderObservaties(): Promise<void> {
   ])) as [Exam[], Opdracht[], void];
   let obs = filterObservaties(Store.getObservatiesSync() as ObsFields[], {
     toetstype: getToetstypeFilter(),
-    subject: Store.getActiveSubject()!,
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
-    jaarlagenKlas: getJaarlagKlasFilter(),
+    vak: getVakFilter(),
     ownGroups: ownGroups(),
   });
   // The search (step 53): the observatie's name or its explanation.

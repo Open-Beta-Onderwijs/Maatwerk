@@ -19,7 +19,7 @@ import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
   getSchoolsoortFilter,
   getJaarlagFilter,
-  getJaarlagKlasFilter,
+  getVakFilter,
   getEigenOnly,
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
@@ -42,7 +42,7 @@ interface Group {
   id: string;
   name: string;
   subject?: string;
-  subcategory?: string;
+  vak?: string;
   jaarlaag?: string | number;
   schoolsoort?: string[];
   docenten?: string[];
@@ -88,10 +88,9 @@ function filteredGroups(year: string): Group[] {
   const activeUser = Store.getActiveUser() as { id: string } | null;
   return filterGroups(Store.getGroupsSync(year) as Group[], {
     adminSubject,
-    subject: isAdmin ? adminSubject : (Store.getActiveSubject() as string | null),
     schoolsoort: getSchoolsoortFilter(),
     jaarlagen: getJaarlagFilter(),
-    klassen: getJaarlagKlasFilter(),
+    vak: getVakFilter(),
     eigenUser: getEigenOnly() && activeUser && !isAdmin ? activeUser.id : null,
   });
 }

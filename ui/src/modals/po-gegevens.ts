@@ -36,10 +36,14 @@ import {
 import { showProjectgroepen } from './po-groepen';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
-import { examWisSubs, withWisSubs } from '../domain/wis-subs';
-import { renumberFor } from '../domain/wis-renumber';
-import { WIS_SUB_TITLE } from './wis-sub-field';
+import { onlyVak, sectieNaam } from '../domain/vakken';
+import {
+  followScope,
+  openVakFieldHtml,
+  sectieHasVakField,
+  VAK_MISSING,
+  wireVakField,
+} from './vak-field';
 
 /** The steps above a new PO; the other step cannot be clicked. */
 export function poSteps(active: 'gegevens' | 'groepen') {
@@ -65,7 +69,7 @@ interface Locks {
   /** Why the rubric cannot change; null when it can. */
   rubric: string | null;
   /**
-   * Why jaarlaag and schoolsoort cannot change (scores, decision 8); or null. The subcategories
+   * Why jaarlaag and schoolsoort cannot change (scores, decision 8); or null. The vakken
    * follow decision 188: added freely, removed while none of their students has scores (core).
    */
   scope: string | null;
@@ -73,39 +77,6 @@ interface Locks {
 
 /** A new PO before it is saved: what step 1 and step 2 fill in. */
 export type PoDraft = Exam & { kind: 'po' };
-
-function vakNaam(subject: string | undefined): string {
-  return SUBJECT_DISPLAY[subject ?? ''] ?? subject ?? '';
-}
-
-/**
- * Wiskunde A/B/C/D, as for a test (user 2026-11-10): from jaarlaag 4, then at least one; several
- * allowed (decision 188).
- */
-const SUBCATEGORIES = [
-  ['wisa', 'A'],
-  ['wisb', 'B'],
-  ['wisc', 'C'],
-  ['wisd', 'D'],
-] as const;
-
-function subcategoryField(d: PoDraft, why: string | null): string {
-  const upper = Number(d.jaarlaag) >= 4;
-  const locked = why !== null;
-  const chosen = examWisSubs(d);
-  return `
-      <div class="u-flex-none u-mb-0 form-group wis-sub-field" title="${esc(why ?? WIS_SUB_TITLE)}">
-        <label>Subcategorie</label>
-        <div class="btn-toggle-group">
-          ${SUBCATEGORIES.map(([v, l]) => {
-            const on = upper && chosen.includes(v);
-            const dis = locked || !upper;
-            return `<button type="button" class="tog-btn tog-btn--square sub-btn${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-sub="${v}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${l}</button>`;
-          }).join('')}
-        </div>
-        <p class="wis-sub-note" aria-live="polite" hidden></p>
-      </div>`;
-}
 
 function formHtml(d: PoDraft, year: string, locks: Locks): string {
   const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];
@@ -134,7 +105,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
           }).join('')}
         </div>
       </div>
-      ${d.subject === 'wi' ? subcategoryField(d, lockAll ? LOCKED_TITLE : null) : ''}
+      ${sectieHasVakField(d.subject) ? openVakFieldHtml(d, lockAll ? LOCKED_TITLE : null) : ''}
     </div>
     <div class="exam-new-grid">
       <div class="exam-new-jp">
@@ -238,7 +209,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
     if (chosen && list.some((r) => r.id === chosen)) sel.setValue(chosen);
     else sel.setValue(null);
     note.textContent =
-      fit.length || keep.length ? rubricFilterNote(scope, vakNaam(subject)) : NO_RUBRIC;
+      fit.length || keep.length ? rubricFilterNote(scope, sectieNaam(subject)) : NO_RUBRIC;
     note.classList.toggle('po-rubric-note--none', !fit.length && !keep.length);
     showPreview();
   };
@@ -249,49 +220,30 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
     btn.addEventListener('click', () => {
       btn.classList.toggle('selected');
       btn.setAttribute('aria-pressed', String(btn.classList.contains('selected')));
+      follow();
       refresh();
     }),
   );
-  const subsLocked = locks.family;
-  const subBtns = el.querySelectorAll<HTMLButtonElement>('.sub-btn');
-  const chosenSubs = () =>
-    [...subBtns].filter((b) => b.classList.contains('selected')).map((b) => b.dataset.sub ?? '');
-  // An existing PO renumbers when its subcategories change (decision 188): say so first.
+  // An existing PO renumbers when its vakken change (decision 188): the field says so first.
   const others = Store.getExamsSync(year, subject).filter(
     (e) => e.id !== base.id && e.parent_id !== base.id,
   );
-  const subNote = el.querySelector<HTMLElement>('.wis-sub-note');
-  const showRenumber = () => {
-    if (!subNote) return;
-    const r = renumberFor(base, chosenSubs(), others);
-    subNote.hidden = !r.before || r.before === r.after;
-    subNote.textContent = subNote.hidden
-      ? ''
-      : `Het toetsnummer verandert bij het opslaan van ${r.before} in ${r.after}.`;
+  const vakControls =
+    sectieHasVakField(subject) && !locks.family ? wireVakField(el, base, others) : null;
+  const follow = () => {
+    const scope = scopeOf(el, subject);
+    if (vakControls)
+      followScope(el, subject, {
+        jaarlaag: scope.jaarlaag == null ? null : String(scope.jaarlaag),
+        schoolsoorten: scope.schoolsoort ?? [],
+      });
   };
-  const setSubEnabled = (upper: boolean) =>
-    subBtns.forEach((b) => {
-      const dis = subsLocked || !upper;
-      b.disabled = dis;
-      b.classList.toggle('tog-btn-disabled', dis);
-      if (!upper) {
-        b.classList.remove('selected');
-        b.setAttribute('aria-pressed', 'false');
-      }
-    });
-  if (!subsLocked)
-    subBtns.forEach((btn) =>
-      btn.addEventListener('click', () => {
-        const on = btn.classList.toggle('selected');
-        btn.setAttribute('aria-pressed', String(on));
-        showRenumber();
-      }),
-    );
+  follow();
   const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn:not(:disabled)');
   jlBtns.forEach((btn) =>
     btn.addEventListener('click', () => {
       jlBtns.forEach((b) => b.classList.toggle('selected', b === btn));
-      setSubEnabled(Number(btn.dataset.jl) >= 4);
+      follow();
       refresh();
     }),
   );
@@ -317,31 +269,20 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
         toast('Selecteer een jaarlaag.', 'error');
         return null;
       }
-      // Wiskunde: onderbouw up to jaarlaag 3, one or more of A/B/C/D from 4 (as Nieuwe toets).
-      let wisSubs: string | string[] | null = null;
-      if (subject === 'wi' && !subsLocked) {
-        wisSubs = Number(scope.jaarlaag) <= 3 ? 'onderbouw' : chosenSubs();
-        if (!wisSubs.length) {
-          toast('Selecteer minstens één subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
-          return null;
-        }
+      const vakken = vakControls ? vakControls.read() : onlyVak(subject, scope.jaarlaag);
+      if (vakControls && !vakken.length) {
+        toast(VAK_MISSING, 'error');
+        return null;
       }
       if (!rubricId) {
         toast('Kies een rubric.', 'error');
         return null;
       }
       if (locks.family) return { ...base, rubric_id: rubricId };
-      const withSubs =
-        wisSubs === null
-          ? base
-          : {
-              ...withWisSubs(base, wisSubs),
-              volgnummer: Array.isArray(wisSubs)
-                ? renumberFor(base, wisSubs, others).volgnummer
-                : base.volgnummer,
-            };
       return {
-        ...withSubs,
+        ...base,
+        ...(vakken.length ? { vakken } : {}),
+        volgnummer: vakControls ? vakControls.volgnummer() : base.volgnummer,
         title,
         jaarlaag: scope.jaarlaag ?? undefined,
         schoolsoort: [...(scope.schoolsoort ?? [])],

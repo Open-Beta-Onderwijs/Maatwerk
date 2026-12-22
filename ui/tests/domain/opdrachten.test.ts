@@ -63,7 +63,7 @@ describe('opdrachten golden (domain)', () => {
       // never offers it. Its jaarlaag/schoolsoort rows are checked as an opdracht of the vak.
       expect(opdrachtMatchesExam(o, e, 'nat'), JSON.stringify([o, e])).toBe(false);
       const vak = e.subject ?? 'nat';
-      const ofVak = { ...o, vakken: [vak === 'wi' ? 'wisb' : vak] };
+      const ofVak = { ...o, vakken: [vak === 'wi' ? '1025' : '1023'] };
       expect(opdrachtMatchesExam(ofVak, e, 'nat'), JSON.stringify([ofVak, e])).toBe(fits);
     }
   });

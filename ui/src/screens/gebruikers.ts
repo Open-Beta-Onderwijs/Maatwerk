@@ -16,14 +16,12 @@ import { getAdminSubjectFilter, refreshFilters } from '../shell/filter-bar';
 import { confirmDialog } from '../components/dialog';
 import { ICONS } from '../utils/icons';
 import { avatarHtml, loadAvatarPhotos, readPhoto } from '../components/avatar';
-import { SUBJECT_DISPLAY } from '../domain/rapport';
+import { sectieNaam } from '../domain/vakken';
 import { openUserModal, type EditableUser } from '../modals/gebruiker-edit';
 import { openUserCSVImport } from '../modals/gebruiker-import';
 import { changePinFlow, temporaryPinDialog } from './pin';
 import { logOut, refreshUserBadge } from '../shell/user-badge';
 import { Store, type User } from '../store';
-
-const SUBJECT_LABEL = SUBJECT_DISPLAY as Record<string, string>;
 
 const fullName = (u: EditableUser) =>
   [u.voornaam, u.tussenvoegsel, u.achternaam].filter(Boolean).join(' ');
@@ -80,7 +78,7 @@ function userCard(user: EditableUser, canDeactivate = true): string {
   const id = esc(user.id);
   const vakken = user.isAdmin
     ? 'Beheerder'
-    : (user.vakken ?? []).map((v) => SUBJECT_LABEL[v] ?? v).join(', ') || '—';
+    : (user.vakken ?? []).map((v) => sectieNaam(v)).join(', ') || '—';
   // Order (spec 4.9): Pincode resetten (only with a PIN), edit, deactivate. An admin changes
   // their own PIN (user 2026-12-07); another admin's reset sets a temporary PIN (M2.1), not
   // offered for an inactive admin (the temporary PIN is for a login). A teacher keeps it.

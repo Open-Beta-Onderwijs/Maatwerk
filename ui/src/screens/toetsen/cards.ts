@@ -14,7 +14,6 @@ import type { Exam } from '../../domain/types';
 import { ICONS } from '../../utils/icons';
 import { miniHistHtml } from '../cards/mini-hist';
 import { cardLine1, cardRtti, miniHistogram } from './card-model';
-import { examWisSubs, wisLetters } from '../../domain/wis-subs';
 
 export { miniHistHtml } from '../cards/mini-hist';
 
@@ -29,13 +28,6 @@ const LOCK =
 
 const LOCK_TITLE =
   'Observaties worden bij het aanmaken overgenomen van het origineel en kunnen niet los worden gewijzigd';
-
-/** Wiskunde A/B/C/D before the code, from jaarlaag 4 on; several: `AC` (decision 188). */
-function subBadge(e: Exam): string {
-  const letter = e.subject === 'wi' ? wisLetters(examWisSubs(e)) : '';
-  if (!letter || parseInt(String(e.jaarlaag), 10) < 4) return '';
-  return `<span class="test-badge test-badge--sub">${letter}</span>`;
-}
 
 function badge(e: Exam): string {
   const code = attemptCode(e);
@@ -101,7 +93,7 @@ function examCardHtml(
   return `
     <article class="tcard tcard--link${diagnostic ? ' tcard--diagnostic' : ''}${isPo(e) ? ' tcard--po' : ''}" data-exam-card="${esc(e.id)}" data-kind="${kind}">
       <div class="tcard-head">
-        ${subBadge(e)}${badge(e)}
+        ${badge(e)}
         ${title(e, kind, (kind === 'attempt' ? original.title : e.title) ?? '')}
         ${warning}
         ${presence}

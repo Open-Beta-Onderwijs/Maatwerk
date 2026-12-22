@@ -5,6 +5,7 @@
 
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { toast } from '../shell/toast';
+import { onlyVak } from '../domain/vakken';
 import { esc } from '../components/dialog';
 import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';
@@ -24,7 +25,13 @@ import { showExamEditor } from './toets-edit';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
 import { totalQuestions } from '../domain/total-exam';
-import { withWisSubs } from '../domain/wis-subs';
+import {
+  followScope,
+  openVakFieldHtml,
+  sectieHasVakField,
+  VAK_MISSING,
+  wireVakField,
+} from './vak-field';
 
 /**
  * "Aantal vragen", or "Puntentotaal" for an "alleen puntentotaal" exam (step 47): both steppers
@@ -58,7 +65,8 @@ export function examSteps(active: 'gegevens' | 'vragen') {
 }
 
 export function openNewExamModal(toetsYear: string, afterSave: (() => void) | null): void {
-  const isWi = Store.getActiveSubject() === 'wi';
+  const sectie = (Store.getActiveSubject() as string | null) ?? undefined;
+  const vakField = sectieHasVakField(sectie);
   const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];
 
   openModal({
@@ -89,20 +97,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           }).join('')}
         </div>
       </div>
-      ${
-        isWi
-          ? `
-      <div class="u-flex-none u-mb-0 form-group">
-        <label>Subcategorie</label>
-        <div class="btn-toggle-group" title="Eén of meer; een toets voor meerdere subcategorieën telt mee voor de groepen van elk.">
-          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisa" aria-pressed="false">A</button>
-          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisb" aria-pressed="false">B</button>
-          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisc" aria-pressed="false">C</button>
-          <button type="button" class="tog-btn tog-btn--square sub-btn" data-sub="wisd" aria-pressed="false">D</button>
-        </div>
-      </div>`
-          : ''
-      }
+      ${vakField ? openVakFieldHtml({ subject: sectie }) : ''}
     </div>
     <div class="exam-new-grid">
       <div class="exam-new-jp">
@@ -146,44 +141,43 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
         },
       });
 
-      el.querySelectorAll<HTMLElement>('.ss-btn').forEach((btn) =>
-        btn.addEventListener('click', () => btn.classList.toggle('selected')),
-      );
-
-      // Jaarlaag + subcategory interlock for wiskunde
+      // Jaarlaag, schoolsoort and vak follow each other: only what the sectie teaches there.
       const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn');
-      const subBtns = el.querySelectorAll<HTMLButtonElement>('.sub-btn');
-
+      const values = (sel: string, key: string) =>
+        [...el.querySelectorAll<HTMLElement>(`${sel}.selected`)].map((b) => b.dataset[key] ?? '');
+      const follow = () => {
+        if (!vakField) return;
+        const jaarlagen = followScope(el, sectie, {
+          jaarlaag: values('.jl-btn', 'jl')[0] ?? null,
+          schoolsoorten: values('.ss-btn', 'ss'),
+        });
+        jlBtns.forEach((b) => {
+          // The chosen jaarlaag stays: it is what turned the other vakken off.
+          const off = !jaarlagen.includes(b.dataset.jl ?? '') && !vakFromJaarlaag;
+          b.classList.toggle('tog-btn-disabled', off);
+          b.disabled = off;
+        });
+      };
+      // The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open.
+      let vakFromJaarlaag = false;
+      const vakControls = vakField
+        ? wireVakField(el, { id: '', subject: sectie } as Exam, [], () => {
+            vakFromJaarlaag = false;
+            follow();
+          })
+        : null;
+      el.querySelectorAll<HTMLElement>('.ss-btn').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('selected');
+          follow();
+        }),
+      );
       jlBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
-          jlBtns.forEach((b) => b.classList.remove('selected'));
-          btn.classList.add('selected');
-          if (isWi) {
-            const isOnderbouw = parseInt(btn.dataset.jl ?? '', 10) <= 3;
-            subBtns.forEach((b) => {
-              b.classList.toggle('tog-btn-disabled', isOnderbouw);
-              b.disabled = isOnderbouw;
-              if (isOnderbouw) {
-                b.classList.remove('selected');
-                b.setAttribute('aria-pressed', 'false');
-              }
-            });
-          }
-        });
-      });
-
-      // Several subcategories may be chosen (decision 188); any chosen greys out JL 1-3.
-      subBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const on = btn.classList.toggle('selected');
-          btn.setAttribute('aria-pressed', String(on));
-          const any = [...subBtns].some((b) => b.classList.contains('selected'));
-          jlBtns.forEach((b) => {
-            const low = any && parseInt(b.dataset.jl ?? '', 10) <= 3;
-            b.classList.toggle('tog-btn-disabled', low);
-            b.disabled = low;
-            if (low) b.classList.remove('selected');
-          });
+          jlBtns.forEach((b) => b.classList.toggle('selected', b === btn));
+          const before = vakControls?.read().length ?? 0;
+          if (!before) vakFromJaarlaag = true;
+          follow();
         });
       });
 
@@ -203,9 +197,6 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       el.querySelector('#f-e-next')!.addEventListener('click', () => {
         const title = el.querySelector<HTMLInputElement>('#f-etitle')!.value.trim();
         const jaarlaag = el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? '';
-        const subs = [...el.querySelectorAll<HTMLElement>('.sub-btn.selected')].map(
-          (b) => b.dataset.sub ?? '',
-        );
         const schoolsoort = [...el.querySelectorAll<HTMLElement>('.ss-btn.selected')].map(
           (b) => b.dataset.ss ?? '',
         );
@@ -222,24 +213,22 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           return;
         }
 
-        let wisSubs: string | string[] | null = null;
-        if (isWi) {
-          if (!jaarlaag) {
-            toast('Selecteer een jaarlaag.', 'error');
-            return;
-          }
-          wisSubs = parseInt(jaarlaag, 10) <= 3 ? 'onderbouw' : subs;
-          if (!wisSubs.length) {
-            toast('Selecteer minstens één subcategorie (A, B, C of D) voor jaarlaag 4-6.', 'error');
-            return;
-          }
+        if (vakControls && !jaarlaag) {
+          toast('Selecteer een jaarlaag.', 'error');
+          return;
+        }
+        const vakken = vakControls ? vakControls.read() : onlyVak(sectie, jaarlaag);
+        if (vakControls && !vakken.length) {
+          toast(VAK_MISSING, 'error');
+          return;
         }
 
-        const base: Exam = {
+        const exam: Exam = {
           id: makeExamId(),
           title,
           jaarlaag,
           schoolsoort,
+          ...(vakken.length ? { vakken } : {}),
           n_term: nterm,
           weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
           periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,
@@ -247,7 +236,6 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           structureMode: mode,
           questions: mode === 'total' ? totalQuestions(points) : blankQuestions(count),
         };
-        const exam = wisSubs === null ? base : withWisSubs(base, wisSubs);
         showExamEditor(exam, { year: toetsYear, afterSave });
       });
     },

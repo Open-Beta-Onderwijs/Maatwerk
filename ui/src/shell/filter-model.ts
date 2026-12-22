@@ -12,7 +12,7 @@ export interface ModelOption {
   icon?: string;
 }
 
-export type MultiGroupId = 'schoolsoort' | 'jaarlaag' | 'klas' | 'periode' | 'observatie';
+export type MultiGroupId = 'schoolsoort' | 'subvak' | 'jaarlaag' | 'periode' | 'observatie';
 export type SingleGroupId = 'vak' | 'vakscope' | 'toetstype' | 'eigen';
 export type SlotGroupId = 'search' | 'schooljaar';
 
@@ -117,18 +117,18 @@ export function bulkKeys(g: MultiGroup, query: string): string[] {
 export interface GroupContext {
   isAdmin: boolean;
   gast: boolean;
-  /** The jaarlaag options are wiskunde's (Onderbouw, Wiskunde A-D); then the Klas group shows. */
-  wi: boolean;
+  /** The sectie has several vakken; then the Subvak group shows. */
+  vakken: boolean;
 }
 
 /** Group ids per tab, top to bottom (spec 2.3). Role rules applied by `groupIdsFor`. */
 const TAB_GROUPS: Partial<Record<ScreenName, readonly string[]>> = {
-  leerlingen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  groepen: ['search', 'schooljaar', 'vak', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'jaarlaag', 'klas', 'periode'],
-  rubrics: ['search', 'schoolsoort', 'jaarlaag', 'klas'],
-  observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'jaarlaag', 'klas'],
-  opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'jaarlaag', 'klas', 'observatie'],
+  leerlingen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
+  groepen: ['search', 'schooljaar', 'vak', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
+  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag', 'periode'],
+  rubrics: ['search', 'schoolsoort', 'subvak', 'jaarlaag'],
+  observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
+  opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'subvak', 'jaarlaag', 'observatie'],
   gebruikers: ['vak'],
 };
 
@@ -138,7 +138,7 @@ export function groupIdsFor(screen: ScreenName, ctx: GroupContext): string[] {
     if (id === 'vak') return ctx.isAdmin;
     if (id === 'vakscope') return !ctx.isAdmin && !ctx.gast;
     if (id === 'eigen') return !ctx.isAdmin && !ctx.gast;
-    if (id === 'klas') return ctx.wi;
+    if (id === 'subvak') return ctx.vakken;
     return true;
   });
 }

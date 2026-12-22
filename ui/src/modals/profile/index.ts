@@ -37,7 +37,7 @@ import {
 } from './cijferverloop';
 import { examStats, loadProfile, yearComparisons, type ProfileData } from './data';
 import { fullName } from '../../domain/ids';
-import { SUBJECT_DISPLAY } from '../../domain/rapport';
+import { sectieNaam } from '../../domain/vakken';
 import { studentChange } from '../../sync';
 
 type TabId = 'cijferverloop' | 'analyse';
@@ -84,12 +84,12 @@ function watchProfile(dialog: Dialog & { activeTab?: string }, o: WatchOptions) 
 
 function subtitle(d: ProfileData): string {
   const s = d.student;
-  const vak = SUBJECT_DISPLAY[Store.getActiveSubject() as string];
+  const sectie = Store.getActiveSubject();
   return [
     String(s.id),
     d.currentJaarlaag ? `jaarlaag ${d.currentJaarlaag}` : '',
     (s.schoolsoort ?? []).join(' / '),
-    vak ?? '',
+    sectie ? sectieNaam(sectie) : '',
   ]
     .filter(Boolean)
     .join(' · ');

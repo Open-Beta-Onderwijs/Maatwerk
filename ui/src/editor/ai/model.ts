@@ -85,16 +85,22 @@ export function contextRequest(chips: Chips, metadata: Json): AiContextRequest {
 
 // ── Syllabus (decision 52) ─────────────────────────────────────────────────
 
+/** Short names in the file names of syllabi, by vak name. */
 const VAK_WORDS: Record<string, string[]> = {
-  nat: ['natuurkunde', 'nat'],
-  bio: ['biologie', 'bio'],
-  schk: ['scheikunde', 'schk'],
-  wisob: ['wiskunde'],
-  wisa: ['wiskunde a', 'wiskunde-a', 'wisa'],
-  wisb: ['wiskunde b', 'wiskunde-b', 'wisb'],
-  wisc: ['wiskunde c', 'wiskunde-c', 'wisc'],
-  wisd: ['wiskunde d', 'wiskunde-d', 'wisd'],
+  natuurkunde: ['nat'],
+  biologie: ['bio'],
+  scheikunde: ['schk'],
+  'wiskunde a': ['wiskunde-a', 'wisa'],
+  'wiskunde b': ['wiskunde-b', 'wisb'],
+  'wiskunde c': ['wiskunde-c', 'wisc'],
+  'wiskunde d': ['wiskunde-d', 'wisd'],
 };
+
+/** The words that name a vak: its name (an onderbouw vak without "onderbouw") and short names. */
+function vakWords(naam: string): string[] {
+  const name = naam.toLowerCase().replace(/ onderbouw$/, '');
+  return [name, ...(VAK_WORDS[name] ?? [])];
+}
 
 const words = (name: string) =>
   ` ${name
@@ -104,14 +110,14 @@ const words = (name: string) =>
 
 function matches(name: string, vakken: string[], schoolsoort: string[]) {
   const w = words(name);
-  const vak = vakken.some((v) => (VAK_WORDS[v] ?? [v]).some((x) => w.includes(` ${x} `)));
+  const vak = vakken.some((v) => vakWords(v).some((x) => w.includes(` ${x} `)));
   const ss = schoolsoort.some((s) => w.includes(` ${s.toLowerCase()} `));
   return { vak, ss };
 }
 
 const yearOf = (name: string) => Math.max(0, ...(name.match(/\d{4}/g) ?? []).map(Number));
 
-/** The syllabus whose file name names the vak and the schoolsoort (newest year first). */
+/** The syllabus whose file name names one of `vakken` (names) and the schoolsoort (newest year first). */
 export function preselectSyllabus(
   files: string[],
   vakken: string[],

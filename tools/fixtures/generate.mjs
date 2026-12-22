@@ -3,8 +3,9 @@
 // (docs/reference/data-files-v3.md). No real student data: every name is
 // assembled from the lists below with a seeded PRNG.
 //
-//   node tools/fixtures/generate.mjs <tiny|school|demo> <outDir>
+//   node tools/fixtures/generate.mjs <tiny|school|demo> <outDir> [--format 1.2]
 //
+// `--format 1.2` writes the format before the vakcodes (old-format.mjs), for the migration tests.
 // The same name always produces byte-identical files (tools/fixtures/manifest.json). `demo` is
 // the public demo's school (tools/fixtures/demo.mjs, PLAN.md M1.1).
 
@@ -14,7 +15,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { copyFile, examId, groupId, meta, prng, writeJson, writeText } from './common.mjs';
 import { generateDemo } from './demo.mjs';
+import { toOldFormat } from './old-format.mjs';
 import { PO_OBSERVATIES, RUBRICS } from './rubrics.mjs';
+import { KT_OB, placeExams, schoolVakken, WIS_OB } from './vakken.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TEMPLATES = path.join(HERE, '../../crates/maatwerk-core/assets/templates');
@@ -22,6 +25,19 @@ const YEAR = '2025-2026';
 const PREV_YEAR = '2024-2025';
 const SUBJECTS = ['nat', 'bio', 'schk', 'wi'];
 const SUBJECT_LABEL = { nat: 'nat', bio: 'biol', schk: 'schk', wi: 'wi' };
+/** The vak of a sectie with one. */
+const VAK = { nat: '1023', bio: '1018', schk: '1028' };
+const WIS_ALL = [WIS_OB, '1024', '1025', '1026', '1027'];
+/** Wiskunde in the bovenbouw: the vak of each class (a, b, c, d) and of each toets (T1-T4). */
+const WIS_CLASS = [
+  // a (vwo) and b (havo) share the A + C exams: what makes havo and vwo combined for wiskunde.
+  ['1024', 'wisa'],
+  ['1024', 'wisa'],
+  ['1026', 'wisc'],
+  ['1025', 'wisb'],
+];
+const WIS_EXAM = [['1024', '1026'], ['1025'], ['1024', '1026'], ['1027']];
+const fits = (group, exam) => !group.vak || exam.vakken.includes(group.vak);
 const T0 = Date.UTC(2025, 8, 1, 8, 0, 0); // 2025-09-01T08:00:00Z, base for ids and _meta
 
 const VOORNAMEN = [
@@ -116,6 +132,9 @@ const PROFILES = {
     subjects: ['nat'],
     examsPerVak: 3,
     prevYear: false,
+    schoolsoort: ['Havo', 'Vwo'],
+    secties: ['nat', 'bio', 'schk', 'wi'],
+    combinaties: {},
   },
   school: {
     seed: 2026,
@@ -125,6 +144,15 @@ const PROFILES = {
     subjects: SUBJECTS,
     examsPerVak: 4,
     prevYear: true,
+    schoolsoort: ['Havo', 'Vwo', 'Gymnasium'],
+    secties: ['nat', 'bio', 'schk', 'wi', 'kt'],
+    // Havo and vwo share the bovenbouw exams.
+    combinaties: {
+      nat: { schoolsoorten: [['Havo', 'Vwo']] },
+      bio: { schoolsoorten: [['Havo', 'Vwo']] },
+      schk: { schoolsoorten: [['Havo', 'Vwo']] },
+      wi: { schoolsoorten: [['Havo', 'Vwo']], vakken: [['1024', '1026']] },
+    },
   },
 };
 
@@ -133,15 +161,15 @@ function schoolsoortFor(jaarlaag, klasIdx) {
   return [klasIdx % 2 === 0 ? 'Vwo' : 'Havo'];
 }
 
-function makeUsers() {
-  return [
+function makeUsers(p) {
+  const users = [
     {
       id: 'admin',
       voornaam: 'Administrator',
       tussenvoegsel: '',
       achternaam: '',
       afkorting: 'ADM',
-      vakken: SUBJECTS,
+      vakken: p.secties.includes('kt') ? [...SUBJECTS, 'kt'] : SUBJECTS,
       kleur: '#c0392b',
       foto: null,
       isAdmin: true,
@@ -187,6 +215,21 @@ function makeUsers() {
       actief: false,
     },
   ];
+  if (p.secties.includes('kt'))
+    users.push({
+      id: 'gebr-1756713600004',
+      voornaam: 'Docent',
+      tussenvoegsel: '',
+      achternaam: 'Oudheid',
+      afkorting: 'DOU',
+      schoolsoort: ['Gymnasium'],
+      vakken: ['kt'],
+      kleur: '#d35400',
+      foto: null,
+      isAdmin: false,
+      actief: true,
+    });
+  return users;
 }
 
 function makeStudents(p, r) {
@@ -225,13 +268,20 @@ function makeGroups(p, students) {
     for (const jl of p.jaarlagen) {
       for (let k = 0; k < p.klassenPerJaar; k++) {
         const stamklas = `${jl}${String.fromCharCode(97 + k)}`;
-        const name = `${stamklas} ${SUBJECT_LABEL[subject]}`;
+        const [vak, label] =
+          subject !== 'wi'
+            ? [VAK[subject], SUBJECT_LABEL[subject]]
+            : Number(jl) <= 3
+              ? [WIS_OB, 'wi']
+              : WIS_CLASS[k];
+        const name = `${stamklas} ${label}`;
         const ids = students.filter((s) => s.stamklas === stamklas).map((s) => s.id);
         groups.push({
           id: groupId(name, YEAR),
           name,
           jaarlaag: jl,
           subject,
+          vak,
           schoolsoort: schoolsoortFor(jl, k),
           docenten: ['gebr-1756713600001'],
           student_ids: ids,
@@ -240,6 +290,7 @@ function makeGroups(p, students) {
       }
     }
     // A cluster group: its students are also in their stamklas group (students in several groups).
+    // Its name does not say which wiskunde it has: no vak (M3 decision 63).
     const jl = p.jaarlagen[p.jaarlagen.length - 1];
     const cluster = students
       .filter((s) => s.jaarlaag === jl)
@@ -251,6 +302,7 @@ function makeGroups(p, students) {
       name,
       jaarlaag: jl,
       subject,
+      ...(VAK[subject] ? { vak: VAK[subject] } : {}),
       schoolsoort: ['Havo', 'Vwo'],
       docenten: [],
       student_ids: cluster,
@@ -267,7 +319,13 @@ function makeObservaties(p) {
     for (let i = 0; i < 4; i++) {
       const id = `obs-${T0 + 100 + n}`;
       const subjects =
-        subject === 'wi' ? (i % 2 ? ['wisb'] : ['wisob']) : i === 3 ? [subject, 'schk'] : [subject];
+        subject === 'wi'
+          ? i === 3
+            ? [WIS_OB, '1025']
+            : WIS_ALL
+          : i === 3
+            ? [...new Set([VAK[subject], VAK.schk])]
+            : [VAK[subject]];
       out.push({
         id,
         naam: OBS_NAMEN[n % OBS_NAMEN.length],
@@ -355,11 +413,8 @@ function makeOpdrachten(p, observaties, root) {
   const out = [];
   let n = 0;
   for (const subject of p.subjects) {
-    const obs = observaties.filter(
-      (o) =>
-        o.subjects.includes(subject) ||
-        (subject === 'wi' && o.subjects.some((s) => s.startsWith('wis'))),
-    );
+    const own = subject === 'wi' ? WIS_ALL : [VAK[subject]];
+    const obs = observaties.filter((o) => o.subjects.some((s) => own.includes(s)));
     const count = subject === p.subjects[0] ? kinds.length : 2;
     for (let i = 0; i < count; i++) {
       const id = `opdracht_${T0 + 200 + n}`;
@@ -369,7 +424,7 @@ function makeOpdrachten(p, observaties, root) {
         naam: `Opdracht ${subject} ${i + 1} (${kind})`,
         beschrijving: `Synthetische opdracht, soort ${kind}.`,
         schoolsoort: ['Havo', 'Vwo'],
-        vakken: [subject === 'wi' ? 'wisb' : subject],
+        vakken: own,
         jaarlagen: i === 1 ? [] : p.jaarlagen.slice(0, 3),
         observaties: obs.slice(0, 1 + (i % 2)).map((o) => o.id),
         _meta: meta(T0, 'gebr-1756713600001'),
@@ -431,14 +486,6 @@ function scoreFor(r, q) {
   return Math.round(r.next() * q.max_points * 2) / 2;
 }
 
-/** A wiskunde exam's subcategory fields (decision 189); none for another vak. */
-function wisSubs(e) {
-  if (e.subject !== 'wi') return {};
-  return Number(e.jaarlaag) <= 3
-    ? { subcategory: 'onderbouw' }
-    : { subcategories: ['wisa', 'wisb', 'wisc', 'wisd'] };
-}
-
 function makeExams(p, r, observaties, opdrachten, year) {
   const exams = [];
   for (const subject of p.subjects) {
@@ -446,11 +493,10 @@ function makeExams(p, r, observaties, opdrachten, year) {
       for (let e = 0; e < p.examsPerVak; e++) {
         const title = e === 0 ? `Toets H${e + 1} Krachten & Énergie` : `Toets H${e + 1}`;
         const id = examId(subject, title, year);
-        const obs = observaties.filter(
-          (o) =>
-            o.subjects.includes(subject) ||
-            (subject === 'wi' && o.subjects.some((s) => s.startsWith('wis'))),
-        );
+        const vakken =
+          subject !== 'wi' ? [VAK[subject]] : Number(jl) <= 3 ? [WIS_OB] : WIS_EXAM[e % 4];
+        const fitsVak = (list) => list.some((v) => vakken.includes(v));
+        const obs = observaties.filter((o) => fitsVak(o.subjects));
         const exam = {
           id,
           title,
@@ -465,12 +511,10 @@ function makeExams(p, r, observaties, opdrachten, year) {
           questions: makeQuestions(r, 6 + (e % 3) * 4, { bonus: e % 2 === 0, diag: e === 2 }),
           obs_ids: obs.slice(0, 3).map((o) => o.id),
           subject,
-          volgnummer: Number(jl) * 100 + e + 1,
+          vakken,
           _meta: meta(T0 + e * 86_400_000, 'gebr-1756713600001', 1 + e),
         };
-        const ops = opdrachten.filter(
-          (o) => o.vakken.includes(subject) || (subject === 'wi' && o.vakken.includes('wisb')),
-        );
+        const ops = opdrachten.filter((o) => fitsVak(o.vakken));
         if (e === 0 && ops.length) {
           // Saved coupling: one observatie explicitly empty, one with a deleted opdracht id.
           exam.opdrachten = {
@@ -501,7 +545,7 @@ function makeExams(p, r, observaties, opdrachten, year) {
           questions: makeQuestions(r, 3),
           obs_ids: [],
           subject,
-          volgnummer: Number(jl) * 100 + 50,
+          vakken: [VAK[subject]],
           _meta: meta(T0, 'admin'),
         });
         exams.push({
@@ -518,7 +562,7 @@ function makeExams(p, r, observaties, opdrachten, year) {
           questions: makeQuestions(r, 4, { bonus: true }),
           obs_ids: [],
           subject,
-          volgnummer: Number(jl) * 100 + 51,
+          vakken: [VAK[subject]],
           _meta: meta(T0, 'admin'),
         });
       }
@@ -569,13 +613,12 @@ function makeExams(p, r, observaties, opdrachten, year) {
       ],
       obs_ids: exams[0].obs_ids.slice(0, 2),
       subject,
-      volgnummer: Number(jl) * 100 + 52,
+      vakken: [VAK[subject]],
       _meta: meta(T0 + 40 * 86_400_000, 'gebr-1756713600001'),
     });
   }
   // Every exam a test, none diagnostic; resits keep the original's observaties, locked (the
-  // same ones here). Wiskunde (decision 189): what the start-up fix gives an older exam, onderbouw
-  // for 1-3 and all four for 4-6 (the "4A wi" groups name no subcategory).
+  // same ones here).
   return exams.map((e) =>
     JSON.parse(
       JSON.stringify({
@@ -583,7 +626,6 @@ function makeExams(p, r, observaties, opdrachten, year) {
         kind: 'toets',
         diagnostic: false,
         ...(e.parent_id ? { obs_from_parent: true } : {}),
-        ...wisSubs(e),
       }),
     ),
   );
@@ -615,7 +657,10 @@ function makeScores(p, rMain, students, groups, exams, observaties) {
         const v = scoreFor(r, q);
         if (v !== undefined) qs[q.id] = v;
       }
-      const record = rec(exam.subject, s.id);
+      // A student without this vak draws as well and is not written: the numbers of the other
+      // vakken do not depend on who takes which wiskunde.
+      const takes = takesExam(groups, s.id, exam);
+      const record = takes ? rec(exam.subject, s.id) : { scores: {}, observations: {} };
       record.scores[exam.id] = qs;
       if (exam.obs_ids.length && r.chance(0.4)) {
         record.observations[exam.id] = exam.obs_ids.filter(() => r.chance(0.5));
@@ -632,6 +677,72 @@ function makeScores(p, rMain, students, groups, exams, observaties) {
   return records;
 }
 
+/**
+ * Whether a student takes an exam: by the vak of their group of that sectie and jaarlaag. In the
+ * previous year the classes keep the jaarlaag of now, so there is none: then every exam.
+ */
+function takesExam(groups, studentId, exam) {
+  const own = groups.filter((g) => g.subject === exam.subject && g.student_ids.includes(studentId));
+  const now = own.filter((g) => g.jaarlaag === exam.jaarlaag);
+  return now.length ? now.some((g) => fits(g, exam)) : own.length > 0;
+}
+
+/**
+ * The sectie Klassieke talen of one year (M3 decision 79): class a has the onderbouw vak, then
+ * Latijn, and half of it Grieks as well. Drawn from its own PRNG.
+ */
+function makeKlassiek(p, r, students, year) {
+  const docent = 'gebr-1756713600004';
+  const groups = [];
+  const exams = [];
+  const add = (jl, vak, label, ids, titles) => {
+    const name = `${jl}a ${label}`;
+    groups.push({
+      id: groupId(name, year),
+      name,
+      jaarlaag: jl,
+      subject: 'kt',
+      vak,
+      schoolsoort: ['Gymnasium'],
+      docenten: [docent],
+      student_ids: ids,
+      _meta: meta(T0, docent),
+    });
+    titles.forEach((title, e) =>
+      exams.push({
+        id: examId('kt', `${jl} ${title}`, year),
+        title,
+        jaarlaag: jl,
+        schoolsoort: ['Gymnasium'],
+        n_term: 1,
+        weging: 1 + e,
+        weging_se: 1,
+        periode: String(1 + e),
+        type: 'regular',
+        structureMode: 'roman',
+        questions: makeQuestions(r, 8),
+        obs_ids: [],
+        subject: 'kt',
+        vakken: [vak],
+        _meta: meta(T0 + e * 86_400_000, docent),
+        kind: 'toets',
+        diagnostic: false,
+      }),
+    );
+  };
+  for (const jl of p.jaarlagen) {
+    const ids = students.filter((s) => s.stamklas === `${jl}a`).map((s) => s.id);
+    if (Number(jl) <= 3) {
+      add(jl, KT_OB, 'kt', ids, ['Mythen en taal', 'Woorden en naamvallen']);
+      continue;
+    }
+    add(jl, '1110', 'latijn', ids, ['Latijn vertalen', 'Latijn cultuur']);
+    const half = ids.filter((_, i) => i % 2 === 0);
+    add(jl, '1111', 'grieks', half, ['Grieks vertalen', 'Grieks cultuur']);
+  }
+  return { groups, exams };
+}
+
 export function generate(name, root) {
   if (name === 'demo') return generateDemo(root).root;
   const p = PROFILES[name];
@@ -644,15 +755,20 @@ export function generate(name, root) {
 
   // The 0.47 marker (decision 209): the fixture has the current shape, so `encrypt` seals it.
   writeJson(root, 'config.json', { activeYear: YEAR, schema_version: 3, genormaliseerd: true });
-  for (const user of makeUsers()) writeJson(root, `gebruikers/${user.id}.json`, user);
+  for (const user of makeUsers(p)) writeJson(root, `gebruikers/${user.id}.json`, user);
   writeJson(root, 'school.json', {
     naam: 'Synthetische School',
     ondertitel: 'Testomgeving & co',
     motto: 'Leren #door $doen',
-    schoolsoort: ['Havo', 'Vwo'],
+    schoolsoort: p.schoolsoort,
     logo: 'afbeeldingen/school-logo.png',
     watermerk: 'afbeeldingen/school-watermerk.svg',
-    minAppVersion: '0.12.0',
+    minAppVersion: '1.3.0',
+    ...schoolVakken({
+      schoolsoorten: p.schoolsoort,
+      secties: p.secties,
+      combinaties: p.combinaties,
+    }),
   });
   copyAsset(root, 'figuur.png', 'afbeeldingen/school-logo.png');
   copyAsset(root, 'figuur.png', 'afbeeldingen/gebr-1756713600001.png');
@@ -666,6 +782,11 @@ export function generate(name, root) {
   const opdrachten = makeOpdrachten(p, observaties, root);
   for (const o of opdrachten) writeJson(root, `opdrachten/${o.id}/opdracht.json`, o);
 
+  const { secties } = schoolVakken({
+    schoolsoorten: p.schoolsoort,
+    secties: p.secties,
+    combinaties: p.combinaties,
+  });
   const years = p.prevYear ? [PREV_YEAR, YEAR] : [YEAR];
   for (const year of years) {
     const students = makeStudents(p, r);
@@ -676,18 +797,27 @@ export function generate(name, root) {
       for (const s of students) s.jaarlaag = String(Math.max(1, Number(s.jaarlaag) - 1));
     const groups = makeGroups(p, students).map((g) => ({ ...g, id: g.id.replace(YEAR, year) }));
     const exams = makeExams(p, r, observaties, opdrachten, year);
+    const scores = [...makeScores(p, r, students, groups, exams, observaties)];
+    if (p.secties.includes('kt')) {
+      const kt = makeKlassiek(p, prng(p.seed + Number(year.slice(0, 4))), students, year);
+      const rKt = prng(p.seed + 79);
+      scores.push(...makeScores(p, rKt, students, kt.groups, kt.exams, []));
+      groups.push(...kt.groups);
+      exams.push(...kt.exams);
+    }
+    placeExams(exams, groups, secties);
     writeJson(root, `${year}/students-${year}.json`, { students });
     for (const g of groups) writeJson(root, `${year}/groups/${g.id}.json`, g);
     for (const e of exams) writeJson(root, `${year}/exams/${e.id}.json`, e);
-    for (const subj of SUBJECTS)
+    for (const subj of p.secties)
       fs.mkdirSync(path.join(root, year, 'scores', subj), { recursive: true });
-    for (const [key, record] of makeScores(p, r, students, groups, exams, observaties)) {
+    for (const [key, record] of scores) {
       writeJson(root, `${year}/scores/${key}.json`, record);
     }
   }
   writeText(
     root,
-    `templates/rtti/${p.subjects[0]}_3.json`,
+    `templates/rtti/${VAK[p.subjects[0]]}_3.json`,
     JSON.stringify(rttiTemplate(), null, 2),
   );
   return root;
@@ -728,9 +858,11 @@ export function treeHash(root) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [name, out] = process.argv.slice(2);
-  if (!name || !out) {
-    console.error('usage: node tools/fixtures/generate.mjs <tiny|school|demo> <outDir>');
+  const [name, out, option, format] = process.argv.slice(2);
+  if (!name || !out || (option && (option !== '--format' || format !== '1.2'))) {
+    console.error(
+      'usage: node tools/fixtures/generate.mjs <tiny|school|demo> <outDir> [--format 1.2]',
+    );
     process.exit(2);
   }
   if (fs.existsSync(out) && fs.readdirSync(out).length) {
@@ -739,5 +871,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   if (name === 'demo') console.log(generateDemo(out).summary);
   else generate(name, out);
+  if (option) toOldFormat(out);
   console.log(JSON.stringify({ [name]: treeHash(out) }));
 }

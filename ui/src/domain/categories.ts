@@ -48,7 +48,7 @@ const vakOrder = (school: CategorieSchool, sectie: string): string[] =>
   school.secties?.[sectie]?.vakken ?? [];
 
 /** Whether the vak shows in this jaarlaag: the sectie has several vakken in it (M3 decision 42). */
-const showsVak = (school: CategorieSchool, sectie: string, jaarlaag: string): boolean =>
+export const showsVak = (school: CategorieSchool, sectie: string, jaarlaag: string): boolean =>
   vakOrder(school, sectie).filter((k) => school.vakken?.[k]?.jaarlagen.includes(jaarlaag)).length >
   1;
 
@@ -166,7 +166,7 @@ const PROPER =
  * A vak name after the jaarlaag: "Wiskunde A" -> "wiskunde A"; a language ("Latijn onderbouw")
  * and an abbreviation ("CKV", "NaSk 1") keep their capital.
  */
-function inSentence(naam: string): string {
+export function inSentence(naam: string): string {
   return PROPER.test(naam) || /^\S+\p{Lu}/u.test(naam)
     ? naam
     : naam.charAt(0).toLowerCase() + naam.slice(1);

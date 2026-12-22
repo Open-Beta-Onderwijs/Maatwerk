@@ -10,7 +10,7 @@ import { aiEditorInfo, handleAiRequest, type AiRequestContext } from './editor-a
 const opdracht: Opdracht = {
   id: 'opd-1',
   naam: 'Krachten',
-  vakken: ['nat'],
+  vakken: ['1023'],
   schoolsoort: ['havo'],
   jaarlagen: [4, 3],
   observaties: ['obs-1', 'obs-weg'],
@@ -24,8 +24,8 @@ function context(ai = new MockAi(), gebruiker: string | null = 'gebr-1') {
     gebruiker,
     opdrachten: [
       opdracht,
-      { id: 'opd-2', naam: 'Arbeid', vakken: ['nat', 'schk'], jaarlagen: [3, 2] },
-      { id: 'opd-3', naam: 'Atomen', vakken: ['schk'] },
+      { id: 'opd-2', naam: 'Arbeid', vakken: ['1023', '1028'], jaarlagen: [3, 2] },
+      { id: 'opd-3', naam: 'Atomen', vakken: ['1028'] },
     ],
     observaties: [{ id: 'obs-1', naam: 'Eenheden vergeten' }],
     preview: async (text) => ({ pages: [`<svg>${text.length}</svg>`] }),

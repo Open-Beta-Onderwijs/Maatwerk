@@ -32,9 +32,9 @@ import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 import { isPo } from '../domain/po';
-import { sameWisSubs, withWisSubs } from '../domain/wis-subs';
-import { askMissingVariants } from './obs-variants';
-import { hasWisSubField, wireWisSubs, wisSubFieldHtml } from './wis-sub-field';
+import { sameVakken } from '../domain/vakken';
+import { askMissingVakken } from './obs-vakken';
+import { hasVakField, VAK_MISSING, vakFieldHtml, wireVakField } from './vak-field';
 
 /** The kinds of attempt; `word` fills the locked Beschrijving, Anders is typed. */
 const ATTEMPT_KINDS = [
@@ -207,12 +207,12 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
   const parent = all.find((e) => e.id === parentId);
   if (!parent) return;
   const resits: Exam[] = Store.getResitsSync(parentId, year);
-  // Wiskunde 4-6 (decision 188): the family's subcategories are changed here, for every attempt.
+  // Several vakken (decision 188): the family's are changed here, for every attempt.
   const withVak: Exam = {
     ...parent,
     subject: parent.subject ?? Store.getActiveSubject() ?? undefined,
   };
-  const wisField = hasWisSubField(withVak);
+  const vakField = hasVakField(withVak);
   const outsideFamily = Store.getExamsSync(year, withVak.subject).filter(
     (e) => e.id !== parentId && e.parent_id !== parentId,
   );
@@ -237,7 +237,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
         <label>Periode</label>
         ${segmented('per-btn', 'per', [1, 2, 3, 4, 5], parent.periode)}
       </div>
-      ${wisField ? wisSubFieldHtml(withVak) : ''}
+      ${vakField ? vakFieldHtml(withVak) : ''}
     </div>
     <div class="u-gap-20 u-mt-10 form-row">
       ${stepperField('Weging', 'f-sum-weging', { value: parent.weging ?? 1, step: 0.5, min: 0, max: 100 })}
@@ -252,7 +252,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       const wegingSeEl = el.querySelector<HTMLElement>('#f-sum-weging-se')!;
       wireKindBoxes({ pta: ptaBtn, diag: diagBtn, weging: wegingEl, wegingSe: wegingSeEl });
       wirePeriode(el);
-      const wisSubs = wisField ? wireWisSubs(el, withVak, outsideFamily) : null;
+      const vakControls = vakField ? wireVakField(el, withVak, outsideFamily) : null;
       // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
       const initial = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initial, null, d);
@@ -275,19 +275,19 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per ?? null,
               weging_se: spinnerValue(wegingSeEl),
             };
-            if (wisSubs) {
-              const chosen = wisSubs.read();
+            if (vakControls) {
+              const chosen = vakControls.read();
               if (!chosen.length) {
-                toast('Selecteer minstens één subcategorie (A, B, C of D).', 'error');
+                toast(VAK_MISSING, 'error');
                 return;
               }
-              // The attempts share the original's subcategories and number (decision 188).
+              // The attempts share the original's vakken and number (decision 188).
               // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
-              shared = withWisSubs(shared, chosen);
-              if (!sameWisSubs(withVak, shared)) shared.volgnummer = wisSubs.volgnummer();
+              shared = { ...shared, vakken: chosen };
+              if (!sameVakken(withVak, shared)) shared.volgnummer = vakControls.volgnummer();
               const next = { ...withVak, ...shared } as Exam;
               if (!isPo(parent)) {
-                widenObs = await askMissingVariants(next, parent.obs_ids ?? []);
+                widenObs = await askMissingVakken(next, parent.obs_ids ?? []);
                 if (!widenObs) return;
               }
             }

@@ -6,6 +6,7 @@
 
 import { formSnapshot, guardModalClose, openModal } from '../shell/modals';
 import { runSave } from '../components/button';
+import { onlyVak } from '../domain/vakken';
 import { esc } from '../utils/html';
 import { toast } from '../shell/toast';
 import {
@@ -82,7 +83,8 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
   const all = Store.getObservatiesSync() as ObsForm[];
   const found = existingId ? all.find((o) => o.id === existingId) : undefined;
   const isEdit = !!found;
-  const vak = Store.getActiveSubject()!;
+  // The vak of a sectie with one; a sectie with several asks.
+  const own = onlyVak(Store.getActiveSubject(), null);
   const obs: ObsForm = found
     ? structuredClone(found)
     : {
@@ -92,10 +94,10 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
         uitleg: '',
         leeradvies: '',
         schoolsoort: [],
-        subjects: [vak],
+        subjects: own,
         jaarlagen: [],
       };
-  const subjects = obs.subjects?.length ? obs.subjects : [vak];
+  const subjects = obs.subjects?.length ? obs.subjects : own;
   obs.subjects = subjects;
   // Not every school year could be read (review 37 m2): fail closed, as if it were used.
   const incomplete = isEdit && (Store.obsUsageIncomplete() as boolean);

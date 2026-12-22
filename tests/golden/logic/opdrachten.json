@@ -31,6 +31,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -38,7 +41,7 @@
         [
           {
             "vakken": [
-              "nat"
+              "1023"
             ]
           },
           {
@@ -46,6 +49,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -53,7 +59,7 @@
         [
           {
             "vakken": [
-              "wisb"
+              "1025"
             ]
           },
           {
@@ -61,6 +67,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           false
@@ -68,7 +77,7 @@
         [
           {
             "vakken": [
-              "wi"
+              "x-wisob"
             ]
           },
           {
@@ -76,6 +85,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           false
@@ -83,8 +95,8 @@
         [
           {
             "vakken": [
-              "bio",
-              "nat"
+              "1018",
+              "1023"
             ]
           },
           {
@@ -92,6 +104,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -107,6 +122,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -122,6 +140,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -138,6 +159,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           false
@@ -153,6 +177,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           true
@@ -169,6 +196,9 @@
             "jaarlaag": "3",
             "schoolsoort": [
               "Havo"
+            ],
+            "vakken": [
+              "1023"
             ]
           },
           false
@@ -180,6 +210,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           true
@@ -187,7 +220,7 @@
         [
           {
             "vakken": [
-              "nat"
+              "1023"
             ]
           },
           {
@@ -195,6 +228,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -202,7 +238,7 @@
         [
           {
             "vakken": [
-              "wisb"
+              "1025"
             ]
           },
           {
@@ -210,6 +246,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           true
@@ -217,7 +256,7 @@
         [
           {
             "vakken": [
-              "wi"
+              "x-wisob"
             ]
           },
           {
@@ -225,6 +264,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -232,8 +274,8 @@
         [
           {
             "vakken": [
-              "bio",
-              "nat"
+              "1018",
+              "1023"
             ]
           },
           {
@@ -241,6 +283,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -256,6 +301,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -271,6 +319,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -287,6 +338,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           true
@@ -302,6 +356,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           false
@@ -318,6 +375,9 @@
             "jaarlaag": "4",
             "schoolsoort": [
               "Vwo"
+            ],
+            "vakken": [
+              "1025"
             ]
           },
           true
@@ -333,7 +393,7 @@
         [
           {
             "vakken": [
-              "nat"
+              "1023"
             ]
           },
           {
@@ -345,7 +405,7 @@
         [
           {
             "vakken": [
-              "wisb"
+              "1025"
             ]
           },
           {
@@ -357,7 +417,7 @@
         [
           {
             "vakken": [
-              "wi"
+              "x-wisob"
             ]
           },
           {
@@ -369,8 +429,8 @@
         [
           {
             "vakken": [
-              "bio",
-              "nat"
+              "1018",
+              "1023"
             ]
           },
           {
@@ -444,52 +504,67 @@
         [
           {},
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
         [
           {
             "vakken": [
-              "nat"
+              "1023"
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
         [
           {
             "vakken": [
-              "wisb"
+              "1025"
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           false
         ],
         [
           {
             "vakken": [
-              "wi"
+              "x-wisob"
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           false
         ],
         [
           {
             "vakken": [
-              "bio",
-              "nat"
+              "1018",
+              "1023"
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
@@ -500,7 +575,10 @@
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
@@ -511,7 +589,10 @@
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
@@ -523,7 +604,10 @@
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
@@ -534,7 +618,10 @@
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ],
@@ -546,7 +633,10 @@
             ]
           },
           {
-            "subject": "nat"
+            "subject": "nat",
+            "vakken": [
+              "1023"
+            ]
           },
           true
         ]

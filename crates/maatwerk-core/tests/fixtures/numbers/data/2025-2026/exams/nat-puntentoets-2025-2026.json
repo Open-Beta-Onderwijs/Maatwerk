@@ -37,7 +37,9 @@
     "obs-1756713600101"
   ],
   "subject": "nat",
-  "volgnummer": 352,
+  "vakken": [
+    "1023"
+  ],
   "_meta": {
     "rev": 1,
     "createdBy": "gebr-1756713600001",
@@ -46,5 +48,10 @@
     "updatedAt": "2025-10-12T08:00:00.000Z"
   },
   "kind": "toets",
-  "diagnostic": false
+  "diagnostic": false,
+  "groepen": [
+    "3a-nat-2025-2026",
+    "3-nat-cluster-2025-2026"
+  ],
+  "volgnummer": 306
 }

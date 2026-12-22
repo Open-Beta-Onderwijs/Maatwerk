@@ -66,14 +66,18 @@ describe('syllabus', () => {
     'Natuurkunde vwo 2026.pdf',
   ];
   it('preselects the newest file naming vak and schoolsoort', () => {
-    expect(preselectSyllabus(files, ['nat'], ['havo'])).toBe('Natuurkunde havo 2026.pdf');
-    expect(preselectSyllabus(files, ['bio'], ['havo'])).toBeNull();
+    expect(preselectSyllabus(files, ['Natuurkunde'], ['havo'])).toBe('Natuurkunde havo 2026.pdf');
+    expect(preselectSyllabus(files, ['Biologie'], ['havo'])).toBeNull();
   });
   it('describes the others', () => {
     const pre = 'Natuurkunde havo 2026.pdf';
-    expect(syllabusSubtitle(pre, ['nat'], ['havo'], pre)).toContain('voorgeselecteerd');
-    expect(syllabusSubtitle('Natuurkunde vwo 2026.pdf', ['nat'], ['havo'], pre)).toBe('Zelfde vak');
-    expect(syllabusSubtitle('NLT havo vwo 2026.pdf', ['nat'], ['havo'], pre)).toBe('Ander vak');
+    expect(syllabusSubtitle(pre, ['Natuurkunde'], ['havo'], pre)).toContain('voorgeselecteerd');
+    expect(syllabusSubtitle('Natuurkunde vwo 2026.pdf', ['Natuurkunde'], ['havo'], pre)).toBe(
+      'Zelfde vak',
+    );
+    expect(syllabusSubtitle('NLT havo vwo 2026.pdf', ['Natuurkunde'], ['havo'], pre)).toBe(
+      'Ander vak',
+    );
   });
 });
 

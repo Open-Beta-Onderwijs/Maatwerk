@@ -20,7 +20,7 @@ describe('pathKind (rights::kind_of)', () => {
     expect(pathKind('2025-2026/groups/g.json').kind).toBe('group');
     expect(pathKind('2025-2026/exams/t.json').kind).toBe('exam');
     expect(pathKind('2025-2026/scores/bio/s.json')).toEqual({ kind: 'score', vak: 'bio' });
-    expect(pathKind('templates/rtti/wisb_4.json')).toEqual({ kind: 'rtti', vak: 'wi' });
+    expect(pathKind('templates/rtti/1025_4.json')).toEqual({ kind: 'rtti', vak: '1025' });
     expect(pathKind('opdrachten/o1/opdracht.json')).toEqual({
       kind: 'opdracht',
       id: 'o1',
@@ -45,21 +45,21 @@ describe('mayReadPath (Access::may_read)', () => {
     expect(mayReadPath(nat, '2025-2026/exams/t.json', { subject: 'bio' })).toBe(false);
     expect(mayReadPath(nat, 'rubrics/r.json', { subject: 'bio' })).toBe(false);
     expect(mayReadPath(nat, '2025-2026/scores/bio/s.json', null)).toBe(false);
-    expect(mayReadPath(nat, 'templates/rtti/nat_3.json', null)).toBe(true);
+    expect(mayReadPath(nat, 'templates/rtti/1023_3.json', null)).toBe(true);
     expect(mayReadPath(admin, '2025-2026/scores/bio/s.json', null)).toBe(true);
     expect(mayReadPath(nat, 'instellingen.json', null)).toBe(false);
     expect(mayReadPath(admin, 'instellingen.json', null)).toBe(true);
   });
 
-  it('a gast reads only the opdrachten of its vak (wiskunde variants included)', () => {
-    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['wisb'] })).toBe(true);
-    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['bio'] })).toBe(false);
+  it('a gast reads only the opdrachten of its vak (every vak of the sectie)', () => {
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['1025'] })).toBe(true);
+    expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', { vakken: ['1018'] })).toBe(false);
     // By its path alone, before the content is read (as an exam).
     expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', null)).toBe(true);
     expect(mayReadPath(gast, 'opdrachten/o/opdracht.json', {})).toBe(false);
     expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => null)).toBe(false);
-    expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(false);
-    expect(mayReadPath(nat, 'opdrachten/o/main.typ', null, () => ['bio'])).toBe(true);
+    expect(mayReadPath(gast, 'opdrachten/o/main.typ', null, () => ['1018'])).toBe(false);
+    expect(mayReadPath(nat, 'opdrachten/o/main.typ', null, () => ['1018'])).toBe(true);
   });
 });
 
@@ -129,17 +129,17 @@ describe('otherWriteRefusal (check_other_write)', () => {
 
   it('observaties: any of their vakken (decision 219); a shared one is not deleted', () => {
     expect(
-      otherWriteRefusal(nat, obs, { subjects: ['nat', 'bio'] }, { subjects: ['nat', 'bio'] }),
+      otherWriteRefusal(nat, obs, { subjects: ['1023', '1018'] }, { subjects: ['1023', '1018'] }),
     ).toBeNull();
     expect(
-      otherWriteRefusal(nat, obs, { subjects: ['bio'] }, { subjects: ['bio', 'nat'] }),
+      otherWriteRefusal(nat, obs, { subjects: ['1018'] }, { subjects: ['1018', '1023'] }),
     ).toMatch(/ander vak/);
-    expect(otherWriteRefusal(nat, obs, { subjects: ['nat'] }, { subjects: ['bio'] })).toMatch(
+    expect(otherWriteRefusal(nat, obs, { subjects: ['1023'] }, { subjects: ['1018'] })).toMatch(
       /eigen vak/,
     );
-    expect(otherWriteRefusal(nat, obs, { subjects: ['nat', 'bio'] }, null)).toMatch(
+    expect(otherWriteRefusal(nat, obs, { subjects: ['1023', '1018'] }, null)).toMatch(
       /ook bij een ander vak/,
     );
-    expect(otherWriteRefusal(nat, obs, { subjects: ['nat'] }, null)).toBeNull();
+    expect(otherWriteRefusal(nat, obs, { subjects: ['1023'] }, null)).toBeNull();
   });
 });

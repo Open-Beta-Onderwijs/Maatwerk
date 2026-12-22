@@ -33,25 +33,28 @@ beforeEach(() => {
 });
 
 describe('filter-bar state (review 50 B1)', () => {
-  it('"Wis filters" keeps a wiskunde teacher on the wiskunde jaarlagen', async () => {
+  it('"Wis filters" turns every vak of the sectie on again', async () => {
     await bar.initFilterBar(wiTeacher, 'wi');
-    bar.getJaarlagFilter().delete('WisB');
+    (bar.getVakFilter()!.on as Set<string>).delete('1025');
     bar.clearFilters();
-    expect([...bar.getJaarlagFilter()].sort()).toEqual(['OB', 'WisA', 'WisB', 'WisC', 'WisD']);
-    expect(bar.groupsFor('toetsen', true).map((g) => g.id)).toContain('klas');
-    const last = saves.at(-1) as { jaarlagen: string[] };
-    expect(last.jaarlagen).toContain('WisB');
-    expect(last.jaarlagen).not.toContain('1');
+    const all = ['x-wisob', '1024', '1025', '1026', '1027'];
+    expect([...bar.getVakFilter()!.on].sort()).toEqual([...all].sort());
+    expect(bar.groupsFor('toetsen', true).map((g) => g.id)).toContain('subvak');
+    const last = saves.at(-1) as { vakken: string[]; jaarlagen: string[] };
+    expect(last.vakken).toContain('1025');
+    expect(last.jaarlagen).toContain('1');
   });
 
-  it('saved jaarlagen that are not options of this vak are dropped at login', async () => {
-    saved.value = { jaarlagen: ['1', '2', '3', '4', '5', '6'] };
+  it('saved keys of before 1.3 or another sectie are dropped at login', async () => {
+    saved.value = { jaarlagen: ['OB', 'WisB'], vakken: ['1023'] };
     await bar.initFilterBar(wiTeacher, 'wi');
-    // None of the saved keys fits wiskunde: back to every option, not "Geen jaarlaag".
-    expect(bar.getJaarlagFilter().size).toBe(5);
-    saved.value = { jaarlagen: ['OB', '4'] };
+    // None of the saved keys fits: back to every option, not "Geen jaarlaag".
+    expect(bar.getJaarlagFilter().size).toBe(6);
+    expect(bar.getVakFilter()!.on.size).toBe(5);
+    saved.value = { jaarlagen: ['OB', '4'], vakken: ['1024', '1023'] };
     await bar.initFilterBar(wiTeacher, 'wi');
-    expect([...bar.getJaarlagFilter()]).toEqual(['OB']);
+    expect([...bar.getJaarlagFilter()]).toEqual(['4']);
+    expect([...bar.getVakFilter()!.on]).toEqual(['1024']);
   });
 
   it('the admin\'s "Wis filters" sets the Vak back to every vak', async () => {

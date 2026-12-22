@@ -107,7 +107,7 @@ test.describe('opdracht versions (step 52b)', () => {
       page,
       (m) => JSON.parse(m.peek('school.json') ?? '{}').minAppVersion,
     );
-    expect(min).toBe('0.45.0');
+    expect(min).toBe('1.3.0');
     expect(errors).toEqual([]);
   });
 

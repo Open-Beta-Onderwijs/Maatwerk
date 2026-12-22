@@ -25,7 +25,7 @@
     - heading "RTTI-uitleg" [level=3]
     - paragraph: Uitleg en leeradvies op het leerlingrapport en de toetsanalyseformulieren, per vak en jaarlaag.
     - text: Vak
-    - button "Natuurkunde ▾"
+    - button "Biologie ▾"
     - tablist "Jaarlaag":
       - tab "1" [selected]
       - tab "2"

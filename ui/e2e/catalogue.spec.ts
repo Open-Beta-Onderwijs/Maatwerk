@@ -43,6 +43,7 @@ import {
   TEACHER,
   viewSettled,
   withMock,
+  withRoles,
 } from './helpers';
 import { PO_ID, poSeed } from './po-seed';
 import { bootRenders, realRenders, stopRenderer } from './real-renders';
@@ -965,7 +966,7 @@ test('Gast', { tag: '@gast' }, async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('.subject-card').first()).toBeVisible();
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
-  await seedFiles(page, { 'school.json': { ...school, secties: { nat: { gast: true } } } });
+  await seedFiles(page, { 'school.json': withRoles(school, { nat: { gast: true } }) });
   await step(page, 'login', async () => {
     await page.goto('/');
     await chooseVak(page, 'nat');

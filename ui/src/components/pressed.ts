@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // Toggle buttons carry their state in the `selected` class (Schoolsoort, Jaarlaag, Periode,
-// Subcategorie, a question's Opgave, Max punten and RTTI). Review 20 m5: assistive technology
+// Vak, a question's Opgave, Max punten and RTTI). Review 20 m5: assistive technology
 // needs `aria-pressed` too. Instead of touching every place that toggles the class, the state is
 // mirrored: now, and on every later change or added button.
 
