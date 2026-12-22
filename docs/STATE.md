@@ -9,8 +9,8 @@ Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is whe
 
 Next: the next step of `PLAN.md` (M3.2), after the merge of M3.1.
 
-- Before the merge of M3.1 the user repeats `maatwerk-cli migrate --dry-run` on real data: the review
-  changed the planner after stop 1 (combinations, badges, notices).
+- The user repeated `maatwerk-cli migrate --dry-run` on real data after the review fixes
+  (2026-12-22): looks good.
 - Note for M3.2: split `migrate_13.rs` first (review M3.1 n2).
 - Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
   under "Meer tonen"; the beroepsgerichte vakken belong there too.
