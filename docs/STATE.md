@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-22 (M3.2: a-e done)
+Last updated: 2026-12-22 (M3.2: a-f done, at stop 1)
 Branch: `step/M3.2-migration`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -41,7 +41,13 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
       nothing. The result equals the 1.3 fixtures but for the order of `groepen` and ties within a
       periode (the migration keeps the old order), and the Klassieke talen sectie.
 
-**Next action:** f. The docs, then stop 1.
+- [x] f. `data-files-v3.md` (the migration), `rights.md`, `business-rules.md`, `manual-test.md`
+      (M-MIG13), release notes `1.3.0.md` and Nieuw in deze versie.
+
+**Next action:** wait for the user's OK on `docs/notes/M3.2-numbers.md` (stop 1). Then stop 2: build
+the exe (`npm run build:exe`) for the user's check on a copy of real data. PR #25: the macOS job
+failed on `driver_reports_external_writes_but_not_own_writes` (a late event for `config.json`, no
+code of M3.1) and was started again.
 
 To tell the user at stop 1: in `school` the wiskunde exams are taken by other students than before
 (so those numbers differ by the fixture, not by a rule); ARIA snapshots that changed outside the
@@ -58,4 +64,5 @@ under "Meer tonen"; the beroepsgerichte vakken belong there too.
 
 ## Open questions
 
-None.
+1. Stop 1: are the number differences in `docs/notes/M3.2-numbers.md` fine (the trend by periode; an
+   onderbouw wiskunde group counts only its own vak)?

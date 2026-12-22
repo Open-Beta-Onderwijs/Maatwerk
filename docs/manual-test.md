@@ -20,6 +20,26 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 4. The app converts no older folder any more (step 54b, M-MIG-6): open the copy with Maatwerk 0.47
    first, and a folder of the old app (v1) with 0.29 before that (`docs/archive/phase-2/cutover-runbook.md`).
 
+## Migration to 1.3 (M-MIG13)
+
+Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
+
+- [ ] **M-MIG13-1** Start 1.3: the screen "Maatwerk 1.3 werkt de gegevensmap bij" with five steps
+      (the first takes about a minute), then "De gegevensmap is bijgewerkt" with the counts and the
+      list of old and new toetsnummers. "Verder naar inloggen" opens the login screen.
+- [ ] **M-MIG13-2** After it: the cards, the rapport and Berichten show the new numbers; every
+      groep, toets, observatie and opdracht is there under the right vak; the grades of a few
+      students are the same as in 1.2. `snapshots\` has `voor-1.3 <date>.zip`.
+- [ ] **M-MIG13-3** Close and start again: straight to the login screen.
+- [ ] **M-MIG13-4** Start 1.2 on the migrated copy: it refuses the folder ("nieuwere versie van
+      Maatwerk (schemaversie 5)"). With 1.2 open while 1.3 migrates: 1.2 becomes read-only.
+- [ ] **M-MIG13-5** Two PCs start 1.3 at once on a shared copy: one migrates, the other says "Een
+      collega werkt de map al bij" with the PC's name and goes on by itself. Afsluiten closes it.
+- [ ] **M-MIG13-6** End Maatwerk in Task Manager during "Toetsnummers per categorie" and start it
+      again: it goes on and ends as in 1 (a PC's own claim is not waited for).
+- [ ] **M-MIG13-7** Restore one toets from `voor-1.3 <date>.zip` in Beheer › Gegevens: it comes back
+      with its new number and vak.
+
 ## Start (M-START)
 
 - [ ] **M-START-1** The window is titled "Maatwerk", 1280x800, no menu bar, Maatwerk icon in the
@@ -27,7 +47,7 @@ The log is in `%LOCALAPPDATA%\nl.openbetaonderwijs.maatwerk\logs\maatwerk.<date>
 - [ ] **M-START-2** The startup screen shows the subjects; after picking one, the teachers of that
       subject and the admin badge (with photos). Picking a teacher asks the PIN (M-PIN) and then
       opens Leerlingen with the last-used year.
-- [ ] **M-START-3** Unusable data folder: on a copy of a 0.47 folder change `"schema_version": 4`
+- [ ] **M-START-3** Unusable data folder: on a copy of a 1.3 folder change `"schema_version": 5`
       in `config.json` to `99`. Expect the screen "Maatwerk kan de gegevensmap
       niet openen" with "nieuwere versie van Maatwerk (schemaversie 99)", the folder, and
       "Opnieuw proberen". Fix the file, click the button: the app restarts and opens normally.

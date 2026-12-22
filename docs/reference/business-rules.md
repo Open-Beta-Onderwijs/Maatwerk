@@ -407,7 +407,8 @@ gradient from yellow to green) (`utils/grades.js:48-56`, `screens/toetsen.js:395
   (`screens/observaties.js:199-210`). Saving requires at least one schoolsoort, one vak and one
   jaarlaag (`screens/observaties.js:349-364`).
 - Subject match: `obs.subjects` (or the legacy `obs.subject`) contains the subject. For `wi`, any
-  of `wisob, wisa, wisb, wisc, wisd` matches (`store.js:216-224`).
+  of `wisob, wisa, wisb, wisc, wisd` matches (`store.js:216-224`). From 1.3 `subjects` holds
+  vakcodes, and one of them must be a vak of the exam.
 - Offered on an exam (exam editor) when the observatie's `jaarlagen` contains the exam's jaarlaag
   **and** (`obs.schoolsoort` is empty, or it overlaps the exam's schoolsoort)
   (`modals/toets-edit.js:379-386`). An empty `jaarlagen` means "never offered". Compare
@@ -421,7 +422,7 @@ gradient from yellow to green) (`utils/grades.js:48-56`, `screens/toetsen.js:395
 ### 7.2 Opdracht ↔ exam fit — `opdrachtMatchesExam` (`store.js:1215-1226`)
 
 ```
-vakOk = vakken empty || any(v == subject)   (subject 'wi': v ∈ WI_VARIANTS)
+vakOk = vakken empty || any(v ∈ exam.vakken)   (vakcodes, from 1.3)
 jlOk  = jaarlagen empty || !exam.jaarlaag || jaarlagen.map(String).includes(String(exam.jaarlaag))   // element-wise, store.js:1221
 ssOk  = schoolsoort empty || exam.schoolsoort empty || overlap
 fit   = vakOk && jlOk && ssOk
@@ -583,17 +584,17 @@ parseGroupName(...).subcategory, docenten, student_ids: [] }`. Wiskunde subcateg
 
 ## 10. Date / time dependence
 
-| Rule                                                                                                                                                            | Ref                                                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `currentSchoolYear()`: local time; `getMonth() >= 7` (August or later) → `"Y-(Y+1)"`, else `"(Y-1)-Y"`. The school year turns over on **1 August**, local time. | `store.js:369-373`                                                                                                           |
-| `activeYear` = `config.json.activeYear`, falling back to `currentSchoolYear()` when there is no config. It is not advanced automatically.                       | `store.js:338-340`, `:359-366`, `:326-327`                                                                                   |
-| Year folders are `^\d{4}-\d{4}$`, listed newest first.                                                                                                          | `_reference/main.js:124-134`                                                                                                 |
-| Year screens add `activeYear` to the year list even when its folder does not exist yet.                                                                         | `screens/toetsen.js:53`, `screens/groepen.js:38`, `screens/leerlingen.js:38`                                                 |
-| History is sorted by `academic_year` (string), then `volgnummer`.                                                                                               | `store.js:651-655`, `:1127-1131`                                                                                             |
-| `volgnummer` of a new exam = `jaarlaag·100 + max(volgnummer % 100 of exams with the same jaarlaag) + 1`. Resits copy it from the parent.                        | `store.js:533-544`                                                                                                           |
-| `_meta.createdAt/updatedAt` = `new Date().toISOString()`.                                                                                                       | `store.js:90-102`                                                                                                            |
-| Ids from `Date.now()`: `obs-<ts>`, `opdracht_<ts>`, `cijfer-<ts>`, `gebr-<ts>`.                                                                                 | `screens/observaties.js:201`, `screens/opdrachten.js:358`, `modals/opdrachten-genereren.js:469`, `screens/gebruikers.js:220` |
-| Exam id = `<subject>-<slug(title)>-<year>`, where the slug maps runs of non-`[a-z0-9]` characters (after lowercasing) to `-`, so accented letters are dropped.  | `store.js:757-763`                                                                                                           |
+| Rule                                                                                                                                                                                                                                                                                                          | Ref                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `currentSchoolYear()`: local time; `getMonth() >= 7` (August or later) → `"Y-(Y+1)"`, else `"(Y-1)-Y"`. The school year turns over on **1 August**, local time.                                                                                                                                               | `store.js:369-373`                                                                                                           |
+| `activeYear` = `config.json.activeYear`, falling back to `currentSchoolYear()` when there is no config. It is not advanced automatically.                                                                                                                                                                     | `store.js:338-340`, `:359-366`, `:326-327`                                                                                   |
+| Year folders are `^\d{4}-\d{4}$`, listed newest first.                                                                                                                                                                                                                                                        | `_reference/main.js:124-134`                                                                                                 |
+| Year screens add `activeYear` to the year list even when its folder does not exist yet.                                                                                                                                                                                                                       | `screens/toetsen.js:53`, `screens/groepen.js:38`, `screens/leerlingen.js:38`                                                 |
+| History is sorted by `academic_year` (string), then `volgnummer`.                                                                                                                                                                                                                                             | `store.js:651-655`, `:1127-1131`                                                                                             |
+| `volgnummer` of a new exam (from 1.3) = `jaarlaag·100 + max(volgnummer % 100 of the exams of the same category) + 1`; the category is sectie, jaarlaag, schoolsoorten and vakken, with the combinations of the sectie. Resits copy it from the parent. The badge puts letters before it (`HV301`, `VG5AC03`). | `domain/categories.ts`, `ids.ts`                                                                                             |
+| `_meta.createdAt/updatedAt` = `new Date().toISOString()`.                                                                                                                                                                                                                                                     | `store.js:90-102`                                                                                                            |
+| Ids from `Date.now()`: `obs-<ts>`, `opdracht_<ts>`, `cijfer-<ts>`, `gebr-<ts>`.                                                                                                                                                                                                                               | `screens/observaties.js:201`, `screens/opdrachten.js:358`, `modals/opdrachten-genereren.js:469`, `screens/gebruikers.js:220` |
+| Exam id = `<subject>-<slug(title)>-<year>`, where the slug maps runs of non-`[a-z0-9]` characters (after lowercasing) to `-`, so accented letters are dropped.                                                                                                                                                | `store.js:757-763`                                                                                                           |
 
 ---
 
