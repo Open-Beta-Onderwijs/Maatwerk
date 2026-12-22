@@ -2,7 +2,7 @@
 
 //! The plan of the migration to 1.3 (M3 decisions 36, 37, 41, 43, 47, 57-59, 62, 63, 68, 69):
 //! [`Folder::read`] reads a 1.2 folder, [`plan`] works out, without I/O, what every file becomes.
-//! Nothing is written here: `maatwerk-cli migrate --dry-run` prints the plan, M3.2 carries it out.
+//! Planning writes nothing: `maatwerk-cli migrate --dry-run` prints the plan, [`run()`] carries it out.
 //!
 //! Which groups take an exam (M3 decision 47) is read from the data. The rule of 1.2 (one shared
 //! schoolsoort) also gives a havo exam to the havo/vwo class next to it, so: the groups of the
@@ -12,6 +12,7 @@
 
 use std::collections::BTreeSet;
 
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::ids::{text, text_list};
@@ -20,14 +21,17 @@ use crate::vakken::model::{SCHOOLSOORTEN, SchoolVakken, has_vakken, problems};
 mod derive;
 mod exams;
 mod read;
+mod run;
 pub use derive::{Basis, Pair};
 use derive::{WIS_OB, WIS_VMBO, vak_code};
 use exams::plan_exams;
 pub use read::{Folder, Year};
 use read::{onderbouw, read_exams, read_group};
+pub(crate) use run::convert;
+pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, needed, run};
 
 /// What a group becomes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GroupPlan {
     pub year: String,
     pub id: String,
@@ -38,7 +42,7 @@ pub struct GroupPlan {
 }
 
 /// What an exam becomes.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExamPlan {
     pub year: String,
     pub id: String,
@@ -56,14 +60,14 @@ pub struct ExamPlan {
 }
 
 /// The vakcodes an observatie or opdracht gets.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ItemPlan {
     pub id: String,
     pub vakken: Vec<String>,
 }
 
 /// Everything the migration will write.
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct Plan {
     pub school: SchoolVakken,
     pub groups: Vec<GroupPlan>,
@@ -74,6 +78,7 @@ pub struct Plan {
     /// `templates/rtti/` file names, old and new; an old one can have several new ones.
     pub rtti: Vec<(String, String)>,
     /// The pairs that were weighed for the combinations.
+    #[serde(skip)]
     pub pairs: Vec<Pair>,
     /// To look at; the migration goes on.
     pub notices: Vec<String>,

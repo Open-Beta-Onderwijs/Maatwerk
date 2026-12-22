@@ -44,6 +44,10 @@ pub(crate) const PRESENCE_DIR: &str = "aanwezigheid";
 /// 41b. Apps before 0.33 refuse it at start ("nieuwere versie").
 pub(crate) const ENCRYPTED_VERSION: u64 = 4;
 
+/// The `schema_version` from 1.3 on: vakcodes everywhere (M3 decision 65). A folder with
+/// [`ENCRYPTED_VERSION`] opens too, to be migrated (`migrate_13`).
+pub(crate) const SCHEMA_VERSION: u64 = 5;
+
 /// Why a folder from before 0.47 does not open (decision 201): no migration code is left
 /// (step 54b); Maatwerk 0.47 normalises such a folder.
 pub const OLDER_FOLDER: &str = "Deze gegevensmap is van een oudere Maatwerk-versie en wordt niet \
@@ -1058,8 +1062,8 @@ fn is_photo(rel: &RelPath) -> bool {
 
 /// C1 (step 54b): whether this build opens the data folder `root`, from what is on disk.
 ///
-/// - `config.json` with [`ENCRYPTED_VERSION`] and [`NORMALISED_MARKER`]: yes.
-/// - An older version, none, or version 4 without the marker: [`Error::UnsupportedFolder`]
+/// - `config.json` with [`ENCRYPTED_VERSION`] or [`SCHEMA_VERSION`] and [`NORMALISED_MARKER`]: yes.
+/// - An older version, none, or one of these without the marker: [`Error::UnsupportedFolder`]
 ///   ([`OLDER_FOLDER`]); a newer or odd one: [`Error::UnsupportedSchema`].
 /// - No readable `config.json`: an encrypted folder that has not synced it yet (a key file, its
 ///   copy or encrypted names) opens, so does a new, empty folder; a folder with data and nothing
@@ -1095,12 +1099,12 @@ pub(crate) fn check_folder(root: &Path) -> Result<()> {
     match config.get("schema_version") {
         None | Some(Value::Null) => Err(Error::UnsupportedFolder),
         Some(Value::Number(n)) => match n.as_u64() {
-            Some(ENCRYPTED_VERSION)
+            Some(ENCRYPTED_VERSION | SCHEMA_VERSION)
                 if config.get(NORMALISED_MARKER) == Some(&Value::Bool(true)) =>
             {
                 Ok(())
             }
-            Some(v) if v <= ENCRYPTED_VERSION => Err(Error::UnsupportedFolder),
+            Some(v) if v <= SCHEMA_VERSION => Err(Error::UnsupportedFolder),
             _ => Err(Error::UnsupportedSchema {
                 found: n.to_string(),
             }),

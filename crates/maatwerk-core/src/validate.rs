@@ -15,7 +15,7 @@ use crate::integrity::{self, StampState};
 use crate::opdracht_images::IMAGE_EXTS;
 use crate::paths::{RelPath, is_year_name};
 use crate::storage::atomic::{read_retrying, read_text_retrying};
-use crate::storage::{Codec, ENCRYPTED_VERSION, Entry, OLDER_FOLDER, walk_all_with_skipped};
+use crate::storage::{Codec, Entry, OLDER_FOLDER, SCHEMA_VERSION, walk_all_with_skipped};
 use crate::total_exam::{is_total_exam, total_exam_problem};
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
@@ -86,7 +86,7 @@ pub fn validate(root: &Path) -> Result<ValidationReport> {
         Err(Error::UnsupportedFolder) => Some(OLDER_FOLDER.to_owned()),
         Err(Error::UnsupportedSchema { found }) => Some(format!(
             "De gegevensmap heeft versie {found}; deze Maatwerk gebruikt versie \
-             {ENCRYPTED_VERSION}. Gebruik de nieuwste versie van Maatwerk."
+             {SCHEMA_VERSION}. Gebruik de nieuwste versie van Maatwerk."
         )),
         Err(e) => return Err(e),
     };

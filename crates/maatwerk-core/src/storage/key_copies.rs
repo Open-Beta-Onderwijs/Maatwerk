@@ -325,8 +325,7 @@ mod tests {
         let cache = tmp.path().join("cache");
         let root = folder(tmp.path(), "a");
         let s = Storage::open_with_lock_dir(&root, &tmp.path().join("locks")).unwrap();
-        let at = time::macros::datetime!(2026-11-29 08:15);
-        crate::snapshots::write_zip_of(&root, s.codec(), at).unwrap();
+        crate::snapshots::write_zip_of(&root, s.codec(), "2026-11-29 0815").unwrap();
         drop(s);
         fs::remove_file(root.join(KEY_FILE)).unwrap();
         fs::remove_file(root.join("snapshots").join(KEY_FILE)).unwrap();

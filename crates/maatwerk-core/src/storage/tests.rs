@@ -972,13 +972,12 @@ fn schema_version_c1() {
     fs::write(data.join("config.json"), "{\"half").unwrap();
     open().unwrap(); // unreadable (still syncing?) in a folder without data does not block
     // Current, but without its key file it does not open.
-    fs::write(
-        data.join("config.json"),
-        "{\"schema_version\": 4, \"genormaliseerd\": true}",
-    )
-    .unwrap();
-    assert_eq!(code(), Some("key_file"));
-    for v in ["5", "99", "\"1\"", "1.5"] {
+    for v in [4, 5] {
+        let config = format!("{{\"schema_version\": {v}, \"genormaliseerd\": true}}");
+        fs::write(data.join("config.json"), config).unwrap();
+        assert_eq!(code(), Some("key_file"), "{v}");
+    }
+    for v in ["6", "99", "\"1\"", "1.5"] {
         fs::write(
             data.join("config.json"),
             format!("{{\"schema_version\": {v}}}"),

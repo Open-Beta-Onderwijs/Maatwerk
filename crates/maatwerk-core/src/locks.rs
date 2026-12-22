@@ -133,7 +133,7 @@ thread_local! {
 
 /// Runs `f` with the edit locks lifted on this thread: "Herstellen uit snapshot" is a repair
 /// (it puts back a version that existed), not an edit, and so is `maatwerk-cli admin reset-pin`
-/// (the admin guard, M2.1). Nothing else may call it (tests set up older shapes with it).
+/// (the admin guard, M2.1), and the migration to 1.3 (`migrate_13::run`, M3.2). Nothing else may call it (tests set up older shapes with it).
 pub(crate) fn unlocked<T>(f: impl FnOnce() -> Result<T>) -> Result<T> {
     struct Reset(bool);
     impl Drop for Reset {

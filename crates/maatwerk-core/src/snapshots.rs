@@ -24,7 +24,7 @@ use crate::error::{Error, Result};
 use crate::integrity::{self, StampState};
 use crate::paths::{RelPath, display_path};
 use crate::storage::atomic::{MAX_READ_BYTES, is_too_large, read_all_capped, read_retrying};
-use crate::storage::{Codec, Expect, Storage, stamp_meta};
+use crate::storage::{Codec, Expect, SCHEMA_VERSION, Storage, stamp_meta};
 
 pub(crate) const DIR: &str = "snapshots";
 pub(crate) const STATE_FILE: &str = "snapshots/state.json";
@@ -132,6 +132,11 @@ impl Settings {
     }
 }
 
+/// What the name of the backup before the migration to 1.3 starts with (M3 decision 67). It is
+/// restorable as any snapshot, but outside the retention: never removed, and no snapshot of its
+/// day, week or month.
+const BACKUP_PREFIX: &str = "voor-1.3 ";
+
 /// A snapshot zip in `snapshots/`, with the local time from its name.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Snapshot {
@@ -145,6 +150,7 @@ pub struct Snapshot {
 /// is a plain file name (review 7b M1).
 fn parse_name(name: &str) -> Option<PrimitiveDateTime> {
     let stem = name.strip_suffix(".zip")?;
+    let stem = stem.strip_prefix(BACKUP_PREFIX).unwrap_or(stem);
     let b = stem.as_bytes();
     if !stem.is_ascii() || b.len() < 15 || b[4] != b'-' || b[7] != b'-' || b[10] != b' ' {
         return None;
@@ -263,7 +269,7 @@ pub fn kinds(snapshots: &[Snapshot], settings: Settings) -> BTreeMap<String, Kin
         out: &mut BTreeMap<String, Kind>,
     ) {
         let mut seen = BTreeSet::new();
-        for s in snapshots {
+        for s in snapshots.iter().filter(|s| !is_backup(&s.name)) {
             if seen.len() >= count as usize {
                 break;
             }
@@ -300,13 +306,17 @@ pub fn kinds(snapshots: &[Snapshot], settings: Settings) -> BTreeMap<String, Kin
     out
 }
 
-/// Which snapshots to keep (`list` order, newest first): the newest one, and every one with a
-/// [`kinds`] entry.
+fn is_backup(name: &str) -> bool {
+    name.starts_with(BACKUP_PREFIX)
+}
+
+/// Which snapshots to keep (`list` order, newest first): the newest one, every one with a
+/// [`kinds`] entry and the backups from before a migration.
 pub(crate) fn keep(snapshots: &[Snapshot], settings: Settings) -> BTreeSet<String> {
     let mut out: BTreeSet<String> = kinds(snapshots, settings).into_keys().collect();
-    if let Some(first) = snapshots.first() {
-        out.insert(first.name.clone());
-    }
+    out.extend(snapshots.first().map(|s| s.name.clone()));
+    let backups = snapshots.iter().filter(|s| is_backup(&s.name));
+    out.extend(backups.map(|s| s.name.clone()));
     out
 }
 
@@ -489,18 +499,20 @@ fn release_claim(
 /// Zips [`contents`] to `snapshots/<time>.zip` (via `.zip.partial`, read back before the
 /// rename). Returns the name, the number of files and the zip's size.
 fn write_zip(storage: &Storage, at: PrimitiveDateTime) -> Result<(String, usize, u64)> {
-    write_zip_of(storage.data_dir().root(), storage.codec(), at)
+    write_zip_of(storage.data_dir().root(), storage.codec(), &base_name(at))
+}
+
+/// The backup before the migration to 1.3: `voor-1.3 <time>.zip`; returns its name.
+pub(crate) fn write_backup(storage: &Storage, now: OffsetDateTime) -> Result<String> {
+    let base = format!("{BACKUP_PREFIX}{}", base_name(local(now)));
+    let (name, _, _) = write_zip_of(storage.data_dir().root(), storage.codec(), &base)?;
+    Ok(name)
 }
 
 /// [`write_zip`] for the folder `root` read through `codec`, without a `Storage`.
-pub(crate) fn write_zip_of(
-    root: &Path,
-    codec: &Codec,
-    at: PrimitiveDateTime,
-) -> Result<(String, usize, u64)> {
+pub(crate) fn write_zip_of(root: &Path, codec: &Codec, base: &str) -> Result<(String, usize, u64)> {
     let dir = root.join(DIR);
     fs::create_dir_all(&dir).map_err(|e| io_err(&dir, e))?;
-    let base = base_name(at);
     let name = (1..)
         .map(|n| match n {
             1 => format!("{base}.zip"),
@@ -603,9 +615,9 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
         Err(e) => return Err(io_err(&path, e)),
     };
     let mut zip = ZipArchive::new(file).map_err(|e| io_err(&path, io::Error::other(e)))?;
-    if !is_normalised(&mut zip) {
+    let Some(version) = normalised_version(&mut zip) else {
         return Ok(None);
-    }
+    };
     let physical = storage.codec().physical(rel)?;
     let entry = match zip.by_name(physical.as_str()) {
         Ok(e) => e,
@@ -616,19 +628,32 @@ fn read_entry(storage: &Storage, snapshot: &str, rel: &RelPath) -> Result<Option
     let Ok(plain) = storage.codec().open(rel, buf) else {
         return Ok(None);
     };
-    Ok(serde_json::from_slice(&plain).ok())
+    let value: Option<Value> = serde_json::from_slice(&plain).ok();
+    // From before the migration to 1.3, in a folder after it: the file gets its 1.3 shape.
+    match value {
+        Some(value) if version < SCHEMA_VERSION && !crate::migrate_13::needed(storage)? => {
+            // A damaged copy stays one: the new shape gets a new stamp.
+            if integrity::check(&value) == StampState::Mismatch {
+                return Ok(None);
+            }
+            let new = crate::migrate_13::convert(storage, rel, value)?;
+            Ok(new.map(|v| integrity::stamped_text(&v).0))
+        }
+        value => Ok(value),
+    }
 }
 
-/// Whether the snapshot's `config.json` (stored plain) carries the 0.47 normalise marker.
-fn is_normalised(zip: &mut ZipArchive<File>) -> bool {
-    let Ok(entry) = zip.by_name("config.json") else {
-        return false;
-    };
+/// The `schema_version` in the snapshot's `config.json` (stored plain); `None` without the 0.47
+/// normalise marker.
+fn normalised_version(zip: &mut ZipArchive<File>) -> Option<u64> {
+    let entry = zip.by_name("config.json").ok()?;
     // Its declared size may lie: a crafted entry inflates at most the cap (05 m2).
-    read_all_capped(entry, MAX_READ_BYTES, 0).is_ok_and(|buf| {
-        serde_json::from_slice::<Value>(&buf)
-            .is_ok_and(|c| c.get(crate::storage::NORMALISED_MARKER) == Some(&Value::Bool(true)))
-    })
+    let buf = read_all_capped(entry, MAX_READ_BYTES, 0).ok()?;
+    let config: Value = serde_json::from_slice(&buf).ok()?;
+    if config.get(crate::storage::NORMALISED_MARKER) != Some(&Value::Bool(true)) {
+        return None;
+    }
+    config.get("schema_version")?.as_u64()
 }
 
 /// The newest snapshot holding an intact copy of the JSON file `rel`: a good stamp, or a copy
