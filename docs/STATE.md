@@ -19,7 +19,15 @@ Plan: `PLAN.md` section 4, "M3.2" (sub-tasks a-g, size XL; M3 decisions 36, 38, 
 - [x] Before a: `migrate_13.rs` split into `read.rs`, `exams.rs` and `derive.rs` (review M3.1 n2),
       no change in behaviour.
 
-**Next action:** a. The run (`Core::open`, claim, backup, the plan applied, `schema_version` 5).
+- [ ] a. The run: the core part is done (`migrate_13::run`): claim, backup `voor-1.3 <date>.zip`,
+      `minAppVersion`, the plan stored in `snapshots/migratie-1.3.json`, every file rewritten from
+      it, `schema_version` 5 last. A file from a 1.2 snapshot is converted with the stored plan when
+      it is restored. Not yet called by the app: see Next action.
+
+**Next action:** the readers first (c, then d and e), then the call in `Core::open` with b. If the
+app migrated now, its readers would still look for `subcategory`. With that call: the workspace
+version to 1.3.0 (an app that says 1.2.0 is read-only in a migrated folder) and new folders at
+`schema_version` 5 with vakken in `school.json`; `devtools.rs` follows.
 The user said (2026-12-22) to go on without asking until a stop: stop 1 comes after f.
 
 Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
