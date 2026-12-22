@@ -37,7 +37,8 @@
         "vakken": {
           "type": "array",
           "items": {
-            "enum": ["nat", "bio", "schk", "wi"]
+            "type": "string",
+            "description": "sectie key (nat, bio, schk, wi, or another sectie from 1.3)"
           }
         },
         "kleur": {

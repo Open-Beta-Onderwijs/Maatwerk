@@ -431,6 +431,10 @@ fn check_references(
     let exam_by = exams_by_id(json);
     messages::check(json, &users, &opdrachten, &rubrics, &exam_by, out);
     check_versie_groups(json, out);
+    let model = json
+        .get("school.json")
+        .filter(|s| crate::vakken::model::has_vakken(s))
+        .map(crate::vakken::model::SchoolVakken::read);
 
     for (&rel, value) in json {
         let (year, rest) = rel.split_once('/').unwrap_or(("", rel));
@@ -483,6 +487,9 @@ fn check_references(
                 if let Some(f) = absent_file(key) {
                     out.missing(rel, format!("{key} {f} ontbreekt"));
                 }
+            }
+            for problem in crate::vakken::model::problems(value) {
+                out.error(IssueKind::Shape, rel, problem);
             }
             // Step 7b: `secties: { <vak>: { voorzitter: <userId> } }`; step 35 adds
             // `secretaris`: an active teacher of the vak, not the voorzitter.
@@ -583,6 +590,10 @@ fn check_references(
                 }
             }
         } else if rest.starts_with("groups/") {
+            if let Some(model) = &model {
+                let vak = value.get("vak").and_then(Value::as_str);
+                check_item_vakken(rel, model, value, vak.as_slice(), out);
+            }
             for s in list("student_ids") {
                 if !students.contains(s) {
                     out.missing(rel, format!("Leerling {s} bestaat niet in {year}"));
@@ -604,6 +615,14 @@ fn check_references(
             }
         } else if rest.starts_with("exams/") {
             check_exam(rel, value, exams, &observaties, &opdrachten, out);
+            if let Some(model) = &model {
+                check_item_vakken(rel, model, value, &list("vakken"), out);
+            }
+            for g in list("groepen") {
+                if !files.contains(format!("{year}/groups/{g}.json").as_str()) {
+                    out.missing(rel, format!("Groep {g} bestaat niet"));
+                }
+            }
             if let Some(r) = crate::rubrics::exam_rubric_id(value)
                 && !rubrics.contains(r)
             {
@@ -618,6 +637,20 @@ fn check_references(
             check_po_scores(rel, year, value, &exam_by, out);
             check_removed_questions(rel, year, value, &exam_by, out);
         }
+    }
+}
+
+/// The vakcodes of a group or exam against the vakken of its sectie (1.3, M3 decision 58).
+fn check_item_vakken(
+    rel: &str,
+    model: &crate::vakken::model::SchoolVakken,
+    item: &Value,
+    vakken: &[&str],
+    out: &mut Found,
+) {
+    let sectie = item.get("subject").and_then(Value::as_str).unwrap_or("");
+    for problem in crate::vakken::model::item_problems(model, sectie, vakken) {
+        out.error(IssueKind::Reference, rel, problem);
     }
 }
 

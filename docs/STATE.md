@@ -27,10 +27,17 @@ Plan: `PLAN.md` section 4, "M3.1" (sub-tasks a-f, size L; M3 decisions 32-35, 37
       (profielvakken, profielmodules, keuzevakken) go behind "Meer tonen" too: a school has
       only a few (M3 decision 33 amended). (3) Schooljaar 2026-27 counts as exam year 2027.
 
-**Next action:** `CatalogueVak::is_extra` also returns true for `Groep::Beroepsgericht`, with
-its test and doc comment (`vakken/catalogue.rs`, `catalogue/tests.rs`); then sub-task b (the
-model in `maatwerk-core::vakken`, docs, schemas, `types.ts`). Note for M3.3: the mock
-`M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie under "Meer tonen".
+- [x] b. Model (2026-12-22): `vakken::model` (`SchoolVakken`, `problems`, `combination_problems`),
+      `validate-data` checks it when `school.json` has `vakken`; docs section "Vakken (1.3)",
+      schemas and samples (validated with ajv), `types.ts`. Tell the user at stop 1: `codes` is per
+      table (`havoVwo`, `vmbo`), not per schoolsoort; only `secties.<key>.vakken` says which sectie
+      a vak is in (no `sectie` field on the vak); two vakken without a badge letter are fine when
+      they share no schoolsoort.
+
+**Next action:** sub-task c (rights of the bestuur on `combinaties`; `storage::SUBJECTS` replaced by
+the secties of `school.json`). The user wants no waiting between sub-tasks: work on to stop 1.
+Note for M3.3: the mock `M3VakkenScherm.dc.html` names only vervallen, beproeving and OCW-licentie
+under "Meer tonen"; the beroepsgerichte vakken belong there too.
 
 ## Open questions
 

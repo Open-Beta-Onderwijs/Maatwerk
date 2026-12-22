@@ -91,21 +91,10 @@ pub fn column_schoolsoorten(column: &str) -> &'static [&'static str] {
     }
 }
 
-/// The schoolsoorten in the order of the UI (`ui/src/domain/schoolsoort.ts`).
-const SCHOOLSOORT_ORDER: [&str; 7] = [
-    "Vmbo-bb",
-    "Vmbo-kb",
-    "Vmbo-gl",
-    "Vmbo-tl",
-    "Havo",
-    "Vwo",
-    "Gymnasium",
-];
-
 impl CatalogueVak {
     /// The Maatwerk schoolsoorten this vak has a code for, in display order.
     pub fn schoolsoorten(&self) -> Vec<&'static str> {
-        SCHOOLSOORT_ORDER
+        super::model::SCHOOLSOORTEN
             .into_iter()
             .filter(|s| {
                 self.soorten
