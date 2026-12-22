@@ -105,14 +105,18 @@ fn exam_years_hide_vakken_past_their_last_exam() {
 }
 
 #[test]
-fn beproevingen_and_licence_vakken_are_extra() {
+fn beproevingen_licence_and_beroepsgerichte_vakken_are_extra() {
     let c = catalogue();
     assert!(c.find("1169").unwrap().beproeving);
     assert!(c.find("1169").unwrap().is_extra());
     let villa = c.find("0305").unwrap();
     assert_eq!(villa.groep, Groep::OcwLicentie);
     assert!(villa.is_extra());
+    let mut beroeps = c.vmbo.iter().filter(|v| v.groep == Groep::Beroepsgericht);
+    assert!(beroeps.clone().count() > 0);
+    assert!(beroeps.all(CatalogueVak::is_extra));
     assert!(!c.find("1018").unwrap().is_extra());
+    assert!(!c.get(Tabel::Vmbo, "0191").unwrap().is_extra());
 }
 
 #[test]

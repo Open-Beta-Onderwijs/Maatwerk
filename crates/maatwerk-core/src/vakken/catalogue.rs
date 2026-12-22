@@ -140,9 +140,10 @@ impl CatalogueVak {
         self.soorten.values().any(|y| y.current(exam_year))
     }
 
-    /// Behind "Meer tonen" in the picker (M3 decision 33): beproevingen and OCW-licence vakken.
+    /// Behind "Meer tonen" in the picker (M3 decision 33): beproevingen, OCW-licence vakken and
+    /// the vmbo beroepsgerichte vakken (a school has only a few of those).
     pub fn is_extra(&self) -> bool {
-        self.beproeving || self.groep == Groep::OcwLicentie
+        self.beproeving || matches!(self.groep, Groep::OcwLicentie | Groep::Beroepsgericht)
     }
 }
 
