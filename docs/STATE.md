@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.6: extra sub-tasks)
+Last updated: 2026-12-24 (M3.6: Stop 1)
 Branch: `step/M3.6-categorieen`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
@@ -22,10 +22,12 @@ from the CI of #29, which ran on the same code.
 - [x] a. Category headings.
 - [x] b. Leerlingen per group.
 - [x] c. Verzamelkaarten over combinations.
-- [ ] Stop 1: the numbers (`docs/notes/M3.6-numbers.md`).
-- [ ] Stop 2: the look. Then d.
+- [ ] Stop 1: the numbers. The note is ready (`docs/notes/M3.6-numbers.md`) and waits for the user.
+- [ ] Stop 2: the look (catalogue before/after).
+- [ ] d. `/step-finish`, and alongside the review the check for tests that no longer test anything because
+      the 1.3 data model does not allow their premise (user, 2026-12-24; `PLAN.md` M3.6 d).
 
-**Next action:** the first open box.
+**Next action:** the user's OK on Stop 1 and the questions below; then Stop 2.
 
 Gotchas:
 
@@ -38,3 +40,19 @@ Gotchas:
 
 1. (User, saved for M3.7) What looked wrong in the groups of `demo`? All 756 toetsen there have exactly the
    groups they were made for.
+2. The ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin` show the lists with the new
+   headings behind their menu. They are not in the plan's list of views, so they are not updated and fail in
+   e2e and CI. Recommendation: update them.
+3. "Leerlingen zonder groep" is long for a vak that not everyone takes (natuurkunde in `school`: 217 of 533
+   students). Now also limited to the jaarlagen of the sectie's vakken. Recommendation: leave out a jaarlaag
+   in which the sectie has no groups, and start these headings folded for klas 4-6.
+4. Provisional, to confirm at Stop 2:
+   - a search opens every heading, and folding during a search is not remembered; "Wis filters" keeps folding;
+   - the search on Leerlingen also finds the name of a group;
+   - Vorige/Volgende in the profile walk through the students as shown, from the clicked card;
+   - a student in both vakken of a combination (old data) counts in the first class; a toets of the other vak
+     has an empty cell in the overview;
+   - admin Groepen over all secties: jaarlaag, schoolsoort, sectie, vak, and the vak always in the heading;
+   - the students counted in a heading are those of the groups shown (the mock counts all).
+5. Generating opdrachten can still name an unticked group in its class heading (`ui/src/domain/opdrachten.ts`,
+   `studentGroup` over all groups). Not changed; suggestion: the same rule as M3 decision 110.

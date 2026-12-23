@@ -468,7 +468,10 @@ vak, verzamelkaarten over combined groups.
 - **Stop 1:** `/numbers-diff` (rapport, student cards per vak, verzamelkaarten over combinations) and
   the user's OK.
 - **Stop 2:** catalogue before/after.
-- **d. Finish:** `/step-finish`.
+- **d. Finish:** `/step-finish`. Alongside the review a check of the tests (user, 2026-12-24): which
+  ones no longer test anything, because the stricter 1.3 data model does not allow their premise any
+  more? List them for the user (file, test name, why the premise cannot happen); remove nothing before
+  the user's OK.
 
 **Views touched:** screen-leerlingen, screen-groepen, screen-toetsen(-po), admin-groepen,
 admin-leerlingen, verzamelkaart, groep-leerlingen, overzicht-\*.
