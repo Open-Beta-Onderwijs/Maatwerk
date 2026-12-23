@@ -2,7 +2,7 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.5: stop 1)
+Last updated: 2026-12-23 (M3.5: stop 1 approved)
 Branch: `step/M3.5-kop-en-filters`
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
@@ -20,31 +20,21 @@ without waiting for PR #28 (user, 2026-12-23): `main` is merged in once #28 is m
 - [x] c. Filters: radios per tab, "Leerlingen zonder groep", Soort resultaat (`8eec63b8`); "Eigen …" as a
       chip in its own commit after it. Data folder untouched: `filtersByUser.<user>.tabs` in
       `<userData>/session.json` (M3 decision 73).
-- [ ] **Stop 1:** `target\catalogue-M3.5\compare.html` (before = M3.4, `79a50d8c`) and `target\screens-M3.5\`
-      wait for the user.
-- [ ] After stop 1: the class results in the rapport follow the groups of the exam (M3 decision 102).
-      First a before/after table for the user's OK, then the change; goldens only after that OK.
+- [x] **Stop 1:** approved by the user (2026-12-23, M3 decisions 103, 104): the design, the choices built on
+      the way and re-recording three ARIA snapshots.
+- [ ] The class results in the rapport follow the groups of the exam (M3 decision 102): built and
+      committed locally, **not pushed**, awaiting the user's OK on the before/after table in
+      `docs/notes/M3.5-rapport-numbers.md` (examples: `target\rapport-M3.5\`). No golden differs.
 - [ ] d. `/step-finish`.
 
-**Next action:** the user's answer at stop 1 (questions below).
-
-Built as a proposal, awaiting the user (not decided; each is easy to change):
-
-1. "Eigen toetsen" (groepen, leerlingen) is a chip and goes with Wis filters, as in mock 133; decision
-   144 of 1.0 kept it out. Own commit.
-2. Jaarlaag stays shared by all tabs, as in 1.2; Schoolsoort, Vak, Eigen and Soort resultaat are per tab.
-   Wis filters clears its own tab and Jaarlaag.
-3. After the update Schoolsoort and Vak start at "Alle"; Eigen is taken over from 1.2.
-4. A "Havo / vwo" group is a choice of its own and not under "Havo" or "Vwo", as its heading in M3.6.
-5. Vak on Leerlingen: a student with groups by the vak of those groups, one without by the jaarlaag.
-6. "Alle" also shows groups and students without a schoolsoort; 1.2 never showed them.
-7. The admin's group "Vak" on Groepen is called "Sectie", as the vakken of the sectie are "Vak" now.
-8. Periode stays at the bottom on Toetsen (user, 2026-12-10); the mock does not have it.
+**Next action:** the user's approval of the rapport's before/after table (question 1 below). Then
+`/step-finish` for M3.5: it re-records the three snapshots; its PR comes after #28 is merged.
 
 Gotchas:
 
-- Three ARIA snapshots are red until the user decides (question 1): `exam-menu`, `user-menu-teacher`,
-  `user-menu-admin`. e2e in CI fails on them.
+- Three ARIA snapshots are red until `/step-finish` re-records them (approved, M3 decision 103; only these):
+  `exam-menu`, `user-menu-teacher`, `user-menu-admin`.
+  `npx playwright test aria --project=chromium -g "exam-menu|user-menu" --update-snapshots=changed`
 - The macOS CI job may get no runner, or fail on `driver_reports_external_writes_but_not_own_writes`
   (`ROADMAP.md` intake "Flaky watcher test on macOS").
 - On this PC the full Rust tests in the background were stopped once for low memory: run them per
@@ -54,6 +44,6 @@ Gotchas:
 
 ## Open questions
 
-1. Re-record the ARIA snapshots `exam-menu`, `user-menu-teacher` and `user-menu-admin`? They are not in the
-   plan's list of views, but show the new header and filters behind the menu; nothing else differs.
-   Recommended: yes. `npx playwright test aria --project=chromium -g "exam-menu|user-menu" --update-snapshots=changed`
+1. The class results in the rapport: are the numbers in `docs/notes/M3.5-rapport-numbers.md` OK? With it:
+   a student outside the groups gets no "beste 10%/20%" line (built so).
+2. The "beste 10%/20%" rule with ties (same note, options A-C). Recommended: A, leave it as it is.
