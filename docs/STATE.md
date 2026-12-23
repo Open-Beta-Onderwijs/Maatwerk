@@ -7,14 +7,13 @@ Branch: `step/M3.4-toetsen-groepen-nummering` (worktree `C:\Users\Matthias\git\m
 
 Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
 
-M3.3 is done, its PR (#27) is open: `docs/archive/M3/state/M3.3.md`, `docs/reviews/M3.3.md`. The user
-tries its exe on a copy of real data before the merge.
+M3.3 is merged (PR #27, 2026-12-23, tag `step-M3.3`): `docs/archive/M3/state/M3.3.md`,
+`docs/reviews/M3.3.md`.
 
 ## Step M3.4: Exams: groups, badge, numbering
 
 Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3 branch (user,
-2026-12-23): the macOS CI job may not get a runner. After the merge of #27: tag `step-M3.3` on the
-merge commit, push the tag, and merge `origin/main` into this branch (no rebase).
+2026-12-23); `origin/main` with the merge of #27 is merged in.
 
 - [x] Start: `npm run knip` in `CLAUDE.md`, the cross-spawn update in the `ROADMAP.md` intake.
 - [x] a. Groepen row.
