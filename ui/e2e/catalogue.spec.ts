@@ -976,6 +976,57 @@ test('Admin: Instellingen', { tag: '@instellingen' }, async ({ page }) => {
   }
 });
 
+test('Admin: Vakken en secties', { tag: '@instellingen' }, async ({ page }) => {
+  // The dialogs of M3.3, after the pages above so their numbers stay.
+  await loginAs(page, ADMIN);
+  await screen(page, 'instellingen');
+  const dialogOf = (item: string, name: string, open: () => Promise<void>) =>
+    step(page, name, async () => {
+      await settingsItem(page, item);
+      await open();
+      await dialog(page).waitFor();
+      await shot(page, name);
+      await closeDialog(page);
+    });
+  await dialogOf('vakken', 'Vakken uit de vakcodetabel', () =>
+    page.locator('#btn-vakcodetabel').click(),
+  );
+  await dialogOf('vakken', 'Eigen vak', () => page.locator('#btn-eigen-vak').click());
+  await dialogOf('vakken', 'Vak bewerken', async () => {
+    await page
+      .locator('#vakken-table tr[data-vak]')
+      .first()
+      .getByRole('button', { name: /Meer acties/ })
+      .click();
+    await page.getByRole('menuitem', { name: 'Bewerken' }).click();
+  });
+  await dialogOf('secties', 'Sectie toevoegen', () => page.locator('#btn-sectie').click());
+  await step(page, 'combinatie kiezen', async () => {
+    await settingsItem(page, 'combinaties');
+    await page.locator('#combi-sectie').selectOption('wi');
+    await page
+      .locator('.combi-card[data-soort="vakken"]')
+      .getByRole('button', { name: '+ Combinatie' })
+      .click();
+    await shot(page, 'Combinatie kiezen');
+  });
+  await step(page, 'groepen zonder vak', async () => {
+    const path = '2025-2026/groups/zonder-vak.json';
+    const group = { id: 'zonder-vak', name: '4 extra', jaarlaag: '4', subject: 'wi' };
+    await seedFiles(page, {
+      [path]: { ...group, schoolsoort: ['Vwo'], docenten: [], student_ids: [] },
+    });
+    await loginAs(page, ADMIN);
+    await screen(page, 'groepen');
+    await page.locator('#groepen-zonder-vak').waitFor();
+    await shot(page, 'Admin: Groepen zonder vak');
+    await page.locator('#groepen-zonder-vak').getByRole('button').first().click();
+    await dialog(page).waitFor();
+    await shot(page, 'Groep bewerken: vak kiezen');
+    await closeDialog(page);
+  });
+});
+
 test('Gast', { tag: '@gast' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');

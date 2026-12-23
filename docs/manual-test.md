@@ -228,9 +228,9 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 ## Splash and login (M-LOG, 0.17)
 
 - [ ] **M-LOG-1** Start the exe: no white flash; the splash (wordmark, moving bar, "Gegevens
-      laden…", version at the bottom) shows until the vak tiles are there. On a slow PC or a slow
+      laden…", version at the bottom) shows until the sectie tiles are there. On a slow PC or a slow
       network share it stays longer; on a fast one it may only flicker.
-- [ ] **M-LOG-2** Login: the tiles move up and shrink when a vak is chosen, the users fade in per
+- [ ] **M-LOG-2** Login: the tiles become a strip at the top when a sectie is chosen, the users fade in per
       group; clicking the chosen tile again goes back. A user: the avatar flies to the left of the
       PIN block; "← Andere gebruiker" (or Escape) flies it back. First login: two fields, the
       recovery codes for the admin. Windows "Animaties weergeven" off (reduced motion): fades only.
@@ -320,6 +320,19 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 - [ ] **M-ADM-2** School: edit naam/ondertitel/motto, schoolsoort buttons, logo (PNG/JPG/SVG)
       and watermark (SVG). A `.bmp` logo gets "Bestandstype .bmp wordt niet ondersteund". The
       rapport (M-TOE-5) shows the new logo and watermark.
+
+- [ ] **M-ADM-3** Instellingen › Vakken: "+ Uit vakcodetabel…" (search, both tabs, "Meer tonen"), "+ Eigen
+      vak…", ⋮ › Bewerken and Verwijderen; a vak in use cannot be removed.
+- [ ] **M-ADM-4** Instellingen › Secties: a new sectie with an emoji gets a vak; the order of the vakken,
+      voorzitter and secretaris are saved with "Opslaan"; the login screen shows the new tile. Only an
+      empty sectie can be removed.
+- [ ] **M-ADM-5** Instellingen › Combinatievakken / -groepen, as admin and as voorzitter: "Accepteren" after
+      the migration. Combine two schoolsoorten that both have toetsen this school year: the list shows
+      the old and new numbers; "Annuleren" changes nothing; "Opslaan en nummeren" gives the toetsen
+      their new number. Scores, linked toetsen, herkansingen and Berichten are still there. An earlier
+      school year keeps its numbers.
+- [ ] **M-ADM-6** Groepen: the bar "Van … groepen is het vak onbekend" opens Groep bewerken; after a vak is
+      chosen the group is gone from the bar.
 
 ## Accounts, roles, snapshots (Step 7b: M-PIN, M-VZ, M-SNAP)
 
