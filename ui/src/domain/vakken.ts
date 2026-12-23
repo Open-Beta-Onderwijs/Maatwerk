@@ -5,7 +5,7 @@
 // `maatwerk_core::vakken`. The functions read the school the Store has loaded (`setVakSources`);
 // the mock backend passes its own.
 
-import { categorie, type Categorie, type CategorieSchool } from './categories';
+import { categorie, soortKey, type Categorie, type CategorieSchool } from './categories';
 import type { Combinaties, Exam, Group, Vak } from './types';
 
 /** One sectie of `school.json`, as far as the UI reads it. */
@@ -18,6 +18,8 @@ interface Sectie {
 }
 
 export interface VakSchool extends CategorieSchool {
+  /** The schoolsoorten the school has. */
+  schoolsoort?: string[];
   secties?: Partial<Record<string, Sectie>>;
 }
 
@@ -298,6 +300,37 @@ export function passesVakFilter(
     ([key, vak]) =>
       filter.on.has(key) && (!jaarlagen.length || jaarlagen.some((j) => vakTaught(vak, j))),
   );
+}
+
+/** The chosen Schoolsoort of a tab (M3 decision 44); null: "Alle". */
+export interface SoortFilter {
+  /** Whose combinations count; null: the admin without a sectie. */
+  sectie: string | null;
+  /** `soortKey` of the choice. */
+  key: string;
+}
+
+/** The {@link soortKey} of an item with these schoolsoorten: the combination they are in, else their own. */
+function soortKeyOf(
+  sectie: string | null,
+  soorten: readonly string[],
+  school = vakSchool(),
+): string {
+  return soortKey(
+    categorie(school, sectie ?? '', { jaarlaag: '', schoolsoorten: soorten, vakken: [] }),
+  );
+}
+
+/**
+ * Whether an item passes the Schoolsoort filter. An item is in one choice only, as it stands under
+ * one heading: a havo/vwo group under "Havo / vwo", not under "Havo".
+ */
+export function passesSoortFilter(
+  soorten: readonly string[] | null | undefined,
+  filter: SoortFilter | null,
+  school = vakSchool(),
+): boolean {
+  return !filter || soortKeyOf(filter.sectie, soorten ?? [], school) === filter.key;
 }
 
 // ── Copies to another sectie ───────────────────────────────────────────────

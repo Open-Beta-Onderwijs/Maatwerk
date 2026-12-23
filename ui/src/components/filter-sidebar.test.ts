@@ -43,7 +43,7 @@ const eigen: FilterGroup = {
 };
 
 function handlers() {
-  return { setOptions: vi.fn(), choose: vi.fn(), slot: vi.fn(() => null) };
+  return { setOptions: vi.fn(), choose: vi.fn(), toggleSub: vi.fn(), slot: vi.fn(() => null) };
 }
 
 beforeEach(() => {
@@ -113,6 +113,54 @@ describe('renderFilterGroups', () => {
     renderFilterGroups(host(), [eigen, obs], handlers());
     expect(host().querySelector<HTMLInputElement>('.fs-search')!.value).toBe('rek');
     expect((document.activeElement as HTMLInputElement).value).toBe('a');
+  });
+
+  it('a checkbox under a radio: its name, and disabled with the reason (M3 decision 44)', () => {
+    const sub = {
+      key: 'zonder-groep',
+      under: 'alle',
+      label: 'Leerlingen zonder groep',
+      checked: true,
+      title: 'Leerlingen die in geen groep zitten',
+      disabledTitle: 'Alleen bij Alle leerlingen',
+      offLabel: '',
+    };
+    const h = handlers();
+    renderFilterGroups(host(), [{ ...eigen, sub } as FilterGroup], h);
+    const rows = [...host().querySelectorAll('label')];
+    expect(rows.map((r) => r.textContent)).toEqual([
+      'Alle toetsen',
+      'Leerlingen zonder groep',
+      'Eigen toetsen',
+    ]);
+    const box = () => host().querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(box().disabled).toBe(false);
+    expect(box().hasAttribute('aria-describedby')).toBe(false);
+    box().focus();
+    box().click();
+    expect(h.toggleSub).toHaveBeenCalledWith('eigen', false);
+    renderFilterGroups(host(), [{ ...eigen, sub } as FilterGroup], h);
+    expect(document.activeElement).toBe(box());
+    renderFilterGroups(host(), [{ ...eigen, value: 'eigen', sub } as FilterGroup], h);
+    expect(box().disabled).toBe(true);
+    expect(box().closest('label')!.title).toBe('Alleen bij Alle leerlingen');
+    // For a screen reader too (review M3.5 n2).
+    const why = document.getElementById(box().getAttribute('aria-describedby') ?? '');
+    expect(why?.textContent).toBe('Alleen bij Alle leerlingen');
+    expect(why?.hidden).toBe(true);
+  });
+
+  it('a colour block is decoration: the label names the option', () => {
+    const g: MultiGroup = {
+      ...ss,
+      id: 'soort',
+      options: [{ key: 'po', label: 'Praktische opdracht', swatch: 'test-badge test-badge--po' }],
+    };
+    renderFilterGroups(host(), [g], handlers());
+    const block = host().querySelector('.fs-swatch')!;
+    expect(block.className).toContain('test-badge--po');
+    expect(block.getAttribute('aria-hidden')).toBe('true');
+    expect(block.closest('label')!.textContent).toBe('Praktische opdracht');
   });
 
   it('puts the screen control into a slot group', () => {

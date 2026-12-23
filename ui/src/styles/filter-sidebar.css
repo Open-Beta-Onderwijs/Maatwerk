@@ -72,6 +72,48 @@
 .filter-row:not(:has(> :not([hidden]))) {
   display: none;
 }
+/* ── Leerlingen, Groepen, Toetsen: one row (M3 decision 45, board 131 D) ── the title above the
+   filter column; beside it the chips, "Wis filters", the count and the buttons. The page starts
+   14 px under the top bar. Narrow: the same row without the column, and it may wrap. */
+.screen-head.screen-head--row {
+  padding-top: 14px;
+}
+.screen-head.screen-head--row .screen-header {
+  justify-content: flex-start;
+  min-height: 36px;
+  margin-bottom: 10px;
+  gap: 8px 12px;
+}
+.screen-head--row .filter-row {
+  flex: 1 1 260px;
+  min-width: 0;
+  margin: 0;
+}
+.screen-head--row .header-actions {
+  margin-left: auto;
+}
+/* Leerlingen for a teacher: no button here, and no gap for one. */
+.screen-head--row .header-actions:not(:has(> :not(.hidden))) {
+  display: none;
+}
+.screen-head--row .header-actions .btn {
+  height: 32px;
+  padding: 0 14px;
+  font-size: var(--fs-secondary);
+}
+.screen[data-filters='sidebar'] .screen-head--row .screen-header {
+  flex-wrap: nowrap;
+}
+.screen[data-filters='sidebar'] .screen-head--row h2 {
+  flex: 0 0 calc(var(--fs-w) + var(--fs-gap) - 12px);
+}
+.screen[data-filters='sidebar'] .screen-head--row .filter-row {
+  flex-basis: 0;
+  margin: 0;
+}
+.screen[data-filters='sidebar'] .screen-head--row .header-actions {
+  flex: none;
+}
 .filter-chips {
   display: flex;
   align-items: center;
@@ -195,6 +237,23 @@
   height: 16px;
   margin: 0;
   accent-color: var(--accent);
+}
+/* "Leerlingen zonder groep" under its radio (M3 decision 44). */
+.fs-opt--sub {
+  margin-left: 26px;
+}
+.fs-opt--disabled {
+  color: var(--muted);
+  cursor: default;
+}
+/* The colour of the badge of a kind (Soort resultaat): the legend of the cards. */
+.fs-opt .fs-swatch {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  padding: 0;
+  border-radius: 3px;
+  box-sizing: border-box;
 }
 .fs-opt-label {
   min-width: 0;

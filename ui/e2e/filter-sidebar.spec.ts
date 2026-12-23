@@ -3,8 +3,10 @@
 // Step 50 (F-41, decisions 128, 143-145; spec docs/archive/phase-2/design/step-50-filters.md): the filters
 // in a sidebar, the chips, "Wis filters", the drawer below 1200 px, "Compacte weergave".
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
+  chooseVak,
+  enterPin,
   filterAll,
   filterGroup,
   filterOption,
@@ -30,6 +32,7 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(aside.locator('legend')).toHaveText([
     'Zoek toets',
     'Schooljaar',
+    'Soort resultaat',
     'Eigen',
     'Schoolsoort',
     'Jaarlaag',
@@ -53,7 +56,7 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
 
   // × on a group chip turns the group back on; the focus goes to the next chip or Wis filters.
-  await filterOption(page, 'schoolsoort', 'Havo').uncheck();
+  await filterOption(page, 'schoolsoort', 'Vwo').check();
   await expect(chips(page)).toHaveText(['Vwo', 'Jaarlaag: 5 van 6']);
   await page.getByRole('button', { name: 'Filter Vwo verwijderen' }).focus();
   await page.keyboard.press('Enter');
@@ -61,13 +64,15 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(
     page.getByRole('button', { name: 'Filter Jaarlaag: 5 van 6 verwijderen' }),
   ).toBeFocused();
-  await expect(filterOption(page, 'schoolsoort', 'Havo')).toBeChecked();
+  await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
 
-  // Kept on another tab; Eigen is not a chip.
+  // Jaarlaag is kept on another tab, Eigen is of each tab (M3 decision 44).
   await filterOption(page, 'eigen', 'Eigen toetsen').check();
+  await expect(chips(page)).toHaveText(['Eigen toetsen', 'Jaarlaag: 5 van 6']);
   await screenTab(page, 'leerlingen');
   await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
-  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
+  await filterOption(page, 'eigen', 'Eigen leerlingen').check();
   // The count says how many the filters leave, the empty state offers Wis filters (spec 2.4).
   const leerlingenCount = page.locator('#filter-row-leerlingen .filter-count');
   await expect(leerlingenCount).toHaveText(/^\d+ leerlingen?$/);
@@ -75,11 +80,11 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(leerlingenCount).toHaveText(/^0 leerlingen van \d+$/);
   await expect(page.locator('#student-list')).toContainText('Geen leerlingen bij deze filters.');
 
-  // Wis filters: every option on, Eigen and the year stay.
+  // Wis filters: every option on, Eigen too; the year stays.
   await page.locator('.screen.active .filter-row .filter-clear').click();
   await expect(chips(page)).toHaveCount(0);
   await expect(filterOption(page, 'jaarlaag', 'Klas 1')).toBeChecked();
-  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
   expect(errors).toEqual([]);
 });
 
@@ -130,7 +135,7 @@ test('narrow window: Filters (n) opens a drawer; Esc closes it and focus returns
   await expect(drawer).toBeVisible();
   await expect(drawer.getByRole('button', { name: 'Filters sluiten' })).toBeFocused();
   // Changes apply at once: the chip and the count on the button follow behind the scrim.
-  await filterOption(page, 'schoolsoort', 'Havo').uncheck();
+  await filterOption(page, 'schoolsoort', 'Vwo').check();
   await expect(chips(page)).toHaveText(['Vwo']);
   await expect(btn).toHaveText('Filters (1)');
   // Tab stays inside the drawer.
@@ -143,11 +148,12 @@ test('narrow window: Filters (n) opens a drawer; Esc closes it and focus returns
   // Leerlingen: the search sits in the title row.
   await screenTab(page, 'leerlingen');
   await expect(page.locator('#screen-leerlingen .screen-header #student-search')).toBeVisible();
-  // Wider again: the sidebar is back with the same choice.
+  // Wider again: the sidebar is back, and Toetsen has the same choice.
   await page.setViewportSize({ width: 1280, height: 800 });
   await expect(page.getByRole('complementary', { name: 'Filters' })).toBeVisible();
   await expect(filterGroup(page, 'search').locator('#student-search')).toBeVisible();
-  await expect(filterOption(page, 'schoolsoort', 'Havo')).not.toBeChecked();
+  await screenTab(page, 'toetsen');
+  await expect(filterOption(page, 'schoolsoort', 'Vwo')).toBeChecked();
 });
 
 test('Compacte weergave: a switch in the user menu, saved in the user file', async ({ page }) => {
@@ -264,4 +270,121 @@ test('every card tab has a search at the top of the filters, as Leerlingen (step
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.locator('#screen-opdrachten .screen-header #opdracht-search')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+// M3 decision 45 (board 131 D): one row with the title above the filter column, then the chips, the
+// count and the buttons; the list starts right under it.
+test('the header is one row, also with chips; narrow it holds the search', async ({ page }) => {
+  await login(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [tab, list, count] of [
+    ['leerlingen', '#student-list', /^\d+ leerlingen/],
+    ['groepen', '#group-list', /^\d+ groepen/],
+    ['toetsen', '#exam-list', /^\d+ toets(en)?/],
+  ] as const) {
+    await screenTab(page, tab);
+    const screen = page.locator(`#screen-${tab}`);
+    await filterOption(page, 'jaarlaag', 'Klas 6').uncheck();
+    await expect(screen.locator('.filter-count')).toHaveText(count);
+    const mid = async (l: Locator) => {
+      const b = (await l.boundingBox())!;
+      return b.y + b.height / 2;
+    };
+    const title = await mid(screen.locator('h2').first());
+    expect(Math.abs((await mid(screen.locator('.filter-chip').first())) - title)).toBeLessThan(3);
+    expect(Math.abs((await mid(screen.locator('.filter-count'))) - title)).toBeLessThan(3);
+    // Under 130 px from the top; before it was about 180.
+    expect((await page.locator(list).boundingBox())!.y).toBeLessThan(130);
+    expect((await screen.locator('.filter-chip').first().boundingBox())!.x).toBeGreaterThan(
+      (await page.locator('#filter-sidebar').boundingBox())!.width,
+    );
+    await filterOption(page, 'jaarlaag', 'Klas 6').check();
+  }
+  await expect(page.getByRole('button', { name: 'PO toevoegen' })).toHaveText('+ PO');
+  await expect(page.getByRole('button', { name: 'Toets toevoegen' })).toHaveText('+ Toets');
+  // The smallest window: everything in view, nothing beside the page.
+  await page.setViewportSize({ width: 900, height: 600 });
+  const bar = page.locator('#screen-toetsen .screen-header');
+  for (const l of ['h2', '#btn-filters', '.filter-count', '#btn-add-po', '#exam-search'])
+    await expect(bar.locator(l)).toBeInViewport({ ratio: 1 });
+});
+
+// M3 decision 44: each tab its own Schoolsoort, Vak and Eigen, remembered for the next login.
+test('the radios: by keyboard, per tab, and back after a login', async ({ page }) => {
+  const errors = watchErrors(page);
+  await login(page);
+  await screenTab(page, 'groepen');
+  const cards = page.locator('#group-list [data-group-card]');
+  const all = await cards.count();
+  const soort = page.getByRole('group', { name: 'Schoolsoort' });
+  await soort.getByRole('radio', { name: 'Alle' }).focus();
+  await page.keyboard.press('ArrowDown');
+  // The redraw keeps the focus, so the next arrow goes on from here.
+  await expect(soort.getByRole('radio', { name: 'Havo', exact: true })).toBeFocused();
+  await expect(chips(page)).toHaveText(['Havo']);
+  await expect.poll(() => cards.count()).toBeLessThan(all);
+  // Groups with both soorten are a choice of their own.
+  await page.keyboard.press('ArrowDown');
+  await expect(chips(page)).toHaveText(['Havo / vwo']);
+  await page.keyboard.press('ArrowDown');
+  await expect(soort.getByRole('radio', { name: 'Vwo', exact: true })).toBeChecked();
+  await expect(chips(page)).toHaveText(['Vwo']);
+  await screenTab(page, 'toetsen');
+  await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
+  await logout(page);
+  // Not `login`: a reload empties the mock.
+  await chooseVak(page, 'nat');
+  await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
+  await enterPin(page);
+  await screenTab(page, 'groepen');
+  await expect(filterOption(page, 'schoolsoort', 'Vwo')).toBeChecked();
+  await page.locator('.screen.active .filter-row .filter-clear').click();
+  await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
+  await expect(cards).toHaveCount(all);
+  expect(errors).toEqual([]);
+});
+
+test('Leerlingen: "Leerlingen zonder groep" under Alle, disabled with Eigen', async ({ page }) => {
+  await login(page);
+  await screenTab(page, 'leerlingen');
+  const eigen = page.getByRole('group', { name: 'Eigen' });
+  const zonder = eigen.getByRole('checkbox', { name: 'Leerlingen zonder groep' });
+  await expect(zonder).toBeChecked();
+  const count = page.locator('#filter-row-leerlingen .filter-count');
+  const before = await count.textContent();
+  await zonder.focus();
+  await page.keyboard.press('Space');
+  await expect(zonder).toBeFocused();
+  await expect(chips(page)).toHaveText(['Alleen leerlingen met een groep']);
+  await eigen.getByRole('radio', { name: 'Eigen leerlingen' }).check();
+  await expect(zonder).toBeDisabled();
+  await expect(chips(page)).toHaveText(['Eigen leerlingen']);
+  await eigen.getByRole('radio', { name: 'Alle leerlingen' }).check();
+  await expect(zonder).toBeEnabled();
+  await expect(zonder).not.toBeChecked();
+  await zonder.check();
+  await expect(count).toHaveText(before!);
+});
+
+test('Toetsen: Soort resultaat with the colours of the badges', async ({ page }) => {
+  await login(page);
+  await screenTab(page, 'toetsen');
+  const group = page.getByRole('group', { name: 'Soort resultaat' });
+  for (const name of [
+    'Toets',
+    'Praktische opdracht',
+    'SE-toets',
+    'SE praktische opdracht',
+    'Diagnostisch',
+  ])
+    await expect(group.getByRole('checkbox', { name, exact: true })).toBeChecked();
+  const block = group.locator('.fs-swatch.test-badge--se');
+  const colour = (l: Locator) => l.evaluate((e) => getComputedStyle(e).backgroundColor);
+  expect(await colour(block)).toBe(await colour(page.locator('.tcard .test-badge--se').first()));
+  await filterAll(page, 'soort', 'Niets').click();
+  await expect(chips(page)).toHaveText(['Geen soort resultaat']);
+  await expect(page.locator('#exam-list')).toContainText('Geen toetsen bij deze filters.');
+  await group.getByRole('checkbox', { name: 'SE-toets' }).check();
+  await expect(chips(page)).toHaveText(['SE-toets']);
+  await expect(page.locator('.tcard-pill--kind').first()).toHaveText('SE-toets');
 });

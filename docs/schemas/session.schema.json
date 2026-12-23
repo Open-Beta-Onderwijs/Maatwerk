@@ -15,7 +15,7 @@
       "type": "object",
       "additionalProperties": {
         "type": "object",
-        "required": ["schoolsoorten", "jaarlagen", "jaarlagenKlas", "eigenOnly"],
+        "required": ["schoolsoorten", "jaarlagen", "eigenOnly"],
         "properties": {
           "schoolsoorten": {
             "type": "array",
@@ -29,7 +29,7 @@
               "type": "string"
             }
           },
-          "jaarlagenKlas": {
+          "vakken": {
             "type": "array",
             "items": {
               "type": "string"
@@ -37,6 +37,25 @@
           },
           "eigenOnly": {
             "type": "boolean"
+          },
+          "tabs": {
+            "description": "Since 1.3: what Leerlingen, Groepen and Toetsen each keep; '' is \"Alle\". Keys joined by '+'.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "schoolsoort": { "type": "string" },
+                "vak": { "type": "string" },
+                "eigen": { "type": "boolean" },
+                "zonderGroep": { "type": "boolean" },
+                "soorten": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }

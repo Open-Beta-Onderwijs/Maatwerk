@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Groepen filters, pure (review 1.0 m50: they were inline in the screen; now beside
-// observaties/filter.ts and opdrachten/filter.ts, and tested). A group without schoolsoort never
-// passes (an empty schoolsoort filter shows nothing); a group whose vak is
+// observaties/filter.ts and opdrachten/filter.ts, and tested). A group whose vak is
 // unknown passes with the vakken of its jaarlaag.
 
-import { passesVakFilter, type VakFilter } from '../../domain/vakken';
+import {
+  passesSoortFilter,
+  passesVakFilter,
+  type SoortFilter,
+  type VakFilter,
+} from '../../domain/vakken';
 
 export interface GroupFields {
   name: string;
@@ -19,7 +23,8 @@ export interface GroupFields {
 export interface GroupFilters {
   /** The admin's vak choice: only that vak's groups; null for all (and for a teacher). */
   adminSubject: string | null;
-  schoolsoort: ReadonlySet<string>;
+  /** Null: "Alle". */
+  schoolsoort: SoortFilter | null;
   /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
   vak: VakFilter | null;
@@ -32,7 +37,7 @@ export function filterGroups<T extends GroupFields>(list: readonly T[], f: Group
   let groups = [...list];
   if (f.adminSubject) groups = groups.filter((g) => g.subject === f.adminSubject);
 
-  groups = groups.filter((g) => (g.schoolsoort ?? []).some((ss) => f.schoolsoort.has(ss)));
+  groups = groups.filter((g) => passesSoortFilter(g.schoolsoort, f.schoolsoort));
 
   groups = groups.filter(
     (g) =>

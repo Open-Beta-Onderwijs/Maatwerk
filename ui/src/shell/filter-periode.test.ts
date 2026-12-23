@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { groupFor, type GroupInputs } from './filter-groups';
 import { matchesPeriode, PERIODE_OPTIONS, vakOptions } from './filter-labels';
+import { tabGroups } from './filter-tabs';
 
 const inputs = (sectie: string): GroupInputs => ({
   state: {
@@ -19,12 +20,14 @@ const inputs = (sectie: string): GroupInputs => ({
   schoolsoortOptions: [],
   vakOpts: vakOptions(sectie),
   observatieOptions: [],
+  tab: tabGroups('toetsen', sectie),
   allObservatieKeys: [],
 });
 
 describe('Toetsen filters (user, 2026-12-10)', () => {
   it('a sectie with several vakken has a group for them, every sectie Jaarlaag', () => {
-    expect(groupFor('subvak', 'toetsen', inputs('wi'))?.legend).toBe('Subvak');
+    expect(groupFor('subvak', 'toetsen', inputs('wi'))?.legend).toBe('Vak');
+    expect(groupFor('subvak', 'toetsen', inputs('nat'))).toBeNull();
     expect(groupFor('jaarlaag', 'toetsen', inputs('wi'))?.legend).toBe('Jaarlaag');
     expect(groupFor('jaarlaag', 'toetsen', inputs('nat'))?.legend).toBe('Jaarlaag');
   });

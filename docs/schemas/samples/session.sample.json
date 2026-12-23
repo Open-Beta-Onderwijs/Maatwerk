@@ -5,8 +5,12 @@
     "gebr-1700000000001": {
       "schoolsoorten": ["Havo"],
       "jaarlagen": ["3"],
-      "jaarlagenKlas": [],
-      "eigenOnly": true
+      "eigenOnly": true,
+      "tabs": {
+        "leerlingen": { "schoolsoort": "", "vak": "", "eigen": true, "zonderGroep": false },
+        "groepen": { "schoolsoort": "Vwo+Gymnasium", "vak": "", "eigen": false },
+        "toetsen": { "schoolsoort": "", "vak": "", "eigen": false, "soorten": ["toets", "se"] }
+      }
     }
   }
 }

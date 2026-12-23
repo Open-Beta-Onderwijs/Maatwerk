@@ -2,28 +2,28 @@
 
 # State
 
-Last updated: 2026-12-23 (M3.4: PR open)
-Branch: `step/M3.4-toetsen-groepen-nummering`
+Last updated: 2026-12-23 (M3.5: step finish)
+Branch: `step/M3.5-kop-en-filters`
 
-Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where).
+Phases 1-2, M1 and M2 are history: `docs/archive/` (`README.md` says what is where). The finished steps
+of M3: `docs/archive/M3/state/`.
 
-**Current step:** none. M3.4 (Exams: groups, badge, numbering) is done, its PR is open; stop 2
-is OK (user, 2026-12-23, M3 decision 101). What was done: `docs/archive/M3/state/M3.4.md`; the review:
-`docs/reviews/M3.4.md`.
-
-**Next action:** the user answers the open question, tries `target\release\maatwerk.exe` on a copy of
-real data (`docs/manual-test.md`, "Setup") and merges the PR. Something wrong: fix it on this branch
-first. Next: the next step of `PLAN.md`, M3.5, with `/next-step` (it tags `step-M3.4`).
+**Next:** the user merges the PR of M3.5. Then the next step of `PLAN.md`, M3.6; `/next-step` tags
+`step-M3.5` first.
 
 Gotchas:
 
-- The macOS CI job may fail on `driver_reports_external_writes_but_not_own_writes` (a late event for
-  `config.json`; `ROADMAP.md` intake "Flaky watcher test on macOS"). On PR #25 a rerun passed.
+- The macOS CI job may get no runner, or fail on `driver_reports_external_writes_but_not_own_writes`
+  (`ROADMAP.md` intake "Flaky watcher test on macOS").
 - On this PC the full Rust tests in the background were stopped once for low memory: run them per
   package with `-j 3`.
 
 ## Open questions
 
-1. Review M3.4 M2: must the class numbers in the rapport (class result per question, top 10/20,
-   histogram) follow the groups of the exam too? Before/after table in `docs/reviews/M3.4.md`;
-   recommended: yes.
+1 and 2 are from the review of M3.5 (`docs/reviews/M3.5.md`, `ROADMAP.md` intake); neither blocks the merge.
+
+1. **M1, numbers:** should a student of another jaarlaag in a chosen group count in the class results of the
+   rapport, as on the card? Recommended: yes, after a before/after table.
+2. **m1:** may the rapport take the group name, and with it the leeradvies of an exam of several vakken, from
+   the exam's own groups first? Recommended: yes.
+3. (User, 2026-12-23, being considered) A separate look at the sample data of the `school` and `demo` fixtures.

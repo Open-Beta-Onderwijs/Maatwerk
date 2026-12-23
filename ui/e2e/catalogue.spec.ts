@@ -457,6 +457,51 @@ test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
   });
 });
 
+/** The tabs of M3.5 (header and filters): a sectie with several vakken, one filter on, narrow. */
+const LIST_TABS = ['leerlingen', 'groepen', 'toetsen'] as const;
+const lastOption = (page: Page, group: string): Locator =>
+  page.locator(`#filter-sidebar .fs-group[data-group="${group}"] label.fs-opt input`).last();
+
+for (const [sectie, name, user] of [
+  ['wi', 'Wiskunde', TEACHER],
+  ['kt', 'Klassieke talen', 'gebr-1756713600004'],
+] as const) {
+  test(`Docent: tabbladen van ${name}`, { tag: '@filters' }, async ({ page }) => {
+    await boot(page);
+    await page.goto('/');
+    const rel = `gebruikers/${user}.json`;
+    const docent = await readMockJson<object>(page, rel);
+    await seedFiles(page, { [rel]: { ...docent, vakken: ['nat', sectie] } });
+    await loginAs(page, user, sectie);
+    for (const tab of LIST_TABS) {
+      await step(page, tab, async () => {
+        await screen(page, tab);
+        await shot(page, `${name}: ${tab}`);
+        await lastOption(page, 'subvak').click();
+        await lastOption(page, 'eigen').click();
+        await shot(page, `${name}: ${tab}, filters in gebruik`);
+        await page.locator('.screen.active .filter-row .filter-clear').click();
+        await page.locator('#filter-sidebar [data-group="eigen"] input').first().click();
+      });
+    }
+  });
+}
+
+test('Docent: tabbladen in een smal venster', { tag: '@filters' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 700 });
+  await loginAs(page);
+  for (const tab of LIST_TABS) {
+    await step(page, tab, async () => {
+      await screen(page, tab);
+      await shot(page, `Smal venster: ${tab}`);
+      await page.locator('#btn-filters').click();
+      await lastOption(page, 'jaarlaag').click();
+      await shot(page, `Smal venster: ${tab}, filters open`);
+      await page.keyboard.press('Escape');
+    });
+  }
+});
+
 test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');
@@ -852,6 +897,10 @@ test('Admin: tabbladen en modals', { tag: '@admin' }, async ({ page }) => {
   await step(page, 'groepen', async () => {
     await screen(page, 'groepen');
     await shot(page, 'Admin: Groepen');
+    const wiskunde = page.locator('#filter-sidebar [data-group="vak"] input[value="wi"]');
+    await wiskunde.check();
+    await shot(page, 'Admin: Groepen van één sectie');
+    await page.locator('#filter-sidebar [data-group="vak"] input').first().check();
     await openMenuAt(page.locator('[data-action="group-menu"]').first());
     await shot(page, 'Admin: Groepen ⋮ menu');
     await pick(page, 'Bewerken');

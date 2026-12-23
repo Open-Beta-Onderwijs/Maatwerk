@@ -12,10 +12,20 @@ import {
   sectieOptions,
   ZONDER_OBSERVATIE,
 } from './filter-labels';
-import type { FilterGroup, MultiGroup, MultiGroupId } from './filter-model';
+import { TEST_KINDS, testKindBadgeClass, type TestKind } from '../domain/test-type';
+import {
+  type FilterGroup,
+  type MultiGroup,
+  type MultiGroupId,
+  type SingleGroup,
+  type SingleGroupId,
+  type SubOption,
+  isListTab,
+} from './filter-model';
+import type { TabGroups } from './filter-tabs';
 import type { ScreenName } from './nav';
 
-/** The filter state the groups show (`filter-bar.ts` owns it). */
+/** The filter state the groups show (`filter-state.ts` owns it). */
 interface GroupState {
   adminSubject: string | null;
   schoolsoorten: ReadonlySet<string>;
@@ -29,12 +39,26 @@ interface GroupState {
   toetstype: 'alle' | 'toets' | 'po';
 }
 
+/** The choices of one list tab (M3 decision 44), as they hold now. */
+export interface TabState {
+  /** Keys of `soortChoices` and `vakFilterChoices`; '': "Alle". */
+  schoolsoort: string;
+  vak: string;
+  eigen: boolean;
+  /** Leerlingen: students without a group show under "Alle leerlingen". */
+  zonderGroep: boolean;
+  /** Toetsen: the kinds of Soort resultaat that are on. */
+  soorten: ReadonlySet<TestKind>;
+}
+
 export interface GroupInputs {
   state: GroupState;
   schoolsoortOptions: readonly string[];
   /** The vakken of the sectie, when it has several. */
   vakOpts: readonly FilterOption[];
   observatieOptions: readonly ObservatieOption[];
+  /** Of a list tab: its choices, and the options of its Schoolsoort and Vak (empty: no group). */
+  tab: TabGroups | null;
   /** Every observatie key, "Zonder observatie" first (all on when nothing is chosen). */
   allObservatieKeys: string[];
 }
@@ -59,23 +83,47 @@ function multi(
   return { kind: 'multi', id, legend, options, selected, noneLabel };
 }
 
+/** A radio group with "Alle" on top, or null when there is nothing to choose. */
+function radios(
+  id: SingleGroupId,
+  legend: string,
+  options: readonly FilterOption[],
+  value: string,
+): SingleGroup | null {
+  if (!options.length) return null;
+  const chipLabels = Object.fromEntries(options.filter((o) => o.key).map((o) => [o.key, o.label]));
+  return { kind: 'single', id, legend, options, value, defaultValue: '', chipLabels };
+}
+
+const ZONDER_GROEP: Omit<SubOption, 'checked'> = {
+  key: 'zonder-groep',
+  under: 'alle',
+  label: 'Leerlingen zonder groep',
+  title: 'Leerlingen die in geen groep van je sectie zitten',
+  disabledTitle: 'Alleen bij Alle leerlingen',
+  offLabel: 'Alleen leerlingen met een groep',
+};
+
 export function groupFor(id: string, screen: ScreenName, g: GroupInputs): FilterGroup | null {
-  const { state } = g;
+  const { state, tab } = g;
   switch (id) {
     case 'search':
       return { kind: 'slot', id: 'search', legend: SEARCH_LEGENDS[screen] ?? 'Zoeken' };
     case 'schooljaar':
       return { kind: 'slot', id: 'schooljaar', legend: 'Schooljaar' };
-    case 'vak':
+    case 'vak': {
+      // On Groepen the vakken of the chosen sectie are a group of their own, called Vak.
+      const [legend, all] = isListTab(screen) ? ['Sectie', 'Alle secties'] : ['Vak', 'Alle vakken'];
       return {
         kind: 'single',
         id: 'vak',
-        legend: 'Vak',
-        options: [{ key: '', label: 'Alle vakken' }, ...sectieOptions()],
+        legend,
+        options: [{ key: '', label: all }, ...sectieOptions()],
         value: state.adminSubject ?? '',
         defaultValue: '',
         chipLabels: Object.fromEntries(sectieOptions().map((o) => [o.key, o.label])),
       };
+    }
     case 'vakscope':
       return {
         kind: 'single',
@@ -114,12 +162,30 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
           { key: 'alle', label: labels[0] },
           { key: 'eigen', label: labels[1] },
         ],
-        value: state.eigenOnly ? 'eigen' : 'alle',
+        value: (tab ? tab.state.eigen : state.eigenOnly) ? 'eigen' : 'alle',
         defaultValue: 'alle',
-        chipLabels: {},
+        // On the list tabs a chip, as in mock 133; elsewhere none (spec step 50, 2.4).
+        chipLabels: tab ? { eigen: labels[1] } : {},
+        ...(tab && screen === 'leerlingen'
+          ? { sub: { ...ZONDER_GROEP, checked: tab.state.zonderGroep } }
+          : {}),
       };
     }
+    // The five kinds with the colour of their badge: the legend of the cards too.
+    case 'soort':
+      return multi(
+        'soort',
+        'Soort resultaat',
+        TEST_KINDS.map(({ kind, label }) => ({
+          key: kind,
+          label,
+          swatch: testKindBadgeClass(kind),
+        })),
+        tab?.state.soorten ?? new Set(),
+        'Geen soort resultaat',
+      );
     case 'schoolsoort':
+      if (tab) return radios('schoolsoort', 'Schoolsoort', tab.soorten, tab.state.schoolsoort);
       return multi(
         'schoolsoort',
         'Schoolsoort',
@@ -129,6 +195,7 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
       );
     // The vakken of a sectie with several (user, 2026-12-10: "Subvak").
     case 'subvak':
+      if (tab) return radios('subvak', 'Vak', tab.vakken, tab.state.vak);
       return multi('subvak', 'Subvak', g.vakOpts, state.vakken, 'Geen subvak');
     case 'jaarlaag':
       return multi('jaarlaag', 'Jaarlaag', KLAS_OPTIONS, state.jaarlagen, 'Geen jaarlaag');

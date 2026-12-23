@@ -18,10 +18,9 @@ import { h } from '../utils/dom';
 import { esc } from '../utils/html';
 import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
-  getSchoolsoortFilter,
   getJaarlagFilter,
-  getVakFilter,
-  getEigenOnly,
+  getTabFilter,
+  setTabSoorten,
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
 import { applyStyleData } from '../utils/style-data';
@@ -33,6 +32,7 @@ import { arrangeCards, cohortCardNumbers, cohortsOf, type Cohort } from '../doma
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { skelLine } from '../components/skeleton';
 import { filterGroups } from './groepen/filter';
 
@@ -87,12 +87,18 @@ function filteredGroups(year: string): Group[] {
   const isAdmin = Store.isAdminActive() as boolean;
   const adminSubject = isAdmin ? getAdminSubjectFilter() : null;
   const activeUser = Store.getActiveUser() as { id: string } | null;
-  return filterGroups(Store.getGroupsSync(year) as Group[], {
+  const all = Store.getGroupsSync(year) as Group[];
+  setTabSoorten(
+    'groepen',
+    all.filter((g) => !adminSubject || g.subject === adminSubject).map((g) => g.schoolsoort ?? []),
+  );
+  const tab = getTabFilter('groepen');
+  return filterGroups(all, {
     adminSubject,
-    schoolsoort: getSchoolsoortFilter(),
+    schoolsoort: tab.schoolsoort,
     jaarlagen: getJaarlagFilter(),
-    vak: getVakFilter(),
-    eigenUser: getEigenOnly() && activeUser && !isAdmin ? activeUser.id : null,
+    vak: tab.vak,
+    eigenUser: tab.eigen && activeUser ? activeUser.id : null,
   });
 }
 
@@ -235,13 +241,17 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   const groups = unsearched.filter((g) => matchesQuery(query, g.name, ...teacherNames(g)));
   const container = document.getElementById('group-list') as HTMLElement;
   renderZonderVak(year);
+  const total = (Store.getGroupsSync(year) as Group[]).length;
+  setFilterCount('filter-row-groepen', countOfText(groups.length, total, 'groep', 'groepen'));
 
   if (groups.length === 0) {
     container.className = 'card-list';
     container.innerHTML =
       query && unsearched.length
         ? emptyBySearchHtml('groepen')
-        : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
+        : total
+          ? emptyByFiltersHtml('groepen')
+          : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
     return;
   }
 

@@ -6,17 +6,16 @@
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
 import {
-  getSchoolsoortFilter,
   getJaarlagFilter,
-  getVakFilter,
-  getEigenOnly,
   getPeriodeFilter,
+  getTabFilter,
+  setTabSoorten,
 } from '../shell/filter-bar';
 import { resitsOf } from '../domain/attempts';
 import { attemptLabel, examNumber } from '../domain/exam-info';
 import { gradeTextColor } from '../domain/grade-colors';
-import { TEST_KINDS, testKindBadgeClass } from '../domain/test-type';
 import type { Exam, Observatie } from '../domain/types';
+import { examCategorie } from '../domain/vakken';
 import { applyStyleData } from '../utils/style-data';
 import { openExamOverviewModal } from '../modals/exam-overview';
 import { openPoOverviewModal } from '../modals/po-overview';
@@ -36,7 +35,7 @@ import {
 } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
-import { emptyByFiltersHtml } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { COLUMNS, gridHtml, miniHistHtml, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
@@ -68,20 +67,9 @@ export function renderToetsen() {
     await Store.loadYear(year);
     openNewPoModal(year);
   };
-  renderLegend();
   // Started first: the statistics wait for this one folder read (Step 7c).
   void Store.preloadScores(yearSelects().toetsenYear.getValue() || cfg.activeYear).catch(() => {});
   return renderToetsenList(); // the tab span ends when the list is in (review 7c n4)
-}
-
-/** The five test types, right in the filter row (spec 4.7). */
-function renderLegend(): void {
-  const legend = document.getElementById('toetsen-legend');
-  if (!legend || legend.childElementCount) return;
-  legend.innerHTML = TEST_KINDS.map(
-    ({ kind, label }) =>
-      `<span class="test-legend-item"><span class="${testKindBadgeClass(kind)} test-legend-swatch" aria-hidden="true"></span>${esc(label)}</span>`,
-  ).join('');
 }
 
 // ── Presence: colleagues working in an exam's score modal ────────────────────
@@ -153,16 +141,20 @@ export function revealAttempt(year: string, examId: string): void {
 /** The exams of the year that pass the filter bar, in list order. */
 function filteredExams(year: string): Exam[] {
   const activeUser = Store.getActiveUser();
-  const admin = Store.isAdminActive();
-  return filterExams(Store.getExamsSync(year) as Exam[], {
-    schoolsoort: getSchoolsoortFilter(),
+  const all = Store.getExamsSync(year) as Exam[];
+  setTabSoorten(
+    'toetsen',
+    all.map((e) => examCategorie(e).schoolsoorten),
+  );
+  const tab = getTabFilter('toetsen');
+  return filterExams(all, {
+    schoolsoort: tab.schoolsoort,
+    soorten: tab.soorten,
     jaarlagen: getJaarlagFilter(),
-    vak: getVakFilter(),
+    vak: tab.vak,
     periodes: getPeriodeFilter(),
     eigen:
-      getEigenOnly() && activeUser && !admin
-        ? { userId: activeUser.id, groups: Store.getGroupsSync(year) }
-        : null,
+      tab.eigen && activeUser ? { userId: activeUser.id, groups: Store.getGroupsSync(year) } : null,
   });
 }
 
@@ -330,6 +322,13 @@ export async function renderToetsenList() {
   const attemptsOf = (e: Exam) => resitsOf(byParent.get(e.id) ?? [], e.id);
   container.classList.add('tlist');
   wireList(container);
+
+  // A test counts once: its resits are in its stack.
+  const originals = (list: Exam[]) => list.filter((e) => !e.parent_id).length;
+  setFilterCount(
+    'filter-row-toetsen',
+    countOfText(originals(exams), originals(all), 'toets', 'toetsen'),
+  );
 
   if (exams.length === 0) {
     container.innerHTML =

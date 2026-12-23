@@ -125,9 +125,18 @@ items are candidates for a milestone's planning chat (marked).
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
-- **M3.4 M2 (question for the user):** the class numbers in the rapport (class result per question, top
-  10/20, histogram) count every student of the jaarlaag with a score; the card and the overview count
-  only the exam's groups. Before/after table: `docs/reviews/M3.4.md`. Recommended: follow the groups.
+- **M3.4 M2 (done in M3.5; M3 decisions 102, 105):** the class numbers
+  in the rapport (class result per question, "beste 10%/20%", histogram) counted every student of the
+  jaarlaag with a score; since M3.5 only those of the exam's groups, as the card and the overview do.
+  Numbers approved by the user on 2026-12-23: `docs/notes/M3.5-rapport-numbers.md`.
+- **M3.5 M1 (question for the user; numbers):** a student in a chosen group whose own jaarlaag is not the
+  exam's counts on the card and in the overview, but gets no rapport and does not count in the rapport's
+  class results (`buildRapportData`). This was so before M3.5. Recommended: count them there too, after a
+  before/after table; whether they should get a rapport is a separate question.
+- **M3.5 m1 (question for the user):** the rapport can print the name of an unticked group, for a student in
+  both a chosen and an unticked group of the exam (`studentGroup` does not read `groepen`). The order of
+  the rapporten and, for an exam of several vakken, the choice of the leeradvies follow that group. No
+  number changes. Recommended: look in the groups of the exam first, with a test.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
@@ -151,8 +160,7 @@ items are candidates for a milestone's planning chat (marked).
 - **`u-*` utilities cleanup:** consolidate the `!important` one-declaration utilities into
   component classes.
 - **Review 1.0 n62:** 144 Rust lines and about 320 TS lines over 100 columns.
-- **53 m7:** files over ~500 lines: `shell/filter-bar.ts` (~610) and the others named in the
-  review. **53 m8 rest:** search match rules untested. **53 n4:** the search redraw timer runs
+- **53 m7:** files over ~500 lines, named in the review. **53 m8 rest:** search match rules untested. **53 n4:** the search redraw timer runs
   after leaving the tab.
 - **53b m1:** Uitloggen over the editor waits up to 30 s for it to close. **53b m3:** the
   jaarlaag overview does not notice its cohort changing shape. **53b m6:** any score file that

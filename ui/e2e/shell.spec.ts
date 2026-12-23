@@ -159,14 +159,14 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
   test('another user logging in after a logout gets their own look and filters', async ({
     page,
   }) => {
-    const selectedSs = page.locator('#filter-sidebar [data-group="schoolsoort"] input:checked');
-    const allSs = page.locator('#filter-sidebar [data-group="schoolsoort"] input');
+    const selected = page.locator('#filter-sidebar [data-group="jaarlaag"] input:checked');
+    const all = page.locator('#filter-sidebar [data-group="jaarlaag"] input');
     await login(page);
     await openMenu(page);
     await page.locator('#user-menu [data-theme-choice="dark"]').click();
     await page.keyboard.press('Escape');
-    await filterAll(page, 'schoolsoort', 'Niets').click();
-    await expect(selectedSs).toHaveCount(0);
+    await filterAll(page, 'jaarlaag', 'Niets').click();
+    await expect(selected).toHaveCount(0);
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
 
     await logout(page);
@@ -175,8 +175,8 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await enterPin(page);
     await expect(page.locator('#topbar')).toBeVisible();
     await expect(html(page)).toHaveAttribute('data-theme', 'light');
-    expect(await allSs.count()).toBeGreaterThan(0);
-    await expect(selectedSs).toHaveCount(await allSs.count());
+    expect(await all.count()).toBeGreaterThan(0);
+    await expect(selected).toHaveCount(await all.count());
 
     // The first teacher gets theirs back.
     await logout(page);
@@ -184,7 +184,7 @@ test.describe('user menu (F-17) and look per user (F-18, F-21)', () => {
     await page.locator(`.user-badge[data-user-id="${TEACHER}"]`).click();
     await enterPin(page);
     await expect(html(page)).toHaveAttribute('data-theme', 'dark');
-    await expect(selectedSs).toHaveCount(0);
+    await expect(selected).toHaveCount(0);
   });
 
   test('a dropdown under the avatar, not a dialog; Escape closes it', async ({ page }) => {

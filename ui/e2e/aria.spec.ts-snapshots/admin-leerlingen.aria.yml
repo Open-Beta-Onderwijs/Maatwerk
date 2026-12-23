@@ -10,9 +10,9 @@
   - button "Gebruikersmenu": ADM
 - main:
   - heading "Leerlingen" [level=2]
-  - button "↑ CSV importeren"
-  - button "+ Leerling toevoegen"
   - text: 8 leerlingen
+  - button "↑ CSV importeren"
+  - button "Leerling toevoegen"
   - complementary "Filters":
     - group "Zoek leerling":
       - text: ""
@@ -22,11 +22,13 @@
       - button /\d+-\d+ ▾/
     - group "Schoolsoort":
       - text: ""
-      - 'button "Schoolsoort: alles aanvinken"': Alles
-      - 'button "Schoolsoort: niets aanvinken"': Niets
-      - checkbox "Havo" [checked]
+      - radio "Alle" [checked]
+      - text: Alle
+      - radio "Havo"
       - text: Havo
-      - checkbox "Vwo" [checked]
+      - radio "Havo / vwo"
+      - text: Havo / vwo
+      - radio "Vwo"
       - text: Vwo
     - group "Jaarlaag":
       - text: ""

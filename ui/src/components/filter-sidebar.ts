@@ -3,7 +3,7 @@
 // The filter sidebar's DOM (step 50, spec `step-50-filters.md` 2.2-2.4, 4): the groups as
 // `fieldset`/`legend` with native checkboxes and radios, "Alles · Niets", the Observatie search
 // box, and the chip row with "Wis filters". It only draws and reports; the state and what a
-// change does live in shell/filter-bar.ts, the rules in shell/filter-model.ts. A redraw keeps the
+// change does live in shell/filter-state.ts, the rules in shell/filter-model.ts. A redraw keeps the
 // focused control, the search text and the scroll positions.
 
 import { el } from '../utils/dom';
@@ -15,6 +15,8 @@ import {
   type SingleGroup,
   type SingleGroupId,
   type SlotGroupId,
+  type ModelOption,
+  type SubOption,
   allOptions,
   bulkKeys,
 } from '../shell/filter-model';
@@ -23,6 +25,8 @@ export interface SidebarHandlers {
   /** Sets the options of a multi group on or off. */
   setOptions(group: MultiGroupId, keys: readonly string[], on: boolean): void;
   choose(group: SingleGroupId, value: string): void;
+  /** The checkbox under an option of a radio group ("Leerlingen zonder groep"). */
+  toggleSub(group: SingleGroupId, on: boolean): void;
   /** The screen's own control for a slot group (the year select, the student search). */
   slot(id: SlotGroupId): HTMLElement | null;
 }
@@ -41,10 +45,8 @@ function legendOf(g: FilterGroup): HTMLLegendElement {
 function optionRow(
   type: 'checkbox' | 'radio',
   name: string,
-  key: string,
-  label: string,
+  { key, label, icon, swatch }: ModelOption,
   checked: boolean,
-  icon?: string,
 ): HTMLLabelElement {
   const row = el('label', 'fs-opt');
   const input = el('input');
@@ -54,6 +56,11 @@ function optionRow(
   input.checked = checked;
   input.dataset.focusKey = `${name}:${key}`;
   row.append(input);
+  if (swatch) {
+    const s = el('span', `${swatch} fs-swatch`);
+    s.setAttribute('aria-hidden', 'true');
+    row.append(s);
+  }
   if (icon) {
     const i = el('span', 'fs-opt-icon', icon);
     i.setAttribute('aria-hidden', 'true');
@@ -84,8 +91,8 @@ function multiGroup(g: MultiGroup, h: SidebarHandlers): HTMLFieldSetElement {
   const fs = el('fieldset', 'fs-group');
   fs.dataset.group = g.id;
   fs.append(legendOf(g), bulkLinks(g, h));
-  const row = (o: { key: string; label: string; icon?: string }) => {
-    const r = optionRow('checkbox', g.id, o.key, o.label, g.selected.has(o.key), o.icon);
+  const row = (o: ModelOption) => {
+    const r = optionRow('checkbox', g.id, o, g.selected.has(o.key));
     r.querySelector('input')!.addEventListener('change', (e) =>
       h.setOptions(g.id, [o.key], (e.target as HTMLInputElement).checked),
     );
@@ -137,11 +144,31 @@ function singleGroup(g: SingleGroup, h: SidebarHandlers): HTMLFieldSetElement {
   fs.dataset.group = g.id;
   fs.append(legendOf(g));
   for (const o of g.options) {
-    const r = optionRow('radio', `fs-${g.id}`, o.key, o.label, g.value === o.key);
+    const r = optionRow('radio', `fs-${g.id}`, o, g.value === o.key);
     r.querySelector('input')!.addEventListener('change', () => h.choose(g.id, o.key));
     fs.append(r);
+    if (g.sub?.under === o.key) fs.append(subRow(g, g.sub, h));
   }
   return fs;
+}
+
+/** The checkbox under a radio, disabled while another option is chosen; title and description say why. */
+function subRow(g: SingleGroup, sub: SubOption, h: SidebarHandlers): HTMLLabelElement {
+  const r = optionRow('checkbox', `fs-${g.id}`, sub, sub.checked);
+  const input = r.querySelector('input')!;
+  r.classList.add('fs-opt--sub');
+  input.disabled = g.value !== sub.under;
+  r.classList.toggle('fs-opt--disabled', input.disabled);
+  r.title = input.disabled ? sub.disabledTitle : sub.title;
+  if (input.disabled) {
+    const why = el('span', '', sub.disabledTitle);
+    why.id = `fs-why-${sub.key}`;
+    why.hidden = true;
+    input.setAttribute('aria-describedby', why.id);
+    r.append(why);
+  }
+  input.addEventListener('change', () => h.toggleSub(g.id, input.checked));
+  return r;
 }
 
 /** Draws the groups into `host` (the sidebar or the drawer body), keeping focus and scroll. */
