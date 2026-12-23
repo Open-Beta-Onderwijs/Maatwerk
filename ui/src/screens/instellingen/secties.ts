@@ -38,6 +38,7 @@ import { esc } from '../../utils/html';
 import { el, h } from '../../utils/dom';
 import { ICONS } from '../../utils/icons';
 import { cardButton } from './card';
+import { GEBRUIK_ONBEKEND, readAll } from './gebruik';
 
 type SectieRole = 'voorzitter' | 'secretaris';
 const ROLE_NAME: Record<SectieRole, string> = {
@@ -164,7 +165,8 @@ class Wijzigingen {
 interface Page {
   school: School;
   users: EditableUser[];
-  usage: SchoolUsage;
+  /** Null: a file could not be read. */
+  usage: SchoolUsage | null;
   catalogue: VakCatalogue;
   staged: Wijzigingen;
   dirty(): void;
@@ -310,9 +312,10 @@ function addVakItems(p: Page, sectie: string): MenuAction[] {
 
 /** Why the sectie cannot be removed (M3 decision 92; the core checks it again), or null. */
 function removeBlocked(p: Page, sectie: string): string | null {
-  const u = p.usage.secties[sectie];
   if (p.school.secties?.[sectie]?.vakken?.length)
     return 'Er horen nog vakken bij deze sectie. Geef ze bij Vakken eerst een andere sectie.';
+  if (!p.usage) return GEBRUIK_ONBEKEND;
+  const u = p.usage.secties[sectie];
   if (u?.gebruikers) return 'Er zijn nog gebruikers die voor deze sectie inloggen.';
   if (u?.scores) return 'Er zijn scores van leerlingen van deze sectie bewaard.';
   if (u?.items) return 'Er zijn nog groepen, toetsen of rubrics van deze sectie.';
@@ -474,10 +477,10 @@ export async function renderSectiebestuur(
 ): Promise<SettingsPage> {
   const staged = new Wijzigingen();
   const draw = async (): Promise<void> => {
-    const [users, loaded, usage, catalogue] = await Promise.all([
+    const [users, loaded, { value: usage, notice }, catalogue] = await Promise.all([
       loadUsers(),
       Store.loadSchool(),
-      api.schoolUsage(),
+      readAll(api.schoolUsage(), 'secties-onbekend', 'Verwijderen kan nu niet.'),
       api.vakCatalogue(),
     ]);
     const school = loaded ?? {};
@@ -497,6 +500,7 @@ export async function renderSectiebestuur(
     const keys = sectieKeys(school).filter((k) => staged.now.has(k));
     body.replaceChildren(
       h('div', { class: 'vakken-bar vakken-bar--end' }, add),
+      ...notice,
       ...[looseNotice(p)].flatMap((n) => (n ? [n] : [])),
       h(
         'div',

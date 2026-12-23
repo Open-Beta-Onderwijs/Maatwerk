@@ -34,6 +34,7 @@ import { toast } from '../../shell/toast';
 import { Store, type School } from '../../store';
 import { h } from '../../utils/dom';
 import { cardButton, settingsCard } from './card';
+import { readAll } from './gebruik';
 
 export type CombinatiesApi = Pick<MaatwerkApi, 'vakCatalogue'>;
 
@@ -307,7 +308,7 @@ function meldingen(p: Page, dubbel: number): HTMLElement[] {
         h(
           'span',
           {},
-          'Een eerdere wijziging is niet helemaal klaar: er staan nog toetsnummers dubbel.',
+          'Er staan toetsnummers dubbel, bijvoorbeeld door een wijziging die niet helemaal klaar is.',
         ),
         herstel,
       ),
@@ -357,11 +358,11 @@ export async function renderCombinaties(
   own: string | null,
 ): Promise<void> {
   const year = currentSchoolYear();
-  const [catalogue, loaded, allGroups, dubbel] = await Promise.all([
+  const [catalogue, loaded, allGroups, { value: dubbel, notice }] = await Promise.all([
     api.vakCatalogue(),
     Store.loadSchool(),
     Store.getGroups(year, own),
-    doubleNumbers(),
+    readAll(doubleNumbers(), 'nummers-onbekend', 'Dubbele toetsnummers zijn niet te vinden.'),
   ]);
   const school = loaded ?? {};
   const keys = sectieKeys(school);
@@ -416,6 +417,7 @@ export async function renderCombinaties(
             kies,
           ),
         ]),
+    ...notice,
     ...meldingen(p, dubbel?.toetsen.length ?? 0),
     h('div', { class: 'combi-cards' }, ...kaarten.map((k) => kaart(p, k))),
     voorbeeld(p),

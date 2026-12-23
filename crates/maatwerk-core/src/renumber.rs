@@ -7,8 +7,9 @@
 //!
 //! [`plan`] makes the list without writing; [`apply`] writes it only when it is still the list the
 //! user confirmed. `school.json` goes first, then the exams one by one (only `volgnummer`; every
-//! link to an exam is by its id). Stopped halfway, the combination holds and some numbers are
-//! double: [`plan`] without a school finds those, and [`apply`] finishes the work. No state file.
+//! link to an exam is by its id). Stopped halfway, the combination holds. After a merge some numbers
+//! are double: [`plan`] without a school finds those, and [`apply`] finishes the work. After a split
+//! the numbers may only have gaps, as after a removed exam; those stay. No state file.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::time::SystemTime;
@@ -19,7 +20,7 @@ use serde_json::Value;
 use crate::error::{Error, Result};
 use crate::ids::{text, text_of};
 use crate::locks::exam_vak_problem;
-use crate::locks::school::{Year, badge, category_key, problem, renumbering, years};
+use crate::locks::school::{Year, badge, category_key, changes, problem, renumbering, years};
 use crate::migrate_13::exams::{number_order, stored_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
@@ -61,8 +62,60 @@ pub struct Outcome {
 
 struct Draft {
     plan: Plan,
-    /// The exam files with their new `volgnummer`.
-    writes: Vec<(RelPath, Value, i64)>,
+    writes: Vec<NewNumber>,
+    /// The school with the change, and the groups of the plan's year: they give the category.
+    school: SchoolVakken,
+    groups: Vec<Value>,
+}
+
+/// An exam file with its new `volgnummer`.
+struct NewNumber {
+    rel: RelPath,
+    /// As it was when the list was made.
+    exam: Value,
+    number: i64,
+}
+
+impl NewNumber {
+    /// Writes the number, and only that, on what is there now: a colleague may just have saved the
+    /// exam. `false`: it was deleted, or has another number or category than in the list; then what
+    /// is there stays (review M3.3 m2).
+    fn write(
+        &self,
+        storage: &Storage,
+        draft: &Draft,
+        user: Option<&str>,
+        now: SystemTime,
+    ) -> Result<bool> {
+        let seen = |e: &Value| {
+            (
+                stored_number(e),
+                category_key(&draft.school, e, &draft.groups),
+            )
+        };
+        let mut same = true;
+        let written = storage.update(
+            &self.rel,
+            || Value::Null,
+            |_, on_disk| {
+                same = on_disk.is_some_and(|e| seen(e) == seen(&self.exam));
+                match on_disk {
+                    Some(Value::Object(exam)) if same => {
+                        let mut exam = exam.clone();
+                        exam.insert("volgnummer".into(), self.number.into());
+                        Ok(stamp_meta(exam, on_disk, user, now))
+                    }
+                    _ => Err(Error::NotFound {
+                        path: self.rel.to_string(),
+                    }),
+                }
+            },
+        );
+        match written {
+            Err(_) if !same => Ok(false),
+            other => other.map(|_| true),
+        }
+    }
 }
 
 fn bad(message: impl Into<String>) -> Error {
@@ -109,10 +162,25 @@ fn draft(
     };
     let rel = RelPath::parse("school.json")?;
     let old = SchoolVakken::read(&storage.read_json(&rel)?.unwrap_or_default());
+    let current = school_year(now);
+    if let Some(school) = school {
+        rights::check_json_write(storage, session, &rel, Some(school))?;
+        // A name or a role moves no exam: an unreadable file elsewhere must not stop it (review
+        // M3.3 M2).
+        let new = SchoolVakken::read(school);
+        if !changes(&old, &new) {
+            let plan = Plan {
+                andere_jaren: 0,
+                schooljaar: current,
+                toetsen: Vec::new(),
+                controle: String::new(),
+            };
+            return sealed(plan, Vec::new(), new, Vec::new());
+        }
+    }
     let years = years(storage)?;
     let new = match school {
         Some(school) => {
-            rights::check_json_write(storage, session, &rel, Some(school))?;
             let new = SchoolVakken::read(school);
             if let Some(message) = problem(storage, &old, &new, &years)? {
                 return Err(Error::EditLocked {
@@ -124,7 +192,6 @@ fn draft(
         }
         None => old.clone(),
     };
-    let current = school_year(now);
     let mut plan = Plan {
         andere_jaren: years
             .iter()
@@ -136,7 +203,9 @@ fn draft(
         controle: String::new(),
     };
     let mut writes = Vec::new();
+    let mut groups = Vec::new();
     if let Some(year) = years.iter().find(|y| y.name == plan.schooljaar) {
+        groups.clone_from(&year.groups);
         for (exam, number) in numbers(&old, &new, year, school.is_none(), own) {
             let before = badge(&old, exam, &year.groups, stored_number(exam));
             let after = badge(&new, exam, &year.groups, Some(number));
@@ -162,20 +231,35 @@ fn draft(
                 )));
             }
             let id = text(exam, "id");
-            writes.push((
-                RelPath::parse(&format!("{}/exams/{id}.json", year.name))?,
-                exam.clone(),
+            writes.push(NewNumber {
+                rel: RelPath::parse(&format!("{}/exams/{id}.json", year.name))?,
+                exam: exam.clone(),
                 number,
-            ));
+            });
         }
     }
+    sealed(plan, writes, new, groups)
+}
+
+/// The draft with the `controle` of its list.
+fn sealed(
+    mut plan: Plan,
+    writes: Vec<NewNumber>,
+    school: SchoolVakken,
+    groups: Vec<Value>,
+) -> Result<Draft> {
     let seen: Vec<_> = writes
         .iter()
-        .map(|(rel, exam, n)| (rel.as_str(), stored_number(exam), n))
+        .map(|w| (w.rel.as_str(), stored_number(&w.exam), w.number))
         .collect();
     let bytes = serde_json::to_vec(&(&plan, seen)).map_err(|e| bad(e.to_string()))?;
     plan.controle = crate::storage::hash_hex(&bytes);
-    Ok(Draft { plan, writes })
+    Ok(Draft {
+        plan,
+        writes,
+        school,
+        groups,
+    })
 }
 
 /// The originals of a year that show another badge with `new`.
@@ -310,11 +394,11 @@ fn apply_first(
     now: SystemTime,
     limit: usize,
 ) -> Result<Outcome> {
-    let Draft { plan, writes } = draft(storage, session, school, now)?;
-    if plan.controle != controle {
+    let list = draft(storage, session, school, now)?;
+    if list.plan.controle != controle {
         return Ok(Outcome {
             toegepast: false,
-            plan,
+            plan: list.plan,
         });
     }
     let numbered = |exam: &Value, number: i64| {
@@ -322,8 +406,8 @@ fn apply_first(
         exam["volgnummer"] = number.into();
         exam
     };
-    for (rel, exam, number) in &writes {
-        rights::check_json_write(storage, session, rel, Some(&numbered(exam, *number)))?;
+    for w in &list.writes {
+        rights::check_json_write(storage, session, &w.rel, Some(&numbered(&w.exam, w.number)))?;
     }
     let user = session.map(|s| s.user_id.as_str());
     if let Some(school) = school {
@@ -331,44 +415,45 @@ fn apply_first(
         let rel = RelPath::parse("school.json")?;
         renumbering(|| storage.save_entity(&rel, school, base_rev, false, user, now))?;
     }
-    let mut failed = 0;
-    for (rel, _, number) in writes.iter().take(limit) {
-        // Only the number, on what is there now: a colleague may just have saved the exam.
-        let written = storage.update(
-            rel,
-            || Value::Null,
-            |_, on_disk| match on_disk {
-                Some(Value::Object(exam)) => {
-                    let mut exam = exam.clone();
-                    exam.insert("volgnummer".into(), (*number).into());
-                    Ok(stamp_meta(exam, on_disk, user, now))
-                }
-                _ => Err(Error::NotFound {
-                    path: rel.to_string(),
-                }),
-            },
-        );
-        match written {
-            // Deleted meanwhile: it needs no number.
-            Ok(_) | Err(Error::NotFound { .. }) => {}
+    let (mut failed, mut skipped) = (0, 0);
+    for w in list.writes.iter().take(limit) {
+        match w.write(storage, &list, user, now) {
+            Ok(true) => {}
+            Ok(false) => skipped += 1,
             Err(e) => {
-                tracing::warn!("renumber {}: {e}", storage.log_path(rel.as_str()));
+                tracing::warn!("renumber {}: {e}", storage.log_path(w.rel.as_str()));
                 failed += 1;
             }
         }
     }
-    if failed > 0 {
-        return Err(bad(format!(
-            "De wijziging is opgeslagen, maar {failed} van de {} toetsen hebben nog hun oude \
-             nummer. Kies \"Nummers herstellen\" bij Combinatievakken / -groepen om het af te \
-             maken.",
-            writes.len()
-        )));
+    if failed + skipped > 0 {
+        // When it cannot be told, the page of the button says what is wrong.
+        let double =
+            draft(storage, session, None, now).map_or(true, |d| !d.plan.toetsen.is_empty());
+        if let Some(message) = unfinished(failed, list.writes.len(), double) {
+            return Err(bad(message));
+        }
     }
     Ok(Outcome {
         toegepast: true,
-        plan,
+        plan: list.plan,
     })
+}
+
+/// What to tell when `failed` of `all` exams kept their number, or others changed meanwhile;
+/// `double`: there are double numbers now, which "Nummers herstellen" puts right.
+fn unfinished(failed: usize, all: usize, double: bool) -> Option<String> {
+    let what = match (failed, double) {
+        (0, false) => return None,
+        (0, true) => "intussen zijn toetsen gewijzigd en staan er nummers dubbel".to_owned(),
+        _ => format!("{failed} van de {all} toetsen hebben nog hun oude nummer"),
+    };
+    let next = if double {
+        "Kies \"Nummers herstellen\" bij Combinatievakken / -groepen om het af te maken."
+    } else {
+        "Er staat geen nummer dubbel: je hoeft niets te herstellen."
+    };
+    Some(format!("De wijziging is opgeslagen, maar {what}. {next}"))
 }
 
 #[cfg(test)]

@@ -173,8 +173,13 @@ loose.
   of old and new numbers and writes nothing. The second makes it again; when it is no longer the
   confirmed list it writes nothing and returns the new one. Otherwise it saves `school.json`
   (compare-and-swap on `_meta.rev`) and then `volgnummer` in each exam of the current school
-  year. Stopped halfway, the combination holds and numbers can be double: `renumber_plan` without
-  a school finds those, and applying it finishes the work ("Nummers herstellen").
+  year. An exam that got another number or category meanwhile keeps what is there. Stopped
+  halfway, the combination holds. After a merge numbers can be double: `renumber_plan` without a
+  school finds those, and applying it finishes the work ("Nummers herstellen"). After a split
+  there may be gaps, as after a removed exam; those stay.
+- A write that touches no vakken, jaarlagen, schoolsoorten, letters or combinations (a name, an
+  emoji, the voorzitter, the gastaccount, "Accepteren") reads no other file, so an unreadable one
+  does not stop it.
 
 ## 3. Summary of gaps
 

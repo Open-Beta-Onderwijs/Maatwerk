@@ -268,7 +268,7 @@ pub(crate) fn category_key(
 
 /// Whether the write touches what the locks are about. A name, an emoji, a CSV name or
 /// `combinatiesBevestigd` does not.
-fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
+pub(crate) fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
     let vakken = |m: &SchoolVakken| -> Vec<_> {
         m.vakken
             .iter()
@@ -385,9 +385,10 @@ fn categories(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> BTreeSet
         .collect()
 }
 
-/// M3 decision 62: a combination that the groups or vakken of one exam share stays.
+/// M3 decision 62: a combination that the groups or vakken of one exam share stays. Names the newest
+/// exam (`years` starts with the newest year).
 fn exam_split(old: &SchoolVakken, new: &SchoolVakken, years: &[Year]) -> Option<String> {
-    years.iter().rev().find_map(|year| {
+    years.iter().find_map(|year| {
         let exam = year.exams.iter().find(|e| {
             categories(old, e, &year.groups).len() == 1
                 && categories(new, e, &year.groups).len() > 1

@@ -10,18 +10,13 @@ import { doubleNumbers, repairNumbers, saveSchool } from './toetsnummers';
 
 const store = vi.hoisted(() => ({
   school: { naam: 'S', _meta: { rev: 3 } } as Record<string, unknown>,
-  updates: [] as unknown[],
+  reads: 0,
   reloads: 0,
 }));
 vi.mock('../store', () => ({
   Store: {
     invalidateSchool: () => {},
-    loadSchool: async () => store.school,
-    updateSchool: async (change: (s: object) => void, rev: number) => {
-      const s = structuredClone(store.school);
-      change(s);
-      store.updates.push([s, rev]);
-    },
+    loadSchool: async () => (store.reads++, store.school),
     reloadSchoolAndExams: async () => void store.reloads++,
   },
 }));
@@ -45,7 +40,7 @@ let applies: [unknown, string][];
 let answers: (boolean | Error)[];
 beforeEach(() => {
   document.body.replaceChildren();
-  store.updates = [];
+  store.reads = 0;
   store.reloads = 0;
   applies = [];
   answers = [];
@@ -76,10 +71,15 @@ const add = (s: object) => ({ ...s, extra: 1 });
 
 describe('saveSchool', () => {
   it('saves without a question when no number changes, over the version it was made from', async () => {
+    // Through the core all the same: exams can change category with the same badge, and then it
+    // refuses a direct write (review M3.3 M1).
     plans = [NONE];
+    answers = [true];
     expect(await saveSchool(add)).toBe(true);
-    expect(store.updates).toEqual([[{ naam: 'S', _meta: { rev: 3 }, extra: 1 }, 3]]);
-    expect(applies).toEqual([]);
+    expect(applies).toEqual([[{ naam: 'S', _meta: { rev: 3 }, extra: 1 }, 'leeg']]);
+    expect(document.querySelector('#toetsnummers')).toBeNull();
+    // Only the school is read again: an unreadable exam must not turn this into a failure.
+    expect([store.reads, store.reloads]).toEqual([2, 0]);
   });
 
   it('shows the old and new numbers and writes them once confirmed', async () => {
@@ -99,7 +99,6 @@ describe('saveSchool', () => {
     await press('Opslaan en nummeren');
     expect(await done).toBe(true);
     expect(applies).toEqual([[{ naam: 'S', _meta: { rev: 3 }, extra: 1 }, 'p1']]);
-    expect(store.updates).toEqual([]);
     expect(store.reloads).toBe(1);
   });
 
@@ -108,7 +107,7 @@ describe('saveSchool', () => {
     const done = saveSchool(add);
     await press('Annuleren');
     expect(await done).toBe(false);
-    expect([applies, store.updates]).toEqual([[], []]);
+    expect(applies).toEqual([]);
   });
 
   it('shows the new list when the data changed before the confirmation', async () => {

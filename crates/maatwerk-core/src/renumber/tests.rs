@@ -422,6 +422,142 @@ fn another_order_of_the_vakken_keeps_the_numbers() {
     assert_eq!(r.number(NOW, "v3"), 403);
 }
 
+/// Review M3.3 M1: the badge names only the exam's own vak, so nothing to confirm; a direct write is
+/// refused, because the exam does change category.
+#[test]
+fn a_combination_that_changes_no_visible_number_is_saved() {
+    for year in [NOW, OLD] {
+        let r = Rig::new();
+        r.exam(year, "v1", "Vwo", 401, "1");
+        let mut school = r.get("school.json");
+        school["secties"]["wi"]["combinaties"]["vakken"] = json!([["1024", "1026"]]);
+        let p = r.plan(Some(&school));
+        assert_eq!((p.toetsen.len(), p.andere_jaren), (0, 0), "{year}");
+        assert!(r.apply(Some(&school), &p.controle).unwrap().toegepast);
+        let mut apart = r.get("school.json");
+        assert_eq!(
+            apart["secties"]["wi"]["combinaties"]["vakken"],
+            json!([["1024", "1026"]])
+        );
+        apart["secties"]["wi"]["combinaties"]["vakken"] = json!([]);
+        let p = r.plan(Some(&apart));
+        assert_eq!((p.toetsen.len(), p.andere_jaren), (0, 0), "{year}");
+        assert!(r.apply(Some(&apart), &p.controle).unwrap().toegepast);
+        assert_eq!(r.number(year, "v1"), 401);
+    }
+}
+
+/// Review M3.3 M2: the voorzitter, a gastaccount, "Accepteren" need no other file.
+#[test]
+fn an_unreadable_exam_stops_only_a_change_of_vakken_or_combinations() {
+    let r = clash();
+    let path =
+        r.s.physical_path(&RelPath::parse("2024-2025/exams/kapot.json").unwrap())
+            .unwrap();
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, b"{ half").unwrap();
+    let mut school = r.get("school.json");
+    school["secties"]["wi"]["gast"] = json!(false);
+    school["secties"]["wi"]["voorzitter"] = json!("d");
+    school["secties"]["wi"]["combinatiesBevestigd"] = json!(true);
+    let session = admin();
+    let p = plan(&r.s, Some(&session), Some(&school), now()).unwrap();
+    assert_eq!((p.toetsen.len(), p.andere_jaren), (0, 0));
+    let done = apply(&r.s, Some(&session), Some(&school), &p.controle, now()).unwrap();
+    assert!(done.toegepast);
+    assert_eq!(r.get("school.json")["secties"]["wi"]["voorzitter"], "d");
+    let mut combined = r.combine();
+    combined["_meta"] = r.get("school.json")["_meta"].clone();
+    assert!(plan(&r.s, Some(&session), Some(&combined), now()).is_err());
+}
+
+/// Review M3.3 m1: a split that stops halfway may leave gaps, never double numbers for good.
+#[test]
+fn a_split_stopped_halfway_leaves_no_double_number() {
+    for limit in 0..=4 {
+        let r = clash();
+        let school = r.combine();
+        r.apply(Some(&school), &r.plan(Some(&school)).controle)
+            .unwrap();
+        let apart = r.school_with(json!([]));
+        let p = r.plan(Some(&apart));
+        let session = bestuur("wi");
+        apply_first(
+            &r.s,
+            Some(&session),
+            Some(&apart),
+            &p.controle,
+            now(),
+            limit,
+        )
+        .unwrap();
+        let repair = r.plan(None);
+        r.apply(None, &repair.controle).unwrap();
+        assert_ne!(r.number(NOW, "v1"), r.number(NOW, "v2"), "{limit}");
+        assert_eq!(r.number(NOW, "v1"), r.number(NOW, "v1h"), "{limit}");
+        assert_eq!(r.plan(None).toetsen, [], "{limit}");
+    }
+}
+
+/// Review M3.3 m1: without a double number the message does not send the user to a button that is
+/// not there. Windows only, as above.
+#[cfg(windows)]
+#[test]
+fn a_failed_exam_of_a_split_without_double_numbers_needs_no_repair() {
+    let r = clash();
+    let school = r.combine();
+    r.apply(Some(&school), &r.plan(Some(&school)).controle)
+        .unwrap();
+    let apart = r.school_with(json!([]));
+    let p = r.plan(Some(&apart));
+    let path =
+        r.s.physical_path(&RelPath::parse("2025-2026/exams/v2.json").unwrap())
+            .unwrap();
+    let writable = std::fs::metadata(&path).unwrap().permissions();
+    let mut locked = writable.clone();
+    locked.set_readonly(true);
+    std::fs::set_permissions(&path, locked).unwrap();
+    let err = r.apply(Some(&apart), &p.controle).unwrap_err().to_string();
+    std::fs::set_permissions(&path, writable).unwrap();
+    assert!(err.contains("geen nummer dubbel"), "{err}");
+    assert!(!err.contains("Nummers herstellen"), "{err}");
+    assert_eq!((r.number(NOW, "v1"), r.number(NOW, "v2")), (401, 403));
+}
+
+/// Review M3.3 m2: a colleague gave the exam another number or vak after the list was checked.
+#[test]
+fn an_exam_that_changed_meanwhile_keeps_what_is_there() {
+    let r = clash();
+    let session = bestuur("wi");
+    let school = r.combine();
+    let d = draft(&r.s, Some(&session), Some(&school), now()).unwrap();
+    let w = d
+        .writes
+        .iter()
+        .find(|w| w.rel.as_str().ends_with("/v2.json"))
+        .unwrap();
+    for (field, value) in [("volgnummer", json!(407)), ("vakken", json!(["1025"]))] {
+        let before = r.get("2025-2026/exams/v2.json");
+        let mut e = before.clone();
+        e[field] = value;
+        r.put("2025-2026/exams/v2.json", e);
+        let there = r.get("2025-2026/exams/v2.json");
+        assert!(!w.write(&r.s, &d, Some("b"), now()).unwrap(), "{field}");
+        assert_eq!(r.get("2025-2026/exams/v2.json"), there, "{field}");
+        r.put("2025-2026/exams/v2.json", before);
+    }
+    // Another title is no reason: only the number is written, over it.
+    let mut e = r.get("2025-2026/exams/v2.json");
+    e["title"] = json!("Anders");
+    r.put("2025-2026/exams/v2.json", e);
+    assert!(w.write(&r.s, &d, Some("b"), now()).unwrap());
+    let e = r.get("2025-2026/exams/v2.json");
+    assert_eq!(
+        (&e["title"], &e["volgnummer"]),
+        (&json!("Anders"), &json!(403))
+    );
+}
+
 #[test]
 fn the_school_year_turns_over_on_1_august() {
     let at = |secs| SystemTime::UNIX_EPOCH + Duration::from_secs(secs);

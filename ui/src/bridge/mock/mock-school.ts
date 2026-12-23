@@ -313,6 +313,11 @@ export function renumberDraft(
 ): { plan: HernummerPlan; writes: [rel: string, nr: number][] } | string {
   const old = obj(files.json('school.json')) as VakSchool;
   const now = school === null ? old : (obj(school) as VakSchool);
+  if (school !== null && locked(old) === locked(now))
+    return {
+      plan: { schooljaar, toetsen: [], andereJaren: 0, controle: 'ongewijzigd' },
+      writes: [],
+    };
   const problem = school === null ? null : schoolProblem(files, old, now);
   if (problem) return problem;
   const years = yearsOf(files);

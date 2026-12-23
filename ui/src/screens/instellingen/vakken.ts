@@ -29,6 +29,7 @@ import { Store, type School } from '../../store';
 import { h } from '../../utils/dom';
 import { ICONS } from '../../utils/icons';
 import { cardButton } from './card';
+import { GEBRUIK_ONBEKEND, readAll } from './gebruik';
 
 export type VakkenApi = Pick<MaatwerkApi, 'vakCatalogue' | 'schoolUsage'>;
 
@@ -80,9 +81,9 @@ const matches = (q: string, key: string, vak: Vak) =>
   );
 
 export async function renderVakken(body: HTMLElement, api: VakkenApi): Promise<void> {
-  const [catalogue, usage, loaded] = await Promise.all([
+  const [catalogue, { value: usage, notice }, loaded] = await Promise.all([
     api.vakCatalogue(),
-    api.schoolUsage(),
+    readAll(api.schoolUsage(), 'vakken-onbekend', 'Het gebruik van de vakken is niet te tellen.'),
     Store.loadSchool(),
   ]);
   const school: School = loaded ?? {};
@@ -139,7 +140,7 @@ export async function renderVakken(body: HTMLElement, api: VakkenApi): Promise<v
       h('td', { class: 'vc-table__muted' }, afkortingen(vak, catalogue)),
       h('td', {}, h('span', { class: 'vak-chips' }, ...codeChips(key, vak, catalogue))),
       h('td', {}, sectie ? sectieNaam(sectie, school) : geenSectie),
-      h('td', { class: 'vc-table__muted' }, gebruikText(usage.vakken[key])),
+      h('td', { class: 'vc-table__muted' }, usage ? gebruikText(usage.vakken[key]) : 'onbekend'),
       menu,
     );
   };
@@ -180,6 +181,7 @@ export async function renderVakken(body: HTMLElement, api: VakkenApi): Promise<v
       { class: 'settings-source' },
       `Vakcodetabel: ${catalogue.bron.regeling}, geldend vanaf ${catalogue.bron.geldigVanaf.split('-').reverse().join('-')} (meegeleverd met Maatwerk).`,
     ),
+    ...notice,
     h(
       'div',
       { class: 'vakken-bar' },
@@ -216,12 +218,11 @@ export async function renderVakken(body: HTMLElement, api: VakkenApi): Promise<v
 function vakMenu(
   key: string,
   school: School,
-  usage: SchoolUsage,
+  usage: SchoolUsage | null,
   edit: () => void,
   reload: () => Promise<void>,
 ) {
   const naam = school.vakken?.[key]?.naam ?? key;
-  const used = inGebruik(usage.vakken[key]);
   const remove = async () => {
     const ok = await confirmDialog(
       `${naam} is nog niet gebruikt en verdwijnt uit de vakken van de school.`,
@@ -243,7 +244,11 @@ function vakMenu(
       icon: ICONS.trash,
       label: 'Verwijderen',
       danger: true,
-      disabled: used ? `In gebruik: ${gebruikText(usage.vakken[key])}` : null,
+      disabled: !usage
+        ? GEBRUIK_ONBEKEND
+        : inGebruik(usage.vakken[key])
+          ? `In gebruik: ${gebruikText(usage.vakken[key])}`
+          : null,
       run: remove,
     }),
   ];

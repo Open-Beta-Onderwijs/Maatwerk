@@ -126,6 +126,25 @@ describe('renumberDraft', () => {
     expect(draft(f, turned).writes).toEqual([]);
   });
 
+  it('has no list when only the category changes, or neither', () => {
+    // Review M3.3 M1, M2.
+    const f = files({ [`${Y}/exams/v1.json`]: exam('v1', 'Vwo', 401) });
+    const vakken = school(
+      (s) => void (s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [['1024', '1026']] }),
+    );
+    expect(guardSchool(f, vakken)).toMatch(/bevestig eerst de lijst/);
+    const { plan, writes } = draft(f, vakken);
+    expect([plan.toetsen, plan.andereJaren, writes]).toEqual([[], 0, []]);
+    const unread: LockFiles = {
+      ...f,
+      years: () => {
+        throw new Error('not needed');
+      },
+    };
+    const role = school((s) => void Object.assign(s.secties!.wi!, { combinatiesBevestigd: true }));
+    expect(draft(unread, role).plan.toetsen).toEqual([]);
+  });
+
   it('finds the double numbers of an interrupted change', () => {
     const f = files({ ...clash, 'school.json': school(combined) });
     expect(draft(f, null).plan.toetsen).toHaveLength(3);

@@ -406,6 +406,71 @@ async function seedZonderVak(page: Page): Promise<void> {
 const vakVan = async (page: Page, id: string) =>
   (await readMockJson<{ vak?: string }>(page, `${YEAR}/groups/${id}.json`)).vak;
 
+for (const year of ['2025-2026', '2024-2025'])
+  test(`Combinatievakken: wiskunde A and C with only a toets of A in ${year} (review M3.3 M1)`, async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime(new Date(2026, 0, 14, 11, 0));
+    await page.goto('/');
+    const exam = await readMockJson<Record<string, unknown>>(page, EXAM);
+    const path = `${year}/exams/wi-a.json`;
+    await seedFiles(page, {
+      [path]: {
+        ...exam,
+        id: 'wi-a',
+        title: 'Kansen',
+        subject: 'wi',
+        jaarlaag: '4',
+        schoolsoort: ['Vwo'],
+        vakken: ['1024'],
+        groepen: [],
+        volgnummer: 401,
+        _meta: { rev: 1 },
+      },
+    });
+    await adminPage(page, 'combinaties');
+    await page.locator('#combi-sectie').selectOption('wi');
+    const kaart = combi(page, 'vakken');
+    await kaart.getByRole('button', { name: '+ Combinatie' }).click();
+    await kaart.getByRole('button', { name: 'Wiskunde A', exact: true }).click();
+    await kaart.getByRole('button', { name: 'Wiskunde C', exact: true }).click();
+    await kaart.getByRole('button', { name: 'Combineren' }).click();
+    await expect(kaart.locator('.combi-row')).toHaveCount(1);
+    await expect(page.locator('#toetsnummers')).toHaveCount(0);
+    expect((await school(page)).secties.wi!.combinaties).toMatchObject({
+      vakken: [['1024', '1026']],
+    });
+    await kaart.getByRole('button', { name: /opheffen/ }).click();
+    await expect(kaart.locator('.combi-row')).toHaveCount(0);
+    expect((await readMockJson<{ volgnummer: number }>(page, path)).volgnummer).toBe(401);
+  });
+
+test('Instellingen: an unreadable file elsewhere closes no page (review M3.3 M2)', async ({
+  page,
+}) => {
+  await login(page, 'nat', 'admin');
+  await withMock(page, (m) => m.fail('schoolUsage'));
+  await openSettings(page, 'vakken');
+  await expect(page.locator('#vakken-onbekend')).toBeVisible();
+  await expect(vakRow(page, '1023')).toContainText('onbekend');
+  await expect(await vakMenu(page, '1023', 'Verwijderen')).toBeDisabled();
+  await page.keyboard.press('Escape');
+
+  await settingsItem(page, 'secties');
+  await expect(page.locator('#secties-onbekend')).toBeVisible();
+  const gast = page.locator('[data-gast-vak="nat"]');
+  const was = await gast.getAttribute('aria-checked');
+  await gast.click();
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.settings-savebar')).toBeHidden();
+  expect((await school(page)).secties.nat!.gast).toBe(was !== 'true');
+
+  await withMock(page, (m) => m.fail('renumberPlan'));
+  await settingsItem(page, 'combinaties');
+  await expect(page.locator('#nummers-onbekend')).toBeVisible();
+  await expect(combi(page, 'schoolsoorten')).toBeVisible();
+});
+
 test('Groepen: a group without a vak gets one from the bar (M3 decisions 63, 93)', async ({
   page,
 }) => {

@@ -1401,13 +1401,16 @@ export class MockApi implements MaatwerkApi {
       if (this.faultFor('writeJson', [rel])) failed++;
       else put(rel, (disk) => ({ ...disk, volgnummer }));
     }
-    if (failed)
+    if (failed) {
+      const next = this.renumberDraft(null).plan.toetsen.length
+        ? 'Kies "Nummers herstellen" bij Combinatievakken / -groepen om het af te maken.'
+        : 'Er staat geen nummer dubbel: je hoeft niets te herstellen.';
       throw backendError(
         'invalid_argument',
         `De wijziging is opgeslagen, maar ${failed} van de ${writes.length} toetsen hebben nog ` +
-          'hun oude nummer. Kies "Nummers herstellen" bij Combinatievakken / -groepen om het af ' +
-          'te maken.',
+          `hun oude nummer. ${next}`,
       );
+    }
     return { toegepast: true, plan };
   }
 

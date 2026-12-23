@@ -121,11 +121,14 @@ export async function saveSchool(change: (school: School) => School): Promise<bo
     const plan = await window.maatwerk.renumberPlan(next as Json);
     try {
       if (isEmpty(plan)) {
-        await Store.updateSchool((s) => void Object.assign(s, change(s)), old._meta?.rev);
-        return true;
-      }
-      if (!(await askPlan(plan, { changed, repair: false }))) return false;
-      if (await applied(next as Json, plan)) return true;
+        // Nothing to confirm, but exams may change category with the same badge: only the core's
+        // own write may do that. No exam is written, so only the school is read again.
+        const done = await window.maatwerk.renumberApply(next as Json, plan.controle);
+        Store.invalidateSchool();
+        await Store.loadSchool();
+        if (done.toegepast) return true;
+      } else if (!(await askPlan(plan, { changed, repair: false }))) return false;
+      else if (await applied(next as Json, plan)) return true;
     } catch (e) {
       if (!conflict(e) || i >= TRIES) throw e;
     }

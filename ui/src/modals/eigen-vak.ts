@@ -38,7 +38,8 @@ export interface VakModalOptions {
   /** The sectie to put a vak without one in (Secties › Vak toevoegen). */
   sectie?: string;
   school: School;
-  usage: SchoolUsage;
+  /** Null: a file could not be read; then what depends on the use is locked. */
+  usage: SchoolUsage | null;
   catalogue: VakCatalogue;
   onSaved: () => unknown;
 }
@@ -98,7 +99,10 @@ export function openVakModal(o: VakModalOptions): void {
   const { key, school, usage, catalogue, onSaved } = o;
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
-  const used = key !== undefined && inGebruik(usage.vakken[key]);
+  const used = key !== undefined && (!usage || inGebruik(usage.vakken[key]));
+  const vast = usage
+    ? 'Ligt vast: het vak is in gebruik.'
+    : 'Ligt vast: Maatwerk kan nu niet nagaan of het vak in gebruik is.';
   const sectieNow = key === undefined ? undefined : sectieOf(key, school);
 
   const naam = h('input', { type: 'text', id: 'vak-naam', value: old?.naam ?? '', disabled: !own });
@@ -277,15 +281,10 @@ export function openVakModal(o: VakModalOptions): void {
       !own
         ? undefined
         : used
-          ? 'Ligt vast: het vak is in gebruik.'
+          ? vast
           : 'Kleine letters en cijfers. Ligt vast zodra het vak in gebruik is.',
     ),
-    rowOf(
-      'Sectie',
-      sectie,
-      'vak-sectie',
-      used && sectieNow ? 'Ligt vast: het vak is in gebruik.' : undefined,
-    ),
+    rowOf('Sectie', sectie, 'vak-sectie', used && sectieNow ? vast : undefined),
     rowOf('Jaarlagen', jaarlagen.element),
     rowOf('Schoolsoorten', soorten.element),
     rowOf(
