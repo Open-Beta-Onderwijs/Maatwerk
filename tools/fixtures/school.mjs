@@ -589,6 +589,18 @@ function makeYear(r, year, all, observaties, opdrachten, secties) {
     again(exam(key), 2, (failed.get(exam(key).id) ?? []).slice(0, 8));
   placeExams(exams, groups, secties);
 
+  // The two odd toetsen have no difficulty, so the loop above gave them only zeros. Their scores come
+  // from random numbers of their own: the rest of the data does not depend on them.
+  const oddR = prng(SEED + 1);
+  for (const key of ['nat-toets-n-leerling', 'nat-diagnostische-toets']) {
+    const e = { ...exam(key), difficulty: 0.3 };
+    for (const s of takersOf(e)) {
+      const record = rec('nat', s.id);
+      if (record.scores[e.id])
+        record.scores[e.id] = scoreToets(oddR, { ...s, ...s.at[year], level: levelIn(s, year) }, e);
+    }
+  }
+
   // Wrongly typed scores, a grade that the docent changed, and a score that was not entered.
   const typed = takersOf(exam('nat-toets-h3')).map((s) => rec('nat', s.id));
   const h3 = exam('nat-toets-h3');
