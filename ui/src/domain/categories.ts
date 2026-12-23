@@ -84,18 +84,59 @@ export function categorieKey(c: Categorie): string {
   return `${c.jaarlaag}|${c.schoolsoorten.join('+')}|${c.vakken.join('+')}`;
 }
 
+/** "Vwo & gymnasium" (a combination), "Havo / vwo" (one group with several). */
+const soortenLabel = (c: Categorie): string =>
+  c.schoolsoorten.map((s, i) => (i ? s.toLowerCase() : s)).join(c.samen ? ' & ' : ' / ');
+
 /** The Dutch heading: "Vwo & gymnasium 4 wiskunde A & wiskunde C", "Havo / vwo 1". */
 export function categorieHeading(school: CategorieSchool, sectie: string, c: Categorie): string {
-  const soorten = c.schoolsoorten
-    .map((s, i) => (i ? s.toLowerCase() : s))
-    .join(c.samen ? ' & ' : ' / ');
-  const head = `${soorten || 'Klas'} ${c.jaarlaag}`;
+  const head = `${soortenLabel(c) || 'Klas'} ${c.jaarlaag}`;
   if (!showsVak(school, sectie, c.jaarlaag)) return head;
   const names = c.vakken.map((k) => {
     const vak = school.vakken?.[k];
     return vak ? inSentence(vak.naam) : k;
   });
   return `${head} ${names.join(' & ') || 'vak onbekend'}`;
+}
+
+/** Whether the sectie combines the two vakken: one exam can have both (M3 decision 62). */
+export const vakkenCombined = (
+  school: CategorieSchool,
+  sectie: string,
+  a: string,
+  b: string,
+): boolean => !!combination(school.secties?.[sectie]?.combinaties?.vakken, [a, b]);
+
+/** One choice of Schoolsoort in a form: the soorten of one category. */
+export interface SoortOption {
+  soorten: string[];
+  /** "Havo", "Vwo & gymnasium" (a combination), "Havo / vwo" (groups with both). */
+  label: string;
+  /** Groups with several soorten that are not combined: only where there are such groups. */
+  mix: boolean;
+}
+
+/**
+ * The choices of Schoolsoort of a sectie (M3 decision 62: an exam is of one category): the soorten
+ * the school has, a combination once, and `mixes`, what groups (or the exam itself) have besides.
+ */
+export function soortOptions(
+  school: CategorieSchool,
+  sectie: string,
+  offered: readonly string[],
+  mixes: readonly (readonly string[])[],
+): SoortOption[] {
+  const out = new Map<string, SoortOption>();
+  for (const [soorten, mix] of [
+    ...ordered(offered, SCHOOLSOORTEN).map((s) => [[s], false] as const),
+    ...mixes.map((m) => [m, true] as const),
+  ]) {
+    if (!soorten.length) continue;
+    const c = categorie(school, sectie, { jaarlaag: '', schoolsoorten: soorten, vakken: [] });
+    const key = c.schoolsoorten.join('+');
+    if (!out.has(key)) out.set(key, { soorten: c.schoolsoorten, label: soortenLabel(c), mix });
+  }
+  return [...out.values()].sort((a, b) => comparePositions(a.soorten, b.soorten, SCHOOLSOORTEN));
 }
 
 const SOORT_LETTERS: Readonly<Record<string, string>> = {
@@ -131,6 +172,19 @@ export function categorieBadge(
   return `${soorten}${c.jaarlaag}${letters}${String(sequence).padStart(2, '0')}${tail}`;
 }
 
+/** Two lists by the position of their items in `by`, a shorter one first. */
+function comparePositions(
+  x: readonly string[],
+  y: readonly string[],
+  by: readonly string[],
+): number {
+  for (let i = 0; i < Math.min(x.length, y.length); i++) {
+    const d = position(x[i]!, by) - position(y[i]!, by);
+    if (d) return d;
+  }
+  return x.length - y.length;
+}
+
 /**
  * The order of the headings: jaarlaag, schoolsoort, vak (M3 decision 42). An unknown vak goes
  * last in its jaarlaag and schoolsoort.
@@ -142,19 +196,12 @@ export function compareCategories(
   b: Categorie,
 ): number {
   const order = vakOrder(school, sectie);
-  const lists = (x: readonly string[], y: readonly string[], by: readonly string[]): number => {
-    for (let i = 0; i < Math.min(x.length, y.length); i++) {
-      const d = position(x[i]!, by) - position(y[i]!, by);
-      if (d) return d;
-    }
-    return x.length - y.length;
-  };
   const jaarlaag = (c: Categorie) => (/^\d+$/.test(c.jaarlaag) ? Number(c.jaarlaag) : 1e9);
   return (
     jaarlaag(a) - jaarlaag(b) ||
-    lists(a.schoolsoorten, b.schoolsoorten, SCHOOLSOORTEN) ||
+    comparePositions(a.schoolsoorten, b.schoolsoorten, SCHOOLSOORTEN) ||
     Number(!a.vakken.length) - Number(!b.vakken.length) ||
-    lists(a.vakken, b.vakken, order)
+    comparePositions(a.vakken, b.vakken, order)
   );
 }
 

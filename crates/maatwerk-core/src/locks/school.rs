@@ -356,7 +356,11 @@ pub(crate) fn badge(
 
 /// The categories of an exam: one for each schoolsoort set of its groups with each of its vakken.
 /// More than one: it spans categories that are not combined (M3 decision 62).
-fn categories(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> BTreeSet<String> {
+pub(super) fn categories(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+) -> BTreeSet<String> {
     let own = exam_groups(exam, groups);
     let soorten: Vec<Option<&Value>> = if own.is_empty() {
         vec![exam.get("schoolsoort")]
@@ -447,6 +451,15 @@ mod tests {
                 "schoolsoort": [soort], "vakken": vakken, "volgnummer": nr, "groepen": [] })
     }
 
+    /// An exam without groups, as the migration leaves one it found none for.
+    fn put_old(s: &Storage, path: &str, item: Value) {
+        crate::locks::unlocked(|| {
+            put(s, path, item);
+            Ok(())
+        })
+        .unwrap();
+    }
+
     #[test]
     fn a_vak_in_use_keeps_its_sectie_for_each_kind_of_item() {
         for (path, item, reason) in [
@@ -472,7 +485,7 @@ mod tests {
             ),
         ] {
             let (_t, s, school) = start();
-            put(&s, path, item);
+            put_old(&s, path, item);
             let mut moved = school.clone();
             drop_from(&mut moved, "wi", "1026");
             let loose = locked(write(&s, &moved));
@@ -579,7 +592,7 @@ mod tests {
     #[test]
     fn a_direct_write_leaves_no_number_behind_in_another_category() {
         let (_t, s, school) = start();
-        put(
+        put_old(
             &s,
             "2024-2025/exams/v.json",
             exam("v", "Vwo", &["1024"], 401),
@@ -628,7 +641,7 @@ mod tests {
                 json!({ "id": "g", "subject": "wi", "vak": "1024" }),
             );
         }
-        put(
+        put_old(
             &s,
             "2025-2026/exams/e.json",
             exam("e", "Vwo", &["1024", "1026"], 401),

@@ -717,3 +717,146 @@ fn an_unknown_vak_of_a_group_can_be_filled_in() {
     let msg = locked(s.write_json(&path, &group(json!("1025")), Expect::Any));
     assert!(msg.contains("vak ligt vast"), "{msg}");
 }
+
+/// A havo 5 exam of wiskunde A (1024) with these groups.
+fn groepen_exam(id: &str, parent: Option<&str>, groepen: &[&str]) -> serde_json::Value {
+    let mut e = wi_exam(id, parent, &["1024"]);
+    e["groepen"] = json!(groepen);
+    e
+}
+
+fn put_groepen(s: &Storage) {
+    put_school(s);
+    for (id, soort, vak, jaarlaag, student) in [
+        ("ga1", "havo", json!("1024"), "5", "101"),
+        ("ga2", "havo", json!("1024"), "5", "102"),
+        ("gb", "havo", json!("1025"), "5", "103"),
+        ("gv", "vwo", json!("1024"), "5", "104"),
+        ("g4", "havo", json!("1024"), "4", "105"),
+        ("gx", "havo", json!(null), "5", "106"),
+    ] {
+        put(
+            s,
+            &format!("{Y}/groups/{id}.json"),
+            json!({ "id": id, "name": id, "subject": "wi", "vak": vak, "jaarlaag": jaarlaag,
+                    "schoolsoort": [soort], "student_ids": [student] }),
+        );
+    }
+}
+
+/// M3 decision 47: a group with scores for the exam (or for its herkansing) stays; one without may
+/// go, but one group remains.
+#[test]
+fn a_group_with_scores_stays_in_its_exam() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let write = |e: serde_json::Value| s.write_json(&exam_rel("w1"), &e, Expect::Any);
+    let msg = locked(write(groepen_exam("w1", None, &[])));
+    assert!(msg.contains("minstens één groep"), "{msg}");
+    write(groepen_exam("w1", None, &["ga1", "ga2", "gx"])).unwrap();
+    wi_score(&s, "101", "w1");
+    let msg = locked(write(groepen_exam("w1", None, &["ga2"])));
+    assert!(msg.contains("Groep ga1 heeft al scores"), "{msg}");
+    write(groepen_exam("w1", None, &["ga1"])).unwrap();
+    // The order says nothing.
+    write(groepen_exam("w1", None, &["ga2", "ga1"])).unwrap();
+
+    // Data on the herkansing locks the group for the family.
+    let family = |groepen: &[&str]| {
+        vec![
+            groepen_exam("w1h", Some("w1"), groepen),
+            groepen_exam("w1", None, groepen),
+        ]
+    };
+    put(
+        &s,
+        exam_rel("w1h").as_str(),
+        groepen_exam("w1h", Some("w1"), &["ga1", "ga2"]),
+    );
+    wi_score(&s, "102", "w1h");
+    let msg = family_save(&s, family(&["ga1"]));
+    assert!(msg.contains("Groep ga2 heeft al scores"), "{msg}");
+    save_exam_family(
+        &s,
+        Y,
+        &family(&["ga1", "ga2", "gx"]),
+        None,
+        std::time::SystemTime::now(),
+    )
+    .unwrap();
+    // One member on its own keeps the family's groups.
+    let msg = locked(write(groepen_exam("w1", None, &["ga1", "ga2"])));
+    assert!(msg.contains("groepen"), "{msg}");
+}
+
+/// An exam that names no groups has every matching one (M3 decision 78): naming fewer is a removal.
+#[test]
+fn an_exam_without_groepen_has_the_matching_ones() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let write = |e: serde_json::Value| s.write_json(&exam_rel("w1"), &e, Expect::Any);
+    write(wi_exam("w1", None, &["1024"])).unwrap();
+    wi_score(&s, "101", "w1");
+    let msg = locked(write(groepen_exam("w1", None, &["ga2"])));
+    assert!(msg.contains("Groep ga1"), "{msg}");
+    write(groepen_exam("w1", None, &["ga1"])).unwrap();
+}
+
+/// M3 decision 62: only groups that fit the exam, of one category.
+#[test]
+fn an_exam_takes_only_groups_that_fit_it() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let write = |e: serde_json::Value| s.write_json(&exam_rel("w1"), &e, Expect::Any);
+    for g in ["gb", "gv", "g4", "nee"] {
+        let msg = locked(write(groepen_exam("w1", None, &["ga1", g])));
+        assert!(msg.contains(&format!("Groep {g} past niet")), "{msg}");
+    }
+    // Havo and vwo are not combined, and neither are wiskunde A and B.
+    let mut both = groepen_exam("w1", None, &["ga1", "gv"]);
+    both["schoolsoort"] = json!(["havo", "vwo"]);
+    let msg = locked(write(both));
+    assert!(msg.contains("één categorie"), "{msg}");
+    let mut ab = groepen_exam("w1", None, &["ga1", "gb"]);
+    ab["vakken"] = json!(["1024", "1025"]);
+    let msg = locked(write(ab));
+    assert!(msg.contains("één categorie"), "{msg}");
+    write(groepen_exam("w1", None, &["ga1", "gx"])).unwrap();
+}
+
+/// An exam the migration found no group for stays savable, and so does its herkansing.
+#[test]
+fn an_exam_that_had_no_groups_stays_savable() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let mut e = groepen_exam("w1", None, &[]);
+    unlocked(|| s.write_json(&exam_rel("w1"), &e, Expect::Any)).unwrap();
+    e["title"] = json!("Nieuw");
+    s.write_json(&exam_rel("w1"), &e, Expect::Any).unwrap();
+    put(
+        &s,
+        exam_rel("w1h").as_str(),
+        groepen_exam("w1h", Some("w1"), &[]),
+    );
+}
+
+/// Whoever is in a projectgroep of a PO keeps a group of it.
+#[test]
+fn a_group_in_a_projectgroep_stays_in_its_po() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let po = |groepen: &[&str], members: &[&str]| {
+        let mut e = groepen_exam("p1", None, groepen);
+        e["kind"] = json!("po");
+        e["projectgroepen"] = json!([{ "id": "pg1", "student_ids": members }]);
+        e
+    };
+    let write = |e: serde_json::Value| s.write_json(&exam_rel("p1"), &e, Expect::Any);
+    write(po(&["ga1", "ga2"], &["101", "102"])).unwrap();
+    let msg = locked(write(po(&["ga1"], &["101", "102"])));
+    assert!(
+        msg.contains("groep ga2 zitten nog in een projectgroep"),
+        "{msg}"
+    );
+    write(po(&["ga1"], &["101"])).unwrap();
+}

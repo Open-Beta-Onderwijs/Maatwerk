@@ -718,6 +718,17 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   Structure, aantal vragen, N-term. A lock block lists the observaties copied from the original
   (F-12).
 - **PO modal:** separate, designed later.
+- **Groepen** (M3.4, board 136 A, `mocks/M3ToetsGroepenModal.dc.html`): a card under the fields of
+  Nieuwe toets, Toets bewerken, PO toevoegen, PO bewerken and Verzamelkaart bewerken. Heading,
+  "3 van 4 groepen · 41 leerlingen", Alles / Niets, one line of help, then a tile per group with a
+  checkbox, name, schoolsoorten and "docent · leerlingen · vak". The groups that fit schoolsoort,
+  jaarlaag and vak, all ticked in a new exam; a group made later starts unticked (M3 decision 72). A
+  group with scores is ticked, locked and has a lock icon. Without schoolsoort, jaarlaag or vak, or
+  without a group, a line says so. The footer has "Badge wordt VG4AC03 · 3 groepen · 41 leerlingen".
+  An attempt shows the groups of its original, locked.
+- **Schoolsoort** in Nieuwe toets and the PO form is one choice of the sectie's categories ("Havo",
+  "Vwo & gymnasium"), because the groups of an exam are of one category (M3 decision 62). The vakken
+  are chips with their names, with "één vak; wiskunde A & wiskunde C kunnen samen" under them.
 
 ### 4.12 Observatie and opdracht bewerken
 
@@ -961,7 +972,7 @@ own sectie first; the own sectie keeps at least one vak. Gebruiker bewerken has 
 **Groups without a vak** (M3 decisions 63, 93): an amber bar above the admin's Groepen list with a
 button per group that opens Groep bewerken.
 
-Groups per exam (136), the badge (114), the header of the tabs (131 D) and the categories (133)
+Groups per exam (136) are in 4.11; the badge (114), the header of the tabs (131 D) and the categories (133)
 follow in M3.4-M3.6; the migration screen (117) is M3.2's.
 
 ## 5. Logo (V-12)

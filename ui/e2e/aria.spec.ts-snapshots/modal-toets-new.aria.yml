@@ -14,13 +14,9 @@
   - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
   - text: /Schooljaar \d+-\d+ Schoolsoort/
   - group "Schoolsoort":
-    - button "Vmbo-bb" [disabled]
-    - button "Vmbo-kb" [disabled]
-    - button "Vmbo-gl" [disabled]
-    - button "Vmbo-tl" [disabled]
     - button "Havo"
+    - button "Havo / vwo"
     - button "Vwo"
-    - button "Gymnasium" [disabled]
   - text: Jaarlaag
   - group "Jaarlaag":
     - button "1"
@@ -54,6 +50,10 @@
   - button "Lager": −
   - textbox "N-term": /\d+,\d+/
   - button "Hoger": +
+  - region "Groepen":
+    - heading "Groepen" [level=3]
+    - paragraph: De groepen die bij schoolsoort, jaarlaag en vak passen; standaard allemaal aangevinkt. Alleen aangevinkte groepen staan in Scores invoeren en tellen mee in de cijfers.
+    - paragraph: Kies eerst de schoolsoort, de jaarlaag en het vak.
   - contentinfo:
     - button "Annuleren"
     - button "Verder →"

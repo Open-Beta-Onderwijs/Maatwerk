@@ -431,7 +431,7 @@ for (const year of ['2025-2026', '2024-2025'])
         jaarlaag: '4',
         schoolsoort: ['Vwo'],
         vakken: ['1024'],
-        groepen: [],
+        groepen: undefined, // There is no group yet.
         volgnummer: 401,
         _meta: { rev: 1 },
       },

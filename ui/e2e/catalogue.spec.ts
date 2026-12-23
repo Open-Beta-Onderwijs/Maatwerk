@@ -518,7 +518,7 @@ test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
     await d.waitFor();
     await shot(page, 'PO toevoegen, stap 1');
     await d.locator('#po-naam').fill('PO Onderzoek valbeweging 2');
-    await d.locator('.ss-btn[data-ss="Havo"]').click();
+    await d.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await d.locator('.jl-btn[data-jl="3"]').click();
     await d.locator('.per-btn[data-per="2"]').click();
     await d.locator('#po-rubric-host .csel-trigger').click();

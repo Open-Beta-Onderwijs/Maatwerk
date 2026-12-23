@@ -149,7 +149,7 @@ test.describe('Alleen puntentotaal (F-37)', () => {
 
     await shot(page, '1-nieuwe-toets');
     await page.locator('#f-etitle').fill('Puntentoets H4');
-    await page.locator('.ss-btn[data-ss="Havo"]').click();
+    await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
     await page.locator('#f-e-next').click();
 

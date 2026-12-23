@@ -17,12 +17,12 @@ Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3
 merge commit, push the tag, and merge `origin/main` into this branch (no rebase).
 
 - [x] Start: `npm run knip` in `CLAUDE.md`, the cross-spawn update in the `ROADMAP.md` intake.
-- [ ] a. Groepen row.
+- [x] a. Groepen row.
 - [ ] b. Only the chosen groups count.
 - [ ] c. The badge in two halves.
 - [ ] Stop 1: `/numbers-diff`.
 
-**Next action:** sub-task a.
+**Next action:** sub-task b.
 
 Gotchas:
 

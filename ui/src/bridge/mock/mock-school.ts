@@ -121,7 +121,7 @@ const item = (e: Obj, soorten: unknown, vakken: string[]): CategorieItem => ({
   vakken,
 });
 
-function examCategorie(school: VakSchool, e: Obj, groups: Obj[]): Categorie {
+export function examCategorie(school: VakSchool, e: Obj, groups: Obj[]): Categorie {
   const first = groupsOf(e, groups)[0] ?? e;
   return categorie(school, text(e.subject), item(e, first.schoolsoort, examVakken(e as never)));
 }
@@ -141,7 +141,7 @@ function badge(school: VakSchool, e: Obj, groups: Obj[], nr = Number(e.volgnumme
 }
 
 /** As the core's `categories`: more than one, the exam spans what is not combined. */
-function spans(school: VakSchool, e: Obj, groups: Obj[]): number {
+export function spans(school: VakSchool, e: Obj, groups: Obj[]): number {
   const own = groupsOf(e, groups);
   const vakken = examVakken(e as never);
   const keys = (own.length ? own : [e]).flatMap((g) =>

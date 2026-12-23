@@ -32,7 +32,15 @@ import { isTotalExam, totalMaxima, totalQuestions } from '../domain/total-exam';
 import { openExamOverviewModal } from './exam-overview';
 import { makeExamId } from '../domain/ids';
 import { isPo } from '../domain/po';
-import { sameVakken } from '../domain/vakken';
+import { examVakken } from '../domain/vakken';
+import { renumberFor } from '../domain/renumber';
+import {
+  GROEPEN_FIELD,
+  GROEPEN_MISSING,
+  scoredStudents,
+  scoredVakken,
+  wireGroepen,
+} from './exam-groepen';
 import { askMissingVakken } from './obs-vakken';
 import { hasVakField, VAK_MISSING, vakFieldHtml, wireVakField } from './vak-field';
 
@@ -216,6 +224,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
   const outsideFamily = Store.getExamsSync(year, withVak.subject).filter(
     (e) => e.id !== parentId && e.parent_id !== parentId,
   );
+  const scored = await scoredStudents([parentId, ...resits.map((r) => r.id)], year);
 
   openModal({
     title: 'Verzamelkaart bewerken',
@@ -243,6 +252,7 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
       ${stepperField('Weging', 'f-sum-weging', { value: parent.weging ?? 1, step: 0.5, min: 0, max: 100 })}
       ${stepperField('Weging SE', 'f-sum-weging-se', { value: parent.weging_se ?? parent.weging ?? 1, step: 0.5, min: 0, max: 100 })}
     </div>
+    ${GROEPEN_FIELD}
     `,
     onShow: (el: HTMLElement, d) => {
       wireSpinners(el);
@@ -256,8 +266,22 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
         ? wireVakField(el, withVak, {
             others: outsideFamily,
             groups: Store.getGroupsSync(year),
+            groepen: () => groepen.read(),
+            fixed: scoredVakken(withVak, year, scored),
+            onChange: () => groepen.refresh(),
           })
         : null;
+      const groepen = wireGroepen(el, withVak, {
+        year,
+        others: outsideFamily,
+        scope: () => {
+          const vakken = vakControls?.read() ?? examVakken(withVak);
+          return vakControls && !vakken.length ? null : { vakken };
+        },
+        scored,
+        next: el.querySelector<HTMLButtonElement>('#f-sum-save'),
+        onChange: () => vakControls?.update(),
+      });
       // ✕, Escape, the backdrop, the window close and a logout ask first (review 1.0 M8, 09 m3).
       const initial = formSnapshot(el);
       guardModalClose(() => formSnapshot(el) !== initial, null, d);
@@ -281,19 +305,34 @@ export async function openSummaryEditModal(parentId: string, year: string): Prom
               weging_se: spinnerValue(wegingSeEl),
             };
             if (vakControls) {
-              const chosen = vakControls.read();
-              if (!chosen.length) {
+              if (!vakControls.read().length) {
                 toast(VAK_MISSING, 'error');
                 return;
               }
-              // The attempts share the original's vakken, number and groups (decision 188).
-              // Only a change renumbers: an attempt keeps its own number otherwise (review 53d m4).
-              shared = {
-                ...shared,
-                ...(sameVakken(withVak, { vakken: chosen })
-                  ? { vakken: chosen }
-                  : vakControls.change()),
-              };
+            }
+            if (!groepen.ok()) {
+              toast(GROEPEN_MISSING, 'error');
+              return;
+            }
+            // The attempts share the original's vakken, number and groups (decision 188). Only a
+            // change renumbers: an attempt keeps its own number otherwise (review 53d m4).
+            const ids = groepen.read();
+            const r = renumberFor(
+              withVak,
+              {
+                vakken: vakControls?.read() ?? examVakken(withVak),
+                ...(ids ? { groepen: ids } : {}),
+              },
+              outsideFamily,
+              Store.getGroupsSync(year),
+            );
+            shared = {
+              ...shared,
+              ...(r.groepen ? { groepen: r.groepen } : {}),
+              ...(r.volgnummer === withVak.volgnummer ? {} : { volgnummer: r.volgnummer }),
+            };
+            if (vakControls) {
+              shared.vakken = r.vakken;
               const next = { ...withVak, ...shared } as Exam;
               if (!isPo(parent)) {
                 widenObs = await askMissingVakken(next, parent.obs_ids ?? []);

@@ -345,9 +345,10 @@ fn a_shared_combination_is_refused_before_any_write() {
     let school = r.combine();
     r.apply(Some(&school), &r.plan(Some(&school)).controle)
         .unwrap();
-    let mut e = r.get("2025-2026/exams/v1.json");
+    // One without herkansingen: a family changes its groups together.
+    let mut e = r.get("2025-2026/exams/v2.json");
     e["groepen"] = json!(["g-Vwo", "g-Gymnasium"]);
-    r.put("2025-2026/exams/v1.json", e);
+    r.put("2025-2026/exams/v2.json", e);
     let before = r.all();
     let apart = r.school_with(json!([]));
     let err = plan(&r.s, Some(&admin()), Some(&apart), now()).unwrap_err();

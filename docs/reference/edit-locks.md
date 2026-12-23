@@ -181,6 +181,20 @@ loose.
   emoji, the voorzitter, the gastaccount, "Accepteren") reads no other file, so an unreadable one
   does not stop it.
 
+### 2.9 Groups of an exam (`groepen`, 1.3, M3.4)
+
+`locks::guard_groepen`, on every write of an exam, together with the UI's Groepen row.
+
+- A group with scores for the exam, or for another attempt of its family, stays in `groepen`
+  (M3 decision 47).
+- A group with a student in a projectgroep of the PO stays too, unless the PO itself moves to
+  another jaarlaag, schoolsoort or vak.
+- An added group must fit the schoolsoort, jaarlaag and vakken of the exam, and all groups are of
+  one category (M3 decision 62). Groups an exam already had are not checked again.
+- A new exam names at least one group, and an exam that has groups keeps one. An exam without any
+  (a school without groups at the migration) stays savable.
+- `groepen` is a family field: the attempts of a family have the groups of the original.
+
 ## 3. Summary of gaps
 
 UI-only locks that the core does not enforce (a second UI path, an import, the mock, a bug or a

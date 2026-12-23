@@ -51,10 +51,25 @@ import { examSteps, openNewExamModal } from './toets-nieuw';
 import { readTotalQuestions, totalMaximaChanged, totalPointsHtml } from './toets-edit-total';
 import { questionRow } from './toets-edit-row';
 import { isTotalExam } from '../domain/total-exam';
-import { fitsExamVakken } from '../domain/vakken';
+import { examVakken, fitsExamVakken } from '../domain/vakken';
+import {
+  GROEPEN_FIELD,
+  GROEPEN_MISSING,
+  scoredStudents,
+  scoredVakken,
+  wireGroepen,
+  type GroepenControls,
+} from './exam-groepen';
+import { renumberFor } from '../domain/renumber';
 import { removeObsIndications } from './obs-removal';
 import { askMissingVakken } from './obs-vakken';
-import { hasVakField, VAK_MISSING, vakFieldHtml, wireVakField } from './vak-field';
+import {
+  hasVakField,
+  VAK_MISSING,
+  type VakControls,
+  vakFieldHtml,
+  wireVakField,
+} from './vak-field';
 
 interface Observatie {
   id: string;
@@ -106,6 +121,9 @@ export async function openExamModal(
     hasScores,
     highest,
     attemptsHaveScores,
+    scored: attemptsHaveScores
+      ? await scoredStudents([exam.id, ...resits.map((r) => r.id)], year)
+      : undefined,
     // Edited through the summary card, for every attempt at once.
     lockTopFields: !!exam.parent_id || resits.length > 0,
   });
@@ -121,6 +139,8 @@ export interface ExamEditorOptions {
   highest?: Readonly<Record<string, number>>;
   /** This exam or one of its attempts has scores. */
   attemptsHaveScores?: boolean;
+  /** The students with data for this exam or an attempt (`scoredStudents`). */
+  scored?: ReadonlySet<string> | null;
   lockTopFields?: boolean;
   /** Creating an attempt of this original. */
   newAttemptOf?: Exam;
@@ -138,6 +158,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
     hasScores = false,
     highest = {},
     attemptsHaveScores = hasScores,
+    scored,
     lockTopFields = false,
     newAttemptOf,
   } = opts;
@@ -241,6 +262,7 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       ${stepperField('Weging SE', 'f-eweging-se2', { value: wegingSe, step: 0.5, min: 0, max: 100 }, lockTopFields)}
       ${stepperField('N-term', 'f-enterm2', { value: exam.n_term ?? 1, shown: formatNTerm(exam.n_term ?? 1), step: 0.1, min: 0, max: 3 })}
     </div>
+    ${isEdit ? GROEPEN_FIELD : ''}
     ${
       total
         ? totalPointsHtml(exam, highest)
@@ -290,13 +312,47 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
       };
 
       wireSpinners(el);
-      const vakControls =
+      const vakControls: VakControls | null =
         vakField && !lockTopFields
           ? wireVakField(el, withVak, {
               others: outsideFamily,
               groups: Store.getGroupsSync(toetsYear),
+              ...(isEdit
+                ? {
+                    groepen: () => groepen?.read(),
+                    fixed: scoredVakken(withVak, toetsYear, scored),
+                    onChange: () => groepen?.refresh(),
+                  }
+                : {}),
             })
           : null;
+      const vakkenNow = () => vakControls?.read() ?? examVakken(withVak);
+      const groepen: GroepenControls | null = isEdit
+        ? wireGroepen(el, withVak, {
+            year: toetsYear,
+            others: outsideFamily,
+            scope: () => {
+              const vakken = vakkenNow();
+              return vakControls && !vakken.length ? null : { vakken };
+            },
+            scored,
+            locked: lockTopFields ? LOCKED_TITLE : null,
+            next: el.querySelector<HTMLButtonElement>('#f-esave'),
+            onChange: () => vakControls?.update(),
+          })
+        : null;
+      /** The chosen groups, and the number they give an exam without a Vak field. */
+      const groepenChange = (ids: string[] | undefined): Partial<Exam> => {
+        if (!ids || vakControls) return {};
+        const change = { vakken: examVakken(withVak), groepen: ids };
+        const { volgnummer } = renumberFor(
+          withVak,
+          change,
+          outsideFamily,
+          Store.getGroupsSync(toetsYear),
+        );
+        return { groepen: ids, volgnummer };
+      };
       const ptaBtn = el.querySelector<HTMLElement>('#f-epta-btn')!;
       const diagBtn = el.querySelector<HTMLElement>('#f-ediag-btn')!;
       const wegingEl = el.querySelector<HTMLElement>('#f-eweging2')!;
@@ -490,6 +546,13 @@ export function showExamEditor(exam: Exam, opts: ExamEditorOptions): void {
                 return;
               }
               original = { ...original, ...vakControls.change() };
+            }
+            if (groepen && !lockTopFields) {
+              if (!groepen.ok()) {
+                toast(GROEPEN_MISSING, 'error');
+                return;
+              }
+              original = { ...original, ...groepenChange(groepen.read()) };
             }
             // Decision 188: linked observaties get the test's missing vakken, after asking;
             // written once the exam is saved (review 1.0 m10).

@@ -15,13 +15,9 @@
   - 'button "Diagnostisch: telt niet mee voor rapport of SE"'
   - text: /Schooljaar \d+-\d+ Schoolsoort/
   - group "Schoolsoort":
-    - button "Vmbo-bb" [disabled]
-    - button "Vmbo-kb" [disabled]
-    - button "Vmbo-gl" [disabled]
-    - button "Vmbo-tl" [disabled]
-    - button "Havo" [pressed]
-    - button "Vwo" [pressed]
-    - button "Gymnasium" [disabled]
+    - button "Havo"
+    - button "Havo / vwo" [pressed]
+    - button "Vwo"
   - text: Jaarlaag
   - group "Jaarlaag":
     - button "1"
@@ -49,6 +45,17 @@
   - button /Onderzoeksverslag \(\d+ \+ 4 bonus\) ▾/
   - paragraph: Alleen rubrics voor Havo, Vwo · Natuurkunde · jaarlaag 3
   - text: /Theorie 8 Uitvoering 9 Extra onderzoek 4 · bonus Samenwerken 3 · diag Cijfer = \d+ × punten ÷ \d+, minimaal \d+,\d+ en hoogstens \d+,\d+\. Bonuspunten tellen mee in de punten, niet in het maximum\./
+  - region "Groepen":
+    - heading "Groepen" [level=3]
+    - text: 2 van 2 groepen · 8 leerlingen
+    - button "Alles"
+    - button "Niets"
+    - paragraph: De groepen die bij schoolsoort, jaarlaag en vak passen; standaard allemaal aangevinkt. Alleen aangevinkte groepen staan in Scores invoeren en tellen mee in de cijfers.
+    - checkbox "3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde" [checked]
+    - text: 3 nat cluster Havo, Vwo Geen docent · 3 leerlingen · Natuurkunde
+    - checkbox "3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde" [checked]
+    - text: 3a nat Havo, Vwo Docent van Natuur · 8 leerlingen · Natuurkunde
   - contentinfo:
+    - text: Badge wordt HV307 · 2 groepen · 8 leerlingen
     - button "Annuleren"
     - button "Verder →"

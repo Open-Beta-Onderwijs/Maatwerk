@@ -205,3 +205,73 @@ describe('lockGuard: vakken', () => {
     );
   });
 });
+
+// M3 decisions 47, 62: as `locks::tests` on the groups of an exam.
+describe('lockGuard: groepen', () => {
+  const rel = `${Y}/exams/w1.json`;
+  const scoredW1 = { scores: { w1: { q1: 1 } } };
+  const exam = (groepen: string[], extra: Record<string, unknown> = {}) => ({
+    id: 'w1',
+    subject: 'wi',
+    jaarlaag: '5',
+    schoolsoort: ['Havo'],
+    vakken: ['1024'],
+    questions: [],
+    groepen,
+    ...extra,
+  });
+  const group = (id: string, soort: string, vak: string | null, jaarlaag: string, s: string) => ({
+    [`${Y}/groups/${id}.json`]: {
+      id,
+      name: id,
+      subject: 'wi',
+      vak,
+      jaarlaag,
+      schoolsoort: [soort],
+      student_ids: [s],
+    },
+  });
+  const groups = {
+    ...school,
+    ...group('ga1', 'Havo', '1024', '5', '101'),
+    ...group('ga2', 'Havo', '1024', '5', '102'),
+    ...group('gb', 'Havo', '1025', '5', '103'),
+    ...group('gv', 'Vwo', '1024', '5', '104'),
+    ...group('g4', 'Havo', '1024', '4', '105'),
+    ...group('gx', 'Havo', null, '5', '106'),
+  };
+
+  it('a group with scores stays, another may go, one remains', () => {
+    expect(lockGuard(files(groups), rel, exam([]))).toMatch(/minstens één groep/);
+    const scores = { [`${Y}/scores/wi/101.json`]: scoredW1 };
+    const f = files({ ...groups, ...scores, [rel]: exam(['ga1', 'ga2']) });
+    expect(lockGuard(f, rel, exam(['ga2']))).toMatch(/Groep ga1 heeft al scores/);
+    expect(lockGuard(f, rel, exam(['ga1']))).toBeNull();
+    expect(lockGuard(f, rel, exam(['ga2', 'ga1']))).toBeNull();
+    // An exam that named none had every matching group (M3 decision 78).
+    const none = exam([], { groepen: undefined });
+    const g = files({ ...groups, ...scores, [rel]: none });
+    expect(lockGuard(g, rel, exam(['ga2']))).toMatch(/Groep ga1/);
+    expect(lockGuard(g, rel, none)).toBeNull();
+  });
+
+  it('takes only groups that fit, of one category', () => {
+    for (const id of ['gb', 'gv', 'g4', 'nee'])
+      expect(lockGuard(files(groups), rel, exam(['ga1', id]))).toMatch(`Groep ${id} past niet`);
+    expect(lockGuard(files(groups), rel, exam(['ga1', 'gx']))).toBeNull();
+    const both = exam(['ga1', 'gv'], { schoolsoort: ['Havo', 'Vwo'] });
+    expect(lockGuard(files(groups), rel, both)).toMatch(/één categorie/);
+    const ab = exam(['ga1', 'gb'], { vakken: ['1024', '1025'] });
+    expect(lockGuard(files(groups), rel, ab)).toMatch(/één categorie/);
+  });
+
+  it('an exam that had no groups stays savable; whoever is in a projectgroep keeps a group', () => {
+    const f = files({ ...groups, [rel]: exam([]) });
+    expect(lockGuard(f, rel, exam([], { title: 'x' }))).toBeNull();
+    const po = (groepen: string[], ids: string[]) =>
+      exam(groepen, { kind: 'po', projectgroepen: [{ id: 'p', student_ids: ids }] });
+    const p = files({ ...groups, [rel]: po(['ga1', 'ga2'], ['101', '102']) });
+    expect(lockGuard(p, rel, po(['ga1'], ['101', '102']))).toMatch(/ga2 zitten nog in/);
+    expect(lockGuard(p, rel, po(['ga1'], ['101']))).toBeNull();
+  });
+});

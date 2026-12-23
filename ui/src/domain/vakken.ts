@@ -165,6 +165,49 @@ export function groupFitsExam(
   return !want.length || !g.vak || want.includes(g.vak);
 }
 
+/** A group as far as an exam looks at it. */
+export interface TakerGroup {
+  id: string;
+  subject?: string | null;
+  vak?: string | null;
+  jaarlaag?: string | number | null;
+  schoolsoort?: readonly string[] | null;
+  student_ids?: readonly string[] | null;
+}
+
+/** An exam as far as its groups go. */
+export interface TakerExam extends VakkenFields {
+  kind?: string | null;
+  jaarlaag?: string | number | null;
+  schoolsoort?: readonly string[] | null;
+  groepen?: readonly string[] | null;
+  projectgroepen?: readonly { student_ids?: readonly string[] | null }[] | null;
+}
+
+/**
+ * Whether the group fits the exam: its sectie, jaarlaag and vak, and a schoolsoort in common. What
+ * the exam does not say fits every group.
+ */
+export function groupMatchesExam(g: TakerGroup, exam: TakerExam): boolean {
+  const soorten = exam.schoolsoort ?? [];
+  return (
+    (!exam.subject || g.subject == null || g.subject === exam.subject) &&
+    (exam.jaarlaag == null ||
+      exam.jaarlaag === '' ||
+      String(g.jaarlaag ?? '') === String(exam.jaarlaag)) &&
+    groupFitsExam(g, exam) &&
+    (!soorten.length || (g.schoolsoort ?? []).some((s) => soorten.includes(s)))
+  );
+}
+
+/**
+ * Whether the group takes the exam (M3 decision 47): it is one of its `groepen`. An exam without
+ * them has every matching group (M3 decision 78). As `maatwerk_core::vakken::items::takes`.
+ */
+export function takesExam(g: TakerGroup, exam: TakerExam): boolean {
+  return exam.groepen ? exam.groepen.includes(g.id) : groupMatchesExam(g, exam);
+}
+
 /** Whether two exams have the same vakken, in any order. */
 export function sameVakken(a: VakkenFields, b: VakkenFields): boolean {
   return [...examVakken(a)].sort().join() === [...examVakken(b)].sort().join();

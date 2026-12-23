@@ -34,9 +34,16 @@ import {
   wirePeriode,
 } from './exam-fields';
 import { showProjectgroepen } from './po-groepen';
-import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
-import { sectieNaam } from '../domain/vakken';
+import { onlyVak, sectieNaam } from '../domain/vakken';
+import {
+  GROEPEN_FIELD,
+  GROEPEN_MISSING,
+  scoredStudents,
+  scoredVakken,
+  wireGroepen,
+} from './exam-groepen';
+import { followJaarlaag, readSoorten, soortFieldHtml, wireSoortField } from './soort-field';
 import {
   followScope,
   openVakFieldHtml,
@@ -74,13 +81,16 @@ interface Locks {
    * follow decision 188: added freely, removed while none of their students has scores (core).
    */
   scope: string | null;
+  /** A new PO: every matching group is ticked. */
+  fresh?: boolean;
+  /** The students with data for the family (`scoredStudents`). */
+  scored?: ReadonlySet<string> | null;
 }
 
 /** A new PO before it is saved: what step 1 and step 2 fill in. */
 export type PoDraft = Exam & { kind: 'po' };
 
 function formHtml(d: PoDraft, year: string, locks: Locks): string {
-  const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];
   const lockAll = locks.family;
   const lockTitle = lockAll ? ` title="${esc(LOCKED_TITLE)}"` : '';
   // The family lock covers the scope too; otherwise scores lock it (decision 8).
@@ -96,16 +106,7 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
       ${field('Schooljaar', `<div class="form-value">${esc(year)}</div>`, { grow: 'none', className: 'u-mb-0 exam-new-year' })}
     </div>
     <div class="form-row exam-new-row">
-      <div class="u-flex-none u-mb-0 form-group"${scopeTitle}>
-        <label>Schoolsoort</label>
-        <div class="exam-chips">
-          ${SCHOOLSOORTEN.map((ss) => {
-            const dis = !!scopeWhy || (schoolSS.length > 0 && !schoolSS.includes(ss));
-            const on = (d.schoolsoort ?? []).includes(ss);
-            return `<button type="button" class="tog-btn tog-btn--control ss-btn exam-chip${on ? ' selected' : ''}${dis ? ' tog-btn-disabled' : ''}" data-ss="${esc(ss)}" aria-pressed="${on}"${dis ? ' disabled' : ''}>${esc(ss)}</button>`;
-          }).join('')}
-        </div>
-      </div>
+      ${soortFieldHtml(d, year, scopeWhy)}
       ${sectieHasVakField(d.subject) ? openVakFieldHtml(d, lockAll ? LOCKED_TITLE : null) : VAK_NOTE}
     </div>
     <div class="exam-new-grid">
@@ -128,19 +129,18 @@ function formHtml(d: PoDraft, year: string, locks: Locks): string {
       <p class="po-rubric-note" id="po-rubric-note"></p>
     </div>
     <div class="po-preview" id="po-preview" aria-live="polite"></div>
+    ${GROEPEN_FIELD}
     <p class="exam-diag-note" id="po-diag-note" hidden>
       <span class="test-badge test-badge--diagnostic">D</span>
       Diagnostische PO: telt niet mee voor rapport of SE. Weging staat op 0.
     </p>`;
 }
 
-/** The scope the form shows now. */
-function scopeOf(el: HTMLElement, subject: string): PoScope {
+/** The scope the form shows now; `base` is what it started from. */
+function scopeOf(el: HTMLElement, base: PoDraft, subject: string, year: string): PoScope {
   return {
     subject,
-    schoolsoort: [...el.querySelectorAll<HTMLElement>('.ss-btn.selected')].map(
-      (b) => b.dataset.ss ?? '',
-    ),
+    schoolsoort: readSoorten(el, base, year),
     jaarlaag: el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? null,
   };
 }
@@ -197,7 +197,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
   };
 
   const refresh = () => {
-    const scope = scopeOf(el, subject);
+    const scope = scopeOf(el, base, subject, year);
     const fit = matchingRubrics(all(), scope);
     const chosen = sel.getValue();
     // A locked rubric stays listed even when it no longer fits.
@@ -217,21 +217,18 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
   sel.setValue(base.rubric_id || null);
   sel.onChange(showPreview);
 
-  el.querySelectorAll<HTMLButtonElement>('.ss-btn:not(:disabled)').forEach((btn) =>
-    btn.addEventListener('click', () => {
-      btn.classList.toggle('selected');
-      btn.setAttribute('aria-pressed', String(btn.classList.contains('selected')));
+  if (!locks.family && !locks.scope)
+    wireSoortField(el, () => {
       follow();
       refresh();
-    }),
-  );
+    });
   // An existing PO renumbers when it moves to another category (decision 188): the note says so
   // first.
   const others = Store.getExamsSync(year, subject).filter(
     (e) => e.id !== base.id && e.parent_id !== base.id,
   );
   const formScope = () => {
-    const { jaarlaag, schoolsoort } = scopeOf(el, subject);
+    const { jaarlaag, schoolsoort } = scopeOf(el, base, subject, year);
     return { jaarlaag: jaarlaag == null ? null : String(jaarlaag), schoolsoort: schoolsoort ?? [] };
   };
   const vakControls = locks.family
@@ -239,13 +236,45 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
     : wireVakField(
         el,
         { ...base, subject },
-        { others, groups: Store.getGroupsSync(year), scope: formScope },
+        {
+          others,
+          groups: Store.getGroupsSync(year),
+          scope: formScope,
+          groepen: () => groepen.read(),
+          fixed: scoredVakken({ ...base, subject }, year, locks.scored),
+          onChange: () => groepen.refresh(),
+        },
       );
+  const vakkenNow = () =>
+    vakControls?.read() ?? base.vakken ?? onlyVak(subject, formScope().jaarlaag);
+  const groepen = wireGroepen(
+    el,
+    { ...base, subject },
+    {
+      year,
+      others,
+      fresh: locks.fresh,
+      scope: () => {
+        const { jaarlaag, schoolsoort } = formScope();
+        const vakken = vakkenNow();
+        if (!jaarlaag || !schoolsoort.length || (sectieHasVakField(subject) && !vakken.length))
+          return null;
+        return { jaarlaag, schoolsoort, vakken };
+      },
+      scored: locks.scored,
+      locked: locks.family ? LOCKED_TITLE : null,
+      footer: el.querySelector<HTMLElement>('#groepen-voet'),
+      next: el.querySelector<HTMLButtonElement>('#po-next, #po-save'),
+      onChange: () => vakControls?.update(),
+    },
+  );
   const follow = () => {
     if (!vakControls) return;
     const { jaarlaag, schoolsoort } = formScope();
+    if (!locks.scope) followJaarlaag(el, subject, year, jaarlaag);
     if (sectieHasVakField(subject))
       followScope(el, subject, { jaarlaag, schoolsoorten: schoolsoort });
+    groepen.refresh();
     vakControls.update();
   };
   follow();
@@ -265,14 +294,14 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
   return {
     read() {
       const title = el.querySelector<HTMLInputElement>('#po-naam')!.value.trim();
-      const scope = scopeOf(el, subject);
+      const scope = scopeOf(el, base, subject, year);
       const rubricId = sel.getValue() ?? '';
       if (!title) {
         toast('Geef de PO een naam.', 'error');
         return null;
       }
       if (!scope.schoolsoort?.length) {
-        toast('Selecteer minimaal één schoolsoort.', 'error');
+        toast('Selecteer een schoolsoort.', 'error');
         return null;
       }
       if (!scope.jaarlaag) {
@@ -283,6 +312,10 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
         toast(VAK_MISSING, 'error');
         return null;
       }
+      if (!groepen.ok()) {
+        toast(GROEPEN_MISSING, 'error');
+        return null;
+      }
       if (!rubricId) {
         toast('Kies een rubric.', 'error');
         return null;
@@ -290,7 +323,7 @@ function wireForm(el: HTMLElement, base: PoDraft, locks: Locks, year: string): F
       if (locks.family) return { ...base, rubric_id: rubricId };
       return {
         ...base,
-        ...vakControls?.change(),
+        ...(locks.fresh ? { vakken: vakkenNow(), groepen: groepen.read() } : vakControls?.change()),
         title,
         jaarlaag: scope.jaarlaag ?? undefined,
         schoolsoort: [...(scope.schoolsoort ?? [])],
@@ -326,14 +359,15 @@ function blankPo(): PoDraft {
 
 /** "+ PO toevoegen", step 1. `draft` comes back from step 2's "← Gegevens". */
 export function openNewPoModal(year: string, draft: PoDraft = blankPo()): void {
-  const locks: Locks = { family: false, rubric: null, scope: null };
+  const locks: Locks = { family: false, rubric: null, scope: null, fresh: true };
   openModal({
     title: 'Nieuwe praktische opdracht',
     size: 'form',
     key: 'exam-edit',
-    className: 'dlg--po',
+    className: 'dlg--po dlg--exam-new',
     ...poSteps('gegevens'),
     footerHtml: `
+      <span class="exam-edit-summary" id="groepen-voet"></span>
       <button class="btn btn--primary" id="po-next">Verder →</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
@@ -368,6 +402,7 @@ export async function openPoEditModal(examId: string, year: string): Promise<voi
     family,
     rubric: scored ? RUBRIC_LOCKED : null,
     scope: scored ? SCOPE_LOCKED : null,
+    scored: scored ? await scoredStudents(family_ids, year) : undefined,
   };
 
   openModal({
@@ -375,11 +410,12 @@ export async function openPoEditModal(examId: string, year: string): Promise<voi
     subtitle: exam.title,
     size: 'form',
     key: 'exam-edit',
-    className: 'dlg--po',
+    className: 'dlg--po dlg--exam-new',
     // A family locks every field: nothing to save, so only Sluiten (review 1.0 n51).
     footerHtml: family
       ? `<button class="btn btn--secondary" data-close-modal="1">Sluiten</button>`
       : `
+      <span class="exam-edit-summary" id="groepen-voet"></span>
       <button class="btn btn--primary" id="po-save">Opslaan</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,

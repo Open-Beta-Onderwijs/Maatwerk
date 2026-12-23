@@ -89,6 +89,29 @@ pub(crate) fn exam_groups<'a>(exam: &Value, groups: &'a [Value]) -> Vec<&'a Valu
         .collect()
 }
 
+/// Whether `exam` names its groups. One that does not is taken by every matching group (M3
+/// decision 78): the migration and the app always write them.
+pub(crate) fn names_groups(exam: &Value) -> bool {
+    exam.get("groepen").is_some_and(Value::is_array)
+}
+
+/// Whether `group` (of the exam's sectie) takes `exam` (M3 decision 47): it is one of its `groepen`.
+/// An exam without them: its jaarlaag and vak, and a schoolsoort in common; what the exam does not
+/// say fits every group. As `takesExam` in `ui/src/domain/vakken.ts`.
+pub(crate) fn takes(exam: &Value, group: &Value) -> bool {
+    if names_groups(exam) {
+        return text_list(exam.get("groepen")).contains(&text(group, "id"));
+    }
+    let jaarlaag = |v: &Value| v.get("jaarlaag").and_then(text_or_number);
+    let soorten = text_list(exam.get("schoolsoort"));
+    jaarlaag(exam).is_none_or(|j| jaarlaag(group).as_ref() == Some(&j))
+        && group_fits(group_vak(group).as_deref(), &exam_vakken(exam))
+        && (soorten.is_empty()
+            || text_list(group.get("schoolsoort"))
+                .iter()
+                .any(|s| soorten.contains(s)))
+}
+
 impl SchoolVakken {
     /// Those of the data folder; empty when `school.json` cannot be read (still syncing): then no
     /// vakcode belongs to a sectie.

@@ -13,7 +13,7 @@ use crate::paths::{RelPath, is_year_name};
 use crate::rights::{self, Access, Session};
 use crate::storage::Storage;
 use crate::total_exam::is_total_exam;
-use crate::vakken::items::{exam_vakken, group_vak};
+use crate::vakken::items::{exam_categorie, exam_vakken, group_vak, names_groups, takes};
 use crate::vakken::model::{SchoolVakken, item_problems};
 use crate::{Error, Result};
 
@@ -386,7 +386,7 @@ fn guard_group(storage: &Storage, rel: &RelPath, new: Option<&Value>) -> Result<
 
 /// The fields every member of a herkansing family shares (decision 5): changed for all at once
 /// (the verzamelkaart) or not at all. The Dutch name is for the message.
-const FAMILY_FIELDS: [(&str, &str); 11] = [
+const FAMILY_FIELDS: [(&str, &str); 12] = [
     ("type", "PTA"),
     ("diagnostic", "diagnostisch"),
     ("weging", "weging"),
@@ -396,6 +396,7 @@ const FAMILY_FIELDS: [(&str, &str); 11] = [
     ("schoolsoort", "schoolsoort"),
     ("subject", "sectie"),
     ("vakken", "vak"),
+    ("groepen", "groepen"),
     ("kind", "soort toets"),
     ("rubric_id", "rubric"),
 ];
@@ -512,9 +513,17 @@ fn family_has_data(scores: &Scores<'_>, root: &str) -> Result<bool> {
 fn labels_changed(fields: &[(&str, &str)], old: &Value, new: &Value) -> Vec<String> {
     fields
         .iter()
-        .filter(|(key, _)| !same(old.get(*key), new.get(*key)))
+        .filter(|(key, _)| !same_field(key, old, new))
         .map(|(_, label)| (*label).to_owned())
         .collect()
+}
+
+/// [`same`] for one field of an exam; the order of its `groepen` says nothing.
+fn same_field(key: &str, a: &Value, b: &Value) -> bool {
+    if key == "groepen" && names_groups(a) && names_groups(b) {
+        return ids_of(a, key) == ids_of(b, key);
+    }
+    same(a.get(key), b.get(key))
 }
 
 /// Decision 189, M3 decision 58: an exam has at least one vak, each of its own sectie. Why `exam`
@@ -582,6 +591,150 @@ fn guard_vakken(
     ))
 }
 
+/// The fields that decide which groups fit an exam.
+const SCOPE_FIELDS: [(&str, &str); 3] = [
+    ("jaarlaag", "jaarlaag"),
+    ("schoolsoort", "schoolsoort"),
+    ("vakken", "vak"),
+];
+
+fn group_names(groups: &[&Value]) -> String {
+    let names: Vec<&str> = groups
+        .iter()
+        .map(|g| text_of(g, "name").or(text_of(g, "id")).unwrap_or("?"))
+        .collect();
+    names.join(", ")
+}
+
+/// 2.3, M3 decisions 47, 62: the groups an exam names fit it and are of one category, there is at
+/// least one, and one that has scores for the exam's family stays. Only what this write changes
+/// counts: an exam that had no groups, or groups of two categories, stays savable.
+fn guard_groepen(
+    school: &SchoolVakken,
+    scores: &Scores<'_>,
+    rel: &RelPath,
+    id: &str,
+    old: Option<&Value>,
+    new: &Value,
+) -> Result<()> {
+    let moved = old.is_none_or(|o| !labels_changed(&SCOPE_FIELDS, o, new).is_empty());
+    let unchanged = old.is_some_and(|o| same_field("groepen", o, new));
+    if !names_groups(new) && old.is_none_or(|o| !names_groups(o)) || (unchanged && !moved) {
+        return Ok(());
+    }
+    let (storage, year) = (scores.storage, scores.year);
+    let subject = vak_of(old, new);
+    let mut groups = groups_of(storage, year)?;
+    groups.retain(|g| {
+        text_of(g, "subject")
+            .unwrap_or("")
+            .eq_ignore_ascii_case(subject)
+    });
+
+    if let Some(old) = old {
+        let gone: Vec<&Value> = groups
+            .iter()
+            .filter(|g| takes(old, g) && !takes(new, g))
+            .collect();
+        let root = parent_of(new).or(parent_of(old)).unwrap_or(id).to_owned();
+        let family = if gone.is_empty() {
+            Vec::new()
+        } else {
+            let mut family = attempts_of(storage, year, &root)?;
+            family.push(root);
+            family
+        };
+        for g in &gone {
+            let students = group_students(g);
+            let scored = scores
+                .records()?
+                .iter()
+                .any(|(s, rec)| students.contains(s) && family.iter().any(|e| has_data(rec, e)));
+            if scored {
+                return Err(refuse(
+                    rel,
+                    format!(
+                        "Groep {} heeft al scores voor deze toets en kan er niet uit.",
+                        group_names(&[g])
+                    ),
+                ));
+            }
+        }
+        // A PO that stays where it is: whoever is in a projectgroep keeps a group.
+        if !moved {
+            let stay: BTreeSet<String> = groups
+                .iter()
+                .filter(|g| takes(new, g))
+                .flat_map(group_students)
+                .collect();
+            let placed: BTreeSet<String> = new
+                .get("projectgroepen")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .flat_map(group_students)
+                .filter(|s| !stay.contains(s))
+                .collect();
+            if let Some(g) = gone
+                .iter()
+                .find(|g| group_students(g).iter().any(|s| placed.contains(s)))
+            {
+                return Err(refuse(
+                    rel,
+                    format!(
+                        "Leerlingen van groep {} zitten nog in een projectgroep. Haal ze daar \
+                         eerst uit.",
+                        group_names(&[g])
+                    ),
+                ));
+            }
+        }
+    }
+
+    if !names_groups(new) {
+        return Ok(());
+    }
+    let had = old.map(|o| ids_of(o, "groepen")).unwrap_or_default();
+    let named = ids_of(new, "groepen");
+    // A herkansing has what its original has, also when that is nothing.
+    if named.is_empty() && parent_of(new).is_none() && (old.is_none() || !had.is_empty()) {
+        return Err(refuse(
+            rel,
+            "Kies minstens één groep voor deze toets.".into(),
+        ));
+    }
+    let mut anyone = new.clone();
+    if let Some(fields) = anyone.as_object_mut() {
+        fields.remove("groepen");
+        // A schoolsoort combined with the exam's own fits too.
+        let soorten = exam_categorie(school, new, &[]).1.schoolsoorten;
+        fields.insert("schoolsoort".into(), soorten.into());
+    }
+    for g in named.difference(&had) {
+        let group = groups.iter().find(|x| text_of(x, "id") == Some(g));
+        if !group.is_some_and(|x| takes(&anyone, x)) {
+            return Err(refuse(
+                rel,
+                format!(
+                    "Groep {} past niet bij de schoolsoort, de jaarlaag en het vak van deze toets.",
+                    group.map_or_else(|| g.clone(), |x| group_names(&[x]))
+                ),
+            ));
+        }
+    }
+    let spans = |e: &Value| school::categories(school, e, &groups).len();
+    let after = spans(new);
+    if after > 1 && old.is_none_or(|o| after > spans(o)) {
+        return Err(refuse(
+            rel,
+            "De groepen en vakken van één toets horen bij één categorie. Kies groepen van één \
+             schoolsoort en vak, of van een combinatie in Vakken & secties."
+                .into(),
+        ));
+    }
+    Ok(())
+}
+
 /// 2.3, 2.4 and the family rule for one exam write.
 fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Value) -> Result<()> {
     let school = SchoolVakken::of(storage);
@@ -597,8 +750,8 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
         .as_ref()
         .and_then(|o| text_of(o, "subject"))
         .unwrap_or_else(|| vak_of(None, new));
+    let scores = Scores::new(storage, year, vak);
     if let Some(old) = &old {
-        let scores = Scores::new(storage, year, vak);
         // 2.3: a test with data keeps its vak (its scores stay under scores/<vak>/).
         if !same(old.get("subject"), new.get("subject")) && scores.any_data(&[id])? {
             return Err(refuse(
@@ -642,6 +795,7 @@ fn guard_exam(storage: &Storage, rel: &RelPath, year: &str, id: &str, new: &Valu
             }
         }
     }
+    guard_groepen(&school, &scores, rel, id, old.as_ref(), new)?;
     if FAMILY.with(std::cell::Cell::get) {
         return Ok(());
     }
@@ -665,8 +819,7 @@ fn guard_family_member(
         let changed: Vec<String> = FAMILY_FIELDS
             .iter()
             .filter(|(key, _)| {
-                let was = old.and_then(|o| o.get(*key));
-                (old.is_none() || !same(was, new.get(*key))) && !same(new.get(*key), root.get(*key))
+                old.is_none_or(|o| !same_field(key, o, new)) && !same_field(key, new, &root)
             })
             .map(|(_, label)| (*label).to_owned())
             .collect();

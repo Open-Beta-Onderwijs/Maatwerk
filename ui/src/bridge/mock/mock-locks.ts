@@ -7,7 +7,7 @@
 // writes and `saveExamFamily`; the UI saves a family through `saveExamFamily`, whose core rules
 // have their own tests) and the fail-closed paths of unreadable files.
 
-import { guardSchool } from './mock-school';
+import { examCategorie, guardSchool, spans } from './mock-school';
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
@@ -15,9 +15,12 @@ import {
   examVakken,
   sectieNaam,
   sectieOf,
+  takesExam,
   vakkenFit,
   vakkenOf,
   vakNaam,
+  type TakerExam,
+  type TakerGroup,
   type VakSchool,
 } from '../../domain/vakken';
 
@@ -194,6 +197,82 @@ function guardVakken(
   return `Er zijn al scores van leerlingen van ${names}: dat vak kan niet meer worden verwijderd.`;
 }
 
+const sameGroepen = (a: Obj, b: Obj): boolean =>
+  Array.isArray(a.groepen) && Array.isArray(b.groepen)
+    ? [...new Set(ids(a.groepen))].sort().join() === [...new Set(ids(b.groepen))].sort().join()
+    : same(a.groepen, b.groepen);
+
+/** M3 decisions 47, 62, as the core's `guard_groepen`. */
+function guardGroepen(
+  files: LockFiles,
+  year: string,
+  id: string,
+  o: Obj | null,
+  n: Obj,
+): string | null {
+  const moved =
+    !o || ['jaarlaag', 'schoolsoort', 'vakken'].some((k) => !same(o[k] ?? null, n[k] ?? null));
+  if (!Array.isArray(n.groepen) && !Array.isArray(o?.groepen)) return null;
+  if (o && !moved && sameGroepen(o, n)) return null;
+  const subject = (text(n.subject) || text(o?.subject)).toLowerCase();
+  const groups = files
+    .dir(`${year}/groups`)
+    .map(({ data }) => obj(data))
+    .filter((g) => text(g.subject).toLowerCase() === subject);
+  const takes = (e: Obj, g: Obj) => takesExam(g as unknown as TakerGroup, e as TakerExam);
+  const name = (g: Obj) => text(g.name) || text(g.id);
+  if (o) {
+    const gone = groups.filter((g) => takes(o, g) && !takes(n, g));
+    const root = text(n.parent_id) || text(o.parent_id) || id;
+    const family = gone.length ? [root, ...attemptsOf(files, year, root)] : [];
+    const vak = text(o.subject) || text(n.subject);
+    const scored = new Set(
+      gone.length
+        ? files
+            .dir(`${year}/scores/${vak}`)
+            .filter(({ data }) => family.some((e) => hasData(obj(data), e)))
+            .map((f) => f.name.replace(/\.json$/, ''))
+        : [],
+    );
+    const locked = gone.find((g) => ids(g.student_ids).some((s) => scored.has(s)));
+    if (locked) return `Groep ${name(locked)} heeft al scores voor deze toets en kan er niet uit.`;
+    if (!moved) {
+      const stay = new Set(groups.filter((g) => takes(n, g)).flatMap((g) => ids(g.student_ids)));
+      const placed = new Set(
+        list(n.projectgroepen)
+          .flatMap((p) => ids(obj(p).student_ids))
+          .filter((s) => !stay.has(s)),
+      );
+      const left = gone.find((g) => ids(g.student_ids).some((s) => placed.has(s)));
+      if (left)
+        return `Leerlingen van groep ${name(left)} zitten nog in een projectgroep. Haal ze daar eerst uit.`;
+    }
+  }
+  if (!Array.isArray(n.groepen)) return null;
+  const had = ids(o?.groepen);
+  if (!n.groepen.length && !text(n.parent_id) && (!o || had.length))
+    return 'Kies minstens één groep voor deze toets.';
+  const school = schoolOf(files);
+  // A schoolsoort combined with the exam's own fits too.
+  const anyone = {
+    ...n,
+    groepen: undefined,
+    schoolsoort: examCategorie(school, { ...n, groepen: [] }, []).schoolsoorten,
+  };
+  const wrong = ids(n.groepen).find((g) => {
+    const group = groups.find((x) => x.id === g);
+    return !had.includes(g) && !(group && takes(anyone, group));
+  });
+  if (wrong !== undefined) {
+    const group = groups.find((x) => x.id === wrong);
+    return `Groep ${group ? name(group) : wrong} past niet bij de schoolsoort, de jaarlaag en het vak van deze toets.`;
+  }
+  const after = spans(school, n, groups);
+  return after > 1 && (!o || after > spans(school, o, groups))
+    ? 'De groepen en vakken van één toets horen bij één categorie. Kies groepen van één schoolsoort en vak, of van een combinatie in Vakken & secties.'
+    : null;
+}
+
 function guardExam(
   files: LockFiles,
   rel: string,
@@ -206,7 +285,7 @@ function guardExam(
     if (problem) return problem;
   }
   const old = files.json(rel);
-  if (old === null) return null;
+  if (old === null) return next === null ? null : guardGroepen(files, year, id, null, obj(next));
   const o = obj(old);
   const vak = text(obj(next).subject) || text(o.subject);
   if (next === null) {
@@ -232,7 +311,7 @@ function guardExam(
     if (changed.length && family.some((e) => examHasData(files, year, vak, e)))
       return `Er zijn al scores voor deze PO: ${changed.join(', ')} ligt vast.`;
   }
-  return null;
+  return guardGroepen(files, year, id, o, n);
 }
 
 /** Tests (every year), rubrics and opdrachten that link the observatie. */
