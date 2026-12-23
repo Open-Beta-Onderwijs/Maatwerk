@@ -95,6 +95,11 @@ const MIGRATION = {
         },
         { year: '2025-2026', heading: '4 havo', title: 'Golven', before: 'H402', after: 'H402' },
       ],
+      // As `migrate_13` writes them (M3 decision 87).
+      meldingen: [
+        '2025-2026: toets "Krachten" (oud nummer H407) is niet gekoppeld aan groep 4hv1, maar 1 van de 24 leerlingen uit die groep heeft er wel een score voor. Die scores blijven bewaard.',
+        'Observatie "Matrix" hoorde bij wiskunde C. De school heeft dat vak niet, dus het is daar weggehaald.',
+      ],
     },
   },
 };

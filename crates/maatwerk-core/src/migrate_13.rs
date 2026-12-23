@@ -29,7 +29,7 @@ use exams::plan_exams;
 pub use read::{Folder, Year};
 use read::{onderbouw, read_exams, read_group};
 pub(crate) use run::convert;
-pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, begun, needed, run};
+pub use run::{MIN_APP_VERSION, Outcome, Progress, Report, Step, begun, finished, needed, run};
 
 /// `school.json` of a new folder: the four secties of 1.2 with their vakken, on havo, vwo and
 /// gymnasium (M3 decision 83), and [`MIN_APP_VERSION`].
@@ -96,7 +96,8 @@ pub struct Plan {
     /// The pairs that were weighed for the combinations.
     #[serde(skip)]
     pub pairs: Vec<Pair>,
-    /// To look at; the migration goes on.
+    /// To look at; the migration goes on. Dutch sentences for a teacher: the app shows them (M3
+    /// decision 87).
     pub notices: Vec<String>,
     /// The migration does not start with one of these.
     pub errors: Vec<String>,
@@ -226,7 +227,8 @@ fn plan_rtti(plan: &mut Plan, names: &[String]) {
         };
         if new.is_empty() {
             plan.notices.push(format!(
-                "templates/rtti/{name}: geen vak dat dit bestand gebruikt, blijft staan"
+                "Het bestand templates/rtti/{name} met RTTI-uitleg hoort bij geen vak van de \
+                 school. Het blijft staan, maar Maatwerk gebruikt het niet."
             ));
         }
         plan.rtti.extend(new.into_iter().map(|n| (name.clone(), n)));
@@ -284,7 +286,8 @@ fn plan_groups(plan: &mut Plan, year: &str, groups: &[Group]) {
     for g in groups {
         if g.jaarlaag.is_empty() || g.schoolsoorten.is_empty() {
             plan.notices.push(format!(
-                "{year}: groep {} heeft geen jaarlaag of geen schoolsoort",
+                "{year}: groep {} heeft geen jaarlaag of geen schoolsoort. Daardoor horen er \
+                 misschien geen toetsen bij deze groep.",
                 g.name
             ));
         }
@@ -326,7 +329,9 @@ fn plan_items(plan: &mut Plan, items: &[Value], field: &str, what: &str) -> Vec<
                 if !plan.school.vakken.contains_key(&code) {
                     gone = gone.or(derive::sectie_of(&code));
                     plan.notices.push(format!(
-                        "{what} \"{naam}\": {old} vervalt, de school heeft dat vak niet"
+                        "{what} \"{naam}\" hoorde bij {}. De school heeft dat vak niet, dus het \
+                         is daar weggehaald.",
+                        derive::vak_naam(&code)
                     ));
                 } else if !vakken.contains(&code) {
                     vakken.push(code);
@@ -338,7 +343,8 @@ fn plan_items(plan: &mut Plan, items: &[Value], field: &str, what: &str) -> Vec<
         {
             vakken.clone_from(&s.vakken);
             plan.notices.push(format!(
-                "{what} \"{naam}\" houdt geen vak over en krijgt alle vakken van {}",
+                "{what} \"{naam}\" hoorde alleen bij vakken die de school niet heeft, en hoort nu \
+                 bij alle vakken van {}.",
                 s.naam.to_lowercase()
             ));
         }

@@ -296,6 +296,8 @@ export interface MaatwerkApi {
   dataFolderStatus(): Promise<DataFolderStatus>;
   /** The migration to 1.3 as it is now; unlike `dataFolderStatus` it does not wait for it. */
   migrationStatus(): Promise<MigrationStatus>;
+  /** What the migration of this folder did (admin); null for a folder that started in 1.3. */
+  migrationReport(): Promise<MigrationStatus['report']>;
   /** "Gegevenscontrole" and "Map openen" after a failed migration: `forbidden` otherwise. */
   migrationCheck(): Promise<DataCheck>;
   migrationOpenFolder(): Promise<void>;

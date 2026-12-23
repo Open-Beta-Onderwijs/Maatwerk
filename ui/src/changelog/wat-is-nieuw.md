@@ -8,7 +8,8 @@ Eén sectie per versie, nieuwste bovenaan.
 - Vakken hebben nu hun **wettelijke vakcode**. Bij de eerste start werkt Maatwerk de gegevensmap
   één keer bij; er staat eerst een back-up in de map `snapshots`.
 - Toetsen krijgen een **nieuw nummer per categorie**, bijvoorbeeld HV301. Na het bijwerken toont
-  Maatwerk een lijst met de oude en nieuwe nummers.
+  Maatwerk een lijst met de oude en nieuwe nummers, en meldingen om na te kijken. De beheerder
+  vindt die later terug in Instellingen › Snapshots.
 - De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
   nieuwe versie gebruikt.
 

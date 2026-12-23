@@ -1190,6 +1190,13 @@ export class MockApi implements MaatwerkApi {
     return structuredClone(this.migration);
   }
 
+  /** The core reads it from the state file; here it is the report `setMigration` gave. */
+  async migrationReport(): Promise<MigrationStatus['report']> {
+    this.record('migrationReport', []);
+    this.rights.requireAdmin();
+    return structuredClone(this.migration.report);
+  }
+
   private requireFailedMigration(): void {
     if (this.migration.state !== 'fout')
       throw backendError('forbidden', 'Dit kan alleen als het bijwerken niet is gelukt.');

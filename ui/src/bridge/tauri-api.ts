@@ -265,6 +265,7 @@ export function createTauriApi(backend: Backend = tauriBackend): MaatwerkApi {
     },
     dataFolderStatus: () => orThrow(c.dataFolderStatus()),
     migrationStatus: () => c.migrationStatus(),
+    migrationReport: () => orThrow(c.migrationReport()),
     migrationCheck: () => orThrow(c.migrationCheck()),
     migrationOpenFolder: () => orThrow(c.migrationOpenFolder()).then(() => undefined),
     closeApp: () => backend.closeWindow(),

@@ -212,6 +212,7 @@ pub fn specta_builder() -> tauri_specta::Builder<tauri::Wry> {
             migration::migration_status,
             migration::migration_check,
             migration::migration_open_folder::<tauri::Wry>,
+            migration::migration_report,
         ])
         .events(collect_events![
             DataChanged,
@@ -446,6 +447,7 @@ pub(crate) mod tests {
         "validate_data_folder",
         "accept_stamp",
         "list_snapshots",
+        "migration_report",
         "snapshot_for_file",
         "rapporten_usage",
         "open_data_folder",
@@ -507,6 +509,7 @@ pub(crate) mod tests {
             "migration_status",
             "migration_check",
             "migration_open_folder",
+            "migration_report",
             "key_file_copy",
             "choose_data_folder",
             "start_new_data_folder",

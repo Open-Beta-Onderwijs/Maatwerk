@@ -90,6 +90,7 @@ impl Rig {
                 crate::data::validate_data_folder,
                 crate::data::accept_stamp,
                 crate::auth::list_snapshots,
+                crate::migration::migration_report,
                 crate::auth::snapshot_for_file,
                 crate::auth::rapporten_usage,
                 crate::render::open_data_folder,

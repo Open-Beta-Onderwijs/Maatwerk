@@ -291,7 +291,7 @@ fn a_few_scores_outside_the_groups_are_a_notice() {
     assert!(
         p.notices
             .iter()
-            .any(|n| n.contains("groep HV1 niet, maar 1 van de 3")),
+            .any(|n| n.contains("groep HV1, maar 1 van de 3 leerlingen uit die groep heeft")),
         "{:#?}",
         p.notices
     );
@@ -337,7 +337,7 @@ fn a_group_left_out_without_scores_is_a_notice() {
     assert_eq!(exam_of(&p, "both").groepen, ["H1"]);
     assert_eq!(p.notices.len(), 1, "{:#?}", p.notices);
     assert!(
-        p.notices[0].contains("103") && p.notices[0].contains("groep V1 niet"),
+        p.notices[0].contains("103") && p.notices[0].contains("niet gekoppeld aan groep V1"),
         "{:#?}",
         p.notices
     );
@@ -348,7 +348,7 @@ fn a_group_left_out_without_scores_is_a_notice() {
 fn the_school_gives_no_notices_about_left_out_groups() {
     let p = plan(&school());
     assert!(
-        !p.notices.iter().any(|n| n.contains(" niet")),
+        !p.notices.iter().any(|n| n.contains("niet gekoppeld")),
         "{:#?}",
         p.notices
     );
@@ -379,7 +379,7 @@ fn scores_on_a_resit_count_for_its_exam() {
     assert!(
         p.notices
             .iter()
-            .any(|n| n.contains("groep HV1 niet, maar 1 van de 3")),
+            .any(|n| n.contains("groep HV1, maar 1 van de 3 leerlingen uit die groep heeft")),
         "{:#?}",
         p.notices
     );
@@ -474,6 +474,9 @@ fn an_item_whose_only_vak_is_gone_keeps_its_sectie() {
         "{:#?}",
         p.notices
     );
+    // The name of the vak, not the key of 1.2.
+    assert!(p.notices[0].contains("hoorde bij wiskunde C."));
+    assert!(!p.notices.iter().any(|n| n.contains("wisc")));
 }
 
 #[test]

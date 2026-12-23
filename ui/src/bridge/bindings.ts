@@ -414,6 +414,11 @@ export const commands = {
 	migrationCheck: () => typedError<DataCheck, CommandError>(__TAURI_INVOKE("migration_check")),
 	/**  "Map openen" on the screen of a failed migration. */
 	migrationOpenFolder: () => typedError<null, CommandError>(__TAURI_INVOKE("migration_open_folder")),
+	/**
+	 *  What the migration of this folder did, to look up later (Instellingen › Snapshots, M3 decision
+	 *  87); `null` for a folder that started in 1.3. The admin only.
+	 */
+	migrationReport: () => typedError<MigrationReport | null, CommandError>(__TAURI_INVOKE("migration_report")),
 };
 
 /** Events */
@@ -748,6 +753,8 @@ export type MigrationReport = {
 	observaties: number,
 	opdrachten: number,
 	nummers: MigrationNumber[],
+	/**  To look at, a Dutch sentence each (M3 decision 87). */
+	meldingen: string[],
 };
 
 export type MigrationState = 

@@ -7,6 +7,13 @@ import type { DataCheck, MaatwerkApi, MigrationStatus } from '../bridge/api';
 import { userMessage } from '../bridge/errors';
 import { hideSplash } from '../shell/splash';
 import { h } from '../utils/dom';
+import {
+  migrationList,
+  noticeCount,
+  noticeList,
+  renumbered,
+  type MigrationReport,
+} from './migration-list';
 
 const asset = (name: string) => new URL(`../assets/brand/${name}`, import.meta.url).href;
 
@@ -100,17 +107,18 @@ const button = (label: string, primary: boolean, onclick: (b: HTMLButtonElement)
     label,
   );
 
-/** The counts, the backup and the list of old and new numbers. */
-function reportParts(report: NonNullable<MigrationStatus['report']>): HTMLElement[] {
-  const changed = report.nummers.filter((n) => n.before !== n.after);
+/** The counts, the backup, the notices and the list of old and new numbers (M3 decision 87). */
+function reportParts(report: MigrationReport): HTMLElement[] {
   const cell = (n: number, label: string) =>
     h('div', { class: 'migratie-cell' }, h('b', {}, String(n)), h('span', {}, label));
-  const parts: HTMLElement[] = [
+  const { meldingen } = report;
+  const list = migrationList(report);
+  return [
     h(
       'div',
       { class: 'migratie-counts' },
       cell(report.groepen, 'groepen'),
-      cell(report.toetsen, `toetsen, ${changed.length} met een nieuw nummer`),
+      cell(report.toetsen, `toetsen, ${renumbered(report).length} met een nieuw nummer`),
       cell(report.observaties, 'observaties'),
       cell(report.opdrachten, 'opdrachten'),
     ),
@@ -121,37 +129,19 @@ function reportParts(report: NonNullable<MigrationStatus['report']>): HTMLElemen
       h('code', {}, `snapshots/${report.backup}`),
       '.',
     ),
-  ];
-  if (!changed.length) return parts;
-  const head = ['Schooljaar', 'Categorie', 'Toets', 'Oud', 'Nieuw'];
-  parts.push(
-    h(
-      'details',
-      { class: 'migratie-list' },
-      h('summary', {}, 'Lijst met oude en nieuwe toetsnummers'),
-      h(
-        'div',
-        { class: 'migratie-scroll', tabindex: 0, role: 'region', 'aria-label': 'Toetsnummers' },
-        h(
-          'table',
-          {},
-          h('thead', {}, h('tr', {}, ...head.map((t) => h('th', { scope: 'col' }, t)))),
+    h('h2', { class: 'migratie-subhead' }, noticeCount(meldingen.length)),
+    ...(meldingen.length ? [noticeList(meldingen, 'Meldingen')] : []),
+    ...(list
+      ? [
+          list,
           h(
-            'tbody',
-            {},
-            ...changed.map((n) =>
-              h(
-                'tr',
-                {},
-                ...[n.year, n.heading, n.title, n.before, n.after].map((t) => h('td', {}, t)),
-              ),
-            ),
+            'p',
+            { class: 'migratie-note' },
+            'De beheerder vindt deze lijst later terug in Instellingen › Snapshots.',
           ),
-        ),
-      ),
-    ),
-  );
-  return parts;
+        ]
+      : []),
+  ];
 }
 
 /** The result of "Gegevenscontrole" as lines of text. */

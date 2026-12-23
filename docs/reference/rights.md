@@ -66,7 +66,9 @@ berichten by their thread's exam, opdracht or rubric.
    or students; never another vak's exams or rubrics themselves (**new**, decision 217).
 4. `berichten::access::may_read`: the teachers linked to the thread's exam, opdracht or rubric,
    who was tagged, the bestuur of the vak, the admin. Never through the generic file commands.
-5. Snapshot names and the newest intact copy of a file; restoring is a write (below).
+5. Snapshot names and the newest intact copy of a file; restoring is a write (below). Also what the
+   migration to 1.3 did, from its state file (`migration_report`: the numbers and notices, M3
+   decision 87).
 6. `ai_school_allows`: whether the school switched AI off (decision 73), for the user menu. The
    AI commands read the switch themselves.
 

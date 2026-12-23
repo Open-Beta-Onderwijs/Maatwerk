@@ -291,6 +291,58 @@ test('Instellingen: fields with units, the snapshots with their kind', async ({ 
   ]);
 });
 
+// M3 decision 87: the notices are on the done screen, and later in the list of the numbers.
+test('The migration: many notices scroll in their box, and the admin finds them later', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  const meldingen = Array.from(
+    { length: 45 },
+    (_, i) =>
+      `2025-2026: toets "Toets ${i + 1}" (oud nummer H4${i + 10}) past bij geen enkele groep.`,
+  );
+  await page.addInitScript((list) => {
+    (window as unknown as { __maatwerkMockMigration: unknown }).__maatwerkMockMigration = {
+      state: 'klaar',
+      report: {
+        backup: 'voor-1.3 2026-12-22 0815.zip',
+        groepen: 12,
+        toetsen: 45,
+        observaties: 3,
+        opdrachten: 4,
+        nummers: [
+          { year: '2025-2026', heading: 'Havo 4', title: 'Golven', before: 'H407', after: 'H401' },
+        ],
+        meldingen: list,
+      },
+    };
+  }, meldingen);
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: '45 meldingen om na te kijken', level: 2 }),
+  ).toBeVisible();
+  const box = page.getByRole('region', { name: 'Meldingen', exact: true });
+  await expect(box.getByRole('listitem')).toHaveCount(45);
+  const size = await box.evaluate((e) => ({
+    height: e.clientHeight,
+    content: e.scrollHeight,
+    overflowX: e.scrollWidth - e.clientWidth,
+  }));
+  expect(size.height).toBeLessThanOrEqual(260);
+  expect(size.content).toBeGreaterThan(size.height);
+  expect(size.overflowX).toBe(0);
+  await page.getByRole('button', { name: 'Verder naar inloggen' }).click();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await chooseVak(page, 'nat');
+  await page.locator('.user-badge[data-user-id="admin"]').click();
+  await enterPin(page);
+  await openSettings(page, 'snapshots');
+  await page.getByText('Lijst met oude en nieuwe toetsnummers').click();
+  await expect(page.locator('.inst-migratie tbody tr')).toHaveText([/Golven\s*H407\s*H401/]);
+  await expect(page.locator('.inst-migratie li')).toHaveCount(45);
+});
+
 test('Instellingen: printed copies per school year, Opruimen after a confirm (step 41)', async ({
   page,
 }) => {

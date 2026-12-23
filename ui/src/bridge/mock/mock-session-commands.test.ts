@@ -39,6 +39,7 @@ const CALLS: Record<string, (m: MockApi, a: Case['args']) => Promise<unknown>> =
   validate_data_folder: (m) => m.validateDataFolder(),
   accept_stamp: (m, a) => m.acceptStamp(s(a.relPath)),
   list_snapshots: (m) => m.listSnapshots(),
+  migration_report: (m) => m.migrationReport(),
   snapshot_for_file: (m, a) => m.snapshotForFile(s(a.relPath)),
   rapporten_usage: (m) => m.rapportenUsage(),
   open_data_folder: (m, a) => m.openDataFolder(s(a.relPath)),

@@ -24,6 +24,7 @@ import { setLeaveGuard } from '../shell/nav';
 import type { Toast } from '../shell/toast';
 import { el } from '../utils/dom';
 import { instellingenPart, snapshotListCard, type InstellingenPageId } from './instellingen/form';
+import { migrationCard } from './migration-list';
 import { renderGegevens } from './instellingen/gegevens';
 import { rapportenCard } from './instellingen/rapporten';
 import { renderRttiUitleg } from './instellingen/rtti-uitleg';
@@ -33,6 +34,7 @@ import { renderSectiebestuur, renderSectieOverview } from './instellingen/sectie
 type Api = Pick<
   MaatwerkApi,
   | 'listSnapshots'
+  | 'migrationReport'
   | 'openDataFolder'
   | 'rapportenUsage'
   | 'rapportenCleanup'
@@ -129,7 +131,10 @@ export async function renderInstellingen(
       let base = (await store.loadInstellingen()) ?? {};
       const part = instellingenPart(page, base);
       body.replaceChildren(...part.cards);
-      if (page === 'snapshots') body.append(await snapshotListCard(api, toast));
+      if (page === 'snapshots') {
+        const migration = await migrationCard(api);
+        body.append(await snapshotListCard(api, toast), ...(migration ? [migration] : []));
+      }
       const own = (v: Record<string, unknown>) => JSON.stringify(part.keys.map((k) => v[k]));
       return {
         async save() {

@@ -1,7 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-or-later */
 
 /* The migration to 1.3 at start (board 117; screens/migration.ts). Before login, so without a
-   user's accent. */
+   user's accent. The list and the notices (screens/migration-list.ts) are also in Instellingen ›
+   Snapshots. */
 
 .migratie {
   position: fixed;
@@ -228,6 +229,34 @@
   padding: 4px 8px;
   text-align: left;
   border-bottom: 1px solid var(--border);
+}
+.migratie-subhead {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+/* The notices stand close to their count. */
+.migratie-subhead + .migratie-scroll {
+  margin-top: -6px;
+}
+.migratie-list .migratie-subhead + .migratie-scroll {
+  margin-top: 8px;
+}
+.migratie-list .migratie-subhead {
+  margin-top: 14px;
+}
+.migratie-list .migratie-note {
+  margin-top: 8px;
+}
+.migratie-meldingen {
+  margin: 0;
+  padding: 0 8px 0 20px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.migratie-meldingen li + li {
+  margin-top: 6px;
 }
 .migratie-pre {
   max-height: 200px;

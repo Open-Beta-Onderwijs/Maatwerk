@@ -156,7 +156,7 @@ fn settle_all<'a>(
         }
         if groepen.is_empty() {
             plan.notices.push(format!(
-                "{}: toets {code} \"{title}\" past bij geen enkele groep",
+                "{}: toets \"{title}\" (oud nummer {code}) past bij geen enkele groep.",
                 year.name
             ));
         }
@@ -188,17 +188,18 @@ fn left_out(plan: &mut Plan, year: &Year, groups: &[Group], exam: &Exam, groepen
             .iter()
             .filter(|s| exam.scored.contains(*s) && !inside.contains(s))
             .count();
-        let toets = format!("{}: toets {code} \"{title}\"", year.name);
+        let toets = format!("{}: toets \"{title}\" (oud nummer {code})", year.name);
         if n > 0 {
             plan.notices.push(format!(
-                "{toets} krijgt groep {name} niet, maar {n} van de {} leerlingen hebben er een \
-                 score voor",
-                students.len()
+                "{toets} is niet gekoppeld aan groep {name}, maar {n} van de {} leerlingen uit \
+                 die groep {} er wel een score voor. Die scores blijven bewaard.",
+                students.len(),
+                if n == 1 { "heeft" } else { "hebben" }
             ));
         } else if !fits && exam.unscored.contains(&g) {
             plan.notices.push(format!(
-                "{toets} krijgt groep {name} niet: die heeft er geen scores voor en de \
-                 schoolsoorten zijn niet gecombineerd"
+                "{toets} is niet gekoppeld aan groep {name}: die groep heeft er nog geen scores \
+                 voor, en heeft een andere schoolsoort dan de groepen die de toets wel maken."
             ));
         }
     }
