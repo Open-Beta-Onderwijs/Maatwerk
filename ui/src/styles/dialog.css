@@ -48,6 +48,9 @@ html.dlg-open.sg-fallback #scroller {
 .dlg--form {
   width: 760px;
 }
+.dlg--exam-new {
+  width: 1060px;
+}
 .dlg--lg {
   width: 960px;
 }

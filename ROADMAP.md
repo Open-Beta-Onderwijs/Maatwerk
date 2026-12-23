@@ -97,7 +97,10 @@ items are candidates for a milestone's planning chat (marked).
 - **Dependencies (55a.2):** tauri-specta rc.30 / specta rc.29 (every `Option` field becomes
   optional in the bindings: UI-wide null handling); TypeScript 7 once typescript-eslint supports
   it; the two quick-xml advisories ignored in `deny.toml` (decision 214); cross-spawn 7.0.6
-  (dev-only, via eslint). _Candidate for a small maintenance step._
+  (dev-only, via eslint; see the next item). _Candidate for a small maintenance step._
+- **cross-spawn update (M3.3, user 2026-12-23):** development-only, 7.0.0-7.1.0 has
+  GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f; a fix is available through
+  `npm audit fix`.
 - **Manual tests not run:** for 1.0, Linux M-LNX-1 to 6 and M-AI-12 (AI CLIs started from
   Finder or the Linux desktop); for 1.2, M-PIN-8 and M-SYNC-7 (two admins on two PCs).
 - **32 real CLIs:** Codex, Gemini CLI, Antigravity and Copilot CLI are untested against the real
@@ -118,16 +121,13 @@ items are candidates for a milestone's planning chat (marked).
   failed; needs the last good source kept and its offsets mapped onto the edited text (L).
 - **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
   (`rights/access.rs` `may_read`); read it once per list.
-- **M3.3 m3 (question for the user):** changing the code of an own vak that is not in use leaves its
-  RTTI-uitleg under the old code (`templates/rtti/<vak>_<jaar>.json`), and removing a vak leaves the
-  files behind. Options: move the files along, lock the code once there is an uitleg, or only say so in
-  the dialog.
-- **M3.3 n2 (question for the user):** Groep bewerken of a group without a vak cannot be saved without
-  choosing one, also when only the docent or a student changes; the vak is then fixed.
 - **M3.3 m4:** a change of vakken or combinations reads every year's files three times (the list, saving
   it, and the check under the commit lock). Measure on a large folder; act if it shows.
 - **M3.3 n1:** `renumber::school_year` uses UTC, the UI local time: on 1 August between 0:00 and 2:00
   they name different school years.
+- **M3.4 M2 (question for the user):** the class numbers in the rapport (class result per question, top
+  10/20, histogram) count every student of the jaarlaag with a score; the card and the overview count
+  only the exam's groups. Before/after table: `docs/reviews/M3.4.md`. Recommended: follow the groups.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on

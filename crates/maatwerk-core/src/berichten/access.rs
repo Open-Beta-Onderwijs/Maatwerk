@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 //! Who reads and writes a thread (decision 100). An exam or PO thread (one per attempt): the
-//! teachers of a linked group (a group of the year with the exam's vak and jaarlaag and a shared
-//! schoolsoort, as the score modal lists them, for every exam of the attempt's family), the sectievoorzitter and -secretaris of
-//! the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak and the
+//! teachers of a linked group (one that takes an exam of the attempt's family, M3 decision 47, as
+//! the score modal lists them), the sectievoorzitter and -secretaris of the vak, and the admin. An opdracht thread: the active teachers of the opdracht's vak and the
 //! admin (user, 2026-12-05). A rubric thread (step 51): as an opdracht's, for the rubric's vak
 //! (user, 2026-12-07). In both, a colleague tagged in a message that is not deleted reads
 //! and replies too. A Gast never.
@@ -19,7 +18,7 @@ use crate::ids::{text, text_list, text_or_number};
 use crate::paths::RelPath;
 use crate::rights::{self, Role, Session};
 use crate::storage::Storage;
-use crate::vakken::items::exam_categorie;
+use crate::vakken::items::{exam_categorie, takes};
 use crate::vakken::model::SchoolVakken;
 
 /// What a thread's target says about its audience. `None` from [`target_of`]: the exam or
@@ -137,14 +136,7 @@ fn exam_target(
         if !subject.eq_ignore_ascii_case(&vak) {
             continue;
         }
-        let jaarlaag = plain(group, "jaarlaag");
-        let soorten = text_list(group.get("schoolsoort"));
-        let matches = family.iter().any(|e| {
-            let exam_soorten = text_list(e.get("schoolsoort"));
-            plain(e, "jaarlaag") == jaarlaag
-                && (exam_soorten.is_empty() || soorten.iter().any(|s| exam_soorten.contains(s)))
-        });
-        if matches {
+        if family.iter().any(|e| takes(e, group)) {
             linked.extend(text_list(group.get("docenten")));
         }
     }

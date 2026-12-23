@@ -22,9 +22,10 @@ use crate::storage::Storage;
 pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumbers> {
     check_args(year, vak)?;
     let rubrics = load::load_rubrics(storage)?;
-    let current = load::load_year(storage, year, vak, &rubrics)?;
+    let group_files = load::load_group_files(storage, year, vak)?;
+    let current = load::load_year(storage, year, vak, &rubrics, &group_files)?;
     let students = load::load_students(storage, year)?;
-    let (groups, group_vakken) = load::load_groups(storage, year, vak)?;
+    let (groups, group_vakken) = load::read_groups(&group_files);
     let upper = students.iter().any(|s| s.upper)
         || current.exams.iter().any(crate::grades::Exam::is_pta)
         || groups
@@ -36,7 +37,7 @@ pub fn vak_numbers(storage: &Storage, year: &str, vak: &str) -> Result<VakNumber
             if y == year {
                 all_years.push(current.clone());
             } else {
-                all_years.push(load::load_year(storage, &y, vak, &rubrics)?);
+                all_years.push(load::load_year(storage, &y, vak, &rubrics, &[])?);
             }
         }
     }

@@ -77,6 +77,36 @@ export function readMockJson<T = unknown>(page: Page, relPath: string): Promise<
   return withMock(page, (m, p) => JSON.parse(m.peek(p) ?? 'null'), relPath) as Promise<T>;
 }
 
+/** `school.json` with these combined vakken in the sectie, to seed (the page is at `/`). */
+export async function schoolWithVakken(
+  page: Page,
+  sectie: string,
+  sets: string[][],
+): Promise<Record<string, unknown>> {
+  const school = await readMockJson<{ secties: Record<string, object> }>(page, 'school.json');
+  const combinaties = { schoolsoorten: [], vakken: sets };
+  return {
+    'school.json': {
+      ...school,
+      secties: { ...school.secties, [sectie]: { ...school.secties[sectie], combinaties } },
+    },
+  };
+}
+
+/**
+ * The file of an exam that the group takes too, for `seedFiles`: a group added to the fixture is not
+ * in the `groepen` of its exams (M3 decision 72).
+ */
+export async function withGroep(
+  page: Page,
+  examId: string,
+  groupId: string,
+): Promise<Record<string, unknown>> {
+  const rel = `${YEAR}/exams/${examId}.json`;
+  const exam = await readMockJson<{ groepen?: string[] }>(page, rel);
+  return { [rel]: { ...exam, groepen: [...(exam.groepen ?? []), groupId] } };
+}
+
 /**
  * The PIN step after a badge click: chooses `pin` at the first login (and
  * confirms the admin's recovery codes) or types it at a later one.

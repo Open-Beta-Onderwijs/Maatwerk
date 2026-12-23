@@ -460,7 +460,9 @@ test('Docent: Toetsen', { tag: '@toetsen' }, async ({ page }) => {
 test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
   await boot(page);
   await page.goto('/');
-  await seedFiles(page, await poSeed(page, { grading: true }));
+  // Students of 3a and 3b, whose docent grades them.
+  const members = ['900201', '900226', '900202', '900227'] as const;
+  await seedFiles(page, await poSeed(page, { grading: true, members }));
   await loginAs(page);
   await step(page, 'screen', async () => {
     await screen(page, 'toetsen');
@@ -518,7 +520,7 @@ test('Docent: Praktische opdracht (PO)', { tag: '@po' }, async ({ page }) => {
     await d.waitFor();
     await shot(page, 'PO toevoegen, stap 1');
     await d.locator('#po-naam').fill('PO Onderzoek valbeweging 2');
-    await d.locator('.ss-btn[data-ss="Havo"]').click();
+    await d.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await d.locator('.jl-btn[data-jl="3"]').click();
     await d.locator('.per-btn[data-per="2"]').click();
     await d.locator('#po-rubric-host .csel-trigger').click();

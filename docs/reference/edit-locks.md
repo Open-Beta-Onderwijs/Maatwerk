@@ -165,6 +165,10 @@ loose.
 
 - A vak that a group, exam, observatie or opdracht of any year names is not removed and does not
   leave its sectie (M3 decision 70). A vak without a sectie can always get one.
+- An own vak (`x-…`) with an RTTI-uitleg or leeradvies text for any jaarlaag (`templates/rtti/`) is
+  not removed and keeps its code (M3 decision 96); its sectie, name and other fields stay free. A
+  file without a text does not count, so emptying the fields in Instellingen releases it. For a
+  jaarlaag the vak no longer has, the refusal says that the vak has to get it back first.
 - A sectie is removed only without vakken, users who log in for it (deactivated ones too), score
   files, groups, exams and rubrics (M3 decision 92). An empty score folder does not count.
 - A combination that the groups or vakken of one exam share stays (M3 decision 62).
@@ -180,6 +184,22 @@ loose.
 - A write that touches no vakken, jaarlagen, schoolsoorten, letters or combinations (a name, an
   emoji, the voorzitter, the gastaccount, "Accepteren") reads no other file, so an unreadable one
   does not stop it.
+
+### 2.9 Groups of an exam (`groepen`, 1.3, M3.4)
+
+`locks::guard_groepen`, on every write of an exam, together with the UI's Groepen row.
+
+- A group with scores for the exam, or for another attempt of its family, stays in `groepen`
+  (M3 decision 47).
+- A group with a student in a projectgroep of the PO stays too, also in a new PO, unless the PO moves to
+  another jaarlaag, schoolsoort or vak.
+- An added group must fit the schoolsoort, jaarlaag and vakken of the exam, and all groups are of
+  one category (M3 decision 62). A group the exam already had is checked again only when the exam
+  moves and the group fitted it before.
+- A new exam names at least one group, and an exam that has groups keeps one. An exam without any
+  (a school without groups at the migration) stays savable.
+- `groepen` is a family field: the attempts of a family have the groups of the original. A new
+  herkansing takes them as they are, also a deleted group or one that no longer fits.
 
 ## 3. Summary of gaps
 

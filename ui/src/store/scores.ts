@@ -245,6 +245,23 @@ export async function highestEnteredScores(
   );
 }
 
+/**
+ * The students with data for one of the exams (the locked groups of an exam form); one folder read,
+ * as `highestEnteredScores`.
+ */
+export async function studentsWithDataFor(
+  examIds: readonly string[],
+  year: string,
+  subject = getActiveSubject()!,
+): Promise<Set<string>> {
+  const files = await window.maatwerk.readJsonDir(`${year}/scores/${subject}`);
+  return new Set(
+    files
+      .filter((f) => examIds.some((id) => hasData(f.data as Parameters<typeof hasData>[0], id)))
+      .map((f) => f.name.replace(/\.json$/, '')),
+  );
+}
+
 /** Whether the student's score file holds anything for the exam (scores, grade, observaties, PO). */
 export async function studentHasExamData(
   studentId: string,

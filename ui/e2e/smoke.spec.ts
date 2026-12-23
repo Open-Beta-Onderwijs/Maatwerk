@@ -24,7 +24,7 @@ test('boot, tabs, create exam, enter score, rapport', async ({ page }) => {
   await screen(page, 'toetsen');
   await page.locator('#btn-add-exam').click();
   await page.locator('#f-etitle').fill('Smoketoets');
-  await page.locator('.ss-btn[data-ss="Havo"]').click();
+  await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
   await page.locator('.jl-btn[data-jl="3"]').click();
   await page.locator('.per-btn[data-per="1"]').click();
   await page.locator('#f-e-next').click();

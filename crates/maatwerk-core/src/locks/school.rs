@@ -22,7 +22,7 @@ use crate::migrate_13::exams::stored_number;
 use crate::paths::RelPath;
 use crate::storage::Storage;
 use crate::vakken::items::{exam_categorie, exam_groups, exam_vakken, group_vak};
-use crate::vakken::model::{SchoolVakken, has_vakken};
+use crate::vakken::model::{OWN_PREFIX, SchoolVakken, has_vakken};
 
 /// How many items name a vak, over every year.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -31,11 +31,14 @@ pub struct VakUse {
     pub toetsen: u32,
     pub observaties: u32,
     pub opdrachten: u32,
+    /// The jaarlagen an own vak has RTTI-uitleg or leeradvies for (M3 decision 96). It keeps the
+    /// vak and its code, not its sectie, so it is no "use".
+    pub uitleg: Vec<String>,
 }
 
 impl VakUse {
     fn is_used(&self) -> bool {
-        *self != VakUse::default()
+        self.groepen + self.toetsen + self.observaties + self.opdrachten > 0
     }
 
     /// "9 groepen, 1 toets".
@@ -173,6 +176,9 @@ fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
             out.vakken.entry(vak).or_default().opdrachten += 1;
         }
     }
+    for (vak, jaarlaag) in uitleg(storage)? {
+        out.vakken.entry(vak).or_default().uitleg.push(jaarlaag);
+    }
     for r in all_json(storage, crate::rubrics::RUBRICS_DIR)? {
         sectie_use(&mut out, &text(&r, "subject")).items += 1;
     }
@@ -183,6 +189,39 @@ fn usage(storage: &Storage, years: &[Year]) -> Result<SchoolUsage> {
     }
     out.secties.remove("");
     Ok(out)
+}
+
+/// The own vakken with an RTTI-uitleg and the jaarlaag of each, sorted. Instellingen writes a file
+/// for every jaarlaag it saves: only one with a text counts, so emptying the fields releases the vak.
+fn uitleg(storage: &Storage) -> Result<Vec<(String, String)>> {
+    let dir = RelPath::parse("templates/rtti")?;
+    let mut out = Vec::new();
+    for name in storage
+        .list_dir(&dir, false)
+        .map_err(|e| unreadable(dir.as_str(), &e))?
+    {
+        let key = name.strip_suffix(".json").and_then(|n| n.rsplit_once('_'));
+        let Some((vak, jaarlaag)) = key.filter(|(v, _)| v.starts_with(OWN_PREFIX)) else {
+            continue;
+        };
+        let file = json(storage, &dir.join(&name)?)?.unwrap_or_default();
+        if ["uitleg", "leeradvies"]
+            .iter()
+            .any(|k| file.get(k).is_some_and(has_text))
+        {
+            out.push((vak.to_owned(), jaarlaag.to_owned()));
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+fn has_text(v: &Value) -> bool {
+    match v {
+        Value::String(s) => !s.trim().is_empty(),
+        Value::Object(o) => o.values().any(has_text),
+        _ => false,
+    }
 }
 
 fn sectie_use<'a>(out: &'a mut SchoolUsage, sectie: &str) -> &'a mut SectieUse {
@@ -292,7 +331,8 @@ pub(crate) fn changes(old: &SchoolVakken, new: &SchoolVakken) -> bool {
 }
 
 /// M3 decision 70: a vak in use stays in the school and in its sectie. A vak without a sectie can
-/// always get one.
+/// always get one. M3 decision 96: an own vak with an RTTI-uitleg stays too, under its code; another
+/// code is a vak that goes and one that comes.
 fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Option<String> {
     old.vakken.keys().find_map(|key| {
         let removed = !new.vakken.contains_key(key);
@@ -301,7 +341,34 @@ fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Opt
         if !removed && !moved {
             return None;
         }
-        let used = usage.vakken.get(key).filter(|u| u.is_used())?;
+        let used = usage.vakken.get(key)?;
+        if !used.is_used() {
+            return (removed && !used.uitleg.is_empty()).then(|| {
+                // Instellingen shows only the jaarlagen the vak has.
+                let has = &old.vakken[key].jaarlagen;
+                let lost: Vec<&str> = used
+                    .uitleg
+                    .iter()
+                    .filter(|j| !has.contains(j))
+                    .map(String::as_str)
+                    .collect();
+                let first = if lost.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        " Voor klas {} moet het vak eerst weer die jaarlaag krijgen.",
+                        lost.join(", ")
+                    )
+                };
+                format!(
+                    "{} heeft nog RTTI-uitleg (klas {}). Maak eerst die teksten leeg bij \
+                     Instellingen › RTTI-uitleg.{first} Daarna kun je de code wijzigen of het vak \
+                     verwijderen.",
+                    old.naam(key),
+                    used.uitleg.join(", ")
+                )
+            });
+        }
         Some(format!(
             "{} is in gebruik ({}) en kan niet {}.",
             old.naam(key),
@@ -356,7 +423,11 @@ pub(crate) fn badge(
 
 /// The categories of an exam: one for each schoolsoort set of its groups with each of its vakken.
 /// More than one: it spans categories that are not combined (M3 decision 62).
-fn categories(school: &SchoolVakken, exam: &Value, groups: &[Value]) -> BTreeSet<String> {
+pub(super) fn categories(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+) -> BTreeSet<String> {
     let own = exam_groups(exam, groups);
     let soorten: Vec<Option<&Value>> = if own.is_empty() {
         vec![exam.get("schoolsoort")]
@@ -447,6 +518,15 @@ mod tests {
                 "schoolsoort": [soort], "vakken": vakken, "volgnummer": nr, "groepen": [] })
     }
 
+    /// An exam without groups, as the migration leaves one it found none for.
+    fn put_old(s: &Storage, path: &str, item: Value) {
+        crate::locks::unlocked(|| {
+            put(s, path, item);
+            Ok(())
+        })
+        .unwrap();
+    }
+
     #[test]
     fn a_vak_in_use_keeps_its_sectie_for_each_kind_of_item() {
         for (path, item, reason) in [
@@ -472,7 +552,7 @@ mod tests {
             ),
         ] {
             let (_t, s, school) = start();
-            put(&s, path, item);
+            put_old(&s, path, item);
             let mut moved = school.clone();
             drop_from(&mut moved, "wi", "1026");
             let loose = locked(write(&s, &moved));
@@ -498,6 +578,54 @@ mod tests {
         school["secties"]["leeg"]["vakken"] = json!([]);
         school["vakken"].as_object_mut().unwrap().remove("1026");
         write(&s, &school).unwrap();
+    }
+
+    /// M3 decision 96.
+    #[test]
+    fn an_own_vak_with_an_uitleg_keeps_its_code() {
+        let (_t, s, school) = start();
+        let mut gone = school.clone();
+        gone["vakken"].as_object_mut().unwrap().remove("x-robot");
+        let mut renamed = gone.clone();
+        renamed["vakken"]["x-robotica"] = school["vakken"]["x-robot"].clone();
+        let file = |uitleg: &str, advies: &str| {
+            json!({ "uitleg": { "R": uitleg, "T1": "" }, "leeradvies": { "R": { "laag": advies } },
+                    "grenswaarden": { "R": { "laag_midden": 40, "midden_hoog": 70 } } })
+        };
+        for (uitleg, advies) in [("Leren", ""), ("", "Oefenen")] {
+            put(&s, "templates/rtti/x-robot_1.json", file(uitleg, advies));
+            for next in [&gone, &renamed] {
+                let message = locked(write(&s, next));
+                assert!(message.contains("Robotica heeft nog RTTI-uitleg (klas 1)"));
+                assert!(message.contains("Maak eerst die teksten leeg"));
+                assert!(!message.contains("jaarlaag"), "{message}");
+            }
+        }
+        assert_eq!(
+            school_usage(&s).unwrap().vakken["x-robot"].uitleg,
+            vec!["1".to_owned()]
+        );
+        // The other fields and the sectie stay free.
+        let mut other = school.clone();
+        other["vakken"]["x-robot"]["naam"] = json!("Robots");
+        other["vakken"]["x-robot"]["jaarlagen"] = json!(["1", "2"]);
+        other["secties"]["leeg"]["vakken"] = json!(["x-robot"]);
+        write(&s, &other).unwrap();
+        // Review M3.4 m1: Instellingen has no tab for a jaarlaag the vak does not have; say so.
+        let mut later = school.clone();
+        later["vakken"]["x-robot"]["jaarlagen"] = json!(["2"]);
+        write(&s, &later).unwrap();
+        let message = locked(write(&s, &gone));
+        assert!(
+            message.contains("Voor klas 1 moet het vak eerst weer die jaarlaag krijgen."),
+            "{message}"
+        );
+        write(&s, &school).unwrap();
+        // Emptied in Instellingen: the file stays, without a text.
+        put(&s, "templates/rtti/x-robot_1.json", file(" ", ""));
+        write(&s, &school).unwrap();
+        write(&s, &renamed).unwrap();
+        write(&s, &gone).unwrap();
     }
 
     #[test]
@@ -579,7 +707,7 @@ mod tests {
     #[test]
     fn a_direct_write_leaves_no_number_behind_in_another_category() {
         let (_t, s, school) = start();
-        put(
+        put_old(
             &s,
             "2024-2025/exams/v.json",
             exam("v", "Vwo", &["1024"], 401),
@@ -628,7 +756,7 @@ mod tests {
                 json!({ "id": "g", "subject": "wi", "vak": "1024" }),
             );
         }
-        put(
+        put_old(
             &s,
             "2025-2026/exams/e.json",
             exam("e", "Vwo", &["1024", "1026"], 401),

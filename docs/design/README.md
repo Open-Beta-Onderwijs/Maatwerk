@@ -178,7 +178,12 @@ A test's badge (the `201`-style code) shows its type. Same rule everywhere a tes
 - Stripes: `repeating-linear-gradient(135deg, C 0 4px, mix(C, white, 50%) 4px 8px)` (yellow
   mixes 60%). White text on stripes gets `text-shadow: 0 0 2px D, 0 0 3px D` with
   `D = mix(C, black, 40%)` for readability.
-- Badge: 12 px, weight 700, padding 1px 6px, radius 5, 1.5 px border in the type colour.
+- Badge: 12 px, weight 700, padding 1px 5px, radius 5, 1.5 px border in the type colour.
+- **Two halves** (M3.4, board 114 B, `mocks/M3ToetsBadges.dc.html`): schoolsoort and jaarlaag ("VG4")
+  light, vak letters, number and the resit's letter ("AC02-H") in the type's fill. Light half: 15% of
+  the type colour on white with the colour 40% darker as text (the mock's plain colour is below
+  4.5:1); dark theme 30% on `--surface` with the colour half white; diagnostic `--surface`. One word
+  for a screen reader (`components/test-badge.ts`). A code without a schoolsoort is one half.
 - Charts per test (boxplot, histogram) use the same type colour (striped boxes for practical
   assignments, grey for diagnostic).
 - **Data:** the exam schema has `type: pta|regular` and `weging_se` but no field for "practical
@@ -442,7 +447,9 @@ lazy-loaded with placeholders (3.4):
 
 1. **Resultaten:** rows 30 px; columns per test grouped by PERIODE, then JAAR with "gem." (the
    weighted year average, as on the card and the rapport, decision 12) and "SE" (examendossier
-   average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`.
+   average; only for groups whose tests count for an examendossier). JAAR columns on `--foot`. A
+   test that the group does not take (M3 decision 47) has a column only when one of its students has
+   data for it.
    Names as links with "· leerlingnummer" and the trend arrow. Grade pills; diagnostic tests
    grey italic and out of the averages. One column per original test with the attempt that
    counts and the resit dot (3.10). A PO cell is the student's PO grade; a student not in a
@@ -475,6 +482,8 @@ cijfers, Vraaganalyse, RTTI-analyse, Observaties.
    groep": a thin bar per group under each question, group legend.
 5. **RTTI-analyse:** RTTI cards for Alle leerlingen and each group (three per row), then the
    RTTI-verloop of the jaarlaag over this school year with this test highlighted (3.10).
+   Every tab counts the students of the groups that take the test (M3 decision 47), and so does each
+   point of the RTTI-verloop for its own test.
 6. **Observaties:** three cards. "Observaties, alle leerlingen": observatie bars (percentage of
    the students with a score). "Observaties per groep": a bar per group under each observatie,
    "n (p%)" of that group, group legend. "Observaties per cijfergroep": legend <4, 4-5, 5-6,
@@ -718,6 +727,17 @@ Decisions 48-61 and 62-75 in `docs/archive/phase-2/PLAN-2.md`. The boards use th
   Structure, aantal vragen, N-term. A lock block lists the observaties copied from the original
   (F-12).
 - **PO modal:** separate, designed later.
+- **Groepen** (M3.4, board 136 A, `mocks/M3ToetsGroepenModal.dc.html`): a card under the fields of
+  Nieuwe toets, Toets bewerken, PO toevoegen, PO bewerken and Verzamelkaart bewerken. Heading,
+  "3 van 4 groepen · 41 leerlingen", Alles / Niets, one line of help, then a tile per group with a
+  checkbox, name, schoolsoorten and "docent · leerlingen · vak". The groups that fit schoolsoort,
+  jaarlaag and vak, all ticked in a new exam; a group made later starts unticked (M3 decision 72). A
+  group with scores is ticked, locked and has a lock icon. Without schoolsoort, jaarlaag or vak, or
+  without a group, a line says so. The footer has "Badge wordt VG4AC03 · 3 groepen · 41 leerlingen".
+  An attempt shows the groups of its original, locked.
+- **Schoolsoort** in Nieuwe toets and the PO form is one choice of the sectie's categories ("Havo",
+  "Vwo & gymnasium"), because the groups of an exam are of one category (M3 decision 62). The vakken
+  are chips with their names, with "één vak; wiskunde A & wiskunde C kunnen samen" under them.
 
 ### 4.12 Observatie and opdracht bewerken
 
@@ -961,7 +981,7 @@ own sectie first; the own sectie keeps at least one vak. Gebruiker bewerken has 
 **Groups without a vak** (M3 decisions 63, 93): an amber bar above the admin's Groepen list with a
 button per group that opens Groep bewerken.
 
-Groups per exam (136), the badge (114), the header of the tabs (131 D) and the categories (133)
+Groups per exam (136) are in 4.11, the badge (114) in 2.5; the header of the tabs (131 D) and the categories (133)
 follow in M3.4-M3.6; the migration screen (117) is M3.2's.
 
 ## 5. Logo (V-12)

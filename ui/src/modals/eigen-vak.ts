@@ -4,6 +4,7 @@
 // code of a vak from the vakcodetabel are fixed (M3 decision 91), the code and sectie of a vak in
 // use too (M3 decision 70). Saves at once; new toetsnummers are confirmed first (toetsnummers.ts).
 
+import { badgeHalves } from '../components/test-badge';
 import { chipGroup } from '../components/chips';
 import { openDialog, type Dialog } from '../components/dialog';
 import { reportSave } from '../components/button';
@@ -12,6 +13,7 @@ import type { Vak } from '../domain/types';
 import {
   codesText,
   inGebruik,
+  uitlegSlot,
   isSlug,
   lastJaarlaag,
   letterClash,
@@ -100,6 +102,7 @@ export function openVakModal(o: VakModalOptions): void {
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
   const used = key !== undefined && (!usage || inGebruik(usage.vakken[key]));
+  const uitleg = key === undefined || !usage ? null : uitlegSlot(usage.vakken[key], old);
   const vast = usage
     ? 'Ligt vast: het vak is in gebruik.'
     : 'Ligt vast: Maatwerk kan nu niet nagaan of het vak in gebruik is.';
@@ -110,7 +113,7 @@ export function openVakModal(o: VakModalOptions): void {
     type: 'text',
     id: 'vak-code',
     value: own ? (key ?? '').replace(/^x-/, '') : codesText(key!, old!),
-    disabled: !own || used,
+    disabled: !own || used || !!uitleg,
     autocomplete: 'off',
   });
   const codeField = own
@@ -243,7 +246,15 @@ export function openVakModal(o: VakModalOptions): void {
     nummers.hidden = !badges.length;
     nummers.replaceChildren(
       h('span', {}, 'Zo zien toetsnummers eruit:'),
-      ...badges.map((b) => h('span', { class: 'test-badge' }, b)),
+      ...badges.map((b) => {
+        const [pre, post] = badgeHalves(b);
+        return h(
+          'span',
+          { class: 'test-badge' },
+          h('span', { class: 'test-badge__pre' }, pre),
+          post,
+        );
+      }),
     );
   };
 
@@ -282,7 +293,9 @@ export function openVakModal(o: VakModalOptions): void {
         ? undefined
         : used
           ? vast
-          : 'Kleine letters en cijfers. Ligt vast zodra het vak in gebruik is.',
+          : uitleg
+            ? `Ligt vast. ${uitleg}`
+            : 'Kleine letters en cijfers. Ligt vast zodra het vak in gebruik is.',
     ),
     rowOf('Sectie', sectie, 'vak-sectie', used && sectieNow ? vast : undefined),
     rowOf('Jaarlagen', jaarlagen.element),

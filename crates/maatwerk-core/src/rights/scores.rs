@@ -12,7 +12,7 @@ use crate::error::{Error, Result};
 use crate::ids::text_list;
 use crate::paths::RelPath;
 use crate::storage::Storage;
-use crate::vakken::items::{exam_vakken, group_fits, group_vak};
+use crate::vakken::items::takes;
 
 /// The score file keys that hold per-exam entries.
 const EXAM_KEYS: [&str; 4] = ["scores", "overrides", "observations", "po"];
@@ -60,14 +60,14 @@ pub(super) fn check_score_write(
         return Ok(());
     }
     let year_ctx = YearGroups::read(storage, year, vak, &session.user_id)?;
-    // Per exam: it counts only the groups of its vakken (user,
-    // 2026-12-09: teaching a student in 4wisD1 is no right to their 4wisB scores).
+    // Per exam: it counts only its own groups (M3 decision 47; user, 2026-12-09: teaching a student
+    // in 4wisD1 is no right to their 4wisB scores).
     for entry in &changed {
         let ok = match entry {
             Changed::Other => year_ctx.teaches(student, None),
             Changed::Exam(exam_id) => {
                 // Fail closed as for the score file: an exam OneDrive holds or a damaged file
-                // is an error, not "no vakken" (review 53 m1). A missing exam: any group.
+                // is an error, not "no groups" (review 53 m1). A missing exam: any group.
                 let rel = RelPath::parse(&format!("{year}/exams/{exam_id}.json"))?;
                 let exam = storage.read_json(&rel)?;
                 year_ctx.teaches(student, exam.as_ref())
@@ -322,9 +322,9 @@ fn group_grading(rec: &Value, exam: &str) -> Map<String, Value> {
     out
 }
 
-/// The students of the user's groups of one sectie in one school year, with each group's vak.
+/// The user's groups of one sectie in one school year, each with its students.
 struct YearGroups {
-    groups: Vec<(Option<String>, BTreeSet<String>)>,
+    groups: Vec<(Value, BTreeSet<String>)>,
 }
 
 impl YearGroups {
@@ -343,18 +343,17 @@ impl YearGroups {
                 continue;
             }
             let students = text_list(group.get("student_ids")).into_iter().collect();
-            groups.push((group_vak(&group), students));
+            groups.push((group, students));
         }
         Ok(YearGroups { groups })
     }
 
-    /// Whether `student` is in one of the user's groups that fit `exam` (`None`: any group). A
-    /// group whose vak is unknown fits every exam (lenient, user 2026-12-09, review 53
-    /// M2: a CSV-imported "4awi" stays listed and editable as before step 53).
+    /// Whether `student` is in one of the user's groups that take `exam` (`None`: any group). For an
+    /// exam that names no groups, a group whose vak is unknown fits (lenient, user 2026-12-09,
+    /// review 53 M2: a CSV-imported "4awi" stays listed and editable as before step 53).
     fn teaches(&self, student: &str, exam: Option<&Value>) -> bool {
-        let want = exam.map(exam_vakken).unwrap_or_default();
-        self.groups
-            .iter()
-            .any(|(vak, students)| students.contains(student) && group_fits(vak.as_deref(), &want))
+        self.groups.iter().any(|(group, students)| {
+            students.contains(student) && exam.is_none_or(|e| takes(e, group))
+        })
     }
 }

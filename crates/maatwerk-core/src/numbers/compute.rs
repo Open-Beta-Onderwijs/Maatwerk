@@ -294,6 +294,12 @@ pub(crate) fn compute(
     let mut out_students = BTreeMap::new();
 
     for s in students {
+        // M3 decision 47: the cards count the students of the exam's groups. The student's own
+        // numbers count every grade, also of a group they left.
+        let counts = |exam: &str| {
+            let takers = current.takers.get(exam);
+            takers.is_none_or(|t| t.contains(&s.id))
+        };
         let raw = current.records.get(&s.id);
         let rec = record_of(raw);
         let mut results = BTreeMap::new();
@@ -302,11 +308,16 @@ pub(crate) fn compute(
             let card = cards
                 .get_mut(exam.id.as_str())
                 .expect("every exam has a card");
+            let counted = counts(&exam.id);
             if let Some(g) = grade {
                 results.insert(exam.id.clone(), g);
-                card.grades.push(g);
+                if counted {
+                    card.grades.push(g);
+                }
             }
-            card.count(obs_of(raw, exam));
+            if counted {
+                card.count(obs_of(raw, exam));
+            }
         }
         let mut bars = vec![];
         for fam in &originals {
@@ -320,6 +331,9 @@ pub(crate) fn compute(
             }
             if fam.attempts.len() > 1 {
                 let card = summaries.entry(fam.head.id.clone()).or_default();
+                if !fam.attempts.iter().any(|a| counts(&a.id)) {
+                    continue;
+                }
                 match &best {
                     Some(b) => {
                         card.grades.push(b.grade);
@@ -468,6 +482,8 @@ pub(crate) fn compute(
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
     use crate::grades::Method;
     use serde_json::json;
@@ -492,6 +508,7 @@ mod tests {
                 .map(|(id, v)| (id.to_owned(), v))
                 .collect(),
             vakken,
+            takers: HashMap::new(),
         }
     }
 
@@ -580,6 +597,51 @@ mod tests {
         assert!(!n.summaries.contains_key("d"));
         assert_eq!(n.exams["t1"].stats.unwrap().n, 1);
         assert_eq!(n.exams["t1"].histogram.bins.iter().sum::<usize>(), 1);
+    }
+
+    /// M3 decision 47; `mock-numbers.test.ts` has the same case.
+    #[test]
+    fn a_card_counts_the_students_of_the_exams_groups() {
+        let mut data = year(
+            vec![
+                json!({"id": "t1", "volgnummer": 1, "weging": 1, "n_term": 1, "questions": q(10)}),
+                json!({"id": "h1", "parent_id": "t1", "attempt": 2, "n_term": 1, "questions": q(10)}),
+                json!({"id": "t2", "volgnummer": 2, "weging": 1, "n_term": 1, "questions": q(10)}),
+            ],
+            vec![
+                (
+                    "in",
+                    json!({"scores": {"t1": {"q1": 4}, "h1": {"q1": 6}, "t2": {"q1": 5}},
+                           "observations": {"t1": ["o1"]}}),
+                ),
+                // Moved to a group that does not take t1.
+                (
+                    "out",
+                    json!({"scores": {"t1": {"q1": 8}, "t2": {"q1": 9}},
+                           "observations": {"t1": ["o1"]}}),
+                ),
+            ],
+        );
+        let takers = HashSet::from(["in".to_owned()]);
+        data.takers.insert("t1".into(), takers.clone());
+        data.takers.insert("h1".into(), takers);
+        let students = [student("in", false), student("out", false)];
+        let run = |data: &YearData| {
+            let formats = Formats::default();
+            compute("nat", data, &[], &students, &[], &HashMap::new(), formats)
+        };
+        let n = run(&data);
+        assert_eq!(n.exams["t1"].grades, vec![4.6]);
+        assert_eq!(n.exams["t1"].obs, BTreeMap::from([("o1".into(), 1)]));
+        assert_eq!(n.summaries["t1"].grades, vec![6.4]);
+        // An exam without a known group counts everyone.
+        assert_eq!(n.exams["t2"].grades.len(), 2);
+        // The student's own numbers stay as they were.
+        data.takers.clear();
+        let all = run(&data);
+        assert_eq!(all.exams["t1"].grades.len(), 2);
+        assert_eq!(all.students, n.students);
+        assert_eq!(n.students["out"].bars.len(), 2);
     }
 
     /// Review 1.0 Q3 (m37, decision 223); the mock's `mock-numbers.test.ts` has the same case.

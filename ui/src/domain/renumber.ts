@@ -12,6 +12,7 @@ import {
   examCategorie,
   examVakken,
   groupFitsExam,
+  groupMatchesExam,
   orderedVakken,
   sameVakken,
   vakSchool,
@@ -22,6 +23,8 @@ export interface ScopeChange {
   vakken: readonly string[];
   jaarlaag?: string | number;
   schoolsoort?: readonly string[];
+  /** The chosen groups; without them they follow the other changes. */
+  groepen?: readonly string[];
 }
 
 export interface Renumbered {
@@ -40,32 +43,42 @@ const sameSet = (a: readonly unknown[] = [], b: readonly unknown[] = []): boolea
 
 const soortenOf = (g: Group): string[] => (g.schoolsoort as string[] | undefined) ?? [];
 
+const moves = (before: Exam, next: Exam): boolean =>
+  String(before.jaarlaag ?? '') !== String(next.jaarlaag ?? '') ||
+  !sameSet(before.schoolsoort, next.schoolsoort);
+
 /**
- * The groups of `next`, the exam `before` after a change. Another jaarlaag or schoolsoort: every
- * group that fits. Other vakken: the ones it has that still fit, and those of the added vakken. A
- * group fits as in the migration: the exam's own category of schoolsoorten, else a shared one.
+ * The groups that fit `next`, the exam `before` after a change: those of its own category of
+ * schoolsoorten. An exam that stays and has none there gets those that share a schoolsoort, as in
+ * the migration; a `fresh` or moved one does not (M3 decision 62: only groups of one category).
  */
-function groepenOf(before: Exam, next: Exam, groups: readonly Group[]): string[] {
-  const moved =
-    String(before.jaarlaag ?? '') !== String(next.jaarlaag ?? '') ||
-    !sameSet(before.schoolsoort, next.schoolsoort);
-  if (!moved && sameVakken(before, next)) return before.groepen ?? [];
+export function fittingGroups(
+  before: Exam,
+  next: Exam,
+  groups: readonly Group[],
+  fresh = false,
+): Group[] {
   const inCategory = (soorten: readonly string[]) =>
     categorie(vakSchool(), next.subject ?? '', {
       jaarlaag: String(next.jaarlaag ?? ''),
       schoolsoorten: soorten,
       vakken: [],
     }).schoolsoorten;
-  const own = moved ? inCategory(next.schoolsoort ?? []) : examCategorie(before).schoolsoorten;
-  const matching = groups.filter(
-    (g) =>
-      g.subject === next.subject &&
-      String(g.jaarlaag) === String(next.jaarlaag ?? '') &&
-      groupFitsExam(g, next) &&
-      soortenOf(g).some((s) => own.includes(s)),
-  );
+  const chosen = fresh || moves(before, next);
+  const own = chosen ? inCategory(next.schoolsoort ?? []) : examCategorie(before).schoolsoorten;
+  const matching = groups.filter((g) => groupMatchesExam(g, { ...next, schoolsoort: own }));
   const exact = matching.filter((g) => sameSet(inCategory(soortenOf(g)), own));
-  const fitting = exact.length ? exact : matching;
+  return exact.length || chosen ? exact : matching;
+}
+
+/**
+ * The groups of `next`, the exam `before` after a change. Another jaarlaag or schoolsoort: every
+ * group that fits. Other vakken: the ones it has that still fit, and those of the added vakken.
+ */
+function groepenOf(before: Exam, next: Exam, groups: readonly Group[]): string[] {
+  const moved = moves(before, next);
+  if (!moved && sameVakken(before, next)) return before.groepen ?? [];
+  const fitting = fittingGroups(before, next, groups);
   if (moved) return fitting.map((g) => g.id);
   const had = examVakken(before);
   const gone = new Set(groups.filter((g) => !groupFitsExam(g, next)).map((g) => g.id));
@@ -73,6 +86,23 @@ function groepenOf(before: Exam, next: Exam, groups: readonly Group[]): string[]
   const added = fitting.filter((g) => g.vak && !had.includes(g.vak)).map((g) => g.id);
   return [...new Set([...kept, ...added])];
 }
+
+/** `exam` with `change`, its groups included; its number is still the old one. */
+export function withScope(exam: Exam, change: ScopeChange, groups: readonly Group[]): Exam {
+  const next: Exam = {
+    ...exam,
+    vakken: orderedVakken(change.vakken, exam.subject),
+    jaarlaag: change.jaarlaag ?? exam.jaarlaag,
+    schoolsoort: change.schoolsoort ? [...change.schoolsoort] : exam.schoolsoort,
+  };
+  if (change.groepen) next.groepen = [...change.groepen];
+  else if (exam.groepen) next.groepen = groepenOf(exam, next, groups);
+  return next;
+}
+
+/** The number a new exam gets among `others`, as shown ("VG4AC03"). */
+export const newExamNumber = (exam: Exam, others: readonly Exam[]): string =>
+  examNumber({ ...exam, volgnummer: nextVolgnummer(others, exam) });
 
 /**
  * What `exam` becomes with `change`; `others` are the year's exams of the sectie outside its
@@ -85,18 +115,11 @@ export function renumberFor(
   others: readonly Exam[],
   groups: readonly Group[],
 ): Renumbered {
-  const vakken = orderedVakken(change.vakken, exam.subject);
-  const next: Exam = {
-    ...exam,
-    vakken,
-    jaarlaag: change.jaarlaag ?? exam.jaarlaag,
-    schoolsoort: change.schoolsoort ? [...change.schoolsoort] : exam.schoolsoort,
-  };
-  if (exam.groepen) next.groepen = groepenOf(exam, next, groups);
+  const next = withScope(exam, change, groups);
   if (exam.volgnummer != null && numberingKey(exam) !== numberingKey(next))
     next.volgnummer = nextVolgnummer(others, next) ?? exam.volgnummer;
   return {
-    vakken,
+    vakken: next.vakken ?? [],
     ...(next.groepen ? { groepen: next.groepen } : {}),
     volgnummer: next.volgnummer,
     before: examNumber(exam),

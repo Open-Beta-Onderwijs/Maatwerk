@@ -47,6 +47,15 @@ describe('RTTI-verloop of the exam overview (decisions 32, 36)', () => {
     expect(points.map((p) => p.exam.id)).toEqual(['a', 'b']);
     expect(points[0]!.pcts).toEqual([75, 50, null, null]);
     expect(points[1]!.pcts).toEqual([100, null, null, null]);
+    // Only the students of the test's groups (M3 decision 47).
+    const own = await verloopPoints(
+      exams,
+      '3',
+      students,
+      async (s) => recs[s.id] ?? null,
+      (e) => (e.id === 'a' ? new Set(['2']) : null),
+    );
+    expect(own.map((p) => p.pcts[0])).toEqual([100, 100]);
   });
 });
 

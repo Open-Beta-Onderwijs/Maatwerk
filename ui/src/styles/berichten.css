@@ -64,13 +64,6 @@ html[data-theme='dark'] {
   font-size: 16px;
   font-weight: 700;
 }
-.ber-badge {
-  font-size: 12px;
-  font-weight: 700;
-  padding: 0 5px;
-  border-radius: 5px;
-  border: 1.5px solid var(--border-strong);
-}
 .ber-target {
   font-weight: 600;
   color: var(--accent-text);

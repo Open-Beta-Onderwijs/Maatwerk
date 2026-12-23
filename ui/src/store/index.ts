@@ -119,6 +119,7 @@ export const Store = {
   studentHasExamData: scores.studentHasExamData,
   examHasScores: scores.examHasScores,
   highestEnteredScores: scores.highestEnteredScores,
+  studentsWithDataFor: scores.studentsWithDataFor,
   studentsWithDataAnyYear: scores.studentsWithDataAnyYear,
   getStudentHistory: scores.getStudentHistory,
   computeBestGradeMap: scores.computeBestGradeMap,

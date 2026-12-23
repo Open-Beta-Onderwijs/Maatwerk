@@ -13,7 +13,7 @@ import {
 } from '../../shell/modals';
 import { esc } from '../../utils/html';
 import { formatNumber } from '../../domain/format';
-import { testBadgeClass } from '../../domain/test-type';
+import { testBadgeHtml } from '../../components/test-badge';
 import type { Exam } from '../../domain/types';
 import * as Presence from '../../presence';
 import { presenceUser } from '../../domain/login';
@@ -92,7 +92,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
     key: 'scores',
     // The exam badge sits before the exam name, in the line under the title.
     subtitleHtml: `${
-      exam.volgnummer ? `<span class="${testBadgeClass(exam)}">${esc(examNumber(exam))}</span>` : ''
+      exam.volgnummer ? testBadgeHtml(exam, examNumber(exam)) : ''
     }<span class="sc-exam-name">${esc(exam.title ?? '')}</span>`,
     className: 'modal-scores',
     fixedHeight: true,
@@ -265,7 +265,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         void pre.first.then(shown);
         await pre.done;
       } else {
-        await loadScoreGrid(String(exam.jaarlaag), examId, container, year, shown);
+        await loadScoreGrid(examId, container, year, shown);
       }
       // All grids built: colleagues' cursors in the later ones too.
       void renderPresence(el, examId, year);

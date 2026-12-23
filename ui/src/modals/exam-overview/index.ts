@@ -18,7 +18,8 @@ import { isFail } from '../../domain/core';
 import { examFailCountText, formatFixed } from '../../domain/format';
 import { gradeBarColor } from '../../domain/grade-colors';
 import { stats } from '../../domain/statistics';
-import type { Exam, ScoreRecord, Student } from '../../domain/types';
+import type { Exam, Group, ScoreRecord, Student } from '../../domain/types';
+import { examTakers } from '../../domain/vakken';
 import { applyStyleData } from '../../utils/style-data';
 import { emptyHtml, examBadgeHtml, LOAD_FAILED, peersInView } from '../../overview/common';
 import { keepNameColumnFitted } from '../../overview/fit-name';
@@ -35,7 +36,7 @@ import {
 } from './data';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
-import { fullName } from '../../domain/ids';
+import { compareStudents, fullName } from '../../domain/ids';
 import { isTotalExam } from '../../domain/total-exam';
 
 type TabId =
@@ -139,6 +140,12 @@ export async function openExamOverviewModal(
         name: `Groep ${g.name}`,
         students: groupStudentsOf(g, students),
       }));
+      // Nobody in its groups: everyone counts (M3 decision 98), so everyone with data is listed.
+      if (!sections.some((s) => s.students.length))
+        sections.push({
+          name: 'Niet in een groep van deze toets',
+          students: students.filter((s) => d.byStudent.has(String(s.id))).sort(compareStudents),
+        });
       pane.innerHTML = resultatenHtml(d, sections, nameOf);
       keepNameColumnFitted(pane);
     } else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(d, step);
@@ -154,8 +161,9 @@ export async function openExamOverviewModal(
         void verloopPoints(
           Store.getExamsSync(year) as Exam[],
           String(exam!.jaarlaag ?? ''),
-          d.students,
+          Store.getStudentsSync(year) as Student[],
           async (s) => (await Store.getStudentScores(s.id, year)) as ScoreRecord | null,
+          (e) => examTakers(e, Store.getGroupsSync(year) as Group[]),
         )
           .then((points) => {
             if (!host.isConnected) return;

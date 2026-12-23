@@ -6,6 +6,8 @@
 // opdracht preview drawer and the editor column. The backend decides who reads and writes
 // (decision 100); this only shows what the user may do.
 
+import type { TestTypeFields } from '../../domain/test-type';
+import { testBadgeHtml } from '../test-badge';
 import type { MaatwerkApi, Message, Tag, ThreadView } from '../../bridge/api';
 import { BackendError, userMessage } from '../../bridge/errors';
 import {
@@ -50,8 +52,8 @@ export interface ThreadContext {
   kind: 'toets' | 'po' | 'opdracht' | 'rubric';
   /** Only `@` (the thread dialog of screens/berichten-nav.ts: no questions or groups at hand). */
   onlyColleagues?: boolean;
-  /** Header: the exam badge ("SE", "PO", ...) and the exam or opdracht name. */
-  badge?: string;
+  /** Header: the exam's badge and the exam or opdracht name. */
+  badge?: { exam: TestTypeFields; code: string };
   title: string;
   /** "Docenten van 3a nat, sectie nat en wie getagd is". */
   audience: string;
@@ -213,7 +215,7 @@ export class BerichtenThread {
       <div class="ber-head-main">
         <div class="ber-head-line">
           <h2 class="ber-title">Berichten</h2>
-          ${c.badge ? `<span class="ber-badge">${esc(c.badge)}</span>` : ''}
+          ${c.badge ? testBadgeHtml(c.badge.exam, c.badge.code) : ''}
           <span class="ber-target">${esc(c.title)}</span>
         </div>
         <div class="ber-audience" title="Wie deze draad kan lezen">${ICONS.eye}<span>${esc(

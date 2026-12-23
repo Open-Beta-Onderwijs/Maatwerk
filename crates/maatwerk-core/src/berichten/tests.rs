@@ -215,6 +215,50 @@ fn a_resit_has_its_own_thread() {
     assert_eq!(original.badge.unwrap().code, "H302");
 }
 
+/// Review M3.4 M1: the audience is the teachers of the exam's groups (M3 decision 47).
+#[test]
+fn the_groups_of_the_exam_decide_who_reads_its_thread() {
+    let (_t, s) = setup();
+    let put = |rel: &str, v: Value| {
+        s.write_json(&RelPath::parse(rel).unwrap(), &v, Expect::Any)
+            .unwrap();
+    };
+    let group = |id: &str, soort: &str, docent: &str| {
+        put(
+            &format!("{Y}/groups/{id}.json"),
+            json!({ "id": id, "subject": "nat", "jaarlaag": "3", "schoolsoort": [soort],
+                    "docenten": [docent], "student_ids": [] }),
+        );
+    };
+    let linked = |id: &str| -> Vec<String> {
+        let thread = ThreadId::parse(&format!("toets_{Y}_{id}")).unwrap();
+        let target = target_of(&s, &thread).unwrap().unwrap();
+        target.linked.into_iter().collect()
+    };
+    group("3b", "Havo", "gebr-b");
+    group("3g", "Gymnasium", "gebr-v");
+    assert_eq!(linked("t1"), ["gebr-a", "gebr-b"], "no groepen: every one");
+    let read = |id: &str| {
+        s.read_json(&RelPath::parse(&format!("{Y}/exams/{id}.json")).unwrap())
+            .unwrap()
+            .unwrap()
+    };
+    // Without the locks: only the reading is tested here.
+    crate::locks::unlocked(|| {
+        for id in ["t1", "t1h"] {
+            let mut e = read(id);
+            e["groepen"] = json!(["3a", "3g"]);
+            put(&format!("{Y}/exams/{id}.json"), e);
+        }
+        Ok(())
+    })
+    .unwrap();
+    for id in ["t1", "t1h"] {
+        // 3b is unticked; 3g takes the exam though the exam's own schoolsoort is Havo.
+        assert_eq!(linked(id), ["gebr-a", "gebr-v"], "{id}");
+    }
+}
+
 #[test]
 fn decision_100_who_reads_an_exam_thread() {
     let (_t, s) = setup();

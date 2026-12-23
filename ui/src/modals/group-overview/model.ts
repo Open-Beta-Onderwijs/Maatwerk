@@ -20,6 +20,7 @@ import {
 } from '../../domain/numbers';
 import { classVak } from '../../domain/cohorts';
 import { groupFitsExam } from '../../domain/vakken';
+import { hasData } from '../../domain/has-data';
 import {
   isFailShown,
   pooledRtti,
@@ -103,6 +104,8 @@ export interface ModelInput {
    * formats. Without them (unit tests) the year average is the crate's at afronden 1, no SE.
    */
   numbers?: VakNumbers | null;
+  /** The classes of a cohort (the jaarlaag overview); absent: the group itself. */
+  classes?: readonly Group[];
 }
 
 function shownOf(raw: number | null, fmt: AverageFormat): Shown | null {
@@ -117,19 +120,33 @@ function periodeOf(e: Exam): string {
 
 /**
  * The columns: originals of the jaarlaag with a volgnummer, by volgnummer, resits attached. A
- * class shows only the tests of its vak (user, 2026-12-10).
+ * class shows only the tests of its vak (user, 2026-12-10). A test that none of the `classes` takes
+ * (M3 decision 47) is left out, unless a student here has data for it.
  */
-export function columnsOf(group: Group, yearExams: Exam[]): Column[] {
+export function columnsOf(
+  group: Group,
+  yearExams: Exam[],
+  classes: readonly Group[] = [group],
+  records: ReadonlyMap<string, ScoreRecord | null> = new Map(),
+): Column[] {
+  const shown = (attempts: Exam[]) =>
+    attempts.some(
+      (e) =>
+        !e.groepen ||
+        classes.some((g) => e.groepen!.includes(g.id)) ||
+        [...records.values()].some((r) => hasData(r, e.id)),
+    );
   const exams = yearExams
     .filter((e) => String(e.jaarlaag) === String(group.jaarlaag ?? '') && e.volgnummer)
     .filter((e) => groupFitsExam(group, e))
     .sort((a, b) => (a.volgnummer ?? 0) - (b.volgnummer ?? 0));
   const originals = exams.filter((e) => !e.parent_id);
-  const cols = originals.map((original) => {
+  const cols = originals.flatMap((original) => {
     const resits = exams
       .filter((e) => e.parent_id === original.id)
       .sort((a, b) => (a.attempt ?? 1) - (b.attempt ?? 1));
     const attempts = [original, ...resits];
+    if (!shown(attempts)) return [];
     const po = isPo(original);
     const obsIds = [
       ...new Set(attempts.flatMap((e) => (po ? poObsIds(e, rubricOf(e)) : (e.obs_ids ?? [])))),
@@ -199,9 +216,10 @@ export function buildGroupModel({
   yearExams,
   records,
   numbers,
+  classes,
 }: ModelInput): GroupModel {
   const formats = numbers?.formats ?? { r: DEFAULT_FORMAT, se: DEFAULT_FORMAT };
-  const columns = columnsOf(group, yearExams);
+  const columns = columnsOf(group, yearExams, classes, records);
   // The averages of a class are over the tests of its vak only (user, 2026-12-10).
   const vak = classVak(group);
   const ownExams = yearExams.filter((e) => groupFitsExam(group, e));

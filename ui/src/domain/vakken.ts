@@ -165,6 +165,67 @@ export function groupFitsExam(
   return !want.length || !g.vak || want.includes(g.vak);
 }
 
+/** A group as far as an exam looks at it. */
+export interface TakerGroup {
+  id: string;
+  subject?: string | null;
+  vak?: string | null;
+  jaarlaag?: string | number | null;
+  schoolsoort?: readonly string[] | null;
+  student_ids?: readonly string[] | null;
+}
+
+/** An exam as far as its groups go. */
+export interface TakerExam extends VakkenFields {
+  kind?: string | null;
+  jaarlaag?: string | number | null;
+  schoolsoort?: readonly string[] | null;
+  groepen?: readonly string[] | null;
+  projectgroepen?: readonly { student_ids?: readonly string[] | null }[] | null;
+}
+
+/**
+ * Whether the group fits the exam: its sectie, jaarlaag and vak, and a schoolsoort in common. What
+ * the exam does not say fits every group.
+ */
+export function groupMatchesExam(g: TakerGroup, exam: TakerExam): boolean {
+  const soorten = exam.schoolsoort ?? [];
+  return (
+    (!exam.subject ||
+      g.subject == null ||
+      g.subject.toLowerCase() === exam.subject.toLowerCase()) &&
+    (exam.jaarlaag == null ||
+      exam.jaarlaag === '' ||
+      String(g.jaarlaag ?? '') === String(exam.jaarlaag)) &&
+    groupFitsExam(g, exam) &&
+    (!soorten.length || (g.schoolsoort ?? []).some((s) => soorten.includes(s)))
+  );
+}
+
+/**
+ * Whether the group takes the exam (M3 decision 47): it is one of its `groepen`. An exam without
+ * them has every matching group (M3 decision 78). As `maatwerk_core::vakken::items::takes`.
+ */
+export function takesExam(g: TakerGroup, exam: TakerExam): boolean {
+  return exam.groepen ? exam.groepen.includes(g.id) : groupMatchesExam(g, exam);
+}
+
+/**
+ * The students whose grades count in the numbers of the exam (M3 decision 47): those of its groups,
+ * and for a PO those in a projectgroep. null: it has no such student, so nobody is left out. As
+ * `maatwerk_core::vakken::items::exam_takers`.
+ */
+export function examTakers(exam: TakerExam, groups: readonly TakerGroup[]): Set<string> | null {
+  const out = new Set(
+    groups.filter((g) => takesExam(g, exam)).flatMap((g) => (g.student_ids ?? []).map(String)),
+  );
+  if (!out.size) return null;
+  if (exam.kind === 'po')
+    for (const g of exam.projectgroepen ?? [])
+      for (const id of g.student_ids ?? []) out.add(String(id));
+  return out;
+}
+
 /** Whether two exams have the same vakken, in any order. */
 export function sameVakken(a: VakkenFields, b: VakkenFields): boolean {
   return [...examVakken(a)].sort().join() === [...examVakken(b)].sort().join();

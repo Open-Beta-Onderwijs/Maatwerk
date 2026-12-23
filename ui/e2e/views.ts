@@ -33,8 +33,7 @@ async function poStep1(p: Page): Promise<void> {
   await p.locator('#btn-add-po').click();
   const d = p.locator('.dlg--po');
   await d.locator('#po-naam').fill('PO Onderzoek valbeweging');
-  await d.locator('.ss-btn[data-ss="Havo"]').click();
-  await d.locator('.ss-btn[data-ss="Vwo"]').click();
+  await d.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
   await d.locator('.jl-btn[data-jl="3"]').click();
   await d.locator('.per-btn[data-per="2"]').click();
   await d.locator('#po-rubric-host .csel-trigger').click();

@@ -23,15 +23,15 @@ import {
   shownTextColor,
 } from '../domain/grade-colors';
 import type { Shown } from '../domain/numbers';
-import { testBadgeClass, type TestKind } from '../domain/test-type';
+import type { TestKind } from '../domain/test-type';
+import { testBadgeHtml } from '../components/test-badge';
 import { pct, stats, type AverageFormat } from '../domain/statistics';
 import type { Exam } from '../domain/types';
 import { esc } from '../utils/html';
 
 /** The type badge of a test (spec 2.5), with an optional tooltip. */
 export function examBadgeHtml(exam: Exam, title?: string): string {
-  const t = title ? ` title="${esc(title)}"` : '';
-  return `<span class="${testBadgeClass(exam)}"${t}>${esc(attemptCode(exam))}</span>`;
+  return testBadgeHtml(exam, attemptCode(exam), title);
 }
 
 /** The kind class of a chart part in the test's type colour (`ov-kind--se`, ...). */

@@ -942,6 +942,24 @@ fn wiskunde_the_lock_follows_the_exams_vakken() {
     assert!(is_forbidden(check_wi(&s, &t1, "s1", both)));
 }
 
+/// M3 decision 47: only the teachers of the groups that take the exam.
+#[test]
+fn the_lock_follows_the_exams_groepen() {
+    let (_t, s) = setup();
+    wiskunde_setup(&s);
+    let t1 = session("t1", Role::Docent(Some("wi".into())));
+    let t2 = session("t2", Role::Docent(Some("wi".into())));
+    let rel = RelPath::parse(&format!("{Y}/exams/wb.json")).unwrap();
+    let mut exam = s.read_json(&rel).unwrap().unwrap();
+    exam["groepen"] = json!(["g-b2"]);
+    crate::locks::unlocked(|| s.write_json(&rel, &exam, Expect::Any)).unwrap();
+    let score = json!({ "scores": { "wb": { "q1": 3 } } });
+    // T1's 4wisB1 fits the exam but does not take it; so does T2's 4awi.
+    assert!(is_forbidden(check_wi(&s, &t1, "s2", score.clone())));
+    assert!(is_forbidden(check_wi(&s, &t2, "s4", score.clone())));
+    assert!(check_wi(&s, &t2, "s1", score).is_ok());
+}
+
 /// Review 53 m2: the refusal says "for this exam" when the student is in an own group that does
 /// not fit it; plain "not in your groups" otherwise.
 #[test]

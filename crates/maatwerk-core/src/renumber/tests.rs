@@ -345,9 +345,10 @@ fn a_shared_combination_is_refused_before_any_write() {
     let school = r.combine();
     r.apply(Some(&school), &r.plan(Some(&school)).controle)
         .unwrap();
-    let mut e = r.get("2025-2026/exams/v1.json");
+    // One without herkansingen: a family changes its groups together.
+    let mut e = r.get("2025-2026/exams/v2.json");
     e["groepen"] = json!(["g-Vwo", "g-Gymnasium"]);
-    r.put("2025-2026/exams/v1.json", e);
+    r.put("2025-2026/exams/v2.json", e);
     let before = r.all();
     let apart = r.school_with(json!([]));
     let err = plan(&r.s, Some(&admin()), Some(&apart), now()).unwrap_err();
@@ -540,7 +541,9 @@ fn an_exam_that_changed_meanwhile_keeps_what_is_there() {
         let before = r.get("2025-2026/exams/v2.json");
         let mut e = before.clone();
         e[field] = value;
-        r.put("2025-2026/exams/v2.json", e);
+        // As from another PC, so without the edit locks of this one: its group is of the old vak.
+        let rel = RelPath::parse("2025-2026/exams/v2.json").unwrap();
+        crate::locks::unlocked(|| r.s.write_json(&rel, &e, Expect::Any)).unwrap();
         let there = r.get("2025-2026/exams/v2.json");
         assert!(!w.write(&r.s, &d, Some("b"), now()).unwrap(), "{field}");
         assert_eq!(r.get("2025-2026/exams/v2.json"), there, "{field}");

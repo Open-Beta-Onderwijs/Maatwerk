@@ -19,7 +19,7 @@ import {
 } from '../../domain/berichten';
 import { fullName } from '../../domain/ids';
 import { authorName } from './people';
-import { testBadgeClass } from '../../domain/test-type';
+import { testBadgeHtml } from '../test-badge';
 import type { User } from '../../store/types';
 import { esc } from '../../utils/html';
 import { ICONS } from '../../utils/icons';
@@ -49,12 +49,10 @@ export function shortName(u: User): string {
 function badgeHtml(r: ThreadSummary): string {
   if (r.code === null)
     return `<span class="ber-menu__opd">${r.thread.startsWith('rubric_') ? ICONS.rubric : ICONS.opdrachten}</span>`;
-  const cls = testBadgeClass({
-    type: r.examType,
-    kind: r.po ? 'po' : 'toets',
-    diagnostic: r.diagnostic,
-  });
-  return `<span class="${cls}">${esc(r.code || (r.po ? 'PO' : 'T'))}</span>`;
+  return testBadgeHtml(
+    { type: r.examType, kind: r.po ? 'po' : 'toets', diagnostic: r.diagnostic },
+    r.code || (r.po ? 'PO' : 'T'),
+  );
 }
 
 let open: { el: HTMLElement; close: (focusAnchor: boolean) => void } | null = null;

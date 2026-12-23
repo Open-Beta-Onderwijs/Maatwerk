@@ -25,6 +25,12 @@ export interface SeedOptions {
    * projectgroep, as 0.47 wrote them (N14).
    */
   grading?: boolean;
+  /**
+   * Only for `grading` on the `school` fixture: its own students of the PO's groups in place of
+   * 900001, 900101 (Valtoren), 900002 and 900003. Those are in klas 1 and 2 there, so no docent of
+   * the PO's groups could grade them. No class 3b is added.
+   */
+  members?: readonly [string, string, string, string];
 }
 
 /** The step 23 grading of Valtoren (`grading: true`). */
@@ -114,6 +120,8 @@ export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<st
       _meta: { rev: 1 },
     },
   };
+  const [v1, v2, p1, p2] = o.members ?? ['900001', '900101', '900002', '900003'];
+  if (o.members) for (const rel of Object.keys(files)) delete files[rel];
   if (o.po || o.scores) files[`${YEAR}/exams/${PO_ID}.json`] = poExam();
   if (o.scores) {
     const points: Record<string, Record<string, number>> = {
@@ -133,13 +141,19 @@ export async function poSeed(page: Page, o: SeedOptions = {}): Promise<Record<st
     }
   }
   if (o.grading) {
-    if (!o.po && !o.scores) files[`${YEAR}/exams/${PO_ID}.json`] = poExam();
+    if (!o.po && !o.scores)
+      files[`${YEAR}/exams/${PO_ID}.json`] = poExam({
+        projectgroepen: [
+          { id: 'pg-1', naam: 'Valtoren', student_ids: [v1, v2] },
+          { id: 'pg-2', student_ids: [p1, p2] },
+        ],
+      });
     const g = VALTOREN_GRADING;
-    const own = { '900101': [{ label: 'Extra meting', value: 0.3 }] } as Record<string, unknown[]>;
-    for (const id of ['900001', '900101', '900002', '900003']) {
+    const own = { [v2]: [{ label: 'Extra meting', value: 0.3 }] } as Record<string, unknown[]>;
+    for (const id of [v1, v2, p1, p2]) {
       const rel = `${YEAR}/scores/nat/${id}.json`;
       const old = ((await read(rel)) as ScoreFile | null) ?? { student_id: id };
-      const valtoren = id === '900001' || id === '900101';
+      const valtoren = id === v1 || id === v2;
       files[rel] = {
         ...old,
         scores: {

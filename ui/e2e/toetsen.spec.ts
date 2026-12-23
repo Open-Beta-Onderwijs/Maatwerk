@@ -9,6 +9,7 @@ import {
   login,
   openStackOf,
   readMockJson,
+  schoolWithVakken,
   seedFiles,
   watchErrors,
   withMock,
@@ -353,6 +354,7 @@ test.describe('exam list (spec 4.7)', () => {
       ...original,
       id,
       title: parent ? `${id} — HERKANSING` : id,
+      groepen: undefined, // Jaarlaag 6 has none.
       jaarlaag: '6',
       periode: 1,
       volgnummer,
@@ -411,7 +413,10 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     const WI_TEACHER = 'gebr-1756713600003';
     await page.goto('/');
     const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${WI_TEACHER}.json`);
-    await seedFiles(page, { [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true } });
+    await seedFiles(page, {
+      ...(await schoolWithVakken(page, 'wi', [['1024', '1026']])),
+      [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    });
     await login(page, 'wi', WI_TEACHER);
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
@@ -434,16 +439,21 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await expect(page.getByRole('group', { name: 'Vak', exact: true })).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
-    // Decision 188: several vakken at once.
+    // M3 decision 62: one category, so D takes the place of B; A and C are combined.
     await vak('1027').click();
-    await expect(vak('1025')).toHaveAttribute('aria-pressed', 'true');
-    await expect(vak('1027')).toHaveAttribute('aria-pressed', 'true');
-    // Jaarlaag 1-3 stay locked until the last vak is clicked off.
-    await vak('1025').click();
-    await expect(vak('1025')).not.toHaveClass(/selected/);
     await expect(vak('1025')).toHaveAttribute('aria-pressed', 'false');
+    await expect(vak('1027')).toHaveAttribute('aria-pressed', 'true');
+    await vak('1024').click();
+    await expect(vak('1027')).toHaveAttribute('aria-pressed', 'false');
+    await vak('1026').click();
+    await expect(vak('1024')).toHaveAttribute('aria-pressed', 'true');
+    await expect(vak('1026')).toHaveAttribute('aria-pressed', 'true');
+    // Jaarlaag 1-3 stay locked until the last vak is clicked off.
+    await vak('1024').click();
+    await expect(vak('1024')).not.toHaveClass(/selected/);
+    await expect(vak('1024')).toHaveAttribute('aria-pressed', 'false');
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
-    await vak('1027').click();
+    await vak('1026').click();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeEnabled();
   });
 
@@ -490,7 +500,7 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     await toetsen(page);
     await page.locator('#btn-add-exam').click();
     await page.locator('#f-etitle').fill('Diagnose H2');
-    await page.locator('.ss-btn[data-ss="Havo"]').click();
+    await page.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
     await page.locator('.jl-btn[data-jl="3"]').click();
     await page.locator('#f-ediag-btn').click();
     await page.locator('#f-e-next').click();
@@ -1091,6 +1101,7 @@ test('wiskunde: adding C to an A test renumbers it and links the observatie to C
   const id = 'wi-e2e-ac';
   await seedFiles(page, {
     [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
+    ...(await schoolWithVakken(page, 'wi', [['1024', '1026']])),
     'observaties/obs-e2e-wa.json': {
       id: 'obs-e2e-wa',
       naam: 'Alleen A',

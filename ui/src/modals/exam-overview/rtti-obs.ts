@@ -117,13 +117,15 @@ function rttiGradeGroupsHtml(data: ExamOverviewData): string {
 
 /**
  * The verloop's points: per original test of the jaarlaag (no PO's), by volgnummer, the RTTI of
- * every student's attempt of that test, pooled. Tests without RTTI points are left out.
+ * the attempts of that test by the students of its groups (`takersOf`), pooled. Tests without RTTI
+ * points are left out.
  */
 export async function verloopPoints(
   exams: Exam[],
   jaarlaag: string,
   students: Student[],
   scoresOf: (s: Student) => Promise<ScoreRecord | null>,
+  takersOf: (exam: Exam) => ReadonlySet<string> | null = () => null,
 ): Promise<RttiLinePoint[]> {
   const tests = exams
     .filter((e) => String(e.jaarlaag) === jaarlaag && !e.parent_id && !isPo(e) && !isTotalExam(e))
@@ -132,7 +134,9 @@ export async function verloopPoints(
   for (const s of students) recs.push(await scoresOf(s));
   return tests
     .map((exam) => {
+      const takers = takersOf(exam);
       const entries: HistoryEntry[] = recs
+        .filter((_, i) => !takers || takers.has(String(students[i]!.id)))
         .map((rec) => rec?.scores?.[exam.id])
         .filter((qs): qs is NonNullable<typeof qs> => !!qs)
         .map((questionScores) => ({ exam, questionScores }));

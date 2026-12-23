@@ -753,6 +753,12 @@ table.questions-table .exam-obs-chip {
 
 /* The Vak field (decision 188): the renumber note under it, and the observaties the save adds
    vakken to. */
+.vak-samen {
+  align-self: flex-start;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
 .vak-note {
   max-width: 220px;
   margin: 6px 0 0;
@@ -763,4 +769,135 @@ table.questions-table .exam-obs-chip {
 .obs-vakken-list {
   margin: 0;
   padding-left: 18px;
+}
+
+/* ── Groepen of a test or PO (M3 decision 47, board 136) ─────────────────── */
+.groepen-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 18px;
+  padding: 12px 16px 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-card-lg);
+}
+.groepen-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+}
+.groepen-head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+}
+.groepen-head > .muted {
+  font-size: var(--fs-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.groepen-all {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+.groepen-all[hidden] {
+  display: none;
+}
+.groepen-uitleg,
+.groepen-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+}
+.groepen-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 8px;
+}
+.groepen-list > p {
+  grid-column: 1 / -1;
+}
+.groepen-none {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: var(--fs-secondary);
+}
+.groep-pick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  cursor: pointer;
+}
+.groep-pick:has(input:checked) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.groep-pick:has(input:focus-visible) {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+.groep-pick--locked {
+  cursor: not-allowed;
+}
+.groep-pick input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.groep-pick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.groep-pick__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.groep-pick__head b {
+  color: var(--accent-text);
+  font-weight: 650;
+}
+.groep-pick__soort {
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.groep-pick__sub {
+  color: var(--muted);
+  font-size: var(--fs-caption);
+}
+.groep-pick__lock {
+  flex: none;
+  color: var(--muted);
+}
+.groep-pick__lock svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+}
+/* Toets bewerken: between the fields and the questions, at most two rows of groups. */
+.exam-edit-body .groepen-field {
+  flex: none;
+  margin: 12px var(--dlg-pad-x);
+}
+.exam-edit-body .groepen-list {
+  /* Two rows of a locked group, whose text takes three lines. */
+  max-height: 152px;
+  overflow-y: auto;
 }

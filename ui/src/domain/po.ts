@@ -5,7 +5,7 @@
 // docs/reference/data-files-v3.md "PO exams".
 
 import { compareNames } from './ids';
-import { groupFitsExam } from './vakken';
+import { takesExam } from './vakken';
 import { opaqueId } from './v2';
 import type { Rubric, RubricTotals } from './rubric';
 import type { Exam, Projectgroep, StudentId } from './types';
@@ -17,8 +17,9 @@ export interface PoScope {
   subject?: string;
   schoolsoort?: readonly string[];
   jaarlaag?: string | number | null;
-  /** Only the groups of these vakken take it (`groupFitsExam`). */
   vakken?: readonly string[] | null;
+  /** The groups that take it; absent: every matching one (`takesExam`). */
+  groepen?: readonly string[] | null;
 }
 
 /** A class (Groep) as far as the PO screens read it. */
@@ -70,15 +71,17 @@ export function gradeFormula(max: number): string {
   return `Cijfer = 10 × punten ÷ ${max}, minimaal 1,0 en hoogstens 10,0. Bonuspunten tellen mee in de punten, niet in het maximum.`;
 }
 
-/** The classes a PO's students come from: its vak, a shared schoolsoort, its jaarlaag. */
+/**
+ * The classes a PO's students come from: its groups (M3 decision 47). Without `groepen` it is
+ * stricter than `takesExam`, which reads an open jaarlaag or schoolsoort as "every group": in the
+ * form of a new PO that means "not chosen yet", so no class.
+ */
 export function matchingClasses<C extends PoClass>(classes: readonly C[], scope: PoScope): C[] {
   return classes
     .filter(
       (c) =>
-        c.subject === scope.subject &&
-        String(c.jaarlaag ?? '') === String(scope.jaarlaag ?? '') &&
-        groupFitsExam(c, scope) &&
-        shares(c.schoolsoort, scope.schoolsoort),
+        takesExam(c, scope) &&
+        (!!scope.groepen || (!!scope.jaarlaag && shares(c.schoolsoort, scope.schoolsoort))),
     )
     .sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));
 }

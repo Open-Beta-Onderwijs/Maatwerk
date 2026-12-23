@@ -9,6 +9,7 @@ import {
   login,
   openMenuAt,
   readMockJson,
+  schoolWithVakken,
   seedFiles,
   watchErrors,
   withMock,
@@ -62,8 +63,7 @@ async function fillStep1(page: Page, naam = 'PO Valproef') {
   const d = dlg(page);
   await expect(d.locator('.dlg-title')).toHaveText('Nieuwe praktische opdracht');
   await d.locator('#po-naam').fill(naam);
-  await d.locator('.ss-btn[data-ss="Havo"]').click();
-  await d.locator('.ss-btn[data-ss="Vwo"]').click();
+  await d.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
   await d.locator('.jl-btn[data-jl="3"]').click();
   await pickRubric(page, RUBRIC_ID);
 }
@@ -105,8 +105,7 @@ test.describe('PO toevoegen, step 1 (spec 4.13)', () => {
     await expect(d.locator('#po-rubric-note')).toHaveText(
       'Alleen rubrics voor Havo · Natuurkunde · jaarlaag 3',
     );
-    // Vwo only: Practicum (Havo) is gone.
-    await d.locator('.ss-btn[data-ss="Havo"]').click();
+    // Vwo only (one choice at a time): Practicum (Havo) is gone.
     await d.locator('.ss-btn[data-ss="Vwo"]').click();
     await expect(options).toHaveText(['Onderzoeksverslag (17 + 4 bonus)']);
 
@@ -125,6 +124,12 @@ test.describe('PO toevoegen, step 1 (spec 4.13)', () => {
     await d.locator('.jl-btn[data-jl="5"]').click();
     await expect(options).toHaveText(['Presentatie (10)']);
     await expect(preview).toContainText('Kies een rubric');
+    // Without a group there is no Verder (M3 decision 47).
+    await expect(d.getByRole('status')).toContainText('Geen groepen voor Vwo 5 natuurkunde.');
+    await expect(d.locator('#po-next')).toBeDisabled();
+    await d.locator('.jl-btn[data-jl="3"]').click();
+    await d.locator('.ss-btn[data-ss="Havo+Vwo"]').click();
+    await expect(d.locator('#po-next')).toBeEnabled();
     // Verder needs a name and a rubric.
     await d.locator('#po-next').click();
     await expect(page.locator('.toast').last()).toContainText('Geef de PO een naam');
@@ -143,7 +148,24 @@ test.describe('wiskunde (user 2026-11-10)', () => {
       { min: 0, max: 2, uitleg: 'a' },
       { min: 3, max: 5, uitleg: 'b' },
     ];
+    const group = (id: string, vak: string, student_ids: string[]) => ({
+      [`${YEAR}/groups/${id}.json`]: {
+        id,
+        name: id,
+        subject: 'wi',
+        vak,
+        jaarlaag: '5',
+        schoolsoort: ['Vwo'],
+        student_ids,
+        docenten: [WI_TEACHER],
+        _meta: { rev: 1 },
+      },
+    });
     await seedFiles(page, {
+      ...(await schoolWithVakken(page, 'wi', [['1024', '1026']])),
+      ...group('V5wisA1', '1024', ['900001', '900002']),
+      ...group('V5wisB1', '1025', ['900003']),
+      ...group('V5wisC1', '1026', ['900004']),
       [`gebruikers/${WI_TEACHER}.json`]: { ...user, actief: true },
       'rubrics/rubric-wi.json': {
         id: 'rubric-wi',
@@ -163,7 +185,13 @@ test.describe('wiskunde (user 2026-11-10)', () => {
     await page.locator('#btn-add-po').click();
     const d = dlg(page);
     const vakken = d.locator('.vak-btn');
-    await expect(vakken).toHaveText(['Wiskunde onderbouw', 'A', 'B', 'C', 'D']);
+    await expect(vakken).toHaveText([
+      'Wiskunde onderbouw',
+      'Wiskunde A',
+      'Wiskunde B',
+      'Wiskunde C',
+      'Wiskunde D',
+    ]);
     await d.locator('#po-naam').fill('PO Modelleren');
     await d.locator('.ss-btn[data-ss="Vwo"]').click();
     await d.locator('.jl-btn[data-jl="3"]').click();
@@ -179,11 +207,24 @@ test.describe('wiskunde (user 2026-11-10)', () => {
     // Decision 188: A and C, in the order of the sectie, both in the badge.
     await vakken.nth(3).click();
     await vakken.nth(1).click();
+    // The groups of the category, ticked, with the badge they give (M3 decisions 47, 54).
+    const boxes = d.locator('.groep-pick input');
+    await expect(boxes).toHaveCount(2);
+    await expect(d.locator('#groepen-count')).toHaveText('2 van 2 groepen · 3 leerlingen');
+    const voet = d.locator('#groepen-voet');
+    await expect(voet).toHaveText('Badge wordt V5AC01 · 2 groepen · 3 leerlingen');
+    await d.getByRole('checkbox', { name: /V5wisC1/ }).uncheck();
+    await expect(voet).toHaveText('Badge wordt V5A01 · 1 groep · 2 leerlingen');
+    await d.locator('#groepen-niets').click();
+    await expect(voet).toHaveText('Eerst een groep kiezen');
+    await expect(d.locator('#po-next')).toBeDisabled();
+    await d.locator('#groepen-alles').click();
     await d.locator('#po-next').click();
     await dlg(page).locator('#po-groups-save').click();
     await expect(page.locator('.dlg')).toHaveCount(0);
     const [po] = await poFiles(page);
     expect(po).toMatchObject({ subject: 'wi', jaarlaag: '5', vakken: ['1024', '1026'] });
+    expect((po as unknown as { groepen: string[] }).groepen).toEqual(['V5wisA1', 'V5wisC1']);
     await expect(page.locator(`[data-exam-card="${po!.id}"] .test-badge`)).toHaveText('V5AC01');
     expect(errors).toEqual([]);
   });
@@ -317,6 +358,9 @@ test.describe('projectgroepen (decisions 18, 19)', () => {
     await expect(dlg(page).locator('#po-rubric-host .csel-label')).toContainText(
       'Onderzoeksverslag',
     );
+    // A group whose students are in a projectgroep stays ticked (review M3.4 m3).
+    await expect(dlg(page).locator(`[data-groep="${CLASS_3B}"]`)).toBeChecked();
+    await expect(dlg(page).locator(`[data-groep="${CLASS_3B}"]`)).toBeDisabled();
     await dlg(page).locator('#po-next').click();
     await expect(dlg(page).locator('.po-member')).toHaveCount(10);
     await dlg(page).locator('#po-groups-save').click();
@@ -427,7 +471,7 @@ test.describe('a PO on the Toetsen screen', () => {
     await menu(page, PO_ID, 'PO bewerken');
     const e = dlg(page);
     await expect(e.locator('.vak-note')).toBeHidden();
-    await e.locator('.ss-btn[data-ss="Vwo"]').click();
+    await e.locator('.ss-btn[data-ss="Havo"]').click();
     await expect(e.locator('.vak-note')).toHaveText(
       'Het toetsnummer verandert bij het opslaan van HV309 in H301.',
     );

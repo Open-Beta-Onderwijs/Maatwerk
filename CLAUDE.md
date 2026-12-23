@@ -51,6 +51,7 @@ npm run lint; npm run typecheck; npm test
 npm run test:e2e                         # Playwright (mock build), ARIA snapshots
 npm run bindings                         # regenerate ui/src/bridge/bindings.ts after command changes
 npm run links                            # relative links in live Markdown
+npm run knip                             # unused files, exports and dependencies
 npm run licenses                         # npm licence allowlist (shipped deps only)
 npm run notices                          # regenerate THIRD_PARTY_NOTICES.txt (needs cargo-about 0.9)
 cargo deny check licenses bans sources advisories

@@ -5,7 +5,7 @@
 //! the groups. A damaged exam, score or group file is skipped, as the UI does; an unreadable
 //! students file (one per year, which every number needs) fails the call (review 38 n1).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use serde_json::{Map, Value};
 
@@ -14,7 +14,7 @@ use crate::grades::{Exam, Group};
 use crate::ids::{text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
-use crate::vakken::items::{exam_vakken, group_vak};
+use crate::vakken::items::{exam_takers, exam_vakken, group_vak};
 
 /// One school year of one vak.
 #[derive(Debug, Clone, Default)]
@@ -26,6 +26,9 @@ pub struct YearData {
     pub records: HashMap<String, Value>,
     /// Exam id -> its vakcodes, for the exams that have any (the crate's `Exam` has none).
     pub vakken: HashMap<String, Vec<String>>,
+    /// Exam id -> the students whose grades count in its card (`exam_takers`); an exam that is not
+    /// here counts everyone. Only for the year that is shown.
+    pub takers: HashMap<String, HashSet<String>>,
 }
 
 /// A student of the year's list.
@@ -98,22 +101,29 @@ fn attach_rubric(exam: &mut Map<String, Value>, rubrics: &[Value]) {
     exam.insert("rubric".into(), rubric);
 }
 
-/// One year of one vak.
+/// One year of one vak; `groups` its group files, for `YearData::takers`.
 pub(crate) fn load_year(
     storage: &Storage,
     year: &str,
     vak: &str,
     rubrics: &[Value],
+    groups: &[Value],
 ) -> Result<YearData> {
     let mut vakken = HashMap::new();
+    let mut takers = HashMap::new();
     let exams = storage
         .read_all_json(&rel(&format!("{year}/exams"))?)?
         .into_iter()
         .filter(|e| e.get("subject").and_then(Value::as_str) == Some(vak))
         .filter_map(|e| {
             let codes = exam_vakken(&e);
-            if let (false, Some(id)) = (codes.is_empty(), text_of(&e, "id")) {
-                vakken.insert(id.to_owned(), codes);
+            if let Some(id) = text_of(&e, "id") {
+                if !codes.is_empty() {
+                    vakken.insert(id.to_owned(), codes);
+                }
+                if let Some(students) = exam_takers(&e, groups) {
+                    takers.insert(id.to_owned(), students);
+                }
             }
             let Value::Object(mut map) = e else {
                 return None;
@@ -136,6 +146,7 @@ pub(crate) fn load_year(
         exams,
         records,
         vakken,
+        takers,
     })
 }
 
@@ -156,28 +167,28 @@ pub(crate) fn load_students(storage: &Storage, year: &str) -> Result<Vec<Student
         .collect())
 }
 
-/// The vak's groups of the year (`subject` = `vak`) that have students, and per group id (of this
-/// sectie only) its vakcode when it has one.
-pub(crate) fn load_groups(
-    storage: &Storage,
-    year: &str,
-    vak: &str,
-) -> Result<(Vec<Group>, HashMap<String, String>)> {
+/// The vak's group files of the year (`subject` = `vak`).
+pub(crate) fn load_group_files(storage: &Storage, year: &str, vak: &str) -> Result<Vec<Value>> {
+    let mut groups = storage.read_all_json(&rel(&format!("{year}/groups"))?)?;
+    groups.retain(|v| v.get("subject").and_then(Value::as_str) == Some(vak));
+    Ok(groups)
+}
+
+/// Those of `files` that have students, and per group id its vakcode when it has one.
+pub(crate) fn read_groups(files: &[Value]) -> (Vec<Group>, HashMap<String, String>) {
     let mut vakken = HashMap::new();
-    let groups = storage
-        .read_all_json(&rel(&format!("{year}/groups"))?)?
-        .into_iter()
-        .filter(|v| v.get("subject").and_then(Value::as_str) == Some(vak))
+    let groups = files
+        .iter()
         .filter_map(|v| {
             let g = serde_json::from_value::<Group>(v.clone()).ok()?;
-            if let Some(code) = group_vak(&v) {
+            if let Some(code) = group_vak(v) {
                 vakken.insert(g.id.clone(), code);
             }
             Some(g)
         })
         .filter(|g| !g.student_ids.is_empty())
         .collect();
-    Ok((groups, vakken))
+    (groups, vakken)
 }
 
 #[cfg(test)]

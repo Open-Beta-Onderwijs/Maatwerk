@@ -11,6 +11,8 @@ import { field, isTicked } from '../components/form';
 import { CustomSelect } from '../custom-select';
 import { blankQuestions, STRUCTURE_OPTIONS } from '../domain/question-structure';
 import type { Exam } from '../domain/types';
+import { GROEPEN_FIELD, GROEPEN_MISSING, wireGroepen } from './exam-groepen';
+import { followJaarlaag, readSoorten, soortFieldHtml, wireSoortField } from './soort-field';
 import { Store } from '../store';
 import { spinnerValue, wireSpinners } from '../utils/spinners';
 import {
@@ -22,7 +24,6 @@ import {
   wirePeriode,
 } from './exam-fields';
 import { showExamEditor } from './toets-edit';
-import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 import { makeExamId } from '../domain/ids';
 import { totalQuestions } from '../domain/total-exam';
 import {
@@ -67,14 +68,17 @@ export function examSteps(active: 'gegevens' | 'vragen') {
 export function openNewExamModal(toetsYear: string, afterSave: (() => void) | null): void {
   const sectie = (Store.getActiveSubject() as string | null) ?? undefined;
   const vakField = sectieHasVakField(sectie);
-  const schoolSS: string[] = Store.getSchoolSync().schoolsoort ?? [];
+  // What the form starts from.
+  const blank = { id: '', subject: sectie, questions: [] } as Exam;
 
   openModal({
     title: 'Nieuwe toets',
     size: 'form',
     key: 'exam-edit',
+    className: 'dlg--exam-new',
     ...examSteps('gegevens'),
     footerHtml: `
+      <span class="exam-edit-summary" id="groepen-voet"></span>
       <button class="btn btn--primary" id="f-e-next">Verder →</button>
       <button class="btn btn--secondary" data-close-modal="1">Annuleren</button>
     `,
@@ -88,15 +92,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       ${field('Schooljaar', `<div class="form-value">${esc(toetsYear)}</div>`, { grow: 'none', className: 'u-mb-0 exam-new-year' })}
     </div>
     <div class="form-row exam-new-row">
-      <div class="u-flex-none u-mb-0 form-group">
-        <label>Schoolsoort</label>
-        <div class="exam-chips">
-          ${SCHOOLSOORTEN.map((ss) => {
-            const dis = schoolSS.length > 0 && !schoolSS.includes(ss);
-            return `<button type="button" class="tog-btn tog-btn--control ss-btn exam-chip${dis ? ' tog-btn-disabled' : ''}" data-ss="${ss}"${dis ? ' disabled' : ''}>${ss}</button>`;
-          }).join('')}
-        </div>
-      </div>
+      ${soortFieldHtml(blank, toetsYear)}
       ${vakField ? openVakFieldHtml({ subject: sectie }) : ''}
     </div>
     <div class="exam-new-grid">
@@ -119,6 +115,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       ${countFields('f-enum', 10, 'f-etotal', 30)}
       ${stepperField('N-term', 'f-enterm', { value: 1, shown: '1,0', step: 0.1, min: 0, max: 3 })}
     </div>
+    ${GROEPEN_FIELD}
     <p class="exam-diag-note" id="f-diag-note" hidden>
       <span class="test-badge test-badge--diagnostic">D</span>
       Diagnostische toets: telt niet mee voor rapport of SE. Weging staat op 0.
@@ -143,13 +140,19 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
 
       // Jaarlaag, schoolsoort and vak follow each other: only what the sectie teaches there.
       const jlBtns = el.querySelectorAll<HTMLButtonElement>('.jl-btn');
-      const values = (sel: string, key: string) =>
-        [...el.querySelectorAll<HTMLElement>(`${sel}.selected`)].map((b) => b.dataset[key] ?? '');
+      const jaarlaagNow = () =>
+        el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? null;
+      const soortenNow = () => readSoorten(el, blank, toetsYear);
       const follow = () => {
+        followJaarlaag(el, sectie ?? '', toetsYear, jaarlaagNow());
+        followVakken();
+        groepen.refresh();
+      };
+      const followVakken = () => {
         if (!vakField) return;
         const jaarlagen = followScope(el, sectie, {
-          jaarlaag: values('.jl-btn', 'jl')[0] ?? null,
-          schoolsoorten: values('.ss-btn', 'ss'),
+          jaarlaag: jaarlaagNow(),
+          schoolsoorten: soortenNow(),
         });
         jlBtns.forEach((b) => {
           // The chosen jaarlaag stays: it is what turned the other vakken off.
@@ -161,7 +164,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
       // The vak was filled in by the jaarlaag, not picked: the other jaarlagen stay open.
       let vakFromJaarlaag = false;
       const vakControls = vakField
-        ? wireVakField(el, { id: '', subject: sectie } as Exam, {
+        ? wireVakField(el, blank, {
             others: [],
             groups: [],
             onChange: () => {
@@ -170,12 +173,20 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
             },
           })
         : null;
-      el.querySelectorAll<HTMLElement>('.ss-btn').forEach((btn) =>
-        btn.addEventListener('click', () => {
-          btn.classList.toggle('selected');
-          follow();
-        }),
-      );
+      const vakkenNow = () => vakControls?.read() ?? onlyVak(sectie, jaarlaagNow());
+      const groepen = wireGroepen(el, blank, {
+        year: toetsYear,
+        others: Store.getExamsSync(toetsYear, sectie),
+        fresh: true,
+        scope: () => {
+          const [jaarlaag, schoolsoort, vakken] = [jaarlaagNow(), soortenNow(), vakkenNow()];
+          if (!jaarlaag || !schoolsoort.length || (vakField && !vakken.length)) return null;
+          return { jaarlaag, schoolsoort, vakken };
+        },
+        footer: el.querySelector<HTMLElement>('#groepen-voet')!,
+        next: el.querySelector<HTMLButtonElement>('#f-e-next')!,
+      });
+      wireSoortField(el, follow);
       jlBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           jlBtns.forEach((b) => b.classList.toggle('selected', b === btn));
@@ -200,10 +211,8 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
 
       el.querySelector('#f-e-next')!.addEventListener('click', () => {
         const title = el.querySelector<HTMLInputElement>('#f-etitle')!.value.trim();
-        const jaarlaag = el.querySelector<HTMLElement>('.jl-btn.selected')?.dataset.jl ?? '';
-        const schoolsoort = [...el.querySelectorAll<HTMLElement>('.ss-btn.selected')].map(
-          (b) => b.dataset.ss ?? '',
-        );
+        const jaarlaag = jaarlaagNow() ?? '';
+        const schoolsoort = soortenNow();
         const nterm = spinnerValue(el.querySelector<HTMLElement>('#f-enterm'));
         const mode = structSel.getValue() || 'roman';
         const count = Math.round(spinnerValue(el.querySelector<HTMLElement>('#f-enum')));
@@ -213,17 +222,21 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           return;
         }
         if (schoolsoort.length === 0) {
-          toast('Selecteer minimaal één schoolsoort.', 'error');
+          toast('Selecteer een schoolsoort.', 'error');
           return;
         }
 
-        if (vakControls && !jaarlaag) {
+        if (!jaarlaag) {
           toast('Selecteer een jaarlaag.', 'error');
           return;
         }
-        const vakken = vakControls ? vakControls.read() : onlyVak(sectie, jaarlaag);
+        const vakken = vakkenNow();
         if (vakControls && !vakken.length) {
           toast(VAK_MISSING, 'error');
+          return;
+        }
+        if (!groepen.ok()) {
+          toast(GROEPEN_MISSING, 'error');
           return;
         }
 
@@ -233,6 +246,7 @@ export function openNewExamModal(toetsYear: string, afterSave: (() => void) | nu
           jaarlaag,
           schoolsoort,
           ...(vakken.length ? { vakken } : {}),
+          groepen: groepen.read(),
           n_term: nterm,
           weging_se: spinnerValue(el.querySelector<HTMLElement>('#f-eweging-se')),
           periode: el.querySelector<HTMLElement>('.per-btn.selected')?.dataset.per || null,

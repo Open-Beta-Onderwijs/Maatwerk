@@ -3,28 +3,15 @@
 // Who and what a score modal shows: the groups taking an exam, their students, and a
 // signature of both (with the observaties) so a colleague's change can tell when to reload.
 
-import { groupFitsExam } from '../../domain/vakken';
+import { takesExam } from '../../domain/vakken';
 import type { Exam, Group, Observatie, Student } from '../../domain/types';
 import { Store } from '../../store';
 import { compareStudents, compareNames, fullName } from '../../domain/ids';
 
-/** Groups (in display order) whose students take this exam. */
-export function examGroups(
-  exam: Exam,
-  year: string,
-  jaarlaag: string | number = exam.jaarlaag ?? '',
-): Group[] {
-  const examSchoolsoort = exam.schoolsoort ?? [];
+/** Groups (in display order) that take this exam (M3 decisions 47, 78). */
+export function examGroups(exam: Exam, year: string): Group[] {
   return (Store.getGroupsSync(year) as Group[])
-    .filter((g) => {
-      if (String(g.jaarlaag) !== String(jaarlaag)) return false;
-      // Only the groups of its vakken (user, 2026-12-09).
-      if (!groupFitsExam(g, exam)) return false;
-      if (examSchoolsoort.length === 0) return true;
-      return ((g.schoolsoort as string[] | undefined) ?? []).some((ss) =>
-        examSchoolsoort.includes(ss),
-      );
-    })
+    .filter((g) => takesExam(g, exam))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 

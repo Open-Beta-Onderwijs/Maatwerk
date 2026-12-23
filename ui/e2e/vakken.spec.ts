@@ -118,6 +118,54 @@ test('Vakken: an own vak; a vak in use stays', async ({ page }) => {
   await expect(dlg.locator('#vak-sectie')).toBeDisabled();
 });
 
+test('Vakken: an own vak with an RTTI-uitleg keeps its code until the texts are emptied (M3 decision 96)', async ({
+  page,
+}) => {
+  await adminPage(page, 'vakken');
+  const dlg = page.locator('#vak-modal');
+  await page.locator('#btn-eigen-vak').click();
+  await dlg.locator('#vak-naam').fill('Science');
+  await dlg.locator('#vak-sectie').selectOption('bio');
+  await dlg.locator('#vak-letter').fill('S');
+  await dlg.getByRole('button', { name: 'Havo', exact: true }).click();
+  await dlg.locator('#vak-jaarlagen [data-value="1"]').click();
+  await dlg.locator('[data-action="save"]').click();
+  await expect(dlg).toHaveCount(0);
+
+  const uitleg = async (text: string) => {
+    await settingsItem(page, 'rtti');
+    await page.locator('#rtti-uitleg-vak .csel-trigger').click();
+    await page.locator('.csel-option[data-value="x-science"]').click();
+    await page.locator('textarea[data-uitleg="R"]').fill(text);
+    await page.locator('#settings-save').click();
+    await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
+    await settingsItem(page, 'vakken');
+  };
+  await uitleg('Leren');
+  const remove = await vakMenu(page, 'x-science', 'Verwijderen');
+  await expect(remove).toHaveAttribute('aria-disabled', 'true');
+  await expect(remove).toHaveAttribute('title', /RTTI-uitleg \(klas 1\)/);
+  await page.keyboard.press('Escape');
+  await (await vakMenu(page, 'x-science', 'Bewerken')).click();
+  await expect(dlg.locator('#vak-code')).toBeDisabled();
+  await expect(dlg).toContainText('Maak eerst die teksten leeg bij Instellingen › RTTI-uitleg.');
+  // The other fields stay free.
+  await expect(dlg.locator('#vak-sectie')).toBeEnabled();
+  await dlg.locator('#vak-naam').fill('Science en techniek');
+  await dlg.locator('[data-action="save"]').click();
+  await expect(dlg).toHaveCount(0);
+
+  await uitleg('');
+  await (await vakMenu(page, 'x-science', 'Bewerken')).click();
+  await expect(dlg.locator('#vak-code')).toBeEnabled();
+  await dlg.locator('#vak-code').fill('techniek');
+  await dlg.locator('[data-action="save"]').click();
+  await expect(dlg).toHaveCount(0);
+  await (await vakMenu(page, 'x-techniek', 'Verwijderen')).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Verwijderen' }).click();
+  await expect(vakRow(page, 'x-techniek')).toHaveCount(0);
+});
+
 const card = (page: Page, sectie: string) => page.locator(`.sectie-card[data-sectie="${sectie}"]`);
 
 test('Secties: a new sectie gets a vak, and goes only when it is empty', async ({ page }) => {
@@ -431,7 +479,7 @@ for (const year of ['2025-2026', '2024-2025'])
         jaarlaag: '4',
         schoolsoort: ['Vwo'],
         vakken: ['1024'],
-        groepen: [],
+        groepen: undefined, // There is no group yet.
         volgnummer: 401,
         _meta: { rev: 1 },
       },

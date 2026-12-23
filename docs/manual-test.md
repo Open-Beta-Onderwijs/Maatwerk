@@ -250,6 +250,11 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       row; upper-school groups show "SE … · R …". The whole card opens the overview; the
       Periode headers have a line after them (V-02).
 
+- [ ] **M-CARD-3** Toetsen on a copy of real data (M3.4): the badge has two halves; Toets bewerken shows
+      the groups that take the exam, a group with scores has a lock. Untick a group without scores:
+      it is gone from Scores invoeren and the grades stay the same. A student who left the groups
+      keeps the grade on their own page but no longer counts on the card (M3 decision 98).
+
 ## Beheer (M-BEH, 0.19)
 
 - [ ] **M-BEH-1** Gebruiker bewerken: a swatch changes the ring; a wide photo cropped and saved
