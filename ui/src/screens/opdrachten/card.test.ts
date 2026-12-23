@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
+// @vitest-environment jsdom
 
 import { describe, expect, it } from 'vitest';
 import type { Observatie } from '../../domain/types';
@@ -60,6 +61,18 @@ describe('opdCardHtml', () => {
       'Eenheid',
       'Rekenfout',
     ]);
+  });
+
+  // M3 decision 89: fit-vakken.ts shortens the line; the card starts with all of it.
+  it('names every vak, and gives their names to the fit of the line', () => {
+    const o = { id: 'op-1', schoolsoort: ['Havo'], vakken: ['a"<b>', 'c'] };
+    const tmp = document.createElement('div');
+    tmp.innerHTML = opdCardHtml(o, new Map());
+    const line = tmp.querySelector<HTMLElement>('.icard-meta')!;
+    expect(line.textContent).toBe('Havo · a"<b>, c');
+    expect(line.dataset.soorten).toBe('Havo');
+    expect(JSON.parse(line.dataset.vakken!)).toEqual(['a"<b>', 'c']);
+    expect(opdCardHtml({ ...o, vakken: ['c'] }, new Map())).not.toContain('data-vakken');
   });
 
   // Review 34 m6: names, descriptions and icons with < and " stay text.

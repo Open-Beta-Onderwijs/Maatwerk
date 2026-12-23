@@ -45,6 +45,7 @@
     "2025-2026/exams/t-nat.json": {
       "id": "t-nat",
       "subject": "nat",
+      "vakken": ["1023"],
       "kind": "toets",
       "diagnostic": false,
       "title": "Krachten",
@@ -72,6 +73,11 @@
       "command": "observatie_usage",
       "args": {},
       "allowed": ["docent:nat", "docent:bio", "bestuur:nat", "gast:nat", "beheer"]
+    },
+    {
+      "command": "school_usage",
+      "args": {},
+      "allowed": ["beheer"]
     },
     {
       "command": "vak_numbers",
@@ -111,6 +117,11 @@
     },
     {
       "command": "list_snapshots",
+      "args": {},
+      "allowed": ["beheer"]
+    },
+    {
+      "command": "migration_report",
       "args": {},
       "allowed": ["beheer"]
     },

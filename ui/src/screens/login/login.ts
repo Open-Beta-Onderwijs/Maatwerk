@@ -2,8 +2,8 @@
 
 // The login screen (V-04, design spec 4.2, board 5). Three stages on one
 // screen, no overlay:
-//   start: the wordmark, "Kies je vak" and four large vak tiles;
-//   vak:   the tiles move up and shrink, the vak's users fade in: Docenten on the first line,
+//   start: the wordmark, "Kies je sectie" and a tile per sectie, in rows of seven (M3 board 113 A);
+//   vak:   the tiles become a strip of small buttons, the sectie's users fade in: Docenten on the first line,
 //          "Sectievoorzitter & -secretaris", Gast and Beheer on the second (step 49,
 //          `docs/archive/phase-2/design/step-49-login.md`). When they do not fit, the second line is a
 //          band pinned at the bottom and the Docenten scroll above it;
@@ -56,7 +56,9 @@ function reducedMotion(): boolean {
 }
 
 function tileHtml(t: VakTile): string {
-  const off = t.disabled ? ' disabled title="Nog geen gebruikers voor dit vak"' : '';
+  const off = t.disabled
+    ? ' disabled title="Nog geen gebruikers voor deze sectie"'
+    : ` title="${esc(t.name)}"`;
   return `
     <button type="button" class="subject-card login-tile" data-subject="${esc(t.key)}"
             aria-pressed="false"${off}>
@@ -132,15 +134,13 @@ function shellHtml(tiles: VakTile[]): string {
       <div class="login-brand" aria-hidden="true">
         <img class="login-brand-icon theme-light-only" src="${asset('maatwerk-icon.svg')}" alt="" />
         <img class="login-brand-icon theme-dark-only" src="${asset('maatwerk-icon-dark.svg')}" alt="" />
-        <img class="login-brand-word theme-light-only" src="${asset('maatwerk-tabbalk.svg')}" alt="" />
-        <img class="login-brand-word theme-dark-only" src="${asset('maatwerk-tabbalk-dark.svg')}" alt="" />
       </div>
       <div class="login-mark">
         <img class="login-wordmark theme-light-only" src="${asset('maatwerk-wordmark.svg')}" alt="Maatwerk" />
         <img class="login-wordmark theme-dark-only" src="${asset('maatwerk-wordmark-dark.svg')}" alt="Maatwerk" />
-        <p class="login-mark-hint">Kies je vak</p>
+        <p class="login-mark-hint">Kies je sectie</p>
       </div>
-      <div class="login-tiles" role="group" aria-label="Vak">${tiles.map(tileHtml).join('')}</div>
+      <div class="login-tiles" role="group" aria-label="Sectie">${tiles.map(tileHtml).join('')}</div>
       <div class="login-users"></div>
       <div class="login-pin" hidden>
         <div class="login-hero-slot"></div>
@@ -148,6 +148,31 @@ function shellHtml(tiles: VakTile[]): string {
       </div>
       <button type="button" class="login-about" data-action="about">Over Maatwerk</button>
     </div>`;
+}
+
+/** The room beside the strip of small sectie buttons (login.css: its padding). */
+const STRIP_SIDES = 168;
+/** The chosen button with its name takes at most this much more than the others. */
+const STRIP_NAME = 190;
+
+/**
+ * The rows of the sectie tiles, for login.css: on the start with seven or five in a row, and of
+ * the strip after the choice, so the users stay below it when it wraps.
+ */
+function layoutTiles(root: HTMLElement, n: number): void {
+  root.style.setProperty('--rows-7', String(Math.ceil(n / 7)));
+  root.style.setProperty('--rows-5', String(Math.ceil(n / 5)));
+  const strip = () => {
+    const perRow = Math.max(1, Math.floor((window.innerWidth - STRIP_SIDES + 6) / 50));
+    const rows = Math.ceil((n + Math.ceil(STRIP_NAME / 50)) / perRow);
+    root.style.setProperty('--strip-rows', String(rows));
+  };
+  strip();
+  const onResize = () => {
+    if (root.isConnected) strip();
+    else window.removeEventListener('resize', onResize);
+  };
+  window.addEventListener('resize', onResize);
 }
 
 /** Waits two frames, so a style set now is the start of a transition. */
@@ -250,6 +275,7 @@ function mountLogin(container: HTMLElement, users: LoginUser[], remembered: stri
   /** Removes the chosen user's PIN listeners from the shared form (review 1.0 B1). */
   let disposePanel: (() => void) | null = null;
 
+  layoutTiles(root, tiles.length);
   const setStage = (s: Stage) => (root.dataset.stage = s);
   const scroll = wireLoginScroll(panel);
   wireLoginKeys(panel);

@@ -543,3 +543,10 @@ test('U11: Alles/Niets in a filter group act once, however often someone logged 
     expect(await writes()).toBe(before + 1);
   }
 });
+
+test('55b.1: the PDF viewer shows Dutch text for a file it cannot open', async ({ page }) => {
+  await page.goto('/pdf-viewer.html?file=/geen.pdf');
+  await expect(page.locator('#status')).toHaveText(
+    'Fout bij laden: Er ging iets onverwachts mis. Probeer het opnieuw.',
+  );
+});

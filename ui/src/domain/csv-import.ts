@@ -3,6 +3,7 @@
 // Shared rules of the CSV imports (step 44c, decisions 106-110): vak aliases, the tussenvoegsel
 // strip, Geslacht and Stamklas, and the docent matcher. Pure; the import modals only render.
 
+import type { Vak } from './types';
 import { sectieKeys, sectieNaam, sectieOf, vakSchool, vakTaught } from './vakken';
 
 /** What a Vak cell of a CSV means: a sectie, and the vakken in it that the text names. */
@@ -14,14 +15,20 @@ export interface CsvVak {
 
 /**
  * The vak of a CSV value (any case, surrounding spaces ignored; decision 109, M3 decision 38): the
- * name, vakcode or a CSV name of a vak, or the name or key of a sectie. Null when it names none,
+ * name, a vakcode (also without its leading zeros) or a CSV name of a vak, or the name or key of a sectie. Null when it names none,
  * or vakken of more than one sectie.
  */
 export function vakFromCsv(raw: string | null | undefined, school = vakSchool()): CsvVak | null {
   const text = (raw ?? '').trim().toLowerCase();
   if (!text) return null;
+  const bare = (code: string) => code.replace(/^0+(?=\d)/, '');
+  const isCode = /^\d+$/.test(text);
+  const named = (key: string, vak: Vak) =>
+    [key, vak.naam, ...(vak.csv ?? [])].some((x) => x.toLowerCase() === text) ||
+    (isCode &&
+      [key, vak.codes?.havoVwo, vak.codes?.vmbo].some((c) => !!c && bare(c) === bare(text)));
   const vakken = Object.entries(school.vakken ?? {}).flatMap(([key, vak]) =>
-    vak && [key, vak.naam, ...(vak.csv ?? [])].some((x) => x.toLowerCase() === text) ? [key] : [],
+    vak && named(key, vak) ? [key] : [],
   );
   const sectie = sectieKeys(school).find(
     (s) => s.toLowerCase() === text || sectieNaam(s, school).toLowerCase() === text,

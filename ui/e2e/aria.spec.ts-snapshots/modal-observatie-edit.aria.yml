@@ -26,14 +26,23 @@
     - button "Gymnasium" [disabled]
   - text: Vakken
   - group "Vakken":
-    - button "Biologie"
-    - button "Natuurkunde" [disabled] [pressed]
-    - button "Scheikunde"
-    - button "Wiskunde onderbouw"
-    - button "Wiskunde A"
-    - button "Wiskunde B"
-    - button "Wiskunde C"
-    - button "Wiskunde D"
+    - text: Natuurkunde · eigen sectie
+    - group "Natuurkunde · eigen sectie":
+      - button "Natuurkunde" [disabled] [pressed]
+    - text: Biologie
+    - group "Biologie":
+      - button "Biologie"
+    - text: Scheikunde
+    - group "Scheikunde":
+      - button "Scheikunde"
+    - text: Wiskunde
+    - group "Wiskunde":
+      - button "Wiskunde onderbouw"
+      - button "Wiskunde A"
+      - button "Wiskunde B"
+      - button "Wiskunde C"
+      - button "Wiskunde D"
+  - paragraph: Je eigen sectie blijft altijd gekozen. Een vak van een andere sectie mag erbij; die sectie kan dit dan ook gebruiken.
   - text: Jaarlagen
   - group "Jaarlagen":
     - button "1"

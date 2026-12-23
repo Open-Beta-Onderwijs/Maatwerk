@@ -114,9 +114,24 @@ fn periode(v: &Value) -> (u8, i64, String) {
     }
 }
 
-fn stored_number(v: &Value) -> Option<i64> {
+pub(crate) fn stored_number(v: &Value) -> Option<i64> {
     let n = v.get("volgnummer")?;
     n.as_i64().or_else(|| n.as_str()?.trim().parse().ok())
+}
+
+/// The order of the numbers within a category (M3 decision 68): periode, the old number, when it
+/// was made; the id settles a tie. Also for a combination that changes later (`crate::renumber`).
+pub(crate) fn number_order(v: &Value) -> impl Ord + use<> {
+    let made = v
+        .pointer("/_meta/createdAt")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    (
+        periode(v),
+        stored_number(v).unwrap_or(i64::MAX),
+        made.to_owned(),
+        text(v, "id"),
+    )
 }
 
 /// An exam with its groups; no category when it has an error.
@@ -156,7 +171,7 @@ fn settle_all<'a>(
         }
         if groepen.is_empty() {
             plan.notices.push(format!(
-                "{}: toets {code} \"{title}\" past bij geen enkele groep",
+                "{}: toets \"{title}\" (oud nummer {code}) past bij geen enkele groep.",
                 year.name
             ));
         }
@@ -188,17 +203,18 @@ fn left_out(plan: &mut Plan, year: &Year, groups: &[Group], exam: &Exam, groepen
             .iter()
             .filter(|s| exam.scored.contains(*s) && !inside.contains(s))
             .count();
-        let toets = format!("{}: toets {code} \"{title}\"", year.name);
+        let toets = format!("{}: toets \"{title}\" (oud nummer {code})", year.name);
         if n > 0 {
             plan.notices.push(format!(
-                "{toets} krijgt groep {name} niet, maar {n} van de {} leerlingen hebben er een \
-                 score voor",
-                students.len()
+                "{toets} is niet gekoppeld aan groep {name}, maar {n} van de {} leerlingen uit \
+                 die groep {} er wel een score voor. Die scores blijven bewaard.",
+                students.len(),
+                if n == 1 { "heeft" } else { "hebben" }
             ));
         } else if !fits && exam.unscored.contains(&g) {
             plan.notices.push(format!(
-                "{toets} krijgt groep {name} niet: die heeft er geen scores voor en de \
-                 schoolsoorten zijn niet gecombineerd"
+                "{toets} is niet gekoppeld aan groep {name}: die groep heeft er nog geen scores \
+                 voor, en heeft een andere schoolsoort dan de groepen die de toets wel maken."
             ));
         }
     }
@@ -206,20 +222,7 @@ fn left_out(plan: &mut Plan, year: &Year, groups: &[Group], exam: &Exam, groepen
 
 /// Per sectie and category, in the order of the new numbers.
 fn sort(settled: &mut [Settled], year: &Year, school: &SchoolVakken) {
-    // M3 decision 68: periode, the old number, when it was made; the id settles a tie.
-    settled.sort_by_cached_key(|s| {
-        let v = &year.exams[s.exam.index];
-        let made = v
-            .pointer("/_meta/createdAt")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        (
-            periode(v),
-            stored_number(v).unwrap_or(i64::MAX),
-            made.to_owned(),
-            s.exam.id.clone(),
-        )
-    });
+    settled.sort_by_cached_key(|s| number_order(&year.exams[s.exam.index]));
     settled.sort_by(|a, b| {
         let sectie = |s: &Settled| DEFAULT_SECTIES.iter().position(|x| *x == s.exam.sectie);
         sectie(a)

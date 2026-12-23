@@ -13,12 +13,12 @@
   - button "Havo" [disabled] [pressed]
   - button "Vwo" [disabled] [pressed]
   - button "Gymnasium" [disabled]
-  - text: Vak
-  - group "Vak":
-    - button "Biologie" [disabled]
-    - button "Natuurkunde" [disabled] [pressed]
-    - button "Scheikunde" [disabled]
-    - button "Wiskunde" [disabled]
+  - text: Sectie
+  - combobox "Sectie" [disabled]:
+    - option "Biologie"
+    - option "Natuurkunde" [selected]
+    - option "Scheikunde"
+    - option "Wiskunde"
   - text: Leerjaar
   - group "Leerjaar":
     - button "1" [disabled]
@@ -27,9 +27,11 @@
     - button "4" [disabled]
     - button "5" [disabled]
     - button "6" [disabled]
+  - text: Vak
+  - button "Natuurkunde" [disabled] [pressed]
   - text: Docent(en)
   - button "Docent van Natuur"
-  - text: Naam, leerjaar, schoolsoort en vak kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten. Leerlingen
+  - text: Naam, leerjaar, schoolsoort, sectie en vak kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten. Leerlingen
   - button "Alleen leerlingen van jaarlaag 3 tonen"
   - table:
     - rowgroup:

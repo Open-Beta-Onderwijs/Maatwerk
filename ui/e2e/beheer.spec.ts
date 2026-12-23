@@ -45,8 +45,8 @@ test('Gebruikers: 52 px avatars, the amber pill and the action order', async ({ 
   // The sectie roles moved to Instellingen › Secties (step 45, decision 114).
   await expect(page.locator('#voorzitter-list')).toHaveCount(0);
   await openSettings(page, 'secties');
-  await expect(page.locator('#voorzitter-list tbody tr')).toHaveCount(4);
-  await expect(page.locator('#voorzitter-list tbody tr').first()).toContainText('Biologie');
+  await expect(page.locator('#voorzitter-list .sectie-card')).toHaveCount(4);
+  await expect(page.locator('#voorzitter-list .sectie-card').first()).toContainText('Biologie');
 });
 
 test('Instellingen: the admin menu, grouped, one page at a time, remembered (step 53b)', async ({
@@ -65,7 +65,9 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
   ]);
   await expect(nav.locator('.settings-menu__item')).toHaveText([
     'School',
+    'Vakken',
     'Secties',
+    'Combinatievakken / -groepen',
     'Cijfergemiddelden',
     'RTTI-uitleg',
     'Snapshots',
@@ -86,8 +88,7 @@ test('Instellingen: the admin menu, grouped, one page at a time, remembered (ste
   );
   await expect(page.locator('#settings-save')).toBeHidden();
   await nav.locator('[aria-current="page"]').focus();
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('ArrowDown');
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowDown');
   await expect(nav.locator('[aria-current="page"]')).toHaveText('Cijfergemiddelden');
   await page.keyboard.press('End');
   await expect(page.locator('.settings-menu__pane[data-item="programma"]')).toBeVisible();
@@ -289,6 +290,58 @@ test('Instellingen: fields with units, the snapshots with their kind', async ({ 
   await expect(page.locator('.settings-menu__pane:visible .unit-input__unit')).toHaveText([
     'seconden',
   ]);
+});
+
+// M3 decision 87: the notices are on the done screen, and later in the list of the numbers.
+test('The migration: many notices scroll in their box, and the admin finds them later', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  const meldingen = Array.from(
+    { length: 45 },
+    (_, i) =>
+      `2025-2026: toets "Toets ${i + 1}" (oud nummer H4${i + 10}) past bij geen enkele groep.`,
+  );
+  await page.addInitScript((list) => {
+    (window as unknown as { __maatwerkMockMigration: unknown }).__maatwerkMockMigration = {
+      state: 'klaar',
+      report: {
+        backup: 'voor-1.3 2026-12-22 0815.zip',
+        groepen: 12,
+        toetsen: 45,
+        observaties: 3,
+        opdrachten: 4,
+        nummers: [
+          { year: '2025-2026', heading: 'Havo 4', title: 'Golven', before: 'H407', after: 'H401' },
+        ],
+        meldingen: list,
+      },
+    };
+  }, meldingen);
+  await page.goto('/');
+  await expect(
+    page.getByRole('heading', { name: '45 meldingen om na te kijken', level: 2 }),
+  ).toBeVisible();
+  const box = page.getByRole('region', { name: 'Meldingen', exact: true });
+  await expect(box.getByRole('listitem')).toHaveCount(45);
+  const size = await box.evaluate((e) => ({
+    height: e.clientHeight,
+    content: e.scrollHeight,
+    overflowX: e.scrollWidth - e.clientWidth,
+  }));
+  expect(size.height).toBeLessThanOrEqual(260);
+  expect(size.content).toBeGreaterThan(size.height);
+  expect(size.overflowX).toBe(0);
+  await page.getByRole('button', { name: 'Verder naar inloggen' }).click();
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await chooseVak(page, 'nat');
+  await page.locator('.user-badge[data-user-id="admin"]').click();
+  await enterPin(page);
+  await openSettings(page, 'snapshots');
+  await page.getByText('Lijst met oude en nieuwe toetsnummers').click();
+  await expect(page.locator('.inst-migratie tbody tr')).toHaveText([/Golven\s*H407\s*H401/]);
+  await expect(page.locator('.inst-migratie li')).toHaveCount(45);
 });
 
 test('Instellingen: printed copies per school year, Opruimen after a confirm (step 41)', async ({
@@ -591,6 +644,9 @@ test('Instellingen › RTTI uitleg: the admin picks the vak in the pane (step 45
   // A change asks first when there is unsaved text.
   await page.locator('textarea[data-uitleg="R"]').fill('Biologie-uitleg');
   await vak.locator('.csel-trigger').click();
+  // A sectie with several vakken is named with each (M3 decision 69).
+  await expect(vak.locator('.csel-option[data-value="1024"]')).toHaveText('Wiskunde · Wiskunde A');
+  await expect(vak.locator('.csel-option[data-value="1028"]')).toHaveText('Scheikunde');
   await vak.locator('.csel-option[data-value="x-wisob"]').click();
   const ask = page.getByRole('alertdialog', { name: 'Wijzigingen opslaan?' });
   await ask.getByRole('button', { name: 'Niet opslaan' }).click();
@@ -709,13 +765,13 @@ test('Instellingen: two pages of one file save one after the other; another PC k
   expect(saved.motto).toBe('Samen verder');
   expect(rolesOf(saved)).toEqual({ bio: { voorzitter: TEACHER }, nat: { voorzitter: TEACHER } });
 
-  // The same role changed on both sides: a conflict, nothing written.
+  // The same role changed on both sides while the page is open: a conflict, nothing written.
+  await settingsItem(page, 'secties');
   await withMock(
     page,
     (m, s) => m.externalWriteText('school.json', JSON.stringify(s)),
     withRoles(saved, { bio: { voorzitter: TEACHER } }),
   );
-  await settingsItem(page, 'secties');
   await page.locator('#vz-nat').selectOption('');
   await page.locator('#settings-save').click();
   await expect(page.locator('.toast').last()).toContainText('intussen door iemand anders');

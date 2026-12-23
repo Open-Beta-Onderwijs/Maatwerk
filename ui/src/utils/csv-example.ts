@@ -4,6 +4,7 @@
 // opslaan…" as a file to fill in (semicolons, as Dutch Excel writes them; the
 // import also takes commas). The names are made up.
 
+import { userMessage } from '../bridge/errors';
 import { parseCSV } from '../domain/csv';
 import { esc } from './html';
 import type { Toast } from '../shell/toast';
@@ -91,7 +92,7 @@ export function wireCsvExample(
       const path = await api.saveTextAs(example.file, example.text);
       if (path) toast(`Opgeslagen: ${path}`, 'success');
     } catch (e) {
-      toast(e instanceof Error ? e.message : String(e), 'error');
+      toast(userMessage(e), 'error');
     }
   });
 }

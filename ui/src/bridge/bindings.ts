@@ -150,6 +150,28 @@ export const commands = {
 	 */
 	observatieUsage: () => typedError<Value, CommandError>(__TAURI_INVOKE("observatie_usage")),
 	/**
+	 *  What uses each vak and sectie, over every year (M3 decision 70): counts only, for the admin's
+	 *  Instellingen › Vakken and Secties. Typed in the UI as `SchoolUsage`.
+	 */
+	schoolUsage: () => typedError<Value, CommandError>(__TAURI_INVOKE("school_usage")),
+	/**
+	 *  Bijlage VI and the vak pairs that never go together, for Instellingen › Vakken and
+	 *  Combinatievakken (M3 decisions 33, 61). Shipped with the app, nothing of the school. Typed in the
+	 *  UI as `VakCatalogue` (`ui/src/domain/vak-catalogue.ts`).
+	 */
+	vakCatalogue: () => typedError<Value, CommandError>(__TAURI_INVOKE("vak_catalogue")),
+	/**
+	 *  The new toetsnummers of this school year when `school.json` becomes `school`, or those that put
+	 *  double numbers right (`school` null): the list to confirm (M3 decision 90). Writes nothing.
+	 *  Typed in the UI as `HernummerPlan`.
+	 */
+	renumberPlan: (school: Value | null) => typedError<Value, CommandError>(__TAURI_INVOKE("renumber_plan", { school })),
+	/**
+	 *  Saves `school` and the confirmed numbers; nothing when `controle` is no longer that of the list
+	 *  (then the new list comes back). Typed in the UI as `HernummerUitkomst`.
+	 */
+	renumberApply: (school: Value | null, controle: string) => typedError<Value, CommandError>(__TAURI_INVOKE("renumber_apply", { school, controle })),
+	/**
 	 *  Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 	 *  listings skip them and writes to them are refused until the admin restores them.
 	 */
@@ -414,6 +436,11 @@ export const commands = {
 	migrationCheck: () => typedError<DataCheck, CommandError>(__TAURI_INVOKE("migration_check")),
 	/**  "Map openen" on the screen of a failed migration. */
 	migrationOpenFolder: () => typedError<null, CommandError>(__TAURI_INVOKE("migration_open_folder")),
+	/**
+	 *  What the migration of this folder did, to look up later (Instellingen › Snapshots, M3 decision
+	 *  87); `null` for a folder that started in 1.3. The admin only.
+	 */
+	migrationReport: () => typedError<MigrationReport | null, CommandError>(__TAURI_INVOKE("migration_report")),
 };
 
 /** Events */
@@ -748,6 +775,8 @@ export type MigrationReport = {
 	observaties: number,
 	opdrachten: number,
 	nummers: MigrationNumber[],
+	/**  To look at, a Dutch sentence each (M3 decision 87). */
+	meldingen: string[],
 };
 
 export type MigrationState = 

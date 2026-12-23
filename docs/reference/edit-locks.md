@@ -66,6 +66,8 @@ Notes:
 
 Notes:
 
+- An unknown vak (no `vak`) can be filled in while the group has students, by the admin; after that
+  it stays (M3 decision 63). Groep bewerken asks first.
 - Removing a student from a group changes who may edit their scores (rights depend on group
   membership), but leaves their scores. Probably fine; worth a conscious decision.
 - `Store.deleteGroup` (`store.js:673`) has no check itself.
@@ -156,6 +158,28 @@ Notes:
 Nothing depends on an opdracht's record after a rapport is made (the rapport copies in
 `rapporten/` are standalone), so no lock seems needed. Only the link with observaties (2.6) is
 loose.
+
+### 2.8 Vakken and secties (`school.json`, 1.3, M3.3)
+
+`locks::school`, under the commit lock; it reads every year and fails closed.
+
+- A vak that a group, exam, observatie or opdracht of any year names is not removed and does not
+  leave its sectie (M3 decision 70). A vak without a sectie can always get one.
+- A sectie is removed only without vakken, users who log in for it (deactivated ones too), score
+  files, groups, exams and rubrics (M3 decision 92). An empty score folder does not count.
+- A combination that the groups or vakken of one exam share stays (M3 decision 62).
+- A write that moves an exam to another category is refused, because its number would stay behind:
+  it goes through `renumber_plan` and `renumber_apply` (M3 decision 90). The first makes the list
+  of old and new numbers and writes nothing. The second makes it again; when it is no longer the
+  confirmed list it writes nothing and returns the new one. Otherwise it saves `school.json`
+  (compare-and-swap on `_meta.rev`) and then `volgnummer` in each exam of the current school
+  year. An exam that got another number or category meanwhile keeps what is there. Stopped
+  halfway, the combination holds. After a merge numbers can be double: `renumber_plan` without a
+  school finds those, and applying it finishes the work ("Nummers herstellen"). After a split
+  there may be gaps, as after a removed exam; those stay.
+- A write that touches no vakken, jaarlagen, schoolsoorten, letters or combinations (a name, an
+  emoji, the voorzitter, the gastaccount, "Accepteren") reads no other file, so an unreadable one
+  does not stop it.
 
 ## 3. Summary of gaps
 

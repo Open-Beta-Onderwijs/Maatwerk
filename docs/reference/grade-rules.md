@@ -158,7 +158,7 @@ affected (always afronden 1).
 - **Rapport exclusions:** a student with only N or only an override gets no rapport (B10).
 - **Ranking (T9):** the text says "beste 33%" but is about the top 10%; "beste 67%" is about the
   next 10%. 25 grades: 2 and 3 students. 30 grades: 3 and 3. Shown from 10 grades (the comment says 3).
-- **Trend (decision 12, spec 2.4):** best attempt of the most recent counted test minus the
+- **Trend (decision 12, spec 2.4):** best attempt of the most recent counted test (decision 34) minus the
   weighted year average as shown (decision 33); `|d| < 0,5` level, `0,5..1,0` slight, above 1,0
   strong.
 
@@ -192,7 +192,8 @@ Filled in as the user answers (2026-11-08).
 11. **Mean and SD:** divide by n; one student gives SD 0,0 on every screen, including the grid.
 12. **Populations:** as in section 3. Grid average Totaal uses real half points and the max of the
     normal questions (B4); jaarlaag SE peers come from the student's own last year (B16).
-13. **Trend:** most recent = highest volgnummer in the selected year among the student's tests
+13. **Trend** (the choice of the most recent test is replaced by decision 34): most recent =
+    highest volgnummer in the selected year among the student's tests
     with a grade and weging above 0; d = the two rounded numbers on screen; levels from spec 2.4
     (+0,4 level, +0,5 and +1,0 slight, +1,1 strong). One test: level. No grade: no arrow. Until
     55b the average in `d` was always at one decimal; decision 33 takes the shown one.
@@ -281,3 +282,20 @@ Filled in as the user answers (2026-11-08).
     | 7,8        | 7,45        | afronden 0 | 7     | 0,3 level       | 0,8 slightUp |
     | 5,0        | 5,49        | afronden 0 | 5     | −0,5 slightDown | 0,0 level    |
     | 8,0        | 7,25        | afronden 1 | 7,3   | 0,7 slightUp    | 0,7 slightUp |
+
+34. **The trend's most recent test goes by periode (user, 2026-12-23, M3 decision 94):** the test with
+    the highest toetsnummer (volgnummer) in the last periode in which the student has a grade. A
+    teacher may add a test of an earlier periode later; it then has a higher number, but is not the
+    last. Which tests count is unchanged (decisions 13, 31, 32: a grade, weging above 0, not
+    diagnostic), and so is the calculation (decision 33). A family has the periode of its original,
+    as it has its volgnummer: a herkansing in a later periode does not move the test. A test without
+    a periode keeps its place by volgnummer: it is the last only when its number is higher than that
+    of the test found by the rule. New toetsnummers (M3 decision 90) can change the last test only
+    within one periode, or next to a test without a periode; the first is accepted (user, 2026-12-23).
+
+    | Tests of the student (periode, toetsnummer: grade)  | Last before | Last now |
+    | --------------------------------------------------- | ----------- | -------- |
+    | 1, 301: 6,0; 2, 302: 8,0; 1, 303 (added later): 4,0 | 4,0         | 8,0      |
+    | 1, 303: 6,0; 2, 301: 8,0; 3, 302: no grade          | 6,0         | 8,0      |
+    | 1, 304: 5,0; 2, 303: 8,0; 2, 302: 7,0               | 5,0         | 8,0      |
+    | 1, 303: 6,0; 2, 302: 8,0; none, 304: 4,0            | 4,0         | 4,0      |

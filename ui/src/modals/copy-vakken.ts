@@ -5,7 +5,7 @@
 // the dialog of "Kopiëren naar mijn vak" (the vakken, and the versions of a group since step 52).
 
 import { openDialog } from '../components/dialog';
-import { vakkenOf } from '../domain/vakken';
+import { sectieNaam, vakkenOf } from '../domain/vakken';
 import { chipField, readChips, wireChips } from './obs-opd-fields';
 import { readVersionPick, wireVersionPick } from './version-pick';
 
@@ -18,7 +18,7 @@ export const asksVakken = (sectie: string): boolean => vakkenOf(sectie).length >
 /** The chips of the sectie's vakken (none on), with a hint; read them back with `readCopyVakken`. */
 export function copyVakkenField(sectie: string): string {
   const items = vakkenOf(sectie).map(([key, vak]) => [key, vak.naam] as const);
-  return `${chipField({ label: 'Vakken', id: GROUP, attr: ATTR, items, selected: [] })}
+  return `${chipField({ label: `Vakken van ${sectieNaam(sectie)}`, id: GROUP, attr: ATTR, items, selected: [] })}
     <p class="hint">Kies minstens één vak: daarmee past de kopie bij de toetsen van dat vak.</p>`;
 }
 

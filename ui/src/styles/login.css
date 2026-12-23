@@ -15,8 +15,17 @@
   --accent-soft: color-mix(in srgb, var(--login-ink) 8%, transparent);
   --accent-ring: color-mix(in srgb, var(--login-ink) 20%, transparent);
   --on-accent: #ffffff;
-  /* The chosen-state vak tile size (step 49 design 1): 112, below 1100 px it shrinks. */
-  --vak: 112px;
+  /* The sectie tiles (M3 board 113 A): rows of seven, under 1200 px of five. `--rows-7`,
+     `--rows-5` and `--strip-rows` come from login.ts. */
+  --tile: 144px;
+  --tile-gap: 16px;
+  --tile-cols: 7;
+  --tile-rows: var(--rows-7, 1);
+  --mark-h: 238px;
+  --start-top: max(
+    24px,
+    calc((100vh - var(--mark-h) - var(--tile-rows) * (var(--tile) + var(--tile-gap))) / 2 - 10px)
+  );
   position: fixed;
   inset: 0;
   overflow: hidden;
@@ -36,8 +45,8 @@
 /* ── Small logo, top left (stages vak and user) ───────────────────────────── */
 .login-brand {
   position: absolute;
-  top: 22px;
-  left: 28px;
+  top: 20px;
+  left: 24px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -45,23 +54,19 @@
   transition: opacity 0.5s var(--login-ease);
 }
 .login-brand-icon {
-  width: 30px;
-  height: 30px;
-}
-.login-brand-word {
-  height: 19px;
-  width: auto;
+  width: 36px;
+  height: 36px;
 }
 .login:not([data-stage='start']) .login-brand {
   opacity: 1;
 }
 
-/* ── Wordmark and "Kies je vak" (stage start) ─────────────────────────────── */
+/* ── Wordmark and "Kies je sectie" (stage start) ─────────────────────────────── */
 .login-mark {
   position: absolute;
   left: 0;
   right: 0;
-  top: max(24px, calc(50% - 250px));
+  top: var(--start-top);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -77,7 +82,8 @@
 }
 .login-mark-hint {
   margin: 0;
-  font-size: 16px;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--muted);
 }
 .login:not([data-stage='start']) .login-mark {
@@ -85,15 +91,24 @@
   transform: translateY(-40px);
 }
 
-/* ── Vak tiles ────────────────────────────────────────────────────────────── */
+/* ── Sectie tiles; after the choice a strip of small buttons at the top ─────── */
 .login-tiles {
   position: absolute;
   left: 0;
   right: 0;
-  top: max(300px, calc(50% + 30px));
+  /* The padding leaves room for the focus ring and the shadow of a list that scrolls. */
+  top: calc(var(--start-top) + var(--mark-h) - 8px);
+  max-height: calc(100vh - var(--start-top) - var(--mark-h) - 44px);
+  padding: 8px
+    max(
+      8px,
+      calc((100% - var(--tile-cols) * var(--tile) - (var(--tile-cols) - 1) * var(--tile-gap)) / 2)
+    );
+  overflow-y: auto;
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 22px;
+  gap: var(--tile-gap);
   transition:
     top 0.5s var(--login-ease),
     gap 0.5s var(--login-ease),
@@ -101,8 +116,11 @@
     visibility 0s;
 }
 .login:not([data-stage='start']) .login-tiles {
-  top: 84px;
-  gap: calc(var(--vak) / 8);
+  top: 16px;
+  max-height: none;
+  padding: 0 84px;
+  overflow: visible;
+  gap: 6px;
 }
 .login[data-stage='user'] .login-tiles {
   opacity: 0;
@@ -114,17 +132,17 @@
 }
 
 .login-tile {
-  width: 200px;
-  height: 200px;
+  width: var(--tile);
+  height: var(--tile);
   flex: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  padding: 0;
+  gap: 8px;
+  padding: 0 4px;
   border: 2px solid var(--border);
-  border-radius: 20px;
+  border-radius: 18px;
   background: var(--surface);
   color: var(--text);
   font: inherit;
@@ -148,59 +166,79 @@
   outline-offset: 2px;
 }
 .login-tile .subject-emoji {
-  font-size: 64px;
+  font-size: 44px;
   line-height: 1;
   transition: font-size 0.5s var(--login-ease);
 }
 .login-tile .subject-label {
-  font-size: 18px;
+  max-width: 100%;
+  font-size: 14px;
   font-weight: 600;
-  transition: font-size 0.5s var(--login-ease);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
-.login-tile-none {
-  font-size: 12px;
+.login-tile-none,
+.login-tile-last {
+  font-size: 11px;
   color: var(--muted);
 }
 .login-tile:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
-/* The previous login's vak, on the start stage (step 35). */
+/* The previous login's sectie, on the start stage (step 35). */
 .login[data-stage='start'] .login-tile--last {
   border-color: var(--login-ink);
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
-}
-.login-tile-last {
-  font-size: 12px;
-  color: var(--muted);
-}
-.login:not([data-stage='start']) .login-tile-last {
-  display: none;
 }
 .login-tile[aria-pressed='true'] {
   border-color: var(--login-picked);
   box-shadow: 0 6px 18px rgba(16, 24, 40, 0.12);
 }
 .login:not([data-stage='start']) .login-tile {
-  width: var(--vak);
-  height: var(--vak);
-  border-radius: calc(var(--vak) * 0.125);
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-direction: row;
   gap: 6px;
+  padding: 0;
+  border-radius: 12px;
+}
+.login:not([data-stage='start']) .login-tile[aria-pressed='true'] {
+  width: max-content;
+  padding: 0 12px;
 }
 .login:not([data-stage='start']) .login-tile .subject-emoji {
-  font-size: calc(var(--vak) * 0.29);
+  font-size: 20px;
 }
 .login:not([data-stage='start']) .login-tile .subject-label {
+  max-width: 180px;
+  overflow: hidden;
   font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
+/* The strip shows the emoji only; the name stays for a screen reader (and as the tooltip). */
+.login:not([data-stage='start']) .login-tile:not([aria-pressed='true']) .subject-label,
 .login:not([data-stage='start']) .login-tile-none {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.login:not([data-stage='start']) .login-tile-last {
   display: none;
 }
 .login[data-stage='vak'] .login-tile:not([aria-pressed='true']):not(:disabled) {
   opacity: 0.7;
 }
+.login[data-stage='vak'] .login-tile:not(:disabled):is(:hover, :focus-visible) {
+  opacity: 1;
+}
 
-/* ── Users of the chosen vak (step 49, docs/archive/phase-2/design/step-49-login.md) ── */
+/* ── Users of the chosen sectie (step 49, docs/archive/phase-2/design/step-49-login.md) ── */
 .login-users {
   --tile-w: 96px;
   --tile-gap: 24px;
@@ -209,7 +247,7 @@
   /* Between the groups of the second row, Gast and Beheer too (decision 158). */
   --second-gap: 112px;
   position: absolute;
-  top: 236px;
+  top: calc(108px + (var(--strip-rows, 1) - 1) * 50px);
   bottom: 48px;
   left: 50%;
   width: min(960px, calc(100% - 96px));
@@ -553,35 +591,45 @@
   text-decoration: underline;
 }
 
-/* ── Narrow window (design 1, 2): square vak tiles that shrink, smaller user tiles ── */
-@media (max-width: 1099px) {
+/* ── Narrow window: five smaller tiles in a row, smaller user tiles ─────────── */
+@media (max-width: 1199px) {
   .login {
-    --vak: clamp(80px, 9.37vw, 112px);
+    --tile: 132px;
+    --tile-gap: 14px;
+    --tile-cols: 5;
+    --tile-rows: var(--rows-5, 1);
   }
-  .login:not([data-stage='start']) .login-tile {
-    gap: 4px;
-    padding: 4px;
+  .login[data-stage='start'] .login-tile {
+    padding: 0 2px;
   }
-  .login:not([data-stage='start']) .login-tile .subject-label {
-    font-size: 12px;
+  .login[data-stage='start'] .login-tile .subject-label {
+    font-size: 13px;
   }
+}
+/* A low window: a smaller wordmark, so more tiles fit before they scroll. */
+@media (max-height: 740px) {
+  .login {
+    --mark-h: 162px;
+  }
+  .login-mark {
+    gap: 16px;
+  }
+  .login-wordmark {
+    width: 260px;
+  }
+}
+@media (max-width: 1099px) {
   .login-users {
     --tile-w: 84px;
     --tile-gap: 16px;
     --tile-row-gap: 14px;
     --av-login: 64px;
     --second-gap: 80px;
-    top: calc(84px + var(--vak) + 28px);
     width: min(960px, calc(100% - 80px));
   }
 }
-@media (max-width: 981px) {
-  .login:not([data-stage='start']) .login-tile .subject-label {
-    font-size: 11px;
-  }
-}
 
-/* ── Dark theme: the band (design 6; the selected vak: --login-picked) ────── */
+/* ── Dark theme: the band (design 6; the selected sectie: --login-picked) ────── */
 :root[data-theme='dark'] .login-track {
   background: var(--surface-2);
 }

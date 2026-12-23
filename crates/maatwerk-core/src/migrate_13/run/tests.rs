@@ -443,6 +443,23 @@ fn the_check_finds_what_is_not_converted() {
     let report = done(migrate(&s, "PC-1"));
     let named = |n: &&String| n.contains("2026-2027/exams/e9.json");
     assert_eq!(report.plan.notices.iter().filter(named).count(), 1);
+    // M3 decision 87: also when somebody looks it up later.
+    assert_eq!(finished(&s).unwrap(), Some(report));
+}
+
+/// M3 decision 87: the numbers and the notices can be looked up after the run.
+#[test]
+fn the_report_of_a_finished_run_stays() {
+    let (_t, s) = folder();
+    write(&s, "templates/rtti/x_1.json", &json!({ "R": "tekst" }));
+    assert_eq!(finished(&s).unwrap(), None);
+    let report = done(migrate(&s, "PC-1"));
+    assert_eq!(report.plan.notices.len(), 1, "{:#?}", report.plan.notices);
+    assert!(!report.plan.exams.is_empty());
+    let mut later = finished(&s).unwrap().unwrap();
+    // Not stored: only the dry run prints the weighed pairs.
+    later.plan.pairs.clone_from(&report.plan.pairs);
+    assert_eq!(later, report);
 }
 
 /// Review M3.2 m7: a PC that slept while another one took over stops writing.

@@ -123,6 +123,16 @@ describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
     });
   });
 
+  it('the last test for the trend is by periode, then volgnummer (M3 decision 94)', () => {
+    const exams = [
+      test('a', 303, { periode: '1' }),
+      test('b', 301, { periode: '2' }),
+      test('c', 302, { periode: '3' }),
+    ];
+    const n = vakNumbers(folder(exams, { x: { a: 4, b: 8 } }), YEAR, 'nat', readFormats(null));
+    expect(n.students.x!.trend).toEqual({ last: 8, average: 6, d: 2, level: 'strongUp' });
+  });
+
   it('a diagnostic test with a weging does not count, an override outside 1-10 does (m36)', () => {
     const exams = [test('a', 1), test('d', 2, { diagnostic: true }), test('o', 3)];
     const grades = { x: { a: 6, d: 3 }, y: { a: 6, o: 65 } };

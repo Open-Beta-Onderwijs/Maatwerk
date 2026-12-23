@@ -13,7 +13,9 @@
   - navigation "Instellingen":
     - text: School
     - button "School"
+    - button "Vakken"
     - button "Secties"
+    - button "Combinatievakken / -groepen"
     - button "Cijfergemiddelden"
     - button "RTTI-uitleg"
     - text: Gegevens
@@ -23,62 +25,103 @@
     - button "Editor en AI"
   - region "Secties":
     - heading "Secties" [level=3]
-    - paragraph: "Voorzitter en secretaris van een vak wijzigen alle scores van dat vak en de leerlingen en docenten van de groepen. Ze loggen in met een eigen pincode via een eigen badge. Gastaccount: leest alles van het vak zonder pincode en wijzigt niets."
-    - table:
-      - rowgroup:
-        - row "Vak Sectievoorzitter Sectiesecretaris Gastaccount":
-          - columnheader "Vak"
-          - columnheader "Sectievoorzitter"
-          - columnheader "Sectiesecretaris"
-          - columnheader "Gastaccount"
-      - rowgroup:
-        - row "Biologie Geen Geen Gastaccount Biologie":
-          - rowheader "Biologie"
-          - cell "Geen":
-            - combobox "Sectievoorzitter Biologie":
-              - option "Geen" [selected]
-              - option "Docent Leven"
-          - cell "Geen":
-            - combobox "Sectiesecretaris Biologie":
-              - option "Geen" [selected]
-              - option "Docent Leven"
-          - cell "Gastaccount Biologie":
-            - switch "Gastaccount Biologie"
-            - text: ""
-        - row "Natuurkunde Geen Geen Gastaccount Natuurkunde":
-          - rowheader "Natuurkunde"
-          - cell "Geen":
-            - combobox "Sectievoorzitter Natuurkunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Geen":
-            - combobox "Sectiesecretaris Natuurkunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Gastaccount Natuurkunde":
-            - switch "Gastaccount Natuurkunde"
-            - text: ""
-        - row "Scheikunde Geen Geen Gastaccount Scheikunde":
-          - rowheader "Scheikunde"
-          - cell "Geen":
-            - combobox "Sectievoorzitter Scheikunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Geen":
-            - combobox "Sectiesecretaris Scheikunde":
-              - option "Geen" [selected]
-              - option "Docent van Natuur"
-          - cell "Gastaccount Scheikunde":
-            - switch "Gastaccount Scheikunde"
-            - text: ""
-        - row "Wiskunde Geen Geen Gastaccount Wiskunde":
-          - rowheader "Wiskunde"
-          - cell "Geen":
-            - combobox "Sectievoorzitter Wiskunde":
-              - option "Geen" [selected]
-          - cell "Geen":
-            - combobox "Sectiesecretaris Wiskunde":
-              - option "Geen" [selected]
-          - cell "Gastaccount Wiskunde":
-            - switch "Gastaccount Wiskunde"
-            - text: ""
+    - paragraph: Een sectie is waarvoor docenten inloggen. Ze bevat één of meer vakken; elk vak hoort bij precies één sectie. Voorzitter en secretaris wijzigen alle scores van de sectie; het gastaccount leest alles zonder pincode.
+    - button "+ Sectie toevoegen"
+    - region "Sectie Biologie":
+      - button "Naam en emoji van Biologie wijzigen": 🌱
+      - heading "Biologie" [level=4]
+      - text: bio · 1 docent
+      - button "Meer acties voor Biologie"
+      - text: Vakken, in deze volgorde
+      - list:
+        - listitem:
+          - button "Biologie verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Biologie \d+ klas 1-6 —/
+      - button "+ Vak toevoegen"
+      - text: Voorzitter
+      - combobox "Sectievoorzitter Biologie":
+        - option "Geen" [selected]
+        - option "Docent Leven"
+      - text: Secretaris
+      - combobox "Sectiesecretaris Biologie":
+        - option "Geen" [selected]
+        - option "Docent Leven"
+      - text: Gastaccount
+      - switch "Gastaccount Biologie"
+      - text: Gastaccount Biologie Uit
+    - region "Sectie Natuurkunde":
+      - button "Naam en emoji van Natuurkunde wijzigen": ⚡
+      - heading "Natuurkunde" [level=4]
+      - text: nat · 1 docent
+      - button "Meer acties voor Natuurkunde"
+      - text: Vakken, in deze volgorde
+      - list:
+        - listitem:
+          - button "Natuurkunde verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Natuurkunde \d+ klas 1-6 —/
+      - button "+ Vak toevoegen"
+      - text: Voorzitter
+      - combobox "Sectievoorzitter Natuurkunde":
+        - option "Geen" [selected]
+        - option "Docent van Natuur"
+      - text: Secretaris
+      - combobox "Sectiesecretaris Natuurkunde":
+        - option "Geen" [selected]
+        - option "Docent van Natuur"
+      - text: Gastaccount
+      - switch "Gastaccount Natuurkunde"
+      - text: Gastaccount Natuurkunde Uit
+    - region "Sectie Scheikunde":
+      - button "Naam en emoji van Scheikunde wijzigen": ⚗️
+      - heading "Scheikunde" [level=4]
+      - text: schk · 1 docent
+      - button "Meer acties voor Scheikunde"
+      - text: Vakken, in deze volgorde
+      - list:
+        - listitem:
+          - button "Scheikunde verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Scheikunde \d+ klas 1-6 —/
+      - button "+ Vak toevoegen"
+      - text: Voorzitter
+      - combobox "Sectievoorzitter Scheikunde":
+        - option "Geen" [selected]
+        - option "Docent van Natuur"
+      - text: Secretaris
+      - combobox "Sectiesecretaris Scheikunde":
+        - option "Geen" [selected]
+        - option "Docent van Natuur"
+      - text: Gastaccount
+      - switch "Gastaccount Scheikunde"
+      - text: Gastaccount Scheikunde Uit
+    - region "Sectie Wiskunde":
+      - button "Naam en emoji van Wiskunde wijzigen": 📐
+      - heading "Wiskunde" [level=4]
+      - text: wi · 0 docenten
+      - button "Meer acties voor Wiskunde"
+      - text: Vakken, in deze volgorde
+      - list:
+        - listitem:
+          - button "Wiskunde onderbouw verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: Wiskunde onderbouw x-wisob klas 1-3 —
+        - listitem:
+          - button "Wiskunde A verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Wiskunde A \d+ klas 4-6 A/
+        - listitem:
+          - button "Wiskunde B verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Wiskunde B \d+ klas 4-6 B/
+        - listitem:
+          - button "Wiskunde C verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Wiskunde C \d+ klas 4-6 C/
+        - listitem:
+          - button "Wiskunde D verplaatsen (pijl omhoog of omlaag)": ⋮⋮
+          - text: /Wiskunde D \d+ klas 4-6 D/
+      - button "+ Vak toevoegen"
+      - text: Voorzitter
+      - combobox "Sectievoorzitter Wiskunde":
+        - option "Geen" [selected]
+      - text: Secretaris
+      - combobox "Sectiesecretaris Wiskunde":
+        - option "Geen" [selected]
+      - text: Gastaccount
+      - switch "Gastaccount Wiskunde"
+      - text: Gastaccount Wiskunde Uit

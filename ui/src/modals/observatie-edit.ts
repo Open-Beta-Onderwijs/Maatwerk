@@ -33,7 +33,9 @@ import {
   readChips,
   schoolsoortField,
   vakkenField,
+  vakkenProblem,
   wireChips,
+  wireVakken,
 } from './obs-opd-fields';
 
 interface ObsForm extends Observatie {
@@ -153,7 +155,7 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
             placeholder="Bijvoorbeeld: Vergeet nooit te controleren of je de eenheid vergeten bent. Gebruik de GFBA-methode (Gegevens, Formule, Berekening &amp; Antwoord).">${esc(obs.leeradvies ?? '')}</textarea>
         </div>
         ${schoolsoortField('obs-ss-group', obs.schoolsoort ?? [], lock(locked.schoolsoort))}
-        ${vakkenField('obs-subj-group', subjects, lock(locked.vakken))}
+        ${vakkenField('obs-subj-group', subjects)}
         <div class="obs-edit-row">
           ${jaarlagenField('obs-jl-group', obs.jaarlagen ?? [], lock(locked.jaarlagen))}
           ${toetstypeField(isEdit ? obsToetstypes(obs) : ['toets'], usedInTest, isEdit ? obs.id : undefined)}
@@ -221,18 +223,13 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
       });
 
       // The last wiskunde variant a wiskunde link fits stays, whichever one it is.
-      const relockVakken = () => {
-        const subjects = readChips(form, 'obs-subj-group', 'vak');
-        const keep = obsLockedValues(links, initialScope, { ...initialScope, subjects }).vakken;
-        for (const b of form.querySelectorAll<HTMLButtonElement>('#obs-subj-group .chip-btn')) {
-          const on = keep.includes(b.dataset.vak ?? '') && b.classList.contains('selected');
-          b.disabled = on;
-          b.classList.toggle('tog-btn-disabled', on);
-          if (on) b.title = OBS_LOCK_TITLE;
-          else b.removeAttribute('title');
-        }
-      };
-      wireChips(form, ['obs-ss-group', 'obs-subj-group', 'obs-jl-group'], relockVakken);
+      wireVakken(form, 'obs-subj-group', {
+        locks: () => {
+          const subjects = readChips(form, 'obs-subj-group', 'vak');
+          return lock(obsLockedValues(links, initialScope, { ...initialScope, subjects }).vakken);
+        },
+      });
+      wireChips(form, ['obs-ss-group', 'obs-jl-group']);
       // Toetstype: one or both, never none (the last selected one stays on).
       for (const b of form.querySelectorAll<HTMLButtonElement>('.tt-btn:not(:disabled)')) {
         b.addEventListener('click', () => {
@@ -253,7 +250,8 @@ export function openObsModal(existingId: string | null, onSaved: () => void): vo
           const jaarlagen = readChips(form, 'obs-jl-group', 'jl');
           if (!naam) return toast('Vul een naam in.', 'error');
           if (!schoolsoort.length) return toast('Selecteer minstens één schoolsoort.', 'error');
-          if (!subjects.length) return toast('Selecteer minstens één vak.', 'error');
+          const problem = vakkenProblem(subjects);
+          if (problem) return toast(problem, 'error');
           if (!jaarlagen.length) return toast('Selecteer minstens één jaarlaag.', 'error');
           const updated: ObsForm = {
             ...obs,

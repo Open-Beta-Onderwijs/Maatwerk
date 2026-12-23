@@ -2,7 +2,7 @@
 
 // Gebruiker toevoegen / bewerken (admin; design spec 4.9, board 12):
 // Voornaam / Tussenvoegsel / Achternaam; Afkorting + Kleur (12 swatches);
-// Schoolsoort and Vakken chips; Profielfoto with the square crop (F-19,
+// Schoolsoort and Secties chips; Profielfoto with the square crop (F-19,
 // components/photo-crop.ts). The user id is made once, so the photo's name and
 // the user file always match (D28). "Beheerder toevoegen" (M2 decision 30):
 // names, afkorting, kleur and a temporary PIN; the core makes the account (and
@@ -17,6 +17,7 @@ import { mountPhotoCrop } from '../components/photo-crop';
 import { RING_COLOURS } from '../domain/gebruikers';
 import { newPinProblem } from '../domain/accounts';
 import { userMessage } from '../bridge/errors';
+import { sectieEmoji } from '../domain/login';
 import { sectieKeys, sectieNaam } from '../domain/vakken';
 import { READ_ONLY_SAVE_TEXT, isReadOnlyError } from '../services/read-only';
 import { Store, type User } from '../store';
@@ -55,7 +56,7 @@ function chips(kind: 'ss' | 'vak', items: [string, string][], on: string[], off:
   return items
     .map(([key, label]) => {
       const disabled = off.includes(key);
-      return `<button type="button" class="tog-btn tog-btn--control ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
+      return `<button type="button" class="tog-btn chip-btn ${kind}-toggle${on.includes(key) ? ' selected' : ''}${disabled ? ' tog-btn-disabled' : ''}"
         data-${kind}="${esc(key)}" aria-pressed="${on.includes(key)}"${disabled ? ' disabled' : ''}>${esc(label)}</button>`;
     })
     .join('');
@@ -132,12 +133,13 @@ export async function openUserModal(
       )}</div>
     </div>
     <div class="form-group">
-      <span class="form-label">Vakken</span>
+      <span class="form-label">Secties</span>
       <div class="vak-toggle-group">${chips(
         'vak',
-        sectieKeys().map((s) => [s, sectieNaam(s)]),
+        sectieKeys().map((s) => [s, `${sectieEmoji(s)} ${sectieNaam(s)}`]),
         user?.vakken ?? [],
       )}</div>
+      <p class="form-line">Een docent logt per sectie apart in.</p>
     </div>`
     }
     ${

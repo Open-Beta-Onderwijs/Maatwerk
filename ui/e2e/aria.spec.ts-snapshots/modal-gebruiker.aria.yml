@@ -36,11 +36,12 @@
   - button "Havo" [pressed]
   - button "Vwo"
   - button "Gymnasium" [disabled]
-  - text: Vakken
-  - button "Biologie" [pressed]
-  - button "Natuurkunde"
-  - button "Scheikunde"
-  - button "Wiskunde"
+  - text: Secties
+  - button "🌱 Biologie" [pressed]
+  - button "⚡ Natuurkunde"
+  - button "⚗️ Scheikunde"
+  - button "📐 Wiskunde"
+  - paragraph: Een docent logt per sectie apart in.
   - text: Profielfoto (optioneel)
   - group "Uitsnede kiezen":
     - paragraph: Geen foto

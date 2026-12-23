@@ -46,6 +46,7 @@ export const Store = {
   preload: years.preload,
   initSubject: years.initSubject,
   loadYear: years.loadYear,
+  reloadSchoolAndExams: years.reloadSchoolAndExams,
   listYearsSync: session.listYearsSync,
   getConfigSync: session.getConfigSync,
   getConfig: users.getConfig,

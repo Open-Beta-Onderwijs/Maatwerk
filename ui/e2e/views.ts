@@ -95,6 +95,11 @@ const MIGRATION = {
         },
         { year: '2025-2026', heading: '4 havo', title: 'Golven', before: 'H402', after: 'H402' },
       ],
+      // As `migrate_13` writes them (M3 decision 87).
+      meldingen: [
+        '2025-2026: toets "Krachten" (oud nummer H407) is niet gekoppeld aan groep 4hv1, maar 1 van de 24 leerlingen uit die groep heeft er wel een score voor. Die scores blijven bewaard.',
+        'Observatie "Matrix" hoorde bij wiskunde C. De school heeft dat vak niet, dus het is daar weggehaald.',
+      ],
     },
   },
 };
@@ -167,19 +172,27 @@ export const VIEWS: View[] = [
     target: 'page',
     open: (p) => screen(p, name),
   })),
-  // Step 45: Instellingen is a settings menu; one view per page (step 53b: seven pages).
-  ...['school', 'secties', 'gemiddelden', 'rtti', 'snapshots', 'onderhoud', 'programma'].map(
-    (item): View => ({
-      name: `admin-instellingen-${item}`,
-      user: 'admin',
-      target: 'page',
-      open: async (p) => {
-        // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
-        if (item === 'onderhoud') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
-        await openSettings(p, item);
-      },
-    }),
-  ),
+  // Step 45: Instellingen is a settings menu; one view per page.
+  ...[
+    'school',
+    'vakken',
+    'secties',
+    'combinaties',
+    'gemiddelden',
+    'rtti',
+    'snapshots',
+    'onderhoud',
+    'programma',
+  ].map((item): View => ({
+    name: `admin-instellingen-${item}`,
+    user: 'admin',
+    target: 'page',
+    open: async (p) => {
+      // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
+      if (item === 'onderhoud') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+      await openSettings(p, item);
+    },
+  })),
   ...(
     [
       ['leerling-edit', click('leerlingen', '[data-action="edit-student"]')],

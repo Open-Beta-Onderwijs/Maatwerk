@@ -425,3 +425,18 @@
 .s-row__name {
   font-weight: 600;
 }
+
+/* The groups without a vak above the admin's list (M3 decision 93). */
+#groepen-zonder-vak {
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+#groepen-zonder-vak[hidden] {
+  display: none;
+}
+.zonder-vak__groups {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}

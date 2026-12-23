@@ -180,6 +180,19 @@ pub fn begun(storage: &Storage) -> bool {
     }
 }
 
+/// What the run that migrated this folder did, from [`STATE_FILE`]; `None` for a folder that
+/// started in 1.3.
+pub fn finished(storage: &Storage) -> Result<Option<Report>> {
+    if needed(storage)? {
+        return Ok(None);
+    }
+    let state = StateFile::read(storage)?.state;
+    Ok(state.plan.map(|plan| Report {
+        backup: state.backup.unwrap_or_default(),
+        plan,
+    }))
+}
+
 /// Migrates the folder when it is needed. `who` names this PC in the claim; `wait(d)` waits up to
 /// `d` and returns `false` when the app is quitting. Blocking: run it on a background thread.
 pub fn run(
@@ -310,9 +323,16 @@ fn run_claimed(
         Ok(())
     };
     let unknown = crate::locks::unlocked(|| apply(storage, &plan, &mut report, &mut keep_claim))?;
-    plan.notices.extend(unknown.iter().map(|path| {
-        format!("{path} is niet omgezet: het bestand kwam binnen nadat het bijwerken begon")
-    }));
+    if !unknown.is_empty() {
+        plan.notices.extend(unknown.iter().map(|path| {
+            format!(
+                "Het bestand {path} is niet omgezet, omdat het pas binnenkwam toen het bijwerken al \
+                 bezig was. Geef dit door aan de beheerder."
+            )
+        }));
+        // For [`finished`].
+        file.state.plan = Some(plan.clone());
+    }
     file.state.finished_by = Some(who.to_owned());
     file.release(storage)?;
     Ok(Outcome::Done(Box::new(Report {

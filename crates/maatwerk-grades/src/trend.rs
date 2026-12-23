@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! The trend arrow (F-08, decisions 12 of `docs/archive/phase-2/PLAN-2.md` and 13 here, design spec 2.4).
+//! The trend arrow (F-08, decisions 12 of `docs/archive/phase-2/PLAN-2.md`, 13, 33 and 34 of
+//! `docs/reference/grade-rules.md`, design spec 2.4).
 
 use std::cmp::Ordering;
 
@@ -45,29 +46,58 @@ fn level_of(d: f64) -> TrendLevel {
     }
 }
 
-/// The arrow of one student in one year. Most recent = the highest volgnummer among the tests this
-/// student has a grade for, with a weging above 0; `d` uses the two numbers on screen: the grade at
-/// one decimal and the year average under `fmt`, the school's format for it (decision 221).
-/// `None` without such a test.
+/// A counted test the student has a grade for, by its original.
+struct Graded<'a> {
+    periode: Option<f64>,
+    volgnummer: f64,
+    id: &'a str,
+    grade: f64,
+}
+
+impl Graded<'_> {
+    /// By volgnummer; on the same one the id decides, so the file order never does.
+    fn by_number(&self, other: &Self) -> Ordering {
+        self.volgnummer
+            .total_cmp(&other.volgnummer)
+            .then(self.id.cmp(other.id))
+    }
+
+    /// By periode, then as [`Self::by_number`]; only for tests that both have a periode.
+    fn by_periode(&self, other: &Self) -> Ordering {
+        let periode = |g: &Self| g.periode.unwrap_or(0.0);
+        periode(self)
+            .total_cmp(&periode(other))
+            .then_with(|| self.by_number(other))
+    }
+}
+
+/// The most recent test (M3 decision 94): the highest volgnummer in the last periode that has a
+/// grade. A test without a periode has no place in that order; it is the last only when its
+/// volgnummer is higher than that of the test found so.
+fn last_of(graded: Vec<Graded<'_>>) -> Option<Graded<'_>> {
+    let (with, without): (Vec<_>, Vec<_>) = graded.into_iter().partition(|g| g.periode.is_some());
+    let last = with.into_iter().max_by(Graded::by_periode);
+    last.into_iter().chain(without).max_by(Graded::by_number)
+}
+
+/// The arrow of one student in one year. The last grade is that of the most recent test
+/// ([`last_of`]) among those this student has a grade for, with a weging above 0; `d` uses the two
+/// numbers on screen: the grade at one decimal and the year average under `fmt`, the school's
+/// format for it (decision 221). `None` without such a test.
 pub fn trend(exams: &[Exam], rec: &ScoreRecord, fmt: AverageFormat) -> Option<Trend> {
-    let last = families(exams)
+    let graded = families(exams)
         .into_iter()
         .filter(|family| family.head.weight() > 0.0)
         .filter_map(|family| {
-            let grade = best_attempt(rec, &family.attempts)?.grade;
-            Some((
-                family.head.volgnummer.unwrap_or(0.0),
-                &family.head.id,
-                grade,
-            ))
+            Some(Graded {
+                periode: family.head.periode,
+                volgnummer: family.head.volgnummer.unwrap_or(0.0),
+                id: &family.head.id,
+                grade: best_attempt(rec, &family.attempts)?.grade,
+            })
         })
-        // On the same volgnummer the id decides, so the file order never does.
-        .max_by(|a, b| {
-            a.0.partial_cmp(&b.0)
-                .unwrap_or(Ordering::Equal)
-                .then(a.1.cmp(b.1))
-        })?
-        .2;
+        .collect();
+    let last = last_of(graded)?.grade;
     let average = shown_average(year_average(exams, rec)?, fmt);
     let d = clean(last - average);
     Some(Trend {
@@ -244,5 +274,96 @@ mod tests {
         let exams = [exam("a", 101, 1.0), resit, exam("b", 102, 1.0)];
         let t = trend_a1(&exams, &record(&[("a", 4.0), ("a-h", 6.0), ("b", 8.0)])).unwrap();
         assert_eq!((t.last, t.average), (8.0, 7.0));
+    }
+
+    /// `last` of tests given as (id, periode, volgnummer, grade), in both file orders.
+    fn last_grade(tests: &[(&str, Value, u32, Option<f64>)]) -> f64 {
+        let mut exams: Vec<Exam> = tests
+            .iter()
+            .map(|(id, periode, nr, _)| {
+                serde_json::from_value(json!({
+                    "id": id, "periode": periode, "volgnummer": nr, "weging": 1, "questions": []
+                }))
+                .unwrap()
+            })
+            .collect();
+        let grades: Vec<(&str, f64)> = tests.iter().filter_map(|t| Some((t.0, t.3?))).collect();
+        let rec = record(&grades);
+        let last = trend_a1(&exams, &rec).unwrap().last;
+        exams.reverse();
+        assert_eq!(trend_a1(&exams, &rec).unwrap().last, last);
+        last
+    }
+
+    #[test]
+    fn a_test_of_an_earlier_periode_added_later_is_not_the_last() {
+        // M3 decision 94: the periode goes before the volgnummer; as text or as a number.
+        let tests = [
+            ("a", json!("1"), 301, Some(6.0)),
+            ("b", json!("2"), 302, Some(8.0)),
+            ("late", json!(1), 303, Some(4.0)),
+        ];
+        assert_eq!(last_grade(&tests), 8.0);
+    }
+
+    #[test]
+    fn a_later_periode_without_a_grade_does_not_count() {
+        let tests = [
+            ("a", json!("1"), 303, Some(6.0)),
+            ("b", json!("2"), 301, Some(8.0)),
+            ("c", json!("3"), 302, None),
+        ];
+        assert_eq!(last_grade(&tests), 8.0);
+    }
+
+    #[test]
+    fn within_the_last_periode_the_highest_volgnummer_is_the_last() {
+        let tests = [
+            ("z", json!("1"), 304, Some(5.0)),
+            ("b", json!("2"), 303, Some(8.0)),
+            ("a", json!("2"), 302, Some(7.0)),
+        ];
+        assert_eq!(last_grade(&tests), 8.0);
+    }
+
+    #[test]
+    fn new_numbers_do_not_make_a_test_of_an_earlier_periode_the_last() {
+        // The two swap numbers; a jaarlaag in the number does not matter either.
+        for (one, two) in [(301, 302), (302, 301), (401, 301)] {
+            let tests = [
+                ("a", json!("1"), one, Some(6.0)),
+                ("b", json!("2"), two, Some(8.0)),
+            ];
+            assert_eq!(last_grade(&tests), 8.0, "{one} and {two}");
+        }
+    }
+
+    #[test]
+    fn a_test_without_a_periode_keeps_its_place_by_volgnummer() {
+        // As before M3 decision 94: next to the last test of the last periode the number decides.
+        for none in [json!(null), json!(""), json!("SE")] {
+            let tests = |nr| {
+                [
+                    ("a", json!("1"), 303, Some(6.0)),
+                    ("b", json!("2"), 302, Some(8.0)),
+                    ("none", none.clone(), nr, Some(4.0)),
+                ]
+            };
+            assert_eq!(last_grade(&tests(301)), 8.0);
+            assert_eq!(last_grade(&tests(304)), 4.0);
+        }
+    }
+
+    #[test]
+    fn a_resit_does_not_move_its_test_to_a_later_periode() {
+        // The original's periode counts, as its volgnummer does.
+        let exam = |v: Value| serde_json::from_value::<Exam>(v).unwrap();
+        let exams = [
+            exam(json!({"id": "a", "periode": "1", "volgnummer": 301, "weging": 1})),
+            exam(json!({"id": "a-h", "periode": "3", "volgnummer": 301, "parent_id": "a"})),
+            exam(json!({"id": "b", "periode": "2", "volgnummer": 302, "weging": 1})),
+        ];
+        let t = trend_a1(&exams, &record(&[("a", 4.0), ("a-h", 6.0), ("b", 8.0)])).unwrap();
+        assert_eq!(t.last, 8.0);
     }
 }

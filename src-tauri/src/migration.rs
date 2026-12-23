@@ -16,6 +16,7 @@ use specta::Type;
 use tauri::{AppHandle, Runtime, State};
 use tauri_specta::Event;
 
+use crate::commands::{blocking, require_admin};
 use crate::data::{DataCheck, data_check};
 use crate::error::CommandError;
 use crate::state::{Shared, Stop};
@@ -86,6 +87,8 @@ pub struct MigrationReport {
     pub observaties: u32,
     pub opdrachten: u32,
     pub nummers: Vec<MigrationNumber>,
+    /// To look at, a Dutch sentence each (M3 decision 87).
+    pub meldingen: Vec<String>,
 }
 
 impl From<Report> for MigrationReport {
@@ -105,6 +108,7 @@ impl From<Report> for MigrationReport {
                     after: e.after,
                 })
                 .collect(),
+            meldingen: r.plan.notices,
         }
     }
 }
@@ -289,6 +293,18 @@ pub fn migration_status(state: State<'_, Shared>) -> MigrationStatus {
     state.migration.status()
 }
 
+/// What the migration of this folder did, to look up later (Instellingen › Snapshots, M3 decision
+/// 87); `null` for a folder that started in 1.3. The admin only.
+#[tauri::command]
+#[specta::specta]
+pub async fn migration_report(state: State<'_, Shared>) -> Res<Option<MigrationReport>> {
+    blocking(state, |c| {
+        require_admin(c)?;
+        Ok(migrate_13::finished(c.storage()?)?.map(Into::into))
+    })
+    .await
+}
+
 /// "Gegevenscontrole" on the screen of a failed migration.
 #[tauri::command]
 #[specta::specta]
@@ -411,7 +427,10 @@ mod tests {
         let m = Migration::default();
         let report = RefCell::new(Some(Report {
             backup: "voor-1.3.zip".into(),
-            plan: Default::default(),
+            plan: migrate_13::Plan {
+                notices: vec!["Let op.".into()],
+                ..Default::default()
+            },
         }));
         m.run_with(&storage, |_| {
             Ok(Outcome::Done(Box::new(report.take().unwrap())))
@@ -419,6 +438,8 @@ mod tests {
         .unwrap();
         let status = m.status();
         assert_eq!(status.state, MigrationState::Klaar);
-        assert_eq!(status.report.unwrap().backup, "voor-1.3.zip");
+        let report = status.report.unwrap();
+        assert_eq!(report.backup, "voor-1.3.zip");
+        assert_eq!(report.meldingen, ["Let op."]);
     }
 }

@@ -43,15 +43,13 @@ impl Rig {
         );
         let slot = Arc::new(CoreSlot::default());
         let core = slot.set(core);
-        let school = json!({ "naam": "S", "secties": { "nat": { "gast": true } } });
-        core.storage()
-            .unwrap()
-            .write_json(
-                &RelPath::parse("school.json").unwrap(),
-                &school,
-                Expect::Any,
-            )
-            .unwrap();
+        // The seeded school with its vakken (the locks keep them, M3 decision 70).
+        let rel = RelPath::parse("school.json").unwrap();
+        let storage = core.storage().unwrap();
+        let mut school = storage.read_json(&rel).unwrap().unwrap();
+        school["naam"] = json!("S");
+        school["secties"]["nat"]["gast"] = json!(true);
+        storage.write_json(&rel, &school, Expect::Any).unwrap();
         // The app's own folders (the AI data) in the test's folder, never this PC's.
         let mut context = mock_context(tauri::test::noop_assets());
         context.config_mut().app.app_directories_override =
@@ -85,11 +83,13 @@ impl Rig {
                 crate::commands::ensure_year,
                 crate::data::vak_numbers,
                 crate::data::observatie_usage,
+                crate::data::school_usage,
                 crate::data::exam_has_data,
                 crate::data::students_with_data,
                 crate::data::validate_data_folder,
                 crate::data::accept_stamp,
                 crate::auth::list_snapshots,
+                crate::migration::migration_report,
                 crate::auth::snapshot_for_file,
                 crate::auth::rapporten_usage,
                 crate::render::open_data_folder,
@@ -205,7 +205,7 @@ fn a_write_and_read_back_go_through_the_ipc_names() {
     let hash = rig
         .invoke(
             "write_json",
-            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
+            json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat", "vakken": ["1023"] }, "cas": true,
                     "expectedHash": null }),
         )
         .unwrap();
@@ -250,7 +250,7 @@ fn a_gast_reads_but_writes_nothing() {
     rig.login_teacher("nat");
     rig.invoke(
         "write_json",
-        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" }, "cas": true,
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat", "vakken": ["1023"] }, "cas": true,
                 "expectedHash": null }),
     )
     .unwrap();
@@ -448,7 +448,7 @@ fn security_m2_reads_follow_the_rights_and_hide_the_pin_fields() {
     rig.login_teacher("nat");
     rig.invoke(
         "write_json",
-        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat" },
+        json!({ "relPath": "2025-2026/exams/t.json", "data": { "id": "t", "subject": "nat", "vakken": ["1023"] },
                 "cas": true, "expectedHash": null }),
     )
     .unwrap();
@@ -769,9 +769,19 @@ fn m13_session_checked_commands_follow_the_login() {
         let rig = Rig::new();
         let storage = rig.core.storage().unwrap();
         for (rel, value) in &table.files {
-            storage
-                .write_json(&RelPath::parse(rel).unwrap(), value, Expect::Any)
-                .unwrap();
+            let rel = RelPath::parse(rel).unwrap();
+            let mut value = value.clone();
+            if rel.as_str() == "school.json" {
+                // Onto the seeded school, whose vakken stay (M3 decision 70).
+                let mut school = storage.read_json(&rel).unwrap().unwrap();
+                for (key, sectie) in value["secties"].as_object().unwrap() {
+                    for (field, v) in sectie.as_object().unwrap() {
+                        school["secties"][key][field] = v.clone();
+                    }
+                }
+                value = school;
+            }
+            storage.write_json(&rel, &value, Expect::Any).unwrap();
         }
         // What `print_pdf` prints: output 1.
         rig.core

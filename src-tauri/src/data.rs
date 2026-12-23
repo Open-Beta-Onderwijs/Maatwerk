@@ -205,6 +205,72 @@ pub async fn observatie_usage(state: State<'_, Shared>) -> Res<serde_json::Value
     .await
 }
 
+/// Bijlage VI and the vak pairs that never go together, for Instellingen › Vakken and
+/// Combinatievakken (M3 decisions 33, 61). Shipped with the app, nothing of the school. Typed in the
+/// UI as `VakCatalogue` (`ui/src/domain/vak-catalogue.ts`).
+#[tauri::command]
+#[specta::specta]
+pub async fn vak_catalogue() -> Res<serde_json::Value> {
+    let view = maatwerk_core::vakken::catalogue::catalogue().view();
+    serde_json::to_value(view).map_err(|e| CommandError::internal(e.to_string()))
+}
+
+/// The new toetsnummers of this school year when `school.json` becomes `school`, or those that put
+/// double numbers right (`school` null): the list to confirm (M3 decision 90). Writes nothing.
+/// Typed in the UI as `HernummerPlan`.
+#[tauri::command]
+#[specta::specta]
+pub async fn renumber_plan(
+    state: State<'_, Shared>,
+    school: Option<serde_json::Value>,
+) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        let plan = maatwerk_core::renumber::plan(
+            c.storage()?,
+            c.auth.current().as_ref(),
+            school.as_ref(),
+            std::time::SystemTime::now(),
+        )?;
+        serde_json::to_value(plan).map_err(|e| CommandError::internal(e.to_string()))
+    })
+    .await
+}
+
+/// Saves `school` and the confirmed numbers; nothing when `controle` is no longer that of the list
+/// (then the new list comes back). Typed in the UI as `HernummerUitkomst`.
+#[tauri::command]
+#[specta::specta]
+pub async fn renumber_apply(
+    state: State<'_, Shared>,
+    school: Option<serde_json::Value>,
+    controle: String,
+) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        let done = maatwerk_core::renumber::apply(
+            c.storage()?,
+            c.auth.current().as_ref(),
+            school.as_ref(),
+            &controle,
+            std::time::SystemTime::now(),
+        )?;
+        serde_json::to_value(done).map_err(|e| CommandError::internal(e.to_string()))
+    })
+    .await
+}
+
+/// What uses each vak and sectie, over every year (M3 decision 70): counts only, for the admin's
+/// Instellingen › Vakken and Secties. Typed in the UI as `SchoolUsage`.
+#[tauri::command]
+#[specta::specta]
+pub async fn school_usage(state: State<'_, Shared>) -> Res<serde_json::Value> {
+    blocking(state, move |c| {
+        require_admin(c)?;
+        let usage = maatwerk_core::locks::school::school_usage(c.storage()?)?;
+        serde_json::to_value(usage).map_err(|e| CommandError::internal(e.to_string()))
+    })
+    .await
+}
+
 /// Encrypted files that did not open since start ("Gewijzigd buiten Maatwerk", ADR-0012 item 7):
 /// listings skip them and writes to them are refused until the admin restores them.
 #[tauri::command]

@@ -79,11 +79,19 @@ test('Opdracht bewerken: observaties as emoji chips, filtered by the chosen fiel
   expect(all).toBeGreaterThan(0);
   // Every chip has its emoji and its name.
   await expect(chips.first().locator('.opd-obs-chip-icon')).not.toBeEmpty();
-  await page.locator('#op-vak-group [data-vak="1018"]').click();
-  await expect.poll(() => chips.count()).toBeLessThan(all);
-
-  await page.locator('#op-vak-group [data-vak="1018"]').click();
-  await page.locator('#op-vak-group [data-vak="1023"]').click();
+  // The own sectie has one vak: it is on and stays on (M3 board 116 A); another one may join.
+  const eigen = page.locator('#op-vak-group [data-vak="1023"]');
+  await expect(eigen).toHaveAttribute('aria-pressed', 'true');
+  await expect(eigen).toBeDisabled();
+  await expect(eigen).toHaveAttribute('title', 'Je eigen sectie blijft altijd gekozen.');
+  await expect(page.locator('#op-vak-group .vak-sectie__naam').first()).toContainText(
+    'Natuurkunde · eigen sectie',
+  );
+  const bio = page.locator('#op-vak-group [data-vak="1018"]');
+  await bio.click();
+  await expect(bio).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => chips.count()).toBeGreaterThanOrEqual(all);
+  await bio.click();
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
   await page.locator('#op-jl-group [data-jl="3"]').click();
   const first = chips.first();
@@ -125,7 +133,6 @@ test('a double click on Toevoegen adds one opdracht (review 1.0 M9)', async ({ p
   await page.locator('#btn-add-opdracht').click();
   await page.locator('#f-opnam').fill('Dubbel geklikt');
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
-  await page.locator('#op-vak-group [data-vak="1023"]').click();
   await page.locator('#op-jl-group [data-jl="4"]').click();
   // A slow folder, as on a network share: the second click comes while the first saves.
   await page.evaluate(() => {
@@ -156,7 +163,6 @@ test('"Inhoud bewerken in de editor" saves the opdracht and opens the editor', a
   await expect(page.locator('.dlg.modal-opd-edit')).toBeVisible();
   await page.locator('#f-opnam').fill('Direct naar de editor');
   await page.locator('#op-ss-group [data-ss="Havo"]').click();
-  await page.locator('#op-vak-group [data-vak="1023"]').click();
   await page.locator('#op-jl-group [data-jl="4"]').click();
   await page.getByRole('button', { name: 'Inhoud bewerken in de editor' }).click();
   await expect(page.locator('.dlg.modal-opd-edit')).toHaveCount(0);

@@ -64,7 +64,7 @@ export function obsSharedDeleteBlock(
     return 'Deze observatie hoort bij een ander vak: je wijzigt alleen observaties van je eigen vak.';
   return (subjects ?? []).every((s) => vakkenFit([s], vak))
     ? null
-    : 'Deze observatie hoort ook bij een ander vak. Haal je eigen vak eruit, of vraag de beheerder hem te verwijderen.';
+    : 'Deze observatie hoort ook bij een andere sectie. Vraag de beheerder hem te verwijderen.';
 }
 
 /**

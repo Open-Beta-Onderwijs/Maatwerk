@@ -632,6 +632,33 @@ mod tests {
         assert_eq!(n.summaries["a"].grades, [7.0, 7.0]);
     }
 
+    /// M3 decision 94; the mock has the same case.
+    #[test]
+    fn the_last_test_for_the_trend_is_by_periode_then_volgnummer() {
+        let t = |id: &str, nr: u32, periode: &str| {
+            json!({"id": id, "volgnummer": nr, "periode": periode, "weging": 1, "n_term": 1,
+                   "questions": q(10)})
+        };
+        let data = year(
+            vec![t("a", 303, "1"), t("b", 301, "2"), t("c", 302, "3")],
+            vec![(
+                "x",
+                json!({"overrides": {"a": {"cijfer": 4}, "b": {"cijfer": 8}}}),
+            )],
+        );
+        let n = compute(
+            "nat",
+            &data,
+            &[],
+            &[student("x", false)],
+            &[],
+            &HashMap::new(),
+            Formats::default(),
+        );
+        let trend = n.students["x"].trend.unwrap();
+        assert_eq!((trend.last, trend.average, trend.d), (8.0, 6.0, 2.0));
+    }
+
     /// Review 1.0 Q2 (m36, decision 222); the mock has the same case.
     #[test]
     fn a_diagnostic_test_with_a_weging_does_not_count() {

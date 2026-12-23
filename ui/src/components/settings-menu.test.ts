@@ -10,6 +10,7 @@ import {
   settingsMenu,
   type SettingsItem,
 } from './settings-menu';
+import { backendError } from '../bridge/errors';
 import { setSaveReporter } from './button';
 
 const reported: unknown[] = [];
@@ -121,6 +122,22 @@ describe('settingsMenu', () => {
     ]);
     await menu.ready;
     expect(menu.pane('x')!.textContent).toBe('Laden mislukt: kapot');
+  });
+
+  it("never shows the backend's own English text in a failed pane (55b.1)", async () => {
+    const menu = settingsMenu('t', [
+      {
+        id: 'x',
+        label: 'X',
+        render: () => {
+          throw backendError('io', 'cannot read C:/data/school.json');
+        },
+      },
+    ]);
+    await menu.ready;
+    const text = menu.pane('x')!.textContent;
+    expect(text).toContain('Laden mislukt: Het bestand kon niet worden gelezen');
+    expect(text).not.toContain('C:/data');
   });
 
   it('opens an item by an old id (aliases, step 53b)', async () => {
@@ -238,6 +255,23 @@ describe('settingsMenu', () => {
       expect(await menu.resolveLeave()).toBe(true);
       expect(askSave).toHaveBeenCalledTimes(3);
     });
+  });
+
+  it('builds a page again when what it was built from changed', async () => {
+    const render = vi.fn();
+    let version = 1;
+    const list = items(render);
+    list[0]!.version = () => version;
+    const menu = settingsMenu('t', list);
+    document.body.append(menu.element);
+    await menu.ready;
+    await menu.select('b');
+    await menu.select('a');
+    expect(render).toHaveBeenCalledTimes(2);
+    version = 2;
+    await menu.select('b');
+    await menu.select('a');
+    expect(render.mock.calls.map(([id]) => id as string)).toEqual(['a', 'b', 'a']);
   });
 
   it('offers the same items in the narrow-window select', async () => {

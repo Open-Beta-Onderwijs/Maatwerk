@@ -1,0 +1,163 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+import { describe, expect, it } from 'vitest';
+import type { VakSchool } from '../../domain/vakken';
+import { TEST_SCHOOL } from '../../../tests/test-school';
+import type { LockFiles } from './mock-locks';
+import { guardSchool, renumberDraft, schoolUsage, vakCatalogue } from './mock-school';
+
+// The cases of maatwerk-core `locks::school`, `renumber` and `vakken::catalogue`.
+const Y = '2025-2026';
+
+const copy = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
+function school(change: (s: VakSchool) => void = () => {}): VakSchool {
+  const s = copy(TEST_SCHOOL);
+  s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [] };
+  s.secties!.leeg = { naam: 'Leeg', vakken: [] };
+  change(s);
+  return s;
+}
+
+function files(map: Record<string, unknown>): LockFiles {
+  const all: Record<string, unknown> = { 'school.json': school(), ...map };
+  const under = (d: string) =>
+    Object.entries(all).flatMap(([rel, data]) =>
+      rel.startsWith(`${d}/`) ? [{ name: rel.slice(d.length + 1), data }] : [],
+    );
+  return {
+    json: (rel) => all[rel] ?? null,
+    dir: (d) => under(d).filter((f) => !f.name.includes('/')),
+    folders: (d) => [
+      ...new Set(under(d).flatMap((f) => (f.name.includes('/') ? [f.name.split('/')[0]!] : []))),
+    ],
+    years: () => ['2024-2025', Y],
+    opdrachten: () => under('opdrachten').map((f) => f.data),
+  };
+}
+
+const exam = (id: string, soort: string, nr: number, more: object = {}) => ({
+  id,
+  title: `Toets ${id}`,
+  subject: 'wi',
+  jaarlaag: '4',
+  schoolsoort: [soort],
+  vakken: ['1024'],
+  volgnummer: nr,
+  groepen: [],
+  ...more,
+});
+
+const combined = (s: VakSchool) => {
+  s.secties!.wi!.combinaties = { schoolsoorten: [['Vwo', 'Gymnasium']], vakken: [] };
+};
+
+describe('the vak catalogue', () => {
+  it('has the rows of the core', () => {
+    const c = vakCatalogue();
+    const row = (list: typeof c.havoVwo, code: string) => list.find((v) => v.code === code)!;
+    expect(row(c.havoVwo, '1018')).toMatchObject({
+      schoolsoorten: ['Havo', 'Vwo', 'Gymnasium'],
+      vanaf: null,
+      laatsteExamenjaar: null,
+      extra: false,
+    });
+    expect(row(c.havoVwo, '1010').laatsteExamenjaar).toBe(2018);
+    expect(row(c.havoVwo, '1169').extra).toBe(true);
+    expect(row(c.vmbo, '0191').schoolsoorten).toContain('Vmbo-tl');
+    expect(c.nietCombineerbaar).toHaveLength(3);
+  });
+});
+
+describe('guardSchool', () => {
+  it('keeps a vak in use in its sectie and a sectie that something hangs on', () => {
+    const f = files({ [`${Y}/groups/g.json`]: { id: 'g', subject: 'wi', vak: '1024' } });
+    const moved = school((s) => {
+      s.secties!.wi!.vakken = s.secties!.wi!.vakken!.filter((v) => v !== '1024');
+      s.secties!.leeg!.vakken = ['1024'];
+    });
+    expect(guardSchool(f, moved)).toMatch(/1 groep\) en kan niet naar een andere sectie/);
+    const gone = school((s) => void delete s.secties!.leeg);
+    expect(guardSchool(f, gone)).toBeNull();
+    const used = files({ 'gebruikers/u.json': { id: 'u', vakken: ['leeg'] } });
+    expect(guardSchool(used, gone)).toMatch(/gebruikers die ervoor inloggen/);
+    expect(schoolUsage(used).secties.leeg?.gebruikers).toBe(1);
+  });
+
+  it('refuses a direct write that moves an exam to another category', () => {
+    const f = files({ [`2024-2025/exams/v.json`]: exam('v', 'Vwo', 401) });
+    expect(guardSchool(f, school(combined))).toMatch(/bevestig eerst de lijst/);
+    expect(guardSchool(files({}), school(combined))).toBeNull();
+  });
+});
+
+describe('renumberDraft', () => {
+  const clash = {
+    [`${Y}/exams/v1.json`]: exam('v1', 'Vwo', 401, { periode: '1' }),
+    [`${Y}/exams/v1h.json`]: exam('v1h', 'Vwo', 401, { parent_id: 'v1', description: 'H' }),
+    [`${Y}/exams/v2.json`]: exam('v2', 'Vwo', 402, { periode: '2' }),
+    [`${Y}/exams/g1.json`]: exam('g1', 'Gymnasium', 401, { periode: '1' }),
+    [`2024-2025/exams/o.json`]: exam('o', 'Vwo', 401),
+  };
+  const draft = (f: LockFiles, next: unknown) => {
+    const d = renumberDraft(f, next, Y, null);
+    if (typeof d === 'string') throw new Error(d);
+    return d;
+  };
+
+  it('numbers the merged category in the order of decision 68', () => {
+    const { plan, writes } = draft(files(clash), school(combined));
+    expect(plan.toetsen.map((t) => `${t.oud} -> ${t.nieuw}`)).toEqual([
+      'G4A01 -> VG4A01',
+      'V4A01 -> VG4A02',
+      'V4A01-H -> VG4A02-H',
+      'V4A02 -> VG4A03',
+    ]);
+    expect(plan.andereJaren).toBe(1);
+    expect(writes.map(([rel]) => rel)).not.toContain('2024-2025/exams/o.json');
+  });
+
+  it('keeps the numbers when only the order of the vakken changes', () => {
+    const both = (s: VakSchool) =>
+      void (s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [['1024', '1026']] });
+    const f = files({ ...clash, 'school.json': school(both) });
+    const turned = school((s) => (both(s), void s.secties!.wi!.vakken!.reverse()));
+    expect(guardSchool(f, turned)).toBeNull();
+    expect(draft(f, turned).writes).toEqual([]);
+  });
+
+  it('has no list when only the category changes, or neither', () => {
+    // Review M3.3 M1, M2.
+    const f = files({ [`${Y}/exams/v1.json`]: exam('v1', 'Vwo', 401) });
+    const vakken = school(
+      (s) => void (s.secties!.wi!.combinaties = { schoolsoorten: [], vakken: [['1024', '1026']] }),
+    );
+    expect(guardSchool(f, vakken)).toMatch(/bevestig eerst de lijst/);
+    const { plan, writes } = draft(f, vakken);
+    expect([plan.toetsen, plan.andereJaren, writes]).toEqual([[], 0, []]);
+    const unread: LockFiles = {
+      ...f,
+      years: () => {
+        throw new Error('not needed');
+      },
+    };
+    const role = school((s) => void Object.assign(s.secties!.wi!, { combinatiesBevestigd: true }));
+    expect(draft(unread, role).plan.toetsen).toEqual([]);
+  });
+
+  it('finds the double numbers of an interrupted change', () => {
+    const f = files({ ...clash, 'school.json': school(combined) });
+    expect(draft(f, null).plan.toetsen).toHaveLength(3);
+    expect(draft(files(clash), null).plan.toetsen).toEqual([]);
+  });
+
+  it('refuses to split a combination an exam shares', () => {
+    const f = files({
+      'school.json': school(combined),
+      [`${Y}/groups/a.json`]: { id: 'a', subject: 'wi', vak: '1024', schoolsoort: ['Vwo'] },
+      [`${Y}/groups/b.json`]: { id: 'b', subject: 'wi', vak: '1024', schoolsoort: ['Gymnasium'] },
+      [`${Y}/exams/e.json`]: exam('e', 'Vwo', 401, { groepen: ['a', 'b'] }),
+    });
+    expect(renumberDraft(f, school(), Y, null)).toMatch(/samen gemaakt/);
+  });
+});

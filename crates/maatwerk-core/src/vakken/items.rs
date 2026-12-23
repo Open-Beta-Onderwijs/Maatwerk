@@ -3,10 +3,13 @@
 //! The vak of a group and the vakken of an exam, observatie or opdracht (M3 decisions 58, 59),
 //! and the sectie they belong to.
 
+use std::collections::BTreeMap;
+
 use serde_json::Value;
 
 use super::model::SchoolVakken;
-use crate::ids::{text_list, text_of};
+use crate::categories::{Categorie, Item, categorie};
+use crate::ids::{text, text_list, text_of, text_or_number};
 use crate::paths::RelPath;
 use crate::storage::Storage;
 
@@ -24,6 +27,66 @@ pub(crate) fn group_vak(group: &Value) -> Option<String> {
 /// exam of the sectie (M3 decision 63).
 pub(crate) fn group_fits(vak: Option<&str>, vakken: &[String]) -> bool {
     vakken.is_empty() || vak.is_none_or(|v| vakken.iter().any(|x| x == v))
+}
+
+/// How many students take both `a` and `b` of `sectie` in one jaarlaag of these groups: combined,
+/// they would be on the verzamelkaart twice (M3 decision 61; the UI's `beideGevolgd`).
+pub(crate) fn students_take_both(groups: &[&Value], sectie: &str, a: &str, b: &str) -> usize {
+    let mut taken: BTreeMap<(String, String), [bool; 2]> = BTreeMap::new();
+    for g in groups {
+        let vak = group_vak(g);
+        let i = match vak.as_deref() {
+            _ if !text(g, "subject").eq_ignore_ascii_case(sectie) => continue,
+            Some(v) if v == a => 0,
+            Some(v) if v == b => 1,
+            _ => continue,
+        };
+        let jaarlaag = g
+            .get("jaarlaag")
+            .and_then(text_or_number)
+            .unwrap_or_default();
+        for s in text_list(g.get("student_ids")) {
+            taken.entry((jaarlaag.clone(), s)).or_default()[i] = true;
+        }
+    }
+    taken.values().filter(|t| t[0] && t[1]).count()
+}
+
+/// The sectie and category of an exam (M3 decisions 41, 47): that of its groups, else of its own
+/// schoolsoorten, with the vakken its badge names (M3 decision 54: those of its groups). As
+/// `examCategorie` in `ui/src/domain/vakken.ts`.
+pub(crate) fn exam_categorie(
+    school: &SchoolVakken,
+    exam: &Value,
+    groups: &[Value],
+) -> (String, Categorie, Vec<String>) {
+    let own = exam_groups(exam, groups);
+    let schoolsoorten = own.first().map_or(exam, |g| *g).get("schoolsoort");
+    let item = Item {
+        jaarlaag: exam
+            .get("jaarlaag")
+            .and_then(text_or_number)
+            .unwrap_or_default(),
+        schoolsoorten: text_list(schoolsoorten),
+        vakken: exam_vakken(exam),
+    };
+    let mut letters: Vec<String> = item.vakken.clone();
+    letters.retain(|v| own.iter().any(|g| group_vak(g).as_ref() == Some(v)));
+    if letters.is_empty() {
+        letters.clone_from(&item.vakken);
+    }
+    let sectie = text(exam, "subject");
+    let categorie = categorie(school, &sectie, &item);
+    (sectie, categorie, letters)
+}
+
+/// The groups of `groups` that `exam` names in `groepen`.
+pub(crate) fn exam_groups<'a>(exam: &Value, groups: &'a [Value]) -> Vec<&'a Value> {
+    let chosen = text_list(exam.get("groepen"));
+    groups
+        .iter()
+        .filter(|g| chosen.contains(&text(g, "id")))
+        .collect()
 }
 
 impl SchoolVakken {
@@ -89,6 +152,20 @@ pub(crate) mod tests {
         assert!(!s.owns("wi", &[]));
         // No school.json: only the sectie itself.
         assert!(!SchoolVakken::default().owns("wi", &v(&["1024"])));
+    }
+
+    #[test]
+    fn a_student_of_two_groups_takes_both_vakken() {
+        let g = |vak: &str, jaarlaag: &str, students: &[&str]| json!({ "subject": "wi", "vak": vak, "jaarlaag": jaarlaag, "student_ids": students });
+        let groups = [
+            g("1025", "5", &["s1", "s2"]),
+            g("1027", "5", &["s2", "s3"]),
+            g("1024", "4", &["s1"]),
+        ];
+        let groups: Vec<&Value> = groups.iter().collect();
+        assert_eq!(students_take_both(&groups, "WI", "1025", "1027"), 1);
+        assert_eq!(students_take_both(&groups, "wi", "1024", "1025"), 0);
+        assert_eq!(students_take_both(&groups, "nat", "1025", "1027"), 0);
     }
 
     #[test]

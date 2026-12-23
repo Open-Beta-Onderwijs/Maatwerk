@@ -10,6 +10,7 @@ import type { EditorState } from '@codemirror/state';
 import type { EditorView } from '@codemirror/view';
 import type { ProjectFileInfo } from '../bridge/bindings';
 import { ask } from './bridge';
+import { failureText } from './failure';
 import type { EditorFile } from './protocol';
 import { setStatus } from './status';
 
@@ -113,7 +114,7 @@ export async function switchTo(file: EditorFile): Promise<void> {
   try {
     state = await loadFile(file);
   } catch (err) {
-    setStatus('Fout bij laden', (err as Error).message);
+    setStatus('Fout bij laden', failureText(err));
     return;
   }
   if (file === editor.current) return;

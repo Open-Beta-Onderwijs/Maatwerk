@@ -3,12 +3,18 @@
   - region "De gegevensmap is bijgewerkt":
     - status:
       - heading "De gegevensmap is bijgewerkt" [level=1]
-      - paragraph: Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten, in de rapporten en in Berichten.
+      - paragraph: Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten en in Berichten.
     - text: /\d+ groepen \d+ toetsen, 1 met een nieuw nummer \d+ observaties \d+ opdrachten/
     - paragraph:
       - text: De back-up staat in
       - code: /snapshots\/voor-1\.3-\d+-\d+-\d+\.zip/
       - text: .
+    - heading "2 meldingen om na te kijken" [level=2]
+    - region "Meldingen":
+      - list:
+        - listitem: "/\\d+-\\d+: toets \"Krachten\" \\(oud nummer H407\\) is niet gekoppeld aan groep 4hv1, maar 1 van de \\d+ leerlingen uit die groep heeft er wel een score voor\\. Die scores blijven bewaard\\./"
+        - listitem: Observatie "Matrix" hoorde bij wiskunde C. De school heeft dat vak niet, dus het is daar weggehaald.
     - group: Lijst met oude en nieuwe toetsnummers
+    - paragraph: De beheerder vindt deze lijst later terug in Instellingen › Snapshots.
     - button "Verder naar inloggen"
   - paragraph: "/Maatwerk \\d+\\.\\d+\\.\\d+ · Gegevensmap: .+/"

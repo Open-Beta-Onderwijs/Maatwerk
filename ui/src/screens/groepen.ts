@@ -14,6 +14,7 @@ import {
   isCardMenuOpen,
   showCardMenu,
 } from '../components/card-menu';
+import { h } from '../utils/dom';
 import { esc } from '../utils/html';
 import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
@@ -173,6 +174,53 @@ function cohortCardHtml(c: Cohort<Group>): string {
       </div>`;
 }
 
+/** At most this many groups in the bar; the next ones follow when these are done. */
+const ZONDER_VAK_MAX = 8;
+
+/**
+ * The groups of the year whose vak is unknown (M3 decisions 63, 93): a bar above the admin's list
+ * with a button per group that opens Groep bewerken.
+ */
+function renderZonderVak(year: string): void {
+  const bar = document.getElementById('groepen-zonder-vak') as HTMLElement;
+  const without = !Store.isAdminActive()
+    ? []
+    : (Store.getGroupsSync(year) as Group[])
+        .filter((g) => g.subject && !g.vak)
+        .sort((a, b) => a.name.localeCompare(b.name, 'nl', { numeric: true }));
+  bar.hidden = !without.length;
+  const n = without.length;
+  const more = n - ZONDER_VAK_MAX;
+  bar.replaceChildren();
+  if (!n) return;
+  const text =
+    n === 1
+      ? 'Van 1 groep is het vak onbekend. Tot je het kiest, telt de groep mee bij elke toets van haar sectie en leerjaar.'
+      : `Van ${n} groepen is het vak onbekend. Tot je het kiest, tellen ze mee bij elke toets van hun sectie en leerjaar.`;
+  bar.append(
+    h('span', { class: 'zonder-vak__text' }, text),
+    h(
+      'span',
+      { class: 'zonder-vak__groups' },
+      ...without.slice(0, ZONDER_VAK_MAX).map((g) => {
+        const b = h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn--secondary btn--sm',
+            title: `Vak van ${g.name} kiezen`,
+            'data-write': '',
+          },
+          g.name,
+        );
+        b.addEventListener('click', () => void openGroupModal(g.id));
+        return b;
+      }),
+      more > 0 && h('span', {}, `… +${more}`),
+    ),
+  );
+}
+
 export async function renderGroepenForYear(year: string): Promise<void> {
   const students = byId(Store.getStudentsSync(year) as Person[]);
   const users = byId((await Store.loadUsers()) as Person[]);
@@ -186,6 +234,7 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   const unsearched = filteredGroups(year);
   const groups = unsearched.filter((g) => matchesQuery(query, g.name, ...teacherNames(g)));
   const container = document.getElementById('group-list') as HTMLElement;
+  renderZonderVak(year);
 
   if (groups.length === 0) {
     container.className = 'card-list';

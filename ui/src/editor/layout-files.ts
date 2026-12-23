@@ -8,6 +8,7 @@ import { trapModal } from '../components/focus-trap';
 import type { ProjectFileInfo } from '../bridge/bindings';
 import { renderDiff } from '../editor-live';
 import { askConfirm, callEditor } from './bridge';
+import { failureText } from './failure';
 import {
   LAYOUT_FILES,
   applyFileStatus,
@@ -82,7 +83,7 @@ async function restoreFile(file: EditorFile): Promise<void> {
     applyFileStatus(await callEditor<ProjectFileInfo[]>('projectFilesStatus', opdrachtId));
     setStatus(`Standaardversie van ${file} hersteld`);
   } catch (err) {
-    setStatus('Herstellen mislukt', (err as Error).message);
+    setStatus('Herstellen mislukt', failureText(err));
   }
 }
 
@@ -99,7 +100,7 @@ async function showDiff(file: EditorFile): Promise<void> {
     releaseDiff();
     releaseDiff = trapModal(modal, closeDiff, byId('btn-diff-close'));
   } catch (err) {
-    setStatus('Fout bij vergelijken', (err as Error).message);
+    setStatus('Fout bij vergelijken', failureText(err));
   }
 }
 

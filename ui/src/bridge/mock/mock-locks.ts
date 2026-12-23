@@ -7,6 +7,7 @@
 // writes and `saveExamFamily`; the UI saves a family through `saveExamFamily`, whose core rules
 // have their own tests) and the fail-closed paths of unreadable files.
 
+import { guardSchool } from './mock-school';
 import { hasData } from '../../domain/has-data';
 import { isTotalExam } from '../../domain/total-exam';
 import { obsLockedValues, type ObsLinkScopes } from '../../domain/obs-locks';
@@ -347,5 +348,6 @@ export function lockGuard(files: LockFiles, rel: string, next: unknown): string 
   if (exam) return guardExam(files, rel, exam[1]!, exam[2]!, next);
   const obs = /^observaties\/([^/]+)\.json$/.exec(rel);
   if (obs) return guardObs(files, rel, obs[1]!, next);
+  if (rel === 'school.json' && next !== null) return guardSchool(files, next);
   return null;
 }

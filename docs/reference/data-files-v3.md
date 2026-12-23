@@ -463,12 +463,14 @@ templates/rtti/<vak>_<jaar>.json
    files (new names), exams, observaties, opdrachten. Scores and students do not change.
 7. A check reads every file back, then `schema_version` becomes **5**. A 1.2 app refuses the folder
    from then on (`unsupported_schema`). A file that came in after step 5 is not in the plan: it
-   stays in the 1.2 shape and is a notice.
+   stays in the 1.2 shape and is a notice, added to the `notices` of the stored plan.
 8. The state file says which PC finished (`finishedBy`). On another PC it can come in before
    `config.json`: that PC waits for `schema_version` 5 and does not run the plan again.
 
 A run that stops halfway loses nothing: the next start goes on from the stored plan. That file
-stays, because a file restored from a snapshot of before 1.3 is converted with it. An RTTI text of
+stays, because a file restored from a snapshot of before 1.3 is converted with it, and because the
+admin looks up the old and new numbers and the notices from it (Instellingen › Snapshots, M3
+decision 87). An RTTI text of
 before 1.3 cannot be restored by its new name (`1024_4.json`): the backup has it as `wisa_4.json`.
 
 To put a whole 1.2 folder back, also remove `snapshots/migratie-1.3.json`. With that file there, a

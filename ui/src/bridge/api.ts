@@ -134,6 +134,12 @@ export type { NewAdminInput, PinCheck } from './bindings';
 import type { PrintName } from '../domain/print';
 import type { VakNumbers } from '../domain/numbers';
 import type { ObsUsage } from '../domain/obs-locks';
+import type {
+  HernummerPlan,
+  HernummerUitkomst,
+  SchoolUsage,
+  VakCatalogue,
+} from '../domain/vak-catalogue';
 import type { AiApi } from './ai-api';
 
 export interface MaatwerkApi {
@@ -296,6 +302,8 @@ export interface MaatwerkApi {
   dataFolderStatus(): Promise<DataFolderStatus>;
   /** The migration to 1.3 as it is now; unlike `dataFolderStatus` it does not wait for it. */
   migrationStatus(): Promise<MigrationStatus>;
+  /** What the migration of this folder did (admin); null for a folder that started in 1.3. */
+  migrationReport(): Promise<MigrationStatus['report']>;
   /** "Gegevenscontrole" and "Map openen" after a failed migration: `forbidden` otherwise. */
   migrationCheck(): Promise<DataCheck>;
   migrationOpenFolder(): Promise<void>;
@@ -349,6 +357,17 @@ export interface MaatwerkApi {
   vakNumbers(year: string, vak: string): Promise<VakNumbers>;
   /** Where every observatie is used, in every vak (decision 217): scopes only. */
   observatieUsage(): Promise<ObsUsage>;
+  /** Bijlage VI and the vak pairs that never go together (M3 decisions 33, 61). */
+  vakCatalogue(): Promise<VakCatalogue>;
+  /** What uses each vak and sectie, over every year (M3 decision 70); the admin only. */
+  schoolUsage(): Promise<SchoolUsage>;
+  /**
+   * The new toetsnummers of this school year when `school.json` becomes `school`; null: those that
+   * put double numbers right (M3 decision 90). Writes nothing.
+   */
+  renumberPlan(school: Json | null): Promise<HernummerPlan>;
+  /** Saves `school` and the numbers of the confirmed plan, or returns the new plan. */
+  renumberApply(school: Json | null, controle: string): Promise<HernummerUitkomst>;
   /** JSON files read with a missing or wrong stamp since start (C19). */
   /** Afgeschermde files that did not open since start (ADR-0012 item 7): not shown, read-only. */
   tamperedFiles(): Promise<string[]>;

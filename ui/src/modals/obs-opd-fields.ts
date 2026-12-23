@@ -4,7 +4,8 @@
 // 15): Schoolsoort, Vakken and Jaarlagen as toggle buttons.
 
 import { esc } from '../utils/html';
-import { allVakken } from '../domain/vakken';
+import { sectieEmoji } from '../domain/login';
+import { sectieKeys, sectieNaam, vakkenOf } from '../domain/vakken';
 import { Store } from '../store';
 import { SCHOOLSOORTEN } from '../domain/schoolsoort';
 
@@ -49,13 +50,13 @@ export function chipField({
     </div>`;
 }
 
-/** Schoolsoort chips; the school's own schoolsoorten only, when it set them. */
 /** Chips a linked test or rubric keeps on (Observatie bewerken), with their tooltip. */
 export interface ChipLock {
   locked: readonly string[];
   lockTitle: string;
 }
 
+/** Schoolsoort chips; the school's own schoolsoorten only, when it set them. */
 export function schoolsoortField(id: string, selected: readonly string[], lock?: ChipLock): string {
   const school = (Store.getSchoolSync().schoolsoort ?? []) as string[];
   return chipField({
@@ -69,8 +70,80 @@ export function schoolsoortField(id: string, selected: readonly string[], lock?:
   });
 }
 
-export function vakkenField(id: string, selected: readonly string[], lock?: ChipLock): string {
-  return chipField({ label: 'Vakken', id, attr: 'vak', items: allVakken(), selected, ...lock });
+/** The own sectie of a teacher, whose items keep a vak of it; the admin has none. */
+const ownSectie = (): string | null =>
+  Store.isAdminActive() ? null : (Store.getActiveSubject() as string | null);
+
+/**
+ * The vakken, a heading per sectie with the own sectie first (M3 board 116 A). Wire it with
+ * {@link wireVakken}: that keeps the own sectie's last vak on.
+ */
+export function vakkenField(id: string, selected: readonly string[]): string {
+  const own = ownSectie();
+  const keys = sectieKeys().filter((s) => vakkenOf(s).length);
+  const secties = [...keys.filter((s) => s === own), ...keys.filter((s) => s !== own)];
+  const groups = secties.map((s) => {
+    const eigen = s === own;
+    const buttons = vakkenOf(s).map(([key, vak]) => {
+      const on = selected.includes(key);
+      return `<button type="button" class="tog-btn chip-btn${on ? ' selected' : ''}" data-vak="${esc(key)}" aria-pressed="${on}">${esc(vak.naam)}</button>`;
+    });
+    return `<div class="vak-sectie${eigen ? ' vak-sectie--eigen' : ''}">
+        <span class="vak-sectie__naam" id="${id}-${esc(s)}"><span aria-hidden="true">${esc(sectieEmoji(s))}</span> ${esc(sectieNaam(s))}${eigen ? ' · eigen sectie' : ''}</span>
+        <div class="btn-toggle-group" role="group" aria-labelledby="${id}-${esc(s)}">${buttons.join('')}</div>
+      </div>`;
+  });
+  const hint =
+    own && secties.length > 1
+      ? '<p class="form-line">Je eigen sectie blijft altijd gekozen. Een vak van een andere sectie mag erbij; die sectie kan dit dan ook gebruiken.</p>'
+      : '';
+  return `<div class="form-group">
+      <span class="form-label" id="${id}-label">Vakken</span>
+      <div class="vak-secties" id="${id}" role="group" aria-labelledby="${id}-label">${groups.join('')}</div>
+      ${hint}
+    </div>`;
+}
+
+/**
+ * Wires the field: each chip flips on click, but the last vak of the own sectie stays on, and so
+ * does what `locks` (after each flip) names with its reason.
+ */
+export function wireVakken(
+  root: HTMLElement,
+  id: string,
+  { locks, onChange }: { locks?: () => ChipLock; onChange?: () => void } = {},
+): void {
+  const update = () => {
+    const lock = locks?.();
+    const own = root.querySelectorAll(`#${id} .vak-sectie--eigen .chip-btn.selected`);
+    for (const b of root.querySelectorAll<HTMLButtonElement>(`#${id} .chip-btn`)) {
+      const on = b.classList.contains('selected');
+      const reason =
+        on && lock?.locked.includes(b.dataset.vak ?? '')
+          ? lock.lockTitle
+          : own.length === 1 && own[0] === b
+            ? 'Je eigen sectie blijft altijd gekozen.'
+            : null;
+      b.disabled = !!reason;
+      b.classList.toggle('tog-btn-disabled', !!reason);
+      if (reason) b.title = reason;
+      else b.removeAttribute('title');
+    }
+  };
+  update();
+  wireChips(root, [id], () => {
+    update();
+    onChange?.();
+  });
+}
+
+/** Why these vakken cannot be saved, or null. */
+export function vakkenProblem(vakken: readonly string[]): string | null {
+  if (!vakken.length) return 'Selecteer minstens één vak.';
+  const own = ownSectie();
+  if (own && !vakkenOf(own).some(([key]) => vakken.includes(key)))
+    return `Selecteer minstens één vak van je eigen sectie (${sectieNaam(own)}).`;
+  return null;
 }
 
 export function jaarlagenField(

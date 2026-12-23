@@ -171,6 +171,20 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* An opdracht with more vakken than fit (opdrachten/fit-vakken.ts): the names, then "+5". */
+.icard-meta-fit {
+  display: flex;
+  gap: 4px;
+}
+.icard-meta-names {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.icard-meta-rest {
+  flex: none;
+  color: var(--text);
+}
 
 /* Bottom row: schoolsoort, jaarlagen, use or observaties. */
 .icard-foot {

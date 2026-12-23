@@ -1,0 +1,107 @@
+- banner:
+  - button "Over Maatwerk"
+  - navigation "Hoofdmenu":
+    - button "Leerlingen"
+    - button "Groepen"
+    - button "Opdrachten"
+    - button "Gebruikers"
+    - button "Instellingen"
+  - button "Berichten, geen ongelezen"
+  - button "Gebruikersmenu": ADM
+- main:
+  - heading "Instellingen" [level=2]
+  - navigation "Instellingen":
+    - text: School
+    - button "School"
+    - button "Vakken"
+    - button "Secties"
+    - button "Combinatievakken / -groepen"
+    - button "Cijfergemiddelden"
+    - button "RTTI-uitleg"
+    - text: Gegevens
+    - button "Snapshots"
+    - button "Onderhoud"
+    - text: Programma
+    - button "Editor en AI"
+  - region "Vakken":
+    - heading "Vakken" [level=3]
+    - paragraph: "/De vakken van de school, gekozen uit de vakcodetabel\\. Eén vak kan per schoolsoort een eigen wettelijke code hebben \\(biologie: \\d+ op havo en vwo, \\d+ op het vmbo\\)\\. Onderbouwvakken staan niet in de tabel: die voeg je toe als eigen vak\\. Welk vak bij welke sectie hoort, regel je onder Secties\\./"
+    - paragraph: "/Vakcodetabel: Regeling codetabellen vo, vso en mbo, bijlage VI, geldend vanaf \\d+-\\d+-\\d+ \\(meegeleverd met Maatwerk\\)\\./"
+    - searchbox "Zoek vak of code"
+    - text: 8 vakken · 4 secties
+    - button "+ Eigen vak…"
+    - button "+ Uit vakcodetabel…"
+    - table:
+      - rowgroup:
+        - row "Vak Afk. Vakcode Sectie Gebruik Acties":
+          - columnheader "Vak"
+          - columnheader "Afk."
+          - columnheader "Vakcode"
+          - columnheader "Sectie"
+          - columnheader "Gebruik"
+          - columnheader "Acties"
+      - rowgroup:
+        - row /Biologie klas 1-6 biol Havo\/vwo \d+ Biologie nog niet gebruikt Meer acties voor Biologie/:
+          - rowheader "Biologie klas 1-6"
+          - cell "biol"
+          - cell /Havo\/vwo \d+/
+          - cell "Biologie"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Biologie":
+            - button "Meer acties voor Biologie"
+        - row /Natuurkunde klas 1-6 nat Havo\/vwo \d+ Natuurkunde 2 groepen · 8 toetsen · 8 observaties · 7 opdrachten Meer acties voor Natuurkunde/:
+          - rowheader "Natuurkunde klas 1-6"
+          - cell "nat"
+          - cell /Havo\/vwo \d+/
+          - cell "Natuurkunde"
+          - cell "2 groepen · 8 toetsen · 8 observaties · 7 opdrachten"
+          - cell "Meer acties voor Natuurkunde":
+            - button "Meer acties voor Natuurkunde"
+        - row /Scheikunde klas 1-6 schk Havo\/vwo \d+ Scheikunde 1 observatie Meer acties voor Scheikunde/:
+          - rowheader "Scheikunde klas 1-6"
+          - cell "schk"
+          - cell /Havo\/vwo \d+/
+          - cell "Scheikunde"
+          - cell "1 observatie"
+          - cell "Meer acties voor Scheikunde":
+            - button "Meer acties voor Scheikunde"
+        - row /Wiskunde A klas 4-6 wisA Havo\/vwo \d+ Wiskunde nog niet gebruikt Meer acties voor Wiskunde A/:
+          - rowheader "Wiskunde A klas 4-6"
+          - cell "wisA"
+          - cell /Havo\/vwo \d+/
+          - cell "Wiskunde"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Wiskunde A":
+            - button "Meer acties voor Wiskunde A"
+        - row /Wiskunde B klas 4-6 wisB Havo\/vwo \d+ Wiskunde nog niet gebruikt Meer acties voor Wiskunde B/:
+          - rowheader "Wiskunde B klas 4-6"
+          - cell "wisB"
+          - cell /Havo\/vwo \d+/
+          - cell "Wiskunde"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Wiskunde B":
+            - button "Meer acties voor Wiskunde B"
+        - row /Wiskunde C klas 4-6 wisC Havo\/vwo \d+ Wiskunde nog niet gebruikt Meer acties voor Wiskunde C/:
+          - rowheader "Wiskunde C klas 4-6"
+          - cell "wisC"
+          - cell /Havo\/vwo \d+/
+          - cell "Wiskunde"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Wiskunde C":
+            - button "Meer acties voor Wiskunde C"
+        - row /Wiskunde D klas 4-6 wisD Havo\/vwo \d+ Wiskunde nog niet gebruikt Meer acties voor Wiskunde D/:
+          - rowheader "Wiskunde D klas 4-6"
+          - cell "wisD"
+          - cell /Havo\/vwo \d+/
+          - cell "Wiskunde"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Wiskunde D":
+            - button "Meer acties voor Wiskunde D"
+        - row "Wiskunde onderbouw eigen vak · klas 1-3 wiskunde, wis Eigen x-wisob Wiskunde nog niet gebruikt Meer acties voor Wiskunde onderbouw":
+          - rowheader "Wiskunde onderbouw eigen vak · klas 1-3"
+          - cell "wiskunde, wis"
+          - cell "Eigen x-wisob"
+          - cell "Wiskunde"
+          - cell "nog niet gebruikt"
+          - cell "Meer acties voor Wiskunde onderbouw":
+            - button "Meer acties voor Wiskunde onderbouw"

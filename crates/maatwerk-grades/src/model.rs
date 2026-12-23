@@ -146,6 +146,9 @@ pub struct Exam {
     pub attempt: Option<f64>,
     #[serde(default, deserialize_with = "opt_number")]
     pub volgnummer: Option<f64>,
+    /// 1-5 in the app; anything that is not a number is no periode.
+    #[serde(default, deserialize_with = "opt_number")]
+    pub periode: Option<f64>,
     #[serde(default, deserialize_with = "opt_weight")]
     pub weging: Option<f64>,
     #[serde(default, deserialize_with = "opt_weight")]

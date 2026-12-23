@@ -1,7 +1,7 @@
 - main:
   - img "Maatwerk"
-  - paragraph: Kies je vak
-  - group "Vak":
+  - paragraph: Kies je sectie
+  - group "Sectie":
     - button "Biologie"
     - button "Natuurkunde"
     - button "Scheikunde"

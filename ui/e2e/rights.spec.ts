@@ -285,8 +285,12 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
   const tab = page.locator('.nav-btn[data-screen="instellingen"]');
   await tab.click();
   const nav = page.getByRole('navigation', { name: 'Instellingen' });
-  await expect(nav.locator('.settings-menu__item')).toHaveText(['RTTI-uitleg', 'Sectie']);
-  await expect(nav.locator('.settings-menu__group')).toHaveCount(0);
+  await expect(nav.locator('.settings-menu__item')).toHaveText([
+    'RTTI-uitleg',
+    'Combinatievakken / -groepen',
+    'Sectie',
+  ]);
+  await expect(nav.locator('.settings-menu__group')).toHaveText('Sectie natuurkunde');
   // Their own vak: no vak choice.
   await expect(page.locator('#rtti-uitleg-vak')).toHaveCount(0);
   await page.locator('textarea[data-uitleg="R"]').fill('Uitleg van de sectie');
@@ -346,4 +350,40 @@ test('step 45: the sectiebestuur has Instellingen with RTTI uitleg and Sectie; a
     ),
   );
   expect(refused).toContain('Alleen de sectievoorzitter, de sectiesecretaris of de beheerder');
+});
+
+test('RTTI-uitleg: the bestuur of a sectie with several vakken picks one of them (M3 decision 69)', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  const user = await readMockJson<Record<string, unknown>>(page, `gebruikers/${TEACHER}.json`);
+  await seedFiles(page, {
+    'school.json': withRoles(school, { wi: { secretaris: TEACHER } }),
+    [`gebruikers/${TEACHER}.json`]: { ...user, vakken: ['nat', 'wi'] },
+  });
+  await page.goto('/');
+  await chooseVak(page, 'wi');
+  await page.locator(`.badge-secretaris[data-secretaris-id="${TEACHER}"]`).click();
+  await enterPin(page);
+  await openSettings(page, 'rtti');
+  const vak = page.locator('#rtti-uitleg-vak');
+  await vak.locator('.csel-trigger').click();
+  await expect(vak.locator('.csel-option')).toHaveText([
+    'Wiskunde onderbouw',
+    'Wiskunde A',
+    'Wiskunde B',
+    'Wiskunde C',
+    'Wiskunde D',
+  ]);
+  await vak.locator('.csel-option[data-value="1025"]').click();
+  await expect(page.locator('.rtti-pane__tabs [role="tab"]')).toHaveText(['4', '5', '6']);
+  await page.locator('textarea[data-uitleg="R"]').fill('Uitleg voor B');
+  await page.locator('#settings-save').click();
+  await expect(page.locator('.toast').last()).toHaveText('Instellingen opgeslagen.');
+  const saved = await readMockJson<{ uitleg: Record<string, string> }>(
+    page,
+    'templates/rtti/1025_4.json',
+  );
+  expect(saved.uitleg.R).toBe('Uitleg voor B');
 });
