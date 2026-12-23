@@ -16,13 +16,13 @@ import { countText } from './item-card';
 const CHEVRON =
   '<svg class="cat-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 
-interface View {
+export interface SectionsView {
   tab: ListTab;
   searching: boolean;
   /** Sections were unfolded: their cards have a size now. */
   onUnfold?: () => void;
 }
-const views = new WeakMap<HTMLElement, View>();
+const views = new WeakMap<HTMLElement, SectionsView>();
 
 /** "3 toetsen", or "1 van 3 toetsen" while filters hide some. */
 export function shownOfText(n: number, total: number, one: string, many: string): string {
@@ -32,7 +32,7 @@ export function shownOfText(n: number, total: number, one: string, many: string)
 /** One section: the heading with `count` and the cards in `body`. */
 export function sectionHtml(
   s: Pick<CategorySection<unknown>, 'key' | 'heading' | 'newJaarlaag'>,
-  { tab, searching }: View,
+  { tab, searching }: SectionsView,
   { count, body, className = '' }: { count: string; body: string; className?: string },
 ): string {
   const open = searching || !isFolded(tab, s.key);
@@ -49,7 +49,12 @@ const sections = (container: HTMLElement) => [
 const isOpen = (section: HTMLElement) =>
   section.querySelector('.cat-toggle')?.getAttribute('aria-expanded') === 'true';
 
-function setOpen(container: HTMLElement, view: View, list: HTMLElement[], open: boolean): void {
+function setOpen(
+  container: HTMLElement,
+  view: SectionsView,
+  list: HTMLElement[],
+  open: boolean,
+): void {
   for (const section of list) {
     section.querySelector('.cat-toggle')?.setAttribute('aria-expanded', String(open));
     section.querySelector<HTMLElement>('.cat-body')!.hidden = !open;
@@ -66,7 +71,7 @@ function setOpen(container: HTMLElement, view: View, list: HTMLElement[], open: 
 }
 
 /** "Alles inklappen", or "Alles uitklappen" once something is folded; hidden without sections. */
-function drawFoldAll(container: HTMLElement, view: View): void {
+function drawFoldAll(container: HTMLElement, view: SectionsView): void {
   const row = document.getElementById(`filter-row-${view.tab}`);
   if (!row) return;
   let button = row.querySelector<HTMLButtonElement>('.fold-all');
@@ -82,7 +87,7 @@ function drawFoldAll(container: HTMLElement, view: View): void {
 }
 
 /** After every render of a list, also an empty one: its headings fold, "Alles inklappen" fits. */
-export function wireSections(container: HTMLElement, view: View): void {
+export function wireSections(container: HTMLElement, view: SectionsView): void {
   if (!views.has(container))
     container.addEventListener('click', (e) => {
       const section = (e.target as Element).closest('.cat-toggle')?.closest<HTMLElement>('.cat');

@@ -267,6 +267,11 @@ One component, replacing every existing button style (including the PIN buttons)
   the others. A click folds the section; "Alles inklappen" / "Alles uitklappen" stands after the
   count in the title row. What is folded is remembered per user and tab on this PC; a search shows
   every section open. The admin's Groepen over all secties names the vak in every heading.
+- **M3.6, Leerlingen per group (M3 decisions 46, 107):** a teacher's cards stand per group of the
+  sectie, under "<group> <docent> · <n> leerlingen" (13 px bold, the rest 12 px muted). A student in
+  two groups has a card in each, with the numbers of that vak and a grey pill "ook <group>". At the
+  end, in amber, per jaarlaag and schoolsoort: "<category> · leerlingen zonder groep", with where to
+  place them; those cards name the stamklas. The admin keeps the list per stamklas.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 

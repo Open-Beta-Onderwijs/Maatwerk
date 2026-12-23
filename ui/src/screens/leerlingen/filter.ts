@@ -23,7 +23,7 @@ export interface StudentFields {
 }
 
 export interface StudentGroup {
-  vak?: string;
+  vak?: string | null;
   jaarlaag?: string | number;
   docenten?: string[];
   student_ids?: string[];
@@ -54,15 +54,11 @@ export function filterStudents<T extends StudentFields>(
   list: readonly T[],
   f: StudentFilters,
 ): T[] {
-  // The jaarlaag of the headings (from the stamklas when the student has none); a student without
-  // either shows while every jaarlaag is on (review M3.5 m3).
-  const everyJaarlaag = KLAS_OPTIONS.every((o) => f.jaarlagen.has(o.key));
-  const inJaarlaag = (s: T) => {
-    const jaarlaag = studentJaarlaag(s);
-    return jaarlaag ? f.jaarlagen.has(jaarlaag) : everyJaarlaag;
-  };
+  // The jaarlaag of the headings (from the stamklas when the student has none).
   let students = list.filter(
-    (s) => passesSoortFilter(s.schoolsoort, f.schoolsoort) && inJaarlaag(s),
+    (s) =>
+      passesSoortFilter(s.schoolsoort, f.schoolsoort) &&
+      passesJaarlagen(studentJaarlaag(s), f.jaarlagen),
   );
 
   if (f.vak) {
@@ -88,16 +84,21 @@ export function filterStudents<T extends StudentFields>(
     students = students.filter((s) => shown.has(s.id));
   }
 
-  const q = f.query;
-  if (q) {
-    students = students.filter(
-      (s) =>
-        fullName(s).toLowerCase().includes(q) ||
-        String(s.id).includes(q) ||
-        (s.stamklas ?? '').toLowerCase().includes(q),
-    );
-  }
-  return students;
+  return students.filter((s) => matchesStudent(s, f.query));
+}
+
+/** An item without a jaarlaag shows while every jaarlaag is on (review M3.5 m3). */
+export function passesJaarlagen(jaarlaag: string, on: ReadonlySet<string>): boolean {
+  return jaarlaag ? on.has(jaarlaag) : KLAS_OPTIONS.every((o) => on.has(o.key));
+}
+
+/** Whether the search text is in the name, number or stamklas of the student. */
+export function matchesStudent(s: StudentFields, q: string): boolean {
+  return (
+    fullName(s).toLowerCase().includes(q) ||
+    String(s.id).includes(q) ||
+    (s.stamklas ?? '').toLowerCase().includes(q)
+  );
 }
 
 /** The ids of the students in at least one of `groups` (one set, not a scan per student). */

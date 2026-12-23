@@ -76,6 +76,9 @@ async function loadApp(page: Page): Promise<void> {
   await expect(page.locator('.subject-card').first()).toBeVisible();
 }
 
+/** The members of `3 nat cluster` are in `3a nat` too: a teacher sees a card in each. */
+const IN_TWO_GROUPS = 3;
+
 // More students than the first batch of cards (60): the rest arrive in idle time.
 async function seedManyStudents(page: Page): Promise<StudentsFile> {
   await loadApp(page);
@@ -98,7 +101,7 @@ test('a long student list renders completely and every card works', async ({ pag
   await login(page);
   await screen(page, 'leerlingen');
   const cards = page.locator('#student-list .card');
-  await expect(cards).toHaveCount(many.students.length);
+  await expect(cards).toHaveCount(many.students.length + IN_TWO_GROUPS);
   // A teacher's card is the profile button itself (F-07).
   const last = page.locator('#student-list [data-action="profile"]').last();
   // Playwright's scrolling on WebKit does not reach into a `content-visibility: auto` card;
@@ -361,7 +364,9 @@ test('review 7c M1: a background refresh of a long list keeps the scroll positio
   const many = await seedManyStudents(page);
   await login(page);
   await screen(page, 'leerlingen');
-  await expect(page.locator('#student-list .card')).toHaveCount(many.students.length);
+  await expect(page.locator('#student-list .card')).toHaveCount(
+    many.students.length + IN_TWO_GROUPS,
+  );
   const scroller = () => page.evaluate(() => document.getElementById('scroller')!.scrollTop);
   await page.evaluate(() => document.getElementById('scroller')!.scrollTo(0, 3000));
   const before = await scroller();

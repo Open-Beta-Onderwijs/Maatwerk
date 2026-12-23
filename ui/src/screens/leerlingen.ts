@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-// SCREEN: Leerlingen. Teachers see student cards (F-07, design spec 4.3,
+// SCREEN: Leerlingen. Teachers see a student card per group of the sectie (M3 decision 46; F-07, design spec 4.3,
 // variant C): name and number, a bar per test, the year average with the
 // trend arrow (F-08) and "laatste X,X" (years 4-6: alternating with "SE X,X").
 // The grades fill in after the cards are there (screens/cards/student-grades.ts).
@@ -16,12 +16,29 @@ import { perfSpan } from '../utils/perf';
 import { openStudentModal, deleteStudent } from '../modals/leerling-edit';
 import { openStudentCSVImport } from '../modals/leerling-import';
 import { Store } from '../store';
-import { fillStudentGrades, type GradeFill } from './cards/student-grades';
-import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
-import { sectionHtml, shownOfText, wireSections } from './cards/category-section';
+import {
+  fillStudentGrades,
+  gradeKey,
+  type GradeCard,
+  type GradeFill,
+} from './cards/student-grades';
+import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
+import {
+  sectionHtml,
+  shownOfText,
+  wireSections,
+  type SectionsView,
+} from './cards/category-section';
 import { categorySections, countBy, placeKey, studentPlace } from '../domain/category-sections';
 import { fullName, studentJaarlaag, studentsForScreen } from '../domain/ids';
-import { filterStudents, groupedStudentIds, type StudentGroup } from './leerlingen/filter';
+import { sectieNaam } from '../domain/vakken';
+import {
+  filterStudents,
+  groupedStudentIds,
+  type StudentFilters,
+  type StudentGroup,
+} from './leerlingen/filter';
+import { grids, studentsPerGroup, walkFrom, type ScreenGroup } from './leerlingen/per-group';
 
 interface Student {
   id: string;
@@ -32,6 +49,13 @@ interface Student {
   jaarlaag?: string | number;
   schoolsoort?: string[];
   _geslacht?: string;
+}
+
+interface Person {
+  id: string;
+  voornaam?: string;
+  tussenvoegsel?: string;
+  achternaam?: string;
 }
 
 export const leerlingenState: { year: string | null; search: string } = { year: null, search: '' };
@@ -74,37 +98,133 @@ export function renderLeerlingen(): void {
   renderStudentList();
 }
 
-/** The students the filters, the eigen toggle and the search leave, by jaarlaag and stamklas. */
-function filteredStudents(year: string, query: string): Student[] {
+/** What the filters, the eigen choice and the search ask for. */
+function filtersNow(year: string, query: string): StudentFilters & { groups: ScreenGroup[] } {
   const activeUser = Store.getActiveUser() as { id: string } | null;
-  const all = Store.getStudentsSync(year) as Student[];
-  setTabSoorten(
-    'leerlingen',
-    all.map((s) => s.schoolsoort ?? []),
-  );
   const tab = getTabFilter('leerlingen');
-  const students = filterStudents(all, {
+  return {
     schoolsoort: tab.schoolsoort,
     jaarlagen: getJaarlagFilter(),
     vak: tab.vak,
-    groups: Store.getGroupsSync(year) as StudentGroup[],
+    groups: Store.getGroupsSync(year) as ScreenGroup[],
     eigenUser: tab.eigen && activeUser ? activeUser.id : null,
     zonderGroep: tab.zonderGroep,
     query,
-  });
-  return studentsForScreen(students);
+  };
 }
 
-function teacherCardHtml(s: Student): string {
+/** What the screen draws: the cards go in grids (`data-block`), in slices. */
+interface Drawn {
+  /** The students, each once, and how many there are without filters. */
+  students: Student[];
+  total: number;
+  /** The students of each grid. */
+  lists: Student[][];
+  html: string;
+  /** Per grid its cards. */
+  blocks: string[][];
+  /** The cards with grades. */
+  cards: GradeCard[];
+}
+
+/** The card of a student in a group (`also`: the other groups), or in none (`stamklas` named). */
+function teacherCardHtml(s: Student, vak: string | null, also: string[] | null): string {
   const id = esc(s.id);
+  const others = (also ?? []).join(', ');
+  const pill = others
+    ? `<span class="s-card__also" title="${esc(`Zit ook in ${others}; die kaart staat bij die groep.`)}">ook ${esc(others)}</span>`
+    : '';
+  const klas = also ? '' : ` · ${esc(s.stamklas || 'geen klas')}`;
   return `
       <button type="button" class="card s-card" data-action="profile" data-id="${id}">
         <span class="s-card__who">
-          <span class="s-card__name">${esc(fullName(s))}</span>
-          <span class="s-card__nr">${id}</span>
+          <span class="s-card__top"><span class="s-card__name">${esc(fullName(s))}</span>${pill}</span>
+          <span class="s-card__nr">${id}${klas}</span>
         </span>
-        <span class="s-card__grades" data-card-grades="${id}"></span>
+        <span class="s-card__grades" data-card-grades="${esc(gradeKey({ id: s.id, vak }))}"></span>
       </button>`;
+}
+
+/** Teachers: a section per category of groups, then the students without one (M3 decision 46). */
+function drawPerGroup(year: string, query: string, view: SectionsView): Drawn {
+  const sectie = Store.getActiveSubject() as string;
+  const list = Store.getStudentsSync(year) as Student[];
+  const every = studentsPerGroup(sectie, list, {
+    ...{ schoolsoort: null, vak: null, eigenUser: null, zonderGroep: true, query: '' },
+    jaarlagen: new Set(JAARLAGEN),
+    groups: Store.getGroupsSync(year) as ScreenGroup[],
+  });
+  setTabSoorten('leerlingen', [
+    ...every.groups.flatMap((s) => s.items.map((b) => b.group.schoolsoort ?? [])),
+    ...every.zonder.flatMap((s) => s.items.map((x) => x.schoolsoort ?? [])),
+  ]);
+  const shown = studentsPerGroup(sectie, list, filtersNow(year, query));
+  const lists = grids(shown);
+  const users = new Map(((Store.getUsersSync() ?? []) as Person[]).map((u) => [u.id, u]));
+  const blocks: string[][] = [];
+  const cards: GradeCard[] = [];
+  const grid = (html: string[]) =>
+    `<div class="card-list s-cards" data-block="${blocks.push(html) - 1}"></div>`;
+
+  const groupTotals = new Map(every.groups.map((s) => [s.key, s.items.length]));
+  const groups = shown.groups.map((section) => {
+    const n = section.items.length;
+    const leerlingen = new Set(section.items.flatMap((b) => b.cards.map((c) => c.student.id))).size;
+    const body = section.items.map(({ group, cards: list }) => {
+      const docent = (group.docenten ?? [])
+        .flatMap((d) => users.get(d) ?? [])
+        .map(fullName)
+        .join(', ');
+      const about = [docent || 'Geen docent', countText(list.length, 'leerling', 'leerlingen')];
+      return (
+        `<h4 class="cat-sub">${esc(group.name)} <span class="cat-count">${esc(about.join(' · '))}</span></h4>` +
+        grid(
+          list.map(({ student, vak, also }) => {
+            cards.push({ id: student.id, vak });
+            return teacherCardHtml(student, vak, also);
+          }),
+        )
+      );
+    });
+    return sectionHtml(section, view, {
+      count: `${shownOfText(n, groupTotals.get(section.key) ?? n, 'groep', 'groepen')} · ${countText(leerlingen, 'leerling', 'leerlingen')}`,
+      body: body.join(''),
+    });
+  });
+
+  const zonderTotals = new Map(every.zonder.map((s) => [s.key, s.items.length]));
+  const zonder = shown.zonder.map((section) => {
+    const n = section.items.length;
+    const count = shownOfText(n, zonderTotals.get(section.key) ?? n, 'leerling', 'leerlingen');
+    return sectionHtml(
+      {
+        ...section,
+        key: `zonder|${section.key}`,
+        heading: `${section.heading} · leerlingen zonder groep`,
+      },
+      view,
+      {
+        count: `${count} · niet in een groep van ${sectieNaam(sectie)}`,
+        body:
+          '<p class="cat-hint">Plaats ze in een groep via Groepen › groep bewerken (voorzitter of secretaris).</p>' +
+          grid(
+            section.items.map((s) => {
+              cards.push({ id: s.id, vak: null });
+              return teacherCardHtml(s, null, null);
+            }),
+          ),
+        className: ' cat--zonder',
+      },
+    );
+  });
+  return {
+    students: walkFrom(lists, 0),
+    total: new Set(grids(every).flat()).size,
+    lists,
+    html: [...groups, ...zonder].join(''),
+    blocks,
+    cards,
+  };
 }
 
 function adminRowHtml(s: Student): string {
@@ -125,43 +245,35 @@ function adminRowHtml(s: Student): string {
       </div>`;
 }
 
-/** The cards of one grid (`data-block`), in order. */
-type Block = string[];
-
-/**
- * A section per jaarlaag and schoolsoort with a grid per stamklas; the cards themselves go to
- * `blocks`, to be added in slices.
- */
-function classSections(
-  students: Student[],
-  all: Student[],
-  isAdmin: boolean,
-  view: Parameters<typeof sectionHtml>[1],
-  blocks: Block[],
-): string {
-  const sectie = isAdmin ? null : (Store.getActiveSubject() as string | null);
-  const place = (s: Student) => studentPlace(sectie, studentJaarlaag(s), s.schoolsoort ?? []);
+/** The admin: a section per jaarlaag and schoolsoort, with a list per stamklas. */
+function drawPerClass(year: string, query: string, view: SectionsView): Drawn {
+  const all = Store.getStudentsSync(year) as Student[];
+  setTabSoorten(
+    'leerlingen',
+    all.map((s) => s.schoolsoort ?? []),
+  );
+  const students = studentsForScreen(filterStudents(all, filtersNow(year, query)));
+  const place = (s: Student) => studentPlace(null, studentJaarlaag(s), s.schoolsoort ?? []);
   const totals = countBy(all, (s) => placeKey(place(s)));
-  return categorySections(students, place)
-    .map((section) => {
-      const classes = new Map<string, Block>();
-      for (const s of section.items) {
-        const stamklas = s.stamklas || '—';
-        if (!classes.has(stamklas)) classes.set(stamklas, []);
-        classes.get(stamklas)!.push(isAdmin ? adminRowHtml(s) : teacherCardHtml(s));
-      }
-      const n = section.items.length;
-      return sectionHtml(section, view, {
-        count: shownOfText(n, totals.get(section.key) ?? n, 'leerling', 'leerlingen'),
-        body: [...classes]
-          .map(
-            ([name, cards]) =>
-              `<h4 class="cat-sub">${esc(name)}</h4><div class="card-list${isAdmin ? '' : ' s-cards'}" data-block="${blocks.push(cards) - 1}"></div>`,
-          )
-          .join(''),
-      });
-    })
-    .join('');
+  const blocks: string[][] = [];
+  const html = categorySections(students, place).map((section) => {
+    const classes = new Map<string, string[]>();
+    for (const s of section.items) {
+      const stamklas = s.stamklas || '—';
+      classes.set(stamklas, [...(classes.get(stamklas) ?? []), adminRowHtml(s)]);
+    }
+    const n = section.items.length;
+    return sectionHtml(section, view, {
+      count: shownOfText(n, totals.get(section.key) ?? n, 'leerling', 'leerlingen'),
+      body: [...classes]
+        .map(
+          ([name, rows]) =>
+            `<h4 class="cat-sub">${esc(name)}</h4><div class="card-list" data-block="${blocks.push(rows) - 1}"></div>`,
+        )
+        .join(''),
+    });
+  });
+  return { students, total: all.length, html: html.join(''), blocks, lists: [], cards: [] };
 }
 
 /**
@@ -176,14 +288,16 @@ export function renderStudentList({ staged = true } = {}): void {
   const year = leerlingenState.year!;
   const query = leerlingenState.search.trim().toLowerCase();
   const container = document.getElementById('student-list') as HTMLElement;
-  const students = filteredStudents(year, query);
-  const total = (Store.getStudentsSync(year) as Student[]).length;
+  const isAdmin = Store.isAdminActive() as boolean;
+  const view = { tab: 'leerlingen', searching: !!query } as const;
+  const endDom = perfSpan('leerlingen:dom');
+  const drawn = isAdmin ? drawPerClass(year, query, view) : drawPerGroup(year, query, view);
+  const { students, total, blocks } = drawn;
   setFilterCount(
     'filter-row-leerlingen',
     countOfText(students.length, total, 'leerling', 'leerlingen'),
   );
 
-  const view = { tab: 'leerlingen', searching: !!query } as const;
   if (students.length === 0) {
     container.className = 'card-list';
     container.innerHTML = query
@@ -195,22 +309,19 @@ export function renderStudentList({ staged = true } = {}): void {
     return;
   }
 
-  const endDom = perfSpan('leerlingen:dom');
-  const isAdmin = Store.isAdminActive() as boolean;
   container.className = 'cat-list';
-  const blocks: Block[] = [];
-  const all = Store.getStudentsSync(year) as Student[];
-  container.innerHTML = classSections(students, all, isAdmin, view, blocks);
+  container.innerHTML = drawn.html;
   wireSections(container, view);
 
   // One listener for all cards, also those added later (Step 7c).
-  const peers = students; // the current filtered list, for the profile's navigation
   container.onclick = (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-action]');
     if (!b || b.disabled || !container.contains(b)) return;
     const id = b.dataset.id!;
-    if (b.dataset.action === 'profile') void openProfielModal(id, peers);
-    else if (b.dataset.action === 'edit-student') void openStudentModal(id);
+    if (b.dataset.action === 'profile') {
+      const grid = Number(b.closest<HTMLElement>('[data-block]')!.dataset.block);
+      void openProfielModal(id, walkFrom(drawn.lists, grid));
+    } else if (b.dataset.action === 'edit-student') void openStudentModal(id);
     else if (b.dataset.action === 'del-student') void deleteStudent(id);
   };
 
@@ -225,7 +336,7 @@ export function renderStudentList({ staged = true } = {}): void {
     btn.disabled = true;
     btn.title = reason;
   };
-  const grades = isAdmin ? null : fillStudentGrades(container, students, year);
+  const grades = isAdmin ? null : fillStudentGrades(container, drawn.cards, year);
   _grades = grades;
   const slots = [...container.querySelectorAll<HTMLElement>('[data-block]')];
   // One part per card, with the grid it goes in.

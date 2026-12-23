@@ -5,7 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { isUpperSchool, studentCard } from './cards';
-import type { Formats, Shown, StudentNumbers } from './numbers';
+import type { Formats, Shown, StudentNumbers, VakNumbers } from './numbers';
 import type { Exam } from './types';
 
 const A1 = { methode: 'afronden', decimalen: 1 } as const;
@@ -31,9 +31,13 @@ const NUMBERS: StudentNumbers = {
   se: shown(6.84, 6.8),
 };
 
+const all = (s: StudentNumbers | undefined, over: Partial<VakNumbers> = {}) =>
+  ({ formats: FORMATS, students: s ? { s1: s } : {}, ...over }) as VakNumbers;
+const card = (s: StudentNumbers | undefined) => studentCard(all(s), 's1', null, EXAMS);
+
 describe('student card from the Rust numbers (F-07, F-08, step 38)', () => {
   it('names the bars after the exams and keeps the shown average with its format', () => {
-    const c = studentCard(NUMBERS, EXAMS, FORMATS);
+    const c = card(NUMBERS);
     expect(c.bars).toEqual([
       { grade: 6.4, title: '1 · Krachten: 6,4', diagnostic: false },
       { grade: 9.1, title: '2 · Diagnose: 9,1', diagnostic: true },
@@ -44,16 +48,32 @@ describe('student card from the Rust numbers (F-07, F-08, step 38)', () => {
   });
 
   it('shows the SE only in years 4-6 (the core also has it for other reasons)', () => {
-    expect(studentCard(NUMBERS, EXAMS, FORMATS).se).toBeNull();
-    expect(studentCard({ ...NUMBERS, upper: true }, EXAMS, FORMATS).se).toEqual({
+    expect(card(NUMBERS).se).toBeNull();
+    expect(card({ ...NUMBERS, upper: true }).se).toEqual({
       value: 6.8,
       fails: false,
       fmt: A1,
     });
   });
 
+  it('in a group of a vak: the bars and numbers of that vak (M3 decision 46)', () => {
+    const exams = [
+      { id: 'a', title: 'Krachten', volgnummer: 1, vakken: ['1024'] },
+      { id: 'd', title: 'Diagnose', volgnummer: 2, vakken: ['1025', '1026'] },
+    ] as Exam[];
+    const own = { average: shown(9.1, 9), trend: null, se: null };
+    const numbers = all(NUMBERS, { byVak: { '1025': { s1: own }, '1024': {} } });
+    const b = studentCard(numbers, 's1', '1025', exams);
+    expect(b.bars.map((x) => x.grade)).toEqual([9.1]);
+    expect(b.average?.value).toBe(9);
+    expect(b.last).toBeNull();
+    // No grade in that vak, and a card without a vak: every exam.
+    expect(studentCard(numbers, 's1', '1024', exams).average).toBeNull();
+    expect(studentCard(numbers, 's1', null, exams).bars).toHaveLength(2);
+  });
+
   it('a student without numbers has an empty card', () => {
-    expect(studentCard(undefined, EXAMS, FORMATS)).toEqual({
+    expect(card(undefined)).toEqual({
       bars: [],
       average: null,
       last: null,

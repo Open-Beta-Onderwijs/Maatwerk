@@ -12,6 +12,7 @@ import {
   seedFiles,
   TEACHER,
   watchErrors,
+  withMock,
   YEAR,
 } from './helpers';
 
@@ -91,6 +92,56 @@ test('Groepen: jaarlaag, schoolsoort, vak; folding is kept per tab and after a l
   // The other tabs keep their own.
   await tab(page, 'leerlingen');
   await expect(foldAll(page, 'leerlingen')).toHaveText('Alles inklappen');
+  expect(errors).toEqual([]);
+});
+
+test('Leerlingen: a card per group, and who has no group at the end in orange', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await page.goto('/');
+  await expect(page.locator('.subject-card').first()).toBeVisible();
+  // Two members of the cluster leave the class; one of them leaves the cluster too.
+  type G = { name: string; student_ids: string[] };
+  const files = await withMock(
+    page,
+    async (m, y) => (await m.readAllJson(`${y}/groups`)) as (G & { id: string })[],
+    YEAR,
+  );
+  const cluster = files.find((g) => g.name === '3 nat cluster')!;
+  const klas = files.find((g) => g.name === '3a nat')!;
+  const [out, both] = cluster.student_ids as [string, string];
+  const without = (g: G & { id: string }, id: string) => ({
+    [`${YEAR}/groups/${g.id}.json`]: { ...g, student_ids: g.student_ids.filter((x) => x !== id) },
+  });
+  await seedFiles(page, { ...without(cluster, out), ...without(klas, out) });
+  await login(page);
+  await tab(page, 'leerlingen');
+
+  await expect(page.locator('#student-list .cat-sub')).toHaveText([
+    /^3 nat cluster .*2 leerlingen$/,
+    /^3a nat .*7 leerlingen$/,
+  ]);
+  const cards = page.locator(`.s-card[data-id="${both}"]`);
+  await expect(cards.locator('.s-card__also')).toHaveText(['ook 3a nat', 'ook 3 nat cluster']);
+  const last = page.locator('#student-list .cat').last();
+  await expect(last.locator('.cat-title')).toHaveText(/3 · leerlingen zonder groep$/);
+  await expect(last.locator('.cat-count')).toHaveText(
+    '1 leerling · niet in een groep van Natuurkunde',
+  );
+  await expect(last.locator(`.s-card[data-id="${out}"]`)).toContainText(`${out} · 3a`);
+
+  // The profile walks on from the card that was clicked.
+  await cards.last().click();
+  const d = page.locator('.dlg').last();
+  await expect(d.getByRole('button', { name: /^Volgende/ })).toBeVisible();
+  await d.getByRole('button', { name: 'Sluiten' }).click();
+
+  await page
+    .locator('#screen-leerlingen')
+    .getByRole('checkbox', { name: 'Leerlingen zonder groep' })
+    .uncheck();
+  await expect(page.locator(`.s-card[data-id="${out}"]`)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

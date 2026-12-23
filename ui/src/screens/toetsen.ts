@@ -36,7 +36,13 @@ import {
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
 import { countOfText, countText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
-import { sectionHtml, shownOfText, unfoldAround, wireSections } from './cards/category-section';
+import {
+  sectionHtml,
+  shownOfText,
+  unfoldAround,
+  wireSections,
+  type SectionsView,
+} from './cards/category-section';
 import {
   categorySections,
   countBy,
@@ -286,7 +292,7 @@ function listHtml(
   exams: Exam[],
   all: Exam[],
   attemptsOf: (e: Exam) => Exam[],
-  view: Parameters<typeof sectionHtml>[1],
+  view: SectionsView,
 ): string {
   const columns = gridColumns();
   columnsDrawn = columns;

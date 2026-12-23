@@ -225,7 +225,9 @@ Filled in as the user answers (2026-11-08).
     leaving empty out (decision 4); the class average still skips it (decision 15).
 25. **The year's tests (found in review, M4):** every screen and the CLI use all tests of that vak
     and school year that the student has a grade for, so one student has one year average. The
-    group overview's columns still show only the group's jaarlaag.
+    group overview's columns still show only the group's jaarlaag. Of a sectie with several vakken,
+    a student card stands under a group and takes the tests of that group's vak only, as the group
+    card does (M3 decision 46): wiskunde B 7,5 and wiskunde D 6,2 are two cards, not one 6,9.
 26. **Average points (found in review, m5):** the grid's average Totaal counts only rows with a
     grade, as the exam card does.
 27. **A diagnostic test in the RTTI Gem. (user, 2026-11-09, review 20 m4):** a student's year Gem. in

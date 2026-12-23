@@ -36,7 +36,7 @@ const flush = () => new Promise((r) => setTimeout(r, 0));
 /** A container with one card slot; `text` is what the fill wrote. */
 function box() {
   const slot = { innerHTML: '' };
-  const container = { querySelector: () => slot } as unknown as HTMLElement;
+  const container = { querySelectorAll: () => [slot] } as unknown as HTMLElement;
   return { container, text: () => slot.innerHTML };
 }
 
@@ -49,14 +49,14 @@ describe('fillStudentGrades cache', () => {
   it('asks again when the generation moved during the fill', async () => {
     state.generation = 10;
     const b = box();
-    fillStudentGrades(b.container, [{ id: 's1' }], '2025-2026');
+    fillStudentGrades(b.container, [{ id: 's1', vak: null }], '2025-2026');
     await flush();
     expect(state.calls).toBe(1);
     state.generation = 11; // a colleague's change lands while the numbers are on their way
     state.release.shift()!();
     await flush();
 
-    fillStudentGrades(b.container, [{ id: 's1' }], '2025-2026');
+    fillStudentGrades(b.container, [{ id: 's1', vak: null }], '2025-2026');
     await flush();
     expect(state.calls).toBe(2);
   });
@@ -64,13 +64,13 @@ describe('fillStudentGrades cache', () => {
   it('reuses the numbers while the generation stays', async () => {
     state.generation = 20;
     const b = box();
-    fillStudentGrades(b.container, [{ id: 's1' }], '2025-2026');
+    fillStudentGrades(b.container, [{ id: 's1', vak: null }], '2025-2026');
     await flush();
     state.release.shift()!();
     await flush();
     expect(b.text()).toBe('<b>gen 20</b>');
 
-    fillStudentGrades(b.container, [{ id: 's1' }], '2025-2026');
+    fillStudentGrades(b.container, [{ id: 's1', vak: null }], '2025-2026');
     await flush();
     expect(state.calls).toBe(1);
   });

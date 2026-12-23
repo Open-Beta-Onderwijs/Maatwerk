@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
-import {
-  arrangeCards,
-  cohortCardNumbers,
-  cohortKey,
-  cohortsOf,
-  type CohortGroup,
-} from './cohorts';
+import { arrangeCards, cohortCardNumbers, cohortKey, cohortsOf, type CohortGroup } from './cohorts';
 import { classVak } from './category-sections';
 import type { VakNumbers } from './numbers';
 import { statsOfAverages } from './statistics';

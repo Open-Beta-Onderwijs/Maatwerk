@@ -22,11 +22,14 @@ export interface GradeFill {
   cancel(): void;
 }
 
-interface CardStudent {
+/** A card: a student, and the vak of the group it stands under (null: every exam). */
+export interface GradeCard {
   id: string;
-  stamklas?: string;
-  jaarlaag?: string | number;
+  vak: string | null;
 }
+
+/** `data-card-grades` of the card's slot; a student has a card per group. */
+export const gradeKey = ({ id, vak }: GradeCard): string => `${id}|${vak ?? ''}`;
 
 /**
  * Card numbers already computed, per data generation (Store.generation: any change to cached
@@ -46,7 +49,7 @@ function cached(): Map<string, string> {
 
 export function fillStudentGrades(
   container: HTMLElement,
-  students: CardStudent[],
+  cards: readonly GradeCard[],
   year: string,
 ): GradeFill {
   const html = new Map<string, string>();
@@ -54,24 +57,29 @@ export function fillStudentGrades(
   // The "laatste / SE" swap of years 4-6: one clock for every card (swap-clock.ts).
   startSwapClock();
 
-  const put = (id: string) => {
-    const slot = container.querySelector<HTMLElement>(`[data-card-grades="${CSS.escape(id)}"]`);
-    const value = html.get(id);
-    if (!slot || value === undefined) return;
+  const fill = (slot: HTMLElement, value: string) => {
     slot.innerHTML = value;
     applyStyleData(slot);
+  };
+  // Also two cards with the same numbers: a student in a class and a cluster of one vak.
+  const put = (key: string) => {
+    const value = html.get(key)!;
+    container
+      .querySelectorAll<HTMLElement>(`[data-card-grades="${CSS.escape(key)}"]`)
+      .forEach((slot) => fill(slot, value));
   };
 
   async function run(): Promise<void> {
     const subject = Store.getActiveSubject() as string | null;
     if (!subject) return;
     const known = cached();
-    const keyOf = (id: string) => `${year}|${subject}|${id}`;
-    const todo = students.filter((s) => {
-      const hit = known.get(keyOf(s.id));
+    const keyOf = (key: string) => `${year}|${subject}|${key}`;
+    const byKey = new Map(cards.map((c) => [gradeKey(c), c]));
+    const todo = [...byKey].filter(([key]) => {
+      const hit = known.get(keyOf(key));
       if (hit === undefined) return true;
-      html.set(s.id, hit);
-      put(s.id);
+      html.set(key, hit);
+      put(key);
       return false;
     });
     if (!todo.length) return;
@@ -83,15 +91,15 @@ export function fillStudentGrades(
     if (cancelled) return;
     const exams = Store.getExamsSync(year, subject) as Exam[];
     // Slices of ~8 ms (yieldSlice, step 38.6) instead of fixed batches of 40 per frame.
-    for (const s of todo) {
+    for (const [key, { id, vak }] of todo) {
       await yieldSlice();
       if (cancelled) return;
-      const value = studentGradesHtml(studentCard(numbers.students[s.id], exams, numbers.formats));
-      html.set(s.id, value);
+      const value = studentGradesHtml(studentCard(numbers, id, vak, exams));
+      html.set(key, value);
       // Numbers of an older generation are shown until the refresh, never cached as current
       // ones: the next render asks Rust again (review 38 M1).
-      if (Store.generation() === generation) cached().set(keyOf(s.id), value);
-      put(s.id);
+      if (Store.generation() === generation) cached().set(keyOf(key), value);
+      put(key);
     }
     end();
   }
@@ -99,10 +107,9 @@ export function fillStudentGrades(
   run().catch((e) => console.warn('[leerlingen] cijfers', e));
   return {
     show(card) {
-      const id = card.dataset.id;
-      if (id && html.has(id)) {
-        put(id);
-      }
+      const slot = card.querySelector<HTMLElement>('[data-card-grades]');
+      const value = html.get(slot?.dataset.cardGrades ?? '');
+      if (slot && value !== undefined) fill(slot, value);
     },
     cancel() {
       cancelled = true;
