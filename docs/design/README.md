@@ -61,6 +61,7 @@ UI text stays Dutch, decimal comma, as everywhere in the app.
 | 81-87 Filter*                | Filters in a sidebar (step 50): four variants A-D, building block (86), the chosen design A (board 87); spec in [`step-50-filters.md`](../archive/phase-2/design/step-50-filters.md)                                                       | F-41                               |
 | 88-99 Versie*, Voorbeeld*    | Opdracht versions (step 52): variants, building blocks (95, 96, 99), the chosen design (board 97), the shared preview panel and its loading state (board 98); spec in [`step-52-versies.md`](../archive/phase-2/design/step-52-versies.md) | F-44                               |
 | 100-109 R1*                  | Release polish (step 53b): login spacing, filter separator, verzamelkaart and jaarlaag overview, presence dot, rapport checkbox, Opdrachten genereren B and its footer, filter animation, Instellingen; see 4.19                           | -                                  |
+| 110-138 M3*                  | Vakken, secties and the layout per category (M3, design round 21): the choices per board are in [`M3-design-round-21.md`](../notes/M3-design-round-21.md); the admin screens, the login and the vak chips in 4.20                          | -                                  |
 
 ## 2. Design tokens
 
@@ -917,6 +918,49 @@ the score grid keep the scrollbar's room (`scrollbar-gutter: stable`); not while
 bar (startup, login). An open dialog stops `#scroller` (its gutter keeps the room). Without
 support (older WebKitGTK) `utils/scrollbar-gutter.ts` measures the bar once and pads while the
 area fits.
+
+### 4.20 Vakken en secties (M3, boards 110-138)
+
+Design round 21 (M3 decisions 48, 51, 52); the board-to-mock table and the choices are in
+[`../notes/M3-design-round-21.md`](../notes/M3-design-round-21.md). Mocks: `docs/design/mocks/M3*.dc.html`.
+A sectie is what a teacher logs in for; it has one or more vakken, and a vak is in one sectie.
+
+**Instellingen › Vakken** (110 A, 111 A; admin). A table of the school's vakken: name with the legal
+name or "eigen vak · klas 1-3" under it, abbreviation, code chips ("Havo/vwo 1018", "Vmbo 0191",
+"Eigen x-…" in the accent colour, amber "t/m examenjaar 2028"), sectie (an amber "Nog geen sectie"
+opens Bewerken), use ("9 groepen · 22 toetsen"), ⋮ with Bewerken and Verwijderen. Nothing waits
+for Opslaan: each dialog saves. A vak in use has no Verwijderen and keeps its sectie (M3 decision 70).
+
+- "Uit vakcodetabel…": 980 px, tabs Havo en vwo / Vmbo, a search, "Meer tonen" (vervallen,
+  beproeving, OCW-licentie, beroepsgericht), a ticked and locked row for a vak the school has. On
+  the vmbo tab "Vak in Maatwerk" links the code to a vak the school has, or makes a new one.
+- "Eigen vak…": 720 px; name, code `x-…`, sectie, jaarlagen, schoolsoorten, badge letter, names in
+  CSV, and what the toetsnummers look like. Bewerken is the same dialog; name and code of a vak from
+  the vakcodetabel are locked (M3 decision 91), and the code of an own vak in use.
+
+**Instellingen › Secties** (112 A; admin). A card per sectie in two columns: emoji, name, key and
+number of docenten, ⋮ (naam en emoji, verwijderen), the vakken in order with code, jaarlagen and
+badge letter (dragged by the handle, or moved with the arrow keys), voorzitter, secretaris, gast. An
+amber bar names vakken without a sectie. A sectie is removed only when it is empty (M3 decision 92).
+
+**Combinatievakken / -groepen** (128 A; voorzitter, secretaris and admin, who picks the sectie
+first). Two cards with rows of chips joined by "&", "+ Combinatie" opens the picker. A chip that
+cannot join is disabled and says why. After the migration an amber notice has "Accepteren". When a
+change gives exams another toetsnummer, a dialog lists the old and new numbers per category before
+anything is saved (M3 decision 90); "Nummers herstellen" finishes one that was interrupted.
+
+**Login** (113 A). Tiles of 144 px in rows of seven under "Kies je sectie" (under 1200 px wide: 132 px
+in rows of five). After the choice the tiles become a strip of 44 px buttons, only the chosen one with
+its name.
+
+**Vak chips** (116 A) in the observatie and opdracht modals: a heading per sectie with its emoji, the
+own sectie first; the own sectie keeps at least one vak. Gebruiker bewerken has a chip per sectie.
+
+**Groups without a vak** (M3 decisions 63, 93): an amber bar above the admin's Groepen list with a
+button per group that opens Groep bewerken.
+
+Groups per exam (136), the badge (114), the header of the tabs (131 D) and the categories (133)
+follow in M3.4-M3.6; the migration screen (117) is M3.2's.
 
 ## 5. Logo (V-12)
 
