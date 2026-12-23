@@ -8,8 +8,8 @@
 
 import {
   examTakers,
-  takesExam,
   examVakken,
+  namingGroups,
   sectieKeys,
   sectieNaam,
   vakkenInJaarlaag,
@@ -361,8 +361,6 @@ export function buildRapportData({
 }: RapportInput) {
   const examId = exam.id;
   const takers = examTakers(exam, groups);
-  const chosen = groups.filter((g) => takesExam(g, exam));
-  const has = (g: Group, s: Student) => g.student_ids.some((id) => String(id) === String(s.id));
   const reported = exam?.jaarlaag
     ? students.filter(
         (s) => studentJaarlaag(s) === String(exam.jaarlaag) || takers?.has(String(s.id)),
@@ -382,7 +380,7 @@ export function buildRapportData({
         override,
         rec?.po?.[examId],
       );
-      const own = chosen.some((g) => has(g, s)) ? chosen : groups;
+      const own = namingGroups(s.id, exam, groups);
       const groupId = studentGroup(s.id, exam, own);
       const group = groups.find((g) => g.id === groupId);
       const obsIds = rec?.observations?.[examId] ?? [];

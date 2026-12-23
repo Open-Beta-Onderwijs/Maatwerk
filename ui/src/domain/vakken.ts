@@ -228,6 +228,20 @@ export function examTakers(exam: TakerExam, groups: readonly TakerGroup[]): Set<
   return out;
 }
 
+/**
+ * The groups that name the class of a student for the exam (M3 decision 110): its own groups when
+ * the student is in one of them, else all `groups`.
+ */
+export function namingGroups<G extends TakerGroup>(
+  studentId: string,
+  exam: TakerExam,
+  groups: readonly G[],
+): G[] {
+  const chosen = groups.filter((g) => takesExam(g, exam));
+  const has = (g: G) => (g.student_ids ?? []).some((id) => String(id) === String(studentId));
+  return chosen.some(has) ? chosen : [...groups];
+}
+
 /** Whether two exams have the same vakken, in any order. */
 export function sameVakken(a: VakkenFields, b: VakkenFields): boolean {
   return [...examVakken(a)].sort().join() === [...examVakken(b)].sort().join();

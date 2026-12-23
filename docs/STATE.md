@@ -59,5 +59,6 @@ Gotchas:
      has an empty cell in the overview;
    - admin Groepen over all secties: jaarlaag, schoolsoort, sectie, vak, and the vak always in the heading;
    - the students counted in a heading are those of the groups shown (the mock counts all).
-5. Generating opdrachten can still name an unticked group in its class heading (`ui/src/domain/opdrachten.ts`,
-   `studentGroup` over all groups). Not changed; suggestion: the same rule as M3 decision 110.
+5. **Built provisionally, awaits the user:** the class of generated opdrachten is one of the exam's groups
+   first, the rule of M3 decision 110. It shows in the list, the order and the file name, and in the heading of
+   each opdracht. No golden changed.

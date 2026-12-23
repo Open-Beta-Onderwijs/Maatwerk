@@ -19,7 +19,7 @@ import { isPo, rubricOf } from './po';
 import { poObsIds, poStudentObs } from './po-grading';
 import { studentGroup } from './statistics';
 import { isTotalExam } from './total-exam';
-import { examVakken, vakkenFit } from './vakken';
+import { examVakken, namingGroups, vakkenFit } from './vakken';
 import {
   type CijferCard,
   type Exam,
@@ -266,8 +266,8 @@ export function assignOpdrachten({
       give(card.opdrachten, vraagCardReason(card, exam));
     }
     if (!items.size) continue;
-    // The one rule for the student's group (decision 17).
-    const groupId = studentGroup(s.id, exam, groups);
+    // The one rule for the student's group (decision 17), one of the exam's first, as on the rapport.
+    const groupId = studentGroup(s.id, exam, namingGroups(s.id, exam, groups));
     const group = groups.find((g) => g.id === groupId) ?? null;
     result.push({ student: s, group, items: [...items.values()] });
   }
