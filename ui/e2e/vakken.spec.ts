@@ -14,6 +14,7 @@ import {
   TEACHER,
   watchErrors,
   withMock,
+  YEAR,
 } from './helpers';
 
 interface SchoolFile {
@@ -139,11 +140,13 @@ test('Secties: a new sectie gets a vak, and goes only when it is empty', async (
   await page.getByRole('button', { name: 'Toevoegen (1)' }).click();
   // Secties was built before: it shows the new vak when it is opened again.
   await settingsItem(page, 'secties');
-  await expect(page.locator('.inst-notice')).toContainText('Informatica hoort nog bij geen sectie');
+  await expect(page.locator('.inst-notice:visible')).toContainText(
+    'Informatica hoort nog bij geen sectie',
+  );
   await nieuw.getByRole('button', { name: '+ Vak toevoegen' }).click();
   await page.getByRole('menuitem', { name: 'Informatica' }).click();
   await expect(nieuw.locator('.sectie-vakken li')).toHaveCount(1);
-  await expect(page.locator('.inst-notice')).toHaveCount(0);
+  await expect(page.locator('.inst-notice:visible')).toHaveCount(0);
 
   const remove = async () => {
     await nieuw.getByRole('button', { name: /Meer acties/ }).click();
@@ -375,4 +378,87 @@ test('Combinatievakken: the picker says why vakken cannot be combined', async ({
     schoolsoorten: [],
     vakken: [['1024', '1026']],
   });
+});
+
+/** Two groups of wiskunde without a vak: 4awi with a student, 4bwi empty. */
+async function seedZonderVak(page: Page): Promise<void> {
+  await page.goto('/');
+  const students = (
+    await readMockJson<{ student_ids: string[] }>(page, `${YEAR}/groups/3a-nat-${YEAR}.json`)
+  ).student_ids;
+  const files: Record<string, unknown> = {};
+  for (const [id, student_ids] of [
+    ['4awi', [students[0]!]],
+    ['4bwi', []],
+  ] as const)
+    files[`${YEAR}/groups/${id}.json`] = {
+      id,
+      name: id,
+      subject: 'wi',
+      jaarlaag: '4',
+      schoolsoort: ['Vwo'],
+      student_ids,
+      docenten: [],
+      _meta: { rev: 1 },
+    };
+  await seedFiles(page, files);
+}
+const vakVan = async (page: Page, id: string) =>
+  (await readMockJson<{ vak?: string }>(page, `${YEAR}/groups/${id}.json`)).vak;
+
+test('Groepen: a group without a vak gets one from the bar (M3 decisions 63, 93)', async ({
+  page,
+}) => {
+  const errors = watchErrors(page);
+  await seedZonderVak(page);
+  await login(page, 'nat', 'admin');
+  await page.locator('.nav-btn[data-screen="groepen"]').click();
+  const bar = page.locator('#groepen-zonder-vak');
+  await expect(bar).toContainText('Van 2 groepen is het vak onbekend.');
+
+  // With students: only the vak can be chosen, once.
+  await bar.getByRole('button', { name: '4awi' }).click();
+  const dlg = page.getByRole('dialog', { name: 'Groep bewerken' });
+  await expect(dlg.locator('#f-g-sectie')).toBeDisabled();
+  await expect(dlg.locator('#f-gname')).toBeDisabled();
+  await dlg.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(page.locator('.toast').last()).toHaveText('Selecteer een vak.');
+  // Taught in klas 4: not the onderbouw.
+  await expect(dlg.locator('.vak-g-btn')).toHaveText([
+    'Wiskunde A',
+    'Wiskunde B',
+    'Wiskunde C',
+    'Wiskunde D',
+  ]);
+  await dlg.getByRole('button', { name: 'Wiskunde B' }).click();
+  await dlg.getByRole('button', { name: 'Opslaan' }).click();
+  const vraag = page.getByRole('alertdialog');
+  await expect(vraag).toContainText('4awi krijgt het vak Wiskunde B');
+  await vraag.getByRole('button', { name: 'Doorgaan' }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(bar).toContainText('Van 1 groep is het vak onbekend.');
+  expect(await vakVan(page, '4awi')).toBe('1025');
+
+  // Without students everything can change; the vak follows the name until one is clicked.
+  await bar.getByRole('button', { name: '4bwi' }).click();
+  await dlg.locator('#f-gname').fill('4 wisc');
+  await expect(dlg.locator('.vak-g-btn.selected')).toHaveText('Wiskunde C');
+  await dlg.getByRole('button', { name: 'Wiskunde A' }).click();
+  await dlg.locator('#f-gname').fill('4 wisc 1');
+  await expect(dlg.locator('.vak-g-btn.selected')).toHaveText('Wiskunde A');
+  await dlg.locator('#f-g-sectie').selectOption('bio');
+  await expect(dlg.locator('.vak-g-btn.selected')).toHaveText('Biologie');
+  await dlg.getByRole('button', { name: 'Opslaan' }).click();
+  await expect(dlg).toHaveCount(0);
+  await expect(bar).toBeHidden();
+  expect(await vakVan(page, '4bwi')).toBe('1018');
+  expect(errors).toEqual([]);
+});
+
+test('Groepen: a docent does not see the bar', async ({ page }) => {
+  await seedZonderVak(page);
+  await login(page);
+  await page.locator('.nav-btn[data-screen="groepen"]').click();
+  await expect(page.locator('[data-group-card]').first()).toBeVisible();
+  await expect(page.locator('#groepen-zonder-vak')).toBeHidden();
 });

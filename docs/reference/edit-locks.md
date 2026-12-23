@@ -66,6 +66,8 @@ Notes:
 
 Notes:
 
+- An unknown vak (no `vak`) can be filled in while the group has students, by the admin; after that
+  it stays (M3 decision 63). Groep bewerken asks first.
 - Removing a student from a group changes who may edit their scores (rights depend on group
   membership), but leaves their scores. Probably fine; worth a conscious decision.
 - `Store.deleteGroup` (`store.js:673`) has no check itself.

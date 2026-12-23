@@ -4,7 +4,7 @@
 // are in groep-import.ts). Editing shows the students of the jaarlaag against every group of
 // the same vak and jaarlaag, so a student moves between groups in one save.
 
-import { sectieKeys, sectieNaam, vakkenInJaarlaag } from '../domain/vakken';
+import { sectieKeys, sectieNaam, vakkenInJaarlaag, vakNaam, vakTaught } from '../domain/vakken';
 import { confirmDialog } from '../components/dialog';
 import { membershipChanges, removeWithDataText, removedWithData } from '../domain/group-membership';
 import {
@@ -78,7 +78,7 @@ function docentHtml(
       (selectedSS.length === 0 || (u.schoolsoort ?? []).some((ss) => selectedSS.includes(ss))),
   );
   if (offered.length === 0) {
-    return `<span class="form-hint muted">Geen docenten beschikbaar voor dit vak en deze schoolsoort.</span>`;
+    return `<span class="form-hint muted">Geen docenten beschikbaar voor deze sectie en schoolsoort.</span>`;
   }
   return offered
     .map((u) => {
@@ -132,13 +132,40 @@ function studentsSectionHtml(group: Group, students: Student[], groupsInJaarlaag
       </div>`;
 }
 
+type GroupField = 'name' | 'jaarlaag' | 'subject' | 'vak';
+
+/** The vakken the group can have: those of its sectie, leerjaar and schoolsoort, and its own. */
+function vakkenVoorGroep(
+  group: Group,
+  at: { subject: string; jaarlaag: string; schoolsoort: readonly string[] },
+): string[] {
+  if (!at.jaarlaag) return [];
+  const here = group.subject === at.subject && String(group.jaarlaag) === at.jaarlaag;
+  return vakkenInJaarlaag(at.subject, at.jaarlaag)
+    .filter(([key, v]) => (here && group.vak === key) || vakTaught(v, at.jaarlaag, at.schoolsoort))
+    .map(([key]) => key);
+}
+
+function sectieFieldHtml(subject: string | undefined, locked: boolean, cls = ''): string {
+  const options = sectieKeys().map(
+    (key) =>
+      `<option value="${esc(key)}"${key === subject ? ' selected' : ''}>${esc(sectieNaam(key))}</option>`,
+  );
+  if (!subject) options.unshift('<option value="" selected>Kies een sectie</option>');
+  return `
+      <div class="${cls}form-group">
+        <label for="f-g-sectie">Sectie</label>
+        <select id="f-g-sectie"${locked ? ' disabled' : ''}>${options.join('')}</select>
+      </div>`;
+}
+
 interface FormHtml {
   isEdit: boolean;
   locked: boolean;
   hasStudents: boolean;
   group: Group;
   schoolsoortHtml: string;
-  vakHtml: string;
+  sectieHtml: string;
   jaarlaagHtml: string;
   docentenHtml: string;
 }
@@ -158,14 +185,17 @@ function fieldsHtml(f: FormHtml): string {
       </div>
     </div>
     <div class="u-gap-20 u-mt-4 form-row">
-      <div class="u-flex-auto u-mb-0 form-group">
-        <label>Vak</label>
-        <div class="btn-toggle-group">${f.vakHtml}</div>
-      </div>
+      ${f.sectieHtml}
       <div class="u-flex-auto u-mb-0 form-group">
         <label>Leerjaar</label>
         <div class="btn-toggle-group">${f.jaarlaagHtml}</div>
       </div>
+      <div class="u-flex-1 u-min-w-0 u-mb-0 form-group">
+        <label>Vak</label>
+        <div class="vak-toggle-group" id="f-g-vakken"></div>
+      </div>
+    </div>
+    <div class="u-mt-8 form-row">
       <div class="u-flex-1 u-min-w-0 u-mb-0 form-group">
         <label>Docent(en)</label>
         <div class="vak-toggle-group" id="f-g-docenten">${f.docentenHtml}</div>
@@ -182,13 +212,14 @@ function fieldsHtml(f: FormHtml): string {
       <label>Schoolsoort</label>
       <div class="vak-toggle-group">${f.schoolsoortHtml}</div>
     </div>
-    <div class="form-group">
-      <label>Vak</label>
-      <div class="btn-toggle-group">${f.vakHtml}</div>
-    </div>
+    ${f.sectieHtml}
     <div class="form-group">
       <label>Leerjaar</label>
       <div class="btn-toggle-group">${f.jaarlaagHtml}</div>
+    </div>
+    <div class="form-group">
+      <label>Vak</label>
+      <div class="vak-toggle-group" id="f-g-vakken"></div>
     </div>
   `;
 }
@@ -222,6 +253,9 @@ export async function openGroupModal(id: string | null): Promise<void> {
   if (!Store.isAdminActive() && !voorzitter) return;
   const locked = hasStudents || voorzitter;
   const fieldsLocked = isEdit && locked;
+  // An unknown vak can still be filled in when the group has students (M3 decision 63).
+  const vakUnknown = hasStudents && !group.vak;
+  const vakLocked = isEdit && locked && (voorzitter || !vakUnknown);
 
   const schoolSS = Store.getSchoolSync().schoolsoort ?? [];
   const groupSS = (group.schoolsoort as string[] | undefined) ?? [];
@@ -244,21 +278,17 @@ export async function openGroupModal(id: string | null): Promise<void> {
       (ss) => groupSS.includes(ss),
       (ss) => fieldsLocked || (schoolSS.length > 0 && !schoolSS.includes(ss)),
     ),
-    vakHtml: toggleButtons(
-      sectieKeys().map((key) => ({ value: key, label: sectieNaam(key) })),
-      'tog-btn--control vak-g-btn',
-      'vak',
-      (code) => group.subject === code,
-      () => fieldsLocked,
-    ),
+    sectieHtml: sectieFieldHtml(group.subject, fieldsLocked, isEdit ? 'u-flex-auto u-mb-0 ' : ''),
     docentenHtml: docentHtml(users, groupSS, group.docenten ?? [], group.subject ?? null),
   };
 
   const hint = voorzitter
-    ? '<span class="u-d-block u-mt-8 form-hint muted">Als sectievoorzitter wijzig je de leerlingen en docenten van de groep. Naam, leerjaar, schoolsoort en vak wijzigt de beheerder.</span>'
-    : hasStudents
-      ? '<span class="u-d-block u-mt-8 form-hint muted">Naam, leerjaar, schoolsoort en vak kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten.</span>'
-      : '';
+    ? '<span class="u-d-block u-mt-8 form-hint muted">Als sectievoorzitter wijzig je de leerlingen en docenten van de groep. Naam, leerjaar, schoolsoort, sectie en vak wijzigt de beheerder.</span>'
+    : vakUnknown
+      ? '<span class="u-d-block u-mt-8 form-hint muted">Het vak van deze groep is onbekend: kies het hier. Naam, leerjaar, schoolsoort en sectie kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten.</span>'
+      : hasStudents
+        ? '<span class="u-d-block u-mt-8 form-hint muted">Naam, leerjaar, schoolsoort, sectie en vak kunnen niet worden gewijzigd zolang er leerlingen in de groep zitten.</span>'
+        : '';
 
   let save: (() => Promise<void>) | null = null; // set below; the footer's Opslaan calls it
   const dialog = openModal({
@@ -323,9 +353,48 @@ export async function openGroupModal(id: string | null): Promise<void> {
       users,
       selectedValues('.ss-toggle', 'ss'),
       selectedValues('.docent-toggle', 'docentId'),
-      selectedValues('.vak-g-btn', 'vak')[0] ?? null,
+      sectie() || null,
     );
     wireDocenten();
+  };
+  const sectie = () => el.querySelector<HTMLSelectElement>('#f-g-sectie')?.value ?? '';
+  // The vak follows the name, sectie, leerjaar and schoolsoort until one is clicked.
+  let gekozenVak: string | null = null;
+  const vakScope = () => ({
+    name: el.querySelector<HTMLInputElement>('#f-gname')?.value.trim() ?? '',
+    subject: sectie(),
+    jaarlaag: selectedValues('.jl-toggle', 'jl')[0] ?? '',
+    schoolsoort: selectedValues('.ss-toggle', 'ss'),
+  });
+  const updateVakken = () => {
+    const host = el.querySelector<HTMLElement>('#f-g-vakken');
+    if (!host) return;
+    const at = vakScope();
+    const offered = vakkenVoorGroep(group, at);
+    if (gekozenVak && !offered.includes(gekozenVak)) gekozenVak = null;
+    const derived = isEdit
+      ? groupVakAfterEdit(group, at)
+      : parseGroupName(at.name, at.subject, at.schoolsoort).vak;
+    const on = gekozenVak ?? (offered.length === 1 ? offered[0]! : derived);
+    host.innerHTML = offered.length
+      ? toggleButtons(
+          offered.map((key) => ({ value: key, label: esc(vakNaam(key)) })),
+          'tog-btn--control vak-g-btn',
+          'vak',
+          (key) => key === on,
+          () => vakLocked,
+        )
+      : `<span class="form-hint muted">${
+          at.subject && at.jaarlaag
+            ? 'Deze sectie heeft geen vak in dit leerjaar en deze schoolsoort.'
+            : 'Kies eerst de sectie en het leerjaar.'
+        }</span>`;
+    for (const btn of host.querySelectorAll<HTMLElement>('.vak-g-btn'))
+      btn.addEventListener('click', () => {
+        gekozenVak = btn.dataset.vak!;
+        for (const b of host.querySelectorAll('.vak-g-btn'))
+          b.classList.toggle('selected', b === btn);
+      });
   };
   const single = (sel: string, after?: () => void) => {
     const buttons = all(sel);
@@ -336,15 +405,21 @@ export async function openGroupModal(id: string | null): Promise<void> {
       });
     }
   };
-  single('.vak-g-btn', updateDocenten);
-  single('.jl-toggle');
+  el.querySelector('#f-g-sectie')?.addEventListener('change', () => {
+    updateDocenten();
+    updateVakken();
+  });
+  el.querySelector('#f-gname')?.addEventListener('input', updateVakken);
+  single('.jl-toggle', updateVakken);
   for (const btn of all('.ss-toggle')) {
     btn.addEventListener('click', () => {
       btn.classList.toggle('selected');
       updateDocenten();
+      updateVakken();
     });
   }
   wireDocenten();
+  updateVakken();
 
   // "Alleen leerlingen van jaarlaag N tonen" (on at first).
   const filterBtn = el.querySelector<HTMLElement>('#f-g-jl-filter');
@@ -406,24 +481,32 @@ export async function openGroupModal(id: string | null): Promise<void> {
       return;
     }
     const docenten = selectedValues('.docent-toggle', 'docentId');
-    const subject = selectedValues('.vak-g-btn', 'vak')[0];
+    const subject = sectie();
     if (!subject) {
+      toast('Selecteer een sectie.', 'error');
+      return;
+    }
+    const vak = vakLocked ? group.vak : selectedValues('.vak-g-btn', 'vak')[0];
+    if (!vakLocked && !vak && el.querySelector('.vak-g-btn')) {
       toast('Selecteer een vak.', 'error');
       return;
     }
-    const several = vakkenInJaarlaag(subject, jaarlaag);
-    const vak = isEdit
-      ? groupVakAfterEdit(group, { name, subject, jaarlaag, schoolsoort })
-      : parseGroupName(name, subject, schoolsoort).vak;
-    if (several.length > 1 && !vak) {
-      const names = several.map(([, v]) => v.csv?.at(-1) ?? v.naam).join(', ');
-      toast(`Kan het vak niet afleiden uit de naam. Zet het in de naam: ${names}.`, 'error');
-      return;
+    if (vakUnknown && vak && !voorzitter) {
+      const ok = await confirmDialog(
+        `${group.name} krijgt het vak ${vakNaam(vak)}. Zolang er leerlingen in de groep zitten, kun je dat daarna niet meer wijzigen.`,
+        { okLabel: 'Doorgaan' },
+      );
+      if (!ok) return;
     }
-    const fields = { name, jaarlaag, subject, vak: vak ?? undefined };
+    const fields = { name, jaarlaag, subject, vak };
+    const editable: GroupField[] = !locked
+      ? ['name', 'jaarlaag', 'subject', 'vak']
+      : vakLocked
+        ? []
+        : ['vak'];
 
     if (isEdit) {
-      const saved = await saveMembership(el, year, group, locked, schoolsoort, docenten, fields);
+      const saved = await saveMembership(el, year, group, editable, schoolsoort, docenten, fields);
       if (!saved) return;
     } else {
       await Store.upsertGroup(
@@ -448,7 +531,7 @@ async function saveMembership(
   el: HTMLElement,
   year: string,
   group: Group,
-  locked: boolean,
+  editable: readonly GroupField[],
   schoolsoort: string[],
   docenten: string[],
   fields: { name: string; jaarlaag: string; subject: string; vak: string | undefined },
@@ -489,10 +572,8 @@ async function saveMembership(
   if (!sameList((group.schoolsoort as string[] | undefined) ?? [], schoolsoort))
     own.schoolsoort = schoolsoort;
   if (!sameList(group.docenten ?? [], docenten)) own.docenten = docenten;
-  if (!locked) {
-    for (const key of ['name', 'jaarlaag', 'subject', 'vak'] as const) {
-      if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
-    }
+  for (const key of editable) {
+    if (String(group[key] ?? '') !== String(fields[key] ?? '')) own[key] = fields[key];
   }
   const deltas: GroupDelta[] = changes;
   if (Object.keys(own).length) {
