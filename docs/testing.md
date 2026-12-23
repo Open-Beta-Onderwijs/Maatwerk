@@ -156,8 +156,11 @@ engine or Playwright does:
 ## Fixtures
 
 `tools/fixtures/` is a seeded generator in the current data format; nothing in it is real.
-`tiny` = 1 class (70 files); `school` = 4 subjects, 6 jaarlagen x 4 classes, 600 students, 2
-school years (~5000 files, never committed); `demo` = the public demo's made-up wiskunde sectie
+`tiny` = 1 class (70 files); `school` = 4 subjects and Klassieke talen, 6 jaarlagen x 4 classes
+(klas 6 only vwo, 2 classes), 551 students, 2 school years (~5200 files, never committed), with one
+of each of these in the current year (`schoolCases`): a student who changed group, a student without
+a group (`901101`), a toets for only some of its groups (`HV5A02`), a group made after the toetsen
+(`2e nat`) and a student of klas 4 who follows natuurkunde with klas 5; `demo` = the public demo's made-up wiskunde sectie
 (`demo.mjs`, `demo-content.mjs`; PLAN.md M1.1): six school years up to 2026-2027, about 850
 students a year who keep their id while moving through the classes, about 5900 files, checked by
 `demo.test.mjs`. `manifest.json` pins a SHA-256 over the generated
