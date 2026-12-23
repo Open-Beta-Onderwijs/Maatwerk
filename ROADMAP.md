@@ -116,6 +116,12 @@ items are candidates for a milestone's planning chat (marked).
   was removed (an orphan read-state file).
 - **8b "jumps after an error":** preview clicks and cursor sync do nothing while the last compile
   failed; needs the last good source kept and its offsets mapped onto the edited text (L).
+- **M3.2 m6, the notices of the migration:** what `migrate --dry-run` prints as "to look at" (a
+  group that does not get an exam although some of its students have a score, a file that came in
+  too late) is not shown in the app; the log has only their number. Where to show them (the klaar
+  screen, or M3.3's notice after the migration) is the user's choice.
+- **M3.2 n5:** a gast's list of opdrachten reads `school.json` once per opdracht
+  (`rights/access.rs` `may_read`); read it once per list.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on

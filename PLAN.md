@@ -101,6 +101,8 @@ decisions: next number, date, "user" or "Claude (tell the user)".
 | 82  | (2026-12-22, review M3.1 M2) **Wiskunde in vmbo 4 becomes `0153`:** the migration gives wiskunde groups and exams in jaarlaag 4 with only vmbo schoolsoorten the vak Wiskunde (`0153`), whatever letter 1.2 has (it asks for A-D there, which the vmbo does not have). Vmbo 1-3 stays Wiskunde onderbouw                                                                                                                                                                                                                                                                                                       | user                   |
 | 83  | (2026-12-22, M3.2b) **A new folder** starts in the 1.3 format with the four secties of 1.2 and their vakken on havo, vwo and gymnasium, and `minAppVersion` 1.3.0. The floor of an opened folder (`app_version.rs`) stays 0.47.0: the migration raises it to 1.3.0 itself, after its backup                                                                                                                                                                                                                                                                                                                    | Claude (tell the user) |
 | 84  | (2026-12-22, M3.2b) **Migration screen, text:** "een paar minuten" instead of the board's "halve minuut" (the claim alone settles for 45 s); the fout screen says whether files were changed. Gegevenscontrole and Map openen have their own commands, which work without a login only after a failed migration                                                                                                                                                                                                                                                                                                | Claude (tell the user) |
+| 85  | (2026-12-23, review M3.2) **Groups follow the vakken:** a vak added to or removed from an exam adds or removes its matching groups in `groepen`; a PO moved to another jaarlaag or schoolsoort gets the matching groups there. The number changes only when the category does (A to A & C keeps it when they are combined)                                                                                                                                                                                                                                                                                     | Claude (tell the user) |
+| 86  | (2026-12-23, review M3.2) **A finished migration is not repeated:** the state file names the PC that finished; another PC that has it before `config.json` 5 waits. Putting a whole 1.2 folder back on another PC needs that file removed (`data-files-v3.md`)                                                                                                                                                                                                                                                                                                                                                 | Claude (tell the user) |
 
 ## 2. Working rules
 
@@ -126,7 +128,7 @@ wiskunde-only).
 | Step | Title                                                | Size | Status  |
 | ---- | ---------------------------------------------------- | ---- | ------- |
 | M3.1 | Vak model, catalogue and migration planner (core)    | L    | done    |
-| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | planned |
+| M3.2 | Migration to 1.3 and vakcodes everywhere             | XL   | done    |
 | M3.3 | Instellingen and login for vakken and secties        | L    | planned |
 | M3.4 | Exams: groups, badge, numbering                      | M    | planned |
 | M3.5 | Header and filters on Leerlingen, Groepen, Toetsen   | M    | planned |
@@ -289,9 +291,12 @@ the demo are in the 1.3 format. After this step `main` opens only migrated folde
   PCs start 1.3 at once), release notes `docs/release-notes/1.3.0.md` started (older apps).
 - **Stop 1**, **done** (2026-12-22): `/numbers-diff` on `tiny`, `school` and `demo` (per-vak
   numbers; the trend after renumbering), `docs/notes/M3.2-numbers.md`, approved by the user.
+- Stops 2 and 3 are **still open** (2026-12-23): the user asked for the step-finish and the PR
+  first and does both checks before merging it.
 - **Stop 2:** the user runs the 1.3 build on a copy of real data: the migration screen, the
   number list, the app after it (the stop of M3 decision 41).
-- **Stop 3:** catalogue before/after of the touched views.
+- **Stop 3:** catalogue before/after of the touched views (`docs/archive/M3/state/M3.2.md` says
+  where it is and what to look at).
 - **g. Finish:** `/step-finish`. A long step: `/pause` and `/resume` between sub-tasks.
 
 **Stops:** data format (as planned in M3.1); grade numbers (stop 1).
