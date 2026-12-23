@@ -10,9 +10,10 @@
   - button "Gebruikersmenu": ADM
 - main:
   - heading "Groepen" [level=2]
+  - text: 2 groepen
   - button "↑ Groepen CSV importeren"
   - button "↑ Groepsindeling CSV importeren"
-  - button "+ Groep toevoegen"
+  - button "Groep toevoegen": + Groep
   - complementary "Filters":
     - group "Zoek groep":
       - text: ""

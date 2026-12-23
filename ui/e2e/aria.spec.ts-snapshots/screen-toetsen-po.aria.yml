@@ -11,9 +11,10 @@
   - button "Gebruikersmenu"
 - main:
   - heading "Toetsen" [level=2]
-  - button "+ PO toevoegen"
-  - button "+ Toets toevoegen"
   - group "Soorten toetsen": Toets Praktische opdracht SE-toets SE praktische opdracht Diagnostisch
+  - text: 7 toetsen
+  - button "PO toevoegen": + PO
+  - button "Toets toevoegen": + Toets
   - complementary "Filters":
     - group "Zoek toets":
       - text: ""

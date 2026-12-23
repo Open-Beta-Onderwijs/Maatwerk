@@ -3,7 +3,7 @@
 // Step 50 (F-41, decisions 128, 143-145; spec docs/archive/phase-2/design/step-50-filters.md): the filters
 // in a sidebar, the chips, "Wis filters", the drawer below 1200 px, "Compacte weergave".
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import {
   filterAll,
   filterGroup,
@@ -264,4 +264,41 @@ test('every card tab has a search at the top of the filters, as Leerlingen (step
   await page.setViewportSize({ width: 1100, height: 800 });
   await expect(page.locator('#screen-opdrachten .screen-header #opdracht-search')).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+// M3 decision 45 (board 131 D): one row with the title above the filter column, then the chips, the
+// count and the buttons; the list starts right under it.
+test('the header is one row, also with chips; narrow it holds the search', async ({ page }) => {
+  await login(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const [tab, list, count] of [
+    ['leerlingen', '#student-list', /^\d+ leerlingen/],
+    ['groepen', '#group-list', /^\d+ groepen/],
+    ['toetsen', '#exam-list', /^\d+ toets(en)?/],
+  ] as const) {
+    await screenTab(page, tab);
+    const screen = page.locator(`#screen-${tab}`);
+    await filterOption(page, 'jaarlaag', 'Klas 6').uncheck();
+    await expect(screen.locator('.filter-count')).toHaveText(count);
+    const mid = async (l: Locator) => {
+      const b = (await l.boundingBox())!;
+      return b.y + b.height / 2;
+    };
+    const title = await mid(screen.locator('h2').first());
+    expect(Math.abs((await mid(screen.locator('.filter-chip').first())) - title)).toBeLessThan(3);
+    expect(Math.abs((await mid(screen.locator('.filter-count'))) - title)).toBeLessThan(3);
+    // Under 130 px from the top; before it was about 180.
+    expect((await page.locator(list).boundingBox())!.y).toBeLessThan(130);
+    expect((await screen.locator('.filter-chip').first().boundingBox())!.x).toBeGreaterThan(
+      (await page.locator('#filter-sidebar').boundingBox())!.width,
+    );
+    await filterOption(page, 'jaarlaag', 'Klas 6').check();
+  }
+  await expect(page.getByRole('button', { name: 'PO toevoegen' })).toHaveText('+ PO');
+  await expect(page.getByRole('button', { name: 'Toets toevoegen' })).toHaveText('+ Toets');
+  // The smallest window: everything in view, nothing beside the page.
+  await page.setViewportSize({ width: 900, height: 600 });
+  const bar = page.locator('#screen-toetsen .screen-header');
+  for (const l of ['h2', '#btn-filters', '.filter-count', '#btn-add-po', '#exam-search'])
+    await expect(bar.locator(l)).toBeInViewport({ ratio: 1 });
 });

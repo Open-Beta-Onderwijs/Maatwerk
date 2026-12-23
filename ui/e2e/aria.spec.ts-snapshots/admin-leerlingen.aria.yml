@@ -10,9 +10,9 @@
   - button "Gebruikersmenu": ADM
 - main:
   - heading "Leerlingen" [level=2]
-  - button "↑ CSV importeren"
-  - button "+ Leerling toevoegen"
   - text: 8 leerlingen
+  - button "↑ CSV importeren"
+  - button "Leerling toevoegen"
   - complementary "Filters":
     - group "Zoek leerling":
       - text: ""

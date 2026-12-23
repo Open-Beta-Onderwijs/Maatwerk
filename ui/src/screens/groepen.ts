@@ -33,6 +33,7 @@ import { arrangeCards, cohortCardNumbers, cohortsOf, type Cohort } from '../doma
 import { groupDistHtml, groupStatsHtml } from './cards/card-html';
 import { startSwapClock } from './cards/swap-clock';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { skelLine } from '../components/skeleton';
 import { filterGroups } from './groepen/filter';
 
@@ -235,13 +236,17 @@ export async function renderGroepenForYear(year: string): Promise<void> {
   const groups = unsearched.filter((g) => matchesQuery(query, g.name, ...teacherNames(g)));
   const container = document.getElementById('group-list') as HTMLElement;
   renderZonderVak(year);
+  const total = (Store.getGroupsSync(year) as Group[]).length;
+  setFilterCount('filter-row-groepen', countOfText(groups.length, total, 'groep', 'groepen'));
 
   if (groups.length === 0) {
     container.className = 'card-list';
     container.innerHTML =
       query && unsearched.length
         ? emptyBySearchHtml('groepen')
-        : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
+        : total
+          ? emptyByFiltersHtml('groepen')
+          : `<p class="hint">Geen groepen voor ${esc(year)}.</p>`;
     return;
   }
 

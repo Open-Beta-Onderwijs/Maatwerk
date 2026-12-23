@@ -263,15 +263,22 @@
 
         <!-- Leerlingen -->
         <section id="screen-leerlingen" class="screen">
-          <div class="screen-head">
-            <div class="screen-header screen-header--h32">
+          <div class="screen-head screen-head--row">
+            <div class="screen-header">
               <h2>Leerlingen</h2>
+              <div class="filter-row" id="filter-row-leerlingen"></div>
               <div class="header-actions">
                 <button class="btn btn--secondary" id="btn-import-students" data-write>
                   &#8593; CSV importeren
                 </button>
-                <button class="btn btn--primary" id="btn-add-student" data-write>
-                  + Leerling toevoegen
+                <button
+                  class="btn btn--primary"
+                  id="btn-add-student"
+                  title="Leerling toevoegen"
+                  aria-label="Leerling toevoegen"
+                  data-write
+                >
+                  + Leerling
                 </button>
                 <input
                   id="student-search"
@@ -282,16 +289,16 @@
                 <div id="student-year-select" class="csel-host"></div>
               </div>
             </div>
-            <div class="filter-row" id="filter-row-leerlingen"></div>
           </div>
           <div id="student-list" class="card-list"></div>
         </section>
 
         <!-- Groepen -->
         <section id="screen-groepen" class="screen">
-          <div class="screen-head">
-            <div class="screen-header screen-header--h32">
+          <div class="screen-head screen-head--row">
+            <div class="screen-header">
               <h2>Groepen</h2>
+              <div class="filter-row" id="filter-row-groepen"></div>
               <div class="header-actions">
                 <button class="btn btn--secondary" id="btn-import-groups" data-write>
                   &#8593; Groepen CSV importeren
@@ -299,14 +306,19 @@
                 <button class="btn btn--secondary" id="btn-import-group-assignment" data-write>
                   &#8593; Groepsindeling CSV importeren
                 </button>
-                <button class="btn btn--primary" id="btn-add-group" data-write>
-                  + Groep toevoegen
+                <button
+                  class="btn btn--primary"
+                  id="btn-add-group"
+                  title="Groep toevoegen"
+                  aria-label="Groep toevoegen"
+                  data-write
+                >
+                  + Groep
                 </button>
                 <input id="group-search" type="search" placeholder="Zoeken…" class="search-input" />
                 <div id="groups-year-select" class="csel-host"></div>
               </div>
             </div>
-            <div class="filter-row" id="filter-row-groepen"></div>
           </div>
           <div id="groepen-zonder-vak" class="inst-notice" role="status" hidden></div>
           <div id="group-list" class="card-list"></div>
@@ -314,27 +326,39 @@
 
         <!-- Toetsen -->
         <section id="screen-toetsen" class="screen">
-          <div class="screen-head">
-            <div class="screen-header screen-header--h32">
+          <div class="screen-head screen-head--row">
+            <div class="screen-header">
               <h2>Toetsen</h2>
+              <div class="filter-row" id="filter-row-toetsen">
+                <div
+                  class="test-legend"
+                  id="toetsen-legend"
+                  role="group"
+                  aria-label="Soorten toetsen"
+                ></div>
+              </div>
               <div class="header-actions">
-                <button class="btn btn--secondary" id="btn-add-po" data-write>
-                  + PO toevoegen
+                <button
+                  class="btn btn--secondary"
+                  id="btn-add-po"
+                  title="PO toevoegen"
+                  aria-label="PO toevoegen"
+                  data-write
+                >
+                  + PO
                 </button>
-                <button class="btn btn--primary" id="btn-add-exam" data-write>
-                  + Toets toevoegen
+                <button
+                  class="btn btn--primary"
+                  id="btn-add-exam"
+                  title="Toets toevoegen"
+                  aria-label="Toets toevoegen"
+                  data-write
+                >
+                  + Toets
                 </button>
                 <input id="exam-search" type="search" placeholder="Zoeken…" class="search-input" />
                 <div id="toetsen-year-select" class="csel-host"></div>
               </div>
-            </div>
-            <div class="filter-row" id="filter-row-toetsen">
-              <div
-                class="test-legend"
-                id="toetsen-legend"
-                role="group"
-                aria-label="Soorten toetsen"
-              ></div>
             </div>
           </div>
           <div id="exam-list" class="card-list"></div>

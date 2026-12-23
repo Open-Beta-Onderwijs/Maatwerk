@@ -36,7 +36,7 @@ import {
 } from './toetsen/card-model';
 import type { ExamNumbers, VakNumbers } from '../domain/numbers';
 import { vakNumbers } from '../services/vak-numbers';
-import { emptyByFiltersHtml } from './cards/item-card';
+import { countOfText, emptyByFiltersHtml, setFilterCount } from './cards/item-card';
 import { emptyBySearchHtml, matchesQuery, searchQuery } from './cards/search';
 import { COLUMNS, gridHtml, miniHistHtml, type CardKind } from './toetsen/cards';
 import { initStacks, openStack, stackTabKey, toggleStack } from './toetsen/stack';
@@ -330,6 +330,13 @@ export async function renderToetsenList() {
   const attemptsOf = (e: Exam) => resitsOf(byParent.get(e.id) ?? [], e.id);
   container.classList.add('tlist');
   wireList(container);
+
+  // A test counts once: its resits are in its stack.
+  const originals = (list: Exam[]) => list.filter((e) => !e.parent_id).length;
+  setFilterCount(
+    'filter-row-toetsen',
+    countOfText(originals(exams), originals(all), 'toets', 'toetsen'),
+  );
 
   if (exams.length === 0) {
     container.innerHTML =
