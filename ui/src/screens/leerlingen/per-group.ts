@@ -28,7 +28,7 @@ export interface ScreenGroup extends CohortGroup {
   docenten?: string[];
 }
 
-export interface GroupCard<S> {
+interface GroupCard<S> {
   student: S;
   /** The vak whose numbers the card shows ({@link classVak}); null: those of every exam. */
   vak: string | null;
@@ -37,7 +37,7 @@ export interface GroupCard<S> {
 }
 
 /** One group with the students that show. */
-export interface GroupBlock<S> {
+interface GroupBlock<S> {
   group: ScreenGroup;
   cards: GroupCard<S>[];
 }
