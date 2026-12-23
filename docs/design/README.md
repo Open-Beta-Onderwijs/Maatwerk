@@ -272,6 +272,9 @@ One component, replacing every existing button style (including the PIN buttons)
   two groups has a card in each, with the numbers of that vak and a grey pill "ook <group>". At the
   end, in amber, per jaarlaag and schoolsoort: "<category> · leerlingen zonder groep", with where to
   place them; those cards name the stamklas. The admin keeps the list per stamklas.
+- **M3.6, verzamelkaart:** one per category, first in its section, with the heading as its title; the
+  overview it opens has that title and no schoolsoort pill. A test of the other vak of a combination
+  is an empty cell for a student.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 

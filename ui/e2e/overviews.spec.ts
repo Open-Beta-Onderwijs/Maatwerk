@@ -119,7 +119,7 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
     const cards = page.locator('#group-list .card');
     await expect(cards.first()).toHaveClass(/g-card--cohort/);
     const card = cards.first();
-    await expect(card.locator('.g-card__open')).toHaveText('Jaarlaag 3');
+    await expect(card.locator('.g-card__open')).toHaveText('Havo / vwo 3');
     await expect(card).toContainText('alle klassen');
     await expect(card).toContainText('8 leerlingen · 2 klassen');
     // The numbers of all students together (crate), not "nog geen cijfers".
@@ -129,7 +129,7 @@ test.describe('jaarlaag overview (step 53b, boards 102, 103)', () => {
 
     await card.click();
     const d = page.locator('.dlg').last();
-    await expect(d.locator('.dlg-title')).toHaveText('Jaarlaag 3');
+    await expect(d.locator('.dlg-title')).toHaveText('Havo / vwo 3');
     // All classes together after the count, as on the card; each class in its row (user,
     // 2026-12-11).
     await expect(d.locator('.dlg-subtitle')).toHaveText(/ · 8 leerlingen · (.+)$/);

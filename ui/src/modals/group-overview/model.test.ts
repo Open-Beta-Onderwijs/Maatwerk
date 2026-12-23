@@ -79,6 +79,45 @@ describe('columns', () => {
   });
 });
 
+// M3 decision 61: wiskunde A and C combined are one overview.
+describe('the overview of a combination', () => {
+  const wi = (id: string, nr: number, vakken: string[]) =>
+    exam({ id, volgnummer: nr, subject: 'wi', jaarlaag: '5', vakken });
+  const klas = (id: string, vak: string, ids: string[]): Group => ({
+    ...{ id, name: id, vak, subject: 'wi', jaarlaag: '5', student_ids: ids },
+  });
+  const classes = [klas('a', '1024', ['1', '2']), klas('c', '1026', ['2', '3'])];
+  const exams = [wi('ac', 501, ['1024', '1026']), wi('c', 502, ['1026']), wi('b', 503, ['1025'])];
+  const scores = (all: Record<string, number>): ScoreRecord => ({
+    scores: Object.fromEntries(Object.entries(all).map(([id, q1]) => [id, { q1 }])),
+  });
+  const model = buildGroupModel({
+    group: { ...classes[0]!, id: 'key' },
+    students: ['1', '2', '3'].map((id) => ({ id })),
+    yearExams: exams,
+    // 1 has an old wiskunde C grade; 2 is in both classes and counts in the first, wiskunde A.
+    records: new Map([
+      ['1', scores({ ac: 7, c: 2 })],
+      ['2', scores({ ac: 6, c: 9 })],
+      ['3', scores({ ac: 5, c: 8 })],
+    ]),
+    classes,
+  });
+
+  it('has the tests of both vakken; each student those of the vak of their class', () => {
+    expect(model.columns.map((c) => c.original.id)).toEqual(['ac', 'c']);
+    expect(model.rows.map((r) => r.cells.map((c) => c.grade))).toEqual([
+      [7.3, null],
+      [6.4, null],
+      [5.5, 8.2],
+    ]);
+  });
+
+  it('averages each student over the tests of that vak', () => {
+    expect(model.rows.map((r) => r.year?.shown)).toEqual([7.3, 6.4, 6.9]);
+  });
+});
+
 describe('cells', () => {
   it('holds the attempt that counts with its resit dot and the original grade', () => {
     const exams = [

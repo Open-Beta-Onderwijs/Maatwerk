@@ -21,7 +21,7 @@ from the CI of #29, which ran on the same code.
 - [x] Group name and leeradvies on the rapport (M3 decision 110).
 - [x] a. Category headings.
 - [x] b. Leerlingen per group.
-- [ ] c. Verzamelkaarten over combinations.
+- [x] c. Verzamelkaarten over combinations.
 - [ ] Stop 1: the numbers (`docs/notes/M3.6-numbers.md`).
 - [ ] Stop 2: the look. Then d.
 

@@ -270,7 +270,8 @@ async function openOverview(
   const dialog = openModal({
     key: cohort ? 'jaarlaag-overview' : 'group-overview',
     title: group.name,
-    badge: (cohort ? cohort.schoolsoort : (group.schoolsoort ?? [])).join(', ') || undefined,
+    // A cohort's title names its schoolsoorten.
+    badge: cohort ? undefined : (group.schoolsoort ?? []).join(', ') || undefined,
     subtitle: subtitle(),
     size: 'xl',
     fixedHeight: true,

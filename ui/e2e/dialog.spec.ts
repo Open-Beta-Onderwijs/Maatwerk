@@ -139,6 +139,8 @@ test.describe('step 39: scrolling with a modal open', () => {
         return { content: s.scrollHeight, shown: s.clientHeight };
       });
       expect(area.content).toBeGreaterThan(area.shown);
+      // Where the click that opened the dialog left the page (a lower card scrolls into view).
+      const top = await pageTop(page);
       // Beside the dialog (backdrop), then over the dialog past the end of its body.
       await page.evaluate(() => {
         const w = window as unknown as { e2eWheels: number };
@@ -162,7 +164,7 @@ test.describe('step 39: scrolling with a modal open', () => {
         )
         .toBeGreaterThan(0);
       await flushTasks(page);
-      expect(await pageTop(page)).toBe(0);
+      expect(await pageTop(page)).toBe(top);
       // Closed: the page scrolls again.
       await page.keyboard.press('Escape');
       await expect(page.locator('.dlg')).toHaveCount(0);
@@ -175,7 +177,7 @@ test.describe('step 39: scrolling with a modal open', () => {
           await page.mouse.wheel(0, 500);
           return pageTop(page);
         })
-        .toBeGreaterThan(0);
+        .toBeGreaterThan(top);
     });
   }
 
