@@ -128,7 +128,7 @@ items are candidates for a milestone's planning chat (marked).
 - **M3.4 M2 (decided by the user, 2026-12-23: M3 decision 102; after stop 1 of M3.5):** the class numbers
   in the rapport (class result per question, "beste 10%/20%", histogram) count every student of the
   jaarlaag with a score; they will count only those of the exam's groups, as the card and the overview
-  do. Before/after table for the user first (start: `docs/reviews/M3.4.md`), then the goldens.
+  do. Built in M3.5; the before/after table (`docs/notes/M3.5-rapport-numbers.md`) awaits the user's OK.
 - **Flaky watcher test on macOS (M1 close-out):**
   `watcher::tests::driver_reports_external_writes_but_not_own_writes` failed once on the macOS
   CI job of PR #20 (an extra `config.json` event) and passed on a rerun; the event timing on
