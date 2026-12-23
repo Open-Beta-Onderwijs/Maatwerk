@@ -238,6 +238,23 @@
   margin: 0;
   accent-color: var(--accent);
 }
+/* "Leerlingen zonder groep" under its radio (M3 decision 44). */
+.fs-opt--sub {
+  margin-left: 26px;
+}
+.fs-opt--disabled {
+  color: var(--muted);
+  cursor: default;
+}
+/* The colour of the badge of a kind (Soort resultaat): the legend of the cards. */
+.fs-opt .fs-swatch {
+  flex: none;
+  width: 18px;
+  height: 12px;
+  padding: 0;
+  border-radius: 3px;
+  box-sizing: border-box;
+}
 .fs-opt-label {
   min-width: 0;
   overflow: hidden;

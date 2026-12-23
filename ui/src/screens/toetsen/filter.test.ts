@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 import { describe, expect, it } from 'vitest';
+import type { TestKind } from '../../domain/test-type';
 import type { Exam } from '../../domain/types';
 import { filterExams, type ExamFilters } from './filter';
 
@@ -15,7 +16,8 @@ const exam = (id: string, over: Partial<Exam> = {}): Exam => ({
 
 const ALL_PERIODES = new Set(['1', '2', '3', '4', '5', 'geen']);
 const base: ExamFilters = {
-  schoolsoort: new Set(['Havo', 'Vwo']),
+  schoolsoort: null,
+  soorten: new Set(['toets', 'po', 'se', 'se-po', 'diagnostic']),
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
   vak: null,
   periodes: ALL_PERIODES,
@@ -24,14 +26,32 @@ const base: ExamFilters = {
 const ids = (list: Exam[]) => list.map((e) => e.id);
 
 describe('Toetsen filters (review 1.0 m50)', () => {
-  it('schoolsoort: one ticked is enough; an exam without passes', () => {
+  it('schoolsoort: Alle shows every exam; one without schoolsoort always passes', () => {
     const list = [
-      exam('a', { schoolsoort: ['Vwo', 'Mavo'] }),
-      exam('b', { schoolsoort: ['Mavo'] }),
+      exam('a', { schoolsoort: ['Vwo'] }),
+      exam('b', { schoolsoort: ['Havo', 'Vwo'] }),
       exam('c', { schoolsoort: [] }),
       exam('d', { schoolsoort: undefined }),
     ];
-    expect(ids(filterExams(list, base))).toEqual(['a', 'c', 'd']);
+    const on = (key: string) => ({ ...base, schoolsoort: { sectie: 'nat', key } });
+    expect(ids(filterExams(list, base))).toEqual(['a', 'b', 'c', 'd']);
+    expect(ids(filterExams(list, on('Vwo')))).toEqual(['a', 'c', 'd']);
+    expect(ids(filterExams(list, on('Havo+Vwo')))).toEqual(['b', 'c', 'd']);
+  });
+
+  it('soort resultaat: the five kinds of the badges (M3 decision 44)', () => {
+    const list = [
+      exam('toets', { type: 'pto' }),
+      exam('se', { type: 'pta' }),
+      exam('po', { kind: 'po' }),
+      exam('se-po', { kind: 'po', type: 'pta' }),
+      exam('diagnostic', { diagnostic: true }),
+    ];
+    for (const e of list) {
+      const f = { ...base, soorten: new Set([e.id as TestKind]) };
+      expect(ids(filterExams(list, f))).toEqual([e.id]);
+    }
+    expect(ids(filterExams(list, { ...base, soorten: new Set() }))).toEqual([]);
   });
 
   it('jaarlaag: by the jaarlaag chips', () => {

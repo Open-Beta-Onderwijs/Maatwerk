@@ -10,10 +10,20 @@ export interface ModelOption {
   key: string;
   label: string;
   icon?: string;
+  /** The classes of a colour block before the label (Soort resultaat). */
+  swatch?: string;
 }
 
-export type MultiGroupId = 'schoolsoort' | 'subvak' | 'jaarlaag' | 'periode' | 'observatie';
-export type SingleGroupId = 'vak' | 'vakscope' | 'toetstype' | 'eigen';
+/** The tabs of M3 decision 44: Schoolsoort, Vak and Eigen as radios, each tab with its own choice. */
+export const LIST_TABS = ['leerlingen', 'groepen', 'toetsen'] as const;
+export type ListTab = (typeof LIST_TABS)[number];
+export const isListTab = (screen: string | null): screen is ListTab =>
+  (LIST_TABS as readonly (string | null)[]).includes(screen);
+
+export type MultiGroupId =
+  'schoolsoort' | 'subvak' | 'soort' | 'jaarlaag' | 'periode' | 'observatie';
+/** `schoolsoort` and `subvak` are radios on the list tabs, checkboxes elsewhere. */
+export type SingleGroupId = 'vak' | 'vakscope' | 'toetstype' | 'eigen' | 'schoolsoort' | 'subvak';
 export type SlotGroupId = 'search' | 'schooljaar';
 
 /** A checkbox group; `pinned` ("Zonder observatie") stays above the searchable list. */
@@ -39,6 +49,20 @@ export interface SingleGroup {
   defaultValue: string;
   /** The chip text per value; no entry: no chip. */
   chipLabels: Partial<Record<string, string>>;
+  /** A checkbox indented under one of the options ("Leerlingen zonder groep"). */
+  sub?: SubOption;
+}
+
+export interface SubOption {
+  key: string;
+  /** The option it stands under; with another option chosen it is disabled. */
+  under: string;
+  label: string;
+  checked: boolean;
+  title: string;
+  disabledTitle: string;
+  /** The chip while it is off. */
+  offLabel: string;
 }
 
 /** A group whose control the screen owns (the Leerlingen search, the Schooljaar select). */
@@ -75,6 +99,9 @@ export function chipsFor(groups: readonly FilterGroup[]): Chip[] {
     if (g.kind === 'single') {
       const label = g.value !== g.defaultValue ? g.chipLabels[g.value] : undefined;
       if (label) chips.push({ group: g.id, label });
+      const { sub } = g;
+      if (sub && !sub.checked && g.value === sub.under)
+        chips.push({ group: g.id, key: sub.key, label: sub.offLabel });
       continue;
     }
     if (g.kind !== 'multi' || !multiActive(g)) continue;
@@ -121,11 +148,20 @@ export interface GroupContext {
   vakken: boolean;
 }
 
-/** Group ids per tab, top to bottom (spec 2.3). Role rules applied by `groupIdsFor`. */
+/** Group ids per tab, top to bottom (spec 2.3, M3 decision 44). Role rules applied by `groupIdsFor`. */
 const TAB_GROUPS: Partial<Record<ScreenName, readonly string[]>> = {
   leerlingen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
   groepen: ['search', 'schooljaar', 'vak', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
-  toetsen: ['search', 'schooljaar', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag', 'periode'],
+  toetsen: [
+    'search',
+    'schooljaar',
+    'soort',
+    'eigen',
+    'schoolsoort',
+    'subvak',
+    'jaarlaag',
+    'periode',
+  ],
   rubrics: ['search', 'schoolsoort', 'subvak', 'jaarlaag'],
   observaties: ['search', 'toetstype', 'eigen', 'schoolsoort', 'subvak', 'jaarlaag'],
   opdrachten: ['search', 'vak', 'vakscope', 'schoolsoort', 'subvak', 'jaarlaag', 'observatie'],
@@ -138,7 +174,8 @@ export function groupIdsFor(screen: ScreenName, ctx: GroupContext): string[] {
     if (id === 'vak') return ctx.isAdmin;
     if (id === 'vakscope') return !ctx.isAdmin && !ctx.gast;
     if (id === 'eigen') return !ctx.isAdmin && !ctx.gast;
-    if (id === 'subvak') return ctx.vakken;
+    // The list tabs have it when there is a choice (`groupFor`).
+    if (id === 'subvak') return ctx.vakken || isListTab(screen);
     return true;
   });
 }

@@ -84,12 +84,19 @@ describe('serialised work per path', () => {
         jaarlagen: [],
         vakken: [],
         eigenOnly: true,
+        tabs: { toetsen: { schoolsoort: 'Vwo+Gymnasium', eigen: false } },
       }),
     ]);
     expect(file).toMatchObject({
       lastSubject: 'nat',
       lastUserId: 'jan',
-      filtersByUser: { jan: { schoolsoorten: ['havo'], eigenOnly: true } },
+      filtersByUser: {
+        jan: {
+          schoolsoorten: ['havo'],
+          eigenOnly: true,
+          tabs: { toetsen: { schoolsoort: 'Vwo+Gymnasium', eigen: false } },
+        },
+      },
     });
   });
 });

@@ -75,6 +75,19 @@ export interface LocalSession {
   [key: string]: unknown;
 }
 
+/** The saved filters that a list tab keeps for itself (M3 decisions 44, 73); '': "Alle". */
+export interface SavedTab {
+  /** Schoolsoorten of the chosen option, joined by `+`. */
+  schoolsoort?: string;
+  /** Vak keys of the chosen option, joined by `+`. */
+  vak?: string;
+  eigen?: boolean;
+  /** Leerlingen: students without a group show too. */
+  zonderGroep?: boolean;
+  /** Toetsen: the kinds of Soort resultaat that are on; missing: all. */
+  soorten?: string[];
+}
+
 /** The saved filter bar of one teacher. */
 export interface FilterState {
   schoolsoorten: string[];
@@ -82,6 +95,8 @@ export interface FilterState {
   /** Of a sectie with several vakken: the vak keys that are on. */
   vakken?: string[];
   eigenOnly: boolean;
+  /** Since 1.3: `leerlingen`, `groepen`, `toetsen`. */
+  tabs?: Partial<Record<string, SavedTab>>;
 }
 
 /** An Error with the Store's `code` (and the details some codes carry). */

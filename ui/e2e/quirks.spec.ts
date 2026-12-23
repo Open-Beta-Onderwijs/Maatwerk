@@ -532,9 +532,10 @@ test('U11: Alles/Niets in a filter group act once, however often someone logged 
   }
   const writes = () =>
     withMock(page, (m) => m.calls.filter((c) => c[0] === 'writeLocalSession').length);
+  await page.locator('.nav-btn[data-screen="toetsen"]').click();
   for (const [group, which] of [
-    ['schoolsoort', 'Niets'],
-    ['schoolsoort', 'Alles'],
+    ['soort', 'Niets'],
+    ['soort', 'Alles'],
     ['jaarlaag', 'Niets'],
   ] as const) {
     const before = await writes();

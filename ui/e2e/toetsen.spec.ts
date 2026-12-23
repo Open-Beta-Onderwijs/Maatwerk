@@ -4,6 +4,7 @@
 
 import { expect, test, type Page } from '@playwright/test';
 import {
+  filterGroup,
   examMenuItem,
   examMenuPick,
   login,
@@ -76,10 +77,10 @@ async function testWithResit(page: Page): Promise<{ original: Exam; resit: Exam 
 const readExam = (page: Page, id: string) => readMockJson<Exam>(page, examFile(id));
 
 test.describe('exam list (spec 4.7)', () => {
-  test('the legend names the five test types; cards have a kind pill', async ({ page }) => {
+  test('Soort resultaat names the five test types; cards have a kind pill', async ({ page }) => {
     await login(page);
     await toetsen(page);
-    await expect(page.locator('#toetsen-legend .test-legend-item')).toHaveText([
+    await expect(filterGroup(page, 'soort').locator('.fs-opt')).toHaveText([
       'Toets',
       'Praktische opdracht',
       'SE-toets',
@@ -436,7 +437,9 @@ test.describe('Nieuwe toets (spec 4.11)', () => {
     // Review 20 m5: the state is exposed as aria-pressed, the group named by its label.
     await expect(vak('1025')).toHaveAttribute('aria-pressed', 'true');
     await expect(vak('1024')).toHaveAttribute('aria-pressed', 'false');
-    await expect(page.getByRole('group', { name: 'Vak', exact: true })).toBeVisible();
+    await expect(
+      page.getByRole('dialog').getByRole('group', { name: 'Vak', exact: true }),
+    ).toBeVisible();
     for (const n of [1, 2, 3]) await expect(jl(n)).toBeDisabled();
     await expect(jl(5)).toHaveClass(/selected/);
     // M3 decision 62: one category, so D takes the place of B; A and C are combined.

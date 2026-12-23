@@ -22,11 +22,13 @@
       - button /\d+-\d+ ▾/
     - group "Schoolsoort":
       - text: ""
-      - 'button "Schoolsoort: alles aanvinken"': Alles
-      - 'button "Schoolsoort: niets aanvinken"': Niets
-      - checkbox "Havo" [checked]
+      - radio "Alle" [checked]
+      - text: Alle
+      - radio "Havo"
       - text: Havo
-      - checkbox "Vwo" [checked]
+      - radio "Havo / vwo"
+      - text: Havo / vwo
+      - radio "Vwo"
       - text: Vwo
     - group "Jaarlaag":
       - text: ""

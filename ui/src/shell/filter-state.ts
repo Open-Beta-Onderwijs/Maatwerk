@@ -6,7 +6,8 @@
 // login loads, a change stores and "Wis filters" resets. No DOM and no redraw: filter-bar.ts calls
 // these and draws. Schoolsoort, jaarlaag, vak and eigen are kept per user on this PC
 // (Store.saveFilterState); the admin's vak, the observaties and the vak scope reset at login, the
-// toetstype at logout.
+// toetstype at logout. Leerlingen, Groepen and Toetsen each have their own Schoolsoort, Vak, Eigen
+// and Soort resultaat (filter-tabs.ts); the other tabs share theirs, and all share Jaarlaag.
 
 import { Store, type User } from '../store';
 import {
@@ -25,9 +26,22 @@ import {
   type FilterGroup,
   type MultiGroupId,
   type SingleGroupId,
+  type ListTab,
   afterChipRemoved,
   groupIdsFor,
+  isListTab,
 } from './filter-model';
+import {
+  chooseInTab,
+  clearTab,
+  forgetTabs,
+  loadTabs,
+  savedTabs,
+  type TabFilter,
+  tabFilter,
+  tabGroups,
+} from './filter-tabs';
+import type { TestKind } from '../domain/test-type';
 import type { ScreenName } from './nav';
 
 type ToetstypeFilter = 'alle' | 'toets' | 'po';
@@ -72,6 +86,14 @@ export function getJaarlagFilter(): Set<string> {
 /** The Vak filter; null when the sectie has one vak (nothing to filter). */
 export function getVakFilter(): VakFilter | null {
   return vakSectie && vakOpts.length ? { sectie: vakSectie, on: state.vakken } : null;
+}
+/** The sectie whose vakken and combinations a list tab offers; the admin picks one on Groepen. */
+const tabSectie = (tab: ListTab): string | null =>
+  role.isAdmin && tab !== 'groepen' ? null : vakSectie;
+
+/** The filters Leerlingen, Groepen and Toetsen keep for themselves (M3 decision 44). */
+export function getTabFilter(tab: ListTab): TabFilter {
+  return tabFilter(tab, tabSectie(tab), !role.isAdmin && !role.gast);
 }
 export function getPeriodeFilter(): Set<string> {
   return state.periodes;
@@ -132,6 +154,7 @@ export function groupsFor(screen: ScreenName, wide: boolean): FilterGroup[] {
         schoolsoortOptions,
         vakOpts,
         observatieOptions,
+        tab: isListTab(screen) ? tabGroups(screen, tabSectie(screen)) : null,
         allObservatieKeys: allObservatieOptions().map((o) => o.id),
       }),
     )
@@ -150,6 +173,7 @@ export function persistFilters(): void {
         ? { vakken: savedVakken }
         : {}),
     eigenOnly: state.eigenOnly,
+    tabs: savedTabs(),
   });
 }
 
@@ -163,6 +187,7 @@ function setVakSectie(sectie: string | null): void {
 function setAdminSubject(subject: string | null): void {
   state.adminSubject = subject;
   setVakSectie(subject);
+  chooseInTab('groepen', { vak: '' });
 }
 
 function selectionOf(id: MultiGroupId): Set<string> {
@@ -175,6 +200,8 @@ function selectionOf(id: MultiGroupId): Set<string> {
       return state.vakken;
     case 'periode':
       return state.periodes;
+    case 'soort':
+      return new Set(tabGroups('toetsen', null).state.soorten);
     case 'observatie':
       return new Set(state.observaties ?? allObservatieOptions().map((o) => o.id));
   }
@@ -185,6 +212,7 @@ function storeSelection(id: MultiGroupId, sel: Set<string>): void {
   else if (id === 'jaarlaag') state.jaarlagen = sel;
   else if (id === 'subvak') state.vakken = sel;
   else if (id === 'periode') state.periodes = sel;
+  else if (id === 'soort') chooseInTab('toetsen', { soorten: sel as Set<TestKind> });
   else {
     // Everything selected again: back to "no filtering".
     const all = allObservatieOptions().map((o) => o.id);
@@ -202,15 +230,23 @@ export function setFilterOptions(id: MultiGroupId, keys: readonly string[], on: 
   storeSelection(id, sel);
 }
 
-/** Picks the option of a radio group. */
-export function chooseFilter(id: SingleGroupId, value: string): void {
-  if (id === 'vak') setAdminSubject(value || null);
+/** "Leerlingen zonder groep" on or off. */
+export function setZonderGroep(on: boolean): void {
+  chooseInTab('leerlingen', { zonderGroep: on });
+}
+
+/** Picks the option of a radio group on `screen`. */
+export function chooseFilter(id: SingleGroupId, value: string, screen: ScreenName | null): void {
+  if (isListTab(screen) && id === 'schoolsoort') chooseInTab(screen, { schoolsoort: value });
+  else if (isListTab(screen) && id === 'subvak') chooseInTab(screen, { vak: value });
+  else if (isListTab(screen) && id === 'eigen') chooseInTab(screen, { eigen: value === 'eigen' });
+  else if (id === 'vak') setAdminSubject(value || null);
   else if (id === 'vakscope') {
     state.alleVakken = value === 'alle';
     // The observatie options follow the vak scope: the old selection may not fit.
     state.observaties = null;
   } else if (id === 'toetstype') state.toetstype = value as ToetstypeFilter;
-  else state.eigenOnly = value === 'eigen';
+  else if (id === 'eigen') state.eigenOnly = value === 'eigen';
 }
 
 /** What the × of a chip on `screen` does. */
@@ -222,10 +258,22 @@ export function removeFilterChip(chip: Chip, screen: ScreenName | null): void {
     state.alleVakken = false;
     state.observaties = null;
   } else if (chip.group === 'toetstype') state.toetstype = 'alle';
+  else if (chip.group === 'eigen') setZonderGroep(true);
+  else if (g?.kind === 'single') chooseFilter(g.id, g.defaultValue, screen);
 }
 
-/** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
-export function resetFiltersToAll(): void {
+/**
+ * "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. On a list tab
+ * only what that tab shows, so it leaves the choices of the others (M3 decision 44).
+ */
+export function resetFiltersToAll(screen: ScreenName | null): void {
+  if (isListTab(screen)) {
+    clearTab(screen);
+    if (screen === 'groepen' && role.isAdmin) setAdminSubject(null);
+    if (screen === 'toetsen') state.periodes = new Set(PERIODE_OPTIONS.map((o) => o.key));
+    state.jaarlagen = new Set(KLAS_OPTIONS.map((o) => o.key));
+    return;
+  }
   state.schoolsoorten = new Set(schoolsoortOptions);
   // Only the admin's Vak resets: a teacher's vakken follow their own sectie (review 50 B1).
   if (role.isAdmin) setAdminSubject(null);
@@ -273,6 +321,7 @@ export async function loadFilters(user: User, subject: string | null): Promise<v
   // until the vak filter picks one.
   state.adminSubject = null;
   setVakSectie(user.isAdmin ? null : subject);
+  loadTabs(saved);
   savedVakken = saved?.vakken;
   if (vakOpts.length) {
     const kept = savedSet(
@@ -297,5 +346,6 @@ export function forgetFilters(): void {
   state.alleVakken = false;
   state.toetstype = 'alle';
   observatieOptions = [];
+  forgetTabs();
   activeUserId = null;
 }

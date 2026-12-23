@@ -21,10 +21,10 @@
     - group "Schooljaar":
       - text: ""
       - button /\d+-\d+ ▾/
-    - group "Vak":
+    - group "Sectie":
       - text: ""
-      - radio "Alle vakken" [checked]
-      - text: Alle vakken
+      - radio "Alle secties" [checked]
+      - text: Alle secties
       - radio "Biologie"
       - text: Biologie
       - radio "Natuurkunde"
@@ -35,11 +35,13 @@
       - text: Wiskunde
     - group "Schoolsoort":
       - text: ""
-      - 'button "Schoolsoort: alles aanvinken"': Alles
-      - 'button "Schoolsoort: niets aanvinken"': Niets
-      - checkbox "Havo" [checked]
+      - radio "Alle" [checked]
+      - text: Alle
+      - radio "Havo"
       - text: Havo
-      - checkbox "Vwo" [checked]
+      - radio "Havo / vwo"
+      - text: Havo / vwo
+      - radio "Vwo"
       - text: Vwo
     - group "Jaarlaag":
       - text: ""

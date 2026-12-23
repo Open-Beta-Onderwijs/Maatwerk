@@ -18,10 +18,9 @@ import { h } from '../utils/dom';
 import { esc } from '../utils/html';
 import { groupsYear, yearSelects } from '../shell/year-selects';
 import {
-  getSchoolsoortFilter,
   getJaarlagFilter,
-  getVakFilter,
-  getEigenOnly,
+  getTabFilter,
+  setTabSoorten,
   getAdminSubjectFilter,
 } from '../shell/filter-bar';
 import { applyStyleData } from '../utils/style-data';
@@ -88,12 +87,18 @@ function filteredGroups(year: string): Group[] {
   const isAdmin = Store.isAdminActive() as boolean;
   const adminSubject = isAdmin ? getAdminSubjectFilter() : null;
   const activeUser = Store.getActiveUser() as { id: string } | null;
-  return filterGroups(Store.getGroupsSync(year) as Group[], {
+  const all = Store.getGroupsSync(year) as Group[];
+  setTabSoorten(
+    'groepen',
+    all.filter((g) => !adminSubject || g.subject === adminSubject).map((g) => g.schoolsoort ?? []),
+  );
+  const tab = getTabFilter('groepen');
+  return filterGroups(all, {
     adminSubject,
-    schoolsoort: getSchoolsoortFilter(),
+    schoolsoort: tab.schoolsoort,
     jaarlagen: getJaarlagFilter(),
-    vak: getVakFilter(),
-    eigenUser: getEigenOnly() && activeUser && !isAdmin ? activeUser.id : null,
+    vak: tab.vak,
+    eigenUser: tab.eigen && activeUser ? activeUser.id : null,
   });
 }
 

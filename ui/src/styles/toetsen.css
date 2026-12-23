@@ -2,37 +2,6 @@
 
 /* The Toetsen screen and its modals (design spec 4.7, 4.11; boards 11, 14). */
 
-/* ── Legend of the test types, right in the filter row ───────────────────── */
-#filter-row-toetsen {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-}
-.test-legend {
-  order: 1; /* the filter bar is moved in after it */
-  margin-left: auto;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 14px;
-  font-size: var(--fs-caption);
-  color: var(--muted);
-}
-.test-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-}
-.test-legend-swatch {
-  width: 18px;
-  height: 12px;
-  padding: 0;
-  border-radius: 3px;
-  box-sizing: border-box;
-}
-
 /* ── Cards (step 33; spec 4.7, boards 55-56, decisions 41-44) ────────────── */
 /* screens/toetsen/cards.ts, stack.ts. Three cards per row; a stack's attempts
    live in a tray row under it (positions set by stack.ts). */

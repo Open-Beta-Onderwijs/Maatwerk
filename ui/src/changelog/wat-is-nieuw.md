@@ -10,6 +10,8 @@ Eén sectie per versie, nieuwste bovenaan.
 - Toetsen krijgen een **nieuw nummer per categorie**, bijvoorbeeld HV301. Na het bijwerken toont
   Maatwerk een lijst met de oude en nieuwe nummers, en meldingen om na te kijken. De beheerder
   vindt die later terug in Instellingen › Snapshots.
+- Bij Leerlingen, Groepen en Toetsen kies je **één schoolsoort of vak**, of "Alle". Maatwerk
+  onthoudt je keuze per tabblad. Bij Toetsen filter je ook op soort resultaat.
 - De gegevensmap opent daarna alleen nog met Maatwerk 1.3 of nieuwer. Zorg dat **iedereen** de
   nieuwe versie gebruikt.
 

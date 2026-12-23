@@ -139,6 +139,30 @@ export function soortOptions(
   return [...out.values()].sort((a, b) => comparePositions(a.soorten, b.soorten, SCHOOLSOORTEN));
 }
 
+/** What tells the schoolsoorten of two categories apart: `Vwo+Gymnasium` (as {@link categorieKey}). */
+export const soortKey = (c: Categorie): string => c.schoolsoorten.join('+');
+
+/** One choice of a vak: a vak, or the vakken that the sectie combines ("Wiskunde A & wiskunde C"). */
+export interface VakOption {
+  vakken: string[];
+  label: string;
+}
+
+/** The vakken of a sectie as choices, in its order; combined vakken are one (M3 decision 44). */
+export function vakChoices(school: CategorieSchool, sectie: string): VakOption[] {
+  const order = vakOrder(school, sectie).filter((k) => school.vakken?.[k]);
+  const sets = school.secties?.[sectie]?.combinaties?.vakken;
+  const out = new Map<string, VakOption>();
+  for (const key of order) {
+    const vakken = order.filter((k) => (combination(sets, [key]) ?? [key]).includes(k));
+    const label = vakken
+      .map((k, i) => (i ? inSentence(school.vakken![k]!.naam) : school.vakken![k]!.naam))
+      .join(' & ');
+    out.set(vakken.join('+'), { vakken, label });
+  }
+  return [...out.values()];
+}
+
 const SOORT_LETTERS: Readonly<Record<string, string>> = {
   'Vmbo-bb': 'BB',
   'Vmbo-kb': 'KB',

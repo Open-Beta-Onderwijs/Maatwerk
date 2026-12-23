@@ -14,7 +14,7 @@ const group = (name: string, over: Partial<GroupFields> = {}): GroupFields => ({
 
 const base: GroupFilters = {
   adminSubject: null,
-  schoolsoort: new Set(['Havo', 'Vwo']),
+  schoolsoort: null,
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
   vak: null,
   eigenUser: null,
@@ -28,13 +28,16 @@ describe('Groepen filters (review 1.0 m50)', () => {
     expect(names(filterGroups(list, base))).toEqual(['b', 'n']);
   });
 
-  it('schoolsoort: one ticked is enough; a group without never passes', () => {
+  it('schoolsoort: Alle shows every group; a choice only its own (M3 decision 44)', () => {
     const list = [
       group('a', { schoolsoort: ['Vwo'] }),
-      group('b', { schoolsoort: ['Mavo'] }),
+      group('b', { schoolsoort: ['Havo', 'Vwo'] }),
       group('c', { schoolsoort: [] }),
     ];
-    expect(names(filterGroups(list, base))).toEqual(['a']);
+    const on = (key: string) => ({ ...base, schoolsoort: { sectie: 'nat', key } });
+    expect(names(filterGroups(list, base))).toEqual(['a', 'b', 'c']);
+    expect(names(filterGroups(list, on('Vwo')))).toEqual(['a']);
+    expect(names(filterGroups(list, on('Havo+Vwo')))).toEqual(['b']);
   });
 
   it('jaarlaag: by the jaarlaag chips', () => {

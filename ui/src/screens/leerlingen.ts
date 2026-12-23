@@ -9,12 +9,7 @@
 import { ICONS } from '../utils/icons';
 import { esc } from '../utils/html';
 import { yearSelects } from '../shell/year-selects';
-import {
-  getSchoolsoortFilter,
-  getJaarlagFilter,
-  getVakFilter,
-  getEigenOnly,
-} from '../shell/filter-bar';
+import { getJaarlagFilter, getTabFilter, setTabSoorten } from '../shell/filter-bar';
 import { openProfielModal } from '../modals/profile';
 import { inIdleSlices, type IdleJob } from '../utils/idle';
 import { perfSpan } from '../utils/perf';
@@ -36,13 +31,6 @@ interface Student {
   schoolsoort?: string[];
   _geslacht?: string;
 }
-
-const filters = {
-  schoolsoort: () => getSchoolsoortFilter(),
-  jaarlaag: () => getJaarlagFilter(),
-  vak: () => getVakFilter(),
-  eigen: () => getEigenOnly(),
-};
 
 export const leerlingenState: { year: string | null; search: string } = { year: null, search: '' };
 
@@ -87,14 +75,19 @@ export function renderLeerlingen(): void {
 /** The students the filters, the eigen toggle and the search leave, by jaarlaag and stamklas. */
 function filteredStudents(year: string, query: string): Student[] {
   const activeUser = Store.getActiveUser() as { id: string } | null;
-  const eigen = filters.eigen() && activeUser && !Store.isAdminActive();
-  const students = filterStudents(Store.getStudentsSync(year) as Student[], {
-    schoolsoort: filters.schoolsoort(),
-    jaarlagen: filters.jaarlaag(),
-    vak: filters.vak(),
-    eigen: eigen
-      ? { userId: activeUser.id, groups: Store.getGroupsSync(year) as StudentGroup[] }
-      : null,
+  const all = Store.getStudentsSync(year) as Student[];
+  setTabSoorten(
+    'leerlingen',
+    all.map((s) => s.schoolsoort ?? []),
+  );
+  const tab = getTabFilter('leerlingen');
+  const students = filterStudents(all, {
+    schoolsoort: tab.schoolsoort,
+    jaarlagen: getJaarlagFilter(),
+    vak: tab.vak,
+    groups: Store.getGroupsSync(year) as StudentGroup[],
+    eigenUser: tab.eigen && activeUser ? activeUser.id : null,
+    zonderGroep: tab.zonderGroep,
     query,
   });
   return studentsForScreen(students);

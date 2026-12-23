@@ -251,6 +251,15 @@ One component, replacing every existing button style (including the PIN buttons)
   windows) and a drawer (narrow); active filters are repeated as removable chips above the
   results. Spec in [`step-50-filters.md`](../archive/phase-2/design/step-50-filters.md), which overrides the filter-chip
   lines above.
+- **M3.5 (boards 131 D, 133; M3 decisions 39, 44, 45):** on Leerlingen, Groepen and Toetsen the
+  title stands above the filter column, with one row beside it: chips, Wis filters, the count and
+  the buttons ("+ PO", "+ Toets"; the full text is the title and the accessible name).
+  Schoolsoort, Vak and Eigen are radios with "Alle" on top, remembered per user and tab;
+  a combination is one option, soorten of a mixed group another ("Havo / vwo"), and a group with
+  one option is hidden. "Leerlingen zonder groep" is a checkbox indented under "Alle leerlingen",
+  disabled with "Eigen leerlingen". Jaarlaag stays checkboxes, shared by all tabs. On Toetsen
+  **Soort resultaat** (above Eigen) has the colour of each kind and replaces the legend. The other
+  tabs keep step 50.
 
 ### 3.3 Modal (R-02, V-08, V-09, V-10)
 
@@ -500,9 +509,8 @@ tooltip.
 
 Cards since step 33 (user, 2026-11-17); the list design of step 20 is replaced.
 
-- **Header and filters:** title, "RTTI uitleg / leeradvies" (secondary), "+ PO toevoegen"
-  (secondary), "+ Toets toevoegen" (primary), schooljaar select; the filter bar with the legend of
-  the five test types on the right.
+- **Header and filters:** as 3.2 (M3.5): the count, "+ PO" (secondary) and "+ Toets" (primary);
+  the filter Soort resultaat names the five test types with their colour.
 - **Grid:** a section per jaarlaag ("JAARLAAG 5", 12/700 accent), three cards per row, column gap
   36 px, row gap 16 px. The periodes of a jaarlaag continue in reading order (left to right, then
   down): a 20 px label row above every card shows "Periode N" on the first card of a periode; when
@@ -981,8 +989,8 @@ own sectie first; the own sectie keeps at least one vak. Gebruiker bewerken has 
 **Groups without a vak** (M3 decisions 63, 93): an amber bar above the admin's Groepen list with a
 button per group that opens Groep bewerken.
 
-Groups per exam (136) are in 4.11, the badge (114) in 2.5; the header of the tabs (131 D) and the categories (133)
-follow in M3.4-M3.6; the migration screen (117) is M3.2's.
+Groups per exam (136) are in 4.11, the badge (114) in 2.5, the header and filters of the tabs (131 D, 133) in 3.2; the category
+headings (133) follow in M3.6; the migration screen (117) is M3.2's.
 
 ## 5. Logo (V-12)
 

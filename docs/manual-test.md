@@ -103,23 +103,27 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 
 - [ ] **M-LEER-1** Year selector "Schooljaar:" switches the list; an empty year shows the "Voeg
       leerlingen toe of kies een ander schooljaar" hint.
-- [ ] **M-LEER-2** "+ Leerling toevoegen", edit (pencil), delete (bin, with confirmation;
+- [ ] **M-LEER-2** "+ Leerling", edit (pencil), delete (bin, with confirmation;
       blocked when the student has data). Changes survive a restart.
 - [ ] **M-LEER-3** "↑ CSV importeren" with a real export: same students as in the old app,
       accents and names with a tussenvoegsel intact.
 - [ ] **M-LEER-4** Student name opens the profile: tabs "Cijferverloop" and "Analyse", year
       buttons, "Onderbouw"/"Bovenbouw", "Examendossier". Charts look as in the old app.
+- [ ] **M-LEER-5** Filters (1.3) on Leerlingen, Groepen and Toetsen: pick a Schoolsoort, a Vak
+      (a sectie with several) and "Eigen" on one tab; the other tabs keep their own choice, and
+      after closing and starting Maatwerk they are all back. "Leerlingen zonder groep" is grey
+      with "Eigen leerlingen".
 
 ## Groepen (M-GRP)
 
-- [ ] **M-GRP-1** "+ Groep toevoegen" with jaarlaag, schoolsoort, vak and teacher chips; edit;
+- [ ] **M-GRP-1** "+ Groep" with jaarlaag, schoolsoort, vak and teacher chips; edit;
       "Groep verwijderen".
 - [ ] **M-GRP-2** Group name opens its students: "Alles"/"Niets", toggling membership saves.
 - [ ] **M-GRP-3** Group CSV and group assignment CSV import ("Importeren") with a real file.
 
 ## Toetsen (M-TOE)
 
-- [ ] **M-TOE-1** "+ Toets toevoegen": step 1 and step 2 ("+ Vraag toevoegen", RTTI category
+- [ ] **M-TOE-1** "+ Toets": step 1 and step 2 ("+ Vraag toevoegen", RTTI category
       buttons, "✕"), "Opslaan". Edit and delete an exam ("Toets verwijderen" is blocked with
       resits).
 - [ ] **M-TOE-2** "Scores invoeren": typing, arrows, undo/redo "↶ ↷", paste a range from Excel,
@@ -172,7 +176,7 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 
 ## Praktische opdrachten (M-PO, 0.13)
 
-- [ ] **M-PO-1** Toetsen > "+ PO toevoegen": the Rubric list shows only rubrics of the vak with a
+- [ ] **M-PO-1** Toetsen > "+ PO": the Rubric list shows only rubrics of the vak with a
       chosen schoolsoort and the jaarlaag; the preview shows the categories and "Cijfer = 10 ×
       punten ÷ n". Verder: the students of all matching classes (filter chips per class).
 - [ ] **M-PO-2** Put students of two classes in one projectgroep (click and drag), one alone,
@@ -395,8 +399,8 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
       and forth shows the list at once; "Scores invoeren" shows the first group at once, the
       others follow within a second.
 - [ ] **M-PERF-2** After a colleague's change (second PC) to a student, group or score, the
-      changed tab shows it when you come back to it; a filter change on one tab applies on the
-      others too.
+      changed tab shows it when you come back to it; a Jaarlaag change on one tab applies on
+      the others too.
 
 ## Two teachers at once (M-SYNC)
 

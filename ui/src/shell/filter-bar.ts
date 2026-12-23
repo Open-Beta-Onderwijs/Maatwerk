@@ -20,6 +20,7 @@ import { SEARCH_LEGENDS } from './filter-groups';
 import type { ObservatieOption } from './filter-labels';
 import {
   type Chip,
+  type ListTab,
   type MultiGroupId,
   type SingleGroupId,
   type SlotGroupId,
@@ -34,8 +35,10 @@ import {
   removeFilterChip,
   resetFiltersToAll,
   setFilterOptions,
+  setZonderGroep,
   storeObservatieOptions,
 } from './filter-state';
+import { storeTabSoorten } from './filter-tabs';
 import {
   type ScreenName,
   activeScreenName,
@@ -54,6 +57,7 @@ export {
   getObservatieFilter,
   getPeriodeFilter,
   getSchoolsoortFilter,
+  getTabFilter,
   getToetstypeFilter,
   getVakFilter,
   groupsFor,
@@ -79,7 +83,12 @@ function setOptions(id: MultiGroupId, keys: readonly string[], on: boolean): voi
 }
 
 function choose(id: SingleGroupId, value: string): void {
-  chooseFilter(id, value);
+  chooseFilter(id, value, currentScreen);
+  changed();
+}
+
+function toggleSub(_id: SingleGroupId, on: boolean): void {
+  setZonderGroep(on);
   changed();
 }
 
@@ -88,9 +97,9 @@ function removeChip(chip: Chip, index: number): void {
   changed(index);
 }
 
-/** "Wis filters" (decision 144): every option on, Vak and Toetstype to their default. */
+/** "Wis filters" (decision 144; `resetFiltersToAll`). */
 export function clearFilters(focusChip?: number): void {
-  resetFiltersToAll();
+  resetFiltersToAll(currentScreen);
   changed(focusChip);
 }
 
@@ -106,6 +115,14 @@ export function hasClearableFilters(): boolean {
 /** The Observatie options changed (the Opdrachten screen: those the other filters leave). */
 export function setObservatieFilterOptions(options: ObservatieOption[]): void {
   if (storeObservatieOptions(options)) refresh();
+}
+
+/**
+ * The schoolsoorten of a tab's items: groups with several give the Schoolsoort options that are no
+ * combination ("Havo / vwo"). The screens call it before they read the filter.
+ */
+export function setTabSoorten(tab: ListTab, soorten: Iterable<readonly string[]>): void {
+  if (storeTabSoorten(tab, soorten) && tab === currentScreen) refresh();
 }
 
 // ── The sidebar, button and chips ─────────────────────────────────────────────
@@ -185,6 +202,10 @@ function refresh(focusChip?: number): void {
   const wide = isWide();
   const groups = groupsFor(currentScreen, wide);
   const screen = screenElement(currentScreen);
+  // The screen's own controls (year select, search) move out and in again, which drops their focus:
+  // the year they choose can change the Schoolsoort options and so redraw the groups.
+  const active = document.activeElement;
+  const kept = active instanceof HTMLElement && aside.contains(active) ? active : null;
   // Controls of other screens go home (also when the sidebar goes: the screens look them up);
   // below 1200 px the Leerlingen search stays in the title row (spec 3), not being a group there.
   for (const [control, home] of homes) {
@@ -199,7 +220,8 @@ function refresh(focusChip?: number): void {
   if (aside.parentElement !== screen) head?.after(aside);
   const h2 = screen.querySelector('.screen-header h2');
   if (h2 && button.previousElementSibling !== h2) h2.after(button);
-  renderFilterGroups(groupsHost, groups, { setOptions, choose, slot: slotControl });
+  renderFilterGroups(groupsHost, groups, { setOptions, choose, toggleSub, slot: slotControl });
+  if (kept && aside.contains(kept)) kept.focus({ preventScroll: true });
   const chips = chipsFor(groups);
   const row = document.getElementById(`filter-row-${currentScreen}`);
   if (row) {

@@ -19,23 +19,28 @@ const student = (id: string, over: Partial<StudentFields> = {}): StudentFields =
 });
 
 const base: StudentFilters = {
-  schoolsoort: new Set(['Havo', 'Vwo']),
+  schoolsoort: null,
   jaarlagen: new Set(['1', '2', '3', '4', '5', '6']),
   vak: null,
-  eigen: null,
+  groups: [],
+  eigenUser: null,
+  zonderGroep: true,
   query: '',
 };
 const ids = (list: StudentFields[]) => list.map((s) => s.id);
 
 describe('Leerlingen filters (review 1.0 m50)', () => {
-  it('schoolsoort: one ticked is enough; a student without never passes', () => {
+  it('schoolsoort: Alle shows every student, also one without', () => {
     const list = [
       student('1', { schoolsoort: ['Vwo'] }),
-      student('2', { schoolsoort: ['Mavo'] }),
+      student('2', { schoolsoort: ['Havo'] }),
       student('3', { schoolsoort: [] }),
       student('4', { schoolsoort: undefined }),
     ];
-    expect(ids(filterStudents(list, base))).toEqual(['1']);
+    expect(ids(filterStudents(list, base))).toEqual(['1', '2', '3', '4']);
+    expect(
+      ids(filterStudents(list, { ...base, schoolsoort: { sectie: 'nat', key: 'Vwo' } })),
+    ).toEqual(['1']);
   });
 
   it('jaarlaag: by the jaarlaag chips', () => {
@@ -58,6 +63,30 @@ describe('Leerlingen filters (review 1.0 m50)', () => {
     expect(ids(filterStudents(list, on()))).toEqual([]);
   });
 
+  it('vak: a student with groups by their vak, not by the jaarlaag', () => {
+    const list = [1, 2, 3, 4].map((n) => student(String(n), { jaarlaag: 5 }));
+    const groups = [
+      { vak: '1024', jaarlaag: 5, student_ids: ['1'] },
+      { vak: '1025', jaarlaag: 5, student_ids: ['2'] },
+      { jaarlaag: 5, student_ids: ['3'] },
+    ];
+    const f = { ...base, groups, vak: { sectie: 'wi', on: new Set(['1025']) } };
+    // 3: the vak of the group is unknown; 4: no group. Both by the jaarlaag.
+    expect(ids(filterStudents(list, f))).toEqual(['2', '3', '4']);
+  });
+
+  it('zonder groep: off leaves the students of any group; with Eigen it does nothing', () => {
+    const list = [student('1'), student('2'), student('3')];
+    const groups = [
+      { docenten: ['t1'], student_ids: ['1'] },
+      { docenten: ['t2'], student_ids: ['2'] },
+    ];
+    const f = { ...base, groups };
+    expect(ids(filterStudents(list, f))).toEqual(['1', '2', '3']);
+    expect(ids(filterStudents(list, { ...f, zonderGroep: false }))).toEqual(['1', '2']);
+    expect(ids(filterStudents(list, { ...f, zonderGroep: false, eigenUser: 't1' }))).toEqual(['1']);
+  });
+
   it("eigen: in one of the teacher's groups", () => {
     const list = [student('1'), student('2'), student('3')];
     const groups = [
@@ -66,10 +95,7 @@ describe('Leerlingen filters (review 1.0 m50)', () => {
       { docenten: ['t2'], student_ids: ['2'] },
       { docenten: ['t1'] },
     ];
-    expect(ids(filterStudents(list, { ...base, eigen: { userId: 't1', groups } }))).toEqual([
-      '1',
-      '3',
-    ]);
+    expect(ids(filterStudents(list, { ...base, groups, eigenUser: 't1' }))).toEqual(['1', '3']);
   });
 
   it('search: name, number or stamklas, in the order of the list', () => {

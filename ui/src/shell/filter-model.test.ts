@@ -62,6 +62,25 @@ describe('chipsFor', () => {
     expect(chipsFor([klas([])])[0]!.label).toBe('Geen klas');
     expect(chipsFor([obs([])])[0]!.label).toBe('Observatie: geen');
   });
+  it('the checkbox under a radio: a chip when it is off and in use', () => {
+    const g = (value: string, checked: boolean): SingleGroup => ({
+      ...toetstype(value),
+      sub: {
+        key: 's',
+        under: 'alle',
+        label: '',
+        checked,
+        title: '',
+        disabledTitle: '',
+        offLabel: 'Met groep',
+      },
+    });
+    expect(chipsFor([g('alle', true)])).toEqual([]);
+    expect(chipsFor([g('alle', false)])).toEqual([
+      { group: 'toetstype', key: 's', label: 'Met groep' },
+    ]);
+    expect(chipsFor([g('x', false)])).toEqual([]);
+  });
   it('a single group only off its default and when it has a chip label', () => {
     expect(chipsFor([toetstype('alle')])).toEqual([]);
     expect(chipsFor([toetstype('po')])).toEqual([{ group: 'toetstype', label: 'Alleen PO' }]);
@@ -101,6 +120,7 @@ describe('groupIdsFor', () => {
       'schooljaar',
       'eigen',
       'schoolsoort',
+      'subvak',
       'jaarlaag',
     ]);
     expect(groupIdsFor('opdrachten', teacher)).toEqual([
@@ -118,6 +138,7 @@ describe('groupIdsFor', () => {
       'schooljaar',
       'vak',
       'schoolsoort',
+      'subvak',
       'jaarlaag',
     ]);
     expect(groupIdsFor('gebruikers', admin)).toEqual(['vak']);
@@ -131,7 +152,7 @@ describe('groupIdsFor', () => {
       'jaarlaag',
       'periode',
     ]);
-    expect(groupIdsFor('toetsen', teacher)).not.toContain('subvak');
+    expect(groupIdsFor('rubrics', teacher)).not.toContain('subvak');
     expect(groupIdsFor('instellingen', teacher)).toEqual([]);
   });
 });

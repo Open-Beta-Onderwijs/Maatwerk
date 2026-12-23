@@ -211,6 +211,7 @@ export interface FilterInput {
   jaarlagen: Iterable<string>;
   vakken?: Iterable<string>;
   eigenOnly: boolean;
+  tabs?: FilterState['tabs'];
 }
 
 export function saveFilterState(userId: string, state: FilterInput): Promise<void> {
@@ -220,6 +221,7 @@ export function saveFilterState(userId: string, state: FilterInput): Promise<voi
     jaarlagen: [...state.jaarlagen],
     ...(state.vakken ? { vakken: [...state.vakken] } : {}),
     eigenOnly: state.eigenOnly,
+    ...(state.tabs ? { tabs: state.tabs } : {}),
   };
   return updateSession((existing) => ({
     ...existing,

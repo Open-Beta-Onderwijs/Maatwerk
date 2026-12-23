@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 // The Toetsen filters, pure (review 1.0 m50: they were inline in the screen; now beside
-// observaties/filter.ts and opdrachten/filter.ts, and tested). An exam without schoolsoort
-// always passes that filter.
+// observaties/filter.ts and opdrachten/filter.ts, and tested). An exam is in the
+// Schoolsoort of its category (its groups', else its own); without one it always passes.
 
 import { matchesPeriode } from '../../shell/filter-labels';
+import { testKind, type TestKind } from '../../domain/test-type';
 import {
+  examCategorie,
   examVakken,
+  passesSoortFilter,
   passesVakFilter,
+  type SoortFilter,
   takesExam,
   type TakerGroup,
   type VakFilter,
@@ -20,7 +24,10 @@ interface ExamGroup extends TakerGroup {
 }
 
 export interface ExamFilters {
-  schoolsoort: ReadonlySet<string>;
+  /** Null: "Alle". */
+  schoolsoort: SoortFilter | null;
+  /** Soort resultaat: the kinds that are on. */
+  soorten: ReadonlySet<TestKind>;
   /** Jaarlagen 1-6. */
   jaarlagen: ReadonlySet<string>;
   vak: VakFilter | null;
@@ -34,10 +41,12 @@ export interface ExamFilters {
 
 /** The exams that pass the filter bar, in list order. */
 export function filterExams<T extends Exam>(list: readonly T[], f: ExamFilters): T[] {
-  let exams = list.filter(
-    (e) =>
-      !(e.schoolsoort ?? []).length || (e.schoolsoort ?? []).some((ss) => f.schoolsoort.has(ss)),
-  );
+  let exams = list.filter((e) => {
+    if (!f.soorten.has(testKind(e))) return false;
+    if (!f.schoolsoort) return true;
+    const { schoolsoorten } = examCategorie(e);
+    return !schoolsoorten.length || passesSoortFilter(schoolsoorten, f.schoolsoort);
+  });
 
   exams = exams.filter((e) => f.jaarlagen.has(String(e.jaarlaag ?? '')));
   // An exam of several vakken shows when any of them is on (decision 188).

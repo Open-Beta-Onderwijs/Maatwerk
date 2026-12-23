@@ -3,7 +3,8 @@
 // The pure part of the filter bar (step 44b): its options, the button labels and the jaarlaag
 // match. No DOM, so it has unit tests (filter-labels.test.ts).
 
-import { sectieKeys, sectieNaam, vakkenOf } from '../domain/vakken';
+import { soortOptions, vakChoices } from '../domain/categories';
+import { sectieKeys, sectieNaam, vakkenOf, vakSchool } from '../domain/vakken';
 
 export interface FilterOption {
   key: string;
@@ -18,6 +19,41 @@ export const sectieOptions = (): FilterOption[] =>
 export function vakOptions(sectie: string | null): FilterOption[] {
   const vakken = vakkenOf(sectie);
   return vakken.length > 1 ? vakken.map(([key, vak]) => ({ key, label: vak.naam })) : [];
+}
+
+/** "Alle" on top of a radio group; the key of no choice. */
+const ALLE: FilterOption = { key: '', label: 'Alle' };
+
+/** With one choice (or none) there is nothing to filter (M3 decision 39). */
+const orNone = (options: FilterOption[]): FilterOption[] =>
+  options.length > 1 ? [ALLE, ...options] : [];
+
+/**
+ * The Schoolsoort choices of a tab (M3 decisions 39, 44): the soorten of the sectie's vakken that
+ * the school has, a combination once, and `mixes`, what its items have besides ("Havo / vwo").
+ */
+export function soortChoices(
+  sectie: string | null,
+  mixes: readonly (readonly string[])[],
+): FilterOption[] {
+  const school = vakSchool();
+  const taught = new Set(vakkenOf(sectie).flatMap(([, vak]) => vak.schoolsoorten));
+  const known = (s: string) => !taught.size || taught.has(s);
+  return orNone(
+    soortOptions(
+      school,
+      sectie ?? '',
+      (school.schoolsoort ?? []).filter(known),
+      mixes.filter((m) => m.every(known)),
+    ).map((o) => ({ key: o.soorten.join('+'), label: o.label })),
+  );
+}
+
+/** The Vak choices of a tab: the vakken of the sectie, combined ones as one (M3 decision 44). */
+export function vakFilterChoices(sectie: string | null): FilterOption[] {
+  return orNone(
+    vakChoices(vakSchool(), sectie ?? '').map((o) => ({ key: o.vakken.join('+'), label: o.label })),
+  );
 }
 
 export const KLAS_OPTIONS: readonly FilterOption[] = ['1', '2', '3', '4', '5', '6'].map((k) => ({
