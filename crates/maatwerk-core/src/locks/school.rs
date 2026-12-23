@@ -344,9 +344,25 @@ fn vak_moved(old: &SchoolVakken, new: &SchoolVakken, usage: &SchoolUsage) -> Opt
         let used = usage.vakken.get(key)?;
         if !used.is_used() {
             return (removed && !used.uitleg.is_empty()).then(|| {
+                // Instellingen shows only the jaarlagen the vak has.
+                let has = &old.vakken[key].jaarlagen;
+                let lost: Vec<&str> = used
+                    .uitleg
+                    .iter()
+                    .filter(|j| !has.contains(j))
+                    .map(String::as_str)
+                    .collect();
+                let first = if lost.is_empty() {
+                    String::new()
+                } else {
+                    format!(
+                        " Voor klas {} moet het vak eerst weer die jaarlaag krijgen.",
+                        lost.join(", ")
+                    )
+                };
                 format!(
                     "{} heeft nog RTTI-uitleg (klas {}). Maak eerst die teksten leeg bij \
-                     Instellingen › RTTI-uitleg. Daarna kun je de code wijzigen of het vak \
+                     Instellingen › RTTI-uitleg.{first} Daarna kun je de code wijzigen of het vak \
                      verwijderen.",
                     old.naam(key),
                     used.uitleg.join(", ")
@@ -582,6 +598,7 @@ mod tests {
                 let message = locked(write(&s, next));
                 assert!(message.contains("Robotica heeft nog RTTI-uitleg (klas 1)"));
                 assert!(message.contains("Maak eerst die teksten leeg"));
+                assert!(!message.contains("jaarlaag"), "{message}");
             }
         }
         assert_eq!(
@@ -594,6 +611,16 @@ mod tests {
         other["vakken"]["x-robot"]["jaarlagen"] = json!(["1", "2"]);
         other["secties"]["leeg"]["vakken"] = json!(["x-robot"]);
         write(&s, &other).unwrap();
+        // Review M3.4 m1: Instellingen has no tab for a jaarlaag the vak does not have; say so.
+        let mut later = school.clone();
+        later["vakken"]["x-robot"]["jaarlagen"] = json!(["2"]);
+        write(&s, &later).unwrap();
+        let message = locked(write(&s, &gone));
+        assert!(
+            message.contains("Voor klas 1 moet het vak eerst weer die jaarlaag krijgen."),
+            "{message}"
+        );
+        write(&s, &school).unwrap();
         // Emptied in Instellingen: the file stays, without a text.
         put(&s, "templates/rtti/x-robot_1.json", file(" ", ""));
         write(&s, &school).unwrap();

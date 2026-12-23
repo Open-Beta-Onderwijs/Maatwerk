@@ -273,5 +273,34 @@ describe('lockGuard: groepen', () => {
     const p = files({ ...groups, [rel]: po(['ga1', 'ga2'], ['101', '102']) });
     expect(lockGuard(p, rel, po(['ga1'], ['101', '102']))).toMatch(/ga2 zitten nog in/);
     expect(lockGuard(p, rel, po(['ga1'], ['101']))).toBeNull();
+    // The same for a new PO, not for a herkansing (its groups are those of its original).
+    const fresh = files(groups);
+    expect(lockGuard(fresh, rel, po(['ga1'], ['101', '102']))).toMatch(/ga2 zitten nog in/);
+    expect(lockGuard(fresh, rel, po(['ga1'], ['101', '105']))).toBeNull();
+    const resit = { ...po(['ga1'], ['101', '102']), id: 'w1h', parent_id: 'w1' };
+    const q = files({ ...groups, [rel]: po(['ga1'], ['101']) });
+    expect(lockGuard(q, `${Y}/exams/w1h.json`, resit)).toBeNull();
+  });
+
+  it('a herkansing takes the groups of its original as they are (review M3.4 M3)', () => {
+    for (const original of [
+      exam(['ga1', 'weg']),
+      exam(['ga1', 'gb']),
+      exam(['ga1', 'gv'], { schoolsoort: ['Havo', 'Vwo'] }),
+    ]) {
+      const f = files({ ...groups, [rel]: original });
+      const resit = { ...original, id: 'w1h', parent_id: 'w1' };
+      expect(lockGuard(f, `${Y}/exams/w1h.json`, resit)).toBeNull();
+      const other = { ...resit, groepen: ['ga1', 'g4'] };
+      expect(lockGuard(f, `${Y}/exams/w1h.json`, other)).toMatch(/Groep g4 past niet/);
+    }
+  });
+
+  it('an exam that moves does not keep a group that fitted it (review M3.4 m2)', () => {
+    const f = files({ ...groups, [rel]: exam(['ga1', 'weg']) });
+    expect(lockGuard(f, rel, exam(['ga1', 'weg'], { jaarlaag: '4' }))).toMatch(
+      /Groep ga1 past niet/,
+    );
+    expect(lockGuard(f, rel, exam(['g4', 'weg'], { jaarlaag: '4' }))).toBeNull();
   });
 });

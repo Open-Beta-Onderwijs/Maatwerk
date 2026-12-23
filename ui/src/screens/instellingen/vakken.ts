@@ -249,7 +249,7 @@ function vakMenu(
         ? GEBRUIK_ONBEKEND
         : inGebruik(usage.vakken[key])
           ? `In gebruik: ${gebruikText(usage.vakken[key])}`
-          : uitlegSlot(usage.vakken[key]),
+          : uitlegSlot(usage.vakken[key], school.vakken?.[key]),
       run: remove,
     }),
   ];

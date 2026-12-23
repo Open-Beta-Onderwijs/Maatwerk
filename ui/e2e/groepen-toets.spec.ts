@@ -126,3 +126,35 @@ test('Only the groups of the test are in Scores invoeren, on its card and in its
   await expect(overview).not.toContainText('3b nat');
   expect(exam.groepen).not.toContain(CLASS_3B);
 });
+
+// Review M3.4 m6 and n1.
+test('A test whose groups are gone or empty: it can still be saved, and its overview lists who counts', async ({
+  page,
+}) => {
+  const examId = EXAMS.h2;
+  const rel = `${YEAR}/exams/${examId}.json`;
+  await login(page);
+  const exam = await readMockJson<ExamFile>(page, rel);
+  // As if its group was deleted. Klas 6 has no groups in this fixture, so the form offers none.
+  await withMock(page, (m, [path, e]) => m.externalWrite(path as string, e as never), [
+    rel,
+    { ...exam, jaarlaag: '6', groepen: ['weg'] },
+  ]);
+  await toetsen(page);
+  await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, 'Overzicht openen');
+  const overview = page.locator('.dlg').last();
+  const summary = await overview.locator('.xo-summary').innerText();
+  const count = Number(/^(\d+) leerlingen/.exec(summary)![1]);
+  await expect(overview.locator('.xo-table')).toContainText(
+    `Niet in een groep van deze toets · ${count} leerlingen`,
+  );
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
+  await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, 'Toets bewerken');
+  await dlg(page).locator('#f-etitle2').fill('Andere titel');
+  await expect(page.locator('#f-esave')).toBeEnabled();
+  await page.locator('#f-esave').click();
+  await expect(page.locator('.dlg-backdrop')).toBeHidden();
+  const after = await readMockJson<ExamFile>(page, rel);
+  expect(after).toMatchObject({ title: 'Andere titel', groepen: ['weg'] });
+});

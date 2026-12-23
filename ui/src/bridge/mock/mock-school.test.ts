@@ -92,6 +92,12 @@ describe('guardSchool', () => {
     });
     const full = files({ [rel]: { uitleg: { R: '' }, leeradvies: { R: { laag: 'Oefenen' } } } });
     expect(guardSchool(full, gone)).toMatch(/heeft nog RTTI-uitleg \(klas 1\)/);
+    expect(guardSchool(full, gone)).not.toMatch(/jaarlaag/);
+    // Review M3.4 m1: Instellingen has no tab for a jaarlaag the vak does not have; say so.
+    const lost = files({ 'templates/rtti/x-wisob_6.json': { uitleg: { R: 'Leren' } } });
+    expect(guardSchool(lost, gone)).toMatch(
+      /Voor klas 6 moet het vak eerst weer die jaarlaag krijgen\./,
+    );
     expect(schoolUsage(full).vakken['x-wisob']?.uitleg).toEqual(['1']);
     const empty = files({ [rel]: { uitleg: { R: ' ' }, grenswaarden: { R: { laag_midden: 4 } } } });
     expect(guardSchool(empty, gone)).toBeNull();

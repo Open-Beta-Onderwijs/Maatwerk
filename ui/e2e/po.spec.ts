@@ -358,6 +358,9 @@ test.describe('projectgroepen (decisions 18, 19)', () => {
     await expect(dlg(page).locator('#po-rubric-host .csel-label')).toContainText(
       'Onderzoeksverslag',
     );
+    // A group whose students are in a projectgroep stays ticked (review M3.4 m3).
+    await expect(dlg(page).locator(`[data-groep="${CLASS_3B}"]`)).toBeChecked();
+    await expect(dlg(page).locator(`[data-groep="${CLASS_3B}"]`)).toBeDisabled();
     await dlg(page).locator('#po-next').click();
     await expect(dlg(page).locator('.po-member')).toHaveCount(10);
     await dlg(page).locator('#po-groups-save').click();

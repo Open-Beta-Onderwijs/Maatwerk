@@ -153,8 +153,8 @@ export function wireGroepen(root: ParentNode, exam: Exam, o: GroepenOptions): Gr
         const has = (ids: ReadonlySet<string>) => group.student_ids.some((s) => ids.has(String(s)));
         const on = base.has(group.id);
         let why: string | null = null;
-        if (!o.fresh && on && takesExam(group, exam)) {
-          if (o.scored === null || (o.scored && has(o.scored))) why = SCORED;
+        if (on && takesExam(group, exam)) {
+          if (!o.fresh && (o.scored === null || (o.scored && has(o.scored)))) why = SCORED;
           else if (stays && has(placed)) why = PLACED;
         }
         return { group, on: !!why || (chosen.get(group.id) ?? on), why };
@@ -176,7 +176,9 @@ export function wireGroepen(root: ParentNode, exam: Exam, o: GroepenOptions): Gr
 
   const ok = () => {
     const s = state();
-    return !s || s.rows.some((r) => r.on) || (!o.fresh && !exam.groepen?.length && !chosen.size);
+    // A deleted group is none.
+    const had = all.some((g) => exam.groepen?.includes(g.id));
+    return !s || s.rows.some((r) => r.on) || (!o.fresh && !had && !chosen.size);
   };
 
   const card = ({ group: g, on, why }: Row) => {

@@ -859,4 +859,65 @@ fn a_group_in_a_projectgroep_stays_in_its_po() {
         "{msg}"
     );
     write(po(&["ga1"], &["101"])).unwrap();
+
+    // The same for a new PO; someone of no fitting group may stay.
+    let fresh = |groepen: &[&str], members: &[&str]| {
+        let mut e = po(groepen, members);
+        e["id"] = json!("p2");
+        s.write_json(&exam_rel("p2"), &e, Expect::Any)
+    };
+    let msg = locked(fresh(&["ga1"], &["101", "102"]));
+    assert!(
+        msg.contains("groep ga2 zitten nog in een projectgroep"),
+        "{msg}"
+    );
+    fresh(&["ga1"], &["101", "105"]).unwrap();
+
+    // Not for a herkansing: its groups are those of its original.
+    let mut again = po(&["ga1"], &["101", "102"]);
+    again["id"] = json!("p1h");
+    again["parent_id"] = json!("p1");
+    put(&s, exam_rel("p1h").as_str(), again);
+}
+
+/// Review M3.4 M3: a herkansing has the groups of its original, also when one of them was deleted
+/// or no longer fits, or when they are of two categories.
+#[test]
+fn a_herkansing_takes_the_groups_of_its_original_as_they_are() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let mut two = groepen_exam("w3", None, &["ga1", "gv"]);
+    two["schoolsoort"] = json!(["havo", "vwo"]);
+    for (id, original) in [
+        ("w1", groepen_exam("w1", None, &["ga1", "weg"])),
+        ("w2", groepen_exam("w2", None, &["ga1", "gb"])),
+        ("w3", two),
+    ] {
+        unlocked(|| s.write_json(&exam_rel(id), &original, Expect::Any)).unwrap();
+        let resit = format!("{id}h");
+        let mut e = original.clone();
+        e["id"] = json!(resit);
+        e["parent_id"] = json!(id);
+        put(&s, exam_rel(&resit).as_str(), e.clone());
+        // Another group is refused as before.
+        e["id"] = json!(format!("{id}i"));
+        e["groepen"] = json!(["ga1", "g4"]);
+        locked(s.write_json(&exam_rel(&format!("{id}i")), &e, Expect::Any));
+    }
+}
+
+/// Review M3.4 m2: an exam that moves does not keep a group that fitted it and no longer does.
+#[test]
+fn an_exam_that_moves_leaves_no_group_behind() {
+    let (_t, s) = setup();
+    put_groepen(&s);
+    let write = |e: &serde_json::Value| s.write_json(&exam_rel("w1"), e, Expect::Any);
+    let mut e = groepen_exam("w1", None, &["ga1", "weg"]);
+    unlocked(|| write(&e)).unwrap();
+    e["jaarlaag"] = json!("4");
+    let msg = locked(write(&e));
+    assert!(msg.contains("Groep ga1 past niet"), "{msg}");
+    // The id of a deleted group says nothing.
+    e["groepen"] = json!(["g4", "weg"]);
+    write(&e).unwrap();
 }

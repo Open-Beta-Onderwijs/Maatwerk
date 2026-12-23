@@ -606,9 +606,41 @@ fn group_names(groups: &[&Value]) -> String {
     names.join(", ")
 }
 
+/// Refuses when a student in a projectgroep of the PO `new` has a group in `unticked` and none that
+/// takes it.
+fn guard_placed(rel: &RelPath, new: &Value, groups: &[Value], unticked: &[&Value]) -> Result<()> {
+    let stay: BTreeSet<String> = groups
+        .iter()
+        .filter(|g| takes(new, g))
+        .flat_map(group_students)
+        .collect();
+    let placed: BTreeSet<String> = new
+        .get("projectgroepen")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .flat_map(group_students)
+        .filter(|s| !stay.contains(s))
+        .collect();
+    match unticked
+        .iter()
+        .find(|g| group_students(g).iter().any(|s| placed.contains(s)))
+    {
+        None => Ok(()),
+        Some(g) => Err(refuse(
+            rel,
+            format!(
+                "Leerlingen van groep {} zitten nog in een projectgroep. Haal ze daar eerst uit.",
+                group_names(&[g])
+            ),
+        )),
+    }
+}
+
 /// 2.3, M3 decisions 47, 62: the groups an exam names fit it and are of one category, there is at
 /// least one, and one that has scores for the exam's family stays. Only what this write changes
-/// counts: an exam that had no groups, or groups of two categories, stays savable.
+/// counts: an exam that had no groups, or groups of two categories, stays savable. A new
+/// herkansing is compared with its original, whose groups it has to have.
 fn guard_groepen(
     school: &SchoolVakken,
     scores: &Scores<'_>,
@@ -630,6 +662,23 @@ fn guard_groepen(
             .unwrap_or("")
             .eq_ignore_ascii_case(subject)
     });
+
+    let original = match (old, parent_of(new)) {
+        (None, Some(root)) => read_exam(storage, year, root)?,
+        _ => None,
+    };
+    let before = old.or(original.as_ref());
+    // `e` as if it named no groups; a schoolsoort combined with its own fits too.
+    let anyone = |e: &Value| {
+        let mut e = e.clone();
+        let soorten = exam_categorie(school, &e, &[]).1.schoolsoorten;
+        if let Some(fields) = e.as_object_mut() {
+            fields.remove("groepen");
+            fields.insert("schoolsoort".into(), soorten.into());
+        }
+        e
+    };
+    let fitting = anyone(new);
 
     if let Some(old) = old {
         let gone: Vec<&Value> = groups
@@ -662,39 +711,20 @@ fn guard_groepen(
         }
         // A PO that stays where it is: whoever is in a projectgroep keeps a group.
         if !moved {
-            let stay: BTreeSet<String> = groups
-                .iter()
-                .filter(|g| takes(new, g))
-                .flat_map(group_students)
-                .collect();
-            let placed: BTreeSet<String> = new
-                .get("projectgroepen")
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .flat_map(group_students)
-                .filter(|s| !stay.contains(s))
-                .collect();
-            if let Some(g) = gone
-                .iter()
-                .find(|g| group_students(g).iter().any(|s| placed.contains(s)))
-            {
-                return Err(refuse(
-                    rel,
-                    format!(
-                        "Leerlingen van groep {} zitten nog in een projectgroep. Haal ze daar \
-                         eerst uit.",
-                        group_names(&[g])
-                    ),
-                ));
-            }
+            guard_placed(rel, new, &groups, &gone)?;
         }
+    } else if parent_of(new).is_none() {
+        let unticked: Vec<&Value> = groups
+            .iter()
+            .filter(|g| takes(&fitting, g) && !takes(new, g))
+            .collect();
+        guard_placed(rel, new, &groups, &unticked)?;
     }
 
     if !names_groups(new) {
         return Ok(());
     }
-    let had = old.map(|o| ids_of(o, "groepen")).unwrap_or_default();
+    let had = before.map(|o| ids_of(o, "groepen")).unwrap_or_default();
     let named = ids_of(new, "groepen");
     // A herkansing has what its original has, also when that is nothing.
     if named.is_empty() && parent_of(new).is_none() && (old.is_none() || !had.is_empty()) {
@@ -703,16 +733,13 @@ fn guard_groepen(
             "Kies minstens één groep voor deze toets.".into(),
         ));
     }
-    let mut anyone = new.clone();
-    if let Some(fields) = anyone.as_object_mut() {
-        fields.remove("groepen");
-        // A schoolsoort combined with the exam's own fits too.
-        let soorten = exam_categorie(school, new, &[]).1.schoolsoorten;
-        fields.insert("schoolsoort".into(), soorten.into());
-    }
-    for g in named.difference(&had) {
+    // Also refused: a group that fitted the exam before it moved, and no longer does.
+    let fitted = before.map(&anyone);
+    for g in &named {
         let group = groups.iter().find(|x| text_of(x, "id") == Some(g));
-        if !group.is_some_and(|x| takes(&anyone, x)) {
+        let checked =
+            !had.contains(g) || group.is_some_and(|x| fitted.as_ref().is_some_and(|e| takes(e, x)));
+        if checked && !group.is_some_and(|x| takes(&fitting, x)) {
             return Err(refuse(
                 rel,
                 format!(
@@ -724,7 +751,7 @@ fn guard_groepen(
     }
     let spans = |e: &Value| school::categories(school, e, &groups).len();
     let after = spans(new);
-    if after > 1 && old.is_none_or(|o| after > spans(o)) {
+    if after > 1 && before.is_none_or(|o| after > spans(o)) {
         return Err(refuse(
             rel,
             "De groepen en vakken van één toets horen bij één categorie. Kies groepen van één \

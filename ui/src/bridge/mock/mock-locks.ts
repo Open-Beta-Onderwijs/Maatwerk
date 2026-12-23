@@ -221,10 +221,35 @@ function guardGroepen(
     .filter((g) => text(g.subject).toLowerCase() === subject);
   const takes = (e: Obj, g: Obj) => takesExam(g as unknown as TakerGroup, e as TakerExam);
   const name = (g: Obj) => text(g.name) || text(g.id);
+  // A new herkansing is compared with its original, whose groups it has to have.
+  const root = text(n.parent_id);
+  const original = !o && root ? files.json(`${year}/exams/${root}.json`) : null;
+  const before = o ?? (original === null ? null : obj(original));
+  const school = schoolOf(files);
+  // `e` as if it named no groups; a schoolsoort combined with its own fits too.
+  const anyone = (e: Obj): Obj => ({
+    ...e,
+    groepen: undefined,
+    schoolsoort: examCategorie(school, { ...e, groepen: [] }, []).schoolsoorten,
+  });
+  const fitting = anyone(n);
+  /** Whoever is in a projectgroep keeps a group that takes the PO. */
+  const placedIn = (unticked: Obj[]): string | null => {
+    const stay = new Set(groups.filter((g) => takes(n, g)).flatMap((g) => ids(g.student_ids)));
+    const placed = new Set(
+      list(n.projectgroepen)
+        .flatMap((p) => ids(obj(p).student_ids))
+        .filter((s) => !stay.has(s)),
+    );
+    const left = unticked.find((g) => ids(g.student_ids).some((s) => placed.has(s)));
+    return left
+      ? `Leerlingen van groep ${name(left)} zitten nog in een projectgroep. Haal ze daar eerst uit.`
+      : null;
+  };
   if (o) {
     const gone = groups.filter((g) => takes(o, g) && !takes(n, g));
-    const root = text(n.parent_id) || text(o.parent_id) || id;
-    const family = gone.length ? [root, ...attemptsOf(files, year, root)] : [];
+    const first = root || text(o.parent_id) || id;
+    const family = gone.length ? [first, ...attemptsOf(files, year, first)] : [];
     const vak = text(o.subject) || text(n.subject);
     const scored = new Set(
       gone.length
@@ -236,39 +261,29 @@ function guardGroepen(
     );
     const locked = gone.find((g) => ids(g.student_ids).some((s) => scored.has(s)));
     if (locked) return `Groep ${name(locked)} heeft al scores voor deze toets en kan er niet uit.`;
-    if (!moved) {
-      const stay = new Set(groups.filter((g) => takes(n, g)).flatMap((g) => ids(g.student_ids)));
-      const placed = new Set(
-        list(n.projectgroepen)
-          .flatMap((p) => ids(obj(p).student_ids))
-          .filter((s) => !stay.has(s)),
-      );
-      const left = gone.find((g) => ids(g.student_ids).some((s) => placed.has(s)));
-      if (left)
-        return `Leerlingen van groep ${name(left)} zitten nog in een projectgroep. Haal ze daar eerst uit.`;
-    }
+    const left = moved ? null : placedIn(gone);
+    if (left) return left;
+  } else if (!root) {
+    const left = placedIn(groups.filter((g) => takes(fitting, g) && !takes(n, g)));
+    if (left) return left;
   }
   if (!Array.isArray(n.groepen)) return null;
-  const had = ids(o?.groepen);
-  if (!n.groepen.length && !text(n.parent_id) && (!o || had.length))
+  const had = ids(before?.groepen);
+  if (!n.groepen.length && !root && (!o || had.length))
     return 'Kies minstens één groep voor deze toets.';
-  const school = schoolOf(files);
-  // A schoolsoort combined with the exam's own fits too.
-  const anyone = {
-    ...n,
-    groepen: undefined,
-    schoolsoort: examCategorie(school, { ...n, groepen: [] }, []).schoolsoorten,
-  };
+  // Also refused: a group that fitted the exam before it moved, and no longer does.
+  const fitted = before && anyone(before);
   const wrong = ids(n.groepen).find((g) => {
     const group = groups.find((x) => x.id === g);
-    return !had.includes(g) && !(group && takes(anyone, group));
+    const checked = !had.includes(g) || (!!group && !!fitted && takes(fitted, group));
+    return checked && !(group && takes(fitting, group));
   });
   if (wrong !== undefined) {
     const group = groups.find((x) => x.id === wrong);
     return `Groep ${group ? name(group) : wrong} past niet bij de schoolsoort, de jaarlaag en het vak van deze toets.`;
   }
   const after = spans(school, n, groups);
-  return after > 1 && (!o || after > spans(school, o, groups))
+  return after > 1 && (!before || after > spans(school, before, groups))
     ? 'De groepen en vakken van één toets horen bij één categorie. Kies groepen van één schoolsoort en vak, of van een combinatie in Vakken & secties.'
     : null;
 }

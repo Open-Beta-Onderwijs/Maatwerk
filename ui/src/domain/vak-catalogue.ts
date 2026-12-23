@@ -190,10 +190,21 @@ export const inGebruik = (u: VakGebruik | undefined): boolean =>
   !!u && u.groepen + u.toetsen + u.observaties + u.opdrachten > 0;
 
 /** Why an own vak with an RTTI-uitleg keeps its code and stays (M3 decision 96), or null. */
-export const uitlegSlot = (u: VakGebruik | undefined): string | null =>
+export const uitlegSlot = (u: VakGebruik | undefined, vak: Vak | undefined): string | null =>
   u?.uitleg.length
-    ? `Het vak heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). Maak eerst die teksten leeg bij Instellingen › RTTI-uitleg.`
+    ? `Het vak heeft nog RTTI-uitleg (klas ${u.uitleg.join(', ')}). ${uitlegLeeg(u.uitleg, vak)}`
     : null;
+
+/** How to empty the texts: Instellingen shows only the jaarlagen the vak has. */
+export function uitlegLeeg(uitleg: readonly string[], vak: Vak | undefined): string {
+  const lost = uitleg.filter((j) => !(vak?.jaarlagen ?? []).map(String).includes(j));
+  return (
+    'Maak eerst die teksten leeg bij Instellingen › RTTI-uitleg.' +
+    (lost.length
+      ? ` Voor klas ${lost.join(', ')} moet het vak eerst weer die jaarlaag krijgen.`
+      : '')
+  );
+}
 
 /** "klas 4-6", "klas 1, 3". */
 export function jaarlagenText(jaarlagen: readonly string[]): string {

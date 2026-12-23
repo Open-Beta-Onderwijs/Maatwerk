@@ -36,7 +36,7 @@ import {
 } from './data';
 import { resultatenHtml } from './resultaten';
 import { observatiesHtml, rttiHtml, verloopHtml, verloopPoints } from './rtti-obs';
-import { fullName } from '../../domain/ids';
+import { compareStudents, fullName } from '../../domain/ids';
 import { isTotalExam } from '../../domain/total-exam';
 
 type TabId =
@@ -140,6 +140,12 @@ export async function openExamOverviewModal(
         name: `Groep ${g.name}`,
         students: groupStudentsOf(g, students),
       }));
+      // Nobody in its groups: everyone counts (M3 decision 98), so everyone with data is listed.
+      if (!sections.some((s) => s.students.length))
+        sections.push({
+          name: 'Niet in een groep van deze toets',
+          students: students.filter((s) => d.byStudent.has(String(s.id))).sort(compareStudents),
+        });
       pane.innerHTML = resultatenHtml(d, sections, nameOf);
       keepNameColumnFitted(pane);
     } else if (tab === 'cijferverdeling') pane.innerHTML = verdelingHtml(d, step);

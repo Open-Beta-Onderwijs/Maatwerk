@@ -102,7 +102,7 @@ export function openVakModal(o: VakModalOptions): void {
   const old = key === undefined ? undefined : school.vakken?.[key];
   const own = !old?.codes?.havoVwo && !old?.codes?.vmbo;
   const used = key !== undefined && (!usage || inGebruik(usage.vakken[key]));
-  const uitleg = key === undefined || !usage ? null : uitlegSlot(usage.vakken[key]);
+  const uitleg = key === undefined || !usage ? null : uitlegSlot(usage.vakken[key], old);
   const vast = usage
     ? 'Ligt vast: het vak is in gebruik.'
     : 'Ligt vast: Maatwerk kan nu niet nagaan of het vak in gebruik is.';

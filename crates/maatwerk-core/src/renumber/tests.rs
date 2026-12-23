@@ -541,7 +541,9 @@ fn an_exam_that_changed_meanwhile_keeps_what_is_there() {
         let before = r.get("2025-2026/exams/v2.json");
         let mut e = before.clone();
         e[field] = value;
-        r.put("2025-2026/exams/v2.json", e);
+        // As from another PC, so without the edit locks of this one: its group is of the old vak.
+        let rel = RelPath::parse("2025-2026/exams/v2.json").unwrap();
+        crate::locks::unlocked(|| r.s.write_json(&rel, &e, Expect::Any)).unwrap();
         let there = r.get("2025-2026/exams/v2.json");
         assert!(!w.write(&r.s, &d, Some("b"), now()).unwrap(), "{field}");
         assert_eq!(r.get("2025-2026/exams/v2.json"), there, "{field}");
