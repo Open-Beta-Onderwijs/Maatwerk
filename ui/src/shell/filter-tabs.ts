@@ -45,9 +45,9 @@ export function chooseInTab(tab: ListTab, change: Partial<TabState>): void {
   chosen[tab] = { ...chosen[tab], ...change };
 }
 
-/** "Wis filters" of a tab; Eigen stays (spec step 50, 2.4). */
+/** "Wis filters" of a tab: Eigen too, as it has a chip there. */
 export function clearTab(tab: ListTab): void {
-  chosen[tab] = fresh(chosen[tab].eigen);
+  chosen[tab] = fresh();
 }
 
 /**

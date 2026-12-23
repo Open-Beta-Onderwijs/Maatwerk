@@ -66,8 +66,9 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   ).toBeFocused();
   await expect(filterOption(page, 'schoolsoort', 'Alle')).toBeChecked();
 
-  // Jaarlaag is kept on another tab, Eigen is of each tab (M3 decision 44) and not a chip.
+  // Jaarlaag is kept on another tab, Eigen is of each tab (M3 decision 44).
   await filterOption(page, 'eigen', 'Eigen toetsen').check();
+  await expect(chips(page)).toHaveText(['Eigen toetsen', 'Jaarlaag: 5 van 6']);
   await screenTab(page, 'leerlingen');
   await expect(chips(page)).toHaveText(['Jaarlaag: 5 van 6']);
   await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
@@ -79,11 +80,11 @@ test('Toetsen: the groups in order, chips per rule, Wis filters, kept across tab
   await expect(leerlingenCount).toHaveText(/^0 leerlingen van \d+$/);
   await expect(page.locator('#student-list')).toContainText('Geen leerlingen bij deze filters.');
 
-  // Wis filters: every option on, Eigen and the year stay.
+  // Wis filters: every option on, Eigen too; the year stays.
   await page.locator('.screen.active .filter-row .filter-clear').click();
   await expect(chips(page)).toHaveCount(0);
   await expect(filterOption(page, 'jaarlaag', 'Klas 1')).toBeChecked();
-  await expect(filterOption(page, 'eigen', 'Eigen leerlingen')).toBeChecked();
+  await expect(filterOption(page, 'eigen', 'Alle leerlingen')).toBeChecked();
   expect(errors).toEqual([]);
 });
 
@@ -357,7 +358,7 @@ test('Leerlingen: "Leerlingen zonder groep" under Alle, disabled with Eigen', as
   await expect(chips(page)).toHaveText(['Alleen leerlingen met een groep']);
   await eigen.getByRole('radio', { name: 'Eigen leerlingen' }).check();
   await expect(zonder).toBeDisabled();
-  await expect(chips(page)).toHaveCount(0);
+  await expect(chips(page)).toHaveText(['Eigen leerlingen']);
   await eigen.getByRole('radio', { name: 'Alle leerlingen' }).check();
   await expect(zonder).toBeEnabled();
   await expect(zonder).not.toBeChecked();

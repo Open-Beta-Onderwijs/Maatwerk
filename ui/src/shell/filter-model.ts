@@ -39,7 +39,7 @@ export interface MultiGroup {
   search?: boolean;
 }
 
-/** A radio group; a chip when the value is not the default (Eigen never has one). */
+/** A radio group; a chip when the value is not the default (Eigen only on the list tabs). */
 export interface SingleGroup {
   kind: 'single';
   id: SingleGroupId;

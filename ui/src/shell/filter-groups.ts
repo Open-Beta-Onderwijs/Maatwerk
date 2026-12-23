@@ -164,7 +164,8 @@ export function groupFor(id: string, screen: ScreenName, g: GroupInputs): Filter
         ],
         value: (tab ? tab.state.eigen : state.eigenOnly) ? 'eigen' : 'alle',
         defaultValue: 'alle',
-        chipLabels: {},
+        // On the list tabs a chip, as in mock 133; elsewhere none (spec step 50, 2.4).
+        chipLabels: tab ? { eigen: labels[1] } : {},
         ...(tab && screen === 'leerlingen'
           ? { sub: { ...ZONDER_GROEP, checked: tab.state.zonderGroep } }
           : {}),

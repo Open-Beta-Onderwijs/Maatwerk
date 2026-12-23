@@ -131,9 +131,10 @@ describe('the choices', () => {
   it('"Wis filters" clears its own tab only; Jaarlaag is shared', () => {
     f.chooseFilter('schoolsoort', 'Havo', 'toetsen');
     f.chooseFilter('schoolsoort', 'Havo', 'groepen');
+    f.chooseFilter('eigen', 'eigen', 'groepen');
     f.setFilterOptions('jaarlaag', ['1'], false);
     f.resetFiltersToAll('groepen');
-    expect(f.getTabFilter('groepen').schoolsoort).toBeNull();
+    expect(f.getTabFilter('groepen')).toMatchObject({ schoolsoort: null, eigen: false });
     expect(f.getTabFilter('toetsen').schoolsoort!.key).toBe('Havo');
     expect(f.getJaarlagFilter().size).toBe(6);
   });
@@ -142,6 +143,9 @@ describe('the choices', () => {
     f.chooseFilter('subvak', 'b', 'toetsen');
     f.removeFilterChip({ group: 'subvak', label: 'Wiskunde B' }, 'toetsen');
     expect(f.getTabFilter('toetsen').vak).toBeNull();
+    f.chooseFilter('eigen', 'eigen', 'toetsen');
+    f.removeFilterChip({ group: 'eigen', label: 'Eigen toetsen' }, 'toetsen');
+    expect(f.getTabFilter('toetsen').eigen).toBe(false);
     f.setZonderGroep(false);
     f.removeFilterChip({ group: 'eigen', key: 'zonder-groep', label: '' }, 'leerlingen');
     expect(f.getTabFilter('leerlingen').zonderGroep).toBe(true);

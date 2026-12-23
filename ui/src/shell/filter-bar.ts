@@ -104,8 +104,8 @@ export function clearFilters(focusChip?: number): void {
 }
 
 /**
- * Whether "Wis filters" would change the current screen's list: a chip filter is on. Eigen and
- * the search are not cleared by it (spec 2.4), so they alone give no link (review 53 m3).
+ * Whether "Wis filters" would change the current screen's list: a chip filter is on. Not
+ * the search, nor Eigen on Observaties (spec 2.4): they alone give no link (review 53 m3).
  */
 export function hasClearableFilters(): boolean {
   if (!currentScreen) return false;

@@ -257,7 +257,7 @@ One component, replacing every existing button style (including the PIN buttons)
   Schoolsoort, Vak and Eigen are radios with "Alle" on top, remembered per user and tab;
   a combination is one option, soorten of a mixed group another ("Havo / vwo"), and a group with
   one option is hidden. "Leerlingen zonder groep" is a checkbox indented under "Alle leerlingen",
-  disabled with "Eigen leerlingen". Jaarlaag stays checkboxes, shared by all tabs. On Toetsen
+  disabled with "Eigen leerlingen". "Eigen …" is a chip here and goes with Wis filters. Jaarlaag stays checkboxes, shared by all tabs. On Toetsen
   **Soort resultaat** (above Eigen) has the colour of each kind and replaces the legend. The other
   tabs keep step 50.
 

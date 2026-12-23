@@ -258,7 +258,7 @@ export function removeFilterChip(chip: Chip, screen: ScreenName | null): void {
     state.alleVakken = false;
     state.observaties = null;
   } else if (chip.group === 'toetstype') state.toetstype = 'alle';
-  else if (chip.group === 'eigen') setZonderGroep(true);
+  else if (chip.group === 'eigen' && chip.key) setZonderGroep(true);
   else if (g?.kind === 'single') chooseFilter(g.id, g.defaultValue, screen);
 }
 
