@@ -3,7 +3,7 @@
   - region "De gegevensmap is bijgewerkt":
     - status:
       - heading "De gegevensmap is bijgewerkt" [level=1]
-      - paragraph: Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten, in de rapporten en in Berichten.
+      - paragraph: Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten en in Berichten.
     - text: /\d+ groepen \d+ toetsen, 1 met een nieuw nummer \d+ observaties \d+ opdrachten/
     - paragraph:
       - text: De back-up staat in

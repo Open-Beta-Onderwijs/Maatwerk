@@ -30,9 +30,9 @@ Each on a fresh copy of a folder of 1.2; keep a second copy to compare with.
 - [ ] **M-MIG13-1** Start 1.3: the screen "Maatwerk 1.3 werkt de gegevensmap bij" with five steps
       (the first takes about a minute), then "De gegevensmap is bijgewerkt" with the counts and the
       list of old and new toetsnummers. "Verder naar inloggen" opens the login screen.
-- [ ] **M-MIG13-2** After it: the cards, the rapport and Berichten show the new numbers; every
-      groep, toets, observatie and opdracht is there under the right vak; the grades of a few
-      students are the same as in 1.2. `snapshots\` has `voor-1.3 <date>.zip`.
+- [ ] **M-MIG13-2** After it: the cards and Berichten show the new numbers (no rapport prints a
+      toetsnummer); every groep, toets, observatie and opdracht is there under the right vak; the
+      grades of a few students are the same as in 1.2. `snapshots\` has `voor-1.3 <date>.zip`.
 - [ ] **M-MIG13-3** Close and start again: straight to the login screen.
 - [ ] **M-MIG13-4** Start 1.2 on the migrated copy: it refuses the folder ("nieuwere versie van
       Maatwerk (schemaversie 5)"). With 1.2 open while 1.3 migrates: 1.2 becomes read-only.

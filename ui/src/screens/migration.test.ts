@@ -97,6 +97,13 @@ describe('the texts', () => {
     expect(migrationText({ ...s, begun: true })).toContain('verder waar het was gebleven');
   });
 
+  // M3 decision 88: no rapport prints a toetsnummer (M3 decision 81).
+  it('names only the places that show the new numbers', () => {
+    const text = migrationText({ ...new MockApi().migration, state: 'klaar' });
+    expect(text).toContain('op de kaarten en in Berichten');
+    expect(text).not.toMatch(/rapport/i);
+  });
+
   it('counts every step the same', () => {
     const s = new MockApi().migration;
     expect(migrationPercent(s)).toBe(0);

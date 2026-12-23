@@ -47,10 +47,7 @@ export function migrationText(s: MigrationStatus): string {
         'met een oudere versie zien dat ze moeten bijwerken.'
       );
     case 'klaar':
-      return (
-        'Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten, in de rapporten en ' +
-        'in Berichten.'
-      );
+      return 'Alles is omgezet. Nieuwe toetsnummers staan voortaan op de kaarten en in Berichten.';
     case 'wachten':
       return (
         `Maatwerk op ${s.by ?? 'een andere computer'} is de gegevensmap aan het bijwerken. Dit ` +
