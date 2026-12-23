@@ -12,6 +12,7 @@
 import { compareNames } from '../../domain/ids';
 import { cardMenuButton } from '../../components/card-menu';
 import { esc } from '../../components/dialog';
+import { subjectDisplayName } from '../../domain/rapport';
 import type { Observatie, Opdracht } from '../../domain/types';
 import { letterOf } from '../../domain/versies';
 import { jaarlagenBoxes, metaLine } from '../cards/item-card';
@@ -23,6 +24,13 @@ export interface OpdFields extends Opdracht {
 /** "Havo, Vwo · Natuurkunde, Scheikunde"; a missing part is left out, both missing: "". */
 export function opdMetaLine(o: OpdFields): string {
   return metaLine(o.schoolsoort, o.vakken);
+}
+
+/** The parts of the line, for opdrachten/fit-vakken.ts; one vak is never counted. */
+function fitAttrs(o: OpdFields): string {
+  if ((o.vakken?.length ?? 0) < 2) return '';
+  const names = o.vakken!.map((v) => subjectDisplayName(v));
+  return ` data-soorten="${esc((o.schoolsoort ?? []).join(', '))}" data-vakken="${esc(JSON.stringify(names))}"`;
 }
 
 /** Sort: lowest jaarlaag first (none last), then the name. */
@@ -107,7 +115,7 @@ export function opdCardHtml(
       </div>
       ${fitChip(fit)}
       <div class="icard-desc">${esc(o.beschrijving ?? '')}</div>
-      <div class="icard-meta">${meta ? esc(meta) : '—'}</div>
+      <div class="icard-meta"${fitAttrs(o)}>${meta ? esc(meta) : '—'}</div>
       <div class="icard-foot">
         ${jaarlagenBoxes(o.jaarlagen)}
         <span class="icard-spacer"></span>

@@ -56,6 +56,7 @@ import {
   type StackInfo,
 } from './opdrachten/card';
 import { filterOpdrachten, matchesSchoolsoort, matchesVak } from './opdrachten/filter';
+import { watchVakken } from './opdrachten/fit-vakken';
 import { closeVersions, initVersions, toggleVersions } from './opdrachten/versions';
 import {
   closePreview,
@@ -306,6 +307,8 @@ function swapFace(id: string): void {
     );
     tray.replaceWith(tmp.firstElementChild as HTMLElement);
   }
+  const container = document.getElementById('opdracht-list');
+  if (container) watchVakken(container);
 }
 
 /**
@@ -483,6 +486,7 @@ export async function renderOpdrachten(): Promise<void> {
   });
   cardsHost(container).innerHTML = `<div class="igrid igrid--versions">${html.join('')}</div>`;
   initVersions(container);
+  watchVakken(container);
   restorePreview(host);
   fillOpdrachtMarkers();
 }

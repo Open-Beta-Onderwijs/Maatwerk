@@ -469,3 +469,68 @@ test('a ⋮ menu by keyboard: the first item has the focus, arrows move it, Esca
   await expect(items).toHaveCount(0);
   await expect(btn).toBeFocused();
 });
+
+// M3 decision 89: the vakken that do not fit are counted, never cut off unseen.
+test('Opdrachten: a long list of vakken ends in a count, at every width', async ({ page }) => {
+  await seedFiles(page, {
+    'opdrachten/opd-e2e-vakken/opdracht.json': {
+      id: 'opd-e2e-vakken',
+      naam: 'Vaardigheden voor alle vakken',
+      schoolsoort: ['Havo', 'Vwo'],
+      vakken: ['1018', '1023', '1028', 'x-wisob', '1024', '1025', '1026', '1027'],
+      jaarlagen: [4],
+      observaties: [],
+    },
+  });
+  await page.setViewportSize({ width: 900, height: 800 });
+  await login(page);
+  await page.locator('.nav-btn[data-screen="opdrachten"]').click();
+  const line = page.locator('[data-opd-card="opd-e2e-vakken"] .icard-meta');
+  const names =
+    'Biologie, Natuurkunde, Scheikunde, Wiskunde onderbouw, Wiskunde A, Wiskunde B, Wiskunde C, Wiskunde D';
+  const full = `Havo, Vwo · ${names}`;
+
+  /**
+   * How many names show, once the line is right: with the count they make eight, no name is cut
+   * off and the count is inside the card. Read in one go: the cards move when the preview opens.
+   */
+  const shown = async (): Promise<number> => {
+    let n = 0;
+    await expect
+      .poll(async () => {
+        const got = await line.evaluate((el) => {
+          const names = el.querySelector('.icard-meta-names');
+          const rest = el.querySelector('.icard-meta-rest');
+          if (!names || !rest) return null;
+          const inside = rest.getBoundingClientRect().right <= el.getBoundingClientRect().right;
+          return {
+            text: names.textContent ?? '',
+            rest: rest.textContent ?? '',
+            whole: names.scrollWidth <= names.clientWidth && inside,
+          };
+        });
+        if (!got || !/^\+\d+( vakken)?$/.test(got.rest)) return 'no count';
+        n = got.text.split(' · ')[1]?.split(', ').length ?? 0;
+        const right = n + parseInt(got.rest.slice(1), 10) === 8 && full.startsWith(got.text);
+        return right && got.whole ? 'right' : JSON.stringify(got);
+      })
+      .toBe('right');
+    return n;
+  };
+  const narrow = await shown();
+  // The full list: the tooltip, and the only text for a screen reader.
+  await expect(line).toHaveAttribute('title', full);
+  await expect(page.locator('[data-opd-card="opd-e2e-vakken"]')).toMatchAriaSnapshot(
+    `- article:\n  - text: ${full}`,
+  );
+
+  await page.setViewportSize({ width: 1600, height: 800 });
+  await expect.poll(shown).toBeGreaterThan(narrow);
+  // Beside the open preview the cards are narrower: it follows.
+  await page.locator('[data-opd-card="opd-e2e-vakken"] .icard-title').click();
+  await expect(page.locator('#opd-preview')).toBeVisible();
+  await shown();
+
+  // An opdracht whose vakken fit keeps its plain line.
+  await expect(page.locator('#opdracht-list .icard-meta-rest')).toHaveCount(1);
+});
