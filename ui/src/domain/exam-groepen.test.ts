@@ -7,7 +7,7 @@ import { TEST_SCHOOL, useTestSchool } from '../../tests/test-school';
 import { soortOptions } from './categories';
 import { fittingGroups, newExamNumber, renumberFor } from './renumber';
 import type { Exam, Group } from './types';
-import { setVakSources, takesExam } from './vakken';
+import { examTakers, setVakSources, takesExam } from './vakken';
 
 const [A, B, C] = ['1024', '1025', '1026'] as const;
 
@@ -56,6 +56,18 @@ describe('the groups of an exam', () => {
     expect(taking(exam({ groepen: [] }))).toEqual([]);
     expect(taking(exam())).toEqual(['a1', 'a2']);
     expect(taking(exam({ schoolsoort: [] }))).toEqual(['a1', 'a2', 'h1']);
+  });
+
+  it('counts the students of its groups, a PO those in a projectgroep too', () => {
+    expect([...examTakers(exam({ groepen: ['a1'] }), groups)!]).toEqual(['1', '2']);
+    // Nobody left: nobody is left out.
+    expect(examTakers(exam({ groepen: [] }), groups)).toBeNull();
+    const po = exam({
+      kind: 'po',
+      groepen: ['a2'],
+      projectgroepen: [{ id: 'p', student_ids: ['9'] }],
+    });
+    expect([...examTakers(po, groups)!]).toEqual(['3', '9']);
   });
 
   it('offers a new exam the groups of its category only', () => {

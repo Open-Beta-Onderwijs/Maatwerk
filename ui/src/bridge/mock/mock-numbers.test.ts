@@ -105,6 +105,34 @@ describe('vakNumbers on data the app does not write (review 1.0 Q1-Q3)', () => {
     expect(n.summaries.a?.grades).toEqual([7, 7]);
   });
 
+  it('a card counts the students of the exam’s groups (M3 decision 47)', () => {
+    const groepen = ['g'];
+    const exams = [
+      test('a', 1, { groepen }),
+      test('h', 1, { groepen, parent_id: 'a', attempt: 2 }),
+      test('b', 2),
+    ];
+    const f = folder(exams, { in: { a: 4, h: 6, b: 5 }, out: { a: 8, b: 9 } });
+    const all = vakNumbers(f, YEAR, 'nat', readFormats(null));
+    expect(all.exams.a!.grades).toEqual([4, 8]);
+    const group = { id: 'g', subject: 'nat', jaarlaag: '5', student_ids: ['in'] };
+    const n = vakNumbers(
+      {
+        ...f,
+        readAll: (dir) =>
+          dir === `${YEAR}/groups` ? [{ name: 'g.json', data: group }] : f.readAll(dir),
+      },
+      YEAR,
+      'nat',
+      readFormats(null),
+    );
+    expect(n.exams.a!.grades).toEqual([4]);
+    expect(n.summaries.a!.grades).toEqual([6]);
+    // An exam without `groepen` has every matching group: here the same one.
+    expect(n.exams.b!.grades).toEqual([5]);
+    expect(n.students).toEqual(all.students);
+  });
+
   it('the trend compares with the average as shown (M16)', () => {
     const exams = [test('a', 1), test('b', 2)];
     const trendOf = (r?: object) =>

@@ -22,7 +22,6 @@ import { scoreGridData } from './grid-data';
  * build was replaced).
  */
 export async function loadScoreGrid(
-  jaarlaag: string,
   examId: string,
   container: HTMLElement,
   year: string,
@@ -40,7 +39,7 @@ export async function loadScoreGrid(
   session.activeExam = { ...exam };
   session.activeRoster = rosterSignature(exam, year);
 
-  const groups = examGroups(exam, year, jaarlaag);
+  const groups = examGroups(exam, year);
   const allStudents = Store.getStudentsSync(year) as Student[];
   if (groups.length === 0) {
     container.innerHTML = '<p class="hint">Geen groepen gevonden. Voeg eerst groepen toe.</p>';
@@ -171,9 +170,7 @@ export function prebuildScoreModal(examId: string, year: string): void {
   const first = new Promise<void>((resolve) => (firstBuilt = resolve));
   let release!: () => void;
   const held = new Promise<void>((resolve) => (release = resolve));
-  const done = loadScoreGrid(String(exam.jaarlaag), examId, grids, year, firstBuilt, held).finally(
-    firstBuilt,
-  );
+  const done = loadScoreGrid(examId, grids, year, firstBuilt, held).finally(firstBuilt);
   void done.catch(() => {}); // reported when the modal awaits it; unused, it is dropped
   prebuilt = {
     examId,

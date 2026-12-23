@@ -4,19 +4,24 @@
 // (`maatwerk-core::rights`) refuses a score write the session may not make; this module is the
 // same rule for the UI (which cells are locked) and the mock backend. Pure.
 
-import { groupFitsExam, sectieOf, vakkenFit, vakSchool } from './vakken';
+import {
+  sectieOf,
+  takesExam,
+  vakkenFit,
+  vakSchool,
+  type TakerExam,
+  type TakerGroup,
+} from './vakken';
 
-export interface GroupLike {
+export interface GroupLike extends TakerGroup {
   subject?: string;
   name?: string;
-  vak?: string | null;
   docenten?: readonly string[];
   student_ids?: readonly string[];
 }
 
-export interface ExamLike {
+export interface ExamLike extends TakerExam {
   kind?: string;
-  vakken?: readonly string[] | null;
   obs_ids?: readonly string[];
   projectgroepen?: readonly { id: string; student_ids: readonly string[] }[];
 }
@@ -37,7 +42,7 @@ export function bestuurOf(
 
 /**
  * The students of the user's groups of `vak` (groups whose `docenten` name the user); with
- * `exam`, only the groups that fit it (`groupFitsExam`).
+ * `exam`, only the groups that take it (`takesExam`).
  */
 export function ownStudentIds(
   groups: readonly GroupLike[],
@@ -48,7 +53,7 @@ export function ownStudentIds(
   const out = new Set<string>();
   for (const g of groups) {
     if (g.subject?.toLowerCase() !== vak.toLowerCase()) continue;
-    if (!groupFitsExam(g, exam)) continue;
+    if (exam && !takesExam(g, exam)) continue;
     if (!strList(g.docenten).includes(userId)) continue;
     for (const s of strList(g.student_ids)) out.add(s);
   }

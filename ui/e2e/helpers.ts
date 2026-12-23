@@ -94,6 +94,20 @@ export async function schoolWithVakken(
 }
 
 /**
+ * The file of an exam that the group takes too, for `seedFiles`: a group added to the fixture is not
+ * in the `groepen` of its exams (M3 decision 72).
+ */
+export async function withGroep(
+  page: Page,
+  examId: string,
+  groupId: string,
+): Promise<Record<string, unknown>> {
+  const rel = `${YEAR}/exams/${examId}.json`;
+  const exam = await readMockJson<{ groepen?: string[] }>(page, rel);
+  return { [rel]: { ...exam, groepen: [...(exam.groepen ?? []), groupId] } };
+}
+
+/**
  * The PIN step after a badge click: chooses `pin` at the first login (and
  * confirms the admin's recovery codes) or types it at a later one.
  */

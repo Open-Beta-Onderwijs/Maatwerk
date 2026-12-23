@@ -24,7 +24,7 @@ import {
   type VakNumbers,
   type PerVakNumbers,
 } from '../../domain/numbers';
-import { examVakken } from '../../domain/vakken';
+import { examTakers, examVakken, type TakerGroup } from '../../domain/vakken';
 import { forGrading } from '../../domain/po';
 import { summaryObservaties } from '../../domain/summary-obs';
 import {
@@ -273,6 +273,14 @@ function* steps(
     exams.map((e) => [e.id, { grades: [] as number[], obs: new Map<string, number>() }]),
   );
   const sums = new Map<string, { grades: number[]; obs: Map<string, number> }>();
+  // As the core (M3 decision 47): a card counts the students of the exam's groups; the student's
+  // own numbers count every grade.
+  const groupFiles = f
+    .readAll(`${year}/groups`)
+    .map(({ data }) => data as TakerGroup | null)
+    .filter((g) => g?.subject === vak) as TakerGroup[];
+  const takers = new Map(exams.map((e) => [e.id, examTakers(e, groupFiles)]));
+  const counts = (e: Exam, id: string) => takers.get(e.id)?.has(id) ?? true;
   const outStudents = new Map<string, StudentNumbers>();
   // The averages of every student in three WebAssembly calls, not three per student
   // (decision 40 of M1.1): the same rules, the exams cross once.
@@ -293,9 +301,9 @@ function* steps(
       const c = per.get(e.id)!;
       if (g !== null && g !== undefined) {
         res[e.id] = g;
-        c.grades.push(g);
+        if (counts(e, s.id)) c.grades.push(g);
       }
-      count(c.obs, obsOf(raw, e));
+      if (counts(e, s.id)) count(c.obs, obsOf(raw, e));
     });
     const bars: NumbersBar[] = [];
     originals.forEach((o, i) => {
@@ -309,6 +317,7 @@ function* steps(
       if (o.attempts.length > 1) {
         let c = sums.get(o.head.id);
         if (!c) sums.set(o.head.id, (c = { grades: [], obs: new Map() }));
+        if (!o.attempts.some((a) => counts(a, s.id))) return;
         if (best) c.grades.push(best.grade);
         const byId = new Map(o.attempts.map((a) => [a.id, a]));
         count(

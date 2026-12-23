@@ -3,7 +3,16 @@
 // The Groepen row of a test (M3.4, board 136; M3 decisions 47, 62, 72).
 
 import { expect, test, type Page } from '@playwright/test';
-import { examMenuPick, login, readMockJson, seedFiles, watchErrors, YEAR } from './helpers';
+import {
+  examMenuPick,
+  login,
+  readMockJson,
+  seedFiles,
+  watchErrors,
+  withMock,
+  YEAR,
+} from './helpers';
+import { EXAMS } from './grid-driver';
 import { CLASS_3B, poSeed } from './po-seed';
 
 const CLUSTER = '3 nat cluster';
@@ -78,4 +87,42 @@ test('Toets bewerken: a group with scores is locked, a later group is not ticked
   await expect(page.locator('.dlg-backdrop')).toBeHidden();
   const after = await readMockJson<ExamFile>(page, `${YEAR}/exams/${id}.json`);
   expect(after.groepen).toEqual([...before.groepen!, CLASS_3B]);
+});
+
+test('Only the groups of the test are in Scores invoeren, on its card and in its overview (M3 decision 47)', async ({
+  page,
+}) => {
+  const files = await poSeed(page);
+  const examId = EXAMS.h2;
+  const read = (rel: string) =>
+    withMock(page, (m, p) => JSON.parse(m.peek(p) ?? 'null') as Record<string, unknown>, rel);
+  const exam = await read(`${YEAR}/exams/${examId}.json`);
+  // A student who has a score of the test and is now in 3b, a group that does not take it.
+  const rel = `${YEAR}/scores/nat/900101.json`;
+  await seedFiles(page, {
+    ...files,
+    [rel]: { student_id: '900101', overrides: { [examId]: { cijfer: 10 } } },
+  });
+  await login(page);
+  await toetsen(page);
+  const card = page.locator(`[data-exam-card="${examId}"]`);
+  const grades = await withMock(
+    page,
+    (m, [y, id]) => m.vakNumbers(y!, 'nat').then((n) => n.exams[id!]!.grades),
+    [YEAR, examId],
+  );
+  expect(grades.length).toBeGreaterThan(0);
+  expect(grades).not.toContain(10);
+  await expect(card).toContainText(`${grades.length} leerlingen`);
+
+  await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, 'Scores invoeren');
+  const scores = page.locator('.modal-scores, .dlg').last();
+  await expect(scores).toContainText(CLUSTER);
+  await expect(scores).not.toContainText('3b nat');
+  await page.keyboard.press('Escape');
+  await examMenuPick(page, `[data-action="exam-menu"][data-id="${examId}"]`, 'Overzicht openen');
+  const overview = page.locator('.dlg').last();
+  await expect(overview.locator('.xo-summary')).toContainText(`${grades.length} leerlingen`);
+  await expect(overview).not.toContainText('3b nat');
+  expect(exam.groepen).not.toContain(CLASS_3B);
 });

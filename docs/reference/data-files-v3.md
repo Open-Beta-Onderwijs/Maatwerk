@@ -435,7 +435,8 @@ templates/rtti/<vak>_<jaar>.json
   still sees the notice.
 - **Group** `vak` replaces `subcategory`; absent when it cannot be derived (the group then fits
   every exam of the sectie). **Exam** `vakken` replaces `subcategory` and `subcategories`;
-  `groepen` are the groups that take it, absent: every matching group. `subject` stays the sectie
+  `groepen` are the groups that take it, absent: every matching group. Only they are in
+  Scores invoeren and count in the exam's numbers. `subject` stays the sectie
   key in both.
 - **`volgnummer`** stays jaarlaag × 100 + a sequence, counted per category (schoolsoort, jaarlaag,
   vak, with the combinations).

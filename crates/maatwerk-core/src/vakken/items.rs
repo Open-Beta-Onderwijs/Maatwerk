@@ -3,7 +3,7 @@
 //! The vak of a group and the vakken of an exam, observatie or opdracht (M3 decisions 58, 59),
 //! and the sectie they belong to.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use serde_json::Value;
 
@@ -112,6 +112,26 @@ pub(crate) fn takes(exam: &Value, group: &Value) -> bool {
                 .any(|s| soorten.contains(s)))
 }
 
+/// The students whose grades count in the numbers of `exam` (M3 decision 47): those of its groups
+/// among `groups` (the year's, of its sectie), and for a PO those in a projectgroep. `None`: it has
+/// no such student, so nobody is left out. As `examTakers` in `ui/src/domain/vakken.ts`.
+pub(crate) fn exam_takers(exam: &Value, groups: &[Value]) -> Option<HashSet<String>> {
+    let of = |list: Option<&Value>| text_list(list.and_then(|g| g.get("student_ids")));
+    let mut out: HashSet<String> = groups
+        .iter()
+        .filter(|g| takes(exam, g))
+        .flat_map(|g| of(Some(g)))
+        .collect();
+    if out.is_empty() {
+        return None;
+    }
+    if text(exam, "kind") == "po" {
+        let groepen = exam.get("projectgroepen").and_then(Value::as_array);
+        out.extend(groepen.into_iter().flatten().flat_map(|g| of(Some(g))));
+    }
+    Some(out)
+}
+
 impl SchoolVakken {
     /// Those of the data folder; empty when `school.json` cannot be read (still syncing): then no
     /// vakcode belongs to a sectie.
@@ -189,6 +209,41 @@ pub(crate) mod tests {
         assert_eq!(students_take_both(&groups, "WI", "1025", "1027"), 1);
         assert_eq!(students_take_both(&groups, "wi", "1024", "1025"), 0);
         assert_eq!(students_take_both(&groups, "nat", "1025", "1027"), 0);
+    }
+
+    /// As `exam-groepen.test.ts` in the UI.
+    #[test]
+    fn the_students_of_the_exams_groups_count() {
+        let g = |id: &str, vak: &str, soort: &str, students: &[&str]| json!({ "id": id, "subject": "wi", "vak": vak, "jaarlaag": "5", "schoolsoort": [soort], "student_ids": students });
+        let groups = [
+            g("a1", "1024", "Vwo", &["1", "2"]),
+            g("a2", "1024", "Gymnasium", &["3"]),
+            g("b1", "1025", "Vwo", &["4"]),
+            g("leeg", "1024", "Vwo", &[]),
+        ];
+        let mut exam = json!({ "id": "e", "subject": "wi", "vakken": ["1024"], "jaarlaag": "5",
+                               "schoolsoort": ["Vwo"] });
+        let of = |e: &Value| {
+            exam_takers(e, &groups).map(|t| {
+                let mut t: Vec<_> = t.into_iter().collect();
+                t.sort();
+                t
+            })
+        };
+        // M3 decision 78: without `groepen` every matching group.
+        assert_eq!(of(&exam), Some(v(&["1", "2"])));
+        exam["groepen"] = json!(["a2", "weg"]);
+        assert_eq!(of(&exam), Some(v(&["3"])));
+        // No student in its groups: nobody is left out.
+        for none in [json!([]), json!(["weg"]), json!(["leeg"])] {
+            exam["groepen"] = none;
+            assert_eq!(of(&exam), None);
+        }
+        // A PO also has the students of its projectgroepen.
+        exam["groepen"] = json!(["a2"]);
+        exam["kind"] = json!("po");
+        exam["projectgroepen"] = json!([{ "id": "p", "student_ids": ["4"] }]);
+        assert_eq!(of(&exam), Some(v(&["3", "4"])));
     }
 
     #[test]

@@ -18,11 +18,11 @@ Plan: `PLAN.md` section 4, "M3.4" (sub-tasks a-d, size M). Started from the M3.3
 - [x] Start: `npm run knip` in `CLAUDE.md`, the cross-spawn update in the `ROADMAP.md` intake.
 - [x] a. Groepen row.
 - [x] Review M3.3 m3 and n2, answered by the user (M3 decisions 96, 97).
-- [ ] b. Only the chosen groups count.
+- [x] b. Only the chosen groups count.
 - [ ] c. The badge in two halves.
 - [ ] Stop 1: `/numbers-diff`.
 
-**Next action:** sub-task b.
+**Next action:** sub-task c.
 
 Gotchas:
 

@@ -5,11 +5,10 @@
 // `domain/rights.ts` (the core enforces the same, `maatwerk-core::rights`); this module feeds it
 // the Store's groups, users and roles.
 
-import { editableStudents, lockTitle } from '../domain/rights';
+import { editableStudents, lockTitle, type ExamLike } from '../domain/rights';
 import type { Group } from '../domain/types';
 import { Store } from '../store';
 import { fullName } from '../domain/ids';
-import type { VakkenFields } from '../domain/vakken';
 
 interface UserLike {
   id: string;
@@ -27,10 +26,10 @@ export interface ScoreLock {
 }
 
 /**
- * The lock for the scores of `vak` in school year `year`; with `exam`, only the groups that fit
- * it count (those of its vakken; user 2026-12-09, decision 188).
+ * The lock for the scores of `vak` in school year `year`; with `exam`, only the groups that take
+ * it count (M3 decision 47).
  */
-export function scoreLock(vak: string, year: string, exam?: VakkenFields | null): ScoreLock {
+export function scoreLock(vak: string, year: string, exam?: ExamLike | null): ScoreLock {
   const user = Store.getActiveUser() as UserLike | null;
   if (Store.isGast()) {
     return {

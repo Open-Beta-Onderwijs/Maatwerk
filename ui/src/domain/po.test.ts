@@ -93,6 +93,10 @@ describe('which rubrics and classes fit a PO (decision 22)', () => {
       jaarlaag: '3',
     });
     expect(m.map((c) => c.id)).toEqual(['b', 'a']);
+    // The PO names its groups (M3 decision 47).
+    expect(matchingClasses(classes, { subject: 'nat', groepen: ['a'] }).map((c) => c.id)).toEqual([
+      'a',
+    ]);
     expect([...classesByStudent(m)]).toEqual([
       ['2', ['3a nat', '3b nat']],
       ['3', ['3a nat']],

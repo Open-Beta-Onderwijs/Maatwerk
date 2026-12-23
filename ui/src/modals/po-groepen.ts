@@ -73,6 +73,7 @@ export function showProjectgroepen(po: PoDraft, opts: GroupsOptions): void {
     schoolsoort: po.schoolsoort,
     jaarlaag: po.jaarlaag,
     vakken: po.vakken,
+    groepen: po.groepen,
   };
   const classes = matchingClasses(Store.getGroupsSync(year) as PoClass[], scope);
   const byStudent = classesByStudent(classes);

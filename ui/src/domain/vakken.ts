@@ -191,7 +191,9 @@ export interface TakerExam extends VakkenFields {
 export function groupMatchesExam(g: TakerGroup, exam: TakerExam): boolean {
   const soorten = exam.schoolsoort ?? [];
   return (
-    (!exam.subject || g.subject == null || g.subject === exam.subject) &&
+    (!exam.subject ||
+      g.subject == null ||
+      g.subject.toLowerCase() === exam.subject.toLowerCase()) &&
     (exam.jaarlaag == null ||
       exam.jaarlaag === '' ||
       String(g.jaarlaag ?? '') === String(exam.jaarlaag)) &&
@@ -206,6 +208,22 @@ export function groupMatchesExam(g: TakerGroup, exam: TakerExam): boolean {
  */
 export function takesExam(g: TakerGroup, exam: TakerExam): boolean {
   return exam.groepen ? exam.groepen.includes(g.id) : groupMatchesExam(g, exam);
+}
+
+/**
+ * The students whose grades count in the numbers of the exam (M3 decision 47): those of its groups,
+ * and for a PO those in a projectgroep. null: it has no such student, so nobody is left out. As
+ * `maatwerk_core::vakken::items::exam_takers`.
+ */
+export function examTakers(exam: TakerExam, groups: readonly TakerGroup[]): Set<string> | null {
+  const out = new Set(
+    groups.filter((g) => takesExam(g, exam)).flatMap((g) => (g.student_ids ?? []).map(String)),
+  );
+  if (!out.size) return null;
+  if (exam.kind === 'po')
+    for (const g of exam.projectgroepen ?? [])
+      for (const id of g.student_ids ?? []) out.add(String(id));
+  return out;
 }
 
 /** Whether two exams have the same vakken, in any order. */

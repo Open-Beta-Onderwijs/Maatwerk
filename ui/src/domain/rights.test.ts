@@ -55,9 +55,9 @@ function ctx(records: Record<string, Record<string, unknown>> = {}): ScoreWriteC
 describe('rights', () => {
   it('finds the own students of a vak and the bestuur', () => {
     const groups = [
-      { subject: 'nat', docenten: ['a'], student_ids: ['1', '2'] },
-      { subject: 'nat', docenten: ['b'], student_ids: ['3'] },
-      { subject: 'bio', docenten: ['a'], student_ids: ['4'] },
+      { id: 'g1', subject: 'nat', docenten: ['a'], student_ids: ['1', '2'] },
+      { id: 'g2', subject: 'nat', docenten: ['b'], student_ids: ['3'] },
+      { id: 'g3', subject: 'bio', docenten: ['a'], student_ids: ['4'] },
     ];
     expect([...ownStudentIds(groups, 'nat', 'a')]).toEqual(['1', '2']);
     // The score grid's lock (services/score-lock.ts): bestuur and admin change every row.
@@ -204,10 +204,31 @@ describe('lockTitle', () => {
   it('wiskunde: the lock and the roster follow the vakken of the exam (user 2026-12-09)', () => {
     // T1 teaches 4wisD1 and 4wisB1, T2 4wisB2; S1 is in 4wisD1 and 4wisB2 (core test, same case).
     const groups = [
-      { name: '4wisD1', vak: '1027', subject: 'wi', docenten: ['t1'], student_ids: ['s1'] },
-      { name: '4wisB1', vak: '1025', subject: 'wi', docenten: ['t1'], student_ids: ['s2'] },
-      { name: '4wisB2', vak: '1025', subject: 'wi', docenten: ['t2'], student_ids: ['s1', 's3'] },
-      { name: '4awi', subject: 'wi', docenten: ['t2'], student_ids: ['s4'] },
+      {
+        id: '4wisD1',
+        name: '4wisD1',
+        vak: '1027',
+        subject: 'wi',
+        docenten: ['t1'],
+        student_ids: ['s1'],
+      },
+      {
+        id: '4wisB1',
+        name: '4wisB1',
+        vak: '1025',
+        subject: 'wi',
+        docenten: ['t1'],
+        student_ids: ['s2'],
+      },
+      {
+        id: '4wisB2',
+        name: '4wisB2',
+        vak: '1025',
+        subject: 'wi',
+        docenten: ['t2'],
+        student_ids: ['s1', 's3'],
+      },
+      { id: '4awi', name: '4awi', subject: 'wi', docenten: ['t2'], student_ids: ['s4'] },
     ];
     const wiExams: Record<string, ExamLike> = {
       wb: { kind: 'toets', vakken: ['1025'] },
@@ -249,5 +270,10 @@ describe('lockTitle', () => {
     // The score grid's lock.
     expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wb)!]).toEqual(['s2']);
     expect([...editableStudents(groups, 'wi', 't1', false, wiExams.wd)!]).toEqual(['s1']);
+    // An exam that names its groups: only their teachers (M3 decision 47).
+    wiExams.wb!.groepen = ['4wisB2'];
+    expect(teacherMayWrite('s2', null, score('wb'), wiCtx('t1'))).toBe(false);
+    expect(teacherMayWrite('s4', null, score('wb'), wiCtx('t2'))).toBe(false);
+    expect(teacherMayWrite('s1', null, score('wb'), wiCtx('t2'))).toBe(true);
   });
 });

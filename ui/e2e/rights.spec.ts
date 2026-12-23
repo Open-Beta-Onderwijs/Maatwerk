@@ -30,6 +30,7 @@ import {
   withMock,
   openSettings,
   settingsItem,
+  withGroep,
   withRoles,
   rolesOf,
 } from './helpers';
@@ -60,6 +61,8 @@ const user = (id: string, voornaam: string, achternaam: string) => ({
 async function seed(page: Page, po = false): Promise<void> {
   const files = await poSeed(page, { po });
   const school = await readMockJson<Record<string, unknown>>(page, 'school.json');
+  // Toets H2 is taken by 3b too.
+  Object.assign(files, await withGroep(page, EXAMS.h2, CLASS_3B));
   files['school.json'] = withRoles(school, { nat: { voorzitter: B, secretaris: S } });
   files[`gebruikers/${B}.json`] = user(B, 'Bea', 'Bos');
   files[`gebruikers/${S}.json`] = user(S, 'Sam', 'Smit');

@@ -113,7 +113,7 @@ Before a login nothing is written, except the PIN flows (first PIN, recovery cod
 file restore on the start-up error screen.
 
 7. The score lock (decisions 78-79): the student is in a group of the vak whose `docenten` name
-   the teacher. An exam edit's own consequences stay open to every teacher of the vak (dropping
+   the teacher, and that group takes the exam (its `groepen`, M3 decision 47). An exam edit's own consequences stay open to every teacher of the vak (dropping
    removed observaties, clearing a deleted exam, a PO projectgroep change; ADR-0006 amendment).
 8. Decision 219: a docent or bestuur of one of the observatie's vakken changes it but keeps their
    own vak in `subjects`; deleting needs an observatie of the vak alone (a shared one: remove the

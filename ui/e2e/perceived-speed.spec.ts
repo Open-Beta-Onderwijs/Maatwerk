@@ -13,6 +13,7 @@ import {
   readMockJson,
   seedFiles,
   watchErrors,
+  withGroep,
   withMock,
 } from './helpers';
 import { screen } from './views';
@@ -142,6 +143,7 @@ test('score modal: later groups are built after the first and get colleague chan
   void _meta;
   await seedFiles(page, {
     [`${YEAR}/groups/kopie.json`]: { ...rest, id: 'kopie', name: `${rest.name} zz` },
+    ...(await withGroep(page, EXAMS.empty, 'kopie')),
   });
   await openGrid(page, EXAMS.empty);
   const headings = page.locator('.dlg .score-group-section .group-heading');
@@ -206,6 +208,8 @@ test.describe('score modal stages (review 7c m5)', () => {
     void _meta;
     await seedFiles(page, {
       [`${YEAR}/groups/kopie.json`]: { ...rest, id: 'kopie', name: `${rest.name} zz` },
+      ...(await withGroep(page, EXAMS.empty, 'kopie')),
+      ...(await withGroep(page, EXAMS.h2, 'kopie')),
     });
     return [rest.name, `${rest.name} zz`];
   }

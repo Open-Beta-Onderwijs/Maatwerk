@@ -265,7 +265,7 @@ export function openScoreModal(examId: string, year: string, deps: ScoreModalDep
         void pre.first.then(shown);
         await pre.done;
       } else {
-        await loadScoreGrid(String(exam.jaarlaag), examId, container, year, shown);
+        await loadScoreGrid(examId, container, year, shown);
       }
       // All grids built: colleagues' cursors in the later ones too.
       void renderPresence(el, examId, year);

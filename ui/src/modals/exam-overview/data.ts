@@ -18,6 +18,7 @@ import type {
   ScoreRecord,
   Student,
 } from '../../domain/types';
+import { examTakers, takesExam } from '../../domain/vakken';
 import { Store } from '../../store';
 import { gradeGroupIdx } from '../../utils/grades';
 import { byObsName } from '../../overview/obs-bars';
@@ -66,6 +67,7 @@ export interface ExamOverviewData {
   exam: Exam;
   year: string;
   isSummary: boolean;
+  /** Those of the exam's groups. */
   students: Student[];
   /** Per student id; absent when the student has neither scores nor observaties. */
   byStudent: Map<string, StudentData>;
@@ -90,8 +92,13 @@ export async function loadExamOverview(
   scoreOverride: Record<string, BestEntry> | null,
   isSummary: boolean,
 ): Promise<ExamOverviewData> {
-  const students = Store.getStudentsSync(year) as Student[];
-  const allGroups = Store.getGroupsSync(year) as Group[];
+  // Only the students of the exam's groups count (M3 decision 47), as in the core's numbers.
+  const yearGroups = Store.getGroupsSync(year) as Group[];
+  const takers = examTakers(exam, yearGroups);
+  const allGroups = takers ? yearGroups.filter((g) => takesExam(g, exam)) : yearGroups;
+  const students = (Store.getStudentsSync(year) as Student[]).filter(
+    (s) => !takers || takers.has(String(s.id)),
+  );
   const groupsById = new Map(allGroups.map((g) => [g.id, g]));
   const groupOf = (s: Student) => groupsById.get(studentGroup(s.id, exam, allGroups) ?? '');
 

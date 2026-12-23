@@ -15,7 +15,7 @@
 // are rewritten only when they were edited here (review 23 M2).
 
 import { userMessage } from '../bridge/errors';
-import { groupFitsExam } from '../domain/vakken';
+import { takesExam, type TakerGroup } from '../domain/vakken';
 import { PO_GRADE_BERICHTEN_BUTTON_HTML, wirePoGradeBerichten } from './po-scores-berichten';
 import {
   closeModal,
@@ -139,18 +139,15 @@ export function openPoGrading(
         [
           ...new Set(
             (
-              Store.getGroupsSync(year) as {
-                subject?: string;
-                name?: string;
-                vak?: string | null;
+              Store.getGroupsSync(year) as (TakerGroup & {
                 docenten?: string[];
-                student_ids: unknown[];
-              }[]
+                student_ids: string[];
+              })[]
             )
               .filter(
                 (g) =>
                   g.subject === subject &&
-                  groupFitsExam(g, exam) &&
+                  takesExam(g, exam) &&
                   g.student_ids.some((s) => members.includes(String(s))),
               )
               .flatMap((g) => g.docenten ?? []),
