@@ -29,6 +29,7 @@ import { renderGegevens } from './instellingen/gegevens';
 import { rapportenCard } from './instellingen/rapporten';
 import { renderRttiUitleg } from './instellingen/rtti-uitleg';
 import { renderSchool } from './instellingen/school';
+import { renderVakken } from './instellingen/vakken';
 import { renderSectiebestuur, renderSectieOverview } from './instellingen/secties';
 
 type Api = Pick<
@@ -42,6 +43,8 @@ type Api = Pick<
   | 'acceptStamp'
   | 'snapshotForFile'
   | 'restoreFromSnapshot'
+  | 'vakCatalogue'
+  | 'schoolUsage'
 >;
 
 interface Store {
@@ -62,6 +65,11 @@ export interface InstellingenDeps {
 /** The grey line under each page title (board 109). */
 const INTRO = {
   school: 'Naam, schoolsoorten en huisstijl. Ze staan op de rapporten en in de app.',
+  vakken:
+    'De vakken van de school, gekozen uit de vakcodetabel. Eén vak kan per schoolsoort een eigen ' +
+    'wettelijke code hebben (biologie: 1018 op havo en vwo, 0191 op het vmbo). Onderbouwvakken ' +
+    'staan niet in de tabel: die voeg je toe als eigen vak. Welk vak bij welke sectie hoort, ' +
+    'regel je onder Secties.',
   secties:
     'Voorzitter en secretaris van een vak wijzigen alle scores van dat vak en de leerlingen en ' +
     'docenten van de groepen. Ze loggen in met een eigen pincode via een eigen badge. ' +
@@ -187,6 +195,13 @@ export async function renderInstellingen(
       label: 'School',
       intro: INTRO.school,
       render: (b, ctx) => renderSchool(b, ctx),
+    },
+    {
+      id: 'vakken',
+      group: 'School',
+      label: 'Vakken',
+      intro: INTRO.vakken,
+      render: (b) => renderVakken(b, api),
     },
     {
       id: 'secties',

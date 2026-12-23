@@ -534,3 +534,288 @@
   min-width: 90px;
   color: var(--muted);
 }
+
+/* ── Vakken, Secties, Combinaties (step M3.3, boards 110-112, 128) ───────── */
+.screen--settings
+  .settings-menu__panes:has(
+    > :is([data-item='vakken'], [data-item='secties'], [data-item='combinaties']):not([hidden])
+  ) {
+  max-width: 1060px;
+}
+.settings-source {
+  margin: -10px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+/* An amber bar with what still has to be done, its button right. */
+.inst-notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--warn);
+  border-radius: var(--r-card);
+  background: var(--warn-soft);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.inst-notice > .btn {
+  flex: none;
+  margin-left: auto;
+}
+.vakken-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.vakken-bar .vakken-zoek {
+  width: 260px;
+}
+.vakken-bar__count {
+  color: var(--muted);
+  font-size: 13px;
+}
+.vakken-table tbody th {
+  font-weight: 400;
+}
+.vakken-table__naam {
+  display: block;
+  font-weight: 600;
+}
+.vakken-table__sub {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.inst-table td.vakken-table__menu {
+  width: 44px;
+  padding: 0 12px 0 0;
+  text-align: right;
+}
+.vakken-geen-sectie {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+.vakken-geen-sectie:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.vak-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.vak-chip {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vak-chip--eigen {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.vak-chip--warn {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+td > .vak-chip {
+  margin-left: 8px;
+}
+
+/* The vakcodetabel dialog: the bar and the status stay, the table scrolls. */
+.dlg .dlg-body.vc-body {
+  display: flex;
+  overflow: hidden;
+}
+.vc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+.vc-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.vc-meer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 400;
+}
+.vc-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+}
+.vc-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+.vc-table td:first-child,
+.vc-table th:first-child {
+  width: 64px;
+  padding-left: 20px;
+}
+.vc-table tr.is-picked {
+  background: var(--accent-soft);
+}
+.vc-table tr.is-locked {
+  background: transparent;
+  color: var(--muted);
+}
+.vc-table__muted {
+  color: var(--muted);
+}
+.vc-table__code {
+  font-variant-numeric: tabular-nums;
+}
+.vc-table__link {
+  width: 230px;
+}
+.vc-table__link select {
+  width: 100%;
+  height: var(--h-control-sm);
+}
+.vc-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* The vak dialog. */
+.vak-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.vak-form .hint {
+  margin: 0;
+}
+.vak-form select,
+.vak-code {
+  width: 220px;
+}
+#vak-letter {
+  width: 80px;
+}
+.vak-code + .inst-row__hint {
+  margin-top: 4px;
+}
+.vak-voorbeeld {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-card);
+  background: var(--foot);
+  color: var(--muted);
+  font-size: 12px;
+}
+.vak-voorbeeld[hidden] {
+  display: none;
+}
+.chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip-group .chip-btn {
+  height: var(--h-control-sm);
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-secondary);
+  font-weight: 400;
+}
+.chip-group .chip-btn--square {
+  width: 36px;
+  padding: 0;
+  border-radius: var(--r-btn);
+}
+.chip-group .chip-btn.selected {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.csv-names {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.csv-names__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: 13px;
+}
+.csv-names__chip button {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.csv-names__chip button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+.csv-names input[type='text'] {
+  width: 110px;
+  height: 28px;
+  padding: 0 10px;
+  border-style: dashed;
+  border-radius: var(--r-pill);
+  font-size: 13px;
+}
+
+/* New toetsnummers (M3 decision 90). */
+.nummer-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nummer-plan > p {
+  margin: 0;
+}
+.nummer-table th.nummer-table__kop {
+  padding-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.nummer-table__nr {
+  width: 110px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.nummer-table__nr--new {
+  color: var(--text);
+  font-weight: 600;
+}

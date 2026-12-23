@@ -173,18 +173,25 @@ export const VIEWS: View[] = [
     open: (p) => screen(p, name),
   })),
   // Step 45: Instellingen is a settings menu; one view per page (step 53b: seven pages).
-  ...['school', 'secties', 'gemiddelden', 'rtti', 'snapshots', 'onderhoud', 'programma'].map(
-    (item): View => ({
-      name: `admin-instellingen-${item}`,
-      user: 'admin',
-      target: 'page',
-      open: async (p) => {
-        // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
-        if (item === 'onderhoud') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
-        await openSettings(p, item);
-      },
-    }),
-  ),
+  ...[
+    'school',
+    'vakken',
+    'secties',
+    'gemiddelden',
+    'rtti',
+    'snapshots',
+    'onderhoud',
+    'programma',
+  ].map((item): View => ({
+    name: `admin-instellingen-${item}`,
+    user: 'admin',
+    target: 'page',
+    open: async (p) => {
+      // Gegevenscontrole shows the time of the check: a fixed clock keeps the image stable.
+      if (item === 'onderhoud') await p.clock.setFixedTime(new Date(2026, 10, 4, 11, 18));
+      await openSettings(p, item);
+    },
+  })),
   ...(
     [
       ['leerling-edit', click('leerlingen', '[data-action="edit-student"]')],

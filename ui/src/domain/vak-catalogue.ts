@@ -5,6 +5,7 @@
 // picked row becomes, and which vakken and schoolsoorten may go together. Pure; the core checks
 // every write again (`vakken::model::problems`, `locks::school`).
 
+import { categorie, categorieBadge } from './categories';
 import { SCHOOLSOORTEN } from './schoolsoort';
 import type { Combinaties, Group, Vak } from './types';
 import { sectieOf, vakkenOf, type VakSchool } from './vakken';
@@ -235,6 +236,57 @@ export function placeVak<T extends VakSchool>(school: T, vak: string, sectie: st
     }),
   );
   return { ...school, secties };
+}
+
+/** The school without the vak `key` (its sectie and combinations too). */
+export function removeVak<T extends VakSchool>(school: T, key: string): T {
+  const placed = placeVak(school, key, null);
+  const vakken = { ...placed.vakken };
+  delete vakken[key];
+  return { ...placed, vakken };
+}
+
+/** The school with the own vak `from` under another code, everywhere it is named. */
+export function renameVak<T extends VakSchool>(school: T, from: string, to: string): T {
+  if (from === to) return school;
+  const name = (list: readonly string[] = []) => list.map((v) => (v === from ? to : v));
+  const vakken = Object.fromEntries(
+    Object.entries(school.vakken ?? {}).map(([k, v]) => [k === from ? to : k, v]),
+  );
+  const secties = Object.fromEntries(
+    Object.entries(school.secties ?? {}).map(([k, s]) => {
+      if (!s?.vakken?.includes(from)) return [k, s];
+      const combinaties = {
+        schoolsoorten: s.combinaties?.schoolsoorten ?? [],
+        vakken: (s.combinaties?.vakken ?? []).map(name),
+      };
+      return [k, { ...s, vakken: name(s.vakken), combinaties }];
+    }),
+  );
+  return { ...school, vakken, secties };
+}
+
+/** What toetsnummers of the vak look like: the first of its first and last jaarlaag. */
+export function voorbeeldNummers(school: VakSchool, key: string): string[] {
+  const vak = school.vakken?.[key];
+  const sectie = sectieOf(key, school);
+  if (!vak || !sectie || !vak.schoolsoorten.length) return [];
+  const badge = (jaarlaag: string, soort: string) => {
+    const item = { jaarlaag, schoolsoorten: [soort], vakken: [key] };
+    const volgnummer = Number(jaarlaag) * 100 + 1;
+    const c = categorie(school, sectie, item);
+    return categorieBadge(school, sectie, c, { vakken: [key], volgnummer });
+  };
+  const js = [...vak.jaarlagen].sort();
+  return [
+    ...new Set(
+      [js[0], js.at(-1)].flatMap((j) =>
+        j
+          ? vak.schoolsoorten.filter((s) => Number(j) <= lastJaarlaag(s)).map((s) => badge(j, s))
+          : [],
+      ),
+    ),
+  ];
 }
 
 function withoutVak(c: Partial<Combinaties> | undefined, vak: string): Combinaties {

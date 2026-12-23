@@ -3,7 +3,7 @@
 /** Start-up and loading a school year (students, groups, exams) for a vak. */
 
 import { orFallback } from '../bridge/errors';
-import { load } from './cache';
+import { cache, changed, invalidate, load } from './cache';
 import { loadObservaties, loadRubrics } from './catalog';
 import { loadExams } from './exams';
 import { loadGroups } from './groups';
@@ -31,6 +31,16 @@ export async function loadYear(
   if (subject) tasks.push(loadExams(year, subject));
   await Promise.all(tasks);
   addYear(year);
+}
+
+/** After the core wrote `school.json` and exams itself (new toetsnummers): reads both again. */
+export async function reloadSchoolAndExams(): Promise<void> {
+  invalidate('school.json');
+  cache.exams.clear();
+  changed();
+  await load('school.json');
+  const subject = getActiveSubject();
+  if (subject && !isAdminActive()) await loadExams(getConfigSync().activeYear, subject);
 }
 
 /** Warms config, school and the year list before the start-up screen. */
